@@ -42,6 +42,7 @@ function wrapWaveCounter(inner: SqlClient) {
 function makePrefetchedQuery() {
   const prefetched = new Map<string, Promise<unknown>>();
   return defineQuery({
+    hydrates: ['games'],
     name: 'gatedPrefetch',
     params: z.object({ spaceId: z.string().min(1) }),
     prefetch(db, paramsList) {

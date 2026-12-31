@@ -7,10 +7,10 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 const notesTable = defineTable({
   domain: 'notes',
@@ -18,6 +18,7 @@ const notesTable = defineTable({
   columns: { title: 'text' },
 });
 const notesQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'notesAll',
   async run() {
     return { notes: [] };

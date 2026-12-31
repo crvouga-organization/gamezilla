@@ -1,12 +1,12 @@
-// @io-wall-ok clock timers random
+// @io-wall-ok random
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type { ItfTrace } from '@platform/quint-shared/itf';
-import { replaySelection } from '@platform/quint-shared/replay-budget';
+import { quintReplayBudget } from '@platform/quint-shared/options';
 import {
   DEFAULT_REPLAY_TRACES,
-  quintReplayBudget,
-} from '@platform/quint-shared/wall';
+  replaySelection,
+} from '@platform/quint-shared/replay-budget';
 import fc from 'fast-check';
 
 function trace(...actions: string[]): ItfTrace {

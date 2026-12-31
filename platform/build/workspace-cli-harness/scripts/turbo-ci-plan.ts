@@ -83,7 +83,7 @@ function largeTypeCheck(taskId: string): boolean {
 
 function typeCostFloor(taskId: string): number {
   if (largeTypeCheck(taskId)) return 40;
-  if (/-harness(?:-ts)?#test$/.test(taskId)) return 30;
+  if (/-harness(?:-ts)?#test(?::unit:\d+)?$/.test(taskId)) return 30;
   if (taskId.endsWith('#tc')) return 20;
   if (taskId.includes('#test')) return 18;
   if (taskId.endsWith('#lint')) return 6;
@@ -190,13 +190,20 @@ function balancedRunner(loads: readonly number[]) {
     lints: new Set<number>(),
   };
   const suiteLoads = loads.map(() => 0);
+  const suitesByRunner = loads.map(() => new Set<string>());
   const chooseRunner = runnerForTask(loads);
   return (task: DryRunTask, cost: number): number => {
     const long = longSuite(task, cost, loads.length);
+    const suite = task.taskId.replace(/:unit:\d+$/, '');
     const assigned = long
-      ? busierRunners(suiteLoads)
+      ? busierRunners(
+          suiteLoads.map((load, i) =>
+            suitesByRunner[i]?.has(suite) ? load + cost : load
+          )
+        )
       : assignedRunnerSet(task, cost, loads.length, sets);
     const target = chooseRunner(task, assigned);
+    if (long) suitesByRunner[target]?.add(suite);
     if (long || (loads.length >= 4 && reservesSuiteSlot(task)))
       suiteLoads[target] = (suiteLoads[target] ?? 0) + cost;
     return target;

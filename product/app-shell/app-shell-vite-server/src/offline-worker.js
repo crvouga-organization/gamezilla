@@ -18,9 +18,11 @@ function assetRequest(path) {
   return new Request(path, {
     credentials: 'omit',
     cache: path.startsWith('/assets/') ? 'default' : 'reload',
+    priority: 'low',
   });
 }
 
+const INSTALL_CONCURRENCY = 4;
 const ASSET_FETCH_ATTEMPTS = 3;
 const ASSET_RETRY_BASE_MS = 250;
 const ASSET_RETRY_MAX_MS = 2_000;
@@ -66,9 +68,31 @@ async function cacheAsset(cache, path) {
   if (response.ok) await cache.put(path, response);
 }
 
+function chunksOf(html) {
+  const names = /<script type="importmap"[^>]*>([^<]*)<\/script>/.exec(html);
+  return names ? Object.values(JSON.parse(names[1]).imports) : [];
+}
+
+function isPageOfRelease(html) {
+  return (
+    html.includes(release.entry) &&
+    chunksOf(html).every((path) => paths.has(path))
+  );
+}
+
+async function cacheDeferred(cache, files) {
+  const queue = files.values();
+  async function download() {
+    for (const path of queue) {
+      await cacheAsset(cache, path).catch(() => undefined);
+    }
+  }
+  await Promise.all(Array.from({ length: INSTALL_CONCURRENCY }, download));
+}
+
 async function prepare() {
   const page = await fetch('/', { cache: 'no-store', credentials: 'omit' });
-  if (!page.ok || !(await page.clone().text()).includes(release.entry)) {
+  if (!page.ok || !isPageOfRelease(await page.clone().text())) {
     throw new Error('Release changed during download');
   }
   const cache = await caches.open(name);
@@ -79,15 +103,19 @@ async function prepare() {
     else deferredPaths.push(path);
   }
   try {
-    await cache.addAll(corePaths.map(assetRequest));
+    const count = Math.ceil(corePaths.length / INSTALL_CONCURRENCY);
+    for (let batch = 0; batch < count; batch++) {
+      const start = batch * INSTALL_CONCURRENCY;
+      await cache.addAll(
+        corePaths.slice(start, start + INSTALL_CONCURRENCY).map(assetRequest)
+      );
+    }
     await cache.put('/', page);
   } catch (error) {
     await caches.delete(name);
     throw error;
   }
-  await Promise.allSettled(
-    deferredPaths.map((path) => cacheAsset(cache, path))
-  );
+  await cacheDeferred(cache, deferredPaths);
 }
 
 self.addEventListener('install', (event) => event.waitUntil(prepare()));
@@ -138,16 +166,18 @@ function navigateResponse(request) {
 
 async function storeAssetInCache(path, response) {
   const cache = await caches.open(name);
-  await cache.put(path, response.clone());
+  await cache.put(path, response);
 }
 
-async function cachedOrFetchAsset(path, request) {
+async function cachedOrFetchAsset(path, event) {
   try {
     return await cached(path);
   } catch {
-    const response = await fetchAssetWithRetry(request);
+    const response = await fetchAssetWithRetry(event.request);
     if (response.ok && path.startsWith('/assets/')) {
-      await storeAssetInCache(path, response).catch(() => undefined);
+      event.waitUntil(
+        storeAssetInCache(path, response.clone()).catch(() => undefined)
+      );
     }
     return response;
   }
@@ -166,7 +196,7 @@ self.addEventListener('fetch', (event) => {
     (paths.has(path) || path.startsWith('/assets/')) &&
     (!url.search || flagged)
   ) {
-    event.respondWith(cachedOrFetchAsset(path, request));
+    event.respondWith(cachedOrFetchAsset(path, event));
     return;
   }
   if (isDocumentNavigate(request, path)) {
@@ -176,4 +206,39 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data === 'apply-game-update') event.waitUntil(self.skipWaiting());
+});
+
+function appWindows() {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+}
+
+async function showPush(push) {
+  const inFront = (await appWindows()).some((client) => client.focused);
+  if (inFront && !push.always) return;
+  await self.registration.showNotification(push.title, {
+    body: push.body,
+    tag: push.id,
+    renotify: true,
+    icon: '/pwa/manifest-icon-192.maskable.png',
+    data: { path: push.path },
+  });
+}
+
+async function openFromPush(path) {
+  const [client] = await appWindows();
+  if (client === undefined) {
+    await self.clients.openWindow(path);
+    return;
+  }
+  client.postMessage({ kind: 'push-opened', path });
+  await client.focus();
+}
+
+self.addEventListener('push', (event) =>
+  event.waitUntil(showPush(event.data.json()))
+);
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(openFromPush(event.notification.data.path));
 });

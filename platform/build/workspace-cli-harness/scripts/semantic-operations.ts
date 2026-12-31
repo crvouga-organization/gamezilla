@@ -8,12 +8,13 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ['@platform/ui-shared', /^document-build$/],
   ['@platform/ui-tools-server', /^(?:setup|documents)$/],
   ['@platform/ui-evidence-shared', /^(?:identity-sample|documents)$/],
-  ['@platform/device-capacitor-client', /^wall-capacitor$/],
+  ['@platform/device-capacitor-client', /^wall-capacitor(?:-sqlite)?$/],
   ['@product/sokoban-board-client', /^warehouse$/],
   ['@product/battleship-board-client', /^(?:waters|encounter|deployment)$/],
   ['@product/hearts-board-client', /^deal$/],
   ['@product/quoridor-board-client', /^position$/],
   ['@product/chess-board-client', /^(?:position|match)$/],
+  ['@platform/dinosaur-pet-client', /^catalog$/],
   ['@platform/ui-catalog-client', /^catalog$/],
   ['@platform/ui-devtools-client', /^(?:inspector|notebook|observation)$/],
   [
@@ -47,7 +48,7 @@ const SEMANTIC: ReadonlyMap<string, RegExp> = new Map([
   ],
   [
     '@platform/ui-semantic-client',
-    /^semantic-(?:action|navigation|page|content|collection|profile|section|session|identity|field|selection|state|status|surface)$/,
+    /^semantic-(?:action|navigation|page|content|collection|portrait|profile|section|session|identity|field|selection|state|status|surface)$/,
   ],
 ]);
 
@@ -60,9 +61,10 @@ const OPERATIONS = new Set(
   [
     'createPathBackgroundRenderer renderAuthorizationReturn issueEvidence renderPublicDocuments identityArtwork captureScreen renderToolDocument compileOpening compileTokenTables sampleBrandMark portraitArtwork recentTasks usePerspective useScreenReport usePreferenceTasks createFeedbackReader afterFirstRender useOpening useBrowserOpening useAfterOpeningReveal useParticipant useFeedback useCompanionBusy useEventTime useOpenExternalUrl bonusMark retrieval settingTopic usePaddleGuidance spaceCardOthers useSpaceCardsComplete roundInstruction useShotHistory participantMark quoridorPlayerName squareDescription preloadMatchPosition useOperation useOutcome useLessonResult useResultReveal useDestinations useReturn changeDestination useActivityNavigation useContinuation',
     'useAvailableTasks useFindTask useDeviceBack usePathname useNavigationState useLocalSearchParams useOptionalRouter useRouter',
+    'dinosaurPreset sameDinosaurLook',
     'commitNavigation useConfirmNavigation usePendingOperation normalizePath',
     'explained enableSubjectActions createFailureHandler createReportHost captureEvidence copyPicture savePicture renderReport openNotificationSession',
-    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState loadGamePictures preloadOpening registerUiAgentTools',
+    'observeLivePosition useSpaceSessionStatus renderApplication reportLaunch launchState loadGamePictures preloadInTurn preloadOpening registerUiAgentTools createNativeSqliteClient',
   ].flatMap((group) => group.split(' '))
 );
 
@@ -192,7 +194,9 @@ export function toolContract(node: ts.Node, name: string) {
         return key === 'pairingAllowed';
       return (
         name === '@platform/ui-shared/component-id' &&
-        (key === 'OBSERVATION_FIELDS' || key === 'OBSERVATION_SUBJECTS')
+        (key === 'OBSERVATION_FIELDS' ||
+          key === 'OBSERVATION_SUBJECTS' ||
+          key === 'TEST_ONLY_MARKS')
       );
     })
   );

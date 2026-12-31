@@ -13,11 +13,20 @@ Feature: Be in one space from more than one device
       And Bob sees 2 people in the space within 20 seconds
       And Bob sees Alice once in the space's presence
 
-    Scenario: A second device cannot host a second space on a free account
+    Scenario: A second device can host a second space on an account without a subscription
       Given Alice is hosting a space
       And Alice is also signed in on another device
       When Alice starts another space on her other device
-      Then Alice is told their hosting limit is reached and invited to get Plus
+      And Alice takes the link to the space on her other device
+      Then Alice hosts 2 spaces
+      And Alice is not shown a hosting limit
+
+    Scenario: A configured hosting limit counts spaces on both devices
+      Given Alice has a hosting limit of 1 space
+      And Alice is hosting a space
+      And Alice is also signed in on another device
+      When Alice starts another space on her other device
+      Then Alice is told their hosting limit is reached
       And Alice hosts 1 space
 
   Rule: A guest's other device joins the same space and still counts once

@@ -1,4 +1,6 @@
 import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
+import { numberedTransaction } from '@platform/sync-engine-server/numbered-transaction';
+import { changesToOwners } from '@platform/sync-engine-shared/owner-changes';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { dismissMultiplayerResultNotice } from '@product/game-matchmaking-shared/dismiss-result-notice-mutation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
@@ -166,18 +168,28 @@ export function registerMultiplayerNoticeActions(): void {
           'NOTIFICATIONS_UNKNOWN_ACTION',
           'Unknown multiplayer notice action'
         );
-      const rows = await ctx.db.transaction((tx) =>
-        dismissMultiplayerResultNotice(
-          tx,
-          { gameId, userId: ctx.actorId },
-          ctx.clock.now()
-        )
+      const tables = ['notifications'];
+      const { result: rows, numbers } = await numberedTransaction(
+        ctx.db,
+        (tx) =>
+          dismissMultiplayerResultNotice(
+            tx,
+            { gameId, userId: ctx.actorId },
+            ctx.clock.now()
+          ),
+        {
+          now: () => ctx.clock.now(),
+          changed: (dismissed) =>
+            changesToOwners(
+              dismissed.length === 0 ? [] : [ctx.actorId],
+              tables
+            ),
+        }
       );
-      if (rows.length === 0) return { notifyUserIds: [], tables: [] };
       return {
         notifyUserIds: [ctx.actorId],
-        tables: ['notifications'],
-        rows: { notifications: rows },
+        numbers,
+        ...(rows.length === 0 ? {} : { tables, rows: { notifications: rows } }),
       };
     }
   );

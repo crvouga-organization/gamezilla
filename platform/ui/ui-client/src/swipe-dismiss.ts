@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   moveSwipe,
   type SwipeDismissConfig,
@@ -13,13 +14,7 @@ import {
   swipeTransformCss,
 } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  type Setter,
-} from 'solid-js';
+import { type Accessor, createSignal, onCleanup, type Setter } from 'solid-js';
 
 const MAX_ANCESTOR_DEPTH = 32;
 const SETTLE_DURATION_MS = 150;
@@ -74,7 +69,7 @@ type ActiveDrag = {
   pointerId: number | null;
   startTarget: EventTarget | null;
   state: SwipeDismissState;
-  stopDocListeners: (() => void) | null;
+  stopDocListeners: ((scope: 'moves' | 'all') => void) | null;
   stopClickSuppress: (() => void) | null;
   stopSettleTimer: (() => void) | null;
 };
@@ -252,7 +247,7 @@ function clearSettleTimer(drag: ActiveDrag): void {
 }
 
 function detachDocListeners(drag: ActiveDrag): void {
-  drag.stopDocListeners?.();
+  drag.stopDocListeners?.('all');
   drag.stopDocListeners = null;
 }
 
@@ -319,6 +314,7 @@ function applyPointerMove(
     }
   );
   drag.state = next;
+  if (next.phase === 'rejected') drag.stopDocListeners?.('moves');
   if (next.phase !== 'dragging') return;
   if (prevPhase !== 'dragging') {
     capturePointerSafely(hostEl, event.pointerId);
@@ -355,9 +351,10 @@ function attachDocListeners(rt: SwipeRuntime, hostEl: HTMLElement): void {
   doc.addEventListener('touchmove', onTouchMove, { passive: false });
   doc.addEventListener('pointerup', onUp);
   doc.addEventListener('pointercancel', onCancel);
-  rt.drag.stopDocListeners = () => {
+  rt.drag.stopDocListeners = (scope) => {
     doc.removeEventListener('pointermove', onMove);
     doc.removeEventListener('touchmove', onTouchMove);
+    if (scope === 'moves') return;
     doc.removeEventListener('pointerup', onUp);
     doc.removeEventListener('pointercancel', onCancel);
   };
@@ -471,10 +468,10 @@ export function useSwipeDismiss(
     timers,
   };
 
-  createEffect(host, (hostEl) =>
+  createSteadyEffect(host, (hostEl) =>
     hostEl === undefined ? undefined : bindSwipeHost(rt, hostEl)
   );
-  createEffect(
+  createSteadyEffect(
     () => options.enabled?.() !== false,
     (isEnabled) => {
       if (!isEnabled) resetSwipeOnDisable(rt);

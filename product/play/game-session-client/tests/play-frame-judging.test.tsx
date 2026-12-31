@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createHarnessFrames } from '@platform/clock-shared/harness-frames';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import {
   createExperienceRecorder,
@@ -11,7 +12,6 @@ import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { deviceSimulation } from './reference-device-simulation';
 import { LocalFailureProviders, localFailure } from './reference-local-failure';
-import { virtualFrames } from './virtual-frames';
 
 afterEach(cleanup);
 
@@ -61,7 +61,7 @@ test('a refresh is judged while this person plays, and not while they only watch
     <LocalFailureProviders
       rig={rig}
       logger={createNoopLogger()}
-      frame={virtualFrames(rig)}
+      frame={createHarnessFrames(rig)}
     >
       <Probe />
     </LocalFailureProviders>

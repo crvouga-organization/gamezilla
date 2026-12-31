@@ -79,6 +79,21 @@ Then(
   }
 );
 
+Then(
+  "{actor}'s other device says her controlling device is disconnected",
+  async (w, actor: Actor) => {
+    const text = await w.s.until(
+      (s) => deviceControlExplanation(s, otherDevice(actor)),
+      {
+        pred: (text) =>
+          text?.includes('Your other device is disconnected.') === true,
+        maxMs: 15_000,
+      }
+    );
+    expect(text).toContain('Your other device is disconnected.');
+  }
+);
+
 Given("{actor}'s other device is offline", async (w, actor: Actor) => {
   await cutConnection(w, otherDevice(actor));
   await w.s.until((s) => deviceControlStatus(s, otherDevice(actor)), {

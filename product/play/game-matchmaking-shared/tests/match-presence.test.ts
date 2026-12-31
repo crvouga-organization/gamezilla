@@ -178,16 +178,13 @@ describe('who a match room says is there', () => {
     expect(matchPresence(state)['bob']).toEqual({ here: true, since: 4_000 });
   });
 
-  test('knows a player who connected before the game arrived', async () => {
-    let state = await connectedNow({}, ['alice'], 1_000);
-    state = await accept(
-      state,
-      { id: 'seed', ts: 0, payload: MultiplayerGameChanged(ROOM_GAME) },
-      ROOM_SERVICE_IDENTITY
-    );
-    expect(matchPresence(state)).toEqual({
-      alice: { here: true, since: 1_000 },
-    });
+  test('knows its people only once it knows its game, and notes nobody before', async () => {
+    const { knowsItsPeople, presenceCommand } = matchRoomModule.connections;
+    expect(knowsItsPeople?.({})).toBe(false);
+    expect(presenceCommand?.({}, ['alice'], [], [])).toBeNull();
+    const state = await holding(ROOM_GAME);
+    expect(knowsItsPeople?.(state)).toBe(true);
+    expect(presenceCommand?.(state, ['alice'], [], [])).not.toBeNull();
   });
 
   test('takes nobody’s word for it but its own', async () => {
@@ -210,5 +207,27 @@ describe('who a match room says is there', () => {
   ])('writes nothing down for %s', async (_name, game) => {
     const state = await holding(game);
     expect(await connectedNow(state, ['alice'], 1_000)).toBe(state);
+  });
+});
+
+describe('a match room somebody only watches', () => {
+  // regression: match-room-failed-when-somebody-watched
+  test('has nothing to write down when they come or go', async () => {
+    const watched = ['alice', 'bob', 'carol'];
+    const fresh = await holding(ROOM_GAME);
+    const playing = await connectedNow(fresh, ['alice', 'bob'], 1_000);
+    const { presenceCommand } = matchRoomModule.connections;
+    expect(presenceCommand?.(playing, watched, [], [])).toBeNull();
+    const payload = present(
+      presenceCommand?.(fresh, watched, [], []),
+      'a presence command'
+    );
+    expect(
+      await matchRoomModule.decide(
+        playing,
+        { id: 'late', ts: 2_000, payload },
+        ROOM_PRESENCE_IDENTITY
+      )
+    ).toEqual({ ok: true, events: [] });
   });
 });

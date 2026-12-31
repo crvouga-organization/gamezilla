@@ -7,10 +7,6 @@ import {
   mutationUploadQuery,
   uploadFromRow,
 } from '@platform/sync-engine-snapshots-client/blob-progress';
-import type { OperationObserverDeps } from '@platform/sync-engine-snapshots-client/operation-observer';
-import { createOperationObserver } from '@platform/sync-engine-snapshots-client/operation-observer';
-import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
-import type { MutationRegistrySource } from './framework-options';
 import {
   listUnackedWriteRejections,
   type MutationFeedback,
@@ -19,7 +15,11 @@ import {
   mutationStatus,
   pendingMutationCount,
   settlementFromRow,
-} from './mutation-status';
+} from '@platform/sync-engine-snapshots-client/mutation-status';
+import type { OperationObserverDeps } from '@platform/sync-engine-snapshots-client/operation-observer';
+import { createOperationObserver } from '@platform/sync-engine-snapshots-client/operation-observer';
+import type { QueryObservers } from '@platform/sync-engine-snapshots-client/query-observer';
+import type { MutationRegistrySource } from './framework-options';
 import type { SyncEngine, WatchSubscription } from './sync-engine-port';
 
 function watchMutationFeedback(

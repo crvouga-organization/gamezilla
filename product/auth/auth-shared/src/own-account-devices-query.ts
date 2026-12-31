@@ -3,7 +3,10 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { readOwnAccountDeviceRows } from './own-auth-batch-read';
 
 export const ownAccountDevices = defineQuery({
+  hydrates: ['auth_account_devices'],
   name: 'ownAccountDevices',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   limit: 500,
   async run(ctx) {
     const rows = await readOwnAccountDeviceRows(ctx, () =>

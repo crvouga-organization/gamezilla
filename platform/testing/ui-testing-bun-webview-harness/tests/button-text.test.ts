@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 // regression: webview-button-text-empty
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
@@ -10,7 +9,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
 import type { BunWebView } from '@platform/ui-testing-bun-webview-shared/bun-webview-host';
 import fc from 'fast-check';
-import { webViewStub } from './web-view-support';
+import { trustedPress, webViewStub } from './web-view-support';
 
 beforeAll(() => {
   GlobalRegistrator.register();
@@ -24,7 +23,7 @@ function domView(): BunWebView {
   return webViewStub({
     navigate: () => Promise.resolve(),
     click: () => Promise.resolve(),
-    press: () => Promise.resolve(),
+    press: async (key) => trustedPress(key),
     evaluate: (script) => Promise.resolve(runInThisContext(script)),
     screenshot: () => Promise.resolve(new Uint8Array()),
     close: () => undefined,
@@ -34,7 +33,7 @@ function domView(): BunWebView {
 function driver(): BunWebviewDriver {
   return new BunWebviewDriver({
     view: domView(),
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
 }
 
@@ -58,7 +57,7 @@ test('one browser wait accepts a visible alternate in the same locator scope', a
   };
   const ui = new BunWebviewDriver({
     view,
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
   await ui
     .get('panel')
@@ -129,6 +128,21 @@ test('Enter activates a clipped conformance button exactly once', async () => {
   });
   await driver().get('send').key('enter');
   expect(sent).toBe(1);
+});
+
+test("Enter on a button is the person's own press, not one the page made up", async () => {
+  document.body.innerHTML = '<button data-testid="send">Send</button>';
+  const own: string[] = [];
+  for (const type of ['keydown', 'click'])
+    document.body.addEventListener(
+      type,
+      (event) => {
+        if (event.isTrusted) own.push(type);
+      },
+      { once: true }
+    );
+  await driver().get('send').key('enter');
+  expect(own).toEqual(['keydown', 'click']);
 });
 
 test('a canceled Enter never performs a button default action', async () => {

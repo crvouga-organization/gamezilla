@@ -1,21 +1,27 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createMessageNamespace } from '@platform/message-shared/message';
+import { readUtf8 } from '@platform/object-store-shared/helpers';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { drainOutbox } from '@platform/outbox-shared/drain';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { registerSpaceRestrictions } from '@product/spaces-server/space-restrictions';
+import { tellRoomOfAdmittedSeat } from '@product/spaces-server/space-room-admitted';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
 import { registerSpaceWithdrawal } from '@product/spaces-server/space-withdrawal-consumer';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import {
   SpaceMembersRoomAttr,
+  SpaceSeatJoined,
   spaceSeatMemberIds,
 } from '@product/spaces-shared/space-members-messages';
 import { ApplySpaceRestrictions } from '@product/spaces-shared/space-service-command';
@@ -60,9 +66,7 @@ function storedChange(
       `;
 }
 
-async function openDeliveryWorld() {
-  const spaceId = 'f724f291-a735-477a-b014-e07c4d070f8c';
-  const memberId = 'bd77dc60-49af-491b-91d4-21e8856ca939';
+async function openDatabaseAndRooms() {
   const { clock, timers } = createHarnessClock({ startMs: 1_000 });
   let ids = 0;
   const createId = () => `delivery-${++ids}`;
@@ -79,6 +83,13 @@ async function openDeliveryWorld() {
       },
     }
   );
+  return { clock, createId, db, node };
+}
+
+async function openDeliveryWorld() {
+  const spaceId = 'f724f291-a735-477a-b014-e07c4d070f8c';
+  const memberId = 'bd77dc60-49af-491b-91d4-21e8856ca939';
+  const { clock, createId, db, node } = await openDatabaseAndRooms();
   const env: MutationEnv = {
     actorId: memberId,
     deviceId: memberId,
@@ -106,8 +117,24 @@ async function openDeliveryWorld() {
         await tx.run(storedChange(change, { spaceId, guest, at }));
         await changeSpaceRoomMembership({ tx, env }, spaceId, change, guest);
       }),
-    drain: (registry: OutboxConsumerRegistry) =>
-      drainOutbox({ db, clock, createId, registry }),
+    stop: () =>
+      db.transaction(async (raw) => {
+        const { tx } = wrapMutationDb(raw, env);
+        await changeSpaceRoomMembership(
+          { tx, env },
+          spaceId,
+          'stopped',
+          memberId
+        );
+      }),
+    drain: (registry: OutboxConsumerRegistry, objectStore?: ObjectStore) =>
+      drainOutbox({
+        db,
+        clock,
+        createId,
+        registry,
+        ...(objectStore === undefined ? {} : { objectStore }),
+      }),
     async close() {
       node.dispose();
       await db.disconnect();
@@ -194,6 +221,36 @@ test('membership deliveries update the room devices connect to', async () => {
     ).toEqual([world.memberId]);
   } finally {
     await world.close();
+  }
+});
+
+test('a founder who enters the new space is added to its room once', async () => {
+  for (const order of ['founded first', 'entered first']) {
+    const world = await openDeliveryWorld();
+    try {
+      const { db, env, memberId, node, topic } = world;
+      const registry = new OutboxConsumerRegistry();
+      registerSpaceWithdrawal(registry, node.services);
+      const steps = [
+        () => world.drain(registry),
+        () =>
+          tellRoomOfAdmittedSeat(node.services)({
+            db,
+            topic,
+            actor: { memberId, deviceId: env.deviceId, accountId: null },
+            grants: [PERMISSION.spacesParticipate],
+            nowMs: 1_000,
+          }),
+      ];
+      if (order === 'entered first') steps.reverse();
+      for (const step of steps) await step();
+      const joined = node.exportTopic(topic)?.entries;
+      expect(joined?.map(({ event }) => event)).toEqual([
+        SpaceSeatJoined({ memberId, revision: 1 }),
+      ]);
+    } finally {
+      await world.close();
+    }
   }
 });
 
@@ -366,6 +423,48 @@ test('a departure reaches its room in one call', async () => {
     expect(
       spaceSeatMemberIds(await world.node.services.read(world.topic))
     ).not.toContain(guest);
+  } finally {
+    await world.close();
+  }
+});
+
+test('a stopped space leaves its empty room for a file, however often it is told', async () => {
+  const world = await openDeliveryWorld();
+  try {
+    const { topic, node, spaceId, memberId } = world;
+    const files = new ObjectStoreImplInMemory();
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(registry, node.services);
+    await world.drain(registry, files);
+    const file = () => readUtf8(files, `rooms/space/${spaceId}.json`);
+    expect(await file()).toBeNull();
+    await world.stop();
+    await world.drain(registry, files);
+    const kept = await file();
+    expect(kept).toContain(memberId);
+    expect(node.exportTopic(topic)?.entries ?? []).toEqual([]);
+    await world.stop();
+    await world.drain(registry, files);
+    expect(await file()).toBe(kept);
+    expect(node.exportTopic(topic)?.entries ?? []).toEqual([]);
+  } finally {
+    await world.close();
+  }
+});
+
+test('a stopped space keeps its room while its file cannot be written', async () => {
+  const world = await openDeliveryWorld();
+  try {
+    const { topic, node } = world;
+    const files = new ObjectStoreImplInMemory();
+    files.put = () => Promise.reject(new Error('the file store is away'));
+    const registry = new OutboxConsumerRegistry();
+    registerSpaceWithdrawal(registry, node.services);
+    await world.drain(registry, files);
+    await world.stop();
+    expect((await world.drain(registry, files)).processed).toBe(1);
+    const state = await node.services.read(topic);
+    expect(SpaceMembersRoomAttr.stopped.from(state)).toBe(true);
   } finally {
     await world.close();
   }

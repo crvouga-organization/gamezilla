@@ -23,11 +23,13 @@ import {
 describe('billing operation failures', () => {
   // regression: billing-checkout-failure-generic-copy
   test('each refusal reads as what the person is told', () => {
-    expect(billingFailureOfRejection('has_membership')).toBe('has_membership');
+    expect(billingFailureOfRejection('has_subscription')).toBe(
+      'has_subscription'
+    );
     expect(billingFailureOfRejection('provider_unavailable')).toBe(
       'provider_unavailable'
     );
-    expect(billingFailureOfRejection('membership_pending')).toBe(
+    expect(billingFailureOfRejection('subscription_pending')).toBe(
       'provider_unavailable'
     );
     expect(billingFailureOfRejection('provider_returned_no_url')).toBe(
@@ -41,8 +43,7 @@ describe('billing operation failures', () => {
 
 describe('pressing subscribe', () => {
   // regression: billing-checkout-failure-keeps-awaiting-flag
-  test('a checkout that never opened is no longer under way', async () => {
-    const awaiting: boolean[] = [];
+  test('a failed checkout propagates the error without refreshing', async () => {
     const refresh = mock(() => undefined);
     const failure = new BillingRequestError(
       'provider_unavailable',
@@ -50,24 +51,21 @@ describe('pressing subscribe', () => {
     );
     await expect(
       openCheckout({
-        setAwaiting: (value) => awaiting.push(value),
         start: () => Promise.reject(failure),
         open: () => Promise.resolve(),
         refresh,
       })
     ).rejects.toBe(failure);
-    expect(awaiting).toEqual([true, false]);
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  test('an account that already has a membership looks for it', async () => {
+  test('an account that already has a subscription looks for it', async () => {
     const refresh = mock(() => undefined);
     await expect(
       openCheckout({
-        setAwaiting: () => undefined,
         start: () =>
           Promise.reject(
-            new BillingRequestError('has_membership', 'billing checkout')
+            new BillingRequestError('has_subscription', 'billing checkout')
           ),
         open: () => Promise.resolve(),
         refresh,
@@ -76,16 +74,13 @@ describe('pressing subscribe', () => {
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
-  test('an opened checkout stays under way', async () => {
-    const awaiting: boolean[] = [];
+  test('opens the checkout returned by the provider', async () => {
     const open = mock((_url: string) => Promise.resolve());
     await openCheckout({
-      setAwaiting: (value) => awaiting.push(value),
       start: () => Promise.resolve('https://pay.example/c'),
       open,
       refresh: () => undefined,
     });
-    expect(awaiting).toEqual([true]);
     expect(open).toHaveBeenCalledWith('https://pay.example/c');
   });
 });
@@ -148,12 +143,12 @@ describe('a provider handoff', () => {
 
   test('a refusal is reported as what the person is told', async () => {
     const { deps } = operationsOf([
-      { phase: 'rejected', code: 'has_membership', message: 'already' },
+      { phase: 'rejected', code: 'has_subscription', message: 'already' },
     ]);
     const failure = await runProviderHandoff(deps, startCheckout, {
       returnUrl: 'https://app.test/more/billing',
     }).catch((error: unknown) => billingFailureIn(error));
-    expect(failure).toBe('has_membership');
+    expect(failure).toBe('has_subscription');
   });
 
   test('an expired capability is a retryable failure, never an openable url', async () => {

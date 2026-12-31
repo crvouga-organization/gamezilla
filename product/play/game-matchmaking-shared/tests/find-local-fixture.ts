@@ -15,7 +15,7 @@ import {
   openConformanceDb,
 } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import { MULTISEAT_GAMES } from './multiseat-fixture';
 
@@ -43,7 +43,7 @@ type ConformanceDb = Awaited<ReturnType<typeof openConformanceDb>>;
 
 function findEnv(input: FindLocalCase) {
   const { serverNow, ...identity } = mutationEnvFor(
-    'free account',
+    'account without a subscription',
     CASE_NOW_MS
   );
   return {

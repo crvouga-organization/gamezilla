@@ -1,7 +1,7 @@
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 
 function unused(name: string): () => never {
   return () => {
@@ -33,7 +33,6 @@ export function syncEngineDouble(
     unheardRefusals: unused('unheardRefusals'),
     pendingMutationCount: async () => 0,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unused('openOperation'),
     blobs: { put: unused('blobs.put') },

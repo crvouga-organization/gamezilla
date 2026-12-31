@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { field, texts } from '@platform/db-indexes-formal-harness/formal-json';
 import { TLA_DIR } from '@platform/db-indexes-formal-harness/paths';
 import {
-  checkHolds,
   TLA_CHECKS,
   TLA_MANIFEST,
 } from '@platform/db-indexes-formal-harness/tla-checks';
-import { runTlc } from '@platform/db-indexes-formal-harness/tlc';
-import { RUN_TIMEOUT_MS } from '@platform/db-indexes-formal-harness/tool-run';
+import { field, texts } from '@platform/formal-tools-server/formal-json';
+import { runModelChecks } from './model-checks';
 
 const manifestJson = TLA_MANIFEST;
 const checks = TLA_CHECKS;
@@ -68,18 +66,7 @@ describe('TLA+ model of index reconciliation', () => {
     ).toBeGreaterThan(3);
   });
 
-  for (const check of checks.filter((entry) => !entry.nightly)) {
-    test(
-      `${check.id} ${check.config} ${check.expectation === 'pass' ? 'passes' : `violates ${check.violates}`}`,
-      () => {
-        const result = runTlc(check.config);
-        if ('error' in result) throw new Error(result.error);
-        const tail = result.output.slice(-2000);
-        expect(checkHolds(check, result), tail).toBe(true);
-      },
-      RUN_TIMEOUT_MS + 60_000
-    );
-  }
+  runModelChecks('one counterexample');
 });
 
 describe('TLA+ checks split between pull requests and nightly', () => {

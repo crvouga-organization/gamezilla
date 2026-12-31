@@ -39,6 +39,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'read by the handler as one of a closed set, or refused': [
     'changePuzzleAttempt command.action',
+    'changePuzzleAttempt earlier.*.command.action',
     'createPuzzleContent body.difficulty',
     'createPuzzleFromPack body.difficulty',
     'savePuzzleContentDraft body.difficulty',
@@ -50,6 +51,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'createPuzzleFromPack body.definition',
     'findChessOpponent timeControl',
     'playMultiplayerMove uci',
+    'ratePuzzleAttempt earlier.*.followedLine',
     'ratePuzzleAttempt followedLine',
     'savePuzzleContentDraft body.definition',
   ],
@@ -61,11 +63,16 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   'request key checked against the actor’s pending search, never displayed': [
     'stopFindingChessOpponent pendingFind',
   ],
+  'times compared with those of the server, never shown': [
+    'ratePuzzleAttempt earlier.*.startedAt',
+    'ratePuzzleAttempt startedAt',
+  ],
   'read only by the person who sent it': [
     'savePuzzleFeedSettings config',
     'updateProfileDetails timezone',
   ],
   'read only by the team': [
+    'publishAccessRules reason',
     'shareCancellationFeedback comment',
     'startPuzzleImport filename',
     'startPuzzleImport source',
@@ -79,6 +86,10 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'startCheckout currency',
     'startCheckout promotionCode',
     'startCheckout returnUrl',
+  ],
+  'where one device takes notices, read only by the sender of those notices': [
+    'turnOnPush endpoint',
+    'turnOnPush messageSecret',
   ],
 };
 
@@ -134,6 +145,8 @@ describe('user text reaches the app only through content moderation', () => {
   test.each(moderated.map((slot) => [slot.name, slot.path, slot] as const))(
     '%s refuses a disallowed %s before its handler runs',
     async (_name, path, slot) => {
+      if (slot.mutation.execution === 'server')
+        throw new Error(`No local moderation handler for ${slot.name}`);
       const refusing: ContentRules = {
         checkWrite: () => ({ allowed: false }),
       };
@@ -146,6 +159,8 @@ describe('user text reaches the app only through content moderation', () => {
   test.each(moderated.map((slot) => [slot.name, slot.path, slot] as const))(
     '%s will not take %s on a host with no content rules',
     async (_name, path, slot) => {
+      if (slot.mutation.execution === 'server')
+        throw new Error(`No local moderation handler for ${slot.name}`);
       await expect(
         slot.mutation.run(host(undefined), argsWith(path, 'word'))
       ).rejects.toThrow('no content rules');

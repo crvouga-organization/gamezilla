@@ -11,7 +11,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { useSignInState } from '@product/auth-client/access-facts';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';

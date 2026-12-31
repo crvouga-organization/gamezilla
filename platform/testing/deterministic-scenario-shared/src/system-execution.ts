@@ -3,19 +3,27 @@ import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
 import { NO_DECISIONS } from '@platform/test-runtime-shared/decisions';
 import type { RunEvidence } from '@platform/test-runtime-shared/evidence';
 import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
+import { Stalled, withinLimits } from '@platform/test-runtime-shared/timers';
 import type { FailureSite, ScenarioFailure, Verdict } from './failure';
 import { describeFailure, JudgedError } from './failure';
-import { deadlineFeatures, decisionFeatures, faultFeatures } from './features';
+import {
+  calendarFeatures,
+  deadlineFeatures,
+  decisionFeatures,
+  faultFeatures,
+} from './features';
 import { isNoise } from './fidelity-gaps';
-import { Stalled, withinLimits } from './limits';
 import type { ScenarioOutcome } from './outcome';
 import type { ScenarioSetup } from './scenario';
+import { HOME_ZONE, momentOf } from './scenario';
 import type { SystemCatalog, SystemDefinition } from './system-definition';
 import { invariantFor } from './system-definition';
 import type { SystemSession } from './system-session';
 import { checkInvariants, openSession } from './system-session';
 import type { ExecutionLimits, FidelityGaps } from './target';
 import { familyOf } from './target';
+import type { Explained, UnseenFailures } from './unseen-failures';
+import { watchUnseenFailures } from './unseen-failures';
 
 function judge<S>(definition: SystemDefinition<S>, error: unknown): Verdict {
   if (error instanceof JudgedError) return error.verdict;
@@ -32,13 +40,13 @@ function judge<S>(definition: SystemDefinition<S>, error: unknown): Verdict {
 
 function failureOf<S>(
   definition: SystemDefinition<S>,
-  error: unknown,
+  explained: Explained,
   site: FailureSite
 ): ScenarioFailure {
   return describeFailure({
     family: familyOf(definition.id),
-    ...judge(definition, error),
-    error,
+    ...judge(definition, explained.error),
+    ...explained,
     site,
   });
 }
@@ -97,6 +105,11 @@ function outcomeOf<S>(args: {
     ...deadlineFeatures(session.deadlines, session.timeline),
     ...faultFeatures(session.timeline, catalog.specs),
     ...decisionFeatures(evidence.decisions),
+    ...calendarFeatures(
+      setup.zone ?? HOME_ZONE,
+      session.openedAt,
+      session.openedAt + args.virtualMs
+    ),
     ...Object.entries(checks).flatMap(([id, count]) =>
       count > 0 ? [`inv:${id}`] : []
     ),
@@ -107,6 +120,7 @@ function outcomeOf<S>(args: {
       fidelity: setup.fidelity,
       seed: setup.seed,
       input: setup.input,
+      ...momentOf(setup),
       network: setup.network,
       steps: session.steps.slice(),
       decisions: pinned(setup, evidence),
@@ -135,7 +149,7 @@ function outcomeOf<S>(args: {
 function unopened<S>(
   catalog: SystemCatalog<S>,
   setup: ScenarioSetup,
-  error: unknown
+  explained: Explained
 ): ScenarioOutcome {
   return {
     scenario: {
@@ -143,7 +157,7 @@ function unopened<S>(
       ...setup,
       steps: [],
     },
-    failure: failureOf(catalog.definition, error, {
+    failure: failureOf(catalog.definition, explained, {
       phase: 'open',
       step: 0,
       action: null,
@@ -199,6 +213,9 @@ async function closeSystem<S>(
     await session.handle.run[Symbol.asyncDispose]();
   });
   if (ended !== null && !isNoise(ended.error, gaps)) throw ended.error;
+  const { unseen } = session.probe;
+  await unseen.settle();
+  unseen.check();
   await checkInvariants(session, 'closed');
 }
 
@@ -206,6 +223,13 @@ type Execution<S> = {
   readonly session: SystemSession<S>;
   readonly finish: (driven: Attempt) => Promise<ScenarioOutcome>;
 };
+
+async function explanationOf(
+  unseen: UnseenFailures,
+  failed: Attempt
+): Promise<Explained | null> {
+  return failed === null ? null : unseen.explain(failed.error);
+}
 
 async function finishSystem<S>(
   session: SystemSession<S>,
@@ -218,6 +242,8 @@ async function finishSystem<S>(
     (await attempt(() =>
       withinLimits(limits, 'settling', () => settleSystem(session))
     ));
+  const { unseen } = session.probe;
+  const explained = await explanationOf(unseen, settled);
   const evidence = session.probe.evidence();
   const virtualMs = session.elapsedMs();
   const closing = await attempt(() =>
@@ -225,7 +251,7 @@ async function finishSystem<S>(
       closeSystem(session, catalog.definition.gaps?.[setup.fidelity])
     )
   );
-  const broken = settled ?? closing;
+  const broken = explained ?? (await explanationOf(unseen, closing));
   const phase =
     driven !== null ? 'steps' : settled !== null ? 'settle' : 'close';
   return outcomeOf({
@@ -237,7 +263,7 @@ async function finishSystem<S>(
         ? null
         : failureOf(
             catalog.definition,
-            broken.error,
+            broken,
             siteOf(session, phase, virtualMs)
           ),
   });
@@ -251,17 +277,21 @@ export async function beginSystem<S>({
 }: Omit<SystemPlay<S>, 'drive'> & {
   readonly driver: 'script' | 'scenario';
 }): Promise<Execution<S> | { readonly outcome: ScenarioOutcome }> {
+  const unseen = watchUnseenFailures();
   try {
     const session = await withinLimits(limits, 'opening the system', () =>
-      openSession(catalog, setup, driver)
+      openSession(catalog, setup, driver, unseen)
     );
     let result: Promise<ScenarioOutcome> | undefined;
     return {
       session,
-      finish: (driven) => (result ??= finishSystem(session, limits, driven)),
+      finish: (driven) =>
+        (result ??= finishSystem(session, limits, driven).finally(unseen.stop)),
     };
   } catch (error) {
-    return { outcome: unopened(catalog, setup, error) };
+    const explained = await unseen.explain(error);
+    unseen.stop();
+    return { outcome: unopened(catalog, setup, explained) };
   }
 }
 

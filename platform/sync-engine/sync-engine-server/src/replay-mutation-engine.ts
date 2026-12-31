@@ -25,6 +25,11 @@ import {
   acceptServerMutation,
   conflictsWithAcceptedOperation,
 } from './accept-server-mutation';
+import {
+  isSettledMutation,
+  mayOutliveItsReceipt,
+  receiptKeptFrom,
+} from './known-mutations';
 import { mapConstraintError } from './map-constraint-error';
 import type {
   MutationRow,
@@ -85,11 +90,18 @@ async function claimAppliedInTxn(args: {
   readonly m: MutationRow;
   readonly status?: 'applied' | 'rejected';
 }): Promise<boolean> {
+  const nowMs = args.deps.now();
+  if (
+    mayOutliveItsReceipt(args.m.createdAt, nowMs) &&
+    (await isSettledMutation(args.txc, args.m, nowMs))
+  )
+    return false;
   const applied = managedInsertColumns(
     args.deps.createId,
     args.deps.now,
     mutationAppliedId(args.m.id)
   );
+  const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
   const status = args.status ?? 'applied';
   const claimed = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
@@ -99,7 +111,7 @@ async function claimAppliedInTxn(args: {
     VALUES (
       ${applied.id}, ${args.m.id}, ${args.m.clientId},
       ${args.m.queueId ?? null}, ${args.m.seq},
-      ${status}, ${applied.created_at}, ${applied.updated_at}, ${null}
+      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
     )
     ON CONFLICT (id) DO NOTHING
     RETURNING id
@@ -279,7 +291,7 @@ async function applyReplayMutationInTxn(args: {
   if (!(await claimP)) {
     await authorizeP.catch(() => undefined);
     await deps.rewind(auth);
-    return duplicateVerdict(txc, deps, m);
+    return readDuplicateVerdict(txc, deps, m);
   }
   await authorizeP;
   return finishAppliedMutation({
@@ -331,7 +343,7 @@ async function applyOrAccept(args: {
 
 export async function readDuplicateVerdict(
   txc: Pick<SqlClient, 'query' | 'run'>,
-  registry: MutationRegistry,
+  { registry, now }: Pick<ReplayMutationDeps, 'registry' | 'now'>,
   m: MutationRow
 ): Promise<ReplayOutcome> {
   const contract = registry[m.name];
@@ -350,15 +362,7 @@ export async function readDuplicateVerdict(
       message:
         'This request identity was already used for a different request.',
     };
-  return storedReplayVerdict(txc, m.id);
-}
-
-async function duplicateVerdict(
-  txc: Pick<SqlClient, 'query' | 'run'>,
-  deps: ReplayMutationDeps,
-  m: MutationRow
-): Promise<ReplayOutcome> {
-  return readDuplicateVerdict(txc, deps.registry, m);
+  return storedReplayVerdict(txc, m, now());
 }
 
 function rejectedOutcome(failure: MutationFailure): ReplayOutcome {
@@ -445,7 +449,7 @@ async function replayPreparedInTxn(args: {
   void claimP.catch(() => undefined);
   const auth = await hooks.settleAuth(deps.auth);
   const resolved: SettledReplayDeps = { ...deps, auth };
-  if (!(await claimP)) return duplicateVerdict(txc, resolved, m);
+  if (!(await claimP)) return readDuplicateVerdict(txc, resolved, m);
   return rejectInTxn({
     txc,
     deps: resolved,

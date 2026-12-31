@@ -55,17 +55,21 @@ test('a first visit keeps profile actions above the match record and adds no act
             onChangeAvatar={() => undefined}
             onEditProfile={() => undefined}
             onOpenSettings={() => undefined}
-            onRetry={() => undefined}
+            onRetry={() => Promise.resolve()}
           />
         </ModerationProvider>
       </TaskContext>
     </ClockProvider>
   ));
-  const edit = screen.getByRole('button', { name: 'Edit profile' });
-  const avatar = screen.getByRole('button', { name: 'Change avatar' });
   const stats = screen.getByRole('heading', { name: 'Match stats' });
   expect(screen.queryByRole('heading', { name: 'Quick actions' })).toBeNull();
   const before = Node.DOCUMENT_POSITION_FOLLOWING;
-  expect(edit.compareDocumentPosition(stats) & before).toBe(before);
-  expect(avatar.compareDocumentPosition(stats) & before).toBe(before);
+  for (const name of [
+    'Customize your dinosaur',
+    'Dinosaur studio',
+    'Edit profile',
+  ]) {
+    const action = screen.getByRole('button', { name });
+    expect(action.compareDocumentPosition(stats) & before).toBe(before);
+  }
 });

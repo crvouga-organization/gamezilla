@@ -7,11 +7,11 @@ import sql from '@platform/sql-shared/sql';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import {
-  defineQuery,
-  resolveQueryHydrates,
-} from '@platform/sync-engine-shared/define-query';
-import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import type {
+  Mutation,
+  MutationRegistry,
+} from '@platform/sync-engine-shared/mutations-types';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
 const schema = registerTables(
@@ -21,10 +21,12 @@ const schema = registerTables(
 );
 
 const readNotes = defineQuery({
+  hydrates: ['fence_notes'],
   name: 'fenceNotes',
   run: async () => ({ fence_notes: [] }),
 });
 const readLabels = defineQuery({
+  hydrates: ['fence_labels'],
   name: 'fenceLabels',
   run: async () => ({ fence_labels: [] }),
 });
@@ -53,9 +55,17 @@ const sendReport = defineMutation({
   async run() {},
 });
 
+const askServer = defineMutation({
+  name: 'askFenceServer',
+  execution: 'server',
+  args,
+  result: args,
+});
+
 const registry: MutationRegistry = {
   addFenceLabel: addLabel,
   sendFenceReport: sendReport,
+  askFenceServer: askServer,
 };
 
 function row(id: string, body: string) {
@@ -96,7 +106,6 @@ function deviceEnv(createId: () => string, now: () => number) {
 }
 
 async function openLoadingDevice() {
-  await Promise.all([readNotes, readLabels].map(resolveQueryHydrates));
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const time = createHarnessClock({ startMs: 1_000 });
@@ -155,7 +164,10 @@ async function openLoadingDevice() {
   return { db, engine, client, asked, loading };
 }
 
-async function saveWhileLoading(mutation: typeof addLabel, first: FirstAnswer) {
+async function saveWhileLoading(
+  mutation: Mutation<object>,
+  first: FirstAnswer
+) {
   const { db, engine, client, asked, loading } = await openLoadingDevice();
   await client.mutate(mutation, {});
   await settle();
@@ -191,6 +203,16 @@ test('a change the device cannot see the effect of asks for everything again', a
     ['fenceNotes', 'fenceLabels'],
   ]);
   expect(seen.notes).toBe('fresh');
+});
+
+// regression: accepted-action-rereads-everything
+test('an action that waits for the server to carry it out asks for nothing again', async () => {
+  const seen = await saveWhileLoading(askServer, (names) =>
+    names.map((name) => answer(name, 'in-flight'))
+  );
+  expect(seen.asked).toEqual([['fenceNotes', 'fenceLabels']]);
+  expect(seen.notes).toBe('in-flight');
+  expect(seen.labels).toBe('in-flight');
 });
 
 test('a refusal read before the save was confirmed is asked again', async () => {

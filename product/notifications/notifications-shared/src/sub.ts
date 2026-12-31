@@ -1,4 +1,5 @@
 import { defineSub } from '@product/app-module-shared/manifest';
+import { PUSH_MUTATIONS } from '@product/notifications-push-shared/push-mutations';
 import { NOTIFICATIONS_PRIVACY } from './account-privacy';
 import { INBOX_CHOICE_MUTATIONS } from './notification-mutations';
 import { NOTIFICATIONS_QUERIES } from './notifications-active-query';
@@ -14,5 +15,9 @@ export const NOTIFICATIONS_SUB = defineSub({
   sessionQueries: ['notificationsActive'],
   queries: NOTIFICATIONS_QUERIES,
   mutations: () =>
-    Promise.resolve([...INBOX_CHOICE_MUTATIONS, performNotificationAction]),
+    Promise.resolve([
+      ...INBOX_CHOICE_MUTATIONS,
+      performNotificationAction,
+      ...PUSH_MUTATIONS,
+    ]),
 });

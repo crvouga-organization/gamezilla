@@ -20,7 +20,7 @@ Feature: A matched game is played and watched within spaces
 
     @regression:chess-matchmaking-outside-space
     Scenario: A person outside a space cannot seek an opponent
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
       And Alice has left the space
       When Alice seeks an opponent for the game at 5+0
       Then Alice is told finding an opponent needs a space
@@ -156,6 +156,16 @@ Feature: A matched game is played and watched within spaces
       When Bob makes his first move
       Then Carol sees both first moves in the move list
       And Carol is told the host is offline within 20 seconds
+
+    @regression:a-guest-was-stuck-on-an-earlier-position
+    Scenario: A guest reviewing an earlier position returns to the current position while the host is offline
+      Given Alice has the first side against Bob in a 5+0 matched game after their first moves
+      And Carol is a guest watching Alice's matched game
+      And Carol is reviewing the earlier position after the first move
+      And Alice's phone is offline
+      And Carol is told the host is offline within 20 seconds
+      When Carol returns to the current position
+      Then Carol's board shows the current position
 
     Scenario: Another connected device of the host keeps the guest from being told the host is offline
       Given Alice and Bob have a matched game in different spaces

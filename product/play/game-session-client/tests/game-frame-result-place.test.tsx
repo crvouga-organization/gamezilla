@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { mountFrame, playSeat, status } from './frame-fixture';
 import { over, precedes, shown, stage } from './frame-place-fixture';
 
@@ -117,6 +118,45 @@ function resultPlacePart2(): void {
   });
 }
 
+function resultPlaceOffline(): void {
+  // regression: result-buttons-move-when-the-connection-drops
+  test.each(['offer', 'answer'] as const)(
+    'a lost connection greys out the %s of a rematch and moves no button',
+    (state) => {
+      const [paused, setPaused] = createSignal(false);
+      const frame = () => ({
+        ...over(),
+        next: {
+          ...over().next,
+          canCreate: false,
+          rematch: { state, by: 'Guest', agreed: 1, total: 2 },
+        },
+      });
+      mountFrame(frame, 390, 'vs-human', {
+        access: () => (paused() ? 'mirror' : 'active'),
+        paused,
+      });
+      const dialog = screen.getByRole('dialog', { name: 'Game over' });
+      const buttons = () => [...dialog.querySelectorAll('button')];
+      const online = buttons();
+      const command = within(dialog).getByTestId(
+        state === 'offer'
+          ? 'game-session-rematch'
+          : 'game-session-accept-rematch'
+      );
+      expect(command).toBeEnabled();
+      setPaused(true);
+      flush();
+      expect(buttons()).toEqual(online);
+      expect(command).toBeDisabled();
+      setPaused(false);
+      flush();
+      expect(buttons()).toEqual(online);
+      expect(command).toBeEnabled();
+    }
+  );
+}
+
 function resultPlacePart3(): void {
   // regression: new-game-after-cancel
   test('New game after cancellation creates the next human table', () => {
@@ -164,6 +204,7 @@ function resultPlacePart4(): void {
 describe('the result place', () => {
   resultPlacePart1();
   resultPlacePart2();
+  resultPlaceOffline();
   resultPlacePart3();
   resultPlacePart4();
 });

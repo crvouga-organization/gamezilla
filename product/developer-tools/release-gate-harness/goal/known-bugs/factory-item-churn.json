@@ -1,4 +1,4 @@
 {
-  "summary": "An issue whose worker failed was relaunched every sweep on the same provider, with no limit, so one broken item or provider could fill the fleet with dead threads. A failed item now moves to the other provider, and after three failures in six hours it is skipped for that sweep.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-manager.test.ts"
+  "summary": "An issue whose worker failed was started again every sweep with no limit, so one broken issue could use every run. An issue the model cannot solve now leaves the queue for triage after one attempt.",
+  "regressionTest": "platform/factory/factory-shared/tests/work.test.ts"
 }

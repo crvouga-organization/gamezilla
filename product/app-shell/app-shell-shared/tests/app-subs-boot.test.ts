@@ -68,11 +68,7 @@ describe('app-subs-boot parity with app-subs', () => {
 
   test('locks the saves that must load game servers before accept', () => {
     expect([...GAME_SERVER_MUTATIONS_BEFORE_ACCEPT].sort()).toEqual(
-      [
-        findOpponentMutation.name,
-        noteGameSessionSeatsMutation.name,
-        performNotificationAction.name,
-      ].sort()
+      [findOpponentMutation.name, performNotificationAction.name].sort()
     );
   });
 });
@@ -124,4 +120,45 @@ test('deferred game-session mutations load turnGames before running prepare on a
     await mutation?.prepare?.({ tx, env }, args);
   }
   expect(loads).toBe(expectedPrepared.length);
+});
+
+test('noting seats loads the game rules on the server and never on a device', async () => {
+  let loads = 0;
+  const sub = createDeferredGameSessionSub(async () => {
+    loads += 1;
+    return FULL_APP.turnGames;
+  });
+  const note = (await sub.mutations()).find(
+    (mutation) => mutation.name === noteGameSessionSeatsMutation.name
+  );
+  const args = {
+    spaceId: 'space-1',
+    gameSessionId: 'session-1',
+    people: [],
+    underWay: false,
+  };
+  const tx = createInMemorySqlClient();
+  const device = coldPrepareEnv();
+  if (note === undefined || note.execution === 'server')
+    throw new Error('Noting seats must be available on both device and server');
+  await note.run({ tx, env: device }, args);
+  expect(loads).toBe(0);
+  const unavailable = () => {
+    throw new Error('noting seats only reads the space');
+  };
+  const server: MutationEnv = {
+    ...device,
+    serverNow: device.now,
+    rooms: {
+      read: async () => ({}),
+      hasAuthority: unavailable,
+      setAvailability: unavailable,
+      send: unavailable,
+      disconnect: unavailable,
+      sendAndDisconnect: unavailable,
+      eraseIdentity: unavailable,
+    },
+  };
+  await note.run({ tx, env: server }, args);
+  expect(loads).toBe(1);
 });

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { INHOUSE_AUTH_SECRET } from '@platform/sign-in-inhouse-server/inhouse-auth-config';
+import { FEATURE_FLAGS } from '@product/app-config-shared/feature-flags';
 import { SECURITY_CONTACT } from '@product/app-root-shared/app-metadata';
 import { WEB_CLIENT_ORIGIN_BINDING } from '@product/app-root-shared/auth-provider';
 import {
@@ -11,6 +12,7 @@ import {
   DEPLOYMENT_PROTECTION_BINDING,
   readDeploymentProtection,
 } from '@product/app-root-shared/env';
+import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
 import { getApiWorkerSecrets } from '@product/infra-secrets-server/registry';
 import { workerSecretPayload } from '@product/infra-secrets-server/worker-secrets';
 import {
@@ -278,8 +280,7 @@ describe('wrangler.toml', () => {
           '/api',
           '/api/*',
           '/robots.txt',
-          '/ads.txt',
-          '/app-ads.txt',
+          '/artifact-provenance.json',
         ],
       });
       expect(rendered['triggers']).toEqual({ crons: ['* * * * *'] });
@@ -294,6 +295,7 @@ describe('wrangler.toml', () => {
             class_name: 'PubSubHub',
           },
         ],
+        code_update_strategy: { mode: 'deferred', max_delay: 86_400 },
       });
     }
   });
@@ -412,50 +414,32 @@ describe('wrangler.toml', () => {
   });
 });
 
-describe('wrangler.toml AdSense bindings', () => {
-  test('can publish an AdSense publisher before enabling ads', () => {
-    const production = ENV_FILES['prd'];
-    if (production === undefined)
-      throw new Error('Missing production environment');
-    const publisher = 'ca-pub-1234567890123456';
-    const configured = parseEnvFile(
-      {
-        ...production,
-        worker: { ...production.worker, adsense: { publisher_id: publisher } },
-      },
-      'synthetic production.tfvars.json'
-    );
-    const vars = stringVars(renderWranglerConfig(base, configured));
-    expect(vars['ADSENSE_CLIENT_ID']).toBe(publisher);
-    expect(vars['ADS_ENABLED']).toBe('false');
-    expect(vars['ADSENSE_H5_ENABLED']).toBe('false');
+describe('wrangler.toml feature flags', () => {
+  test('switches only features the app knows', () => {
+    for (const env of Object.values(ENV_FILES)) {
+      const vars = stringVars(renderWranglerConfig(base, env));
+      const switched = readFeatureFlagOverrides(vars);
+      expect(JSON.stringify(switched)).toBe(
+        present(vars['FEATURE_FLAG_OVERRIDES'], 'the feature flags')
+      );
+      expect(
+        Object.keys(switched).filter((flag) => !(flag in FEATURE_FLAGS))
+      ).toEqual([]);
+    }
   });
+});
 
-  test('the release can use an injected publisher with a declarative serving switch', () => {
-    const production = ENV_FILES['prd'];
-    if (production === undefined)
-      throw new Error('Missing production environment');
-    const configured = parseEnvFile(
-      {
-        ...production,
-        worker: { ...production.worker, adsense: { enabled: true } },
-      },
-      'synthetic production.tfvars.json'
-    );
-    const publisher = 'ca-pub-1234567890123456';
-    const bindings = Object.fromEntries(
-      getApiWorkerSecrets().map((entry) => [entry.name, 'fixture-value'])
-    );
-    expect(
-      workerSecretPayload(configured, {
-        ...bindings,
-        ADSENSE_CLIENT_ID: publisher,
-      })['ADSENSE_CLIENT_ID']
-    ).toBe(publisher);
-    const vars = stringVars(renderWranglerConfig(base, configured));
-    expect(vars['ADSENSE_CLIENT_ID']).toBeUndefined();
-    expect(vars['ADS_ENABLED']).toBe('true');
-    expect(vars['ADSENSE_H5_ENABLED']).toBe('true');
+describe('wrangler.toml bindings', () => {
+  test('deployments have no ad settings or credentials', () => {
+    const secretNames = getApiWorkerSecrets().map((entry) => entry.name);
+    for (const env of Object.values(ENV_FILES)) {
+      const vars = stringVars(renderWranglerConfig(base, env));
+      expect(
+        [...Object.keys(vars), ...secretNames].filter((name) =>
+          /^(ADS|ADSENSE|ADMOB)_/.test(name)
+        )
+      ).toEqual([]);
+    }
   });
 
   test("binds the environment's Hyperdrive config as HYPERDRIVE", () => {

@@ -1,9 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { PageState } from '@platform/clock-shared/simulated-page';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { createInMemoryBus } from '@platform/pubsub-shared/in-memory';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import type { MutationAuthorize } from '@platform/sync-engine-shared/mutations-types';
 import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
 import { createNotificationGate } from '@platform/test-runtime-shared/notification-policy';
@@ -18,7 +20,7 @@ import type { HarnessAppBuilds } from './app-build';
 import { createHarnessAppBuilds } from './app-build';
 import type { HarnessBillingProviders, StackBillingTarget } from './billing';
 import {
-  harnessMembershipBilling,
+  harnessSubscriptionBilling,
   openHarnessBillingProviders,
 } from './billing';
 import type { HarnessBrowser } from './browser';
@@ -99,6 +101,7 @@ export type Harness = {
   serverIds(): readonly string[];
   serverEnv(id: string): ServerEnv | undefined;
   setAdminAccounts(accountIds: readonly string[]): Promise<void>;
+  setRelease(released: ReleasedAnswers | undefined): void;
   outboxConsumers(): OutboxConsumerRegistry;
   authorizeServerMutation(): MutationAuthorize;
   spawnClient(id: string, env?: ClientEnv): Promise<Client>;
@@ -106,7 +109,8 @@ export type Harness = {
   clientIds(): readonly string[];
   bumpClientEpoch(id?: string): void;
   resetClient(id: string): Promise<void>;
-  setClientForeground(id: string, foreground: boolean): void;
+  turnPage(id: string, next: PageState): void;
+  setClientWindowFocused(id: string, focused: boolean): void;
   readonly appBuilds: HarnessAppBuilds;
   setAccountReadyDelay(id: string, delayMs: number): void;
   setDeviceDataDelay(id: string, delayMs: number): void;
@@ -148,6 +152,7 @@ export type HarnessKernel = {
   readonly unusableDeviceData: Set<string>;
   readonly deviceDataDelays: HarnessDeviceDataDelays;
   readonly serverEgress: HarnessServerEgress;
+  readonly released: { current: ReleasedAnswers | undefined };
   readonly disposed: { value: boolean };
 };
 
@@ -211,7 +216,7 @@ function serverEnvBuilder(deps: {
           from: id,
           onUnanswered: deps.egress.record,
         }),
-        billing: harnessMembershipBilling({
+        billing: harnessSubscriptionBilling({
           billing,
           net,
           from: id,
@@ -440,6 +445,7 @@ async function bootHarnessKernel(
     primaryEnv: await servers.ensureEnv(HARNESS_PRIMARY_SERVER_ID),
     ...createHarnessDeviceState(timers),
     serverEgress,
+    released: { current: undefined },
     disposed,
   };
 }

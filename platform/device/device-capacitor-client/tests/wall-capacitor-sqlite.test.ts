@@ -388,6 +388,7 @@ test('a failed BEGIN releases the lane for the next queued transaction', async (
     },
   });
   await client.connect();
+  statements.length = 0;
   const first = client.transaction(async () => 'unexpected');
   const second = client.transaction(async () => 'recovered');
   await expect(first).rejects.toThrow('database busy');
@@ -413,4 +414,51 @@ test('clients for the same native database serialize transactions', async () => 
   );
   expect(order).toEqual(['start0', 'end0', 'start1', 'end1']);
   await first.disconnect();
+});
+
+test('a disconnected native client reopens on its next read, write and transaction', async () => {
+  const client = createNativeSqliteClient(
+    'reopen-test',
+    createFakeNativePlugin()
+  );
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  await client.run(sql`INSERT INTO moves VALUES (${'before'})`);
+  await client.disconnect();
+
+  const rows = await client.query<{ id: string }>(
+    sql`SELECT id FROM moves ORDER BY rowid ASC`
+  );
+  expect(rows.map((row) => row.id)).toEqual(['before']);
+  await client.run(sql`INSERT INTO moves VALUES (${'after-read'})`);
+  await client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'in-transaction'})`);
+  });
+  await client.transaction(async (tx) => {
+    await tx.run(sql`INSERT INTO moves VALUES (${'foreground'})`);
+  }, 'foreground-local-write');
+  const after = await client.query<{ id: string }>(
+    sql`SELECT id FROM moves ORDER BY rowid ASC`
+  );
+  expect(after.map((row) => row.id)).toEqual([
+    'before',
+    'after-read',
+    'in-transaction',
+    'foreground',
+  ]);
+  await client.disconnect();
+});
+
+test('the factory client reopens after a disconnect without a new connect', async () => {
+  const factory = createResettableSqlFactory(createFakeNativePlugin());
+  const client = factory.createSqlClient('factory-reopen');
+  await client.connect();
+  await client.run(sql`CREATE TABLE moves (id TEXT)`);
+  await client.disconnect();
+  expect(factory.createSqlClient('factory-reopen')).toBe(client);
+  await client.run(sql`INSERT INTO moves VALUES (${'reopened'})`);
+  expect(await client.query<{ id: string }>(sql`SELECT id FROM moves`)).toEqual(
+    [{ id: 'reopened' }]
+  );
+  await client.disconnect();
 });

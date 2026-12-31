@@ -36,6 +36,7 @@ export type RouteRule = {
 
 export const ROUTE_RULES: readonly RouteRule[] = [
   { prefix: '/api/query', group: 'sync' },
+  { prefix: '/api/answers', group: 'sync' },
   { prefix: '/api/mutations', group: 'sync' },
   { prefix: '/api/blobs', group: 'sync' },
   { prefix: '/api/auth', group: 'session' },
@@ -44,10 +45,6 @@ export const ROUTE_RULES: readonly RouteRule[] = [
   { prefix: '/api/pubsub/health', group: 'machine' },
   { prefix: '/api/room', group: 'room' },
   { prefix: '/api/billing', group: 'billing' },
-  { prefix: '/api/rewards/start', group: 'billing' },
-  { prefix: '/api/rewards/web', group: 'billing' },
-  { prefix: '/api/rewards/callback', group: 'machine' },
-  { prefix: '/api/rewards/ready', group: 'machine' },
   { prefix: '/api/tts', group: 'media' },
   { prefix: '/api/observability', group: 'telemetry' },
   { prefix: '/api/observatory-live', group: 'telemetry' },

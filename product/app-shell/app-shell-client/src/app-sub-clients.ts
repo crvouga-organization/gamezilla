@@ -1,4 +1,8 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  type ReleasedAnswers,
+  releasedAnswersOnceLoaded,
+} from '@platform/sync-engine-results-shared/released-answers';
 import { ACCOUNT_PRIVACY_CLIENT } from '@product/account-privacy-client/sub-client';
 import {
   defineSubClient,
@@ -6,10 +10,7 @@ import {
 } from '@product/app-module-client/client';
 import { deferredModule } from '@product/app-root-client/cold-spaces-shell';
 import { yieldMacrotask } from '@product/app-root-client/turn-gap';
-import {
-  evaluateStagedModulesOnWall,
-  preloadStagedModulesOnWall,
-} from '@product/app-root-client/wall-startup';
+import { evaluateStagedModulesOnWall } from '@product/app-root-client/wall-startup';
 import { warmStagedModulesOnWall } from '@product/app-root-client/warm-staged-modules';
 import { warmGamesWith } from '@product/app-shell-shared/game-warmup';
 import { BILLING_CLIENT } from '@product/billing-client/sub-client';
@@ -32,28 +33,23 @@ import {
   DeferredLiveSessionReporter,
   prefetchLiveSessionReporter,
 } from './deferred-live-reporter';
+import { SPACE_GAME_OUTLINES } from './game-outlines';
+import { QuickPlayGames } from './quick-play-games';
+import type { ReleaseSite } from './released-answer-sources';
 import {
   GAME_PLUGIN_STAGE,
   GAME_RULES_STAGE,
   NAVIGATION_STAGE,
-} from './game-chunks';
-import { GAME_OUTLINES } from './game-outlines';
-import { QuickPlayGames } from './quick-play-games';
+  NEW_SPACE_STAGE,
+} from './start-stages';
 
 export function preloadNavigation(): void {
-  preloadStagedModulesOnWall(NAVIGATION_STAGE);
-  void warmStagedModulesOnWall(NAVIGATION_STAGE).then(() =>
-    warmStagedModulesOnWall(GAME_RULES_STAGE)
-  );
+  void warmStagedModulesOnWall(NAVIGATION_STAGE)
+    .then(() => warmStagedModulesOnWall(NEW_SPACE_STAGE))
+    .then(() => warmStagedModulesOnWall(GAME_RULES_STAGE));
 }
 
 const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
-
-function loadBundledPlugins() {
-  return GAME_PLUGINS.load().then((loaded) =>
-    loaded.loadGamePluginsAcrossTurns(yieldMacrotask)
-  );
-}
 
 warmGamesWith(async () => {
   if (GAME_PLUGINS.peek() === undefined)
@@ -73,42 +69,34 @@ export function onAppGamePluginsLoaded(listener: () => void): () => void {
 
 const GAME_REGISTRY = createDeferredGameRegistry(async () => {
   await evaluateStagedModulesOnWall(GAME_PLUGIN_STAGE);
-  const loaded = await loadBundledPlugins();
+  const bundle = await GAME_PLUGINS.load();
+  const loaded = await bundle.loadGamePluginsAcrossTurns(yieldMacrotask);
   for (const listener of [...loadedListeners]) listener();
   return {
     games: loaded.definitions,
     clients: loaded.clients,
+    turnGames: loaded.turnGames,
   };
 });
 
 async function loadTurnGames() {
-  await GAME_REGISTRY.load();
-  const loaded = await loadBundledPlugins();
-  return loaded.turnGames;
+  const { turnGames } = await GAME_REGISTRY.load();
+  return turnGames;
 }
 
-async function loadGames() {
-  await GAME_REGISTRY.load();
-  const loaded = await loadBundledPlugins();
-  return loaded.definitions;
-}
+const PUZZLE_OUTLINES = deferredModule(
+  () => import('@product/game-plugins-shared/puzzle-game-outlines')
+);
 
 const SPACES_CLIENT = createDeferredSpacesClient({
   registry: GAME_REGISTRY,
-  outlines: GAME_OUTLINES,
+  outlines: SPACE_GAME_OUTLINES,
 });
 
 const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
   path: PUZZLE_CATALOGUE_PATH,
   administration: ADMINISTRATION_PATH,
-  loadGames: async () => {
-    await GAME_REGISTRY.load();
-    const loaded = await loadBundledPlugins();
-    return {
-      turnGames: loaded.turnGames,
-      clients: loaded.clients,
-    };
-  },
+  loadGames: GAME_REGISTRY.load,
 });
 
 const SearchWithGames = deferredComponent(() => import('./search-with-games'));
@@ -122,10 +110,9 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
     chrome: QuickPlayGames,
   }),
   SPACES_CLIENT,
-  createPuzzleLinkClient({
-    turnGames: loadTurnGames,
-    games: loadGames,
-  }),
+  createPuzzleLinkClient(() =>
+    PUZZLE_OUTLINES.load().then((loaded) => loaded.PUZZLE_GAME_OUTLINES)
+  ),
   createMultiplayerLinkClient(loadTurnGames),
   FRIENDS_CLIENT,
   NOTIFICATIONS_CLIENT,
@@ -140,3 +127,26 @@ export const APP_SUB_CLIENTS: readonly SubClient[] = [
   }),
   PUZZLE_CATALOGUE_CLIENT,
 ];
+
+const RELEASED_ANSWER_SOURCES = deferredModule(
+  () => import('./released-answer-sources')
+);
+
+const RELEASED_QUERY_NAMES: ReadonlySet<string> = new Set([
+  'chessPuzzleNearest',
+  'chessPuzzlePool',
+  'clientConfig',
+  'puzzleContentEditions',
+  'puzzleContentPackItems',
+  'puzzleContentPlatformPacks',
+  'puzzleContentPublished',
+]);
+
+export function appReleasedAnswers(site: ReleaseSite): ReleasedAnswers {
+  return releasedAnswersOnceLoaded(RELEASED_QUERY_NAMES, async () =>
+    (await RELEASED_ANSWER_SOURCES.load()).releasedAnswerSources(
+      site,
+      RELEASED_QUERY_NAMES
+    )
+  );
+}

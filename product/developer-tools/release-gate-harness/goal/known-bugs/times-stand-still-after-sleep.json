@@ -1,0 +1,4 @@
+{
+  "summary": "A value that changes at a known instant waited for it with one timer. A phone or a laptop stops its timers while it sleeps, so after a night the open app still showed yesterday's \"10m ago\", refused online games although a new day had begun, and noticed the end of a membership hours late. The regression lets the clock run on while the timers stand still and requires the new value as soon as the app is visible again.",
+  "regressionTest": "platform/std/clock-client/tests/timed-value.test.tsx"
+}

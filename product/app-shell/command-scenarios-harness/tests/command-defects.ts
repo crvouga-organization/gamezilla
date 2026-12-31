@@ -1,15 +1,15 @@
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
-import sql from '@platform/sql-shared/sql';
-import type { Parts } from '../src/stage';
-import { PRODUCTION_PARTS } from '../src/stage';
-import type { Scope } from '../src/targets';
-import { everybodyTarget } from '../src/targets';
-import type { Tampering } from './tampered-connection';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { Parts } from '@product/product-server-harness/stage';
+import { PRODUCTION_PARTS } from '@product/product-server-harness/stage';
+import type { Tampering } from '@product/product-server-harness/tampered-connection';
 import {
   WITHOUT_TRANSACTIONS,
   withTampering,
   withUnrolledTransactions,
-} from './tampered-connection';
+} from '@product/product-server-harness/tampered-connection';
+import { everybodyTarget } from '../src/command-target';
+import type { Scope } from '../src/simulation';
 
 type Planted = Pick<KnownDefect, 'name' | 'breaks'> & {
   readonly parts: Parts;
@@ -218,7 +218,7 @@ export const COURSE_DEFECTS: readonly KnownDefect[] = [
     name: 'copying the details of everybody',
     breaks: 'commands.bystanders-keep-their-data',
     parts: withTampering({
-      on: 'interests, play_style FROM profile_details WHERE owner_id = ?',
+      on: 'show_badge, profile_theme, profile_pet FROM profile_details WHERE owner_id = ?',
       instead: <T>() => sql<T>`SELECT city FROM profile_details ORDER BY id`,
     }),
     among: ['updateProfileDetails'],
@@ -227,7 +227,7 @@ export const COURSE_DEFECTS: readonly KnownDefect[] = [
     name: 'leaving the details out of the copy',
     breaks: 'commands.export-holds-what-was-written',
     parts: withTampering({
-      on: 'interests, play_style FROM profile_details WHERE owner_id = ?',
+      on: 'show_badge, profile_theme, profile_pet FROM profile_details WHERE owner_id = ?',
       instead: <T>() =>
         sql<T>`SELECT city FROM profile_details WHERE id = ${NOBODY_IN_PARTICULAR}`,
     }),
@@ -247,5 +247,49 @@ export const COURSE_DEFECTS: readonly KnownDefect[] = [
     otherwise: withTampering(NOTIFICATIONS_OF_OTHERS_ARE_ERASED),
     among: ['updateProfileDetails'],
     leaver: 'cleo',
+  }),
+  planted({
+    name: 'not noticing that something behind a bookmark changed',
+    breaks: 'commands.bookmarks-miss-nothing',
+    parts: withTampering({
+      on: 'SELECT id, n FROM sync_engine_topic_seq WHERE id IN (',
+      instead: <T>(values: readonly unknown[]) => {
+        const ids: readonly string[] = values.map(String);
+        return sql<T>`
+          SELECT id, CASE WHEN id LIKE ${'%#behind-bookmarks'} THEN 0 ELSE n END AS n
+          FROM sync_engine_topic_seq
+          WHERE id IN (${join(ids)}) AND deleted_at IS NULL`;
+      },
+    }),
+    among: ['opensTheApp'],
+    leaver: 'ada',
+  }),
+  planted({
+    name: 'telling a lower number than the one it stored',
+    breaks: 'commands.every-number-is-announced',
+    parts: withTampering({
+      on: 'INSERT INTO sync_engine_topic_seq',
+      then: (values) => {
+        const written: readonly string[] = values.map(String);
+        return sql`
+          UPDATE sync_engine_topic_seq SET n = n + CAST(1 AS BIGINT)
+          WHERE id IN (${join(written)})`;
+      },
+    }),
+    among: ['renameSpace'],
+  }),
+  planted({
+    name: 'saving a change without moving its number',
+    breaks: 'commands.every-change-moves-a-number',
+    parts: withTampering({
+      on: 'INSERT INTO sync_engine_topic_seq',
+      then: (values) => {
+        const written: readonly string[] = values.map(String);
+        return sql`
+          UPDATE sync_engine_topic_seq SET n = n - CAST(1 AS BIGINT)
+          WHERE id IN (${join(written)})`;
+      },
+    }),
+    among: ['renameSpace', 'opensTheApp'],
   }),
 ];

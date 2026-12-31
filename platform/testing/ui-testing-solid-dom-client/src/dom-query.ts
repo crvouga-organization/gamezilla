@@ -21,20 +21,55 @@ function belongsToOtherActor(
   return owner !== container;
 }
 
+function isPortalOf(container: Element | null): (element: Element) => boolean {
+  return (element) =>
+    !container?.contains(element) && !belongsToOtherActor(element, container);
+}
+
+function preferred(
+  scoped: readonly Element[],
+  portals: () => readonly Element[]
+): Element | null {
+  const own = scoped.find(isDomVisible);
+  if (own !== undefined) return own;
+  const others = portals();
+  return others.find(isDomVisible) ?? scoped[0] ?? others[0] ?? null;
+}
+
 export function queryActorTestId(
   document: Document,
   container: Element | null,
   testId: string
 ): Element | null {
   const selector = testIdSelector(testId);
-  const scoped =
-    container === null ? null : queryWithinTestId(container, testId);
-  if (scoped !== null && isDomVisible(scoped)) return scoped;
-  const portals = Array.from(document.querySelectorAll(selector)).filter(
-    (element) =>
-      !container?.contains(element) && !belongsToOtherActor(element, container)
+  return preferred(
+    Array.from(container?.querySelectorAll(selector) ?? []),
+    () =>
+      Array.from(document.querySelectorAll(selector)).filter(
+        isPortalOf(container)
+      )
   );
-  return portals.find(isDomVisible) ?? scoped ?? portals[0] ?? null;
+}
+
+export function actorTestIds(
+  document: Document,
+  container: Element | null
+): (testId: string) => Element | null {
+  const named = new Map<string | null, Element[]>();
+  for (const element of document.querySelectorAll('[data-testid]')) {
+    const testId = element.getAttribute('data-testid');
+    const sameName = named.get(testId);
+    if (sameName === undefined) named.set(testId, [element]);
+    else sameName.push(element);
+  }
+  const isScoped = (element: Element) =>
+    element !== container && container?.contains(element) === true;
+  return (testId) => {
+    const matches = named.get(testId) ?? [];
+    return preferred(matches.filter(isScoped), () =>
+      matches.filter(isPortalOf(container))
+    );
+  };
 }
 
 export function queryWithinTestId(

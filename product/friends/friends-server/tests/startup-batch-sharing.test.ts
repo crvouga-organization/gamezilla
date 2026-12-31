@@ -21,6 +21,7 @@ import {
 import { ownAccountDevices } from '@product/auth-shared/own-account-devices-query';
 import { ownUser } from '@product/auth-shared/own-user-query';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { userProfileViewRunner } from '@product/friends-server/social-profile-runners';
 import { friendRequests } from '@product/friends-shared/friend-requests-query';
 import { friendships } from '@product/friends-shared/friendships-query';
@@ -39,7 +40,12 @@ async function openStartupSchema() {
   await db.connect();
   await reconcileSqliteSchema(
     db,
-    registerTables([...AUTH_TABLES, ...PROFILE_TABLES, ...FRIENDS_TABLES])
+    registerTables([
+      ...AUTH_TABLES,
+      ...BILLING_TABLES,
+      ...PROFILE_TABLES,
+      ...FRIENDS_TABLES,
+    ])
   );
   await db.run(sql`
     CREATE TABLE client_config (
@@ -49,7 +55,14 @@ async function openStartupSchema() {
   `);
   await db.run(sql`
     CREATE TABLE chess_multiplayer_games (
-      id TEXT PRIMARY KEY, outcome TEXT,
+      id TEXT PRIMARY KEY, outcome TEXT, winners TEXT,
+      white_id TEXT, black_id TEXT, red_id TEXT, blue_id TEXT,
+      created_at TEXT, updated_at TEXT, deleted_at TEXT
+    )
+  `);
+  await db.run(sql`
+    CREATE TABLE game_finished_sessions (
+      id TEXT PRIMARY KEY, outcome TEXT, winners TEXT,
       white_id TEXT, black_id TEXT, red_id TEXT, blue_id TEXT,
       created_at TEXT, updated_at TEXT, deleted_at TEXT
     )
@@ -97,22 +110,41 @@ async function seedStartupDb() {
     VALUES ('g-1', 'white', 'alice', 'bob', ${STAMP}, ${STAMP}),
       ('g-2', 'black', 'alice', 'bob', ${STAMP}, ${STAMP})
   `);
+  await db.run(sql`
+    INSERT INTO game_finished_sessions (id, outcome, white_id, black_id, created_at, updated_at)
+    VALUES ('s-1', 'white', 'alice', 'bob', ${STAMP}, ${STAMP})
+  `);
   return db;
 }
 
 const sharedGamesProbe = defineQuery({
+  hydrates: ['chess_multiplayer_games', 'game_finished_sessions'],
   name: 'sharedGamesProbe',
-  async run(ctx) {
-    const games = await requestReadSharing.shareRows(
-      ctx.db,
-      'chess_multiplayer_games',
-      `chess_multiplayer_games:${ctx.env.actorId}`,
-      () =>
-        ctx.db.query(
-          sql`SELECT * FROM chess_multiplayer_games WHERE white_id = ${ctx.env.actorId} ORDER BY id`
-        )
-    );
-    return { chess_multiplayer_games: games };
+  async run({ db, env }) {
+    const [matched, withFriends] = await Promise.all([
+      requestReadSharing.shareRows(
+        db,
+        'chess_multiplayer_games',
+        `chess_multiplayer_games:${env.actorId}`,
+        () =>
+          db.query(
+            sql`SELECT * FROM chess_multiplayer_games WHERE white_id = ${env.actorId} ORDER BY id`
+          )
+      ),
+      requestReadSharing.shareRows(
+        db,
+        'game_finished_sessions',
+        `game_finished_sessions:${env.actorId}`,
+        () =>
+          db.query(
+            sql`SELECT * FROM game_finished_sessions WHERE white_id = ${env.actorId} ORDER BY id`
+          )
+      ),
+    ]);
+    return {
+      chess_multiplayer_games: matched,
+      game_finished_sessions: withFriends,
+    };
   },
 });
 
@@ -238,7 +270,10 @@ test('startup batch coalesces auth, profile, and friends reads and reuses them f
       runners
     );
     expect(JSON.stringify(responses)).toBe(JSON.stringify(alone));
-    expect(statements).toHaveLength(7);
+    expect(responses.at(-1)).toMatchObject({
+      result: { value: { matchesCount: 3, winsCount: 2 } },
+    });
+    expect(statements).toHaveLength(8);
     expect(statements.filter((s) => s.includes('profile_row'))).toHaveLength(0);
     expect(
       statements.filter((s) => s.includes('profile_privacy_settings'))
@@ -247,9 +282,8 @@ test('startup batch coalesces auth, profile, and friends reads and reuses them f
       statements.filter((s) => s.includes('friends_requests'))
     ).toHaveLength(1);
     expect(statements.filter((s) => s.includes('auth_users'))).toHaveLength(1);
-    expect(
-      statements.filter((s) => s.includes('chess_multiplayer_games'))
-    ).toHaveLength(1);
+    for (const table of ['chess_multiplayer_games', 'game_finished_sessions'])
+      expect(statements.filter((s) => s.includes(table))).toHaveLength(1);
   } finally {
     await rawDb.disconnect();
   }

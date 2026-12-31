@@ -3,6 +3,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { createRecordSecretStore } from '@platform/secret-store-shared/record-secret-store';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import type { Sql } from '@platform/sql-shared/sql';
 import type { OpenSqlClient } from '@product/app-module-shared/sync';
 import {
   createRequestDbMiddleware,
@@ -15,6 +16,23 @@ import { Hono } from 'hono';
 
 function unused(): never {
   throw new Error('not used by this test');
+}
+
+function isRowOf<T extends Record<string, unknown>>(
+  value: unknown
+): value is T {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+async function emptyButNumbered<T extends Record<string, unknown>>(
+  query: Sql<T>
+): Promise<T[]> {
+  const rows: readonly unknown[] = query.sql.includes(
+    'INSERT INTO sync_engine_topic_seq'
+  )
+    ? [{ topic: 'system:client_config', n: 1 }]
+    : [];
+  return rows.filter(isRowOf<T>);
 }
 
 async function openedFor(
@@ -124,7 +142,7 @@ function sessionRouteApp(opened: Parameters<OpenSqlClient>[0][]) {
   const client: SqlClient = {
     connect: async () => undefined,
     disconnect: async () => undefined,
-    query: async () => [],
+    query: emptyButNumbered,
     run: async () => ({ changes: 0, lastInsertRowid: 0 }),
     prepare: unused,
     transaction: async (fn) => fn(client),
@@ -207,7 +225,7 @@ function recordingConfigClient(events: string[]): SqlClient {
     query: async (query) => {
       if (query.sql.includes('client_config'))
         events.push('client_config:read');
-      return [];
+      return emptyButNumbered(query);
     },
     run: async (query) => {
       if (query.sql.includes('client_config')) {

@@ -1,5 +1,5 @@
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { expect, fn, screen, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { SyncScreenView } from './sync-screen-view';
 
@@ -20,7 +20,7 @@ const meta = {
     appRouter: true,
     controls: { exclude: ['status', 'refusedCount', 'refusedChanges'] },
   },
-  args: { status: CONNECTED, onRetry: fn() },
+  args: { status: CONNECTED, onRetry: fn(async () => CONNECTED) },
 } satisfies Meta<typeof SyncScreenView>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -108,5 +108,7 @@ export const RetrySync: Story = {
     const target = await canvas.findByRole('button', { name: 'Sync now' });
     await userEvent.click(target);
     await expect(args.onRetry).toHaveBeenCalledOnce();
+    const answer = await screen.findByTestId('toast');
+    await expect(answer).toHaveTextContent('Checked for updates');
   },
 };

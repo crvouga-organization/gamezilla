@@ -8,6 +8,11 @@ import {
 } from '@product/game-matchmaking-shared/time-control';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { tapSpaceBarControl } from '@product/spaces-harness/space-bar-gestures';
+import {
+  isInSpaceOnlyItsDeviceKnows,
+  shownSpaceLink,
+  takeSpaceLink,
+} from '@product/spaces-harness/take-space-link';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   actorUi,
@@ -72,6 +77,7 @@ export const seekGameOpponent = scenarioAction({
 });
 
 const SPACE_ARRIVAL_MS = 10_000;
+const DEVICE_KNOWN_MS = 5_000;
 
 export const givenGameSpace = scenarioAction({
   name: 'givenGameSpace',
@@ -84,6 +90,8 @@ export const givenGameSpace = scenarioAction({
       return;
     }
     await Promise.resolve(startSpace.act(s, actor));
+    const link = await shownSpaceLink(s, actor);
+    if (link !== null) await takeSpaceLink(s, actor, link);
     await pollUntil(
       s,
       async () => ((await multiplayerSpaceId(s, actor)) === null ? null : true),
@@ -297,6 +305,7 @@ async function enterSpaceOf(
 ): Promise<boolean> {
   const spaceId = await multiplayerSpaceId(s, actor);
   if (spaceId === null) {
+    if (await isInSpaceOnlyItsDeviceKnows(s, actor)) return true;
     if (whereverItCan) return false;
     throw new Error(`${actor} has no space to play in`);
   }
@@ -377,7 +386,7 @@ async function seekFromFindingAnOpponent(
     (await openMultiplayerPlace(s, actor, 'home')) !== 'unreachable'
   ) {
     await forgetMultiplayerReply(s, actor);
-    if (await isFindOfflineBlocked(ui)) return;
+    if (await staysOffline(s, actor)) return;
     await ui.get('multiplayer-find').tap();
     await s.session.waitForIdle();
     return;
@@ -398,18 +407,28 @@ async function seekFromFindingAnOpponent(
   await forgetMultiplayerReply(s, actor);
   await ui.get('multiplayer-clock-select').tap();
   await choice.tap();
-  if (await isFindOfflineBlocked(ui)) return;
+  if (await staysOffline(s, actor)) return;
   await ui.get('multiplayer-find').tap();
   await s.session.waitForIdle();
 }
 
-async function isFindOfflineBlocked(
-  ui: Awaited<ReturnType<typeof actorUi>>
+async function staysOffline(
+  s: ProductHarness,
+  actor: string
 ): Promise<boolean> {
-  return (
-    (await ui.get('multiplayer-find').attribute('disabled')) !== null &&
-    (await ui.get('multiplayer-offline').isVisible())
+  const ui = await actorUi(s, actor);
+  const answer = await pollUntil(
+    s,
+    async () => {
+      if ((await ui.get('multiplayer-find').attribute('disabled')) === null)
+        return 'ready';
+      return (await ui.get('multiplayer-offline').isVisible())
+        ? 'offline'
+        : null;
+    },
+    { maxMs: DEVICE_KNOWN_MS, description: 'the search to be offered', actor }
   );
+  return answer === 'offline';
 }
 
 export const findGameOpponent = scenarioAction({

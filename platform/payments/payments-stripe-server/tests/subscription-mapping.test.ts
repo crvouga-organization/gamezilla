@@ -125,13 +125,13 @@ function expected(c: Case): CallbackResult {
   const status = c.event[1] === 'project_ended' ? 'ended' : c.status[1];
   const ended = status === 'ended';
   return {
-    kind: 'membership',
+    kind: 'subscription',
     provider: 'stripe',
     customerId: 'cus_matrix',
     subscriptionId: 'sub_matrix',
     offerPriceKey: c.price[1],
     providerPriceId: 'price_matrix',
-    membership: {
+    subscription: {
       status,
       periodEndMs: ended ? c.endedAt[2] : PERIOD_END_S * 1000,
       endsAtPeriodEnd: !ended && c.cancel,
@@ -279,7 +279,7 @@ describe('Stripe → when a subscription last changed', () => {
       rawBody,
     });
     expect(result).toMatchObject({
-      kind: 'membership',
+      kind: 'subscription',
       changedAtMs: at(0) * 1000,
     });
   });

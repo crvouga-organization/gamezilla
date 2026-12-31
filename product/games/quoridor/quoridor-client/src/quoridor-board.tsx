@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type {
   GameFrameAction,
   GameFrameBoardSession,
@@ -220,7 +221,9 @@ function BoardFooter(props: BoardControls & { precise: boolean }): JSX.Element {
         </>
       }
     >
-      <Match when={reviewing(props.board)}>
+      <Match
+        when={props.board.finalPosition !== undefined || reviewing(props.board)}
+      >
         <QuoridorInteraction task="turn">{null}</QuoridorInteraction>
         <QuoridorInteraction task="access">{null}</QuoridorInteraction>
       </Match>
@@ -382,14 +385,8 @@ function createPlayingState(
   readonly interactive: () => boolean;
 } {
   const { game, interactive, commitAction } = createOptimisticQuoridor(props);
-  const [tool, setTool] = createSignal((): QuoridorTool => {
-    game();
-    return 'move';
-  });
-  const [refusal, setRefusal] = createSignal(() => {
-    game();
-    return '';
-  });
+  const [tool, setTool] = createSteadySignal(game, (): QuoridorTool => 'move');
+  const [refusal, setRefusal] = createSteadySignal(game, () => '');
   const mustPass = createMemo(() => quoridorMustPass(game()));
   const live = (): boolean => interactive() && game().winner === null;
   const toolActions = (): readonly GameFrameAction[] =>
@@ -468,6 +465,7 @@ export function createQuoridorBoard(
         }
         reviewKey={reviewKey()}
         completedReplay={props.completedReplay}
+        finalPosition={props.finalPosition}
         viewer={props.viewer}
         state={state}
       />

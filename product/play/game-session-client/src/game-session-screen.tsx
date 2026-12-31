@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { HintMarks } from '@product/game-companion-client/guidance';
 import type { CompanionFacts } from '@product/game-companion-shared/companion-session';
 import {
@@ -7,8 +8,6 @@ import {
   type PlayMode,
 } from '@product/game-session-shared/game-session-state';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
-import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
-import { UserUsername } from '@product/profile-client/user-username';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useSpaceScreenChrome } from '@product/spaces-client/space-screen-chrome';
@@ -18,14 +17,7 @@ import {
 } from '@product/spaces-client/spaces-nav-context';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  dynamicComponent,
-  merge,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, dynamicComponent, merge, Show, untrack } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -35,7 +27,6 @@ import { useFrameResult } from './game-frame-result';
 import { createFrameConfirm, FrameConfirmDialog } from './game-frame-shell';
 import type {
   FrameConnection,
-  FramePeople,
   FramePhase,
   FramePlaySetup,
 } from './game-frame-view-types';
@@ -45,6 +36,7 @@ import { useOtherGame } from './game-session-other-game';
 import { GameSessionSetupBoard } from './game-session-private-setup';
 import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
+import { LIVE_PEOPLE } from './live-people';
 import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
@@ -77,19 +69,6 @@ export { useLeavePlay } from './use-leave-play';
 const views = {
   'vs-human': PlayFriendScreenView,
   'vs-bot': PlayBotsScreenView,
-};
-
-const PEOPLE: FramePeople = {
-  name: (person, player) => (
-    <UserUsername
-      profileId={person}
-      withAt={false}
-      purpose={player ? 'player' : 'account'}
-    />
-  ),
-  avatar: (person, purpose) => (
-    <UserProfileAvatar profileId={person} purpose={purpose} />
-  ),
 };
 
 type FrameProps = {
@@ -140,7 +119,8 @@ function useStageStatus(
 
 function useShownConnection(model: GameSessionScreenModel) {
   const lost = createLossAfterFirstConnection(
-    () => frameConnection(model) !== 'online'
+    () => frameConnection(model) !== 'online',
+    model.arriving
   );
   return (): FrameConnection => (lost() ? frameConnection(model) : 'online');
 }
@@ -217,7 +197,7 @@ function useFrameNavigation(
 
 function useBoardConfirm(model: GameSessionScreenModel) {
   const confirm = createFrameConfirm();
-  createEffect(
+  createSteadyEffect(
     () =>
       model.current()?.mode === 'vs-bot' &&
       model.aftermath.rematch()?.total === 1,
@@ -226,7 +206,7 @@ function useBoardConfirm(model: GameSessionScreenModel) {
         confirm.close();
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const game = model.current();
       return [game?.id, game?.revision, game?.status] as const;
@@ -393,7 +373,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       boardState={frame.boardState()}
       playfield={frame.shown.playfield()}
       canFlip={frame.shown.canFlip()}
-      people={PEOPLE}
+      people={LIVE_PEOPLE}
       onChoose={frame.draft.choose}
       onReady={model.ready}
       onStartTable={model.startTable()}

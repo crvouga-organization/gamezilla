@@ -1,13 +1,17 @@
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import { spaceOpenSessionEntityId } from './participation-ids';
+import { spaceOpenSessionEntityId } from '@product/space-membership-shared/participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
 export const markSpaceJoinAnnouncedMutation = defineMutation({
   name: 'markSpaceJoinAnnounced',
+  concerns: 'owner',
   startedByApp: true,
   sealsAtWrite: true,
   args: spaceIdArgs,
+  prefetchTopics: (_args, auth) => [
+    { table: 'spaces_open_sessions', row: { device_id: auth.deviceId } },
+  ],
   async run({ tx, env }, { spaceId }) {
     await finishWriteWave(
       tx,

@@ -4,12 +4,12 @@ import {
   openBilling,
   providerEvent,
   releasePaymentConfirmations,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
   billingButtonVisible,
   billingNotice,
-  billingTier,
+  subscriptionEntitlement,
 } from '@product/billing-harness/billing-reads';
 import { letTimePass } from '@product/test-world-harness/actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
@@ -42,24 +42,24 @@ Given(
 );
 
 Given(
-  "{actor}'s paid access has stopped after {int} days past the period end without reaching the payment provider",
+  "{actor}'s subscription entitlement has stopped after {int} days past the period end without reaching the payment provider",
   async (w, actor: Actor, days: number) => {
     await w.s.apply(signInWithGoogle, actor);
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
     await runOutUnreached(w, actor);
     await w.s.apply(letTimePass, days * DAY_MS);
     await w.s.apply(openBilling, actor);
     await w.s.apply(focusActor, actor);
-    await w.s.until((harness) => billingTier(harness, actor), {
+    await w.s.until((harness) => subscriptionEntitlement(harness, actor), {
       ...SHOWN_WAIT,
-      pred: (shown) => shown === 'free',
+      pred: (shown) => shown === 'none',
     });
   }
 );
 
 Then(
-  '{actor} is told their membership could not be confirmed yet',
+  '{actor} is told their subscription could not be confirmed yet',
   async (w, actor: Actor) => {
     await w.s.apply(openBilling, actor);
     await w.s.until((harness) => billingNotice(harness, actor), {

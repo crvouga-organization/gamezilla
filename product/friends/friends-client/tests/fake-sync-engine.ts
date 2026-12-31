@@ -3,6 +3,7 @@ import type {
   SyncEngine,
   WatchSubscription,
 } from '@platform/sync-engine-client/sync-engine-port';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 
 function unusedMember(): never {
   throw new Error('sync engine member is not used by this test');
@@ -43,7 +44,6 @@ function fakeSyncEngine(overrides: Partial<SyncEngine>): SyncEngine {
     unheardRefusals: unusedMember,
     pendingMutationCount: unusedMember,
     wakeUploads: () => undefined,
-    notifyLocalMutation: () => undefined,
     ensurePush: () => undefined,
     openOperation: unusedMember,
     blobs: { put: unusedMember },
@@ -58,4 +58,38 @@ export function fakeRowEngine(
   overrides: Partial<SyncEngine>
 ): SyncEngine {
   return Object.assign(fakeSyncEngine(overrides), { watch });
+}
+
+export function lateRowEngine(rows: readonly Row[]) {
+  let hydrated = false;
+  let asked = false;
+  const listeners = new Set<() => void>();
+  const engine = fakeRowEngine(
+    (query) => {
+      const disabled = query.sql.includes('WHERE false');
+      if (!disabled) asked = true;
+      return {
+        getSnapshot: () => (disabled || !hydrated ? [] : rows),
+        getHydrated: () => disabled || hydrated,
+        subscribe: (listener) => {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+      };
+    },
+    {
+      status: {
+        getSnapshot: () => ({ ...INITIAL_SYNC_STATUS, hasEverSynced: true }),
+        subscribe: () => () => undefined,
+      },
+    }
+  );
+  return {
+    engine,
+    asked: () => asked,
+    answer: () => {
+      hydrated = true;
+      for (const listener of listeners) listener();
+    },
+  };
 }

@@ -85,6 +85,8 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
+        "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
         "matched-command.answer-says-what-happened",
@@ -197,6 +199,8 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
+        "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
         "matched-command.answer-says-what-happened",
@@ -295,6 +299,8 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
+        "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
         "matched-command.answer-says-what-happened",
@@ -322,6 +328,30 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "match-room.keeps-nothing-of-a-game-that-is-over": {
+      "contract": "Once the result of a matched game is saved, its room keeps nothing: what the app stores does not grow with the games that were played in the past.",
+      "domain": "resources",
+      "guarantee": "resource",
+      "scope": "the room of every matched game that is over",
+      "timing": "settled",
+      "severity": "medium",
+      "evidence": "the game, its ending and how many entries its room still keeps",
+      "basis": "product/app-shell/specs/cost-efficiency.openslo.yaml",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
     "match-room.never-fails-by-itself": {
       "contract": "The room of a matched game deals with everything it is sent, old news and scheduled work included: it decides, refuses or ignores, and never fails by itself.",
       "domain": "multiplayer",
@@ -347,7 +377,7 @@
       "trust": "proven"
     },
     "matched-command.answer-says-what-happened": {
-      "contract": "A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives.",
+      "contract": "A person is told what happened: a confirmed command took effect or changed nothing because it was repeated, a refused one did not, and the refusal names a reason that was true between the command and its answer. The same command is answered alike however often it arrives. Only a move that arrives again after its game is over may find the room of the game emptied, and is then told that the game is unavailable.",
       "domain": "multiplayer",
       "guarantee": "transaction",
       "scope": "every answered command, from any device",
@@ -829,11 +859,41 @@
       "replays": "4a27ccff004da26d",
       "minimumSteps": 3
     },
+    "a-late-resignation-was-told-to-abort": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "975068d1d8225429",
+      "minimumSteps": 10
+    },
+    "a-late-yes-to-a-draw-found-no-offer": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "1c71fb0937130b6b",
+      "minimumSteps": 9
+    },
+    "a-move-after-the-game-was-called-off-was-confirmed": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b8c0f7db414660fc",
+      "minimumSteps": 8
+    },
     "a-move-after-the-time-was-up-was-confirmed": {
       "target": "matches/pairs",
       "invariant": "matched-command.answer-says-what-happened",
       "replays": "2d14ff0b347a1757",
       "minimumSteps": 2
+    },
+    "a-move-arrived-again-after-its-finished-game-left-the-room": {
+      "target": "matches/pairs",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "134c44190eda765a",
+      "minimumSteps": 5
+    },
+    "a-move-in-a-group-game-arrived-again-after-the-game-left-the-room": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "c1881ffeb6ee54d0",
+      "minimumSteps": 3
     },
     "a-rematch-offer-was-credited-to-a-delivery": {
       "target": "matches/pairs",
@@ -895,11 +955,23 @@
       "replays": "e839e497cfa8f157",
       "minimumSteps": 3
     },
+    "late-news-refilled-the-room-of-a-finished-game": {
+      "target": "matches/pairs",
+      "invariant": "match-room.keeps-nothing-of-a-game-that-is-over",
+      "replays": "c45b49c05e6526c9",
+      "minimumSteps": 10
+    },
     "late-news-took-back-a-vote-for-a-draw": {
       "target": "matches/groups",
       "invariant": "matched-game.old-news-changes-nothing",
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
+    },
+    "late-opening-does-not-reopen-room": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b57d854a990aa607",
+      "minimumSteps": 19
     },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",

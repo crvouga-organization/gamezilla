@@ -1,4 +1,4 @@
 {
   "summary": "The journey model took a device for being in a space as soon as it had the link open and its person was in the space with another device. A second device that waited at the door while the host was away was then asked to leave a space it had never entered.",
-  "regressionTest": "product/journeys/journey-scenarios-harness/tests/targets.test.ts"
+  "regressionTest": "product/journeys/journey-scenarios-harness/tests/space-door.test.ts"
 }

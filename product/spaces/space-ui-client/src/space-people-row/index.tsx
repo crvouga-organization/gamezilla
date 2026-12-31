@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Avatar, avatarInitials } from '@platform/ui-client/avatar';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import {
   CheckIcon,
   CrownIcon,
@@ -13,11 +14,11 @@ import {
   SlidersHorizontalIcon,
 } from '@platform/ui-client/icons';
 import { useUiCue } from '@platform/ui-client/theme-context';
+import { DinosaurFace } from '@platform/ui-semantic-client/semantic-portrait';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { GameSeatSwatch } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Match, Show, Switch } from 'solid-js';
 import type {
   SpaceGameSeat,
@@ -137,6 +138,11 @@ function CellAvatar(props: {
       tintKey={props.person.kind === 'person' ? props.person.id : undefined}
       uri={props.person.uri}
       svg={props.person.svg}
+      artwork={
+        props.person.dinosaur ? (
+          <DinosaurFace look={props.person.dinosaur} />
+        ) : undefined
+      }
       seatColor={props.phase === 'inGame' ? props.seat?.color : undefined}
       accentRing={props.phase !== 'inGame' && props.person.host === true}
     />

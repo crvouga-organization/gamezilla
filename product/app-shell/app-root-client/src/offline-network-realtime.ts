@@ -5,6 +5,11 @@ import type {
   ClientTransport,
   ClientTransportHandlers,
 } from '@platform/room-shared/transport';
+import {
+  type ServerDemand,
+  serverAlwaysNeeded,
+  whenServerNeeded,
+} from '@platform/sync-engine-snapshots-client/server-demand';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
 
@@ -63,11 +68,7 @@ function connectPubSub(
   return live;
 }
 
-export function createOfflinePubSub(
-  offline: OfflineNetworkController,
-  open: () => PubSub | null,
-  initial?: PubSub
-): PubSub {
+function openState(initial: PubSub | undefined): OfflinePubSubState {
   const state: OfflinePubSubState = {
     subscriptions: new Set<Subscription>(),
     statusListeners: new Set<(status: PubSubStatus) => void>(),
@@ -79,6 +80,15 @@ export function createOfflinePubSub(
     state.detachStatus = initial.onStatus((status) =>
       notifyStatusListeners(state, status)
     );
+  return state;
+}
+
+export function createOfflinePubSub(
+  offline: OfflineNetworkController,
+  open: () => PubSub | null,
+  initial?: PubSub
+): PubSub {
+  const state = openState(initial);
   const stopOffline = offline.subscribe((isOffline) => {
     if (isOffline) disconnectPubSub(state);
     else connectPubSub(state, offline, open);
@@ -108,6 +118,7 @@ export function createOfflinePubSub(
         ? 'down'
         : (state.inner?.status() ?? 'down'),
     connection: () => state.inner?.connection?.() ?? null,
+    look: async (how) => (await state.inner?.look?.(how)) ?? false,
     onStatus(listener) {
       if (state.closed) return () => undefined;
       state.statusListeners.add(listener);
@@ -143,8 +154,10 @@ function relayHandlers(
 type OfflineRoomState = {
   readonly frames: Set<(raw: unknown) => void>;
   readonly relay: ClientTransportHandlers;
+  readonly demand: ServerDemand;
   inner: ClientTransport | null;
   wanted: boolean;
+  waiting: boolean;
   destroyed: boolean;
 };
 
@@ -176,6 +189,12 @@ function attachRoom(
   return live;
 }
 
+async function untilRoomNeedsServer(state: OfflineRoomState): Promise<void> {
+  state.waiting = true;
+  await whenServerNeeded(state.demand);
+  state.waiting = false;
+}
+
 async function connectRoom(
   state: OfflineRoomState,
   offline: OfflineNetworkController,
@@ -184,19 +203,27 @@ async function connectRoom(
   if (state.destroyed) return;
   state.wanted = true;
   if (offline.isOffline()) throw offlineNetworkError();
+  if (!state.demand.isNeeded()) {
+    if (state.waiting) return;
+    await untilRoomNeedsServer(state);
+    if (state.destroyed || offline.isOffline()) return;
+  }
   await Promise.resolve((state.inner ?? attachRoom(state, open)).connect());
 }
 
 export function createOfflineRoomTransport(
   offline: OfflineNetworkController,
-  open: () => ClientTransport
+  open: () => ClientTransport,
+  demand: ServerDemand = serverAlwaysNeeded()
 ): ClientTransport {
   const handlers = new Set<ClientTransportHandlers>();
   const state: OfflineRoomState = {
     frames: new Set<(raw: unknown) => void>(),
     relay: relayHandlers(handlers),
+    demand,
     inner: null,
     wanted: false,
+    waiting: false,
     destroyed: false,
   };
   const stopOffline = offline.subscribe((isOffline) => {
@@ -229,9 +256,9 @@ export function createOfflineRoomTransport(
       state.destroyed = true;
       state.wanted = false;
       stopOffline();
-      disconnectRoom(state);
       state.frames.clear();
       handlers.clear();
+      disconnectRoom(state);
     },
     probeLiveness() {
       if (!offline.isOffline()) state.inner?.probeLiveness?.();

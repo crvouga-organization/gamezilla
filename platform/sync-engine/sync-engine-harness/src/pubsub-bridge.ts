@@ -1,3 +1,4 @@
+import type { Timers } from '@platform/clock-shared/types';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { EndpointId } from '@platform/test-runtime-shared/network-state';
@@ -7,8 +8,9 @@ import type { EdgeFaultController } from './edge-faults';
 import type { SyncNetwork } from './network';
 import type { OfflineBuffers } from './pubsub-bridge-resend';
 import { createOfflineBuffers } from './pubsub-bridge-resend';
-import type { PubSubPeer } from './pubsub-peer';
-import { createPeerPubSub } from './pubsub-peer';
+import type { LookWire, Positions, PubSubPeer, SeenWire } from './pubsub-peer';
+import { createPeerPubSub, createPlacedPeer } from './pubsub-peer';
+import { isWireRecord } from './wire-record';
 
 type PubWire = {
   readonly kind: 'pubsub';
@@ -33,8 +35,18 @@ function isPubWire(value: unknown): value is PubWire {
   );
 }
 
+function isLookWire(value: unknown): value is LookWire {
+  return isWireRecord(value) && value['kind'] === 'pubsub-look';
+}
+
+type ReadPositions = (topics: readonly Topic[]) => Promise<Positions>;
+
 export type HarnessPubSubBroker = {
-  readonly createPubSub: (clientEndpointId: EndpointId) => PubSub;
+  readonly createPubSub: (
+    clientEndpointId: EndpointId,
+    timers?: Timers
+  ) => PubSub;
+  readonly placeFrom: (read: ReadPositions) => void;
   readonly subscribedTopics: (clientEndpointId: EndpointId) => readonly Topic[];
   readonly dispose: () => void;
 };
@@ -118,17 +130,18 @@ function createBrokerPeer(args: {
   readonly clientEndpointId: EndpointId;
   readonly peers: Map<EndpointId, PubSubPeer>;
   readonly buffers: OfflineBuffers;
+  readonly timers: Timers | undefined;
 }): PubSub {
-  const { clientEndpointId, buffers } = args;
-  return createPeerPubSub({
+  const { clientEndpointId, buffers, timers } = args;
+  const peer = {
     network: args.network,
     brokerId: args.brokerId,
     clientEndpointId,
     peers: args.peers,
-    onClose: (topics) => {
+    onClose: (topics: readonly Topic[]) => {
       buffers.onPeerClose(clientEndpointId, topics);
     },
-    onSubscribe: (topic) => {
+    onSubscribe: (topic: Topic) => {
       buffers.flushOnSubscribe(clientEndpointId, topic, (t, data) => {
         deliverTo({
           network: args.network,
@@ -139,7 +152,23 @@ function createBrokerPeer(args: {
         });
       });
     },
-  });
+  };
+  return timers === undefined
+    ? createPeerPubSub(peer)
+    : createPlacedPeer(peer, timers);
+}
+
+async function answerLook(
+  { network, brokerId }: CreateHarnessPubSubBrokerArgs,
+  read: ReadPositions,
+  { look, source, topics }: LookWire
+): Promise<void> {
+  const positions = await read(topics).catch(() => ({}));
+  network.send(brokerId, source, {
+    kind: 'pubsub-seen',
+    look,
+    positions,
+  } satisfies SeenWire);
 }
 
 export function createHarnessPubSubBroker(
@@ -147,8 +176,10 @@ export function createHarnessPubSubBroker(
 ): HarnessPubSubBroker {
   const peers = new Map<EndpointId, PubSubPeer>();
   const buffers = createOfflineBuffers(args.liveResendOnReconnect === true);
+  let read: ReadPositions = async () => ({});
 
   args.network.register(args.brokerId, (payload) => {
+    if (isLookWire(payload)) void answerLook(args, read, payload);
     if (!isPubWire(payload)) return;
     fanoutPublish({
       peers,
@@ -162,13 +193,17 @@ export function createHarnessPubSubBroker(
   });
 
   return {
-    createPubSub: (clientEndpointId) =>
+    placeFrom: (next) => {
+      read = next;
+    },
+    createPubSub: (clientEndpointId, timers) =>
       createBrokerPeer({
         network: args.network,
         brokerId: args.brokerId,
         clientEndpointId,
         peers,
         buffers,
+        timers,
       }),
     subscribedTopics: (clientEndpointId) => {
       const peer = peers.get(clientEndpointId);

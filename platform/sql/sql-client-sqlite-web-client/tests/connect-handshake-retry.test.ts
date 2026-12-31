@@ -64,6 +64,7 @@ function unusedOwnerRuntime(): OwnerRuntime {
     handleRequest: async () => fail(),
     onChanged: fail,
     resetDatabase: async () => fail(),
+    settled: () => Promise.resolve(),
     hasActiveTx: fail,
   };
 }

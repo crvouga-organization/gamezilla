@@ -16,6 +16,7 @@ import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
+import { usePromoteSoloSpace } from './local-solo-spaces';
 import { openSpaceDetail } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
@@ -28,12 +29,6 @@ import { useStartSpace } from './use-start-space';
 const RecommendedSpacesSection = deferredComponent(
   () => import('./recommended-spaces-section'),
   'RecommendedSpacesSection',
-  { fallback: () => <Loading scope="page" /> }
-);
-
-const StoppedSpacesSection = deferredComponent(
-  () => import('./stopped-spaces-section'),
-  'StoppedSpacesSection',
   { fallback: () => <Loading scope="page" /> }
 );
 
@@ -65,6 +60,7 @@ function spaceShareUrl(origin: string | undefined, spaceId: string): string {
 
 function useSpacesCardActions() {
   const env = useOptionalClientEnv();
+  const promote = usePromoteSoloSpace();
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
   const [renamingSpaceId, setRenamingSpaceId] = createSignal<string | null>(
@@ -79,6 +75,7 @@ function useSpacesCardActions() {
       setRenamingSpaceId(spaceId);
     },
     onCopyLink: async (spaceId) => {
+      void promote(spaceId, 'copy-link').catch(() => undefined);
       await env?.clipboard.writeText(spaceShareUrl(env.origin(), spaceId));
     },
   };
@@ -88,12 +85,6 @@ function useSpacesCardActions() {
     lastRenamingSpaceId,
     clearRenaming: () => setRenamingSpaceId(null),
   };
-}
-
-function StoppedTabContent(props: {
-  readonly openSpace: (spaceId: string) => void;
-}): JSX.Element {
-  return <StoppedSpacesSection onOpenSpace={props.openSpace} />;
 }
 
 function DiscoverTabContent(props: {
@@ -156,12 +147,6 @@ export function SpacesScreen(): JSX.Element {
           ) : undefined
         }
         showDiscover
-        showStopped
-        stopped={
-          filter() === 'stopped' ? (
-            <StoppedTabContent openSpace={openSpace} />
-          ) : undefined
-        }
         notice={<LobbyNotice />}
         recommended={
           filter() === 'discover' ? (

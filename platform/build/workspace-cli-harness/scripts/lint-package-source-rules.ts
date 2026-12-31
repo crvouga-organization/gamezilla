@@ -15,6 +15,7 @@ import {
   isSolidScope,
   type PackageManifest,
 } from './lint-package-shapes';
+import { liveMarkViolations } from './live-marks';
 import { notificationIndependenceViolations } from './notification-independence';
 import { tsconfigViolations } from './p10-config-policy';
 import {
@@ -27,6 +28,7 @@ import { registeredRegressionTest } from './registered-regression-test';
 import { isSourceModule, sourceCommentViolations } from './source-comments';
 import { sqlPerfViolations } from './sql-perf-lint';
 import { sqlVerifyViolations } from './sql-verify';
+import { steadyStateViolations } from './steady-state';
 import {
   isStylesheetOrConfig,
   stylesheetConfigViolations,
@@ -77,8 +79,15 @@ export function designVocabularyOk(
   const ui = sources.some((source) => /\.(tsx|css)$/.test(source.path));
   return clean(
     pkg,
-    'UI speaks the design vocabulary — screens compose @platform/ui-client components, and every type role, surface, step and color is a token (platform/build/workspace-cli-harness/scripts/design-vocabulary.ts)',
-    profile === null || !ui ? [] : designVocabularyViolations(sources, profile)
+    'UI speaks the design vocabulary — screens compose @platform/ui-client components, every type role, surface, step and color is a token, and nothing waits for a mark only test builds write (platform/build/workspace-cli-harness/scripts/design-vocabulary.ts, live-marks.ts)',
+    [
+      ...(profile === null || !ui
+        ? []
+        : designVocabularyViolations(sources, profile)),
+      ...liveMarkViolations(
+        sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
+      ),
+    ]
   );
 }
 
@@ -86,13 +95,21 @@ export function unsettledQueriesOk(
   pkg: string,
   sources: readonly { path: string; text: string }[]
 ): boolean {
-  return clean(
+  const files = sources.map((s) => ({
+    path: `${pkg}/${s.path}`,
+    text: s.text,
+  }));
+  const isDrawnFromAnswers = clean(
     pkg,
     'a screen must never draw before the local database has answered (platform/build/workspace-cli-harness/scripts/unsettled-queries.ts)',
-    unsettledQueryViolations(
-      sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
-    )
+    unsettledQueryViolations(files)
   );
+  const isKeptThroughNews = clean(
+    pkg,
+    'what a person did stays when news about something else comes in (platform/build/workspace-cli-harness/scripts/steady-state.ts)',
+    steadyStateViolations(files)
+  );
+  return isDrawnFromAnswers && isKeptThroughNews;
 }
 
 function readWholeFile(path: string): string | undefined {
@@ -125,7 +142,7 @@ export function intlFormattersOk(
 ): boolean {
   return clean(
     pkg,
-    'Intl formatters are built once and reused — never inside a function (platform/build/workspace-cli-harness/scripts/intl-formatters.ts)',
+    'Intl formatters are built at first use and reused (platform/build/workspace-cli-harness/scripts/intl-formatters.ts)',
     intlFormatterViolations(
       sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
     )

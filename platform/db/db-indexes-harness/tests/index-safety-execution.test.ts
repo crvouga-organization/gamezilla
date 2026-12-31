@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
-  INDEX_SAFETY,
   INDEX_SAFETY_TARGET,
+  indexSafety,
   resumeSafetyReconcile,
   runSafetyPlan,
   runSafetyReconcile,
@@ -32,6 +32,8 @@ import { replayRegressionCase } from '@platform/regression-testing-harness/regre
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { indexLifecycle } from './steps/indexing.steps';
+
+const INDEX_SAFETY = indexSafety('storage/index-safety');
 
 const directory = new URL('../../specs/', import.meta.url);
 const examples = new Map<string, () => Promise<void>>();

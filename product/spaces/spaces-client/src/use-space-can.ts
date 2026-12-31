@@ -9,13 +9,14 @@ import { type Accessor, createMemo } from 'solid-js';
 
 import { useSpacePresence } from './public-use-space-presence';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
+import { useSpaceInControl } from './space-room-context';
 
 type Viewer = {
   readonly known: boolean;
   readonly role: 'host' | 'guest' | null;
 };
 
-function useSpaceViewer(spaceId: string | Accessor<string>) {
+export function useSpacePermissionScope(spaceId: string | Accessor<string>) {
   const presence = useSpacePresence(spaceId);
   const admissions = useSpaceAdmissionsInFlight();
   const state = createMemo<{
@@ -35,7 +36,12 @@ function useSpaceViewer(spaceId: string | Accessor<string>) {
     }
     return { id, viewer: { known: false, role: null } };
   });
-  return { presence, viewer: () => state().viewer };
+  const inControl = useSpaceInControl(spaceId);
+  const scope = createMemo(() => ({
+    spacePresence: state().viewer.role,
+    spaceInControl: inControl(),
+  }));
+  return { presence, scope, roleKnown: () => state().viewer.known };
 }
 
 type SpaceGrant =
@@ -43,13 +49,11 @@ type SpaceGrant =
   | typeof PERMISSION.gameSessionConfigure;
 
 export function useSpaceAccess(spaceId: string | Accessor<string>) {
-  const { presence, viewer } = useSpaceViewer(spaceId);
-  const { policy, subject } = usePermissionInputs(() => ({
-    spacePresence: viewer().role,
-  }));
+  const { presence, scope, roleKnown } = useSpacePermissionScope(spaceId);
+  const { policy, subject } = usePermissionInputs(scope);
   return {
     presence,
-    roleKnown: () => viewer().known,
+    roleKnown,
     can: (key: SpaceGrant) =>
       createMemo(() => decide(policy(), subject(), key).allowed),
   };
@@ -59,6 +63,5 @@ export function useSpaceCan(
   spaceId: string | Accessor<string>,
   permission: AppPermission
 ): Accessor<boolean> {
-  const { viewer } = useSpaceViewer(spaceId);
-  return useCan(permission, () => ({ spacePresence: viewer().role }));
+  return useCan(permission, useSpacePermissionScope(spaceId).scope);
 }

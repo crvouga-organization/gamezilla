@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import type { Plugin } from 'vite';
 
 function isTagBoundary(char: string | undefined): boolean {
@@ -89,7 +90,13 @@ export function mobileDocumentHtml(html: string, api: string): string {
     "worker-src 'self' blob:",
     "frame-src 'self'",
     "media-src 'self' blob: data:",
-    "connect-src 'self' " + api + ' ' + api.replace(/^https:/, 'wss:'),
+    [
+      'connect-src',
+      "'self'",
+      api,
+      api.replace(/^https:/, 'wss:'),
+      webOrigin(),
+    ].join(' '),
   ].join('; ');
   return html.replace(
     '<head>',

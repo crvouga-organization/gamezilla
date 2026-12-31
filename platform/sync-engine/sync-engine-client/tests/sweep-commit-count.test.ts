@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql, { raw } from '@platform/sql-shared/sql';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { runMergeProgram } from '@platform/sync-engine-client/run-merge-program';
 import {
@@ -13,11 +13,13 @@ import {
   type PendingEntry,
 } from '@platform/sync-engine-client/subscription-pending';
 import { applySweepResponses } from '@platform/sync-engine-client/subscription-runtime-sweep';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createSqlWatch } from '@platform/sync-engine-snapshots-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { programDb } from './merge-program.fixture';
 
 const counters = defineTable({
@@ -175,6 +177,58 @@ test.each(['program', 'local'] as const)(
   }
 );
 
+test.each(['program', 'local'] as const)(
+  'each snapshot watch reads once for a committed batch of 16 %s answers',
+  async (mode) => {
+    const { store, counts, ctx, settled } = await openSweep(mode);
+    const active = entries(16);
+    const bus = ctx.getMergeDeps().bus;
+    const { timers } = createHarnessClock();
+    const reads: Promise<unknown>[] = [];
+    const db: Pick<SqlClient, 'query'> = {
+      query: (statement) => {
+        const result = store.query(statement);
+        reads.push(result);
+        return result;
+      },
+    };
+    const watches = active.map(({ scope }) =>
+      createSqlWatch({
+        db,
+        bus,
+        timers,
+        initialSnapshot: [],
+        query: sql<{ scope_hash: string }>`
+          SELECT scope_hash FROM sync_engine_query_snapshots
+          WHERE scope_hash = ${scope} AND deleted_at IS NULL
+        `,
+      })
+    );
+    const notifications: number[] = [];
+    const stop = bus.subscribe(() => notifications.push(settled.length));
+    try {
+      await applySweepResponses({
+        ctx,
+        active,
+        gens: generations(active),
+        responses: active.map((_, index) => answer(index)),
+      });
+      await Promise.all(reads);
+      expect(counts.commits).toBe(1);
+      expect(notifications).toEqual(active.map((_, index) => index));
+      expect(watches.map((watch) => watch.getSnapshot())).toEqual(
+        active.map(({ scope }) => [{ scope_hash: scope }])
+      );
+      expect(reads).toHaveLength(active.length);
+      expect(watches.every((watch) => watch.isCurrent())).toBe(true);
+    } finally {
+      stop();
+      for (const watch of watches) watch.close();
+      await store.disconnect();
+    }
+  }
+);
+
 test('one batch never writes more than 64 rows', async () => {
   const { store, counts, ctx } = await openSweep('program');
   try {
@@ -220,17 +274,17 @@ test('an answer replaced while its batch is written is not saved, and the others
 });
 
 test.each(['program', 'local'] as const)(
-  'an answer the database refuses leaves the answers before it saved through the %s path',
+  'an answer the database refuses leaves every other answer saved through the %s path',
   async (mode) => {
     const { store, ctx, settled } = await openSweep(mode);
     try {
       await store.run(
-        raw('CREATE UNIQUE INDEX one_label ON commit_counters (label)')
+        raw('CREATE UNIQUE INDEX one_label ON commit_counters (lower(label))')
       );
       await store.run(sql`
-        INSERT INTO commit_counters (id, label) VALUES (${'held'}, ${'label-1'})
+        INSERT INTO commit_counters (id, label) VALUES (${'held'}, ${'LABEL-1'})
       `);
-      const active = entries(3);
+      const active = entries(20);
       await expect(
         applySweepResponses({
           ctx,
@@ -239,8 +293,11 @@ test.each(['program', 'local'] as const)(
           responses: active.map((_, index) => answer(index, 1)),
         })
       ).rejects.toThrow('UNIQUE');
-      expect(settled).toEqual(['scope-0']);
-      expect(await savedScopes(store)).toEqual(['scope-0']);
+      const others = active
+        .map((entry) => entry.scope)
+        .filter((scope) => scope !== 'scope-1');
+      expect(settled).toEqual(others);
+      expect(await savedScopes(store)).toEqual(others);
     } finally {
       await store.disconnect();
     }

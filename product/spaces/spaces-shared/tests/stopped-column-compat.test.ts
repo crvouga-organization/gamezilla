@@ -5,13 +5,13 @@ import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { closeStoppedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
-import { SPACE_MUTATIONS } from '@product/spaces-shared/mutations';
-import { stopSpace } from '@product/spaces-shared/space-mutation-helpers';
 import {
   isSpaceStopped,
   spaceStoppedAt,
-} from '@product/spaces-shared/space-participation-policy';
+} from '@product/space-membership-shared/space-participation-policy';
+import { closeStoppedOpenSessionsMutation } from '@product/spaces-shared/close-stopped-open-sessions-mutation';
+import { SPACE_MUTATIONS } from '@product/spaces-shared/mutations';
+import { stopSpace } from '@product/spaces-shared/space-mutation-helpers';
 import {
   SPACES_TABLES,
   spacesOpenSessions,

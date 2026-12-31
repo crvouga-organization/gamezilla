@@ -1,0 +1,4 @@
+{
+  "summary": "When the connection was lost before the whole app had been downloaded, any part that was still missing (a dialog someone opened, or a part working in the background) replaced the whole app with the crash screen, in the middle of a game.",
+  "regressionTest": "platform/std/async-client/tests/deferred-component.test.tsx"
+}

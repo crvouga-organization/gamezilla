@@ -33,3 +33,35 @@ test('an empty arena status preserves its announcement without painting a pill',
   expect(words()).toHaveTextContent('Sending choice…');
   expect(words().closest('[data-spoken-only="true"]')).toBeNull();
 });
+
+// regression: seat-changes-not-read-out
+test('a listener is told who sits where as soon as it changes, also under the same words', () => {
+  const [lineup, setLineup] = createSignal(
+    'White: Avery. Black: Invited person: Jordan.'
+  );
+  renderWithI18n(() => (
+    <TaskContext scope="content">
+      <FrameStatusView
+        status={{
+          lineup: lineup(),
+          description: 'Waiting for participants and readiness.',
+          plainTurn: true,
+          actor: 'none',
+          ready: false,
+          sending: false,
+          minutes: 0,
+          increment: 0,
+        }}
+      />
+    </TaskContext>
+  ));
+  const words = () => screen.getByTestId('game-session-status').textContent;
+  expect(words()).toBe(
+    'White: Avery. Black: Invited person: Jordan. Waiting for participants and readiness.'
+  );
+  setLineup('White: Avery. Black: Jordan.');
+  flush();
+  expect(words()).toBe(
+    'White: Avery. Black: Jordan. Waiting for participants and readiness.'
+  );
+});

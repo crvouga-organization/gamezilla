@@ -485,3 +485,36 @@ test('history mounts a phone window and searches every loaded game', () => {
   fireEvent.click(screen.getByTestId('game-history-record'));
   expect(opened).toEqual([['499', 2]]);
 });
+
+test('the search box is in place before the games are and leaves only when there are none', () => {
+  const clock = createHarnessClock();
+  const controls = createHistoryControls();
+  const [loading, setLoading] = createSignal(true);
+  const [records, setRecords] = createSignal<GameHistoryRow[]>([]);
+  renderWithI18n(() => (
+    <ClockProvider clock={clock.clock} timers={clock.timers}>
+      <TaskContext scope="workspace" viewport={{ width: 390, height: 760 }}>
+        <GameHistoryScreenView
+          controls={controls}
+          loading={loading()}
+          records={records()}
+          statistics={{ wins: 0, losses: 0, draws: 0 }}
+          onSelect={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const box = screen.getByLabelText('Search game history');
+  const tips = screen.getByTestId('history-search-tips');
+  setRecords(historyRows(false, false));
+  setLoading(false);
+  flush();
+  expect(screen.getAllByTestId('game-history-record')).toHaveLength(6);
+  expect(screen.getByLabelText('Search game history')).toBe(box);
+  expect(screen.getByTestId('history-search-tips')).toBe(tips);
+
+  setRecords([]);
+  flush();
+  expect(screen.getByTestId('game-history-empty')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Search game history')).toBeNull();
+});

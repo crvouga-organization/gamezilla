@@ -1,7 +1,11 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { type Accessor, createEffect, createSignal, Show } from 'solid-js';
+import { type Accessor, createSignal, Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { ChevronDownIcon, ChevronUpIcon } from '../icons';
 import {
   cancelFrameBatch,
@@ -51,7 +55,7 @@ function createWordsCut(args: {
 }): Accessor<boolean> {
   const [cut, setCut] = createSignal(false);
   let scheduleRead: (() => void) | undefined;
-  createEffect(
+  createSteadyEffect(
     () => ({ words: args.words(), room: args.room() }),
     ({ words, room }) => {
       if (words === undefined || room === null) {
@@ -87,7 +91,7 @@ function createWordsCut(args: {
       };
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => args.text(),
     () => {
       scheduleRead?.();
@@ -239,6 +243,7 @@ function SpeechBubbleTail(): JSX.Element {
         'box relative z-1 size-4 -me-2 rotate-45 rounded-sm bg-surface-elevated border-b border-l border-border',
         styles['tail'],
       ]}
+      data-speech-tail
       aria-hidden="true"
     />
   );
@@ -259,10 +264,10 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
     text: () => props.caption ?? props.text,
     room: () => (fixed() ? lines() * BUBBLE_LINE_HEIGHT : null),
   });
-  const [opened, setOpened] = createSignal(() => {
-    void props.text;
-    return false;
-  });
+  const [opened, setOpened] = createSteadySignal(
+    () => props.text,
+    () => false
+  );
   const header = createScreenSlot(() => props.header);
   const roomStyle = () => ({
     [fixed() ? 'height' : 'min-height']:
@@ -282,6 +287,7 @@ export function SpeechBubble(props: SpeechBubbleProps): JSX.Element {
           'box flex-1 min-w-0 rounded-card border border-border bg-surface-elevated px-3 py-2',
           styles['card'],
         ]}
+        data-speech-card
       >
         <Show when={props.header !== undefined}>
           <SpeechBubbleHeader content={header.content()} />

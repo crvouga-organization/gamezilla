@@ -350,7 +350,7 @@ export class GoogleSubscriptionBilling implements SubscriptionBilling {
         this.config.offer,
         lineItem.productId
       ),
-      membership: {
+      subscription: {
         status: mapped.status,
         periodEndMs: lineItem.expiryMs,
         endsAtPeriodEnd: mapped.endsAtPeriodEnd,
@@ -388,7 +388,7 @@ export class GoogleSubscriptionBilling implements SubscriptionBilling {
     customerId: string
   ): Promise<SubscriptionChange | null> {
     const change = await this.readSubscription(customerId);
-    if (change === null || change.membership.status === 'ended') return null;
+    if (change === null || change.subscription.status === 'ended') return null;
     return change;
   }
 
@@ -409,7 +409,7 @@ export class GoogleSubscriptionBilling implements SubscriptionBilling {
     return change === null
       ? { kind: 'ignored' }
       : {
-          kind: 'membership',
+          kind: 'subscription',
           ...change,
           ...changedAt([
             Number(decoded.notification['eventTimeMillis'] ?? NaN),

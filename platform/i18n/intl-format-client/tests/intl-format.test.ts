@@ -4,6 +4,7 @@ import {
   dateTimeFormat,
   numberFormat,
   pluralRules,
+  segmenter,
 } from '@platform/intl-format-client/intl-format';
 
 test('one formatter serves every call with the same locale and options', () => {
@@ -29,6 +30,9 @@ test('a different locale or option builds a different formatter', () => {
 test('each kind of formatter is cached on its own', () => {
   expect(pluralRules('en', { type: 'ordinal' }).select(2)).toBe('two');
   expect(collator('en', { numeric: true }).compare('2', '10')).toBe(-1);
+  const letters = segmenter('en', { granularity: 'grapheme' });
+  expect([...letters.segment('é🎲')]).toHaveLength(2);
+  expect(segmenter('en', { granularity: 'grapheme' })).toBe(letters);
 });
 
 test('the cache is bounded: the least recently used formatter is rebuilt', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { MembershipRow } from '@product/billing-shared/membership-row';
+import type { SubscriptionRow } from '@product/billing-shared/subscription-row';
 import {
   type BillingNotice,
   type BillingPrimaryAction,
@@ -8,22 +8,24 @@ import {
   buildBillingView,
   CHECKOUT_CONFIRMING_MS,
   formatMinorUnits,
-  type MembershipState,
+  type SubscriptionState,
 } from '../src/billing-view-model';
 
 const NOW = 1_770_000_000_000;
 const GRACE = 7 * 86_400_000;
 
-const VALID_STATES: ReadonlySet<MembershipState> = new Set<MembershipState>([
-  'loading',
-  'none',
-  'incomplete',
-  'trialing',
-  'active',
-  'canceling',
-  'delinquent',
-  'ended',
-]);
+const VALID_STATES: ReadonlySet<SubscriptionState> = new Set<SubscriptionState>(
+  [
+    'loading',
+    'none',
+    'incomplete',
+    'trialing',
+    'active',
+    'canceling',
+    'delinquent',
+    'ended',
+  ]
+);
 
 const VALID_PRIMARIES: ReadonlySet<BillingPrimaryAction> =
   new Set<BillingPrimaryAction>(['subscribe', 'unlock', 'none']);
@@ -89,7 +91,7 @@ function makeRow(
   status: string,
   cancel: boolean,
   index: number
-): MembershipRow {
+): SubscriptionRow {
   return {
     provider: 'stripe',
     status,
@@ -105,7 +107,9 @@ function makeRow(
 
 function assertDomainTypes(view: BillingView): void {
   expect(VALID_STATES.has(view.state)).toBe(true);
-  expect(view.tier === 'free' || view.tier === 'paid').toBe(true);
+  expect(view.entitlement === 'none' || view.entitlement === 'active').toBe(
+    true
+  );
   expect(VALID_PRIMARIES.has(view.primary)).toBe(true);
   if (view.notice !== null) {
     expect(VALID_NOTICES.has(view.notice)).toBe(true);
@@ -158,7 +162,7 @@ function assertActionInvariants(
     expect(view.manage).toBe(false);
   }
   expect(view.unlockLabel !== null).toBe(view.primary === 'unlock');
-  if (view.tier === 'paid' && view.state !== 'ended') {
+  if (view.entitlement === 'active' && view.state !== 'ended') {
     expect(view.primary).toBe('none');
   }
 }

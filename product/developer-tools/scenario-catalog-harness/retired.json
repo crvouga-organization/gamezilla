@@ -45,6 +45,11 @@
     "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stored-resignation-was-answered-with-game-over.json is marked superseded by a-stored-draw-agreement-was-answered-with-game-over. Resignation idempotency is still checked by product/play/game-matchmaking-shared/tests/match-lifecycle.test.ts, and both a-stored-draw-agreement-was-answered-with-game-over and product/play/game-matchmaking-shared/tests/live-ended-command-replay.test.ts fail without the fix."
   },
   {
+    "retired": "regression a-stopped-round-left-the-last-follow-up-undelivered",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-round-kept-house-where-only-follow-ups-had-run (issue 3575) has the same fingerprint (bbb02987f61ddfd5) and the same broken contract (commands.overlapping-saves-act-in-turn). It begins with the complete history of the older case and adds a second history that still failed.",
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/a-stopped-round-left-the-last-follow-up-undelivered.json is marked superseded by a-round-kept-house-where-only-follow-ups-had-run. The new case fails at its second step when the lease of the stopped round is not freed (freeDrainRoundHeldByStoppedRound in product/app-shell/command-scenarios-harness/src/undisturbed.ts), the defect that the older case was recorded for, and at its last step when only the reference runs a background round."
+  },
+  {
     "retired": "target commands/everybody performs commandAllSyntheticUsers",
     "reason": "The synthetic population was removed. commands/everybody no longer has a commandAllSyntheticUsers operation to exercise.",
     "evidence": "fc8a9a7eae deleted commandAllSyntheticUsers from population-operations.ts in synthetic-population-shared-ts and its entry in product/app-shell/command-scenarios-harness/catalog.json."
@@ -148,5 +153,145 @@
     "retired": "regression a-late-resignation-took-back-a-rematch-offer",
     "reason": "The corpus keeps one active case per fingerprint, and the case a-rematch-offer-was-credited-to-a-delivery (issue 3503) has the same fingerprint (d3e5190ee27a13c7) and the same broken contract (matched-rematch.needs-everybody-and-passes-the-sides-on). Since room decisions are prepared before the save, the older case no longer reaches a late decision: it passes even without the two guards for a finished game in prepare-game-command.ts, while the new case fails without the guard in resolveDecidedRoom.",
     "evidence": "product/game-catalog/match-scenarios-harness/regressions/a-late-resignation-took-back-a-rematch-offer.json is marked superseded by a-rematch-offer-was-credited-to-a-delivery. A decision that is saved after the game has ended is checked by 'a prepared offer that is saved after the game has ended leaves the result and the rematch offer standing' in product/play/game-matchmaking-shared/tests/offer-publishes-after-room-decline.test.ts, which fails without that guard."
+  },
+  {
+    "retired": "regression ending-a-transaction-twice-lost-the-next-one",
+    "reason": "The corpus keeps one active case per fingerprint, and the case a-rollback-waited-for-an-ended-worker (issue 3513) has the same fingerprint (c82e7b95238935ae) and the same broken contract (browser-database.every-request-is-answered) on browser-database/leader-election. The retired case had stopped noticing its own defect: with it put back (a transaction that is being committed can be ended again) the case passes.",
+    "evidence": "platform/sql/browser-database-scenarios-harness/regressions/ending-a-transaction-twice-lost-the-next-one.json is marked superseded by a-rollback-waited-for-an-ended-worker. 'a transaction that is being saved cannot be ended again, and the next one stays open' in platform/sql/sql-client-sqlite-web-shared/tests/owner-handlers.test.ts fails with that defect."
+  },
+  {
+    "retired": "regression answered-upload-leaves-app-offline",
+    "reason": "The corpus keeps one active case per fingerprint, and the case accept-request-on-a-slow-phone-after-stopping-a-space (issue 4055) has the same fingerprint (ffb478f8c30e732f) and the same broken contract (app.offered-actions-finish): accepting a friend request did not finish in time.",
+    "evidence": "product/journeys/journey-scenarios-harness/regressions/answered-upload-leaves-app-offline.json is marked superseded by accept-request-on-a-slow-phone-after-stopping-a-space. 'a server that answers a waiting change accepts online-only actions at once' in platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts still checks it and fails when an answered upload only resets the count of unanswered requests."
+  },
+  {
+    "retired": "regression decline-request-waits-for-modal-close replays 60b883cf2225927b for at least 81 steps",
+    "reason": "The case became one step shorter. Its sixth step had Bob block Carol, and later steps need Bob and Carol to become friends. Since a blocked person is shown by name again and not by a piece of an id, blocking back works at that point, and the steps after it are no longer offered. The other 80 steps are the recorded ones, in their order.",
+    "evidence": "product/journeys/journey-scenarios-harness/regressions/decline-request-waits-for-modal-close.json replays 80 steps and still breaks app.offered-actions-finish when declineFriendRequest in product/friends/friends-harness/src/friends-actions.ts does not wait until the button has gone."
+  },
+  {
+    "retired": "target commands/everybody performs refreshMembership",
+    "reason": "The command now refreshes the subscription under its new name. The actor and operation are unchanged.",
+    "evidence": "product/app-shell/command-scenarios-harness/catalog.json lists refreshSubscription for commands/everybody."
+  },
+  {
+    "retired": "target commands/rights performs refreshMembership",
+    "reason": "The command now refreshes the subscription under its new name. The actor and operation are unchanged.",
+    "evidence": "product/app-shell/command-scenarios-harness/catalog.json lists refreshSubscription for commands/rights."
+  },
+  {
+    "retired": "target services/membership",
+    "reason": "The service target is named for subscriptions. Its refresh and billing interval commands have new names. The simulation and fault coverage are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json lists services/subscription with refreshSubscription and switchBillingInterval. The three regression histories replay on that target."
+  },
+  {
+    "retired": "invariant membership.accepted-notice-is-applied",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.accepted-notice-is-applied on services/subscription."
+  },
+  {
+    "retired": "invariant membership.access-follows-payment",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.access-follows-payment on services/subscription."
+  },
+  {
+    "retired": "invariant membership.credit-is-the-providers-credit",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.credit-is-the-providers-credit on services/subscription."
+  },
+  {
+    "retired": "invariant membership.everyone-can-subscribe-again",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.everyone-can-subscribe-again on services/subscription."
+  },
+  {
+    "retired": "invariant membership.known-paid-time-is-kept",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.known-paid-time-is-kept on services/subscription."
+  },
+  {
+    "retired": "invariant membership.newest-provider-state-wins",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.newest-provider-state-wins on services/subscription."
+  },
+  {
+    "retired": "invariant membership.nobody-pays-twice",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.nobody-pays-twice on services/subscription."
+  },
+  {
+    "retired": "invariant membership.one-checkout-at-a-time",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.one-checkout-at-a-time on services/subscription."
+  },
+  {
+    "retired": "invariant membership.only-paid-time-gives-access",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.only-paid-time-gives-access on services/subscription."
+  },
+  {
+    "retired": "invariant membership.opening-billing-brings-the-newest-state",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.opening-billing-brings-the-newest-state on services/subscription."
+  },
+  {
+    "retired": "invariant membership.payments-are-kept-as-paid",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.payments-are-kept-as-paid on services/subscription."
+  },
+  {
+    "retired": "invariant membership.refund-ends-access-at-once",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.refund-ends-access-at-once on services/subscription."
+  },
+  {
+    "retired": "invariant membership.repeated-notice-changes-nothing",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.repeated-notice-changes-nothing on services/subscription."
+  },
+  {
+    "retired": "invariant membership.shown-agrees-with-granted",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.shown-agrees-with-granted on services/subscription."
+  },
+  {
+    "retired": "invariant membership.stays-with-its-person",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.stays-with-its-person on services/subscription."
+  },
+  {
+    "retired": "invariant membership.unreachable-provider-is-told",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.unreachable-provider-is-told on services/subscription."
+  },
+  {
+    "retired": "regression a-retried-notice-prolonged-paid-access",
+    "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/regressions/a-retried-notice-prolonged-entitlement.json now replays 0faa04b694c023f6 for at least 8 steps."
+  },
+  {
+    "retired": "regression refund-after-a-failed-renewal-kept-paid-access",
+    "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/regressions/refund-after-a-failed-renewal-kept-entitlement.json now replays 10088e1655858ed1 for at least 7 steps."
+  },
+  {
+    "retired": "regression subscribing-again-while-paying-opened-a-second-checkout replays 25ae3c5450944042 for at least 2 steps",
+    "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/regressions/subscribing-again-while-paying-opened-a-second-checkout.json now replays 6b1683ae766d4f53 for at least 2 steps."
+  },
+  {
+    "retired": "target commands/everybody performs setSpaceTheme",
+    "reason": "Space themes have been removed. A dinosaur is a personal profile choice and no longer changes a shared space.",
+    "evidence": "product/spaces/spaces-shared/src/mutations.ts registers the remaining space commands. product/profile/profile-harness/tests/profile-appearance.test.ts checks private and shared dinosaur choices."
+  },
+  {
+    "retired": "target commands/rights performs setSpaceTheme",
+    "reason": "Removing space themes also removed the permission to apply them. Supporter customization now belongs to the owner of the dinosaur.",
+    "evidence": "product/profile/profile-harness/tests/profile-appearance.test.ts checks that one account cannot change another account’s dinosaur and that a pet grant cannot enable the badge."
+  },
+  {
+    "retired": "regression overlapping-export-keeps-notification-order",
+    "reason": "The corpus keeps one active case per fingerprint, and the case overlapping-export-keeps-game-order (issue 3851, regression:returned) has the same fingerprint (250db22e635a2f37) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, with a longer history: the export overlaps an account deletion that rewrites a shared matched game.",
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/overlapping-export-keeps-notification-order.json is marked superseded by overlapping-export-keeps-game-order. Every table of a personal-data snapshot, notifications included, is now ordered by product/profile/account-privacy-server/src/snapshot-order.ts and checked by product/profile/account-privacy-server/tests/snapshot-order.test.ts. The notifications order itself is still checked by product/notifications/notifications-server/tests/account-privacy-snapshot.test.ts."
   }
 ]

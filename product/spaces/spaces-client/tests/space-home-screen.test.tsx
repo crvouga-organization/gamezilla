@@ -1,6 +1,6 @@
 import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
+import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { VisitSession } from '@product/space-ui-client/testing';
@@ -58,13 +58,6 @@ function chrome(input: {
     runsRoom: input.role === 'host',
     hostName: 'avery',
     presentCount: input.people.length,
-    presentPeople: input.people.map((person) => ({
-      id: person.id,
-      name: person.name,
-      you: person.you,
-      host: person.host,
-      active: person.status !== 'away',
-    })),
     get people() {
       input.onPeopleRead?.();
       return input.people;
@@ -108,13 +101,17 @@ function mount(input: {
   onSettings?: () => void;
   onPeople?: () => void;
   onActivity?: () => void;
-  frame?: FramePort;
+  painted?: ReturnType<typeof paintedFrame>;
   time?: ReturnType<typeof createHarnessClock>;
 }): HTMLElement {
   const time = input.time ?? createHarnessClock();
   const preloadMenu = input.preloadMenu;
   const { container } = renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers} frame={input.frame}>
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      frame={input.painted?.port}
+    >
       <TaskContext viewport={{ width: input.width ?? 390, height: 844 }}>
         <VisitSession access={input.following?.() ? 'following' : 'active'}>
           <SpaceScreenChromeValueProvider value={chrome(input)}>
@@ -143,6 +140,11 @@ function mount(input: {
       </TaskContext>
     </ClockProvider>
   ));
+  if (input.painted) {
+    input.painted.paint();
+    time.clock.advance(0);
+    flush();
+  }
   return container;
 }
 
@@ -406,7 +408,7 @@ test('a tapped game shows it is opening before its screen is built', () => {
     role: 'host',
     people: [you(AVERY)],
     onSelectGame,
-    frame: painted.port,
+    painted,
     time,
   });
   const tile = screen.getByTestId(Handles.gameMenu('example-cards'));
@@ -442,7 +444,7 @@ test('a tapped shortcut shows it is opening before its screen is built', () => {
     role: 'host',
     people: [you(AVERY)],
     onSelectAction,
-    frame: painted.port,
+    painted,
     time,
   });
   const shortcut = screen
@@ -481,7 +483,7 @@ test.each(['game', 'shortcut'])(
       onSelectAction: select,
       preloadMenu: prepare,
       following,
-      frame: painted.port,
+      painted,
       time,
     });
     const tile = screen.getByTestId(Handles.gameMenu('example-cards'));
@@ -523,7 +525,7 @@ test('losing connectivity between a shortcut press and the next paint keeps the 
     people: [you(AVERY), ...GUESTS],
     onSelectAction: select,
     offline,
-    frame: painted.port,
+    painted,
     time,
   });
   const friends = screen.getByRole('button', { name: /Hearts With friends/ });

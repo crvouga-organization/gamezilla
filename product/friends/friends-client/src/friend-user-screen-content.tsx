@@ -27,7 +27,7 @@ export type FriendUserPresence =
 /** The whole screen while there is no person to show, and why. */
 export function FriendUserPlaceholder(props: {
   readonly presence: Exclude<FriendUserPresence, 'shown'>;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 }): JSX.Element {
   const { t } = useLingui();
   const router = useRouter();
@@ -84,7 +84,6 @@ export function FriendUserIdentityActions(props: {
   status: FriendshipStatus;
   delivery?: FriendRequestDelivery;
   mutations: FriendActionMutations;
-  addFailureCode: string | null;
   onChanged: () => void;
 }): JSX.Element {
   return (
@@ -93,7 +92,6 @@ export function FriendUserIdentityActions(props: {
         status={props.status}
         delivery={props.delivery}
         mutations={props.mutations}
-        addFailureCode={() => props.addFailureCode}
         onChanged={props.onChanged}
         username={storedText(props.profile.username)}
       />

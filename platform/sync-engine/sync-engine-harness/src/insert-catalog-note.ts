@@ -18,11 +18,10 @@ export async function insertCatalogNote(
     INSERT INTO notes (id, folder_id, title, body, owner_id)
     VALUES (${args.id}, NULL, ${title}, ${args.body}, ${ownerId})
   `);
-  if (args.notify === true) {
-    await server.notifyFanout({
-      topics: [NOTES_ALL_TOPIC],
-      tables: ['notes'],
-      label: 'insertCatalogNote',
-    });
-  }
+  await server.notifyFanout({
+    topics: [NOTES_ALL_TOPIC],
+    tables: ['notes'],
+    label: 'insertCatalogNote',
+    isLost: args.notify !== true,
+  });
 }

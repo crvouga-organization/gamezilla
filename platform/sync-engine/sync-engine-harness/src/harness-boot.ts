@@ -1,4 +1,5 @@
 import type { PubSub } from '@platform/pubsub-shared/interface';
+import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SyncBootDeps } from './boot-deps';
 import type { BootRuntime } from './boot-parts';
@@ -13,6 +14,7 @@ import { HARNESS_SERVER_NODE_ID } from './clock-skew';
 import { createDurableCrashPointController } from './durable-crash-points';
 import type { EdgeFaultController } from './edge-faults';
 import { createBoundaryFaultController } from './edge-faults';
+import { serverChannel } from './harness-domain-pack';
 import { bindHarnessHttpLoadBalancer } from './http-bridge';
 import { abandonKilledClient, fireCrashIfArmed } from './lifecycle';
 import type { SyncNetwork } from './network';
@@ -69,7 +71,7 @@ function openBootServerCluster(deps: ServerBootDeps): Promise<ServerNodes> {
   return openHarnessServerCluster({
     now: () => runtime.nowFor(HARNESS_SERVER_NODE_ID),
     createId: deps.nextId,
-    pubsub: deps.serverPub,
+    pubsub: serverChannel(domain, deps.serverPub),
     resolveAuth: (clientId) => resolveAuthForDevice(authByDevice, clientId),
     rowImageFanout: deps.clientOpts.rowImageFanout !== false,
     localSchema: domain.localSchema,
@@ -105,6 +107,22 @@ function bindKernelHttp(
       );
     },
   });
+}
+
+function connectKernel(
+  kernel: BootedHarnessKernel,
+  { runtime, boundaryFaults }: Pick<HarnessInfra, 'runtime' | 'boundaryFaults'>
+): void {
+  kernel.broker.placeFrom((topics) =>
+    readTopicPositions(kernel.server.db, topics)
+  );
+  kernel.durableCrashPoints.onKill((id) => abandonKilledClient(kernel, id));
+  kernel.unbindHttp = bindKernelHttp(
+    kernel,
+    runtime,
+    boundaryFaults,
+    kernel.serverNodes
+  );
 }
 
 export async function bootHarnessServer(args: {
@@ -159,14 +177,6 @@ export async function bootHarnessServer(args: {
     unbindHttp: () => undefined,
     nextId,
   };
-
-  kernel.durableCrashPoints.onKill((id) => abandonKilledClient(kernel, id));
-  kernel.unbindHttp = bindKernelHttp(
-    kernel,
-    runtime,
-    boundaryFaults,
-    serverNodes
-  );
-
+  connectKernel(kernel, args.infra);
   return kernel;
 }

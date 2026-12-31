@@ -27,11 +27,13 @@ import type {
   MergeFullInput,
 } from './merge-upsert';
 import {
-  assertCompleteNewRowImages,
+  assertUsableRowImages,
   bindTxToDb,
   filterRowImageTables,
-  prefetchTableColumns,
+  pendingForegroundWrites,
+  prefetchTableShapes,
   startMergeTables,
+  type TableShapes,
 } from './merge-upsert';
 import { clearOptimisticPeerRows } from './optimistic-peer-rows';
 import {
@@ -86,10 +88,9 @@ async function rebasePending(
   activeSpan()?.setAttribute(ATTR.APP_SYNC_BATCH_SIZE, pending.length);
   if (pending.length === 0) return false;
   for (const row of pending) {
-    assert.ok(row.id.length > 0, 'sync_engine_mutations id must be non-empty');
     assert.ok(
-      row.name.length > 0,
-      'sync_engine_mutations name must be non-empty'
+      row.id.length > 0 && row.name.length > 0,
+      'sync_engine_mutations id and name must be non-empty'
     );
   }
   await replayPendingMutations({ tx, deps, pending, changed, replay });
@@ -209,6 +210,8 @@ async function mergeChunkedLocal(
       changed
     );
     if (applied === 'stale') return 'stale';
+    const writes = pendingForegroundWrites(deps.db);
+    if (writes !== undefined) await writes;
   }
   const finished = await applyLocalMerge(
     deps,
@@ -246,31 +249,29 @@ async function writeRowImagesWave(args: {
   readonly tx: SqlClient;
   readonly deps: MergeApplierDeps;
   readonly filtered: Readonly<Record<string, readonly QueryRow[]>>;
-  readonly tableCols: ReadonlyMap<string, readonly string[]>;
+  readonly shapes: TableShapes;
   readonly hasPending: boolean;
   readonly push: RowPush | undefined;
   readonly target: Awaited<ReturnType<typeof readPushTarget>> | undefined;
   readonly changed: Set<string>;
 }): Promise<void> {
-  const { tx, deps, filtered, tableCols, hasPending, push, target, changed } =
+  const { tx, deps, filtered, shapes, hasPending, push, target, changed } =
     args;
   const nowIso = deps.env.now().toISOString();
-  const baseWrites: Promise<unknown>[] = [
-    ...startMergeTables({
-      tx,
-      env: deps.env,
-      tables: filtered,
-      changed,
-      skipInvalidIds: true,
-      tableCols,
-    }),
+  const baseWrites = startMergeTables({
+    tx,
+    env: deps.env,
+    tables: filtered,
+    changed,
+    skipInvalidIds: true,
+    shapes,
+  });
+  const lastWrites = (): readonly Promise<unknown>[] => [
     clearOptimisticPeerRows(tx, filtered, nowIso),
+    ...startOutdateAnswersBefore(tx, push, target, nowIso),
   ];
   if (!hasPending) {
-    const wave = Promise.all([
-      ...baseWrites,
-      ...startOutdateAnswersBefore(tx, push, target, nowIso),
-    ]);
+    const wave = Promise.all([...baseWrites, ...lastWrites()]);
     schedulePipelinedCommit(tx);
     await wave;
     await observeSync('rebase', () => rebasePending(tx, deps, changed));
@@ -278,7 +279,7 @@ async function writeRowImagesWave(args: {
   }
   await Promise.all(baseWrites);
   await observeSync('rebase', () => rebasePending(tx, deps, changed));
-  const tail = Promise.all(startOutdateAnswersBefore(tx, push, target, nowIso));
+  const tail = Promise.all(lastWrites());
   schedulePipelinedCommit(tx);
   await tail;
 }
@@ -290,11 +291,9 @@ async function validateRowImages(
   const checks: Promise<unknown>[] = [];
   for (const [table, rows] of nonEmptyEntries) {
     checks.push(
-      observeSync(
-        'validate',
-        () => assertCompleteNewRowImages(tx, table, rows),
-        { [ATTR.APP_SYNC_BATCH_SIZE]: rows.length }
-      )
+      observeSync('validate', () => assertUsableRowImages(tx, table, rows), {
+        [ATTR.APP_SYNC_BATCH_SIZE]: rows.length,
+      })
     );
   }
   await Promise.all(checks);
@@ -321,11 +320,11 @@ export async function applyRowImages(
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
-      const [target, tableCols, pending] = await Promise.all([
+      const [target, shapes, pending] = await Promise.all([
         push === undefined
           ? Promise.resolve(undefined)
           : readPushTarget(tx, push),
-        prefetchTableColumns(
+        prefetchTableShapes(
           tx,
           nonEmptyEntries.map(([table]) => table)
         ),
@@ -338,7 +337,7 @@ export async function applyRowImages(
         tx,
         deps,
         filtered,
-        tableCols,
+        shapes,
         hasPending: pending.length > 0,
         push,
         target,
@@ -416,7 +415,8 @@ export async function denyScope(
         ),
         tx.run(sql`
           UPDATE sync_engine_scope_meta
-          SET deleted_at = ${nowIso}, updated_at = ${nowIso}
+          SET deleted_at = ${nowIso}, updated_at = ${nowIso},
+              last_positions = NULL, last_bookmark = NULL
           WHERE scope_hash = ${args.scopeHash} AND deleted_at IS NULL
         `),
       ]);

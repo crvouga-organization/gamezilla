@@ -7,6 +7,7 @@ import type {
   CatalogAction,
   CatalogProperty,
 } from '@platform/test-runtime-shared/effect';
+import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
 import type { SubClient } from '@product/app-module-client/client';
 import { composeSubs } from '@product/app-module-shared/compose';
@@ -14,6 +15,8 @@ import type { SubManifest } from '@product/app-module-shared/manifest';
 import type { SubServer } from '@product/app-module-shared/server';
 import type { EnvTime } from '@product/app-module-shared/sync';
 import { AUTH_SUB } from '@product/auth-shared/sub';
+import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
+import { accessRulePreviewRunner } from '@product/permissions-server/access-rule-preview';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
 import { withHome } from './bare-home-client';
 import type {
@@ -38,6 +41,7 @@ export type HarnessSlice = {
     env: EnvTime,
     gateway: HarnessRoomGateway
   ) => HarnessRoomNode;
+  readonly pushOn?: HarnessComposition['pushOn'];
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
   readonly billingOffer?: SubscriptionOffer;
@@ -84,6 +88,11 @@ const CLIENT_CONFIG_HARNESS_SLICE: HarnessSlice = {
 const PERMISSIONS_HARNESS_SLICE: HarnessSlice = {
   name: 'permissions',
   sub: PERMISSIONS_SUB,
+  client: PERMISSIONS_CLIENT,
+  server: () => ({
+    name: 'permissions',
+    queryRunners: [accessRulePreviewRunner],
+  }),
 };
 
 export const PLATFORM_HARNESS_SLICES: readonly HarnessSlice[] = [
@@ -108,10 +117,7 @@ function only<T>(
   return found[0];
 }
 
-export function composeHarnessSlices(
-  name: string,
-  slices: readonly HarnessSlice[]
-): HarnessComposition {
+function inOrder(slices: readonly HarnessSlice[]): readonly HarnessSlice[] {
   const byName = new Map<SliceName, HarnessSlice>(
     PLATFORM_HARNESS_SLICES.map((slice) => [slice.name, slice])
   );
@@ -123,13 +129,21 @@ export function composeHarnessSlices(
     listed.add(slice.name);
     byName.set(slice.name, slice);
   }
-  const ordered = SLICE_ORDER.flatMap((key) => {
+  return SLICE_ORDER.flatMap((key) => {
     if (key === 'games')
       return [...byName.values()].filter((slice) => isGameSlice(slice.name));
     const slice = byName.get(key);
     return slice === undefined ? [] : [slice];
   });
+}
+
+export function composeHarnessSlices(
+  name: string,
+  slices: readonly HarnessSlice[]
+): HarnessComposition {
+  const ordered = inOrder(slices);
   const roomNode = only(ordered, (s) => s.roomNode, 'a room node');
+  const pushOn = only(ordered, (s) => s.pushOn, 'browsers that take pushes');
   const billingOffer = only(ordered, (s) => s.billingOffer, 'a billing offer');
   const emailLinks = only(
     ordered,
@@ -148,6 +162,7 @@ export function composeHarnessSlices(
   return {
     name,
     app,
+    release: { questions: [{ name: clientConfig.name, params: {} }] },
     clients: withHome(
       ordered.flatMap((s) => (s.client === undefined ? [] : [s.client]))
     ),
@@ -156,6 +171,7 @@ export function composeHarnessSlices(
         s.server === undefined ? [] : [s.server({ ...deps, app })]
       ),
     ...(roomNode === undefined ? {} : { roomNode }),
+    ...(pushOn === undefined ? {} : { pushOn }),
     ...(billingOffer === undefined ? {} : { billingOffer }),
     ...(emailLinks === undefined ? {} : { emailLinks }),
     seedServer: async (sqlClient) => {

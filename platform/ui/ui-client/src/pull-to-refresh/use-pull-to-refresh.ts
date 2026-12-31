@@ -1,6 +1,7 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useScreenActive } from '../screen-focus/index';
 import {
   type UiCuePort,
@@ -504,7 +505,7 @@ export function usePullToRefresh(
     screenActive() &&
     options.enabled?.() !== false &&
     options.onRefresh() !== undefined;
-  createEffect(
+  createSteadyEffect(
     () => (isEnabled() ? host() : undefined),
     (hostEl) => {
       if (hostEl !== undefined) return bindPullHost(rt, hostEl);

@@ -9,16 +9,19 @@ import {
   postgresTransactionClause,
   readLastInsertRowid,
 } from '@platform/sql-client-postgres-shared/impl-pg-shared';
-import { normalizePgInt8Rows } from '@platform/sql-client-postgres-shared/normalize-pg-int8';
+import { normalizePgRows } from '@platform/sql-client-postgres-shared/normalize-pg-int8';
 import type {
+  PgTextQuery,
   Pool,
   PoolClient,
 } from '@platform/sql-client-postgres-shared/pg-types';
 import {
   adaptPgQuery,
+  connectPoolAsync,
   leasePgQuery,
 } from '@platform/sql-client-postgres-shared/query-adapter';
 import { repairEmulatesPostgresPgmmBigintSlots } from '@platform/sql-client-postgres-shared/repair-pgmm-bigint-slots';
+import { assertCommitted } from '@platform/sql-client-postgres-shared/transaction-outcome';
 import type {
   PostgresSqlClient,
   PreparedStatement,
@@ -35,27 +38,19 @@ import {
 import { createStatementCache } from '@platform/sql-client-shared/statement-cache';
 import type { Sql, Value } from '@platform/sql-shared/sql';
 import { Database, Snapshot } from 'emulates/postgres';
+import { toDriverParameters, withDriverValues } from './driver-values';
 import { emulatesSession } from './emulates-session';
-import { connectPoolAsync, type PinnedQuery } from './pool-adapter';
 
 const emulatesStatement = createStatementCache((db: Database, text: string) =>
   db.prepare(text)
 );
-
-type EmulatesPostgresBind =
-  | string
-  | number
-  | boolean
-  | bigint
-  | null
-  | Uint8Array
-  | Date;
 
 type Row = Record<string, unknown>;
 
 type ExecResult<T extends Row> = {
   rows: T[];
   rowCount: number;
+  command?: string;
 };
 
 export type EmulatesPostgresOpenOptions = {
@@ -71,25 +66,10 @@ export type EmulatesPostgresSqlClientBundle = {
   readonly pool: Pool;
 };
 
-const RELPERSISTENCE_NOOP_SQL = "SELECT 'u' AS relpersistence";
+const jsonAsStored = (text: string): string =>
+  text.replaceAll('(SELECT json_agg(_r) FROM', '(SELECT jsonb_agg(_r) FROM');
 
-function toBinds(values: readonly unknown[]): EmulatesPostgresBind[] {
-  return values.map((v) => {
-    if (v === undefined) return null;
-    if (
-      typeof v === 'string' ||
-      typeof v === 'number' ||
-      typeof v === 'boolean' ||
-      typeof v === 'bigint' ||
-      v === null ||
-      v instanceof Uint8Array ||
-      v instanceof Date
-    ) {
-      return v;
-    }
-    return JSON.stringify(v);
-  });
-}
+const RELPERSISTENCE_NOOP_SQL = "SELECT 'u' AS relpersistence";
 
 function emptyResult<T extends Row>(): ExecResult<T> {
   return { rows: [], rowCount: 0 };
@@ -100,7 +80,10 @@ function execOnDb<T extends Row = Row>(
   sqlText: string,
   params?: readonly unknown[]
 ): ExecResult<T> {
-  const [text, vals] = questionMarkParamsToDollarParams(sqlText, params);
+  const [text, vals] = questionMarkParamsToDollarParams(
+    jsonAsStored(sqlText),
+    params
+  );
   const trimmed = text.trim();
   if (/^DO\s+\$\$/i.test(trimmed)) {
     return execDoBlock<T>(db, trimmed);
@@ -111,15 +94,20 @@ function execOnDb<T extends Row = Row>(
     /^\s*(select|with|show|values)\b/i.test(trimmed) ||
     /\breturning\b/i.test(trimmed);
   if (isSelect) {
-    const rows = emulatesStatement(db, text).all<T>(...toBinds(vals));
-    return { rows: normalizePgInt8Rows(rows), rowCount: rows.length };
+    const answer = emulatesStatement(db, text).result(
+      ...toDriverParameters(vals)
+    );
+    const rows = normalizePgRows(withDriverValues<T>(answer));
+    return { rows, rowCount: rows.length };
   }
   if (vals.length === 0 && /;\s*\S/.test(trimmed)) {
     db.exec(text);
     return { rows: [], rowCount: db.changes };
   }
-  const result = emulatesStatement(db, text).run(...toBinds(vals));
-  return { rows: [], rowCount: result.rowCount };
+  const { rowCount, command } = emulatesStatement(db, text).run(
+    ...toDriverParameters(vals)
+  );
+  return { rows: [], rowCount, command };
 }
 
 function tryEmulatesPostgresNoop<T extends Row>(
@@ -140,7 +128,7 @@ function tryEmulatesPostgresNoop<T extends Row>(
   }
   if (/\bUNLOGGED\b/i.test(trimmed) && /^\s*CREATE\s+TABLE\b/i.test(trimmed)) {
     const simplified = trimmed.replace(/\bUNLOGGED\b/gi, '');
-    db.prepare(simplified).run(...toBinds(vals));
+    db.prepare(simplified).run(...toDriverParameters(vals));
     return { rows: [], rowCount: db.changes };
   }
   return null;
@@ -310,10 +298,9 @@ function createSessionClient(
 }
 
 export function adaptEmulatesPostgresAsPool(getDb: () => Database): Pool {
-  const runQuery: PinnedQuery = (text, values) => {
+  const runQuery: PgTextQuery = (text, values) => {
     try {
-      const { rows, rowCount } = execOnDb(getDb(), text, values ?? []);
-      return Promise.resolve({ rows, rowCount });
+      return Promise.resolve(execOnDb(getDb(), text, values ?? []));
     } catch (err) {
       return Promise.reject(err);
     }
@@ -510,10 +497,10 @@ export class SqlClientImplEmulatesPostgres implements PostgresSqlClient {
     };
     try {
       const result = await fn(createSessionClient(current, this.dbScope));
-      db.exec('COMMIT');
+      assertCommitted(emulatesStatement(db, 'COMMIT').run());
       return result;
     } catch (e) {
-      rollbackAfterFailure(db, e);
+      throw rollbackAfterFailure(db, e);
     } finally {
       active = false;
     }

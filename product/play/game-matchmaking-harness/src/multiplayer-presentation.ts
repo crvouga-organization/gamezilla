@@ -13,6 +13,21 @@ export async function shownMultiplayerLineup(s: ProductHarness, actor: string) {
   };
 }
 
+type ActorUi = Awaited<ReturnType<typeof actorUi>>;
+
+const DETAILS_OPEN_WITHIN_MS = 5_000;
+
+export async function openSearchDetails(ui: ActorUi): Promise<void> {
+  const details = ui.get('multiplayer-search-details');
+  const description = ui.get('multiplayer-search-description');
+  if (!(await details.isVisible()) || (await description.isVisible())) return;
+  await details.tap();
+  await description.wait('visible', {
+    timeoutMs: DETAILS_OPEN_WITHIN_MS,
+    visibleOr: ['multiplayer-game'],
+  });
+}
+
 export async function shownMultiplayerSearch(s: ProductHarness, actor: string) {
   await bringToFront(s, actor);
   const elapsed = await multiplayerText(
@@ -21,12 +36,7 @@ export async function shownMultiplayerSearch(s: ProductHarness, actor: string) {
     'multiplayer-waiting-seconds'
   );
   const ui = await actorUi(s, actor);
-  const details = ui.get('multiplayer-search-details');
-  if (
-    (await details.isVisible()) &&
-    !(await ui.get('multiplayer-search-description').isVisible())
-  )
-    await details.tap();
+  await openSearchDetails(ui);
   return {
     message: await multiplayerText(s, actor, 'multiplayer-search-description'),
     elapsedSeconds:

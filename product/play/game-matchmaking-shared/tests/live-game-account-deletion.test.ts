@@ -99,7 +99,7 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
   ]);
   try {
     await reconcileOutbox(db);
-    const env = mutationEnvFor('free account', CASE_NOW_MS);
+    const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
     const saved = {
       id: GAME_ID,
       white_id: env.actorId,
@@ -125,15 +125,17 @@ async function deleteAccountDuring({ moves, answers, ...live }: Live) {
       answers
     );
     await db.transaction((tx) =>
-      withdrawMultiplayer({
-        tx,
-        env: {
-          ...env,
-          serverNow: () => new Date(CASE_NOW_MS),
-          turnGames: GAMES,
-          rooms: room.rooms,
+      withdrawMultiplayer(
+        {
+          tx,
+          env: {
+            ...env,
+            serverNow: () => new Date(CASE_NOW_MS),
+            rooms: room.rooms,
+          },
         },
-      })
+        async () => GAMES
+      )
     );
     const rows = await db.query(
       sql<

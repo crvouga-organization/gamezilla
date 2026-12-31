@@ -1,10 +1,16 @@
 import { useShownChoice } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadyRenderEffect,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { ActivityRegion } from '@platform/ui-client/activity-region';
 import {
   KeepAlivePane,
   useScreenActive,
+  useStagedScreen,
 } from '@platform/ui-client/screen-focus';
+import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import { useActivityNavigation } from '@platform/ui-semantic-client/semantic-page';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
@@ -12,8 +18,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
-  createRenderEffect,
   createSignal,
   Show,
   untrack,
@@ -41,14 +45,6 @@ export type {
 export type { SpacePersonCapability } from './space-person-actions';
 export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
 export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
-
-export type SpacePresencePerson = {
-  readonly id: string;
-  readonly name: string;
-  readonly you?: boolean | undefined;
-  readonly host?: boolean | undefined;
-  readonly active: boolean;
-};
 
 type Visit = Omit<SpaceScreenChrome, 'notice'> & { hostName: string };
 type Room = { visit: Visit; notice: JSX.Element };
@@ -101,19 +97,26 @@ function visitShellDataSet(
   return component === undefined ? undefined : { component };
 }
 
-/** Scope room navigation and participation to the current visit. */
+/**
+ * Scope room navigation and participation to the current visit. While it is
+ * not yet known whether the viewer is in the space (`arriving`), a wide
+ * screen keeps the app's own bar instead of drawing the space's.
+ */
 export function SpaceVisit(
   props: Room & {
     children: JSX.Element;
+    arriving?: boolean | undefined;
     peopleChange?: { text: string } | undefined;
   }
 ) {
-  useActivityNavigation();
+  const mode = useLayoutMode();
+  useActivityNavigation(() => props.arriving !== true);
   const overrides = createVisitShellOverrides();
   const active = overrides.current;
   return (
     <VisitShellContext value={overrides.host}>
       <SpaceShellClaimFrame
+        bare={props.arriving === true && mode() === 'wide'}
         shell={(Content) => (
           <SpaceShell
             spaceName={props.visit.spaceName}
@@ -149,6 +152,17 @@ export function SpaceVisit(
 }
 
 /**
+ * The part of a screen that is built once the part around it has painted, so
+ * that opening a space or a game never holds one frame for all of it.
+ */
+export function AfterOpening(props: {
+  readonly children: JSX.Element;
+}): JSX.Element {
+  const opened = useStagedScreen();
+  return <Show when={opened()}>{props.children}</Show>;
+}
+
+/**
  * Keep the space's home launcher mounted while a game is open so pressing
  * Back returns in one frame without rebuilding the shell or game tiles.
  */
@@ -160,7 +174,7 @@ export function SpaceHomeDeck(props: {
   const [homeMounted, setHomeMounted] = createSignal(
     untrack(() => props.showingHome())
   );
-  createEffect(
+  createSteadyEffect(
     () => props.showingHome(),
     (atHome) => {
       if (atHome) setHomeMounted(true);
@@ -262,7 +276,7 @@ function VisitGather(props: {
   readonly gathering: Gathering;
 }): JSX.Element {
   const screenActive = useScreenActive();
-  createRenderEffect(
+  createSteadyRenderEffect(
     () =>
       screenActive()
         ? {

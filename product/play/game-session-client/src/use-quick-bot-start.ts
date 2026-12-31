@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type GameSession,
   gameSessionTerminal,
@@ -11,7 +12,6 @@ import {
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -24,29 +24,50 @@ const GIVE_UP_MS = 8_000;
 
 type Next = 'nothing' | 'wait' | 'start' | 'show';
 
+type QuickStartModel = Pick<
+  GameSessionScreenModel,
+  | 'canCreate'
+  | 'chooseSetup'
+  | 'connected'
+  | 'current'
+  | 'entry'
+  | 'members'
+  | 'myId'
+  | 'otherGame'
+  | 'quickStart'
+  | 'startBots'
+  | 'visible'
+> & {
+  readonly privateSetup: Pick<
+    GameSessionScreenModel['privateSetup'],
+    'choosing' | 'random'
+  >;
+};
+
 function openTable(game: GameSession): boolean {
   return game.status === 'configuring' && game.mode === 'vs-bot';
 }
 
 function useNextStep(args: {
-  readonly model: GameSessionScreenModel;
+  readonly model: QuickStartModel;
   readonly memory: BotSettingsMemory;
   readonly idle: Accessor<boolean>;
 }): Accessor<Next> {
   const { model, memory } = args;
+  const hasSeat = () => model.members().includes(model.myId());
   return createMemo((): Next => {
     if (args.idle()) return 'nothing';
     const game = model.visible().current;
     if (game !== null && !gameSessionTerminal(game) && !openTable(game))
       return 'show';
-    if (!memory.ready() || !model.canCreate()) return 'wait';
+    if (!memory.ready() || !model.canCreate() || !hasSeat()) return 'wait';
     return model.quickStart() || model.connected() ? 'start' : 'wait';
   });
 }
 
-function usePlacesPieces(model: GameSessionScreenModel): () => void {
+function usePlacesPieces(model: QuickStartModel): () => void {
   const [placing, setPlacing] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => placing() && model.privateSetup.choosing(),
     (choosing) => {
       if (!choosing) return;
@@ -58,7 +79,7 @@ function usePlacesPieces(model: GameSessionScreenModel): () => void {
   return () => setPlacing(true);
 }
 
-function useShowRunning(model: GameSessionScreenModel): () => void {
+function useShowRunning(model: QuickStartModel): () => void {
   const presentation = useGamePresentation();
   const tellStillPlaying = useTellStillPlaying();
   return () => {
@@ -69,7 +90,7 @@ function useShowRunning(model: GameSessionScreenModel): () => void {
 }
 
 function startAsBefore(
-  model: GameSessionScreenModel,
+  model: QuickStartModel,
   memory: BotSettingsMemory
 ): Promise<boolean> {
   const last = memory.last();
@@ -81,7 +102,7 @@ function startAsBefore(
 }
 
 export function useQuickBotStart(
-  model: GameSessionScreenModel,
+  model: QuickStartModel,
   mode: PlayMode,
   memory: BotSettingsMemory
 ): { readonly opening: Accessor<boolean> } {
@@ -108,7 +129,7 @@ export function useQuickBotStart(
     setStarting(false);
     quick.settle();
   };
-  createEffect(next, (step) => {
+  createSteadyEffect(next, (step) => {
     if (step === 'show') {
       untrack(showRunning);
       quick.settle();

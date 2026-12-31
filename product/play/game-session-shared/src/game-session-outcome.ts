@@ -45,6 +45,18 @@ export function gameSessionWinners(
   return game.sides.filter((side) => named.includes(side));
 }
 
+export const PARTICIPANT_WITHDREW = 'participant withdrew';
+
+export function gameSessionEndedEarly(
+  game: Pick<GameSession, 'status' | 'outcome' | 'outcomeReason' | 'sides'>
+): boolean {
+  if (game.status !== 'completed' || game.outcome !== 'draw') return false;
+  return (
+    game.outcomeReason === PARTICIPANT_WITHDREW ||
+    (game.outcomeReason === 'timeout' && game.sides.length > 2)
+  );
+}
+
 export function gameSessionOutcomeReason(outcome: string): string {
   const at = outcome.search(/ wins? by /);
   return at < 0 ? '' : outcome.slice(outcome.indexOf(' by ', at) + 4);

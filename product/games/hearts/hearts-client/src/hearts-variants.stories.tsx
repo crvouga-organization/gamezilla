@@ -1,8 +1,10 @@
+import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   GameFrameOptions,
+  type GameTableStory,
 } from '@product/game-session-client/game-frame-table.example';
 import { heartsBots } from '@product/hearts-shared/hearts-bot';
 import {
@@ -20,7 +22,7 @@ import { heartsHands, heartsRules } from '@product/hearts-shared/hearts-rules';
 import { createSignal } from 'solid-js';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { HeartsBoard } from './hearts-board';
-import { DEAL, heldBy } from './hearts-deal.example';
+import { DEAL, heldBy, playing, seatToMove } from './hearts-deal.example';
 import { heartsFrame } from './hearts-frame';
 import { withPreferences } from './hearts-saved-preferences';
 import { renderHeartsTable } from './hearts-table.example';
@@ -44,6 +46,89 @@ const meta = {
 } satisfies Meta<typeof HeartsBoard>;
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+function besideCompanion(
+  message: string,
+  turn: { turn?: GameSide } = {}
+): GameTableStory {
+  return {
+    mode: 'vs-bot',
+    ...turn,
+    companion: {
+      line: { message, mood: 'calm' },
+      canHint: true,
+      onHint: () => undefined,
+    },
+  };
+}
+
+/** Against bots, before the first trick: the companion speaks above the table and all thirteen cards. */
+export const CompanionWhilePassing: Story = {
+  args: { committed: ['black', 'red', 'blue'] },
+  parameters: {
+    table: besideCompanion('Passing left. Can you pass away a whole suit?'),
+  },
+};
+
+const FIRST_DEAL = { deal: 1, scores: [0, 0, 0, 0], last: null } as const;
+const FIRST_TRICK = playing(3);
+const LAST_TO_PLAY = seatToMove(FIRST_TRICK);
+
+/** Against bots, last to play in the first trick: the companion, the trick and thirteen cards at once. */
+export const CompanionWhilePlaying: Story = {
+  args: {
+    position: encodeHearts(FIRST_TRICK.position),
+    orientation: LAST_TO_PLAY.side,
+    hand: LAST_TO_PLAY.hand,
+  },
+  parameters: {
+    table: besideCompanion(
+      'You play last and no points are down. A high club is safe to use up.',
+      { turn: LAST_TO_PLAY.side }
+    ),
+  },
+};
+
+const FIRST_CARD = playing(0);
+
+/** Against bots, cards passed: the table already has the shape it keeps when play begins. */
+export const CompanionAfterPassing: Story = {
+  args: {
+    interactive: false,
+    commitment: writeCards(heldBy(DEAL.hands, 0).slice(0, 3)),
+    committed: ['white', 'black', 'red'],
+  },
+  parameters: {
+    table: besideCompanion('Passing left. Can you pass away a whole suit?'),
+  },
+};
+
+/** Against bots, before the first card: nothing on the table has moved since the pass. */
+export const CompanionBeforeFirstCard: Story = {
+  args: {
+    position: encodeHearts({ ...FIRST_CARD.position, ...FIRST_DEAL }),
+    interactive: false,
+  },
+  parameters: {
+    table: besideCompanion('Let’s see how they answer.', {
+      turn: seatToMove(FIRST_CARD).side,
+    }),
+  },
+};
+
+/** Against bots, first trick without a club: the longest reason fits under the hand without moving it. */
+export const CompanionWithoutClubs: Story = {
+  args: {
+    position: encodeHearts({ ...FIRST_TRICK.position, ...FIRST_DEAL }),
+    orientation: LAST_TO_PLAY.side,
+    hand: '2D3D4D7DJDKD5S8SQS4H6H9HKH',
+  },
+  parameters: {
+    table: besideCompanion('You have no clubs, so this trick can’t be yours.', {
+      turn: LAST_TO_PLAY.side,
+    }),
+  },
+};
 
 export const HouseRules: Story = {
   args: {
@@ -347,6 +432,7 @@ export const PrivateReview: Story = {
 };
 
 export const MatchedDeal: Story = {
+  parameters: { table: { peopleListed: true } },
   render: (args, context) => {
     const start = heartsRules.matchedInitial?.() ?? '';
     const [position, setPosition] = createSignal(start);
@@ -373,5 +459,16 @@ export const MatchedDeal: Story = {
       },
       context
     );
+  },
+};
+
+/** Resigned against three bots: how it ended stands whole above the table on a phone. */
+export const LostToBots: Story = {
+  args: { interactive: false },
+  parameters: {
+    table: {
+      mode: 'vs-bot',
+      ending: { winner: 'black', reason: 'resignation' },
+    } satisfies GameTableStory,
   },
 };

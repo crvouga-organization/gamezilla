@@ -2,17 +2,14 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
-import type {
-  PreparedStatement,
-  SqlClient,
-} from '@platform/sql-client-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { applySqliteSessionPragmas } from '@platform/sql-client-sqlite-shared/connection-pragmas';
+import { createLaneQueue } from '@platform/sql-client-sqlite-shared/sql-lanes';
 import type {
   ActiveTx,
   OwnerHandlerDeps,
 } from '@platform/sql-client-sqlite-web-shared/owner-handlers';
 import { handleOwnerRequest } from '@platform/sql-client-sqlite-web-shared/owner-handlers';
-import { createOwnerQueue } from '@platform/sql-client-sqlite-web-shared/owner-queue';
 import type {
   DbChangedNotify,
   RpcRequest,
@@ -24,6 +21,7 @@ import {
   RPC_ERROR_TX_ABORTED,
   RPC_ERROR_TX_TIMEOUT,
   TX_IDLE_TIMEOUT_MS,
+  untouched,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import { sqlFromWire } from '@platform/sql-client-sqlite-web-shared/sql-wire';
@@ -38,9 +36,13 @@ export type OwnerRuntime = {
   close: () => Promise<void>;
   release: () => void;
   getClient: () => SqlClient;
-  handleRequest: (request: RpcRequest) => Promise<RpcResponse>;
+  handleRequest: (
+    request: RpcRequest,
+    onBegin?: () => void
+  ) => Promise<RpcResponse>;
   onChanged: (listener: (notify: DbChangedNotify) => void) => () => void;
   resetDatabase: () => Promise<void>;
+  settled: () => Promise<void>;
   hasActiveTx: () => boolean;
 };
 
@@ -149,17 +151,13 @@ class OwnerRuntimeImpl implements OwnerRuntime {
   private client: SqlClient | null = null;
   private openPromise: Promise<void> | null = null;
   private openController: AbortController | null = null;
-  private readonly stmts = new Map<
-    string,
-    PreparedStatement<Record<string, unknown>>
-  >();
   private readonly ownerId = crypto.randomUUID();
-  private readonly nextStmtId = createRpcIdFactory(`stmt_${this.ownerId}`);
-  private readonly nextTxId = createRpcIdFactory(`tx_${this.ownerId}`);
+  private readonly txPrefix = `tx_${this.ownerId}`;
+  private readonly nextTxId = createRpcIdFactory(this.txPrefix);
   private readonly changeListeners = new Set<
     (notify: DbChangedNotify) => void
   >();
-  private readonly runExclusive = createOwnerQueue();
+  private readonly runExclusive = createLaneQueue();
   private activeTx: ActiveTx | null = null;
   private txGate: Promise<void> | null = null;
   private foregroundTxWaiting = 0;
@@ -239,6 +237,17 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.txGate = null;
   }
 
+  private whyEnded(txId: string): Error | null {
+    assert.nonEmptyString(txId, 'an ended transaction must have an id');
+    const error = this.abortErrors.get(txId);
+    if (error !== undefined) return error;
+    return txId.startsWith(`${this.txPrefix}_`)
+      ? null
+      : untouched(
+          leaderLostError(`Database owner of transaction ${txId} is gone`)
+        );
+  }
+
   private async openOwnerClient(signal: AbortSignal): Promise<SqlClient> {
     return openSqlOwnerWithRecovery({
       dbName: this.dbName,
@@ -281,7 +290,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     return this.client;
   }
 
-  private deps(): OwnerHandlerDeps {
+  private deps(onBegin: () => void): OwnerHandlerDeps {
     assert.nonEmptyString(
       this.dbName,
       'owner runtime dbName must be non-empty'
@@ -290,9 +299,11 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       timers: this.timers,
       runExclusive: this.runExclusive,
       ensureOpen: () => this.ensureOpen(),
+      onBegin: () => {
+        if (this.closed) throw leaderLostError('Database owner closed');
+        onBegin();
+      },
       emitChanged: (txId, origin) => this.emitChanged(txId, origin),
-      stmts: this.stmts,
-      nextStmtId: this.nextStmtId,
       nextTxId: this.nextTxId,
       touchTxIdle: (tx) => this.touchTxIdle(tx),
       createBypassClient,
@@ -325,7 +336,7 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         this.foregroundTxIdle ??= Promise.withResolvers<void>();
         return this.foregroundTxIdle.promise;
       },
-      getAbortError: (txId) => this.abortErrors.get(txId) ?? null,
+      getAbortError: (txId) => this.whyEnded(txId),
       getActiveTx: () => this.activeTx,
       setActiveTx: (tx) => {
         this.activeTx = tx;
@@ -351,16 +362,14 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     this.openController?.abort(new Error('SQLite owner closed'));
     this.openController = null;
     if (this.activeTx !== null) {
-      await this.abortActiveTx(
-        txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted: owner closing')
-      );
+      const lost = leaderLostError('Database owner closed');
+      await this.abortActiveTx(untouched(lost));
     }
-    this.stmts.clear();
     this.client = null;
     this.openPromise = null;
     assert.ok(
-      this.client === null && this.activeTx === null && this.stmts.size === 0,
-      'close must clear client, active transaction, and prepared statements'
+      this.client === null && this.activeTx === null,
+      'close must clear client and active transaction'
     );
     await this.owner.close();
   }
@@ -374,16 +383,13 @@ class OwnerRuntimeImpl implements OwnerRuntime {
       if (tx.idleTimerId !== null) this.timers.clearTimeout(tx.idleTimerId);
       this.activeTx = null;
       this.txGate = null;
-      tx.rejectGate(
-        txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted: owner released')
-      );
+      tx.rejectGate(leaderLostError('Database owner released'));
     }
-    this.stmts.clear();
     this.client = null;
     this.openPromise = null;
     assert.ok(
-      this.client === null && this.activeTx === null && this.stmts.size === 0,
-      'release must clear client, active transaction, and prepared statements'
+      this.client === null && this.activeTx === null,
+      'release must clear client and active transaction'
     );
     this.owner.release();
   }
@@ -395,8 +401,11 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     return this.client;
   }
 
-  handleRequest(request: RpcRequest): Promise<RpcResponse> {
-    return handleOwnerRequest(this.deps(), request);
+  handleRequest(
+    request: RpcRequest,
+    onBegin: () => void = () => undefined
+  ): Promise<RpcResponse> {
+    return handleOwnerRequest(this.deps(onBegin), request);
   }
 
   onChanged(listener: (notify: DbChangedNotify) => void): () => void {
@@ -415,12 +424,11 @@ class OwnerRuntimeImpl implements OwnerRuntime {
     await this.runExclusive(async () => {
       await this.openPromise?.catch(() => undefined);
       if (this.closed) throw leaderLostError('Database owner closed');
-      this.stmts.clear();
       this.client = null;
       this.openPromise = null;
       assert.ok(
-        this.client === null && this.activeTx === null && this.stmts.size === 0,
-        'resetDatabase must clear client, active transaction, and statements'
+        this.client === null && this.activeTx === null,
+        'resetDatabase must clear client and active transaction'
       );
       await this.owner.close();
       if (this.closed) throw leaderLostError('Database owner closed');
@@ -442,11 +450,14 @@ class OwnerRuntimeImpl implements OwnerRuntime {
         txError(RPC_ERROR_TX_ABORTED, 'Transaction aborted by importBytes')
       );
     }
-    this.stmts.clear();
     const client = await this.ensureOpen();
     await importClientBytes(client, bytes);
     await applySqliteSessionPragmas(client);
     await this.migrate?.(client);
+  }
+
+  settled(): Promise<void> {
+    return this.runExclusive(() => Promise.resolve());
   }
 
   hasActiveTx(): boolean {

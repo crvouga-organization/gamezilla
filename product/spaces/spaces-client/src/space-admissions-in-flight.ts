@@ -9,6 +9,7 @@ export type SpaceAdmissionsInFlight = {
   readonly get: (spaceId: string) => string | null;
   readonly forget: (spaceId: string) => void;
   readonly recordStart: (spaceId: string, mutationId: string) => void;
+  readonly recordLocalStart: (spaceId: string) => void;
   readonly startedHere: (spaceId: string) => boolean;
 };
 
@@ -23,6 +24,9 @@ export function createSpaceAdmissionsInFlight(): SpaceAdmissionsInFlight {
       started.add(spaceId);
       inFlight.set(spaceId, mutationId);
     },
+    recordLocalStart: (spaceId) => {
+      started.add(spaceId);
+    },
     startedHere: (spaceId) => started.has(spaceId),
     get: (spaceId) => inFlight.get(spaceId) ?? null,
     forget: (spaceId) => {
@@ -36,6 +40,18 @@ export const SpaceAdmissionsInFlightContext =
 
 export function useSpaceAdmissionsInFlight(): SpaceAdmissionsInFlight | null {
   return useContext(SpaceAdmissionsInFlightContext);
+}
+
+type RoomNews = { readonly diagnostics: { readonly sequence: () => number } };
+
+export function useSpaceStartedHere(
+  spaceId: () => string,
+  room: () => RoomNews | undefined
+): () => boolean {
+  const admissions = useSpaceAdmissionsInFlight();
+  return () =>
+    admissions?.startedHere(spaceId()) === true &&
+    (room()?.diagnostics.sequence() ?? 0) === 0;
 }
 
 type MutationOutcomes = {

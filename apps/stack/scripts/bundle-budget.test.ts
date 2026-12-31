@@ -13,6 +13,11 @@ import {
   startupCodeBudgetBytes,
   staticChunkImports,
 } from './bundle-budget';
+import {
+  builtChunkNames,
+  missingChunks,
+  withBuiltNames,
+} from './bundle-closure';
 import { gameRuleViolations } from './game-rule-chunks';
 
 const HTML = `<script type="module" src="/assets/index-a.js"></script>
@@ -41,6 +46,15 @@ test('the opening set is exactly the scripts, stylesheets and fonts the first do
   ]);
 });
 
+test('a stylesheet the landing loads behind its printed rules still counts as opening', () => {
+  const html = `<meta name="opening-styles" content="/assets/index-c.css /assets/app-f.css"><script type="module" src="/assets/index-a.js"></script>`;
+  expect(openingDocumentPaths(html)).toEqual([
+    'assets/index-a.js',
+    'assets/index-c.css',
+    'assets/app-f.css',
+  ]);
+});
+
 test('a bundle inside every budget passes', () => {
   expect(bundleBudgetViolations(WITHIN, HTML)).toEqual([]);
 });
@@ -64,10 +78,10 @@ test('the navigation budget catches growth across many chunks without charging s
       [...files, { path: 'assets/base.css', bytes }],
       html
     );
-  expect(violations(50_000)).toEqual([]);
-  const [violation] = violations(50_001);
+  expect(violations(10_000)).toEqual([]);
+  const [violation] = violations(10_001);
   expect(violation).toContain('navigation code');
-  expect(violation).toContain('exceeds the 950000 byte budget by 1');
+  expect(violation).toContain('exceeds the 910000 byte budget by 1');
 });
 
 test('search cannot pull the room or its games into the first tab switch', () => {
@@ -297,10 +311,12 @@ const startupImportChecks: readonly {
     forbiddenStaticImport: /from ['"]\.\/app-commands['"]/,
   },
   {
-    file: 'product/profile/profile-client/src/public-profile-dicebear-avatar.tsx',
-    forbiddenStaticImport: staticImportOf(
-      '@product/profile-shared/profile-dicebear'
-    ),
+    file: 'platform/ui/dinosaur-pet-client/src/model.tsx',
+    forbiddenStaticImport: /from ['"]\.\/(?:display|stage|thumbnail)['"]/,
+  },
+  {
+    file: 'platform/ui/dinosaur-pet-client/src/renderer.ts',
+    forbiddenStaticImport: /from ['"]\.\/(?:display|stage|thumbnail)['"]/,
   },
   {
     file: 'product/spaces/spaces-client/src/space-screen-chrome.tsx',
@@ -418,4 +434,40 @@ test('the live application must reference the actor host and emit the sync and g
   expect(
     actorBundleViolations([runtime, ...workers.slice(0, -1)], HTML)
   ).toEqual(['Missing bundled actor light-cycles-simulation']);
+});
+
+test('a chunk that loads another by its steady name counts the file the page points at', () => {
+  const names = builtChunkNames(
+    '<script type="importmap">{"imports":{"/assets/board-steady12.js":"/assets/board-aaaaaaaa.js"}}</script>'
+  );
+  const screen = withBuiltNames(
+    {
+      path: 'assets/screen-a.js',
+      bytes: 1,
+      imports: ['assets/board-steady12.js', 'assets/plain-b.js'],
+      preloads: { 'assets/board-steady12.js': ['assets/board-steady12.js'] },
+    },
+    names
+  );
+  expect(screen.imports).toEqual([
+    'assets/board-aaaaaaaa.js',
+    'assets/plain-b.js',
+  ]);
+  expect(screen.preloads).toEqual({
+    'assets/board-aaaaaaaa.js': ['assets/board-aaaaaaaa.js'],
+  });
+  expect(builtChunkNames('<title>No names</title>').size).toBe(0);
+});
+
+test('a chunk that loads a file the build did not write is reported', () => {
+  const board = { path: 'assets/board-aaaaaaaa.js', bytes: 1 };
+  const screen = (path: string) => ({
+    path: 'assets/screen-a.js',
+    bytes: 1,
+    imports: [path],
+  });
+  expect(missingChunks([board, screen(board.path)])).toEqual([]);
+  expect(missingChunks([board, screen('assets/board-steady12.js')])).toEqual([
+    'assets/screen-a.js loads assets/board-steady12.js, which the build did not write',
+  ]);
 });

@@ -10,6 +10,7 @@ import {
   type QueryCtx,
 } from '@platform/sync-engine-shared/queries-types';
 import { writtenText } from '@product/moderation-shared/user-written';
+import { accountAccessIdentity } from '@product/permissions-shared/access-facts';
 import type { PersonScope } from '@product/permissions-shared/access-scope';
 import { decideGrantsForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -17,6 +18,7 @@ import {
   hasCachedAccess,
   readAccess,
 } from '@product/permissions-shared/read-access';
+import { effectiveProfileAppearance } from '@product/profile-shared/profile-appearance';
 import {
   type UserProfileViewResult,
   userProfileView,
@@ -50,7 +52,7 @@ function asPlayStyle(raw: unknown): PlayStyle | null {
 function profileRowCte(userId: string) {
   return sql`profile_row AS (
       SELECT p.username, p.created_at,
-        d.city, d.region, d.country, d.play_style,
+        d.city, d.region, d.country, d.play_style, d.show_badge, d.profile_pet,
         ps.account_private, ps.profile_visibility, ps.location_visibility,
         ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
         ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
@@ -153,6 +155,22 @@ function userGamesCte(userId: string) {
       SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games
       WHERE blue_id = ${userId} AND outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE white_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE black_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE red_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION
+      SELECT id, COALESCE(winners, outcome) AS outcome, white_id, black_id, red_id, blue_id
+      FROM game_finished_sessions
+      WHERE blue_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
     )`;
 }
 
@@ -274,6 +292,8 @@ function wonByUser(row: Record<string, unknown>, userId: string): boolean {
 
 const SHARED_PROFILE_KEYS = ['username', 'created_at'] as const;
 const SHARED_DETAILS_KEYS = [
+  'show_badge',
+  'profile_pet',
   'city',
   'region',
   'country',
@@ -331,7 +351,46 @@ function countFinishedMatches(
   return { matchesCount, winsCount };
 }
 
+function sharedKeptSlot(db: QueryDb, userId: string) {
+  const raw = requestReadSharing.getRows(
+    db,
+    'game_finished_sessions',
+    `game_finished_sessions:${userId}`
+  );
+  if (raw !== undefined) return { isRaw: true, slot: raw };
+  return {
+    isRaw: false,
+    slot: requestReadSharing.getRows(
+      db,
+      'game_finished_sessions',
+      `game_finished_sessions_summary:${userId}`
+    ),
+  };
+}
+
+function combinedMatchCounts(
+  matched: readonly Record<string, unknown>[],
+  kept: readonly Record<string, unknown>[],
+  isRaw: boolean,
+  userId: string
+) {
+  const base = countFinishedMatches(matched, userId);
+  if (isRaw) {
+    const extra = countFinishedMatches(kept, userId);
+    return {
+      matchesCount: base.matchesCount + extra.matchesCount,
+      winsCount: base.winsCount + extra.winsCount,
+    };
+  }
+  const summary = kept.find((row) => row['k'] === 's');
+  return {
+    matchesCount: base.matchesCount + Number(summary?.['n'] ?? 0),
+    winsCount: base.winsCount + Number(summary?.['w'] ?? 0),
+  };
+}
+
 async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
+  const keptEntry = sharedKeptSlot(db, userId);
   const slots = [
     requestReadSharing.getRows(db, 'profile', `own_profile:${userId}`),
     requestReadSharing.getRows(
@@ -350,6 +409,7 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
       'chess_multiplayer_games',
       `chess_multiplayer_games:${userId}`
     ),
+    keptEntry.slot,
   ] as const;
   if (slots.some((slot) => slot === undefined)) return undefined;
   const resolved = await Promise.all(
@@ -358,7 +418,7 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
   if (resolved.some((rows) => rows.length > DEFAULT_QUERY_LIMIT)) {
     return undefined;
   }
-  const [profiles, details, privacies, friendships, games] = resolved;
+  const [profiles, details, privacies, friendships, matched, kept] = resolved;
   const friendsCount = (friendships ?? []).filter(
     (row) => row['row_kind'] === 'friendship' && isActiveRow(row)
   ).length;
@@ -369,7 +429,12 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
       privacy: (privacies ?? []).find(isActiveRow),
       friendsCount,
     }),
-    matchCounts: countFinishedMatches(games ?? [], userId),
+    matchCounts: combinedMatchCounts(
+      matched ?? [],
+      kept ?? [],
+      keptEntry.isRaw,
+      userId
+    ),
   };
 }
 
@@ -556,11 +621,16 @@ function personScopeFromProfileRow(
 
 export const userProfileViewRunner = implementQuery(userProfileView, {
   singleStatement: true,
-  async authorize({ db, env }) {
+  async authorize({ db, env }, { userId }) {
     if (env.actorId.length === 0) return false;
-    if (!hasCachedAccess(db, env)) {
-      await readAccess(db, env, env.now().getTime());
-    }
+    const identities =
+      userId === env.actorId ? [env] : [env, accountAccessIdentity(userId)];
+    const nowMs = env.now().getTime();
+    await Promise.all(
+      identities
+        .filter((identity) => !hasCachedAccess(db, identity))
+        .map((identity) => readAccess(db, identity, nowMs))
+    );
     return true;
   },
   async run({ db, env }, { userId }) {
@@ -568,15 +638,22 @@ export const userProfileViewRunner = implementQuery(userProfileView, {
     const { row, matchCounts } = await loadProfileViewRow(db, viewerId, userId);
     const privacy = privacyFromRow(row);
     const person = personScopeFromProfileRow(viewerId, userId, row, privacy);
-    return buildProfileView({
+    const flags = await decideProfileFlags({ db, env }, person);
+    const profile = buildProfileView({
       userId,
       relation: person.relation === 'blocked' ? 'other' : person.relation,
       blocked: person.relation === 'blocked',
-      flags: await decideProfileFlags({ db, env }, person),
+      flags,
       privacy,
       row,
       counts: { ...matchCounts, friendsCount: wireCount(row?.['cnt'] ?? 0) },
       mutual: wireCount(row?.['mutual_count'] ?? 0),
     });
+    const appearance = await effectiveProfileAppearance(
+      { db, env },
+      userId,
+      flags.canViewProfile && person.relation !== 'blocked' ? row : undefined
+    );
+    return { ...profile, ...appearance };
   },
 });

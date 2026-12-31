@@ -7,14 +7,14 @@ import {
 import { accountIdOf } from '@product/test-world-harness/identity';
 import { partitioned } from '@product/test-world-harness/observations';
 
-import { checkoutPlusAtProvider, subscribeToPlus } from './billing-actions';
+import { checkoutAtProvider, subscribeToOffer } from './billing-actions';
 import {
   BILLING_OBSERVE_KINDS,
   customerOf,
   driveProvider,
-  membershipProviderOf,
-  membershipStripe,
   providerSubscriptions,
+  subscriptionProviderOf,
+  subscriptionStripe,
 } from './billing-provider-driver';
 
 export const BILLING_PAYER = 'alice';
@@ -45,7 +45,7 @@ async function providerView(s: ProductHarness): Promise<ProviderView> {
   const none = { status: null, cancelAtPeriodEnd: false };
   const accountId = await accountIdOf(s, BILLING_PAYER);
   if (accountId === null) return none;
-  const provider = await membershipProviderOf(s, accountId);
+  const provider = await subscriptionProviderOf(s, accountId);
   let customer: string;
   try {
     customer = await customerOf(s, accountId, provider);
@@ -53,7 +53,7 @@ async function providerView(s: ProductHarness): Promise<ProviderView> {
     return none;
   }
   const latest = (
-    await providerSubscriptions(customer, membershipStripe(s, provider))
+    await providerSubscriptions(customer, subscriptionStripe(s, provider))
   )[0];
   return {
     status: latest?.status ?? null,
@@ -139,9 +139,9 @@ async function stimulate(
   if (accountId === null)
     throw new Error('billing lifecycle: the payer is signed out');
   if (stimulus === 'subscribe') {
-    await Promise.resolve(subscribeToPlus.act(s, BILLING_PAYER));
+    await Promise.resolve(subscribeToOffer.act(s, BILLING_PAYER));
   } else if (stimulus === 'resubscribe') {
-    await Promise.resolve(checkoutPlusAtProvider.act(s, BILLING_PAYER));
+    await Promise.resolve(checkoutAtProvider.act(s, BILLING_PAYER));
   } else if (stimulus === 'second_device_offline') {
     await Promise.resolve(partition.act(s, BILLING_SECOND_DEVICE));
   } else if (stimulus === 'second_device_online') {

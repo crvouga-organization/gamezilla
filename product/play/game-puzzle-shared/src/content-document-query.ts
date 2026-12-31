@@ -167,7 +167,9 @@ const sources = [
 ] as const;
 
 export const puzzleContentDocumentsById = defineQuery({
+  hydrates: sources.map(({ table }) => table),
   name: 'puzzleContentDocumentsById',
+  changesWith: 'followed',
   params: contentEditionParams,
   sampleParams: { ids: ['document'] },
   limit: CONTENT_PAGE_SIZE * 4,

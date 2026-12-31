@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   useSyncEngine,
@@ -7,7 +8,7 @@ import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzz
 import { usePendingOperation } from '@platform/ui-semantic-client/semantic-action';
 import { CATALOGUE_SOURCE_CONTENT_TYPE } from '@product/puzzle-import-shared/catalogue-load';
 import { uploadCatalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
 import type { CatalogueSourceUpload } from './catalogue-load-client';
 import { catalogueSourceStream } from './catalogue-source-stream';
 import {
@@ -59,7 +60,7 @@ function abortOnCutOff(input: {
   readonly name: string;
   readonly abort: (reason: Error) => void;
 }): void {
-  createEffect(
+  createSteadyEffect(
     () => !input.online() && input.uploading(),
     (cutOff) => {
       if (cutOff)

@@ -3,12 +3,11 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { bulk, join } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
-import {
-  compareCheckpoint,
-  isContiguousNext,
-} from '@platform/sync-engine-shared/push-applied';
+import { compareCheckpoint } from '@platform/sync-engine-shared/push-applied';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import type { MutationBatchResponse } from '@platform/sync-engine-shared/v2';
+import type { SavedChange } from './subscription-pending';
 
 const NAMES_PER_READ = 200;
 const NAMES_PER_WRITE = 100;
@@ -22,11 +21,13 @@ export type Held = {
   readonly checkpoint: string | null;
   readonly changedUnloaded: string | null;
   readonly awaitsReread?: true;
+  readonly bookmark?: string;
 };
 
 export type Answer = {
   readonly checkpoint: string;
   readonly heldWhenAsked?: Held | undefined;
+  readonly askedFrom?: string | undefined;
 };
 
 export type RowPush = {
@@ -56,8 +57,10 @@ export async function readHeld(
       scope_hash: string;
       last_checkpoint: string | null;
       last_hash: string | null;
+      last_bookmark: string | null;
     }>`
-      SELECT scope_hash, last_checkpoint, last_hash FROM sync_engine_scope_meta
+      SELECT scope_hash, last_checkpoint, last_hash, last_bookmark
+      FROM sync_engine_scope_meta
       WHERE scope_hash IN (${join(chunk.map((name) => sql`${name}`))})
     `)
   );
@@ -67,6 +70,7 @@ export async function readHeld(
       const checkpoint = stored.get(scope)?.last_checkpoint ?? null;
       const changedUnloaded =
         stored.get(unloadedRowOf(queryName ?? ''))?.last_hash ?? null;
+      const bookmark = stored.get(scope)?.last_bookmark ?? null;
       const mark =
         checkpoint === null ? changedUnloaded : stored.get(scope)?.last_hash;
       return [
@@ -77,6 +81,7 @@ export async function readHeld(
           ...(mark?.startsWith(SAVED_SINCE_READ) === true
             ? { awaitsReread: true }
             : {}),
+          ...(bookmark === null ? {} : { bookmark }),
         },
       ];
     })
@@ -95,6 +100,8 @@ export async function readHeldOf(
 }
 
 export function isOutdated(answer: Answer, held: Held): boolean {
+  if (answer.askedFrom !== undefined && answer.askedFrom !== held.bookmark)
+    return true;
   const asked = answer.heldWhenAsked;
   if (asked !== undefined)
     return (
@@ -242,7 +249,7 @@ export function startOutdateAnswersBefore(
   return pending;
 }
 
-export async function readPushPositions(
+async function readPushPositions(
   db: SqlClient,
   topics: readonly string[]
 ): Promise<ReadonlyMap<string, string>> {
@@ -253,22 +260,6 @@ export async function readPushPositions(
     `)
   );
   return new Map(rows.map((row) => [row.topic, row.last_push_seq]));
-}
-
-export function topicsWithSkippedPushes(
-  before: ReadonlyMap<string, string>,
-  reached: Readonly<Record<string, string>>
-): readonly string[] {
-  return Object.entries(reached)
-    .filter(([topic, pushSeq]) => {
-      const last = before.get(topic) ?? null;
-      return (
-        last !== null &&
-        compareCheckpoint(pushSeq, last) > 0 &&
-        !isContiguousNext(last, pushSeq)
-      );
-    })
-    .map(([topic]) => topic);
 }
 
 function outdateFirstAnswers(
@@ -303,16 +294,38 @@ export type AcknowledgedChange = {
   readonly id: string;
   readonly at: string;
   readonly repeated: boolean;
+  readonly topics: ReadonlySet<string> | null;
 };
+
+export function acknowledgedChange(
+  ids: readonly string[],
+  result: Pick<
+    MutationBatchResponse,
+    'verdicts' | 'repeated' | 'topicPushSeqs'
+  >,
+  nowIso: string
+): AcknowledgedChange | null {
+  if (result.verdicts.every(({ status }) => status === 'rejected')) return null;
+  const { repeated: isRepeated = false, topicPushSeqs: numbers } = result;
+  const topics =
+    isRepeated || numbers === undefined ? null : new Set(Object.keys(numbers));
+  return {
+    id: ids.at(-1) ?? nowIso,
+    at: nowIso,
+    repeated: topics === null,
+    topics,
+  };
+}
 
 export function outdateEarlierAnswers(
   registry: QueryRegistry | undefined,
-  written: ReadonlySet<string> | null,
+  { tables: written, untouched }: SavedChange,
   change: AcknowledgedChange
 ): readonly Sql<unknown>[] {
   if (written !== null && written.size === 0) return [];
   const names = Object.entries(registry ?? {})
-    .filter(([, query]) => {
+    .filter(([name, query]) => {
+      if (untouched.has(name)) return false;
       const sources = isResultQuery(query) ? query.sources : query.hydrates;
       return (
         written === null ||
@@ -354,6 +367,7 @@ export async function touchScopeMeta(
     readonly checkpoint: string;
     readonly hash: string;
     readonly stamp?: string | undefined;
+    readonly bookmark?: string | undefined;
   },
   now: () => Date
 ): Promise<void> {
@@ -361,7 +375,7 @@ export async function touchScopeMeta(
   await tx.run(sql`
     INSERT INTO sync_engine_scope_meta (
       id, scope_hash, last_active_at, last_checkpoint, last_hash, last_stamp,
-      created_at, updated_at, deleted_at
+      last_bookmark, created_at, updated_at, deleted_at
     )
     VALUES (
       ${input.scopeHash},
@@ -370,6 +384,7 @@ export async function touchScopeMeta(
       ${input.checkpoint},
       ${input.hash},
       ${input.stamp ?? null},
+      ${input.bookmark ?? null},
       ${nowIso},
       ${nowIso},
       ${null}
@@ -378,8 +393,17 @@ export async function touchScopeMeta(
       last_checkpoint = excluded.last_checkpoint,
       last_hash = excluded.last_hash,
       last_stamp = excluded.last_stamp,
+      last_bookmark = excluded.last_bookmark,
       last_active_at = excluded.last_active_at,
       updated_at = excluded.updated_at,
       deleted_at = NULL
   `);
+}
+
+export function forgetBookmarks(): Sql<unknown> {
+  return sql`
+    UPDATE sync_engine_scope_meta
+    SET last_bookmark = NULL, last_hash = NULL, last_stamp = NULL
+    WHERE last_bookmark IS NOT NULL
+  `;
 }

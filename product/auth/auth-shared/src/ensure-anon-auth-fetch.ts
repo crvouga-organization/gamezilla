@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { HttpFetch } from '@platform/http-client-shared/types';
+import { IdentityAnswerError, readIdentityAnswer } from './identity-answer';
 
 const X_ANON_ID = 'x-anon-id';
 
@@ -39,31 +40,9 @@ export async function ensureAnonAuth(
       ...(proposedUserId !== undefined ? { userId: proposedUserId } : {}),
     }),
   });
-  const text = await res.text();
-  let json: unknown;
-  try {
-    json = text.length > 0 ? (JSON.parse(text) as unknown) : null;
-  } catch {
-    throw new Error(
-      `auth/anon/ensure response was not JSON (status ${String(res.status)}): ${text}`
-    );
-  }
-  if (!res.ok) {
-    assert.record(json, 'auth/anon/ensure error body');
-    const err = json['error'];
-    throw new Error(
-      typeof err === 'string'
-        ? err
-        : `auth/anon/ensure failed (${String(res.status)}): ${text}`
-    );
-  }
-  if (json === null || typeof json !== 'object' || Array.isArray(json)) {
-    throw new Error(
-      `auth/anon/ensure empty/non-object body (status ${String(res.status)}, bytes ${String(text.length)}): ${text}`
-    );
-  }
-  assert.record(json, 'auth/anon/ensure success body');
-  const resolvedUserId = json['userId'] ?? json['accountId'];
+  const { fields, problem } = await readIdentityAnswer('auth/anon/ensure', res);
+  if (fields === null) throw new IdentityAnswerError(res.status, problem);
+  const resolvedUserId = fields['userId'] ?? fields['accountId'];
   assert.string(resolvedUserId, 'auth/anon/ensure userId');
   return { userId: resolvedUserId, isAnon: true };
 }

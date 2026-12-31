@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { capture } from '@platform/os-server/command';
-import { FORMAL_ROOT, type Toolchain, WORK_ROOT } from './toolchain';
+import { FORMAL_ROOT, type ModelChecker, WORK_ROOT } from './toolchain';
 
 const TLA_ROOT = join(FORMAL_ROOT, 'tla');
 const TLA_MODULE = 'mc.tla';
@@ -55,7 +55,7 @@ function interpretTlcOutput(output: string): TlcOutcome {
 }
 
 export function runTlc(
-  toolchain: Toolchain,
+  toolchain: ModelChecker,
   config: string,
   timeoutMs = TLC_TIMEOUT_MS
 ): TlcOutcome {

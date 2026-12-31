@@ -1,7 +1,10 @@
 import { present } from '@platform/assert-shared/present';
 import type { IntrospectedCatalog } from '@platform/db-schema-shared/types';
+import type {
+  createFaultController,
+  Fault,
+} from '@platform/sql-client-shared/fault-injecting-sql-client';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import type { createFaultController, Fault } from './fault-client';
 import type { ChainVersion, Mutation } from './schema-chain';
 
 export const SIMULATED_ENGINES = ['postgres', 'sqlite'] as const;
@@ -34,8 +37,11 @@ export type Outcome = {
   readonly newest: number;
 };
 
+export type Reconcile = (world: World, version: number) => Promise<void>;
+
 export type World = {
   readonly engine: EngineName;
+  readonly reconcile: Reconcile;
   readonly chain: readonly ChainVersion[];
   readonly controller: ReturnType<typeof createFaultController>;
   readonly client: SqlClient;

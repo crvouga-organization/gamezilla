@@ -1,9 +1,10 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type TileBoardDirection,
   tileBoardSwipe,
 } from '@product/game-board-ui-client/tile-board';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 
 type Play = {
   puzzle: () => object;
@@ -192,13 +193,13 @@ function bindInput(host: GestureSurface, play: Play) {
 export function useWarehouseGestures(play: Play) {
   const [board, setBoard] = createSignal<HTMLElement>();
   let input: ReturnType<typeof bindInput> | undefined;
-  if (play.revision) createEffect(play.revision, () => input?.abandon());
-  createEffect(play.puzzle, () => input?.abandon());
-  createEffect(
+  if (play.revision) createSteadyEffect(play.revision, () => input?.abandon());
+  createSteadyEffect(play.puzzle, () => input?.abandon());
+  createSteadyEffect(
     () => [play.columns(), play.rows()] as const,
     () => input?.abandon()
   );
-  createEffect(board, (element) => {
+  createSteadyEffect(board, (element) => {
     if (!element) return;
     const host = resolveSurface(element);
     const active = bindInput(host, play);

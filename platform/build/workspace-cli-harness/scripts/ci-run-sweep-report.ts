@@ -49,7 +49,15 @@ export type RunJob = {
   readonly name: string;
   readonly conclusion: string;
   readonly url: string;
+  readonly steps: number;
 };
+
+export function ranAndFailed(job: RunJob): boolean {
+  return (
+    RED_CONCLUSIONS.has(job.conclusion) &&
+    !(job.conclusion === 'cancelled' && job.steps === 0)
+  );
+}
 
 export function jsonLines(text: string): unknown[] {
   return text
@@ -132,13 +140,14 @@ function runJobs(gh: Gh, repo: string, run: CompletedRun): RunJob[] {
       '-f',
       'per_page=100',
       '--jq',
-      '.jobs[] | {id, name, conclusion, url: .html_url} | tojson',
+      '.jobs[] | {id, name, conclusion, url: .html_url, steps: (.steps | length)} | tojson',
     ])
   ).map((value) => ({
     id: requiredNumber(value, 'id'),
     name: requiredString(value, 'name'),
     conclusion: requiredString(value, 'conclusion'),
     url: requiredString(value, 'url'),
+    steps: requiredNumber(value, 'steps'),
   }));
 }
 
@@ -202,7 +211,7 @@ export function fileMissedReport(
 ): void {
   const { repo, report } = options;
   const jobs = runJobs(gh, repo, report.run);
-  const failed = jobs.filter((job) => RED_CONCLUSIONS.has(job.conclusion));
+  const failed = jobs.filter(ranAndFailed);
   const succeeded = new Set(
     jobs.filter((job) => job.conclusion === 'success').map((job) => job.name)
   );

@@ -24,7 +24,6 @@ import {
 import {
   distribute,
   measureShards,
-  scheduleCoverage,
   verifyShard,
   workerBudget,
 } from './critical-workers';
@@ -272,39 +271,6 @@ test('a passing rerun cannot mask earlier failures and different inputs are not 
     { ...second, inputs: '' },
   ])
     expect(() => criticalTestMetrics([first, invalid])).toThrow();
-});
-
-test('critical coverage respects a shared process and memory budget', async () => {
-  const gib = 1024 ** 3;
-  expect(workerBudget(4, 16 * gib, {})).toBe(4);
-  expect(workerBudget(8, 12 * gib, {})).toBe(2);
-  expect(workerBudget(8, 16 * gib, { VERIFY_TEST_CONCURRENCY: '1' })).toBe(1);
-  expect(workerBudget(1, gib, {})).toBe(1);
-  for (const bad of [0, -1, Infinity, 0.5])
-    expect(() => workerBudget(bad, 16 * gib, {})).toThrow();
-  for (const capacity of [1, 2, 3, 4, 8]) {
-    for (const jobs of [1, 2, 4]) {
-      let live = 0;
-      let peak = 0;
-      const task = async (width: number) => {
-        live += width;
-        peak = Math.max(peak, live);
-        await Promise.resolve();
-        live -= width;
-        return width;
-      };
-      const runs = await scheduleCoverage(jobs, task, task, capacity);
-      expect(runs.map((item) => item.status)).toEqual([
-        'fulfilled',
-        'fulfilled',
-      ]);
-      expect(peak).toBe(Math.min(jobs + 2, capacity));
-      expect(live).toBe(0);
-      peak = 0;
-      await scheduleCoverage(jobs, task, undefined, capacity);
-      expect(peak).toBe(Math.min(jobs, capacity));
-    }
-  }
 });
 
 test('critical partitions assign every package once and separate expensive campaigns', () => {

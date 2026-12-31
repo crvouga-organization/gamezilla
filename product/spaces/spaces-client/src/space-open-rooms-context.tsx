@@ -1,23 +1,18 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
-import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
-import { isViewerSpaceHost } from '@product/spaces-shared/resolve-space-presence';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useMyDeviceId } from '@product/auth-client/use-current-user';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, For, Show } from 'solid-js';
-import { useEnsureGamesLoaded } from './game-registry-source';
-import { useSpaceModuleReady } from './space-module-context';
+import { createMemo, For } from 'solid-js';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRooms,
   useSpaceOpenRoomsPendingClear,
 } from './space-open-rooms-store';
 import { useOpenSpaceSessionIds } from './use-open-space-session-ids';
-import { SpaceField, useSpaceColumns } from './use-space-column';
-import { useSpaceJoinSnapshot } from './use-space-join-snapshot';
 
-const SpaceOpenRoomSlot = deferredComponent(
+const SpaceRoomCandidate = deferredComponent(
   () => import('./space-open-room-slot'),
-  'SpaceOpenRoomSlot',
+  'SpaceRoomCandidate',
   { fallback: () => null }
 );
 
@@ -43,31 +38,43 @@ export function SpaceOpenRoomsProvider(props: {
 
   return (
     <SpaceOpenRoomsStoreProvider>
-      <SpaceOpenRoomSlots spaceIds={mountedIds()} />
+      <SpaceRoomCandidates spaceIds={mountedIds()} />
       {props.children}
     </SpaceOpenRoomsStoreProvider>
   );
 }
 
-function SpaceOpenRoomSlots(props: {
+function SpaceRoomCandidates(props: {
   readonly spaceIds: readonly string[];
 }): JSX.Element {
   const rooms = useSpaceOpenRooms();
   const clearPending = useSpaceOpenRoomsPendingClear();
   const deviceId = useMyDeviceId();
   let previousIds = new Set<string>();
+  const leftIds = new Set<string>();
   const viewedIds = createMemo(() =>
     Array.from(new Set([...props.spaceIds, ...rooms.viewingIds()]))
   );
-  createEffect(
-    () => ({ currentIds: new Set(props.spaceIds), device: deviceId() }),
+  createSteadyEffect(
+    () => ({
+      currentIds: new Set(props.spaceIds),
+      viewingIds: rooms.viewingIds(),
+      device: deviceId(),
+    }),
     (now) => {
       for (const spaceId of previousIds) {
         if (now.currentIds.has(spaceId)) continue;
         clearPending?.(spaceId);
-        rooms.clearClientId(spaceId, now.device);
+        rooms.history.forget(spaceId);
+        leftIds.add(spaceId);
       }
       previousIds = now.currentIds;
+      for (const spaceId of leftIds) {
+        const isBack = now.currentIds.has(spaceId);
+        if (!isBack && now.viewingIds.has(spaceId)) continue;
+        leftIds.delete(spaceId);
+        if (!isBack) rooms.clearClientId(spaceId, now.device);
+      }
     }
   );
   return (
@@ -79,66 +86,5 @@ function SpaceOpenRoomSlots(props: {
         />
       )}
     </For>
-  );
-}
-
-function SpaceRoomCandidate(props: {
-  readonly spaceId: string;
-  readonly isOpen: boolean;
-}): JSX.Element {
-  const rooms = useSpaceOpenRooms();
-  const myId = useMyId();
-  const space = useSpaceColumns(() => props.spaceId);
-  const hostMemberId = space.column(SpaceField.hostMemberId);
-  const hostAccountId = space.column(SpaceField.hostAccountId);
-  const stoppedAt = space.column(SpaceField.stoppedAt);
-  const feedback = useMutationFeedback('joinSpace', () => ({
-    spaceId: props.spaceId,
-  }));
-  const admitted = createMemo(
-    () =>
-      props.isOpen &&
-      (isViewerSpaceHost(
-        {
-          host_member_id: hostMemberId(),
-          host_account_id: hostAccountId(),
-          stopped_at: stoppedAt(),
-        },
-        myId()
-      ) ||
-        feedback() === null ||
-        feedback()?.status === 'confirmed')
-  );
-  const preview = useSpaceJoinSnapshot(
-    () => props.spaceId,
-    () => false
-  );
-  const moduleReady = useSpaceModuleReady();
-  const ensureGamesLoaded = useEnsureGamesLoaded();
-  const needsRoom = createMemo(
-    () =>
-      props.isOpen ||
-      (rooms.viewingIds().has(props.spaceId) && preview().status === 'live')
-  );
-  createEffect(
-    () => ({
-      pending: needsRoom() && !moduleReady(),
-      viewing: rooms.viewingIds().has(props.spaceId),
-    }),
-    ({ pending }) => {
-      if (pending) ensureGamesLoaded();
-    }
-  );
-  return (
-    <Show when={moduleReady() && needsRoom()}>
-      <Show
-        when={admitted()}
-        fallback={
-          <SpaceOpenRoomSlot spaceId={props.spaceId} admitted={false} />
-        }
-      >
-        <SpaceOpenRoomSlot spaceId={props.spaceId} admitted />
-      </Show>
-    </Show>
   );
 }

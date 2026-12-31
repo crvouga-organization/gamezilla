@@ -57,7 +57,7 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
     live.handle.onmessage = null;
     live.handle.onerror = null;
     live.handle.terminate();
-    live.rpc.abortAll(new Error('SQLite worker terminated'));
+    live.rpc.end(new Error('SQLite worker terminated'));
   }
 
   private assertGeneration(generation: number): void {
@@ -148,6 +148,10 @@ class SqliteWorkerSqlOwnerImpl implements SqliteWorkerSqlOwner {
   }
 
   async resetStore(): Promise<void> {
+    assert.nonNegativeInteger(
+      this.generation,
+      'Reset requires a valid store generation'
+    );
     const generation = ++this.generation;
     await this.closeLive();
     this.assertGeneration(generation);

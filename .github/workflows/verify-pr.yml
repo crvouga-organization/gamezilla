@@ -216,9 +216,9 @@ jobs:
 
           async function size() {
             // Broad changes can leave hundreds of edited packages outside the shared type check.
-            if (count > 100) return 16;
+            if (count > 100) return 32;
             const files = JSON.parse(await prefetched('pr-files', 'pulls/' + NUMBER + '/files?per_page=100'));
-            if (files.length !== count) return 16;
+            if (files.length !== count) return 32;
             // This hint only controls placement. The checkout still classifies
             // the merge-base diff and runs the complete gate on a mismatch.
             const docs = new Set(['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md']);
@@ -241,12 +241,12 @@ jobs:
                       path.slice('platform/build/workspace-cli-harness/'.length)
                     ))
                 ) {
-                  if (await isGlobalLintInput(path)) return 16;
+                  if (await isGlobalLintInput(path)) return 32;
                 }
-                if (!path.includes('/') && !path.endsWith('.md')) return 16;
+                if (!path.includes('/') && !path.endsWith('.md')) return 32;
                 const dir = workspaceOwner(path, workspaces);
                 if (!dir) {
-                  if (path === previous_filename || fileStatus === 'removed') return 16;
+                  if (path === previous_filename || fileStatus === 'removed') return 32;
                   continue;
                 }
                 direct.add(dir);
@@ -260,12 +260,13 @@ jobs:
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
             const harnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-harness')).length;
+            const scenarioHarnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-scenarios-harness')).length;
             console.log(count, 'changed files reach', reach, 'workspaces');
-            if (reach > 80 || harnesses >= 36) return 16;
+            if (reach > 80 || harnesses >= 36) return 32;
             if (reach > 64) return 10;
             if (reach > 48 || harnesses >= 30) return 8;
             if (reach > 32 || harnesses >= 20) return 6;
-            if (reach > 12) return 4;
+            if (reach > 12) return scenarioHarnesses >= 6 ? 6 : 4;
             return reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
           }
 
@@ -300,7 +301,7 @@ jobs:
           const limit = followUpLimit().catch(() => Infinity);
           const width = await size().catch(() => {
             console.log('::warning::Workspace estimate unavailable, sizing by file count');
-            return count > 40 ? 16 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
+            return count > 40 ? 32 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
           });
           const runners = Math.min(width, await limit);
           console.log('PR verification runners:', runners);

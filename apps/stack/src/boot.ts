@@ -1,5 +1,6 @@
 // @io-wall-ok network build
 
+import { preloadOpening } from '@platform/ui-recovery-client/opening';
 import { hasAnyPriorLocalDatabase } from '@product/app-root-client/local-db-boot-marker';
 import {
   showBrowserStartupFailure,
@@ -11,6 +12,7 @@ import { wallOfflineNetworkController } from '@product/app-root-client/wall-offl
 import {
   createWallOfflineHttp,
   evaluateOpeningStagesOnWall,
+  preloadStagedModulesOnWall,
   refreshStartupModulesOnWall,
   wallCreateId,
   warmLocalDatabase,
@@ -19,6 +21,7 @@ import {
 import { bugReportEndpoint } from '@product/feedback-client/sender';
 import { bootBrowserBugReports } from '@product/feedback-client/wall';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
+import { openingReady } from './opening-ready';
 
 export type FreshLandingClick = {
   readonly t: string | null;
@@ -57,7 +60,7 @@ function replayClickAfterReveal(
   const shell = document.querySelector('[data-fresh-landing-shell]');
   if (shell === null) return;
   const observer = new MutationObserver(() => {
-    if (document.querySelector('[data-fresh-landing-shell]') !== null) return;
+    if (shell.isConnected) return;
     observer.disconnect();
     const pending = getPendingClick();
     if (pending === null) return;
@@ -69,15 +72,20 @@ function replayClickAfterReveal(
   observer.observe(document.body, { childList: true });
 }
 
-export function bootProductApp(
-  getPendingClick: () => FreshLandingClick | null = () => null
-): void {
-  if (hasAnyPriorLocalDatabase()) warmLocalDatabase();
+function prepareLocalDatabase(printed: boolean): void {
+  if (hasAnyPriorLocalDatabase() || printed) warmLocalDatabase();
   else {
     document.addEventListener('app:warm-local-database', warmLocalDatabase, {
       once: true,
     });
   }
+}
+
+export function bootProductApp(
+  getPendingClick: () => FreshLandingClick | null = () => null
+): void {
+  const printed = document.querySelector('[data-fresh-landing-shell]') !== null;
+  prepareLocalDatabase(printed);
   replayClickAfterReveal(getPendingClick);
 
   const offline = wallOfflineNetworkController();
@@ -88,7 +96,13 @@ export function bootProductApp(
   function startApplication(): Promise<void> {
     return startBrowserApplication({
       load: async () => {
-        await evaluateOpeningStagesOnWall(document);
+        const opening = evaluateOpeningStagesOnWall(document);
+        if (printed) preloadStagedModulesOnWall('landing');
+        await openingReady({
+          scripts: opening,
+          styles: preloadOpening(document, 'opening-styles').flat(),
+          recoveryAttempted: STARTUP_RECOVERY.isSet,
+        });
         await import('./main');
       },
       refreshAssets: () => refreshStartupModulesOnWall(document),
@@ -110,15 +124,13 @@ export function bootProductApp(
     });
   }
 
-  if (document.querySelector('[data-startup-shell]') !== null) {
-    watchStartupStallOnWall({
-      document,
-      reload: reloadWithCurrentModules,
-      autoReloadAttempted: STALL_RELOAD.isSet,
-      markAutoReloadAttempted: STALL_RELOAD.set,
-      clearAutoReloadAttempted: STALL_RELOAD.clear,
-    });
-  }
+  watchStartupStallOnWall({
+    document,
+    reload: reloadWithCurrentModules,
+    autoReloadAttempted: STALL_RELOAD.isSet,
+    markAutoReloadAttempted: STALL_RELOAD.set,
+    clearAutoReloadAttempted: STALL_RELOAD.clear,
+  });
 
   bootBrowserBugReports({
     build: import.meta.env.VITE_COMMIT_HASH ?? 'unknown',

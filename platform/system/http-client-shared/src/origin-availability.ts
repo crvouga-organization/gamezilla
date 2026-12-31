@@ -42,6 +42,7 @@ export type CreateHealthOriginAvailabilityArgs = {
   readonly maxBackoffMs?: number;
   readonly onDeviceReturn?: (returned: () => void) => void;
   readonly startAfter?: Promise<void>;
+  readonly provenByUseWithinMs?: number;
 };
 
 type Waiter = {
@@ -91,7 +92,8 @@ export function createHealthOriginAvailability(
 class HealthOriginAvailability implements OriginAvailability {
   readonly kind = 'health' as const;
   private readonly healthUrl: string;
-  private readonly origin: string;
+  private readonly served: string | null;
+  private readonly provenByUseWithinMs: number;
   private readonly fetchFn: HttpFetch;
   private readonly timers: Timers;
   private readonly clock: Clock;
@@ -127,11 +129,16 @@ class HealthOriginAvailability implements OriginAvailability {
       'origin availability maxBackoffMs must be positive'
     );
     this.healthUrl = args.healthUrl;
+    this.provenByUseWithinMs = args.provenByUseWithinMs ?? 0;
+    assert.nonNegative(
+      this.provenByUseWithinMs,
+      'the time for ordinary use to prove an origin must be non-negative'
+    );
     this.held = args.startAfter !== undefined;
     void args.startAfter?.then(() => {
       this.held = false;
       this.notify();
-      this.scheduleProbe(0);
+      if (this.started) this.awaitProof();
     });
     this.fetchFn = createDeadlineFetch({
       fetch: args.fetch,
@@ -142,7 +149,8 @@ class HealthOriginAvailability implements OriginAvailability {
     this.initialBackoffMs = initialBackoffMs;
     this.maxBackoffMs = maxBackoffMs;
     this.backoffMs = this.initialBackoffMs;
-    this.origin = tryParseUrl(args.healthUrl)?.origin ?? '';
+    const health = tryParseUrl(args.healthUrl);
+    this.served = health === null ? null : new URL('.', health).href;
     this.snapshot = {
       phase: this.phase,
       lastLatencyMs: this.lastLatencyMs,
@@ -161,7 +169,8 @@ class HealthOriginAvailability implements OriginAvailability {
       ORIGIN_PHASES,
       'origin availability phase must be valid'
     );
-    if (!this.started || this.phase === 'available') return;
+    if (!this.started || this.phase === 'available' || this.isUnproven())
+      return;
     this.lastCheckFailed = false;
     void this.refresh();
   }
@@ -188,9 +197,20 @@ class HealthOriginAvailability implements OriginAvailability {
       'origin availability backoff must be non-negative at start'
     );
     this.started = true;
+    this.lastCheckFailed = false;
     if (this.phase === 'available') return;
     if (this.held) this.setPhase('probing');
-    else this.scheduleProbe(0);
+    else this.awaitProof();
+  }
+
+  private awaitProof(): void {
+    if (this.phase === 'available') return;
+    if (this.provenByUseWithinMs > 0) this.setPhase('probing');
+    this.scheduleProbe(this.provenByUseWithinMs);
+  }
+
+  private isUnproven(): boolean {
+    return this.provenByUseWithinMs > 0 && !this.lastCheckFailed;
   }
 
   stop(): void {
@@ -210,12 +230,14 @@ class HealthOriginAvailability implements OriginAvailability {
     if (abort?.aborted === true) {
       return Promise.reject(new HttpAbortError());
     }
-    if (this.phase === 'available') return Promise.resolve();
+    if (this.phase === 'available' || this.isUnproven())
+      return Promise.resolve();
     return this.enqueueWaiter(abort);
   }
 
   noteNetworkFailure(): void {
-    if (this.phase !== 'available') return;
+    if (this.held || !this.started) return;
+    if (this.phase !== 'available' && !this.isUnproven()) return;
     assert.nonNegative(
       this.initialBackoffMs,
       'origin availability initialBackoffMs must be non-negative'
@@ -229,6 +251,7 @@ class HealthOriginAvailability implements OriginAvailability {
   noteSuccess(): void {
     this.backoffMs = this.initialBackoffMs;
     this.lastCheckFailed = false;
+    this.clearTimer();
     this.setPhase('available');
     this.resolveWaiters();
     assert.equals(
@@ -243,9 +266,8 @@ class HealthOriginAvailability implements OriginAvailability {
   }
 
   matchesOrigin(href: string): boolean {
-    if (this.origin.length === 0) return false;
-    const url = tryParseUrl(href);
-    return url !== null && url.origin === this.origin;
+    if (this.served === null) return false;
+    return (tryParseUrl(href)?.href ?? '').startsWith(this.served);
   }
 
   async refresh(): Promise<void> {

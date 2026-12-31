@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { cancelFrameBatch, scheduleFrameBatch } from './measure';
 import { bodyScrolledPastTop } from './screen-base-logic';
 
@@ -9,14 +10,15 @@ export function useBodyScrolled(
   const active = useScreenActive();
   const [scrolled, setScrolled] = createSignal(false);
   let current = false;
-  createEffect(
+  createSteadyEffect(
     () => (active() ? root() : undefined),
     (host) => {
       if (host === undefined) return undefined;
       const updateFromTarget = (target: HTMLElement): void => {
-        if (!current && target.scrollTop === 0) return;
+        const pastTop = target.scrollTop > 0;
+        if (pastTop === current) return;
         const next = bodyScrolledPastTop(target);
-        if (next === undefined || next === current) return;
+        if (next === undefined) return;
         current = next;
         setScrolled(next);
       };
@@ -25,9 +27,7 @@ export function useBodyScrolled(
         if (target instanceof HTMLElement) updateFromTarget(target);
       };
       const view = host.ownerDocument.defaultView;
-      const initial = host.querySelector<HTMLElement>(
-        '.scroll, [data-component="VirtualList"]'
-      );
+      const initial = host.querySelector<HTMLElement>('.scroll');
       const readInitial = (): void => {
         if (!initial?.isConnected) return;
         current =

@@ -26,7 +26,7 @@ import {
   rollupScopeVersion,
 } from '@platform/observability-archive-shared/otlp-metric-points';
 import {
-  readHourDocuments,
+  readHourKeys,
   readJsonObject,
 } from '@platform/observability-archive-shared/telemetry-archive';
 import {
@@ -36,60 +36,15 @@ import {
   rawKey,
   rollupKey,
 } from '@platform/observability-archive-shared/telemetry-archive-keys';
-
-const T0 = Date.UTC(2026, 11, 1, 10, 0, 0);
-const MIN = 60_000;
-const ENV = 'production';
-
-function attr(key: string, value: string) {
-  return { key, value: { stringValue: value } };
-}
-
-function nanos(ms: number): string {
-  return `${String(ms)}000000`;
-}
-
-function counterDoc(
-  name: string,
-  atMs: number,
-  value: number,
-  options: {
-    readonly startMs?: number;
-    readonly delta?: boolean;
-    readonly outcome?: string;
-  } = {}
-) {
-  return {
-    resourceMetrics: [
-      {
-        resource: { attributes: [attr('deployment.environment.name', ENV)] },
-        scopeMetrics: [
-          {
-            metrics: [
-              {
-                name,
-                sum: {
-                  isMonotonic: true,
-                  aggregationTemporality: options.delta === true ? 1 : 2,
-                  dataPoints: [
-                    {
-                      attributes: [
-                        attr('app.outcome', options.outcome ?? 'good'),
-                      ],
-                      startTimeUnixNano: nanos(options.startMs ?? T0 - HOUR_MS),
-                      timeUnixNano: nanos(atMs),
-                      asInt: String(value),
-                    },
-                  ],
-                },
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  };
-}
+import {
+  attr,
+  counterDoc,
+  createArchiveWriter,
+  ENV,
+  MIN,
+  nanos,
+  T0,
+} from './metric-documents';
 
 const good = { name: 'app.target', where: [is('app.outcome', 'good')] };
 
@@ -135,8 +90,10 @@ describe('archive sink', () => {
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({});
-    const documents = await readHourDocuments(store, ENV, 'metrics', T0);
-    expect(documents).toEqual([JSON.parse(body)]);
+    const keys = await readHourKeys(store, ENV, 'metrics', T0);
+    expect(
+      await Promise.all(keys.map((key) => readJsonObject(store, key)))
+    ).toEqual([JSON.parse(body)]);
   });
 
   test('other URLs go to the fallback or are refused', async () => {
@@ -305,22 +262,6 @@ function histDoc(atMs: number, startMs: number, counts: number[]) {
         ],
       },
     ],
-  };
-}
-
-function createArchiveWriter(store: ObjectStoreImplInMemory) {
-  let n = 0;
-  return async (atMs: number, document: unknown) => {
-    const sink = createOtlpArchiveHttp({
-      store,
-      environment: ENV,
-      now: () => atMs,
-      id: () => `id${String(++n)}`,
-    });
-    await sink.fetch(OTLP_ARCHIVE_URLS.metrics, {
-      method: 'POST',
-      body: JSON.stringify(document),
-    });
   };
 }
 

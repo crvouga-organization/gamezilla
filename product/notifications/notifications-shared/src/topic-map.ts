@@ -7,4 +7,10 @@ export const NOTIFICATIONS_TOPIC_MAP = {
       return [`user:${uid}`];
     },
   },
+  notifications_push_devices: {
+    topics(row, ctx) {
+      return [`user:${String(row['user_id'] ?? ctx.actorId)}`];
+    },
+    rowImage: { publish: () => false },
+  },
 } satisfies TopicMap;

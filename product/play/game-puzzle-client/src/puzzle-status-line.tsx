@@ -16,10 +16,7 @@ function StatusLineTrailing(props: {
 }): JSX.Element {
   const change = (): number | null =>
     typeof props.attempt.ratingChange === 'number' &&
-    !(
-      puzzleShowsResult(props.attempt) &&
-      props.attempt.result.completion !== null
-    )
+    !resultTellsRating(props.attempt)
       ? props.attempt.ratingChange
       : null;
   return (
@@ -51,6 +48,13 @@ export function puzzleShowsResult(
     (props.status === 'solved' ||
       props.status === 'revealed' ||
       props.status === 'skipped')
+  );
+}
+
+function resultTellsRating(props: PuzzleFeedStageScreenViewProps): boolean {
+  return (
+    puzzleShowsResult(props) &&
+    (props.status !== 'skipped' || props.result.completion !== null)
   );
 }
 

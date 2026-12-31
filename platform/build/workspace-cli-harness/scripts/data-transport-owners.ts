@@ -15,13 +15,7 @@ const AUDIO = 'streams audio bytes; authorization stays with the caller';
 
 export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   {
-    path: 'product/permissions/permissions-client/src/reward-transport.ts',
-    category: 'PROVIDER_INGRESS',
-    reason:
-      'Exchanges short-lived ad placement tickets and browser completion receipts with the reward provider boundary. Replaying an offline mutation would open a stale offer.',
-  },
-  {
-    path: 'product/billing/billing-shared/src/plus-membership-offer.ts',
+    path: 'product/billing/billing-shared/src/subscription-offer.ts',
     category: 'PROVIDER_INGRESS',
     reason:
       'names the webhook path the provider calls; the callback route is the only ingress',
@@ -36,6 +30,18 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     path: 'platform/system/browser-client/src/sync-post.ts',
     category: 'ENGINE_TRANSPORT',
     reason: 'routes only protocol-tagged sync query and mutation requests',
+  },
+  {
+    path: 'platform/sync-engine/sync-engine-results-shared/src/ask-public-answers.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason:
+      'asks for rows that read the same for everyone, through the fetch it is handed; the engine merges them like any other answer',
+  },
+  {
+    path: 'platform/sync-engine/sync-engine-results-shared/src/read-released-answers.ts',
+    category: 'ENGINE_TRANSPORT',
+    reason:
+      'reads the answers a release carries as files, through the fetch it is handed; the engine merges them like any other answer',
   },
   {
     path: 'platform/system/browser-client/src/sync-post.actor.ts',
@@ -114,6 +120,18 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     category: 'INJECTED_CLIENT',
     reason:
       'serves static application assets through the asset binding it is handed; carries no feature data',
+  },
+  {
+    path: 'product/app-shell/app-root-client/src/release-files-url.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'names where recorded voice lines are: beside the page, or the audio route of a local stack',
+  },
+  {
+    path: 'product/app-shell/app-module-shared/src/doorbell.ts',
+    category: 'ROOM_BOUNDARY',
+    reason:
+      'names the socket a guest waits at for visitors; it carries a ring, never rows',
   },
   {
     path: 'product/app-shell/app-root-client/src/offline-client-env.ts',
@@ -341,5 +359,11 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     path: 'platform/tts/tts-client/src/tts-client.ts',
     category: 'BINARY_TRANSFER',
     reason: AUDIO,
+  },
+  {
+    path: 'platform/ui/ui-recovery-client/src/wall-arriving-files.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'downloads the files of the app itself before the module loader asks for them, because a module that was lost once stays lost',
   },
 ];

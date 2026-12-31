@@ -5,6 +5,8 @@ import {
 
 const rating =
   'product/play/game-puzzle-shared/src/rate-puzzle-attempt-mutation.ts';
+const batchRating =
+  'product/play/game-puzzle-shared/src/batch-puzzle-rating.ts';
 const race = 'tests/puzzle-rating-race.test.ts';
 const score = 'tests/rate-puzzle-attempt.test.ts';
 const mutants: readonly Mutant[] = [
@@ -74,7 +76,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'failed-win',
-    file: rating,
+    file: batchRating,
     test: score,
     evidence: /\(fail\) .* > a contradictory result/,
     find: 'args.scorePermille !== 1000',
@@ -82,7 +84,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'solved-loss',
-    file: rating,
+    file: batchRating,
     test: score,
     evidence: /\(fail\) .* > a contradictory result/,
     find: 'args.scorePermille !== 0',
@@ -90,7 +92,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'abandoned-draw',
-    file: rating,
+    file: batchRating,
     test: score,
     evidence: /\(fail\) .* > a contradictory result/,
     find: 'args.scorePermille === 0',
@@ -114,7 +116,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'credit-missing-line',
-    file: rating,
+    file: batchRating,
     test: score,
     evidence: /\(fail\) .* > a solved attempt with no matching/,
     find: 'if (!accepted) {',

@@ -1,22 +1,21 @@
 import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { ClientConfigKey } from './client-config-keys';
 import { clientPermissionPolicy } from './client-permission-policy';
+import { readStoredClientConfig } from './stored-client-config';
 import { clientConfigChannels } from './sync-topics';
 
 export const clientConfig = defineQuery({
+  hydrates: ['client_config'],
   name: 'clientConfig',
+  changesWith: 'followed',
   entryChannel: () => clientConfigChannels(),
   async run(ctx) {
     const rows = await requestReadSharing.shareRows(
       ctx.db,
       'access',
       'client_config:all',
-      () =>
-        ctx.db.query(
-          sql`SELECT id, value, deleted_at FROM client_config ORDER BY id`
-        )
+      () => readStoredClientConfig(ctx.db)
     );
     return {
       client_config: rows.map((row) =>

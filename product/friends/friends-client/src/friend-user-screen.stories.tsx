@@ -2,7 +2,11 @@ import { JORDAN } from '@product/spaces-client/example-people.example';
 import { expect, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { FriendUserScreen } from './friend-user-screen';
-import { friendsApp, HOSTS_UNANSWERED } from './friends-app-story.example';
+import {
+  FREE_TO_PLAY,
+  friendsApp,
+  HOSTS_UNANSWERED,
+} from './friends-app-story.example';
 
 const LOADED = { timeout: 15_000 };
 const PATH = `/profile/user/${JORDAN.id}`;
@@ -28,7 +32,22 @@ export const HostingASpace: Story = {
   },
 };
 
-/** The page is ready while it is still asking if the friend's space is open. */
+/** A friend who is in no space: Play asks them into the viewer's own. */
+export const FreeToPlay: Story = {
+  render: () => friendsApp({ path: PATH, answers: FREE_TO_PLAY })(),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByRole('button', { name: 'Play with @jordan_plays' })
+        ).toBeEnabled(),
+      LOADED
+    );
+  },
+};
+
+/** The page is ready, and Play waits, while it is still asking if the friend's space is open. */
 export const CheckingTheirSpace: Story = {
   render: () => friendsApp({ path: PATH, answers: HOSTS_UNANSWERED })(),
   play: async ({ canvasElement }) => {
@@ -36,8 +55,8 @@ export const CheckingTheirSpace: Story = {
     await waitFor(
       () =>
         expect(
-          canvasElement.querySelector('[data-component="LoadingState"]')
-        ).toBeVisible(),
+          canvas.getByRole('button', { name: 'Play with @jordan_plays' })
+        ).toBeDisabled(),
       LOADED
     );
     await expect(canvas.getAllByText('@jordan_plays')[0]).toBeVisible();

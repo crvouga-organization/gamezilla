@@ -1,3 +1,8 @@
+import { useTimers } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLogger } from '@platform/logger-client/solid';
 import type {
@@ -5,21 +10,22 @@ import type {
   SignInMethodId,
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';
 import type { SignInCapabilities } from './sign-in-capabilities-context';
-import { useSignInCapabilities } from './sign-in-capabilities-context';
+import {
+  useServerSignInMethods,
+  useSignInCapabilities,
+} from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
-import type { LinkedIdentity } from './use-linked-identities';
+import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
+
+const ACCOUNT_WAIT_MS = 10_000;
 
 function asError(error: unknown): Error {
   return error instanceof Error ? error : new Error(String(error));
@@ -40,6 +46,37 @@ function signInProviderOptions(
   return [...enabled, ...extra];
 }
 
+function useOverdue(waiting: Accessor<boolean>): Accessor<boolean> {
+  const timers = useTimers();
+  const [overdue, setOverdue] = createSteadySignal(waiting, () => false);
+  createSteadyEffect(waiting, (isWaiting) => {
+    if (!isWaiting) return;
+    const timer = timers.setTimeout(() => setOverdue(true), ACCOUNT_WAIT_MS);
+    return () => timers.clearTimeout(timer);
+  });
+  return overdue;
+}
+
+function useMethodsArrival(
+  signedIn: Accessor<boolean>,
+  linked: LinkedIdentities
+) {
+  const { status } = useSyncEngine();
+  const capabilities = useSignInCapabilities();
+  const firstSyncFailed = useFirstSyncFailed();
+  const accountMissing = createMemo(
+    () => signedIn() && !linked.isLoading() && !linked.accountArrived()
+  );
+  const overdue = useOverdue(accountMissing);
+  const syncFailed = () =>
+    firstSyncFailed() ||
+    (accountMissing() && (status().lastError !== null || overdue()));
+  const arriving = () =>
+    linked.isLoading() ||
+    ((accountMissing() || !capabilities.ready) && !syncFailed());
+  return { arriving, syncFailed };
+}
+
 export type SignInMethods = {
   readonly view: Accessor<SignInMethodsView>;
   readonly removing: Accessor<SignInMethodId | null>;
@@ -53,16 +90,17 @@ export type SignInMethods = {
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const { i18n } = useLingui();
   const capabilities = useSignInCapabilities();
+  useServerSignInMethods(() => true);
   const port = useAuthClientPort();
   const linked = useLinkedIdentities();
-  const syncFailed = useFirstSyncFailed();
+  const { arriving, syncFailed } = useMethodsArrival(signedIn, linked);
   const refresh = useIdentityRefresh();
   const log = useLogger('auth-unlink');
   const [removing, setRemoving] = createSignal<SignInMethodId | null>(null);
   const providers = createMemo<readonly OauthProviderId[]>(() =>
     signInProviderOptions(capabilities, linked.identities())
   );
-  createEffect(
+  createSteadyEffect(
     () => signedIn(),
     (isSignedIn) => {
       if (isSignedIn) void port.prepareLink().catch(() => undefined);
@@ -74,8 +112,6 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
     await explainingAuthFailure(i18n(), () => port.unlinkProvider(provider));
     await refresh();
   };
-  const arriving = () =>
-    linked.isLoading() || (!capabilities.ready && !syncFailed());
   const view = createMemo(
     (): SignInMethodsView => ({
       status: arriving() ? 'loading' : 'ready',

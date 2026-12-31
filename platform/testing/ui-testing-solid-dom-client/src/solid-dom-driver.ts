@@ -1,15 +1,15 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
-import {
-  readDomErrors,
-  readDomInventory,
-} from '@platform/ui-testing-shared/dom-inventory';
+import { readDomInventory } from '@platform/ui-testing-shared/dom-inventory';
 import type {
   ActiveFocus,
   Driver,
   DriverNode,
 } from '@platform/ui-testing-shared/driver';
-import type { Inventory } from '@platform/ui-testing-shared/inventory';
+import type {
+  Inventory,
+  InventoryItem,
+} from '@platform/ui-testing-shared/inventory';
 import type { DriverKey } from '@platform/ui-testing-shared/keys';
 import { DRIVER_KEY_TO_DOM } from '@platform/ui-testing-shared/keys';
 import type { RenderedApp } from '@platform/ui-testing-shared/render-adapter';
@@ -125,16 +125,16 @@ export class SolidDomDriver<TContext = void> implements Driver {
 
   async inventory(): Promise<Inventory> {
     await this.activate();
-    const inventory = readDomInventory(this.document);
-    const pressables = [];
-    for (const item of inventory.pressables)
-      if (await this.get(item.testId).isVisible()) pressables.push(item);
-    return { ...inventory, pressables };
-  }
-
-  async errorTexts(): Promise<readonly string[]> {
-    await this.activate();
-    return readDomErrors(this.document);
+    const { pressables, inputs, ...page } = readDomInventory(this.document);
+    const reach = this.requireApp().withinReach(
+      [...pressables, ...inputs].map(({ testId }) => testId)
+    );
+    const inReach = ({ testId }: InventoryItem) => reach.has(testId);
+    return {
+      ...page,
+      pressables: pressables.filter(inReach),
+      inputs: inputs.filter(inReach),
+    };
   }
 
   async key(key: DriverKey): Promise<void> {

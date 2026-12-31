@@ -454,10 +454,12 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/clock-client#src",
         "@platform/intl-format-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-client#src",
+        "@platform/sync-engine-snapshots-client#src",
         "@platform/ui-semantic-client#src",
         "@platform/uuid-client#src",
         "@product/app-env-client#src",

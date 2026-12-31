@@ -1,7 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { injectRequestHeaders } from '@platform/observability-server/worker-worker';
-import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
-import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import {
@@ -9,14 +8,15 @@ import {
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
 } from '@product/app-module-shared/room-schema';
+import { isSpaceClientId } from '@product/app-module-shared/space-client-id';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import {
+  ANON_ID_HEADER,
   type AppAuth,
   appAuth,
   sessionAccountId,
 } from '@product/auth-shared/auth-context';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   leftWhileConnecting,
   matchRoomAdmits,
@@ -26,6 +26,7 @@ import {
 import { createRoomService } from '@product/room-app-shared/create-room-service';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
+import { admissionDb } from './admission-db';
 import { settleAfterResponse } from './after-response';
 import { mintRoomTicket, verifyRoomTicket } from './room-ticket';
 
@@ -36,8 +37,6 @@ export const ROOM_ACTOR_CLIENT_ID_HEADER = 'x-actor-client-id';
 export const ROOM_ACTOR_GRANTS_HEADER = 'x-actor-grants';
 
 const SPACE_ROOM_PREFIX = 'space:';
-
-const SPACE_CLIENT_ID_PREFIXES = ['away:', 'lobby:'] as const;
 
 const MATCH_ROOM_PREFIX = 'chess-match:';
 
@@ -50,6 +49,8 @@ type RoomActor = {
   readonly deviceId: string;
   readonly accountId: string | null;
 };
+
+const UNDECIDED = { error: 'undecided' } as const;
 
 type RoomAdmitted = ComposedSubServers['roomAdmitted'];
 
@@ -112,7 +113,12 @@ async function openRoom(
 
   const actor = await resolveRoomActor(c.req.raw, topic, ticket);
   if (actor === null) return c.json({ error: 'invalid room ticket' }, 401);
-  const grants = (await decideRoomGrants(roomGrants, { topic, actor })) ?? [];
+  const grants = await decideRoomGrants(roomGrants, {
+    topic,
+    actor,
+    db: freshRights(),
+  });
+  if (grants === null) return c.json(UNDECIDED, 503);
   const refusal = roomRefusal(topic, grants);
   if (refusal !== null) return c.json({ error: refusal }, 403);
   const clientId = parseClientId(c.req.raw, topic);
@@ -135,44 +141,35 @@ async function openRoom(
   const response = await stub.fetch(new Request(url, { headers }));
   if (topic.startsWith(SPACE_ROOM_PREFIX) && takesPartInSpace(grants))
     await settleAfterResponse(async () => {
-      const args = { topic, actor, grants };
+      const args = { topic, actor, grants, db: freshRights() };
       const left = await disconnectDeparted(ns, roomGrants, args);
       if (!left) await tellRoomOfAdmission(roomAdmitted, args);
     });
   return response;
 }
 
+type OpenedRoom = {
+  readonly topic: string;
+  readonly actor: RoomActor;
+  readonly grants: readonly string[];
+  readonly db: SqlClient;
+};
+
 async function tellRoomOfAdmission(
   roomAdmitted: RoomAdmitted | undefined,
-  args: {
-    readonly topic: string;
-    readonly actor: RoomActor;
-    readonly grants: readonly string[];
-  }
+  args: OpenedRoom
 ): Promise<void> {
   if (roomAdmitted === undefined) return;
-  const { clock, sqlClient } = requireRequestStore();
-  await roomAdmitted({
-    db: withScopedRequestCache(sqlClient),
-    topic: args.topic,
-    actor: args.actor,
-    grants: args.grants,
-    nowMs: clock.now(),
-  });
+  await roomAdmitted({ ...args, nowMs: requireRequestStore().clock.now() });
 }
 
 async function disconnectDeparted(
   ns: Parameters<typeof createRoomService>[0],
   roomGrants: ComposedSubServers['roomGrants'],
-  args: {
-    readonly topic: string;
-    readonly actor: RoomActor;
-    readonly grants: readonly string[];
-  }
+  args: OpenedRoom
 ): Promise<boolean> {
-  const unremembered = withScopedRequestCache(requireRequestStore().sqlClient);
   const left = await leftWhileConnecting(args.grants, () =>
-    decideRoomGrants(roomGrants, args, unremembered)
+    decideRoomGrants(roomGrants, args)
   );
   if (left)
     await createRoomService(ns).disconnect(args.topic, args.actor.memberId);
@@ -200,7 +197,7 @@ async function issueRoomTicket(c: Context<ApiHonoEnv>): Promise<Response> {
   if (unknown !== null) return c.json({ error: unknown }, 403);
 
   const accountId = sessionAccountId(
-    await tryResolveAuth(request, bearer, deviceId)
+    await resolveAuth(request, bearer, deviceId)
   );
   if (accountId === null) {
     return c.json({ error: 'session not recognised' }, 401);
@@ -227,8 +224,12 @@ async function answerAdmission(
 ): Promise<Response> {
   const actor = await resolveRoomActor(c.req.raw, topic, ticket);
   if (actor === null) return c.json({ error: 'invalid room ticket' }, 401);
-  const grants = await decideRoomGrants(roomGrants, { topic, actor });
-  if (grants === null) return c.json({ error: 'undecided' }, 503);
+  const grants = await decideRoomGrants(roomGrants, {
+    topic,
+    actor,
+    db: freshRights(),
+  });
+  if (grants === null) return c.json(UNDECIDED, 503);
   const refusal = roomRefusal(topic, grants);
   if (refusal === null) return c.body(null, 204);
   const ended = await findRoomEnded(roomEnded, { topic, actor });
@@ -310,7 +311,7 @@ async function resolveRoomActor(
   const anonId = parseAnonId(request);
 
   if (anonId !== null && isUuid(anonId)) {
-    const auth = await tryResolveAuth(request, null, anonId);
+    const auth = await resolveAuth(request, null, anonId);
     const accountId = auth?.accountId ?? null;
     if (accountId !== null) {
       return {
@@ -328,22 +329,20 @@ async function resolveRoomActor(
   };
 }
 
+function freshRights(): SqlClient {
+  return admissionDb(requireRequestStore().sqlClient);
+}
+
 async function decideRoomGrants(
   roomGrants: ComposedSubServers['roomGrants'],
-  args: { readonly topic: string; readonly actor: RoomActor },
-  sqlClient = requireRequestStore().sqlClient
+  args: Pick<OpenedRoom, 'topic' | 'actor' | 'db'>
 ): Promise<readonly string[] | null> {
   const { clock } = requireRequestStore();
-  const db = withPostgresReadBatching(sqlClient, { lanes: 1 });
   try {
     return await roomGrants({
-      db,
+      db: args.db,
       topic: args.topic,
-      actor: {
-        memberId: args.actor.memberId,
-        deviceId: args.actor.deviceId,
-        accountId: args.actor.accountId,
-      },
+      actor: args.actor,
       nowMs: clock.now(),
     });
   } catch {
@@ -351,26 +350,22 @@ async function decideRoomGrants(
   }
 }
 
-async function tryResolveAuth(
+async function resolveAuth(
   request: Request,
   bearerToken: string | null,
   deviceId: string
 ): Promise<AppAuth | null> {
-  try {
-    const { sqlClient, sessionAuth } = requireRequestStore();
-    const headers = new Headers({ [ANON_ID_HEADER]: deviceId });
-    if (bearerToken !== null)
-      headers.set('Authorization', `Bearer ${bearerToken}`);
-    const url = new URL(request.url);
-    url.search = '';
-    const claims = await sessionAuth.resolveAuthContext(
-      sqlClient,
-      new Request(url, { headers })
-    );
-    return appAuth(claims);
-  } catch {
-    return null;
-  }
+  const { sqlClient, sessionAuth } = requireRequestStore();
+  const headers = new Headers({ [ANON_ID_HEADER]: deviceId });
+  if (bearerToken !== null)
+    headers.set('Authorization', `Bearer ${bearerToken}`);
+  const url = new URL(request.url);
+  url.search = '';
+  const claims = await sessionAuth.resolveAuthContext(
+    sqlClient,
+    new Request(url, { headers })
+  );
+  return appAuth(claims);
 }
 
 function parseBearer(request: Request): string | null {
@@ -388,17 +383,10 @@ function parseAnonId(request: Request): string | null {
   return h.length > 0 ? h : null;
 }
 
-function spaceClientUuid(value: string, topic: string): string | null {
-  if (!topic.startsWith(SPACE_ROOM_PREFIX)) return null;
-  for (const prefix of SPACE_CLIENT_ID_PREFIXES) {
-    if (value.startsWith(prefix)) return value.slice(prefix.length);
-  }
-  return null;
-}
-
 function isValidClientId(value: string, topic: string): boolean {
-  if (value.length === 0) return false;
-  return isUuid(spaceClientUuid(value, topic) ?? value);
+  return topic.startsWith(SPACE_ROOM_PREFIX)
+    ? isSpaceClientId(value)
+    : isUuid(value);
 }
 
 function parseClientId(request: Request, topic: string): string | null {

@@ -3,6 +3,7 @@ import type { Message } from '@platform/message-shared/message';
 import { createMessageNamespace } from '@platform/message-shared/message';
 import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { defineRoom } from '@platform/room-shared/module';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
@@ -261,11 +262,23 @@ function decideClientMove(
   return { ok: true as const, events: [] };
 }
 
-function watchesPresence(game: MatchRoomGame | null): boolean {
-  return (
-    game === null ||
-    (game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control))
-  );
+function watchesPresence(game: MatchRoomGame): boolean {
+  return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
+}
+
+function presenceAfter(
+  state: RoomState,
+  present: readonly string[],
+  nowMs: number
+): MatchPresence | null {
+  const game = matchRoomGame(state);
+  return game === null
+    ? null
+    : notedPresence(matchPresence(state), {
+        present,
+        people: multiplayerPeople(rosterOf(game)),
+        nowMs,
+      });
 }
 
 function decidePresence(
@@ -273,12 +286,7 @@ function decidePresence(
   present: readonly string[],
   nowMs: number
 ) {
-  const game = matchRoomGame(state);
-  const next = notedPresence(matchPresence(state), {
-    present,
-    people: game === null ? null : multiplayerPeople(rosterOf(game)),
-    nowMs,
-  });
+  const next = presenceAfter(state, present, nowMs);
   return {
     ok: true as const,
     events: next === null ? [] : [MatchPresenceChanged(next)],
@@ -318,10 +326,17 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       };
     const game = command.payload.payload;
     const current = matchRoomGame(state);
-    if (current !== null && isStaleUpdate(current, game))
-      return { ok: true, events: [MultiplayerGameChanged(current)] };
-    const published = current === null ? game : keepRoomFacts(current, game);
-    return { ok: true, events: [MultiplayerGameChanged(published)] };
+    if (current === null)
+      return { ok: true, events: [MultiplayerGameChanged(game)] };
+    const published = isStaleUpdate(current, game)
+      ? current
+      : keepRoomFacts(current, game);
+    return {
+      ok: true,
+      events: plainDeepEqual(current, published)
+        ? []
+        : [MultiplayerGameChanged(published)],
+    };
   },
   reduce(state, event) {
     if (MultiplayerGameChanged.is(event))
@@ -332,10 +347,23 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       return { ...state, [MATCH_PRESENCE_KEY]: event.payload };
     return state;
   },
+  groupedSaves: {
+    mayWait: (event) =>
+      MatchMoveApplied.is(event) && event.payload.outcome === 'ongoing',
+    keepers(state) {
+      const game = matchRoomGame(state);
+      return game === null ? [] : multiplayerPeople(rosterOf(game));
+    },
+  },
   connections: {
-    presenceCommand: (state, present) =>
-      watchesPresence(matchRoomGame(state))
+    knowsItsPeople: (state) => matchRoomGame(state) !== null,
+    presenceCommand(state, present) {
+      const game = matchRoomGame(state);
+      return game !== null &&
+        watchesPresence(game) &&
+        presenceAfter(state, present, 0) !== null
         ? MatchPeopleConnected({ present })
-        : null,
+        : null;
+    },
   },
 });

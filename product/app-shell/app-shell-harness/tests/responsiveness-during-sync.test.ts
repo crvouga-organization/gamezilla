@@ -3,6 +3,7 @@ import '@product/test-world-harness/preload';
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import sql, { bulk } from '@platform/sql-shared/sql';
+import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import {
   openGameChoice,
@@ -30,7 +31,8 @@ import { openHarness } from './open-app-harness';
 const actor = 'alice';
 const QUERY_PATH = '/api/query';
 const REQUESTS = 500;
-const FRAME_MS = Math.ceil(1000 / 60);
+const REFRESH_MS = 1000 / 60;
+const FRAME_MS = Math.ceil(REFRESH_MS);
 
 async function incomingRequests(s: OpenHarness) {
   const harness = await s.read((world) => world.harness);
@@ -44,11 +46,19 @@ async function incomingRequests(s: OpenHarness) {
     id: harness.server.createId(),
     sender: harness.server.createId(),
   }));
-  await harness.serverSql.sqlClient.run(sql`
+  const { sqlClient } = harness.serverSql;
+  await sqlClient.run(sql`
     INSERT INTO friends_requests
       (id, from_user_id, to_user_id, status, created_at, updated_at)
     VALUES ${bulk(rows.map((row) => [row.id, row.sender, member, 'pending', created, created]))}
   `);
+  await notifyChannels({
+    pubsub: null,
+    sql: harness.serverSql.sqlClient,
+    topics: [`user:${member}`],
+    tables: ['friends_requests'],
+    now: harness.clock.now,
+  });
   const received = async () => {
     const [row] = await local.query(sql<{ total: number }>`
       SELECT COUNT(*) AS total FROM friends_requests
@@ -96,7 +106,7 @@ async function steer(s: OpenHarness, ui: Driver, direction: -1 | 1) {
     .input(direction < 0 ? '100' : '900');
   const travel: number[] = [];
   for (let frame = 0; frame < 4; frame++) {
-    await s.advanceTime(FRAME_MS);
+    await s.advanceTime(REFRESH_MS);
     if (frame === 0) {
       expect(((await paddleY()) - y) * direction).toBeGreaterThan(0);
       expect(clock.now() - pressed).toBeLessThanOrEqual(FRAME_MS);
@@ -144,12 +154,18 @@ test('a Pong rally keeps its pace and answers reversals on the next frame during
   batch.deliver();
   const merging = await steer(s, ui, -1);
   const returning = await steer(s, ui, 1);
+  const stillMerging = await steer(s, ui, -1);
   expect(await batch.received()).toBeGreaterThan(0);
   await s.until(() => refreshed, { maxMs: 1000, stepMs: FRAME_MS });
   await refresh;
   expect(await batch.received()).toBe(REQUESTS);
 
-  for (const distance of [...waiting, ...merging, ...returning]) {
+  for (const distance of [
+    ...waiting,
+    ...merging,
+    ...returning,
+    ...stillMerging,
+  ]) {
     expect(Math.abs(distance - pace) / pace).toBeLessThanOrEqual(0.5);
   }
 }, 60_000);
@@ -171,7 +187,7 @@ test('search opens and shows each edit while reconnecting and merging friend req
 
   const session = await s.read((world) => world.session);
   const nextFrame = async (since: number) => {
-    await session.advanceTime(FRAME_MS);
+    await session.advanceTime(REFRESH_MS);
     expect(batch.harness.clock.now() - since).toBeLessThanOrEqual(FRAME_MS);
   };
   const opened = batch.harness.clock.now();

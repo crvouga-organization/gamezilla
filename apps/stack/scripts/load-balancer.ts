@@ -1,5 +1,6 @@
 // @io-wall-ok network
 
+import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import { roomAuthority } from '@product/infra-shared/room-authority';
 import type { EdgeLatency, Lagged } from './edge-latency';
 import { lagged, NO_EDGE_LATENCY } from './edge-latency';
@@ -178,6 +179,7 @@ function attachUpstreamHandshake(
 function authorityKey(url: URL, isUpgrade: boolean): string | null {
   if (
     url.pathname === '/api/pubsub' ||
+    url.pathname === DOORBELL_PATH ||
     url.pathname.startsWith('/__pubsub-hub')
   )
     return 'pubsub-hub';

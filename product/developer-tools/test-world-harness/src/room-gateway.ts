@@ -9,12 +9,10 @@ import {
   composeRoomGrants,
 } from '@product/app-module-shared/compose-server';
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
+import { admissionDb } from '@product/app-root-server/admission-db';
 import { API_PATH_PREFIX } from '@product/app-root-shared/auth-provider';
-import { appAuth } from '@product/auth-shared/auth-context';
-import {
-  ANON_ID_HEADER,
-  SessionAuth,
-} from '@product/auth-shared/session-middleware';
+import { ANON_ID_HEADER, appAuth } from '@product/auth-shared/auth-context';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import type {
   HarnessComposition,
@@ -155,7 +153,7 @@ export function harnessRoomGateway(args: {
         args.composition.servers({ billing: null, rooms: args.rooms })
       );
       return grants({
-        db: args.serverSql.sqlClient,
+        db: admissionDb(args.serverSql.sqlClient),
         topic,
         actor,
         nowMs: args.clock.now(),
@@ -166,7 +164,7 @@ export function harnessRoomGateway(args: {
         args.composition.servers({ billing: null, rooms: args.rooms })
       );
       return admitted({
-        db: args.serverSql.sqlClient,
+        db: admissionDb(args.serverSql.sqlClient),
         topic,
         actor,
         grants: admittedWith,

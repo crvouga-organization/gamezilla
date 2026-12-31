@@ -1,10 +1,11 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
+import type { FriendProfile } from '@product/friends-shared/friends-types';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -15,6 +16,7 @@ import {
   SocialProfileTabs,
 } from '@product/profile-client/social-profile-tabs-view';
 import { useUserProfileView } from '@product/profile-client/use-social-profile';
+import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import {
   FriendLiveSpaceJoin,
   FriendLiveSpaceStatus,
@@ -27,6 +29,7 @@ import {
   FriendUserScreenView,
 } from './friend-user-screen-view';
 import { FriendsRefusedChangeNotice } from './friends-refused-change-notice';
+import { PlayWithFriend, PlayWithFriendView } from './play-with-friend';
 import { useBlockUser } from './use-block-user';
 import { useFriendActionMutations } from './use-friend-action-mutations';
 import { useFriendRequestFeedback } from './use-friend-request-feedback';
@@ -35,6 +38,7 @@ import {
   useFriendUserProfile,
 } from './use-friend-user-profile';
 import { useFriendshipRelation } from './use-friendship-status';
+import { usePersonLabel } from './use-person-label';
 import { useRemoveFriend } from './use-remove-friend';
 
 function useFriendUserPresence(
@@ -93,6 +97,51 @@ function useReadyProfileView(userId: () => string) {
   };
 }
 
+function FriendUserPlay(props: {
+  readonly profile: FriendProfile;
+  readonly mayInvite: boolean | undefined;
+}): JSX.Element {
+  const label = usePersonLabel();
+  const name = () => label(props.profile);
+  const held = () => (
+    <Show when={props.mayInvite !== false}>
+      <PlayWithFriendView name={name()} play={null} />
+    </Show>
+  );
+  return (
+    <FriendLiveSpaceJoin
+      hostAccountId={props.profile.userId}
+      prominent
+      pending={held()}
+      fallback={
+        <Show when={props.mayInvite} fallback={held()}>
+          <PlayWithFriend userId={props.profile.userId} name={name()} />
+        </Show>
+      }
+    />
+  );
+}
+
+function FriendUserTabs(props: {
+  readonly userId: string;
+  readonly activeTab: ProfileTabKey;
+  readonly onTabChange: (tab: ProfileTabKey) => void;
+  readonly profileView: UserProfileViewResult | null;
+}): JSX.Element {
+  const slots = useProfileScreenSlots();
+  return (
+    <SocialProfileTabs
+      userId={props.userId}
+      isOwnProfile={false}
+      activeTab={props.activeTab}
+      onTabChange={props.onTabChange}
+      profileView={props.profileView}
+      matchActivity={slots.matchActivity?.(props.userId)}
+      leaderboard={slots.leaderboard?.(props.userId)}
+    />
+  );
+}
+
 function FriendUserScreenBody(props: { userId: string }): JSX.Element {
   const userId = () => props.userId;
   const slots = useProfileScreenSlots();
@@ -118,28 +167,30 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       profile={userProfile.profile()}
       status={relation.status() ?? 'none'}
       requestOutcome={requestOutcome()}
-      actions={actions.mutations}
-      addFailureCode={actions.addFailureCode()}
+      actions={actions}
       confirming={danger.confirming()}
       notice={<FriendsRefusedChangeNotice />}
       profileView={profileView()}
       liveStatus={<FriendLiveSpaceStatus hostAccountId={userId()} />}
-      liveAction={<FriendLiveSpaceJoin hostAccountId={userId()} prominent />}
-      onSelectTab={setActiveTab}
+      liveAction={
+        <FriendUserPlay
+          profile={userProfile.profile()}
+          mayInvite={profileView()?.canInviteToSpace}
+        />
+      }
+      tabs={{ active: activeTab(), choose: setActiveTab }}
       onShareProfile={shareProfile}
+      headToHead={(name) => slots.headToHead?.(userId(), name)}
       tabsContent={
-        <SocialProfileTabs
+        <FriendUserTabs
           userId={userId()}
-          isOwnProfile={false}
           activeTab={activeTab()}
           onTabChange={setActiveTab}
           profileView={profileView()}
-          matchActivity={slots.matchActivity?.(userId())}
-          leaderboard={slots.leaderboard?.(userId())}
         />
       }
       onRetry={userProfile.refreshProfile}
-      onChanged={userProfile.refreshProfile}
+      onChanged={() => void userProfile.refreshProfile()}
       onRequestRemove={() => danger.setConfirming('remove')}
       onRequestBlock={() => danger.setConfirming('block')}
       onRequestReport={() => danger.setConfirming('report')}
@@ -179,10 +230,9 @@ export function FriendUserScreen(): JSX.Element {
           status="none"
           requestOutcome={null}
           actions={NO_MUTATIONS}
-          addFailureCode={null}
           confirming={null}
           denial={denial}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           onChanged={() => undefined}
           onRequestRemove={() => undefined}
           onRequestBlock={() => undefined}

@@ -1,17 +1,13 @@
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { exploreFaults } from '@platform/deterministic-scenario-shared/fault-exploration';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
-import { createRng } from '@platform/test-runtime-shared/rng';
+import { MEMBERS } from '@product/command-contents-harness/people';
 import { COMMAND_STEPS } from '../src/actions';
-import { oneOf, recipeFor } from '../src/arguments';
-import { COMMANDS } from '../src/commands';
-import { MEMBERS } from '../src/people';
-import { hasRight, LEAVING } from '../src/rights';
 import { EVERYBODY_TARGET, RIGHTS_TARGET } from '../src/targets';
-import { ask, type Commands, openCommands, signInAll } from './command-script';
-
-const DURING_SAVE = 8;
+import { ask, openCommands } from './command-script';
+import { testCommandFault } from './struck-commands';
 
 const save = { action: 'ensureProfile', args: ['ada', {}] };
 
@@ -59,6 +55,7 @@ test('a refused commit, a stopped worker and a lost answer are separate choices 
 test.each([
   'nextCommitIsRefused',
   'nextStatementMeetsDeadlock',
+  'nextStatementTakesTooLong',
   'nextAnswerIsLost',
   'nextWorkerStops',
 ])('the retry after %s can itself lose its worker', async (action) => {
@@ -118,71 +115,65 @@ test('a paired sweep keeps the first stop and selects the retry of the same save
   );
 });
 
-test('ordinary redelivery is not a retry and a background stop reaches recovery', async () => {
-  const background = { action: 'backgroundRound', args: [] };
-  const base = await replay(
-    save,
-    { action: 'arrivesAgain', args: [0] },
-    background
-  );
-  expect(base.failure).toBeNull();
-  expect(base.features).not.toContain('site:nextWorkerStops@retry');
-  const report = await exploreFaults({
-    target: EVERYBODY_TARGET,
-    base,
-    phase: 'recovery',
-    maxReplays: 1,
-    expired: () => false,
-    limits: null,
-    observe: (outcome) => {
-      expect(outcome.features).toContain('fired:backgroundRoundStops@recovery');
-    },
-  });
-  expect(report).toMatchObject({ fired: 1, failures: [] });
-});
-
-const strikes: readonly [string, (script: Commands) => Promise<void>][] = [
-  ['duplicate request', (s) => s.apply(COMMAND_STEPS.nextRequestArrivesTwice)],
-  ['lost commit answer', (s) => s.apply(COMMAND_STEPS.nextAnswerIsLost)],
-  ['refused commit', (s) => s.apply(COMMAND_STEPS.nextCommitIsRefused)],
-  [
-    'deadlock',
-    (s) => s.apply(COMMAND_STEPS.nextStatementMeetsDeadlock, DURING_SAVE),
-  ],
-  [
-    'stopped worker',
-    (s) => s.apply(COMMAND_STEPS.nextWorkerStops, DURING_SAVE),
-  ],
-];
-
-test.each(strikes)('every command survives a %s', async (label, inject) => {
-  const missed: string[] = [];
-  for (const command of COMMANDS.values()) {
-    const { name } = command;
-    const rng = createRng(`fault matrix ${name} ${label}`);
-    await using script = await openCommands();
-    await signInAll(script);
-    const device = oneOf(
-      rng,
-      await script.read(({ point }) =>
-        point.devices.filter((d) => hasRight(d, name))
-      )
+test.each([
+  'backgroundRoundStops',
+  'backgroundCommitIsRefused',
+  'backgroundAnswerIsLost',
+  'backgroundStatementMeetsDeadlock',
+  'backgroundStatementTakesTooLong',
+])(
+  'ordinary redelivery is not a retry and %s reaches recovery',
+  async (only) => {
+    const background = { action: 'backgroundRound', args: [] };
+    const base = await replay(
+      save,
+      { action: 'arrivesAgain', args: [0] },
+      background
     );
-    await inject(script);
-    const reaction = await ask(script, device.name, {
-      name,
-      recipe: recipeFor(command, rng),
+    expect(base.failure).toBeNull();
+    expect(base.features).not.toContain('site:nextWorkerStops@retry');
+    const report = await exploreFaults({
+      target: EVERYBODY_TARGET,
+      base,
+      only,
+      phase: 'recovery',
+      maxReplays: 1,
+      expired: () => false,
+      limits: null,
+      observe: (outcome) => {
+        expect(outcome.features).toContain(`fired:${only}@recovery`);
+      },
     });
-    const { struck, gone } = await script.read(({ moments, gone }) => ({
-      struck: moments.at(-1)?.struck,
-      gone: gone.has(device.person),
-    }));
-    const deleted = name === LEAVING && gone && reaction.answer.status === 401;
-    if (!struck || (reaction.verdicts.size === 0 && !deleted))
-      missed.push(name);
+    expect(report).toMatchObject({ fired: 1, failures: [] });
   }
-  expect(missed).toEqual([]);
+);
+
+test('a phone asks again as long as it has no answer, and never after it has one', async () => {
+  const base = await replay(save);
+  const places = base.timeline[0]?.sites?.['nextWorkerStops'] ?? [];
+  const asked = await Promise.all(
+    places.map(async ({ args: [at, phase] }) => {
+      await using script = await openCommands();
+      const { nextWorkerStops } = COMMAND_STEPS;
+      if (phase === 'after-commit')
+        await script.apply(nextWorkerStops, Number(at), phase);
+      else await script.apply(nextWorkerStops, Number(at));
+      await ask(script, 'ada', { name: save.action, recipe: {} });
+      return script.read(({ moments }) => {
+        const moment = present(moments.at(-1), 'the save');
+        expect(moment.struck).toBe(true);
+        return moment.askedAgain;
+      });
+    })
+  );
+  const answeredFrom = asked.indexOf(false);
+  expect(answeredFrom).toBeGreaterThan(0);
+  expect(asked).toEqual(places.map((_place, at) => at < answeredFrom));
 });
+
+testCommandFault('refused commit', (script) =>
+  script.apply(COMMAND_STEPS.nextCommitIsRefused)
+);
 
 test('the final SQL statement, later commits and a delayed redelivery remain reachable', async () => {
   const target = EVERYBODY_TARGET;

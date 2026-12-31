@@ -1,5 +1,6 @@
 import { useOptionalTts } from '@platform/tts-client/solid';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { useDeviceNotices } from '@product/app-module-client/device-notices-slot';
 import { APP_VERSION } from '@product/app-root-shared/app-metadata';
 import {
   bugReportsOf,
@@ -8,8 +9,7 @@ import {
 import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
-import { adPrivacy, adPrivacyRefresh } from './ad-privacy';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 import { useOfflinePreference } from './offline-preference';
 import { SettingsScreenView } from './settings-screen-view';
 import { createConnectivity } from './use-connectivity';
@@ -37,17 +37,15 @@ export function SettingsScreen(): JSX.Element {
   const connectivity = createConnectivity();
   const canViewBilling = useCan(PERMISSION.billingView);
   const { offline, setOffline } = useOfflinePreference();
+  const DeviceNotices = useDeviceNotices();
   const bugReports = bugReportsOf();
   const bugReport = useBugReporting(bugReports?.controller, null);
-  createEffect(adPrivacyRefresh, (refresh) => {
-    refresh?.();
-  });
   return (
     <SettingsScreenView
-      onOpenAdPrivacy={adPrivacy()?.open}
       offlinePlay={offlinePlayStatus()}
       companion={companion?.progress()}
       repairCompanion={companion?.repair}
+      notices={<DeviceNotices />}
       offline={offline()}
       connectivity={connectivity.status()}
       canViewBilling={canViewBilling()}

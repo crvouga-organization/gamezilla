@@ -1,5 +1,4 @@
-import type { Decision } from '@platform/policy-shared/decision';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   usePathname,
   useRouter,
@@ -12,17 +11,15 @@ import {
 } from '@product/game-puzzle-shared/play-attr';
 import { ClearPuzzlePlay } from '@product/game-puzzle-shared/play-messages';
 import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
-import { useUnlock } from '@product/permissions-client/unlock';
 import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import {
+  useSpaceCaughtUp,
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
-  useSpaceRoomStatusField,
 } from '@product/spaces-client/use-space-room-selector';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   type Setter,
@@ -50,7 +47,6 @@ export type PuzzlePlacement = SetAsideControls & {
   onRequestNext: () => void;
   stop: () => void;
   requestLinked: (puzzleId: string, over: boolean) => void;
-  linkedDenied: Accessor<boolean>;
   next: ReturnType<typeof useNextPuzzleId>;
 };
 
@@ -64,7 +60,6 @@ type PlacementCommit = {
   readonly attemptSeed: Accessor<number>;
   readonly linked: Accessor<string | null>;
   readonly setLinked: (puzzleId: string | null) => void;
-  readonly setLinkedDenied: (denied: boolean) => void;
   readonly setActivePuzzleId: (puzzleId: string | null) => void;
   readonly commitAttempt: (seed: number, armStart: boolean) => void;
   readonly clearRoomPuzzle: () => void;
@@ -81,9 +76,7 @@ function applyPlacement(args: PlacementCommit): void {
     const start = args.gate.start(decision.puzzleId, kind);
     void start.then((allowed) => {
       if (args.attemptSeed() !== seed) return;
-      const wasLinked = decision.puzzleId === untrack(args.linked);
-      if (wasLinked) args.setLinked(null);
-      args.setLinkedDenied(wasLinked && !allowed);
+      if (decision.puzzleId === untrack(args.linked)) args.setLinked(null);
       if (allowed) {
         args.setActivePuzzleId(decision.puzzleId);
         args.commitAttempt(seed, true);
@@ -175,7 +168,7 @@ function usePlacementCycle(
   },
   board: PlacementBoard
 ): void {
-  createEffect(
+  createSteadyEffect(
     (): PlacementFacts | null =>
       !args.roomReady() ||
       state.ratingsLoading() ||
@@ -201,7 +194,6 @@ type PlacementBoardState = {
   readonly attemptSeed: Accessor<number>;
   readonly linked: Accessor<string | null>;
   readonly setLinked: Setter<string | null>;
-  readonly setLinkedDenied: Setter<boolean>;
   readonly setActivePuzzleId: Setter<string | null>;
   readonly setReadyGeneration: Setter<number>;
   readonly setStartNonce: Setter<number>;
@@ -226,7 +218,6 @@ function createPlacementBoard(
     attemptSeed: state.attemptSeed,
     linked: state.linked,
     setLinked: state.setLinked,
-    setLinkedDenied: state.setLinkedDenied,
     setActivePuzzleId: state.setActivePuzzleId,
     commitAttempt,
     clearRoomPuzzle: args.clearRoomPuzzle,
@@ -288,7 +279,6 @@ export function usePuzzlePlacement(
   const [activePuzzleId, setActivePuzzleId] = createSignal<string | null>(null);
   const [linked, setLinked] = createSignal<string | null>(null);
   const { alreadyRated, isLoading: ratingsLoading } = useAlreadyRatedPuzzle();
-  const [linkedDenied, setLinkedDenied] = createSignal(false);
   const [attemptSeed, setAttemptSeed] = createSignal(0);
   const [readyGeneration, setReadyGeneration] = createSignal(0);
   const [startNonce, setStartNonce] = createSignal(0);
@@ -304,7 +294,6 @@ export function usePuzzlePlacement(
     attemptSeed,
     linked,
     setLinked,
-    setLinkedDenied,
     setActivePuzzleId,
     setReadyGeneration,
     setStartNonce,
@@ -329,22 +318,8 @@ export function usePuzzlePlacement(
       setLinked,
       setAttemptSeed,
     }),
-    linkedDenied,
     next,
   };
-}
-
-function useUnlockDeniedLink(args: {
-  linkedDenied: Accessor<boolean>;
-  denial: Accessor<Decision | null>;
-}): void {
-  const unlock = useUnlock();
-  createEffect(
-    () => (args.linkedDenied() ? args.denial() : null),
-    (denial) => {
-      if (denial !== null) untrack(() => unlock.run(denial));
-    }
-  );
 }
 
 function useLinkedPuzzleRequest(args: {
@@ -358,7 +333,7 @@ function useLinkedPuzzleRequest(args: {
   const pathname = usePathname();
   const router = useRouter();
   const requested: { current: string | null } = { current: null };
-  createEffect(
+  createSteadyEffect(
     () => {
       const target = link();
       if (!target || target.screen !== gameScreen.screen() || !args.canPick())
@@ -387,13 +362,8 @@ function useLinkedPuzzleRequest(args: {
 export function useLinkedPuzzles(args: {
   canPick: Accessor<boolean>;
   placement: PuzzlePlacement;
-  denial: Accessor<Decision | null>;
 }): void {
   const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
-  useUnlockDeniedLink({
-    linkedDenied: args.placement.linkedDenied,
-    denial: args.denial,
-  });
   useLinkedPuzzleRequest({
     canPick: args.canPick,
     activePuzzleId: args.placement.activePuzzleId,
@@ -431,8 +401,7 @@ export function useDriverPlacement(
   const dispatch = useSpaceRoomDispatch();
   const canPick = useIsPuzzleDriver();
   const roomStatus = useSpaceRoomSelector(PuzzlePlayAttr.status.from);
-  const roomSynced = useSpaceRoomStatusField('isSynced');
-  const { status: syncStatus } = useSyncEngine();
+  const roomCaughtUp = useSpaceCaughtUp();
   const gate = useRatedStartGate();
   const clearRoomPuzzle = (): void => {
     dispatch(ClearPuzzlePlay({}));
@@ -440,10 +409,7 @@ export function useDriverPlacement(
   const placement = usePuzzlePlacement({
     myId,
     roomPuzzleId: useShownRoomPuzzle(inMode),
-    roomReady: () =>
-      roomSynced() ||
-      roomStatus() !== PUZZLE_PLAY_STATUS.idle ||
-      !syncStatus().online,
+    roomReady: () => roomCaughtUp() || roomStatus() !== PUZZLE_PLAY_STATUS.idle,
     poolReady,
     canPick,
     gate,

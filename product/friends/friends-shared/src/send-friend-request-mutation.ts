@@ -7,6 +7,7 @@ import type {
   MutationEnv,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { followableId } from '@product/app-module-shared/followable-id';
 import {
   type PersonScope,
   readPersonScope,
@@ -231,7 +232,7 @@ export const sendFriendRequestMutation = defineMutation({
   pendingUx: 'local',
   args: z.object({
     requestId: z.string().min(1),
-    toUserId: z.string().min(1),
+    toUserId: followableId,
   }),
   async run({ tx, env }, { requestId, toUserId }) {
     const fromUserId = env.actorId;

@@ -4,12 +4,14 @@ import {
   deferredComponent,
 } from '@platform/async-client/deferred-component';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
+import { Application } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ClaimSpaceShell } from '@product/space-ui-client/testing';
+import type { SpaceUpdate } from '@product/space-ui-client/visit';
 import {
   type SpaceDetailStatus,
   type SpaceScreenChromeValue,
@@ -21,6 +23,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
+import { paintedFrame } from './painted-frame';
 
 afterEach(cleanup);
 
@@ -60,20 +63,19 @@ function chrome(status: SpaceDetailStatus): SpaceScreenChromeValue {
 function renderFrame(
   status: SpaceDetailStatus | (() => SpaceDetailStatus),
   screen: () => JSX.Element,
-  people: () => SpaceScreenChromeValue['people'] = () => chrome('ready').people,
-  time = createHarnessClock()
+  activity: () => SpaceUpdate | null = () => null,
+  time: ReturnType<typeof createHarnessClock> & {
+    readonly frame?: FramePort;
+  } = createHarnessClock()
 ) {
   return renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider clock={time.clock} timers={time.timers} frame={time.frame}>
       <TaskContext scope="content" viewport={{ width: 390, height: 800 }}>
         <SpaceScreenChromeValueProvider
           value={{
             ...chrome('ready'),
-            get presentPeople() {
-              return people().map((person) => ({
-                ...person,
-                active: person.status !== 'away',
-              }));
+            get activity() {
+              return activity();
             },
             get status() {
               return typeof status === 'string' ? status : status();
@@ -107,6 +109,36 @@ test('at the space’s root back leads to Spaces and says so, over the screen', 
   expect(stage?.contains(byTestId(container, 'games'))).toBe(true);
 });
 
+// regression: opening-a-space-freezes-the-page
+test('a space shows its bar first and builds what is in it after that has painted', () => {
+  const time = createHarnessClock();
+  const frame = paintedFrame();
+  let built = 0;
+  const { container } = renderFrame(
+    'ready',
+    () => {
+      built += 1;
+      return (
+        <Section purpose="process" testId="games">
+          {null}
+        </Section>
+      );
+    },
+    undefined,
+    { ...time, frame: frame.port }
+  );
+  expect(byTestId(container, Handles.spaceTitle)?.textContent).toBe('Chess');
+  expect(byTestId(container, Handles.spaceLoading)).toBeNull();
+  expect(built).toBe(0);
+
+  frame.paint();
+  time.clock.advance(0);
+  flush();
+  const stage = container.querySelector('[data-space-row="stage"]');
+  expect(stage?.contains(byTestId(container, 'games'))).toBe(true);
+  expect(built).toBe(1);
+});
+
 test('while the space is reached the stage loads under the space’s rows', () => {
   const { container } = renderFrame('loading', () => (
     <Section purpose="process" testId="games">
@@ -117,6 +149,50 @@ test('while the space is reached the stage loads under the space’s rows', () =
   expect(stage?.contains(byTestId(container, Handles.spaceLoading))).toBe(true);
   expect(byTestId(container, Handles.spaceClose)).not.toBeNull();
   expect(byTestId(container, 'games')).toBeNull();
+});
+
+function renderInApp(width: number, arriving: () => boolean) {
+  const time = createHarnessClock();
+  return renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <TaskContext scope="content" viewport={{ width, height: 900 }}>
+        <Application
+          navigation={<Observation testId="app-bar" />}
+          status={null}
+          account={null}
+          notifications={null}
+        >
+          <SpaceScreenChromeValueProvider value={chrome('loading')}>
+            <SpaceScreenFrame arriving={arriving()}>{null}</SpaceScreenFrame>
+          </SpaceScreenChromeValueProvider>
+        </Application>
+      </TaskContext>
+    </ClockProvider>
+  )).container;
+}
+
+function barsOn(container: HTMLElement): string[] {
+  return ['app-bar', Handles.spaceClose].filter(
+    (id) => byTestId(container, id) !== null
+  );
+}
+
+// regression: app-bar-blinks-before-invitation
+test('a wide screen keeps the app’s bar until the viewer is known to be in the space', () => {
+  const [arriving, setArriving] = createSignal(true);
+  const container = renderInApp(1440, arriving);
+  const wait = byTestId(container, Handles.spaceLoading);
+  expect(wait).not.toBeNull();
+  expect(barsOn(container)).toEqual(['app-bar']);
+  setArriving(false);
+  flush();
+  expect(barsOn(container)).toEqual([Handles.spaceClose]);
+  expect(byTestId(container, Handles.spaceLoading)).toBe(wait);
+});
+
+test('a phone, which has no app bar, shows the space’s own way back from the start', () => {
+  const container = renderInApp(390, () => true);
+  expect(barsOn(container)).toEqual([Handles.spaceClose]);
 });
 
 test('a screen that draws its own shell is rendered bare, once', () => {
@@ -242,57 +318,54 @@ test('the same spinner and space bar stay visible until a game with its own shel
   expect(view.container.querySelector('[data-space-row="stage"]')).toBeNull();
 });
 
+function calloutsShown(): (string | null)[] {
+  return [
+    ...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])'),
+  ].map((callout) => callout.textContent);
+}
+
 // regression: joined-callout-keeps-placeholder-name
-test('an arrival is announced by name once the name is known, then goes away', () => {
+test('an arrival is shown by name once the name is known, then goes away', () => {
   const time = createHarnessClock();
-  const me = chrome('ready').people;
-  const jordan = { id: 'j', kind: 'person' as const, name: '' };
-  const [people, setPeople] = createSignal([...me]);
-  const view = renderFrame('ready', () => null, people, time);
-  const shown = () =>
-    [...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])')].map(
-      (el) => el.textContent
-    );
+  const [activity, setActivity] = createSignal<SpaceUpdate | null>(null);
+  const view = renderFrame('ready', () => null, activity, time);
   flush();
-  setPeople([...me, jordan]);
+  setActivity({ id: '7:0', text: 'Someone joined', event: 'arrived' });
   flush();
-  setPeople([...me, { ...jordan, name: 'Jordan' }]);
+  const named = { id: '7:0', text: 'Jordan joined', event: 'arrived' } as const;
+  setActivity(named);
   flush();
-  expect(shown()).toEqual(['Jordan joined']);
+  expect(calloutsShown()).toEqual(['Jordan joined']);
   time.clock.advance(2000);
-  setPeople([...me, { ...jordan, name: 'Jordan' }]);
+  setActivity(named);
   flush();
   time.clock.advance(2000);
   flush();
-  expect(shown()).toEqual([]);
+  expect(calloutsShown()).toEqual([]);
   view.unmount();
 });
 
-test('People announces actual arrivals and departures once without stealing focus', () => {
+test('People shows arrivals and departures without stealing focus, and nothing for a return', () => {
   const time = createHarnessClock();
-  const me = chrome('ready').people;
-  const jordan = { id: 'j', kind: 'person' as const, name: 'Jordan' };
-  const [people, setPeople] = createSignal([...me, jordan]);
-  const view = renderFrame('ready', () => null, people, time);
-  const shown = () =>
-    [...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])')].map(
-      (el) => el.textContent
-    );
+  const [activity, setActivity] = createSignal<SpaceUpdate | null>(null);
+  const view = renderFrame('ready', () => null, activity, time);
   flush();
-  expect(shown()).toEqual([]);
-  setPeople([...me, { ...jordan, name: 'Jo', status: 'away' }]);
-  flush();
-  expect(shown()).toEqual([]);
   const focus = document.activeElement;
-  setPeople([...me]);
+  setActivity({ id: '7:0', text: 'Jo is back', event: 'back' });
   flush();
-  expect(shown()).toEqual(['Jo left']);
-  setPeople([...me, jordan]);
+  expect(calloutsShown()).toEqual([]);
+  setActivity({ id: '8:0', text: 'Jo left', event: 'left' });
   flush();
-  expect(shown()).toEqual(['Jordan joined']);
+  expect(calloutsShown()).toEqual(['Jo left']);
+  setActivity({ id: '9:0', text: 'Jordan joined', event: 'arrived' });
+  flush();
+  expect(calloutsShown()).toEqual(['Jordan joined']);
+  setActivity({ id: '10:0', text: 'The game started', event: 'started' });
+  flush();
+  expect(calloutsShown()).toEqual(['Jordan joined']);
   expect(document.activeElement).toBe(focus);
   time.clock.advance(4000);
   flush();
-  expect(shown()).toEqual([]);
+  expect(calloutsShown()).toEqual([]);
   view.unmount();
 });

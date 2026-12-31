@@ -1,4 +1,4 @@
-export const MAX_SPEC_PARTS = 173;
+export const MAX_SPEC_PARTS = 177;
 export const MAX_CONTRACT_PARTS = 5;
 
 export const UNIT_PART_TASKS = [
@@ -8,4 +8,7 @@ export const UNIT_PART_TASKS = [
   'test:unit:4',
   'test:unit:5',
   'test:unit:6',
+  'test:unit:7',
+  'test:unit:8',
+  'test:unit:9',
 ] as const;

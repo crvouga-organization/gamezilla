@@ -3,14 +3,20 @@ import {
   deferredModule,
 } from '@platform/async-client/deferred-component';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  useLocalSearchParams,
+  useRouter,
+} from '@platform/ui-semantic-client/semantic-navigation';
 import { defineSubClient } from '@product/app-module-client/client';
+import { GamePicture } from '@product/collab-ui-client/game-picture';
 import { MULTIPLAYER_LINK_ROUTE } from '@product/game-matchmaking-shared/multiplayer-link';
 import { ProfileScreenSlotsProvider } from '@product/profile-client/profile-screen-slots';
 import { SpaceOfferProvider } from '@product/spaces-client/space-offer-context';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
+  HeadToHeadPending,
+  HeadToHeadSection,
   MatchActivityFallback,
   MatchLeaderboardFallback,
 } from './profile-match-fallbacks';
@@ -39,12 +45,10 @@ const ReturnToActiveGame = deferredComponent(
   { fallback: () => null }
 );
 
-const GameReference = deferredComponent(
-  () => import('./profile-match-activity'),
-  'GameArtSlot',
-  {
-    fallback: () => <MatchActivityFallback />,
-  }
+const ProfileHeadToHead = deferredComponent(
+  () => import('./profile-head-to-head'),
+  'ProfileHeadToHead',
+  { fallback: () => <HeadToHeadPending /> }
 );
 
 const MultiplayerLinkScreen = deferredComponent(
@@ -53,6 +57,18 @@ const MultiplayerLinkScreen = deferredComponent(
 );
 
 export type MultiplayerRulesSource = TurnGames | (() => Promise<TurnGames>);
+
+export function UnavailableGameLink(): JSX.Element {
+  const router = useRouter();
+  const goToSpaces = (): void => router.replace('/');
+  return (
+    <MultiplayerLinkScreenView
+      status="unavailable"
+      onRetry={goToSpaces}
+      onGoToSpaces={goToSpaces}
+    />
+  );
+}
 
 function RegisteredGameLink(props: { rules: TurnGames }): JSX.Element {
   const params = useLocalSearchParams<{ gameId?: string }>();
@@ -63,17 +79,7 @@ function RegisteredGameLink(props: { rules: TurnGames }): JSX.Element {
       : undefined;
   };
   return (
-    <Show
-      when={gameId()}
-      keyed
-      fallback={
-        <MultiplayerLinkScreenView
-          status="unavailable"
-          onRetry={() => undefined}
-          onGoToSpaces={() => undefined}
-        />
-      }
-    >
+    <Show when={gameId()} keyed fallback={<UnavailableGameLink />}>
       {(id) => <MultiplayerLinkScreen gameId={id} />}
     </Show>
   );
@@ -109,7 +115,12 @@ function createMatchProfileSlots(loadRules: () => Promise<TurnGames>) {
     leaderboard: (userId?: string) => (
       <ProfileMatchLeaderboard userId={userId} />
     ),
-    gameArt: (gameId: string) => <GameReference gameId={gameId} />,
+    headToHead: (userId: string, name: () => string) => (
+      <HeadToHeadSection name={name()}>
+        <ProfileHeadToHead userId={userId} />
+      </HeadToHeadSection>
+    ),
+    gameArt: (gameId: string) => <GamePicture game={gameId} />,
   };
 }
 

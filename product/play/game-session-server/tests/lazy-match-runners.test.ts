@@ -108,7 +108,10 @@ const TEST_ENV: QueryCtx['env'] = {
 
 function makeCtx(rows: Record<string, unknown>[]): QueryCtx {
   return {
-    db: { query: async () => rows },
+    db: {
+      query: async ({ sql }) =>
+        sql.includes('game_finished_sessions') ? [] : rows,
+    },
     env: TEST_ENV,
   };
 }
@@ -333,4 +336,39 @@ test('lazyProfileMatchRunners fall back to rules for FEN-only rows', async () =>
     games: [],
   });
   expect(loads()).toBe(2);
+});
+
+test('lazyProfileMatchRunners resolve SQL summary game boards without rules and fall back for FEN rows', async () => {
+  const { source, loads } = makeSource();
+  const [, , leaderboard] = lazyProfileMatchRunners(source);
+
+  const directRows = [
+    { k: 's', n: 2, w: 1, d: 0 },
+    { k: 'o', p: 'alice', w: 1, n: 2, d: 1, t: 2 },
+    { k: 'p', g: 'game-b', f: '', sp: 'blitz' },
+    { k: 'p', g: 'game-b', f: '', sp: 'rapid' },
+    { k: 'g', g: 'game-b', f: '', p: 'alice', w: 1, n: 2, d: 1, t: 2 },
+  ];
+  expect(
+    await leaderboard.run?.(makeCtx(directRows), { userId: 'alice' })
+  ).toMatchObject({
+    overall: { total: 2 },
+    games: [{ id: 'game-b', speeds: ['blitz', 'rapid'] }],
+  });
+  expect(loads()).toBe(0);
+
+  const fallbackRows = [
+    { k: 's', n: 2, w: 2, d: 0 },
+    { k: 'o', p: 'alice', w: 2, n: 2, d: 1, t: 1 },
+    { k: 'p', g: '', f: 'game-a:start', sp: 'blitz' },
+    { k: 'p', g: '', f: 'game-a:start', sp: 'rapid' },
+    { k: 'g', g: '', f: 'game-a:start', p: 'alice', w: 2, n: 2, d: 1, t: 1 },
+  ];
+  expect(
+    await leaderboard.run?.(makeCtx(fallbackRows), { userId: 'alice' })
+  ).toMatchObject({
+    overall: { total: 1 },
+    games: [{ id: 'game-a', speeds: ['blitz', 'rapid'] }],
+  });
+  expect(loads()).toBe(1);
 });

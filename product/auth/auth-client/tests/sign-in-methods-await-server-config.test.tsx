@@ -1,5 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpClientProvider } from '@platform/http-context-client/solid';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -11,12 +13,15 @@ import {
   type AuthSessionStore,
 } from '@platform/sign-in-shared/auth-session-state';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
-import { SignInCapabilitiesProvider } from '@product/auth-client/sign-in-capabilities-context';
+import {
+  SignInCapabilitiesProvider,
+  useServerSignInMethods,
+} from '@product/auth-client/sign-in-capabilities-context';
 import { useSignInMethods } from '@product/auth-client/use-sign-in-methods';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -64,6 +69,7 @@ function Device(props: { readonly children: JSX.Element }): JSX.Element {
     session: idleSession,
   });
   const storage = createSecureStorageStore(createInMemorySecureStorage());
+  const time = createHarnessClock();
   return (
     <LoggerProvider value={createNoopLogger()}>
       <IdProvider createId={() => 'device'} random={() => 0}>
@@ -73,7 +79,9 @@ function Device(props: { readonly children: JSX.Element }): JSX.Element {
           >
             <SecureStorageStoreProvider value={storage}>
               <AuthClientProvider port={port}>
-                {props.children}
+                <ClockProvider clock={time.clock} timers={time.timers}>
+                  {props.children}
+                </ClockProvider>
               </AuthClientProvider>
             </SecureStorageStoreProvider>
           </ConfigServiceProvider>
@@ -85,7 +93,11 @@ function Device(props: { readonly children: JSX.Element }): JSX.Element {
 
 function mount(firstSyncError: string | null) {
   const [ready, setReady] = createSignal(false);
+  const asked = { times: 0 };
   const capabilities = {
+    askServer: () => {
+      asked.times += 1;
+    },
     get google() {
       return ready();
     },
@@ -105,6 +117,7 @@ function mount(firstSyncError: string | null) {
     </Device>
   ));
   return {
+    asked,
     serverConfigArrives: () => {
       setReady(true);
       flush();
@@ -125,4 +138,38 @@ test('sign-in methods stay loading until the server says which providers it offe
 test('a device that could not finish its first sync shows the methods it holds', async () => {
   mount('offline');
   await waitFor(() => expect(shown()).toBe('ready '));
+});
+
+test('a screen that offers ways to sign in asks the server which ones there are', async () => {
+  const device = mount(null);
+  await waitFor(() => expect(device.asked.times).toBe(1));
+});
+
+test('a closed sign-in dialog leaves the server alone until it opens', () => {
+  const [open, setOpen] = createSignal(false);
+  let asked = 0;
+  function Dialog() {
+    useServerSignInMethods(open);
+    return null;
+  }
+  renderWithI18n(() => (
+    <SignInCapabilitiesProvider
+      value={{
+        google: true,
+        apple: false,
+        email: false,
+        ready: true,
+        askServer: () => {
+          asked += 1;
+        },
+      }}
+    >
+      <Dialog />
+    </SignInCapabilitiesProvider>
+  ));
+  flush();
+  expect(asked).toBe(0);
+  setOpen(true);
+  flush();
+  expect(asked).toBe(1);
 });

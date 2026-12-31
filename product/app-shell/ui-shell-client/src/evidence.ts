@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   ANNOTATION_INK_TOKENS,
   type AnnotationInk,
@@ -23,7 +24,7 @@ import type {
   FeedbackCategory,
   ScreenshotFile,
 } from '@product/feedback-shared/types';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { useCanvasInput, type useStrokeHistory } from './annotation-input';
 import {
   browserScreenshotPort,
@@ -254,11 +255,11 @@ export async function copyPicture(
   }
 }
 
-export type AnnotatorPalette = Readonly<Record<AnnotationInk, string>> & {
+type AnnotatorPalette = Readonly<Record<AnnotationInk, string>> & {
   readonly contrast: string;
 };
 
-export function resolveAnnotatorPalette(view: Window): AnnotatorPalette {
+function resolveAnnotatorPalette(view: Window): AnnotatorPalette {
   const root = view.getComputedStyle(view.document.documentElement);
   const body = view.getComputedStyle(view.document.body);
   const read = (token: string, fallback: string): string =>
@@ -357,7 +358,7 @@ function paintVectorStroke(args: {
   context.restore();
 }
 
-export function renderAnnotationCanvas(args: {
+function renderAnnotationCanvas(args: {
   readonly document: Document;
   readonly canvas: HTMLCanvasElement;
   readonly image: HTMLImageElement;
@@ -376,8 +377,6 @@ export function renderAnnotationCanvas(args: {
     else paintVectorStroke({ context, stroke, size, palette });
   }
 }
-
-export { loadCanvasImage };
 
 export function renderPickerCanvas(
   canvas: HTMLCanvasElement,
@@ -408,7 +407,7 @@ export function renderPickerCanvas(
   for (const pin of pins) draw(pin.subject, red, String(pin.index));
 }
 
-export function exportAnnotatedCanvas(
+function exportAnnotatedCanvas(
   canvas: HTMLCanvasElement,
   quality = 0.86
 ): Promise<ScreenshotFile | null> {
@@ -452,7 +451,7 @@ export function useCanvasSession(
   const [saving, setSaving] = createSignal(false);
   const [image, setImage] = createSignal<HTMLImageElement | null>(null);
   let canvas: HTMLCanvasElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => props.imageUrl,
     (url) =>
       loadCanvasImage(url, MAX_CANVAS_EDGE, (next, dims) => {
@@ -460,7 +459,7 @@ export function useCanvasSession(
         setImage(next);
       })
   );
-  createEffect(
+  createSteadyEffect(
     () => [image(), history.strokes(), history.active()] as const,
     ([img, strokes, cur]) => paintCanvas(canvas, img, strokes, cur)
   );

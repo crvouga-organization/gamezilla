@@ -23,6 +23,11 @@ import { registerMatchRoomConsumers } from '@product/game-session-server/multipl
 import { createGameSessionServer } from '@product/game-session-server/sub-server';
 import { dispatchNotificationAction } from '@product/notifications-server/action-registry';
 import { rowToNotification } from '@product/notifications-shared/row-mapper';
+import {
+  DAILY_GAME_ROW,
+  testRooms,
+  unreadSqlClient,
+} from './match-room-fixture';
 
 const stubRules: GameRules = {
   id: 'stub-turn',
@@ -36,33 +41,6 @@ const stubRules: GameRules = {
 };
 
 const GAMES = createTurnGames([{ rules: stubRules, capabilities: {} }]);
-
-function unreadSqlClient(): SqlClient {
-  const reject = (): Promise<never> => Promise.reject(new Error('reread'));
-  return {
-    connect: reject,
-    disconnect: reject,
-    query: reject,
-    run: reject,
-    transaction: reject,
-    prepare: () => ({ query: reject, run: reject }),
-  };
-}
-
-function testRooms(sent: string[]): RoomServicePort {
-  return {
-    send: async (topic) => {
-      sent.push(topic);
-      return { ok: true, state: {} };
-    },
-    read: async () => ({}),
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => undefined,
-    eraseIdentity: async () => undefined,
-  };
-}
 
 test('an elapsed deadline cannot run a second projection on the rematch request', () => {
   const registry = new OutboxConsumerRegistry();
@@ -131,41 +109,6 @@ test('match-room-state consumer prepares room delivery outside any SQL transacti
     { id: 'chess.match-room-membership', writesNothing: true },
   ]);
 });
-
-const DAILY_GAME_ROW = {
-  id: 'game-1',
-  white_id: 'alice',
-  black_id: 'bob',
-  red_id: null,
-  blue_id: null,
-  fen: 'stub:1',
-  pgn: '',
-  revision: 1,
-  turn: 'bob',
-  outcome: 'ongoing',
-  reason: null,
-  time_control: '1d',
-  white_ms: 86_400_000,
-  black_ms: 86_400_000,
-  red_ms: null,
-  blue_ms: null,
-  clock_at_ms: 1_000,
-  paused_at_ms: null,
-  draw_offer_by: null,
-  rematch_offer_by: null,
-  rematch_of: null,
-  white_rating: null,
-  black_rating: null,
-  red_rating: null,
-  blue_rating: null,
-  white_rating_diff: null,
-  black_rating_diff: null,
-  red_rating_diff: null,
-  blue_rating_diff: null,
-  draw_votes: null,
-  rematch_votes: null,
-  setup_ready: null,
-};
 
 function storedTurnNotice(id: string) {
   return {
@@ -345,7 +288,9 @@ function createDismissNoticeDb(
         ? [DAILY_GAME_ROW]
         : updated && text.includes('UPDATE notifications')
           ? [dismissedRow]
-          : [];
+          : text.includes('INSERT INTO sync_engine_topic_seq')
+            ? [{ topic: 'user:alice', n: 7 }]
+            : [];
       if (!isRowRecords<T>(rows)) throw new TypeError('fake rows');
       return rows;
     },
@@ -358,7 +303,7 @@ function createDismissNoticeDb(
   return client;
 }
 
-test('dismissing a multiplayer result notice via inbox action returns captured notification row images', async () => {
+test('dismissing a multiplayer result notice via inbox action returns captured notification row images, and a repeated one tells its person again', async () => {
   registerMultiplayerNoticeActions();
   const activeRow = {
     ...storedTurnNotice('n-res-1'),
@@ -384,9 +329,10 @@ test('dismissing a multiplayer result notice via inbox action returns captured n
   });
   expect(updatedEffects.notifyUserIds).toEqual(['alice']);
   expect(updatedEffects.tables).toEqual(['notifications']);
+  expect(updatedEffects.numbers).toEqual(new Map([['user:alice', '7']]));
   expect(updatedEffects.rows?.['notifications']).toEqual([dismissedRow]);
 
-  const noopEffects = await dispatchNotificationAction({
+  const repeatedEffects = await dispatchNotificationAction({
     db: createDismissNoticeDb(dismissedRow, false),
     actorId: 'alice',
     deviceId: 'phone',
@@ -395,8 +341,9 @@ test('dismissing a multiplayer result notice via inbox action returns captured n
     clock: { now: () => 2_000 },
     createId: () => 'id-2',
   });
-  expect(noopEffects.notifyUserIds).toEqual([]);
-  expect(noopEffects.rows).toBeUndefined();
+  expect(repeatedEffects.notifyUserIds).toEqual(['alice']);
+  expect(repeatedEffects.numbers).toEqual(new Map());
+  expect(repeatedEffects.rows).toBeUndefined();
 });
 
 test('separate publications at one move number reach the room and retries reuse their receipt', async () => {

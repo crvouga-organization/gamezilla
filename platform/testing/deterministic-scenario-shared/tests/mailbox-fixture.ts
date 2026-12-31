@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   SystemDefinition,
   SystemInvariant,
@@ -21,6 +22,9 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 export type Trouble =
   | 'cannot-open'
   | 'jams'
+  | 'hides-a-broken-contract'
+  | 'breaks-a-contract'
+  | 'stops-after-a-hidden-broken-contract'
   | 'picks-nobody'
   | 'leaves-the-light-on'
   | 'cannot-close'
@@ -38,6 +42,29 @@ export type Mailbox = {
 
 const PEOPLE = ['ann', 'bob'] as const;
 
+function pushThrough(pages: number): void {
+  assert.ok(pages <= 5, 'a letter fits through the slot');
+}
+
+function hideTheJam(pages: number): void {
+  try {
+    pushThrough(pages);
+  } catch {
+    return;
+  }
+}
+
+function sufferFrom(trouble: Trouble | null, pages: number): void {
+  const isStuck = pages > 5;
+  if (trouble === 'jams' && isStuck) throw new RangeError('it is jammed');
+  if (trouble === 'breaks-a-contract') pushThrough(pages);
+  if (trouble === 'hides-a-broken-contract') hideTheJam(pages);
+  if (trouble === 'stops-after-a-hidden-broken-contract') {
+    hideTheJam(pages);
+    if (isStuck) throw new RangeError('no letter comes out');
+  }
+}
+
 export const post = defineAction<Mailbox, [string, number]>({
   name: 'post',
   enabled: ({ open }) => open,
@@ -52,7 +79,7 @@ export const post = defineAction<Mailbox, [string, number]>({
     },
   act: (mailbox, person, pages) => {
     const { session, trouble } = mailbox;
-    if (trouble === 'jams' && pages > 5) throw new RangeError('it is jammed');
+    sufferFrom(trouble, pages);
     mailbox.posted += 1;
     if (trouble === 'drops-long-letters' && pages > 7) return;
     session.network.send('office', person, `${person}:${String(pages)}`);

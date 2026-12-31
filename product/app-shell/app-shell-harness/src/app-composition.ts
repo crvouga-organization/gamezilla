@@ -3,8 +3,10 @@ import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
 import { appSubServers } from '@product/app-shell-server/app-sub-servers';
 import { APP } from '@product/app-shell-shared/app-subs';
+import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
+import { RELEASED_QUESTIONS } from '@product/app-shell-shared/released-questions';
 import { BILLING_HARNESS_ACTIONS } from '@product/billing-harness/billing-actions';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { CHESS_HARNESS_ACTIONS } from '@product/chess-puzzle-harness/chess-actions';
 import { seedChessPuzzlesForHarness } from '@product/chess-puzzle-harness/chess-harness-seed';
 import { nextPuzzleDifferent } from '@product/chess-puzzle-harness/chess-properties';
@@ -14,10 +16,11 @@ import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { GAME_PUZZLE_PACKS } from '@product/game-plugins-shared/game-puzzle-packs';
 import { seedHarnessPacks } from '@product/game-puzzle-harness/seed-harness-packs';
 import { PROFILE_HARNESS_ACTIONS } from '@product/profile-harness/profile-actions';
+import { createBuiltInAnswers } from '@product/puzzle-import-shared/built-in-answers';
 import { SEARCH_HARNESS_ACTIONS } from '@product/search-harness/search-actions';
 import { searchDoesNotHang } from '@product/search-harness/search-properties';
 import { seedSokobanJourneyPacks } from '@product/sokoban-harness/sokoban-journey-packs';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
 import { SPACES_HARNESS_ACTIONS } from '@product/spaces-harness/space-actions';
 import type { HarnessComposition } from '@product/test-world-harness/composition';
 import { defineProductSystem } from '@product/test-world-harness/define-product-system';
@@ -29,8 +32,19 @@ import {
   recoverApp,
 } from './privacy-retention';
 
+const STARTER_PACKS = GAME_PUZZLE_PACKS.flatMap(({ gameId }) => {
+  const puzzlePacks = GAME_DEFINITIONS.find(
+    (entry) => entry.id === gameId
+  )?.puzzlePacks;
+  const starter = puzzlePacks?.starterPacks?.[0];
+  return puzzlePacks && starter
+    ? [{ gameId, rulesVersion: puzzlePacks.rulesVersion, packs: [starter] }]
+    : [];
+});
+
 export const APP_COMPOSITION: HarnessComposition = {
   name: 'app',
+  host: { opensDatabaseBehindScreen: true, prewarmTabs: true },
   authProvider: APP_AUTH_PROVIDER,
   app: APP,
   clients: APP_SUB_CLIENTS,
@@ -49,25 +63,17 @@ export const APP_COMPOSITION: HarnessComposition = {
     await seedSokobanJourneyPacks(sqlClient);
     await seedHarnessPacks(
       sqlClient,
-      GAME_PUZZLE_PACKS.flatMap(({ gameId }) => {
-        if (gameId === 'sokoban') return [];
-        const puzzlePacks = GAME_DEFINITIONS.find(
-          (entry) => entry.id === gameId
-        )?.puzzlePacks;
-        const starter = puzzlePacks?.starterPacks?.[0];
-        return puzzlePacks && starter
-          ? [
-              {
-                gameId,
-                rulesVersion: puzzlePacks.rulesVersion,
-                packs: [starter],
-              },
-            ]
-          : [];
-      })
+      STARTER_PACKS.filter(({ gameId }) => gameId !== 'sokoban')
     );
   },
-  billingOffer: PLUS_MEMBERSHIP_OFFER,
+  release: {
+    questions: RELEASED_QUESTIONS,
+    publicQuestions: PUBLIC_QUESTIONS,
+    packs: createBuiltInAnswers(async (gameId) =>
+      STARTER_PACKS.find((set) => set.gameId === gameId)
+    ),
+  },
+  billingOffer: SUBSCRIPTION_OFFER,
   properties: [searchDoesNotHang, nextPuzzleDifferent],
   actions: [
     preparePuzzleModelPool,

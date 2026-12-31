@@ -22,6 +22,7 @@ import type { SyncApp } from './scenario-app';
 import type { SyncHarness, SyncRuntime } from './scenario-system';
 import { createOwedRestart } from './scenario-system';
 import type { HarnessClientOpts } from './types';
+import { warmEngine } from './warm-engine';
 
 const HARNESS_START_MS = 1_700_000_000_000;
 const PREPARE_HYDRATION_MS = 200;
@@ -57,7 +58,6 @@ function clientOptsFor(
     domain: app.pack,
     rowImageFanout: args.rowImageFanout,
     liveResendOnReconnect: args.liveResendOnReconnect,
-    bufferOutboundLive: args.bufferOutboundLive,
     atAppPace: args.atAppPace === true,
     ...(sessionQuery !== undefined ? { sessionQuery } : {}),
     ...(overrides.localSchema !== undefined
@@ -138,6 +138,7 @@ export async function createSyncHarness(
   args: SyncArgs,
   overrides: SyncBootOverrides = {}
 ): Promise<SyncHarness> {
+  await warmEngine();
   const clientOpts = clientOptsFor(app, args, overrides);
   if (args.atAppPace === true || overrides.localWorkKeepsUp === true)
     letLocalWorkFinish(session);
@@ -166,7 +167,6 @@ export async function createSyncHarness(
     lastMutation: new Map(),
     savedMutations: [],
     subscriptions: new Map(),
-    lastPost: new Map(),
     clientOpts,
     infra,
     kernel,

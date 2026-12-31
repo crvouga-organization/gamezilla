@@ -17,22 +17,31 @@ afterEach(cleanup);
 function Reading(props: {
   readonly lost: () => boolean;
   readonly afterFirstConnection?: boolean;
+  readonly arriving?: () => boolean;
 }): JSX.Element {
   const settled =
     props.afterFirstConnection === true
-      ? createLossAfterFirstConnection(props.lost)
+      ? createLossAfterFirstConnection(props.lost, props.arriving)
       : createSettledConnectionLoss(props.lost);
   return (
     <Observation testId="reading">{settled() ? 'lost' : 'live'}</Observation>
   );
 }
 
-function mountLoss(initial: boolean, afterFirstConnection = false) {
+function mountLoss(
+  initial: boolean,
+  afterFirstConnection = false,
+  arriving = false
+) {
   const time = createHarnessClock();
   const [lost, writeLost] = createSignal(initial);
   const view = renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <Reading lost={lost} afterFirstConnection={afterFirstConnection} />
+      <Reading
+        lost={lost}
+        afterFirstConnection={afterFirstConnection}
+        arriving={() => arriving}
+      />
     </ClockProvider>
   ));
   const setLost = (next: boolean): void => {
@@ -93,6 +102,16 @@ test('a game that was connected waits out a blip before saying it is offline', (
 
 test('a game that never connected says so at once, so waits for a connection still see it', () => {
   const view = mountLoss(true, true);
+  expect(view.reading()).toBe('lost');
+  view.setLost(false);
+  expect(view.reading()).toBe('live');
+});
+
+test('a game whose first connection is still being set up says so only when none comes', () => {
+  const view = mountLoss(true, true, true);
+  view.time.clock.advance(CONNECTION_LOSS_SETTLE_MS - 1);
+  expect(view.reading()).toBe('live');
+  view.time.clock.advance(1);
   expect(view.reading()).toBe('lost');
   view.setLost(false);
   expect(view.reading()).toBe('live');

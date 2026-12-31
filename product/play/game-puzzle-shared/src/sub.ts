@@ -12,12 +12,17 @@ import { createContentMutations } from './content-mutations';
 import { CONTENT_QUERIES } from './content-query-registry';
 import { puzzleFeedInteractionsQuery } from './interactions-query';
 import { puzzleFeedNearestQuery, puzzleFeedPoolQuery } from './pool-query';
-import { puzzleFeedProfileQuery } from './profile-query';
+import {
+  puzzleFeedProfileQuery,
+  puzzleFeedSettingsQuery,
+} from './profile-query';
 import { PUZZLE_PRIVACY } from './puzzle-account-privacy';
-import { puzzleFeedSettingsQuery } from './puzzle-feed-settings-query';
 import { PUZZLE_TABLES } from './puzzle-tables';
 import { PUZZLE_TOPIC_MAP } from './puzzle-topic-map';
-import { ratePuzzleAttemptMutation } from './rate-puzzle-attempt-mutation';
+import {
+  preloadBatchedPuzzleRatings,
+  ratePuzzleAttemptMutation,
+} from './rate-puzzle-attempt-mutation';
 import { puzzleFeedRatingEventsQuery } from './rating-events-query';
 import { savePuzzleFeedSettingsMutation } from './save-puzzle-feed-settings-mutation';
 
@@ -38,6 +43,11 @@ const PUZZLE_MUTATIONS = [
   savePuzzleFeedSettingsMutation,
 ] as const;
 
+async function loadPuzzleMutations(): Promise<readonly Mutation<unknown>[]> {
+  await preloadBatchedPuzzleRatings();
+  return PUZZLE_MUTATIONS;
+}
+
 export const GAME_PUZZLE_SUB = defineSub({
   name: 'game-puzzle',
   accountPrivacy: PUZZLE_PRIVACY,
@@ -51,7 +61,7 @@ export const GAME_PUZZLE_SUB = defineSub({
     'chessPuzzleRatingEvents',
   ],
   queries: PUZZLE_QUERIES,
-  mutations: async () => PUZZLE_MUTATIONS,
+  mutations: loadPuzzleMutations,
 });
 
 export type PuzzleGameOffering = Pick<
@@ -61,7 +71,7 @@ export type PuzzleGameOffering = Pick<
 
 export function gamePuzzleSubs(
   games: readonly PuzzleGameOffering[]
-): readonly SubManifest[] {
+): readonly SubManifest<'game-puzzle'>[] {
   if (!offersPuzzles(games)) return [];
   const puzzlePacksCatalog = games.flatMap((game) =>
     game.puzzlePacks === undefined
@@ -74,7 +84,7 @@ export function gamePuzzleSubs(
       ...GAME_PUZZLE_SUB,
       puzzlePacksCatalog,
       mutations: async () => [
-        ...PUZZLE_MUTATIONS,
+        ...(await loadPuzzleMutations()),
         ...createContentMutations(catalog),
       ],
     }),
@@ -85,6 +95,7 @@ function withDeferredCatalog(
   mutation: Mutation<unknown>,
   ensureCatalog: () => Promise<void>
 ): Mutation<unknown> {
+  if (mutation.execution === 'server') return mutation;
   return {
     ...mutation,
     run: async (ctx, args) => {
@@ -97,14 +108,14 @@ function withDeferredCatalog(
 export function createDeferredGamePuzzleSub(args: {
   readonly catalog: PuzzlePacksCatalog;
   readonly ensureCatalog: () => Promise<void>;
-}): SubManifest {
+}): SubManifest<'game-puzzle'> {
   return defineSub({
     ...GAME_PUZZLE_SUB,
     mutations: async () => {
       const contentMutations: readonly Mutation<unknown>[] =
         createContentMutations(args.catalog);
       return [
-        ...PUZZLE_MUTATIONS,
+        ...(await loadPuzzleMutations()),
         ...contentMutations.map((mutation) =>
           withDeferredCatalog(mutation, args.ensureCatalog)
         ),

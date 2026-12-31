@@ -4,12 +4,12 @@ import '@product/test-world-harness/platform';
 
 import { privacyTimePasses } from '@product/account-privacy-harness/privacy-actions';
 import {
-  makeMembershipPayment,
+  makeSubscriptionPayment,
   pauseCancellation,
 } from '@product/billing-harness/account-privacy';
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -31,10 +31,10 @@ useHarnessWorld({
     ) => {
       await w.s.apply(signInWithGoogle, actor);
       await w.s.apply(openBilling, actor);
-      await w.s.apply(subscribeToPlus, actor);
+      await w.s.apply(subscribeToOffer, actor);
       await w.s.apply(privacyTimePasses, 7 * 86_400_000 + 1_000);
       await w.s.apply(
-        makeMembershipPayment,
+        makeSubscriptionPayment,
         String(await w.s.read(signedInAccountOf, actor))
       );
       if (completion === 'confirmed') await w.s.apply(pauseCancellation);

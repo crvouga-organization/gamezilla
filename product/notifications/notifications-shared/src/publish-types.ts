@@ -28,6 +28,7 @@ export type PublishNotificationInput = {
   readonly groupKey?: string;
   readonly expiresAt?: string;
   readonly resurface?: boolean;
+  readonly urgent?: boolean;
 };
 
 export type DeactivateNotificationInput = {

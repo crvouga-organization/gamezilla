@@ -38,3 +38,45 @@ test('Emulates Postgres opens default transactions with SERIALIZABLE isolation a
     await client.disconnect();
   }
 });
+
+test('Emulates Postgres delivers times as text of one form, the way the production driver does', async () => {
+  const client = SqlClientImplEmulatesPostgres.open();
+  await client.connect();
+  try {
+    await client.run(
+      raw('CREATE TABLE pg_parity_times (id INT, at TIMESTAMPTZ, note TEXT)')
+    );
+    for (const [id, at] of [
+      [1, '2024-06-01T00:00:03.600Z'],
+      [2, '2024-06-01T02:00:03+02:00'],
+      [3, null],
+    ] as const)
+      await client.run(
+        sql`INSERT INTO pg_parity_times (id, at, note) VALUES (${id}, ${at}, ${at})`
+      );
+    const rows = await client.query(
+      raw<{ at: unknown; note: unknown }>(
+        'SELECT at, note FROM pg_parity_times ORDER BY id'
+      )
+    );
+    expect(rows).toEqual([
+      {
+        at: '2024-06-01T00:00:03.600Z',
+        note: '2024-06-01T00:00:03.600Z',
+      },
+      {
+        at: '2024-06-01T00:00:03.000Z',
+        note: '2024-06-01T02:00:03+02:00',
+      },
+      { at: null, note: null },
+    ]);
+    const changed = await client.query(
+      raw<{ at: unknown }>(
+        "UPDATE pg_parity_times SET at = at + INTERVAL '1 day' WHERE id = 1 RETURNING at"
+      )
+    );
+    expect(changed).toEqual([{ at: '2024-06-02T00:00:03.600Z' }]);
+  } finally {
+    await client.disconnect();
+  }
+});

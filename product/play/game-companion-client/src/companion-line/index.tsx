@@ -97,6 +97,7 @@ export function CompanionLine(props: CompanionLineProps): JSX.Element {
     <div
       class={styles['line']}
       data-component="CompanionLine"
+      data-companion-line
       aria-busy={turn() ? undefined : 'true'}
     >
       <Show when={turn()}>

@@ -1,10 +1,9 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
-import { mutationVerdict } from '@platform/sync-engine-client/mutation-status';
 import { SyncApiAuthError } from '@platform/sync-engine-client/sync-http-client';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import {
@@ -12,9 +11,13 @@ import {
   setNote,
 } from '@platform/sync-engine-harness/mutations';
 import { exampleMutationRegistry } from '@platform/sync-engine-harness/registries';
+import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { MAX_MUTATIONS_BODY_BYTES } from '@platform/sync-engine-shared/v2';
+import { mutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+
+beforeAll(warmEngine);
 
 async function settle(): Promise<void> {
   for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();

@@ -1,6 +1,6 @@
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { ExampleRoot } from '@platform/ui-client/fixtures/example-root';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal, untrack } from 'solid-js';
 import { AppStage, type AppStageView } from './index';
 
@@ -57,7 +57,7 @@ export type AppStageExampleProps = {
   readonly shown?: string | undefined;
 };
 
-export function AppStageDemo(props: AppStageExampleProps): JSX.Element {
+function AppStageDemo(props: AppStageExampleProps): JSX.Element {
   const [shown, setShown] = createSignal(untrack(() => props.shown) ?? 'alice');
   const at = () => VIEWS.findIndex((view) => view.id === shown());
   const next = () => VIEWS[(at() + 1) % VIEWS.length] ?? VIEWS[0];

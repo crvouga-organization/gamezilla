@@ -18,9 +18,9 @@ import {
   attachmentsText,
   type BugReportNotice,
   DEBUG_INFO_NOTE,
-  DESCRIPTION_FULL,
   DISCARD,
   DROP,
+  descriptionFullText,
   FORM,
   noticeText,
   refusalNotice,
@@ -145,7 +145,7 @@ function Description(props: {
           testId="bug-report-description-full"
           id={FULL_ID}
         >
-          {DESCRIPTION_FULL}
+          {descriptionFullText()}
         </Narrative>
       </Show>
     </>

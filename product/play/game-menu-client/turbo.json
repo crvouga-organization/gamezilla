@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/cache-shared#src",
         "@platform/clock-client#src",
         "@platform/clock-shared#src",
         "@platform/keyword-shared#src",
@@ -14,6 +15,7 @@
         "@platform/lingui-solid-client#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-client#src",
+        "@platform/sync-engine-snapshots-client#src",
         "@platform/turn-game-shared#src",
         "@platform/ui-semantic-client#src",
         "@product/auth-client#src",

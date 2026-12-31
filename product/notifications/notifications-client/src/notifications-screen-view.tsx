@@ -1,5 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Directory } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { DenialView } from '@platform/ui-semantic-client/semantic-state';
 import {
   Alerts,
@@ -10,7 +12,7 @@ import type {
   NotificationFilter,
   NotificationSection,
 } from '@product/notifications-shared/notification';
-
+import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import type { InboxChoiceFailure } from './inbox-choice-failure';
@@ -18,6 +20,8 @@ import { InboxChoiceFailureNotice } from './inbox-choice-failure-notice';
 import { NotificationsFilterBar } from './notifications-filter-bar';
 
 import { type MarkAllRead, NotificationsList } from './notifications-list';
+import type { PushSwitch } from './push-switch';
+import { PushSwitchRow } from './push-switch-row';
 
 export type NotificationsScreenViewProps = {
   /** The inbox under the current filter, grouped by day. */
@@ -29,6 +33,8 @@ export type NotificationsScreenViewProps = {
   readonly failure: InboxChoiceFailure | null;
   /** Mark all read is in flight. */
   readonly markingAllRead: boolean;
+  /** Set while this device was never asked to show these outside the app. */
+  readonly pushOffer?: PushSwitch | null | undefined;
   /** Set when the person may not have an inbox; replaces it. */
   readonly denial?: DenialView | undefined;
   /** One card per notification: drawn by the sub it came from, or the default. */
@@ -41,10 +47,11 @@ function InboxView(props: {
   readonly notification: NotificationsScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
-  const hasUnread = (): boolean =>
+  const hasUnread = createMemo(() =>
     props.notification.sections.some((section) =>
       section.items.some((item) => item.isUnread)
-    );
+    )
+  );
   const markAllRead = createMemo((): MarkAllRead | undefined =>
     props.notification.filter === 'all' && hasUnread()
       ? {
@@ -65,13 +72,25 @@ function InboxView(props: {
         onFilterChange={props.notification.onFilterChange}
       >
         {(filter) => (
-          <NotificationsList
-            sections={props.notification.sections}
-            isLoading={props.notification.isLoading}
-            filter={filter}
-            renderCard={props.notification.renderCard}
-            markAllRead={markAllRead()}
-          />
+          <Section purpose="process">
+            <Show when={filter === 'all' && props.notification.pushOffer}>
+              {(push) => (
+                <Collection scope="sequence">
+                  <PushSwitchRow
+                    push={push()}
+                    testId={Handles.notifyDeviceInInbox}
+                  />
+                </Collection>
+              )}
+            </Show>
+            <NotificationsList
+              sections={props.notification.sections}
+              isLoading={props.notification.isLoading}
+              filter={filter}
+              renderCard={props.notification.renderCard}
+              markAllRead={markAllRead()}
+            />
+          </Section>
         )}
       </NotificationsFilterBar>
     </Directory>

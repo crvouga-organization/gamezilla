@@ -6,6 +6,7 @@ import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import { resolveAuthForDevice } from './boot-parts';
 import type { HarnessClient } from './client';
 import { HARNESS_SERVER_NODE_ID } from './clock-skew';
+import { serverChannel } from './harness-domain-pack';
 import { bindHarnessHttpLoadBalancer } from './http-bridge';
 import { isDbOpen } from './invariants';
 import type { RestartClientOpts } from './lifecycle';
@@ -193,7 +194,7 @@ function serverClusterArgs(
   return {
     now: () => k.nowFor(HARNESS_SERVER_NODE_ID),
     createId: k.nextId,
-    pubsub: k.serverPub,
+    pubsub: serverChannel(k.domain, k.serverPub),
     resolveAuth: (clientId) => resolveAuthForDevice(k.authByDevice, clientId),
     rowImageFanout: k.clientOpts.rowImageFanout !== false,
     localSchema: domain.localSchema,

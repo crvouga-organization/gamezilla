@@ -8,6 +8,8 @@ import { ATTEMPT_TOPIC_MAP } from './attempt-topic-map';
 export const puzzleContentTopic = 'system:game-puzzle-content' as const;
 export const puzzleBuiltInContentTopic =
   'system:game-puzzle-platform-content' as const;
+export const puzzleAuthorsLeftTopic =
+  'system:game-puzzle-authors-left' as const;
 
 function ownerTopics(
   row: Record<string, unknown>,
@@ -26,6 +28,16 @@ function publicContentTopics(
   return [...ownerTopics(row, ctx), puzzleContentTopic];
 }
 
+function revisionTopics(
+  row: Record<string, unknown>,
+  ctx: TopicMapCtx
+): readonly Topic[] {
+  const topics = publicContentTopics(row, ctx);
+  return row['deleted_at'] == null
+    ? topics
+    : [...topics, puzzleAuthorsLeftTopic];
+}
+
 export const CONTENT_TOPIC_MAP = {
   ...ATTEMPT_TOPIC_MAP,
   puzzle_content_documents: {
@@ -40,7 +52,7 @@ export const CONTENT_TOPIC_MAP = {
     topics: ownerTopics,
   },
   puzzle_content_revisions: {
-    topics: publicContentTopics,
+    topics: revisionTopics,
     fallbackTopics: () => [puzzleContentTopic],
   },
   puzzle_content_pack_items: {

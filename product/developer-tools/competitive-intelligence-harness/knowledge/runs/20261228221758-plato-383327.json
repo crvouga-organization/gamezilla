@@ -1,0 +1,26 @@
+{
+  "id": "20261228221758-plato-383327",
+  "startedAt": "2026-12-28T22:17:58Z",
+  "finishedAt": "2026-12-28T22:19:13Z",
+  "scope": "captures for competitor plato",
+  "units": [
+    {
+      "id": "plato.games",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "plato.phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "plato.web-play",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

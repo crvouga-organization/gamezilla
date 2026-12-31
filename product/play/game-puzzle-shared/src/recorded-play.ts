@@ -9,7 +9,7 @@ import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { puzzleNamespaceOf } from './puzzle-namespace';
 import { solveStars } from './puzzle-stars';
 
-type RecordedMoveRow = {
+export type RecordedMoveRow = {
   readonly kind: string | null;
   readonly uci: string | null;
   readonly at: string | null;

@@ -48,40 +48,55 @@ type Reporting = {
   readonly environment: string | null;
 };
 
+function readObjectiveDocument(options: RunObjectiveOptions) {
+  const text = readFileSync(options.specPath, 'utf8');
+  const record: RecordObligation = (obligation) => {
+    recordEvidence(options.reportDir, {
+      specUri: options.specUri,
+      kind: 'objectives',
+      specSha256: sha256(text),
+      packageName: options.packageName,
+      obligations: [obligation],
+    });
+  };
+  const reporting: Reporting = {
+    record,
+    fail: (failure) => writeFailure(options.reportDir, failure),
+    specUri: options.specUri,
+    environment: options.environment ?? null,
+  };
+  const parsed = parseOpenSlo(text);
+  const validate = (): OpenSloDoc => {
+    const detail = parsed.ok
+      ? `${String(parsed.doc.slis.length)} SLIs, ${String(parsed.doc.slos.length)} SLOs`
+      : parsed.issues.join('\n');
+    record({
+      id: 'valid',
+      layer: 'specification',
+      status: parsed.ok ? 'pass' : 'fail',
+      detail,
+    });
+    if (!parsed.ok) {
+      throw new Error(
+        `${failureWhere(options.environment, options.specUri)} is not a well-formed objective:\n  ${parsed.issues.join('\n  ')}`
+      );
+    }
+    return parsed.doc;
+  };
+  return { parsed, reporting, validate };
+}
+
+export function checkObjectiveDocument(
+  options: RunObjectiveOptions
+): OpenSloDoc {
+  return readObjectiveDocument(options).validate();
+}
+
 export function runObjectiveSpec(options: RunObjectiveOptions): void {
   describe(options.specUri, () => {
-    const text = readFileSync(options.specPath, 'utf8');
-    const record: RecordObligation = (obligation) => {
-      recordEvidence(options.reportDir, {
-        specUri: options.specUri,
-        kind: 'objectives',
-        specSha256: sha256(text),
-        packageName: options.packageName,
-        obligations: [obligation],
-      });
-    };
-    const reporting: Reporting = {
-      record,
-      fail: (failure) => writeFailure(options.reportDir, failure),
-      specUri: options.specUri,
-      environment: options.environment ?? null,
-    };
-    const parsed = parseOpenSlo(text);
+    const { parsed, reporting, validate } = readObjectiveDocument(options);
     test('is a well-formed objective', () => {
-      const detail = parsed.ok
-        ? `${String(parsed.doc.slis.length)} SLIs, ${String(parsed.doc.slos.length)} SLOs`
-        : parsed.issues.join('\n');
-      record({
-        id: 'valid',
-        layer: 'specification',
-        status: parsed.ok ? 'pass' : 'fail',
-        detail,
-      });
-      if (!parsed.ok) {
-        throw new Error(
-          `${failureWhere(options.environment, options.specUri)} is not a well-formed objective:\n  ${parsed.issues.join('\n  ')}`
-        );
-      }
+      validate();
     });
     if (!parsed.ok) return;
     const stem = objectiveSpecStem(options.specPath);

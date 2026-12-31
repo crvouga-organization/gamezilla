@@ -6,7 +6,6 @@ import { userTextArg } from '@product/moderation-shared/moderated-args';
 import { contentRulesIn } from '@product/moderation-shared/mutation-content';
 import * as z from 'zod';
 
-import { serializeDefaultAvatarConfig } from './avatar-config';
 import {
   normalizeUsername,
   USERNAME_MAX_LENGTH,
@@ -84,7 +83,7 @@ async function writeClaimedUsername(
       ${args.username},
       ${args.username},
       ${args.now},
-      ${serializeDefaultAvatarConfig(args.actorId)}
+      NULL
     )
     ON CONFLICT (id) DO UPDATE SET
       username = excluded.username,

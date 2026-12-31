@@ -19,10 +19,10 @@ import { billingExecutors } from './billing-executors';
 import { billingLiveReadKey } from './billing-reads';
 import { billingSummaryRunner } from './billing-summary-runner';
 import { registerCheckoutSettlement } from './checkout-settlement-consumer';
-import { registerMembershipDiscovery } from './membership-discovery-consumer';
-import { registerMembershipRecheck } from './membership-recheck-consumer';
-import { registerMembershipShown } from './membership-shown';
 import { registerPaymentAccessCheck } from './payment-access-consumer';
+import { registerSubscriptionDiscovery } from './subscription-discovery-consumer';
+import { registerSubscriptionRecheck } from './subscription-recheck-consumer';
+import { registerSubscriptionShown } from './subscription-shown';
 
 function billingServices(
   billing: SubscriptionProviders | null,
@@ -39,6 +39,7 @@ function billingServices(
           : tables,
         sql,
         now,
+        numbers: 'stored',
       });
     },
   };
@@ -77,11 +78,11 @@ export function createBillingServer(
     name: 'billing',
     registerOutbox: (registry) => {
       registerBillingPrivacyConsumers(registry, billing);
-      registerMembershipRecheck(registry, billing);
-      registerMembershipDiscovery(registry, billing);
+      registerSubscriptionRecheck(registry, billing);
+      registerSubscriptionDiscovery(registry, billing);
       registerCheckoutSettlement(registry, billing);
       registerPaymentAccessCheck(registry);
-      registerMembershipShown(registry);
+      registerSubscriptionShown(registry);
     },
     queryRunners: [billingSummaryRunner(() => billing)],
     mutationExecutors: billingExecutors(services),

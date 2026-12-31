@@ -22,30 +22,43 @@ const CLI = join(
   'dist/index.mjs'
 );
 
+async function compiledStyles(): Promise<string> {
+  const scratch = await mkdtemp(join(tmpdir(), 'tw-theme-'));
+  const out = join(scratch, 'out.css');
+  try {
+    const proc = Bun.spawn(
+      ['bun', CLI, '-i', ENTRY, '-o', out, '--cwd', REPO_ROOT],
+      { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' }
+    );
+    const code = await proc.exited;
+    const stderr = await new Response(proc.stderr).text();
+    expect(code).toBe(0);
+    expect(stderr).not.toMatch(/Error:/i);
+    return await readFile(out, 'utf8');
+  } finally {
+    removeTree(scratch, { whenLocked: 'leave' });
+  }
+}
+
 describe('token color utilities', () => {
   test('compiling the Tailwind entry emits bg-surface-overlay', async () => {
-    const scratch = await mkdtemp(join(tmpdir(), 'tw-theme-'));
-    const out = join(scratch, 'out.css');
-    try {
-      const proc = Bun.spawn(
-        ['bun', CLI, '-i', ENTRY, '-o', out, '--cwd', REPO_ROOT],
-        { cwd: REPO_ROOT, stdout: 'pipe', stderr: 'pipe' }
-      );
-      const code = await proc.exited;
-      const stderr = await new Response(proc.stderr).text();
-      expect(code).toBe(0);
-      expect(stderr).not.toMatch(/Error:/i);
-      const css = await readFile(out, 'utf8');
-      expect(css).toMatch(
-        /\.bg-surface-overlay\s*\{\s*background-color:\s*var\(--ui-color-surface-overlay\);?\s*\}/
-      );
-      expect(css).toContain('.border-border');
-      expect(css).toContain('.bg-scrim');
-    } finally {
-      removeTree(scratch, { whenLocked: 'leave' });
-    }
+    const css = await compiledStyles();
+    expect(css).toMatch(
+      /\.bg-surface-overlay\s*\{\s*background-color:\s*var\(--ui-color-surface-overlay\);?\s*\}/
+    );
+    expect(css).toContain('.border-border');
+    expect(css).toContain('.bg-scrim');
   }, 30_000);
 });
+
+// regression: start-up-styles-from-ordinary-words
+test('ordinary words in the code add no utility nobody asked for', async () => {
+  const css = await compiledStyles();
+  expect(css).not.toMatch(
+    /\.(?:backdrop-filter|container|filter|ordinal|transition)\s*\{/
+  );
+  expect(css).not.toContain('--tw-backdrop-blur');
+}, 30_000);
 
 test('application code cannot contribute utilities to the renderer', async () => {
   const css = await readFile(ENTRY, 'utf8');

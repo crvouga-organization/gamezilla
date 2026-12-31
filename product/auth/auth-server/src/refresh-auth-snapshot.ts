@@ -3,6 +3,10 @@ import type { AuthUser } from '@platform/sign-in-shared/auth-user';
 import type { VerifiedSession } from '@platform/sign-in-shared/verified-session';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import {
+  numberedTransaction,
+  type RaisedNumbers,
+} from '@platform/sync-engine-server/numbered-transaction';
 import { managedInsertColumns } from '@platform/sync-engine-shared/managed-columns';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { assertUuid } from '@platform/uuid-shared/uuid';
@@ -14,6 +18,7 @@ import {
   nextDeviceAttribute,
 } from '@product/auth-shared/ensure-device-write';
 import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { identityChanges } from './identity-changes';
 import { LinkedIdentityMirror } from './linked-identity-mirror';
 
 type DeviceAttributes = Record<string, string | null>;
@@ -24,6 +29,11 @@ type DeviceWriteArgs = {
   attributes: DeviceAttributes;
   now: () => number;
   createId: CreateId;
+};
+
+export type RefreshedIdentity = {
+  readonly leftAccountIds: readonly string[];
+  readonly numbers: RaisedNumbers;
 };
 
 export class AuthSnapshotRefresher {
@@ -40,30 +50,39 @@ export class AuthSnapshotRefresher {
     deviceAttributes: Record<string, string | null>;
     now: () => number;
     createId: CreateId;
-  }): Promise<readonly string[]> {
+  }): Promise<RefreshedIdentity> {
     const { session, user, accountId, deviceId, now, createId } = args;
     assertUuid(accountId, 'accountId must be UUID');
     assertDeviceId(deviceId);
 
-    return await this.db.transaction(async (tx) => {
-      const [, leftAccountIds] = await Promise.all([
-        upsertVerifiedIdentity(tx, this.authServer.provider, {
-          accountId,
-          session,
-          user,
-          now,
-          createId,
-        }),
-        bindDevice(tx, {
-          deviceId,
-          userId: accountId,
-          attributes: args.deviceAttributes,
-          now,
-          createId,
-        }),
-      ]);
-      return leftAccountIds;
-    }, 'serializable-pipelined-begin');
+    const { result: leftAccountIds, numbers } = await numberedTransaction(
+      this.db,
+      async (tx) => {
+        const [, left] = await Promise.all([
+          upsertVerifiedIdentity(tx, this.authServer.provider, {
+            accountId,
+            session,
+            user,
+            now,
+            createId,
+          }),
+          bindDevice(tx, {
+            deviceId,
+            userId: accountId,
+            attributes: args.deviceAttributes,
+            now,
+            createId,
+          }),
+        ]);
+        return left;
+      },
+      {
+        now,
+        changed: (left) => identityChanges([accountId, ...left]),
+        mode: 'serializable-pipelined-begin',
+      }
+    );
+    return { leftAccountIds, numbers };
   }
 }
 

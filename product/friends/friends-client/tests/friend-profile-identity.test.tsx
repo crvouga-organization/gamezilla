@@ -2,11 +2,13 @@ import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import type { MutationStatus } from '@platform/sync-engine-client/mutation-status';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import type { MutationStatus } from '@platform/sync-engine-snapshots-client/mutation-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { FriendProfileHeader } from '@product/friends-client/friend-profile-header';
+import { FriendUserRow } from '@product/friends-client/friend-user-row';
 import { FriendUserPlaceholder } from '@product/friends-client/friend-user-screen-content';
 import { FriendUserScreenView } from '@product/friends-client/friend-user-screen-view';
 import { useFriendRequestFeedback } from '@product/friends-client/use-friend-request-feedback';
@@ -35,7 +37,10 @@ test('loading a friend names the profile before their identity is available', ()
       viewport={{ width: 390, height: 844 }}
       destination={router}
     >
-      <FriendUserPlaceholder presence="loading" onRetry={() => undefined} />
+      <FriendUserPlaceholder
+        presence="loading"
+        onRetry={() => Promise.resolve()}
+      />
     </TaskContext>
   ));
   expect(screen.getByText('Loading profile…')).toBeVisible();
@@ -86,10 +91,16 @@ function requestEngine() {
   return { engine, setDelivery, setLatest, setOnline };
 }
 
+function statusWith(blocked: boolean, requestId: string | null) {
+  if (blocked) return 'blocked_by_me';
+  return requestId ? 'pending_outgoing' : 'none';
+}
+
 function renderOutgoingRequest() {
   const harness = createHarnessClock();
   const fixture = requestEngine();
   const [requestId, setRequestId] = createSignal<string | null>('current');
+  const [blocked, setBlocked] = createSignal(false);
   const done = () => Promise.resolve();
   const cancelRequest = mock(done);
   const noop = () => undefined;
@@ -107,7 +118,10 @@ function renderOutgoingRequest() {
           avatarConfig: null,
         }}
         requestOutcome={outcome()}
-        status={requestId() ? 'pending_outgoing' : 'none'}
+        status={statusWith(blocked(), requestId())}
+        headToHead={(name) => (
+          <Narrative purpose="summary">Played with {name()}</Narrative>
+        )}
         actions={{
           addFriend: done,
           confirmRequest: done,
@@ -115,10 +129,9 @@ function renderOutgoingRequest() {
           cancelRequest,
           unblock: done,
         }}
-        addFailureCode={null}
         confirming={null}
         onChanged={noop}
-        onRetry={noop}
+        onRetry={done}
         onRequestRemove={noop}
         onRequestBlock={noop}
         onRequestReport={noop}
@@ -140,7 +153,7 @@ function renderOutgoingRequest() {
       </TaskContext>
     </ClockProvider>
   ));
-  return { ...fixture, setRequestId, cancelRequest };
+  return { ...fixture, setRequestId, setBlocked, cancelRequest };
 }
 
 test('a profile keeps Cancel available and only says Request sent after sharing', () => {
@@ -196,6 +209,14 @@ test('a retained refusal suppresses sent and remains visible by person after rol
   expect(screen.queryByText('Request sent')).toBeNull();
 });
 
+test('a profile names what you played with this person until you block them', () => {
+  const { setBlocked } = renderOutgoingRequest();
+  expect(screen.getByText('Played with @morgan')).toBeVisible();
+  setBlocked(true);
+  flush();
+  expect(screen.queryByText('Played with @morgan')).toBeNull();
+});
+
 test('a new outgoing request does not inherit an older confirmation or refusal', () => {
   const { setRequestId, setLatest } = renderOutgoingRequest();
   setRequestId('older');
@@ -210,6 +231,26 @@ test('a new outgoing request does not inherit an older confirmation or refusal',
   expect(screen.queryByText('Request sent')).toBeNull();
 });
 
+test('someone whose name is not known is called a player, never a piece of their id', () => {
+  // regression: a-person-was-named-by-a-piece-of-their-id
+  const nobody = {
+    userId: MORGAN,
+    username: markWritten('username', ''),
+    avatarConfig: null,
+  };
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <FriendProfileHeader profile={nobody} joinedAt={null} />
+        <FriendUserRow profile={nobody} onPress={() => undefined} />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  expect(screen.getByRole('heading', { name: 'Player' })).toBeVisible();
+  expect(screen.getAllByText('Player')).toHaveLength(2);
+  expect(document.body).not.toHaveTextContent(MORGAN.slice(0, 8));
+});
+
 test('the primary profile identity exposes the complete valid 32-character username', () => {
   // regression: friend-profile-valid-username-clipped
   const username = 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww';
@@ -222,6 +263,7 @@ test('the primary profile identity exposes the complete valid 32-character usern
             username: markWritten('username', username),
             avatarConfig: null,
           }}
+          joinedAt={null}
         />
       </ModerationProvider>
     </TaskContext>
@@ -232,4 +274,33 @@ test('the primary profile identity exposes the complete valid 32-character usern
   });
   expect(identity).toHaveTextContent(`@${username}`);
   expect(identity).not.toHaveClass('truncate');
+});
+
+test('the line for the joining date is there before the date is', () => {
+  const [joinedAt, setJoinedAt] = createSignal<string | null | undefined>(
+    undefined
+  );
+  const { container } = renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <FriendProfileHeader
+          profile={{
+            userId: MORGAN,
+            username: markWritten('username', 'morgan'),
+            avatarConfig: null,
+          }}
+          joinedAt={joinedAt()}
+        />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const lines = () =>
+    [...container.querySelectorAll('p')].map((line) => line.textContent);
+  expect(lines()).toEqual(['\u00a0']);
+  setJoinedAt('2023-11-02T18:00:00.000Z');
+  flush();
+  expect(lines()).toEqual(['Joined November 2023']);
+  setJoinedAt(null);
+  flush();
+  expect(lines()).toEqual([]);
 });

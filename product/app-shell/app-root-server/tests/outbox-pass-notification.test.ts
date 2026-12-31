@@ -10,6 +10,7 @@ import { Outbox } from '@platform/outbox-shared/outbox';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type { PubSub } from '@platform/pubsub-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
@@ -153,4 +154,56 @@ test('a request follows its causal chain without registering or delivering unrel
     'deliver:2',
     'push:2',
   ]);
+});
+
+function serverThatDies(db: SqlClient, after: () => boolean): SqlClient {
+  const alive = <T>(run: () => Promise<T>): Promise<T> =>
+    after() ? Promise.reject(new Error('the server is gone')) : run();
+  return {
+    connect: () => db.connect(),
+    disconnect: () => db.disconnect(),
+    prepare: (query) => db.prepare(query),
+    query: (query) => alive(() => db.query(query)),
+    run: (query) => alive(() => db.run(query)),
+    transaction: (body, mode) => alive(() => db.transaction(body, mode)),
+  };
+}
+
+// regression: a-crash-after-the-commit-leaves-a-change-unannounced
+test('a server that dies right after a delivery leaves the change with its number', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileOutbox(db);
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
+    const order: string[] = [];
+    const env = chainEnv();
+    await new Outbox({ tx: db, env }).send({
+      id: '1',
+      message: Step({ n: 1 }),
+    });
+    await drainAndNotifyOutbox({
+      db: serverThatDies(db, () => order.includes('deliver:1')),
+      clock: { now: () => 0 },
+      createId: env.createId,
+      consumerRegistry: stepRegistry(order, 1, env),
+      pubsub: {
+        ...recordingPubSub(order),
+        publish: () => Promise.reject(new Error('the server is gone')),
+      },
+      objectStore: new ObjectStoreImplInMemory(),
+    }).catch(() => undefined);
+
+    expect(order).toEqual(['deliver:1']);
+    expect(
+      await db.query(
+        sql<{
+          id: string;
+          n: number;
+        }>`SELECT id, n FROM sync_engine_topic_seq WHERE id = ${'user:alice'}`
+      )
+    ).toEqual([{ id: 'user:alice', n: 1 }]);
+  } finally {
+    await db.disconnect();
+  }
 });

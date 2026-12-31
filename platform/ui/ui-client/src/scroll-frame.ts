@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { SurfaceTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import type { ContentEdgePadding } from './content-edge-padding/index';
 import { resolveFlushEdgeStyles } from './content-edge-padding/index';
 import {
@@ -136,7 +137,7 @@ export function createScrollStop(
   const active = useScreenActive();
   const [target, ref] = createSignal<HTMLElement>();
   const [tabIndex, setTabIndex] = createSignal<0>();
-  createEffect(
+  createSteadyEffect(
     () => (active() && (enabled?.() ?? true) ? target() : undefined),
     (element) => {
       if (!element) return undefined;

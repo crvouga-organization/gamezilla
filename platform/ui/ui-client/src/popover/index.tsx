@@ -1,10 +1,9 @@
-import { componentId } from '@platform/ui-shared/component-id';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import { collectTabbable } from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { PopoverContent, Popover as SdkPopover } from '@ui-sdk/solid/popover';
 import {
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -72,7 +71,7 @@ function usePopoverLifecycle(args: {
   anchor: () => HTMLElement | undefined;
   close: (reason: CloseReason) => void;
 }): void {
-  createEffect(args.panel, (panel) => {
+  createSteadyEffect(args.panel, (panel) => {
     if (panel === undefined) return undefined;
     if (!panel.contains(document.activeElement))
       (collectTabbable(panel)[0] ?? panel).focus();
@@ -153,7 +152,7 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
           style={popoverStyle(geometry())}
           id={props.id}
           data-testid={props.testId}
-          data-component={componentId('Popover')}
+          data-component="Popover"
           aria-label={props.label}
           tabindex={-1}
         >

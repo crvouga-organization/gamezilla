@@ -33,7 +33,7 @@ import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
 import { countMutationReplays } from './count-mutation-replays';
 import type { MutationLifecycle } from './mutation-lifecycle';
-import { publishPushMessages } from './notify-channels';
+import { announceAgain, publishPushMessages } from './notify-channels';
 import {
   type MutationsBatchBody,
   parseMutationsBatchBody,
@@ -41,8 +41,9 @@ import {
 import { prepareSingleBatchValue } from './prepare-mutation';
 import { prepareMutationPush, settledPushSeqs } from './prepare-mutation-push';
 import {
-  isLeftToWorker,
   processMutationsBatch,
+  repeatedAmong,
+  singleResult,
 } from './process-mutations-batch';
 import {
   type MutationRow,
@@ -55,8 +56,7 @@ import {
 } from './replay-mutation';
 import type { SyncSqlVariables } from './resolve-request-sql';
 import { resolveRequestSql } from './resolve-request-sql';
-import { retryMutationTransaction } from './retry-mutation-transaction';
-import { openSaveWave } from './save-wave';
+import { openSaveWave, retryMutationTransaction } from './save-wave';
 import type { SyncAppAuth } from './sync-app-auth';
 import { assertSyncProtocol } from './sync-protocol-gate';
 
@@ -179,15 +179,18 @@ export type MountMutationsRouteDeps = MutationLifecycle & {
 
 type MutationNotification = Awaited<ReturnType<typeof prepareMutationNotifyIn>>;
 
+type Committed = {
+  readonly db: SqlClient;
+  readonly auth: SyncAppAuth;
+  readonly saves: readonly MutationRow[];
+  readonly notified: MutationNotification;
+};
+
 async function notifyAfterCommit(
   deps: MountMutationsRouteDeps,
-  committed: {
-    readonly db: SqlClient;
-    readonly auth: SyncAppAuth;
-    readonly notified: MutationNotification;
-  }
+  committed: Committed
 ): Promise<void> {
-  const { db, auth, notified } = committed;
+  const { db, auth, saves, notified } = committed;
   const { result, push } = notified;
   const publishWork = (async () => {
     if (deps.pubsub !== undefined && push !== undefined) {
@@ -214,7 +217,15 @@ async function notifyAfterCommit(
       ...(appliedIds.length === captures.length ? { captures } : {}),
     });
   })();
-  await settleAll([publishWork, postCommitWork]);
+  await settleAll([
+    publishWork,
+    postCommitWork,
+    announceAgain(deps, {
+      db,
+      auth,
+      saves: repeatedAmong(saves, result),
+    }),
+  ]);
 }
 
 type MutationsContext = Context<{ Variables: SyncSqlVariables }>;
@@ -255,38 +266,7 @@ function singleOutcomeNotification(
   mutation: MutationRow,
   outcome: ReplayOutcome
 ): MutationNotification {
-  if (outcome.status === 'rejected') {
-    return {
-      result: {
-        ok: true,
-        verdicts: [
-          {
-            mutationId: mutation.id,
-            status: 'rejected',
-            code: outcome.code,
-            message: outcome.message,
-            ...(outcome.meta === undefined ? {} : { meta: outcome.meta }),
-          },
-        ],
-        applied: [],
-        ackSeq: mutation.seq,
-        accepted: 0,
-        repeated: false,
-      },
-      push: undefined,
-    };
-  }
-  return {
-    result: {
-      ok: true,
-      verdicts: [{ mutationId: mutation.id, status: 'applied' }],
-      applied: [],
-      ackSeq: mutation.seq,
-      accepted: isLeftToWorker(registry, mutation) ? 1 : 0,
-      repeated: outcome.status === 'duplicate',
-    },
-    push: undefined,
-  };
+  return { result: singleResult(registry, mutation, outcome), push: undefined };
 }
 
 async function handleSingleMutationRollback(
@@ -317,7 +297,7 @@ async function handleSingleMutationRollback(
   }
   const outcome = await readDuplicateVerdict(
     db,
-    deps.mutations,
+    { registry: deps.mutations, now: deps.now },
     error.mutation
   );
   return singleOutcomeNotification(deps.mutations, error.mutation, outcome);
@@ -502,6 +482,7 @@ async function postMutations(
     notifyAfterCommit(deps, {
       db: withScopedRequestCache(db),
       auth: saved.auth,
+      saves: parsed.mutations,
       notified: saved.notified,
     })
   );

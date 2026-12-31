@@ -322,7 +322,7 @@ function devices(d: Director): JourneyHost {
     reopen: async () => {
       await p.page.reload();
     },
-    spaceLink: async () => spaceLinkFromLocation(p.page.url()),
+    spaceLink: async () => spaceLinkFromLocation(await p.takeAddress()),
   });
   return {
     ...device(a),

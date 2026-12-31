@@ -1,7 +1,11 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import type { Accessor } from 'solid-js';
 
 export type ReadySyncEngine = {
   readonly turnGames: TurnGames;
@@ -31,13 +35,14 @@ export function createSyncEngineBootState(args: {
   readonly boot: Accessor<SyncEngineBootAttempt | null>;
   readonly warm: Accessor<ReadySyncEngine | null>;
   readonly onError?: ((error: Error) => void) | undefined;
+  readonly wasPutToSleep?: (() => boolean) | undefined;
 }): Accessor<SyncEngineBootState> {
-  const [state, setState] = createSignal<SyncEngineBootState>(() => {
-    args.boot();
-    return initialBootState(args.warm());
-  });
+  const [state, setState] = createSteadySignal(
+    () => ({ attempt: args.boot(), warm: args.warm() }),
+    ({ warm }) => initialBootState(warm)
+  );
 
-  createEffect(
+  createSteadyEffect(
     () => ({ attempt: args.boot(), warm: args.warm() }),
     ({ attempt }) => {
       if (attempt === null) return undefined;
@@ -48,7 +53,7 @@ export function createSyncEngineBootState(args: {
           setState({ phase: 'ready', ready });
         })
         .catch((error: unknown) => {
-          if (cancelled) return;
+          if (cancelled || args.wasPutToSleep?.()) return;
           const err = toError(error);
           args.onError?.(err);
           setState({ phase: 'error', error: err });

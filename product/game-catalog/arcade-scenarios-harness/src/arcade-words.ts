@@ -66,16 +66,23 @@ const INPUTS: readonly unknown[] = [
 export type MatchChoice = {
   readonly seed: number;
   readonly options: readonly string[];
+  readonly underway: boolean;
 };
+
+const MOST_OPTIONS = 8;
+const LONGEST_COUNTDOWN_TICKS = 600;
 
 export const MATCH_INPUTS = fc.record({
   seed: fc.nat({ max: 1_000_000 }),
-  options: fc.array(fc.nat({ max: 60 }), { maxLength: 4 }),
+  options: fc.array(fc.nat({ max: 9999 }), { maxLength: MOST_OPTIONS }),
+  underway: fc.boolean(),
 });
 
-function isMatchInput(
-  value: unknown
-): value is { readonly seed: number; readonly options: readonly number[] } {
+function isMatchInput(value: unknown): value is {
+  readonly seed: number;
+  readonly options: readonly number[];
+  readonly underway?: boolean;
+} {
   return typeof value === 'object' && value !== null && 'seed' in value;
 }
 
@@ -83,13 +90,24 @@ export function matchChoice(
   words: readonly string[],
   input: unknown
 ): MatchChoice {
-  if (!isMatchInput(input)) return { seed: 0, options: [] };
-  const { seed, options } = input;
+  if (!isMatchInput(input)) return { seed: 0, options: [], underway: false };
+  const { seed, options, underway = false } = input;
   return {
     seed,
+    underway,
     options:
       words.length === 0 ? [] : options.map((option) => chosen(words, option)),
   };
+}
+
+export function passCountdown(
+  { phase }: Pick<RegisteredSimulation, 'phase'>,
+  match: { readonly current: () => unknown; readonly tick: () => void }
+): void {
+  for (let left = LONGEST_COUNTDOWN_TICKS; left > 0; left -= 1) {
+    if (phase?.(match.current()) !== 'countdown') return;
+    match.tick();
+  }
 }
 
 export function startingPosition(

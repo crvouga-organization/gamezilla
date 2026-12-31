@@ -46,6 +46,17 @@
   white-space: normal;
   text-align: center;
 }
+.table:has(> .pass[data-passed="true"]) > .trick {
+  grid-area: pass;
+  display: grid;
+  visibility: hidden;
+}
+.pass[data-passed="true"] {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  margin-inline: auto;
+}
 @container card-table not (min-width: 26rem) {
   .table[role="group"] {
     box-sizing: border-box;
@@ -143,6 +154,25 @@
     left: var(--ui-space-3);
     translate: none;
   }
+  .seat:has(> .gain) > .facts > .fact:nth-child(3) {
+    visibility: hidden;
+  }
+  .seat[data-position] > .facts:has(> .fact + .fact + .fact) + .gain {
+    inset: 50% calc(var(--ui-space-3) - var(--ui-space-1)) auto auto;
+    translate: none;
+  }
+  .seat:is([data-position="left"], [data-position="right"]):has(> .gain) {
+    & > .facts > .fact:nth-child(3) {
+      display: none;
+    }
+    & > .facts:has(> .fact + .fact + .fact) + .gain {
+      position: static;
+      margin: calc(-1 * var(--ui-space-hairline)) calc(-1 * var(--ui-space-1));
+      border-radius: var(--ui-radius-md);
+      text-align: center;
+      white-space: normal;
+    }
+  }
   span[data-won="true"]:has(> .won) {
     margin-block-end: calc(
       1.4 *
@@ -223,6 +253,9 @@
 .guide:empty {
   min-height: 0;
   display: none;
+}
+.guide > [data-kept-hint]::before {
+  content: attr(data-kept-hint) / "";
 }
 
 @container card-table not (min-width: 22rem) {

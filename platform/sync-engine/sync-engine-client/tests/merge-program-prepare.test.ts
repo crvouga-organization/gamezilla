@@ -10,7 +10,6 @@ import {
   AST_MUTATION_SQL,
   createMutationClient,
 } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { applyFullMerge } from '@platform/sync-engine-client/merge';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { bindTxToDb } from '@platform/sync-engine-client/merge-upsert';
@@ -19,10 +18,11 @@ import {
   prepareMergeTables,
   runMergeProgram,
 } from '@platform/sync-engine-client/run-merge-program';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { createTableChangeSqlClient } from '@platform/sync-engine-client/table-change-sql-client';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   isPackedTables,
   packQueryBatch,

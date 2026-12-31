@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { touchScopeMeta } from '@platform/sync-engine-client/merge';
 import { buildSweepRequests } from '@platform/sync-engine-client/subscription-cache-keys';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
@@ -11,6 +10,7 @@ import { saveStamps } from '@platform/sync-engine-client/subscription-runtime-sw
 import { hashResultSnapshot } from '@platform/sync-engine-shared/canonical';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { emptyObjectSchema } from '@platform/sync-engine-shared/standard-schema';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import {
   resultSnapshotWrite,
   upsertSnapshot,
@@ -20,7 +20,11 @@ import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scop
 import { mergeDepsDouble, unexpectedCall } from './engine-doubles';
 import { fakeSqlClient } from './fake-sql-client';
 
-const notes = defineQuery({ name: 'notes', run: async () => ({ notes: [] }) });
+const notes = defineQuery({
+  hydrates: ['notes'],
+  name: 'notes',
+  run: async () => ({ notes: [] }),
+});
 const total = defineQuery({ name: 'total', result: emptyObjectSchema });
 
 function sweepContext(db: SqlClient): SubscriptionSweepContext {
@@ -157,6 +161,7 @@ test('a query that changes with its owner sends the stamp it was last given', as
   try {
     await ensureFrameworkSchema(db);
     const owned = defineQuery({
+      hydrates: ['notes'],
       name: 'owned',
       changesWith: 'owner',
       run: async () => ({ notes: [] }),

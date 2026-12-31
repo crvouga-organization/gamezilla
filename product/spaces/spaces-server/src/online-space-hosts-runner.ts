@@ -11,7 +11,7 @@ import type {
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 import { isRestrictedInScope } from '@product/permissions-shared/resource-roles';
-import { onlineSpaceHosts } from '@product/spaces-shared/queries';
+import { onlineSpaceHosts } from '@product/spaces-shared/open-space-sessions-query';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 
 type RunnerDb = {
@@ -198,7 +198,6 @@ export function createOnlineSpaceHostsRunner(rooms: SpaceAuthorityReader) {
     authorize: async (ctx) => ctx.env.actorId.length > 0,
     async run({ db, env }, { spaceIds }) {
       const uniqueIds = [...new Set(spaceIds)];
-      if (uniqueIds.length === 0) return { spaceIds: [] };
       const rows = await queryAccessibleCandidateSpaces(
         db,
         env.actorId,

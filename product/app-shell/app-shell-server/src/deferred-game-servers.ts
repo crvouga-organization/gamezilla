@@ -15,7 +15,7 @@ import {
   type RoomGrantsCtx,
   type SubServer,
 } from '@product/app-module-shared/server';
-import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@product/app-shell-shared/app-subs-boot';
+
 import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import {
   MultiplayerNoticesDue,
@@ -29,11 +29,13 @@ import { MULTIPLAYER_TELEMETRY } from '@product/game-matchmaking-shared/telemetr
 import { MultiplayerAvailability } from '@product/game-matchmaking-upkeep-shared/multiplayer-availability';
 import { syntheticPublicationExpiryConsumer } from '@product/game-puzzle-shared/content-publication';
 import {
+  puzzleAuthorsLeftTopic,
   puzzleBuiltInContentTopic,
   puzzleContentTopic,
 } from '@product/game-puzzle-shared/content-topic-map';
 import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { PUZZLE_TELEMETRY } from '@product/game-puzzle-shared/telemetry';
+import { keepFinishedSessionsConsumer } from '@product/game-session-server/kept-sessions-consumer';
 import {
   createMatchControlCatalog,
   type LazyMatchRulesSource,
@@ -142,6 +144,7 @@ function deferredOutboxConsumer<P>(
     readonly id: string;
     readonly on: OutboxConsumerDef<P>['on'];
     readonly delivery?: OutboxConsumerDef['delivery'];
+    readonly erases?: OutboxConsumerDef['erases'];
     readonly prepared?: true;
   }
 ): OutboxConsumerDef<P> {
@@ -149,6 +152,7 @@ function deferredOutboxConsumer<P>(
     id: spec.id,
     on: spec.on,
     ...(spec.delivery === undefined ? {} : { delivery: spec.delivery }),
+    ...(spec.erases === undefined ? {} : { erases: spec.erases }),
     handler: async (ctx, payload) => {
       const consumer = await loadGameConsumer(state, spec.id);
       return consumer.handler(ctx, payload);
@@ -196,6 +200,11 @@ function registerLazyGameOutboxConsumers(
     deferredOutboxConsumer(state, {
       id: 'chess.form-opponent-match',
       on: OpponentRequested,
+      erases: [
+        'matchmaking_requests',
+        'matchmaking_waiting',
+        'matchmaking_matched',
+      ],
     })
   );
   registry.register(
@@ -236,6 +245,7 @@ function deferredResultServer(
       puzzleCatalogueTopic(),
       puzzleContentTopic,
       puzzleBuiltInContentTopic,
+      puzzleAuthorsLeftTopic,
     ],
     queryRunners: [
       lazyMatchmakingStatsRunner(matchRules),
@@ -246,6 +256,9 @@ function deferredResultServer(
     registerOutbox(registry) {
       const before = new Set(registry.all().map((consumer) => consumer.id));
       registerMatchRoomConsumers(registry, state.deps.rooms);
+      registry.register(
+        keepFinishedSessionsConsumer(matchRules.loadRules, state.deps.rooms)
+      );
       registerLazyGameOutboxConsumers(registry, state);
       for (const consumer of registry.all()) {
         if (!before.has(consumer.id)) state.eagerConsumerIds.add(consumer.id);
@@ -267,7 +280,8 @@ function registerDeferredOutboxConsumers(
   const consumers = new Map<string, OutboxConsumerDef>();
   for (const consumer of staged.all()) {
     consumers.set(consumer.id, consumer);
-    if (!eagerConsumerIds.has(consumer.id)) registry.register(consumer);
+    if (eagerConsumerIds.has(consumer.id)) registry.replace(consumer);
+    else registry.register(consumer);
   }
   return consumers;
 }
@@ -361,6 +375,9 @@ function wrapWithGameServers(
   return {
     ...core,
     authorizeMutation: async (ctx) => {
+      const { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } = await import(
+        '@product/app-shell-shared/app-subs-boot'
+      );
       const needsGame = GAME_SERVER_MUTATIONS_BEFORE_ACCEPT.has(ctx.name);
       if (needsGame) await loadGameServers(state);
       await core.authorizeMutation(ctx);

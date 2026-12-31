@@ -66,6 +66,7 @@ const pages = {
     refreshable: true,
   },
   directory,
+  arriving: directory,
   history: directory,
   profile: directory,
   invitation: { ...prose, refreshable: true },
@@ -317,7 +318,8 @@ export type SectionContext =
   | { purpose: 'delta'; rated: boolean }
   | { purpose: 'move'; current: boolean }
   | { purpose: 'view'; active: boolean }
-  | { purpose: 'lesson'; unavailable: boolean };
+  | { purpose: 'lesson'; unavailable: boolean }
+  | { purpose: 'invitation'; open: boolean };
 
 function headingSpace(first: boolean | undefined, purpose: SectionPurpose) {
   if (first) return 'none';
@@ -359,6 +361,8 @@ function statePlan(
       return { ...plan, hidden: !context.active };
     case 'lesson':
       return { ...plan, inert: context.unavailable };
+    case 'invitation':
+      return { ...plan, minHeight: context.open ? 'invitation' : undefined };
   }
 }
 

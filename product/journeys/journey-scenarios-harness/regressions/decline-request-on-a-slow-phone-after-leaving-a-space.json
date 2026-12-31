@@ -1,0 +1,103 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "decline-request-on-a-slow-phone-after-leaving-a-space",
+  "summary": "On a very slow phone, declining a friend request right after stepping out of an own space took longer than five seconds, because the app read every list on the page again before it read the answer.",
+  "invariant": "app.offered-actions-finish",
+  "issue": 4112,
+  "failedAt": "1d653523f6b49dbe411e9adc8cf6d5008c023cfa",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "0e54e64dd4329bdb",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 2147483639,
+      "input": {
+        "game": 0,
+        "state": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "phoneGetsVerySlow",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "reloadApp",
+                "args": ["bob"]
+              },
+              {
+                "action": "reloadApp",
+                "args": ["alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "startSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "joinSpace",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "openPuzzles",
+                "args": ["alice", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "moveOnToNextPuzzle",
+          "args": ["alice"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "declineRequest",
+                "args": ["alice", "bob"]
+              },
+              {
+                "action": "declineRequest",
+                "args": ["alice", "bob"]
+              }
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

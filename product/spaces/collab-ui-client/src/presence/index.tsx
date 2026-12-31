@@ -2,9 +2,14 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { RoomActor } from '@platform/room-shared/types';
 import { avatarPixels, avatarSizePx } from '@platform/ui-client/avatar';
 import { AvatarGroup } from '@platform/ui-client/avatar-group';
+import { Icon } from '@platform/ui-client/icon';
+import {
+  CompassIcon,
+  MonitorIcon,
+  SmartphoneIcon,
+} from '@platform/ui-client/icons';
 import { List, ListItem } from '@platform/ui-client/list';
 import { StatusDot } from '@platform/ui-client/status-dot';
-import { Indicator } from '@platform/ui-semantic-client/semantic-status';
 import { participantInk } from '@platform/ui-shared/color-palette';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -15,10 +20,17 @@ export type PresenceEntry = {
   readonly client: RoomActor;
   readonly title: JSX.Element;
   readonly subtitle?: LocalizedString;
-  readonly state: 'present' | 'idle' | 'absent';
+  readonly state: 'present' | 'idle' | 'absent' | 'unknown';
   readonly details?: JSX.Element;
   readonly testId?: string;
 };
+
+const PRESENCE_DOT = {
+  present: 'online',
+  idle: 'warning',
+  absent: 'offline',
+  unknown: undefined,
+} as const;
 
 type Roster = {
   purpose: 'directory';
@@ -59,15 +71,10 @@ function rosterList(props: Roster & WithPortrait): JSX.Element {
                 <ParticipantColorRing color={ink()(row.client.id)} size={40}>
                   {props.portrait(row.client)}
                 </ParticipantColorRing>
-                <Indicator
-                  subject="person"
-                  state={
-                    row.state === 'absent'
-                      ? 'offline'
-                      : row.state === 'idle'
-                        ? 'warning'
-                        : 'online'
-                  }
+                <StatusDot
+                  size="sm"
+                  status={PRESENCE_DOT[row.state]}
+                  color={row.state === 'unknown' ? 'transparent' : undefined}
                 />
               </div>
             }
@@ -116,4 +123,27 @@ export function Presence(props: PresenceProps): JSX.Element {
     return <StatusDot color={colors()(props.participant)} size="sm" />;
   });
   return <>{content()}</>;
+}
+
+/** One connected phone, tablet or browser in the expanded People list. */
+export function PresenceDevice(props: {
+  readonly form: 'mobile' | 'browser' | 'unknown';
+  readonly children: JSX.Element;
+}): JSX.Element {
+  return (
+    <div class="box flex-row items-center gap-2">
+      <Icon
+        icon={
+          props.form === 'mobile'
+            ? SmartphoneIcon
+            : props.form === 'browser'
+              ? CompassIcon
+              : MonitorIcon
+        }
+        size="sm"
+        tone="secondary"
+      />
+      {props.children}
+    </div>
+  );
 }

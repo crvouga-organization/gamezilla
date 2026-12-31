@@ -6,21 +6,16 @@ import type {
   SqlClient,
   SqlTransactionMode,
 } from '@platform/sql-client-shared/interface';
+import { createWriteOrder } from '@platform/sql-client-shared/write-order';
+import { retryWhenPreempted } from '@platform/sql-client-sqlite-shared/preemption';
+import type { SqlLane } from '@platform/sql-client-sqlite-shared/sql-lanes';
 import {
-  createWriteOrder,
-  type WriteKind,
-} from '@platform/sql-client-shared/write-order';
-import type { Sql, Value } from '@platform/sql-shared/sql';
-import {
-  createNativeSqlQueue,
+  createLaneQueue,
   laneOfSql,
-  type NativeSqlLane,
-} from './sqlite-queue';
-import {
-  isRetryableTxAbort,
-  type NativeStatements,
-  NativeTransaction,
-} from './sqlite-transaction';
+  writeKindOf,
+} from '@platform/sql-client-sqlite-shared/sql-lanes';
+import type { Sql, Value } from '@platform/sql-shared/sql';
+import { type NativeStatements, NativeTransaction } from './sqlite-transaction';
 
 export type EncodedSqlParam =
   | { readonly t: 'n' }
@@ -144,18 +139,17 @@ function parseDecodedRows<T extends Record<string, unknown>>(
   return decoded;
 }
 
-const TX_ABORT_RETRY_LIMIT = 8;
-
-function writeKindOf(q: Sql<unknown>): WriteKind {
-  return laneOfSql(q.sql) === undefined ? 'save' : 'bookkeeping';
-}
+type OpenTransaction = {
+  readonly lane: SqlLane;
+  readonly work: NativeTransaction;
+};
 
 class NativeSqliteClient implements ResettableCapacitorSqlClient {
-  private readonly runExclusive = createNativeSqlQueue();
-  private readonly inOrder = createWriteOrder();
+  private readonly runExclusive = createLaneQueue();
+  private readonly order = createWriteOrder();
   private readonly statements: NativeStatements;
-  private activeTxLane: NativeSqlLane | undefined;
-  private running: NativeTransaction | null = null;
+  private open: OpenTransaction | null = null;
+  private isConnected = false;
 
   constructor(
     private readonly dbName: string,
@@ -204,73 +198,122 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
   }
 
   connect(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
+    return this.whenConnected(() => Promise.resolve());
+  }
+
+  private whenConnected<T>(work: () => Promise<T>, lane?: SqlLane): Promise<T> {
     return this.runExclusive(async () => {
-      await this.plugin.open({ dbName: this.dbName });
-    });
+      if (!this.isConnected) await this.openDatabase();
+      return work();
+    }, lane);
+  }
+
+  private async openDatabase(): Promise<void> {
+    assert.equals(this.open, null, 'a client connects outside a transaction');
+    await this.plugin.open({ dbName: this.dbName });
+    await this.undoWhatAnEarlierPageLeftOpen();
+    this.isConnected = true;
+  }
+
+  private async undoWhatAnEarlierPageLeftOpen(): Promise<void> {
+    await this.execRun('ROLLBACK', []).catch(() => undefined);
   }
 
   disconnect(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
+    this.order.letGo(new Error('Native SQLite database closed'));
     return this.runExclusive(async () => {
+      assert.equals(this.open, null, 'a client closes outside a transaction');
+      this.isConnected = false;
       await this.plugin.close({ dbName: this.dbName });
     });
   }
 
   resetDatabase(): Promise<void> {
+    assert.defined(this.plugin, 'NativeSqliteClient plugin must be defined');
+    this.order.letGo(new Error('Native SQLite database reset'));
     return this.runExclusive(async () => {
+      assert.equals(this.open, null, 'a client resets outside a transaction');
+      this.isConnected = false;
       await this.plugin.reset({ dbName: this.dbName });
+      this.isConnected = true;
     });
   }
 
   query<T extends Record<string, unknown>>(q: Sql<T>): Promise<T[]> {
-    return this.read(q, q.values);
+    return this.read<T>(q.sql, q.values);
   }
 
   run(q: Sql<unknown>): Promise<RunResult> {
-    return this.save(q, q.values);
+    return this.save(q.sql, q.values);
   }
 
   prepare<T extends Record<string, unknown>>(q: Sql<T>): PreparedStatement<T> {
     return {
-      query: (params?: Value[]) => this.read(q, params ?? q.values),
-      run: (params?: Value[]) => this.save(q, params ?? q.values),
+      query: (params) => this.read<T>(q.sql, params ?? q.values),
+      run: (params) => this.save(q.sql, params ?? q.values),
     };
   }
 
   private read<T extends Record<string, unknown>>(
-    q: Sql<T>,
+    statement: string,
     values: readonly Value[]
   ): Promise<T[]> {
-    return this.runExclusive(
-      () => this.execQuery<T>(q.sql, values),
-      laneOfSql(q.sql)
+    return this.whenConnected(
+      () => this.execQuery<T>(statement, values),
+      laneOfSql(statement)
     );
   }
 
-  private save(q: Sql<unknown>, values: readonly Value[]): Promise<RunResult> {
-    return this.inOrder(writeKindOf(q), () =>
-      this.runExclusive(() => this.execRun(q.sql, values), laneOfSql(q.sql))
+  private save(
+    statement: string,
+    values: readonly Value[]
+  ): Promise<RunResult> {
+    return this.order.inOrder(writeKindOf(statement), () =>
+      this.whenConnected(
+        () => this.execRun(statement, values),
+        laneOfSql(statement)
+      )
     );
   }
 
-  private runTransactionOnce<T>(
+  private async runTransactionOnce<T>(
     fn: (tx: SqlClient) => Promise<T>,
-    lane: NativeSqlLane
+    lane: SqlLane,
+    onCommit: () => void = () => undefined
   ): Promise<T> {
-    return this.runExclusive(async () => {
-      assert.ok(
-        this.activeTxLane === undefined,
-        'native SQLite transactions must not overlap on one connection'
-      );
-      const transaction = new NativeTransaction(this.statements);
-      this.activeTxLane = lane;
-      this.running = transaction;
-      try {
-        return await transaction.perform(fn);
-      } finally {
-        this.activeTxLane = undefined;
-        this.running = null;
-      }
-    }, lane);
+    const work = new NativeTransaction(this.statements, onCommit);
+    try {
+      return await this.whenConnected(async () => {
+        assert.equals(
+          this.open,
+          null,
+          'native SQLite transactions must not overlap on one connection'
+        );
+        this.open = { lane, work };
+        try {
+          return await work.perform(fn);
+        } finally {
+          this.open = null;
+        }
+      }, lane);
+    } finally {
+      await work.bodyEnds();
+    }
+  }
+
+  private runUrgently<T>(
+    fn: (tx: SqlClient) => Promise<T>,
+    onCommit?: () => void
+  ): Promise<T> {
+    const pending = this.runTransactionOnce(
+      fn,
+      'foreground-transaction',
+      onCommit
+    );
+    if (this.open?.lane !== 'foreground-transaction') this.open?.work.preempt();
+    return pending;
   }
 
   transaction<T>(
@@ -278,38 +321,19 @@ class NativeSqliteClient implements ResettableCapacitorSqlClient {
     mode?: SqlTransactionMode
   ): Promise<T> {
     if (mode === 'foreground-local-write')
-      return this.inOrder('urgent', () => this.runForegroundTransaction(fn));
+      return this.order.inOrder('urgent', (_letGo, letNextStart) =>
+        this.runUrgently(fn, letNextStart)
+      );
     const lane = mode === 'read-only-snapshot' ? 'read' : 'transaction';
-    return this.inOrder('transaction', () =>
-      this.runBackgroundTransaction(fn, lane)
+    return this.order.inOrder('transaction', (letGo) =>
+      retryWhenPreempted(
+        (mayBePreempted) =>
+          mayBePreempted
+            ? this.runTransactionOnce(fn, lane)
+            : this.runUrgently(fn),
+        letGo
+      )
     );
-  }
-
-  private runForegroundTransaction<T>(
-    fn: (tx: SqlClient) => Promise<T>
-  ): Promise<T> {
-    const pending = this.runTransactionOnce(fn, 'foreground-transaction');
-    if (this.activeTxLane !== 'foreground-transaction') this.running?.preempt();
-    return pending;
-  }
-
-  private async runBackgroundTransaction<T>(
-    fn: (tx: SqlClient) => Promise<T>,
-    lane: NativeSqlLane
-  ): Promise<T> {
-    assert.ok(
-      lane !== 'foreground-transaction',
-      'background transaction retry is only for non-foreground lanes'
-    );
-    for (let attempt = 0; attempt < TX_ABORT_RETRY_LIMIT; attempt += 1) {
-      try {
-        return await this.runTransactionOnce(fn, lane);
-      } catch (error: unknown) {
-        if (!isRetryableTxAbort(error) || attempt === TX_ABORT_RETRY_LIMIT - 1)
-          throw error;
-      }
-    }
-    throw new Error('SQLite transaction retry exhausted');
   }
 }
 

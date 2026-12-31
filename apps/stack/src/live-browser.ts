@@ -1,6 +1,6 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { createBrowserNavigation } from '@product/test-world-harness/browser-navigation';
-// @io-wall-ok environment
+// @io-wall-ok environment timers
 
 import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
@@ -63,6 +63,17 @@ export async function readLocation(
 ): Promise<string> {
   const href = await view.evaluate('location.href');
   return typeof href === 'string' ? href : '';
+}
+
+const ADDRESS_SELECTED_MS = 1_000;
+
+export async function takeAddress(
+  view: Pick<Bun.WebView, 'evaluate'>
+): Promise<string> {
+  await view.evaluate("window.dispatchEvent(new Event('blur'))");
+  await Bun.sleep(ADDRESS_SELECTED_MS);
+  await view.evaluate("window.dispatchEvent(new Event('focus'))");
+  return readLocation(view);
 }
 
 export async function emulateOffline(view: CdpSession): Promise<void> {

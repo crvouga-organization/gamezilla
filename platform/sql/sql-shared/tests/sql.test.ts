@@ -9,8 +9,7 @@ import {
   idents,
   join,
   raw,
-  rebindSql,
-  retypeSql,
+  Sql,
   sql,
   unsafe,
 } from '@platform/sql-shared/sql';
@@ -18,12 +17,12 @@ import {
 describe('sql composition and flattening', () => {
   test('rebinding preserves nested placeholders, original values and arity', () => {
     const original = sql`SELECT id FROM items WHERE id IN (${join([1, 2])})`;
-    const rebound = rebindSql(original, [3, 4]);
+    const rebound = Sql.rebind(original, [3, 4]);
     expect(rebound.text).toBe(original.text);
     expect(rebound.sql).toBe(original.sql);
     expect(rebound.values).toEqual([3, 4]);
     expect(original.values).toEqual([1, 2]);
-    expect(() => rebindSql(original, [3])).toThrow('preserve SQL arity');
+    expect(() => Sql.rebind(original, [3])).toThrow('preserve SQL arity');
   });
 
   test('formats placeholders for sqlite, named and postgres dialects and inspects cleanly', () => {
@@ -44,7 +43,7 @@ describe('sql composition and flattening', () => {
     expect(Bun.inspect(query)).toContain('SELECT u.id, u.name FROM users u');
   });
 
-  test('join, bulk, raw, unsafe, empty and retypeSql preserve bindings', () => {
+  test('join, bulk, raw, unsafe, empty and Sql.retype preserve bindings', () => {
     const list = join([1, 2, 3], ', ', '(', ')');
     const q1 = sql`SELECT * FROM items WHERE id IN ${list}`;
     expect(q1.text).toBe('SELECT * FROM items WHERE id IN ($1, $2, $3)');
@@ -64,7 +63,7 @@ describe('sql composition and flattening', () => {
     const u = unsafe<{ id: number }>('SELECT 1; -- allowed in unsafe');
     expect(u.text).toBe('SELECT 1; -- allowed in unsafe');
 
-    const retyped = retypeSql<{ count: number }>(q1);
+    const retyped = Sql.retype<{ count: number }>(q1);
     expect(retyped.text).toBe(q1.text);
     expect(retyped.values).toEqual(q1.values);
   });
@@ -81,6 +80,22 @@ describe('sql composition and flattening', () => {
     expect(() => idents([])).toThrow('idents()');
     expect(() => sql(['a', 'b'])).toThrow('expected 2 strings');
   });
+});
+
+test('pagination accepts only complete parameterized clauses', () => {
+  for (const clause of ['  ', 'limit ?', ' Offset ? ', 'LIMIT ? offset ?']) {
+    assertOffsetLimitFragment(clause);
+  }
+  for (const clause of [
+    'LIMIT ? extra',
+    'extra OFFSET ?',
+    'LIMIT ? LIMIT ?',
+    'OFFSET ? OFFSET ?',
+    'LIMIT ? OFFSET',
+    'LIMIT ? OFFSET ? extra',
+  ]) {
+    expect(() => assertOffsetLimitFragment(clause)).toThrow('LIMIT/OFFSET');
+  }
 });
 
 test('validates database names, LIMIT/OFFSET, and ORDER BY fragments', () => {

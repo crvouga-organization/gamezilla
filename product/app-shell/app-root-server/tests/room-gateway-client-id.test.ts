@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
+import { SPACE_CLIENT_DEVICE_CODES } from '@product/app-module-shared/space-client-id';
 import {
   createRoomApp,
   ROOM_ACTOR_CLIENT_ID_HEADER,
@@ -9,10 +10,10 @@ import { SessionAuth } from '@product/auth-shared/session-middleware';
 import {
   ACCOUNT_ID,
   INSTALL_ID,
+  knowsNobody,
   NO_BEARER_AUTH_SERVER,
   recordingRoomHost,
   requestStore,
-  unusedSqlClient,
 } from './room-gateway.fixture';
 
 const SPACE_TOPIC = 'space:the-space';
@@ -23,7 +24,7 @@ function plainStore() {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   return requestStore(
     time,
-    unusedSqlClient,
+    knowsNobody,
     new SessionAuth(NO_BEARER_AUTH_SERVER, time)
   );
 }
@@ -53,6 +54,49 @@ async function upgradeWithClientId(args: {
     clientId: host.forwarded[0]?.headers.get(ROOM_ACTOR_CLIENT_ID_HEADER),
   };
 }
+
+describe('room gateway: space clientIds that name the kind of device', () => {
+  // regression: new-sessions-lose-control-of-their-space
+  test('forwards clientIds that name the kind of device for space rooms', async () => {
+    for (const [, code] of SPACE_CLIENT_DEVICE_CODES) {
+      for (const prefix of ['', 'away:', 'lobby:']) {
+        const clientId = `${prefix}${DEVICE_CLIENT_ID}.${code}`;
+        const result = await upgradeWithClientId({
+          topic: SPACE_TOPIC,
+          grants: ['spaces:participate'],
+          queryClientId: clientId,
+        });
+        expect(result).toEqual({ status: 200, clientId });
+      }
+    }
+  });
+
+  test('drops clientIds with a malformed or unknown kind of device', async () => {
+    for (const clientId of [
+      '',
+      'not-a-uuid.c',
+      `${DEVICE_CLIENT_ID}.`,
+      `${DEVICE_CLIENT_ID}.x`,
+      `${DEVICE_CLIENT_ID}.c.c`,
+    ]) {
+      const result = await upgradeWithClientId({
+        topic: SPACE_TOPIC,
+        grants: ['spaces:participate'],
+        queryClientId: clientId,
+      });
+      expect(result).toEqual({ status: 200, clientId: null });
+    }
+  });
+
+  test('drops a kind of device on match rooms', async () => {
+    const result = await upgradeWithClientId({
+      topic: MATCH_TOPIC,
+      grants: ['chess:multiplayer-watch'],
+      queryClientId: `${DEVICE_CLIENT_ID}.c`,
+    });
+    expect(result).toEqual({ status: 200, clientId: null });
+  });
+});
 
 describe('room gateway: space presence clientId prefixes', () => {
   test('forwards bare, away:, and lobby: UUID clientIds for space rooms', async () => {

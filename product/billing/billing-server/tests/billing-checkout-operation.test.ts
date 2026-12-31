@@ -6,12 +6,18 @@ import type {
   SubscriptionChange,
 } from '@platform/payments-shared/subscription';
 import sql from '@platform/sql-shared/sql';
-import { startCheckout } from '@product/billing-shared/billing-operations';
-import { engineScope } from './billing-engine';
+import { ACCESS_RULES_ACTIVE } from '@product/app-config-shared/client-config-keys';
+import {
+  openBillingPortal,
+  startCheckout,
+} from '@product/billing-shared/billing-operations';
+import { ruleOwnerKey } from '@product/permissions-shared/access-rules';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { engineScope, NOW_MS } from './billing-engine';
 import {
   linkCustomer,
-  membershipStatuses,
   stubProvider,
+  subscriptionStatuses,
 } from './stub-provider';
 
 const RETURN = { returnUrl: 'https://app.test/more/billing' };
@@ -108,6 +114,49 @@ describe('startCheckout, caller × provider answer', () => {
   });
 });
 
+test('pausing sales stops a queued checkout and new requests but leaves the billing portal open', async () => {
+  const calls: string[] = [];
+  const engine = await engines.open({
+    adapters: [movingProvider('stub', calls)],
+  });
+  await linkCustomer(engine.db, 'stub', 'cus_1');
+  const queued = await engine.submit(startCheckout, RETURN);
+  expect(queued.refused).toBeNull();
+  const settings = {
+    [PERMISSION.billingSubscribe]: {
+      value: false,
+      expiresAtMs: NOW_MS + 60_000,
+    },
+  };
+  await engine.db.run(sql`
+    INSERT INTO permissions_rules (id, owner_id, settings, revision)
+    VALUES (${ruleOwnerKey(null)}, ${null}, ${JSON.stringify(settings)}, ${1})
+  `);
+  await engine.db.run(sql`
+    INSERT INTO client_config (id, value)
+    VALUES (${ACCESS_RULES_ACTIVE}, ${'true'})
+  `);
+  await engine.settle();
+  expect(
+    await engine.outcomeOf(startCheckout, queued.mutationId)
+  ).toMatchObject({
+    phase: 'rejected',
+    code: 'restricted',
+  });
+  expect((await engine.run(startCheckout, RETURN)).refused?.code).toBe(
+    'restricted'
+  );
+  expect(calls).toEqual([]);
+  expect((await engine.run(openBillingPortal, RETURN)).outcome).toMatchObject({
+    phase: 'needs_action',
+    action: { url: 'https://pay.test/portal' },
+  });
+  engine.advance(60_000);
+  expect((await engine.run(startCheckout, RETURN)).outcome?.phase).toBe(
+    'needs_action'
+  );
+});
+
 describe('startCheckout, request validity', () => {
   test('a malformed return url is refused before anything is accepted', async () => {
     const calls: string[] = [];
@@ -194,13 +243,13 @@ describe('two first checkouts at once', () => {
 });
 
 describe('a payment the provider has not confirmed to the app yet', () => {
-  test('opens no second checkout and says the membership is pending', async () => {
+  test('opens no second checkout and says the subscription is pending', async () => {
     const live: SubscriptionChange = {
       provider: 'stub',
       customerId: 'cus_paid',
       subscriptionId: 'sub_paid',
       offerPriceKey: 'subscription_monthly',
-      membership: {
+      subscription: {
         status: 'trialing',
         periodEndMs: 1_900_000_000_000,
         endsAtPeriodEnd: false,
@@ -210,7 +259,7 @@ describe('a payment the provider has not confirmed to the app yet', () => {
       adapters: [
         stubProvider({
           startCheckout: async (): Promise<StartCheckoutResult> => ({
-            kind: 'live_membership',
+            kind: 'live_subscription',
             customerId: 'cus_paid',
             change: live,
           }),
@@ -222,15 +271,15 @@ describe('a payment the provider has not confirmed to the app yet', () => {
     const result = await engine.run(startCheckout, RETURN);
     expect(result.outcome).toMatchObject({
       phase: 'rejected',
-      code: 'membership_pending',
+      code: 'subscription_pending',
     });
-    expect(await membershipStatuses(engine.db)).toEqual(['trialing']);
+    expect(await subscriptionStatuses(engine.db)).toEqual(['trialing']);
     expect(engine.notified).toEqual([
-      'acc_1:billing:membership:billing_subscriptions',
+      'acc_1:billing:subscription:billing_subscriptions',
     ]);
   });
 
-  test('an account that already has a live membership is refused at acceptance without asking a provider', async () => {
+  test('an account that already has a live subscription is refused at acceptance without asking a provider', async () => {
     // regression: billing-checkout-skips-already-subscribed
     const calls: string[] = [];
     const engine = await engines.open({
@@ -306,7 +355,7 @@ describe('moving between providers', () => {
       customerId: 'cus_old',
       subscriptionId: 'sub_old',
       offerPriceKey: null,
-      membership: {
+      subscription: {
         status: 'active',
         periodEndMs: null,
         endsAtPeriodEnd: false,
@@ -318,10 +367,10 @@ describe('moving between providers', () => {
     });
     expect(result.outcome).toMatchObject({
       phase: 'rejected',
-      code: 'membership_pending',
+      code: 'subscription_pending',
     });
     expect(calls).toEqual([]);
-    expect(await membershipStatuses(engine.db)).toEqual(['active']);
+    expect(await subscriptionStatuses(engine.db)).toEqual(['active']);
   });
 
   test('an old provider that cannot be reached opens no checkout anywhere', async () => {

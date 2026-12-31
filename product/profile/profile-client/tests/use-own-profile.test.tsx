@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { ClockProvider } from '@platform/clock-client/solid';
 import {
   createSecureStorageStore,
   SecureStorageStoreProvider,
@@ -10,7 +11,7 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
@@ -24,8 +25,10 @@ import { ProfileProvider } from '@product/profile-client/profile-provider';
 import { useOwnProfile } from '@product/profile-client/use-own-profile';
 import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { flush } from 'solid-js';
 import { profileRowSyncEngine } from './profile-row-sync-engine';
+import { STILL_CLOCK } from './still-clock';
 
 afterEach(cleanup);
 
@@ -118,6 +121,14 @@ function createProfileTestEngine(syncError = true) {
   };
 }
 
+function renderInTime(ui: () => JSX.Element) {
+  return renderWithI18n(() => (
+    <ClockProvider clock={STILL_CLOCK.clock} timers={STILL_CLOCK.timers}>
+      {ui()}
+    </ClockProvider>
+  ));
+}
+
 function OwnProfileProbe() {
   const own = useOwnProfile();
   return (
@@ -167,7 +178,7 @@ test('useOwnProfile stays loading during bootstrap settling and ensured before l
   const { engine, emitRow } = createProfileTestEngine(true);
   const { client, resolveMutate } = deferredMutate();
 
-  renderWithI18n(() => (
+  renderInTime(() => (
     <ModerationProvider rules={shippedModerationRules()}>
       <SecureStorageStoreProvider value={store}>
         <AuthClientProvider port={stubAuthClient()}>
@@ -209,7 +220,7 @@ test('useOwnProfile transitions to failed when bootstrap fails and firstSyncErro
   const { client, resolveMutate } = deferredMutate();
 
   const captured: Error[] = [];
-  renderWithI18n(() => (
+  renderInTime(() => (
     <ModerationProvider rules={shippedModerationRules()}>
       <SecureStorageStoreProvider value={store}>
         <AuthClientProvider port={stubAuthClient()}>
@@ -255,7 +266,7 @@ test('ProfileProvider skips bootstrap work and errors after unmount', async () =
   };
   const captured: Error[] = [];
 
-  const view = renderWithI18n(() => (
+  const view = renderInTime(() => (
     <ModerationProvider rules={shippedModerationRules()}>
       <SecureStorageStoreProvider value={store}>
         <AuthClientProvider port={stubAuthClient()}>

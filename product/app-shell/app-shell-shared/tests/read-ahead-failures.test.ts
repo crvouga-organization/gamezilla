@@ -35,6 +35,8 @@ function sampleOf(_key: string, described: unknown): unknown {
     if (Array.isArray(listed)) return listed[0];
   }
   if (described['type'] === 'object') return described['properties'] ?? {};
+  if (described['type'] === 'array' && Number(described['minItems']) > 0)
+    return [described['items']];
   const type = String(described['type']);
   return Object.hasOwn(SAMPLES, type) ? SAMPLES[type] : described;
 }

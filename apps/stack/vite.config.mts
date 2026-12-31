@@ -14,15 +14,19 @@ import {
   sqliteTransactionProgram,
   sqliteWebAssets,
 } from '@platform/sql-client-sqlite-web-server/sqlite-web-assets';
+import { steadyChunkNames } from '@platform/vite-exports-server/steady-chunk-names';
 import { workspaceExportsResolver } from '@platform/vite-exports-server/workspace';
 import {
   CLIENT_BOOT_ENTRIES,
   CLIENT_STAGES,
   clientOpeningGroups,
   DEFERRED_SCREEN_ENTRIES,
+  FULL_APP_PARTS,
+  START_ENTRIES,
 } from '@product/app-shell-client/game-chunks';
 import { artifactProtection } from '@product/app-shell-vite-server/artifact-protection';
 import { compactDesignTokens } from '@product/app-shell-vite-server/compact-design-tokens';
+import { compileWhileDownloading } from '@product/app-shell-vite-server/compile-while-downloading';
 import {
   compileDesignSystem,
   designSystemViteSetup,
@@ -32,6 +36,10 @@ import { freshLandingHtml } from '@product/app-shell-vite-server/fresh-landing';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
+import {
+  filesArriveFirst,
+  runFilesInTurns,
+} from '@product/app-shell-vite-server/run-files-in-turns';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
@@ -41,6 +49,7 @@ import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
+import { zodWithoutJsonSchemas } from './scripts/zod-without-json-schemas.ts';
 
 const consoleDir = import.meta.dirname;
 const repoRoot = findWorkspaceRoot(consoleDir);
@@ -123,37 +132,12 @@ function publicDocumentsDev(): Plugin {
   };
 }
 
-function devPlugins(): PluginOption[] {
+function sqlitePlugins(): PluginOption[] {
+  const sqlWorkersDir = resolve(publicDir, 'sql-workers');
   return [
-    compactDesignTokens(),
-    splitIllustrations(),
-    ...designSystem.plugins,
-    brandHtmlPlugin(),
-    publicDocumentsDev(),
-    artifactProtection(),
-    offlinePlay(publicDir),
-    feedbackDevPlugin({ repoRoot }),
-    devFastReload({ preloadEntry: '/src/main.tsx' }),
-    workspaceExportsResolver({ repoRoot }),
-    skipLoadedPreloads(),
-    stageDynamicEntry('/src/main.tsx', [], CLIENT_STAGES),
-    openingChunks({
-      bootEntries: [
-        ...BOOT_LEAF_ENTRIES,
-        '/ui-semantic-client/src/semantic-page.tsx',
-        '/app-root-client/src/wall-client-env.ts',
-        '/app-shell-client/src/app-sub-clients.ts',
-        '/src/full-browser-runtime.tsx',
-        ...CLIENT_BOOT_ENTRIES,
-      ],
-      deferredEntries: DEFERRED_ENTRIES,
-      startup: '/src/root.ts',
-      opening: '/src/main.tsx',
-      openingGroups,
-    }),
     sqliteTransactionProgram({
       repoRoot,
-      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
+      sqlWorkersDir,
       entry: resolve(
         repoRoot,
         'product/app-shell/app-shell-client/src/sqlite-program.ts'
@@ -161,13 +145,67 @@ function devPlugins(): PluginOption[] {
     }),
     sqliteWebAssets({
       repoRoot,
-      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
+      sqlWorkersDir,
       sqliteWasmDir: resolve(publicDir, 'generated/sqlite-wasm'),
     }),
-    hashedSqliteWorker({
-      repoRoot,
-      sqlWorkersDir: resolve(publicDir, 'sql-workers'),
+    hashedSqliteWorker({ repoRoot, sqlWorkersDir }),
+  ];
+}
+
+const START_FILES = [
+  '/apps/stack/src/main.tsx',
+  '/apps/stack/src/boot.ts',
+  '/apps/stack/src/full-browser-runtime.tsx',
+  ...START_ENTRIES,
+];
+
+const OPENING_FILES = [
+  ...BOOT_LEAF_ENTRIES,
+  '/ui-semantic-client/src/semantic-page.tsx',
+  '/app-root-client/src/wall-client-env.ts',
+  ...FULL_APP_PARTS,
+  '/app-shell-client/src/app-sub-clients.ts',
+  '/src/full-browser-runtime.tsx',
+  ...CLIENT_BOOT_ENTRIES,
+];
+
+const WEB_STAGES = {
+  ...CLIENT_STAGES,
+  landing: [
+    '/apps/stack/src/boot.ts',
+    '/apps/stack/src/main.tsx',
+    '/apps/stack/src/full-browser-runtime.tsx',
+    ...CLIENT_BOOT_ENTRIES,
+  ],
+};
+
+function devPlugins(): PluginOption[] {
+  return [
+    compactDesignTokens(),
+    splitIllustrations(),
+    ...designSystem.plugins,
+    brandHtmlPlugin(),
+    publicDocumentsDev(),
+    zodWithoutJsonSchemas(),
+    steadyChunkNames(),
+    compileWhileDownloading(START_FILES),
+    artifactProtection(),
+    offlinePlay(publicDir),
+    feedbackDevPlugin({ repoRoot }),
+    devFastReload({ preloadEntry: '/src/main.tsx' }),
+    workspaceExportsResolver({ repoRoot }),
+    skipLoadedPreloads(),
+    filesArriveFirst(),
+    runFilesInTurns(),
+    stageDynamicEntry('/src/main.tsx', [], WEB_STAGES),
+    openingChunks({
+      bootEntries: OPENING_FILES,
+      deferredEntries: DEFERRED_ENTRIES,
+      startup: '/src/root.ts',
+      opening: '/src/main.tsx',
+      openingGroups,
     }),
+    ...sqlitePlugins(),
     compileDesignSystem(),
     cachedLinguiMacro(
       linguiMacro({ descriptorFields: 'all', linguiConfig }),

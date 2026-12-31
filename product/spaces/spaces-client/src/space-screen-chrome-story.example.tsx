@@ -5,7 +5,6 @@ import {
   spaceStoryViewpointId,
 } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 import type {
-  SpacePresencePerson,
   SpacePerson as SpaceShellPerson,
   SpaceUpdate,
 } from '@product/space-ui-client/visit';
@@ -31,18 +30,6 @@ import {
   MORGAN,
 } from './spaces-story.example';
 import { StopSpaceConfirmModal } from './stop-space-confirm-modal';
-
-function toPresentPeople(
-  people: readonly SpaceShellPerson[]
-): readonly SpacePresencePerson[] {
-  return people.map((person) => ({
-    id: person.id,
-    name: person.name,
-    you: person.you,
-    host: person.host,
-    active: person.status !== 'away',
-  }));
-}
 
 export const STORY_SPACE_CHROME: SpaceScreenChromeValue = {
   spaceId: HOSTED_SPACE.spaceId,
@@ -129,15 +116,28 @@ function storyDevices(
 ): SpaceMemberRow['devices'] {
   const viewpoint = frameViewpoint(props);
   if (storyDisconnected(viewpoint)) return null;
-  if (!here) return { here, count: 1, controller: 'other' };
+  const controllerAbsent = here && !!props.controllerAbsent;
   return {
-    here,
-    count: viewpoint.multipleDevices ? 2 : 1,
-    controller: props.controllerAbsent
-      ? 'absent'
-      : following
-        ? 'other'
-        : 'here',
+    connected: [
+      {
+        here,
+        kind: here ? 'iphone' : 'android',
+        inControl: !here || (!following && !controllerAbsent),
+      },
+      ...(here && viewpoint.multipleDevices
+        ? [
+            {
+              here: false,
+              kind: 'chrome' as const,
+              inControl: following && !controllerAbsent,
+            },
+            { here: false, kind: 'chrome' as const, inControl: false },
+            { here: false, kind: 'safari' as const, inControl: false },
+            { here: false, kind: 'android' as const, inControl: false },
+          ]
+        : []),
+    ],
+    controllerAbsent,
   };
 }
 
@@ -193,33 +193,44 @@ function StoryEndConfirm(props: {
   );
 }
 
+function storyEndActions(setEnding: (action: 'leave' | 'stop') => void) {
+  return {
+    leave: () => {
+      STORY_SPACE_CHROME.onLeave?.();
+      setEnding('leave');
+    },
+    stop: () => {
+      STORY_SPACE_CHROME.onStop?.();
+      setEnding('stop');
+    },
+  };
+}
+
 export function StorySpaceFrame(props: StoryFrameProps): JSX.Element {
   const session = useSpaceSessionStatus();
   const [peopleOpen, setPeopleOpen] = createSignal(false);
   const [ending, setEnding] = createSignal<'leave' | 'stop' | null>(null);
   const viewpoint = () => frameViewpoint(props);
-  const guest = () => viewpoint().seat === 'guest';
+  const guest = () => !viewpoint().runsRoom;
+  const { leave, stop } = storyEndActions(setEnding);
   const value: SpaceScreenChromeValue = {
     ...STORY_SPACE_CHROME,
     onMembers: () => {
       STORY_SPACE_CHROME.onMembers();
       setPeopleOpen(true);
     },
-    onLeave: () => {
-      STORY_SPACE_CHROME.onLeave?.();
-      setEnding('leave');
+    get runsRoom() {
+      return viewpoint().runsRoom;
     },
-    onStop: () => {
-      STORY_SPACE_CHROME.onStop?.();
-      setEnding('stop');
+    get onLeave() {
+      return viewpoint().seat === 'guest' ? leave : undefined;
     },
-    ...(guest() ? { runsRoom: false, onStop: undefined } : {}),
+    get onStop() {
+      return viewpoint().runsRoom ? stop : undefined;
+    },
     spaceName: props.spaceName ?? STORY_SPACE_CHROME.spaceName,
     title: props.title ?? STORY_SPACE_CHROME.title,
     onMinimize: props.onMinimize ?? STORY_SPACE_CHROME.onMinimize,
-    get presentPeople() {
-      return toPresentPeople(props.people ?? storyViewerPeople(viewpoint()));
-    },
     get people() {
       return props.people ?? storyViewerPeople(viewpoint());
     },

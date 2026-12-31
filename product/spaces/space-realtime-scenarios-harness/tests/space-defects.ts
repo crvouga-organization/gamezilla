@@ -1,6 +1,7 @@
 import type { Clock } from '@platform/clock-shared/types';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import type { MessageTag } from '@platform/message-shared/message';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { CounterIncremented } from '@product/spaces-shared/counter';
 import { GameScreenShown } from '@product/spaces-shared/games';
@@ -114,6 +115,16 @@ const anyClaimWins = (module: ServerModule): ServerModule => ({
   },
 });
 
+const saysNothingWhenNothingChanges = (module: ServerModule): ServerModule => ({
+  ...module,
+  decide: (state, command, identity) => {
+    const result = module.decide(state, command, identity);
+    if (!result.ok) return result;
+    const after = result.events.reduce(module.reduce, state);
+    return plainDeepEqual(after, state) ? { ...result, events: [] } : result;
+  },
+});
+
 function keepingControl<Module extends Pick<ServerModule, 'reduce'>>(
   module: Module
 ): Module {
@@ -163,6 +174,13 @@ export const SPACE_DEFECTS: readonly KnownDefect[] = [
     'shows a counter its log does not explain',
     ['spaces.room-keeps-its-log'],
     ({ serverModule }) => ({ serverModule: missesItsFirstTap(serverModule) })
+  ),
+  ...defect(
+    'gives no answer to a choice that changes nothing',
+    ['crash'],
+    ({ serverModule }) => ({
+      serverModule: saysNothingWhenNothingChanges(serverModule),
+    })
   ),
   ...defect(
     'leaves the shown screen out on devices',

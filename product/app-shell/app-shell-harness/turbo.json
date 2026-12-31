@@ -107,9 +107,11 @@
         "@product/numberlink-harness#src",
         "@product/pong-harness#src",
         "@product/profile-harness#src",
+        "@product/puzzle-import-shared#src",
         "@product/quoridor-harness#src",
         "@product/search-harness#src",
         "@product/sokoban-harness#src",
+        "@product/space-server-harness#src",
         "@product/spaces-harness#src",
         "@product/test-ids-shared#src",
         "@product/test-world-harness#src"

@@ -44,6 +44,7 @@ import {
   type FinishedMatch,
 } from './history-pagination';
 import { type HistoryReplay, useHistoryReplays } from './history-replays';
+import { useKeptSessions } from './use-kept-sessions';
 import {
   type PrivateMatch,
   usePrivateMatchData,
@@ -54,6 +55,7 @@ export { createFinishedMatches };
 
 export type GameHistoryRecord = {
   readonly id: string;
+  readonly spaceId?: string | undefined;
   readonly position: string;
   readonly participants: readonly {
     readonly side: GameSide;
@@ -115,7 +117,7 @@ function localRecord(
   replay: HistoryReplay<GameSession>,
   data: Pick<
     GameHistoryRecord,
-    'setup' | 'hand' | 'privateChoices' | 'turnTimes'
+    'spaceId' | 'setup' | 'hand' | 'privateChoices' | 'turnTimes'
   >
 ): GameHistoryRecord {
   const g = replay.game;
@@ -167,7 +169,8 @@ function useSpaceRecords(gameId: () => string) {
     return { owner, hands, setup, hand };
   }
   function spaceRecord(
-    replay: HistoryReplay<GameSession>
+    replay: HistoryReplay<GameSession>,
+    spaceId?: string
   ): GameHistoryRecord | undefined {
     const g = replay.game;
     if (!finished(g)) return;
@@ -177,6 +180,7 @@ function useSpaceRecords(gameId: () => string) {
     const previous = cache.get(replay);
     if (
       previous?.owner === owner &&
+      previous.record.spaceId === spaceId &&
       previous.record.hand === hand &&
       previous.record.setup === setup &&
       sameEntries(previous.choices, choices) &&
@@ -184,6 +188,7 @@ function useSpaceRecords(gameId: () => string) {
     )
       return previous.record;
     const record = localRecord(replay, {
+      spaceId,
       setup,
       hand,
       turnTimes,
@@ -205,14 +210,31 @@ export function useTournamentRecords(gameId: () => string) {
 
 function localRecords(
   replays: ReadonlyMap<string, HistoryReplay<GameSession>>,
+  elsewhere: ReadonlyMap<string, string>,
   project: ReturnType<typeof useTournamentRecords>['spaceRecord']
 ) {
   const records: GameHistoryRecord[] = [];
-  for (const replay of replays.values()) {
-    const record = project(replay);
+  for (const [id, replay] of replays) {
+    const record = project(replay, elsewhere.get(id));
     if (record) records.push(record);
   }
   return records.reverse();
+}
+
+function withKeptSessions(
+  here: readonly GameSession[],
+  kept: ReturnType<ReturnType<typeof useKeptSessions>['rows']>
+) {
+  const shown = new Set(here.map((game) => game.id));
+  const elsewhere = new Map<string, string>();
+  const games: GameSession[] = [];
+  for (const { spaceId, game } of kept) {
+    if (game === null || shown.has(game.id)) continue;
+    shown.add(game.id);
+    elsewhere.set(game.id, spaceId);
+    games.push(game);
+  }
+  return { elsewhere, games: [...games.reverse(), ...here] };
 }
 
 export function useGameRecords(gameId: () => string) {
@@ -229,12 +251,14 @@ export function useGameRecords(gameId: () => string) {
   );
   const selected = () => rules.byId(gameId());
   const privateData = usePrivateMatchData(myId, matches.rows);
-  const local = useHistoryReplays(
-    () => finishedSessions(space.spaceGames()),
-    selected
+  const kept = useKeptSessions(myId, gameId);
+  const sessions = createMemo(() =>
+    withKeptSessions(finishedSessions(space.spaceGames()), kept.rows())
   );
+  const local = useHistoryReplays(() => sessions().games, selected);
   const owned = createMemo(
-    () => localRecords(local.replays(), space.spaceRecord),
+    () =>
+      localRecords(local.replays(), sessions().elsewhere, space.spaceRecord),
     { equals: sameItems }
   );
   const matched = useHistoryReplays(matches.rows, selected);
@@ -257,6 +281,7 @@ export function useGameRecords(gameId: () => string) {
   const isLoading = createMemo(
     () =>
       matches.isLoading() ||
+      kept.isLoading() ||
       privateData.loading() ||
       local.loading() ||
       matched.loading()
@@ -265,8 +290,11 @@ export function useGameRecords(gameId: () => string) {
     records,
     ...space,
     isLoading,
-    hasMore: matches.hasMore,
-    loadMore: matches.loadMore,
+    hasMore: () => matches.hasMore() || kept.hasMore(),
+    loadMore() {
+      if (matches.hasMore()) matches.loadMore();
+      if (kept.hasMore()) kept.loadMore();
+    },
   };
 }
 

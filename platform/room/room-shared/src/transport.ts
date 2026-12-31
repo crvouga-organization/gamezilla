@@ -12,5 +12,6 @@ export interface ClientTransport {
   onHandlers(h: ClientTransportHandlers): () => void;
   destroy(): void;
   probeLiveness?(): void;
+  sendWaiting?(): void;
   reconnect?(): void;
 }

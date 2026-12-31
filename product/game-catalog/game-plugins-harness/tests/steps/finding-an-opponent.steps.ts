@@ -1,11 +1,11 @@
 import { expect } from 'bun:test';
 import {
-  observeMembership,
+  observeSubscription,
   openBilling,
   providerEvent,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
-import { billingTier } from '@product/billing-harness/billing-reads';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import {
   drawnByAgreement,
   gameForPairedSearch,
@@ -16,7 +16,7 @@ import {
 import {
   multiplayerCommandReply,
   multiplayerRefusalCode,
-  multiplayerSignInInvited,
+  multiplayerUsageOffered,
 } from '@product/game-matchmaking-harness/multiplayer-commands';
 import { setMultiplayerConnection } from '@product/game-matchmaking-harness/multiplayer-connection';
 import { pairGameOpponents } from '@product/game-matchmaking-harness/multiplayer-fixtures';
@@ -53,8 +53,9 @@ import {
 import { pairUp } from './matched-game-pairing';
 import { pairedGame } from './paired-game';
 
-Given('{actor} has a free account and a connection', (w, actor: string) =>
-  readyPeople(w, [actor])
+Given(
+  '{actor} has an account without a subscription and a connection',
+  (w, actor: string) => readyPeople(w, [actor])
 );
 Given(
   '{actor} has an account without a connection',
@@ -131,17 +132,17 @@ Given(
   }
 );
 Given(
-  "{actor}'s paid access ended while she was seeking an opponent for the game",
+  "{actor}'s subscription entitlement ended while she was seeking an opponent for the game",
   async (w, actor: string) => {
     await readyPeople(w, [actor]);
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
     await searchFor(w, actor, timeControlFor(w));
-    await w.s.apply(observeMembership, actor, 'period_end');
+    await w.s.apply(observeSubscription, actor, 'period_end');
     await w.s.apply(providerEvent, actor, 'refund');
     await w.s.apply(openBilling, actor);
-    await w.s.until((s) => billingTier(s, actor), {
-      pred: (tier) => tier === 'free',
+    await w.s.until((s) => subscriptionEntitlement(s, actor), {
+      pred: (entitlement) => entitlement === 'none',
     });
   }
 );
@@ -240,14 +241,17 @@ Then(
 Then('{actor} is not waiting for an opponent', (w, actor: string) =>
   notWaiting(w, actor)
 );
-Then('{actor} is invited to sign in', async (w, actor: string) => {
-  expect(
-    await w.s.until(
-      (s) => multiplayerSignInInvited(s, actingDevice(w, actor)),
-      { pred: Boolean }
-    )
-  ).toBe(true);
-});
+Then(
+  '{actor} is offered their matched game usage',
+  async (w, actor: string) => {
+    expect(
+      await w.s.until(
+        (s) => multiplayerUsageOffered(s, actingDevice(w, actor)),
+        { pred: Boolean }
+      )
+    ).toBe(true);
+  }
+);
 Then(
   '{actor} is told finding an opponent needs a connection',
   async (w, actor: string) => {
@@ -261,8 +265,9 @@ Then(
       { pred: (notices) => notices.some((notice) => notice !== null) }
     );
     if (searchNotice !== null) {
-      expect(searchNotice).toContain(
-        'Reconnect to see its progress or stop it'
+      const seat = 'multiplayer-search-opponent-seat';
+      expect(await w.s.read(multiplayerText, device, seat)).toContain(
+        'Waiting to reconnect'
       );
     } else {
       expect(homeNotice).toMatch(

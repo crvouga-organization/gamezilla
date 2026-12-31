@@ -65,8 +65,11 @@
     "@platform/sql-context-client": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-results-shared": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/tts-client": "workspace:*",
+    "@platform/tts-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/ui-evidence-shared": "workspace:*",
     "@platform/ui-recovery-client": "workspace:*",
@@ -96,8 +99,6 @@
     "web-vitals": "catalog:"
   },
   "devDependencies": {
-    "@dicebear/collection": "catalog:",
-    "@dicebear/core": "catalog:",
     "@opentelemetry/sdk-trace-base": "catalog:",
     "@platform/a11y-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",

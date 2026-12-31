@@ -24,6 +24,13 @@ const membership = {
 };
 const mutants: readonly Mutant[] = [
   {
+    ...resource,
+    id: 'let-mirrors-run-the-space',
+    find: 'const inControl = scope?.spaceInControl !== false;',
+    replace: 'const inControl = true;',
+    evidence: /\(fail\) only the controlling host device/,
+  },
+  {
     ...membership,
     id: 'keep-a-removed-member-connected',
     find: 'grants !== null && !takesPartInSpace(grants)',

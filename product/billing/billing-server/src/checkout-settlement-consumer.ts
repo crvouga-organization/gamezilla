@@ -11,11 +11,11 @@ import {
   type PendingCheckout,
   recordPendingCheckout,
 } from '@product/billing-shared/checkout-settlement';
-import { transactWithin } from './apply-membership-change';
+import { transactWithin } from './billing-changes';
 import {
   reconciledAccounts,
-  reconcileMembershipChange,
-} from './reconcile-membership-change';
+  reconcileSubscriptionChange,
+} from './reconcile-subscription-change';
 
 export const CHECKOUT_SETTLEMENT_CONSUMER = 'billing-checkout-settlement';
 
@@ -39,7 +39,7 @@ async function settlePendingCheckout(
     return [];
   }
   return reconciledAccounts(
-    await reconcileMembershipChange({
+    await reconcileSubscriptionChange({
       transact: transactWithin(ctx.tx),
       clock: ctx.clock,
       createId: ctx.createId,

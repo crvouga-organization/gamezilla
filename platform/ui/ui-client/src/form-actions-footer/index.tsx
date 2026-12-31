@@ -9,6 +9,7 @@ import { ValidationMessage } from '../form-field/index';
 import type { MutationCompletion } from '../mutation-lifecycle';
 import {
   explanationOf,
+  failureMark,
   MutationOutcomeUnknownError,
 } from '../mutation-outcome-unknown-error';
 import { useLayoutMode } from '../use-layout-mode';
@@ -127,7 +128,7 @@ function FormSaveError(props: {
         !(props.mutation.error() instanceof MutationOutcomeUnknownError)
       }
     >
-      <div role="alert">
+      <div role="alert" {...dataAttrs(failureMark(props.mutation.error()))}>
         <ValidationMessage>
           {explanationOf(props.mutation.error()) ??
             props.submit.errorLabel ??
@@ -138,12 +139,14 @@ function FormSaveError(props: {
   );
 }
 
+type FormActionsFooterViewProps = FormActionsFooterProps & {
+  mutation: UseMutationButtonResult;
+  submitMode: 'form' | 'command';
+};
+
 /** Controlled footer: native forms submit through their owning form event. */
 export function FormActionsFooterView(
-  props: FormActionsFooterProps & {
-    mutation: UseMutationButtonResult;
-    submitMode: 'form' | 'command';
-  }
+  props: FormActionsFooterViewProps
 ): JSX.Element {
   const mode = useLayoutMode();
   const compact = (): boolean => mode() !== 'wide';

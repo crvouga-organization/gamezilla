@@ -6,6 +6,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   ScreenActivityContext,
@@ -15,13 +16,13 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   onCleanup,
   useContext,
 } from 'solid-js';
 import { focusedElement } from '../move-focus';
 import { flushPendingSettle } from '../observe-element-resize';
+import { useStageReady } from '../screen-slot';
 import { FreezeThemeLayout } from '../theme-context/index';
 
 export { useScreenActive } from '@platform/solid-context-client/screen-activity';
@@ -87,6 +88,7 @@ type ScreenFocusMemory = {
   readonly frame: FramePort | undefined;
   readonly timers: Timers | undefined;
   pending: boolean;
+  building: number;
   stopHandOver: (() => void) | undefined;
 };
 
@@ -127,6 +129,7 @@ export function ScreenFocusProvider(props: {
     frame,
     timers,
     pending: false,
+    building: 0,
     stopHandOver: undefined,
   };
   onCleanup(() => {
@@ -244,7 +247,7 @@ function resolveRememberedTarget(
 }
 
 function handOver(memory: ScreenFocusMemory): void {
-  if (!memory.pending) return;
+  if (!memory.pending || memory.building > 0) return;
   const screen = memory.live.findLast((live) => live.root.isConnected);
   if (screen === undefined) return;
   memory.pending = false;
@@ -313,7 +316,7 @@ export function useScreenFocus(
   const memory = useContext(ScreenFocusContext);
   if (memory === null) return;
   const active = useScreenActive();
-  createEffect(
+  createSteadyEffect(
     () => ({ isActive: active(), element: root() }),
     ({ isActive, element }) => {
       if (!isActive || element === undefined) return undefined;
@@ -340,4 +343,22 @@ export function useScreenFocus(
       };
     }
   );
+}
+
+export function useStagedScreen(): Accessor<boolean> {
+  const memory = useContext(ScreenFocusContext);
+  const active = useScreenActive();
+  const built = useStageReady('after-controls');
+  createSteadyEffect(
+    () => active() && !built(),
+    (building) => {
+      if (!building || memory === null) return undefined;
+      memory.building += 1;
+      return () => {
+        memory.building -= 1;
+        if (memory.pending) scheduleHandOver(memory);
+      };
+    }
+  );
+  return built;
 }

@@ -1,0 +1,155 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-change-made-for-the-next-guest",
+  "summary": "journeys/app breaks accounts.guests-see-nothing-private: A guest is shown a space. After somebody signs out of a device, a guest on it sees…",
+  "invariant": "accounts.guests-see-nothing-private",
+  "issue": 4244,
+  "failedAt": "40dc009c39530a03d0f6ea56c3fe58d1950bb048",
+  "minimumSteps": 17,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "317b3a692e47e15c",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 1183156284,
+      "input": {
+        "game": 0,
+        "state": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob", 0]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["tablet"]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["alice", "alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "leaveSpace",
+                "args": ["bob"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["alice", "carol"]
+              },
+              {
+                "action": "searchFor",
+                "args": ["alice", "bob"]
+              },
+              {
+                "action": "askToBeFriends",
+                "args": ["carol", "bob"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["carol"]
+        },
+        {
+          "action": "declineRequest",
+          "args": ["bob", "carol"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["alice"]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "signOut",
+                "args": ["bob"]
+              },
+              {
+                "action": "searchFor",
+                "args": ["bob", "alice"]
+              },
+              {
+                "action": "returnToSpace",
+                "args": ["alice", 0]
+              },
+              {
+                "action": "cancelRequest",
+                "args": ["alice", "carol"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "stopSpace",
+                "args": ["alice"]
+              },
+              {
+                "action": "joinSpace",
+                "args": ["bob", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "signOut",
+          "args": ["alice"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "signIn",
+          "args": ["tablet", "carol"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

@@ -50,9 +50,8 @@ function accessRows(props: {
       isYou,
       devices: online
         ? {
-            count: 1,
-            here: isYou,
-            controller: isYou ? 'here' : 'other',
+            connected: [{ here: isYou, inControl: true }],
+            controllerAbsent: false,
           }
         : null,
       idle: false,
@@ -101,15 +100,15 @@ export function SharingExample(props: SharingExampleProps): JSX.Element {
   );
 }
 
-export function PeopleExample(
-  props: SpaceMemberRosterViewProps & {
-    readonly onClose: () => void;
-    readonly settings?: boolean | undefined;
-    readonly guest?: boolean | undefined;
-    readonly presenceOnly?: boolean | undefined;
-    readonly onRename?: (() => void) | undefined;
-  }
-): JSX.Element {
+type PeopleExampleProps = SpaceMemberRosterViewProps & {
+  readonly onClose: () => void;
+  readonly settings?: boolean | undefined;
+  readonly guest?: boolean | undefined;
+  readonly presenceOnly?: boolean | undefined;
+  readonly onRename?: (() => void) | undefined;
+};
+
+export function PeopleExample(props: PeopleExampleProps): JSX.Element {
   const manages = () => props.guest !== true;
   const discovery = useDiscoveryExample();
   const settingsManager = () => props.settings === true && manages();

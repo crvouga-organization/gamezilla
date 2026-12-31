@@ -112,13 +112,13 @@ export function spaceStoryViewpointWith(
   overrides: Partial<SpaceStoryViewpointShape>
 ): SpaceStoryViewpoint {
   const shape = { ...SHAPES[id], ...overrides };
-  const runsRoom = shape.seat === 'host';
+  const runsRoom = shape.seat === 'host' && !shape.following;
   const readOnly =
     shape.following || shape.hostOffline || (!runsRoom && !shape.online);
   return {
     ...shape,
     id,
-    can: spaceStoryCan(shape.seat),
+    can: spaceStoryCan(runsRoom ? 'host' : 'guest'),
     runsRoom,
     readOnly,
     paused: readOnly && (shape.hostOffline || !shape.online),

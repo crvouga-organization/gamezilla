@@ -12,8 +12,9 @@ import { registerBillingPrivacyConsumers } from '@product/billing-server/account
 import {
   BILLING_PRIVACY,
   closeAccountCheckouts,
-  closeAccountMembership,
+  closeAccountSubscription,
 } from '@product/billing-shared/account-privacy';
+import { SUBSCRIPTION_DELIVERY } from '@product/billing-shared/durable-billing-ids';
 import { dbScope } from './billing-db';
 import { linkCustomer, stubProvider } from './stub-provider';
 
@@ -25,7 +26,7 @@ const paidLate: SubscriptionChange = {
   customerId: 'cus_alice',
   subscriptionId: 'sub_late',
   offerPriceKey: 'subscription_monthly',
-  membership: {
+  subscription: {
     status: 'active',
     periodEndMs: 1_900_000_000_000,
     endsAtPeriodEnd: false,
@@ -41,9 +42,9 @@ const CLOSE_CHECKOUTS = {
   consumer: 'billing-close-deleted-checkouts',
   type: closeAccountCheckouts.type,
 };
-const CLOSE_MEMBERSHIP = {
-  consumer: 'billing-close-deleted-membership',
-  type: closeAccountMembership.type,
+const CLOSE_SUBSCRIPTION = {
+  consumer: SUBSCRIPTION_DELIVERY.close,
+  type: closeAccountSubscription.type,
 };
 
 async function deliver(
@@ -145,7 +146,7 @@ test('a checkout paid before it could be closed is canceled and refunded', async
   };
   await deliver(deletion, billing, CLOSE_CHECKOUTS);
   await deliver(deletion, billing, CLOSE_CHECKOUTS);
-  expect(await deliver(deletion, billing, CLOSE_MEMBERSHIP)).toBe(1);
+  expect(await deliver(deletion, billing, CLOSE_SUBSCRIPTION)).toBe(1);
   expect({ canceled, refunded }).toEqual({
     canceled: ['sub_late'],
     refunded: ['pay_late'],

@@ -18,6 +18,7 @@ import type {
 import type { MutationExecutorRegistry } from '@platform/sync-engine-results-shared/mutation-executor';
 import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import type { ComposedQueryEnv } from '@platform/sync-engine-server/run-result-query';
+import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import type {
   MutateResult,
   Mutation,
@@ -31,6 +32,7 @@ import type {
 } from '@platform/sync-engine-shared/queries-types';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
+import type { ServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { exampleLocalSchema } from './local-schema';
@@ -39,6 +41,7 @@ import { exampleResultRunners } from './result-runners';
 import type { HarnessServer } from './server';
 import { openHarnessServer } from './server';
 import { exampleDefaultEntryChannel, exampleTopicMap } from './topic-map';
+import { warmEngine } from './warm-engine';
 import { createPushFabric, settleTurns } from './world-push-fabric';
 
 type HeldDelivery = { readonly deliver: () => void };
@@ -101,6 +104,7 @@ export type ResultWorld = {
     readonly sessionQueries?: readonly QuerySubscriptionSpec[];
     readonly reconcileIntervalMs?: number;
     readonly startOffline?: boolean;
+    readonly serverDemand?: ServerDemand;
   }) => Promise<WorldClient>;
   readonly serverRun: (query: Sql<Record<string, unknown>>) => Promise<void>;
   readonly serverNotify: (
@@ -182,6 +186,7 @@ function openWorldServer(args: {
 export async function openResultWorld(
   options: WorldOptions = {}
 ): Promise<ResultWorld> {
+  await warmEngine();
   const extension = options.extension ?? {};
   const registries: WorldRegistries = {
     mutations: { ...exampleMutationRegistry, ...extension.mutations },
@@ -411,12 +416,16 @@ function openWorldEngine(
     timers: world.time.timers,
     createId: env().createId,
     reconcileIntervalMs: clientArgs.reconcileIntervalMs ?? 0,
+    serverDemand: clientArgs.serverDemand,
     ...(clientArgs.retention === undefined
       ? {}
       : { retention: clientArgs.retention }),
     push: {
       queryRegistry: world.registries.queries,
-      createPubSub: world.fabric.clientPubSub,
+      createPubSub: () =>
+        world.fabric.clientPubSub(world.time.timers, async (topics) =>
+          parts.isOnline() ? readTopicPositions(world.server.db, topics) : null
+        ),
       getChannelsCtx: () => ({ actorId: clientArgs.actorId }),
       onBindTopicRefresh: () => undefined,
       rowImageFanout: true,
@@ -454,10 +463,7 @@ async function createWorldClient(args: WorldClientArgs): Promise<WorldClient> {
     ids: { clientId: deviceId },
     connectivity: { isOnline: parts.isOnline },
     createId: env().createId,
-    onQueued: ({ mutation, args: mutationArgs, capture }) => {
-      engine.wakeUploads();
-      engine.notifyLocalMutation(mutation, mutationArgs, capture);
-    },
+    onQueued: () => engine.wakeUploads(),
   });
   engine.registerMutationDrain(() => mutations.drain());
   return {

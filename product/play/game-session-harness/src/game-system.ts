@@ -4,6 +4,7 @@ import {
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { ACCOUNT_PRIVACY_HARNESS_SLICE } from '@product/account-privacy-harness/account-privacy-harness-slice';
+import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { BILLING_HARNESS_SLICE } from '@product/billing-harness/billing-harness-slice';
 import { FRIENDS_HARNESS_SLICE } from '@product/friends-harness/friends-harness-slice';
 import { FRIENDS_BLOCK_RELATION } from '@product/friends-shared/block-relation';
@@ -21,6 +22,7 @@ import { OPPONENT_SEEKING_ACTIONS } from '@product/game-matchmaking-harness/oppo
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
 import { createPuzzleCatalogueClient } from '@product/game-puzzle-client/puzzle-catalogue-client';
 import { createPuzzleLinkClient } from '@product/game-puzzle-client/puzzle-link-client';
+import { puzzleLinkGamesOf } from '@product/game-puzzle-client/puzzle-link-games';
 import { GAME_PUZZLE_SERVER } from '@product/game-puzzle-shared/puzzle-sub-server';
 import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
 import {
@@ -38,9 +40,15 @@ import {
 import { OBSERVATORY_SUB } from '@product/observatory-shared/sub';
 import { PROFILE_HARNESS_SLICE } from '@product/profile-harness/profile-harness-slice';
 import { catalogueLoadServers } from '@product/puzzle-catalogue-server/catalogue-load-server';
+import { createBuiltInAnswers } from '@product/puzzle-import-shared/built-in-answers';
 import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+import {
+  publicPuzzleQuestions,
+  releasedPuzzleQuestions,
+} from '@product/puzzle-import-shared/puzzle-questions';
 import { SEARCH_HARNESS_SLICE } from '@product/search-harness/search-harness-slice';
 import { spacesHarnessSlice } from '@product/spaces-harness/spaces-harness-slice';
+import type { HarnessComposition } from '@product/test-world-harness/composition';
 import { defineProductSystem } from '@product/test-world-harness/define-product-system';
 import type { OpenHarnessOptions } from '@product/test-world-harness/mode';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
@@ -67,6 +75,20 @@ export type GameSystemOptions = {
   readonly product?: Parameters<typeof defineProductSystem>[1];
 };
 
+function releaseOf(
+  definitions: Parameters<typeof releasedPuzzleQuestions>[0] &
+    Parameters<typeof publicPuzzleQuestions>[0]
+): NonNullable<HarnessComposition['release']> {
+  return {
+    questions: [
+      { name: clientConfig.name, params: {} },
+      ...releasedPuzzleQuestions(definitions),
+    ],
+    publicQuestions: publicPuzzleQuestions(definitions),
+    packs: createBuiltInAnswers(async () => undefined),
+  };
+}
+
 export function gameSystem(
   name: string,
   games: readonly HarnessGame[],
@@ -85,7 +107,7 @@ export function gameSystem(
   });
   if (spaces.roomNode === undefined)
     throw new Error('Games need the spaces room node');
-  const composition = composeHarnessSlices(name, [
+  const world = composeHarnessSlices(name, [
     ACCOUNT_PRIVACY_HARNESS_SLICE,
     PROFILE_HARNESS_SLICE,
     { ...spaces, roomNode: gameSessionBotRoomNode(spaces.roomNode) },
@@ -100,6 +122,10 @@ export function gameSystem(
     ...liveSessionTables(options.beside),
     ...(options.beside ?? []),
   ]);
+  const composition: HarnessComposition = {
+    ...world,
+    release: releaseOf(definitions),
+  };
   registerHarnessGames(composition, games);
   registerKnownSetups(
     composition,
@@ -185,10 +211,9 @@ function gamePuzzleSlices(
     (sub): HarnessSlice => ({
       name: 'game-puzzle',
       sub,
-      client: createPuzzleLinkClient({
-        turnGames: async () => turnGames,
-        games: async () => definitions,
-      }),
+      client: createPuzzleLinkClient(async () =>
+        puzzleLinkGamesOf(turnGames, definitions)
+      ),
       server: () => GAME_PUZZLE_SERVER,
       seedServer: gamePuzzleSeeder(turnGames, games, options, definitions),
     })

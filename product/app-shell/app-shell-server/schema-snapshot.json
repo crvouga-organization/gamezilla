@@ -1,5 +1,5 @@
 {
-  "release": 50,
+  "release": 54,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -283,6 +283,19 @@
         "status": "text",
         "to_user_id": "text"
       },
+      "game_finished_sessions": {
+        "black_id": "text",
+        "blue_id": "text",
+        "ended_at": "timestamp",
+        "game_id": "text",
+        "outcome": "text",
+        "record": "text",
+        "red_id": "text",
+        "space_id": "text",
+        "started_at": "timestamp",
+        "white_id": "text",
+        "winners": "text"
+      },
       "game_lesson_completions": {
         "game_id": "text",
         "lesson_id": "text",
@@ -312,6 +325,14 @@
         "title": "text",
         "user_id": "text"
       },
+      "notifications_push_devices": {
+        "device_id": "text",
+        "endpoint": "text",
+        "message_key": "text",
+        "message_secret": "text",
+        "server_key": "text",
+        "user_id": "text"
+      },
       "permissions_quota_ledger": {
         "amount": "integer",
         "consumed_at": "timestamp",
@@ -319,6 +340,19 @@
         "owner_id": "text",
         "policy_version": "text",
         "quota": "text"
+      },
+      "permissions_rule_changes": {
+        "changed_by": "text",
+        "owner_id": "text",
+        "reason": "text",
+        "revision": "integer",
+        "rule_id": "text",
+        "settings": "json"
+      },
+      "permissions_rules": {
+        "owner_id": "text",
+        "revision": "integer",
+        "settings": "json"
       },
       "population_commands": {
         "actor_id": "text",
@@ -441,7 +475,10 @@
         "owner_id": "text",
         "play_style": "text",
         "postal_code": "text",
+        "profile_pet": "text",
+        "profile_theme": "text",
         "region": "text",
+        "show_badge": "boolean",
         "street_address": "text",
         "timezone": "text"
       },
@@ -569,6 +606,8 @@
         "host_member_id": "text",
         "hosting_limit_reached": "boolean",
         "stopped_at": "timestamp",
+        "theme": "text",
+        "theme_host_id": "text",
         "title": "text",
         "visibility": "text"
       },
@@ -631,10 +670,10 @@
       ["billing_cancellation_feedback", "account_id"],
       ["billing_payment_evidence", "erase_by"],
       ["billing_subscriptions", "account_id", "updated_at"],
-      ["chess_multiplayer_games", "black_id"],
-      ["chess_multiplayer_games", "blue_id"],
-      ["chess_multiplayer_games", "red_id"],
-      ["chess_multiplayer_games", "white_id"],
+      ["chess_multiplayer_games", "black_id", "created_at"],
+      ["chess_multiplayer_games", "blue_id", "created_at"],
+      ["chess_multiplayer_games", "red_id", "created_at"],
+      ["chess_multiplayer_games", "white_id", "created_at"],
       ["chess_multiplayer_hands", "owner_id"],
       ["chess_multiplayer_players", "game_id"],
       ["chess_multiplayer_setups", "owner_id"],
@@ -650,7 +689,12 @@
       ["friends_reports", "subject_id", "created_at"],
       ["friends_requests", "from_user_id", "status"],
       ["friends_requests", "to_user_id", "status"],
+      ["game_finished_sessions", "space_id"],
+      ["notifications_push_devices", "user_id"],
+      ["permissions_quota_ledger", "consumed_at"],
       ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
+      ["permissions_rule_changes", "changed_by"],
+      ["permissions_rule_changes", "owner_id"],
       ["population_commands", "user_id"],
       ["population_events", "created_at"],
       ["population_events", "user_id", "created_at"],
@@ -677,7 +721,9 @@
       ["puzzle_content_publications", "owner_id"],
       ["puzzle_content_revisions", "document_id", "edition"],
       ["puzzle_content_revisions", "owner_id"],
+      ["spaces", "host_account_id", "stopped_at", "ended_at"],
       ["spaces", "host_id"],
+      ["spaces", "host_member_id", "stopped_at", "ended_at"],
       ["spaces_users", "user_id", "space_id"]
     ],
     "uniqueIndexes": [
@@ -716,7 +762,10 @@
         "source_type",
         "source_id"
       ],
+      ["notifications_push_devices", "device_id"],
       ["permissions_quota_ledger", "owner_id", "idempotency_key"],
+      ["permissions_rule_changes", "rule_id", "revision"],
+      ["permissions_rules", "owner_id"],
       ["population_live_sessions", "account_id", "device_id"],
       ["population_live_watches", "account_id", "device_id"],
       ["population_users", "account_id"],

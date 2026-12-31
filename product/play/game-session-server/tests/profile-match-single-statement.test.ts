@@ -8,7 +8,7 @@ import { profileMatchRunners } from '@product/game-session-server/profile-match-
 
 test('profile match runners declare singleStatement to avoid per-query snapshot transactions', () => {
   const runners = profileMatchRunners(createTurnGames([]));
-  expect(runners.length).toBe(3);
+  expect(runners.length).toBe(4);
   for (const runner of runners) {
     expect('singleStatement' in runner && runner.singleStatement).toBe(true);
   }
@@ -161,7 +161,10 @@ test('profile match runners prefetch finished games in parallel for non-self vie
 
   const failingDb = attachRequestReadScope({
     async query(statement: Sql<unknown>): Promise<Record<string, unknown>[]> {
-      if (statement.sql.includes('chess_multiplayer_games')) {
+      if (
+        statement.sql.includes('chess_multiplayer_games') ||
+        statement.sql.includes('game_finished_sessions')
+      ) {
         throw new Error('prefetch failed');
       }
       return [];

@@ -1,4 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { VisitActivity } from '@product/space-ui-client/visit';
 import {
@@ -10,7 +12,7 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
+  createMemo,
   onCleanup,
   untrack,
   useContext,
@@ -19,6 +21,7 @@ import { SpaceProbe } from './space-probe';
 import { noteSpaceQuiet, registerSpaceQuiet } from './space-quiet-registry';
 import { useSpaceRoomClientId } from './space-room-context';
 import {
+  SPACE_ROOM_NAME,
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from './use-space-room-selector';
@@ -34,28 +37,53 @@ export function useClearSpaceQuiet(): () => void {
   return () => clear()?.();
 }
 
+function useQuietTeller(): (quiet: boolean) => void {
+  const clientId = useSpaceRoomClientId();
+  const dispatch = useSpaceRoomDispatch();
+  const roster = useNamedRoomRoster(SPACE_ROOM_NAME);
+  const quietMarks = useSpaceRoomSelector(SpaceQuietRoomAttr.quiet.from);
+  const inCompany = createMemo(() => {
+    const me = roster().find((actor) => actor.clientId === clientId())?.id;
+    return me !== undefined && roster().some((actor) => actor.id !== me);
+  });
+  const here = { quiet: false };
+
+  const tell = (): void => {
+    const id = untrack(clientId);
+    if (id === null || id.length === 0) return;
+    const { quiet } = here;
+    if ((untrack(quietMarks)[id] === true) === quiet) return;
+    if (quiet && !untrack(inCompany)) return;
+    dispatch(MarkQuiet({ clientId: id, quiet }));
+  };
+
+  createSteadyEffect(inCompany, (accompanied) => {
+    if (accompanied) tell();
+  });
+
+  return (quiet) => {
+    const id = untrack(clientId);
+    if (id === null || id.length === 0) return;
+    here.quiet = quiet;
+    noteSpaceQuiet(id, quiet);
+    tell();
+  };
+}
+
 /**
  * Marks this device quiet after two minutes, and clears that when the person
- * does something, steps out, or the connection returns.
+ * does something, steps out, or the connection returns. The room only hears
+ * of it once somebody else is there.
  */
 export function SpaceQuietHost(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const clientId = useSpaceRoomClientId();
-  const dispatch = useSpaceRoomDispatch();
-  const quietMarks = useSpaceRoomSelector(SpaceQuietRoomAttr.quiet.from);
+  const mark = useQuietTeller();
   const timers = useTimers();
   const engine = useSyncEngine();
   const pending: { current: ReturnType<typeof timers.setTimeout> | null } = {
     current: null,
-  };
-
-  const mark = (quiet: boolean): void => {
-    const id = untrack(clientId);
-    if (id === null || id.length === 0) return;
-    noteSpaceQuiet(id, quiet);
-    if ((untrack(quietMarks)[id] === true) === quiet) return;
-    dispatch(MarkQuiet({ clientId: id, quiet }));
   };
 
   const arm = (): void => {
@@ -68,7 +96,7 @@ export function SpaceQuietHost(props: {
     arm();
   };
 
-  createEffect(clientId, (id) => {
+  createSteadyEffect(clientId, (id) => {
     if (id === null || id.length === 0) return;
     arm();
     return registerSpaceQuiet(id, (quiet) => {
@@ -77,7 +105,7 @@ export function SpaceQuietHost(props: {
     });
   });
 
-  createEffect(
+  createSteadyEffect(
     () => engine.status().online,
     (online, wasOnline) => {
       if (online && wasOnline === false) poke();

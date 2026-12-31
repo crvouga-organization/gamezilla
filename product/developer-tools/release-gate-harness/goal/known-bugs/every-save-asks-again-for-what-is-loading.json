@@ -1,0 +1,4 @@
+{
+  "summary": "A save made the device ask again for lists it was just loading, even when the save could not have changed them.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/saves-ask-only-what-they-changed.test.ts"
+}

@@ -2,10 +2,10 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, createSignal, For, omit, Show, untrack } from 'solid-js';
 import robotImage from '../../assets/fluent-emoji/robot.webp?inline';
 import { AutomationArt } from '../app-logo/index';
+import { SdkButton } from '../button-parts/index';
 import {
   type CompanionPrompt,
   type SpeakingAvatarSpeaker,
@@ -242,7 +242,7 @@ function SpeakingAvatarColumn(
 ): JSX.Element {
   const { t } = useLingui();
   return (
-    <div class="box items-center shrink-0">
+    <div class="box items-center shrink-0" data-companion-portrait>
       <Show
         when={props.hasSpeech}
         fallback={

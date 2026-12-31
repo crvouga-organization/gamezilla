@@ -25,6 +25,7 @@ const catalogKey = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/);
 
 export const completeGameLesson = defineMutation({
   name: 'completeGameLesson',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: z.object({ game: catalogKey, lesson: catalogKey }),
   async run({ env, tx }, { game, lesson }) {
@@ -42,6 +43,7 @@ export const completeGameLesson = defineMutation({
 
 export const resetGameLessonProgress = defineMutation({
   name: 'resetGameLessonProgress',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: z.object({ game: catalogKey }),
   async run({ env, tx }, { game }) {
@@ -75,6 +77,7 @@ export const resetGameLessonProgress = defineMutation({
 });
 
 export const myLessonCompletions = defineQuery({
+  hydrates: ['game_lesson_completions'],
   name: 'myLessonCompletions',
   changesWith: 'owner',
   async run({ db, env }) {

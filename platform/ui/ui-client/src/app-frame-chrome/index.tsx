@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type ComponentDataSet,
   dataAttrs,
@@ -6,10 +7,8 @@ import { dynamic, type JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
-  onCleanup,
   onSettled,
   Show,
   useContext,
@@ -198,10 +197,15 @@ export function AppFrameChromeProvider(
   );
 }
 
-export function useSetAppFrameHeader(node: AppFrameHeaderOverride): void {
+export function useSetAppFrameHeader(
+  node: AppFrameHeaderOverride,
+  active: Accessor<boolean> = () => true
+): void {
   const ctx = useContext(AppFrameChromeContext);
   if (ctx === null) return;
-  onCleanup(ctx.overrideHeader(node));
+  createSteadyEffect(active, (isActive) =>
+    isActive ? ctx.overrideHeader(node) : undefined
+  );
 }
 
 export function usePublishLiveSpace(node: JSX.Element): void {
@@ -229,7 +233,7 @@ export function usePublishScreenNavigation(
   const ctx = useContext(AppFrameChromeContext);
   if (ctx === null) return () => false;
   const active = useScreenActive();
-  createEffect(active, (isActive) => {
+  createSteadyEffect(active, (isActive) => {
     if (!isActive) return undefined;
     return ctx.publishScreen({ breadcrumbs, titleId, actions });
   });
@@ -299,7 +303,7 @@ export function scrollActiveTabPaneToTop(
   const frame =
     target.closest('[data-component="AppFrame"]') ?? target.ownerDocument;
   const scrollers = frame.querySelectorAll<HTMLElement>(
-    '[data-tab-active="true"]:not([data-tab-pane="__tabs__"]) :is(.scroll, [data-component="VirtualList"])'
+    '[data-tab-active="true"]:not([data-tab-pane="__tabs__"]) .scroll'
   );
   for (const scroller of scrollers) {
     if (
@@ -479,7 +483,7 @@ export function useBottomChrome(
   const bump = (): void => {
     setRevision((n) => n + 1);
   };
-  createEffect(
+  createSteadyEffect(
     () => (anchor() === 'bottom' ? scope() : undefined),
     (target) => {
       if (target === undefined) return undefined;
@@ -507,7 +511,7 @@ export function useBottomChrome(
     },
     { equals: sameBottomChrome }
   );
-  createEffect(
+  createSteadyEffect(
     () => ({ stack: stack(), actions: chrome().formActions }),
     (current) => observeFormClearance(current.stack, current.actions)
   );

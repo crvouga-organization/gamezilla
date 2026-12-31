@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways, Word Tiles gave its board only the height left over under the letters and buttons, so the whole board shrank to between 20 and 118 pixels. The letters now stand beside the board, which scrolls and shows seven squares across.",
+  "regressionTest": "product/play/game-board-ui-client/tests/word-tile-letters-beside.test.tsx"
+}

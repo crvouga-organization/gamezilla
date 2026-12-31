@@ -5,7 +5,10 @@ import {
   requestReadSharing,
 } from '@platform/sql-client-shared/statement-cache';
 import type { Sql } from '@platform/sql-shared/sql';
-import { ClientConfigKey } from '@product/app-config-shared/client-config-keys';
+import {
+  ACCESS_RULES_ACTIVE,
+  ClientConfigKey,
+} from '@product/app-config-shared/client-config-keys';
 import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { parsePermissionPolicy } from '@product/permissions-shared/parse-permission-policy';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
@@ -105,6 +108,53 @@ test('readAccess and parsePermissionPolicy memoize the parsed permission policy 
     readAccess(db, env, 1_700_000_000_000),
   ]);
   expect(snap1.policy).toBe(snap2.policy);
+});
+
+test('single-statement reads need the applicable access rules before authorization completes', async () => {
+  const signedIn = { actorId: 'alice', accountId: 'alice', isAnon: false };
+  const guest = { actorId: 'guest', accountId: null, isAnon: true };
+  let ruleReads = 0;
+  const db = attachRequestReadScope({
+    query: async (q: Sql<unknown>) => {
+      if (q.sql.includes('client_config')) {
+        return [{ id: ACCESS_RULES_ACTIVE, value: 'true', deleted_at: null }];
+      }
+      if (q.sql.includes('permissions_rules')) ruleReads += 1;
+      return [];
+    },
+  });
+  rememberSignedInAccountSubscriptions(db, signedIn, Promise.resolve([]));
+  const config = readAccessConfig(db);
+  expect(hasCachedAccess(db, signedIn)).toBe(false);
+  await config;
+  expect(hasCachedAccess(db, signedIn)).toBe(false);
+  await readAccess(db, signedIn, 1000);
+  expect(hasCachedAccess(db, signedIn)).toBe(true);
+  expect(hasCachedAccess(db, guest)).toBe(false);
+  await readAccess(db, guest, 1000);
+  expect(hasCachedAccess(db, guest)).toBe(true);
+  await readAccess(db, signedIn, 1001);
+  expect(ruleReads).toBe(2);
+  bumpRequestReadVersion(db, 'access');
+  await readAccessConfig(db);
+  expect(hasCachedAccess(db, guest)).toBe(false);
+});
+
+test('failed configuration reads leave the request free to retry access checks', async () => {
+  const guest = { actorId: 'guest', accountId: null, isAnon: true };
+  let reads = 0;
+  const db = attachRequestReadScope({
+    query: async () => {
+      reads += 1;
+      if (reads === 1) throw new Error('Config read failed');
+      return ROWS;
+    },
+  });
+  await expect(readAccessConfig(db)).rejects.toThrow('Config read failed');
+  expect(hasCachedAccess(db, guest)).toBe(false);
+  await readAccess(db, guest, 1000);
+  expect(hasCachedAccess(db, guest)).toBe(true);
+  expect(reads).toBe(2);
 });
 
 test('hasCachedAccess tracks request-scoped config and signed-in subscription reads', async () => {

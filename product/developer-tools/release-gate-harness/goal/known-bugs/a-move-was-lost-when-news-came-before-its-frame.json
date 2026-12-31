@@ -1,0 +1,4 @@
+{
+  "summary": "A move in Quoridor is shown first and sent after the next painted frame. When any news of the game arrived in between, the screen forgot the move and never sent it. It is now kept until the position itself changes.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/move-shown-before-committing.test.tsx"
+}

@@ -1,4 +1,5 @@
 import { createTimedValue } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { TableCue } from '@platform/turn-game-shared/game-cue';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
@@ -22,13 +23,7 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
 import { useGameCues } from '@product/turn-game-client/use-game-cues';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { gameSessionDrawToAnswer } from './game-frame-play';
 import { sessionClockActive } from './game-session-status';
 import { awayOpponent } from './use-frame-play';
@@ -119,7 +114,7 @@ function useSessionLowOnTime(args: SessionClockArgs): void {
       return left <= threshold ? null : now + (left - threshold);
     }
   );
-  createEffect(lowGame, (gameId) => {
+  createSteadyEffect(lowGame, (gameId) => {
     if (gameId === null || warned.has(gameId)) return;
     if (warned.size >= MAX_WARNED_SESSIONS) warned.clear();
     warned.add(gameId);
@@ -156,7 +151,7 @@ function useSessionClockCountdown(args: SessionClockArgs): void {
     }
   );
   const key = createMemo(() => tick().key);
-  createEffect(key, (currentKey, beforeKey) => {
+  createSteadyEffect(key, (currentKey, beforeKey) => {
     if (currentKey === '' || currentKey === beforeKey) return;
     const sec = untrack(() => tick().sec);
     const cue = sec === null ? null : clockCountdownCue(sec);

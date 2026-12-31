@@ -1,0 +1,4 @@
+{
+  "summary": "The production health check marks each guest it plays as synthetic, and waited up to 40 s until the app had registered the guest. Since a first visit asks the server for nothing, the app registers a guest only once something needs the server, so the wait ended in a failure before the scenario began: 28 scenarios of the first run. The check now registers the guest itself, with the ids the page stored, before it marks the account.",
+  "regressionTest": "apps/stack/tests/live-synthetic-device.test.ts"
+}

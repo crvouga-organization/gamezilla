@@ -4,6 +4,7 @@ export const Handles = {
   ...OpeningHandles,
   globalMenuAccount: 'global-menu-account',
   globalMenuSound: 'global-menu-sound',
+  globalMenuOffer: 'global-menu-offer',
   globalMenuSettings: 'global-menu-settings',
   appUpdateRequired: 'app-update-required',
   refusedChange: 'refused-change',
@@ -29,6 +30,7 @@ export const Handles = {
     `connection-state-${state}`,
   connectionWithoutConnection: 'connection-without-connection',
   navBack: 'nav-back',
+  rootErrorBoundary: 'root-error-boundary',
   tabHarnessHome: 'tab-harness-home',
 
   spaceCard: (hostUsername: string) => `space-card-${hostUsername}`,
@@ -145,7 +147,7 @@ export const Handles = {
 
   settingsBilling: 'settings-billing',
   billingScreen: 'billing-screen',
-  billingTier: 'billing-tier',
+  subscriptionEntitlement: 'subscription-entitlement',
   billingSubscribe: 'billing-subscribe',
   billingSubscribeTerms: 'billing-subscribe-terms',
   billingManage: 'billing-manage',
@@ -155,8 +157,8 @@ export const Handles = {
   billingStatus: 'billing-status',
   billingCredit: 'billing-credit',
   billingNotice: 'billing-notice',
-  billingPlusWelcome: 'billing-plus-welcome',
-  billingPlusWelcomeContinue: 'billing-plus-welcome-continue',
+  billingOfferWelcome: 'billing-offer-welcome',
+  billingOfferWelcomeContinue: 'billing-offer-welcome-continue',
   billingPricing: 'billing-pricing',
   billingPrice: (priceKey: string) => `billing-price-${priceKey}`,
   billingPriceAmount: 'billing-price-amount',
@@ -197,16 +199,10 @@ export const Handles = {
   profileDisplayUsername: 'profile-display-username',
   profileStandInNotice: 'profile-stand-in-notice',
   profileStandInAction: 'profile-stand-in-action',
-  profileAvatarSeed: 'profile-avatar-seed',
   profileAvatarSave: 'profile-avatar-save',
   profileAvatarCancel: 'profile-avatar-cancel',
   profileAvatarDiscardConfirm: 'profile-avatar-discard-confirm',
   profileAvatarDiscardKeep: 'profile-avatar-discard-keep',
-  profileAvatarStyle: 'profile-avatar-style',
-  profileAvatarStyleSearch: 'profile-avatar-style-search',
-  profileAvatarStyleOption: (styleKey: string) =>
-    `profile-avatar-style-${styleKey}`,
-  profileAvatarTrait: 'profile-avatar-trait',
   profileFriendsStats: 'profile-friends-stats',
   profileFriendsCount: 'profile-friends-count',
   profileFacts: 'profile-facts',
@@ -231,6 +227,7 @@ export const Handles = {
     `friend-status-friends-${username}`,
   friendLiveSpace: (hostAccountId: string) =>
     `friend-live-space-${hostAccountId}`,
+  friendPlay: 'friend-play',
   friendsListRow: (username: string) => `friends-list-row-${username}`,
   notificationsFriendRequestCard: (fromUsername: string) =>
     `notifications-friend-request-card-${fromUsername}`,
@@ -243,6 +240,8 @@ export const Handles = {
   notificationsConnectionMissing: 'notifications-connection-missing',
   notificationsChoiceRefused: 'notifications-choice-refused',
   notificationsChoiceFailed: 'notifications-choice-failed',
+  notifyDeviceInSettings: 'notify-device-in-settings',
+  notifyDeviceInInbox: 'notify-device-in-inbox',
   notificationsFriendRequestAccept: (fromUsername: string) =>
     `notifications-friend-request-accept-${fromUsername}`,
   notificationsFriendRequestDecline: (fromUsername: string) =>

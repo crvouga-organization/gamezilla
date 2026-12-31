@@ -31,8 +31,12 @@ export function userTopic(actorId: string): Topic {
   return `user:${actorId}`;
 }
 
+export function isUserTopic(topic: Topic): boolean {
+  return topic.startsWith('user:');
+}
+
 export function canSubscribeToTopic(topic: Topic, ctx: ChannelsCtx): boolean {
-  return !topic.startsWith('user:') || topic === userTopic(ctx.actorId);
+  return !isUserTopic(topic) || topic === userTopic(ctx.actorId);
 }
 
 export function defaultEntryChannel(

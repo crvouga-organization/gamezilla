@@ -1,9 +1,10 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { usePathname } from '@platform/ui-semantic-client/semantic-navigation';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { useReportLiveSpaces } from './space-dock-reservation';
 import { resolveMiniplayerMode } from './space-miniplayer-layout';
@@ -13,13 +14,13 @@ import { useSpaceMiniplayerReading } from './use-space-miniplayer-visible-space-
 const ReturnToSpace = deferredComponent(
   () => import('./return-to-space'),
   'ReturnToSpace',
-  { fallback: () => null, optional: true }
+  { fallback: () => null }
 );
 
 const ActiveSpaces = deferredComponent(
   () => import('./active-spaces'),
   'ActiveSpaces',
-  { fallback: () => null, optional: true }
+  { fallback: () => null }
 );
 
 export function SpaceMiniplayer(): JSX.Element {
@@ -31,7 +32,7 @@ export function SpaceMiniplayer(): JSX.Element {
   const spaceIds = createMemo(() =>
     paintReady() && dbReady() ? reading.spaceIds() : []
   );
-  createEffect(
+  createSteadyEffect(
     () =>
       paintReady() && dbReady() && reading.answered()
         ? spaceIds().length

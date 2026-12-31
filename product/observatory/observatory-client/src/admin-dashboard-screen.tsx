@@ -11,9 +11,12 @@ import {
 } from '@product/observatory-shared/observatory-routes';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
+import { publishAccessRules } from '@product/permissions-shared/manage-access-rules';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { accessRulePreview } from '@product/permissions-shared/queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { AccessRulesView } from './access-rules-view';
 import {
   AdminDashboardScreenView,
   type AdminDashboardScreenViewProps,
@@ -36,6 +39,7 @@ function ObservedDashboard(props: {
   return (
     <AdminDashboardScreenView
       reports={<ReportQueue />}
+      access={<AccessRulesPanel />}
       online={online()}
       onObservatory={props.tools.onObservatory}
       onPuzzles={props.tools.onPuzzles}
@@ -62,6 +66,7 @@ function AdminDashboardContent(): JSX.Element {
       fallback={
         <AdminDashboardScreenView
           reports={<ReportQueue />}
+          access={<AccessRulesPanel />}
           onObservatory={tools().onObservatory}
           onPuzzles={tools().onPuzzles}
           onSignOut={tools().onSignOut}
@@ -86,6 +91,25 @@ export function AdminDashboardScreen(): JSX.Element {
     >
       <AdminDashboardContent />
     </DecisionGate>
+  );
+}
+
+export function AccessRulesPanel(): JSX.Element {
+  const engine = useSyncEngine();
+  const client = useMutationClient();
+  return (
+    <AccessRulesView
+      observe={(target) => {
+        const query = createQuery(accessRulePreview, () => target);
+        return createMemo(() => observedRead(query()));
+      }}
+      onRefresh={() => engine.refreshQueries()}
+      onPublish={async (args) => {
+        const result = await client.mutate(publishAccessRules, args);
+        void engine.refreshQueries();
+        if (!result.ok) throw new Error(result.failures[0]?.message);
+      }}
+    />
   );
 }
 
@@ -126,7 +150,7 @@ export function ReportQueue(): JSX.Element {
     <ReportQueueView
       read={read()}
       review={review()}
-      onRefresh={() => void engine.refreshQueries()}
+      onRefresh={() => engine.refreshQueries()}
       onReview={setReview}
       onConfirm={apply}
       onCancel={() => setReview(null)}

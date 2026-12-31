@@ -451,7 +451,7 @@ test('the critical campaign rejects removed, duplicate and skipped mutation resu
     '<testcase file="product/permissions/permissions-shared/tests/mutation.test.ts" name="authorization boundaries detect every scripted mutation"/>',
     '<testcase file="product/auth/auth-shared/tests/mutation.test.ts" name="return navigation and pending lifetime reject every scripted mutation"/>',
     '<testcase file="product/play/game-matchmaking-shared/tests/mutation.test.ts" name="multiplayer clock and rating properties kill every scripted mutation"/>',
-    '<testcase file="platform/payments/payments-shared/tests/mutation.test.ts" name="paid access rejects every scripted mutation"/>',
+    '<testcase file="platform/payments/payments-shared/tests/mutation.test.ts" name="subscription entitlement rejects every scripted mutation"/>',
     '<testcase file="product/games/connect-four/connect-four-shared/tests/mutation.test.ts" name="the variant model detects every scripted rules mutation"/>',
     '<testcase file="product/games/connect-four/connect-four-shared/tests/mutation.test.ts" name="a syntax-only replay suite cannot certify a scoring change"/>',
     '<testcase file="product/play/game-simulation-shared/tests/mutation.test.ts" name="authority input invariants detect every scripted mutation"/>',

@@ -20,11 +20,6 @@ export type ApiWorkerEnv = {
   API_URL?: string;
   DATABASE_URL?: string;
   BILLING_PROVIDER?: string;
-  ADS_ENABLED?: string;
-  ADSENSE_H5_ENABLED?: string;
-  ADMOB_ANDROID_UNIT?: string;
-  ADMOB_IOS_UNIT?: string;
-  ADSENSE_CLIENT_ID?: string;
   S3_ACCESS_KEY_ID?: string;
   S3_SECRET_ACCESS_KEY?: string;
   S3_BUCKET?: string;
@@ -36,7 +31,6 @@ export type ApiWorkerEnv = {
   DEPLOYMENT_PROTECTION?: string;
   FEATURE_FLAG_OVERRIDES?: string;
   ADMIN_ACCOUNT_IDS?: string;
-  USAGE_LIMITS_JSON?: string;
   BUILD_SHA?: string;
   FEEDBACK_GITHUB_TOKEN?: string;
   FEEDBACK_GITHUB_REPOSITORY?: string;
@@ -140,12 +134,6 @@ export function readAdminAccountIds(
     );
   }
   return [...new Set(accountIds.map((value) => value.trim()))].sort();
-}
-
-export function readUsageLimitsJson(
-  env: Pick<ApiWorkerEnv, 'USAGE_LIMITS_JSON'>
-): string | undefined {
-  return readOptionalBinding(env.USAGE_LIMITS_JSON) ?? undefined;
 }
 
 export const BILLING_PROVIDER_BINDING = 'BILLING_PROVIDER';

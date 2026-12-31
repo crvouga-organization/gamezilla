@@ -3,11 +3,11 @@ import { assert } from '@platform/assert-shared/singleton';
 import sql, {
   ident,
   join,
-  MAX_BOUND_VALUES,
   raw,
   type SqlFragment,
 } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { MAX_BOUND_VALUES } from '@platform/sql-shared/sql-limits';
 import { rowToDumpValues, toBindValue } from './cell-codec';
 import type { PostgresSqlClient, SqlClient } from './interface';
 import { quotePgIdent } from './postgres-db-scope';

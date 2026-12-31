@@ -1,4 +1,4 @@
-import { Button as SdkButton } from '@ui-sdk/solid/button';
+import { SdkButton } from '../button-parts/index';
 import './google-font.css';
 
 import { useLingui } from '@platform/lingui-solid-client/macro';

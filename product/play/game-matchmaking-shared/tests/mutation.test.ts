@@ -20,6 +20,14 @@ test('multiplayer clock and rating properties kill every scripted mutation', () 
       'read-only-first-winner',
       'rate-winners-as-beating-each-other',
       'credit-only-sole-winner',
+      'note-an-unchanged-match-again',
+      'name-people-of-an-unknown-match',
+      'publish-an-offer-instead-of-the-end',
+      'refuse-a-wish-that-came-true',
+      'take-any-end-for-the-wished-one',
+      'confirm-a-move-the-game-went-on-without',
+      'confirm-an-offer-after-the-end',
+      'pass-on-the-refusal-of-a-room-without-the-end',
     ])
   );
 }, 30_000);

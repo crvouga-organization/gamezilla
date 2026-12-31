@@ -30,6 +30,7 @@ import {
   updateProfileDetailsMutation,
 } from '@product/profile-shared/update-profile-details-mutation';
 import { createMemo, createSignal } from 'solid-js';
+import { useProfileRefusal } from './profile-refusal';
 
 function asPlayStyle(raw: unknown): PlayStyle | null {
   if (
@@ -172,6 +173,7 @@ export function useOwnProfileDetails() {
     profileDetailsByOwnerSql(myId())
   );
   const mutations = useMutationClient();
+  const refused = useProfileRefusal();
   const [isSaving, setIsSaving] = createSignal(false);
   const details = createMemo((): ProfileDetails => detailsFromRow(rows()[0]));
   const saveDetails = async (input: UpdateProfileDetailsInput) => {
@@ -181,7 +183,7 @@ export function useOwnProfileDetails() {
         updateProfileDetailsMutation,
         input
       );
-      if (!result.ok) throw new Error(result.failures[0]?.message);
+      if (!result.ok) throw refused(result.failures[0]);
     } finally {
       setIsSaving(false);
     }
@@ -196,6 +198,7 @@ export function useOwnPrivacySettings() {
   );
   const isLoading = () => !myId() || reading();
   const mutations = useMutationClient();
+  const refused = useProfileRefusal();
   const [isSaving, setIsSaving] = createSignal(false);
   const settings = createMemo(
     (): SocialPrivacySettings => privacyFromRow(rows()[0])
@@ -208,7 +211,7 @@ export function useOwnPrivacySettings() {
         updatePrivacySettingsMutation,
         input
       );
-      if (!result.ok) throw new Error(result.failures[0]?.message);
+      if (!result.ok) throw refused(result.failures[0]);
     } finally {
       setIsSaving(false);
     }

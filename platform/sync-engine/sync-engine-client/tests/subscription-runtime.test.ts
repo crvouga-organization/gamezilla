@@ -11,7 +11,7 @@ import type {
 } from '@platform/sync-engine-shared/app-lifecycle';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
-import { emptySql, mergeDepsDouble } from './engine-doubles';
+import { emptySql, mergeDepsDouble, openLink } from './engine-doubles';
 
 const emptyDb = emptySql();
 
@@ -80,14 +80,14 @@ async function uploadAcknowledgementReplacesPushRefetch(): Promise<void> {
   runtime.start();
   const subscription = runtime.subscribe({ name: 'rows', params: {} });
   await subscription.waitForFirstSync();
-  runtime.wakeScope(
-    present(runtime.listActive()[0], 'active subscription').scope
-  );
+  runtime.wakeScopes([
+    present(runtime.listActive()[0], 'active subscription').scope,
+  ]);
   await started.promise;
-  runtime.fenceAcknowledged(null);
+  runtime.fenceAcknowledged({ tables: null, untouched: new Set() });
   response.resolve([{ status: 'not_modified' }]);
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
-  runtime.fenceAcknowledged(null);
+  runtime.fenceAcknowledged({ tables: null, untouched: new Set() });
   for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
   await runtime.stopAndDrain();
   expect(requests).toBe(3);
@@ -121,7 +121,7 @@ async function resolvesOnceItsSweepIsDone(): Promise<void> {
   runtime.start();
   runtime.subscribe({ name: 'rows', params: {} });
   const scope = present(runtime.listActive()[0], 'active subscription');
-  rewake = () => runtime.wakeScope(scope.scope);
+  rewake = () => runtime.wakeScopes([scope.scope]);
 
   const outcome = await Promise.race([
     runtime.wakeAllAndDrain().then(() => 'drained' as const),
@@ -232,7 +232,7 @@ test('foreground skips waking all scopes when push is connected and sync happene
     coalesceMs: 0,
     reconcileIntervalMs: 0,
   });
-  runtime.setPushCovers(() => pushConnected);
+  runtime.checks.setLink(openLink({ covers: () => pushConnected }));
   const sub = runtime.subscribe({ name: 'rows', params: {} });
   runtime.start();
   try {
@@ -289,14 +289,81 @@ test('targeted wakes skip detached scopes and preserve registration order across
   runtime.start();
   try {
     await runtime.waitForScopes([first, first, last, 'missing']);
-    runtime.wakeScope(last);
+    runtime.wakeScopes([last]);
     for (let i = 0; i < 100 && seen.length < 2; i++) await Promise.resolve();
     runtime.wakeScopes([last, first, last, 'missing']);
     for (let i = 0; i < 100 && seen.length < 3; i++) await Promise.resolve();
     present(subs[2], 'last subscription').unsubscribe();
-    runtime.wakeScope(last);
+    runtime.wakeScopes([last]);
     for (let i = 0; i < 100; i++) await Promise.resolve();
     expect(seen).toEqual([keys, [last], [first, last]]);
+  } finally {
+    await runtime.stopAndDrain();
+  }
+});
+
+function openRuntime(onAsked: (names: readonly string[]) => void = () => {}) {
+  const asked: string[][] = [];
+  const runtime = new SubscriptionRuntime({
+    actorId: () => 'actor',
+    db: emptyDb,
+    postQueries: async (batch) => {
+      const names = batch.map((request) => request.name);
+      asked.push(names);
+      onAsked(names);
+      return batch.map(() => ({ status: 'not_modified' as const }));
+    },
+    getMergeDeps: () => mergeDeps,
+    onError: (error) => {
+      throw error;
+    },
+    onSynced: () => undefined,
+    timers: createHarnessClock().timers,
+    coalesceMs: 0,
+    reconcileIntervalMs: 0,
+  });
+  const settle = async () => {
+    for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();
+  };
+  return { asked, runtime, settle };
+}
+
+// regression: new-subscription-waits-for-known-ones
+test('what a screen has just asked for is answered before known rows are checked again', async () => {
+  const { asked, runtime, settle } = openRuntime();
+  for (const name of ['friends', 'games'])
+    runtime.subscribe({ name, params: {} });
+  const known = runtime.listActive().map((entry) => entry.scope);
+  runtime.start();
+  try {
+    await settle();
+    runtime.wakeScopes(known);
+    runtime.subscribe({ name: 'outcome', params: {} });
+    await settle();
+    expect(asked).toEqual([
+      ['friends', 'games'],
+      ['outcome'],
+      ['friends', 'games'],
+    ]);
+  } finally {
+    await runtime.stopAndDrain();
+  }
+});
+
+test('rows whose screen closes while something new is asked for are not read again', async () => {
+  const { asked, runtime, settle } = openRuntime((names) => {
+    if (names.includes('outcome')) games.unsubscribe();
+  });
+  runtime.subscribe({ name: 'friends', params: {} });
+  const games = runtime.subscribe({ name: 'games', params: {} });
+  const known = runtime.listActive().map((entry) => entry.scope);
+  runtime.start();
+  try {
+    await settle();
+    runtime.wakeScopes(known);
+    runtime.subscribe({ name: 'outcome', params: {} });
+    await settle();
+    expect(asked).toEqual([['friends', 'games'], ['outcome'], ['friends']]);
   } finally {
     await runtime.stopAndDrain();
   }

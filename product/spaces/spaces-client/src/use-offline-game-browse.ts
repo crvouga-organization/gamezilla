@@ -1,11 +1,19 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import {
+  createOriginAvailabilitySnapshot,
+  mayAnswer,
+} from '@platform/http-context-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SelectedGameId } from '@product/spaces-shared/games';
 import { SelectGame } from '@product/spaces-shared/games';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
+import { useGameOutlines } from './game-registry-source';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceRoomSessionId } from './space-room-context';
 import {
   useSpaceRoomDispatch,
@@ -39,7 +47,7 @@ export function useStoredBrowse(): StoredBrowse {
   );
   const [local, setLocal] = createSignal<LocalBrowse>({ kind: 'room' });
   const [ready, setReady] = createSignal(false);
-  createEffect(key, (current) => {
+  createSteadyEffect(key, (current) => {
     const refresh = () => {
       setReady(store.isHydrated(current));
       setLocal(readBrowse(store.getValue(current)));
@@ -72,11 +80,13 @@ function usePromoteStoredBrowse(
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
   const promotion = { active: false };
-  createEffect(
+  createSteadyEffect(
     () => ({
       choice: stored.local(),
       online:
-        engine.status().online && !session?.readOnly && !session?.checking,
+        reachesServer(engine.status()) &&
+        !session?.readOnly &&
+        !session?.checking,
       selected: selectedGame(),
       ready: stored.ready(),
       following: session?.following ?? false,
@@ -109,18 +119,31 @@ function usePromoteStoredBrowse(
   );
 }
 
+function browseOnline(
+  engine: ReturnType<typeof useSyncEngine>,
+  localSoloSpaces: ReturnType<typeof useOptionalLocalSoloSpaces>,
+  spaceId: string | null
+): boolean {
+  return (
+    reachesServer(engine.status()) &&
+    !(localSoloSpaces?.isLocal(spaceId ?? '') ?? false)
+  );
+}
+
 export function useOfflineGameBrowse(
   selectedGame: () => SelectedGameId | null,
   stored: StoredBrowse
 ) {
   const dispatch = useSpaceRoomDispatch();
   const engine = useSyncEngine();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const spaceId = useSpaceRoomSessionId();
   const { local, choose } = stored;
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
   const chooseGame = (game: SelectedGameId): void => {
     if (session?.readOnly) return;
-    const online = engine.status().online;
+    const online = browseOnline(engine, localSoloSpaces, spaceId());
     if (online && synced()) {
       if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
     } else {
@@ -141,4 +164,25 @@ export function useOfflineGameBrowse(
     chooseGame,
     showList: () => chooseGame(null),
   };
+}
+
+export function useGameDownloads(opening: () => boolean): {
+  readonly offline: () => boolean;
+  readonly canDownload: () => boolean;
+} {
+  const engine = useSyncEngine();
+  const origin = createOriginAvailabilitySnapshot();
+  const outlines = useGameOutlines();
+  const offline = (): boolean =>
+    !engine.status().online || !mayAnswer(origin());
+  const canDownload = (): boolean => !offline();
+  createSteadyEffect(
+    () => canDownload() && opening(),
+    (wanted) => {
+      if (!wanted) return;
+      for (const outline of outlines)
+        void outline.preloadMenu?.().catch(() => undefined);
+    }
+  );
+  return { offline, canDownload };
 }

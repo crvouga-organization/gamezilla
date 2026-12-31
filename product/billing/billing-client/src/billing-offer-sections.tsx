@@ -1,3 +1,4 @@
+import { dinosaurPreset } from '@platform/dinosaur-pet-client/catalog';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -8,28 +9,31 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
+import {
+  DinosaurDesigner,
+  useAccessContent,
+} from '@product/permissions-client/access-content';
+import type { OfferBenefit } from '@product/permissions-shared/decide-for-actor';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { Handles } from '@product/test-ids-shared/handles';
-
 import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import type { PriceSummary } from './billing-view-model';
 import { formatMinorUnits } from './billing-view-model';
 
 function PriceInterval(props: {
   readonly interval: PriceSummary['interval'];
 }): JSX.Element {
+  const copy = useAccessContent();
   return (
     <Switch>
-      <Match when={props.interval === 'month'}>
-        <Trans>Monthly</Trans>
-      </Match>
-      <Match when={props.interval === 'year'}>
-        <Trans>Yearly</Trans>
-      </Match>
+      <Match when={props.interval === 'month'}>{copy.monthly()}</Match>
+      <Match when={props.interval === 'year'}>{copy.yearly()}</Match>
     </Switch>
   );
 }
@@ -91,7 +95,7 @@ function PriceMark(props: {
         meaning="current"
         label={
           <Phrase purpose="citation">
-            <Trans>Your plan</Trans>
+            <Trans>Your subscription</Trans>
           </Phrase>
         }
       />
@@ -151,21 +155,23 @@ function PriceRow(props: {
 
 function PricingNote(props: {
   readonly trialDays: number;
-  readonly member: boolean;
+  readonly hasSubscription: boolean;
   readonly exclusiveTax: boolean;
   readonly needsChoice: boolean;
-  readonly singleStorePlan: boolean;
+  readonly singleStorePrice: boolean;
 }): JSX.Element {
   return (
     <>
       <Switch>
         <Match when={props.needsChoice}>
-          <Trans>Choose an available plan to see what you'll pay.</Trans>
+          <Trans>Choose a billing interval to see what you'll pay.</Trans>
         </Match>
-        <Match when={props.singleStorePlan}>
-          <Trans>Only one plan is available in your store right now.</Trans>
+        <Match when={props.singleStorePrice}>
+          <Trans>
+            Only one billing interval is available in your store right now.
+          </Trans>
         </Match>
-        <Match when={props.member}>
+        <Match when={props.hasSubscription}>
           <Trans>
             Switch between monthly and yearly or cancel anytime from Manage
             subscription.
@@ -173,15 +179,15 @@ function PricingNote(props: {
         </Match>
         <Match when={props.trialDays > 0}>
           <Trans>
-            Every plan starts with a {props.trialDays}-day free trial. Switch
-            between monthly and yearly or cancel anytime.
+            The subscription starts with a {props.trialDays}-day free trial.
+            Switch between monthly and yearly or cancel anytime.
           </Trans>
         </Match>
       </Switch>
       <Show when={props.exclusiveTax}>
         {' '}
         <Narrative purpose="annotation">
-          <Trans>Plus applicable tax.</Trans>
+          <Trans>Applicable tax is extra.</Trans>
         </Narrative>
       </Show>
     </>
@@ -222,18 +228,18 @@ type BillingPricingProps = {
   readonly selectedPriceKey?: string | undefined;
   readonly onSelectPrice?: ((priceKey: string) => void) | undefined;
   readonly trialDays: number;
-  /** A live membership: its plan is named and the trial is not offered again. */
-  readonly member: boolean;
+  /** A live subscription: its billing interval is named and the trial is not offered again. */
+  readonly hasSubscription: boolean;
   readonly storePrices?: Readonly<Record<string, string>> | undefined;
   readonly storePricesError?: boolean | undefined;
   readonly onRetryStorePrices?: (() => void) | undefined;
 };
 
-export function BillingPricing(props: BillingPricingProps): JSX.Element {
+function priceNote(props: BillingPricingProps): JSX.Element {
   const needsChoice = () =>
     props.selectedPriceKey !== undefined &&
     !props.prices.some((price) => price.key === props.selectedPriceKey);
-  const singleStorePlan = () =>
+  const singleStorePrice = () =>
     props.storePrices !== undefined && props.prices.length === 1;
   const exclusiveTax = (): boolean =>
     !props.storePricesError &&
@@ -241,26 +247,29 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
     props.prices.some((price) => price.taxBehavior === 'exclusive');
   const hasNote = (): boolean =>
     !props.storePricesError &&
-    (singleStorePlan() ||
+    (singleStorePrice() ||
       needsChoice() ||
-      props.member ||
+      props.hasSubscription ||
       props.trialDays > 0 ||
       exclusiveTax());
+  return hasNote() ? (
+    <PricingNote
+      trialDays={props.trialDays}
+      hasSubscription={props.hasSubscription}
+      exclusiveTax={exclusiveTax()}
+      needsChoice={needsChoice()}
+      singleStorePrice={singleStorePrice()}
+    />
+  ) : undefined;
+}
+
+export function BillingPricing(props: BillingPricingProps): JSX.Element {
+  const copy = useAccessContent();
   return (
     <Collection
       scope="topic"
-      title={<Trans>Plans</Trans>}
-      note={
-        hasNote() ? (
-          <PricingNote
-            trialDays={props.trialDays}
-            member={props.member}
-            exclusiveTax={exclusiveTax()}
-            needsChoice={needsChoice()}
-            singleStorePlan={singleStorePlan()}
-          />
-        ) : undefined
-      }
+      title={copy.pricingTitle()}
+      note={priceNote(props)}
       dataSet={{ testid: Handles.billingPricing }}
     >
       <Show
@@ -273,8 +282,12 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
               price={price}
               locale={props.locale}
               current={price.key === props.currentPriceKey}
-              selected={!props.member && price.key === props.selectedPriceKey}
-              held={props.member && price.key === props.currentPriceKey}
+              selected={
+                !props.hasSubscription && price.key === props.selectedPriceKey
+              }
+              held={
+                props.hasSubscription && price.key === props.currentPriceKey
+              }
               onSelect={
                 props.onSelectPrice !== undefined
                   ? () => props.onSelectPrice?.(price.key)
@@ -289,30 +302,79 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
   );
 }
 
-function Benefit(props: { readonly title: JSX.Element }): JSX.Element {
+function PetPreview(): JSX.Element {
+  const [look, choose] = createSignal(dinosaurPreset('classic'));
   return (
-    <Entry behavior="read" title={props.title} benefit topic="entitlement" />
+    <Section purpose="preference">
+      <DinosaurDesigner name={FIRST_PET.name} look={look()} change={choose} />
+      <Narrative purpose="annotation">
+        <Trans>
+          Try a look here. Once subscribed, save it in the dinosaur studio.
+        </Trans>
+      </Narrative>
+    </Section>
   );
 }
 
-export function BillingBenefits(): JSX.Element {
-  const productName = PRODUCT_NAME;
+function EditProfileAppearance(props: { dinosaur: boolean }): JSX.Element {
+  const router = useOptionalRouter();
+  if (!router) return null;
   return (
-    <Collection
-      scope="topic"
-      title={<Trans>What Plus includes</Trans>}
-      dataSet={{ testid: Handles.billingBenefits }}
+    <Entry
+      behavior="visit"
+      title={
+        props.dinosaur ? (
+          <Trans>Open dinosaur studio</Trans>
+        ) : (
+          <Trans>Edit profile appearance</Trans>
+        )
+      }
+      href={props.dinosaur ? '/profile/avatar' : '/profile/edit'}
+      navigate={router.push}
+      topic="appearanceSettings"
+    />
+  );
+}
+
+export function BillingBenefits(props: {
+  readonly benefits: readonly OfferBenefit[];
+  readonly active: boolean;
+}): JSX.Element {
+  const copy = useAccessContent();
+  const profile = () => props.benefits.includes(PERMISSION.profileCustomizePet);
+  return (
+    <Show
+      when={props.benefits.length > 0}
+      fallback={<Narrative purpose="body">{copy.summary()}</Narrative>}
     >
-      <Benefit
-        title={<Trans>Unlimited access to {productName} servers</Trans>}
-      />
-      <Benefit title={<Trans>Host as many spaces as you like at once</Trans>} />
-      <Benefit
-        title={
-          <Trans>Everything in the free plan, synced across your devices</Trans>
-        }
-      />
-      <Benefit title={<Trans>Manage or cancel anytime</Trans>} />
-    </Collection>
+      <Collection
+        scope="topic"
+        title={copy.headline()}
+        note={copy.summary()}
+        dataSet={{ testid: Handles.billingBenefits }}
+      >
+        <For each={props.benefits}>
+          {(benefit) => (
+            <Entry
+              behavior="read"
+              title={copy.benefit(benefit)}
+              benefit
+              topic="entitlement"
+            />
+          )}
+        </For>
+        <Show
+          when={
+            props.active &&
+            (profile() || props.benefits.includes(PERMISSION.profileShowBadge))
+          }
+        >
+          <EditProfileAppearance dinosaur={profile()} />
+        </Show>
+      </Collection>
+      <Show when={profile() && !props.active}>
+        <PetPreview />
+      </Show>
+    </Show>
   );
 }

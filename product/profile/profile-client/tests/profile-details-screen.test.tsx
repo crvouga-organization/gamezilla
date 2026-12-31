@@ -116,6 +116,25 @@ test('keyboard submission reports a failed save inline and retries with the same
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
+// regression: a-refused-place-name-gave-no-reason
+test('a place name that is refused says so', async () => {
+  const { client } = await mountDetailsScreen(blank);
+  spyOn(client, 'mutate').mockResolvedValueOnce({
+    ok: false,
+    failures: [
+      {
+        rule: 'updateProfileDetails',
+        code: 'PLACE_NAME_NOT_ALLOWED',
+        message: 'That place name is not allowed.',
+      },
+    ],
+  });
+  screen.getByTestId('profile-details-save').click();
+  const error = await screen.findByRole('alert');
+  expect(error.textContent).toContain("That place name can't be used");
+  expect(error.closest('[data-unexplained]')).toBeNull();
+});
+
 test('a late profile snapshot fills untouched fields and keeps local edits', async () => {
   const { calls, publish } = await mountDetailsScreen(blank);
   const field = screen.getByTestId('profile-city-input');
@@ -170,6 +189,21 @@ test('a partial draft cannot erase unseen values while the profile is loading', 
       longitudeMicros: 3400000,
     })
   );
+});
+
+// regression: profile-details-buttons-drop-when-read
+test('the buttons under the form wait until the saved details are in it', async () => {
+  const { publish } = await mountDetailsScreen(blank, false);
+  const waiting = () =>
+    screen.getByTestId('profile-details-save').closest('form')?.dataset[
+      'grows'
+    ] === 'true';
+  expect(waiting()).toBe(true);
+  publish({ ...blank, city: 'Eugene' });
+  await waitFor(() =>
+    expect(screen.getByTestId('profile-nearby-status')).toBeTruthy()
+  );
+  expect(waiting()).toBe(false);
 });
 
 test('an account change retires the previous draft before the next save', async () => {

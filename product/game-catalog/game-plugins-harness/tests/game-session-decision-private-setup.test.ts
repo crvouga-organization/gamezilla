@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import { serverEnforcementLayer } from '@product/permissions-shared/server';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import {
   performGameSessionDecision,
   seedGameSessionDecision,
@@ -25,7 +25,7 @@ test.each([
   expect(
     await layer.decide(
       {
-        'who is asking': 'free account',
+        'who is asking': 'account without a subscription',
         'their place in the space': 'host',
         'what they want to do': capability,
       },

@@ -277,6 +277,12 @@
       "specsFrom": null
     },
     {
+      "id": "factory",
+      "tier": "platform",
+      "test": "It turns queued work items into pull requests and merges the approved ones.",
+      "specsFrom": null
+    },
+    {
       "id": "build",
       "tier": "platform",
       "test": "It runs only at build or development time.",
@@ -1033,11 +1039,11 @@
       "newName": "match-scenarios-harness"
     },
     {
-      "oldPath": "libs/membership-scenarios-harness-ts",
-      "oldName": "@libs/membership-scenarios-harness-ts",
+      "oldPath": "libs/subscription-scenarios-harness-ts",
+      "oldName": "@libs/subscription-scenarios-harness-ts",
       "tier": "product",
       "context": "billing",
-      "newName": "membership-scenarios-harness"
+      "newName": "subscription-scenarios-harness"
     },
     {
       "oldPath": "libs/moderation-client-ts",

@@ -1,4 +1,7 @@
-import { componentId } from '@platform/ui-shared/component-id';
+import {
+  componentId,
+  type TestOnlyMark,
+} from '@platform/ui-shared/component-id';
 import type { RadiusToken, SurfaceTone } from '@platform/ui-shared/token-names';
 import type { JSX } from '@solidjs/web';
 import { untrack } from 'solid-js';
@@ -75,8 +78,8 @@ function resolvedPaint(paint: PaintProps): PaintProps {
 }
 
 export type LayoutHostProps = {
-  /** The component's name, written to `data-component`. */
-  name: string;
+  /** The component's name, written to `data-component` in test builds only. */
+  name: TestOnlyMark;
   direction: Responsive<Direction>;
   /** The public props of the component this host renders. */
   of: LayoutProps & PaintProps;

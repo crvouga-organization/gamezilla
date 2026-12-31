@@ -5,7 +5,9 @@ import {
   Collection,
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
+import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   type DenialView,
   Failure,
@@ -15,7 +17,7 @@ import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import type { ReportRow } from '@product/friends-shared/report-queue-query';
 
 import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import { type OnlineNowGlance, useOnlineNowSummary } from './live-labels';
 
 type ReportDecision = 'remove' | 'restrict' | 'dismiss';
@@ -34,7 +36,7 @@ export type ReportQueueViewProps = {
   readonly read: ReportQueueRead;
   /** The decision waiting for confirmation; opens the confirmation. */
   readonly review: ReportReview | null;
-  readonly onRefresh: () => void;
+  readonly onRefresh: () => Promise<unknown>;
   readonly onReview: (review: ReportReview) => void;
   /** Applies the decision under review; rejects when it could not be saved. */
   readonly onConfirm: () => Promise<void>;
@@ -142,7 +144,7 @@ function ReportItem(props: {
 
 function QueueStatus(props: {
   read: ReportQueueRead;
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown>;
 }): JSX.Element {
   const { t } = useLingui();
   const open = () =>
@@ -271,6 +273,7 @@ export function ReportQueueView(props: ReportQueueViewProps): JSX.Element {
 export type AdminDashboardScreenViewProps = {
   /** What is waiting for a decision (the player reports); leads the page. */
   readonly reports?: JSX.Element;
+  readonly access?: JSX.Element;
   /** Who is online now, counted, beside the observatory's row when known. */
   readonly online?: OnlineNowGlance | undefined;
   /** Set when the person may not administer; replaces the dashboard. */
@@ -354,6 +357,7 @@ function ContentSection(props: { readonly open: () => void }): JSX.Element {
 function AdminDashboardMenu(props: {
   readonly administration: AdminDashboardScreenViewProps;
 }): JSX.Element {
+  const { t } = useLingui();
   const observes = () => props.administration.onObservatory !== undefined;
   return (
     <Page
@@ -363,7 +367,7 @@ function AdminDashboardMenu(props: {
       actions={[
         {
           task: 'sign-out',
-          label: <Trans>Sign out</Trans>,
+          label: t`Sign out`,
           run: () => props.administration.onSignOut(),
         },
       ]}
@@ -375,6 +379,7 @@ function AdminDashboardMenu(props: {
       <Show when={props.administration.onPuzzles}>
         {(open) => <ContentSection open={() => open()()} />}
       </Show>
+      {props.administration.access}
     </Page>
   );
 }
@@ -397,5 +402,38 @@ export function AdminDashboardScreenView(
     >
       {(denial) => <AdminDenial denial={denial()} />}
     </Show>
+  );
+}
+
+export function AccessTargetPicker(props: {
+  inspect: (accountId: string | null) => void;
+}): JSX.Element {
+  const [account, setAccount] = createSignal('');
+  const inspect = () => {
+    const accountId = account().trim();
+    if (accountId) props.inspect(accountId);
+  };
+  return (
+    <Section purpose="form">
+      <Field
+        meaning="text"
+        label={<Trans>Account ID</Trans>}
+        limit={128}
+        value={account()}
+        onEdit={setAccount}
+        onSubmit={inspect}
+      />
+      <Action
+        purpose="alternative"
+        label={<Trans>Inspect account</Trans>}
+        disabled={!account().trim()}
+        run={inspect}
+      />
+      <Action
+        purpose="support"
+        label={<Trans>Inspect global rules</Trans>}
+        run={() => props.inspect(null)}
+      />
+    </Section>
   );
 }

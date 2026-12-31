@@ -1,6 +1,10 @@
+import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SyncClientAuth } from '@platform/sync-engine-client/sync-http-client';
+import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
 import { traceBrowserStartup } from '@product/app-env-client/browser-boundaries';
 import {
   useClientEnv,
@@ -9,14 +13,8 @@ import {
 import type { SyncApiFetch } from '@product/app-env-client/sync-api';
 import { exposeLocalSqlForTests } from '@product/app-root-shared/test-local-sql';
 import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
-import { useAppData } from './app-subs-context';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
+import { useAppData, useReleasedAnswers } from './app-subs-context';
 import { BOOT_STUCK_MESSAGE } from './boot-error-message';
 import type {
   ReadySyncEngine,
@@ -26,12 +24,14 @@ import { createSyncEngineBootState } from './create-sync-engine-boot-state';
 import { useAppHost } from './embedded-app-context';
 import { useLocalIdentity } from './identity-context';
 import { originAvailabilityFor } from './origin-availability-for-env';
+import { useStartOverAfterSleep } from './start-over-after-sleep';
 
 const BOOT_STUCK_MS = 30_000;
 
 function buildSyncPoolOptions(args: {
   readonly env: ReturnType<typeof useClientEnv>;
   readonly loadApp: ReturnType<typeof useAppData>;
+  readonly releasedAnswers: ReleasedAnswers | undefined;
   readonly auth: SyncClientAuth;
   readonly getFreshAuthToken: ReturnType<typeof useGetFreshAuthToken>;
   readonly availability: ReturnType<typeof originAvailabilityFor>;
@@ -54,6 +54,8 @@ function buildSyncPoolOptions(args: {
       : {}),
     config: { getApiUrl: () => env.serverUrl },
     fetchFn: env.server satisfies SyncApiFetch,
+    serverDemand: env.serverDemand,
+    releasedAnswers: args.releasedAnswers,
     auth: args.auth,
     clock: env.clock,
     timers: env.timers,
@@ -80,6 +82,7 @@ function useSyncBootAttempt(args: {
 }): Accessor<SyncEngineBootAttempt | null> {
   const env = useClientEnv();
   const loadApp = useAppData();
+  const releasedAnswers = useReleasedAnswers();
   const pool = useSyncEnginePool();
   const identity = useLocalIdentity();
   const getFreshAuthToken = useGetFreshAuthToken();
@@ -99,6 +102,7 @@ function useSyncBootAttempt(args: {
       buildSyncPoolOptions({
         env,
         loadApp,
+        releasedAnswers,
         auth,
         getFreshAuthToken,
         availability,
@@ -124,23 +128,33 @@ export type SyncEngineBootViews = {
   readonly stuckError: Accessor<Error | null>;
 };
 
-export function useSyncEngineBootViews(args: {
+type SyncEngineBootViewsArgs = {
   readonly userId: Accessor<string>;
   readonly enabled?: Accessor<boolean> | undefined;
-}): SyncEngineBootViews {
+  readonly page?: PageLifecycle | undefined;
+};
+
+export function useSyncEngineBootViews(
+  args: SyncEngineBootViewsArgs
+): SyncEngineBootViews {
   const timers = useTimers();
   const host = useAppHost();
   const log = useLogger('sync-engine-boot');
   const enabled = args.enabled ?? (() => true);
   const attempt = useSyncBootAttempt({ userId: args.userId, enabled });
 
+  const { wasPutToSleep } = useStartOverAfterSleep(
+    args.page ?? webPageLifecycle(),
+    () => untrack(boot).phase === 'loading'
+  );
   const boot = createSyncEngineBootState({
     boot: attempt,
     warm: () => null,
+    wasPutToSleep,
     onError: (error) =>
       log.error('local database boot failed', { error: error.message }),
   });
-  createEffect(boot, (state) => {
+  createSteadyEffect(boot, (state) => {
     if (state.phase !== 'ready') return;
     const { engine } = state.ready;
     void traceBrowserStartup('client.sync.connect', () =>
@@ -154,12 +168,15 @@ export function useSyncEngineBootViews(args: {
   });
 
   const [stuck, setStuck] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => ({ active: enabled(), phase: boot().phase }),
     ({ active, phase }) => {
       setStuck(false);
       if (!active || phase !== 'loading') return;
-      const id = timers.setTimeout(() => setStuck(true), BOOT_STUCK_MS);
+      const id = timers.setTimeout(
+        () => setStuck(!wasPutToSleep()),
+        BOOT_STUCK_MS
+      );
       return () => timers.clearTimeout(id);
     }
   );

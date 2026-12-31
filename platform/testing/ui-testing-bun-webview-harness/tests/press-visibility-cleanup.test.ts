@@ -1,4 +1,4 @@
-// @io-wall-ok clock timers
+// @io-wall-ok timers
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { runInThisContext } from 'node:vm';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
@@ -79,7 +79,7 @@ async function tap(reject: boolean, navigate: boolean) {
   try {
     const error = await new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     })
       .get('attempt')
       .tap()

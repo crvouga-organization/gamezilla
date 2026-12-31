@@ -30,7 +30,6 @@ const CORRUPT_QUEUED_ARGS_REBASE_SCENARIO: Scenario = {
   seed: 1891964762,
   input: {
     atAppPace: true,
-    bufferOutboundLive: false,
     clientCount: 2,
     liveResendOnReconnect: true,
     rowImageFanout: false,

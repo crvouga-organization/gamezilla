@@ -122,7 +122,7 @@ function toAppleSubscriptionChange(args: {
     customerId: args.tx.originalTransactionId,
     subscriptionId: args.tx.originalTransactionId,
     offerPriceKey: resolveOfferPriceKey(args.offer, args.tx.productId),
-    membership: {
+    subscription: {
       status,
       periodEndMs:
         args.tx.revocationDate !== null || args.statusCode === 5
@@ -359,7 +359,7 @@ export class AppleSubscriptionBilling implements SubscriptionBilling {
     customerId: string
   ): Promise<SubscriptionChange | null> {
     const change = await this.readSubscription(customerId);
-    if (change === null || change.membership.status === 'ended') return null;
+    if (change === null || change.subscription.status === 'ended') return null;
     return change;
   }
 
@@ -403,7 +403,7 @@ export class AppleSubscriptionBilling implements SubscriptionBilling {
     const renewal =
       signedRenewal === null ? null : await this.verifyJws(signedRenewal);
     return {
-      kind: 'membership',
+      kind: 'subscription',
       ...toAppleSubscriptionChange({
         offer: this.config.offer,
         tx,

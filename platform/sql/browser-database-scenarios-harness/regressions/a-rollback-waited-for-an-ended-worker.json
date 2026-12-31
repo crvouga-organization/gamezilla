@@ -1,0 +1,71 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-rollback-waited-for-an-ended-worker",
+  "summary": "A page emptied its database while a change was being committed. The commit failed with the worker that the page ended, and the rollback after it was sent to that same worker. Nobody could answer it, so the change and everything behind it waited for ever.",
+  "invariant": "browser-database.every-request-is-answered",
+  "issue": 3513,
+  "failedAt": "12d512eb375bb8c79e75bd634b9a2b78c93aafb8",
+  "minimumSteps": 6,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c82e7b95238935ae",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 78958070,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "tabs": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "hideTab",
+          "args": [0, 0]
+        },
+        {
+          "action": "returnToTab",
+          "args": [0, 28]
+        },
+        {
+          "action": "databaseWorkerIsBusy",
+          "args": [0, 1000]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            0,
+            1,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "resetDatabase",
+          "args": [0, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

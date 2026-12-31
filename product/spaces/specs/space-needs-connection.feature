@@ -43,15 +43,23 @@ Feature: Use your own space without a connection
 
   Rule: The hosting limit still applies without a connection
 
-    Scenario: An offline host at their hosting limit is invited to Plus
+    Scenario: An offline host can start another space
       Given Alice is hosting a space
       And Alice is offline
       When Alice starts another space
-      Then Alice is told their hosting limit is reached and invited to get Plus
+      Then Alice hosts 2 spaces
+      And Alice is not shown a hosting limit
+
+    Scenario: An offline host at a configured hosting limit keeps their space
+      Given Alice has a hosting limit of 1 space
+      And Alice is hosting a space
+      And Alice is offline
+      When Alice starts another space
+      Then Alice is told their hosting limit is reached
       And Alice hosts 1 space
 
-    Scenario: An offline Plus member can host another space
-      Given Alice is a Plus member
+    Scenario: An offline subscriber can host another space
+      Given Alice is a subscriber
       And Alice is hosting a space
       And Alice is offline
       When Alice starts another space

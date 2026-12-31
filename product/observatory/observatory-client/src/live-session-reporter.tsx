@@ -3,9 +3,13 @@ import {
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
+import { useServerIsNeeded } from '@product/app-env-client/server-need';
+import { defineSubClient } from '@product/app-module-client/client';
 import { userTopic } from '@product/app-module-shared/sync';
 import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
+import { useGuestIntroduced } from '@product/auth-client/use-guest-introduced';
 import {
   isPlaceWanted,
   LIVE_CHANGE_GATHER_MS,
@@ -20,9 +24,10 @@ import {
   type LiveHeartbeatAnswer,
 } from '@product/observatory-shared/live-session';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup, untrack } from 'solid-js';
+import { createSignal, onCleanup, untrack } from 'solid-js';
 import {
   type createLiveReport,
+  createPatientReport,
   useLiveReportClient,
 } from './live-report-client';
 import { useLiveActivity } from './use-live-activity';
@@ -128,12 +133,12 @@ export function useLiveHeartbeatLoop(args: {
   const visibility = useOptionalVisibilityPort();
   const isHidden = (): boolean =>
     visibility !== undefined && !visibility.isVisible();
-  const [due, setDue] = createSignal<object | null>(null);
+  const [due, setDue] = createSignal(0);
   const beats = createBeats({
     report: args.report,
     timers,
     isHidden,
-    onDue: () => setDue({}),
+    onDue: () => setDue((times) => times + 1),
   });
   const watch = createWatchLease(timers);
   const report = (): void => {
@@ -141,17 +146,17 @@ export function useLiveHeartbeatLoop(args: {
     if (doing !== null) void beats.send(doing);
   };
   const leave = (): void => {
-    if (!beats.isTurnedAway()) void args.report.end();
+    if (beats.last() !== null && !beats.isTurnedAway()) void args.report.end();
   };
-  createEffect(args.activity, (doing) => {
+  createSteadyEffect(args.activity, (doing) => {
     if (doing === null) return;
     const last = beats.last();
     if (last === null || watch.isWatched()) void beats.send(doing);
     else if (doing.activity !== last.activity || doing.game !== last.game)
       beats.gather();
   });
-  createEffect(due, (next) => {
-    if (next !== null) report();
+  createSteadyEffect(due, (times) => {
+    if (times > 0) report();
   });
   const stopWanted = args.onPlaceWanted?.(() => {
     watch.renew();
@@ -179,12 +184,18 @@ export function useLiveHeartbeatLoop(args: {
 }
 
 function useLiveSessionReport(): void {
-  const messages = useClientEnv().directMessages;
-  const report = useLiveReportClient();
+  const { clock, directMessages: messages, kv } = useClientEnv();
+  const report = createPatientReport({
+    report: useLiveReportClient(),
+    kv,
+    now: clock.now,
+  });
+  const serverIsNeeded = useServerIsNeeded();
+  const introduced = useGuestIntroduced();
   const activity = useLiveActivity();
   const account = useAccountIdRead();
   const wanted = new Set<() => void>();
-  createEffect(
+  createSteadyEffect(
     () => (account.isHydrated() ? account.value() : null),
     (accountId) => {
       if (accountId === null) return;
@@ -196,7 +207,7 @@ function useLiveSessionReport(): void {
   );
   useLiveHeartbeatLoop({
     report,
-    activity,
+    activity: () => (serverIsNeeded() && introduced() ? activity() : null),
     onPlaceWanted: (listener) => {
       wanted.add(listener);
       return () => wanted.delete(listener);
@@ -211,3 +222,9 @@ export function LiveSessionReporter(props: {
   useLiveSessionReport();
   return props.children;
 }
+
+export const LIVE_REPORTING_CLIENT = defineSubClient({
+  name: 'observatory',
+  routes: [],
+  session: LiveSessionReporter,
+});

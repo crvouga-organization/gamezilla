@@ -4,6 +4,7 @@ import type { QueryContract } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import type { SyncQueryResponse } from '@platform/sync-engine-wire-client/query-wire-response';
+import { bookmarkToHold } from './held-bookmarks';
 import {
   type AnswerMerge,
   applyMergeBatch,
@@ -24,21 +25,14 @@ function hasWaitedLongEnough(entry: PendingEntry): boolean {
   return entry.outdatedFirstAnswers >= MOST_OUTDATED_FIRST_ANSWERS;
 }
 
-export function heldForAnswer(
-  _entry: PendingEntry,
-  held: Held | undefined
-): Held | undefined {
-  return held;
-}
-
 export function askedFor(
-  entry: PendingEntry,
+  _entry: PendingEntry,
   held: Held | undefined
 ): {
   readonly heldWhenAsked?: Held | undefined;
   readonly keepHeldRows: boolean;
 } {
-  const heldWhenAsked = heldForAnswer(entry, held);
+  const heldWhenAsked = held;
   return {
     heldWhenAsked,
     keepHeldRows: held !== undefined && heldWhenAsked === undefined,
@@ -84,6 +78,7 @@ export function markFirstOnNetworkError(
     if (entry.spec.settleOnNetworkError !== true) continue;
     if (gens.get(entry.scope) !== entry.generation) continue;
     if (!ctx.isRunning() || entry.stopped) continue;
+    entry.leftUnasked ||= !entry.firstDone;
     markSweepFirst(entry);
   }
 }
@@ -106,6 +101,7 @@ export type Settlement = {
   readonly isCurrent: () => boolean;
   readonly heldWhenAsked?: Held | undefined;
   readonly keepHeldRows?: boolean;
+  readonly bookmarkSent?: string | undefined;
 };
 
 async function fitsContract(
@@ -170,6 +166,7 @@ async function resultAnswer(
       if (outcome === 'applied') {
         ctx.recordSources(entry.scope, response.result.sources);
         ctx.activity.succeeded(entry.scope);
+        ctx.positions?.confirmed(entry.scope);
       }
       markSweepFirst(entry);
       ctx.onSynced();
@@ -179,13 +176,21 @@ async function resultAnswer(
   };
 }
 
-function entityAnswer(
+async function entityAnswer(
   ctx: SubscriptionSweepContext,
   entry: SweepEntry,
   response: Extract<OkResponse, { tables: unknown }>,
   settlement: Settlement
-): AnswerSettlement {
+): Promise<AnswerSettlement> {
   let rebasedPending = false;
+  const list = {
+    db: ctx.db,
+    query: ctx.queryRegistry?.[entry.spec.name],
+    params: entry.spec.params,
+    env: ctx.getMergeDeps().env,
+  };
+  const askedFrom = await bookmarkToHold(list, settlement.bookmarkSent);
+  const bookmark = await bookmarkToHold(list, response.bookmark);
   return {
     work: {
       kind: 'full',
@@ -197,6 +202,8 @@ function entityAnswer(
         ...(settlement.keepHeldRows === true ? { keepHeldRows: true } : {}),
         hash: response.hash,
         stamp: response.stamp,
+        askedFrom,
+        bookmark,
         tables: response.tables,
         isCurrent: settlement.isCurrent,
         onRebasedPending: () => {
@@ -207,6 +214,7 @@ function entityAnswer(
     settle: (outcome) => {
       if (!settlement.isCurrent()) return false;
       if (mustAskAgain(ctx, entry, outcome, settlement)) return false;
+      if (outcome === 'applied') ctx.positions?.confirmed(entry.scope);
       ctx.activity.succeeded(entry.scope);
       markSweepFirst(entry);
       ctx.onSynced();
@@ -234,21 +242,31 @@ export async function answerOf(
 export type AnswerBatch = {
   readonly add: (merge: SettledMerge) => Promise<void>;
   readonly save: () => Promise<void>;
+  readonly finish: () => Promise<void>;
 };
 
 export function createAnswerBatch(ctx: SubscriptionSweepContext): AnswerBatch {
   let waiting: SettledMerge[] = [];
+  const refused: unknown[] = [];
   const save = async (): Promise<void> => {
     if (waiting.length === 0) return;
     const merges = waiting;
     waiting = [];
-    await applyMergeBatch(ctx.getMergeDeps(), merges);
+    try {
+      await applyMergeBatch(ctx.getMergeDeps(), merges);
+    } catch (error) {
+      refused.push(error);
+    }
   };
   return {
     save,
     async add(merge) {
       if (!fitsMergeBatch(waiting, merge)) await save();
       waiting.push(merge);
+    },
+    async finish() {
+      await save();
+      if (refused.length > 0) throw refused[0];
     },
   };
 }

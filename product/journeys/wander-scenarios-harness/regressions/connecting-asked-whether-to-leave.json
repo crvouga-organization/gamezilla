@@ -1,0 +1,124 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "connecting-asked-whether-to-leave",
+  "summary": "Connecting Apple from the account screen made the browser ask whether to leave the site.",
+  "invariant": "app.leaves-without-being-asked",
+  "issue": null,
+  "failedAt": "c430db4615b4bbbae3e44938b7d022770e2b9bc5",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "e3f045ed18dbc8cd",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 24,
+      "input": {
+        "files": 1,
+        "game": 0,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "tap",
+          "args": ["alice", "status-current-user"]
+        },
+        {
+          "action": "tap",
+          "args": ["alice", "global-menu-account"]
+        },
+        {
+          "action": "tap",
+          "args": ["alice", "account-link-provider-apple"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 2,
+              "index": 1
+            },
+            {
+              "at": 3,
+              "index": 1
+            },
+            {
+              "at": 4,
+              "index": 3
+            },
+            {
+              "at": 5,
+              "index": 1
+            },
+            {
+              "at": 7,
+              "index": 2
+            },
+            {
+              "at": 8,
+              "index": 1
+            },
+            {
+              "at": 10,
+              "index": 2
+            },
+            {
+              "at": 14,
+              "index": 1
+            },
+            {
+              "at": 15,
+              "index": 1
+            },
+            {
+              "at": 16,
+              "index": 1
+            },
+            {
+              "at": 19,
+              "index": 1
+            },
+            {
+              "at": 22,
+              "index": 1
+            },
+            {
+              "at": 24,
+              "index": 2
+            },
+            {
+              "at": 27,
+              "index": 1
+            },
+            {
+              "at": 30,
+              "index": 2
+            },
+            {
+              "at": 34,
+              "index": 4
+            },
+            {
+              "at": 36,
+              "index": 1
+            },
+            {
+              "at": 37,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

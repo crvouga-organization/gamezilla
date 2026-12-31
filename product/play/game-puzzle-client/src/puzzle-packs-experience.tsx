@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { useConfirmNavigation } from '@platform/ui-semantic-client/semantic-action';
 import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
-import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { ContentWatchAttr } from '@product/game-puzzle-shared/content-trail-selection';
 import { RoomPuzzleStage } from '@product/game-ui-client/game-activity';
@@ -40,7 +41,6 @@ import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -347,12 +347,11 @@ function SpacePuzzlePacksExperience(
 ): JSX.Element {
   const spaceId = useSpaceRoomSessionId();
   const access = useSpaceAccess(() => spaceId() ?? '');
-  const session = useSpaceSessionStatus();
   const leads = access.can(PERMISSION.spacesLeadPuzzle);
   return (
     <Show when={access.roleKnown()} fallback={<Loading scope="page" />}>
       <Show
-        when={leads() && !session?.following}
+        when={leads()}
         fallback={
           <SpectatedPuzzlePacksExperience
             gameId={props.gameId}
@@ -417,7 +416,7 @@ function useRoomVisit(
   subject: Accessor<ContentSubject>
 ) {
   const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
-  createEffect(
+  createSteadyEffect(
     () => room()?.occupied ?? false,
     (occupied) => {
       if (!occupied) setVisiting(undefined);
@@ -445,6 +444,7 @@ function useRoomNavigation(
       : undefined
   );
   const { current, setVisiting } = useRoomVisit(room, subject);
+  useServerNeed('play-together', () => current() !== undefined);
   const openRoom = () => {
     const active = room();
     if (!active) return;

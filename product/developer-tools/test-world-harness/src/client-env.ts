@@ -1,28 +1,38 @@
 // @io-wall-ok dynamic
 
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import {
+  createHarnessPage,
+  type HarnessPage,
+  type PageState,
+} from '@platform/clock-shared/simulated-page';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   createInMemoryNetworkStatePort,
   networkStateNone,
   networkStateWifi,
 } from '@platform/device-shared/network-state';
+import { createControllableWindowFocus } from '@platform/device-shared/window-focus';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { KvImplWebNamespaced } from '@platform/kv-web-client/impl-kv-web-namespaced';
 import { createLogger } from '@platform/logger-shared/logger';
+import { createPlacedPubSub } from '@platform/pubsub-contract-harness/placed-pubsub';
 import type { createInMemoryBus } from '@platform/pubsub-shared/in-memory';
 import { createInMemoryPubSub } from '@platform/pubsub-shared/in-memory';
+import type { PubSub } from '@platform/pubsub-shared/interface';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
+import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import type { ClientEnv } from '@product/app-env-client/client-env';
+import { DOORBELL_PATH } from '@product/app-module-shared/doorbell';
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import type { ServerHttp } from '@product/app-module-shared/sync';
 import { assembleClientEnv } from '@product/app-root-client/assemble-client-env';
@@ -64,6 +74,11 @@ import { fixtureSignupName } from './signup-fixture';
 import type { HarnessSql } from './sql-types';
 import type { HarnessTeamRules } from './team-rules';
 
+type HarnessWindow = {
+  readonly setForeground: (foreground: boolean) => void;
+  readonly setFocused: (focused: boolean) => void;
+};
+
 export type HarnessClientEnvDeps = {
   readonly session: Session;
   readonly seed: bigint;
@@ -71,6 +86,7 @@ export type HarnessClientEnvDeps = {
   readonly net: HarnessNet;
   readonly serverIds?: () => readonly string[];
   readonly pubSubBus: ReturnType<typeof createInMemoryBus>;
+  readonly serverSql: Pick<HarnessSql, 'sqlClient'>;
   readonly roomNode: HarnessRoomNode;
   readonly composition: HarnessComposition;
   readonly loadBalancer: HarnessLoadBalancer;
@@ -143,25 +159,38 @@ function clientEvents(deps: HarnessClientEnvDeps, id: string) {
     name: `harness-${id}:pubsub`,
     now: () => deps.session.ports.clock.now(),
   });
-  const openEvents = (): ReturnType<typeof createInMemoryPubSub> =>
+  const isReachable = (): boolean =>
+    hasReachableServer(deps, id) && hasReachableServer(deps, `${id}:events`);
+  const openDoorbell = (): PubSub =>
     partitionAwarePubSub({
       inner: createInMemoryPubSub({
         bus: deps.pubSubBus,
         logger: pubsubLogger,
       }),
-      reachable: () =>
-        hasReachableServer(deps, id) &&
-        hasReachableServer(deps, `${id}:events`),
+      reachable: isReachable,
       subscribeReachability: deps.net.subscribe,
       timers: deps.timers,
     });
-  let liveEvents: ReturnType<typeof createInMemoryPubSub> = openEvents();
-  const recreate = (): ReturnType<typeof createInMemoryPubSub> => {
+  const openEvents = (): PubSub =>
+    createPlacedPubSub({
+      inner: openDoorbell(),
+      timers: deps.timers,
+      read: async (topics) =>
+        isReachable() && deps.appBuilds.of(id) !== 'outdated'
+          ? readTopicPositions(deps.serverSql.sqlClient, topics)
+          : null,
+    });
+  let liveEvents = openEvents();
+  const recreate = (): PubSub => {
     liveEvents.close();
     liveEvents = openEvents();
     return liveEvents;
   };
-  return { current: () => liveEvents, recreate };
+  const open = ({ url }: { readonly url: string }): PubSub | null => {
+    if (url.length === 0) return null;
+    return url.startsWith(DOORBELL_PATH) ? openDoorbell() : recreate();
+  };
+  return { current: () => liveEvents, open };
 }
 
 function clientSqlOpener(
@@ -240,10 +269,12 @@ function createPartitionAwareDeviceSignals(args: {
   args.session.onDispose(() => {
     unsub();
   });
+  const { windowFocus, setFocused } = createControllableWindowFocus();
   return {
     network,
     lifecycle: lifecycleControl.lifecycle,
-    setForeground: lifecycleControl.setForeground,
+    windowFocus,
+    window: { setForeground: lifecycleControl.setForeground, setFocused },
   };
 }
 
@@ -289,7 +320,32 @@ function harnessDeviceModeration(deps: HarnessClientEnvDeps, id: string) {
   });
 }
 
-function harnessBasePorts(deps: HarnessClientEnvDeps, id: string) {
+export type DevicePage = {
+  readonly turn: (next: PageState) => void;
+  readonly runFreely: () => void;
+  readonly setFocused: (focused: boolean) => void;
+};
+
+function shownTo(
+  page: HarnessPage,
+  { setForeground, setFocused }: HarnessWindow
+): DevicePage {
+  return {
+    setFocused: (focused) => page.hear(() => setFocused(focused)),
+    turn: (next) => {
+      if (next === 'shown') page.turn(next);
+      setForeground(next === 'shown');
+      page.turn(next);
+    },
+    runFreely: () => page.turn('shown'),
+  };
+}
+
+function harnessBasePorts(
+  deps: HarnessClientEnvDeps,
+  id: string,
+  page: HarnessPage
+) {
   const { session, timers, net } = deps;
   const signals = createPartitionAwareDeviceSignals({
     session,
@@ -303,10 +359,11 @@ function harnessBasePorts(deps: HarnessClientEnvDeps, id: string) {
       timers,
       origin: HARNESS_SERVER_URL,
     }),
-    frame: harnessFramePort(session.ports.clock, timers),
+    frame: harnessFramePort(session.scheduler.underlying, page),
     network: signals.network,
     lifecycle: signals.lifecycle,
-    setForeground: signals.setForeground,
+    windowFocus: signals.windowFocus,
+    devicePage: shownTo(page, signals.window),
     clock: session.ports.clock,
     timers,
   };
@@ -367,14 +424,23 @@ export function clientIdGenerator(seed: bigint, device: string) {
   );
 }
 
+function pageOf(world: HarnessClientEnvDeps): HarnessPage {
+  return createHarnessPage({
+    clock: world.session.scheduler.underlying.clock,
+    timers: world.timers,
+  });
+}
+
 export function makeHarnessClientEnv(
-  deps: HarnessClientEnvDeps,
+  world: HarnessClientEnvDeps,
   args: HarnessClientArgs
 ): {
   readonly env: ClientEnv;
   readonly browser: HarnessBrowser;
-  readonly setForeground: (foreground: boolean) => void;
+  readonly page: DevicePage;
 } {
+  const page = pageOf(world);
+  const deps = { ...world, timers: page.timers };
   const { session, seed, timers } = deps;
   const { id, clientSql, namespace: ns } = args;
   const { server, browserFetch } = clientNetwork(deps, id);
@@ -389,17 +455,20 @@ export function makeHarnessClientEnv(
     secureStorage,
   });
   const events = clientEvents(deps, id);
-  const { setForeground, ...basePorts } = harnessBasePorts(deps, id);
+  const { devicePage, ...basePorts } = harnessBasePorts(deps, id, page);
+  const { pushOn } = deps.composition;
   const env = assembleClientEnv({
     ...basePorts,
+    ...(pushOn === undefined
+      ? {}
+      : { push: () => Promise.resolve(pushOn(id)) }),
     sessionIdentity: clientSessionIdentity(secureStorage),
     createId: clientIdGenerator(seed, `client:${ns}`),
     random: deps.roomNode.clientRandom ?? session.ports.random,
     seed,
     server: server.fetch,
     getEvents: events.current,
-    createPubSub: (options) =>
-      options.url.length === 0 ? null : events.recreate(),
+    createPubSub: events.open,
     openSqlClient: clientSqlOpener(deps, id, clientSql, secureStorage),
     kv,
     secureStorage,
@@ -419,5 +488,5 @@ export function makeHarnessClientEnv(
     resolveDatabaseName: ({ userId }) => `${ns}_${userId}`,
     moderation: harnessDeviceModeration(deps, id),
   });
-  return { env, browser, setForeground };
+  return { env, browser, page: devicePage };
 }

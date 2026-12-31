@@ -2,10 +2,11 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
-import { useMyId } from '@product/auth-client/use-current-user';
+import { useServerNeed } from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { usePromoteSoloSpace } from './local-solo-spaces';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import {
   SpaceManagementView,
@@ -44,19 +45,18 @@ function SpacePeopleActions(props: {
   readonly spaceId: string;
   readonly spaceName: string;
   readonly listedIds: ReadonlySet<string>;
-  readonly hostId: string | null;
 }): JSX.Element {
   const { t } = useLingui();
   const env = useOptionalClientEnv();
-  const myId = useMyId();
+  const promote = usePromoteSoloSpace();
   const canManageMembers = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
   const discovery = useSpaceDiscovery(() => props.spaceId);
-  const youHost = () => myId() !== '' && myId() === props.hostId;
   const nativeShare = () => env?.shareLink !== undefined;
   const onShare = async (): Promise<void> => {
+    void promote(props.spaceId, 'share-link').catch(() => undefined);
     const shareLink = env?.shareLink;
     if (shareLink !== undefined) {
       const trimmed = props.spaceName.trim();
@@ -77,7 +77,7 @@ function SpacePeopleActions(props: {
           onShare={onShare}
           shareMode={nativeShare() ? 'native' : 'copy'}
           canManage={false}
-          youHost={youHost()}
+          youHost={canManageMembers()}
         />
       }
     >
@@ -89,7 +89,7 @@ function SpacePeopleActions(props: {
             canManage
             addPeople={parts.trigger}
             addPeopleFeedback={parts.feedback}
-            youHost={youHost()}
+            youHost={canManageMembers()}
             discovery={discovery()}
           />
         )}
@@ -105,6 +105,8 @@ function SpacePeopleActions(props: {
 export function SpaceManagement(props: Props): JSX.Element {
   const session = useSpaceSessionStatus();
   const presenceOnly = () => session?.following === true;
+  const showsPeople = () => props.page.tab === 'people';
+  useServerNeed('space-people', () => props.visible !== false && showsPeople());
   const { entries, isLoading } = useSpaceUserEntries(() => props.spaceId);
   const accessPeople = useSpacePeople(() => entries().map((e) => e.userId));
   const listedIds = createMemo(() => new Set(entries().map((e) => e.userId)));
@@ -125,7 +127,7 @@ export function SpaceManagement(props: Props): JSX.Element {
           <SpaceMemberRoster
             onInvited={props.onClose}
             spaceId={props.spaceId}
-            visible={props.page.tab === 'people'}
+            visible={showsPeople()}
             accessPeople={accessPeople()}
             hostId={host()?.profileId ?? null}
             loading={
@@ -140,7 +142,6 @@ export function SpaceManagement(props: Props): JSX.Element {
                 spaceId={props.spaceId}
                 spaceName={props.spaceName}
                 listedIds={listedIds()}
-                hostId={host()?.profileId ?? null}
               />
             }
           />

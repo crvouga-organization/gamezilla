@@ -14,7 +14,7 @@ import {
   admitCataloguePuzzle,
   insertNewCatalogueRows,
 } from '@product/game-puzzle-shared/puzzle-catalogue';
-import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-selection';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-sql';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
@@ -77,7 +77,7 @@ async function idsOf(
       db: {
         query: (q) => db.query(rowQueryOrThrow(q)),
       },
-      env: mutationEnvFor('free account', CASE_NOW_MS),
+      env: mutationEnvFor('account without a subscription', CASE_NOW_MS),
     },
     parsed.value
   );

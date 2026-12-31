@@ -13,6 +13,7 @@ import type { ContentAttempt } from '@product/game-puzzle-shared/attempt-types';
 import { builtInEditions } from '@product/game-puzzle-shared/bundled-content';
 import type { ContentRevision } from '@product/game-puzzle-shared/content-types';
 import { indexPacks } from '@product/game-puzzle-shared/puzzle-pack-progress';
+import type { PuzzlePacksLibrary } from '@product/game-puzzle-shared/puzzle-packs-library';
 import { storedText } from '@product/moderation-shared/user-written';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
@@ -96,11 +97,11 @@ function completion(source: ContentRevision) {
   };
 }
 
-function packs(play: AttemptLibrary) {
+function packs(play: AttemptLibrary, library: PuzzlePacksLibrary = content) {
   return createRoot((dispose) => {
     const lists = useLibraryLists(
       {
-        content: () => content,
+        content: () => library,
         play: () => play,
         pages: {
           published: { documents: () => [] },
@@ -368,4 +369,47 @@ test('credit changes update only affected packs while moderation still refreshes
     expect(lists.bundled()[1]?.title).toBe('Hidden');
     dispose();
   });
+});
+
+// regression: pack-cards-grow-when-their-puzzles-arrive
+test('a pack card reads the same before and after its puzzles arrive', () => {
+  const arriving = {
+    ...content,
+    revisions: content.revisions.filter((entry) => entry.kind === 'pack'),
+  };
+  const cards = (play: AttemptLibrary, library: PuzzlePacksLibrary) => {
+    renderWithI18n(() => (
+      <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+        <ContentPlayPacksView
+          view={{ ...VIEW, published: [], bundledPacks: packs(play, library) }}
+        />
+      </TaskContext>
+    ));
+    flush();
+    const read = [a, b].map((pack) => {
+      const card = screen.getByTestId(`content-bundled-${pack.document_id}`);
+      return {
+        solved: card.querySelector('[data-testid="content-pack-solved"]')
+          ?.textContent,
+        bar: card.querySelector('[role="progressbar"]') !== null,
+      };
+    });
+    cleanup();
+    return read;
+  };
+  const unplayed = { attempts: [], completions: [], positions: [] };
+  const underway = {
+    attempts: [attempt(b, 'B2', 1)],
+    completions: [completion(row('A1')), completion(row('A3'))],
+    positions: [],
+  };
+  const untouched = { solved: '3 puzzles', bar: false };
+  expect(cards(unplayed, arriving)).toEqual([untouched, untouched]);
+  expect(cards(unplayed, content)).toEqual([untouched, untouched]);
+  const started = [
+    { solved: '2 of 3 solved', bar: true },
+    { solved: '0 of 3 solved', bar: true },
+  ];
+  expect(cards(underway, arriving)).toEqual(started);
+  expect(cards(underway, content)).toEqual(started);
 });

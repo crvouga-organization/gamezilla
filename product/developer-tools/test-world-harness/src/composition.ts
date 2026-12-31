@@ -1,3 +1,4 @@
+import type { PushPort } from '@platform/device-shared/push';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import type {
@@ -24,8 +25,10 @@ import type {
   SubServer,
 } from '@product/app-module-shared/server';
 import type { EnvTime } from '@product/app-module-shared/sync';
+import type { AppHostCapabilities } from '@product/app-root-client/embedded-app-context';
 
 import type { ProductHarness } from './harness';
+import type { HarnessRelease } from './release';
 
 export type MigrateHarnessPostgres = (args: {
   readonly sqlClient: SqlClient;
@@ -84,6 +87,7 @@ export type HarnessEmailLinks = NonNullable<
 >;
 
 export type HarnessComposition = {
+  readonly host?: Partial<AppHostCapabilities>;
   readonly authProvider?: AuthProviderModule;
   readonly emailLinks?: HarnessEmailLinks;
   readonly name: string;
@@ -100,7 +104,9 @@ export type HarnessComposition = {
     env: EnvTime,
     gateway: HarnessRoomGateway
   ) => HarnessRoomNode;
+  readonly pushOn?: (clientId: string) => PushPort;
   readonly seedServer?: (sqlClient: SqlClient) => Promise<void>;
+  readonly release?: HarnessRelease;
   readonly beforeScenario?: (s: ProductHarness) => Promise<void>;
   readonly billingOffer?: SubscriptionOffer;
   readonly properties?: readonly CatalogProperty<ProductHarness>[];

@@ -11,10 +11,10 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Prompt, Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { storedText } from '@product/moderation-shared/user-written';
-import { displayNotification } from '@product/notifications-client/notification-display';
 import { notificationOutcome } from '@product/notifications-client/notification-outcome';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
+import { displayNotification } from '@product/notifications-shared/notification-display';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';

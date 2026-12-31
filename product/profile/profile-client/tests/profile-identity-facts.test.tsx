@@ -17,7 +17,10 @@ import {
 import { ProfileEditScreenView } from '@product/profile-client/profile-edit-screen-view';
 import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
 import { STORY_IDENTITY } from '@product/profile-client/profile-story.example';
-import { SocialProfileTabs } from '@product/profile-client/social-profile-tabs-view';
+import {
+  type ProfileTabKey,
+  SocialProfileTabs,
+} from '@product/profile-client/social-profile-tabs-view';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import { Handles } from '@product/test-ids-shared/handles';
 
@@ -128,7 +131,7 @@ function mountProfile(
             onChangeAvatar={onChangeAvatar}
             onEditProfile={() => undefined}
             onOpenSettings={() => undefined}
-            onRetry={() => undefined}
+            onRetry={() => Promise.resolve()}
           />
         </ModerationProvider>
       </TaskContext>
@@ -148,7 +151,6 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(facts.textContent).toContain('Joined –');
   expect(screen.queryByTestId(Handles.profileFriendsCount)).toBeNull();
   expect(screen.queryByTestId(Handles.profileFriendsStats)).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Share profile' })).toBeNull();
   setLoading(false);
   await waitFor(() =>
     expect(facts.textContent).toContain('Joined November 2023')
@@ -159,7 +161,29 @@ test('the identity reserves both facts while the profile is loading', async () =
   expect(facts.contains(screen.getByTestId(Handles.profileFriendsCount))).toBe(
     true
   );
-  expect(screen.getByRole('button', { name: 'Share profile' })).toBeTruthy();
+});
+
+// regression: profile-share-arrives-beside-edit
+test('Share holds its place beside Edit profile and waits for the profile', async () => {
+  const [loading, setLoading] = createSignal(true);
+  mountProfile(true, undefined, PHONE, { loading });
+  const share = screen.getByRole('button', { name: 'Share profile' });
+  expect(share).toBeDisabled();
+  setLoading(false);
+  await waitFor(() => expect(share).toBeEnabled());
+  expect(screen.getByRole('button', { name: 'Share profile' })).toBe(share);
+});
+
+// regression: profile-facts-on-two-lines
+test('the two facts share one line, though only one of them can be pressed', () => {
+  mountProfile(true, undefined, DESKTOP, {
+    onOpenFriends: mock(() => {}),
+  });
+  const facts = screen.getByTestId(Handles.profileFacts);
+  expect(facts.contains(screen.getByTestId(Handles.profileFriendsStats))).toBe(
+    true
+  );
+  expect(facts).toHaveClass('md:flex-row', 'md:items-center');
 });
 
 // regression: profile-quick-actions-space-navigation
@@ -168,7 +192,7 @@ test('profile quick actions open the avatar editor and omit space browsing', () 
   mountProfile(true, changeAvatar);
   expect(screen.queryByRole('button', { name: 'Browse spaces' })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Quick actions' })).toBeNull();
-  screen.getByRole('button', { name: 'Change avatar' }).click();
+  screen.getByRole('button', { name: 'Customize your dinosaur' }).click();
   expect(changeAvatar).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('link', { name: /^Settings/ })).toHaveAttribute(
     'href',
@@ -183,14 +207,14 @@ test('Edit profile destinations expose the same URLs to the browser and the rout
       <ProfileEditScreenView
         status="loading"
         identity={null}
-        onRetry={() => undefined}
+        onRetry={() => Promise.resolve()}
         onNavigate={navigate}
       />
     </TaskContext>
   ));
   for (const [name, href] of [
     [/^Username/, '/profile/handle'],
-    [/^Avatar/, '/profile/avatar'],
+    [/^Dinosaur studio/, '/profile/avatar'],
     [/^Location & play style/, '/profile/details'],
     [/^Social privacy/, '/profile/social-privacy'],
     [/^Account privacy/, '/profile/privacy'],
@@ -204,16 +228,18 @@ test('Edit profile destinations expose the same URLs to the browser and the rout
 });
 
 test('a failed profile preview keeps retry in the menu after all five destinations', () => {
-  const retry = mock(() => undefined);
+  const retry = mock(() => Promise.resolve());
   renderWithI18n(() => (
-    <TaskContext scope="content" viewport={PHONE} destination={router}>
-      <ProfileEditScreenView
-        status="failed"
-        identity={null}
-        onRetry={retry}
-        onNavigate={() => undefined}
-      />
-    </TaskContext>
+    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
+      <TaskContext scope="content" viewport={PHONE} destination={router}>
+        <ProfileEditScreenView
+          status="failed"
+          identity={null}
+          onRetry={retry}
+          onNavigate={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
   ));
   const privacy = screen.getByRole('link', { name: /^Account privacy/ });
   const action = screen.getByRole('button', { name: 'Try again' });
@@ -257,7 +283,7 @@ test('the joined line is held before the date is known', () => {
           onChangeAvatar={() => undefined}
           onEditProfile={() => undefined}
           onOpenSettings={() => undefined}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </ModerationProvider>
     </TaskContext>
@@ -324,6 +350,36 @@ test('an empty record takes the place its placeholder held', () => {
   );
 });
 
+// regression: the-number-of-the-open-tab-did-nothing
+test('a number says when the tab it opens is open already', () => {
+  const [active, choose] = createSignal<ProfileTabKey>('activity');
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileBioMetaView
+          view={{ ...SOCIAL_VIEW, matchesCount: 4, winsCount: 1 }}
+          tabs={{ active: active(), choose }}
+        />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const number = (name: string): HTMLElement => {
+    const tile = screen.getByText(name).closest('button');
+    if (tile === null) throw new Error(`${name} cannot be pressed`);
+    return tile;
+  };
+  const open = (): readonly string[] =>
+    ['Friends', 'Matches', 'Win rate'].filter(
+      (name) => number(name).getAttribute('aria-current') === 'true'
+    );
+  expect(open()).toEqual([]);
+  for (const name of ['Matches', 'Win rate', 'Friends']) {
+    number(name).click();
+    flush();
+    expect(open()).toEqual([name]);
+  }
+});
+
 test("another person's profile still counts their matches from zero", () => {
   renderWithI18n(() => (
     <TaskContext scope="content" viewport={PHONE} destination={router}>
@@ -343,7 +399,7 @@ test('on a phone the picture stands over the banner, beside the name', () => {
     '[data-component="ProfileIdentity"] [data-component="Avatar"]'
   );
   expect(avatar).not.toBeNull();
-  expect(avatar?.style.width).toBe('96px');
+  expect(avatar?.style.width).toBe('160px');
 });
 
 test('on a desktop the picture is large, overlapping the identity banner', () => {
@@ -351,7 +407,7 @@ test('on a desktop the picture is large, overlapping the identity banner', () =>
   const avatar = container.querySelector<HTMLElement>(
     '[data-component="ProfileIdentity"] [data-component="Avatar"]'
   );
-  expect(avatar?.style.width).toBe('96px');
+  expect(avatar?.style.width).toBe('160px');
 });
 
 // regression: profile-joined-date-outweighs-name
@@ -364,12 +420,14 @@ test('the joined date is a quiet caption, not a stat beside the friends count', 
 });
 
 // regression: profile-change-avatar-button-cut-off
-test('the picture itself is the change-avatar control, with no separate button to clip', () => {
+test('the profile portrait itself opens the studio and stays free of text', () => {
   mountProfile(true);
-  const changes = screen.getAllByRole('button', { name: 'Change avatar' });
+  const changes = screen.getAllByRole('button', {
+    name: 'Customize your dinosaur',
+  });
   expect(changes).toHaveLength(1);
   expect(changes[0]?.querySelector('[data-component="Avatar"]')).not.toBeNull();
-  expect(changes[0]?.textContent).toBe('');
+  expect(changes[0]?.textContent?.trim()).toBe('');
 });
 
 test('the mobile profile action row fills its available width and wraps', () => {
@@ -383,12 +441,15 @@ test('the mobile profile action row fills its available width and wraps', () => 
   ).toBe(true);
 });
 
-test('the identity offers Edit profile and Share, and leaves privacy to the edit menu', () => {
+test('the identity offers Dinosaur studio, Edit profile and Share, and leaves privacy to the edit menu', () => {
   mountProfile(true, undefined, PHONE, {});
   const row = screen
     .getByRole('button', { name: 'Edit profile' })
     .closest('[data-component="StackHorizontal"]');
-  expect(row?.querySelectorAll('button')).toHaveLength(2);
+  expect(row?.querySelectorAll('button')).toHaveLength(3);
+  expect(row).toContainElement(
+    screen.getByRole('button', { name: 'Dinosaur studio' })
+  );
   expect(screen.queryByRole('button', { name: 'Privacy' })).toBeNull();
 });
 
@@ -447,7 +508,7 @@ function nameRowOf(username: string | null): string {
           onChangeAvatar={() => undefined}
           onEditProfile={() => undefined}
           onOpenSettings={() => undefined}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </ModerationProvider>
     </TaskContext>
@@ -455,7 +516,7 @@ function nameRowOf(username: string | null): string {
   const name = container.querySelector(
     `[data-testid="${Handles.profileDisplayUsername}"]`
   );
-  const row = name?.closest('.min-h-ui-control-md')?.className ?? '';
+  const row = name?.closest('.min-h-ui-control-lg')?.className ?? '';
   cleanup();
   return row;
 }
@@ -463,7 +524,7 @@ function nameRowOf(username: string | null): string {
 test('the name row is one height before and after a long name arrives', () => {
   // regression: profile-long-username-shifts-layout
   const unread = nameRowOf(null);
-  expect(unread).toContain('min-h-ui-control-md');
+  expect(unread).toContain('min-h-ui-control-lg');
   expect(nameRowOf('DeterminedSparrow2026')).toBe(unread);
   expect(nameRowOf('Sparrow')).toBe(unread);
 });

@@ -1,15 +1,42 @@
 import { createHash } from 'node:crypto';
 import { present } from '@platform/assert-shared/present';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/scheduled-outbox-round';
-import type { Change, Table, Trace } from './database';
-import { changesBetween, NO_TROUBLE, plain, write } from './database';
-import type { Verdict, Verdicts } from './product-server';
-import { verdictsIn } from './product-server';
-import type { PlaceImage, Snapshot, Stage } from './stage';
-import { elsewhere, onStage, snapshotOf } from './stage';
-import type { Files, Room, RoomImage } from './surroundings';
+import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/history-pruning';
+import {
+  NO_TROUBLE,
+  write,
+} from '@product/command-contents-harness/connection';
+import type {
+  Change,
+  Contents,
+  Table,
+  Trace,
+} from '@product/command-contents-harness/database';
+import {
+  changesBetween,
+  plain,
+} from '@product/command-contents-harness/database';
+import type {
+  Verdict,
+  Verdicts,
+} from '@product/product-server-harness/product-server';
+import { verdictsIn } from '@product/product-server-harness/product-server';
+import { tableOfRooms } from '@product/product-server-harness/rooms';
+import type {
+  PlaceImage,
+  Snapshot,
+  Stage,
+} from '@product/product-server-harness/stage';
+import {
+  elsewhere,
+  nowOn,
+  onStage,
+  snapshotOf,
+} from '@product/product-server-harness/stage';
+import { tableOfFiles } from '@product/product-server-harness/surroundings';
+import type { FollowUps } from './follow-ups';
+import { FOLLOW_UPS, withFollowUps } from './follow-ups';
+import type { Reaction } from './moments';
 import type { Delivery, World } from './world';
 import { requestFor } from './world';
 
@@ -158,62 +185,6 @@ function relabelled(
   }));
 }
 
-export const NEWEST_ONE_IS_THE_STATE: ReadonlySet<string> = new Set([
-  'chess-match/game-changed',
-]);
-
-const NOTED_ANEW_AT_EVERY_START = 'joinedAt';
-
-const lastingPartOf = (state: unknown): string =>
-  JSON.stringify(state, (key, value) =>
-    key === NOTED_ANEW_AT_EVERY_START ? undefined : value
-  );
-
-function partsOf({
-  state,
-  entries,
-}: Room): readonly (readonly [string, unknown])[] {
-  const events = Map.groupBy(
-    entries.filter(({ event }) => !NEWEST_ONE_IS_THE_STATE.has(event.type)),
-    ({ event }) => event.type
-  );
-  return [
-    ...Object.entries(state).map(
-      ([key, value]) => [key, lastingPartOf(value)] as const
-    ),
-    ...[...events].map(
-      ([type, sent]) =>
-        [
-          type,
-          sent.map(({ actor, event, ts }) => [actor, event.payload, ts]),
-        ] as const
-    ),
-  ];
-}
-
-function tableOfRooms(rooms: RoomImage): Table {
-  return new Map(
-    [...rooms]
-      .filter(([, { entries }]) => entries.length > 0)
-      .flatMap(([topic, room]) =>
-        partsOf(room).map(([part, value]) => ({
-          id: `${topic} ${part}`,
-          value,
-        }))
-      )
-      .map((row) => [row.id, row])
-  );
-}
-
-function tableOfFiles(files: Files): Table {
-  return new Map(
-    [...files].map(([id, { bytes, contentType }]) => [
-      id,
-      { id, contentType, text: new TextDecoder().decode(bytes) },
-    ])
-  );
-}
-
 const ROOMS = 'rooms';
 
 function changesOf(before: Snapshot, after: Snapshot): readonly Change[] {
@@ -335,74 +306,52 @@ export type Start = {
 
 type Course = {
   readonly found: Ran;
+  readonly image: PlaceImage;
   readonly orders: readonly (readonly Delivery[])[];
   readonly catchesUp: boolean;
   readonly tookMs: number;
   readonly judgesRooms: boolean;
 };
 
+export function finishesOwnOldWork(
+  reactions: readonly Reaction[],
+  changes: readonly Change[],
+  before: Contents
+): boolean {
+  const events = before.get('outbox_events');
+  const sent = reactions.flatMap(({ delivery }) =>
+    delivery.envelopes.map(({ id }) => id)
+  );
+  return changes.some(({ table, before: old }) => {
+    if (table !== 'outbox_deliveries' || old?.['processed_at'] !== null)
+      return false;
+    const cause = events?.get(String(old['event_id']))?.['causation_id'];
+    return sent.some((id) => String(cause).includes(id));
+  });
+}
+
 const RETENTION_CADENCE_MS = PRUNE_EVERY_MINUTES * 60_000;
 
 function advanceToNextRetentionMinute(stage: Stage): Promise<void> {
-  const nowMs = stage.session.ports.clock.now();
   return stage.session.advanceTime(
-    RETENTION_CADENCE_MS - (nowMs % RETENTION_CADENCE_MS)
+    RETENTION_CADENCE_MS - (nowOn(stage) % RETENTION_CADENCE_MS)
+  );
+}
+
+async function runARound(world: World, stage: Stage): Promise<void> {
+  await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
+    service.background()
   );
 }
 
 async function catchUp(world: World, stage: Stage): Promise<void> {
-  const runsARound = async (): Promise<void> => {
-    await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
-      service.background()
-    );
-  };
   for (const passes of CATCHES_UP_AFTER_MS) {
     await stage.session.advanceTime(passes);
-    await runsARound();
+    await runARound(world, stage);
   }
   await advanceToNextRetentionMinute(stage);
-  await runsARound();
+  await runARound(world, stage);
 }
-
-export function afterCatchingUp(
-  world: World,
-  { before, startMs, known }: Start,
-  image: PlaceImage
-): Promise<readonly Line[]> {
-  const { contents } = world.memory;
-  const { session } = world.stage;
-  return elsewhere(
-    world,
-    { image, startMs: session.ports.clock.now() },
-    async (stage) => {
-      await catchUp(world, stage);
-      const after = snapshotOf(stage.place, contents);
-      return linesOf({ before, after, startMs, known });
-    }
-  );
-}
-
-const CLAIMS_FOLLOW_UPS = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
-
-const claimingNone = (inner: SqlClient): SqlClient => ({
-  connect: () => inner.connect(),
-  disconnect: () => inner.disconnect(),
-  prepare: (query) => inner.prepare(query),
-  run: (query) => inner.run(query),
-  query: (query) =>
-    CLAIMS_FOLLOW_UPS.test(query.strings.join('?'))
-      ? Promise.resolve([])
-      : inner.query(query),
-  transaction: (work, mode) => inner.transaction(work, mode),
-});
-
-const withoutFollowUps = (client: SqlClient): SqlClient => ({
-  ...claimingNone(client),
-  transaction: (work, mode) =>
-    client.transaction((tx) => work(claimingNone(tx)), mode),
-});
-
-const FOLLOW_UPS = ['after each one', 'after the last one'] as const;
 
 function freeDrainRoundHeldByStoppedRound({
   place,
@@ -415,33 +364,59 @@ function freeDrainRoundHeldByStoppedRound({
   );
 }
 
+async function runTheNextRound(
+  world: World,
+  stage: Stage,
+  atMs: number
+): Promise<void> {
+  await stage.session.advanceTime(Math.max(0, atMs - nowOn(stage)));
+  await freeDrainRoundHeldByStoppedRound(stage);
+  await runARound(world, stage);
+}
+
+function linesAfter(
+  world: World,
+  { before, startMs, known }: Start,
+  image: PlaceImage,
+  work: (stage: Stage) => Promise<void>
+): Promise<readonly Line[]> {
+  const { contents } = world.memory;
+  return elsewhere(
+    world,
+    { image, startMs: nowOn(world.stage) },
+    async (stage) => {
+      await work(stage);
+      const after = snapshotOf(stage.place, contents);
+      return linesOf({ before, after, startMs, known });
+    }
+  );
+}
+
+export const afterCatchingUp = (
+  world: World,
+  start: Start,
+  image: PlaceImage
+): Promise<readonly Line[]> =>
+  linesAfter(world, start, image, (stage) => catchUp(world, stage));
+
 function runInTurn(
   world: World,
   { image, before, startMs, known }: Start,
   {
     deliveries,
     catchesUp,
-    followsUp,
+    followUps,
+    roundAtMs,
     gapMs,
   }: {
     readonly deliveries: readonly Delivery[];
     readonly catchesUp: boolean;
-    readonly followsUp: (typeof FOLLOW_UPS)[number];
+    readonly followUps: FollowUps;
+    readonly roundAtMs: number;
     readonly gapMs: number;
   }
 ): Promise<Ran> {
-  const isLast = followsUp === 'after the last one';
-  const { point, parts } = world;
-  const setting = isLast
-    ? {
-        point,
-        parts: {
-          ...parts,
-          connection: (client: SqlClient) =>
-            withoutFollowUps(parts.connection(client)),
-        },
-      }
-    : world;
+  const setting = withFollowUps(world, followUps);
   return elsewhere(world, { image, startMs }, async (stage) => {
     const verdicts: Verdicts[] = [];
     for (const delivery of deliveries) {
@@ -453,12 +428,7 @@ function runInTurn(
       verdicts.push(verdictsIn(present(value, 'an answer')));
       await stage.session.advanceTime(gapMs);
     }
-    if (isLast) {
-      await freeDrainRoundHeldByStoppedRound(stage);
-      await onStage(world, { stage, trouble: NO_TROUBLE }, (service) =>
-        service.background()
-      );
-    }
+    if (followUps.needsARound) await runTheNextRound(world, stage, roundAtMs);
     if (catchesUp) await catchUp(world, stage);
     const after = snapshotOf(stage.place, before.contents);
     return {
@@ -484,31 +454,45 @@ function differentAnswers(
   });
 }
 
-const isExpired = ({ columns }: Line): boolean =>
-  columns.includes('error_code=OPERATION_EXPIRED');
+export const ranOutOfTime = ({ lines }: Ran): boolean =>
+  lines.some(({ columns }) => columns.includes('error_code=OPERATION_EXPIRED'));
 
 export async function unlikeEveryOrder(
   world: World,
   start: Start,
-  { found, orders, catchesUp, tookMs, judgesRooms }: Course
+  { found, image, orders, catchesUp, tookMs, judgesRooms }: Course
 ): Promise<readonly Trace[]> {
-  if (found.lines.some(isExpired)) return [];
   const tolerated =
     tookMs + (catchesUp ? TOLERATED_AFTER_A_DELAY_MS : TOLERATED_MS);
-  const judged = ({ lines }: Ran): readonly Line[] =>
+  const judged = (lines: readonly Line[]): readonly Line[] =>
     judgesRooms ? lines : lines.filter(({ table }) => table !== ROOMS);
+  const mostSaves = Math.max(...orders.map(({ length }) => length));
+  const roundAtMs = start.startMs + tookMs + mostSaves * BETWEEN_SAVES_MS;
+  const seenAfter = async (followUps: FollowUps): Promise<readonly Line[]> =>
+    followUps.needsARound && !catchesUp
+      ? linesAfter(world, start, image, (stage) =>
+          runTheNextRound(world, stage, roundAtMs)
+        )
+      : found.lines;
   let closest: readonly Trace[] | null = null;
-  const courses = FOLLOW_UPS.flatMap((followsUp) =>
-    orders
-      .filter(({ length }) => length > 1 || followsUp === 'after each one')
-      .map((deliveries) => ({ deliveries, catchesUp, followsUp }))
-  );
-  for (const course of courses) {
-    for (const gapMs of [BETWEEN_SAVES_MS, 0]) {
-      const expected = await runInTurn(world, start, { ...course, gapMs });
+  for (const followUps of Object.values(FOLLOW_UPS)) {
+    const courses = orders
+      .filter(({ length }) => followUps.isTried(length))
+      .flatMap((deliveries) =>
+        [BETWEEN_SAVES_MS, 0].map((gapMs) => ({ deliveries, gapMs }))
+      );
+    if (courses.length === 0) continue;
+    const seen = await seenAfter(followUps);
+    for (const course of courses) {
+      const expected = await runInTurn(world, start, {
+        ...course,
+        catchesUp,
+        followUps,
+        roundAtMs,
+      });
       const differences = [
         ...differentAnswers(found.answers, expected.answers),
-        ...differencesBetween(judged(found), judged(expected), tolerated),
+        ...differencesBetween(judged(seen), judged(expected.lines), tolerated),
       ];
       if (differences.length === 0) return [];
       if (closest === null || differences.length < closest.length)

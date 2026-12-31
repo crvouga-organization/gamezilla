@@ -3,19 +3,16 @@ import { asKeyword } from '@platform/keyword-shared/keyword';
 import { createKvState } from '@platform/kv-client/solid';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import type { Decision } from '@platform/policy-shared/decision';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import {
+  type HostingInvite,
+  HostingInviteSlot,
+} from '@product/app-module-client/hosting-invite-slot';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-  useContext,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 
 type Dismissed = { readonly accountId: string };
 
@@ -41,37 +38,17 @@ const DISMISSED_CODEC = jsonKvCodec<Dismissed>(
 const DenialModal = deferredComponent(
   () => import('@product/permissions-client/denial-modal'),
   'DenialModal',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
-const HostingCollapse = deferredComponent(
-  () => import('./hosting-collapse'),
-  'HostingCollapse',
+const HostedSpacesProbe = deferredComponent(
+  () => import('./hosted-spaces-probe'),
+  'HostedSpacesProbe',
   { fallback: () => null }
 );
 
 export function prefetchHostingInviteModal(): Promise<unknown> {
   return DenialModal.preload();
-}
-
-type HostingInviteApi = {
-  readonly decision: Accessor<Decision | null>;
-  readonly offer: (decision: Decision) => void;
-  readonly note: (decision: Decision) => void;
-  readonly clear: () => void;
-};
-
-const HostingInviteContext = createContext<HostingInviteApi | null>(null);
-
-export function useHostingInvite(): HostingInviteApi {
-  const ctx = useContext(HostingInviteContext);
-  if (ctx !== null) return ctx;
-  return {
-    decision: () => null,
-    offer: () => undefined,
-    note: () => undefined,
-    clear: () => undefined,
-  };
 }
 
 function useDismissedHostingInvite() {
@@ -97,7 +74,7 @@ function useDismissedHostingInvite() {
   };
 }
 
-/** Hosting count, the Plus invitation, and ending a second space another device made. */
+/** Show a configured hosting limit only when a start was refused. */
 export function HostingAccount(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -132,12 +109,12 @@ export function HostingAccount(props: {
   };
   const modalVisible = (): boolean =>
     showing() && (offered() || persistence.readyToShowPassive());
-  const api: HostingInviteApi = { decision, offer, note, clear };
+  const invite: HostingInvite = { decision, offer, note, clear };
 
   return (
-    <HostingInviteContext value={api}>
+    <HostingInviteSlot value={invite}>
       <Show when={dbReady()}>
-        <HostingCollapse note={note} />
+        <HostedSpacesProbe />
       </Show>
       <Show when={decision()}>
         {(shown) => (
@@ -150,6 +127,6 @@ export function HostingAccount(props: {
         )}
       </Show>
       {props.children}
-    </HostingInviteContext>
+    </HostingInviteSlot>
   );
 }

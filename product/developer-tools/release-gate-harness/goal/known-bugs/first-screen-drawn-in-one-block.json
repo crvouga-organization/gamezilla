@@ -1,0 +1,4 @@
+{
+  "summary": "The first screen drew its topics, the picture of the empty list and its main button in one step, and the app behind it drew all of its outer parts in another. On a slow phone each step held the page for more than a tenth of a second while people were already tapping.",
+  "regressionTest": "product/app-shell/app-shell-client/tests/first-screen-steps.test.tsx"
+}

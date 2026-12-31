@@ -308,3 +308,30 @@ test('a captured measurement cannot revive a shut down telemetry root', async ()
   captured('reconnect')(true);
   expect(points).toHaveLength(0);
 });
+
+test('a foreground change still counts when the page leaves the foreground before it finishes', async () => {
+  const points = measurements();
+  let now = 0;
+  let visible = true;
+  const uninstall = installSyncPerformance(() => now, {
+    cohort: () => (visible ? 'foreground' : 'background'),
+  });
+  try {
+    let release: () => void = () => undefined;
+    const blocked = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const operation = observeSync('local-write', () => blocked);
+    visible = false;
+    now = 10;
+    release();
+    await operation;
+    expect(
+      points
+        .filter((point) => point.name === 'sync.work.target')
+        .map((point) => point.attributes['app.outcome'])
+    ).toEqual(['good', 'good']);
+  } finally {
+    uninstall();
+  }
+});

@@ -7,7 +7,7 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   type ComputedResult,
@@ -26,6 +26,7 @@ import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-stat
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
 import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -45,6 +46,7 @@ const TABLES = [
   ...MULTIPLAYER_TABLES,
   ...PROFILE_TABLES,
   ...SPACES_TABLES,
+  finishedSessions,
   matchmakingActivePartitions,
   matchmakingMatched,
   matchmakingOwners,
@@ -163,7 +165,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowsOf(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return retypeSql<Record<string, unknown>>(statement);
+  return Sql.retype<Record<string, unknown>>(statement);
 }
 
 function asPerson(db: SqlClient, person: string): QueryCtx {

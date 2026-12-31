@@ -38,17 +38,17 @@ Feature: Game sessions follow the space's access
       When Carol claims the second side
       Then Carol is told she is not in the space
 
-  Rule: Paid access changes no game session choice
+  Rule: Subscription entitlement changes no game session choice
 
-    Scenario: Free access keeps a game session against a bot available
+    Scenario: No subscription entitlement keeps a game session against a bot available
       Given Alice is signed in
       And Alice is hosting a space
-      And Alice's paid access has ended
+      And Alice's subscription entitlement has ended
       When Alice creates a game session against a bot
       Then the second side is a bot
 
-    Scenario: Paid access does not let a watcher set up another person's game session
+    Scenario: Subscription entitlement does not let a watcher set up another person's game session
       Given Alice and Bob have a game session under way
-      And Carol is a Plus member in Alice's space
+      And Carol is a subscriber in Alice's space
       When Carol closes the second side
       Then Carol is told only the creator sets up the game session

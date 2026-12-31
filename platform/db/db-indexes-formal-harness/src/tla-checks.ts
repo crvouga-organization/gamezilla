@@ -1,9 +1,14 @@
 // @io-wall-ok filesystem
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { field, items, text, texts } from './formal-json';
+import {
+  field,
+  items,
+  text,
+  texts,
+} from '@platform/formal-tools-server/formal-json';
+import type { ModelCheck } from '@platform/formal-tools-server/tlc';
 import { TLA_DIR } from './paths';
-import type { TlcRun } from './tlc';
 
 export type TlaCheck = {
   readonly id: string;
@@ -44,7 +49,7 @@ export const TLA_CHECKS: readonly TlaCheck[] = items(
   'checks'
 ).map(checkOf);
 
-export function checkHolds(check: TlaCheck, run: TlcRun): boolean {
+export function checkHolds(check: TlaCheck, run: ModelCheck): boolean {
   if (check.expectation === 'pass') {
     return (
       run.status === 0 &&

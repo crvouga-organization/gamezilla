@@ -1,4 +1,8 @@
 import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import {
   clampHighlightedIndex,
   filterComboboxOptions,
 } from '@platform/ui-shared/combobox-filter';
@@ -15,12 +19,7 @@ import type {
   ComboboxProps,
   ComboboxValue,
 } from '@platform/ui-shared/combobox-types';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 import { selectedPickerValues } from './picker-parts';
 import { useUiCue } from './theme-context/index';
@@ -84,12 +83,11 @@ function createHighlight(
   query: Accessor<string>,
   count: Accessor<number>
 ) {
-  const [highlightedIndex, setIndex] = createSignal(() => {
-    open();
-    query();
-    return 0;
-  });
-  createEffect(count, (n) => {
+  const [highlightedIndex, setIndex] = createSteadySignal(
+    () => [open(), query()],
+    () => 0
+  );
+  createSteadyEffect(count, (n) => {
     setIndex((prev) => clampHighlightedIndex(prev, n));
   });
   const setHighlightedIndex = (updater: (prev: number) => number): void => {

@@ -5,6 +5,7 @@ import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
   createTurnGames,
   type GameRules,
@@ -100,7 +101,7 @@ async function openOfferFixture() {
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', CASE_NOW_MS),
+    ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
     turnGames: GAMES,
   };
   const iso = env.now().toISOString();
@@ -174,6 +175,16 @@ type SavedGame = Pick<
   | 'black_rating_diff'
 >;
 
+async function refusalOf(saving: Promise<void>): Promise<string | null> {
+  try {
+    await saving;
+    return null;
+  } catch (error) {
+    if (error instanceof MutationError) return error.code;
+    throw error;
+  }
+}
+
 async function savedOffer(
   since: Partial<MatchRoomGame>,
   meanwhile: (db: SqlClient) => Promise<unknown> = async () => undefined
@@ -191,15 +202,19 @@ async function savedOffer(
       args
     );
     await meanwhile(db);
-    await offerMultiplayerDrawMutation.run(
-      { tx: db, env: liveEnv, prepared },
-      args
+    const refusal = await refusalOf(
+      offerMultiplayerDrawMutation.run({ tx: db, env: liveEnv, prepared }, args)
     );
     const [row] = await db.query(
       sql<SavedGame>`SELECT draw_offer_by, outcome, rematch_offer_by, revision, white_rating_diff, black_rating_diff
         FROM chess_multiplayer_games WHERE id = ${'game-1'}`
     );
-    return { row, published: await publishedGames(db), actorId: env.actorId };
+    return {
+      row,
+      published: await publishedGames(db),
+      actorId: env.actorId,
+      refusal,
+    };
   } finally {
     await db.disconnect();
   }
@@ -243,12 +258,13 @@ test.each([
   }
 );
 
-test('a prepared offer that is saved after the game has ended leaves the result and the rematch offer standing', async () => {
-  const { row, published } = await savedOffer({}, (db) =>
+test('a prepared offer that is saved after the game has ended is refused and leaves the result and the rematch offer standing', async () => {
+  const { row, published, refusal } = await savedOffer({}, (db) =>
     db.run(sql`UPDATE chess_multiplayer_games
       SET outcome = ${'black'}, reason = ${'resignation'}, rematch_offer_by = ${'bob'}
       WHERE id = ${'game-1'}`)
   );
+  expect(refusal).toBe('CHESS_GAME_OVER');
   expect(row).toMatchObject({ outcome: 'black', rematch_offer_by: 'bob' });
   expect(published).toEqual([]);
 });

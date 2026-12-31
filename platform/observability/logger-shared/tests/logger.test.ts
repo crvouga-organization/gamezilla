@@ -43,6 +43,33 @@ test('keeps startup logs when no span is active', () => {
   expect(sink[0]).toContain('ready');
 });
 
+// regression: logged-errors-are-empty
+test('a logged error says what went wrong, where and why', () => {
+  const sink: string[] = [];
+  const logger = createLogger({
+    name: 'database',
+    level: 'info',
+    now: () => 0,
+    sink: createSink(sink),
+  });
+  const error = Object.assign(
+    new TypeError('no answer', { cause: new Error('socket closed') }),
+    { code: 'E_LOST' }
+  );
+  logger.warn('lost the connection', { error });
+  const entry: unknown = JSON.parse(sink[0] ?? '{}');
+  expect(entry).toMatchObject({
+    msg: 'lost the connection',
+    error: {
+      name: 'TypeError',
+      message: 'no answer',
+      code: 'E_LOST',
+      cause: 'Error: socket closed',
+      stack: expect.stringContaining('logger.test'),
+    },
+  });
+});
+
 function createSink(entries: string[]) {
   return {
     debug: (payload: string) => entries.push(payload),

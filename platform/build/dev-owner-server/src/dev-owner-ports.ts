@@ -25,20 +25,32 @@ function enabledOwnerRoot(): string | undefined {
   return root && process.env['DEV_OWNER_PORTS'] === '1' ? root : undefined;
 }
 
+function isUsablePort(port: unknown): port is number {
+  return (
+    typeof port === 'number' &&
+    Number.isInteger(port) &&
+    port >= 1 &&
+    port <= 65535
+  );
+}
+
 function createOwnerPortCursor() {
-  let index = 0;
+  const indexes = new Map<string, number>();
+  const indexFor = (root: string): number => indexes.get(root) ?? 0;
   return {
     next(): number {
       const root = enabledOwnerRoot();
       if (root === undefined) return 0;
-      return readPortList(root)[index] ?? 0;
+      const port = readPortList(root)[indexFor(root)];
+      return isUsablePort(port) ? port : 0;
     },
     record(port: number): void {
       const root = enabledOwnerRoot();
       if (root === undefined) return;
+      const index = indexFor(root);
       const ports = readPortList(root);
       ports[index] = port;
-      index += 1;
+      indexes.set(root, index + 1);
       writeOwnerRecord(root, 'ports.json', ports);
       writeOwnerRecord(root, `listen-${port}.json`, {
         port,

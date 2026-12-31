@@ -1,3 +1,7 @@
+import {
+  EARLIER_SEARCH_TABLES,
+  forgetEarlierSearches,
+} from '@platform/matchmaking-sql-shared/earlier-searches';
 import { defineOutboxConsumer } from '@platform/outbox-shared/define-consumer';
 import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
@@ -22,8 +26,8 @@ import {
 } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
-import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
-import { gameSessionSeatsGuard } from './game-session-seats-guard';
+import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
+import { keepFinishedSessionsConsumer } from './kept-sessions-consumer';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
 import { createMultiplayerAvailabilityConsumer } from './multiplayer-availability-consumer';
 import {
@@ -103,7 +107,15 @@ function formOpponentMatchConsumer(rules: TurnGames, rooms: RoomServicePort) {
   return defineOutboxConsumer({
     id: 'chess.form-opponent-match',
     on: OpponentRequested,
-    handler: (ctx) => formWaitingMatches(ctx, rules, rooms),
+    erases: EARLIER_SEARCH_TABLES,
+    async handler(ctx, { ownerId }) {
+      const nowMs = ctx.clock.now();
+      const forming = formWaitingMatches(ctx, rules, rooms);
+      const forgetting = forgetEarlierSearches(ctx.tx, { ownerId, nowMs });
+      await Promise.allSettled([forming, forgetting]);
+      await forgetting;
+      return forming;
+    },
   });
 }
 
@@ -168,13 +180,13 @@ export function createGameSessionServer(
       ...(await gameSessionRoomGrants(ctx)),
       ...(await multiplayerRoomGrants(ctx)),
     ],
-    authorizeMutation: async (ctx) => {
-      await opponentSearchGuard(rooms)(ctx);
-      await gameSessionSeatsGuard(rooms)(ctx);
-    },
+    authorizeMutation: opponentSearchGuard(rooms),
     register: registerMultiplayerNoticeActions,
     registerOutbox(registry) {
       registerMatchRoomConsumers(registry, rooms);
+      registry.register(
+        keepFinishedSessionsConsumer(() => Promise.resolve(rules), rooms)
+      );
       registry.register(createMultiplayerNoticesConsumer(rules));
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));

@@ -1,6 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import {
+  ListIcon,
   Maximize2Icon,
   Minimize2Icon,
   RefreshCwIcon,
@@ -8,14 +10,7 @@ import {
 import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  createContext,
-  createEffect,
-  createSignal,
-  For,
-  Show,
-  useContext,
-} from 'solid-js';
+import { createContext, createSignal, For, Show, useContext } from 'solid-js';
 import type { SpaceGameAction } from '../space-types';
 import { spaceDataSet } from '../space-types';
 import styles from './space-in-game-template.module.css';
@@ -119,9 +114,25 @@ export function SpaceActionBar(props: SpaceActionBarProps): JSX.Element {
 
 export function createBoardView() {
   const [flipped, setFlipped] = createSignal(false);
+  const [moves, setMoves] = createSignal<{ readonly open: () => void } | null>(
+    null
+  );
+  const reviews = createStageClaims();
   return {
     flipped,
     flip: () => setFlipped((value) => !value),
+    moves,
+    reviewing: reviews.active,
+    review: {
+      offer(open: () => void) {
+        const offered = { open };
+        setMoves(offered);
+        return () => {
+          setMoves((current) => (current === offered ? null : current));
+        };
+      },
+      begin: reviews.register,
+    },
   };
 }
 
@@ -136,6 +147,7 @@ export function useBoardView() {
 export function BoardViewActions(props: {
   readonly canFlip?: boolean | undefined;
   readonly focus?: boolean | undefined;
+  readonly moves?: boolean | undefined;
   readonly size?: 'sm' | undefined;
 }): JSX.Element {
   const view = useBoardView();
@@ -169,6 +181,19 @@ export function BoardViewActions(props: {
               dataSet={{ testid: 'space-focus-board', action: 'focus-board' }}
             />
           </Show>
+          <Show when={props.moves && current.moves()}>
+            {(moves) => (
+              <Button
+                title={t`Moves`}
+                icon={ListIcon}
+                size={props.size}
+                intent="neutral"
+                variant={props.size === 'sm' ? 'ghost' : 'outline'}
+                onClick={() => moves().open()}
+                dataSet={{ testid: 'space-board-moves', action: 'board-moves' }}
+              />
+            )}
+          </Show>
         </>
       )}
     </Show>
@@ -195,7 +220,7 @@ export function createStageClaims() {
 export function useLiveBoardControls(active: () => boolean) {
   const boards = useContext(LiveBoards);
   if (boards)
-    createEffect(active, (enabled) =>
+    createSteadyEffect(active, (enabled) =>
       enabled ? boards.register() : undefined
     );
 }

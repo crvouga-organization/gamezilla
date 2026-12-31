@@ -1,26 +1,48 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
-  applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   formatPuzzleRating,
   isProvisionalPuzzleRating,
-  PUZZLE_PROVISIONAL_RD,
-  PUZZLE_RATING_DEFAULT,
-  PUZZLE_RATING_DEFAULT_RD,
-  PUZZLE_RATING_MAX,
-  PUZZLE_RATING_MIN,
-  PUZZLE_RATING_RD_MAX,
-  PUZZLE_RATING_RD_MIN,
+  PUZZLE_RATING_LIMITS,
   PUZZLE_SCORE_PERMILLE,
   puzzleOpponentRd,
   puzzleScorePermille,
   readPuzzleRatingState,
 } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 import { puzzleRatingEventId } from '@product/game-puzzle-shared/rating-event';
 import fc from 'fast-check';
 
 const PUZZLE = { rating: 1500, ratingDeviation: 80 };
+
+test('malformed stored fields never turn into a low rating or deviation', () => {
+  for (const value of [true, [12], {}, Symbol('missing')]) {
+    expect(
+      readPuzzleRatingState({
+        rating: value,
+        ratingDeviation: value,
+        volatilityMicros: value,
+      })
+    ).toEqual(DEFAULT_PUZZLE_RATING_STATE);
+    expect(puzzleOpponentRd(value)).toBe(80);
+  }
+  expect(readPuzzleRatingState({ rating: '1721' }).rating).toBe(1721);
+  expect(puzzleOpponentRd('107')).toBe(107);
+});
+
+test('only loss, half and win scores can update a puzzle rating', () => {
+  for (const scorePermille of [-1, 1, 499, 501, 1001, Number.NaN]) {
+    expect(() =>
+      applyPuzzleAttemptRating({
+        player: DEFAULT_PUZZLE_RATING_STATE,
+        puzzleRating: PUZZLE.rating,
+        puzzleRatingDeviation: PUZZLE.ratingDeviation,
+        scorePermille,
+      })
+    ).toThrow('invalid puzzle score');
+  }
+});
 
 function playUntilEstablished(): {
   state: typeof DEFAULT_PUZZLE_RATING_STATE;
@@ -46,26 +68,38 @@ function playUntilEstablished(): {
 
 describe('§8 puzzle rating state', () => {
   test('a new player starts at 1500 with the maximum deviation, provisional', () => {
-    expect(DEFAULT_PUZZLE_RATING_STATE.rating).toBe(PUZZLE_RATING_DEFAULT);
-    expect(DEFAULT_PUZZLE_RATING_STATE.ratingDeviation).toBe(
-      PUZZLE_RATING_DEFAULT_RD
+    expect(DEFAULT_PUZZLE_RATING_STATE.rating).toBe(
+      DEFAULT_PUZZLE_RATING_STATE.rating
     );
-    expect(isProvisionalPuzzleRating(PUZZLE_RATING_DEFAULT_RD)).toBe(true);
+    expect(DEFAULT_PUZZLE_RATING_STATE.ratingDeviation).toBe(
+      DEFAULT_PUZZLE_RATING_STATE.ratingDeviation
+    );
+    expect(
+      isProvisionalPuzzleRating(DEFAULT_PUZZLE_RATING_STATE.ratingDeviation)
+    ).toBe(true);
     expect(
       formatPuzzleRating({
         rating: 1500,
-        provisional: isProvisionalPuzzleRating(PUZZLE_RATING_DEFAULT_RD),
+        provisional: isProvisionalPuzzleRating(
+          DEFAULT_PUZZLE_RATING_STATE.ratingDeviation
+        ),
       })
     ).toBe('1500?');
   });
 
   test('the "?" marker clears once RD drops below the threshold', () => {
-    expect(isProvisionalPuzzleRating(PUZZLE_PROVISIONAL_RD)).toBe(true);
-    expect(isProvisionalPuzzleRating(PUZZLE_PROVISIONAL_RD - 1)).toBe(false);
+    expect(
+      isProvisionalPuzzleRating(PUZZLE_RATING_LIMITS.provisionalDeviation)
+    ).toBe(true);
+    expect(
+      isProvisionalPuzzleRating(PUZZLE_RATING_LIMITS.provisionalDeviation - 1)
+    ).toBe(false);
     expect(
       formatPuzzleRating({
         rating: 1612,
-        provisional: isProvisionalPuzzleRating(PUZZLE_PROVISIONAL_RD - 1),
+        provisional: isProvisionalPuzzleRating(
+          PUZZLE_RATING_LIMITS.provisionalDeviation - 1
+        ),
       })
     ).toBe('1612');
   });
@@ -77,8 +111,10 @@ describe('§8 puzzle rating state', () => {
       puzzleRatingDeviation: PUZZLE.ratingDeviation,
       scorePermille: PUZZLE_SCORE_PERMILLE.win,
     });
-    expect(solved.rating).toBeGreaterThan(PUZZLE_RATING_DEFAULT);
-    expect(solved.ratingDeviation).toBeLessThan(PUZZLE_RATING_DEFAULT_RD);
+    expect(solved.rating).toBeGreaterThan(DEFAULT_PUZZLE_RATING_STATE.rating);
+    expect(solved.ratingDeviation).toBeLessThan(
+      DEFAULT_PUZZLE_RATING_STATE.ratingDeviation
+    );
 
     const failed = applyPuzzleAttemptRating({
       player: DEFAULT_PUZZLE_RATING_STATE,
@@ -86,8 +122,10 @@ describe('§8 puzzle rating state', () => {
       puzzleRatingDeviation: PUZZLE.ratingDeviation,
       scorePermille: PUZZLE_SCORE_PERMILLE.loss,
     });
-    expect(failed.rating).toBeLessThan(PUZZLE_RATING_DEFAULT);
-    expect(failed.ratingDeviation).toBeLessThan(PUZZLE_RATING_DEFAULT_RD);
+    expect(failed.rating).toBeLessThan(DEFAULT_PUZZLE_RATING_STATE.rating);
+    expect(failed.ratingDeviation).toBeLessThan(
+      DEFAULT_PUZZLE_RATING_STATE.ratingDeviation
+    );
   });
 });
 
@@ -136,6 +174,14 @@ describe('§8 puzzle rating state after attempts', () => {
   });
 });
 
+const arbRating = fc.integer({
+  min: PUZZLE_RATING_LIMITS.min,
+  max: PUZZLE_RATING_LIMITS.max,
+});
+const arbDeviation = fc.integer({
+  min: PUZZLE_RATING_LIMITS.minDeviation,
+  max: PUZZLE_RATING_LIMITS.maxDeviation,
+});
 const arbScore = fc.constantFrom(
   PUZZLE_SCORE_PERMILLE.loss,
   PUZZLE_SCORE_PERMILLE.half,
@@ -158,13 +204,13 @@ describe('§8 puzzle rating properties', () => {
           expect(Number.isInteger(state.rating)).toBe(true);
           expect(Number.isInteger(state.ratingDeviation)).toBe(true);
           expect(Number.isInteger(state.volatilityMicros)).toBe(true);
-          expect(state.rating).toBeGreaterThanOrEqual(PUZZLE_RATING_MIN);
-          expect(state.rating).toBeLessThanOrEqual(PUZZLE_RATING_MAX);
+          expect(state.rating).toBeGreaterThanOrEqual(PUZZLE_RATING_LIMITS.min);
+          expect(state.rating).toBeLessThanOrEqual(PUZZLE_RATING_LIMITS.max);
           expect(state.ratingDeviation).toBeGreaterThanOrEqual(
-            PUZZLE_RATING_RD_MIN
+            PUZZLE_RATING_LIMITS.minDeviation
           );
           expect(state.ratingDeviation).toBeLessThanOrEqual(
-            PUZZLE_RATING_RD_MAX
+            PUZZLE_RATING_LIMITS.maxDeviation
           );
         }
       })
@@ -177,9 +223,9 @@ describe('§8 puzzle rating without a clean solve', () => {
     assertProperty(
       'puzzle rating never rises without a clean solve',
       fc.property(
-        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
-        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
-        fc.integer({ min: PUZZLE_RATING_RD_MIN, max: PUZZLE_RATING_RD_MAX }),
+        arbRating,
+        arbRating,
+        arbDeviation,
         fc.constantFrom(PUZZLE_SCORE_PERMILLE.loss, PUZZLE_SCORE_PERMILLE.half),
         (rating, puzzleRating, ratingDeviation, scorePermille) => {
           const next = applyPuzzleAttemptRating({
@@ -200,9 +246,9 @@ describe('§8 puzzle rating properties of outcomes', () => {
     assertProperty(
       'puzzle rating score order',
       fc.property(
-        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
-        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
-        fc.integer({ min: PUZZLE_RATING_RD_MIN, max: PUZZLE_RATING_RD_MAX }),
+        arbRating,
+        arbRating,
+        arbDeviation,
         (playerRating, puzzleRating, playerRd) => {
           const player = {
             rating: playerRating,
@@ -231,8 +277,8 @@ describe('§8 puzzle rating properties of outcomes', () => {
     assertProperty(
       'puzzle rating determinism',
       fc.property(
-        fc.integer({ min: PUZZLE_RATING_MIN, max: PUZZLE_RATING_MAX }),
-        fc.integer({ min: PUZZLE_RATING_RD_MIN, max: PUZZLE_RATING_RD_MAX }),
+        arbRating,
+        arbDeviation,
         arbScore,
         (puzzleRating, playerRd, scorePermille) => {
           const player = {

@@ -16,6 +16,7 @@ import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
+  PUZZLE_POOL_BAND_ROW_LIMIT,
   puzzleFeedNearestQuery,
   puzzleFeedPoolQuery,
 } from '@product/game-puzzle-shared/pool-query';
@@ -25,8 +26,7 @@ import {
   insertNewCatalogueRows,
   upsertCatalogueRows,
 } from '@product/game-puzzle-shared/puzzle-catalogue';
-import { PUZZLE_POOL_BAND_ROW_LIMIT } from '@product/game-puzzle-shared/puzzle-feed-config';
-import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-selection';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-sql';
 import {
   isPuzzleNamespace,
   puzzleNamespaceOf,
@@ -236,6 +236,19 @@ async function refuses(
   return parsed?.issues !== undefined;
 }
 
+const POOL_COLUMNS = [
+  'deleted_at',
+  'fen',
+  'id',
+  'moves',
+  'nb_plays',
+  'opening_tags',
+  'popularity',
+  'rating',
+  'rating_deviation',
+  'themes',
+];
+
 describe.each([
   ['SQLite', openSqlite],
   ['Postgres', openPostgres],
@@ -258,6 +271,28 @@ describe.each([
       'pile/8',
     ]);
     expect(await refuses(puzzleFeedPoolQuery, { namespace: 'p%/' })).toBe(true);
+  });
+
+  test(`${dialect} sends a pool of puzzles without columns no device reads`, async () => {
+    const db = await open();
+    await writeCatalogue(db);
+    const context = { db: { query: rowsOf(db) }, env: env() };
+    const answers = [
+      await puzzleFeedPoolQuery.run(context, {
+        ratingMin: 1200,
+        ratingMax: 1599,
+        namespace: '',
+      }),
+      await puzzleFeedNearestQuery.run(context, {
+        rating: 1500,
+        namespace: '',
+      }),
+    ];
+    for (const { chess_puzzles: rows = [] } of answers) {
+      expect(rows).toHaveLength(2);
+      for (const row of rows)
+        expect(Object.keys(row).sort()).toEqual(POOL_COLUMNS);
+    }
   });
 });
 

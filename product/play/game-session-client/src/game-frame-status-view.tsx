@@ -69,7 +69,7 @@ export function FrameStatusView(props: {
           routine={status().plainTurn}
           context={props.context ?? 'overview'}
           testId="game-session-status"
-          wording={said()}
+          wording={`${lineup()} ${said()}`}
           title={statusTitle(lineup(), said())}
         />
       )}

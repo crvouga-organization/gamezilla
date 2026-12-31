@@ -7,7 +7,7 @@ import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscript
 import Stripe from 'stripe';
 
 const product = {
-  id: 'prod_plus',
+  id: 'prod_offer',
   created: 100,
   metadata: { catalog_product_id: 'subscription' },
   name: CONTRACT_OFFER.product.name,
@@ -41,7 +41,7 @@ const price = {
 };
 const products = [{ product: product.id, prices: [price.id] }];
 const portal = {
-  id: 'portal_plus',
+  id: 'portal_offer',
   metadata: { catalog_portal_configuration_id: 'default' },
   default_return_url: 'https://api.test/more/billing',
   features: {
@@ -67,7 +67,7 @@ const portal = {
   },
 };
 const webhook = {
-  id: 'we_plus',
+  id: 'we_offer',
   description: offer.callbackDescription,
   status: 'enabled',
   url: ctx.callbackUrl,
@@ -75,16 +75,19 @@ const webhook = {
 };
 
 type State = {
+  readonly headline?: string;
   readonly detail?: unknown;
   readonly products?: readonly unknown[];
   readonly webhook?: unknown;
   readonly fresh?: boolean;
   readonly extraPrices?: readonly unknown[];
 };
-function provider(state: State = {}) {
-  const writes: { path: string; data: URLSearchParams }[] = [];
-  const live = {
+function livePortal(state: State) {
+  return {
     ...portal,
+    business_profile: {
+      headline: state.headline ?? offer.portal.businessProfileHeadline,
+    },
     features: {
       ...portal.features,
       subscription_update: {
@@ -93,10 +96,14 @@ function provider(state: State = {}) {
       },
     },
   };
+}
+
+function provider(state: State = {}) {
+  const writes: { path: string; data: URLSearchParams }[] = [];
   const lists = new Map<string, readonly unknown[]>([
     ['/v1/products', [product]],
     ['/v1/prices', [price, ...(state.extraPrices ?? [])]],
-    ['/v1/billing_portal/configurations', [live]],
+    ['/v1/billing_portal/configurations', [livePortal(state)]],
     ['/v1/webhook_endpoints', [state.webhook ?? webhook]],
   ]);
   const transport = async (input: string, init: RequestInit) => {
@@ -184,6 +191,19 @@ test('replaying a matching catalog does not update prices, portal or webhook', a
   expect(client.writes).toEqual([]);
 });
 
+test('a renamed portal headline updates in place without replacing any price', async () => {
+  const client = provider({ headline: 'Previous name' });
+  const result = await client.reconcile();
+  expect(result.prices).toEqual([{ key: 'monthly', priceId: price.id }]);
+  expect(result.portalConfigurationId).toBe(portal.id);
+  expect(client.writes.map((entry) => entry.path)).toEqual([
+    '/v1/billing_portal/configurations/portal_offer',
+  ]);
+  expect(client.writes[0]?.data.get('business_profile[headline]')).toBe(
+    offer.portal.businessProfileHeadline
+  );
+});
+
 for (const [reason, detail] of Object.entries({
   amount: { ...price, unit_amount: 701 },
   currency: { ...price, currency: 'eur' },
@@ -197,7 +217,7 @@ for (const [reason, detail] of Object.entries({
     expect(client.writes.map((entry) => entry.path)).toEqual([
       '/v1/prices/price_paid',
       '/v1/prices',
-      '/v1/billing_portal/configurations/portal_plus',
+      '/v1/billing_portal/configurations/portal_offer',
     ]);
     expect(client.writes[0]?.data.get('active')).toBe('false');
     expect(client.writes[1]?.data.get('transfer_lookup_key')).toBe('true');
@@ -225,7 +245,7 @@ test('portal comparison detects substituted and extra products even with matchin
     const client = provider({ products: entries });
     await client.reconcile();
     expect(client.writes.map((entry) => entry.path)).toEqual([
-      '/v1/billing_portal/configurations/portal_plus',
+      '/v1/billing_portal/configurations/portal_offer',
     ]);
     expect(
       client.writes[0]?.data.get(
@@ -251,9 +271,28 @@ test('only the orphan for the requested lookup is archived and a disabled subscr
   await client.reconcile();
   expect(client.writes.map((entry) => entry.path)).toEqual([
     '/v1/prices/price_orphan',
-    '/v1/webhook_endpoints/we_plus',
+    '/v1/webhook_endpoints/we_offer',
   ]);
   expect(client.writes[1]?.data.get('disabled')).toBe('false');
+});
+
+test('only the keeper for a lookup key stays active: a duplicate on the canonical product is archived', async () => {
+  const client = provider({
+    extraPrices: [
+      {
+        id: 'price_duplicate',
+        product: { id: product.id },
+        lookup_key: spec.catalogPriceId,
+        active: true,
+      },
+    ],
+  });
+  const result = await client.reconcile();
+  expect(result.prices).toEqual([{ key: 'monthly', priceId: price.id }]);
+  expect(client.writes.map((entry) => entry.path)).toEqual([
+    '/v1/prices/price_duplicate',
+  ]);
+  expect(client.writes[0]?.data.get('active')).toBe('false');
 });
 
 test('Stripe subscription transitions distinguish failed renewal from terminal states', () => {
@@ -276,7 +315,7 @@ test('the portal retains no previous product when an offer stops allowing price 
   const client = provider();
   await client.reconcile([]);
   expect(client.writes.map((entry) => entry.path)).toEqual([
-    '/v1/billing_portal/configurations/portal_plus',
+    '/v1/billing_portal/configurations/portal_offer',
   ]);
   const empty = provider({ products: [] });
   await empty.reconcile([]);

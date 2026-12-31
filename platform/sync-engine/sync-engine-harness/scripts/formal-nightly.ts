@@ -1,12 +1,7 @@
 // @io-wall-ok process
 
-import {
-  readTlcManifest,
-  runTlcPool,
-  tlcPassed,
-} from '@platform/sync-engine-harness/formal-tools';
-
-const NIGHTLY_LIMITS = { heapMb: 3072, timeoutMs: 25 * 60_000 };
+import { NIGHTLY_LIMITS } from '@platform/formal-tools-server/tlc';
+import { readTlcManifest, runTlcPool, tlcPassed } from './formal-tools';
 
 async function runNightlyChecks(): Promise<boolean> {
   const manifest = readTlcManifest();

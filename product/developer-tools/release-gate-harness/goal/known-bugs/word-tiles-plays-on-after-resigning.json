@@ -1,0 +1,4 @@
+{
+  "summary": "After a resignation Word Tiles kept the laid letters on the board and every playing button under it, so Play again lay below the edge of a phone",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/board-after-resigning.test.tsx"
+}

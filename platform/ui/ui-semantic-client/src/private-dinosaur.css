@@ -1,0 +1,35 @@
+[data-dinosaur-root] {
+  --dino-shade: var(--ui-lighting-shade);
+  --dino-crown: var(--ui-lighting-crown);
+  --dino-berry: var(--ui-color-path-red);
+  --dino-color-primary: var(--ui-color-primary);
+  --dino-color-surface: var(--ui-color-surface);
+  --dino-color-surface-muted: var(--ui-color-surface-muted);
+  --dino-color-text: var(--ui-color-text);
+  --dino-color-text-muted: var(--ui-color-text-muted);
+  --dino-duration-slow: var(--ui-duration-slow);
+  --dino-easing-standard: var(--ui-easing-standard);
+  --dino-ember: var(--ui-color-monogram2);
+  --dino-font-size-sm: var(--ui-font-size-sm);
+  --dino-font-size-xs: var(--ui-font-size-xs);
+  --dino-font-weight-semibold: var(--ui-font-weight-semibold);
+  --dino-forest: var(--ui-color-monogram6);
+  --dino-honey: var(--ui-color-path-yellow);
+  --dino-ink: var(--ui-color-review-second-seat);
+  --dino-leading-normal: var(--ui-leading-normal);
+  --dino-lilac: var(--ui-color-path-purple);
+  --dino-mint: var(--ui-color-path-green);
+  --dino-ocean: var(--ui-color-monogram5);
+  --dino-outline: var(--ui-color-board-card-ink);
+  --dino-peach: var(--ui-color-path-orange);
+  --dino-pearl: var(--ui-color-board-card-face);
+  --dino-radius-lg: var(--ui-radius-lg);
+  --dino-radius-md: var(--ui-radius-md);
+  --dino-sky: var(--ui-color-path-blue);
+  --dino-space-md: var(--ui-space-md);
+  --dino-space-sm: var(--ui-space-sm);
+  --dino-space-xs: var(--ui-space-xs);
+  --dino-stone: var(--ui-color-outline);
+  --dino-umber: var(--ui-color-board-dark);
+  --dino-white: var(--ui-color-on-primary);
+}

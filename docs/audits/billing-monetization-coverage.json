@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-21",
-  "scope": "Exhaustive monetization, billing, regional pricing, pricing versioning, usage metering, quota enforcement, advertising, entitlement, and production readiness coverage inventory.",
+  "generatedAt": "2026-12-29",
+  "scope": "Exhaustive monetization, billing, regional pricing, pricing versioning, usage metering, quota enforcement, ad-free play, entitlement, and production readiness coverage inventory.",
   "statusLegend": {
     "verified_automated": "Covered by deterministic automated unit, integration, contract, or property-based tests in this workspace.",
     "verified_live": "Verified against a live production or sandbox environment.",
@@ -13,18 +13,6 @@
       "secret": "STRIPE_WEBHOOK_SECRET",
       "environment": "GitHub Actions production environment",
       "impact": "Required for live Stripe webhook signature verification and live checkout-to-webhook settlement verification."
-    },
-    {
-      "id": "admob-production-ids",
-      "secret": "ADMOB_* (ADMOB_APP_ID_ANDROID, ADMOB_APP_ID_IOS, ADMOB_REWARDED_UNIT_ID_ANDROID, ADMOB_REWARDED_UNIT_ID_IOS)",
-      "environment": "Native mobile build / release configuration",
-      "impact": "Required for live AdMob rewarded ad delivery on Android and iOS builds."
-    },
-    {
-      "id": "adsense-h5-live-verification",
-      "secret": "ADSENSE_PUBLISHER_ID / H5 Games Ads live placement",
-      "environment": "Cloudflare production worker / web release",
-      "impact": "Required for live AdSense H5 Games rewarded ad fill and callback verification on the production origin."
     },
     {
       "id": "store-billing-live-credentials",
@@ -47,7 +35,7 @@
             "product/billing/billing-server/tests/billing-lifecycle.test.ts",
             "product/billing/billing-server/tests/checkout-settlement.test.ts",
             "product/billing/billing-shared/tests/checkout-settlement.test.ts",
-            "product/billing/billing-shared/tests/membership-lifecycle.test.ts",
+            "product/billing/billing-shared/tests/subscription-lifecycle.test.ts",
             "product/billing/billing-harness/tests/stack-trial.test.ts",
             "platform/payments/payments-stripe-server/tests/checkout-and-events.test.ts",
             "platform/payments/payments-paddle-shared/tests/catalog-checkout.test.ts"
@@ -60,12 +48,12 @@
           "tests": [
             "product/billing/billing-server/tests/billing-lifecycle.test.ts",
             "product/billing/billing-server/tests/billing-portal-operation.test.ts",
-            "product/billing/billing-server/tests/membership-recheck.test.ts",
-            "product/billing/billing-server/tests/membership-refresh-ended.test.ts",
-            "product/billing/billing-harness/tests/billing-cancelled-membership-discovery.test.ts",
+            "product/billing/billing-server/tests/subscription-recheck.test.ts",
+            "product/billing/billing-server/tests/subscription-refresh-ended.test.ts",
+            "product/billing/billing-harness/tests/billing-cancelled-subscription-discovery.test.ts",
             "product/billing/billing-harness/tests/outage-after-period-end.test.ts",
-            "platform/payments/payments-stripe-harness/tests/stripe-membership.contract.test.ts",
-            "platform/payments/payments-paddle-harness/tests/paddle-membership.contract.test.ts"
+            "platform/payments/payments-stripe-harness/tests/stripe-subscription.contract.test.ts",
+            "platform/payments/payments-paddle-harness/tests/paddle-subscription.contract.test.ts"
           ]
         },
         {
@@ -205,7 +193,7 @@
             "product/billing/billing-client/tests/cancellation-feedback-form.test.tsx",
             "product/billing/billing-client/tests/checkout-return.test.ts",
             "product/billing/billing-client/tests/confirm-checkout-return.test.ts",
-            "product/billing/billing-client/tests/plus-welcome.test.ts",
+            "product/billing/billing-client/tests/offer-welcome.test.ts",
             "product/spaces/spaces-client/tests/hosting-collapse-and-invite.test.tsx",
             "product/app-shell/app-root-client/tests/account-menu-trigger.test.tsx"
           ]
@@ -213,28 +201,29 @@
       ]
     },
     {
-      "id": "advertising",
-      "name": "Advertising & Rewarded Grants",
+      "id": "ad_free_play",
+      "name": "Ad-free play and optional subscription",
       "scenarios": [
         {
-          "id": "ads-web-adsense-and-reward-route",
-          "scenario": "Cloudflare worker AdSense script/headers, H5 rewarded ad flow, and server-side reward route validation",
+          "id": "ad-free-web-and-mobile",
+          "scenario": "Shipped clients have no ad player, consent prompt or reward requests. Legacy worker settings cannot enable ads.",
           "status": "verified_automated",
           "tests": [
             "apps/stack/tests/worker-adsense.test.ts",
-            "product/app-shell/app-root-server/tests/reward-route.test.ts",
-            "product/play/game-matchmaking-client/tests/h5-reward.test.ts"
+            "product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts"
           ]
         },
         {
-          "id": "ads-native-admob-live-delivery",
-          "scenario": "Live native AdMob rewarded ad fill and mediation on Android and iOS devices",
-          "status": "blocked_external_credentials",
+          "id": "access-rules",
+          "scenario": "Play and hosting are unlimited by default. Published global and account rules govern configured limits and benefits. Prior credits cannot extend a limit.",
+          "status": "verified_automated",
           "tests": [
-            "product/app-shell/app-root-server/tests/reward-route.test.ts"
-          ],
-          "externalDependencies": [
-            "ADMOB_* production app and rewarded ad unit IDs"
+            "product/permissions/permissions-shared/tests/usage-limits-config.test.ts",
+            "product/permissions/permissions-shared/tests/access-rules.test.ts",
+            "product/permissions/permissions-shared/tests/quota-window-sql.test.ts",
+            "product/permissions/permissions-harness/tests/access-publication.test.ts",
+            "product/billing/billing-client/tests/subscription-benefits.test.ts",
+            "product/permissions/permissions-client/tests/usage-screen.test.tsx"
           ]
         }
       ]
@@ -252,7 +241,7 @@
             "platform/payments/payments-shared/tests/precedence.test.ts",
             "product/permissions/permissions-client/tests/use-permissions-offline-grace.test.tsx",
             "product/permissions/permissions-shared/tests/policy-matrix.test.ts",
-            "product/permissions/permissions-shared/tests/plan-properties.test.ts",
+            "product/permissions/permissions-shared/tests/identity-role-properties.test.ts",
             "product/permissions/permissions-shared/tests/authorization-boundaries.test.ts"
           ]
         }
@@ -309,8 +298,7 @@
             "apps/stack/scripts/billing-status.test.ts"
           ],
           "externalDependencies": [
-            "STRIPE_WEBHOOK_SECRET in GitHub production environment",
-            "ADMOB_* production IDs"
+            "STRIPE_WEBHOOK_SECRET in GitHub production environment"
           ]
         }
       ]
@@ -326,13 +314,13 @@
           "tests": [
             "platform/payments/payments-shared/tests/monetization-invariants.property.test.ts",
             "product/billing/billing-shared/tests/pricing-and-versioning.property.test.ts",
-            "platform/payments/payments-stripe-server/tests/membership-mapping.test.ts",
+            "platform/payments/payments-stripe-server/tests/subscription-mapping.test.ts",
             "platform/payments/payments-paddle-shared/tests/payment-callback.test.ts"
           ]
         },
         {
           "id": "fin-tla-formal-monetization-proof",
-          "scenario": "TLA+ / TLC formal proof of monetization lifecycle safety (18,072 distinct states), liveness (4,872 distinct states), zero undefined user states, and 4 killed invariant mutants",
+          "scenario": "TLA+ / TLC checks monetization safety with unlimited play and with a configured cap, liveness, defined UI states, ad-free play for everyone and four invariant mutants",
           "status": "verified_automated",
           "tests": [
             "product/billing/billing-harness/tests/monetization-lifecycle-tla.test.ts",

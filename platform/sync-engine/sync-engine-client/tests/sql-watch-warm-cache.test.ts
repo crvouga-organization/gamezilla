@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import sql from '@platform/sql-shared/sql';
 import { createSqlWatchRegistry } from '@platform/sync-engine-client/shared-watch-registry';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { fakeSqlClient } from './fake-sql-client';
 
 function flushMicrotasks(): Promise<void> {

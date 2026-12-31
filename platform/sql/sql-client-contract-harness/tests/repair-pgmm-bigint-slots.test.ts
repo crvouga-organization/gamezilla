@@ -83,8 +83,8 @@ describe('repairEmulatesPostgresPgmmBigintSlots', () => {
     expect(devices).toHaveLength(1);
     expect(devices[0]?.['id']).toBe('dev-1');
     expect(devices[0]?.['platform']).toBe('web');
-    expect(typeof devices[0]?.['created_at']).toBe('string');
-    expect(typeof devices[0]?.['first_seen_at']).toBe('string');
+    expect(devices[0]?.['created_at']).toBe(TS);
+    expect(devices[0]?.['first_seen_at']).toBe(TS);
 
     const bumped = await restored.query<{ x: number }>(
       sql`SELECT n + 1 AS x FROM ${ident('seq_n')}`

@@ -42,13 +42,29 @@ export const Populated: Story = {};
 function severalDevices(controller: 'here' | 'other' | 'absent') {
   return MEMBERS.map((member) => ({
     ...member,
-    devices: member.isYou
-      ? { count: controller === 'absent' ? 1 : 2, here: true, controller }
-      : {
-          count: member.idle || member.person?.bot ? 1 : 2,
-          here: false,
-          controller: 'other' as const,
+    devices: {
+      connected: [
+        {
+          here: member.isYou,
+          kind: 'iphone' as const,
+          inControl: !member.isYou || controller === 'here',
         },
+        ...((
+          member.isYou
+            ? controller !== 'absent'
+            : !member.idle && !member.person?.bot
+        )
+          ? [
+              {
+                here: false,
+                kind: 'chrome' as const,
+                inControl: member.isYou && controller === 'other',
+              },
+            ]
+          : []),
+      ],
+      controllerAbsent: member.isYou && controller === 'absent',
+    },
   }));
 }
 
@@ -62,8 +78,14 @@ export const Spectating: Story = {
     const dialog = within(
       await within(canvasElement.ownerDocument.body).findByRole('dialog')
     );
-    await expect(dialog.getByText('This device · Spectating')).toBeVisible();
-    await expect(dialog.getByText('Other device · In control')).toBeVisible();
+    await userEvent.click(
+      present(
+        dialog.getAllByRole('button', { name: '2 devices' })[0],
+        'Device count'
+      )
+    );
+    await expect(dialog.getByText('iPhone · Here')).toBeVisible();
+    await expect(dialog.getByText('Chrome tab')).toBeVisible();
     await expect(dialog.queryByRole('button', { name: /^Remove / })).toBeNull();
     await expect(dialog.queryByRole('tab', { name: 'Sharing' })).toBeNull();
   },
@@ -79,21 +101,31 @@ export const HostInLobby: Story = {
       ...member,
       isYou: index === 1,
       devices: {
-        count: member.isHost ? 0 : 1,
-        here: index === 1,
-        controller: 'unknown' as const,
+        connected: member.isHost
+          ? []
+          : [{ here: index === 1, inControl: null }],
+        controllerAbsent: false,
       },
     })),
     guest: true,
   },
 };
 
+/** Without a connection this device cannot tell who else is there. */
 export const Offline: Story = {
   args: {
-    members: MEMBERS.filter((member) => member.isYou).map((member) => ({
+    members: MEMBERS.map((member) => ({
       ...member,
-      devices: null,
+      idle: false,
+      devices: member.isYou ? null : ('unknown' as const),
     })),
+  },
+  play: async ({ canvasElement }) => {
+    const sheet = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(sheet.getAllByText('Offline')).toHaveLength(1);
+    await expect(sheet.getAllByText('–')).toHaveLength(MEMBERS.length - 1);
   },
 };
 
@@ -127,7 +159,10 @@ export const LongContent: Story = {
       ...faces([LONG_NAME, UNSYNCED]).map((face) => ({
         ...face,
         isYou: false,
-        devices: { count: 1, here: false, controller: 'other' as const },
+        devices: {
+          connected: [{ here: false, inControl: true }],
+          controllerAbsent: false,
+        },
         idle: true,
         isHost: false,
       })),

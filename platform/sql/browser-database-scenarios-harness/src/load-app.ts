@@ -1,11 +1,16 @@
 import type { Tab } from '@platform/browser-model-harness/browser-tabs';
 import { loadAgain } from '@platform/browser-model-harness/tab-moves';
 import { startApp } from './app-page';
-import { loadPage } from './browser-page';
+import type { Page, PageStart } from './browser-page';
 import type { AppPage, World } from './browser-world';
+import { oldestOnTheWay } from './calm';
 import { endLoss } from './work-ledger';
 
-export function loadApp(world: World, tab: Tab<AppPage>): void {
+export function loadApp(
+  world: World,
+  tab: Tab<AppPage>,
+  loadPage: (how: PageStart) => Page
+): void {
   const { tally, ledger } = world;
   tally.pages += 1;
   const id = tally.pages;
@@ -14,7 +19,7 @@ export function loadApp(world: World, tab: Tab<AppPage>): void {
     for (const loss of app.clearing) endLoss(ledger, loss, isErased);
     loadAgain(world, tab, app);
   };
-  const page = loadPage(world, {
+  const page = loadPage({
     name: `page ${String(id)}`,
     isHidden: tab.state === 'hidden',
     reload,
@@ -23,8 +28,15 @@ export function loadApp(world: World, tab: Tab<AppPage>): void {
     id,
     page,
     calls: new Map(),
-    view: { rows: null, isReading: false, isStale: false, isClosed: false },
-    announced: { heard: 0, since: ledger.turn },
+    view: {
+      rows: null,
+      isReading: false,
+      isStale: false,
+      isClosed: false,
+      isLeaving: false,
+      isReady: false,
+    },
+    announced: { heard: 0, sinceMs: oldestOnTheWay(world) },
     clearing: [],
   };
   tab.app = app;

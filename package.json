@@ -50,8 +50,7 @@
     "dev:harness": "bun run own -- turbo run @apps/developer-console#dev --",
     "experience:coverage": "turbo run @product/ui-quality-harness#experience:coverage --ui=stream --log-prefix=none --",
     "exploratory": "bun run --silent product/developer-tools/exploratory-operations-harness/scripts/exploratory.ts",
-    "factory": "bun run --silent platform/build/workspace-cli-harness/scripts/factory-pause-cli.ts",
-    "factory:manager-task": "bun run --silent platform/build/workspace-cli-harness/scripts/factory-manager-task.ts",
+    "factory": "bun run --silent platform/build/workspace-cli-harness/scripts/factory/entry/control.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
@@ -208,7 +207,7 @@
     "micromatch": "file:./platform/std/glob-match-shared",
     "parse5": "8.1.1",
     "plist": "5.0.1",
-    "tar": "^8.0.5",
+    "tar": "^8.2.3",
     "undici": "7.30.1",
     "vite-plugin-solid": "npm:@solidjs/vite-plugin@^3.0.1",
     "ws": "^8.23.1"
@@ -304,7 +303,7 @@
     "ffmpeg-static": "5.3.0",
     "fzstd": "^0.1.1",
     "happy-dom": "^21.0.4",
-    "hono": "^4.13.23",
+    "hono": "^4.13.28",
     "jose": "^6.2.13",
     "modern-screenshot": "^4.7.0",
     "node-sql-parser": "^5.4.0",
@@ -358,11 +357,20 @@
   },
   "knip": {
     "oxlint": true,
+    "storybook": {
+      "entry": [
+        "src/**/*.stories.tsx"
+      ]
+    },
     "ignoreIssues": {
       "**/*.stories.{ts,tsx}": [
         "exports"
       ],
       "**/src/targets.ts": [
+        "files",
+        "exports"
+      ],
+      "**/src/*.actor.ts": [
         "files",
         "exports"
       ],
@@ -382,7 +390,8 @@
       "apps/api": {
         "entry": [
           "tests/cold-options-fast-path.fixture.ts",
-          "tests/cold-pubsub-game-plugins.fixture.ts"
+          "tests/cold-pubsub-game-plugins.fixture.ts",
+          "tests/cold-readiness-fast-path.fixture.ts"
         ]
       },
       "apps/stack": {
@@ -451,6 +460,7 @@
       "platform/build/workspace-cli-harness": {
         "entry": [
           "reorg/gen-registry.ts",
+          "scripts/factory/entry/console-worker.ts",
           "scripts/semantic-audit.ts",
           "scripts/verify-consumers.ts"
         ]

@@ -42,12 +42,12 @@ export function useOptionalOriginAvailability():
   return OriginAvailabilityContext.useOptional();
 }
 
-export function useOriginAvailability(): OriginAvailability {
-  return OriginAvailabilityContext.use();
-}
-
 export function createOriginAvailabilitySnapshot(): Accessor<OriginAvailabilitySnapshot> {
   const availability =
     OriginAvailabilityContext.useOptional() ?? alwaysAvailable;
   return createSubscriptionSignal(availability);
+}
+
+export function mayAnswer(origin: OriginAvailabilitySnapshot): boolean {
+  return origin.phase === 'available' || origin.notAskedYet === true;
 }

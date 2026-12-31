@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   observeElementResize,
   settleBeforePaint,
 } from '@platform/ui-client/observe-element-resize';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 
 const ELEMENT_LAYOUT_EVENT = 'ui-testing:element-layout';
 
@@ -15,7 +16,7 @@ export function useBoardPx(
   sizeProp: Accessor<number | undefined>
 ): Accessor<number> {
   const [measured, setMeasured] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => ({ fixed: sizeProp(), node: el() }),
     ({ fixed, node }) => {
       if (fixed !== undefined) {

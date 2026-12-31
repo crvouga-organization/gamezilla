@@ -1,4 +1,5 @@
 // @io-wall-ok dynamic
+
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import type { ClipboardPort } from '@platform/device-shared/clipboard';
 import type { HapticsPort } from '@platform/device-shared/haptics';
@@ -6,10 +7,13 @@ import {
   createVibrationHaptics,
   noopHaptics,
 } from '@platform/device-shared/haptics';
+import { createMotionPreference } from '@platform/device-shared/motion-preference';
 import type { NetworkStatePort } from '@platform/device-shared/network-state';
 import { createWebAppLifecycle } from '@platform/device-shared/web-app-lifecycle';
 import { createWebNetworkStatePort } from '@platform/device-shared/web-network-state';
+import type { WindowFocusPort } from '@platform/device-shared/window-focus';
 import type { AppLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+import { wallWebMotionPreference } from './wall-web-motion-preference';
 
 type BrowserGlobals = {
   navigator?: BrowserNavigator | undefined;
@@ -29,6 +33,7 @@ type BrowserNavigator = {
   vibrate?: (pattern: number | readonly number[]) => boolean;
   clipboard?: { writeText(text: string): Promise<void> };
   share?: (data: BrowserShareData) => Promise<void>;
+  standalone?: boolean;
 };
 
 type BrowserWindow = {
@@ -87,7 +92,8 @@ function isNavigatorValue(value: unknown): value is BrowserNavigator {
     optionalMember(value, 'userAgent', isStringValue) &&
     optionalMember(value, 'vibrate', isFunctionValue) &&
     optionalMember(value, 'clipboard', isClipboardValue) &&
-    optionalMember(value, 'share', isFunctionValue)
+    optionalMember(value, 'share', isFunctionValue) &&
+    optionalMember(value, 'standalone', isBooleanValue)
   );
 }
 
@@ -112,6 +118,10 @@ function browser(): BrowserGlobals {
     navigator: readGlobal('navigator', isNavigatorValue),
     window: readGlobal('window', isWindowValue),
   };
+}
+
+export function isOpenInSafariTab(): boolean {
+  return browser().navigator?.standalone === false;
 }
 
 export function wallWebHaptics(): HapticsPort {
@@ -150,6 +160,25 @@ export function wallWebAppLifecycle(): AppLifecycle {
       addEventListener: win.addEventListener.bind(win),
     },
   });
+}
+
+export function wallWebWindowFocus(): WindowFocusPort {
+  const win = browser().window;
+  if (win === undefined) {
+    throw new Error('wallWebWindowFocus: window not available');
+  }
+  return {
+    subscribe(onChange) {
+      const left = (): void => onChange(false);
+      const returned = (): void => onChange(true);
+      win.addEventListener('blur', left);
+      win.addEventListener('focus', returned);
+      return () => {
+        win.removeEventListener('blur', left);
+        win.removeEventListener('focus', returned);
+      };
+    },
+  };
 }
 
 export function wallWebClipboard(): ClipboardPort {
@@ -205,9 +234,9 @@ export function wallWebShareLink(
   };
 }
 
-export function adBreak(options: Record<string, unknown>) {
-  const host: Window & {
-    adsbygoogle?: { push(options: Record<string, unknown>): unknown };
-  } = window;
-  (host.adsbygoogle ??= []).push(options);
+export function controllableWebMotionPreference() {
+  const source = wallWebMotionPreference();
+  const preference = createMotionPreference(source.reduced());
+  source.subscribe(preference.setReduced);
+  return preference;
 }

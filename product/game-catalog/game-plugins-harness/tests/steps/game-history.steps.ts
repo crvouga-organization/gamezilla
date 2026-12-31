@@ -1,15 +1,26 @@
 import { expect } from 'bun:test';
+import { openPersonFromSearch } from '@product/friends-harness/person-actions';
+import { prepareNamedFriend } from '@product/friends-harness/setup-friend-request';
+import { recordWithPerson } from '@product/game-matchmaking-harness/profile-match-activity';
 import {
   gameHistoryStatistics,
   openGameHistory,
   reviewGameSessionMove,
 } from '@product/game-session-harness/game-history-actions';
-import { switchSpaceGame } from '@product/game-session-harness/game-navigation';
+import { gameHistoryReviewPosition } from '@product/game-session-harness/game-history-review';
+import {
+  pickGame,
+  switchSpaceGame,
+} from '@product/game-session-harness/game-navigation';
+import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
 import {
   establishGameSession,
   playRemainingGameSessionMoves,
 } from '@product/game-session-harness/game-session-lineup';
+import { startSpace } from '@product/spaces-harness/space-actions';
+import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
+import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { inSpace } from './game-session-set-up-world';
 import {
   anotherTurnGame,
@@ -68,6 +79,32 @@ When('{actor} reviews a move that was not played', async (w, actor: string) => {
 When("{actor} opens the game's history", async (w, actor: string) => {
   await w.s.apply(openGameHistory, actor);
 });
+async function enterAnotherSpace(w: HarnessWorld, actor: string) {
+  await w.s.apply(startSpace, actor);
+  await w.s.apply(pickGame, actor, gameOf(w).shared.id);
+}
+When(
+  "{actor} opens the game's history in another space",
+  async (w, actor: string) => {
+    await enterAnotherSpace(w, actor);
+    await w.s.apply(openGameHistory, actor);
+  }
+);
+When(
+  '{actor} reviews her victory in another space',
+  async (w, actor: string) => {
+    await enterAnotherSpace(w, actor);
+    await w.s.apply(reviewLatestGameSession, actor);
+  }
+);
+When(
+  "{actor} and {actor} open each other's profile after playing",
+  async (w, one: string, other: string) => {
+    for (const person of [one, other]) await prepareNamedFriend(w.s, person);
+    await w.s.apply(openPersonFromSearch, one, other);
+    await w.s.apply(openPersonFromSearch, other, one);
+  }
+);
 Then('{actor} sees the board after three moves', async (w, actor: string) => {
   const seen = await view(w, actor);
   const moves = seen.current?.moves.map((move) => move.uci) ?? [];
@@ -78,6 +115,17 @@ Then("{actor} sees the game's starting position", async (w, actor: string) => {
   expect(seen.reviewPly).toBe(0);
   expect(seen.displayFen).toBe(gameOf(w).shared.registration.rules.initial());
 });
+Then(
+  '{actor} sees the board as it was when she won',
+  async (w, actor: string) => {
+    const won = before(w).current?.fen;
+    const shown = await w.s.until((s) => gameHistoryReviewPosition(s, actor), {
+      pred: (position) => position !== null,
+    });
+    expect(won).toBeString();
+    expect(shown).toBe(won ?? null);
+  }
+);
 Then('the finished game session is unchanged', async (w) => {
   expect((await view(w)).current).toEqual(before(w).current);
 });
@@ -87,7 +135,9 @@ Then('{actor} is told that move was not played', async (w, actor: string) => {
 Then(
   '{actor} sees her victory and its participants',
   async (w, actor: string) => {
-    const stats = await w.s.read(gameHistoryStatistics, actor);
+    const stats = await w.s.until((s) => gameHistoryStatistics(s, actor), {
+      pred: ({ record }) => record !== '',
+    });
     expect([stats.wins, stats.losses, stats.draws]).toEqual([1, 0, 0]);
     expect(stats.record).not.toBe('');
   }
@@ -95,3 +145,20 @@ Then(
 Then('{actor} sees no victories', async (w, actor: string) => {
   expect((await w.s.read(gameHistoryStatistics, actor)).wins).toBe(0);
 });
+Then('{actor} sees an empty history', async (w, actor: string) => {
+  const ui = await w.s.read(actorUi, actor);
+  await ui.get('game-history-empty').expect.visible();
+});
+Then(
+  '{actor} sees that she/he won {int} and {actor} won {int} of their games',
+  async (
+    w,
+    ...[actor, own, other, theirs]: [string, number, string, number]
+  ) => {
+    const shown = await w.s.until((s) => recordWithPerson(s, actor, other), {
+      pred: ({ won }) => won !== null,
+    });
+    expect(shown.won).toMatch(new RegExp(`won\\s*${own}$`));
+    expect(shown.lost).toMatch(new RegExp(`won\\s*${theirs}$`));
+  }
+);

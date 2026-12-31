@@ -77,7 +77,7 @@ test('only product changes invalidate product recordings', () => {
   ).toBe(true);
   expect(productPath('apps/stack/src/entry.ts')).toBe(true);
 });
-test('membership controls only accept a bare isolated simulator origin', () => {
+test('subscription controls only accept a bare isolated simulator origin', () => {
   for (const value of [
     'https://example.org',
     'http://127.0.0.1',

@@ -6,6 +6,7 @@ import { createLogger } from '@platform/logger-shared/logger';
 import { currentCorrelation } from '@platform/observability-shared/correlation';
 import { activeSpan } from '@platform/observability-shared/span';
 import type { AuthProvider } from '@platform/sign-in-shared/auth-provider-module';
+import type { ReleasedQuestion } from '@platform/sync-engine-results-shared/released-answers';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { createCompanionAudioApp } from '@platform/tts-server/tts-routes';
 import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
@@ -13,6 +14,7 @@ import { DEFAULT_BILLING_GRACE_PERIOD_MS } from '@product/app-config-shared/clie
 import type { FeatureFlagOverrides } from '@product/app-config-shared/feature-flags';
 import type { ComposedSubs } from '@product/app-module-shared/compose';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
+import { setTopicFollowers } from '@product/app-pubsub-server/hub-routes';
 import { setServerPubSub } from '@product/app-pubsub-server/server-pubsub';
 import {
   API_PATH_PREFIX,
@@ -34,19 +36,18 @@ import { registerAuthRevocationPublisher } from '@product/auth-shared/account-pr
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import type { AuthContext } from '@product/auth-shared/types';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
-import {
-  parseUsageLimitsConfig,
-  permissionPolicyForAdmins,
-} from '@product/permissions-shared/permission-policy';
+import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { buildAuthApiRoutes } from './auth-api-routes';
 import { mountBrowserTelemetryIngress } from './browser-telemetry-ingress';
 import { createBugReporterTrustApp } from './bug-reporter-trust-route';
 import { changedAuthUserOutbox } from './changed-auth-user-outbox';
+import { createDoorbellApp } from './doorbell-route';
 import { createExternalEventHost } from './external-event-host';
 import { createHealthApp } from './health-route';
 import { setOutboxConsumerRegistry } from './outbox-drain';
+import { createPublicAnswersApp } from './public-answers-route';
 import { createPubSubApp } from './pubsub-route';
 import { createRequestDbMiddleware } from './request-db-middleware';
 import {
@@ -57,7 +58,6 @@ import {
   createSaveAuthHintCache,
   type SaveAuthHintCache,
 } from './resolve-save-auth';
-import { createRewardApp } from './reward-route';
 import { createRoomApp } from './room-route';
 import type { ServerHosts } from './server-hosts';
 import { createServerHosts } from './server-hosts';
@@ -171,16 +171,11 @@ function buildDesiredClientConfig(args: {
   readonly auth: AuthProvider;
   readonly billingConfigured: boolean;
   readonly adminAccountIds: readonly string[];
-  readonly usageLimitsJson?: string;
   readonly featureFlags: FeatureFlagOverrides;
   readonly hasPublisher: boolean;
 }): DesiredClientConfig {
   const { auth } = args;
   const pubsubUrl = pubsubUrlForClientConfig(args.hasPublisher);
-  const usageLimits =
-    args.usageLimitsJson !== undefined && args.usageLimitsJson.trim() !== ''
-      ? parseUsageLimitsConfig(args.usageLimitsJson)
-      : undefined;
   return {
     google: auth.signInMethods.includes('google'),
     apple: auth.signInMethods.includes('apple'),
@@ -189,10 +184,7 @@ function buildDesiredClientConfig(args: {
     googleWebClientId: null,
     pubsubUrl,
     kind: 'complete',
-    permissionPolicy: permissionPolicyForAdmins(
-      args.adminAccountIds,
-      usageLimits
-    ),
+    permissionPolicy: permissionPolicyForAdmins(args.adminAccountIds),
     billingGracePeriodMs: DEFAULT_BILLING_GRACE_PERIOD_MS,
     featureFlags: args.featureFlags,
   };
@@ -279,7 +271,6 @@ function mountFeatureRouters(
       '/',
       createRoomApp(servers.roomGrants, servers.roomAdmitted, servers.roomEnded)
     )
-    .route('/', createRewardApp())
     .route('/', createBugReporterTrustApp());
 }
 
@@ -308,11 +299,17 @@ function createServerRequestDbMiddleware(args: {
   });
 }
 
+function createServerCors({ protection, serverUrl }: ServerEnv) {
+  return createApiCors(allowedCorsOriginsForServer({ serverUrl, protection }));
+}
+
 function createServerRouter(args: {
   readonly env: ServerEnv;
   readonly auth: AuthProvider;
   readonly desiredClientConfig: DesiredClientConfig | null;
   readonly servers: ComposedSubServers;
+  readonly app: ComposedSubs;
+  readonly publicQuestions: readonly ReleasedQuestion[];
   readonly sync: Awaited<ReturnType<typeof createSyncApp>>;
   readonly log: ReturnType<typeof createAppLogger>;
   readonly nextCheckpoint: () => string;
@@ -320,28 +317,29 @@ function createServerRouter(args: {
 }) {
   const { env, auth, desiredClientConfig, servers, sync, log } = args;
   const { protection } = env;
+  const database = createServerRequestDbMiddleware({
+    env,
+    auth,
+    desiredClientConfig,
+    servers,
+  });
 
   const shell = new Hono<ApiHonoEnv<AuthContext>>()
     .use('*', createRequestTelemetryMiddleware(env.clock.now))
-    .use(
-      '*',
-      createApiCors(
-        allowedCorsOriginsForServer({
-          serverUrl: env.serverUrl,
-          protection,
-        })
-      )
-    )
+    .use('*', createServerCors(env))
     .route('/', createCompanionAudioApp(env.blob, protection !== 'production'))
-    .use(
-      '*',
-      createServerRequestDbMiddleware({
-        env,
-        auth,
-        desiredClientConfig,
-        servers,
+    .route(
+      '/',
+      createPublicAnswersApp({
+        questions: args.publicQuestions,
+        registry: args.app.queries,
+        now: env.clock.now,
+        edgeCache: env.edgeCache,
+        database,
       })
     )
+    .route('/', createDoorbellApp(env.events))
+    .use('*', database)
     .route(
       '/',
       createHealthApp({
@@ -369,6 +367,7 @@ export type CreateServerArgs = {
   readonly rooms?: import('@platform/room-shared/room-service').RoomServicePort;
   readonly app: ComposedSubs;
   readonly servers: ComposedSubServers;
+  readonly publicQuestions?: readonly ReleasedQuestion[];
 };
 
 function registerAuthConsumers(
@@ -388,6 +387,12 @@ function installServerHosts(
   args: CreateServerArgs
 ): ServerHosts {
   setServerPubSub(env.events ?? undefined);
+  setTopicFollowers(async (topics) => {
+    const db = apiRequestAsyncLocalStorage.getStore()?.sqlClient;
+    return db === undefined
+      ? new Map()
+      : await args.servers.topicFollowers({ db, topics });
+  });
   registerAuthRevocationPublisher(env.events ?? null);
   const hosts = args.hosts ?? createServerHosts();
   hosts.externalEvents.install(
@@ -451,9 +456,6 @@ function resolveDesiredClientConfig(
     auth: modules.auth,
     billingConfigured: env.billing !== null,
     adminAccountIds: env.adminAccountIds ?? [],
-    ...(env.usageLimitsJson === undefined
-      ? {}
-      : { usageLimitsJson: env.usageLimitsJson }),
     featureFlags: env.featureFlags ?? {},
     hasPublisher: env.events !== null,
   });
@@ -491,6 +493,8 @@ export async function createServer(env: ServerEnv, args: CreateServerArgs) {
       auth,
       desiredClientConfig,
       servers: args.servers,
+      app: args.app,
+      publicQuestions: args.publicQuestions ?? [],
       sync,
       log,
       nextCheckpoint,

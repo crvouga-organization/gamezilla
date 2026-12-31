@@ -4,9 +4,9 @@ import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import { SQL_BATCH_LIMIT } from '@platform/sql-client-shared/statements';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { bulk, ident, join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 
 import { FRAMEWORK_TABLE_NAMES } from '@platform/sync-engine-shared/framework-server-ddl';
-import { buildPushAppliedUpsertStatement } from '@platform/sync-engine-shared/push-applied';
 import {
   optimisticPeerRowId,
   SYNC_ENGINE_OPTIMISTIC_PEER_ROWS,
@@ -20,6 +20,7 @@ import {
   createAckPeerEmptyProbe,
   markOptimisticPeerRowsPresent,
 } from './optimistic-peer-rows';
+import { forgetBookmarks } from './scope-progress';
 
 const FRAMEWORK_TABLE_SET: ReadonlySet<string> = new Set(FRAMEWORK_TABLE_NAMES);
 const MAX_SQLITE_VARS = 999;
@@ -27,6 +28,36 @@ const DELETE_CHUNK_SIZE = 200;
 
 function assertTableName(table: string): void {
   assert.ok(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table), `bad table: ${table}`);
+}
+
+type OwnRow = {
+  readonly table: string;
+  readonly id: string;
+  readonly mutationId: string;
+};
+
+function storeOwnRows(rows: readonly OwnRow[], nowIso: string): Sql<unknown> {
+  return sql`
+    INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
+      id, table_name, row_id, mutation_id,
+      created_at, updated_at, deleted_at
+    )
+    VALUES ${bulk(
+      rows.map(({ table, id, mutationId }) => [
+        optimisticPeerRowId(table, id),
+        table,
+        id,
+        mutationId,
+        nowIso,
+        nowIso,
+        null,
+      ])
+    )}
+    ON CONFLICT (table_name, row_id) DO UPDATE SET
+      mutation_id = excluded.mutation_id,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
+  `;
 }
 
 export function buildOptimisticOwnRowStatements(
@@ -50,30 +81,46 @@ export function buildOptimisticOwnRowStatements(
     const chunkCount = Math.ceil(unique.length / maxRows);
     for (let index = 0; index < chunkCount; index += 1) {
       const chunk = unique.slice(index * maxRows, (index + 1) * maxRows);
-      statements.push(sql`
-        INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
-          id, table_name, row_id, mutation_id,
-          created_at, updated_at, deleted_at
-        )
-        VALUES ${bulk(
-          chunk.map((id) => [
-            optimisticPeerRowId(table, id),
-            table,
-            id,
-            mutationId,
-            nowIso,
-            nowIso,
-            null,
-          ])
-        )}
-        ON CONFLICT (table_name, row_id) DO UPDATE SET
-          mutation_id = excluded.mutation_id,
-          updated_at = excluded.updated_at,
-          deleted_at = NULL
-      `);
+      const rows = chunk.map((id) => ({ table, id, mutationId }));
+      statements.push(storeOwnRows(rows, nowIso));
     }
   }
   return statements;
+}
+
+export type ReplayedChange = {
+  readonly id: string;
+  readonly capture: WriteCaptureSnapshot;
+};
+
+export async function storeReplayedRows(
+  tx: SqlClient,
+  replayed: readonly ReplayedChange[],
+  nowIso: string
+): Promise<void> {
+  const lastWriters = new Map<string, OwnRow>();
+  for (const { id: mutationId, capture } of replayed) {
+    for (const [table, ids] of Object.entries(capture.ids)) {
+      if (FRAMEWORK_TABLE_SET.has(table)) continue;
+      assertTableName(table);
+      for (const id of ids)
+        lastWriters.set(optimisticPeerRowId(table, id), {
+          table,
+          id,
+          mutationId,
+        });
+    }
+  }
+  if (lastWriters.size === 0) return;
+  markOptimisticPeerRowsPresent(tx);
+  const marks = ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS);
+  const rowsPerWrite = Math.floor(MAX_SQLITE_VARS / 7);
+  await runSqlChunks([...lastWriters.values()], rowsPerWrite, async (rows) => {
+    await tx.run(sql`
+      ${storeOwnRows(rows, nowIso)}
+      WHERE ${marks}.mutation_id IS NOT excluded.mutation_id
+    `);
+  });
 }
 
 function buildClearOptimisticRowsStatements(
@@ -160,6 +207,15 @@ function buildMarkDeletedStatements(
   return statements;
 }
 
+function refusedWithoutKeptRows(
+  verdict: UploadVerdict,
+  clearIds: readonly string[]
+): boolean {
+  return (
+    verdict.status === 'rejected' && !clearIds.includes(verdict.mutationId)
+  );
+}
+
 export function buildUploadAckStatements(args: {
   readonly clientId: string;
   readonly clearIds: readonly string[];
@@ -175,18 +231,15 @@ export function buildUploadAckStatements(args: {
       statements.push(buildStoreRejectionStatement(clientId, verdict, nowIso));
     }
   }
+  if (result.verdicts.some((v) => refusedWithoutKeptRows(v, clearIds))) {
+    statements.push(forgetBookmarks());
+  }
   statements.push(
     ...buildMarkDeletedStatements(
       result.verdicts.map((v) => v.mutationId),
       nowIso
     )
   );
-  if (result.topicPushSeqs !== undefined) {
-    for (const [topic, pushSeq] of Object.entries(result.topicPushSeqs)) {
-      const stmt = buildPushAppliedUpsertStatement(topic, pushSeq, nowIso);
-      if (stmt !== null) statements.push(stmt);
-    }
-  }
   return statements;
 }
 
@@ -220,21 +273,19 @@ async function runPipelinedAckStatements(
   await Promise.all(pending);
 }
 
-export async function commitUploadAckWithPeerCheck<T>(args: {
+export async function commitUploadAckWithPeerCheck(args: {
   readonly db: SqlClient;
   readonly clearIds: readonly string[];
   readonly statements: readonly Sql<unknown>[];
-  readonly readInTx: (tx: SqlClient) => Promise<T>;
-}): Promise<T> {
+  readonly read?: ((tx: SqlClient) => Promise<void>) | undefined;
+}): Promise<void> {
   const probe = createAckPeerEmptyProbe(args.db, args.clearIds);
-  const output = await args.db.transaction(async (tx) => {
-    const [readResult] = await Promise.all([
-      args.readInTx(tx),
+  await args.db.transaction(async (tx) => {
+    await Promise.all([
       probe.read(tx),
+      args.read?.(tx),
       runPipelinedAckStatements(tx, args.statements),
     ]);
-    return readResult;
   });
   probe.commit();
-  return output;
 }

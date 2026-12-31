@@ -8,6 +8,7 @@ import sql from '@platform/sql-shared/sql';
 import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
+import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import {
@@ -230,6 +231,39 @@ test('POST /mutations skips prepare when prepareRequiresRooms is true and rooms 
     });
     expect(authRes.status).toBe(401);
     expect(tracker.txCount()).toBe(1);
+  } finally {
+    await rawDb.disconnect();
+  }
+});
+
+test('a refusal while preparing is left to the save, which answers it now and when the save arrives again', async () => {
+  const rawDb = await openItemsDb();
+  const refuses = async (): Promise<never> => {
+    throw new MutationError('TAKEN', 'Somebody else has this item.');
+  };
+  const takeItem = defineMutation({
+    name: 'takeItem',
+    args: z.object({ id: z.string() }),
+    prepare: refuses,
+    run: refuses,
+  });
+  const app = createSyncApp({
+    resolveAuth: async () => ALICE_AUTH,
+    getSql: () => attachRequestReadScope(rawDb),
+    queries: queryRegistry([]),
+    mutations: mutationRegistry([takeItem]),
+    now: () => START_MS,
+    createId: sequentialIds(),
+  });
+
+  try {
+    for (const _arrival of ['first', 'again']) {
+      const answer = await postMutation(app, 'takeItem', { id: 'item-4' });
+      expect(answer.status).toBe(200);
+      expect(await answer.json()).toMatchObject({
+        verdicts: [{ status: 'rejected', code: 'TAKEN' }],
+      });
+    }
   } finally {
     await rawDb.disconnect();
   }

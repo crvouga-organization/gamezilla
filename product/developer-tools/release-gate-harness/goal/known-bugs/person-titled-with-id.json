@@ -1,0 +1,4 @@
+{
+  "summary": "The profile of somebody who is not on the device yet was titled with the first eight characters of their internal id while it loaded, and for as long as the device was offline.",
+  "regressionTest": "product/friends/friends-client/tests/person-without-name.test.tsx"
+}

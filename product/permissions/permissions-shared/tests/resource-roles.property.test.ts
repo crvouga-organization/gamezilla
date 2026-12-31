@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { decideResourceGrant } from '@product/permissions-shared/decide-resource-grant';
+import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import {
   PERMISSION,
   ROLE,
@@ -119,5 +119,48 @@ test('resource grants stay with their own actor even when the room host differs'
         decideResourceGrant({ actorId, key, scope: unknown }).allowed
       ).toBe(false);
     }
+  }
+});
+
+test('only the controlling host device can run the space or configure its game', () => {
+  const allows = (
+    key: Parameters<typeof decideResourceGrant>[0]['key'],
+    spaceInControl: boolean,
+    spacePresence: 'host' | 'guest' = 'host'
+  ) =>
+    decideResourceGrant({
+      actorId: 'alice',
+      key,
+      scope: { spacePresence, spaceInControl, gameSessionCreatorId: 'alice' },
+    }).allowed;
+  for (const key of [
+    PERMISSION.spacesRunRoom,
+    PERMISSION.spacesSelectGame,
+    PERMISSION.spacesShowScreen,
+    PERMISSION.spacesRename,
+    PERMISSION.spacesManageMembers,
+    PERMISSION.spacesStop,
+    PERMISSION.spacesEnd,
+    PERMISSION.spacesLeadPuzzle,
+    PERMISSION.spacesLeadClassroom,
+    PERMISSION.gameSessionCreate,
+    PERMISSION.gameSessionConfigure,
+    PERMISSION.gameSessionStart,
+    PERMISSION.gameSessionInvite,
+    PERMISSION.gameSessionPlay,
+    PERMISSION.gameSessionJoin,
+    PERMISSION.gameMultiplayerControl,
+    PERMISSION.matchmakingSeekForSpace,
+  ]) {
+    expect(allows(key, true)).toBe(true);
+    expect(allows(key, false)).toBe(false);
+  }
+  expect(allows(PERMISSION.spacesLeave, false)).toBe(false);
+  expect(allows(PERMISSION.spacesLeave, false, 'guest')).toBe(true);
+  expect(allows(PERMISSION.spacesRunRoom, true, 'guest')).toBe(false);
+  for (const role of ['host', 'guest'] as const) {
+    expect(allows(PERMISSION.spacesParticipate, false, role)).toBe(true);
+    expect(allows(PERMISSION.gameSessionWatch, false, role)).toBe(true);
+    expect(allows(PERMISSION.gameSessionPlay, false, role)).toBe(false);
   }
 });

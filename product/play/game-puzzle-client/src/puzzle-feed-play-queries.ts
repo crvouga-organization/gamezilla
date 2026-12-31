@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql, { empty } from '@platform/sql-shared/sql';
 import {
   createMappedQuery,
@@ -15,13 +16,8 @@ import {
   PUZZLE_FEED_INTERACTION_LIMIT,
 } from '@product/game-puzzle-shared/interactions-query';
 import { puzzleNamespaceCondition } from '@product/game-puzzle-shared/puzzle-namespace';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  merge,
-  untrack,
-} from 'solid-js';
+import { puzzleOutcomeId } from '@product/game-puzzle-shared/rating-event';
+import { type Accessor, createMemo, merge, untrack } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 
 export function readStringArray(raw: unknown): readonly string[] {
@@ -130,7 +126,7 @@ function useHydratePuzzleById(
   isLoading: Accessor<boolean>
 ): void {
   const sync = useSyncEngineInstance();
-  createEffect(
+  createSteadyEffect(
     () => (isLoading() ? '' : puzzleId()),
     (id) => {
       if (id.length === 0 || untrack(row) !== null) return;
@@ -198,6 +194,19 @@ export function usePuzzleInteractions(puzzleId: Accessor<string>): {
     rows: createMemo(() => rows().toReversed()),
     ready: createMemo(() => myId().length > 0 && !isLoading()),
   };
+}
+
+export function usePuzzleOutcomeAwaited(
+  attemptKey: Accessor<string | null>
+): Accessor<boolean> {
+  const myId = useMyId();
+  const { rows, isLoading } = createQuery(
+    () => sql<{ readonly id: string }>`
+      SELECT id FROM chess_puzzle_interactions
+      WHERE id = ${puzzleOutcomeId(myId(), attemptKey() ?? '')}
+    `
+  );
+  return createMemo(() => !isLoading() && rows().length === 0);
 }
 
 type InteractionHistory = {

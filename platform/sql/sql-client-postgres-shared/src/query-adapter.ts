@@ -1,4 +1,10 @@
-import type { PgTextQuery, PoolClient, QueryResult } from './pg-types';
+import type {
+  PgTextQuery,
+  Pool,
+  PoolClient,
+  PoolConnectCallback,
+  QueryResult,
+} from './pg-types';
 import { PgRollbackError } from './transaction-outcome';
 
 type QueryConfig = { readonly text: string; readonly values?: unknown[] };
@@ -27,6 +33,10 @@ function withValues(text: string, values: unknown): QueryConfig | undefined {
   return Array.isArray(values) ? { text, values } : undefined;
 }
 
+function toError(err: unknown): Error {
+  return err instanceof Error ? err : new Error(String(err));
+}
+
 export function adaptPgQuery(run: PgTextQuery) {
   function query(input: string | QueryConfig, callback: Callback): void;
   function query(
@@ -47,11 +57,7 @@ export function adaptPgQuery(run: PgTextQuery) {
     if (!notify) return result;
     void result.then(
       (value) => callback(undefined, value),
-      (error: unknown) =>
-        callback(
-          error instanceof Error ? error : new Error(String(error)),
-          undefined
-        )
+      (error: unknown) => callback(toError(error), undefined)
     );
     return undefined;
   }
@@ -113,4 +119,25 @@ export function leasePgQuery(run: PgTextQuery, release: PoolClient['release']) {
       if (pending === 0) release(discard);
     },
   };
+}
+
+export function connectPoolAsync(
+  checkout: () => Promise<PoolClient>
+): Pool['connect'] {
+  function connect(): Promise<PoolClient>;
+  function connect(callback: PoolConnectCallback): void;
+  function connect(
+    callback?: PoolConnectCallback
+  ): Promise<PoolClient> | undefined {
+    if (typeof callback === 'function') {
+      void checkout().then(
+        (client) =>
+          callback(undefined, client, (reason) => client.release(reason)),
+        (error: unknown) => callback(toError(error), undefined, () => undefined)
+      );
+      return undefined;
+    }
+    return checkout();
+  }
+  return connect;
 }

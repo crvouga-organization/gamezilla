@@ -1,11 +1,13 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
+import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 
 const ConnectedStopSpaceConfirmModal = deferredComponent(
   () => import('./stop-space-confirm-modal'),
   'ConnectedStopSpaceConfirmModal',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
 export function prefetchStopSpaceConfirmModal(): Promise<unknown> {
@@ -38,11 +40,13 @@ export function StopSpaceModalProvider(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
   const [pending, setPending] = createSignal<PendingStop | null>(null);
+  const rooms = useOptionalSpaceOpenRooms();
 
   const requestStopSpace = (
     spaceId: string,
     options?: RequestStopSpaceOptions
   ): void => {
+    rooms?.getEntry(spaceId)?.room.sendWaiting();
     const onSuccess = options?.onSuccess;
     setPending(() =>
       onSuccess === undefined ? { spaceId } : { spaceId, onSuccess }

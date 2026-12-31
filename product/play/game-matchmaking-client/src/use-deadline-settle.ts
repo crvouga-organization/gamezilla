@@ -3,13 +3,14 @@ import {
   useTimers,
   type VisibilityPort,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { stayedPeople } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { createServerTimedValue } from '@product/game-session-client/server-time';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import { multiplayerSettleDue } from './multiplayer-settle-due';
 import { useClockResume } from './use-offline-since';
 
@@ -159,7 +160,7 @@ export function useDeadlineSettle(args: {
     }
   );
   const pending = createMemo(() => (args.online() ? due() : null));
-  createEffect(pending, (gameId) => {
+  createSteadyEffect(pending, (gameId) => {
     if (gameId === null) return;
     let active = true;
     let wakeRetry: (() => void) | undefined;

@@ -117,15 +117,14 @@ async function requireMatchedGamesLeft(
   nowMs: number
 ): Promise<void> {
   const games = new MultiplayerGameRepository(ctx.tx);
-  await requireMatchedGameAllowanceInMutation(
-    ctx,
-    await games.begunAt(ctx.env.actorId)
+  await requireMatchedGameAllowanceInMutation(ctx, (sinceMs) =>
+    games.begunAt(ctx.env.actorId, sinceMs)
   );
   for (const person of multiplayerPeople(game)) {
     if (person === ctx.env.actorId) continue;
     const left = await otherPersonHasMatchedGameLeft(ctx.tx, {
       id: person,
-      startedAt: await games.begunAt(person),
+      startsSince: (sinceMs) => games.begunAt(person, sinceMs),
       nowMs,
     });
     if (!left)

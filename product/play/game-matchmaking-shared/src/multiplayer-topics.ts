@@ -109,6 +109,23 @@ export async function multiplayerTopicsByRow(
   ]);
 }
 
+async function matchesOfDeletedPeople(
+  rows: readonly QueryRow[],
+  db: MutationDb
+): Promise<readonly ActiveMatchPeersRow[]> {
+  const deleted = rows.flatMap(({ deleted_at: deletedAt, id }) =>
+    deletedAt != null && typeof id === 'string' && id.length > 0 ? [id] : []
+  );
+  const found = await Promise.all(
+    deleted.map((id) =>
+      db.query(
+        sql<ActiveMatchPeersRow>`SELECT DISTINCT ${id} AS owner_id,g.white_id,g.black_id,g.red_id,g.blue_id FROM chess_multiplayer_games AS g WHERE g.white_id = ${id} OR g.black_id = ${id} OR g.red_id = ${id} OR g.blue_id = ${id}`
+      )
+    )
+  );
+  return found.flat();
+}
+
 function peerIdsOfMatch(row: ActiveMatchPeersRow): readonly string[] {
   return [row.white_id, row.black_id, row.red_id, row.blue_id].filter(
     (id): id is string =>
@@ -130,11 +147,14 @@ export async function profileMatchPeerTopicsByRow(
     ...new Set(rowIds.filter((id) => id.length > 0)),
   ];
   if (ids.length === 0) return rows.map(() => []);
-  const matches = await db.query(
-    sql<ActiveMatchPeersRow>`SELECT p.owner_id,g.white_id,g.black_id,g.red_id,g.blue_id FROM chess_multiplayer_players AS p INNER JOIN chess_multiplayer_games AS g ON g.id=p.game_id WHERE p.deleted_at IS NULL AND g.deleted_at IS NULL AND p.owner_id IN (${join(ids)})`
-  );
+  const [latest, everyMatch] = await Promise.all([
+    db.query(
+      sql<ActiveMatchPeersRow>`SELECT p.owner_id,g.white_id,g.black_id,g.red_id,g.blue_id FROM chess_multiplayer_players AS p INNER JOIN chess_multiplayer_games AS g ON g.id=p.game_id WHERE p.deleted_at IS NULL AND g.deleted_at IS NULL AND p.owner_id IN (${join(ids)})`
+    ),
+    matchesOfDeletedPeople(rows, db),
+  ]);
   const byUser = new Map<string, Set<Topic>>();
-  for (const match of matches) {
+  for (const match of [...latest, ...everyMatch]) {
     let topics = byUser.get(match.owner_id);
     if (topics === undefined) {
       topics = new Set();

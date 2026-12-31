@@ -1,6 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -22,14 +26,7 @@ import {
   shotsThrough,
   shotTimeline,
 } from '@product/battleship-shared/battleship-review';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { assessTargets } from './battleship-companion';
 import {
   powerName,
@@ -183,7 +180,7 @@ export function useBattleReview(battle: () => BattleshipPosition) {
   const events = createMemo(() =>
     battle().winner ? shotTimeline(battle()) : []
   );
-  const [cursor, setCursor] = createSignal(() => events().length);
+  const [cursor, setCursor] = createSteadySignal(() => events().length);
   const position = createMemo(() => {
     const end = battle();
     return !end.winner || cursor() === events().length
@@ -424,7 +421,7 @@ export function createTurnFocus(source: TurnFocusSource) {
     pause: scheduler.pause,
     rivalTurn: source.rivalTurn,
   };
-  createEffect(
+  createSteadyEffect(
     () => readSnapshot(source),
     (curr, prev) =>
       untrack(() => {
@@ -464,10 +461,10 @@ export function createTargetLockOn(options: TargetLockOnOptions) {
   const timer = createCountdownTimer(useTimers());
   const sync = createMemo(options.syncKey);
   let lockedAtSync: string | null = null;
-  const [lock, setLock] = createSignal<LockEntry | null>(() => {
-    sync();
-    return null;
-  });
+  const [lock, setLock] = createSteadySignal(
+    sync,
+    (): LockEntry | null => null
+  );
   const locked = (): string | null => lock()?.cell ?? null;
   const remaining = createLockCountdown(() => lock()?.deadline ?? null);
   const release = (): void => {
@@ -475,11 +472,11 @@ export function createTargetLockOn(options: TargetLockOnOptions) {
     lockedAtSync = null;
     setLock(null);
   };
-  createEffect(sync, (value, previous) => {
+  createSteadyEffect(sync, (value, previous) => {
     if (previous !== undefined && value !== previous && lockedAtSync !== value)
       timer.stop();
   });
-  createEffect(options.canFire, (live) => {
+  createSteadyEffect(options.canFire, (live) => {
     if (!live) release();
   });
   const lockOn = (cell: string): void => {

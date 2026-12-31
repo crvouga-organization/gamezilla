@@ -1,4 +1,4 @@
-// @io-wall-ok clock timers
+// @io-wall-ok timers
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { runInThisContext } from 'node:vm';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
@@ -87,7 +87,7 @@ async function pressBelowFooter(
   try {
     const ui = new BunWebviewDriver({
       view,
-      timers: createHarnessClock().timers,
+      ...createHarnessClock(),
     });
     await ui.get('find').tap();
     return state.clicks;

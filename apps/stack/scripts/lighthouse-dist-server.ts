@@ -126,7 +126,7 @@ function staticDistRoute(path: string): Reply | null {
       type: JSON_TYPE,
     };
   }
-  if (path === '/api/tts/recordings') {
+  if (path === '/api/tts/audio/index.json') {
     return { status: 200, body: '[]', type: JSON_TYPE };
   }
   if (
@@ -156,10 +156,11 @@ const RESULT_QUERY_DEFAULTS: Readonly<Record<string, unknown>> = {
   recommendedSpaces: { spaces: [] },
   recommendedFriends: { recommendations: [] },
   searchPeople: { results: [] },
-  billingSummary: { membership: null, confirmedBy: 'provider' },
+  billingSummary: { subscription: null, confirmedBy: 'provider' },
   matchRecord: { finished: 0, won: 0, drawn: 0 },
   matchActivity: { recent: [] },
   matchLeaderboard: { overall: { entries: [], total: 0 }, games: [] },
+  headToHead: { countedUntil: null, games: [] },
   'observatory.onlineNow': { entries: [] },
   'observatory.liveSession': { online: false },
 };

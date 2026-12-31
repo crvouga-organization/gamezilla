@@ -160,7 +160,8 @@ export async function prepareSettleDueGame(
   rooms?: RoomServicePort
 ): Promise<PreparedSettleDueGame> {
   const { gameId, nowMs } = deadline;
-  const found = await new MultiplayerGameRepository(db).byId(gameId);
+  const games = new MultiplayerGameRepository(db);
+  const found = await games.byId(gameId);
   if (found === null || found.outcome !== 'ongoing') return { kind: 'noop' };
   if (!(await mayBeOver(found, nowMs, rules, rooms))) {
     return { kind: 'early-look', game: found };
@@ -177,12 +178,14 @@ export async function prepareSettleDueGame(
       return { kind: 'settle' };
     }
     const accepted = await runLiveMatchCommand(
-      rooms,
+      { rooms, games },
       found,
       { actorId: ROOM_SERVICE_IDENTITY, kind: 'sync' },
       `projection:${nowMs}`
     );
-    return { kind: 'room-synced', accepted, simulation };
+    return accepted === null
+      ? { kind: 'noop' }
+      : { kind: 'room-synced', accepted, simulation };
   }
   return { kind: 'settle' };
 }

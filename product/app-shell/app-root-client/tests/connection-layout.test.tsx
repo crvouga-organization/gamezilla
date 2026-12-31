@@ -15,7 +15,7 @@ test('connection explanations keep their space when the check completes', () => 
       cause={cause()}
       lastSyncedAtMs={null}
       perfEnabled={false}
-      onCheckAgain={() => undefined}
+      onCheckAgain={() => Promise.resolve(cause())}
       onNavigate={() => undefined}
     />
   ));
@@ -51,7 +51,7 @@ test('a connection check updates one polite status without reading every possibl
       cause={cause()}
       lastSyncedAtMs={null}
       perfEnabled={false}
-      onCheckAgain={() => undefined}
+      onCheckAgain={() => Promise.resolve(cause())}
       onNavigate={() => undefined}
     />
   ));

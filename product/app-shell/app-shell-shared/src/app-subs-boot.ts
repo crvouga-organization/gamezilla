@@ -39,14 +39,20 @@ import {
   puzzleFeedNearestQuery,
   puzzleFeedPoolQuery,
 } from '@product/game-puzzle-shared/pool-query';
-import { puzzleFeedProfileQuery } from '@product/game-puzzle-shared/profile-query';
-import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/puzzle-feed-settings-query';
+import {
+  puzzleFeedProfileQuery,
+  puzzleFeedSettingsQuery,
+} from '@product/game-puzzle-shared/profile-query';
 import { PUZZLE_TOPIC_MAP } from '@product/game-puzzle-shared/puzzle-topic-map';
 import { puzzleFeedRatingEventsQuery } from '@product/game-puzzle-shared/rating-events-query';
 import {
+  FINISHED_SESSIONS_TOPIC_MAP,
+  finishedSessionsQuery,
+} from '@product/game-session-app-module-shared/finished-sessions-query';
+import {
   GAME_SESSION_SEATS_TOPIC_MAP,
   gameSessionSeatsQuery,
-} from '@product/game-session-app-module-shared/game-session-seats';
+} from '@product/game-session-app-module-shared/game-session-seats-query';
 import {
   lessonCompletionTopic,
   myLessonCompletions,
@@ -55,8 +61,10 @@ import { NOTIFICATIONS_QUERIES } from '@product/notifications-shared/notificatio
 import { NOTIFICATIONS_TOPIC_MAP } from '@product/notifications-shared/topic-map';
 import { liveSession } from '@product/observatory-shared/live-session-query';
 import { onlineNow } from '@product/observatory-shared/online-now-query';
-import { PERMISSIONS_QUERIES } from '@product/permissions-shared/queries';
-import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import {
+  PERMISSIONS_QUERIES,
+  PERMISSIONS_TOPIC_MAP,
+} from '@product/permissions-shared/queries';
 import { PROFILE_QUERIES } from '@product/profile-shared/queries';
 import { PROFILE_TOPIC_MAP } from '@product/profile-shared/topic-map';
 import { catalogueLoadQuery } from '@product/puzzle-import-shared/catalogue-load-query';
@@ -73,6 +81,7 @@ import {
   BOOT_TURN_GAMES,
 } from './boot-game-plugins';
 import { BOOT_TABLES } from './boot-tables';
+import { appRoster } from './sub-roster';
 
 export { loadBootGamePlugins } from './boot-game-plugins';
 
@@ -101,6 +110,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'offerMultiplayerRematch',
   'playMultiplayerMove',
   'renewOpponentSearch',
+  'publishAccessRules',
   'requestPersonalDataExport',
   'resignMultiplayer',
   'reviewReport',
@@ -110,14 +120,15 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'stopFindingChessOpponent',
   'stopPuzzleImport',
   'takeMultiplayerSeatBack',
+  'turnOnPush',
 ];
 
 export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
-  ['findChessOpponent', 'noteGameSessionSeats', 'performNotificationAction']
+  ['findChessOpponent', 'performNotificationAction']
 );
 
-const BOOT_SUBS: readonly SubManifest[] = [
-  defineSub({
+const BOOT_SUBS: readonly SubManifest[] = appRoster({
+  auth: defineSub({
     name: 'auth',
     tables: BOOT_TABLES.auth,
     topicMap: AUTH_TOPIC_MAP,
@@ -130,7 +141,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: AUTH_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  'account-privacy': defineSub({
     name: 'account-privacy',
     tables: BOOT_TABLES.accountPrivacy,
     topicMap: ACCOUNT_PRIVACY_TOPIC_MAP,
@@ -139,7 +150,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     sessionQueries: ['ownAccountPrivacy', 'deletionReceipts'],
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  profile: defineSub({
     name: 'profile',
     tables: BOOT_TABLES.profile,
     topicMap: PROFILE_TOPIC_MAP,
@@ -147,7 +158,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: PROFILE_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  'client-config': defineSub({
     name: 'client-config',
     tables: BOOT_TABLES.clientConfig,
     topicMap: CLIENT_CONFIG_TOPIC_MAP,
@@ -155,7 +166,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: CLIENT_CONFIG_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  spaces: defineSub({
     name: 'spaces',
     tables: BOOT_TABLES.spaces,
     topicMap: SPACES_TOPIC_MAP,
@@ -165,7 +176,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: SPACE_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  friends: defineSub({
     name: 'friends',
     tables: BOOT_TABLES.friends,
     topicMap: FRIENDS_TOPIC_MAP,
@@ -175,7 +186,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: FRIENDS_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  notifications: defineSub({
     name: 'notifications',
     tables: BOOT_TABLES.notifications,
     topicMap: NOTIFICATIONS_TOPIC_MAP,
@@ -183,43 +194,48 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: NOTIFICATIONS_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
-    name: 'game-puzzle',
-    tables: BOOT_TABLES.gamePuzzle,
-    readsForeign: [],
-    topicMap: PUZZLE_TOPIC_MAP,
-    sessionQueries: [
-      'chessPuzzleProfile',
-      'chessPuzzleFeedSettings',
-      'chessPuzzleInteractions',
-      'chessPuzzleRatingEvents',
-    ],
-    queries: [
-      ...CONTENT_QUERIES,
-      puzzleFeedProfileQuery,
-      puzzleFeedSettingsQuery,
-      puzzleFeedInteractionsQuery,
-      puzzleFeedRatingEventsQuery,
-      puzzleFeedPoolQuery,
-      puzzleFeedNearestQuery,
-      puzzleFeedByIdQuery,
-    ],
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  defineSub({
-    name: 'puzzle-catalogue',
-    tables: BOOT_TABLES.puzzleCatalogue,
-    topicMap: CATALOGUE_LOAD_TOPIC_MAP,
-    queries: [catalogueLoadQuery, catalogueSource],
-    mutations: NO_BOOT_MUTATIONS,
-  }),
-  defineSub({
+  'game-puzzle': [
+    defineSub({
+      name: 'game-puzzle',
+      tables: BOOT_TABLES.gamePuzzle,
+      readsForeign: [],
+      topicMap: PUZZLE_TOPIC_MAP,
+      sessionQueries: [
+        'chessPuzzleProfile',
+        'chessPuzzleFeedSettings',
+        'chessPuzzleInteractions',
+        'chessPuzzleRatingEvents',
+      ],
+      queries: [
+        ...CONTENT_QUERIES,
+        puzzleFeedProfileQuery,
+        puzzleFeedSettingsQuery,
+        puzzleFeedInteractionsQuery,
+        puzzleFeedRatingEventsQuery,
+        puzzleFeedPoolQuery,
+        puzzleFeedNearestQuery,
+        puzzleFeedByIdQuery,
+      ],
+      mutations: NO_BOOT_MUTATIONS,
+    }),
+  ],
+  'puzzle-catalogue': [
+    defineSub({
+      name: 'puzzle-catalogue',
+      tables: BOOT_TABLES.puzzleCatalogue,
+      topicMap: CATALOGUE_LOAD_TOPIC_MAP,
+      queries: [catalogueLoadQuery, catalogueSource],
+      mutations: NO_BOOT_MUTATIONS,
+    }),
+  ],
+  'game-session': defineSub({
     name: 'game-session',
     tables: BOOT_TABLES.gameSession,
     readsForeign: ['profile', 'spaces'],
     topicMap: {
       ...MULTIPLAYER_TOPIC_MAP,
       ...GAME_SESSION_SEATS_TOPIC_MAP,
+      ...FINISHED_SESSIONS_TOPIC_MAP,
       game_lesson_completions: lessonCompletionTopic,
     },
     foreignTopics: MULTIPLAYER_FOREIGN_TOPICS,
@@ -227,6 +243,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
       multiplayerSessionQuery,
       multiplayerSpaceQuery,
       gameSessionSeatsQuery,
+      finishedSessionsQuery,
       myLessonCompletions,
       matchmakingStats,
       ...PROFILE_MATCH_QUERIES,
@@ -238,7 +255,7 @@ const BOOT_SUBS: readonly SubManifest[] = [
     ],
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  billing: defineSub({
     name: 'billing',
     tables: BOOT_TABLES.billing,
     topicMap: BILLING_TOPIC_MAP,
@@ -246,22 +263,22 @@ const BOOT_SUBS: readonly SubManifest[] = [
     queries: BILLING_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  permissions: defineSub({
     name: 'permissions',
     tables: BOOT_TABLES.permissions,
     topicMap: PERMISSIONS_TOPIC_MAP,
-    sessionQueries: ['permissionQuotaLedger'],
+    sessionQueries: ['permissionQuotaLedger', 'permissionRules'],
     queries: PERMISSIONS_QUERIES,
     mutations: NO_BOOT_MUTATIONS,
   }),
-  defineSub({
+  observatory: defineSub({
     name: 'observatory',
     tables: BOOT_TABLES.observatory,
     topicMap: {},
     queries: [onlineNow, liveSession],
     mutations: NO_BOOT_MUTATIONS,
   }),
-];
+});
 
 const composed = composeSubs(BOOT_SUBS);
 

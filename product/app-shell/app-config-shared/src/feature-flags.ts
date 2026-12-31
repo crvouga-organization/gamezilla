@@ -48,6 +48,15 @@ export const FEATURE_FLAGS = {
     rolloutPercentage: 0,
     killed: false,
   },
+  push_notifications: {
+    key: 'push_notifications',
+    defaultEnabled: false,
+    description:
+      'Send people the notices they asked for while the app is closed.',
+    owner: 'gameplay',
+    rolloutPercentage: 0,
+    killed: false,
+  },
 } as const satisfies Readonly<Record<string, FeatureFlagDefinition>>;
 
 export function parseFlagRecord(value: unknown): FeatureFlagOverrides {

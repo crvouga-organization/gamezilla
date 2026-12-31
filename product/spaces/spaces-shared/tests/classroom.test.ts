@@ -304,6 +304,29 @@ async function expectStaleMoveAndClose(
   expect(GamesRoomAttr.screen.from(room.state())).toBe(GAME_HOME_SCREEN);
 }
 
+// regression: clearing-the-practice-fleet-crashed-the-classroom
+test('a cleared board the lesson refuses is a mistake everybody sees', async () => {
+  const room = await openRoom();
+  const run = ClassroomBoard.from(room.state())?.run ?? '';
+  expect(
+    await room.send(
+      'host',
+      HOST_GRANTS,
+      ChangeLesson({
+        game: FIRST.id,
+        run,
+        after: 0,
+        change: { kind: 'refused', action: '' },
+      })
+    )
+  ).toMatchObject({ ok: true });
+  expect(ClassroomBoard.from(room.state())).toMatchObject({
+    retries: 1,
+    refused: true,
+    wrongAction: '',
+  });
+});
+
 test('switching games clears the classroom board', async () => {
   const room = createClassroomRoom();
   await room.send('host', HOST_GRANTS, SelectGame({ game: FIRST.id }));

@@ -1,11 +1,16 @@
-import { AWAKE, tabAt } from '@platform/browser-model-harness/browser-tabs';
+import { tabsIn } from '@platform/browser-model-harness/browser-tabs';
 import {
+  amidLetters,
+  MOST_DECISIONS,
+  MOST_LETTERS,
+} from '@platform/browser-model-harness/letters';
+import { LATEST_ACCESS } from '@platform/browser-model-harness/origin-files';
+import {
+  aimedAt,
   browserAction,
   busyAction,
   LONGEST_PAUSE_MS,
   pause,
-  tabAction,
-  tabsIn,
   tabTroubles,
   visitingActions,
 } from '@platform/browser-model-harness/tab-actions';
@@ -16,14 +21,7 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
-import type { Plan } from './app-page';
-import {
-  startClearing,
-  startClosing,
-  startLook,
-  startReset,
-  startWork,
-} from './app-page';
+import { startClosing } from './app-page';
 import {
   canDamageFile,
   canEvict,
@@ -31,76 +29,80 @@ import {
   databaseWorkersInUse,
   endBrowser,
   evictStorage,
+  isFileHeld,
 } from './browser-troubles';
 import type { AppPage, World } from './browser-world';
 import { TABS } from './browser-world';
+import { disturbing, leaving, noticing } from './calm';
+import { hasStyle, isWholeNumber, onApp, WORK_ACTIONS } from './work-actions';
+import { isTransaction } from './work-ledger';
 
-const INNER_PAUSES_MS = [0, 1, 5, 60, 12_000];
 const CLOSING_MS = [0, 0, 1, 2, 5, 20, 1_100];
 const LINGERING_MS = [3, 400, 6_000];
-const SPARE_BYTES = [0, 4_096, 20_000];
-
-const innerPause = fc.constantFrom(...INNER_PAUSES_MS);
-const several = fc.integer({ min: 2, max: 3 });
+export const SPARE_BYTES = [0, 4_096, 20_000];
 
 type Acting = CatalogAction<World>;
 
-const onTab = tabAction<AppPage, World>;
+const KILLS: ReadonlySet<string> = new Set(['killTab', 'killOtherTabs']);
+const LEAVES: ReadonlySet<string> = new Set([
+  'closeOtherTabs',
+  'closeTab',
+  'reloadTab',
+  'leaveTab',
+  'goToSignIn',
+]);
 
-type Style = Pick<Plan, 'parts' | 'how' | 'pauseMs'>;
-
-const ONE_SAVE: Plan = {
-  kind: 'save',
-  parts: 1,
-  how: 'alone',
-  pauseMs: 0,
-  looksFirst: false,
-};
-
-function workAction(how: {
-  readonly name: string;
-  readonly weight: number;
-  readonly kind: Plan['kind'];
-  readonly looksFirst?: boolean;
-  readonly styles: fc.Arbitrary<Style>;
-}): Acting {
-  return defineAction<World, [number, number, Style]>({
-    name: how.name,
-    weight: how.weight,
-    enabled: (world) => tabsIn(world, AWAKE).length > 0,
-    sample: (world) =>
-      gen(
-        fc.tuple(fc.constantFrom(...tabsIn(world, AWAKE)), pause, how.styles)
-      ),
-    act: async (world, at, thenMs, style) => {
-      const { app } = tabAt(world, at);
-      if (app !== null)
-        startWork(world, app, {
-          ...style,
-          kind: how.kind,
-          looksFirst: how.looksFirst ?? false,
-        });
-      await world.session.advanceTime(thenMs);
-    },
-  });
+function workOfGuests({ tabs }: World) {
+  return tabs.flatMap(({ at, app }) =>
+    app === null || app.page.app.client.isOwner()
+      ? []
+      : [...app.calls.values()].map(({ what }) => ({ at, what }))
+  );
 }
 
-const onApp =
-  (start: (world: World, app: AppPage) => void) =>
-  (world: World, at: number): void => {
-    const { app } = tabAt(world, at);
-    if (app !== null) start(world, app);
-  };
+const isAmidChange = (world: World): boolean =>
+  workOfGuests(world).some(({ what }) => isTransaction(what));
+
+function tabsAmidWork(world: World): readonly number[] {
+  const { tabs } = world;
+  const working = workOfGuests(world);
+  if (working.length === 0) return [];
+  const guests = new Set(working.map(({ at }) => at));
+  const owners = tabs.flatMap(({ at, app }) =>
+    app?.page.app.client.isOwner() === true ? [at] : []
+  );
+  return [...guests, ...owners, ...(isAmidChange(world) ? owners : [])];
+}
+
+export const STRIKE_AMID_LETTERS: ReadonlySet<string> = new Set([
+  'closeOtherTabs',
+  'closeTab',
+  'reloadTab',
+  'leaveTab',
+  'hideTab',
+  'killTab',
+  'killOtherTabs',
+  'freezeTab',
+  'stopTimers',
+]);
+
+const strikingAnywhere = (one: Acting): Acting =>
+  STRIKE_AMID_LETTERS.has(one.name)
+    ? amidLetters(one, {
+        work: (world) => tabsAmidWork(world).length > 0,
+        decisions: isAmidChange,
+      })
+    : one;
 
 const PEOPLE: readonly Acting[] = [
-  ...visitingActions<AppPage, World>(),
+  ...visitingActions<AppPage, World>(tabsAmidWork),
   defineAction<World, [number, number, number]>({
     name: 'goToSignIn',
     enabled: (world) => tabsIn(world, ['shown']).length > 0,
     sample: (world) =>
       gen(
         fc.tuple(
-          fc.constantFrom(...tabsIn(world, ['shown'])),
+          aimedAt(world, ['shown'], tabsAmidWork).tab,
           pause,
           fc.constantFrom(...CLOSING_MS)
         )
@@ -112,70 +114,11 @@ const PEOPLE: readonly Acting[] = [
       await world.session.advanceTime(thenMs);
     },
   }),
-  onTab({ name: 'look', on: AWAKE, act: onApp(startLook) }),
-  onTab({ name: 'resetDatabase', on: AWAKE, act: onApp(startReset) }),
-  onTab({ name: 'clearLocalData', on: AWAKE, act: onApp(startClearing) }),
-  onTab({
-    name: 'save',
-    on: AWAKE,
-    weight: 5,
-    act: onApp((world, app) => startWork(world, app, ONE_SAVE)),
-  }),
-  workAction({
-    name: 'saveTogether',
-    weight: 4,
-    kind: 'transaction',
-    styles: fc.record({
-      parts: several,
-      how: fc.constantFrom('one by one', 'at once', 'batch'),
-      pauseMs: innerPause,
-    }),
-  }),
-  workAction({
-    name: 'saveUrgently',
-    weight: 3,
-    kind: 'urgent',
-    styles: fc.record({
-      parts: several,
-      how: fc.constantFrom('at once', 'batch'),
-      pauseMs: fc.constant(0),
-    }),
-  }),
-  workAction({
-    name: 'readThenSave',
-    weight: 3,
-    kind: 'transaction',
-    looksFirst: true,
-    styles: fc.record({
-      parts: several,
-      how: fc.constantFrom('one by one', 'at once'),
-      pauseMs: innerPause,
-    }),
-  }),
-  workAction({
-    name: 'giveUp',
-    weight: 1,
-    kind: 'given up',
-    styles: fc.record({
-      parts: several,
-      how: fc.constantFrom('one by one', 'at once', 'batch'),
-      pauseMs: innerPause,
-    }),
-  }),
-  workAction({
-    name: 'breakOff',
-    weight: 1,
-    kind: 'broken',
-    styles: fc.record({
-      parts: several,
-      how: fc.constantFrom('one by one', 'at once', 'batch'),
-      pauseMs: innerPause,
-    }),
-  }),
+  ...WORK_ACTIONS,
 ];
 
 const TROUBLES: readonly Acting[] = [
-  ...tabTroubles<AppPage, World>(),
+  ...tabTroubles<AppPage, World>({}, tabsAmidWork),
   browserAction<World>({
     name: 'endBrowser',
     enabled: ({ tabs }) => tabs.some(({ state }) => state !== 'closed'),
@@ -204,28 +147,43 @@ const TROUBLES: readonly Acting[] = [
       await session.advanceTime(thenMs);
     },
   }),
+  defineAction<World, [number, number]>({
+    name: 'diskRefuses',
+    enabled: ({ browser }) => !browser.files.disk.isRefusalPending(),
+    sample: () =>
+      gen(fc.tuple(pause, fc.integer({ min: 1, max: LATEST_ACCESS }))),
+    act: async ({ browser, session }, thenMs, at) => {
+      browser.files.disk.refuse(thenMs, at);
+      await session.advanceTime(thenMs);
+    },
+  }),
   browserAction<World>({
     name: 'storageHasRoom',
     act: ({ browser }) => browser.files.limitTo(null),
   }),
   browserAction<World>({
     name: 'fileIsDamaged',
-    weight: 60,
+    weight: (world) => (isFileHeld(world) ? 1 : 10),
     enabled: canDamageFile,
     act: damageFile,
   }),
   browserAction<World>({
     name: 'storageIsEvicted',
-    weight: 8,
     enabled: canEvict,
     act: evictStorage,
   }),
 ];
 
-export const LEADER_ACTIONS: readonly Acting[] = [...PEOPLE, ...TROUBLES];
+export const LEADER_ACTIONS: readonly Acting[] = [
+  ...PEOPLE.map((one) =>
+    LEAVES.has(one.name) ? leaving(one, 'says so') : noticing(one)
+  ),
+  ...TROUBLES.map((one) =>
+    KILLS.has(one.name) ? leaving(one, 'is killed') : disturbing(one)
+  ),
+].map(strikingAnywhere);
 
-export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
-  ...LEADER_ACTIONS,
+const SHARED_WORKER_TROUBLES: readonly Acting[] = [
   busyAction('sharedWorkerIsBusy', ({ sharedWorkers }) =>
     sharedWorkers.threads()
   ),
@@ -245,6 +203,11 @@ export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
   }),
 ];
 
+export const SHARED_WORKER_ACTIONS: readonly Acting[] = [
+  ...LEADER_ACTIONS,
+  ...SHARED_WORKER_TROUBLES.map(disturbing),
+];
+
 const HTML = 'HTML Standard, workers and page lifecycle';
 
 const BROWSER_FAULTS: Readonly<Record<string, FaultSpec>> = {
@@ -254,6 +217,13 @@ const BROWSER_FAULTS: Readonly<Record<string, FaultSpec>> = {
     level: 'ordinary',
     contract:
       'A browser or a phone may end a tab without telling the page. Its workers end with it, its locks are released, and its messages that were sent still arrive.',
+  },
+  killOtherTabs: {
+    fault: 'process-restart',
+    boundary: 'the process of several browser tabs',
+    level: 'harsh',
+    contract:
+      'Above its process limit Chromium runs the tabs of a site in one process, and all of them end with it at the same moment (Chromium, Process Model and Site Isolation).',
   },
   freezeTab: {
     fault: 'lifecycle-race',
@@ -311,19 +281,26 @@ const BROWSER_FAULTS: Readonly<Record<string, FaultSpec>> = {
     contract:
       'A site has a limited amount of storage. A write above it is refused, and everything written before stays.',
   },
+  diskRefuses: {
+    fault: 'persistence-failure',
+    boundary: 'private files of the site',
+    level: 'harsh',
+    contract:
+      'A disk may refuse to read or write a block, once or for good. SQLite answers with an error and may end the open transaction on its own (SQLite, Response To Errors Within A Transaction).',
+  },
   fileIsDamaged: {
     fault: 'persistence-failure',
     boundary: 'database file',
     level: 'extreme',
     contract:
-      'A failing disk or a power loss can leave a file with a header that SQLite cannot read.',
+      'A failing disk or a power loss can leave a file with a header that SQLite cannot read. Whoever had the file open ended with the power.',
   },
   storageIsEvicted: {
     fault: 'memory-loss',
     boundary: 'private files of the site',
     level: 'extreme',
     contract:
-      'Without a promise to keep it, a browser may remove the storage of a site that is not open. It removes all of it or nothing.',
+      'Without a promise to keep it, a browser may remove the storage of a site as soon as its last tab has ended. It removes all of it or nothing.',
   },
   sharedWorkerIsBusy: {
     fault: 'latency',
@@ -356,17 +333,6 @@ export function faultsOf(
   );
 }
 
-const isWholeNumber = (value: unknown, most: number, least = 0): boolean =>
-  Number.isInteger(value) && Number(value) >= least && Number(value) <= most;
-
-const TRANSACTIONS: ReadonlySet<string> = new Set([
-  'saveTogether',
-  'saveUrgently',
-  'readThenSave',
-  'giveUp',
-  'breakOff',
-]);
-
 const BROWSER_WIDE: ReadonlySet<string> = new Set([
   'endBrowser',
   'databaseWorkerFailsToLoad',
@@ -377,36 +343,41 @@ const BROWSER_WIDE: ReadonlySet<string> = new Set([
   'sharedWorkerFailsToLoad',
 ]);
 
-function isStyle(value: unknown): boolean {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'parts' in value &&
-    'pauseMs' in value &&
-    isWholeNumber(value.parts, 3, 2) &&
-    isWholeNumber(value.pauseMs, 12_000)
-  );
-}
+type Range = readonly [least: number, most: number];
 
-function isLastPart(action: string, value: unknown): boolean {
-  if (TRANSACTIONS.has(action)) return isStyle(value);
-  return action !== 'goToSignIn' || isWholeNumber(value, 2_000);
+const HOW_MUCH: Readonly<Record<string, Range>> = {
+  storageIsFull: [0, 20_000],
+  pageIsBusy: [0, 20_000],
+  databaseWorkerIsBusy: [0, 20_000],
+  sharedWorkerIsBusy: [0, 20_000],
+  diskRefuses: [1, LATEST_ACCESS],
+  handlesLinger: [0, 6_000],
+};
+
+const isCount = (value: unknown, most: number): boolean =>
+  value === undefined || isWholeNumber(value, most);
+
+function isHowOrWhen(action: string, [how, decisions]: unknown[]): boolean {
+  if (action === 'goToSignIn') return isWholeNumber(how, 2_000);
+  return STRIKE_AMID_LETTERS.has(action)
+    ? isCount(how, MOST_LETTERS) && isCount(decisions, MOST_DECISIONS)
+    : hasStyle(action, how);
 }
 
 export function isBrowserStep({ action, args }: ScenarioStep): boolean {
-  const [first, second, third] = args;
+  const [first, second, ...others] = args;
   if (BROWSER_WIDE.has(action)) return isWholeNumber(first, LONGEST_PAUSE_MS);
-  if (action === 'storageIsFull' || action.endsWith('Busy'))
+  const range = HOW_MUCH[action];
+  if (range !== undefined) {
+    const [least, most] = range;
     return (
-      isWholeNumber(first, LONGEST_PAUSE_MS) && isWholeNumber(second, 20_000)
+      isWholeNumber(first, LONGEST_PAUSE_MS) &&
+      isWholeNumber(second, most, least)
     );
-  if (action === 'handlesLinger')
-    return (
-      isWholeNumber(first, LONGEST_PAUSE_MS) && isWholeNumber(second, 6_000)
-    );
+  }
   return (
     isWholeNumber(first, TABS - 1) &&
     isWholeNumber(second, LONGEST_PAUSE_MS) &&
-    isLastPart(action, third)
+    isHowOrWhen(action, others)
   );
 }

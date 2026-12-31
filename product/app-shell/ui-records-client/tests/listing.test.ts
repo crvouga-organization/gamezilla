@@ -3,6 +3,7 @@ import {
   libraryPlan,
   membershipAt,
   publicationPolicy,
+  publicationsExtent,
   recordEstimate,
 } from '../src/listing-policy';
 
@@ -45,4 +46,11 @@ test('attempts leave room for recent progress and publications emphasize identif
     edition: 'xl',
     library: 'fill',
   });
+});
+
+test('a group of publications reserves the height its cards take', () => {
+  const waiting = Array.from({ length: 6 }, () => 'waiting' as const);
+  expect(publicationsExtent(waiting)).toBe(760);
+  expect(publicationsExtent(['started', 'waiting'])).toBe(256);
+  expect(publicationsExtent([])).toBe(0);
 });

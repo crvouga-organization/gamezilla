@@ -11,8 +11,12 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import { followableId } from '@product/app-module-shared/followable-id';
+import {
+  resolveSpaceMemberId,
+  spaceUserEntityId,
+} from '@product/space-membership-shared/participation-ids';
 import * as z from 'zod';
-import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
 import {
   type LiveHosted,
   readHostedLimitAccess,
@@ -120,6 +124,7 @@ function startSpacePrefetchTopics(
     {
       table: 'spaces_users',
       row: { space_id: args.spaceId, user_id: actorMemberId },
+      dependsOnTables: ['friends_friendships'],
       match: (row: Readonly<Record<string, unknown>>) =>
         row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
     },
@@ -205,8 +210,9 @@ function readStartSpaceState(
 
 export const startSpaceMutation = defineMutation({
   name: 'startSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
-  args: z.object({ spaceId: z.string().min(1) }),
+  args: z.object({ spaceId: followableId }),
   readAhead: readStartSpaceAhead,
   prefetchTopics: startSpacePrefetchTopics,
   async run({ tx, env }, { spaceId }) {
@@ -270,6 +276,7 @@ export const startSpaceMutation = defineMutation({
 
 export const createSpaceMutation = defineMutation({
   name: 'createSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: startSpaceMutation.args,
   readAhead: readStartSpaceAhead,

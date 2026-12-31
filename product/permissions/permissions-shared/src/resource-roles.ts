@@ -31,15 +31,16 @@ export function resolveResourceRoles(
   scope?: AccessScope
 ): readonly AppRole[] {
   const request = scope?.friendRequest;
+  const inControl = scope?.spaceInControl !== false;
   return [
-    ...resolveSpaceRoles(scope?.spacePresence ?? null),
+    ...resolveSpaceRoles(scope?.spacePresence ?? null, inControl),
     ...(heldBy(actorId, scope?.puzzleOwnerId) ? [ROLE.puzzleAuthor] : []),
     ...(heldBy(actorId, scope?.puzzlePlayerId) ? [ROLE.puzzlePlayer] : []),
     ...(heldBy(actorId, request?.fromUserId) ? [ROLE.friendRequestSender] : []),
     ...(heldBy(actorId, request?.toUserId)
       ? [ROLE.friendRequestRecipient]
       : []),
-    ...(heldBy(actorId, scope?.gameSessionCreatorId)
+    ...(inControl && heldBy(actorId, scope?.gameSessionCreatorId)
       ? [ROLE.gameSessionCreator]
       : []),
   ];
@@ -76,6 +77,11 @@ function admissionFacts(scope?: AccessScope): Facts {
 function resolveScopeFacts(scope?: AccessScope): Facts {
   return {
     ...admissionFacts(scope),
+    controlsSpace:
+      scope?.spacePresence === 'host' && scope.spaceInControl !== false,
+    ...(scope?.spaceInControl === false
+      ? { spaceInControl: false, spacePresence: scope.spacePresence ?? null }
+      : {}),
     ...(scope?.person === undefined ? {} : personFacts(scope.person)),
   };
 }

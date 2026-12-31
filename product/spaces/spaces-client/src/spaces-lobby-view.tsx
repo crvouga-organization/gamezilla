@@ -1,4 +1,5 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Heading } from '@platform/ui-semantic-client/semantic-content';
 import {
@@ -14,13 +15,7 @@ import type {
 } from '@product/collab-ui-client/space-directory';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 
 const SpacesList = deferredComponent(
   () => import('./spaces-list'),
@@ -39,7 +34,7 @@ function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
   const [complete, setComplete] = createSignal(
     SpacesList.isLoaded?.() ?? false
   );
-  createEffect(
+  createSteadyEffect(
     () => enabled() && !complete(),
     (needed) => {
       if (!needed) return;
@@ -54,7 +49,7 @@ function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
 
 export type SpacesLobbyStatus = 'loading' | 'ready';
 
-export type SpacesFilter = 'active' | 'discover' | 'stopped';
+export type SpacesFilter = 'active' | 'discover';
 
 export type SpacesLobbyViewProps = {
   /** `ready` only once the hosted count and the list have both answered. */
@@ -63,14 +58,10 @@ export type SpacesLobbyViewProps = {
   readonly hostedCount: number;
   /** Spaces to show, open-on-this-device first. */
   readonly spaces: readonly SpaceCardData[];
-  /** Selected filter chip (`Active`, `Discover`, `Stopped`). */
+  /** Selected filter chip (`Active`, `Discover`). */
   readonly filter?: SpacesFilter | undefined;
   readonly onFilterChange?: ((filter: SpacesFilter) => void) | undefined;
-  readonly stoppedCount?: number | undefined;
   readonly showDiscover?: boolean | undefined;
-  readonly showStopped?: boolean | undefined;
-  /** The viewer's stopped spaces, shown on the `Stopped` tab. */
-  readonly stopped?: JSX.Element | undefined;
   /** Recommended spaces, shown on the `Discover` tab. */
   readonly recommended?: JSX.Element | undefined;
   /** Sign-in or profile-completion prompt, shown at the foot of the `Active` tab. */
@@ -243,20 +234,12 @@ function ActiveSpacesPanel(props: {
 }
 
 function useSpacesFilterTopics(
-  props: SpacesLobbyViewProps,
-  currentFilter: () => SpacesFilter
+  props: SpacesLobbyViewProps
 ): Accessor<readonly Topic<SpacesFilter>[]> {
   const { t } = useLingui();
   const hasDiscover = (): boolean =>
     props.showDiscover === true || props.recommended !== undefined;
   const activeCount = createMemo(() => props.spaces.length);
-  const hasStopped = (): boolean => {
-    if (props.showStopped === true || currentFilter() === 'stopped') {
-      return true;
-    }
-    if (props.stoppedCount !== undefined) return props.stoppedCount > 0;
-    return props.stopped !== undefined;
-  };
   return createMemo((): readonly Topic<SpacesFilter>[] => {
     const items: Topic<SpacesFilter>[] = [
       {
@@ -271,13 +254,6 @@ function useSpacesFilterTopics(
         value: 'discover',
         label: t`Discover`,
         testId: Handles.spacesDiscoverTab,
-      });
-    }
-    if (hasStopped()) {
-      items.push({
-        value: 'stopped',
-        label: t`Stopped`,
-        testId: Handles.spacesStoppedTab,
       });
     }
     return items;
@@ -307,8 +283,8 @@ function ActiveSpaces(props: {
 }
 
 /**
- * The lobby body: native filter tabs (`Active`, `Discover`, `Stopped`) over
- * hosted, shared, recommended and stopped spaces so secondary sections never
+ * The lobby body: native filter tabs (`Active`, `Discover`) over
+ * hosted, shared and recommended spaces so secondary sections never
  * stack as accordions or load eagerly on launch.
  */
 export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
@@ -321,10 +297,9 @@ export function SpacesLobbyView(props: SpacesLobbyViewProps): JSX.Element {
   };
   const listComplete = useSpaceListComplete(() => true);
   const menusComplete = useSpaceCardsComplete(() => true);
-  const topics = useSpacesFilterTopics(props, currentFilter);
+  const topics = useSpacesFilterTopics(props);
   const renderPanel = (tab: SpacesFilter): JSX.Element => {
     if (tab === 'discover') return props.recommended;
-    if (tab === 'stopped') return props.stopped;
     return <ActiveSpaces lobby={props} />;
   };
   return (

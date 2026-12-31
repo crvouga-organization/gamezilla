@@ -69,6 +69,29 @@ export async function deviceMemberIdOf(
   return typeof id === 'string' ? id : null;
 }
 
+export async function unmetGuestOn(
+  s: ProductHarness,
+  actorId: string
+): Promise<string | null> {
+  return (await s.actors.get(actorId)?.unmetGuest()) ?? null;
+}
+
+export async function serverKnowsDeviceAs(
+  s: ProductHarness,
+  actorId: string
+): Promise<string | null> {
+  const deviceId = await s.actors.get(actorId)?.deviceId();
+  if (deviceId === undefined || deviceId === null) return null;
+  const rows = await s.harness.serverSql.sqlClient.query(sql<{
+    readonly user_id: string | null;
+  }>`
+    SELECT user_id FROM auth_devices
+    WHERE id = ${deviceId} AND deleted_at IS NULL
+    ORDER BY id ASC
+    LIMIT 1`);
+  return rows[0]?.user_id ?? null;
+}
+
 export async function localSignInMethodsOf(
   s: ProductHarness,
   actorId: string,

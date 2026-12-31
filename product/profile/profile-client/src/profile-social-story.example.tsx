@@ -15,7 +15,7 @@ import type { JSX } from '@solidjs/web';
 import { DeviceAvatar } from './device-avatar';
 import {
   STORY_FRIENDS,
-  STORY_PROFILE_ID,
+  STORY_IDENTITY,
   storyFriend,
 } from './profile-story.example';
 import { UNREAD_PROFILES_ENGINE } from './profile-unread-engine.example';
@@ -29,7 +29,7 @@ import {
 } from './social-profile-tabs-view';
 
 export const STORY_PROFILE_VIEW: UserProfileViewResult = {
-  userId: STORY_PROFILE_ID,
+  userId: STORY_IDENTITY.profileId,
   username: writtenText('username', 'avery'),
   locationLabel: writtenText('placeName', 'Portland, Oregon, US'),
   playStyle: 'social',
@@ -170,7 +170,7 @@ export function StorySocialTabs(props: {
   readonly profileView: UserProfileViewResult | null;
   readonly feed?: StoryFeed | undefined;
   readonly friends?: StoryFriendsTab | undefined;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
@@ -228,7 +228,7 @@ export function StoryActivityFacesPending(): JSX.Element {
   return (
     <SyncEngineProvider value={UNREAD_PROFILES_ENGINE}>
       <SocialProfileTabs
-        userId={STORY_PROFILE_ID}
+        userId={STORY_IDENTITY.profileId}
         isOwnProfile
         activeTab="activity"
         onTabChange={() => undefined}

@@ -7,7 +7,7 @@ import type {
   QueryDef,
 } from '@platform/sync-engine-shared/queries-types';
 import { DEFAULT_QUERY_LIMIT } from '@platform/sync-engine-shared/queries-types';
-import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { parseQueryParams } from '@platform/sync-engine-shared/standard-schema';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import type {
   PreparedQuery,
@@ -50,7 +50,7 @@ export type GroupedQueryHelpers = {
   readonly isAuthorized: (
     deps: RunQueryDeps,
     def: QueryDef<unknown>,
-    env: QueryCtx['env'],
+    asked: Pick<QueryCtx, 'env' | 'bookmark'>,
     params: unknown
   ) => Promise<boolean>;
   readonly hasWarmSharedCacheEntry: (
@@ -213,7 +213,7 @@ function startGroupChecks(args: {
     started.push({
       input,
       parsed,
-      auth: helpers.isAuthorized(deps, def, env, parsed.params),
+      auth: helpers.isAuthorized(deps, def, { env }, parsed.params),
       shared: helpers.resolveSharedCache(deps, def, parsed.params, warm),
     });
     if (!warm) {
@@ -285,7 +285,7 @@ export async function runGroupedQueryWith(
   assert.defined(paramsSchema, `Query ${def.name}: params schema missing`);
   const parsedItems: ParsedGroupItem[] = await Promise.all(
     inputs.map(async (input): Promise<ParsedGroupItem> => {
-      const parsed = await parseStandardSchema(paramsSchema, input.params);
+      const parsed = await parseQueryParams(paramsSchema, input.params);
       return parsed.ok ? { ok: true, params: parsed.value } : { ok: false };
     })
   );

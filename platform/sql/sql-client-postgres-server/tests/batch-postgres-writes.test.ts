@@ -108,10 +108,10 @@ test('disjoint concurrent writes coalesce into one Postgres WITH statement with 
 
     const rec = recordingClient(sqlClient);
     const batched = withPostgresWriteBatching(rec.client);
-    const createdAt = new Date('2026-12-24T01:00:00.000Z');
+    const createdAt = '2026-12-24T01:00:00.123Z';
 
     const [alphaRows, betaRes, gammaRows] = await Promise.all([
-      batched.query(sql<{ id: string; label: string; created_at: Date }>`
+      batched.query(sql<{ id: string; label: string; created_at: string }>`
         INSERT INTO wb_alpha (id, label, created_at)
         VALUES (${'a1'}, ${'first'}, ${createdAt})
         RETURNING id, label, created_at
@@ -133,12 +133,7 @@ test('disjoint concurrent writes coalesce into one Postgres WITH statement with 
     expect(rec.sent[0]).toMatch(/^WITH _w0 AS \(/);
     expect(alphaRows).toHaveLength(1);
     expect(alphaRows[0]?.id).toBe('a1');
-    expect(Object.prototype.toString.call(alphaRows[0]?.created_at)).toBe(
-      '[object Date]'
-    );
-    expect(alphaRows[0]?.created_at.toISOString()).toBe(
-      createdAt.toISOString()
-    );
+    expect(alphaRows[0]?.created_at).toBe(createdAt);
     expect(betaRes).toEqual({ changes: 2, lastInsertRowid: 0 });
     expect(gammaRows).toEqual([{ id: 'g1', tag: 't1' }]);
   } finally {

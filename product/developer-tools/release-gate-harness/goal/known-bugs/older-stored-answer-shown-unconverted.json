@@ -1,0 +1,4 @@
+{
+  "summary": "A device accepted an answer stored before an update because the new schema can convert it, but showed the unconverted answer, so a renamed field was missing on the screen.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/result-compat.test.ts"
+}

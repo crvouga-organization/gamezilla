@@ -1,7 +1,9 @@
 import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { pushSetup } from '@product/notifications-push-shared/push-setup-query';
 
 const notificationsActive = defineQuery({
+  hydrates: ['notifications'],
   name: 'notificationsActive',
   changesWith: 'owner',
   limit: 500,
@@ -32,4 +34,4 @@ const notificationsActive = defineQuery({
   },
 });
 
-export const NOTIFICATIONS_QUERIES = [notificationsActive] as const;
+export const NOTIFICATIONS_QUERIES = [notificationsActive, pushSetup] as const;

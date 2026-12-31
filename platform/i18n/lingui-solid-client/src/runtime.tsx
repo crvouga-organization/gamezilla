@@ -4,13 +4,13 @@ import type {
   MessageId,
   MessageOptions,
 } from '@lingui/core';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   type Component,
   createComponent,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   type ParentProps,
@@ -65,7 +65,7 @@ export function I18nProvider(props: I18nProviderProps): JSX.Element {
     },
     { equals: false }
   );
-  createEffect(
+  createSteadyEffect(
     () => props.i18n,
     (instance) => {
       const unsubscribe = instance.on('change', () => {

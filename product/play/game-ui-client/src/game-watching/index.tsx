@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { formatCompactNumber } from '@platform/intl-format-client/compact-number';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { EyeIcon } from '@platform/ui-client/icons';
@@ -5,7 +6,7 @@ import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { type Accessor, createContext, Show, useContext } from 'solid-js';
 
 const EYE_SIZE = 'sm';
 
@@ -119,4 +120,29 @@ export function WatchingMatch() {
       dataSet={{ testid: 'game-session-watching' }}
     />
   );
+}
+
+export const ReplayHost = createContext<{
+  readonly active: () => boolean;
+  readonly register: () => () => void;
+} | null>(null);
+
+export const OwnReview = createContext<{
+  readonly offer: (open: () => void) => () => void;
+  readonly begin: () => () => void;
+} | null>(null);
+
+export function useReviewOffer(review: () => (() => void) | undefined): void {
+  const own = useContext(OwnReview);
+  if (own)
+    createSteadyEffect(review, (open) => (open ? own.offer(open) : undefined));
+}
+
+export function useOwnReview(reviewing: Accessor<boolean> = () => true): void {
+  const own = useContext(OwnReview);
+  if (own)
+    createSteadyEffect(
+      () => (reviewing() ? own : null),
+      (current) => current?.begin()
+    );
 }

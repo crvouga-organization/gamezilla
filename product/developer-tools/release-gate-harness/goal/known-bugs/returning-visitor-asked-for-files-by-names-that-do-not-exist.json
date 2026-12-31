@@ -1,0 +1,4 @@
+{
+  "summary": "The page of a release names its files in a list, and the files refer to each other by the names in that list. A script at the top of the page asked for the app's files on every return visit, before the browser had read the list. When the files came quickly from the device, the browser looked for names that do not exist and the page stayed blank: 6 of 8 return visits in Chrome 154, and every sign-in on a device that had opened the app before. The script now stands behind the list, and a page that asks for a file before its list is not built.",
+  "regressionTest": "platform/build/vite-exports-server/tests/steady-chunk-names.test.ts"
+}

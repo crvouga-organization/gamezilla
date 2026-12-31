@@ -9,6 +9,7 @@ import {
   defineOutboxPassOn,
 } from '@platform/outbox-shared/define-consumer';
 import { Outbox } from '@platform/outbox-shared/outbox';
+import { outboxSchema } from '@platform/outbox-shared/tables';
 import { defineRoom } from '@platform/room-shared/module';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { RoomState } from '@platform/room-shared/types';
@@ -16,6 +17,7 @@ import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import type {
   CommandServerParts,
@@ -103,22 +105,25 @@ function isCracked(message: Message): boolean {
 const square = defineRoom<RoomState, Message, Message, string>({
   name: 'square',
   initial: () => ({ [BellHeard.type]: 0 }),
-  decide: (_state, { payload }) => ({
-    ok: true,
-    events: isCracked(payload) ? [] : [payload],
-  }),
+  decide(_state, { payload }) {
+    if (isCracked(payload)) throw new Error('the bell is cracked');
+    return { ok: true, events: [payload] };
+  },
   reduce: (heard, { type }) => ({ ...heard, [type]: Number(heard[type]) + 1 }),
 });
 
-const databases = serverDatabases(async (db) => {
-  await db.run(sql`
+const databases = serverDatabases(
+  [syncEngineServerSchema, outboxSchema],
+  async (db) => {
+    await db.run(sql`
     CREATE TABLE bells
       (id TEXT PRIMARY KEY, rung INTEGER NOT NULL, heard INTEGER NOT NULL,
        updated_at TEXT)`);
-  await db.run(sql`
+    await db.run(sql`
     INSERT INTO bells (id, rung, heard)
     VALUES (${BELL}, ${0}, ${0}), (${CRACKED_BELL}, ${0}, ${0})`);
-});
+  }
+);
 
 type Furnishing = {
   readonly failures?: RoomFailure[];
