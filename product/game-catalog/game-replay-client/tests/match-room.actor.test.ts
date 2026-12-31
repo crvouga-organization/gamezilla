@@ -1,7 +1,7 @@
 import { serialize } from 'bun:jsc';
 import { expect, test } from 'bun:test';
 import type { Projection, Work } from '@platform/room-client/room-actor';
-import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import {
   MATCH_GAME_KEY,
   MatchMoveApplied,
@@ -11,19 +11,25 @@ import {
   createMatchRoomModule,
   MatchMoveCompact,
 } from '@product/game-session-shared/simulation-match-input';
-import { gameRegistry } from '../src/game-registry';
 import entry from '../src/match-room.actor';
 
-const rules = createTurnGames(
-  gameRegistry.flatMap((game) =>
-    game.registration === undefined ? [] : [game.registration]
-  )
-);
-const turnGameIds = rules.games.map((game) => game.rules.id);
+const turnGameIds = TURN_GAMES.games.map((game) => game.rules.id);
 const registry = JSON.stringify(turnGameIds);
 const seat = { host: false, clientId: null };
 const CHESS_START_FEN =
   'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+const EXPECTED_E4_PGN = [
+  '[Event "?"]',
+  '[Site "?"]',
+  '[Date "????.??.??"]',
+  '[Round "?"]',
+  '[White "?"]',
+  '[Black "?"]',
+  '[Result "*"]',
+  '',
+  '1. e4 *',
+].join('\n');
 
 const longHistoryGame = {
   id: 'game',
@@ -183,22 +189,10 @@ test('the production match actor returns only the new move of a long history', a
   );
 });
 
-const EXPECTED_E4_PGN = [
-  '[Event "?"]',
-  '[Site "?"]',
-  '[Date "????.??.??"]',
-  '[Round "?"]',
-  '[White "?"]',
-  '[Black "?"]',
-  '[Result "*"]',
-  '',
-  '1. e4 *',
-].join('\n');
-
-test('the bundled match actor reduces a compact chess move identically to createMatchRoomModule(rules)', async () => {
+test('the bundled match actor reduces a compact chess move identically to createMatchRoomModule(TURN_GAMES)', async () => {
   const event = MatchMoveCompact([2, 'e2e4', [299_000, 300_000, 1_000]]);
   const seed = { [MATCH_GAME_KEY]: chessStartGame };
-  const expected = createMatchRoomModule(rules).reduce(seed, event)[
+  const expected = createMatchRoomModule(TURN_GAMES).reduce(seed, event)[
     MATCH_GAME_KEY
   ];
   const reply = await askActor(committedWork(seed, event));

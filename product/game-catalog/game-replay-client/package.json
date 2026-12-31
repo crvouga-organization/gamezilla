@@ -19,11 +19,14 @@
   "language": "typescript",
   "name": "@product/game-replay-client",
   "dependencies": {
+    "@platform/room-client": "workspace:*",
     "@product/game-catalog-shared": "workspace:*",
-    "@product/game-session-client": "workspace:*"
+    "@product/game-session-client": "workspace:*",
+    "@product/game-session-shared": "workspace:*"
   },
   "devDependencies": {
     "@platform/actor-shared": "workspace:*",
+    "@product/game-matchmaking-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "typescript": "catalog:"
