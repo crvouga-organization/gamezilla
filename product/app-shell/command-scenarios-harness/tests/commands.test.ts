@@ -115,6 +115,14 @@ test('the arguments made for a command are arguments it takes', () => {
   expect(wrong).toEqual([]);
 });
 
+test('board examples cover toggles and volume', () => {
+  const command = commandNamed('updateProfileAppearance');
+  const rng = createRng('board preferences');
+  const draws = Array.from({ length: 200 }, () => recipeFor(command, rng));
+  for (const key of ['chess:premoves', 'sound:muted', 'sound:volume'])
+    expect(draws).toContainEqual({ board: { key, value: expect.any(String) } });
+});
+
 test('an argument of an unknown kind stops everything and says what to do', () => {
   const kind = (type: string, more: object = {}) => ({
     _zod: { def: { type, ...more } },
