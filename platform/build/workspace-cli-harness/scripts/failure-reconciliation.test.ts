@@ -6,6 +6,7 @@ import {
   missingObservers,
   observedRun,
   type Run,
+  scheduleDue,
   stalled,
 } from './workflow-evidence';
 
@@ -155,6 +156,7 @@ test('replays an interrupted issue write without assigning the repository owner'
   }
   if(pathname.includes('/compare/'))return Response.json({status:ancestry});
   if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:failed.conclusion}]});
+  if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
   if(pathname.endsWith('/actions/runs'))return Response.json({total_count:1,workflow_runs:[failed]});
   if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:new Date().toISOString()}]});
   throw Error(pathname);
@@ -277,4 +279,115 @@ test('a failed replay or exploration still requires its findings observer', () =
       missingObservers([{ ...run, name }], expected, now - 120000, now)
     ).toMatchObject([{ path: 'findings.yml' }]);
   }
+});
+
+test('newly created workflows are not overdue before their first post-creation tick plus grace', () => {
+  const createdAt = Date.parse('2026-12-31T21:36:52Z');
+  const crons = [{ cron: '2-57/5 * * * *' }];
+  // 7.5 min after creation: neither epoch (0) nor pre-creation history makes it overdue
+  const earlyNow = Date.parse('2026-12-31T21:44:25Z');
+  expect(scheduleDue(crons, { start: 0, now: earlyNow, createdAt })).toBe(
+    false
+  );
+  expect(
+    scheduleDue(crons, {
+      start: Date.parse('2026-12-31T19:01:58Z'),
+      now: earlyNow,
+      createdAt,
+    })
+  ).toBe(false);
+  expect(
+    scheduleDue(crons, {
+      start: earlyNow - 3600000 - 45 * 60000,
+      now: earlyNow,
+      createdAt,
+    })
+  ).toBe(false);
+  // First post-creation tick is 21:37:00Z; at 22:21:00Z (44m) still within grace
+  expect(
+    scheduleDue(crons, {
+      start: 0,
+      now: Date.parse('2026-12-31T22:21:00Z'),
+      createdAt,
+    })
+  ).toBe(false);
+  // At 22:25:00Z (48m after 21:37:00Z) with no scheduled run, genuinely overdue
+  expect(
+    scheduleDue(crons, {
+      start: 0,
+      now: Date.parse('2026-12-31T22:25:00Z'),
+      createdAt,
+    })
+  ).toBe(true);
+  // Once a scheduled run fires after creation, no longer overdue
+  expect(
+    scheduleDue(crons, {
+      start: Date.parse('2026-12-31T21:45:00Z'),
+      now: Date.parse('2026-12-31T22:25:00Z'),
+      createdAt,
+    })
+  ).toBe(false);
+});
+
+test('sweep ignores newly created workflows before grace and flags them once a post-creation tick is missed', () => {
+  const script = `
+ const now=Date.now();
+ const path='.github/workflows/ops-failure-reconciliation.yml';
+ const sha='b'.repeat(40);
+ let createdAt=new Date(now-7*60000).toISOString();
+ let scheduledRuns=[];
+ const issues=[];
+ globalThis.fetch=async (url,options)=>{
+  const {pathname,searchParams}=new URL(url);
+  if(pathname.endsWith('/actions/workflows'))
+    return Response.json({workflows:[{path,created_at:createdAt}]});
+  if(pathname.endsWith('/issues')){
+    if(!options.method)return Response.json(searchParams.get('state')==='open'?issues:[]);
+    const body=JSON.parse(options.body);
+    const issue={...body,state:'open',number:issues.length+1,user:{login:'github-actions[bot]'}};
+    issues.push(issue);
+    return Response.json(issue);
+  }
+  if(pathname.includes('/issues/')&&options.method==='PATCH'){
+    const n=Number(pathname.split('/').at(-1));
+    const found=issues.find(i=>i.number===n);
+    Object.assign(found,JSON.parse(options.body));
+    return Response.json(found);
+  }
+  if(pathname.includes('/compare/'))return Response.json({status:'ahead'});
+  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:0,workflow_runs:[]});
+  if(pathname.endsWith('/runs')){
+    if(searchParams.get('event')==='schedule')return Response.json({workflow_runs:scheduledRuns});
+    return Response.json({workflow_runs:[]});
+  }
+  throw Error(pathname);
+ };
+ const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
+ await sweep();
+ if(issues.length!==0)throw Error('newly created workflow reported overdue');
+ createdAt=new Date(now-60*60000).toISOString();
+ await sweep();
+ if(issues.length!==1||issues[0].state!=='open')throw Error('missed post-creation schedule not reported');
+ await sweep();
+ if(issues.length!==1||issues[0].state!=='open')throw Error('open overdue issue closed without a scheduled run');
+ scheduledRuns=[{created_at:new Date(now-5*60000).toISOString()}];
+ process.env.GITHUB_RUN_ID='152';
+ await sweep();
+ if(issues[0].state!=='closed')throw Error('scheduled run did not close overdue issue');
+ `;
+  const result = Bun.spawnSync(
+    [process.execPath, '--no-install', '-e', script],
+    {
+      cwd: join(import.meta.dir, '../../../..'),
+      env: {
+        GH_TOKEN: 'fixture',
+        GITHUB_REPOSITORY: 'example/repo',
+        GITHUB_RUN_ID: '151',
+        GITHUB_RUN_ATTEMPT: '1',
+        GITHUB_SHA: 'b'.repeat(40),
+        TZ: 'UTC',
+      },
+    }
+  );
+  expect(result.exitCode, result.stderr.toString()).toBe(0);
 });

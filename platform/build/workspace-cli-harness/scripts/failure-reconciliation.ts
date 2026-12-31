@@ -29,10 +29,15 @@ import {
   origin,
   type Run,
   runShape,
+  scheduleDue,
   stalled,
   superseded,
+  workflowCreatedMap,
   workflowSource,
+  workflowsShape,
 } from './workflow-evidence';
+
+export { due } from './workflow-evidence';
 
 type Issue = { number: number; body: string | null; state?: string };
 const issueShape = objectOf({
@@ -158,11 +163,6 @@ function allShardsPassed(siblings: Job[]) {
   });
 }
 
-export function due(cron: string, start: number, end: number): boolean {
-  const expected = Bun.cron.parse(cron, new Date(start));
-  return expected !== null && expected.getTime() <= end;
-}
-
 async function api<T>(
   path: string,
   guard: Guard<T>,
@@ -199,8 +199,9 @@ async function pages<T>(
   items: (value: T) => readonly unknown[]
 ) {
   const result: T[] = [];
+  const sep = path.includes('?') ? '&' : '?';
   for (let page = 1; page <= 100; page++) {
-    const value = await api(path + '&per_page=100&page=' + page, guard);
+    const value = await api(path + sep + 'per_page=100&page=' + page, guard);
     result.push(value);
     if (items(value).length < 100) return result;
   }
@@ -456,6 +457,9 @@ async function schedules(
   runs: Run[]
 ) {
   const dir = '.github/workflows/';
+  const created = workflowCreatedMap(
+    await pages('actions/workflows', workflowsShape, (v) => v.workflows)
+  );
   const schedule = objectOf({
     on: objectOf({ schedule: arrayOf(objectOf({ cron: isString })) }),
   });
@@ -479,17 +483,13 @@ async function schedules(
         reconcile(run, [{ name: 'definition', conclusion: 'success' }], known)
       );
     if (!schedule(config)) continue;
+    const createdAt = created.get(run.path);
+    if (createdAt === undefined) continue;
     const open = known.get(scope(run) + '.schedule')?.state === 'open';
-    const start = from - grace;
-    if (
-      !config.on.schedule.some((s) => due(s.cron, start, now - grace)) &&
-      !open
-    )
-      continue;
-    const last = await latestSchedule(file, runs);
-    const overdue = config.on.schedule.some((s) =>
-      due(s.cron, last, now - grace)
-    );
+    const check = (start: number) =>
+      scheduleDue(config.on.schedule, { start, now, createdAt });
+    if (!check(from - grace) && !open) continue;
+    const overdue = check(await latestSchedule(file, runs));
     if (open && overdue) continue;
     await apply(
       reconcile(
