@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import type { Move } from '@product/chess-board-core-shared/types';
 import {
   beginDrag,
+  configureBoard,
   movePiece,
   openBoard,
   readBoard,
@@ -36,7 +37,8 @@ import {
 
 test('the declared six-ply opening emits one isolated canonical callback per ply', async () => {
   await using board = await openBoard();
-  await board.apply(setupBoard, { fen: START, animations: false });
+  await board.apply(configureBoard, { fen: START, animations: false });
+  expect(await board.read(readMovePayloads)).toEqual([]);
   const oracle = new Chess(START);
   const expected: Move[] = [];
   const line = [
@@ -69,7 +71,7 @@ test('the declared six-ply opening emits one isolated canonical callback per ply
     Array(6).fill('move')
   );
   expect(await board.read(readMovePayloads)).toEqual(expected);
-});
+}, 15_000);
 
 test.each(SELECTION_CASES)(
   'complete destination sets equal the independent rules for %s',

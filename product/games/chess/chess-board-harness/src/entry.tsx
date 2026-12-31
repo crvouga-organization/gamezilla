@@ -41,11 +41,17 @@ function exampleMotion() {
     },
   };
 }
+const frame = {
+  synchronizedWithPaint: true,
+  request: (callback: FrameRequestCallback) => requestAnimationFrame(callback),
+  cancel: (handle: number) => cancelAnimationFrame(handle),
+};
+
 function mount(container: HTMLElement, benchmark = false) {
   return mountBoardSubject(
     () => (
       <I18nProvider i18n={i18n}>
-        <ClockProvider clock={clock} timers={timers}>
+        <ClockProvider clock={clock} timers={timers} frame={frame}>
           <AudioPlaybackProvider value={audio.port}>
             <Show
               when={benchmark}
