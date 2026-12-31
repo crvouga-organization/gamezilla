@@ -1,14 +1,15 @@
 import { afterEach, expect, test } from 'bun:test';
-import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { setupI18n } from '@lingui/core';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import {
   createHistoryControls,
   type GameHistoryRow,
   GameHistoryScreenView,
 } from '@product/game-session-client/game-history-screen-view';
-import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 
 afterEach(cleanup);
@@ -37,7 +38,7 @@ function rated(
   };
 }
 
-function mount(width: number) {
+function mount(width: number, locale = 'en') {
   const clock = createHarnessClock();
   const opened: string[] = [];
   const rapid = rated('rapid', 4, '1700', 23);
@@ -60,18 +61,21 @@ function mount(width: number) {
     { ...rapid, id: 'aborted', outcome: 'cancelled' },
   ];
   const controls = createHistoryControls();
-  renderWithI18n(() => (
-    <ClockProvider clock={clock.clock} timers={clock.timers}>
-      <TaskContext scope="content" viewport={{ width, height: 690 }}>
-        <GameHistoryScreenView
-          controls={controls}
-          records={records}
-          loading={false}
-          statistics={{ wins: 3, losses: 1, draws: 0 }}
-          onSelect={(id) => opened.push(id)}
-        />
-      </TaskContext>
-    </ClockProvider>
+  const i18n = setupI18n({ locale, messages: { [locale]: {} } });
+  render(() => (
+    <I18nProvider i18n={i18n}>
+      <ClockProvider clock={clock.clock} timers={clock.timers}>
+        <TaskContext scope="content" viewport={{ width, height: 690 }}>
+          <GameHistoryScreenView
+            controls={controls}
+            records={records}
+            loading={false}
+            statistics={{ wins: 3, losses: 1, draws: 0 }}
+            onSelect={(id) => opened.push(id)}
+          />
+        </TaskContext>
+      </ClockProvider>
+    </I18nProvider>
   ));
   return { opened, back: controls.back };
 }
@@ -140,4 +144,14 @@ test('narrow rating history without reusing pre-filter results', () => {
   flush();
   expect(screen.getByText('No rated games match this search.')).toBeTruthy();
   expect(screen.queryByTestId('history-rating-at-start')).toBeNull();
+});
+
+// regression: rating-dates-ignore-the-app-language
+test('the rating history writes its first and last day in the language of the app', () => {
+  mount(360, 'de');
+  click('History menu');
+  click('Compare results');
+  click('Ratings');
+  click('Daily');
+  expect(screen.getByText(/01\.01\.2026 – 03\.01\.2026/)).toBeTruthy();
 });

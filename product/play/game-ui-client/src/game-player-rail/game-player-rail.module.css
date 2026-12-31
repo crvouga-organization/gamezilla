@@ -79,6 +79,14 @@
     }
   }
 }
+.ratedName {
+  display: flex;
+  gap: var(--ui-space-1);
+  & > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 .chipNameLine {
   position: relative;
   flex-wrap: nowrap;

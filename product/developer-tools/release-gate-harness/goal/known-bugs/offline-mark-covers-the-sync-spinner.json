@@ -1,0 +1,4 @@
+{
+  "summary": "While the service was out of reach, the bar of a space on a phone drew the offline mark and the sync spinner on top of each other.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/space-session-notice/integration.checks.ts"
+}

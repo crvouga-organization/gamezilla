@@ -5,7 +5,7 @@ import { isSignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import { isoFromMs } from './idp-repository';
+import { isLive, isoFromMs } from './idp-repository';
 import { isRecordLike } from './json-record';
 import type { ProviderIdentity } from './provider-identity';
 
@@ -19,7 +19,7 @@ type Row = {
   readonly id: string;
   readonly target_user_id: string;
   readonly identity: unknown;
-  readonly expires_at: string;
+  readonly expires_at: string | Date;
 };
 
 const NULLABLE_STRING_FIELDS = [
@@ -88,11 +88,8 @@ export class PendingLinkRepository {
   }
 
   private live(row: Row | undefined): PendingLink | null {
-    if (row === undefined) return null;
-    const expiresMs = Date.parse(row.expires_at);
-    if (!Number.isFinite(expiresMs) || expiresMs <= this.deps.clock.now()) {
+    if (row === undefined || !isLive(row.expires_at, this.deps.clock.now()))
       return null;
-    }
     return {
       id: row.id,
       targetUserId: row.target_user_id,
