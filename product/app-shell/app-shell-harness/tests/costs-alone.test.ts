@@ -59,7 +59,10 @@ test('what somebody alone does costs what the cost model plans', async () => {
 
   await s.apply(startSpace, 'bob');
   await pass(MINUTE);
-  expectPlanned('openSpace', take());
+  const opening = take();
+  expect(opening.requests).toBe(0);
+  expect(opening.statements).toBe(0);
+  expectPlanned('openSpace', opening);
 
   await playTheComputer(app);
   expectPlanned('botGame', take());

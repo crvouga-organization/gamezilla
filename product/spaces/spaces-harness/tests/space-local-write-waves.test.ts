@@ -278,3 +278,46 @@ test('closeStoppedOpenSessions and closeEndedOpenSessions are app-started and co
     await db.disconnect();
   }
 });
+
+test.each([
+  [HOST, GUEST],
+  [GUEST, HOST],
+])(
+  'an invitation and a direct join respect %s blocking %s',
+  async (one, other) => {
+    const db = await openConformanceDb([...SPACE_TABLES, ...PROFILE_TABLES]);
+    const ctx = (id: string) => ({
+      tx: db,
+      env: {
+        actorId: id,
+        accountId: id,
+        deviceId: id,
+        isAnon: false,
+        now: () => new Date(0),
+        serverNow: () => new Date(0),
+        createId: () => 'event',
+      },
+    });
+    try {
+      await db.run(
+        sql`INSERT INTO spaces (id,host_id,host_account_id,host_member_id,visibility) VALUES (${SPACE},${HOST},${HOST},${HOST},'public')`
+      );
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      await expect(
+        addSpaceUserMutation.run(ctx(HOST), { spaceId: SPACE, userId: GUEST })
+      ).rejects.toThrow('Permission denied: spaces:invite-user');
+      await expect(
+        joinSpaceMutation.run(ctx(GUEST), { spaceId: SPACE })
+      ).rejects.toThrow('Not allowed to join this space.');
+      expect(
+        await db.query(
+          sql<Record<string, unknown>>`SELECT id FROM spaces_users`
+        )
+      ).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
