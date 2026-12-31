@@ -381,6 +381,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'advance-14',
     'North reaches the opposite row'
   ),
+  'app-shell/screen-reader-play': point(
+    'keyboard-chess',
+    'reply',
+    'The move field retains focus while the live region names the bot’s piece, origin and destination after e4.'
+  ),
   'app-shell/accessibility': point(
     'knight-keys',
     'select',
