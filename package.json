@@ -382,6 +382,9 @@
       ],
       "apps/review-console/vite.config.mts": [
         "exports"
+      ],
+      "apps/factory-console/vite.config.mts": [
+        "exports"
       ]
     },
     "workspaces": {
@@ -417,6 +420,13 @@
           "scripts/dev-reuse.ts",
           "scripts/fresh-landing-css-preload.ts",
           "scripts/serve-max-web.ts"
+        ]
+      },
+      "apps/factory-console": {
+        "vite": false,
+        "entry": [
+          "src/main.tsx",
+          "vite.config.mts"
         ]
       },
       "apps/review-console": {

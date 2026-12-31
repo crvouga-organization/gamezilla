@@ -5,6 +5,7 @@ import {
   inspectExampleAccess,
   isContractReference,
   isSemanticModule,
+  reactTool,
   rendererTestInfrastructure,
   toolContract,
 } from './semantic-operations';
@@ -422,7 +423,7 @@ export function toolScript(path: string) {
   );
 }
 export function semanticFindings(file: DesignSource): Finding[] {
-  if (file.path.startsWith('apps/review-console/'))
+  if (reactTool(file.path))
     return inspectSemanticSource(file).filter(
       (f) => f.kind === 'private-module'
     );
