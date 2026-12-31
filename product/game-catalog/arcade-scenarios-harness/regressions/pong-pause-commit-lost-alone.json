@@ -1,0 +1,60 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "pong-pause-commit-lost-alone",
+  "summary": "A commit lost on its own, which a room socket never does, kept Alice's court running after Bob left",
+  "invariant": "pong-room.interruptions",
+  "issue": 4425,
+  "failedAt": "36546d6f44bea57a923eee14776e43e8ac325435",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "34177262d6ac8cc7",
+    "scenario": {
+      "target": "games/pong/room",
+      "fidelity": "in-process",
+      "seed": 241807627,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "interruptPongConnection",
+          "args": ["bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": [
+            {
+              "link": "room:client:bob>room:server",
+              "nth": 4,
+              "deliveries": [63, 46]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 22,
+              "deliveries": [60, 56]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 23,
+              "deliveries": [37, 65]
+            },
+            {
+              "link": "room:server>room:client:alice",
+              "nth": 33,
+              "deliveries": []
+            }
+          ]
+        }
+      }
+    }
+  }
+}
