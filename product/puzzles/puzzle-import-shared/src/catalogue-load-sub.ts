@@ -12,12 +12,15 @@ import { catalogueSource } from './catalogue-source-contracts';
 
 export const PUZZLE_CATALOGUE_SUB = defineSub({
   name: 'puzzle-catalogue',
+  privacyExclusions: { chess_puzzle_load: 'catalogue' },
   tables: [catalogueLoadTable],
   topicMap: CATALOGUE_LOAD_TOPIC_MAP,
   queries: [catalogueLoadQuery, catalogueSource],
   mutations: async () => CATALOGUE_LOAD_MUTATIONS,
 });
 
-export function catalogueLoadSubs(games: TurnGames): readonly SubManifest[] {
+export function catalogueLoadSubs(
+  games: TurnGames
+): readonly SubManifest<'puzzle-catalogue'>[] {
   return catalogueSources(games).length === 0 ? [] : [PUZZLE_CATALOGUE_SUB];
 }

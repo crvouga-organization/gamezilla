@@ -29,6 +29,7 @@ function visibleSpacesSql(
 }
 
 export const mySpaces = defineQuery({
+  hydrates: ['spaces'],
   name: 'mySpaces',
   changesWith: 'followed',
   heldByNewOwner: true,

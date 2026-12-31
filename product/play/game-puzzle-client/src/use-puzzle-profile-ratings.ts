@@ -3,8 +3,8 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { puzzleOwnerKey } from '@product/game-puzzle-shared/puzzle-namespace';
 import {
+  DEFAULT_PUZZLE_RATING_STATE,
   isProvisionalPuzzleRating,
-  PUZZLE_RATING_DEFAULT_RD,
 } from '@product/game-puzzle-shared/rating';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
@@ -42,7 +42,7 @@ export function usePuzzleProfileRatings(myId: Accessor<string>): {
   );
   const profileRd = createMemo(() => {
     const rd = paintReady() ? (rows()[0]?.rating_deviation ?? 0) : 0;
-    return rd > 0 ? rd : PUZZLE_RATING_DEFAULT_RD;
+    return rd > 0 ? rd : DEFAULT_PUZZLE_RATING_STATE.ratingDeviation;
   });
   return {
     profileRating,

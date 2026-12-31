@@ -1,18 +1,11 @@
-import { PUZZLE_RATING_DEFAULT } from './rating';
+import { resolveProfilePuzzleRating } from './pool-ratings';
+import { DEFAULT_PUZZLE_RATING_STATE, PUZZLE_RATING_LIMITS } from './rating';
 
-export const PUZZLE_RATING_BAND_SIZE = 400;
-export const PUZZLE_FEED_RATING_MIN = 400;
-export const PUZZLE_FEED_RATING_MAX = 3000;
-const PUZZLE_FEED_RATING_DEFAULT = PUZZLE_RATING_DEFAULT;
-export const PUZZLE_FEED_AUTO_OFFSET_MIN = -400;
-export const PUZZLE_FEED_AUTO_OFFSET_MAX = 400;
-export const PUZZLE_FEED_AUTO_OFFSET_STEP = 50;
-export const PUZZLE_FEED_BAND_SPREAD = 1;
-export const PUZZLE_POOL_BAND_ROW_LIMIT = 1500;
-export const PUZZLE_POOL_NEAREST_ROW_LIMIT = 100;
-export const PUZZLE_POOL_RATING_CEILING = 4000;
-export const PUZZLE_MIN_POPULARITY = 50;
-export const PUZZLE_MIN_PLAYS = 5;
+export const PUZZLE_FEED_AUTO_OFFSET = {
+  min: -400,
+  max: 400,
+  step: 50,
+} as const;
 
 const PUZZLE_FEED_MODES = ['auto', 'custom'] as const;
 
@@ -62,7 +55,7 @@ export type PuzzleFeedConfig = {
 
 export const DEFAULT_PUZZLE_FEED_CONFIG: PuzzleFeedConfig = {
   mode: 'auto',
-  customRating: PUZZLE_FEED_RATING_DEFAULT,
+  customRating: DEFAULT_PUZZLE_RATING_STATE.rating,
   autoOffset: 0,
   themes: [],
   historyFilter: 'neverSeen',
@@ -71,18 +64,18 @@ export const DEFAULT_PUZZLE_FEED_CONFIG: PuzzleFeedConfig = {
 };
 
 export function clampPuzzleFeedRating(rating: number): number {
-  if (!Number.isFinite(rating)) return PUZZLE_FEED_RATING_DEFAULT;
+  if (!Number.isFinite(rating)) return DEFAULT_PUZZLE_RATING_STATE.rating;
   return Math.min(
-    PUZZLE_FEED_RATING_MAX,
-    Math.max(PUZZLE_FEED_RATING_MIN, Math.round(rating))
+    PUZZLE_RATING_LIMITS.max,
+    Math.max(PUZZLE_RATING_LIMITS.min, Math.round(rating))
   );
 }
 
 export function clampPuzzleFeedAutoOffset(offset: number): number {
   if (!Number.isFinite(offset)) return 0;
   return Math.min(
-    PUZZLE_FEED_AUTO_OFFSET_MAX,
-    Math.max(PUZZLE_FEED_AUTO_OFFSET_MIN, Math.round(offset))
+    PUZZLE_FEED_AUTO_OFFSET.max,
+    Math.max(PUZZLE_FEED_AUTO_OFFSET.min, Math.round(offset))
   );
 }
 
@@ -172,69 +165,10 @@ export function resolveEffectivePuzzleRating(args: {
   if (args.config.mode === 'custom') {
     return clampPuzzleFeedRating(args.config.customRating);
   }
-  const base =
-    args.profileRating > 0 ? args.profileRating : PUZZLE_FEED_RATING_DEFAULT;
+  const base = resolveProfilePuzzleRating(args.profileRating);
   return clampPuzzleFeedRating(
     base + clampPuzzleFeedAutoOffset(args.config.autoOffset)
   );
-}
-
-export function puzzleSyncRatingBands(rating: number): readonly number[] {
-  const centerBand = Math.floor(Math.max(0, rating) / PUZZLE_RATING_BAND_SIZE);
-  const maxBand = Math.floor(
-    PUZZLE_POOL_RATING_CEILING / PUZZLE_RATING_BAND_SIZE
-  );
-  const bands: number[] = [];
-  for (
-    let band = centerBand - PUZZLE_FEED_BAND_SPREAD;
-    band <= centerBand + PUZZLE_FEED_BAND_SPREAD;
-    band += 1
-  ) {
-    if (band >= 0 && band <= maxBand) bands.push(band);
-  }
-  return bands;
-}
-
-export type PuzzlePoolRange = {
-  readonly ratingMin: number;
-  readonly ratingMax: number;
-};
-
-export function puzzlePoolRangeForBand(band: number): PuzzlePoolRange {
-  const ratingMin = Math.max(0, band) * PUZZLE_RATING_BAND_SIZE;
-  return {
-    ratingMin: Math.min(ratingMin, PUZZLE_POOL_RATING_CEILING),
-    ratingMax: Math.min(
-      ratingMin + PUZZLE_RATING_BAND_SIZE - 1,
-      PUZZLE_POOL_RATING_CEILING
-    ),
-  };
-}
-
-export function puzzleNearestRating(rating: number): number {
-  const band = puzzleSyncRatingBands(rating)[PUZZLE_FEED_BAND_SPREAD];
-  const range = puzzlePoolRangeForBand(
-    band ?? Math.floor(Math.max(0, rating) / PUZZLE_RATING_BAND_SIZE)
-  );
-  return Math.round((range.ratingMin + range.ratingMax) / 2);
-}
-
-export function puzzlePoolRangesForRating(
-  rating: number
-): readonly PuzzlePoolRange[] {
-  return puzzleSyncRatingBands(rating).map(puzzlePoolRangeForBand);
-}
-
-export function puzzleFeedHasNarrowingFilters(
-  config: PuzzleFeedConfig
-): boolean {
-  return config.historyFilter !== 'any' || config.themes.length > 0;
-}
-
-export function widenPuzzleFeedConfig(
-  config: PuzzleFeedConfig
-): PuzzleFeedConfig {
-  return { ...config, historyFilter: 'any', themes: [] };
 }
 
 export function encodePuzzleFeedConfig(config: PuzzleFeedConfig): string {

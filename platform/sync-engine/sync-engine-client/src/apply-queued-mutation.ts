@@ -56,7 +56,7 @@ export type StoredMutationChoice = {
   readonly waitsUntil?: string | null;
 };
 
-export function buildStoreMutationChoiceSql(
+function buildStoreMutationChoiceSql(
   choice: StoredMutationChoice
 ): Sql<unknown> {
   const seqExpr =
@@ -270,7 +270,8 @@ async function runOnto<A>(
     },
   };
   const wrapped = wrapMutationDbWithFallback(db, env, attempt.loadAst);
-  await mutation.run({ tx: wrapped.tx, env }, value);
+  if (mutation.execution !== 'server')
+    await mutation.run({ tx: wrapped.tx, env }, value);
   const joined = await takeIn(
     { tx: db, env },
     mutation,
@@ -342,7 +343,10 @@ export async function writeQueuedMutation<A>(input: {
   void open.catch(() => undefined);
   const attempt: Attempt<A> = {
     tx: input.tx,
-    args: input.args,
+    args: {
+      ...input.args,
+      env: { ...input.args.env, now: () => new Date(nowMs) },
+    },
     mutationId,
     createdAt,
     nowMs,

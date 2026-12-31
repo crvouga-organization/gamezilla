@@ -5,6 +5,7 @@ import { CLIENT_CONFIG_TOPIC_MAP } from './topic-map';
 
 export const CLIENT_CONFIG_SUB = defineSub({
   name: 'client-config',
+  privacyExclusions: { client_config: 'configuration' },
   tables: CLIENT_CONFIG_TABLES,
   topicMap: CLIENT_CONFIG_TOPIC_MAP,
   sessionQueries: ['clientConfig'],

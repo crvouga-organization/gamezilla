@@ -17,6 +17,7 @@ export function spaceDetailsSql() {
 }
 
 export const spaceByLink = defineQuery({
+  hydrates: ['spaces'],
   name: 'spaceByLink',
   changesWith: 'followed',
   entryChannel: ({ spaceId }, { actorId }) => [

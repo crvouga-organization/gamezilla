@@ -23,7 +23,6 @@ import {
   verifySingleQuota,
 } from './batch-puzzle-rating';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
-
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
 import { ratedStartKeyPrefix } from './rated-start-key';

@@ -69,6 +69,7 @@ const actorResponseSchema = z.object({
 });
 
 const actorEcho = defineQuery({
+  hydrates: ['games'],
   name: 'actorEcho',
   limit: 1,
   async run(ctx) {
@@ -179,6 +180,7 @@ type OverlapHarnessState = {
 
 function buildOverlapQueries(state: OverlapHarnessState) {
   const gatedEntity = defineQuery({
+    hydrates: ['games'],
     name: 'gatedEntity',
     limit: 1,
     sharedCacheTopic: 'topic:shared-auth',
@@ -194,6 +196,7 @@ function buildOverlapQueries(state: OverlapHarnessState) {
     },
   });
   const gatedGrouped = defineQuery({
+    hydrates: ['games'],
     name: 'gatedGrouped',
     params: z.object({ tag: z.string() }),
     async authorize(ctx) {
@@ -355,6 +358,7 @@ async function openComposedOverlapHarness() {
     slowReadFinished: false,
   };
   const slowEntity = defineQuery({
+    hydrates: ['games'],
     name: 'slowEntity',
     limit: 1,
     async run(ctx) {

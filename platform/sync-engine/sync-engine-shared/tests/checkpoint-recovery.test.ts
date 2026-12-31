@@ -10,6 +10,7 @@ import {
   isPushSeqStale,
   raiseScopeCheckpoints,
   readLastPushSeq,
+  readLastSyncedAtMs,
   recordPushApplied,
 } from '@platform/sync-engine-shared/push-applied';
 import {
@@ -21,6 +22,22 @@ const clock = { now: () => 1000 };
 const ts = '1970-01-01T00:00:01.000Z';
 const applied = { changes: 1, lastInsertRowid: 0 };
 const conflict = { changes: 0, lastInsertRowid: 0 };
+
+test('sync recovery uses the latest live scope and ignores missing or invalid timestamps', async () => {
+  const db = createRecordingSqlClient();
+  const read = spyOn(db, 'query')
+    .mockResolvedValueOnce([{ at: ts }])
+    .mockResolvedValueOnce([{ at: null }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([{ at: 'invalid' }]);
+  expect(await readLastSyncedAtMs(db)).toBe(1000);
+  const query = read.mock.calls[0]?.[0].sql;
+  expect(query).toContain('MAX(last_active_at)');
+  expect(query).toContain('deleted_at IS NULL');
+  expect(await readLastSyncedAtMs(db)).toBeNull();
+  expect(await readLastSyncedAtMs(db)).toBeNull();
+  expect(await readLastSyncedAtMs(db)).toBeNull();
+});
 
 test('overlapping scope raises recheck a conflicting fence and only retry when still behind', async () => {
   for (const newer of ['9', '11']) {
