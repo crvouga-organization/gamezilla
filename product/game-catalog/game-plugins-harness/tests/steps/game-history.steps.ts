@@ -162,3 +162,23 @@ Then(
     expect(shown.lost).toMatch(new RegExp(`won\\s*${theirs}$`));
   }
 );
+
+When('{actor} opens the history menu', async (w, actor: string) => {
+  const ui = await w.s.read(actorUi, actor);
+  await ui.get('history-menu').tap();
+});
+Then(
+  '{actor} can download her game history on this device',
+  async (w, actor: string) => {
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get('history-download').expect.visible();
+  }
+);
+Then(
+  '{actor} can open a game file without a history download',
+  async (w, actor: string) => {
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get('history-open').expect.visible();
+    await ui.get('history-download').expect.hidden();
+  }
+);
