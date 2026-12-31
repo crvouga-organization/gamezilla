@@ -14,8 +14,12 @@ import type {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { runSqlStatements } from '@platform/sql-client-shared/statements';
 import sql, { ident, join } from '@platform/sql-shared/sql';
-import { readSqliteCatalog, readSqliteTableNames } from './catalog';
-import { emitClientOperation } from './emit';
+import {
+  readSqliteCatalog,
+  readSqliteTableNames,
+  sliceSqliteCatalog,
+} from './catalog';
+import { assertClientSqlAllowed, emitClientOperation } from './emit';
 
 export type SqliteDriver = {
   reconcile(): Promise<void>;
@@ -38,9 +42,23 @@ async function executeSqlitePlan(
         `db-schema refused plan: sqlite does not permit ${op.kind}`
       );
     }
-    return emitClientOperation(op);
+    const statement = emitClientOperation(op);
+    assertClientSqlAllowed(statement.sql);
+    return statement;
   });
   await runSqlStatements(tx, statements);
+}
+
+function assertReachedDeclaredSchema(
+  schema: Schema,
+  catalog: IntrospectedCatalog
+): void {
+  const residual = planFromCatalog(schema, catalog).operations[0];
+  if (residual === undefined) return;
+  const target = 'table' in residual ? residual.table : residual.name;
+  throw new Error(
+    `db-schema sqlite reconcile refused to commit: the database still needs ${residual.kind} on ${target} after the plan ran`
+  );
 }
 
 function isClientOperation(
@@ -87,6 +105,16 @@ export async function installEmptySqliteSchemas(
     for (const plan of plans) {
       await executeSqlitePlan(tx, plan);
     }
+    const installed = await readSqliteCatalog(tx);
+    for (const schema of schemas) {
+      assertReachedDeclaredSchema(
+        schema,
+        sliceSqliteCatalog(
+          installed,
+          new Set(Object.keys(schema._declared.tables))
+        )
+      );
+    }
     return true;
   });
 }
@@ -96,11 +124,14 @@ export function sqlite(schema: Schema, client: SqlClient): SqliteDriver {
     async reconcile(): Promise<void> {
       const declared = schema._declared;
       await client.transaction(async (tx) => {
-        const catalog = await readSqliteCatalog(
-          tx,
-          new Set(Object.keys(declared.tables))
+        const owned = new Set(Object.keys(declared.tables));
+        const plan = planFromCatalog(
+          schema,
+          await readSqliteCatalog(tx, owned)
         );
-        await executeSqlitePlan(tx, planFromCatalog(schema, catalog));
+        if (plan.operations.length === 0) return;
+        await executeSqlitePlan(tx, plan);
+        assertReachedDeclaredSchema(schema, await readSqliteCatalog(tx, owned));
       });
     },
   };
