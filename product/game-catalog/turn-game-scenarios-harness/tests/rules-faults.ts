@@ -8,6 +8,8 @@ import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
 import { decodeQuoridor } from '@product/quoridor-shared/quoridor';
 
+import { menAt } from '../src/chess-men';
+
 export type Fault = (rules: GameRules) => GameRules;
 type Correct = (played: PlayedPosition, before: string) => PlayedPosition;
 
@@ -252,6 +254,31 @@ function fenWith(position: string, field: number, value: string): string {
 export const KEEPS_CASTLING_RIGHTS: Fault = playing((played, before) => ({
   ...played,
   position: fenWith(played.position, 2, before.split(' ')[2] ?? '-'),
+}));
+
+/** A Chess960 castle is the king's square then a square its own rook stands on. */
+function castles960(position: string, action: string): boolean {
+  if (!position.includes(' 960:')) return false;
+  const { cells, white } = menAt(position);
+  const at = (name: string) =>
+    cells[name.charCodeAt(0) - 97 + (Number(name.charAt(1)) - 1) * 8];
+  return (
+    at(action.slice(0, 2)) === (white ? 'K' : 'k') &&
+    at(action.slice(2, 4)) === (white ? 'R' : 'r')
+  );
+}
+
+export const OFFERS_NO_CHESS960_CASTLES: Fault = (rules) => ({
+  ...rules,
+  legal: (position) =>
+    rules.legal(position).filter((action) => !castles960(position, action)),
+});
+
+export const CHANGES_THE_CHESS960_START: Fault = playing((played) => ({
+  ...played,
+  position: played.position
+    .replace(/ [A-Ha-h]+ (?=.* 960:)/, ' - ')
+    .replace(/960:\d+$/, '960:7'),
 }));
 
 export const FORGETS_BLACKS_QUIET_MOVES: Fault = playing((played, before) =>

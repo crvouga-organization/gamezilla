@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { type Homes, homesOf } from './chess960-row';
 
 export type Men = {
   readonly cells: readonly string[];
@@ -6,12 +7,17 @@ export type Men = {
   readonly rights: string;
   readonly passed: number;
   readonly quiet: number;
+  /** The numbered Chess960 start this game began from; empty for the usual rules. */
+  readonly start: string;
+  readonly homes: Homes;
 };
 
 export type Step = {
   readonly from: number;
   readonly to: number;
   readonly becomes: string;
+  /** The right a castle uses. */
+  readonly castle?: string;
 };
 
 type Way = readonly [number, number];
@@ -134,10 +140,10 @@ function pawnSteps(men: Men, from: number): readonly Step[] {
   const far = shifted(from, [0, 2 * up]);
   const home = Math.floor(from / 8) === (white ? 1 : 6);
   if (home && forward.length > 0 && isVacant(far)) forward.push(far);
-  const captures = attackedFrom(cells, from).filter(
+  const taking = attackedFrom(cells, from).filter(
     (to) => belongs(at(cells, to), !white) || to === passed
   );
-  return [...forward, ...captures].flatMap((to) => {
+  return [...forward, ...taking].flatMap((to) => {
     const last = Math.floor(to / 8) === (white ? 7 : 0);
     return last
       ? PROMOTIONS.map((becomes) => ({ from, to, becomes }))
@@ -145,65 +151,86 @@ function pawnSteps(men: Men, from: number): readonly Step[] {
   });
 }
 
-function castles(men: Men): readonly Step[] {
-  const { cells, white, rights } = men;
+function between(a: number, b: number): readonly number[] {
+  const first = Math.min(a, b);
+  return Array.from({ length: Math.abs(a - b) + 1 }, (_, step) => first + step);
+}
+
+/** Castling ends the same way from every start: king on c or g, rook on d or f. */
+function castleOf({ cells, white, homes }: Men, right: string) {
   const home = white ? 0 : 56;
-  const king = home + 4;
-  const clear = (squares: readonly number[]): boolean =>
-    squares.every((square) => at(cells, home + square) === EMPTY);
-  const safe = (squares: readonly number[]): boolean =>
-    squares.every((square) => !isAttacked(cells, home + square, !white));
-  const [short, long] = white ? ['K', 'Q'] : ['k', 'q'];
-  return [
-    ...(rights.includes(String(short)) && clear([5, 6]) && safe([4, 5, 6])
-      ? [{ from: king, to: home + 6, becomes: '' }]
-      : []),
-    ...(rights.includes(String(long)) && clear([1, 2, 3]) && safe([2, 3, 4])
-      ? [{ from: king, to: home + 2, becomes: '' }]
-      : []),
-  ];
-}
-
-function keptRights(rights: string, step: Step): string {
-  const corners: Readonly<Record<number, string>> = {
-    0: 'Q',
-    7: 'K',
-    4: 'KQ',
-    56: 'q',
-    63: 'k',
-    60: 'kq',
+  const short = right.toLowerCase() === 'k';
+  return {
+    king: cells.indexOf(white ? 'K' : 'k'),
+    rook: present(homes.rooks[right], 'a castling rook'),
+    kingEnd: home + (short ? 6 : 2),
+    rookEnd: home + (short ? 5 : 3),
   };
-  const lost = `${corners[step.from] ?? ''}${corners[step.to] ?? ''}`;
-  return [...rights].filter((right) => !lost.includes(right)).join('');
 }
 
-function cellsAfter({ cells, white, passed }: Men, step: Step) {
-  const { from, to, becomes } = step;
+function castles(men: Men): readonly Step[] {
+  const { cells, white, rights, start } = men;
+  return [...rights]
+    .filter((right) => isWhite(right) === white)
+    .flatMap((castle) => {
+      const { king, rook, kingEnd, rookEnd } = castleOf(men, castle);
+      const walked = between(king, kingEnd);
+      const clear = [...walked, ...between(rook, rookEnd)].every(
+        (square) =>
+          square === king || square === rook || at(cells, square) === EMPTY
+      );
+      const safe = walked.every((square) => !isAttacked(cells, square, !white));
+      const to = start === '' ? kingEnd : rook;
+      return clear && safe ? [{ from: king, to, becomes: '', castle }] : [];
+    });
+}
+
+function keptRights({ cells, rights, homes }: Men, step: Step): string {
+  const man = at(cells, step.from);
+  return [...rights]
+    .filter((right) => {
+      const rook = homes.rooks[right];
+      const kingMoved =
+        man.toLowerCase() === 'k' && isWhite(man) === isWhite(right);
+      return !kingMoved && rook !== step.from && rook !== step.to;
+    })
+    .join('');
+}
+
+function cellsAfter(men: Men, step: Step) {
+  const { cells, white, passed } = men;
+  const { from, to, becomes, castle } = step;
   const man = at(cells, from);
-  const kind = man.toLowerCase();
   const next = [...cells];
   next[from] = EMPTY;
-  next[to] = becomes === '' ? man : white ? becomes.toUpperCase() : becomes;
-  if (kind === 'p' && to === passed) next[to - (white ? 8 : -8)] = EMPTY;
-  if (kind === 'k' && Math.abs(to - from) === 2) {
-    const corner = to > from ? to + 1 : to - 2;
-    next[(from + to) / 2] = at(cells, corner);
-    next[corner] = EMPTY;
+  if (castle !== undefined) {
+    const { rook, kingEnd, rookEnd } = castleOf(men, castle);
+    next[rook] = EMPTY;
+    next[kingEnd] = man;
+    next[rookEnd] = at(cells, rook);
+    return next;
   }
+  next[to] = becomes === '' ? man : white ? becomes.toUpperCase() : becomes;
+  if (man.toLowerCase() === 'p' && to === passed)
+    next[to - (white ? 8 : -8)] = EMPTY;
   return next;
 }
 
+export function captures({ cells, white }: Men, { to }: Step): boolean {
+  return belongs(at(cells, to), !white);
+}
+
 export function moved(men: Men, step: Step): Men {
-  const { cells, white, rights, quiet } = men;
+  const { cells, white, quiet } = men;
   const { from, to } = step;
   const pawn = at(cells, from).toLowerCase() === 'p';
-  const captured = at(cells, to) !== EMPTY;
   return {
+    ...men,
     cells: cellsAfter(men, step),
     white: !white,
-    rights: keptRights(rights, step),
+    rights: keptRights(men, step),
     passed: pawn && Math.abs(to - from) === 16 ? (from + to) / 2 : -1,
-    quiet: pawn || captured ? 0 : quiet + 1,
+    quiet: pawn || captures(men, step) ? 0 : quiet + 1,
   };
 }
 
@@ -236,9 +263,37 @@ export function cannotMate({ cells }: Men): boolean {
   );
 }
 
+/** Castling rights as the usual letters. Chess960 writes the file of each rook instead. */
+function usualRights(rights: string, start: string, { rooks }: Homes): string {
+  if (rights === '-') return '';
+  if (start === '') return rights;
+  return [...rights]
+    .map((file) => {
+      const square =
+        file.toLowerCase().charCodeAt(0) - 97 + (isWhite(file) ? 0 : 56);
+      const named = Object.entries(rooks).find(([, rook]) => rook === square);
+      return named?.[0] ?? file;
+    })
+    .join('');
+}
+
+/** Castling rights as a position of this game writes them. */
+export function rightsText({ start, homes }: Men, rights: string): string {
+  if (start === '') return rights;
+  return [...rights]
+    .map((right) => {
+      const file = squareName(
+        present(homes.rooks[right], 'a castling rook')
+      ).charAt(0);
+      return isWhite(right) ? file.toUpperCase() : file;
+    })
+    .join('');
+}
+
 export function menAt(position: string): Men {
-  const [rows = '', turn, rights = '-', passed = '-', quiet] =
+  const [rows = '', turn, rights = '-', passed = '-', quiet, , start = ''] =
     position.split(' ');
+  const homes = homesOf(start);
   const cells = rows
     .split('/')
     .reverse()
@@ -248,9 +303,11 @@ export function menAt(position: string): Men {
   return {
     cells,
     white: turn === 'w',
-    rights: rights === '-' ? '' : rights,
+    rights: usualRights(rights, start, homes),
     passed: passed === '-' ? -1 : squareOf(passed),
     quiet: Number(quiet),
+    start,
+    homes,
   };
 }
 
