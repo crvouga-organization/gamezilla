@@ -594,6 +594,7 @@
   "product/permissions/permissions-harness/src/person-world.ts exports profileSectionOf",
   "product/permissions/permissions-shared/src/server-layers.ts exports administrationServerLayer",
   "product/permissions/permissions-shared/tests/scripted-mutants.ts exports poolId",
+  "product/play/game-analysis-shared/tests/scripted-mutants.ts exports poolId",
   "product/play/game-assistant-shared/src/define-dialogue-tree.ts exports defineDialogueTree",
   "product/play/game-assistant-shared/src/define-dialogue-tree.ts types DialogueTreeBucketSpec",
   "product/play/game-assistant-shared/src/define-dialogue-tree.ts types DialogueTreeSpec",

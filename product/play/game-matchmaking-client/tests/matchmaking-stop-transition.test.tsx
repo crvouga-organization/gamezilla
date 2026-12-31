@@ -27,6 +27,7 @@ const NOOP_COMMANDS: MatchmakingScreenViewProps['commands'] = {
   acceptRematch: noopAsync,
   declineRematch: noopAsync,
   newOpponent: noopAsync,
+  report: noopAsync,
   takeSeatBack: noopAsync,
   claimWin: noopAsync,
   ask: () => undefined,
