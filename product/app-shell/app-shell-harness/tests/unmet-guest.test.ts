@@ -15,7 +15,7 @@ import { localQueryDb } from '@platform/sync-engine-snapshots-client/local-scope
 import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 import { appSchema } from '@product/app-shell-shared/app-schema';
 import { APP } from '@product/app-shell-shared/app-subs';
-import { bundledIdPattern } from '@product/game-puzzle-shared/bundled-content';
+import { bundledDocumentId } from '@product/game-puzzle-shared/bundled-content';
 
 const MAY_WAIT_ON_THE_DEVICE = [
   'appendPuzzleInteraction',
@@ -50,7 +50,7 @@ type Rows = 'open' | 'finished';
 const ROW_KINDS: readonly Rows[] = ['open', 'finished'];
 const YESTERDAY = '2026-01-01T00:00:00.000Z';
 const ALWAYS_SET = new Set(['created_at', 'updated_at']);
-const PACK_IN_THE_APP = bundledIdPattern('game').replace('%', 'pack');
+const PACK_IN_THE_APP = bundledDocumentId('game', 'pack');
 
 const PLAIN_CELLS: Readonly<Record<string, string | number>> = {
   json: '{}',

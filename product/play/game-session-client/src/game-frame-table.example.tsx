@@ -244,7 +244,12 @@ function tableNext(props: TableProps, viewer: GameSide | null): FrameNext {
     rematch:
       viewer === null
         ? null
-        : { state: 'offer', by: '', agreed: 0, total: props.sides.length },
+        : {
+            state: 'offer',
+            by: '',
+            agreed: 0,
+            total: props.table.mode === 'vs-bot' ? 1 : props.sides.length,
+          },
   };
 }
 

@@ -1,9 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
-import { boardRoomFit, boardRoomLimit } from '../src/game-board-stage/room-fit';
+import {
+  boardRoomFit,
+  boardRoomLimit,
+  createBoardRoomFitter,
+} from '../src/game-board-stage/room-fit';
 
 const SMALLEST = 200;
+const FILLED_WITHIN = 2;
 const room = fc.record({
   width: fc.integer({ min: 240, max: 1200 }),
   height: fc.integer({ min: 200, max: 1400 }),
@@ -95,4 +100,41 @@ describe('boardRoomFit', () => {
     );
     expect(shown.length).toBeGreaterThan(2);
   });
+});
+
+test('a board that is at most half fixed edges settles in two tries, whatever is around it, at most a pixel under its widest', () => {
+  const board = fc.record({
+    width: fc.integer({ min: 240, max: 1200 }),
+    share: fc.double({ min: 0.35, max: 0.99, noNaN: true }),
+    edge: fc.integer({ min: 0, max: 160 }),
+    around: fc.integer({ min: 0, max: 160 }),
+    slope: fc.double({ min: 0.4, max: 2.5, noNaN: true }),
+  });
+  assertProperty(
+    'fixed edges never cost a third try',
+    fc.property(board, ({ width, share, edge, around, slope }) => {
+      const fixed = edge + around;
+      const boardHeight = fixed + slope * width;
+      const height = Math.floor(fixed + slope * width * share);
+      const widest = Math.floor((height - fixed) / slope);
+      fc.pre(widest >= 1 && boardHeight > height + FILLED_WITHIN);
+      fc.pre(edge <= slope * widest);
+      const fitted = createBoardRoomFitter()(
+        {
+          width,
+          height,
+          chrome: 0,
+          boardWidth: width,
+          boardHeight,
+          smallest: 1,
+          heightAt: (tried) => fixed + slope * tried,
+          aroundDrawing: () => around,
+        },
+        2
+      );
+      expect(fitted.settled).toBe(true);
+      expect(fitted.limit).toBeGreaterThanOrEqual(widest - 1);
+      expect(fitted.limit).toBeLessThanOrEqual(widest);
+    })
+  );
 });

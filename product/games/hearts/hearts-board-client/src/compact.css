@@ -59,6 +59,10 @@
       inset-inline: calc(-1 * var(--ui-space-1));
       width: auto;
     }
+    & [data-trick-pile] {
+      inset-block-start: var(--ui-space-2);
+      height: 44px;
+    }
   }
   [data-game-fixed="true"]
     [data-hearts-table]:has([data-passed="true"])

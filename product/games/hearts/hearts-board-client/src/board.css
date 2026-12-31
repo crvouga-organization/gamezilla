@@ -461,8 +461,12 @@
   background: var(--deck-trim);
   color: var(--deck-rail);
 }
-[data-hearts-viewport] section[data-position="top"] {
-  max-width: calc(100% - 7rem);
+@container card-table (width < 19rem) {
+  [data-hearts-table] section[data-position]:is([data-position="top"]) {
+    width: calc(100% - 3.5rem);
+    justify-self: end;
+    padding-inline: var(--ui-space-1);
+  }
 }
 [data-review-caption] {
   text-align: center;

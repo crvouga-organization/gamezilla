@@ -11,8 +11,12 @@ import type { ResultWorld } from '@platform/sync-engine-harness/result-world';
 import { openResultWorld } from '@platform/sync-engine-harness/result-world';
 import type { PagedFeed } from '@platform/sync-engine-results-shared/result-pages';
 import { appendPage } from '@platform/sync-engine-results-shared/result-pages';
+import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
+import { implementQuery } from '@platform/sync-engine-server/implement-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { SCHEMA_EPOCH } from '@platform/sync-engine-snapshots-client/local-schema';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
+import * as z from 'zod';
 
 const openedWorlds: ResultWorld[] = [];
 
@@ -152,4 +156,65 @@ test('a database shared by two identities never shows one identity the other ide
   await bob.settle();
   expect(theirs.state().availability).toBe('not_downloaded');
   theirs.stop();
+});
+
+const MOTTO_BEFORE = defineQuery({
+  name: 'motto',
+  result: z.object({ words: z.string() }),
+  sources: ['notes'],
+  entryChannel: false,
+});
+
+const MOTTO_NOW = defineQuery({
+  name: 'motto',
+  result: z.preprocess(
+    (held) =>
+      held !== null && typeof held === 'object' && 'words' in held
+        ? { text: held.words }
+        : held,
+    z.object({ text: z.string() })
+  ),
+  sources: ['notes'],
+  entryChannel: false,
+});
+
+// regression: older-stored-answer-shown-unconverted
+test('an answer stored before an update is shown in the form the new version declares', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  const before = await openWorld({
+    extension: {
+      queries: { motto: MOTTO_BEFORE },
+      runners: resultRunnerRegistry([
+        implementQuery(MOTTO_BEFORE, { run: async () => ({ words: 'play' }) }),
+      ]),
+    },
+  });
+  const device = await before.openClient({ actorId: 'alice', db });
+  const stored = device.observe(MOTTO_BEFORE, {});
+  await device.settle();
+  expect(valueOf(stored.state())).toEqual({ words: 'play' });
+  stored.stop();
+  await device.suspend();
+
+  const now = await openWorld({
+    extension: {
+      queries: { motto: MOTTO_NOW },
+      runners: resultRunnerRegistry([
+        implementQuery(MOTTO_NOW, { run: async () => ({ text: 'play on' }) }),
+      ]),
+    },
+  });
+  const updated = await now.openClient({
+    actorId: 'alice',
+    db,
+    startOffline: true,
+  });
+  const shown = updated.observe(MOTTO_NOW, {});
+  await updated.settle();
+  expect(valueOf(shown.state())).toEqual({ text: 'play' });
+  updated.link.online();
+  await updated.engine.refreshQueries();
+  await updated.settle();
+  expect(valueOf(shown.state())).toEqual({ text: 'play on' });
+  shown.stop();
 });

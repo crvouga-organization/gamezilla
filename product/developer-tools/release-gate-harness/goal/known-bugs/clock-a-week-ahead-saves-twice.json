@@ -1,0 +1,4 @@
+{
+  "summary": "A change from a device whose clock is a week or more ahead was saved a second time when it was sent again on the date the device had given it.",
+  "regressionTest": "platform/sync-engine/sync-engine-server/tests/known-mutations.test.ts"
+}

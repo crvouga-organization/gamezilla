@@ -1,5 +1,6 @@
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
-import sql, { raw } from '@platform/sql-shared/sql';
+import sql, { join, raw } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import { isMutationError } from '@platform/sync-engine-shared/failures';
 import type {
   MutationEnv,
@@ -13,10 +14,12 @@ import {
   peekMutationRegistry,
   resolveMutationRegistry,
 } from './framework-options';
+import { type ReplayedChange, storeReplayedRows } from './optimistic-own-rows';
 
 type Replay = (db: SqlTx) => Promise<void>;
 
 const MAX_REDO_STATEMENTS = 128;
+const IDS_PER_WRITE = 200;
 const MUTATING_SQL = /\b(INSERT|UPDATE|DELETE|REPLACE)\b/i;
 
 type SavepointState = {
@@ -81,6 +84,7 @@ export type PendingMutation = {
   readonly name: string;
   readonly args: string;
   readonly created_at: string;
+  readonly optimistic_writes: number | string | null;
 };
 
 type RebaseDeps = {
@@ -91,6 +95,7 @@ type RebaseDeps = {
 };
 
 type RunnablePending = {
+  readonly id: string;
   readonly mutation: MutationRegistry[string];
   readonly value: unknown;
   readonly env: MutationEnv;
@@ -111,7 +116,7 @@ export function readPendingMutations(
   replay: 'all' | 'marked' = 'all'
 ): Promise<PendingMutation[]> {
   return tx.query(sql<PendingMutation>`
-    SELECT id, name, args, created_at
+    SELECT id, name, args, created_at, optimistic_writes
     FROM sync_engine_mutations
     WHERE client_id = ${clientId}
       AND deleted_at IS NULL
@@ -175,12 +180,36 @@ async function collectRunnablePending(
     const parsed = await parseStandardSchema(mutation.args, rawArgs);
     if (!parsed.ok) continue;
     runnable.push({
+      id: row.id,
       mutation,
       value: parsed.value,
       env: { ...deps.env, now: () => new Date(row.created_at) },
     });
   }
   return runnable;
+}
+
+async function countAsWriters(
+  tx: SqlClient,
+  pending: readonly PendingMutation[],
+  replayed: readonly ReplayedChange[]
+): Promise<void> {
+  const writers = new Set(
+    replayed.flatMap(({ id, capture }) =>
+      capture.tables.length > 0 ? [id] : []
+    )
+  );
+  const wroteNothingBefore = pending.flatMap(
+    ({ id, optimistic_writes: wrote }) =>
+      writers.has(id) && wrote !== null && Number(wrote) === 0 ? [id] : []
+  );
+  if (wroteNothingBefore.length === 0) return;
+  await runSqlChunks(wroteNothingBefore, IDS_PER_WRITE, async (ids) => {
+    await tx.run(sql`
+      UPDATE sync_engine_mutations SET optimistic_writes = 1
+      WHERE id IN (${join(ids)}) AND optimistic_writes = 0
+    `);
+  });
 }
 
 export async function replayPendingMutations(args: {
@@ -194,17 +223,22 @@ export async function replayPendingMutations(args: {
   const runnable = await collectRunnablePending(pending, deps);
   if (runnable.length > 0) {
     const { wrapMutationDbWithFallback } = await LOCAL_WRITE_CAPTURE.load();
+    const replayed: ReplayedChange[] = [];
     const writes: Array<(db: SqlTx) => Promise<void>> = runnable.map(
-      ({ mutation, value, env }) =>
+      ({ id, mutation, value, env }) =>
         async (db) => {
           const wrapped = wrapMutationDbWithFallback(db, env, () =>
             AST_MUTATION_SQL.load()
           );
           await mutation.run({ tx: wrapped.tx, env }, value);
-          for (const table of wrapped.getCapture().tables) changed.add(table);
+          const capture = wrapped.getCapture();
+          for (const table of capture.tables) changed.add(table);
+          replayed.push({ id, capture });
         }
     );
     await replayWithSavepoints(tx, writes);
+    await storeReplayedRows(tx, replayed, deps.env.now().toISOString());
+    await countAsWriters(tx, pending, replayed);
   }
   if (replay === 'marked' && pending.length > 0) {
     await tx.run(sql`UPDATE sync_engine_mutations SET cache_replay_required = NULL

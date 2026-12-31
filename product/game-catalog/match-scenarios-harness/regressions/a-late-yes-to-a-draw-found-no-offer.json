@@ -1,0 +1,79 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-late-yes-to-a-draw-found-no-offer",
+  "summary": "Accepting a draw after the end of a matched game was refused because no offer was waiting: late news had started its emptied room again without it",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 4232,
+  "failedAt": "ee603ca8b9740f78dfcba24b31b78c5266cf322d",
+  "minimumSteps": 9,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "289dee1abe86d447",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 14,
+      "input": {
+        "begins": "played",
+        "choices": ["7d"],
+        "opening": {
+          "from": "4k3/4q3/8/8/3K4/8/8/8 w - - 0 1",
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-phone", "5+0"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["ann-phone", "5+0"]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "acceptMultiplayerDraw",
+          "args": ["ann-laptop"]
+        },
+        {
+          "action": "abortMultiplayer",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [1]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

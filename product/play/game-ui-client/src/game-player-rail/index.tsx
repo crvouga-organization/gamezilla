@@ -1,4 +1,5 @@
 import { Avatar } from '@platform/ui-client/avatar';
+import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { useUiCue } from '@platform/ui-client/theme-context';
@@ -225,6 +226,37 @@ function ChipNameLine(props: {
   );
 }
 
+function createLabelFit() {
+  const [label, ref] = createSignal<HTMLElement>();
+  const [fits, setFits] = createSignal(true);
+  createEffect(label, (element) => {
+    if (element === undefined) return undefined;
+    const read = () => setFits(element.scrollWidth <= element.clientWidth + 1);
+    read();
+    return observeElementResize(element, read);
+  });
+  return { ref, fits };
+}
+
+function ChipStat(props: { readonly chip: GamePlayerChipProps }): JSX.Element {
+  const label = createLabelFit();
+  return (
+    <Show when={props.chip.stat}>
+      {(stat) => (
+        <>
+          {' '}
+          <GameSeatStatInline
+            stat={stat()}
+            active={props.chip.active === true}
+            labelRef={label.ref}
+            labelHidden={!label.fits()}
+          />
+        </>
+      )}
+    </Show>
+  );
+}
+
 function ChipFace(props: {
   readonly chip: GamePlayerChipProps;
   readonly slots: ChipSlots;
@@ -249,17 +281,7 @@ function ChipFace(props: {
               : undefined
           }
         >
-          <Show when={props.chip.stat}>
-            {(stat) => (
-              <>
-                {' '}
-                <GameSeatStatInline
-                  stat={stat()}
-                  active={props.chip.active === true}
-                />
-              </>
-            )}
-          </Show>
+          <ChipStat chip={props.chip} />
           <Show when={props.chip.state}>
             {(state) => <GamePlayerStateBadge state={state()} />}
           </Show>

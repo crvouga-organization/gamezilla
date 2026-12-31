@@ -20,9 +20,10 @@ const long = (text: string): string =>
 
 type Rows = Readonly<Record<string, unknown>>;
 
+const anyValue = fc.json().map((sent): unknown => JSON.parse(sent));
 const anyRow = fc.oneof(
-  fc.jsonValue(),
-  fc.record({ of: fc.jsonValue(), long: fc.string().map((s) => long(`${s}é`)) })
+  anyValue,
+  fc.record({ of: anyValue, long: fc.string().map((s) => long(`${s}é`)) })
 );
 const anyRows = fc.dictionary(fc.string(), anyRow, { minKeys: 1, maxKeys: 8 });
 

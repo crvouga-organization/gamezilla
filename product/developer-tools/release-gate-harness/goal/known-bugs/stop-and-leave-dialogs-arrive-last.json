@@ -1,0 +1,4 @@
+{
+  "summary": "The dialogs for stopping and leaving a space were downloaded in the very last stage of opening the app, so a guest who lost the connection right after opening a space could not leave it.",
+  "regressionTest": "product/spaces/spaces-client/tests/end-space-modal-offline-preload.test.tsx"
+}

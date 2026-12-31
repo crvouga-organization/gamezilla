@@ -154,6 +154,131 @@
   }
 }
 
+@container arena-room (width >= 25.5rem) and (height < 360px) {
+  [data-paired-panels]:has([data-board-fits="itself"])
+    > [data-switch-placement="below"][data-has-actions]:nth-child(n) {
+    --fleet-gutter: var(--ui-space-3);
+    --fleet-cell: clamp(
+      24px,
+      (
+        100cqb -
+        var(--fleet-line) -
+        var(--fleet-gutter) -
+        var(--fleet-hint, 0px)
+      ) /
+      10,
+      32px
+    );
+    --fleet-control: var(--ui-control-size-sm);
+    grid-template: auto minmax(0, 1fr) / min(
+        100% -
+        9rem,
+        10 *
+        var(--fleet-cell) +
+        var(--fleet-gutter)
+      ) minmax(0, 14rem);
+    justify-content: center;
+    gap: var(--ui-space-1) var(--ui-space-2);
+    & > [data-panel] {
+      grid-area: 1 / 1 / -1 / -1;
+      grid-template: subgrid / subgrid;
+      gap: inherit;
+      & > div:has([data-board-fits]) {
+        grid-row: 1 / -1;
+      }
+      & > div:has([data-battleship-rounds]) {
+        grid-area: 1 / 2;
+        & > p {
+          min-block-size: 2lh;
+        }
+      }
+    }
+    & > div {
+      grid-area: 2 / 2;
+      z-index: 1;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      justify-content: start;
+      width: 100%;
+      max-block-size: 100cqb;
+      & > div:nth-child(n) {
+        flex: none;
+        width: 100%;
+      }
+    }
+    & [data-component="GameActions"] {
+      gap: var(--ui-space-1);
+      width: 100%;
+      & > button {
+        flex: 1 1 max-content;
+      }
+    }
+    &:has([data-action="analyze-shot"]) {
+      --fleet-control: clamp(
+        1.625rem,
+        (100cqb - 10rem) /
+        5,
+        var(--ui-control-size-sm)
+      );
+      & > div {
+        overflow-y: auto;
+      }
+      & p:not(button *) {
+        font-size: var(--ui-font-size-xs);
+      }
+    }
+    @container arena-room (width < 28.5rem) {
+      & [data-component="Segment"] > span {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: var(--ui-font-size-xs);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      & > [data-panel] > div:has([data-battleship-rounds]) > p {
+        min-block-size: 3lh;
+      }
+    }
+    @container arena-room (28.5rem <= width < 31rem) {
+      &:has([data-action="analyze-shot"]) [data-button-label] {
+        font-size: var(--ui-font-size-xs);
+      }
+    }
+  }
+  [data-battleship-rounds="true"] ~ [data-paired-panels] {
+    --fleet-hint: var(--ui-space-6);
+  }
+}
+
+@container arena-room (width < 25.5rem) and (height < 360px) {
+  [data-paired-panels]:has([data-board-fits="itself"])
+    > [data-switch-placement="below"][data-has-actions]:nth-child(n) {
+    &:has([data-battleship-rounds="salvo"]) {
+      --fleet-control: var(--ui-space-6);
+      --fleet-cell: clamp(24px, (100cqb - 5.625rem) / 10, 32px);
+      & > [data-panel] {
+        gap: var(--ui-space-1);
+        & > div:has([data-battleship-rounds]) {
+          gap: calc(var(--ui-space-1) / 2);
+        }
+      }
+    }
+    &:not([data-battleship-rounds] ~ * > *):has(
+        [data-component="GameActions"] > p:only-of-type
+      ) {
+      --fleet-cell: clamp(24px, (100cqb - 4rem) / 10, 32px);
+      --fleet-grid-room: 0px;
+      & > div > div:has([data-component="GameActions"]),
+      & [data-component="GameActions"] {
+        display: contents;
+      }
+      & [data-component="GameActions"] > p {
+        flex: 1 0 100%;
+      }
+    }
+  }
+}
+
 @container game-column (width < 550px) and (480px <= height < 650px) {
   [data-game-column]
     > [data-game-fixed]:has(

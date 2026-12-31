@@ -1,0 +1,4 @@
+{
+  "summary": "Turning a small phone sideways while choosing Hearts cards left the lower cards and the Pass button below the visible area, because the board fit did not notice that the table had grown.",
+  "regressionTest": "product/play/game-ui-client/tests/late-board-growth.test.ts"
+}

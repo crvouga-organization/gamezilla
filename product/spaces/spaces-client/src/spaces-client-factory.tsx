@@ -63,7 +63,11 @@ function createSpaceScreen(loadRegistry: () => Promise<unknown>) {
     });
     const load = (): void => {
       void waitForPaint()
-        .then((shown) => (shown ? games.load() : undefined))
+        .then((shown) => {
+          if (!shown) return undefined;
+          void prefetchSpaceConfirmationModals().catch(() => undefined);
+          return games.load();
+        })
         .catch((error: unknown) => {
           if (!left) setFailure({ error });
         });

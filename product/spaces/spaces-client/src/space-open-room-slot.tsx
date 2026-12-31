@@ -2,7 +2,7 @@ import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-f
 import { useMyId } from '@product/auth-client/use-current-user';
 import { isViewerSpaceHost } from '@product/spaces-shared/resolve-space-presence';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { type Accessor, createEffect, createMemo, Show } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
 import { useSpaceModuleReady } from './space-module-context';
 import {
@@ -48,11 +48,13 @@ function SpaceOpenRoomSlot(props: {
   return null;
 }
 
-export function SpaceRoomCandidate(props: {
+type SpaceRoomCandidateProps = {
   readonly spaceId: string;
   readonly isOpen: boolean;
-}): JSX.Element {
-  const rooms = useSpaceOpenRooms();
+};
+type Standing = 'not-read-yet' | 'looking' | 'admitted';
+
+function useMyStanding(props: SpaceRoomCandidateProps): Accessor<Standing> {
   const myId = useMyId();
   const space = useSpaceColumns(() => props.spaceId);
   const hostMemberId = space.column(SpaceField.hostMemberId);
@@ -61,20 +63,29 @@ export function SpaceRoomCandidate(props: {
   const feedback = useMutationFeedback('joinSpace', () => ({
     spaceId: props.spaceId,
   }));
-  const admitted = createMemo(
-    () =>
-      props.isOpen &&
-      (isViewerSpaceHost(
-        {
-          host_member_id: hostMemberId(),
-          host_account_id: hostAccountId(),
-          stopped_at: stoppedAt(),
-        },
-        myId()
-      ) ||
-        feedback() === null ||
-        feedback()?.status === 'confirmed')
-  );
+  const hostsSpace = () =>
+    isViewerSpaceHost(
+      {
+        host_member_id: hostMemberId(),
+        host_account_id: hostAccountId(),
+        stopped_at: stoppedAt(),
+      },
+      myId()
+    );
+  return createMemo<Standing>(() => {
+    if (!props.isOpen) return 'looking';
+    const join = feedback();
+    if (hostsSpace() || join === null || join?.status === 'confirmed')
+      return 'admitted';
+    return join === undefined || space.isLoading() ? 'not-read-yet' : 'looking';
+  });
+}
+
+export function SpaceRoomCandidate(
+  props: SpaceRoomCandidateProps
+): JSX.Element {
+  const rooms = useSpaceOpenRooms();
+  const standing = useMyStanding(props);
   const preview = useSpaceJoinSnapshot(
     () => props.spaceId,
     () => false
@@ -96,9 +107,9 @@ export function SpaceRoomCandidate(props: {
     }
   );
   return (
-    <Show when={moduleReady() && needsRoom()}>
+    <Show when={moduleReady() && needsRoom() && standing() !== 'not-read-yet'}>
       <Show
-        when={admitted()}
+        when={standing() === 'admitted'}
         fallback={
           <SpaceOpenRoomSlot spaceId={props.spaceId} admitted={false} />
         }
