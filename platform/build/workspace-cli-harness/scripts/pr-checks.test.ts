@@ -49,6 +49,7 @@ type Run = {
   status: string;
   conclusion: string | null;
   run_attempt: number;
+  created_at?: string;
   html_url: string;
 };
 
@@ -64,6 +65,7 @@ const FILES: Readonly<Record<string, string>> = {
   'Verify PR': 'verify-pr.yml',
   'UI Quality': 'ui-quality.yml',
   Mobile: 'mobile.yml',
+  'Factory Scope': 'factory-scope.yml',
 };
 
 function run(
@@ -94,6 +96,7 @@ async function verdict(
   const statuses: Status[] = [];
   const queries: unknown[] = [];
   await runInNewContext(`(async () => {${script}})()`, {
+    Date: { parse: Date.parse, now: () => Date.parse('2026-12-01T00:01:30Z') },
     context: {
       repo: { owner: 'o', repo: 'r' },
       payload: { workflow_run: finished },
@@ -193,9 +196,57 @@ test('the finished run counts even when the listing has not caught up', async ()
   ).toBe('success');
 });
 
-test('only pull request completions allocate a verdict runner', () => {
+test('a queue verdict waits for all three checks at the exact event and revision', async () => {
+  const queue = { event: 'merge_group', head_sha: 'combined' };
+  const verify = run('Verify PR', 'success', queue);
+  const ui = run('UI Quality', 'success', queue);
+  const scope = run('Factory Scope', 'success', queue);
+  const all = [verify, ui, scope];
+  for (const required of all) {
+    const others = all.filter((item) => item !== required);
+    const first = present(others[0], 'other workflow');
+    const stale = [
+      { ...required, event: 'pull_request' },
+      { ...required, head_sha: 'old' },
+    ];
+    expect((await verdict(first, [...others, ...stale]))?.state).toBe(
+      'pending'
+    );
+    for (const conclusion of ['cancelled', 'failure', 'skipped', 'neutral'])
+      expect((await verdict({ ...required, conclusion }, others))?.state).toBe(
+        'failure'
+      );
+    expect(await verdict(required, others)).toMatchObject({
+      state: 'success',
+      sha: 'combined',
+      context: 'pr-checks',
+    });
+  }
+  const again = { ...ui, run_attempt: 2, status: 'queued', conclusion: null };
+  expect((await verdict(ui, [...all, again]))?.state).toBe('pending');
+});
+
+test('ready time includes the first admission and superseded attempts on this SHA', async () => {
+  const old = run('Verify PR', 'cancelled', {
+    created_at: '2026-12-01T00:00:00Z',
+  });
+  const fresh = run('Verify PR', 'success', {
+    id: 20,
+    created_at: '2026-12-01T00:01:00Z',
+  });
+  const other = {
+    ...old,
+    head_sha: 'different',
+    created_at: '2026-11-30T00:00:00Z',
+  };
+  expect((await verdict(fresh, [other, old]))?.description).toBe(
+    'All checks passed in 90s (pull_request)'
+  );
+});
+
+test('only pull request and queue completions allocate a verdict runner', () => {
   expect(gate.jobs['pr-checks'].if).toBe(
-    "github.event.workflow_run.event == 'pull_request'"
+    "github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'merge_group'"
   );
 });
 
@@ -215,8 +266,7 @@ test('every workflow that runs on a pull request reports to the verdict', () => 
         (event) => fieldOf(workflow['on'], event) !== undefined
       )
     )
-    .map((workflow) => workflow['name'])
-    .filter((name) => name !== 'Factory Scope');
+    .map((workflow) => workflow['name']);
   expect(gate.on.workflow_run.workflows.toSorted()).toEqual(
     names.map(String).toSorted()
   );

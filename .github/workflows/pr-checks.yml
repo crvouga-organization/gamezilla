@@ -2,17 +2,17 @@ name: PR Checks
 run-name: "PR Checks · completed"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [Verify PR, UI Quality, Mobile, Experience Walkthroughs, Browser Contracts]
+    workflows: [Verify PR, Factory Scope, UI Quality, Mobile, Experience Walkthroughs, Browser Contracts]
     types: [completed]
 permissions:
   contents: none # the verdict never reads repository source
 concurrency:
-  group: pr-checks-${{ github.event.workflow_run.head_sha }}
+  group: pr-checks-${{ github.event.workflow_run.event }}-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 jobs:
   pr-checks:
     name: pr-checks
-    if: github.event.workflow_run.event == 'pull_request'
+    if: github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'merge_group'
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     permissions:
@@ -23,13 +23,20 @@ jobs:
         with:
           script: |
             const finished = context.payload.workflow_run;
-            if (finished.event !== 'pull_request') return;
-            const required = '.github/workflows/verify-pr.yml';
+            const queue = finished.event === 'merge_group';
+            if (!queue && finished.event !== 'pull_request') return;
+            const required = ['.github/workflows/verify-pr.yml'];
+            if (queue) required.push('.github/workflows/factory-scope.yml', '.github/workflows/ui-quality.yml');
             const listed = await github.paginate(github.rest.actions.listWorkflowRunsForRepo, {
               ...context.repo, head_sha: finished.head_sha, event: finished.event, per_page: 100
             });
             const latest = new Map();
+            let started = Infinity;
             for (const run of [finished, ...listed]) {
+              if (run.event !== finished.event || run.head_sha !== finished.head_sha) continue;
+              // Keep the first admission on this revision, including retries and queue wait.
+              const created = Date.parse(run.created_at);
+              if (run.path === required[0] && Number.isFinite(created)) started = Math.min(started, created);
               const known = latest.get(run.workflow_id);
               if (!known || run.id > known.id || (run.id === known.id && run.run_attempt > known.run_attempt))
                 latest.set(run.workflow_id, run);
@@ -37,12 +44,17 @@ jobs:
             const runs = [...latest.values()];
             const title = run => run.name.split(' · ')[0];
             const passed = ['success', 'skipped', 'neutral'];
-            const failed = runs.filter(run => run.status === 'completed' && !passed.includes(run.conclusion));
+            const failed = runs.filter(run => run.status === 'completed' &&
+              (required.includes(run.path) ? run.conclusion !== 'success' : !passed.includes(run.conclusion)));
             const waiting = runs.filter(run => run.status !== 'completed').map(title);
-            if (!runs.some(run => run.path === required)) waiting.push(required.split('/').at(-1));
+            for (const path of required) {
+              if (!runs.some(run => run.path === path)) waiting.push(path.split('/').at(-1));
+            }
             const state = failed.length ? 'failure' : waiting.length ? 'pending' : 'success';
+            const seconds = Math.ceil((Date.now() - started) / 1000);
             const description = failed.length ? 'Failed: ' + failed.map(title).join(', ')
               : waiting.length ? 'Waiting for ' + waiting.join(', ')
+              : seconds >= 0 ? 'All checks passed in ' + seconds + 's (' + finished.event + ')'
               : 'Every check on this commit passed';
             await github.rest.repos.createCommitStatus({
               ...context.repo, sha: finished.head_sha, context: 'pr-checks', state,

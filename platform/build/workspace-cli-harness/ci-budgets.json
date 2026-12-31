@@ -310,6 +310,7 @@
     }
   },
   "throughput": {
+    "successfulMergesPerHour": 21,
     "requiredDeploymentsPerDay": 500,
     "burstDeploymentsPerHour": 60,
     "maxUtilization": 0.5,
