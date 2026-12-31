@@ -1,0 +1,4 @@
+{
+  "summary": "The space activity told the viewer \"You is back\", \"You is ready\" and \"removed You\".",
+  "regressionTest": "product/spaces/spaces-client/tests/space-activity-about-you.test.tsx"
+}

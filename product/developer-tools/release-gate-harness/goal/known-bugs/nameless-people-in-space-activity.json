@@ -1,0 +1,4 @@
+{
+  "summary": "The space activity showed only \"joined\" or \"left\" for a person whose name was not on the device, such as somebody who had left before the viewer came.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-activity-names.test.tsx"
+}
