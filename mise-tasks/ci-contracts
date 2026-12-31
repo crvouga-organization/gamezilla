@@ -2,7 +2,6 @@
 #MISE description="Check CI budgets, gates, runner capacity and critical coverage"
 set -euo pipefail
 cd "${MISE_PROJECT_ROOT:-$PWD}"
-# Hosted runs give each part its own runner. Without a part, run everything.
 case "${CI_CONTRACTS_PART:-all}" in
   all) export CRITICAL_CAMPAIGN='' ;;
   contracts) export CRITICAL_CAMPAIGN=plain ;;

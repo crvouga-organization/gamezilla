@@ -114,7 +114,7 @@ function formatCount(value: number): string {
   return out;
 }
 
-export function formatDuration(durationMs: number): string {
+function formatDuration(durationMs: number): string {
   const seconds = durationMs / 1000;
   if (seconds < 60) return `${seconds.toFixed(1)}s`;
   const minutes = Math.floor(seconds / 60);
@@ -188,10 +188,7 @@ function scopeRows(meta: ReportMeta): string[] {
   return rows;
 }
 
-export function renderReport(
-  summary: CoverageSummary,
-  meta: ReportMeta
-): string[] {
+function renderReport(summary: CoverageSummary, meta: ReportMeta): string[] {
   const { totals } = summary;
   const skippedNote =
     meta.skipped.length === 0
