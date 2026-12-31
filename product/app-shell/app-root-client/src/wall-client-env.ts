@@ -1,8 +1,7 @@
 // @io-wall-ok network platform
-import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
-
 import { deferredModule } from '@platform/async-shared/deferred';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 import { createWallFramePort } from '@platform/clock-client/wall';
 import { monotonicClock } from '@platform/clock-shared/wall';
