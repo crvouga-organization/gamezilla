@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   RELEASE_STORE_ATTEMPTS,
   retainReleaseAssets,
@@ -214,6 +215,39 @@ test('only versioned public asset paths can read the archive', async () => {
       NOW
     )
   ).toBeNull();
+});
+
+test('an archived lookup probes copies in parallel instead of serially', async () => {
+  const inner = new ObjectStoreImplInMemory();
+  await retainReleaseAssets(
+    await release({ 'board-12345678.js': 'board' }),
+    inner,
+    NOW
+  );
+  let active = 0;
+  let peak = 0;
+  let probed = 0;
+  const probing: Pick<ObjectStore, 'get'> = {
+    get: async (copy) => {
+      active++;
+      peak = Math.max(peak, active);
+      probed++;
+      await Promise.resolve();
+      try {
+        return await inner.get(copy);
+      } finally {
+        active--;
+      }
+    },
+  };
+  const response = await serveRetainedAsset(
+    oldTabRequest('/assets/board-12345678.js'),
+    probing,
+    NOW + 14 * DAY_MS
+  );
+  expect(await response?.text()).toBe('board');
+  expect(probed).toBe(5);
+  expect(peak).toBe(5);
 });
 
 test('publishing an existing hash does not overwrite its original bytes', async () => {

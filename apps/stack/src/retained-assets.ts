@@ -37,6 +37,54 @@ export function retainedAssetKey(pathname: string): string | null {
   return pathname.slice('/assets/'.length);
 }
 
+function firstHit(
+  results: readonly PromiseSettledResult<StoredObject | null>[]
+): StoredObject | null {
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value !== null) {
+      return result.value;
+    }
+  }
+  return null;
+}
+
+function firstFailure(
+  results: readonly PromiseSettledResult<StoredObject | null>[]
+): unknown {
+  for (const result of results) {
+    if (result.status === 'rejected') return result.reason;
+  }
+  return undefined;
+}
+
+async function cancelDuplicates(
+  results: readonly PromiseSettledResult<StoredObject | null>[],
+  asset: StoredObject
+): Promise<void> {
+  for (const result of results) {
+    if (
+      result.status === 'fulfilled' &&
+      result.value !== null &&
+      result.value !== asset
+    ) {
+      await result.value.body.cancel();
+    }
+  }
+}
+
+async function pickArchivedAsset(
+  results: readonly PromiseSettledResult<StoredObject | null>[]
+): Promise<StoredObject | null> {
+  const asset = firstHit(results);
+  if (asset === null) {
+    const failure = firstFailure(results);
+    if (failure !== undefined) throw failure;
+    return null;
+  }
+  await cancelDuplicates(results, asset);
+  return asset;
+}
+
 export async function serveRetainedAsset(
   request: Request,
   store: Pick<ObjectStore, 'get'>,
@@ -45,11 +93,11 @@ export async function serveRetainedAsset(
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   const key = retainedAssetKey(new URL(request.url).pathname);
   if (key === null) return null;
-  let asset: StoredObject | null = null;
-  for (const copy of archivedCopies(key, nowMs)) {
-    asset = await store.get(copy);
-    if (asset !== null) break;
-  }
+  const asset = await pickArchivedAsset(
+    await Promise.allSettled(
+      archivedCopies(key, nowMs).map((copy) => store.get(copy))
+    )
+  );
   if (asset === null) return null;
   if (request.method === 'HEAD') await asset.body.cancel();
   return new Response(request.method === 'HEAD' ? null : asset.body, {
