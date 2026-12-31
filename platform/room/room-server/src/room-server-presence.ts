@@ -302,7 +302,7 @@ export function openRoomPresence<S extends RoomState, Identity>(
   });
 }
 
-export function authorityActorIds(
+function authorityActorIds(
   connections: ReadonlyMap<string, RoomConnection>
 ): readonly string[] {
   return [...connections.values()]
