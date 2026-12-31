@@ -2585,7 +2585,6 @@
       "name": "@platform/postgres-emulates-server",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/dev-owner-server": "workspace:*",
         "@platform/object-store-node-fs-server": "workspace:*",
         "@platform/object-store-shared": "workspace:*",
         "@platform/postgres-local-shared": "workspace:*",
@@ -2870,8 +2869,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/os-shared": "workspace:*",
-        "@platform/sql-client-shared": "workspace:*",
-        "@platform/sql-client-sqlite-server": "workspace:*",
         "@platform/sql-client-sqlite-web-shared": "workspace:*",
         "@sqlite.org/sqlite-wasm": "catalog:",
       },
@@ -2903,7 +2900,6 @@
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
-        "vite": "catalog:",
       },
     },
     "platform/sql/sql-context-client": {
