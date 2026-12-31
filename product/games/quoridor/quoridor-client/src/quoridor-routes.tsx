@@ -111,7 +111,7 @@ export function RouteControls(props: {
     props.board.training &&
     trialRounds(game(), props.board.training.start) > 0;
   const controlsKey = () =>
-    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}`;
+    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
 
   return (
     <>
