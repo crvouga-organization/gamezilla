@@ -91,3 +91,18 @@ test('scrolling past the room gives it back without moving what the person reads
   expect(room()).toBeNull();
   expect(space.scroller.scrollTop).toBe(120);
 });
+
+test('giving the room back at the very end of the page moves nothing either', () => {
+  const space = openWhileConnecting();
+  space.connect();
+  let scrolled = 0;
+  Object.defineProperty(space.scroller, 'scrollTop', {
+    get: () => Math.min(scrolled, room() === null ? 1078 : 1158),
+    set: (top: number) => {
+      scrolled = top;
+    },
+  });
+  space.scrollTo(1158);
+  expect(room()).toBeNull();
+  expect(space.scroller.scrollTop).toBe(1078);
+});

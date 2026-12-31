@@ -26,10 +26,11 @@ function isScrolledAway(room: Element): boolean {
 function keepContentInPlace(room: Element, giveBack: () => void): void {
   const scroller = scrollerBelow(room);
   const before = scroller?.getBoundingClientRect().top ?? 0;
+  const scrolled = scroller?.scrollTop ?? 0;
   giveBack();
   if (scroller === undefined) return;
   const movedUp = before - scroller.getBoundingClientRect().top;
-  scroller.scrollTop = Math.max(0, scroller.scrollTop - movedUp);
+  scroller.scrollTop = Math.max(0, scrolled - movedUp);
 }
 
 export function watchForRoomBack(args: {
