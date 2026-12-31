@@ -269,7 +269,7 @@
       "trust": "proven"
     },
     "spaces.silent-connection-is-replaced": {
-      "contract": "A device that has waited 10 seconds for the first answer on an open connection opens it afresh.",
+      "contract": "A device that has waited 10 seconds for the first answer on an open connection opens it afresh. While its own new connections stay silent too, it waits twice as long each time, up to a minute, and rests after seven. A connection that dropped by itself starts over with 10 seconds.",
       "domain": "recovery",
       "guarantee": "recovery",
       "scope": "every connected device that does not know the room yet",
@@ -387,6 +387,12 @@
     }
   ],
   "regressions": {
+    "silent-connection-waits-twice-as-long": {
+      "target": "services/space-rooms",
+      "invariant": "spaces.silent-connection-is-replaced",
+      "replays": "c92561e5342464e1",
+      "minimumSteps": 8
+    },
     "space-early-host-clock-floods-room": {
       "target": "services/space-rooms",
       "invariant": "spaces.quiet-space-stays-quiet",

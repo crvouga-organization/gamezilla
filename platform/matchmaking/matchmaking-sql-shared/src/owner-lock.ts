@@ -26,3 +26,13 @@ export async function lockOwnerRowsForUpdate(
     ORDER BY id
     FOR UPDATE`);
 }
+
+export async function lockPartitionRowForUpdate(
+  tx: SqlTx,
+  partitionId: string
+): Promise<{ readonly id: string }[]> {
+  return tx.query(sql<{ readonly id: string }>`
+    SELECT id FROM matchmaking_active_partitions
+    WHERE id = ${partitionId}
+    FOR UPDATE`);
+}
