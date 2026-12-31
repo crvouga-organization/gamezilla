@@ -177,7 +177,11 @@ test('immediate withdrawals complete and export deletion precedes them', async (
   try {
     await seedPreparing(db, new Date(ASKED).toISOString());
     const store = new ObjectStoreImplInMemory();
-    await store.put(`privacy/exports/${ACCOUNT}.json`, new Uint8Array());
+    await store.put(
+      `privacy/exports/${ACCOUNT}.json`,
+      new Uint8Array(),
+      'application/json'
+    );
     const registry = new OutboxConsumerRegistry();
     registerPrivacyConsumers(registry, [contribution()], NO_ROOMS);
     const handler = registry.get('profile-withdraw-account')?.handler;
@@ -250,7 +254,11 @@ test('expiring a stale Ready export deletes the object and notifies', async () =
       VALUES (${ACCOUNT}, ${ACCOUNT}, ${'Ready'}, ${OLD})
     `);
     const store = new ObjectStoreImplInMemory();
-    await store.put(`privacy/exports/${ACCOUNT}.json`, new Uint8Array());
+    await store.put(
+      `privacy/exports/${ACCOUNT}.json`,
+      new Uint8Array(),
+      'application/json'
+    );
     const result = await expireReadyExport(
       ctxFor(db, { objectStore: store }),
       ACCOUNT
