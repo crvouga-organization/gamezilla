@@ -26,7 +26,12 @@ const SOLO_SPACE_ACTIONS = deferredModule(
   () => import('./local-solo-space-actions')
 );
 
-export const preloadStartSpaceMutation = START_SPACE_MUTATION.load;
+export function preloadStartSpaceMutation(): Promise<void> {
+  return Promise.all([
+    START_SPACE_MUTATION.load(),
+    SOLO_SPACE_ACTIONS.load(),
+  ]).then(() => undefined);
+}
 
 export type StartSpaceResult =
   | { readonly kind: 'created'; readonly spaceId: string }
