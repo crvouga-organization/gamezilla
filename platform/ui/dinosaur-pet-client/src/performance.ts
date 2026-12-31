@@ -23,6 +23,9 @@ export type Performance = {
   zoom?: number;
 };
 export const idle: Performance = { action: 'idle' };
+export function isAtDefaultView(cue: Performance): boolean {
+  return (cue.zoom ?? 1) === 1 && cue.action === 'idle';
+}
 const duration: Record<Activity, number> = {
   walk: 3.24,
   wave: 2.18,
