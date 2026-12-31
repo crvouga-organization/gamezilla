@@ -113,7 +113,7 @@
 | Marking the board | unrated | [present 3/5](../OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](../rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 | Moving ahead of the turn | unrated | [present 4/5](../OURS.md#ourspremove-or-queuechess) | [chess-com.premove-or-queue.chess](../rivals/CHESS_COM.md#chess-compremove-or-queuechess) | 7 |
 | Clock choices | behind | [present 4/5](../OURS.md#oursclock-optionschess) | [chess-com.clock-options.chess](../rivals/CHESS_COM.md#chess-comclock-optionschess) 5/5 | 13 |
-| Rule variants | incomplete | [partial 1/5](../OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](../rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
+| Rule variants | incomplete | [partial 3/5](../OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](../rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
 | Opening explorer | incomplete | [partial 2/5](../OURS.md#ourschess-opening-explorerchess) | [chess-com.chess-opening-explorer.chess](../rivals/CHESS_COM.md#chess-comchess-opening-explorerchess) | 10 |
 
 ## Flows
