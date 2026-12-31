@@ -1,5 +1,5 @@
 import sql from '@platform/sql-shared/sql';
-import { runPrivacyJobs } from '@product/account-privacy-harness/privacy-actions';
+import { runPrivacyJobs } from '@product/account-privacy-harness/retention-jobs';
 import { sleepThroughTime } from '@product/test-world-harness/actions';
 import {
   pollUntil,
@@ -11,7 +11,7 @@ import {
   billingProviders,
   customerOf,
   subscriptionsEverywhere,
-} from './billing-provider-driver';
+} from './subscriber-accounts';
 
 export async function subscriptionCannotRenew(
   s: ProductHarness,

@@ -171,6 +171,22 @@ export const chessPresentation: GameClientPresentation = {
     playfield: 'square-grid',
     players: fixedPlayers(2),
     options: [],
+    presets: [
+      ...(
+        [
+          [1, 0],
+          [3, 2],
+          [5, 3],
+          [10, 0],
+          [15, 10],
+        ] as const
+      ).map(([minutes, increment]) => ({
+        id: `${minutes}+${increment}`,
+        label: () => `${minutes} + ${increment}`,
+        clock: { minutes, increment },
+      })),
+      { id: 'untimed', label: () => t`Untimed` },
+    ],
     seats: {
       stat: (position, side) => {
         if (side !== 'white' && side !== 'black') return null;
