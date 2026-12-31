@@ -41,29 +41,36 @@ async function seedFinishedRematchFixture() {
 test('matchmakingFacts caps colour balance at 20 finished games per side for both <=8 and >8 owner batches', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
-    const whiteRows = Array.from({ length: 25 }, (_, i) => [
-      `w-${String(i)}`,
-      'alice',
-      `opp-${String(i)}`,
-      null,
-      null,
-      'draw',
-      null,
-      new Date(CASE_NOW_MS + i * 1000).toISOString(),
-    ]);
-    const blackRows = Array.from({ length: 3 }, (_, i) => [
-      `b-${String(i)}`,
-      `opp-${String(i)}`,
-      'alice',
-      null,
-      null,
-      'draw',
-      null,
-      new Date(CASE_NOW_MS + i * 1000).toISOString(),
-    ]);
+    const whiteIndices = Array.from({ length: 25 }, (_, i) => i);
+    const blackIndices = Array.from({ length: 3 }, (_, i) => i);
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, white_id, black_id, red_id, blue_id, outcome, deleted_at, created_at)
-      VALUES ${bulk([...whiteRows, ...blackRows])}`);
+      VALUES ${bulk(
+        whiteIndices.map((i) => [
+          `w-${String(i)}`,
+          'alice',
+          `opp-${String(i)}`,
+          null,
+          null,
+          'draw',
+          null,
+          new Date(CASE_NOW_MS + i * 1000).toISOString(),
+        ])
+      )}`);
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, red_id, blue_id, outcome, deleted_at, created_at)
+      VALUES ${bulk(
+        blackIndices.map((i) => [
+          `b-${String(i)}`,
+          `opp-${String(i)}`,
+          'alice',
+          null,
+          null,
+          'draw',
+          null,
+          new Date(CASE_NOW_MS + i * 1000).toISOString(),
+        ])
+      )}`);
     const repo = new MultiplayerGameRepository(db);
     expect(
       (await repo.matchmakingFacts(['alice', 'opp-0'])).get('alice')
@@ -103,7 +110,7 @@ async function seedDailyMatchedLimit(
   });
 }
 
-test('multiplayer rematch refuses blocked, looking, playing, and allowance-exhausted opponents with block precedence', async () => {
+test('multiplayer rematch refuses looking and blocked opponents with block precedence', async () => {
   const { f, baseArgs } = await seedFinishedRematchFixture();
   try {
     await f.db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id, formulas, joined_at)
@@ -125,10 +132,14 @@ test('multiplayer rematch refuses blocked, looking, playing, and allowance-exhau
         requestId: 'r-blk',
       })
     ).rejects.toMatchObject({ code: 'CHESS_REMATCH_ENDED' });
-    await f.db.run(sql`DELETE FROM friends_blocks WHERE id = 'blk'`);
-    await f.db.run(sql`DELETE FROM matchmaking_waiting WHERE id = 'w-bob'`);
-    await f.db.run(sql`DELETE FROM matchmaking_owners WHERE id = 'bob'`);
+  } finally {
+    await f.db.disconnect();
+  }
+});
 
+test('multiplayer rematch refuses playing and allowance-exhausted opponents', async () => {
+  const { f, baseArgs } = await seedFinishedRematchFixture();
+  try {
     await f.db.run(
       sql`UPDATE chess_multiplayer_players SET game_id = 'other-game' WHERE owner_id = 'carol'`
     );
@@ -144,15 +155,17 @@ test('multiplayer rematch refuses blocked, looking, playing, and allowance-exhau
 
     await seedDailyMatchedLimit(f, 20);
     const todayIso = new Date(f.env.now().getTime()).toISOString();
-    const extraGames = Array.from({ length: 20 }, (_, i) => [
-      `cap-${String(i)}`,
-      'dave',
-      'someone',
-      'draw',
-      todayIso,
-    ]);
+    const indices = Array.from({ length: 20 }, (_, i) => i);
     await f.db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, white_id, black_id, outcome, created_at) VALUES ${bulk(extraGames)}`);
+      (id, white_id, black_id, outcome, created_at) VALUES ${bulk(
+        indices.map((i) => [
+          `cap-${String(i)}`,
+          'dave',
+          'someone',
+          'draw',
+          todayIso,
+        ])
+      )}`);
     await expect(
       f.run(offerMultiplayerRematchMutation, {
         ...baseArgs,

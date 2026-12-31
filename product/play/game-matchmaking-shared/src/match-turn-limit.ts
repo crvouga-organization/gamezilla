@@ -2,7 +2,6 @@ import type {
   MatchTurnLimit,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
-import { ledgerTimeMs } from '@product/permissions-shared/ledger-time';
 import type { MultiplayerGame, MultiplayerSide } from './game-state';
 import {
   MULTIPLAYER_SIDES,
@@ -69,39 +68,6 @@ export function withStandIns(
     ...game,
     stand_ins: stored.length === 0 ? null : stored.join(','),
     seat_changes: (game.seat_changes ?? 0) + 1,
-  };
-}
-
-type SeatedLimitRow = {
-  readonly white_id: string;
-  readonly black_id: string;
-  readonly red_id?: string | null;
-  readonly blue_id?: string | null;
-  readonly stand_ins?: string | null;
-  readonly created_at: unknown;
-  readonly outcome: string;
-};
-
-export function utcDayStartMs(nowMs: number): number {
-  const date = new Date(nowMs);
-  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-}
-
-export function searchLimitsFromRows(
-  rows: readonly SeatedLimitRow[],
-  ownerId: string,
-  sinceMs: number
-) {
-  const included = rows.filter((row) => {
-    if (row.outcome === 'ongoing') return true;
-    const at = ledgerTimeMs(row.created_at);
-    return !Number.isFinite(at) || at >= sinceMs;
-  });
-  return {
-    unfinished: included.filter(
-      (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
-    ).length,
-    startedAt: included.map((row) => row.created_at),
   };
 }
 

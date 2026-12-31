@@ -24,7 +24,6 @@ import { createMultiplayerGame } from './game-creation';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { isFinished, otherPerson } from './game-state';
-import { utcDayStartMs } from './match-turn-limit';
 import {
   type MultiplayerControlArgs,
   requireOwnedMultiplayerDeviceControl,
@@ -163,6 +162,11 @@ async function begunAtMany(
       AND created_at >= ${sqlWindowStartIso(sinceMs)}`);
   for (const row of rows) recordBegunSeats(byOwner, row);
   return byOwner;
+}
+
+function utcDayStartMs(nowMs: number): number {
+  const date = new Date(nowMs);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
 async function requireMatchedGamesLeft(

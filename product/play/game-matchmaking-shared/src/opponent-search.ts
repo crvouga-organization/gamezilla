@@ -19,6 +19,7 @@ import {
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
 } from '@product/game-matchmaking-search-shared/search-config';
+import { ledgerTimeMs } from '@product/permissions-shared/ledger-time';
 import { requireMatchedGameLimitsInMutation } from '@product/permissions-shared/matched-game-allowance';
 import {
   type MutationPermissionSnapshot,
@@ -34,7 +35,7 @@ import {
   offeredMatchChoices,
   type PlayStakes,
 } from './match-choice';
-import { searchLimitsFromRows, utcDayStartMs } from './match-turn-limit';
+import { computerPlays } from './match-turn-limit';
 import {
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,
@@ -133,6 +134,29 @@ type PrefetchedSearchGames = {
   readonly sinceMs: number;
   readonly rows: readonly SearchGateGame[];
 };
+
+function utcDayStartMs(nowMs: number): number {
+  const date = new Date(nowMs);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function searchLimitsFromRows(
+  rows: readonly SearchGateGame[],
+  ownerId: string,
+  sinceMs: number
+) {
+  const included = rows.filter((row) => {
+    if (row.outcome === 'ongoing') return true;
+    const at = ledgerTimeMs(row.created_at);
+    return !Number.isFinite(at) || at >= sinceMs;
+  });
+  return {
+    unfinished: included.filter(
+      (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
+    ).length,
+    startedAt: included.map((row) => row.created_at),
+  };
+}
 
 async function requireSearchLimits(
   ctx: MutationCtx,

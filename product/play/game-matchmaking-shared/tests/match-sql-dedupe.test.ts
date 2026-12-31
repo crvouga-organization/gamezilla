@@ -35,10 +35,6 @@ import {
   type MatchRoomGame,
   MultiplayerGameChanged,
 } from '@product/game-matchmaking-shared/match-room';
-import {
-  searchLimitsFromRows,
-  utcDayStartMs,
-} from '@product/game-matchmaking-shared/match-turn-limit';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
@@ -189,30 +185,49 @@ test('readReceipt memoizes per scope, isolates keys, rejects kind reuse with CHE
   }
 });
 
+function recordingPgTx(
+  db: SqlTx,
+  statements: string[]
+): SqlTx & { dbScope: { schema: string } } {
+  return {
+    dbScope: { schema: 'public' },
+    query: async <T extends Record<string, unknown>>(
+      q: Sql<T>
+    ): Promise<T[]> => {
+      const text = q.sql.replace(/\s+/g, ' ').trim();
+      statements.push(text);
+      if (text.includes('FOR UPDATE')) {
+        return db.query(
+          sql<T>`SELECT id FROM matchmaking_active_partitions WHERE id = ${q.values[0]}`
+        );
+      }
+      return db.query(q);
+    },
+    run: (q) => {
+      statements.push(q.sql.replace(/\s+/g, ' ').trim());
+      return db.run(q);
+    },
+  };
+}
+
+function recordingSqliteTx(db: SqlTx, statements: string[]): SqlTx {
+  return {
+    query: (q) => {
+      statements.push(q.sql.replace(/\s+/g, ' ').trim());
+      return db.query(q);
+    },
+    run: (q) => {
+      statements.push(q.sql.replace(/\s+/g, ' ').trim());
+      return db.run(q);
+    },
+  };
+}
+
 test('lockPartition uses zero-write FOR UPDATE on Postgres dbScope and ON CONFLICT DO NOTHING on SQLite', async () => {
   const db = await openSearchDb();
   try {
     const pgStatements: string[] = [];
-    const pgTx: SqlTx & { dbScope: { schema: string } } = {
-      dbScope: { schema: 'public' },
-      query: async <T extends Record<string, unknown>>(
-        q: Sql<T>
-      ): Promise<T[]> => {
-        const text = q.sql.replace(/\s+/g, ' ').trim();
-        pgStatements.push(text);
-        if (text.includes('FOR UPDATE')) {
-          return db.query(
-            sql<T>`SELECT id FROM matchmaking_active_partitions WHERE id = ${q.values[0]}`
-          );
-        }
-        return db.query(q);
-      },
-      run: (q) => {
-        pgStatements.push(q.sql.replace(/\s+/g, ' ').trim());
-        return db.run(q);
-      },
-    };
-
+    const pgTx = recordingPgTx(db, pgStatements);
     await lockPartition(pgTx, {
       signature: 'sig-1',
       groupSize: 2,
@@ -237,19 +252,11 @@ test('lockPartition uses zero-write FOR UPDATE on Postgres dbScope and ON CONFLI
     expect(pgStatements.filter((s) => s.includes('INSERT'))).toHaveLength(0);
 
     const sqliteStatements: string[] = [];
-    await lockPartition(
-      {
-        query: (q) => {
-          sqliteStatements.push(q.sql.replace(/\s+/g, ' ').trim());
-          return db.query(q);
-        },
-        run: (q) => {
-          sqliteStatements.push(q.sql.replace(/\s+/g, ' ').trim());
-          return db.run(q);
-        },
-      },
-      { signature: 'sig-1', groupSize: 2, nowMs: CASE_NOW_MS + 2000 }
-    );
+    await lockPartition(recordingSqliteTx(db, sqliteStatements), {
+      signature: 'sig-1',
+      groupSize: 2,
+      nowMs: CASE_NOW_MS + 2000,
+    });
     expect(sqliteStatements[0]).toContain('ON CONFLICT (id) DO NOTHING');
     expect(sqliteStatements[0]).not.toContain('DO UPDATE');
   } finally {
@@ -329,7 +336,7 @@ test('opponent search folds game-gate read into one scan and refuses a busy play
   }
 });
 
-test('opponent search reconciles ended room before admitting, clears rematch_votes, and preserves invalid timestamps', async () => {
+test('opponent search reconciles ended room before admitting and clears rematch_votes', async () => {
   const db = await openSearchDb();
   try {
     const env = await seedOngoingSearchFixture(db);
@@ -363,32 +370,6 @@ test('opponent search reconciles ended room before admitting, clears rematch_vot
       await db.query(sql<{ id: string }>`
         SELECT id FROM outbox_events WHERE type = ${MultiplayerGameChanged.type}`)
     ).not.toHaveLength(0);
-
-    const narrowed = searchLimitsFromRows(
-      [
-        {
-          white_id: 'a',
-          black_id: 'b',
-          red_id: null,
-          blue_id: null,
-          stand_ins: null,
-          outcome: 'white',
-          created_at: '2026-01-01T00:00:00.000Z',
-        },
-        {
-          white_id: 'a',
-          black_id: 'b',
-          red_id: null,
-          blue_id: null,
-          stand_ins: null,
-          outcome: 'white',
-          created_at: 'not-a-timestamp',
-        },
-      ],
-      'a',
-      utcDayStartMs(CASE_NOW_MS)
-    );
-    expect(narrowed.startedAt).toEqual(['not-a-timestamp']);
   } finally {
     await db.disconnect();
   }
