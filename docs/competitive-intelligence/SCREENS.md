@@ -794,6 +794,22 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Finding an opponent
 
+![Switching a rated search to casual on desktop](../../docs/competitive-intelligence/images/ours-4fb40de336d4a84e.webp)
+
+[ours.casual-match-desktop.change-search](OURS.md#ourscasual-match-desktopchange-search) Switching a rated search to casual on desktop
+
+![Switching a rated search to casual on a phone](../../docs/competitive-intelligence/images/ours-141df9e85ea10c93.webp)
+
+[ours.casual-match-mobile.change-search](OURS.md#ourscasual-match-mobilechange-search) Switching a rated search to casual on a phone
+
+![A rated result and the leaderboard on desktop](../../docs/competitive-intelligence/images/ours-4b7bf15134a6aa16.webp)
+
+[ours.rated-match-desktop.standings](OURS.md#oursrated-match-desktopstandings) A rated result and the leaderboard on desktop
+
+![A rated result and the leaderboard on a phone](../../docs/competitive-intelligence/images/ours-24902835980b3c9b.webp)
+
+[ours.rated-match-mobile.standings](OURS.md#oursrated-match-mobilestandings) A rated result and the leaderboard on a phone
+
 ![After stopping the search](../../docs/competitive-intelligence/images/ours-a91cf8b8dfb944e6.webp)
 
 [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) After stopping the search

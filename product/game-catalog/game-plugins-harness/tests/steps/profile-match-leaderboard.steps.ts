@@ -42,7 +42,7 @@ Then(
         pred: (text) => text !== null,
       }
     );
-    expect(empty).toContain('Finish a matched game');
+    expect(empty).toContain('Finish a rated game');
   }
 );
 

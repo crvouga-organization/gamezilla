@@ -721,15 +721,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "unrated-choice",
-      "game": null,
-      "choice": "fix",
-      "reason": "Trying a game against a stranger always costs rating. A casual choice goes beside the start button, without splitting the queue.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "voice-or-video",
       "game": null,
       "choice": "leave",

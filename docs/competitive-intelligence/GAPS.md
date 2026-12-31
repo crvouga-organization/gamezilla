@@ -51,7 +51,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | More than two players (hearts) | incomplete | [partial 3/5](OURS.md#oursplayer-countshearts) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 7 |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
 | Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
-| Casual or rated choice | incomplete | [partial 2/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 | Screen reader play | incomplete | [partial 3/5](OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 25 |
 | Dictionary choice (word-tiles) | incomplete | [partial 2/5](OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
@@ -117,6 +116,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Trick and score visibility (hearts) | ahead | [present 4/5](OURS.md#ourstrick-visibilityhearts) | [cardgames-io.trick-visibility.hearts](rivals/CARDGAMES_IO.md#cardgames-iotrick-visibilityhearts) 3/5 | 5 |
 | Slip prevention (battleship) | ahead | [present 4/5](OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
 | Rule variants (pong) | ahead | [present 4/5](OURS.md#oursrule-variantspong) | [poki.rule-variants.pong](rivals/POKI.md#pokirule-variantspong) 3/5 | 3 |
+| Casual or rated choice | ahead | [present 4/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 
 ## Seen only in ours
 

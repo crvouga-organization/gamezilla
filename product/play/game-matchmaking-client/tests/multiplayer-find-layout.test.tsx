@@ -433,7 +433,7 @@ test('holding search while the space room syncs disables Find without flashing t
 });
 
 // regression: matchmaking-dock-too-tall
-test('casual or rated is chosen with the other settings, and setup help says what that means, leaving the dock the one command', () => {
+test('casual or rated is chosen with the other settings, and the choice says what that means, leaving the dock the one command', () => {
   for (const players of [2, 4]) {
     const view = mountScreen({
       stage: 'idle',
@@ -449,15 +449,13 @@ test('casual or rated is chosen with the other settings, and setup help says wha
     expect(dock?.contains(screen.getByTestId('multiplayer-stakes'))).toBe(
       false
     );
-    expect(screen.queryByTestId('multiplayer-stakes-note')).toBeNull();
+    expect(screen.getByTestId('multiplayer-stakes-note')).toBeVisible();
     expect(dock?.textContent).toBe(
       screen.getByTestId('multiplayer-find').textContent
     );
-    screen.getByTestId('multiplayer-guide').click();
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
-      'Your rating stays the same, win or lose.'
+      'Only casual opponents. Your rating stays the same.'
     );
-    closeHelp();
     expect(choice('casual').getAttribute('aria-checked')).toBe('true');
     expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
       'Casual'
@@ -467,11 +465,8 @@ test('casual or rated is chosen with the other settings, and setup help says wha
       'data-value',
       'rated'
     );
-    screen.getByTestId('multiplayer-guide').click();
     expect(screen.getByTestId('multiplayer-stakes-note').textContent).toBe(
-      players === 2
-        ? 'Your rating changes if your opponent also chose Rated.'
-        : 'Your rating changes if everyone else also chose Rated.'
+      'Only rated opponents. The result counts toward your rating.'
     );
     expect(screen.getByTestId('multiplayer-stakes').textContent).toContain(
       'Rated'

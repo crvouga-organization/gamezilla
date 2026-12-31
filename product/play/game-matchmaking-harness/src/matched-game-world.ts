@@ -81,7 +81,7 @@ export async function searchFor(
 export async function pairMatchedGame(w: HarnessWorld, pairing: Pairing) {
   const { first, second, timeControl } = pairing;
   await pairing.people(w, [first, second]);
-  const [firstStakes, secondStakes] = pairing.stakes ?? [];
+  const [firstStakes, secondStakes] = pairing.stakes ?? ['rated', 'rated'];
   await w.s.apply(givenSearchForStakes, first, timeControl, firstStakes);
   await w.s.advanceTime(1);
   await w.s.apply(givenSearchForStakes, second, timeControl, secondStakes);
@@ -108,7 +108,7 @@ export async function groupMatchedGame(
 ) {
   await input.people(w, input.participants);
   for (const person of input.participants) {
-    await w.s.apply(givenOpponentSearch, person, input.timeControl);
+    await w.s.apply(givenSearchForStakes, person, input.timeControl, 'rated');
     await w.s.advanceTime(1);
   }
   await w.s.apply(awaitGameGroup, input.participants);

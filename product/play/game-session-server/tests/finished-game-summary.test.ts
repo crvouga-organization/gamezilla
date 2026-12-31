@@ -192,10 +192,10 @@ async function seedDirectGames(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
   await db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, created_at, fen, time_control, white_id, black_id, outcome, deleted_at)
+      (id, created_at, fen, time_control, white_id, black_id, outcome, deleted_at, stakes)
       VALUES
-      ('m1', '2026-10-21', 'game-a/start', 'game-a/5+0', 'me', 'bob', 'white', NULL),
-      ('m2', '2026-10-22', 'game-b/start', 'game-b/10+5', 'me', 'cat', 'white', NULL)`);
+      ('m1', '2026-10-21', 'game-a/start', 'game-a/5+0', 'me', 'bob', 'white', NULL,'rated'),
+      ('m2', '2026-10-22', 'game-b/start', 'game-b/10+5', 'me', 'cat', 'white', NULL,'rated')`);
 }
 
 function makeProfileDeps(client: ReturnType<typeof withScopedRequestCache>) {
@@ -344,4 +344,49 @@ test('recent matches keep their order when one list comes from SQL text and the 
   expect(
     [...matched, ...kept.recent].sort(compareRecentItems).map(({ id }) => id)
   ).toEqual(['evening', 'at-nine', 'matched-at-nine']);
+});
+
+test('only rated games affect the overall, game and speed leaderboards, including when the session is already loaded', async () => {
+  const db = await openConformanceDb([
+    ...MULTIPLAYER_TABLES,
+    ...PROFILE_TABLES,
+    ...BILLING_TABLES,
+    finishedSessions,
+  ]);
+  try {
+    await seedDirectGames(db);
+    const boards = async (shared: boolean) => {
+      const deps = makeProfileDeps(withScopedRequestCache(db));
+      if (shared)
+        await runQuery(deps, { name: 'chessMultiplayerSession', params: {} });
+      const userId = 'me';
+      const filter = { gameId: 'game-a', speed: 'blitz' };
+      return Promise.all([
+        runQuery(deps, { name: 'matchLeaderboard', params: { userId } }),
+        runQuery(deps, {
+          name: 'matchLeaderboard',
+          params: { userId, filter },
+        }),
+      ]);
+    };
+    const before = await boards(false);
+    for (const board of before) expect(board).toMatchObject({ status: 'ok' });
+    for (const [index, stakes] of [
+      'casual',
+      null,
+      'RATED',
+      'casual',
+    ].entries()) {
+      await db.run(sql`INSERT INTO chess_multiplayer_games (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
+        VALUES (${'other-' + index},'2026-10-28','game-a/start',${index === 3 ? 'game-a/15+10' : 'game-a/5+0'},'me','new','white',${stakes})`);
+    }
+    expect(await boards(false)).toEqual(before);
+    expect(await boards(true)).toEqual(before);
+    const deps = makeProfileDeps(withScopedRequestCache(db));
+    expect(
+      await runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } })
+    ).toMatchObject({ result: { value: { finished: 6, won: 6 } } });
+  } finally {
+    await db.disconnect();
+  }
 });

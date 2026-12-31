@@ -12,6 +12,7 @@ import { joinFromLink } from '@product/app-shell-harness/space-gestures';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Player } from '@product/walkthrough-harness/director';
 import { checkmate } from './chess-line';
+import { playOpening, seeMatchResult } from './match-board';
 export async function host(p: Player) {
   await hostSpace(p.ui);
   await p.see(H.gameMenu('chess'));
@@ -249,17 +250,12 @@ async function resign(
   black: Player
 ) {
   const a = d.actor('A'),
-    c = d.actor(opponent),
-    ids = 'A' + opponent;
+    c = d.actor(opponent);
   await d.step(
     ['opening', 'Blitz', white.id + black.id],
     'Play e4 and e5',
     'The same moves reach every board',
-    async () => {
-      await match.PLAY_E4(white.ui);
-      await match.PLAY_E5(black.ui);
-      await d.together(ids, (p) => p.see('multiplayer-move-2', 'e5'));
-    }
+    () => playOpening(a, c)
   );
   await d.step(
     ['resign-match', 'Blitz', opponent],
@@ -290,7 +286,7 @@ async function resign(
     async () => {
       await c.hit('multiplayer-dismiss');
       await d.together('A' + opponent, (p) =>
-        p.see('multiplayer-announcement', p === a ? 'You won' : 'You lost')
+        seeMatchResult(p, p === a ? 'You won' : 'You lost')
       );
     }
   );
@@ -429,9 +425,10 @@ export async function sharedSearch(d: Director) {
 
 export async function profileResults(
   d: Director,
-  result: 'aborted' | 'resigned'
+  result: 'aborted' | 'resigned' | 'casual'
 ) {
   const empty = result === 'aborted';
+  const ranked = result === 'resigned';
   await d.step(
     ['activity', 'Profile', d.all],
     'Compare both match histories',
@@ -461,14 +458,15 @@ export async function profileResults(
   await d.step(
     ['standings', 'Profile', d.all],
     'Check the leaderboard',
-    empty
-      ? 'There are no ranked players'
-      : 'Both profiles rank Alice first and Basil second',
+    ranked
+      ? 'Both profiles rank Alice first and Basil second'
+      : 'There are no ranked players',
     () =>
       d.together(d.all, async (p) => {
         await p.hit('profile-tabs-stats');
         const ranking = p.loc('profile-match-leaderboard');
-        if (empty) await p.see('profile-leaderboard-empty');
+        if (!ranked)
+          await p.see('profile-leaderboard-empty', 'Finish a rated game');
         else
           await p.verify('Two places with complementary results', async () => {
             const rows = ranking.locator('[data-testid^=profile-standing-]');

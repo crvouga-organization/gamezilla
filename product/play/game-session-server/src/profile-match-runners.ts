@@ -337,13 +337,17 @@ function makeActivityRunner(
   });
 }
 
+function ratedMatches(rows: readonly Row[]) {
+  return rows.filter((row) => row['stakes'] === 'rated').map(finishedMatchOf);
+}
+
 async function filterRawRows(
   source: LeaderboardSource,
   rows: readonly Row[],
   filter: BoardFilter,
   userId: string
 ) {
-  const matches = rows.map(finishedMatchOf);
+  const matches = ratedMatches(rows);
   const { gameOf, speedOf } = await source.loadResolvers(matches);
   const selected = matches.filter(
     (match) =>
@@ -390,7 +394,7 @@ async function runUnfilteredBoard(
 ) {
   const summary = await readFinishedSummary(db, userId, source.controls);
   if (summary.kind === 'raw') {
-    const matches = summary.rows.map(finishedMatchOf);
+    const matches = ratedMatches(summary.rows);
     const { gameOf, speedOf } = await source.loadResolvers(matches);
     return {
       overall: boardOf(matches, userId),

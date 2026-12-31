@@ -476,7 +476,8 @@ async function appearance(d: Director, p: Player) {
 }
 
 export function mobilePlans(plans: Plan[]): Plan[] {
-  return (['solo', 'live', 'table-draw'] as const).map((id) => {
+  const journeys = ['solo', 'live', 'table-draw', 'casual-match', 'standings'];
+  return journeys.map((id) => {
     const base = plans.find((p) => p.spec.id === id);
     if (!base) throw Error('Unknown responsive journey ' + id);
     const device = id === 'table-draw' ? 'tablet' : 'mobile';

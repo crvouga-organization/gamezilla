@@ -10,6 +10,7 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch } from 'solid-js';
@@ -17,6 +18,13 @@ import { createMemo, Match, Show, Switch } from 'solid-js';
 export const SLOW_SEARCH_SECONDS = 30;
 
 export type WaitingHelp = {
+  readonly otherStakes?:
+    | {
+        readonly stakes: PlayStakes;
+        readonly searching: number;
+        readonly choose: () => Promise<void>;
+      }
+    | undefined;
   readonly otherClock?:
     | {
         readonly name: string;
@@ -68,14 +76,14 @@ function SlowSearchReason(props: {
     >
       <Match when={nobody()}>
         <Trans>
-          Nobody else is looking for this game right now. The search goes on
-          until you stop it.
+          Nobody else is looking for this game with your settings. The search
+          goes on until you stop it.
         </Trans>
       </Match>
       <Match when={here() === 0}>
         <Trans>
-          Nobody else is looking at this clock right now. The search goes on
-          until you stop it.
+          Nobody else is looking at this clock with your settings. The search
+          goes on until you stop it.
         </Trans>
       </Match>
       <Match when={gathered()} keyed>
@@ -121,24 +129,98 @@ function OtherClockRow(props: {
   );
 }
 
+function OtherStakesRow(props: {
+  readonly offer: NonNullable<WaitingHelp['otherStakes']>;
+  readonly onDone: () => void;
+}): JSX.Element {
+  const rated = () => props.offer.stakes === 'rated';
+  return (
+    <Entry
+      behavior="perform"
+      topic="playTogether"
+      title={
+        <Show when={rated()} fallback={<Trans>Switch to Casual</Trans>}>
+          <Trans>Switch to Rated</Trans>
+        </Show>
+      }
+      description={
+        <>
+          <Show when={props.offer.searching > 0}>
+            <Plural
+              value={props.offer.searching}
+              one="# player is looking there now."
+              other="# players are looking there now."
+            />{' '}
+          </Show>
+          <Show
+            when={rated()}
+            fallback={
+              <Trans>Restart the search. Your rating stays the same.</Trans>
+            }
+          >
+            <Trans>
+              Restart the search. The result counts toward your rating.
+            </Trans>
+          </Show>
+        </>
+      }
+      run={() => {
+        props.onDone();
+        void props.offer.choose().catch(() => undefined);
+      }}
+      dataSet={{ testid: 'multiplayer-other-stakes' }}
+    />
+  );
+}
+
+function SearchOfferLabel(props: { readonly help: WaitingHelp }): JSX.Element {
+  return (
+    <Switch fallback={<Trans>Search options</Trans>}>
+      <Match when={!props.help.otherStakes && props.help.otherClock}>
+        {(clock) => <Trans>Try {clock().name}</Trans>}
+      </Match>
+      <Match
+        when={
+          !props.help.otherClock && props.help.otherStakes?.stakes === 'casual'
+        }
+      >
+        <Trans>Try Casual</Trans>
+      </Match>
+      <Match
+        when={
+          !props.help.otherClock && props.help.otherStakes?.stakes === 'rated'
+        }
+      >
+        <Trans>Try Rated</Trans>
+      </Match>
+    </Switch>
+  );
+}
+
 export function WaitingHelpControl(props: {
   readonly help: WaitingHelp | undefined;
 }): JSX.Element {
   const [open, setOpen] = createSteadySignal(
-    () => props.help?.otherClock?.name,
+    () =>
+      JSON.stringify([
+        props.help?.otherClock?.name,
+        props.help?.otherStakes?.stakes,
+      ]),
     () => false
   );
   const close = () => {
     setOpen(false);
   };
   return (
-    <Show when={props.help?.otherClock}>
-      {(clock) => (
+    <Show
+      when={(props.help?.otherClock || props.help?.otherStakes) && props.help}
+    >
+      {(help) => (
         <>
           <Action
             purpose="alternative"
             task="clock"
-            label={<Trans>Try {clock().name}</Trans>}
+            label={<SearchOfferLabel help={help()} />}
             opens="dialog"
             run={() => setOpen(true)}
             dataSet={{ testid: 'multiplayer-while-waiting' }}
@@ -147,12 +229,17 @@ export function WaitingHelpControl(props: {
             purpose="commands"
             visible={open()}
             onClose={close}
-            title={<Trans>Switch clock</Trans>}
+            title={<Trans>Change search</Trans>}
             closeDataSet={{ testid: 'multiplayer-while-waiting-close' }}
             dataSet={{ screen: 'matchmaking-while-waiting' }}
           >
             <Collection scope="topic">
-              <OtherClockRow clock={clock()} onDone={close} />
+              <Show when={help().otherStakes}>
+                {(offer) => <OtherStakesRow offer={offer()} onDone={close} />}
+              </Show>
+              <Show when={help().otherClock}>
+                {(clock) => <OtherClockRow clock={clock()} onDone={close} />}
+              </Show>
             </Collection>
           </Surface>
         </>

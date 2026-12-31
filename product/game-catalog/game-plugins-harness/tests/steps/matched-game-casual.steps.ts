@@ -1,6 +1,9 @@
 import { expect } from 'bun:test';
 import { pairOf } from '@product/game-matchmaking-harness/matched-game-world';
-import { givenMultiplayerRating } from '@product/game-matchmaking-harness/multiplayer-fixtures';
+import {
+  givenMultiplayerRating,
+  givenSearchForStakes,
+} from '@product/game-matchmaking-harness/multiplayer-fixtures';
 import { tapMultiplayerControl } from '@product/game-matchmaking-harness/multiplayer-places';
 import { shownMultiplayerText } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
@@ -21,6 +24,7 @@ import {
   readyPeople,
   timeControlFor,
 } from './matched-game';
+import { pairUp } from './matched-game-pairing';
 
 function stakesNamed(word: string): PlayStakes {
   return present(
@@ -28,6 +32,32 @@ function stakesNamed(word: string): PlayStakes {
     `the stakes called ${word}`
   );
 }
+
+Given(
+  '{actor} seeks a {word} game at {word}',
+  async (w, actor: string, stakes: string, clock: string) => {
+    await readyPeople(w, [actor]);
+    await w.s.apply(
+      givenSearchForStakes,
+      actor,
+      timeControlFor(w, clock),
+      stakesNamed(stakes)
+    );
+    await w.s.apply(openFindingAnOpponent, actor, gameOf(w).shared.id);
+  }
+);
+When('the search widens to the full rating range', (w) => pairUp(w));
+Then(
+  '{actor} sees a {word} search',
+  async (w, actor: string, stakes: string) => {
+    const shown = await w.s.read(
+      shownMultiplayerText,
+      actor,
+      'multiplayer-stakes-shown'
+    );
+    expect(shown?.trim().toLowerCase()).toBe(stakesNamed(stakes));
+  }
+);
 
 Given(
   '{actor}, seeking a {word} {word} game, is paired with {actor}, seeking a {word} game, after their first moves',

@@ -337,7 +337,7 @@ type Conditions =
       timed: boolean;
       phase: 'choice' | 'searching';
       choosingStakes?: boolean;
-      /** A casual match leaves ratings alone; rated unless it says otherwise. */
+      /** A casual match leaves ratings alone; only explicit rated games count. */
       stakes?: 'casual' | 'rated' | undefined;
     }
   | { play: 'bots' | 'friends'; phase: 'entry' }
@@ -391,7 +391,7 @@ function timeTerms(terms: Conditions): JSX.Element {
   );
 }
 const isCasual = (terms: Conditions): boolean =>
-  terms.play === 'ranked' && terms.stakes === 'casual';
+  terms.play === 'ranked' && terms.stakes !== 'rated';
 
 function UnratedStakes(props: {
   readonly keyName: string;

@@ -5,6 +5,7 @@ import {
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
+import type { PlayStakes } from '@product/game-matchmaking-shared/match-choice';
 import {
   type MatchmakingStatsResult,
   matchmakingStats,
@@ -92,11 +93,13 @@ function useSearchBoardPreview(
 function StatsSubscription(props: {
   readonly gameId: string;
   readonly timeControl: string | null;
+  readonly stakes: PlayStakes;
   readonly onChange: (stats: MatchmakingStatsResult | null) => void;
 }): JSX.Element {
   const state = createQuery(matchmakingStats, () => ({
     gameId: props.gameId,
     timeControl: props.timeControl,
+    stakes: props.stakes,
   }));
   const region = createMemo(() => queryRegion(state(), (value) => value));
   createSteadyEffect(
@@ -120,7 +123,9 @@ export function useMatchmakingSearchExtras(args: {
   readonly gameId: Accessor<string | null>;
   readonly rawTimeControl: Accessor<string | null | undefined>;
   readonly own: Accessor<boolean>;
-  readonly searchAt: (timeControl: string) => Promise<void>;
+  readonly stakes: Accessor<PlayStakes>;
+  readonly slow: Accessor<boolean>;
+  readonly searchAt: (timeControl: string, stakes: PlayStakes) => Promise<void>;
 }) {
   const [stats, setStats] = createSignal<MatchmakingStatsResult | null>(null);
   const board = useSearchBoardPreview(args.rawTimeControl, args.active);
@@ -130,14 +135,26 @@ export function useMatchmakingSearchExtras(args: {
       args.rawTimeControl(),
       stats()?.searchingAt ?? []
     );
+    const control = args.rawTimeControl();
+    const stakes = args.stakes();
+    const other = stakes === 'rated' ? 'casual' : 'rated';
+    const searching = stats()?.otherStakesSearching ?? 0;
     return {
+      otherStakes:
+        control && (searching > 0 || args.slow())
+          ? {
+              stakes: other,
+              searching,
+              choose: () => args.searchAt(control, other),
+            }
+          : undefined,
       otherClock:
         nearby === null
           ? undefined
           : {
               name: timeControlText(nearby.timeControl),
               searching: nearby.searching,
-              choose: () => args.searchAt(nearby.timeControl),
+              choose: () => args.searchAt(nearby.timeControl, stakes),
             },
     };
   });
@@ -148,6 +165,7 @@ export function useMatchmakingSearchExtras(args: {
         <StatsSubscription
           gameId={gameId()}
           timeControl={args.rawTimeControl() ?? null}
+          stakes={args.stakes()}
           onChange={setStats}
         />
       )}

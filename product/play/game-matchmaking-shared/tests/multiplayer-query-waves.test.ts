@@ -102,13 +102,13 @@ async function seedMultiplayerSessionDb() {
     VALUES ('player-1', 'alice', 'game-1', ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_opponent_searches (id, owner_id, search_id, standing, joined_at_ms, formulas, created_at, updated_at)
-    VALUES ('search-1', 'alice', 's-1', 'waiting', ${100},
+    INSERT INTO chess_opponent_searches (id, owner_id, space_id, search_id, standing, joined_at_ms, stakes, formulas, created_at, updated_at)
+    VALUES ('search-1', 'alice', 'first', 's-1', 'waiting', ${100}, 'rated',
       ${'[{"numeric": [{"path": "player/rating", "weight": 1}]}]'}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
-    INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at)
-    VALUES ('rating-1', 'alice', 'blitz', ${1500}, ${120}, ${60000}, ${3}, ${SESSION_STAMP}, ${SESSION_STAMP})
+    INSERT INTO chess_multiplayer_ratings (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, casual_games, created_at, updated_at)
+    VALUES ('rating-1', 'alice', 'blitz', ${1500}, ${120}, ${60000}, ${3}, ${2}, ${SESSION_STAMP}, ${SESSION_STAMP})
   `);
   await db.run(sql`
     INSERT INTO chess_multiplayer_setups (id, owner_id, game_id, side, setup, created_at, updated_at, deleted_at)
@@ -151,13 +151,21 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
       {
         id: 'search-1',
         owner_id: 'alice',
+        space_id: 'first',
         search_id: 's-1',
         joined_at_ms: 100,
+        stakes: 'rated',
         formulas: [{ numeric: [{ path: 'player/rating', weight: 1 }] }],
       },
     ]);
     expect(tables['chess_multiplayer_ratings']).toMatchObject([
-      { id: 'rating-1', owner_id: 'alice', speed: 'blitz', rating: 1500 },
+      {
+        id: 'rating-1',
+        owner_id: 'alice',
+        speed: 'blitz',
+        rating: 1500,
+        casual_games: 2,
+      },
     ]);
     expect(tables['chess_multiplayer_setups']).toMatchObject([
       { id: 'setup-1', side: 'white', setup: 'kqr', deleted_at: SESSION_STAMP },
@@ -177,9 +185,6 @@ test('only the waiting space sees a live search, but both spaces receive its tom
   try {
     await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)
       VALUES ('first', 'alice', 'alice'), ('second', 'alice', 'alice')`);
-    await db.run(
-      sql`UPDATE chess_opponent_searches SET space_id = 'first' WHERE id = 'search-1'`
-    );
     const ctx: QueryCtx = {
       env: createWaveCountingCtx().ctx.env,
       db: attachRequestReadScope({

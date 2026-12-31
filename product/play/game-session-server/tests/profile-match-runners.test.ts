@@ -88,6 +88,7 @@ async function seed(db: SqlClient) {
     ('aborted', '2026-10-25', 'game-a-fen', '5+0', 'me', 'b', NULL, NULL, 'aborted', NULL),
     ('unfinished', '2026-10-26', 'game-a-fen', '5+0', 'me', 'b', NULL, NULL, 'ongoing', NULL),
     ('removed', '2026-10-27', 'game-a-fen', '5+0', 'me', 'b', NULL, NULL, 'white', '2026-10-28')`);
+  await db.run(sql`UPDATE chess_multiplayer_games SET stakes = 'rated'`);
 }
 
 async function open() {
@@ -227,9 +228,9 @@ test('speed rankings use completed, registered matches and preserve a tied leade
   try {
     for (let i = 0; i < 26; i++) {
       await db.run(sql`INSERT INTO chess_multiplayer_games
-        (id, created_at, fen, time_control, white_id, black_id, outcome)
+        (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
         VALUES (${'rapid-' + i}, '2026-10-29', 'game-a-fen', ${i % 2 ? '10+5' : '15+10'},
-          'me', ${'rival-' + i}, 'black')`);
+          'me', ${'rival-' + i}, 'black','rated')`);
     }
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, created_at, fen, time_control, white_id, black_id, outcome)
@@ -505,8 +506,8 @@ test('with 120 finished games, record, activity, and leaderboard transfer O(1) b
     for (let i = 0; i < 120; i++) {
       const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString();
       await db.run(sql`INSERT INTO chess_multiplayer_games
-        (id, created_at, fen, time_control, white_id, black_id, outcome)
-        VALUES (${'hist-' + i}, ${day}, 'game-a-fen', '5+0', 'heavy', ${'rival-' + i}, ${i % 2 === 0 ? 'white' : 'black'})`);
+        (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
+        VALUES (${'hist-' + i}, ${day}, 'game-a-fen', '5+0', 'heavy', ${'rival-' + i}, ${i % 2 === 0 ? 'white' : 'black'},'rated')`);
     }
     const deps = {
       db: withScopedRequestCache(metered),

@@ -1,6 +1,6 @@
 @domain:play
 Feature: Play a matched game casually or for a rating
-  Before seeking an opponent, a person wants to choose a casual or a rated game, so they can try a game without risking their rating. Everyone seeks in the same place, so the choice makes nobody wait longer.
+  Before seeking an opponent, a person wants to choose a casual or a rated game, so they can try a game without risking their rating. People can wait for the same choice or deliberately start a different search.
 
   Rule: A matched game moves ratings only when everyone in it asked for a rated game
 
@@ -9,22 +9,29 @@ Feature: Play a matched game casually or for a rating
       When Bob resigns the matched game
       Then Alice sees her blitz rating rise above 1500
 
-    Scenario: Two people who both asked for a casual game
+    Scenario: A casual win stays in personal history and leaves the rating and leaderboard unchanged
       Given Alice, seeking a casual 5+0 game, is paired with Bob, seeking a casual game, after their first moves
       When Bob resigns the matched game
       Then Alice sees the result left her rating unchanged
       And Alice's blitz rating is still 1500
+      When Alice opens their profile after playing
+      Then Alice sees 1 finished game, 1 win and 0 draws on the profile
+      And Alice sees a win in recent matched game activity
+      And Alice sees no places on the matched game leaderboard
 
-    Scenario: A person seeking a rated game is paired with a person seeking a casual one
-      Given Alice, seeking a rated 5+0 game, is paired with Bob, seeking a casual game, after their first moves
-      When Bob resigns the matched game
-      Then Alice sees the result left her rating unchanged
-      And Alice's blitz rating is still 1500
+  Rule: Only people seeking the same stakes can play together
+    Waiting widens the rating range within each pool. A player can restart the search at the same clock with different stakes.
 
-  Rule: Both people see what is at stake while they play
+    Scenario: Two people at the same clock chose different stakes
+      Given Alice seeks a rated game at 5+0
+      And Bob seeks a casual game at 5+0
+      When the search widens to the full rating range
+      Then Alice and Bob are still waiting for other opponents
+      And Alice sees a rated search
+      And Bob sees a casual search
 
-    Scenario: Alice asked for a rated game and got a casual one
-      Given Alice, seeking a rated 5+0 game, is paired with Bob, seeking a casual game, after their first moves
+    Scenario: Both asked for a casual game
+      Given Alice, seeking a casual 5+0 game, is paired with Bob, seeking a casual game, after their first moves
       Then both people see their matched game is casual
 
     Scenario: Both asked for a rated game

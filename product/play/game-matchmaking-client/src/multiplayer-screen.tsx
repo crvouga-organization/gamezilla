@@ -77,6 +77,7 @@ import {
 } from './use-multiplayer-stage';
 import type { OwnBoard } from './use-own-board';
 import { useOwnBoard } from './use-own-board';
+import { SLOW_SEARCH_SECONDS } from './waiting-help-view';
 
 export type ScreenProps = {
   readonly title: string;
@@ -403,8 +404,13 @@ function useMatchContent(props: ScreenProps) {
     gameId: () => screen.search()?.gameId ?? null,
     rawTimeControl: () => data.search()?.time_control,
     own: () => sync.status().online && screen.search()?.watching !== true,
-    searchAt: (timeControl) =>
-      controls.searchAt(timeControl, stakesOf(data.search() ?? {})),
+    stakes: () => stakesOf(data.search()),
+    slow: () => (screen.search()?.seconds ?? 0) >= SLOW_SEARCH_SECONDS,
+    searchAt: (timeControl, stakes) => {
+      if (stakes !== stakesOf(data.search()))
+        screen.finding.chooseStakes(stakes);
+      return controls.searchAt(timeControl, stakes);
+    },
   });
   return {
     sync,

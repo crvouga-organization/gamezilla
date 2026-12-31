@@ -33,6 +33,8 @@ export async function readyOpponentPools(
       SELECT w.partition_signature, w.group_size,
         CASE WHEN s.id IS NULL OR s.lease_until_ms IS NULL OR s.lease_until_ms <= ${nowMs}
           OR room.id IS NULL THEN w.id
+          -- End pre-split tickets on deploy so a renewed legacy search cannot wait forever.
+          WHEN w.partition_signature NOT LIKE '%,"casual"]' AND w.partition_signature NOT LIKE '%,"rated"]' THEN w.id
           WHEN w.partition_signature LIKE ${MONITOR_SIGNATURE_PATTERN}
           THEN CASE WHEN a.user_id IS NULL OR w.joined_at <= ${nowMs - MONITOR_WAIT_MS} THEN w.id END
           WHEN a.user_id IS NOT NULL THEN w.id END AS obsolete

@@ -211,21 +211,12 @@ function StakesLine(props: {
       <Show
         when={stakesOf(props.find) === 'casual'}
         fallback={
-          <Show
-            when={props.find.players > 2}
-            fallback={
-              <Trans>
-                Your rating changes if your opponent also chose Rated.
-              </Trans>
-            }
-          >
-            <Trans>
-              Your rating changes if everyone else also chose Rated.
-            </Trans>
-          </Show>
+          <Trans>
+            Only rated opponents. The result counts toward your rating.
+          </Trans>
         }
       >
-        <Trans>Your rating stays the same, win or lose.</Trans>
+        <Trans>Only casual opponents. Your rating stays the same.</Trans>
       </Show>
     </Narrative>
   );
@@ -305,7 +296,6 @@ function MatchGuide(props: { readonly match: FindProps }): JSX.Element {
       <Show when={props.match.goal}>
         {(goal) => <Narrative purpose="metadata">{goal()}</Narrative>}
       </Show>
-      <StakesLine find={find()} />
       <Show
         when={find().timed}
         fallback={
@@ -355,6 +345,7 @@ function MatchSettings(input: { readonly match: FindProps }): JSX.Element {
       <GameSetupMode activity="matchmaking" />
       <ClockChoice match={props} />
       <StakesChoice match={props} />
+      <StakesLine find={props.find} />
       <Show when={props.gamesLeft}>
         {(gamesLeft) => <GamesLeftNotice gamesLeft={gamesLeft()} />}
       </Show>
