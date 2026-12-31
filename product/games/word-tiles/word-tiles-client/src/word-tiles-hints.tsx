@@ -53,6 +53,7 @@ import {
   type WordTilesPosition,
 } from '@product/word-tiles-shared/word-tiles-position';
 import { BLANK, tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
+import { pointsText } from './word-tiles-counts';
 
 const HINT_BUDGET = 120_000;
 
@@ -154,7 +155,10 @@ function playHint(
     steps: [
       areaStep(position, move),
       tilesStep(position.board, move),
-      { message: t`Play ${words} from ${start} for ${points} points.`, cells },
+      {
+        message: t`Play ${words} from ${start} for ${pointsText(points)}.`,
+        cells,
+      },
     ],
   };
 }
