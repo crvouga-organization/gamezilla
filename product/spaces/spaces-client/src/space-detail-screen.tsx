@@ -15,13 +15,17 @@ import { SpaceManagementProvider } from './space-management-context';
 import { ReachableSpace } from './space-reachability';
 import { SpaceRoomProvider } from './space-room-context';
 import { useSpaceRouteId } from './space-routes';
-import { SpaceStoppedScreen } from './space-stopped-screen';
 import { SpacesNavProvider } from './spaces-nav-context';
 import { useSpaceByLink } from './use-space-by-link';
 
 const SpaceJoinPrompt = deferredComponent(
   () => import('./space-join-prompt'),
   'SpaceJoinPrompt'
+);
+
+const SpaceStoppedScreen = deferredComponent(
+  () => import('./space-stopped-screen'),
+  'SpaceStoppedScreen'
 );
 
 function SpaceDetailWithSoloPromotion(props: {
