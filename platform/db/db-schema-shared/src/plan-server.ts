@@ -1,5 +1,5 @@
 import { present } from '@platform/assert-shared/present';
-import { resolveBackfill } from './backfill';
+import { resolveBackfill } from './backfill-expression';
 import { catalogHazardDrift, ownedIndexDrift } from './catalog-hazards';
 import type { ClassifiedDelta } from './compatibility';
 import {

@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import type { DeclaredColumn } from './types';
 
 type BackfillFunction = 'coalesce' | 'trim' | 'lower' | 'upper';
 
@@ -511,4 +512,16 @@ export function printBackfillExpression(
 
 export function columnBackfill(name: string): BackfillExpression {
   return { kind: 'column', name };
+}
+
+export function resolveBackfill(
+  col: DeclaredColumn
+): BackfillExpression | null {
+  if (col.backfill !== undefined) {
+    if ('from' in col.backfill) return columnBackfill(col.backfill.from);
+    return parseBackfillExpression(col.backfill.sql);
+  }
+  if (col.renamedFrom !== undefined) return columnBackfill(col.renamedFrom);
+  if (col.widenedFrom !== undefined) return columnBackfill(col.widenedFrom);
+  return null;
 }

@@ -1,12 +1,14 @@
 import { Database } from 'bun:sqlite';
 import { describe, expect, test } from 'bun:test';
 import { defineTable } from '@platform/db-schema-shared/define-table';
+import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
 import { assertClientSqlAllowed } from '@platform/db-schema-sqlite-shared/emit';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
+import { raw } from '@platform/sql-shared/sql';
 
 const NOTES = registerTables([
   defineTable({
@@ -231,6 +233,92 @@ describe('sqlite runs only the statement shapes reconcile writes', () => {
       expect(() => assertClientSqlAllowed(statement)).toThrow(
         'outside the reconcile statement shapes'
       );
+    });
+  }
+});
+
+function indexedNotes(columns: Record<string, 'text'>) {
+  return registerTables([
+    defineTable({ domain: 'notes', name: 'notes', columns, indexes: ['body'] }),
+  ]);
+}
+
+const BODY_INDEX = indexFingerprintName('notes', ['body'], false);
+
+const FOREIGN_SHAPES: readonly (readonly [string, string, RegExp])[] = [
+  [
+    'a column default',
+    "ALTER TABLE notes ADD COLUMN extra TEXT DEFAULT 'filled'",
+    /notes(\.extra)?: a column default fills in values no application wrote/,
+  ],
+  [
+    'a CHECK constraint',
+    "ALTER TABLE notes ADD COLUMN extra TEXT CHECK (extra <> 'no')",
+    /a CHECK constraint can reject rows a supported application writes/,
+  ],
+  [
+    'a foreign key',
+    'ALTER TABLE notes ADD COLUMN extra TEXT REFERENCES notes (id)',
+    /a foreign key can reject a write/,
+  ],
+  [
+    'a plain index name that enforces uniqueness',
+    `CREATE UNIQUE INDEX ${BODY_INDEX} ON notes (body)`,
+    /carries a plain index name but enforces uniqueness/,
+  ],
+  [
+    'a plain index name on other columns',
+    `CREATE INDEX ${BODY_INDEX} ON notes (extra)`,
+    /does not have the definition its name stands for/,
+  ],
+];
+
+async function hasLaterColumn(client: SqlClient): Promise<boolean> {
+  try {
+    await client.query(raw<{ later: string }>('SELECT later FROM notes'));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function seedForeignShape(
+  client: SqlClient,
+  statement: string
+): Promise<void> {
+  await client.run(raw("INSERT INTO notes (id, body) VALUES ('n1', 'kept')"));
+  if (statement.includes('INDEX')) {
+    await client.run(raw('ALTER TABLE notes ADD COLUMN extra TEXT'));
+    await client.run(raw(`DROP INDEX ${BODY_INDEX}`));
+  }
+  await client.run(raw(statement));
+}
+
+describe('sqlite keeps every row when it refuses a shape added after it created the table', () => {
+  for (const [what, statement, refusal] of FOREIGN_SHAPES) {
+    test(`${what} is refused twice and nothing is changed`, async () => {
+      const { db, client } = open([]);
+      const declared = indexedNotes({
+        body: 'text',
+        extra: 'text',
+        later: 'text',
+      });
+      try {
+        await reconcileSqliteSchema(client, indexedNotes({ body: 'text' }));
+        await seedForeignShape(client, statement);
+        await expect(reconcileSqliteSchema(client, declared)).rejects.toThrow(
+          refusal
+        );
+        await expect(reconcileSqliteSchema(client, declared)).rejects.toThrow(
+          refusal
+        );
+        expect(db.query('SELECT id, body FROM notes').all()).toEqual([
+          { id: 'n1', body: 'kept' },
+        ]);
+        expect(await hasLaterColumn(client)).toBe(false);
+      } finally {
+        db.close();
+      }
     });
   }
 });
