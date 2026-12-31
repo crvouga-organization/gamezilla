@@ -3,8 +3,8 @@ import {
   ListObjectsV2Command,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { wallClock } from '@platform/clock-shared/wall';
 import { createLogger } from '@platform/logger-shared/logger';
-import { cliClock } from '@product/infra-secrets-shared/cli-io';
 import type { SecretInput } from '@product/infra-secrets-shared/secret';
 import {
   requireHttpsUrl,
@@ -14,7 +14,7 @@ import {
 
 const log = createLogger({
   name: 'secrets:s3-credentials',
-  now: cliClock.now,
+  now: wallClock.now,
 });
 
 async function probeAppKeyAccess(input: SecretInput): Promise<void> {

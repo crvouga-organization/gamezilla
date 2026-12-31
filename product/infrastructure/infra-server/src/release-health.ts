@@ -10,8 +10,8 @@ import { COMMIT_SHA } from './promotion.ts';
 import { list, literal, parseShape, shape, text } from './wire-shape.ts';
 
 export const SMOKE_ATTEMPTS = 6;
-export const SMOKE_INTERVAL_MS = 8000;
-export const SMOKE_PROBE_TIMEOUT_MS = 5000;
+const SMOKE_INTERVAL_MS = 8000;
+const SMOKE_PROBE_TIMEOUT_MS = 5000;
 
 export type SmokePolicy = {
   readonly attempts: number;

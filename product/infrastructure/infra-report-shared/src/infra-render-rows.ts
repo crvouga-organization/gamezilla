@@ -97,7 +97,7 @@ function links(node: NodeModel): string {
     .join('');
 }
 
-export function resourceRow(
+function resourceRow(
   env: string | null,
   stack: StackModel,
   node: NodeModel

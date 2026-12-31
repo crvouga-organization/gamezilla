@@ -263,6 +263,19 @@ export function ConnectFourAnalysisBoard(props: GameBoardProps): JSX.Element {
 export const connectFourFrame: GameFrame<JSX.Element> = {
   drawOffers: true,
   players: fixedPlayers(2),
+  presets: [
+    { id: 'classic', label: () => t`Classic` },
+    {
+      id: 'pop-out',
+      label: () => t`Pop Out`,
+      option: { group: 'mode', value: 'pop-out' },
+    },
+    {
+      id: 'series-2',
+      label: () => t`Best of 3`,
+      option: { group: 'series', value: 'series-2' },
+    },
+  ],
   options: CONNECT_FOUR_OPTIONS,
   target: targetSummary,
   seats: {

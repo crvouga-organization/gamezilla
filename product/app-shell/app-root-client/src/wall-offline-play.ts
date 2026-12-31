@@ -114,26 +114,52 @@ export function prepareOfflinePlay(
   });
 }
 
-export async function applyGameUpdate(reload: () => void): Promise<void> {
-  const workers = webServiceWorkers();
-  if (!workers?.controller) return reload();
-  try {
-    const registration = await workers.getRegistration();
-    if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
-      return reload();
-    if (!registration.waiting && !registration.installing)
-      await registration.update();
-    const next = registration.waiting ?? registration.installing;
-    if (!next) return reload();
+function waitForUpdate(
+  workers: ServiceWorkerContainer,
+  next: ServiceWorker,
+  signal: AbortSignal
+): Promise<boolean> {
+  return new Promise((resolve) => {
+    const changed = () => {
+      if (workers.controller === next) resolve(true);
+    };
+    let requested = false;
     const activate = () => {
-      if (next.state === 'installed') {
-        workers.addEventListener('controllerchange', reload, { once: true });
+      if (next.state === 'redundant') return resolve(false);
+      if (next.state !== 'installed' || requested) return;
+      requested = true;
+      try {
         next.postMessage('apply-game-update');
+      } catch {
+        resolve(false);
       }
     };
-    next.addEventListener('statechange', activate);
+    signal.addEventListener('abort', () => resolve(false), { once: true });
+    workers.addEventListener('controllerchange', changed, { signal });
+    next.addEventListener('statechange', activate, { signal });
+    changed();
     activate();
-  } catch {
-    return;
-  }
+  });
+}
+
+async function updateOfflineGames(
+  workers: ServiceWorkerContainer,
+  signal: AbortSignal
+): Promise<boolean> {
+  const registration = await workers.getRegistration();
+  if (signal.aborted) return false;
+  if (!registration?.active?.scriptURL.endsWith('/offline-play.js'))
+    return true;
+  if (!registration.waiting && !registration.installing)
+    await registration.update();
+  if (signal.aborted) return false;
+  const next = registration.waiting ?? registration.installing;
+  return next ? waitForUpdate(workers, next, signal) : true;
+}
+
+export function prepareGameUpdate(
+  signal: AbortSignal
+): Promise<boolean> | null {
+  const workers = webServiceWorkers();
+  return workers?.controller ? updateOfflineGames(workers, signal) : null;
 }

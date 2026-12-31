@@ -1,0 +1,4 @@
+{
+  "summary": "The cache check stopped with a missing file when another task rebuilt the database worker files while it read the source tree, so a pull request without a mistake went red.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/cache-file-reach.test.ts"
+}

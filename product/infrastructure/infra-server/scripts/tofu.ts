@@ -1,6 +1,8 @@
 #!/usr/bin/env bun
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import { isPlanJson } from '@product/infra-server/plan-json';
 import { tofuLayout } from '@product/infra-server/tofu-layout';
 import { parseShape } from '@product/infra-server/wire-shape';
@@ -42,6 +44,8 @@ import {
   migrateToBucket,
   useLocalBackend,
 } from './bootstrap-backend';
+// @io-wall-ok filesystem process environment
+import { writeLine } from './cli-runtime';
 import { repairRenamedDatabaseState } from './renamed-database-state';
 import {
   forgetRetiredProviderState,
@@ -49,8 +53,6 @@ import {
 } from './retired-provider-state';
 import { applyRetirements, stackRetirementSources } from './retirement';
 import { backupState } from './state-backup';
-// @io-wall-ok clock timers filesystem process environment
-import { writeLine } from './stdout-line';
 import { conftest, fail, spawnTool, tofuInit } from './tofu-process';
 import { writeResolvedVarFiles } from './tofu-var-files';
 
@@ -154,7 +156,7 @@ async function planTarget(
     console.error(
       `[infra] ${target.stack}: plan read failed, retrying (${String(attempt)}) after ${String(waitMs)}ms`
     );
-    await Bun.sleep(waitMs);
+    await wallSleep(waitMs);
   }
   fail(`${target.stack}: tofu plan failed`);
 }
@@ -263,7 +265,12 @@ async function runOnce(
   const env = toolEnvironment(target, cli);
   const label = labelOf(target);
   if (planOptionsFor(cli).lock && !firstRun)
-    await releaseAbandonedLock({ paths: PATHS, target, env, now: new Date() });
+    await releaseAbandonedLock({
+      paths: PATHS,
+      target,
+      env,
+      now: new Date(wallClock.now()),
+    });
   await repairRenamedDatabaseState({
     paths: PATHS,
     target,
@@ -302,7 +309,7 @@ async function run(cli: Cli, target: Target, firstRun: boolean): Promise<void> {
       console.error(
         `[infra] ${target.stack}: apply hit a transient provider error, planning again (${String(attempt)})`
       );
-      await Bun.sleep(APPLY_RETRY_WAIT_MS);
+      await wallSleep(APPLY_RETRY_WAIT_MS);
     }
   }
   fail(

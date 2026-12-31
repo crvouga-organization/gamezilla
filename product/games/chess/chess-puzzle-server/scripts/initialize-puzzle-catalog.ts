@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
-import { createGlobalHttpClient } from '@platform/http-client-shared/global';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createLogger } from '@platform/logger-shared/logger';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
 import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
@@ -20,8 +20,6 @@ const logger = createLogger({ name: 'puzzle-catalog', now: wallClock.now });
 await refreshSecretsIntoEnv();
 const { databaseUrl } = await resolveToolingDatabaseUrl({
   configStore: createRepoTreeObjectStore({ rootDir: repoRoot }),
-  http: createGlobalHttpClient(),
-  repoRoot,
   surface: 'chess:initialize-catalog',
 });
 const summary = await runInitializePuzzleCatalog({

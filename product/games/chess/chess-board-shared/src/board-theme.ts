@@ -88,32 +88,20 @@ const BOARD_THEME_PRESETS: Readonly<
   Record<Exclude<BoardThemeId, 'default'>, Partial<BoardTheme>>
 > = {
   emerald: {
-    lightSquare: '#eeeed2',
-    darkSquare: '#769656',
-    border: '#5c7742',
-    lastMove: 'rgba(246, 246, 105, 0.52)',
-    selected: 'rgba(246, 246, 105, 0.65)',
+    lightSquare: CSS_VAR_COLORS.boardCardFace,
+    darkSquare: CSS_VAR_COLORS.moveGood,
   },
   walnut: {
-    lightSquare: '#f0d9b5',
-    darkSquare: '#b58863',
-    border: '#8c6239',
-    lastMove: 'rgba(205, 210, 106, 0.52)',
-    selected: 'rgba(205, 210, 106, 0.68)',
+    lightSquare: CSS_VAR_COLORS.boardCoordOnDark,
+    darkSquare: CSS_VAR_COLORS.moveBook,
   },
   ocean: {
-    lightSquare: '#dee3e6',
-    darkSquare: '#7896ab',
-    border: '#557286',
-    lastMove: 'rgba(130, 180, 230, 0.55)',
-    selected: 'rgba(92, 152, 224, 0.62)',
+    lightSquare: CSS_VAR_COLORS.reviewFirstSeat,
+    darkSquare: CSS_VAR_COLORS.moveGreat,
   },
   slate: {
-    lightSquare: '#e2e8f0',
-    darkSquare: '#64748b',
-    border: '#475569',
-    lastMove: 'rgba(250, 204, 21, 0.42)',
-    selected: 'rgba(56, 189, 248, 0.48)',
+    lightSquare: CSS_VAR_COLORS.boardCardFace,
+    darkSquare: CSS_VAR_COLORS.moveForced,
   },
 };
 
@@ -165,19 +153,20 @@ export function boardThemePreset(
 
 export function defaultBoardTheme(scheme: ColorScheme = 'dark'): BoardTheme {
   const c = CSS_VAR_COLORS;
+  const washes = COLOR_PALETTES.dark;
   const lightSquare = c.boardLight;
   const darkSquare = c.boardDark;
   return {
     lightSquare,
     darkSquare,
     border: c.boardBorder,
-    lastMove: c.boardHighlight,
-    selected: c.boardSelected,
-    premove: c.boardPremove,
+    lastMove: washes.boardHighlight,
+    selected: washes.boardSelected,
+    premove: washes.boardPremove,
     hover: c.boardHover,
     legalMoveDot: c.boardMoveDot,
     legalMoveCaptureRing: c.boardMoveDot,
-    check: c.boardCheck,
+    check: washes.boardCheck,
     feedback: {
       check: c.success,
       cross: c.destructive,

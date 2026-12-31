@@ -990,16 +990,16 @@
       "replays": "386a10bd41137116",
       "minimumSteps": 22
     },
-    "pong-pause-commit-lost-alone": {
-      "target": "games/pong/room",
-      "invariant": "pong-room.interruptions",
-      "replays": "139b64e9dcc62866",
-      "minimumSteps": 1
-    },
     "pong-showed-an-unconfirmed-point": {
       "target": "games/pong/room",
       "invariant": "pong-room.interruptions",
       "replays": "117601a882213725",
+      "minimumSteps": 2
+    },
+    "pong-spectator-drops-after-a-broken-link": {
+      "target": "games/pong/room",
+      "invariant": "pong-room.interruptions",
+      "replays": "82166aba80f3b82f",
       "minimumSteps": 2
     },
     "quad-converge-after-all-away-cancel": {

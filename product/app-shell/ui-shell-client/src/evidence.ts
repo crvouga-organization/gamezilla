@@ -18,11 +18,11 @@ import {
   type ImageNormalizationPort,
   JPEG_QUALITIES,
 } from '@product/feedback-shared/evidence';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
   BugReportAnnotation,
   BugReportSubject,
   FeedbackCategory,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import { createSignal } from 'solid-js';
 import { useCanvasInput, type useStrokeHistory } from './annotation-input';

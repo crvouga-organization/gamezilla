@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { attachmentName } from '@product/feedback-shared/bug-report';
+import { attachmentName } from '@product/feedback-shared/attachments';
 
 export const VIDEO_COMPRESSION_LIMITS = {
   maxLongEdge: 1280,

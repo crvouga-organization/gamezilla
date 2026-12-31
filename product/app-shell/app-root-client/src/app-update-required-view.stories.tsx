@@ -27,3 +27,32 @@ export const Update: Story = {
     await expect(args.onUpdate).toHaveBeenCalledOnce();
   },
 };
+
+export const Updating: Story = {
+  args: { state: 'updating' },
+  play: async ({ canvasElement }) => {
+    const message =
+      await within(canvasElement).findByText(/Keep this tab open/);
+    await expect(message).toBeVisible();
+  },
+};
+
+export const Failed: Story = {
+  args: { state: 'failed' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const retry = await canvas.findByRole('button', { name: 'Try again' });
+    await userEvent.click(retry);
+    await expect(args.onUpdate).toHaveBeenCalledOnce();
+  },
+};
+
+export const TemporaryStorage: Story = {
+  args: { state: 'temporary' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const message = await canvas.findByText(/Keep this tab open/);
+    await expect(message).toBeVisible();
+    await expect(canvas.queryByRole('button', { name: 'Update' })).toBeNull();
+  },
+};

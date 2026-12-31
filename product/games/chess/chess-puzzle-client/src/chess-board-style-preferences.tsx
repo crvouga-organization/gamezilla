@@ -4,18 +4,20 @@ import { gamePreferences } from '@product/game-menu-client/game-preferences';
 const chess = gamePreferences('chess');
 
 export const chessBoardTheme = chess.choice('board-theme', {
+  boardAppearance: 'theme',
   title: () => t`Board theme`,
   caption: () => t`The square colors used on your chessboard.`,
   default: 'default',
   options: [
-    { key: 'default', label: () => t`Paper` },
-    { key: 'emerald', label: () => t`Tournament green` },
-    { key: 'walnut', label: () => t`Walnut` },
-    { key: 'ocean', label: () => t`Ocean` },
+    { key: 'default', label: () => t`Maple` },
+    { key: 'emerald', label: () => t`Orchard` },
+    { key: 'walnut', label: () => t`Biscuit` },
+    { key: 'ocean', label: () => t`Harbor` },
   ],
 });
 
 export const chessPieceSet = chess.choice('piece-set', {
+  boardAppearance: 'pieces',
   title: () => t`Piece style`,
   caption: () => t`The visual style of the chess pieces.`,
   default: 'carved',
