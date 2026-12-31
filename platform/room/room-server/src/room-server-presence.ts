@@ -15,13 +15,40 @@ import type {
 } from '@platform/room-shared/types';
 import {
   changedPresence,
-  detachConnection,
-  disconnectConnections,
   hasAuthority,
   participates,
   participatingConnections,
 } from './room-server-connections';
 import type { RoomDispatch } from './room-server-dispatch';
+
+function detachConnection(
+  connections: Map<string, RoomConnection>,
+  id: string,
+  onDeparted: (conn: RoomConnection, authorityBefore: boolean) => void
+): boolean {
+  const conn = connections.get(id);
+  if (conn === undefined) return false;
+  const authority = hasAuthority(connections);
+  connections.delete(id);
+  onDeparted(conn, authority);
+  return true;
+}
+
+function disconnectConnections(
+  connections: Map<string, RoomConnection>,
+  identity: string | null,
+  onDeparted: (conn: RoomConnection, authorityBefore: boolean) => void
+): boolean {
+  const authority = hasAuthority(connections);
+  const removed: RoomConnection[] = [];
+  for (const conn of [...connections.values()])
+    if (identity === null || conn.actor.id === identity) {
+      connections.delete(conn.id);
+      removed.push(conn);
+    }
+  for (const conn of removed) onDeparted(conn, authority);
+  return removed.length > 0;
+}
 
 export type PresencePorts<S extends RoomState, Identity> = {
   readonly module: Pick<
@@ -167,6 +194,14 @@ export class RoomPresenceSync<S extends RoomState, Identity> {
     payload: RoomCommandPayload | null | undefined,
     nowMs: number
   ): Promise<void> {
+    assert.nonNegativeInteger(
+      this.seq,
+      'presence sync sequence must be a nonnegative integer'
+    );
+    assert.nonNegativeInteger(
+      nowMs,
+      'presence publish timestamp must be a nonnegative integer'
+    );
     if (payload === null || payload === undefined) return;
     this.seq += 1;
     await this.ports.inject(

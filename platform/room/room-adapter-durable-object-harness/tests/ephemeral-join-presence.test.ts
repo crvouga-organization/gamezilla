@@ -223,6 +223,29 @@ function createDoState(kv: MemoryKv, sockets: Set<TrackedSocket>) {
   return state;
 }
 
+async function openRigSocket(
+  instance: { fetch(request: Request): Promise<Response> },
+  sockets: Set<TrackedSocket>,
+  actor: { readonly identity: string; readonly clientId: string },
+  extra: { headers?: Record<string, string>; query?: string } = {}
+): Promise<TrackedSocket> {
+  const serverWs = makeTrackedSocket();
+  sockets.add(serverWs);
+  const url = `https://room.test/?topic=ephemeral-room:g1&module=ephemeral-room${extra.query ?? ''}`;
+  const headers = {
+    Upgrade: 'websocket',
+    'x-actor-id': actor.identity,
+    'x-actor-client-id': actor.clientId,
+    ...extra.headers,
+  };
+  const response = await whilePairIs(serverWs.ws, () =>
+    instance.fetch(new Request(url, { headers }))
+  );
+  expect(response.status).toBe(101);
+  await flushMicrotasks();
+  return serverWs;
+}
+
 function createDoRig(startMs = 1_000) {
   const kv = new MemoryKv();
   const { clock, timers } = createHarnessClock({ startMs });
@@ -233,36 +256,10 @@ function createDoRig(startMs = 1_000) {
     modules: [ephemeralModule],
     clock,
     timers,
-    createId: () => {
-      seq += 1;
-      return `id-${String(seq)}`;
-    },
+    createId: () => `id-${String((seq += 1))}`,
     telemetry: () => ({ flushWith: () => undefined }),
   });
   let instance = new RoomObject(state, {});
-
-  async function connectRaw(
-    identity: string,
-    clientId: string,
-    extra: { headers?: Record<string, string>; query?: string } = {}
-  ): Promise<TrackedSocket> {
-    const serverWs = makeTrackedSocket();
-    sockets.add(serverWs);
-    const url = `https://room.test/?topic=ephemeral-room:g1&module=ephemeral-room${extra.query ?? ''}`;
-    const headers = {
-      Upgrade: 'websocket',
-      'x-actor-id': identity,
-      'x-actor-client-id': clientId,
-      ...extra.headers,
-    };
-    const response = await whilePairIs(serverWs.ws, () =>
-      instance.fetch(new Request(url, { headers }))
-    );
-    expect(response.status).toBe(101);
-    await flushMicrotasks();
-    return serverWs;
-  }
-
   return {
     kv,
     clock,
@@ -271,7 +268,11 @@ function createDoRig(startMs = 1_000) {
       await flushMicrotasks();
       instance = new RoomObject(state, {});
     },
-    connectRaw,
+    connectRaw: (
+      identity: string,
+      clientId: string,
+      extra: { headers?: Record<string, string>; query?: string } = {}
+    ) => openRigSocket(instance, sockets, { identity, clientId }, extra),
     close: async (tracked: TrackedSocket) => {
       sockets.delete(tracked);
       await instance.webSocketClose?.(tracked.ws, 1000, 'bye');

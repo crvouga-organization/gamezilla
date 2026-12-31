@@ -116,32 +116,3 @@ export function connectionIdsForActor(
       out.push(conn.id);
   return out;
 }
-
-export function detachConnection(
-  connections: Map<string, RoomConnection>,
-  id: string,
-  onDeparted: (conn: RoomConnection, authorityBefore: boolean) => void
-): boolean {
-  const conn = connections.get(id);
-  if (conn === undefined) return false;
-  const authority = hasAuthority(connections);
-  connections.delete(id);
-  onDeparted(conn, authority);
-  return true;
-}
-
-export function disconnectConnections(
-  connections: Map<string, RoomConnection>,
-  identity: string | null,
-  onDeparted: (conn: RoomConnection, authorityBefore: boolean) => void
-): boolean {
-  const authority = hasAuthority(connections);
-  const removed: RoomConnection[] = [];
-  for (const conn of [...connections.values()])
-    if (identity === null || conn.actor.id === identity) {
-      connections.delete(conn.id);
-      removed.push(conn);
-    }
-  for (const conn of removed) onDeparted(conn, authority);
-  return removed.length > 0;
-}

@@ -72,108 +72,106 @@ function makeRoom(
   return { server, clock };
 }
 
-describe('RoomServer ephemeral presence: timestamps and departures', () => {
-  test('preserves valid connectedAt, stamps fresh attaches, and leaves silent missing undefined', async () => {
-    const observed: RoomPresenceDetails[] = [];
-    const { server, clock } = makeRoom(observed, 1_000);
-    await server.ready;
+test('preserves valid connectedAt, stamps fresh attaches, and leaves silent missing undefined', async () => {
+  const observed: RoomPresenceDetails[] = [];
+  const { server, clock } = makeRoom(observed, 1_000);
+  await server.ready;
 
-    server.attach({
-      id: 'alice-1',
-      actor: { id: 'alice', clientId: 'a1' },
-      send: () => {},
-    });
-    clock.advance(2_000);
-    server.attach({
-      id: 'bob-1',
-      actor: { id: 'bob', clientId: 'b1' },
-      connectedAt: 500,
-      send: () => {},
-    });
-    clock.advance(2_000);
-    server.attach({
-      id: 'carol-1',
-      actor: { id: 'carol', clientId: 'c1' },
-      silent: true,
-      send: () => {},
-    });
-    server.broadcastRoster();
-    await server.readCommittedState();
-
-    expect(observed.at(-1)).toEqual({
-      departed: [],
-      connectedAt: { alice: 1_000, bob: 500, carol: 5_000 },
-    });
+  server.attach({
+    id: 'alice-1',
+    actor: { id: 'alice', clientId: 'a1' },
+    send: () => {},
   });
+  clock.advance(2_000);
+  server.attach({
+    id: 'bob-1',
+    actor: { id: 'bob', clientId: 'b1' },
+    connectedAt: 500,
+    send: () => {},
+  });
+  clock.advance(2_000);
+  server.attach({
+    id: 'carol-1',
+    actor: { id: 'carol', clientId: 'c1' },
+    silent: true,
+    send: () => {},
+  });
+  server.broadcastRoster();
+  await server.readCommittedState();
 
-  test('ignores spectator departures and records disconnectActor departures', async () => {
-    const observed: RoomPresenceDetails[] = [];
-    const { server } = makeRoom(observed, 1_000, (grants) =>
-      grants.includes('play')
-        ? { mode: 'full' }
-        : { mode: 'presence', reason: 'watch' }
-    );
-    await server.ready;
-
-    server.attach({
-      id: 'alice-1',
-      actor: { id: 'alice', clientId: 'a1' },
-      grants: ['play'],
-      send: () => {},
-    });
-    server.attach({
-      id: 'spec-1',
-      actor: { id: 'carol', clientId: 'c1' },
-      grants: [],
-      send: () => {},
-    });
-    await server.readCommittedState();
-    const countBefore = observed.length;
-
-    server.detach('spec-1');
-    await server.readCommittedState();
-    expect(observed.length).toBe(countBefore);
-
-    server.disconnectActor('alice');
-    await server.readCommittedState();
-    expect(observed.at(-1)?.departed).toEqual(['alice']);
+  expect(observed.at(-1)).toEqual({
+    departed: [],
+    connectedAt: { alice: 1_000, bob: 500, carol: 5_000 },
   });
 });
+
+test('ignores spectator departures and records disconnectActor departures', async () => {
+  const observed: RoomPresenceDetails[] = [];
+  const { server } = makeRoom(observed, 1_000, (grants) =>
+    grants.includes('play')
+      ? { mode: 'full' }
+      : { mode: 'presence', reason: 'watch' }
+  );
+  await server.ready;
+
+  server.attach({
+    id: 'alice-1',
+    actor: { id: 'alice', clientId: 'a1' },
+    grants: ['play'],
+    send: () => {},
+  });
+  server.attach({
+    id: 'spec-1',
+    actor: { id: 'carol', clientId: 'c1' },
+    grants: [],
+    send: () => {},
+  });
+  await server.readCommittedState();
+  const countBefore = observed.length;
+
+  server.detach('spec-1');
+  await server.readCommittedState();
+  expect(observed.length).toBe(countBefore);
+
+  server.disconnectActor('alice');
+  await server.readCommittedState();
+  expect(observed.at(-1)?.departed).toEqual(['alice']);
+});
+
+type CloseRecord = { code?: number | undefined; reason?: string | undefined };
+
+function attachExpiringActors(server: ReturnType<typeof makeRoom>['server']) {
+  const bobCloses: CloseRecord[] = [];
+  const carolCloses: CloseRecord[] = [];
+  const alice = server.attach({
+    id: 'alice-1',
+    actor: { id: 'alice', clientId: 'a1' },
+    send: () => {},
+  });
+  server.attach({
+    id: 'bob-1',
+    actor: { id: 'bob', clientId: 'b1' },
+    grants: ['session-until:2000'],
+    send: () => {},
+    close: (code, reason) => bobCloses.push({ code, reason }),
+  });
+  const carol = server.attach({
+    id: 'carol-1',
+    actor: { id: 'carol', clientId: 'c1' },
+    grants: ['session-until:3000'],
+    send: () => {},
+    close: (code, reason) => carolCloses.push({ code, reason }),
+  });
+  return { alice, carol, bobCloses, carolCloses };
+}
 
 describe('RoomServer ephemeral presence: session expiry', () => {
   test('evicts expired live connections on publish and sync and notes departed', async () => {
     const observed: RoomPresenceDetails[] = [];
     const { server, clock } = makeRoom(observed, 1_000);
     await server.ready;
-
-    const bobCloses: {
-      code?: number | undefined;
-      reason?: string | undefined;
-    }[] = [];
-    const carolCloses: {
-      code?: number | undefined;
-      reason?: string | undefined;
-    }[] = [];
-
-    const alice = server.attach({
-      id: 'alice-1',
-      actor: { id: 'alice', clientId: 'a1' },
-      send: () => {},
-    });
-    server.attach({
-      id: 'bob-1',
-      actor: { id: 'bob', clientId: 'b1' },
-      grants: ['session-until:2000'],
-      send: () => {},
-      close: (code, reason) => bobCloses.push({ code, reason }),
-    });
-    const carol = server.attach({
-      id: 'carol-1',
-      actor: { id: 'carol', clientId: 'c1' },
-      grants: ['session-until:3000'],
-      send: () => {},
-      close: (code, reason) => carolCloses.push({ code, reason }),
-    });
+    const { alice, carol, bobCloses, carolCloses } =
+      attachExpiringActors(server);
     await server.readCommittedState();
 
     clock.advance(1_500);
@@ -200,8 +198,8 @@ describe('RoomServer ephemeral presence: session expiry', () => {
   });
 });
 
-function createRetryHarness() {
-  let connections: RoomConnection[] = [
+function initialPair(): RoomConnection[] {
+  return [
     {
       id: 'a1',
       actor: { id: 'alice', clientId: 'd1' },
@@ -219,12 +217,30 @@ function createRetryHarness() {
       send: () => {},
     },
   ];
+}
+
+function createQueue() {
+  let pending = Promise.resolve();
+  return {
+    enqueue: (work: () => Promise<void>) => {
+      const next = pending.then(work);
+      pending = next.then(
+        () => {},
+        () => {}
+      );
+      return next;
+    },
+    awaitPending: () => pending,
+  };
+}
+
+function createRetryHarness() {
+  let connections = initialPair();
   let nowMs = 1_000;
   let calls = 0;
   const seen: RoomPresenceDetails[] = [];
   let releaseInject: (() => void) | undefined;
-  let pending = Promise.resolve();
-
+  const queue = createQueue();
   const sync = new RoomPresenceSync({
     module: {
       presenceCommand: (_state, _present, ...rest) => {
@@ -238,14 +254,7 @@ function createRetryHarness() {
     participatingConnections: () => connections,
     now: () => nowMs,
     identity: 'presence',
-    enqueue: (work) => {
-      const next = pending.then(work);
-      pending = next.then(
-        () => {},
-        () => {}
-      );
-      return next;
-    },
+    enqueue: queue.enqueue,
     inject: async () => {
       calls += 1;
       if (calls === 1) throw new Error('transient');
@@ -257,7 +266,6 @@ function createRetryHarness() {
       return { ok: true, state: {} };
     },
   });
-
   return {
     sync,
     seen,
@@ -270,77 +278,69 @@ function createRetryHarness() {
     },
     getConnections: () => connections,
     release: () => releaseInject?.(),
-    awaitPending: () => pending,
+    awaitPending: queue.awaitPending,
   };
 }
 
-describe('RoomPresenceSync retry and concurrency', () => {
-  test('retains pendingDeparted on transient inject failure and preserves concurrent disconnects', async () => {
-    const h = createRetryHarness();
-    h.setConnections(h.getConnections().filter((c) => c.actor.id !== 'bob'));
-    h.sync.noteDeparted('bob');
-    h.sync.note();
-    await h.awaitPending();
-    expect(h.seen).toEqual([
-      { departed: ['bob'], connectedAt: { alice: 100 } },
-    ]);
+test('retains pendingDeparted on transient inject failure and preserves concurrent disconnects', async () => {
+  const h = createRetryHarness();
+  h.setConnections(h.getConnections().filter((c) => c.actor.id !== 'bob'));
+  h.sync.noteDeparted('bob');
+  h.sync.note();
+  await h.awaitPending();
+  expect(h.seen).toEqual([{ departed: ['bob'], connectedAt: { alice: 100 } }]);
 
-    h.setNow(2_000);
-    h.sync.note();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(h.getCalls()).toBe(2);
+  h.setNow(2_000);
+  h.sync.note();
+  await Promise.resolve();
+  await Promise.resolve();
+  expect(h.getCalls()).toBe(2);
 
-    h.setConnections([]);
-    h.sync.noteDeparted('alice');
-    h.sync.note();
-    h.release();
-    await h.awaitPending();
+  h.setConnections([]);
+  h.sync.noteDeparted('alice');
+  h.sync.note();
+  h.release();
+  await h.awaitPending();
 
-    expect(h.seen).toEqual([
-      { departed: ['bob'], connectedAt: { alice: 100 } },
-      { departed: ['bob'], connectedAt: { alice: 100 } },
-      { departed: ['alice'], connectedAt: {} },
-    ]);
+  expect(h.seen).toEqual([
+    { departed: ['bob'], connectedAt: { alice: 100 } },
+    { departed: ['bob'], connectedAt: { alice: 100 } },
+    { departed: ['alice'], connectedAt: {} },
+  ]);
+});
+
+test('clears pendingDeparted when knowsItsPeople is false or on startOver', async () => {
+  let known = false;
+  const seen: RoomPresenceDetails[] = [];
+  const queue = createQueue();
+  const sync = new RoomPresenceSync({
+    module: {
+      knowsItsPeople: () => known,
+      presenceCommand: (_state, _present, ...rest) => {
+        const details = rest[2];
+        if (details !== undefined) seen.push(details);
+        return null;
+      },
+    },
+    state: () => ({}),
+    roster: () => [],
+    participatingConnections: () => [],
+    now: () => 5_000,
+    identity: 'presence',
+    enqueue: queue.enqueue,
+    inject: async () => ({ ok: true, state: {} }),
   });
 
-  test('clears pendingDeparted when knowsItsPeople is false or on startOver', async () => {
-    let known = false;
-    const seen: RoomPresenceDetails[] = [];
-    let pending = Promise.resolve();
-    const sync = new RoomPresenceSync({
-      module: {
-        knowsItsPeople: () => known,
-        presenceCommand: (_state, _present, ...rest) => {
-          const details = rest[2];
-          if (details !== undefined) seen.push(details);
-          return null;
-        },
-      },
-      state: () => ({}),
-      roster: () => [],
-      participatingConnections: () => [],
-      now: () => 5_000,
-      identity: 'presence',
-      enqueue: (work) => {
-        const next = pending.then(work);
-        pending = next.then(() => {});
-        return next;
-      },
-      inject: async () => ({ ok: true, state: {} }),
-    });
+  sync.noteDeparted('bob');
+  sync.note();
+  await queue.awaitPending();
+  known = true;
+  sync.noteIfOwed();
+  await queue.awaitPending();
+  expect(seen).toEqual([]);
 
-    sync.noteDeparted('bob');
-    sync.note();
-    await pending;
-    known = true;
-    sync.noteIfOwed();
-    await pending;
-    expect(seen).toEqual([]);
-
-    sync.noteDeparted('alice');
-    sync.startOver();
-    await pending;
-    expect(seen).toEqual([]);
-  });
+  sync.noteDeparted('alice');
+  sync.startOver();
+  await queue.awaitPending();
+  expect(seen).toEqual([]);
 });

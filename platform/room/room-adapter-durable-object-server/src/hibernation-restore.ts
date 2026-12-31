@@ -293,6 +293,11 @@ async function attachRestoredSocket<
 ): Promise<RoomModuleName | null> {
   const { connId, clientId, moduleName, topic, identityRaw } = attachment;
   const server = await ensureRestoredServer(deps, attachment);
+  crash.ok(
+    server.topic === topic,
+    'RoomServer topic drifted while restoring hibernated socket',
+    { existing: server.topic, requested: topic, moduleName }
+  );
   if (server.missesEntries) {
     ws.close(WS_CLOSE_SERVICE_RESTART, 'bring back what you keep');
     return null;
