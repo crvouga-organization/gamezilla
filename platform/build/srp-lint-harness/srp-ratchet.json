@@ -547,7 +547,7 @@
     "SRP-PKG-FILES": 1
   },
   "platform/spec-languages/gherkin-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "product/developer-tools/test-console-client": {
     "SRP-PKG-FILES": 1,
