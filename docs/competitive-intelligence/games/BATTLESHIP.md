@@ -12,7 +12,6 @@
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 8 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 10 |
 | Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 6 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 6 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 7 |
@@ -20,6 +19,7 @@
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 10 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 10 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 6 |
+| Graded computer difficulty | incomplete | [partial 3/5](../OURS.md#ourscomputer-difficulty) | [fleet-battle.computer-difficulty.battleship](../rivals/FLEET_BATTLE.md#fleet-battlecomputer-difficultybattleship) 4/5 | 5 |
 
 ## Every feature
 
@@ -83,7 +83,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 7 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 8 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 8 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 10 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 10 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 8 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](../rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 7 |
 | Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [cardgames-io.keyboard-play](../rivals/CARDGAMES_IO.md#cardgames-iokeyboard-play) | 5 |

@@ -1,6 +1,9 @@
 import { isOpenInSafariTab } from '@platform/device-client/wall-web-device';
 import { useOptionalTts } from '@platform/tts-client/solid';
-import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import {
+  usePathname,
+  useRouter,
+} from '@platform/ui-semantic-client/semantic-navigation';
 import { useDeviceNotices } from '@product/app-module-client/device-notices-slot';
 import { APP_VERSION } from '@product/app-root-shared/app-metadata';
 import {
@@ -11,6 +14,7 @@ import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createSignal, onCleanup } from 'solid-js';
+import { LanguageScope } from './language';
 import { useOfflinePreference } from './offline-preference';
 import { SettingsScreenView } from './settings-screen-view';
 import { createConnectivity } from './use-connectivity';
@@ -35,6 +39,7 @@ function useBugReporting<T>(
 /** `/more`: wires `SettingsScreenView` to preferences and permissions. */
 export function SettingsScreen(): JSX.Element {
   const router = useRouter();
+  const pathname = usePathname();
   const companion = useOptionalTts();
   const connectivity = createConnectivity();
   const canViewBilling = useCan(PERMISSION.billingView);
@@ -47,26 +52,28 @@ export function SettingsScreen(): JSX.Element {
   const bugReports = bugReportsOf();
   const bugReport = useBugReporting(bugReports?.controller, null);
   return (
-    <SettingsScreenView
-      offlinePlay={offlinePlayStatus()}
-      install={
-        canInstall()
-          ? installOffer.prompt
-          : isOpenInSafariTab()
-            ? 'share'
-            : undefined
-      }
-      companion={companion?.progress()}
-      repairCompanion={companion?.repair}
-      notices={<DeviceNotices />}
-      offline={offline()}
-      connectivity={connectivity.status()}
-      canViewBilling={canViewBilling()}
-      version={APP_VERSION}
-      bugReportsWaiting={bugReport()?.waiting ?? 0}
-      onReportBug={() => requestBugReport()}
-      onOfflineChange={setOffline}
-      onNavigate={(href) => router.push(href)}
-    />
+    <LanguageScope active={pathname() === '/more'}>
+      <SettingsScreenView
+        offlinePlay={offlinePlayStatus()}
+        install={
+          canInstall()
+            ? installOffer.prompt
+            : isOpenInSafariTab()
+              ? 'share'
+              : undefined
+        }
+        companion={companion?.progress()}
+        repairCompanion={companion?.repair}
+        notices={<DeviceNotices />}
+        offline={offline()}
+        connectivity={connectivity.status()}
+        canViewBilling={canViewBilling()}
+        version={APP_VERSION}
+        bugReportsWaiting={bugReport()?.waiting ?? 0}
+        onReportBug={() => requestBugReport()}
+        onOfflineChange={setOffline}
+        onNavigate={(href) => router.push(href)}
+      />
+    </LanguageScope>
   );
 }
