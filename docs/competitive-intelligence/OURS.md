@@ -40,9 +40,9 @@ Games, results and navigation are ad-free for everyone. Players never need to wa
 
 **Why.** Guests and members can play and start another game without any advertising or ad consent prompts.
 
-**Limits.** The checks cover the source and mobile dependencies. They do not inspect installed store builds.
+**Limits.** The browser check allows only the app and API while a guest browses the main screens and opens a game. Mobile coverage checks source and dependencies, not installed store builds.
 
-Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx)
+Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx), [test](../../apps/developer-console/tests/walkthroughs/privacy-network.ts)
 
 #### ours.arcade-controls.light-cycles
 
