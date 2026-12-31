@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { readOwnProfileRows } from './own-profile-batch-read';
 
 export const ownProfile = defineQuery({
+  hydrates: ['profile'],
   name: 'ownProfile',
   changesWith: 'owner',
   async run(ctx) {

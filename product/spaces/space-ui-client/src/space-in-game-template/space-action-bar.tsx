@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import {
@@ -9,14 +10,7 @@ import {
 import { OverflowMenuButton } from '@platform/ui-client/overflow-menu-button';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  createContext,
-  createEffect,
-  createSignal,
-  For,
-  Show,
-  useContext,
-} from 'solid-js';
+import { createContext, createSignal, For, Show, useContext } from 'solid-js';
 import type { SpaceGameAction } from '../space-types';
 import { spaceDataSet } from '../space-types';
 import styles from './space-in-game-template.module.css';
@@ -226,7 +220,7 @@ export function createStageClaims() {
 export function useLiveBoardControls(active: () => boolean) {
   const boards = useContext(LiveBoards);
   if (boards)
-    createEffect(active, (enabled) =>
+    createSteadyEffect(active, (enabled) =>
       enabled ? boards.register() : undefined
     );
 }

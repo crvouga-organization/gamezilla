@@ -1,8 +1,5 @@
 import { expect, test } from 'bun:test';
-import type {
-  PreparedStatement,
-  SqlClient,
-} from '@platform/sql-client-shared/interface';
+import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { transactionPrograms } from '@platform/sql-client-shared/statements';
 import type {
   ActiveTx,
@@ -10,7 +7,10 @@ import type {
 } from '@platform/sql-client-sqlite-web-shared/owner-handlers';
 import { handleOwnerRequest } from '@platform/sql-client-sqlite-web-shared/owner-handlers';
 import { parseRowList } from '@platform/sql-client-sqlite-web-shared/row-list';
-import { RPC_ERROR_TX_ABORTED } from '@platform/sql-client-sqlite-web-shared/rpc';
+import {
+  leaderLostError,
+  RPC_ERROR_TX_ABORTED,
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 
 function mockTimers() {
   return {
@@ -35,12 +35,9 @@ function createAsyncMutex() {
   };
 }
 
-function createStubClient(): SqlClient & {
-  prepare: SqlClient['prepare'];
-  readonly log: string[];
-} {
+function createStubClient(): SqlClient & { readonly log: string[] } {
   const log: string[] = [];
-  const client: SqlClient & { prepare: SqlClient['prepare']; log: string[] } = {
+  const client: SqlClient & { readonly log: string[] } = {
     log,
     connect: async () => undefined,
     disconnect: async () => undefined,
@@ -52,19 +49,8 @@ function createStubClient(): SqlClient & {
       log.push(`run:${q.sql}`);
       return { changes: 1, lastInsertRowid: 1 };
     },
-    prepare: <T extends Record<string, unknown>>(q: { sql: string }) => {
-      log.push(`prepare:${q.sql}`);
-      const stmt: PreparedStatement<T> = {
-        query: async (params) => {
-          log.push(`stmtQuery:${JSON.stringify(params ?? [])}`);
-          return parseRowList<T>([{ v: 1 }]);
-        },
-        run: async (params) => {
-          log.push(`stmtRun:${JSON.stringify(params ?? [])}`);
-          return { changes: 1, lastInsertRowid: 2 };
-        },
-      };
-      return stmt;
+    prepare: () => {
+      throw new Error('the owner prepares nothing');
     },
     transaction: async (fn) => fn(client),
   };
@@ -119,8 +105,6 @@ function createDeps(
   const timers = mockTimers();
   const runExclusive = createAsyncMutex();
   const client = createStubClient();
-  const stmts = new Map<string, PreparedStatement<Record<string, unknown>>>();
-  let stmtN = 0;
   let txN = 0;
   const tx = createTxState();
   const resetCalls = overrides?.resetCalls ?? [];
@@ -129,9 +113,8 @@ function createDeps(
     timers,
     runExclusive,
     ensureOpen: async () => client,
+    onBegin: () => undefined,
     emitChanged: () => undefined,
-    stmts,
-    nextStmtId: () => `stmt_${++stmtN}`,
     nextTxId: () => `tx_${++txN}`,
     touchTxIdle: (tx) => {
       if (tx.idleTimerId !== null) timers.clearTimeout(tx.idleTimerId);
@@ -283,43 +266,6 @@ test('handleOwnerRequest: stale txId returns E_TX_ABORTED', async () => {
   expect(res.error.code).toBe(RPC_ERROR_TX_ABORTED);
 });
 
-test('handleOwnerRequest: prepare / stmtQuery / stmtRun / finalize', async () => {
-  const deps = createDeps();
-  const prep = await handleOwnerRequest(deps, {
-    id: 'p',
-    dbName: 'db',
-    op: 'prepare',
-    payload: { sql: 'SELECT 1', values: [] },
-  });
-  expect(prep).toMatchObject({ ok: true, result: { stmtId: 'stmt_1' } });
-  const stmtId = 'stmt_1';
-
-  const sq = await handleOwnerRequest(deps, {
-    id: 'sq',
-    dbName: 'db',
-    op: 'stmtQuery',
-    payload: { stmtId, params: [] },
-  });
-  expect(sq.ok).toBe(true);
-
-  const sr = await handleOwnerRequest(deps, {
-    id: 'sr',
-    dbName: 'db',
-    op: 'stmtRun',
-    payload: { stmtId, params: [] },
-  });
-  expect(sr).toMatchObject({ ok: true, result: { changes: 1 } });
-
-  const fin = await handleOwnerRequest(deps, {
-    id: 'f',
-    dbName: 'db',
-    op: 'finalize',
-    payload: { stmtId },
-  });
-  expect(fin).toEqual({ id: 'f', ok: true, result: null });
-  expect(deps.stmts.has(stmtId)).toBe(false);
-});
-
 test('handleOwnerRequest: thrown errors serialize to ok:false', async () => {
   const deps = createDeps({
     ensureOpen: async () => {
@@ -335,6 +281,39 @@ test('handleOwnerRequest: thrown errors serialize to ok:false', async () => {
   expect(res.ok).toBe(false);
   if (res.ok) return;
   expect(res.error.message).toBe('boom');
+});
+
+test('handleOwnerRequest: a save begins right before the database gets it', async () => {
+  const client = createStubClient();
+  const deps = createDeps({
+    ensureOpen: async () => client,
+    onBegin: () => client.log.push('begins'),
+  });
+  await handleOwnerRequest(deps, {
+    id: '1',
+    dbName: 'db',
+    op: 'run',
+    payload: { sql: 'SAVE', values: [] },
+  });
+  expect(client.log).toEqual(['begins', 'run:SAVE']);
+});
+
+test('handleOwnerRequest: a save that may not begin never reaches the database', async () => {
+  const client = createStubClient();
+  const deps = createDeps({
+    ensureOpen: async () => client,
+    onBegin: () => {
+      throw leaderLostError();
+    },
+  });
+  const response = await handleOwnerRequest(deps, {
+    id: '1',
+    dbName: 'db',
+    op: 'run',
+    payload: { sql: 'SAVE', values: [] },
+  });
+  expect(response.ok).toBe(false);
+  expect(client.log).toEqual([]);
 });
 
 test('handleOwnerRequest: resetDatabase invokes deps and clears active tx', async () => {

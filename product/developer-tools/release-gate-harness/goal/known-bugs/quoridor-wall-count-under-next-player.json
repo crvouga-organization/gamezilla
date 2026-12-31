@@ -1,0 +1,4 @@
+{
+  "summary": "On short phones a Quoridor player’s wall count was drawn underneath the next player’s name, because the name never gave way.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

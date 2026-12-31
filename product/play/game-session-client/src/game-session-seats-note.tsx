@@ -3,6 +3,10 @@ import {
   useOptionalTimers,
   useOptionalVisibilityPort,
 } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -26,7 +30,7 @@ import {
   useSpaceRoomSendWaiting,
   useSpaceRoomStatusField,
 } from '@product/spaces-client/use-space-room-selector';
-import { type Accessor, createEffect, createMemo, onCleanup } from 'solid-js';
+import { type Accessor, createMemo, onCleanup } from 'solid-js';
 
 const SOON_MS = 1_000;
 const PAUSE_MS = 5_000;
@@ -74,7 +78,12 @@ function useWatchedGame(
   });
 }
 
-function useDueNote(): Accessor<DueSeatsNote | null> {
+type Due = {
+  readonly next: DueSeatsNote | null;
+  readonly isConnected: boolean;
+};
+
+function useDueNote(): Accessor<Due> {
   const games = useSpaceRoomSelector(GameSessionsAttr.from);
   const spaceId = useSpaceRoomSessionId();
   const synced = useSpaceRoomStatusField('isSynced');
@@ -83,27 +92,26 @@ function useDueNote(): Accessor<DueSeatsNote | null> {
   const myId = useMyId();
   const told = useSeatsTold(spaceId, myId);
   const watched = useWatchedGame(games, myId);
-  return createMemo<DueSeatsNote | null>(
-    () => {
-      const id = spaceId();
-      const known = told();
-      if (!id || known === undefined) return null;
-      if (!synced() || !sync.status().online) return null;
-      return dueSeatsNote({
-        spaceId: id,
-        games: games(),
-        me: myId(),
-        told: known,
-        watched: watched(),
-        now: clock.now(),
-      });
-    },
-    { equals: (before, after) => keyOf(before) === keyOf(after) }
-  );
+  return createSteadyMemo(() => {
+    const id = spaceId();
+    const known = told();
+    if (!id || !synced() || !sync.status().online)
+      return { next: null, isConnected: false };
+    if (known === undefined) return { next: null, isConnected: true };
+    const next = dueSeatsNote({
+      spaceId: id,
+      games: games(),
+      me: myId(),
+      told: known,
+      watched: watched(),
+      now: clock.now(),
+    });
+    return { next, isConnected: true };
+  });
 }
 
-function keyOf(due: DueSeatsNote | null | undefined): string {
-  return JSON.stringify(due ?? null);
+function keyOf(due: DueSeatsNote): string {
+  return JSON.stringify(due);
 }
 
 export function GameSessionSeatsNote(): null {
@@ -121,9 +129,10 @@ export function GameSessionSeatsNote(): null {
     onLeaving = null;
     void client.mutate(noteGameSessionSeatsMutation, told.note);
   };
-  createEffect(
-    () => ({ next: due(), elsewhere: playsElsewhere() }),
-    ({ next, elsewhere }) => {
+  createSteadyEffect(
+    () => ({ ...due(), elsewhere: playsElsewhere() }),
+    ({ next, isConnected, elsewhere }) => {
+      if (!isConnected) return;
       onLeaving = null;
       if (next === null || keyOf(next) === noted) return;
       if (next.when === 'when leaving') {
@@ -131,8 +140,11 @@ export function GameSessionSeatsNote(): null {
         return;
       }
       sendWaiting();
+      if (!next.note.underWay) onLeaving = () => tell(next);
       const wait = next.when === 'soon' ? SOON_MS : PAUSE_MS;
-      const handle = timers?.setTimeout(() => tell(next), wait);
+      const handle = timers?.setTimeout(() => {
+        if (keyOf(next) !== noted) tell(next);
+      }, wait);
       return () => timers?.clearTimeout(handle);
     }
   );

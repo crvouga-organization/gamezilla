@@ -2,8 +2,8 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { ChevronRightIcon } from '../icons';
 import { useUiCue } from '../theme-context/index';
 

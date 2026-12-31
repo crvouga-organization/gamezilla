@@ -63,7 +63,7 @@ export function EmptyMatchActivity(): JSX.Element {
   return (
     <ProfileMatchActivityView
       state={EMPTY_ACTIVITY}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   );
 }

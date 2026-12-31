@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNoopLogger, type Logger } from '@platform/logger-shared/logger';
+import { PubSubTopicNotGrantedError } from '@platform/pubsub-shared/pubsub-topic-not-granted-error';
 import { createWebSocketPubSub } from '@platform/pubsub-websocket-shared/create-websocket-pubsub';
 import { loopbackHub } from './loopback-hub';
 
@@ -115,8 +116,8 @@ test('a publish the grants do not name fails alone and the connection stays up',
     const received: unknown[] = [];
     c.pubsub.subscribe('user:me', (data) => received.push(data));
     await settle();
-    await expect(c.pubsub.publish('room:other', {})).rejects.toThrow(
-      'not granted'
+    await expect(c.pubsub.publish('room:other', {})).rejects.toBeInstanceOf(
+      PubSubTopicNotGrantedError
     );
     await c.pubsub.publish('user:me', { still: 'live' });
     await settle();

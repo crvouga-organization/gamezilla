@@ -32,6 +32,7 @@ function fakeLocks() {
       lines.set(name, line);
       line.push(turn);
       signal?.addEventListener('abort', () => {
+        if (!line.includes(turn)) return;
         line.splice(line.indexOf(turn), 1);
         reject(signal.reason);
       });
@@ -157,6 +158,7 @@ export function fakeOwnerRuntime(
     handleRequest: ({ id }) => Promise.resolve({ id, ok: true, result: null }),
     onChanged: () => () => undefined,
     resetDatabase: () => Promise.resolve(),
+    settled: () => Promise.resolve(),
     hasActiveTx: () => false,
     ...parts,
   };

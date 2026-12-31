@@ -26,7 +26,8 @@ import {
 } from '@product/game-matchmaking-upkeep-shared/settle-due-game';
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
-import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
+import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
+import { keepFinishedSessionsConsumer } from './kept-sessions-consumer';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
 import { createMultiplayerAvailabilityConsumer } from './multiplayer-availability-consumer';
 import {
@@ -183,6 +184,9 @@ export function createGameSessionServer(
     register: registerMultiplayerNoticeActions,
     registerOutbox(registry) {
       registerMatchRoomConsumers(registry, rooms);
+      registry.register(
+        keepFinishedSessionsConsumer(() => Promise.resolve(rules), rooms)
+      );
       registry.register(createMultiplayerNoticesConsumer(rules));
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));

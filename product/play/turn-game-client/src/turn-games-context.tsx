@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   GameAmbienceTheme,
   GameCue,
@@ -5,13 +6,7 @@ import type {
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createEffect,
-  createMemo,
-  useContext,
-} from 'solid-js';
+import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
 
 type TurnGamesContextValue = {
   readonly rules: TurnGames;
@@ -101,7 +96,7 @@ export function useGameAmbience(
   theme: Accessor<GameAmbienceTheme | null>
 ): void {
   const port = useGameCuePort();
-  createEffect(theme, (active) => {
+  createSteadyEffect(theme, (active) => {
     if (active === null || port.ambience === undefined) return undefined;
     return port.ambience(active);
   });

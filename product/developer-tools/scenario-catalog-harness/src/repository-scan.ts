@@ -7,6 +7,7 @@ import {
   workspaceCategory,
   workspaceTier,
 } from '@platform/fs-server/workspaces';
+import * as z from 'zod';
 import { REPOSITORY } from './catalog-files';
 import type { RepositoryFacts } from './participation';
 
@@ -98,4 +99,24 @@ export function scenarioPackages(): readonly string[] {
     .filter(isScenarioPackage)
     .map(({ path }) => path)
     .sort();
+}
+
+export const RULE_PROOF = 'tests/proven-rules.test.ts';
+
+export type RuleProof = {
+  readonly source: string | null;
+  readonly command: string;
+};
+
+const MANIFEST = z.object({ scripts: z.object({ test: z.string() }) });
+
+export function ruleProofOf(home: string): RuleProof {
+  const file = join(REPOSITORY, home, RULE_PROOF);
+  const { scripts } = MANIFEST.parse(
+    JSON.parse(readFileSync(join(REPOSITORY, home, 'package.json'), 'utf8'))
+  );
+  return {
+    source: existsSync(file) ? readFileSync(file, 'utf8') : null,
+    command: scripts.test,
+  };
 }

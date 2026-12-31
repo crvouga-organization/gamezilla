@@ -4,7 +4,9 @@ import {
   type RunResult,
   type SqlClient,
 } from '@platform/sql-client-shared/interface';
-import type { Sql, Value } from '@platform/sql-shared/sql';
+import { txPreemptedError } from '@platform/sql-client-sqlite-shared/preemption';
+import { createTransactionHealth } from '@platform/sql-client-sqlite-shared/transaction-health';
+import type { Value } from '@platform/sql-shared/sql';
 
 export type NativeStatements = {
   execQuery<T extends Record<string, unknown>>(
@@ -14,90 +16,75 @@ export type NativeStatements = {
   execRun(statement: string, values: readonly Value[]): Promise<RunResult>;
 };
 
-const TX_PREEMPTED = 'E_TX_PREEMPTED';
-
-function txPreemptedError(): Error {
-  const error = new Error('Transaction preempted by a foreground write');
-  error.name = 'TxPreemptedError';
-  return Object.assign(error, { code: TX_PREEMPTED });
-}
-
-export function isRetryableTxAbort(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    error.code === TX_PREEMPTED
-  );
-}
+const ended = (): Error => new Error('This SQLite transaction has ended');
 
 export class NativeTransaction {
-  private readonly client: SqlClient;
-  private readonly interruption = Promise.withResolvers<never>();
-  private preempted: Error | null = null;
+  private refusal: Error | null = null;
   private commit: Promise<RunResult> | null = null;
-  private isOver = false;
-  private hasFailedStatement = false;
-  private depth = 0;
+  private body: Promise<unknown> = Promise.resolve();
+  private savepoints = 0;
+  private readonly health = createTransactionHealth();
+  private readonly interruption = Promise.withResolvers<never>();
+  private readonly client = this.createClient();
 
-  constructor(private readonly statements: NativeStatements) {
+  constructor(
+    private readonly statements: NativeStatements,
+    private readonly onCommit: () => void
+  ) {
     assert.defined(statements, 'a native transaction needs its connection');
     void this.interruption.promise.catch(() => undefined);
-    this.client = attachPipelinedCommit(this.createClient(), () => {
-      if (!this.isOver) void this.sendCommit().catch(() => undefined);
-    });
   }
 
   async perform<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
-    assert.ok(!this.isOver, 'a native transaction is performed once');
+    assert.ok(this.commit === null, 'a native transaction is performed once');
     await this.statements.execRun('BEGIN', []);
     try {
-      this.throwIfPreempted();
-      const result = await Promise.race([
-        fn(this.client),
-        this.interruption.promise,
-      ]);
-      this.throwIfPreempted();
+      if (this.refusal !== null) throw this.refusal;
+      const body = fn(this.client);
+      this.body = body;
+      const result = await Promise.race([body, this.interruption.promise]);
       await this.sendCommit();
-      if (this.hasFailedStatement)
-        throw new Error(
-          'SQLite transaction rolled back after a failed statement'
-        );
+      this.health.assertMayCommit();
       return result;
     } catch (error: unknown) {
       await this.undo();
       throw error;
-    } finally {
-      this.isOver = true;
     }
   }
 
+  async bodyEnds(): Promise<void> {
+    await Promise.allSettled([this.body]);
+  }
+
   preempt(): void {
-    if (this.isOver) return;
+    if (this.refusal !== null) return;
     assert.ok(
       this.commit === null,
       'a native transaction is interrupted only before its commit is sent'
     );
-    this.isOver = true;
-    this.preempted = txPreemptedError();
-    this.interruption.reject(this.preempted);
-  }
-
-  private throwIfPreempted(): void {
-    if (this.preempted !== null) throw this.preempted;
+    this.refusal = txPreemptedError();
+    this.interruption.reject(this.refusal);
   }
 
   private sendCommit(): Promise<RunResult> {
-    assert.ok(
-      this.preempted === null,
-      'an interrupted native transaction is never committed'
+    this.refusal ??= ended();
+    assert.defined(
+      this.refusal,
+      'a native transaction takes no statement after its commit'
     );
-    this.isOver = true;
-    this.commit ??= this.statements.execRun('COMMIT', []);
+    if (this.commit === null) {
+      this.commit = this.statements.execRun('COMMIT', []);
+      this.onCommit();
+    }
     return this.commit;
   }
 
   private async undo(): Promise<void> {
+    this.refusal ??= ended();
+    assert.defined(
+      this.refusal,
+      'a native transaction that is undone takes no more statements'
+    );
     const isCommitted = await this.commit?.then(
       () => true,
       () => false
@@ -106,72 +93,67 @@ export class NativeTransaction {
     await this.statements.execRun('ROLLBACK', []).catch(() => undefined);
   }
 
-  private async ask<T>(send: () => Promise<T>): Promise<T> {
-    this.throwIfPreempted();
-    if (this.isOver) throw new Error('This SQLite transaction has ended');
-    assert.ok(
-      this.commit === null,
-      'a native transaction takes no statement after its commit'
-    );
+  private async ask<T>(statement: string, send: () => Promise<T>): Promise<T> {
+    if (this.refusal !== null) throw this.refusal;
+    this.health.assertAccepts(statement);
     try {
-      return await send();
+      const answer = await send();
+      this.health.succeeded(statement);
+      return answer;
     } catch (error: unknown) {
-      this.hasFailedStatement = true;
+      this.health.failed(error);
       throw error;
     }
   }
 
-  private execQuery<T extends Record<string, unknown>>(
-    statement: string,
-    values: readonly Value[]
-  ): Promise<T[]> {
-    return this.ask(() => this.statements.execQuery<T>(statement, values));
-  }
-
-  private execRun(
-    statement: string,
-    values: readonly Value[]
-  ): Promise<RunResult> {
-    return this.ask(() => this.statements.execRun(statement, values));
-  }
-
   private createClient(): SqlClient {
-    return {
-      connect: () => Promise.resolve(),
-      disconnect: () => Promise.resolve(),
-      query: <T extends Record<string, unknown>>(q: Sql<T>) =>
-        this.execQuery<T>(q.sql, q.values),
-      run: (q) => this.execRun(q.sql, q.values),
-      prepare: <T extends Record<string, unknown>>(q: Sql<T>) => ({
-        query: (params) => this.execQuery<T>(q.sql, params ?? q.values),
-        run: (params) => this.execRun(q.sql, params ?? q.values),
-      }),
-      transaction: (fn) => this.nest(fn),
-    };
+    const read = <T extends Record<string, unknown>>(
+      statement: string,
+      values: readonly Value[]
+    ): Promise<T[]> =>
+      this.ask(statement, () =>
+        this.statements.execQuery<T>(statement, values)
+      );
+    const run = (
+      statement: string,
+      values: readonly Value[]
+    ): Promise<RunResult> =>
+      this.ask(statement, () => this.statements.execRun(statement, values));
+    return attachPipelinedCommit<SqlClient>(
+      {
+        connect: () => Promise.resolve(),
+        disconnect: () => Promise.resolve(),
+        query: ({ sql, values }) => read(sql, values),
+        run: ({ sql, values }) => run(sql, values),
+        prepare: ({ sql, values }) => ({
+          query: (params) => read(sql, params ?? values),
+          run: (params) => run(sql, params ?? values),
+        }),
+        transaction: (fn) => this.nest(fn, (statement) => run(statement, [])),
+      },
+      () => {
+        if (this.refusal === null)
+          void this.sendCommit().catch(() => undefined);
+      }
+    );
   }
 
-  private async nest<T>(fn: (tx: SqlClient) => Promise<T>): Promise<T> {
-    assert.nonNegativeInteger(
-      this.depth,
-      'transaction nesting depth must be a non-negative integer'
-    );
-    this.depth += 1;
-    const savepoint = `sp_${this.depth}`;
+  private async nest<T>(
+    fn: (tx: SqlClient) => Promise<T>,
+    run: (statement: string) => Promise<RunResult>
+  ): Promise<T> {
+    this.savepoints += 1;
+    assert.positiveInteger(this.savepoints, 'savepoints are counted from one');
+    const savepoint = `sp_${this.savepoints}`;
+    await run(`SAVEPOINT ${savepoint}`);
     try {
-      await this.execRun(`SAVEPOINT ${savepoint}`, []);
       const result = await fn(this.client);
-      await this.execRun(`RELEASE SAVEPOINT ${savepoint}`, []);
+      await run(`RELEASE SAVEPOINT ${savepoint}`);
       return result;
     } catch (error: unknown) {
-      await this.execRun(`ROLLBACK TO SAVEPOINT ${savepoint}`, []).catch(
-        () => undefined
-      );
-      await this.execRun(`RELEASE SAVEPOINT ${savepoint}`, []).catch(
-        () => undefined
-      );
+      await run(`ROLLBACK TO SAVEPOINT ${savepoint}`).catch(() => undefined);
+      await run(`RELEASE SAVEPOINT ${savepoint}`).catch(() => undefined);
       throw error;
-    } finally {
-      this.depth -= 1;
     }
   }
 }

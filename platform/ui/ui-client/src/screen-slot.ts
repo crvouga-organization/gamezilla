@@ -4,13 +4,13 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   children,
-  createEffect,
   createMemo,
   createSignal,
   flush,
@@ -37,7 +37,7 @@ type Queue = (start: () => void) => () => void;
 function useVisibleTurn(schedule: Queue): Accessor<boolean> {
   const active = useScreenActive();
   const [ready, setReady] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => !ready() && active(),
     (waiting) => (waiting ? schedule(() => setReady(true)) : undefined)
   );

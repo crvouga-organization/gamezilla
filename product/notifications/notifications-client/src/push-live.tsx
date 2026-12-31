@@ -1,4 +1,6 @@
-import { useClock } from '@platform/clock-client/solid';
+import { untilItWorks } from '@platform/async-shared/until-it-works';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PushPort } from '@platform/device-shared/push';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
@@ -17,14 +19,7 @@ import {
 import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import {
   createPushSwitch,
   type OfferedPush,
@@ -83,7 +78,7 @@ function LivePushSwitch(props: {
   const stopLooking = env?.lifecycle.subscribe((event) => {
     if (event === 'foreground') void push.look().catch(() => undefined);
   });
-  createEffect(
+  createSteadyEffect(
     () => setup() !== null,
     (offered) => {
       props.publish(offered ? push : null);
@@ -106,9 +101,17 @@ export function PushLive(props: {
   readonly publish: PublishPush;
 }): JSX.Element {
   const load = useOptionalClientEnv()?.push;
+  const timers = useTimers();
   const canReceive = useCan(PERMISSION.notificationsReceive);
   const [port, setPort] = createSignal<PushPort | null>(null);
-  void load?.().then(setPort, () => undefined);
+  if (load !== undefined)
+    onCleanup(
+      untilItWorks({
+        timers,
+        work: load,
+        done: (found) => void setPort(found),
+      })
+    );
   return (
     <Show when={port()} keyed>
       {(found) => (

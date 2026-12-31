@@ -43,12 +43,9 @@
   .chipNameLine {
   transform: translateY(calc(var(--ui-space-xl) / 2));
 }
-.playerRail .chipNameLine {
-  transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
-}
-@media (prefers-reduced-motion: reduce) {
+@media not (prefers-reduced-motion: reduce) {
   .playerRail .chipNameLine {
-    transition: none;
+    transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
   }
 }
 .chipName,
@@ -80,6 +77,14 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+  }
+}
+.ratedName {
+  display: flex;
+  gap: var(--ui-space-1);
+  & > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 .chipNameLine {
@@ -117,12 +122,6 @@
 }
 .chipFacts[tabindex="0"] {
   z-index: 2;
-}
-.chipLines {
-  min-width: 0;
-}
-.chipFacts:empty {
-  display: none;
 }
 .playerRail .chipFacts:empty {
   display: flex;
@@ -194,7 +193,6 @@
   & [data-component="GameClockValue"] {
     font-size: var(--ui-font-size-xl);
     font-weight: var(--ui-font-weight-bold);
-    line-height: 1;
   }
 }
 @container game-column (width < 550px) {
@@ -259,8 +257,7 @@
         .chipNameLine
         > :is(span, div):not(.chipName, [data-component="GameSeatSwatch"]) {
         grid-area: 2 / 5 / 3 / 6;
-        align-self: center;
-        justify-self: end;
+        place-self: center end;
         margin-inline-start: var(--ui-space-1);
       }
       & > .chipTrailing {
@@ -295,9 +292,9 @@
 @container game-column (width >= 880px) and (height >= 440px) {
   .playerRail {
     flex-flow: column;
-  }
-  .playerRail > * {
-    flex: none;
+    & > * {
+      flex: none;
+    }
   }
 }
 @container game-column (width >= 480px) and (height < 440px) {
@@ -426,20 +423,17 @@
       .chipNameLine
       > :is(span, div):not(.chipName, [data-component="GameSeatSwatch"]) {
       grid-area: 1 / 4 / 2 / 5;
-      align-self: center;
-      justify-self: end;
+      place-self: center end;
       margin-inline-start: var(--ui-space-1);
     }
     & .chipFacts {
       grid-area: 1 / 5 / 2 / 6;
-      align-self: center;
-      justify-self: end;
+      place-self: center end;
       margin-inline-start: var(--ui-space-1);
     }
     & > .chipTrailing {
       grid-area: 1 / 6 / 2 / 7;
-      margin-inline-start: var(--ui-space-2);
-      margin-inline-end: 0;
+      margin-inline: var(--ui-space-2) 0;
     }
     & .chipFacts:empty {
       display: none;
@@ -461,8 +455,6 @@
     & .chipFrame {
       min-block-size: var(--ui-control-size-md);
       display: flex;
-      flex-direction: row;
-      align-items: center;
       padding: var(--ui-space-1) var(--ui-space-2);
       border-radius: var(--ui-radius-sm);
       background: transparent;
@@ -472,23 +464,11 @@
       background: var(--ui-color-tint-subtle);
       border-color: var(--ui-color-primary-strong);
     }
-    & .chipAvatar {
-      display: flex;
-    }
     & .chipLines {
       display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    & .chipNameLine {
-      display: flex;
-      align-items: center;
     }
     & .chipName {
-      position: static;
       width: auto;
-      height: auto;
-      clip-path: none;
       font-size: var(--ui-font-size-sm);
     }
     & .chipFacts:empty {

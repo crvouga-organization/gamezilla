@@ -46,15 +46,19 @@ function encodeRow(row: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
+type Statement = {
+  readonly text: string;
+  readonly paramsJson: string;
+  readonly mode: 'query' | 'run';
+};
+
 function executeOnDb(
   db: Database,
-  statement: string,
-  paramsJson: string,
-  mode: 'query' | 'run'
+  { text, paramsJson, mode }: Statement
 ): NativeSqliteExecuteResult {
   const params = decodeParams(paramsJson);
   if (mode === 'query') {
-    const rawRows = db.query(statement).all(...params);
+    const rawRows = db.query(text).all(...params);
     const rows = rawRows.map((row) =>
       typeof row === 'object' && row !== null
         ? encodeRow(Object.fromEntries(Object.entries(row)))
@@ -62,12 +66,51 @@ function executeOnDb(
     );
     return { rows };
   }
-  if (params.length === 0 && statement.includes(';')) {
-    db.exec(statement);
+  if (params.length === 0 && text.includes(';')) {
+    db.exec(text);
     return { changes: 0, lastInsertRowid: 0 };
   }
-  const res = db.query(statement).run(...params);
+  const res = db.query(text).run(...params);
   return { changes: res.changes, lastInsertRowid: Number(res.lastInsertRowid) };
+}
+
+const endsTheTransaction = ({ text }: Statement): boolean =>
+  text === 'COMMIT' || text === 'ROLLBACK';
+
+const goesBack = ({ text }: Statement): boolean =>
+  text.startsWith('ROLLBACK TO ');
+
+function executeInFailedTransaction(
+  db: Database,
+  statement: Statement,
+  failed: Set<Database>
+): NativeSqliteExecuteResult {
+  const ends = endsTheTransaction(statement);
+  if (!ends && !goesBack(statement))
+    throw new Error('An earlier statement of this transaction failed');
+  failed.delete(db);
+  return execute(
+    db,
+    ends ? { ...statement, text: 'ROLLBACK' } : statement,
+    failed
+  );
+}
+
+function execute(
+  db: Database,
+  statement: Statement,
+  failed: Set<Database>
+): NativeSqliteExecuteResult {
+  const wasInTransaction = db.inTransaction;
+  try {
+    return executeOnDb(db, statement);
+  } catch (error: unknown) {
+    const isOpen = endsTheTransaction(statement)
+      ? db.inTransaction
+      : wasInTransaction;
+    if (isOpen) failed.add(db);
+    throw error;
+  }
 }
 
 export function createFakeNativePlugin(): NativeSqlitePlugin {
@@ -99,20 +142,13 @@ export function createFakeNativePlugin(): NativeSqlitePlugin {
       openDb(dbName);
       return { ok: true };
     },
-    async execute({ dbName, sql: statement, paramsJson, mode }) {
+    async execute({ dbName, sql: text, paramsJson, mode }) {
       const db = dbs.get(dbName);
       if (db === undefined || closed.has(dbName))
         throw new Error(`Database not open: ${dbName}`);
-      const isUndone = statement === 'COMMIT' && failed.has(db);
-      if (['BEGIN', 'COMMIT', 'ROLLBACK'].includes(statement))
-        failed.delete(db);
-      if (isUndone) return executeOnDb(db, 'ROLLBACK', paramsJson, mode);
-      try {
-        return executeOnDb(db, statement, paramsJson, mode);
-      } catch (error: unknown) {
-        if (db.inTransaction) failed.add(db);
-        throw error;
-      }
+      return failed.has(db)
+        ? executeInFailedTransaction(db, { text, paramsJson, mode }, failed)
+        : execute(db, { text, paramsJson, mode }, failed);
     },
   };
 }

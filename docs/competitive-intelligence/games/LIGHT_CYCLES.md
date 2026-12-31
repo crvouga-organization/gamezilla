@@ -13,13 +13,13 @@ _Nothing recorded._
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | unknown | [present 4/5](../OURS.md#oursguest-play) |  | 0 |
-| Short path to the first move | unknown | [partial 2/5](../OURS.md#ourstime-to-first-move) |  | 0 |
+| Short path to the first move | unknown | [partial 3/5](../OURS.md#ourstime-to-first-move) |  | 0 |
 | First-run guidance | unknown | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
 | Sign-in methods | unknown | [partial 2/5](../OURS.md#ourssign-in-methods) |  | 0 |
 | Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unknown | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
 | Primary navigation | unknown | [present 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
-| Search | unknown | [partial 2/5](../OURS.md#oursglobal-search) |  | 0 |
+| Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionslight-cycles) |  | 0 |
@@ -31,9 +31,9 @@ _Nothing recorded._
 | Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
 | Invite by link | unknown | [present 3/5](../OURS.md#oursinvite-by-link) |  | 0 |
 | Guests can accept an invitation | unknown | [present 3/5](../OURS.md#oursinvite-without-account) |  | 0 |
-| Private game | unknown | [present 2/5](../OURS.md#oursprivate-game) |  | 0 |
+| Private game | unknown | [present 3/5](../OURS.md#oursprivate-game) |  | 0 |
 | Open games to join | unknown | [partial 2/5](../OURS.md#ourspublic-open-games) |  | 0 |
-| Rematch | unknown | [present 2/5](../OURS.md#oursrematch) |  | 0 |
+| Rematch | unknown | [present 4/5](../OURS.md#oursrematch) |  | 0 |
 | Ending early | unknown | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 0 |
 | Absent opponent handling | unknown | [present 3/5](../OURS.md#oursdisconnect-handlinglight-cycles) |  | 0 |
 | Quick pairing | unknown | [present 3/5](../OURS.md#oursquick-pairing) |  | 0 |
@@ -46,7 +46,7 @@ _Nothing recorded._
 | Friend activity | unknown | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
-| Presence | unknown | [present 3/5](../OURS.md#oursroom-presence) |  | 0 |
+| Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Watch live | unknown | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
 | Replay a finished game | unknown | [partial 3/5](../OURS.md#oursreplay-viewerlight-cycles) |  | 0 |
@@ -62,7 +62,7 @@ _Nothing recorded._
 | Lessons | unknown | [present 3/5](../OURS.md#oursstructured-lessonslight-cycles) |  | 0 |
 | Guide during play | unknown | [partial 3/5](../OURS.md#oursin-game-assistantlight-cycles) |  | 0 |
 | Daily puzzle | unknown | [absent](../OURS.md#oursdaily-puzzlelight-cycles) |  | 0 |
-| Streaks | unknown | [partial 2/5](../OURS.md#oursstreaks) |  | 0 |
+| Streaks | unknown | [present 3/5](../OURS.md#oursstreaks) |  | 0 |
 | Achievements and levels | unknown | [absent 1/5](../OURS.md#oursachievements) |  | 0 |
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unknown | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |

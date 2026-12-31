@@ -185,6 +185,8 @@ export function replayOperation<A>(
   mutation: Mutation<A>,
   rawArgs: (c: ServerCase) => unknown
 ): ServerOperation {
+  if (mutation.execution === 'server')
+    throw new Error('Replay requires a replicated mutation');
   return async (c) => {
     const args = await parsedArgs(mutation, rawArgs(c));
     await replay(c, {

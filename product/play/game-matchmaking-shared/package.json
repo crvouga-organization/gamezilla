@@ -35,6 +35,7 @@
     "@product/notifications-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
     "@product/spaces-device-shared": "workspace:*",
     "@product/spaces-shared": "workspace:*",
     "zod": "catalog:"

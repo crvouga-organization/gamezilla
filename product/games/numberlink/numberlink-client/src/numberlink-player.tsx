@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
@@ -21,14 +22,7 @@ import type {
   NumberlinkState,
 } from '@product/numberlink-shared/numberlink-types';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  Match,
-  onCleanup,
-  Show,
-  Switch,
-} from 'solid-js';
+import { createMemo, Match, onCleanup, Show, Switch } from 'solid-js';
 import { createNumberlinkDrawing } from './create-numberlink-drawing';
 import {
   finishAtEndPreference,
@@ -68,7 +62,7 @@ function shareDrawing(
   drawing: ReturnType<typeof createNumberlinkDrawing>
 ) {
   let clear: (() => void) | undefined;
-  createEffect(
+  createSteadyEffect(
     () => ({ show: props.pathPreview?.show, action: drawing.gesture() }),
     ({ show, action }, previous) => {
       clear = action && show ? () => show(null) : undefined;

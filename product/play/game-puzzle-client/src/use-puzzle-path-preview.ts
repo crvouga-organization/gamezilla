@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { PuzzlePackPlayerProps } from '@product/puzzle-draft-client/puzzle-packs-client';
 import { useSpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
@@ -14,7 +15,7 @@ import {
   PreviewPuzzlePath,
   SpaceDeviceControlAttr,
 } from '@product/spaces-shared/space-device-control';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 
 const UPDATE_INTERVAL_MS = 50;
 const KEEP_ALIVE_MS = 1000;
@@ -68,7 +69,7 @@ function createSharingPort(
   const open =
     (turn: symbol): ShowPath =>
     (read) => {
-      if (port().turn === turn) send(read);
+      if (untrack(port).turn === turn) send(read);
     };
   const port = createMemo<SharingPort>((previous) => {
     const next = target();
@@ -190,9 +191,9 @@ export function createPuzzlePathPreview(
       ? createPreviewSender(current.room, current.scope, timers)
       : undefined;
   });
-  const port = createSharingPort(target, (read) => sender()?.show(read));
+  const port = createSharingPort(target, (read) => untrack(sender)?.show(read));
   let active: ReturnType<typeof createPreviewSender> | undefined;
-  createEffect(sender, (next) => {
+  createSteadyEffect(sender, (next) => {
     active?.dispose(active.room === next?.room);
     active = next;
   });
@@ -201,7 +202,7 @@ export function createPuzzlePathPreview(
     target: ReturnType<typeof target>;
     action: string;
   } | null>(null);
-  createEffect(target, (current) => {
+  createSteadyEffect(target, (current) => {
     setRemote(null);
     if (!current.room || !current.following) return undefined;
     return receivePaths(current.room, current.scope, timers, (action) => {

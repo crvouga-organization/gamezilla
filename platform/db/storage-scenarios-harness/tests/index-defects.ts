@@ -1,9 +1,15 @@
+import type { IndexParts } from '@platform/db-indexes-harness/index-safety-system';
+import {
+  INDEX_SAFETY_TARGET,
+  indexSafety,
+} from '@platform/db-indexes-harness/index-safety-system';
 import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
+import { isOwnedName } from '@platform/db-indexes-shared/naming';
 import { reconcileIndexes } from '@platform/db-indexes-shared/reconcile';
 import type { DbPort } from '@platform/db-indexes-shared/types';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { INDEX_TARGET, indexTarget } from '../src/index-target';
-import type { IndexParts } from '../src/index-world';
 
 const FOREVER_MS = 1000 * 24 * 60 * 60 * 1000;
 
@@ -150,4 +156,58 @@ export const INDEX_DEFECTS: readonly KnownDefect[] = [
     'a-second-run-changes-nothing',
     wantsSomethingElseEveryTime
   ),
+];
+
+const takesUniqueIndexesForItsOwn = throughPort((port) => ({
+  introspectIndexes: async () =>
+    (await port.introspectIndexes()).map((index) => ({
+      ...index,
+      isUnique: false,
+      isPrimary: false,
+      isOwned: isOwnedName(index.name),
+    })),
+}));
+
+const notesItsEstimates = throughPort((port) => ({
+  evaluateCandidates: async (statements, candidates) => {
+    for (const { name } of candidates)
+      await port.writeOwnedMeta({
+        name,
+        deprecatedAt: null,
+        usageAtDeprecation: null,
+        payload: '{"estimated":true}',
+      });
+    return port.evaluateCandidates(statements, candidates);
+  },
+}));
+
+const overlooksInvalidIndexes = throughPort((port) => ({
+  introspectIndexes: async () =>
+    (await port.introspectIndexes()).map((index) => ({
+      ...index,
+      isValid: true,
+    })),
+}));
+
+const unsafe = (
+  name: string,
+  breaks: string,
+  parts: IndexParts
+): KnownDefect => ({
+  name,
+  breaks: `index-safety.${breaks}`,
+  faulty: systemTarget(indexSafety(`storage/index-safety@${name}`, parts)),
+  correct: INDEX_SAFETY_TARGET,
+});
+
+export const INDEX_SAFETY_DEFECTS: readonly KnownDefect[] = [
+  unsafe(
+    'takes-unique-indexes-for-its-own',
+    'ownership',
+    takesUniqueIndexesForItsOwn
+  ),
+  unsafe('notes-its-estimates', 'read-only-planning', notesItsEstimates),
+  unsafe('builds-without-a-limit', 'bounded-completions', buildsWithoutALimit),
+  unsafe('overlooks-use', 'tuning', overlooksUse),
+  unsafe('overlooks-invalid-indexes', 'recovery', overlooksInvalidIndexes),
 ];

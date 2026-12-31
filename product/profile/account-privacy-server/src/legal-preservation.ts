@@ -6,6 +6,7 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
+import { inStableOrder } from './snapshot-order';
 
 type Preservation = {
   readonly accountId: string;
@@ -41,9 +42,11 @@ export class LegalPreservation {
         tx,
         env: accountMutationEnv(input.accountId, this.ports),
       };
-      const data = await contribution.snapshot(
-        context,
-        roomsWithKept(this.ports.rooms, this.ports.objectStore)
+      const data = inStableOrder(
+        await contribution.snapshot(
+          context,
+          roomsWithKept(this.ports.rooms, this.ports.objectStore)
+        )
       );
       await tx.run(
         sql`INSERT INTO profile_legal_preservations (id, created_at, updated_at, owner_id, purpose, end_condition, category, preserved_data) VALUES (${this.ports.createId()}, ${now}, ${now}, ${input.accountId}, ${input.purpose}, ${input.endCondition}, ${input.category}, ${JSON.stringify(data)})`

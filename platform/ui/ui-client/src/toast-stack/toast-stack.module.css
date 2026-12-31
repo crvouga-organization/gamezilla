@@ -58,6 +58,8 @@
   .host[data-placement="top"] {
     top: calc(env(safe-area-inset-top, 0px) + 60px);
     transform: none;
+  }
+  .host[data-placement="top"]:not(:has(> [data-holds-place])) {
     @media (max-height: 440px) {
       top: auto;
       bottom: calc(var(--toast-safe-bottom) + var(--ui-space-2));
@@ -91,10 +93,12 @@
     --toast-lift: calc(var(--toast-safe-bottom) + var(--ui-space-4));
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .reserve {
     display: none;
   }
+}
+@media (min-width: 768px) {
   .host {
     --toast-lift: var(--ui-space-6);
     right: var(--ui-space-6);

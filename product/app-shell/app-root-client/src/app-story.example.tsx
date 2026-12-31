@@ -74,7 +74,11 @@ export function AppStory(props: AppStoryProps): JSX.Element {
     createId: createSeededCreateId(random),
     seed: 1n,
     serverUrl: SERVER_URL,
-    server: createHarnessServerFetch(SERVER_URL, props.answers).fetch,
+    server: createHarnessServerFetch(
+      SERVER_URL,
+      () => clock.now(),
+      props.answers
+    ).fetch,
     authClient: () => () =>
       exampleAuthClient(props.visitor ?? 'account', clock.now()),
   });

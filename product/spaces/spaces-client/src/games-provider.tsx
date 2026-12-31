@@ -9,6 +9,7 @@ import {
   createDeferredGameRegistry,
   EnsureGamesLoadedContext,
   isDeferredGameRegistry,
+  useGamesOnRequest,
 } from './game-registry-source';
 import { GamesBootstrapFromPlugins } from './games-bootstrap-from-plugins';
 
@@ -37,11 +38,9 @@ export function AppGamesProvider(props: {
     source.current()
   );
   onCleanup(source.subscribe(() => setLoaded(source.current())));
-  const ensureLoaded = (): void => {
-    void source.load().catch(() => undefined);
-  };
+  const games = useGamesOnRequest(source);
   return (
-    <EnsureGamesLoadedContext value={ensureLoaded}>
+    <EnsureGamesLoadedContext value={games.request}>
       <GamesBootstrapFromPlugins
         games={loaded()?.games ?? []}
         clients={loaded()?.clients ?? []}

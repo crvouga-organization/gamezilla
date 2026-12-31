@@ -13,8 +13,10 @@ import {
   requireRequestStore,
 } from '@product/app-root-shared/request-scope';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
-import { sessionAccountId } from '@product/auth-shared/auth-context';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import {
+  ANON_ID_HEADER,
+  sessionAccountId,
+} from '@product/auth-shared/auth-context';
 import { readAccessConfig } from '@product/permissions-shared/read-access';
 import { type Context, Hono } from 'hono';
 import { PUBSUB_HEALTH_TOPIC } from './pubsub-health-topic';

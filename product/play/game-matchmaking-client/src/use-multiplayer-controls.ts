@@ -1,4 +1,4 @@
-import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useClock } from '@platform/clock-client/solid';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import {
   useSyncEngine,
@@ -30,10 +30,7 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
-import {
-  renewOpponentSearchMutation,
-  SEARCH_LEASE_MS,
-} from '@product/game-matchmaking-shared/search-projection';
+import { renewOpponentSearchMutation } from '@product/game-matchmaking-shared/search-projection';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';
 import {
@@ -50,7 +47,7 @@ import { useSpaceMutationControl } from '@product/spaces-client/use-space-mutati
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { createMultiplayerRefusals } from './multiplayer-refusals';
 import {
   type OptimisticCommandPort,
@@ -61,6 +58,7 @@ import {
   sendWithGamePatch,
 } from './optimistic-commands';
 import type { OptimisticMatchmaking } from './optimistic-matchmaking';
+import { useKeptSearch } from './use-kept-search';
 import { useMatchedGameToday } from './use-matched-game-today';
 import type { MultiplayerData } from './use-multiplayer-data';
 import {
@@ -77,84 +75,30 @@ type GameCommandArgs = {
 
 type Refusals = ReturnType<typeof createMultiplayerRefusals>;
 
-const SEARCH_LEASE_INTERVAL_MS = SEARCH_LEASE_MS / 3;
-const SEARCH_LEASE_MAX_BACKOFF_MS = 120_000;
-const MAX_SEARCH_LEASE_FAILURES = 6;
-const MAX_SEARCH_LEASE_TURNS = 1_000_000;
-
-function startSearchLeaseLoop(
-  timers: ReturnType<typeof useTimers>,
-  renew: () => Promise<void>
-): () => void {
-  let active = true;
-  let timer: unknown | null = null;
-  const waitTurn = (delayMs: number) =>
-    new Promise<boolean>((resolve) => {
-      if (!active) return resolve(false);
-      timer = timers.setTimeout(() => {
-        timer = null;
-        resolve(active);
-      }, delayMs);
-    });
-  const run = async () => {
-    let failures = 0;
-    let delayMs = SEARCH_LEASE_INTERVAL_MS;
-    for (let turn = 0; turn < MAX_SEARCH_LEASE_TURNS; turn += 1) {
-      if (!(await waitTurn(delayMs))) return;
-      try {
-        await renew();
-        failures = 0;
-        delayMs = SEARCH_LEASE_INTERVAL_MS;
-      } catch {
-        failures += 1;
-        if (failures >= MAX_SEARCH_LEASE_FAILURES) return;
-        delayMs = Math.min(
-          SEARCH_LEASE_MAX_BACKOFF_MS,
-          SEARCH_LEASE_INTERVAL_MS * 2 ** (failures - 1)
-        );
-      }
-    }
-  };
-  void run();
-  return () => {
-    active = false;
-    if (timer !== null) timers.clearTimeout(timer);
-  };
-}
-
 function useSearchLease(data: MultiplayerData) {
-  const timers = useTimers();
+  const clock = useClock();
   const client = useMutationClient();
   const session = useSpaceSessionStatus();
   const sync = useSyncEngine();
   const capture = useSpaceMutationControl();
-  const current = () => {
-    const row = data.rawSearch();
-    const spaceId = data.spaceId();
-    return row?.standing === 'waiting' &&
-      data.seeksForSpace() &&
-      sync.status().online &&
-      !session?.readOnly &&
-      !session?.checking &&
-      spaceId
-      ? `${spaceId}\0${row.search_id}`
-      : null;
-  };
-  createEffect(current, (key) => {
-    if (!key) return;
-    const separator = key.indexOf('\0');
-    const spaceId = key.slice(0, separator);
-    const searchId = key.slice(separator + 1);
-    let active = true;
-    const stop = startSearchLeaseLoop(timers, async () => {
-      const args = await capture({ spaceId, searchId }, true);
-      if (active && current() === key)
-        await client.mutate(renewOpponentSearchMutation, args);
-    });
-    return () => {
-      active = false;
-      stop();
-    };
+  useKeptSearch({
+    search: () => {
+      const row = data.rawSearch();
+      const spaceId = data.spaceId();
+      return row?.standing === 'waiting' &&
+        data.seeksForSpace() &&
+        sync.status().online &&
+        !session?.readOnly &&
+        !session?.checking &&
+        spaceId
+        ? { spaceId, searchId: row.search_id }
+        : null;
+    },
+    leftMs: () =>
+      (data.rawSearch()?.lease_until_ms ?? 0) -
+      (clock.now() + sync.getStatus().serverAheadMs),
+    prepare: (search) => capture(search, true),
+    renew: (search) => client.mutate(renewOpponentSearchMutation, search),
   });
 }
 

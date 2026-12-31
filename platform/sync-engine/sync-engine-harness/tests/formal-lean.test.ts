@@ -1,11 +1,9 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  ALLOWED_LEAN_AXIOMS,
-  checkLean,
-} from '@platform/sync-engine-harness/formal-tools';
+import { ALLOWED_LEAN_AXIOMS } from '@platform/formal-tools-server/lean';
 import * as z from 'zod';
+import { checkLean } from '../scripts/formal-tools';
 
 const LEAN_DIR = join(import.meta.dirname, '../formal/lean');
 const FORBIDDEN =

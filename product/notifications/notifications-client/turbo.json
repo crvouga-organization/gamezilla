@@ -6,6 +6,7 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/async-shared#src",
         "@platform/clock-client#src",
         "@platform/clock-shared#src",
         "@platform/device-shared#src",

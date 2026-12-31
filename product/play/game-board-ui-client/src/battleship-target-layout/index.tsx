@@ -1,3 +1,5 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import {
   createFitObserver,
   scheduleFitSettle,
@@ -8,10 +10,8 @@ import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
   type Accessor,
-  createEffect,
   createSignal,
   createUniqueId,
   For,
@@ -256,7 +256,7 @@ export function createWholeBoardFit(
 ): Accessor<number | undefined> {
   const [fit, setFit] = createSignal<number>();
   const [pairFit, setPairFit] = createSignal<PairFit | null>(null);
-  createEffect(pairFit, (next) => {
+  createSteadyEffect(pairFit, (next) => {
     if (next === null) return;
     if (next.value !== '') {
       if (next.pair.style.getPropertyValue('--whole-board-fit') !== next.value)
@@ -265,7 +265,7 @@ export function createWholeBoardFit(
       next.pair.style.removeProperty('--whole-board-fit');
     }
   });
-  createEffect(
+  createSteadyEffect(
     () => board(),
     (whole) => {
       const view = whole?.ownerDocument.defaultView;
@@ -359,6 +359,26 @@ function boardContentHeight(
   return height;
 }
 
+function reviewFirstRowHeight(
+  whole: HTMLElement,
+  content: HTMLElement,
+  layout: PanelLayout
+): number | undefined {
+  if (layout.arrangement !== 'stacked' || whole.dataset['finished'] !== 'true')
+    return undefined;
+  const actions = layout.panels[0]?.parentElement?.querySelector<HTMLElement>(
+    ':scope > :not([data-panel])'
+  );
+  for (const button of actions?.querySelectorAll('button') ?? []) {
+    const row = button.getBoundingClientRect();
+    if (row.height > 0)
+      return (
+        row.bottom - content.getBoundingClientRect().top + content.scrollTop
+      );
+  }
+  return undefined;
+}
+
 function fitInput(
   whole: HTMLElement,
   room: StageRoom,
@@ -370,7 +390,9 @@ function fitInput(
       layout.arrangement === 'stacked'
         ? stackedBoardWidth(layout.panels, width)
         : width,
-    contentHeight: boardContentHeight(whole, room.content, layout.arrangement),
+    contentHeight:
+      reviewFirstRowHeight(whole, room.content, layout) ??
+      boardContentHeight(whole, room.content, layout.arrangement),
     roomHeight: Math.min(
       room.region.clientHeight,
       room.region.getBoundingClientRect().height

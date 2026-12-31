@@ -252,6 +252,22 @@ function scoreViolations(
   return problems;
 }
 
+function timeViolations(a: ArenaSample, b: ArenaSample): ArenaViolation[] {
+  const { round, phase, phaseTick } = a.state;
+  if (b.state.round !== round || b.state.phase !== phase) return [];
+  if (phase === 'completed') return [];
+  const passed = b.tick - a.tick;
+  const played = b.state.phaseTick - phaseTick;
+  return passed === played
+    ? []
+    : [
+        violation(
+          'the arena and its clock disagree',
+          `the arena played ${played} ticks of the ${phase} phase while ${passed} passed`
+        ),
+      ];
+}
+
 export function transitionViolations(
   a: ArenaSample,
   b: ArenaSample
@@ -267,7 +283,7 @@ export function transitionViolations(
     problems.push(
       violation('a completed game changed', 'a completed game changed')
     );
-  problems.push(...scoreViolations(a.state, b.state));
+  problems.push(...timeViolations(a, b), ...scoreViolations(a.state, b.state));
   if (b.state.round === a.state.round) {
     problems.push(...trailViolations(a.state, b.state));
     const steps = movementSteps(a, b);

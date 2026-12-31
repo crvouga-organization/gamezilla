@@ -72,11 +72,6 @@ function warmSlot<I extends Task, O extends Result>(
   return warming;
 }
 
-export function warmSyncWire(): void {
-  ensure(planSlot);
-  ensure(decodeSlot);
-}
-
 export async function warmSyncWireReady(): Promise<void> {
   await Promise.all([
     warmSlot(planSlot, { kind: 'queries', rows: [] }),

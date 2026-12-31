@@ -18,6 +18,7 @@
     "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-shared": "workspace:*",
+    "@platform/cache-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*"
   },

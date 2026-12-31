@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import {
   assertPointerActionable,
   assertTapActionable,
+  canTap,
   nextTabbableElement,
 } from './dom-actionability';
 import { ancestorChain } from './dom-bounds';
@@ -15,6 +16,7 @@ import type { LayoutProvider } from './dom-layout';
 import { ensureElementLayout, synthesizeLayout } from './dom-layout';
 import {
   ACTOR_ATTR,
+  actorTestIds,
   asElement,
   elementTestIdPath,
   queryActorTestId,
@@ -139,12 +141,19 @@ function writeFieldText(
   dispatchSettled(field, new Event('input', { bubbles: true }));
 }
 
+function withinLimit(
+  { maxLength }: HTMLInputElement | HTMLTextAreaElement,
+  text: string
+): string {
+  return maxLength < 0 ? text : text.slice(0, maxLength);
+}
+
 function inputField(element: Element, text: string): void {
   const field = findTextField(element);
   focusInto(field);
   writeFieldText(
     field,
-    field.type === 'range' ? text : `${field.value}${text}`
+    field.type === 'range' ? text : withinLimit(field, `${field.value}${text}`)
   );
 }
 
@@ -333,17 +342,32 @@ export function createSolidDomRenderedApp(
   const htmlCache = createHtmlSnapshotCache(scope.document, (options) =>
     snapshotActorHtml(scope.document, scope.container(), options)
   );
-  const queryTestId = (testId: string): Element | null => {
+  const settleLayout = (): void => {
     settle();
     syncLayout();
     settle();
-    return queryActorTestId(scope.document, scope.container(), testId);
   };
   return {
-    query: queryTestId,
+    query: (testId) => {
+      settleLayout();
+      return queryActorTestId(scope.document, scope.container(), testId);
+    },
     queryWithin: (parent, testId) =>
       queryWithinTestId(asElement(parent), testId),
     isVisible: (element) => isDomVisible(asElement(element)),
+    withinReach: (testIds) => {
+      settleLayout();
+      const roots = actorRoots(scope.document, scope.container());
+      const find = actorTestIds(scope.document, scope.container());
+      return new Set(
+        testIds.filter((testId) => {
+          const element = find(testId);
+          return (
+            element !== null && isDomVisible(element) && canTap(element, roots)
+          );
+        })
+      );
+    },
     getText: (element) => readDomText(asElement(element)),
     getAttribute: (element, name) => asElement(element).getAttribute(name),
     ...createGestureMethods(scope, user, provider, syncLayout),

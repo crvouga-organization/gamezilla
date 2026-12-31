@@ -1,10 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createPuzzlePathPreview } from '@product/game-puzzle-client/use-puzzle-path-preview';
 import { PreviewPuzzlePath } from '@product/spaces-shared/space-device-control';
 import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 type Preview = ReturnType<typeof PreviewPuzzlePath>['payload'];
@@ -256,4 +257,25 @@ test('another room, attempt or driver gets a port of its own', () => {
     ports.push(preview.show);
   }
   expect(new Set(ports).size).toBe(4);
+});
+
+// regression: path-preview-read-untracked-in-an-effect
+test('a board that shares its path from an effect leaves Solid nothing to report', () => {
+  const finish = observeSolidDiagnostics();
+  const { a, preview, clock } = setup();
+  const [path, setPath] = createSignal('first');
+  function Board() {
+    createEffect(
+      () => ({ show: preview.show, next: path() }),
+      ({ show, next }) => show(() => next)
+    );
+    return null;
+  }
+  render(() => <Board />);
+  flush();
+  setPath('second');
+  flush();
+  clock.advance(50);
+  expect(a.sent.map((v) => v.action)).toEqual(['second']);
+  finish();
 });

@@ -1,12 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SpaceCardData } from '@product/collab-ui-client/space-directory';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  mapArray,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, mapArray } from 'solid-js';
 import type { SpacesLobbyStatus } from './spaces-lobby-view';
 import { useHostedSpaceCount } from './use-hosted-space-count';
 import { useJoinableLiveSpaceIds } from './use-joinable-live-space-ids';
@@ -98,7 +93,7 @@ export function useSpacesLobby(): SpacesLobbyRead {
   );
   const online = useOnlineSpaceIds(unjoinedIds, () => !cardsReady());
   const readyNow = (): boolean => cardsReady() && !online.isLoading();
-  createEffect(
+  createSteadyEffect(
     () => ({ ready: readyNow(), member: memberId() }),
     ({ ready, member }) => {
       if (ready && member.length > 0) setSettledMember(member);

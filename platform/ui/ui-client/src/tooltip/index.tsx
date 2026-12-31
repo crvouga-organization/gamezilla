@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -8,7 +9,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import {
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -143,7 +143,7 @@ function TooltipBubble(props: {
   dataSet: ComponentDataSet | undefined;
 }): JSX.Element {
   let bubble: HTMLDivElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => (props.controller.visible() ? props.controller : null),
     (controller) => {
       if (!controller || !bubble) return undefined;
@@ -216,7 +216,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
     setVisible(true);
   };
   const callout = createMemo(() => props.callout);
-  createEffect(callout, (update) => {
+  createSteadyEffect(callout, (update) => {
     if (!update) {
       if (untrack(message)) hide();
       return undefined;

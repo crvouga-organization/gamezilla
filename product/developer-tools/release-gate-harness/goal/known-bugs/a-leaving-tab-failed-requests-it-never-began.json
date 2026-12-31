@@ -1,0 +1,4 @@
+{
+  "summary": "Where a shared worker passes requests to the tab with the database, a tab that left failed every request that waited for it. Those it had not begun now go to the next tab in their order.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/broker-next-owner.test.ts"
+}

@@ -43,3 +43,12 @@ Feature: Make use of a slow search for an opponent
       When Alice searches at the clock she is offered
       And they are paired
       Then Alice and Bob receive the same new game on opposite sides
+
+  Rule: A search lasts as long as Alice keeps waiting for it
+
+    Scenario: Bob arrives after two minutes
+      Given Alice is the only person seeking an opponent for the game at 5+0
+      When 120 seconds pass
+      And Bob seeks an opponent for the game at 5+0
+      And they are paired
+      Then Alice and Bob receive the same new game on opposite sides

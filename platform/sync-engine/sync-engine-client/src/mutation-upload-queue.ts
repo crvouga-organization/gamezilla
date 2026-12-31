@@ -138,7 +138,7 @@ export class MutationUploadQueue {
   }
 
   start(): void {
-    assert.defined(this.options.db, 'mutation upload queue requires db');
+    assert.defined(this.options.db, 'requires db');
     if (this.running) return;
     this.running = true;
     this.availabilityAbort = new AbortController();

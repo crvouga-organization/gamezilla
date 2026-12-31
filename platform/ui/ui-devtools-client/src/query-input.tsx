@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { asLocalized } from '@platform/i18n-shared/localized-string';
 import { CodeEditor } from '@platform/ui-client/code-editor';
 import { SuggestionList } from '@platform/ui-client/suggestion-list';
@@ -11,7 +12,6 @@ import { isMacPlatform } from '@platform/ui-shared/match';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -143,15 +143,20 @@ function SqlCellEditor(props: SqlCellEditorProps): JSX.Element {
   );
 }
 
-function useInsertion(props: CellRequest, selection: Accessor<CodeSelection>) {
+function useInsertion(
+  props: CellRequest,
+  selection: Accessor<CodeSelection>,
+  select: (selection: CodeSelection) => void
+) {
   const { onRegisterInsert, onChangeSql } = props;
-  createEffect(props.focused, (focused) => {
+  createSteadyEffect(props.focused, (focused) => {
     if (!focused) return undefined;
     onRegisterInsert({
       insertAtCaret(text) {
         const { start, end } = selection();
         const sql = props.cell().sql;
         onChangeSql(sql.slice(0, start) + text + sql.slice(end));
+        select({ start: start + text.length, end: start + text.length });
       },
       setSql: onChangeSql,
     });
@@ -169,7 +174,7 @@ export function QueryInput(props: CellRequest): JSX.Element {
   const [dismissed, setDismissed] = createSignal(false);
   const [editing, setEditing] = createSignal(false);
   const sql = () => props.cell().sql;
-  useInsertion(props, selection);
+  useInsertion(props, selection, setSelection);
   const suggestions = createMemo(() =>
     editing() && !dismissed()
       ? completeAt(sql(), selection().start, props.catalog())

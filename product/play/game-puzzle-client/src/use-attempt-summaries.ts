@@ -4,14 +4,9 @@ import {
   useFrameWork,
   useScreenActive,
 } from '@platform/clock-client/display-refresh';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { AttemptPosition } from '@product/game-puzzle-shared/attempt-types';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import {
   attemptSummary,
   SUMMARY_BYTES,
@@ -142,17 +137,21 @@ export function useAttemptSummaries(
     return { rows, pending, actor, active: true };
   });
   const [ready, setReady] = createSignal<Positions>();
-  createEffect(request, (job) => {
-    setReady(undefined);
-    if (!job?.active) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    const finish = () => {
-      if (!signal.aborted) setReady(() => job.rows);
-    };
-    void summarize(job, cache, work, signal).then(finish, finish);
-    return () => controller.abort();
-  });
+  createSteadyEffect(
+    request,
+    (job) => {
+      setReady(undefined);
+      if (!job?.active) return;
+      const controller = new AbortController();
+      const { signal } = controller;
+      const finish = () => {
+        if (!signal.aborted) setReady(() => job.rows);
+      };
+      void summarize(job, cache, work, signal).then(finish, finish);
+      return () => controller.abort();
+    },
+    { equals: Object.is }
+  );
   const loading = createMemo(() => {
     const job = request();
     return job !== undefined && ready() !== job.rows;

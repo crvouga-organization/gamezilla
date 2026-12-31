@@ -14,9 +14,20 @@ const db = emptySql();
 const run = async () => ({ rows: [] });
 
 const queryRegistry: QueryRegistry = {
-  myNotes: defineQuery({ name: 'myNotes', changesWith: 'owner', run }),
-  myTrips: defineQuery({ name: 'myTrips', heldByNewOwner: true, run }),
+  myNotes: defineQuery({
+    hydrates: ['rows'],
+    name: 'myNotes',
+    changesWith: 'owner',
+    run,
+  }),
+  myTrips: defineQuery({
+    hydrates: ['rows'],
+    name: 'myTrips',
+    heldByNewOwner: true,
+    run,
+  }),
   trip: defineQuery({
+    hydrates: ['rows'],
     name: 'trip',
     heldByNewOwner: async (_ctx, params: { readonly mine?: boolean }) => {
       if (params.mine === undefined) throw new Error('the device cannot say');
@@ -24,8 +35,8 @@ const queryRegistry: QueryRegistry = {
     },
     run,
   }),
-  news: defineQuery({ name: 'news', run }),
-  rules: defineQuery({ name: 'rules', run }),
+  news: defineQuery({ hydrates: ['rows'], name: 'news', run }),
+  rules: defineQuery({ hydrates: ['rows'], name: 'rules', run }),
 };
 
 function releaseWith(names: readonly string[]) {

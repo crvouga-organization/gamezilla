@@ -73,7 +73,7 @@ const db: SqlClient = attachRequestReadScope<SqlClient>({
   transaction: async (fn) => fn(db),
 });
 
-const mounted = mountProductApp({
+const mounted = await mountProductApp({
   billing: null,
   rooms: noRooms,
   serverEnv: {

@@ -18,6 +18,15 @@ export function whenever(
   return (data) => (isMessage(data) && isMeant(data) ? change(data) : [data]);
 }
 
+export function onlyTheFirst(isMeant: (message: Message) => boolean): OnTheWay {
+  let hasPassed = false;
+  return whenever(isMeant, (message) => {
+    if (hasPassed) return [];
+    hasPassed = true;
+    return [message];
+  });
+}
+
 export const asks =
   (op: string) =>
   (message: Message): boolean =>

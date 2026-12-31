@@ -3,11 +3,11 @@ import sql, {
   type Sql,
   type SqlFragment,
 } from '@platform/sql-shared/sql';
+import { normalizeSearchQuery } from '@product/user-search-shared/search-query-text';
 import {
   canCollapseQuery,
   collapseSearchSeparators,
   maxEditDistanceForLength,
-  normalizeSearchQuery,
   tokenizeSearchQuery,
 } from '@product/user-search-shared/user-search-match';
 import type { SearchHitRow } from './profile-order';

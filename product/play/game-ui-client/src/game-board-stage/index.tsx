@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
@@ -8,7 +9,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -74,7 +74,7 @@ function DeskRefusal(props: {
   readonly refusal: BoardRefusalProps;
 }): JSX.Element {
   const owner = {};
-  createEffect(
+  createSteadyEffect(
     () => ({
       owner,
       reason: props.refusal.reason,
@@ -295,7 +295,7 @@ function FeedbackLine(props: {
   children: JSX.Element;
 }): JSX.Element {
   const [line, setLine] = createSignal<HTMLDivElement>();
-  createEffect(
+  createSteadyEffect(
     () => [line(), props.refusal, props.pressed()] as const,
     ([element, , pressed]) => {
       if (element !== undefined) placeOverSurface(element, pressed);
@@ -425,5 +425,57 @@ export function playfieldPlan(
   return {
     fit: kind === 'square-grid' ? ('square' as const) : undefined,
     workspace: kind !== undefined && kind !== 'square-grid',
+  };
+}
+
+export type SessionPosition = {
+  readonly roundId?: string | undefined;
+  readonly position: string;
+  readonly status: string;
+  readonly turn: string;
+  readonly outcome: string;
+  readonly ply: number;
+  readonly canMove: boolean;
+};
+export type MatchPosition = {
+  id: string;
+  canMove: boolean;
+  current: boolean;
+  daily: boolean;
+  revision: number;
+  position: string;
+  shown: string;
+  outcome: string;
+  reason: string;
+};
+
+export function sessionData(state: SessionPosition | undefined) {
+  const testid = 'game-session-public';
+  if (!state) return { testid };
+  return {
+    testid,
+    state: JSON.stringify(state),
+    fen: state.position,
+    status: state.status,
+    turn: state.turn,
+    outcome: state.outcome,
+    ply: String(state.ply),
+    canmove: String(state.canMove),
+  };
+}
+
+export function matchData(game: MatchPosition | undefined) {
+  if (!game) return undefined;
+  return {
+    testid: 'multiplayer-game',
+    'game-id': game.id,
+    'can-move': String(game.canMove),
+    'board-takes-moves': String(game.canMove && game.current),
+    daily: String(game.daily),
+    revision: String(game.revision),
+    fen: game.position,
+    'shown-position': game.shown,
+    outcome: game.outcome,
+    reason: game.reason,
   };
 }

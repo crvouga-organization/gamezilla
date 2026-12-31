@@ -10,6 +10,7 @@ import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
 import { SpacesScreen } from '@product/spaces-client/spaces-screen';
 import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
+import '@product/spaces-client/local-solo-space-actions';
 import '@product/spaces-shared/start-space-mutation';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
@@ -176,14 +177,18 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
     painted.paint();
     clock.advance(0);
     flush();
-    for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    await flushAsync();
   };
 
   return { mutations, paintThenRun, unmount: view.unmount };
 }
 
+const MOST_TURNS_BEFORE_IT_SETTLES = 100;
+
 async function flushAsync(): Promise<void> {
-  for (let i = 0; i < 8; i += 1) await Promise.resolve();
+  for (let i = 0; i < MOST_TURNS_BEFORE_IT_SETTLES; i += 1) {
+    await Promise.resolve();
+  }
   flush();
 }
 

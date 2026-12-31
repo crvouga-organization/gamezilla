@@ -74,7 +74,7 @@ export type ClearLocalDataReason =
   | 'revoked'
   | 'replaced';
 
-export type RefreshedLists = 'all' | 'changed';
+type RefreshedLists = 'all' | 'changed';
 
 export type SyncEngine = {
   readonly db: SqlClient;
@@ -96,6 +96,7 @@ export type SyncEngine = {
     queryName: string,
     parameters: Readonly<Record<string, unknown>>,
     options?: {
+      readonly asksAgain?: boolean;
       readonly onQueryNotice?: (notice: QueryRetryNotice | null) => void;
     }
   ) => QuerySubscription;

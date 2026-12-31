@@ -1,3 +1,4 @@
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useShownChoice } from '@platform/clock-client/solid';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Bar } from '@platform/ui-client/app-bar';
@@ -40,9 +41,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
-import { GameCommandBar } from '@product/game-ui-client/game-action-bar';
-import { ReplayHost } from '@product/game-ui-client/game-screen';
-import { OwnReview } from '@product/game-ui-client/game-watching';
+import { OwnReview, ReplayHost } from '@product/game-ui-client/game-watching';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
 import {
@@ -56,6 +55,12 @@ import {
 import type { SpacePersonCapability } from '../space-person-actions';
 import { type SpaceUpdate, spaceDataSet } from '../space-types';
 import styles from './space-shell.module.css';
+
+const GameCommandBar = deferredComponent(
+  () => import('@product/game-ui-client/game-action-bar'),
+  'GameCommandBar',
+  { fallback: () => null }
+);
 
 function useOnlyWatching(session: SpaceSessionStatus | null) {
   const view = useBoardView();

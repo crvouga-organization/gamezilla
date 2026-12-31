@@ -1,0 +1,4 @@
+{
+  "summary": "On short phones the command bar broke its words into letters and cut them off (“Sta/rt”, “Nex/t”), because each command got an equal, too narrow share and put its icon beside its label.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}
