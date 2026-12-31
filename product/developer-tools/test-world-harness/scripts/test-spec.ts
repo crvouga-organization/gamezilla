@@ -12,7 +12,7 @@ import {
 import { join, relative, resolve } from 'node:path';
 import { wallClock } from '@platform/clock-shared/wall';
 import { specKey } from '@platform/conformance-shared/spec-paths';
-import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/extract';
 import { specParallelism } from '@platform/os-server/test-concurrency';
 import { slashPath } from '@platform/os-shared/slash-path';
 import {

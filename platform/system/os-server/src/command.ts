@@ -1,9 +1,11 @@
-// @io-wall-ok process environment
+// @io-wall-ok process
 import { spawnSync } from 'node:child_process';
+import {
+  type ChildProcessContext,
+  childProcessOptions,
+} from './process-lifecycle';
 
-export interface RunOptions {
-  readonly cwd?: string;
-  readonly env?: NodeJS.ProcessEnv;
+export interface RunOptions extends ChildProcessContext {
   readonly timeoutMs?: number;
 }
 
@@ -24,11 +26,10 @@ export function run(
 ): void {
   const r = spawnSync(cmd, [...args], {
     stdio: 'inherit',
-    env: opts.env ?? process.env,
+    ...childProcessOptions(opts),
     ...(opts.timeoutMs === undefined
       ? {}
       : { timeout: opts.timeoutMs, killSignal: 'SIGKILL' }),
-    ...(opts.cwd === undefined ? {} : { cwd: opts.cwd }),
   });
   if (r.status !== 0 || r.error) {
     throw new Error(
@@ -49,11 +50,10 @@ export function capture(
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
       maxBuffer: CAPTURE_MAX_BYTES,
-      env: opts.env ?? process.env,
+      ...childProcessOptions(opts),
       ...(opts.timeoutMs === undefined
         ? {}
         : { timeout: opts.timeoutMs, killSignal: 'SIGKILL' }),
-      ...(opts.cwd === undefined ? {} : { cwd: opts.cwd }),
     });
     return {
       stdout: (r.stdout ?? '').toString(),
