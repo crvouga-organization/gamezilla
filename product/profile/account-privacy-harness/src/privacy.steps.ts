@@ -20,12 +20,11 @@ import {
   cancelDeletion,
   confirmDeletion,
   openPrivacy,
-  privacyTimePasses,
-  proofAges,
   proveAccount,
   reviewDeletion,
 } from './privacy-actions';
 import { anyPrivacyNotice, privacyStatus, privacyText } from './privacy-reads';
+import { privacyTimePasses, proofAges } from './retention-jobs';
 
 const RAW_DATE = /\d{4}-\d{2}-\d{2}|\d{10,}/;
 const READABLE_DATE = /[A-Z][a-z]+ \d{1,2}, \d{4}/;

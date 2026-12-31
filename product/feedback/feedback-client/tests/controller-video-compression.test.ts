@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import {
   MAX_ATTACHMENT_BYTES,
-  MAX_SCREENSHOT_BYTES,
   MAX_VIDEO_SOURCE_BYTES,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/attachments';
+import { MAX_SCREENSHOT_BYTES } from '@product/feedback-shared/screenshots';
 import { chosenVideo, createDevice, PNG, settle } from './support';
 
 test('an oversized video is compressed to fit and reaches the team', async () => {

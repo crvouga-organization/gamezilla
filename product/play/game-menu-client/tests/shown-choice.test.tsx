@@ -1,11 +1,8 @@
 import { expect, test } from 'bun:test';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import {
-  ClockProvider,
-  type FramePort,
-  useShownChoice,
-} from '@platform/clock-client/solid';
+import { useShownChoice } from '@platform/clock-client/shown-choice';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';

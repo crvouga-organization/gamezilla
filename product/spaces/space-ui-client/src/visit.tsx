@@ -1,4 +1,4 @@
-import { useShownChoice } from '@platform/clock-client/solid';
+import { useShownChoice } from '@platform/clock-client/shown-choice';
 import {
   createSteadyEffect,
   createSteadyRenderEffect,

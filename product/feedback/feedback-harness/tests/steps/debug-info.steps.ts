@@ -1,14 +1,14 @@
 import { expect } from 'bun:test';
 import {
-  chooseToReport,
-  comeBackToDraft,
   openSettings,
-  readTeamBugReport,
-  readToldAboutDebugInfo,
   runIntoTrouble,
   typeInApp,
   waitMinutes,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/app-controls';
+import { comeBackToDraft } from '@product/feedback-harness/draft-edits';
+import { readTeamBugReport } from '@product/feedback-harness/issue-observations';
+import { chooseToReport } from '@product/feedback-harness/opening-gestures';
+import { readToldAboutDebugInfo } from '@product/feedback-harness/report-observations';
 import { Given, Then } from './world';
 
 Given('Alice has opened Settings', (w) => w.apply(openSettings));

@@ -8,13 +8,13 @@ import type {
   ScreenshotPort,
   VideoCompressionPort,
 } from '@product/feedback-shared/evidence';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
   BugReportAnnotation,
   BugReportSubject,
   DebugEvent,
   DiagnosticProvider,
   FeedbackCategory,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
 import { draftAttachmentViews } from './draft-files';
@@ -25,7 +25,7 @@ import type { BugReportStorage, Draft, KeptBugReport } from './storage';
 
 const MAX_KEPT_EVENTS = 300;
 
-export type BugReportPhase = 'draft' | 'sending' | 'done';
+type BugReportPhase = 'draft' | 'sending' | 'done';
 
 export type BugReportState = {
   readonly open: boolean;

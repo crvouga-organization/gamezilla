@@ -47,6 +47,7 @@ const PRICED_RESOURCES = new Set([
   'cloudflare_hyperdrive_config',
   'cloudflare_r2_bucket',
   'cloudflare_r2_bucket_lifecycle',
+  'cloudflare_ruleset',
   'cloudflare_workers_custom_domain',
   'planetscale_postgres_branch',
   'planetscale_postgres_branch_role',
@@ -60,6 +61,7 @@ const PRICED_BINDINGS = new Set([
   'durable_objects',
   'hyperdrive',
   'observability',
+  'ratelimits',
   'services',
 ]);
 const UNBILLED_SETTINGS = new Set([
@@ -156,6 +158,43 @@ test('infrastructure declares only resource types with a known price', async () 
         !FREE_PROVIDERS.some((provider) => type.startsWith(provider))
     );
   expect(unknown).toEqual([]);
+});
+
+test('edge rate limiting stays on the free Cloudflare plan', async () => {
+  const rulesets = parseConfig(
+    await text(`${TOFU}modules/edge/main.tf`)
+  ).blocks.filter(
+    (block) =>
+      block.type === 'resource' && block.labels[0] === 'cloudflare_ruleset'
+  );
+  expect(rulesets).toHaveLength(1);
+  const ruleset = present(rulesets[0], 'cloudflare_ruleset');
+  const ctx = {
+    names: { var: { zone_id: 'zone-id' } },
+    files: sourceFiles(new Map()),
+  };
+  expect(
+    evaluate(present(ruleset.body.attributes.get('kind'), 'kind'), ctx)
+  ).toBe('zone');
+  expect(
+    evaluate(present(ruleset.body.attributes.get('phase'), 'phase'), ctx)
+  ).toBe('http_ratelimit');
+  const rules = evaluate(
+    present(ruleset.body.attributes.get('rules'), 'rules'),
+    ctx
+  );
+  if (!Array.isArray(rules)) throw new Error('ruleset rules are not a list');
+  expect(rules).toHaveLength(1);
+  const rule = rules[0];
+  if (!isJsonRecord(rule)) throw new Error('ruleset rule is not an object');
+  expect(rule['action']).toBe('block');
+  expect(rule['enabled']).toBe(true);
+  expect(rule['ratelimit']).toEqual({
+    characteristics: ['cf.colo.id', 'ip.src'],
+    period: 10,
+    requests_per_period: 300,
+    mitigation_timeout: 10,
+  });
 });
 
 test('the database stays on the plan the cost check prices', async () => {

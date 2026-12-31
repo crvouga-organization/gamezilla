@@ -30,7 +30,7 @@ What does an account unlock, and what works without one?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Sign-in methods | incomplete | [partial 2/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
-| Guest progress carries over | unrated | [present 4/5](OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 22 |
+| Guest progress carries over | incomplete | [partial 3/5](OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 22 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 
 ## Navigation
@@ -39,7 +39,7 @@ Can a player find what they want and get back again?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
+| Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
 | Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Return to unfinished play | level | [present 4/5](OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 24 |
 
@@ -71,7 +71,7 @@ How do people get into the same game and through it?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Invite by link | behind | [present 3/5](OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 29 |
+| Invite by link | incomplete | [partial 2/5](OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 29 |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | [skribbl.invite-without-account](rivals/SKRIBBL.md#skribblinvite-without-account) 5/5 | 20 |
 | Private game | behind | [present 3/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | [colonist.public-open-games](rivals/COLONIST.md#colonistpublic-open-games) 4/5 | 19 |
@@ -86,10 +86,10 @@ How are strangers paired, and what happens while waiting?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Quick pairing | behind | [present 3/5](OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 26 |
+| Quick pairing | incomplete | [partial 2/5](OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 26 |
 | Pairing by skill | level | [present 4/5](OURS.md#oursskill-based-pairing) | [chess-com.skill-based-pairing.chess](rivals/CHESS_COM.md#chess-comskill-based-pairingchess) 4/5 | 17 |
-| Waiting for an opponent | behind | [present 4/5](OURS.md#ourswaiting-experience) | [skribbl.waiting-experience](rivals/SKRIBBL.md#skribblwaiting-experience) 5/5 | 14 |
-| Fallback when nobody is there | incomplete | [partial 3/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
+| Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | [skribbl.waiting-experience](rivals/SKRIBBL.md#skribblwaiting-experience) 5/5 | 14 |
+| Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
 
 ## Friends and social
 
@@ -131,7 +131,7 @@ How is skill measured, shown and compared?
 | --- | --- | --- | --- | --- |
 | Skill rating | level | [present 4/5](OURS.md#oursskill-rating) | [board-game-arena.skill-rating](rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 24 |
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
-| Casual or rated choice | incomplete | [partial 2/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
+| Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 
 ## Tournaments
 
@@ -139,7 +139,7 @@ What organised competition exists beyond a single game?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Scheduled tournaments | missing | [absent 1/5](OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 21 |
+| Scheduled tournaments | missing | [absent 1/5](OURS.md#oursscheduled-tournaments) | [lichess.scheduled-tournaments.chess](rivals/LICHESS.md#lichessscheduled-tournamentschess) 4/5 | 21 |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 15 |
 
 ## History and statistics
@@ -148,7 +148,7 @@ What does a player keep after a game ends?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Game history | level | [present 4/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
+| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Personal statistics | level | [present 4/5](OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 26 |
 
 ## Learning and analysis
@@ -214,7 +214,7 @@ How is solo problem solving selected, paced and rewarded?
 | Hints and solutions (numberlink) | unrated | [partial 3/5](OURS.md#ourspuzzle-hintsnumberlink) | [dot-knot.puzzle-hints.numberlink](rivals/DOT_KNOT.md#dot-knotpuzzle-hintsnumberlink) | 5 |
 | Hints and solutions (quoridor) | unknown | [partial 3/5](OURS.md#ourspuzzle-hintsquoridor) |  | 0 |
 | Hints and solutions (sokoban) | unrated | [partial 3/5](OURS.md#ourspuzzle-hintssokoban) | [unblock-me.puzzle-hints.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-hintssokoban) | 1 |
-| Completion feedback (chess) | behind | [present 3/5](OURS.md#ourspuzzle-completion-feedbackchess) | [papergames.puzzle-completion-feedback.chess](rivals/PAPERGAMES.md#papergamespuzzle-completion-feedbackchess) 4/5 | 7 |
+| Completion feedback (chess) | level | [present 4/5](OURS.md#ourspuzzle-completion-feedbackchess) | [papergames.puzzle-completion-feedback.chess](rivals/PAPERGAMES.md#papergamespuzzle-completion-feedbackchess) 4/5 | 7 |
 | Completion feedback (numberlink) | level | [present 4/5](OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
 | Completion feedback (quoridor) | unknown | [partial 3/5](OURS.md#ourspuzzle-completion-feedbackquoridor) |  | 0 |
 | Completion feedback (sokoban) | unknown | [present 4/5](OURS.md#ourspuzzle-completion-feedbacksokoban) |  | 0 |
@@ -269,9 +269,9 @@ What happens on slow, broken or interrupted connections?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Play offline | unrated | [present 5/5](OURS.md#oursoffline-play) | [chess-com.offline-play](rivals/CHESS_COM.md#chess-comoffline-play) | 32 |
+| Play offline | unrated | [present 4/5](OURS.md#oursoffline-play) | [chess-com.offline-play](rivals/CHESS_COM.md#chess-comoffline-play) | 32 |
 | Recovery after interruption | behind | [present 4/5](OURS.md#oursreconnect-recovery) | [poki.reconnect-recovery.chess](rivals/POKI.md#pokireconnect-recoverychess) 5/5 | 20 |
-| Perceived load speed | unrated | [present](OURS.md#oursperceived-load-speed) | [cardgames-io.perceived-load-speed](rivals/CARDGAMES_IO.md#cardgames-ioperceived-load-speed) 5/5 | 14 |
+| Perceived load speed | behind | [present 3/5](OURS.md#oursperceived-load-speed) | [cardgames-io.perceived-load-speed](rivals/CARDGAMES_IO.md#cardgames-ioperceived-load-speed) 5/5 | 14 |
 | Clear errors | behind | [present 4/5](OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 24 |
 
 ## Screen sizes and performance
@@ -331,7 +331,7 @@ How does moving, placing or steering actually feel?
 | Slip prevention (sokoban) | unknown | [present 4/5](OURS.md#oursmove-confirmationsokoban) |  | 0 |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |
 | Motion and feedback (battleship) | unrated | [present](OURS.md#oursmotion-and-feedbackbattleship) | [cardgames-io.motion-and-feedback](rivals/CARDGAMES_IO.md#cardgames-iomotion-and-feedback) 4/5 | 8 |
-| Motion and feedback (chess) | unrated | [present](OURS.md#oursmotion-and-feedbackchess) | [chess-com.motion-and-feedback](rivals/CHESS_COM.md#chess-commotion-and-feedback) 5/5 | 14 |
+| Motion and feedback (chess) | behind | [present 4/5](OURS.md#oursmotion-and-feedbackchess) | [chess-com.motion-and-feedback](rivals/CHESS_COM.md#chess-commotion-and-feedback) 5/5 | 14 |
 | Motion and feedback (connect-four) | unrated | [present](OURS.md#oursmotion-and-feedbackconnect-four) | [papergames.motion-and-feedback](rivals/PAPERGAMES.md#papergamesmotion-and-feedback) 4/5 | 6 |
 | Motion and feedback (hearts) | unrated | [present](OURS.md#oursmotion-and-feedbackhearts) | [cardgames-io.motion-and-feedback](rivals/CARDGAMES_IO.md#cardgames-iomotion-and-feedback) 4/5 | 5 |
 | Motion and feedback (light-cycles) | unknown | [present](OURS.md#oursmotion-and-feedbacklight-cycles) |  | 0 |
@@ -340,7 +340,7 @@ How does moving, placing or steering actually feel?
 | Motion and feedback (quoridor) | unrated | [present](OURS.md#oursmotion-and-feedbackquoridor) | [board-game-arena.motion-and-feedback](rivals/BOARD_GAME_ARENA.md#board-game-arenamotion-and-feedback) | 1 |
 | Motion and feedback (sokoban) | unknown | [present](OURS.md#oursmotion-and-feedbacksokoban) |  | 0 |
 | Motion and feedback (word-tiles) | unrated | [present](OURS.md#oursmotion-and-feedbackword-tiles) | [scrabble-go.motion-and-feedback](rivals/SCRABBLE_GO.md#scrabble-gomotion-and-feedback) 4/5 | 5 |
-| Marking the board (chess) | unrated | [present 3/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
+| Marking the board (chess) | incomplete | [partial 3/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 | Marking the board (quoridor) | unknown | [absent](OURS.md#oursboard-annotationquoridor) |  | 0 |
 | Moving ahead of the turn (battleship) | unmatched | [present 4/5](OURS.md#ourspremove-or-queuebattleship) |  | 2 |
 | Moving ahead of the turn (chess) | unrated | [present 4/5](OURS.md#ourspremove-or-queuechess) | [chess-com.premove-or-queue.chess](rivals/CHESS_COM.md#chess-compremove-or-queuechess) | 7 |
@@ -376,7 +376,7 @@ Which rules, variants and options does each game carry?
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
 | More than two players (quoridor) | behind | [present 3/5](OURS.md#oursplayer-countsquoridor) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 1 |
 | More than two players (word-tiles) | unrated | [present 4/5](OURS.md#oursplayer-countsword-tiles) | [classic-words.player-counts.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsplayer-countsword-tiles) | 5 |
-| Opening explorer (chess) | unrated | [present 3/5](OURS.md#ourschess-opening-explorerchess) | [chess-com.chess-opening-explorer.chess](rivals/CHESS_COM.md#chess-comchess-opening-explorerchess) | 10 |
+| Opening explorer (chess) | level | [present 3/5](OURS.md#ourschess-opening-explorerchess) | [lichess.chess-opening-explorer.chess](rivals/LICHESS.md#lichesschess-opening-explorerchess) 3/5 | 10 |
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 8 |
 | Shot rules (battleship) | behind | [present 4/5](OURS.md#oursbattleship-turn-rulesbattleship) | [cardgames-io.battleship-turn-rules.battleship](rivals/CARDGAMES_IO.md#cardgames-iobattleship-turn-rulesbattleship) 5/5 | 9 |
 | Forgiving path drawing (numberlink) | unrated | [present 4/5](OURS.md#ourspath-drawing-tolerancenumberlink) | [connect-balls.path-drawing-tolerance.numberlink](rivals/CONNECT_BALLS.md#connect-ballspath-drawing-tolerancenumberlink) | 3 |

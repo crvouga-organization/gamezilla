@@ -1,7 +1,6 @@
 import { expect } from 'bun:test';
 import {
   confirmDeletion,
-  privacyTimePasses,
   proveAccount,
 } from '@product/account-privacy-harness/privacy-actions';
 import { privacyStatus } from '@product/account-privacy-harness/privacy-reads';
@@ -10,6 +9,7 @@ import {
   preserveProfileForLegalObligation,
   retainedForPurpose,
 } from '@product/account-privacy-harness/retention';
+import { privacyTimePasses } from '@product/account-privacy-harness/retention-jobs';
 import { ageUsername } from '@product/profile-harness/age-username';
 import {
   openProfileEdit,

@@ -16,16 +16,16 @@ import { requireGrantDecision } from '@product/permissions-shared/mutation-permi
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { decideInQuery } from '@product/permissions-shared/query-permission';
 import { CatalogueSourceError } from '@product/puzzle-import-shared/catalogue-csv-scan';
-import {
-  type CatalogueSourceOffer,
-  catalogueSourceFilePrefix,
-  savedCatalogueSourceKey,
-  savedCatalogueSourceSchema,
-} from '@product/puzzle-import-shared/catalogue-load';
+import type { CatalogueSourceOffer } from '@product/puzzle-import-shared/catalogue-load';
 import {
   catalogueSource,
   uploadCatalogueSource,
 } from '@product/puzzle-import-shared/catalogue-source-contracts';
+import {
+  catalogueSourceFilePrefix,
+  savedCatalogueSourceKey,
+  savedCatalogueSourceSchema,
+} from '@product/puzzle-import-shared/source-storage';
 import {
   FIRST_SLICE,
   runSlice,

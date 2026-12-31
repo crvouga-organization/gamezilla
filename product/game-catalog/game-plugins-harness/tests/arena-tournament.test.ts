@@ -3,7 +3,7 @@ import { gameHistoryReviewPosition } from '@product/game-session-harness/game-hi
 import { readGameSessionTime } from '@product/game-session-harness/game-session-clocks';
 import { playRemainingGameSessionMoves } from '@product/game-session-harness/game-session-lineup';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { bringToFront } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {

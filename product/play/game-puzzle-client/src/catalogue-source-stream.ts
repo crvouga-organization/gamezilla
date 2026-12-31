@@ -1,10 +1,9 @@
-import { assert } from '@platform/assert-shared/singleton';
 import { boundedAttemptsAsync } from '@platform/async-shared/bounded-iteration';
 import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   CatalogueSourceError,
+  createCsvHeaderReader,
   MAX_RECORD_BYTES,
-  readCsvHeader,
   verifiedCatalogueHeader,
 } from '@product/puzzle-import-shared/catalogue-csv-scan';
 import { isZstdFile } from '@product/puzzle-import-shared/catalogue-zstd-stream';
@@ -15,37 +14,17 @@ const MAX_HEADER_READS = MAX_RECORD_BYTES + 2;
 
 type HeaderSource = Pick<PuzzleCatalogueSource, 'name' | 'acceptsHeader'>;
 
-function joined(parts: readonly Uint8Array[]): Uint8Array {
-  const totalBytes = parts.reduce((n, part) => n + part.byteLength, 0);
-  assert.nonNegativeInteger(
-    totalBytes,
-    'joined catalogue byte length must be a non-negative integer'
-  );
-  const out = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.byteLength;
-  }
-  return out;
-}
-
 async function checkedPrefix(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   source: HeaderSource
 ): Promise<Uint8Array> {
-  const held: Uint8Array[] = [];
+  const readHeader = createCsvHeaderReader();
   const readUntilHeader = async (): Promise<Uint8Array | undefined> => {
     const next = await reader.read();
-    if (!next.done) held.push(next.value);
-    const bytes = joined(held);
-    const header = readCsvHeader(
-      bytes.subarray(0, MAX_RECORD_BYTES + 1),
-      next.done
-    );
-    if (header.state !== 'ready') return undefined;
+    const header = readHeader(next.done ? undefined : next.value);
+    if (header === undefined) return undefined;
     verifiedCatalogueHeader(source, header.record);
-    return bytes;
+    return header.bytes;
   };
   const prefix = await boundedAttemptsAsync(MAX_HEADER_READS, readUntilHeader);
   if (prefix === undefined)

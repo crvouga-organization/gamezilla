@@ -1,9 +1,9 @@
 import {
   type GameRules,
   gameSides,
-  rulesChooseTurn,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import { rulesChooseTurn } from '@platform/turn-game-shared/matched-turns';
 import type { GameSessionChoice } from './game-session-choice';
 import {
   type GameSession,

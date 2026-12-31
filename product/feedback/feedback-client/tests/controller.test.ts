@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
-  MAX_SCREENSHOTS,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/attachments';
+import { MAX_SCREENSHOTS } from '@product/feedback-shared/screenshots';
 import { RETRY_MS, SCREENSHOT_DEADLINE_MS } from '../src/controller';
 import { chosen, chosenVideo, createDevice, PNG, settle } from './support';
 

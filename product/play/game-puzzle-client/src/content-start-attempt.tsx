@@ -12,12 +12,12 @@ import { chooseAttemptOpening } from '@product/game-puzzle-shared/attempt-librar
 import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 import { DenialSurface } from '@product/permissions-client/denial-surface';
 import { useDecision } from '@product/permissions-client/use-can';
-import { useRefusalWords } from '@product/permissions-client/use-refusal-words';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { usePuzzleStartWords } from './use-content-play';
 import { usePuzzlePackChoiceReady } from './use-puzzle-pack-choice-ready';
 
 function useStartLabels(resuming: () => boolean): OperationLabels {
@@ -47,11 +47,10 @@ function useStartAttempt(
   saved: () => string | undefined,
   onStarted: (attemptId: string) => void
 ) {
-  const { t } = useLingui();
   const game = useContentGame();
   const mutations = useMutationClient();
   const createId = useCreateId();
-  const refusalWords = useRefusalWords();
+  const words = usePuzzleStartWords();
   return useOperation({
     operation: async () => {
       const attemptId = createId();
@@ -64,11 +63,7 @@ function useStartAttempt(
           positionId: createId(),
         }
       );
-      if (!result.ok)
-        throw explained(
-          refusalWords(result.failures[0]) ??
-            t`The attempt could not be saved. Try starting again.`
-        );
+      if (!result.ok) throw explained(words(result.failures[0]));
       onStarted(attemptId);
     },
     labels: useStartLabels(() => saved() !== undefined),
