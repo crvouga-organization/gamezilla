@@ -2515,7 +2515,7 @@
       "feature": "game-history",
       "game": null,
       "status": "partial",
-      "statement": "Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in.",
+      "statement": "Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. Chess History also opens device copies of public Lichess games for replay and analysis.",
       "quality": {
         "rating": 3,
         "reason": "A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games."
@@ -2523,11 +2523,11 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/game-history.tsx"
+          "path": "product/games/chess/chess-history-client/src/lichess-history.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/use-game-records.ts"
+          "path": "product/play/game-session-client/src/game-history.tsx"
         },
         {
           "kind": "source",
@@ -2571,6 +2571,7 @@
         }
       ],
       "limitations": [
+        "Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device.",
         "Games in a space that finished before they were kept follow the account once that space is opened again.",
         "Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took."
       ]

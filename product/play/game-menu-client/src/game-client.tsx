@@ -78,6 +78,10 @@ type GameClientParts = {
   readonly loadBoardAssets?: () => Promise<unknown>;
   readonly lesson?: GameLesson;
   readonly settings?: GameSettings;
+  readonly importedHistory?: {
+    readonly label: () => string;
+    readonly Screen: () => JSX.Element;
+  };
   readonly mode?: GameClientMode;
   readonly quickActions?: readonly GameQuickActionKind[];
 };

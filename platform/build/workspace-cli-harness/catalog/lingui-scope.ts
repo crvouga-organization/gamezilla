@@ -15,6 +15,7 @@ export const LINGUI_CATALOG_SOURCES = [
   'product/games/battleship/battleship-board-client/src',
   'product/games/battleship/battleship-client/src',
   'product/games/chess/chess-board-client/src',
+  'product/games/chess/chess-history-client/src',
   'product/games/chess/chess-puzzle-client/src',
   'product/games/chess/chess-root-client/src',
   'product/games/chess/chess-study-client/src',
