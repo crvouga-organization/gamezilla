@@ -2,10 +2,10 @@ import { expect, test } from 'bun:test';
 import {
   field,
   items,
-  readFormalManifest,
   text,
   texts,
-} from '@platform/matchmaking-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
+import { readFormalManifest } from '@platform/matchmaking-formal-harness/formal-json';
 import { runTlc } from '@platform/matchmaking-formal-harness/tlc';
 
 export const manifestJson = readFormalManifest('tla');

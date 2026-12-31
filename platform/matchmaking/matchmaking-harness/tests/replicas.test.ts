@@ -8,10 +8,12 @@ import {
   stop,
   wait,
 } from '@platform/matchmaking-harness/matchmaking-actions';
-import type { MatchmakingWorld } from '@platform/matchmaking-harness/matchmaking-world';
 import {
   lastLeave,
   lastUpdate,
+} from '@platform/matchmaking-harness/matchmaking-requests';
+import type { MatchmakingWorld } from '@platform/matchmaking-harness/matchmaking-world';
+import {
   participantIds,
   replicaIds,
   statusAcrossReplicas,

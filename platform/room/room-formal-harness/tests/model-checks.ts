@@ -1,17 +1,16 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { TlcRun } from '@platform/room-formal-harness/formal-tools';
+import type { TlcRun } from '@platform/formal-tools-server/tlc-output';
 import { runTlcPool } from '@platform/room-formal-harness/formal-tools';
+import { parseWith, shape } from '@platform/room-formal-harness/json-guard';
+import { required } from '@platform/room-formal-harness/required';
 import {
   list,
   oneOf,
   optional,
-  parseWith,
-  shape,
   text,
-} from '@platform/room-formal-harness/json-guard';
-import { required } from '@platform/room-formal-harness/required';
+} from '@platform/room-formal-harness/value-guards';
 
 const checkGuard = shape({
   id: text,

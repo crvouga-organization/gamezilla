@@ -5,7 +5,7 @@ import {
   changeRange,
   stop,
 } from '@platform/matchmaking-harness/matchmaking-actions';
-import { lastUpdate } from '@platform/matchmaking-harness/observations';
+import { lastUpdate } from '@platform/matchmaking-harness/matchmaking-requests';
 import { expectUpdate } from '@platform/matchmaking-harness/result-guards';
 import { waitsForMatch } from './matchmaking.steps';
 import type { MatchmakingSteps } from './world';
