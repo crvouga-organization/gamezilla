@@ -1,0 +1,4 @@
+{
+  "summary": "Walls planned on a Quoridor board, and the way back to the position before them, disappeared whenever any news of the game arrived, although the board had not changed.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-preview-lifecycle.test.tsx"
+}

@@ -9,14 +9,12 @@ test('resolves online search failure to failed phase and wires retry callback', 
       needsConnection: false,
       failed: true,
       results: [],
-      retry: () => {
-        retried += 1;
-      },
+      retry: () => Promise.resolve((retried += 1)),
     },
   });
 
   expect(state.phase).toBe('failed');
-  state.onRetry?.();
+  void state.onRetry?.();
   expect(retried).toBe(1);
 });
 
@@ -29,17 +27,13 @@ test('prefers explicit onRetry over search.retry fallback and keeps offline in n
       needsConnection: true,
       failed: true,
       results: [],
-      retry: () => {
-        fallbackCalls += 1;
-      },
+      retry: () => Promise.resolve((fallbackCalls += 1)),
     },
-    onRetry: () => {
-      explicitCalls += 1;
-    },
+    onRetry: () => Promise.resolve((explicitCalls += 1)),
   });
 
   expect(state.phase).toBe('needs-connection');
-  state.onRetry?.();
+  void state.onRetry?.();
   expect(explicitCalls).toBe(1);
   expect(fallbackCalls).toBe(0);
 });

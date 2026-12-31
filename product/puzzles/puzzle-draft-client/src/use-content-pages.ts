@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { AttemptLibrary } from '@product/game-puzzle-shared/attempt-library';
 import { isBundledContent } from '@product/game-puzzle-shared/bundled-content';
@@ -25,10 +26,10 @@ function createIdPage(
   rows: Accessor<readonly { id: string }[]>,
   key?: Accessor<string>
 ): ContentIdPage {
-  const [afterIds, setAfterIds] = createSignal((): readonly string[] => {
-    key?.();
-    return [''];
-  });
+  const [afterIds, setAfterIds] = createSteadySignal(
+    () => key?.(),
+    (): readonly string[] => ['']
+  );
   const limit = createMemo(() => afterIds().length * CONTENT_PAGE_SIZE);
   const ordered = createMemo(() => rows().toSorted(byContentId));
   const hasMore = () => ordered().length >= limit();

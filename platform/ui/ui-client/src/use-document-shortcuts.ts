@@ -1,5 +1,6 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
 import {
@@ -7,13 +8,7 @@ import {
   parseShortcutString,
   toWebKeyboardEventLike,
 } from '@platform/ui-shared/match';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { useKeyboardShortcutScopeOptional } from './keyboard-shortcut-scope/index';
 import { useHoverCapable } from './media-query';
 import {
@@ -39,7 +34,7 @@ export function useDocumentShortcuts(options: {
   readonly onKeyDown: (ev: WebKeyboardEventLike) => boolean | undefined;
 }): void {
   const active = useActiveShortcuts(options.enabled);
-  createEffect(active, (isActive) => {
+  createSteadyEffect(active, (isActive) => {
     if (!isActive || typeof document === 'undefined') return undefined;
     const listener = (ev: KeyboardEvent) => {
       if (
@@ -313,7 +308,7 @@ export function useKeyMapShortcuts<T extends string>(
   const heldKeys = new Map<string, T>();
   const active = useActiveShortcuts(options.enabled);
 
-  createEffect(active, (isActive) => {
+  createSteadyEffect(active, (isActive) => {
     if (!isActive || typeof document === 'undefined') return undefined;
     const clearAll = (): void => {
       heldKeys.clear();
@@ -398,7 +393,7 @@ export function useShortcutHintsVisible(): Accessor<boolean> {
   const keyboard = useHoverCapable();
   const [held, setHeld] = createSignal(false);
 
-  createEffect(
+  createSteadyEffect(
     () => active() && keyboard(),
     (isKeyboard) => {
       if (!isKeyboard || typeof document === 'undefined') {

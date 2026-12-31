@@ -15,25 +15,25 @@ import { registerAccountDeletionConsumers } from '@product/auth-shared/account-d
 import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
 import {
   AUTH_PRIVACY,
-  AUTH_REVOCATION_EVENT_TYPE,
-  AUTH_REVOCATION_TOPIC,
   bearerAccountCache,
   deletedIdentity,
-  isAuthRevocationEvent,
   publishAuthRevocation,
   registerAuthRevocationPublisher,
 } from '@product/auth-shared/account-privacy';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   BearerAuthResolver,
   clearBearerAccountCache,
   invalidateBearerAccountCache,
   invalidateBearerExternalUserCache,
 } from '@product/auth-shared/bearer-resolve';
-import {
-  ANON_ID_HEADER,
-  SessionAuth,
-} from '@product/auth-shared/session-middleware';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
+import {
+  AUTH_REVOCATION_EVENT_TYPE,
+  AUTH_REVOCATION_TOPIC,
+  isAuthRevocationEvent,
+} from '@product/auth-shared/topic-map';
 
 const DEVICE_ID = '00000000-0000-4000-8000-000000000010';
 const ACCOUNT_ID = '11111111-1111-4111-8111-111111111110';

@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   ProductHarnessSession,
   ProductHarnessSnapshotInfo,
 } from '@platform/test-console-shared/ports';
 import { useOperation } from '@platform/ui-semantic-client/semantic-action';
 
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 
 export function useProductHarnessSnapshots(
   session: () => ProductHarnessSession
@@ -30,7 +31,7 @@ export function useProductHarnessSnapshots(
 
   const refresh = () => load(session());
 
-  createEffect(session, (current) => {
+  createSteadyEffect(session, (current) => {
     void load(current);
   });
 

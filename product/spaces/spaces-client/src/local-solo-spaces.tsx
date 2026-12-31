@@ -6,6 +6,7 @@ import type { Decision } from '@platform/policy-shared/decision';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
 import type { JSX } from '@solidjs/web';
 import {
@@ -14,7 +15,6 @@ import {
   createSignal,
   useContext,
 } from 'solid-js';
-import { useHostingInvite } from './hosting-invite';
 import {
   type SpaceAdmissionsInFlight,
   useSpaceAdmissionsInFlight,

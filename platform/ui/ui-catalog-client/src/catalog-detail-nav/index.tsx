@@ -1,4 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { ChevronLeftIcon, ChevronRightIcon } from '@platform/ui-client/icons';
 import type { CatalogItem } from '@platform/ui-shared/catalog-item';
@@ -6,7 +7,6 @@ import { resolveCatalogNeighbor } from '@platform/ui-shared/catalog-item';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, dynamicComponent } from 'solid-js';
 
 const NAV_VISUAL_SIZE = 36;

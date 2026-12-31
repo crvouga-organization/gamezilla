@@ -3,10 +3,10 @@ import { useClock } from '@platform/clock-client/solid';
 import { useKvOptional } from '@platform/kv-client/solid';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyDeviceId } from '@product/auth-client/use-current-user';
 import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import { untrack } from 'solid-js';
-import { useHostingInvite } from './hosting-invite';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 

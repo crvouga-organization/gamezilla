@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { TableCue } from '@platform/turn-game-shared/game-cue';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
@@ -18,7 +19,7 @@ import {
 } from '@product/turn-game-client/game-cue-moments';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import { useGameCues } from '@product/turn-game-client/use-game-cues';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import { multiplayerOfferStatus } from './multiplayer-offer';
 import type { OwnBoard } from './use-own-board';
 
@@ -150,7 +151,7 @@ export function useRatingChangeCue(args: {
   readonly myId: Accessor<string>;
 }): void {
   const cues = useGameCuePort();
-  createEffect(
+  createSteadyEffect(
     () => {
       const game = args.game();
       const side = multiplayerSideOf(game, args.myId());

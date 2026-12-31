@@ -1,6 +1,10 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { spaceByLink } from '@product/spaces-shared/space-queries';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 
 export type SpaceLinkRead = {
@@ -12,11 +16,8 @@ export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
   const sync = useSyncEngineInstance();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
   const [repeats, setRepeats] = createSignal(0);
-  const [answered, setAnswered] = createSignal(() => {
-    spaceId();
-    return false;
-  });
-  createEffect(
+  const [answered, setAnswered] = createSteadySignal(spaceId, () => false);
+  createSteadyEffect(
     () => ({
       id: spaceId(),
       repeats: repeats(),

@@ -2,6 +2,7 @@ import {
   type ClockContextValue,
   useClockContext,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Decision } from '@platform/policy-shared/decision';
 import { ratedStartKey } from '@product/game-puzzle-shared/rated-start-key';
 import {
@@ -9,13 +10,7 @@ import {
   usePermissions,
 } from '@product/permissions-client/use-permissions';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 
 export type RatedStartGate = {
   readonly isLoading: Accessor<boolean>;
@@ -72,7 +67,7 @@ export function createRatedStartGate(
   };
   onCleanup(clearRetry);
 
-  createEffect(
+  createSteadyEffect(
     () => denial()?.clearWhenAllowed === true && isKnownAllowed(),
     (shouldClear) => {
       if (shouldClear) untrack(retry);

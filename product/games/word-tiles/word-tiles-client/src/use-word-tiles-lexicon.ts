@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   type Lexicon,
   loadedLexicon,
   loadLexicon,
 } from '@product/word-tiles-shared/word-tiles-lexicon';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 
 export type LexiconState =
   | { readonly status: 'loading' }
@@ -13,7 +14,7 @@ export type LexiconState =
 export function useWordTilesLexicon(key: Accessor<string>) {
   const [state, setState] = createSignal<LexiconState>({ status: 'loading' });
   const [attempt, setAttempt] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => [key(), attempt()] as const,
     ([wanted]) => {
       const ready = loadedLexicon(wanted);

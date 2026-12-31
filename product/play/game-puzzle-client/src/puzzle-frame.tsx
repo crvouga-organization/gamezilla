@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import type { JSX } from '@solidjs/web';
-import { createEffect, untrack } from 'solid-js';
+import { untrack } from 'solid-js';
 import type { PuzzleFeedClient } from './puzzle-feed-client';
 import { PuzzleGameProvider } from './puzzle-feed-game-context';
 import { PuzzleFeedProvider } from './puzzle-feed-provider';
@@ -13,7 +14,7 @@ function LinkedPuzzle(): JSX.Element {
   const linked = useLinkedPuzzle();
   const isDriver = useIsPuzzleDriver();
   const gameScreen = useGameScreen();
-  createEffect(
+  createSteadyEffect(
     () => {
       const target = linked()?.screen;
       return isDriver() && gameScreen.screen() !== target ? target : undefined;

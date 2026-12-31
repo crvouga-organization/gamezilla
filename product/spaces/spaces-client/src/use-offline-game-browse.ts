@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   createOriginAvailabilitySnapshot,
   mayAnswer,
@@ -10,7 +11,7 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SelectedGameId } from '@product/spaces-shared/games';
 import { SelectGame } from '@product/spaces-shared/games';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import { useGameOutlines } from './game-registry-source';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceRoomSessionId } from './space-room-context';
@@ -46,7 +47,7 @@ export function useStoredBrowse(): StoredBrowse {
   );
   const [local, setLocal] = createSignal<LocalBrowse>({ kind: 'room' });
   const [ready, setReady] = createSignal(false);
-  createEffect(key, (current) => {
+  createSteadyEffect(key, (current) => {
     const refresh = () => {
       setReady(store.isHydrated(current));
       setLocal(readBrowse(store.getValue(current)));
@@ -79,7 +80,7 @@ function usePromoteStoredBrowse(
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
   const promotion = { active: false };
-  createEffect(
+  createSteadyEffect(
     () => ({
       choice: stored.local(),
       online:
@@ -175,7 +176,7 @@ export function useGameDownloads(opening: () => boolean): {
   const offline = (): boolean =>
     !engine.status().online || !mayAnswer(origin());
   const canDownload = (): boolean => !offline();
-  createEffect(
+  createSteadyEffect(
     () => canDownload() && opening(),
     (wanted) => {
       if (!wanted) return;

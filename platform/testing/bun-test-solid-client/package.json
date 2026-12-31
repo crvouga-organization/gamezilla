@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     "./bun-register": "./scripts/register.ts",
+    "./compile-tsx": "./scripts/compile-tsx.ts",
     "./render": "./src/render.tsx",
     "./*": [
       "./src/*.ts",
@@ -26,8 +27,8 @@
     "@lingui/conf": "catalog:",
     "@lingui/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
-    "@platform/clock-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
+    "@platform/test-page-client": "workspace:*",
     "@solidjs/babel-plugin": "catalog:",
     "@solidjs/testing-library": "catalog:",
     "@solidjs/web": "catalog:",

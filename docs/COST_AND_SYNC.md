@@ -29,6 +29,7 @@ Every server write to a synced row moves a number in `sync_engine_topic_seq`. A 
 - Saves, outbox consumers and scheduled rounds move the numbers themselves, through the topic map of the domain. Give each new table a topic map entry.
 - Any other write calls `notifyChannels`. That includes repairs by hand and rows a test writes straight into the server database.
 - A list with `changesWith: 'owner'` listens to the numbers of its owner only. Name every other number in `changesAlsoWith`.
+- A list that shows strangers sets `trustedForMs`: their new name appears when the page opens again 15 minutes later.
 - The command scenarios check this as `commands.every-change-moves-a-number`, for every command and in every order they try.
 
 ## Lists that grow for good need a bookmark
@@ -36,7 +37,7 @@ Every server write to a synced row moves a number in `sync_engine_topic_seq`. A 
 Without one, every new match would send the whole history again. A query with `bookmark` tells the device how far its copy reaches. Next time the server sends what came later, plus the entries the device names as still open.
 
 - An entry that can still change must count as open.
-- A write that changes something behind the bookmark moves `behind-bookmarks`. Erasing an account does.
+- A write that changes something behind the bookmark moves `behind-bookmarks`. Erasing an account, or beginning or ending a friendship, does.
 - Entity queries return complete tables. Devices keep rows that a later answer leaves out.
 - `commands.bookmarks-miss-nothing` compares a device with a bookmark to a device without one.
 
@@ -64,7 +65,7 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 | What | Kept |
 | --- | --- |
 | Matches, finished puzzles, spaces | For good. Deleting an account removes the person from them. |
-| Full receipts of saved changes | 7 days, then a fingerprint for 13 months. If the clock of the device was ahead, the 7 days start at the date the device gave. |
+| Full receipts of saved changes | 7 days, then a fingerprint for 13 months. If the device clock was ahead, the 7 days start at the date the device gave. |
 | Delivered internal messages, earlier opponent searches | 7 days |
 | Used daily allowances | 100 days |
 | Room of a finished match | Until its result is saved |

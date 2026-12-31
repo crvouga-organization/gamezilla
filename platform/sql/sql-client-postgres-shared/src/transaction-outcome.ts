@@ -2,8 +2,7 @@ import type { PoolClient } from './pg-types';
 
 type Session = { query(text: string): Promise<unknown> };
 
-export async function commitPgSession(session: Session): Promise<void> {
-  const result: unknown = await session.query('COMMIT');
+export function assertCommitted(result: unknown): void {
   if (
     result !== null &&
     typeof result === 'object' &&
@@ -14,6 +13,10 @@ export async function commitPgSession(session: Session): Promise<void> {
       'Postgres rolled back an aborted transaction instead of committing'
     );
   }
+}
+
+export async function commitPgSession(session: Session): Promise<void> {
+  assertCommitted(await session.query('COMMIT'));
 }
 
 export class PgRollbackError extends AggregateError {

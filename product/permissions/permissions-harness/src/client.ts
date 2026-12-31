@@ -1,4 +1,5 @@
 import { ClockProvider } from '@platform/clock-client/solid';
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { TableDef } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
@@ -43,12 +44,7 @@ import {
   uniqueTables,
 } from '@product/permissions-shared/world';
 import type { JSX } from '@solidjs/web';
-import {
-  children,
-  createComponent,
-  createRenderEffect,
-  createRoot,
-} from 'solid-js';
+import { children, createComponent, createRoot } from 'solid-js';
 
 type ClientProbe = () => DecisionOutput | Promise<DecisionOutput>;
 
@@ -191,7 +187,7 @@ function mount(
         },
       })
     );
-    createRenderEffect(rendered, () => undefined);
+    createSteadyRenderEffect(rendered, () => undefined);
     return disposeRoot;
   });
   if (read === null) throw new Error('conformance: the probe never mounted');

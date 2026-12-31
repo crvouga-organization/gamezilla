@@ -2,16 +2,16 @@ import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import type {
   ButtonIntent,
+  ButtonInteraction,
   ButtonRenderInput,
   ButtonVariant,
 } from '../button-face';
-import { buttonInteraction } from '../button-face';
+import { createButtonInteraction } from '../button-face';
 import type { ButtonSize, ButtonSizeSpec } from '../button-parts/index';
-import { BUTTON_SIZES, ButtonContent } from '../button-parts/index';
+import { BUTTON_SIZES, ButtonContent, SdkButton } from '../button-parts/index';
 import { type IconComponent, LockIcon } from '../create-icon/index';
 import { bindElementTargets } from '../element-targets';
 import type { FocusTarget } from '../focus';
@@ -128,10 +128,7 @@ function leadingButtonIcon(source: ButtonProps): IconComponent | undefined {
     : undefined;
 }
 
-function buttonDataSet(
-  source: ButtonProps,
-  state: ReturnType<typeof buttonInteraction>
-) {
+function buttonDataSet(source: ButtonProps, state: ButtonInteraction) {
   return dataAttrs({
     component: 'Button',
     intent: source.intent ?? 'primary',
@@ -230,7 +227,7 @@ export function Button(props: ButtonProps): JSX.Element {
   const targetRef = bindElementTargets(props);
   let buttonEl: HTMLElement | undefined;
   const spec = (): ButtonSizeSpec => BUTTON_SIZES[props.size ?? 'md'];
-  const state = createMemo(() => buttonInteraction(buttonRenderInput(props)));
+  const state = createButtonInteraction(() => buttonRenderInput(props));
   const activate = (): void => {
     emitCue(cue, state().pressCue);
     state().handleClick?.();

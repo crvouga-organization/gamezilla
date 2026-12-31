@@ -4,6 +4,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Gamepad2Icon } from '@platform/ui-client/icons';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import type { ColorScheme } from '@platform/ui-shared/colors-types';
@@ -28,7 +29,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   Show,
@@ -322,7 +322,7 @@ function createTilePicture(args: TilePictureArgs) {
       picture() === undefined ||
       (pixels() !== undefined && picture()?.sharp === false)
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const colors = scheme?.();
       if (colors === undefined || picture()?.sharp === true) return undefined;

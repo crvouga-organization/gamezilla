@@ -42,7 +42,7 @@ test('the month a person joined is the same for them and for their friends abroa
               onChangeAvatar={() => undefined}
               onEditProfile={() => undefined}
               onOpenSettings={() => undefined}
-              onRetry={() => undefined}
+              onRetry={() => Promise.resolve()}
             />
           </ModerationProvider>
         </TaskContext>

@@ -1,8 +1,9 @@
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, For, Show, untrack } from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import styles from '../game-ui.module.css';
 
 function CountdownLabel(props: {
@@ -58,7 +59,7 @@ export function GameCountdown(props: {
         ? now + (props.deadline - now) - (left - 1) * 1000
         : null
   );
-  createEffect(seconds, (left, before) => {
+  createSteadyEffect(seconds, (left, before) => {
     if (before !== undefined) untrack(() => props.onSecond?.(left));
   });
   const label = createMemo(() =>

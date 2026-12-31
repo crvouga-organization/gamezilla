@@ -221,7 +221,7 @@ export async function presentSnapshotScopes(
 }
 
 export async function touchSnapshotRead(
-  db: SqlTx,
+  db: Pick<SqlTx, 'run'>,
   scope: string,
   nowIso: string
 ): Promise<void> {

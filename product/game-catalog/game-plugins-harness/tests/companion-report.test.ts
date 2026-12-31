@@ -111,7 +111,7 @@ test('chess retries a failed analysis without losing the chosen move', async () 
   const game = turnConformanceGameOf({ id: 'chess' }, 'analysis retry');
   const { client, shared } = game;
   const load = present(client.presentation.companion, 'chess companion');
-  let failNext = false;
+  let isUnreachable = true;
   const flaky = defineGameClient({
     shared,
     title: client.title,
@@ -121,8 +121,7 @@ test('chess retries a failed analysis without losing the chosen move', async () 
     presentation: {
       ...client.presentation,
       companion: async () => {
-        if (!failNext) return load();
-        failNext = false;
+        if (!isUnreachable) return load();
         throw new Error('Companion unavailable');
       },
     },
@@ -138,7 +137,6 @@ test('chess retries a failed analysis without losing the chosen move', async () 
   const history = game.fixtures.firstSideVictory;
   await s.apply(establishGameSession, shared.id, { history });
   await s.apply(openGameHistory, 'alice');
-  failNext = true;
   await s.apply(openGameHistoryRecord, 'alice');
   const ui = await s.read(actorUi, 'alice');
   const retry = ui.get('companion-review-retry');
@@ -152,6 +150,7 @@ test('chess retries a failed analysis without losing the chosen move', async () 
     playedRulesOf(game).replay(history, history.length - 1)
   );
   expect(await s.read(gameHistoryReviewPosition, 'alice')).toBe(position);
+  isUnreachable = false;
   await retry.tap();
   await s.advanceTime(2_000);
   await retry.expect.hidden();
