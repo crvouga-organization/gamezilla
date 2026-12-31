@@ -46,14 +46,18 @@ function hidesCommandMetadata(
     readonly entries: readonly LogEntry[];
   }[],
   projected: readonly LogEntry[],
-  actorId: string
+  actorId: string | undefined
 ): boolean {
   let offset = 0;
   for (const commit of commits) {
     const slice = projected.slice(offset, offset + commit.entries.length);
     offset += commit.entries.length;
+    const isAuthor =
+      actorId !== undefined &&
+      commit.actorId !== undefined &&
+      commit.actorId === actorId;
     if (
-      commit.actorId !== actorId &&
+      !isAuthor &&
       slice.length > 0 &&
       slice.every((entry) => RoomEventWithheld.is(entry.event))
     ) {
@@ -287,10 +291,21 @@ export function sendDedupReplay(
 ): void {
   if (prior.kind === 'committed') {
     const projected = options.view(prior.entries);
+    const originActorId = prior.entries[0]?.actor?.id;
+    const hideMetadata = hidesCommandMetadata(
+      [
+        {
+          ...(originActorId === undefined ? {} : { actorId: originActorId }),
+          entries: prior.entries,
+        },
+      ],
+      projected,
+      options.actorId
+    );
     send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.committed,
-      ...(hasWithheldEntry(projected) ? {} : { commandId }),
+      ...(hideMetadata ? {} : { commandId }),
       entries: projected,
     });
     return;

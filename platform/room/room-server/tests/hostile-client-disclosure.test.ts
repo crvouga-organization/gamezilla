@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createMessageNamespace } from '@platform/message-shared/message';
+import { entriesFor } from '@platform/room-shared/private-events';
 import type {
   RoomConnection,
   RoomTamperRefusal,
@@ -223,4 +224,74 @@ test('RT-13: multi-seat commits keep commandId for visible or authored entries',
   expect(JSON.stringify(alice.sent[1])).not.toContain('QH');
   expect(JSON.stringify(bob.sent[1])).toContain('"commandId":"priv-1"');
   expect(JSON.stringify(eve.sent[1])).not.toContain('priv-1');
+});
+
+test('RT-13: sendDedupReplay keeps commandId for visible or authored committed entries and hides it when fully withheld', () => {
+  const pubSent: unknown[] = [];
+  const pubEntry: LogEntry = {
+    seq: 1,
+    event: Secret({ card: 'pub' }),
+    actor: { id: 'alice', clientId: 'c1' },
+    ts: 1,
+  };
+  sendDedupReplay(
+    (f) => pubSent.push(f),
+    'pub-1',
+    { kind: 'committed', entries: [pubEntry] },
+    { view: (entries) => entriesFor({}, entries, 'alice'), actorId: 'alice' }
+  );
+  expect(JSON.stringify(pubSent[0])).toContain('"commandId":"pub-1"');
+
+  const module = { audience: (e: unknown) => (SeatCard.is(e) ? [e.to] : null) };
+  const dealEntries: LogEntry[] = [
+    {
+      seq: 2,
+      event: SeatCard({ to: 'alice', card: 'AS' }),
+      actor: { id: 'alice', clientId: 'c1' },
+      ts: 2,
+    },
+    {
+      seq: 3,
+      event: SeatCard({ to: 'bob', card: 'KD' }),
+      actor: { id: 'alice', clientId: 'c1' },
+      ts: 2,
+    },
+  ];
+  const aliceSent: unknown[] = [];
+  const bobSent: unknown[] = [];
+  const eveSent: unknown[] = [];
+  const dealPrior: CommandDedupOutcome = {
+    kind: 'committed',
+    entries: dealEntries,
+  };
+  sendDedupReplay((f) => aliceSent.push(f), 'deal-1', dealPrior, {
+    view: (entries) => entriesFor(module, entries, 'alice'),
+    actorId: 'alice',
+  });
+  sendDedupReplay((f) => bobSent.push(f), 'deal-1', dealPrior, {
+    view: (entries) => entriesFor(module, entries, 'bob'),
+    actorId: 'bob',
+  });
+  sendDedupReplay((f) => eveSent.push(f), 'deal-1', dealPrior, {
+    view: (entries) => entriesFor(module, entries, 'eve'),
+    actorId: 'eve',
+  });
+  expect(JSON.stringify(aliceSent[0])).toContain('"commandId":"deal-1"');
+  expect(JSON.stringify(aliceSent[0])).not.toContain('KD');
+  expect(JSON.stringify(bobSent[0])).toContain('"commandId":"deal-1"');
+  expect(JSON.stringify(bobSent[0])).not.toContain('AS');
+  expect(JSON.stringify(eveSent[0])).not.toContain('deal-1');
+  expect(JSON.stringify(eveSent[0])).not.toContain('AS');
+  expect(JSON.stringify(eveSent[0])).not.toContain('KD');
+
+  const anonSent: unknown[] = [];
+  const anonPrior: CommandDedupOutcome = {
+    kind: 'committed',
+    entries: [{ seq: 4, event: SeatCard({ to: 'alice', card: 'AS' }), ts: 3 }],
+  };
+  sendDedupReplay((f) => anonSent.push(f), 'anon-1', anonPrior, {
+    view: (entries) => entriesFor(module, entries, 'eve'),
+  });
+  expect(JSON.stringify(anonSent[0])).not.toContain('anon-1');
+  expect(JSON.stringify(anonSent[0])).not.toContain('AS');
 });
