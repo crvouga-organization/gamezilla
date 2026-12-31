@@ -4139,9 +4139,6 @@
     "platform/ui/dinosaur-pet-client": {
       "name": "@platform/dinosaur-pet-client",
       "version": "0.0.0",
-      "dependencies": {
-        "@platform/clock-client": "workspace:*",
-      },
       "devDependencies": {
         "@solidjs/web": "catalog:",
         "@types/bun": "catalog:",

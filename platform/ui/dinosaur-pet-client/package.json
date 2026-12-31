@@ -39,8 +39,5 @@
     }
   },
   "category": "client",
-  "language": "typescript",
-  "dependencies": {
-    "@platform/clock-client": "workspace:*"
-  }
+  "language": "typescript"
 }

@@ -1,8 +1,8 @@
-import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
+  createEffect,
   createMemo,
   createSignal,
   Show,
@@ -34,14 +34,14 @@ function useRenderer(p: ModelProps) {
   const { reducedMotion: motion, visibility, loadDisplay } = usePetSettings();
   const appearance = createMemo(() => ({ ...p.look }));
   const paired = createMemo(() => p.cue?.facing !== undefined);
-  createSteadyEffect(
+  createEffect(
     () => ({ value: status(), notify: p.onReady, report: p.onStatus }),
     ({ value, notify, report }) => {
       notify?.(value === 'live');
       report?.(value);
     }
   );
-  createSteadyEffect(
+  createEffect(
     () => ({
       node: canvas(),
       visibility,
@@ -57,7 +57,7 @@ function useRenderer(p: ModelProps) {
       return model.dispose;
     }
   );
-  createSteadyEffect(
+  createEffect(
     () => ({
       model: player(),
       look: appearance(),
@@ -109,7 +109,7 @@ export function DinosaurThumbnail(props: {
   const [painted, show] = createSignal(false);
   const { visibility, loadDisplay } = usePetSettings();
   const enabled = useContext(Preview3D);
-  createSteadyEffect(
+  createEffect(
     () => ({
       canvas: enabled() ? canvas() : undefined,
       look: { ...props.look },

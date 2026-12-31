@@ -64,3 +64,12 @@ test.each([
 ])('%s may try out what the library itself does', (path) => {
   expect(linesWithProblems(path, PLAIN_EFFECTS)).toEqual([]);
 });
+
+test('the pet keeps the effects of Solid, since it runs without our packages', () => {
+  expect(
+    linesWithProblems(
+      'platform/ui/dinosaur-pet-client/src/model.tsx',
+      PLAIN_EFFECTS
+    )
+  ).toEqual([]);
+});

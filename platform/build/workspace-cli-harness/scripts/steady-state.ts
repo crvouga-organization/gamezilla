@@ -4,6 +4,7 @@ import { walkSyntax } from './bounded-walk';
 type SourceText = { readonly path: string; readonly text: string };
 
 const STEADY_STATE_HOME = 'platform/std/clock-client/src/steady.ts';
+const STANDALONE_PET = 'platform/ui/dinosaur-pet-client/';
 const OF_THE_APP = /^(?:apps|platform|product)\/.*\/src\/.*\.tsx?$/;
 const ONLY_SHOWN_TO_US = /\.(?:example|stories|test)\.tsx?$/;
 const EFFECTS: ReadonlySet<string> = new Set([
@@ -57,6 +58,7 @@ export function steadyStateViolations(
         OF_THE_APP.test(path) &&
         !ONLY_SHOWN_TO_US.test(path) &&
         path !== STEADY_STATE_HOME &&
+        !path.startsWith(STANDALONE_PET) &&
         /create(?:Effect|RenderEffect|Signal)\b/.test(text)
     )
     .flatMap(violationsIn);
