@@ -38,8 +38,13 @@ function harness(status = 200) {
       if (verb === 'issue list')
         return args.includes('open') ? JSON.stringify(issues) : '[]';
       writes.push(verb);
-      if (verb === 'issue create')
+      if (verb === 'issue create') {
+        expect(args.filter((_, i) => args[i - 1] === '--label')).toEqual([
+          'planetscale-insight',
+        ]);
+        expect(args[args.indexOf('--assignee') + 1]).toBe('owner');
         issues.push({ number: issues.length + 1, body: input });
+      }
       return '';
     },
     http: {

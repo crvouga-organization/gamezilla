@@ -59,11 +59,10 @@ function raised(over: Partial<PlanetscaleReading> = {}) {
   return item;
 }
 
-test('an open recommendation becomes one issue that says how to fix it, and a repeat changes nothing', () => {
+test('an open recommendation becomes one issue with the suggested SQL, and a repeat changes nothing', () => {
   const item = raised();
   expect(item.title).toBe('PlanetScale: unused index on ix_notes_owner');
-  expect(item.factory).toBe(true);
-  expect(item.body).toContain('RETIRED_DECLARED_INDEX_NAMES');
+  expect(item.body).toContain('<!-- planetscale-insight:rec:');
   expect(item.body).toContain('DROP INDEX CONCURRENTLY');
   const again = plan({ open: [{ number: 9, body: item.body }] });
   expect([again.create, again.update, again.close]).toEqual([[], [], []]);
@@ -79,14 +78,14 @@ test('a recommendation about an index that is gone or already retiring raises no
   }
 });
 
-test('an automatic index is never handed over for a manual drop', () => {
+test('the issue identifies an automatically managed index', () => {
   const item = raised({
     recommendations: [
       recommendation({ ddl_statement: 'DROP INDEX autoidx_notes_0000000a' }),
     ],
     indexes: [{ name: 'autoidx_notes_0000000a', retiring: false }],
   });
-  expect(item.body).toContain('Do not drop it by hand');
+  expect(item.body).toContain('automatic index reconciler');
 });
 
 test('a recommendation without a removable index is raised without a catalog check', () => {
@@ -112,15 +111,15 @@ test('a refused token raises one issue for the owner and closes no recommendatio
     reading: reading({ recommendations: 'denied' }),
     open,
   });
-  expect(result.create.map((item) => [item.key, item.factory])).toEqual([
-    ['access:recommendations', false],
+  expect(result.create.map((item) => item.key)).toEqual([
+    'access:recommendations',
   ]);
   expect(result.close).toEqual([]);
 });
 
 test('a failing agent raises one issue for the owner that closes after a good run', () => {
   const failing = raised({ recommendations: [], agent: 'failing' });
-  expect([failing.key, failing.factory]).toEqual(['agent:failing', false]);
+  expect(failing.key).toBe('agent:failing');
   const open = [{ number: 4, body: failing.body }];
   const none = { recommendations: [] };
   expect(

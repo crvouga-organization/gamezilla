@@ -2,7 +2,6 @@ import { arrayOf, isString } from './checked-shape';
 import type { Run } from './workflow-evidence';
 
 const previous = new Map([
-  ['agents', 'ops-agent-assignment'],
   ['answers-publication', 'deploy-public-answers'],
   ['architecture', 'verify-architecture'],
   ['availability', 'verify-availability'],
@@ -48,7 +47,6 @@ const previous = new Map([
   ['regression-testing', 'verify-regression-testing'],
   ['release-integrity', 'verify-release-integrity'],
   ['release-maintenance', 'deploy-catalog'],
-  ['repair', 'repair-source'],
   ['repository-policy', 'verify-repository-policy'],
   ['restore-drill', 'verify-restore-drill'],
   ['retire-ci-bucket', 'ops-retire-ci-bucket'],

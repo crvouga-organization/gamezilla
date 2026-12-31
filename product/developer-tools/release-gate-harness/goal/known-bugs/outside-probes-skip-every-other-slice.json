@@ -1,4 +1,4 @@
 {
-  "summary": "Outside probes lost every other quarter-hour slice when the factory clock dispatched monitoring. Availability now runs on its own quarter-hour schedule.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory/tests/config.test.ts"
+  "summary": "Outside probes used to miss alternate monitoring intervals. Verify Availability now runs on its own five-minute schedule.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/workflow-remote.test.ts"
 }

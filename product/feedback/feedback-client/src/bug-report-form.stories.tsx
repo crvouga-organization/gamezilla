@@ -52,7 +52,7 @@ export const Opened: Story = {};
 /** Described and ready to send. */
 export const Described: Story = { args: { description: described } };
 
-/** Pinned UI elements, category tag, and marked-up screenshot ready for the software factory. */
+/** Pinned UI elements, category tag, and marked-up screenshot ready for the bug report. */
 export const PinnedAndMarkedUp: Story = {
   args: {
     description:

@@ -22,8 +22,6 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    outputs:
-      work: ${{ steps.report.outputs.work }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,21 +36,6 @@ jobs:
           version: 2026.9.13
           install_args: bun
           cache: false
-      - id: report
-        run: bun platform/build/workspace-cli-harness/scripts/failure-reconciliation.ts
+      - run: bun platform/build/workspace-cli-harness/scripts/failure-reconciliation.ts
         env:
           GH_TOKEN: ${{ github.token }}
-
-  notify:
-    name: Notify agents
-    needs: reconcile
-    if: needs.reconcile.outputs.work == 'true' && vars.FACTORY_ENABLED == 'true'
-    permissions:
-      actions: write # dispatch once for new work created with GITHUB_TOKEN
-    runs-on: ubuntu-24.04
-    timeout-minutes: 2
-    steps:
-      - name: Request one assignment pass
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/ops-agent-assignment.yml/dispatches" -f ref=main

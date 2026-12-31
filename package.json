@@ -463,7 +463,7 @@
       "product/developer-tools/test-world-harness": {
         "entry": [
           "scripts/critical-preload.ts",
-          "scripts/factory-coverage-inventory.ts",
+          "scripts/critical-coverage-inventory.ts",
           "scripts/model-replays.ts",
           "scripts/prepare-spec.ts"
         ]
@@ -488,7 +488,6 @@
       "platform/build/workspace-cli-harness": {
         "entry": [
           "reorg/gen-registry.ts",
-          "scripts/factory/entry/*.ts",
           "scripts/semantic-audit.ts",
           "scripts/local-verify-process-fixture.ts"
         ]

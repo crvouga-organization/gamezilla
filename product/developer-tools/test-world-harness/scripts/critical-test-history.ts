@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
+import { count, flag, fraction, list, record, text } from './ci-samples';
 import { testContext } from './critical-test-context';
-import { count, flag, fraction, list, record, text } from './factory-samples';
 
 export function caseOutcomes(reports: readonly string[]) {
   const cases = reports.flatMap(parseJunit);
@@ -85,7 +85,7 @@ export function saveTestHistory(
     }));
   const report =
     JSON.stringify({ run, inputs, started, complete, cases }) + '\n';
-  const dir = join(artifactDir, '..', 'factory-metrics', 'critical-tests');
+  const dir = join(artifactDir, '..', 'ci-metrics', 'critical-tests');
   mkdirSync(dir, { recursive: true });
   const path = join(dir, String(started) + '-' + run + '.json');
   writeFileSync(path + '.tmp', report, { flag: 'wx' });

@@ -155,7 +155,7 @@ test('a self-test and the real queue never mix', async () => {
   expect(selfTest.created).toEqual([2]);
   expect(issues.get(2).labels).toContain('invalid');
   expect(issues.get(2).labels).toContain('exploratory:self-test');
-  expect(issues.get(2).labels).not.toContain('agent-ready');
+  expect(issues.get(1).labels).not.toContain('exploratory:self-test');
   expect(issues.get(2).title).toStartWith('Self-test: ');
   expect(issues.get(2).body).toStartWith('**This is a self-test.**');
   expect(issues.get(1).title + issues.get(1).body).not.toMatch(/self-test/i);

@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
+import { isRestrictedGovernancePath } from './governance-paths';
 import { isRecord, isString } from './json-narrow';
 import { P10_EXCEPTIONS } from './p10-policy';
 import {
@@ -22,7 +23,6 @@ import {
   type SourceEntry,
   type SpanEdit,
 } from './refactor-shared';
-import { isRestrictedGovernancePath } from './verify-agent-pr-scope';
 
 export { buildRepoReferenceIndex };
 

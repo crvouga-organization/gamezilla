@@ -3,7 +3,7 @@ kind: AlertNotificationTarget
 metadata:
   name: health-job-failure
 spec:
-  description: "The daily Health run and 15-minute SLO Watch open slo-failure + agent-ready GitHub issues when production objectives or alerts fire, queueing automatic software-factory fixes."
+  description: "Verify Health reports production objective and alert failures through GitHub Actions."
   target: github-actions
 ---
 apiVersion: openslo/v1

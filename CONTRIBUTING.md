@@ -26,7 +26,8 @@ Never report a vulnerability in a public issue or pull request. Follow
 ## Optimistic CI/CD
 
 Merge completed work into `main` immediately. Each push starts a release.
-Verification and repair run independently. See the [architecture](docs/OPTIMISTIC_CI_CD.md)
+Claim failures through GitHub assignees. Leave issues open for verification.
+See the [architecture](docs/OPTIMISTIC_CI_CD.md)
 and [delivery runbook](docs/DELIVERY.md).
 
 For optional local checks run `bun install --frozen-lockfile`, then

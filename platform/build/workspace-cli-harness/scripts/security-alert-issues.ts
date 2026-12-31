@@ -12,7 +12,6 @@ import {
   analysisErrorFromApi,
   codeScanningAlertFromApi,
   defaultSetupStateFromApi,
-  FACTORY_READY_LABEL,
   planSecurityAlerts,
   SECURITY_ALERT_LABEL,
   secretBacklogState,
@@ -104,7 +103,7 @@ function listedIssues(
   });
 }
 
-function ensureLabels(repository: string): void {
+function ensureLabel(repository: string): void {
   gh([
     'label',
     'create',
@@ -114,19 +113,7 @@ function ensureLabels(repository: string): void {
     '--color',
     'b60205',
     '--description',
-    'An open code or secret scanning alert; the factory repairs it',
-    '--force',
-  ]);
-  gh([
-    'label',
-    'create',
-    FACTORY_READY_LABEL,
-    '--repo',
-    repository,
-    '--color',
-    '0e8a16',
-    '--description',
-    'Triaged and ready for autonomous factory execution',
+    'An open code or secret scanning alert',
     '--force',
   ]);
 }
@@ -146,8 +133,6 @@ function openIssue(
       item.title,
       '--label',
       SECURITY_ALERT_LABEL,
-      '--label',
-      FACTORY_READY_LABEL,
       ...(owner === '' ? [] : ['--assignee', owner]),
       '--body-file',
       '-',
@@ -242,7 +227,7 @@ function sync(repository: string, owner: string): void {
     secretBacklog: secretBacklogState(open, closed),
     openIssues: open,
   });
-  if (plan.create.length > 0) ensureLabels(repository);
+  if (plan.create.length > 0) ensureLabel(repository);
   for (const item of plan.create) openIssue(repository, owner, item);
   for (const { number, item } of plan.update)
     gh(

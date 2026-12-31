@@ -114,10 +114,7 @@ test('holdout: repository bans metered AI SDK dependencies', () => {
   for (const sdk of FORBIDDEN_AI_SDKS) expect(deps).not.toContain(sdk);
 });
 
-test('holdout: pausing agents leaves delivery, rollback and recovery independent', () => {
-  expect(readRootText('.github/workflows/ops-agent-assignment.yml')).toContain(
-    "vars.FACTORY_ENABLED == 'true'"
-  );
+test('holdout: delivery and recovery never require issue assignment or source publication', () => {
   for (const [file, job] of [
     ['deploy-web', 'release-build'],
     ['deploy-web', 'release-promote'],
@@ -132,7 +129,9 @@ test('holdout: pausing agents leaves delivery, rollback and recovery independent
     expect(jobRunText(Bun.YAML.parse(source), job).length, job).toBeGreaterThan(
       0
     );
-    expect(source, job).not.toMatch(/factory-paused|FACTORY_ENABLED/);
+    expect(source, job).not.toMatch(
+      /issues: write|pull-requests: write|gh pr (create|merge)|gh issue assign/
+    );
   }
 });
 

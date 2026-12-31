@@ -338,7 +338,7 @@ test('only the matching regression attempt can resolve or reopen tracked finding
   expect(valueAt(ops, 'jobs', job, 'permissions', 'issues')).toBe('write');
   const steps = stepsOf(ops, job);
   const download = steps.find((step) =>
-    jsonString(step['uses']).startsWith('actions/download-artifact@')
+    jsonString(step['uses'])?.startsWith('actions/download-artifact@')
   );
   expect(download?.['with']).toMatchObject({
     'run-id': '${{ github.event.workflow_run.id }}',
@@ -347,4 +347,22 @@ test('only the matching regression attempt can resolve or reopen tracked finding
   });
   expect(steps.at(-2)?.['run']).toContain('.sha == $sha and .url == $url');
   expect(steps.at(-1)?.['run']).toContain('exploratory-findings.ts resolve');
+});
+
+// regression: outside-probes-skip-every-other-slice
+test('outside probes run on their own five-minute schedule', () => {
+  const availability = readYamlFixture(
+    join(WORKFLOWS, 'verify-availability.yml')
+  );
+  expect(valueAt(availability, 'on', 'schedule')).toEqual([
+    { cron: '4-59/5 * * * *' },
+  ]);
+  const job = 'monitors-outside-probes';
+  expect(valueAt(availability, 'jobs', job, 'needs')).toBeUndefined();
+  expect(valueAt(availability, 'jobs', job, 'if')).toBe(
+    "github.ref == 'refs/heads/main'"
+  );
+  expect(JSON.stringify(stepsOf(availability, job))).toContain(
+    'outside-probes.ts --env prd'
+  );
 });

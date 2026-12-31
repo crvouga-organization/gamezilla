@@ -52,7 +52,7 @@ function initialLabels(
     labelFor('reproduction', record.reproduction),
     PRIORITY_LABELS[record.severity],
     ...(finding === 'product-bug' ? [LABELS.bug] : []),
-    ...(record.synthetic ? [LABELS.selfTest, LABELS.invalid] : [LABELS.ready]),
+    ...(record.synthetic ? [LABELS.selfTest, LABELS.invalid] : []),
   ];
 }
 
@@ -136,16 +136,6 @@ function counterexample(record: FindingRecord, report: FindingReport): string {
   );
 }
 
-function requirements(issue: string): string {
-  return [
-    `1. Reproduce it: \`bun run --silent exploratory replay --issue ${issue}\``,
-    `2. Decide whose defect it is and record why: \`bun run --silent exploratory classify --issue ${issue} --finding <kind> --reason "<evidence>"\``,
-    '3. Fix the cause. Never delete or weaken the invariant, the scenario, a fault or the replay format to make it pass.',
-    `4. Keep the counterexample as a regression case: \`bun run --silent regression promote --issue ${issue} --id <short-name>\``,
-    '5. After the merge, Regression Testing replays this counterexample on `main` and applies the `resolution:` label. A replay that no longer runs is not a fix.',
-  ].join('\n');
-}
-
 function trace({ failure, observed, logs }: FindingReport): string {
   return fenced(
     [
@@ -201,8 +191,7 @@ export function newIssue(
     '**Minimized counterexample:**',
     counterexample(record, report),
     '',
-    '**What to do:**',
-    requirements(issueSlot(null)),
+    `**Replay:** \`bun run --silent exploratory replay --issue ${issueSlot(null)}\``,
     '',
     '**Trace:**',
     trace(report),

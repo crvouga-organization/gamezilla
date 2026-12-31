@@ -6,7 +6,7 @@ import {
   list,
   record,
   text,
-} from './factory-samples';
+} from './ci-samples';
 
 function executionMetrics(value: unknown) {
   if (value === undefined) return null;
@@ -255,35 +255,6 @@ export function deploymentMetrics(value: unknown) {
       automated.filter((row) => !row.failed).length,
       automated.length
     ),
-  };
-}
-
-export function agentMetrics(value: unknown) {
-  const tasks = uniqueRecords(value);
-  const verified = tasks.filter((task) => flag(task['verified']));
-  const completed = tasks.filter((task) => flag(task['completed']));
-  if (verified.some((task) => !task['completed']))
-    throw new Error('Verification without task completion');
-  const metered = tasks.filter(
-    (task) =>
-      task['inputTokens'] !== undefined && task['outputTokens'] !== undefined
-  );
-  const inputs = count(
-    metered.reduce((n, task) => n + count(task['inputTokens']), 0)
-  );
-  const outputs = count(
-    metered.reduce((n, task) => n + count(task['outputTokens']), 0)
-  );
-  const tokens = count(inputs + outputs);
-  return {
-    completion: fraction(completed.length, tasks.length),
-    verified: fraction(verified.length, tasks.length),
-    meteredTasks: metered.length,
-    inputTokens: metered.length ? inputs : null,
-    outputTokens: metered.length ? outputs : null,
-    verifiedTasksPerToken: tokens
-      ? metered.filter((task) => task['verified']).length / tokens
-      : null,
   };
 }
 

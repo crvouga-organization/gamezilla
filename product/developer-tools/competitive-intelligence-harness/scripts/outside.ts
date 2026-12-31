@@ -158,7 +158,7 @@ export function publishIssues(knowledge: Knowledge, apply: boolean): string[] {
     return [
       ...plan.create.map((issue) => `would create ${issue.id}: ${issue.title}`),
       ...held,
-      'Nothing was created. The software factory builds and merges every open issue, so pass --apply only for work you want done.',
+      'Nothing was created. Pass --apply to file these GitHub issues.',
     ];
   ensureLabel();
   return [

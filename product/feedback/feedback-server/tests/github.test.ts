@@ -295,7 +295,7 @@ test('the health address names what is not ready', async () => {
   });
 });
 
-test('extra factory labels from the labels callback are deduplicated and applied to the GitHub issue', async () => {
+test('extra report labels from the labels callback are deduplicated and applied to the GitHub issue', async () => {
   const { clock, http, send, openBugReports } = await backend();
   const labelled = createBugReportHttpApp({
     store: {
@@ -382,7 +382,7 @@ function annotatedForm(clock: Clock): FormData {
   return form;
 }
 
-test('end-to-end intake with category, multi-pin annotations, and parallel screenshots produces a factory-ready issue', async () => {
+test('end-to-end intake with category, multi-pin annotations, and parallel screenshots produces an actionable issue', async () => {
   const { app, clock, openBugReports } = await backend();
   const res = await app(
     new Request(`${ORIGIN}${BUG_REPORT_PATH}`, {

@@ -25,8 +25,7 @@ flowchart TB
   end
   player --> lanes
   player --> corpus
-  findings --> factory[Actions agents fix and merge]
-  factory --> cases
+  findings -->|reproduced scenarios| cases
   corpus -->|evidence from main| findings
 ```
 
@@ -142,7 +141,7 @@ Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in e
 
 1. Replay, check choices and sends, minimize and retain the original. Target, invariant and claim identify recurrences.
 2. A product bug requires a repeatable violation of a proven invariant. Keep `source:exploratory-testing` permanently.
-3. Only a passing replay on `main` after the agent fix sets `resolution:fixed`. Reopen recurrences with `regression:returned`.
+3. Only a passing replay on `main` after a fix sets `resolution:fixed`. Reopen recurrences with `regression:returned`.
 
 | Labels | Meaning |
 |---|---|
@@ -212,7 +211,7 @@ Health summaries and `bun run --silent exploratory report` show coverage, confid
 
 - Every invariant has a planted defect in the `*-defects.ts` of its package. Contracts reports a failure when exploration misses it.
 - `exploratory detection` edits real modules in memory, one curated mutant at a time, and counts how many exploration finds. Nothing is written to a file.
-- The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: agents skip them and no figure counts them.
+- The issue lifecycle has a self-test on GitHub. Such issues get `exploratory:self-test` and `invalid`: exclude them from work and metrics.
 
 ```sh
 bun run --silent exploratory detection --mutant quoridor-shared/land-on-occupied-pawn --findings found.json

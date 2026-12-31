@@ -203,7 +203,7 @@ test('the local and exported test history omit failure text and preserve incompl
     );
     const file = readFileSync(join(coverageDir, 'test-outcomes.json'), 'utf8');
     expect(file).not.toContain('private details');
-    const folder = join(root, 'factory-metrics/critical-tests');
+    const folder = join(root, 'ci-metrics/critical-tests');
     const files = readdirSync(folder);
     expect(files).toHaveLength(1);
     expect(readFileSync(join(folder, files[0] ?? ''), 'utf8')).toEqual(file);

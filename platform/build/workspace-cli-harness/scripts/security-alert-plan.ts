@@ -4,8 +4,6 @@ const MARKER = /<!-- security-alert:([a-z]+:[a-z0-9-]+) -->/;
 
 export const SECURITY_ALERT_LABEL = 'security-alert';
 
-export const FACTORY_READY_LABEL = 'agent-ready';
-
 export const DISABLED_DETECTORS: readonly string[] = ['code-quality'];
 
 export type CodeScanningAlert = {
@@ -95,18 +93,6 @@ function childRecord(value: JsonRecord | null, key: string): JsonRecord | null {
   if (value === null) return null;
   const child = value[key];
   return isRecord(child) ? child : null;
-}
-
-function factoryClose(key: string): string {
-  return [
-    marker(key),
-    '',
-    'The software factory owns this.',
-    'Open one pull request and enable auto-merge.',
-    'Do not wait for a person. Required reviews are zero.',
-    'Do not dismiss the alert or weaken a security check to clear it.',
-    'Do not enable code quality.',
-  ].join('\n');
 }
 
 function codeAlertBody(input: {
@@ -218,7 +204,7 @@ function codeIssue(alert: CodeScanningAlert): PlannedIssue {
     key,
     title: `Code scanning ${alert.ruleId} at ${alert.path}`,
     body: [
-      factoryClose(key),
+      marker(key),
       '',
       `Code scanning alert #${String(alert.number)} is open.`,
       `Rule \`${alert.ruleId}\` (${alert.severity}) at \`${where}\`.`,
@@ -226,8 +212,6 @@ function codeIssue(alert: CodeScanningAlert): PlannedIssue {
       alert.url,
       '',
       alert.message,
-      '',
-      'Fix the finding in the product and add a regression test.',
     ].join('\n'),
   };
 }
@@ -237,16 +221,11 @@ function setupIssue(error: string): PlannedIssue {
     key: 'codeql:setup',
     title: 'CodeQL default setup is reporting errors',
     body: [
-      factoryClose('codeql:setup'),
+      marker('codeql:setup'),
       '',
       'CodeQL default setup is reporting an error:',
       '',
       error,
-      '',
-      'Repair the configuration so analysis completes.',
-      'If default setup cannot run here, set its state to not-configured',
-      'only after each open code-scanning alert has its own factory issue.',
-      'Code quality stays disabled.',
     ].join('\n'),
   };
 }
@@ -257,15 +236,11 @@ function secretIssue(alert: SecretScanningAlert): PlannedIssue {
     key,
     title: `Secret scanning ${alert.secretType} alert #${String(alert.number)}`,
     body: [
-      factoryClose(key),
+      marker(key),
       '',
       `Secret scanning alert #${String(alert.number)} (${alert.secretType}).`,
       '',
       alert.url,
-      '',
-      'Remove the committed secret from the tree and merge.',
-      'Do not print the secret value.',
-      'Name the system to rotate in the pull request without the value.',
     ].join('\n'),
   };
 }
@@ -273,16 +248,11 @@ function secretIssue(alert: SecretScanningAlert): PlannedIssue {
 function backlogIssue(): PlannedIssue {
   return {
     key: 'secret:backlog',
-    title: 'Open secret scanning alerts need a factory fix',
+    title: 'The workflow cannot read secret scanning alerts',
     body: [
-      factoryClose('secret:backlog'),
+      marker('secret:backlog'),
       '',
-      'Open secret scanning alerts are not readable by the workflow token.',
-      'List them, remove each committed secret from the tree, and merge.',
-      'Do not print secret values.',
-      'Do not dismiss a provider or generic secret.',
-      'Close this issue only when the open secret-scanning count is zero.',
-      'Code quality stays disabled.',
+      'GitHub did not return the secret scanning alert list to the workflow token. The number of open alerts is unknown.',
     ].join('\n'),
   };
 }

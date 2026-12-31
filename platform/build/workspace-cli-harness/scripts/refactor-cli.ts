@@ -5,6 +5,7 @@ import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import type { Options, Report } from './agent-output';
+import { isRestrictedGovernancePath } from './governance-paths';
 import { bunLintArgs } from './lint-package-runners';
 import { P10_EXCEPTIONS } from './p10-policy';
 import {
@@ -17,7 +18,6 @@ import {
   type StrictTsKind,
 } from './refactor-strict-ts';
 import { runUnusedExportsRefactor } from './refactor-unused-exports';
-import { isRestrictedGovernancePath } from './verify-agent-pr-scope';
 
 const SOURCE_FILE_RE = /\.[cm]?[jt]sx?$/;
 const EXCEPTION_PATHS: ReadonlySet<string> = new Set(
