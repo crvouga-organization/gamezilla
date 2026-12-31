@@ -84,6 +84,19 @@ test('readSharedUserMultiplayerGames loads via fallback and shares the promise p
 test('chessMultiplayerSpace runs all statements in a single wave', async () => {
   const tracker = createWaveCountingCtx();
   await multiplayerSpaceQuery.run(tracker.ctx, { spaceId: 'space-1' });
+  expect(tracker.getStatementCount()).toBe(4);
+  expect(tracker.getWaves()).toBe(1);
+});
+
+test('a warm space snapshot joins the current batch of reads', async () => {
+  const params = { spaceId: 'space-1' };
+  await multiplayerSpaceQuery.run(createWaveCountingCtx().ctx, params);
+  const tracker = createWaveCountingCtx();
+  await Promise.all([
+    tracker.ctx.db.query(sql`SELECT 1`),
+    multiplayerSpaceQuery.run(tracker.ctx, params),
+  ]);
+  expect(tracker.getStatementCount()).toBe(5);
   expect(tracker.getWaves()).toBe(1);
 });
 
