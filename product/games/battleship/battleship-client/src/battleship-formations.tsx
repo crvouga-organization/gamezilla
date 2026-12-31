@@ -8,14 +8,14 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   type BoardSpec,
   CLASSIC,
-  cellCoordinates,
-  setupBoard,
 } from '@product/battleship-shared/battleship-board';
 import {
   acceptFleet,
   type PlacedShip,
   randomFleet,
 } from '@product/battleship-shared/battleship-fleet';
+import { cellCoordinates } from '@product/battleship-shared/battleship-grid';
+import { setupBoard } from '@product/battleship-shared/battleship-spacing';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { encodeDraft, parseDraft, placeInDraft } from './battleship-draft';
 

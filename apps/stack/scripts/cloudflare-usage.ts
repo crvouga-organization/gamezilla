@@ -48,6 +48,37 @@ const cpuSchema = z
   )
   .max(1);
 
+export type NamespaceObjectUsage = {
+  readonly namespaceId: string;
+  readonly requests: number;
+  readonly gbSeconds: number;
+  readonly activeTimeUs: number;
+  readonly rowsRead: number;
+  readonly rowsWritten: number;
+  readonly storedBytes: number;
+};
+
+export type CloudflareUsageReport = {
+  readonly usage: MeasuredUsage;
+  readonly namespaces: readonly NamespaceObjectUsage[];
+  readonly busiestNamespaceId: string | null;
+};
+
+const durationRowSchema = z.object({
+  sum: z.object({
+    duration: count,
+    activeTime: count.optional(),
+    rowsRead: count,
+    rowsWritten: count,
+  }),
+  dimensions: z.object({ namespaceId: z.string().min(1) }).optional(),
+});
+
+const storageRowSchema = z.object({
+  max: z.object({ storedBytes: count }),
+  dimensions: z.object({ namespaceId: z.string().min(1) }).optional(),
+});
+
 const usageSchema = z.object({
   playerCpu: cpuSchema,
   roundCpu: cpuSchema,
@@ -58,16 +89,22 @@ const usageSchema = z.object({
       dimensions: z.object({ date: z.string() }),
     })
   ),
-  duration: z.array(
+  duration: z.array(durationRowSchema),
+  busiest: z.array(
     z.object({
-      sum: z.object({ duration: count, rowsRead: count, rowsWritten: count }),
+      sum: z.object({ activeTime: count }),
+      dimensions: z
+        .object({
+          objectId: z.string().optional(),
+          namespaceId: z.string().min(1).optional(),
+        })
+        .optional(),
     })
   ),
-  busiest: z.array(z.object({ sum: z.object({ activeTime: count }) })),
   database: z
     .array(z.object({ sum: z.object({ queryLatency: count }) }))
     .length(1),
-  objectStorage: z.array(z.object({ max: z.object({ storedBytes: count }) })),
+  objectStorage: z.array(storageRowSchema),
   r2: z.array(
     z.object({
       sum: requests,
@@ -96,8 +133,8 @@ const USAGE_QUERY = `query($account:string!,$from:Date!,$to:Date!,$script:string
     ${cpuQuery('playerCpu', `eventType:"fetch",httpResponseStatus_neq:${ROUND_STATUS}`)}
     ${cpuQuery('roundCpu', `eventType:"fetch",httpResponseStatus:${ROUND_STATUS}`)}
     ${cpuQuery('cronCpu', 'eventType:"cron"')}
-    duration:durableObjectsPeriodicGroups(limit:1,filter:{date_geq:$from,date_leq:$to,namespaceId_in:$namespaces}){sum{duration rowsRead rowsWritten}}
-    busiest:durableObjectsPeriodicGroups(limit:1,filter:{date:$to,namespaceId_in:$namespaces},orderBy:[sum_activeTime_DESC]){sum{activeTime} dimensions{objectId}}
+    duration:durableObjectsPeriodicGroups(limit:100,filter:{date_geq:$from,date_leq:$to,namespaceId_in:$namespaces}){sum{duration activeTime rowsRead rowsWritten} dimensions{namespaceId}}
+    busiest:durableObjectsPeriodicGroups(limit:1,filter:{date:$to,namespaceId_in:$namespaces},orderBy:[sum_activeTime_DESC]){sum{activeTime} dimensions{objectId namespaceId}}
     database:hyperdriveQueriesAdaptiveGroups(limit:1,filter:{date_geq:$from,date_leq:$to,configId:$database},orderBy:[sum_queryLatency_DESC]){sum{queryLatency} dimensions{datetimeMinute}}
     objectStorage:durableObjectsSqlStorageGroups(limit:100,filter:{date:$to,namespaceId_in:$namespaces}){max{storedBytes} dimensions{namespaceId}}
     r2:r2OperationsAdaptiveGroups(limit:100,filter:{date_geq:$from,date_leq:$to,bucketName:$bucket}){sum{requests} dimensions{actionType}}
@@ -173,19 +210,83 @@ async function queryAccount(
   return present(envelope.data, 'Cloudflare usage data').viewer.accounts[0];
 }
 
-export async function readCloudflareUsage(
-  request: UsageRequest
-): Promise<MeasuredUsage> {
-  const { objects } = namespacesSchema.parse(
-    await queryAccount(request, NAMESPACES_QUERY, {})
-  );
-  const usage = usageSchema.parse(
-    await queryAccount(request, USAGE_QUERY, {
-      bucket: request.bucket,
-      database: request.database,
-      namespaces: objects.map((row) => row.dimensions.namespaceId),
-    })
-  );
+function buildNamespaceBreakdown(
+  objects: z.infer<typeof namespacesSchema>['objects'],
+  duration: readonly z.infer<typeof durationRowSchema>[],
+  storage: readonly z.infer<typeof storageRowSchema>[]
+): readonly NamespaceObjectUsage[] {
+  const byId = new Map<
+    string,
+    {
+      requests: number;
+      gbSeconds: number;
+      activeTimeUs: number;
+      rowsRead: number;
+      rowsWritten: number;
+      storedBytes: number;
+    }
+  >();
+  const ensure = (namespaceId: string) => {
+    const existing = byId.get(namespaceId);
+    if (existing !== undefined) return existing;
+    const fresh = {
+      requests: 0,
+      gbSeconds: 0,
+      activeTimeUs: 0,
+      rowsRead: 0,
+      rowsWritten: 0,
+      storedBytes: 0,
+    };
+    byId.set(namespaceId, fresh);
+    return fresh;
+  };
+  for (const row of objects)
+    ensure(row.dimensions.namespaceId).requests += row.sum.requests;
+  for (const row of duration) {
+    const id = row.dimensions?.namespaceId;
+    if (id === undefined) continue;
+    const entry = ensure(id);
+    entry.gbSeconds += row.sum.duration;
+    entry.activeTimeUs += row.sum.activeTime ?? 0;
+    entry.rowsRead += row.sum.rowsRead;
+    entry.rowsWritten += row.sum.rowsWritten;
+  }
+  for (const row of storage) {
+    const id = row.dimensions?.namespaceId;
+    if (id === undefined) continue;
+    const entry = ensure(id);
+    entry.storedBytes = Math.max(entry.storedBytes, row.max.storedBytes);
+  }
+  return [...byId.entries()]
+    .map(([namespaceId, stats]) => ({ namespaceId, ...stats }))
+    .sort((a, b) => b.requests - a.requests || b.gbSeconds - a.gbSeconds);
+}
+
+function roundUsage(value: number): number {
+  return Math.round(value * 1_000) / 1_000;
+}
+
+export function namespaceUsageReport(
+  namespaces: readonly NamespaceObjectUsage[]
+): string {
+  if (namespaces.length === 0) return '';
+  return [
+    '### Durable Object usage by namespace',
+    '',
+    '| Namespace | Requests | Duration (GB-s) | Active (s) | Rows read | Rows written | Stored (B) |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    ...namespaces.map(
+      (ns) =>
+        `| ${ns.namespaceId} | ${ns.requests} | ${roundUsage(ns.gbSeconds)} | ${roundUsage(ns.activeTimeUs / 1_000_000)} | ${ns.rowsRead} | ${ns.rowsWritten} | ${ns.storedBytes} |`
+    ),
+    '',
+  ].join('\n');
+}
+
+function toMeasuredUsage(
+  objects: z.infer<typeof namespacesSchema>['objects'],
+  usage: z.infer<typeof usageSchema>
+): MeasuredUsage {
   const r2 = (wanted: R2Class) =>
     sumOf(
       usage.r2.filter(
@@ -220,4 +321,34 @@ export async function readCloudflareUsage(
       cron: cpuPerInvocation(usage.cronCpu),
     },
   };
+}
+
+export async function readCloudflareUsageReport(
+  request: UsageRequest
+): Promise<CloudflareUsageReport> {
+  const { objects } = namespacesSchema.parse(
+    await queryAccount(request, NAMESPACES_QUERY, {})
+  );
+  const usage = usageSchema.parse(
+    await queryAccount(request, USAGE_QUERY, {
+      bucket: request.bucket,
+      database: request.database,
+      namespaces: objects.map((row) => row.dimensions.namespaceId),
+    })
+  );
+  return {
+    namespaces: buildNamespaceBreakdown(
+      objects,
+      usage.duration,
+      usage.objectStorage
+    ),
+    busiestNamespaceId: usage.busiest[0]?.dimensions?.namespaceId ?? null,
+    usage: toMeasuredUsage(objects, usage),
+  };
+}
+
+export async function readCloudflareUsage(
+  request: UsageRequest
+): Promise<MeasuredUsage> {
+  return (await readCloudflareUsageReport(request)).usage;
 }

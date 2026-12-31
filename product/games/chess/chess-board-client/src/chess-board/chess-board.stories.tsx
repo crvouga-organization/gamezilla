@@ -1,4 +1,4 @@
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import { boardThemePreset } from '@product/chess-board-shared/board-theme';
 import type { ComponentProps } from '@solidjs/web';

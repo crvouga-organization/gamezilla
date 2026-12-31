@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { countWinningCells } from '@product/connect-four-harness/connect-four-actions';
+import { countWinningCells } from '@product/connect-four-harness/board-reads';
 
 // regression: connect-four-highlight-counts-stylesheet
 // regression: connect-four-highlight-overlaps-browser-reads

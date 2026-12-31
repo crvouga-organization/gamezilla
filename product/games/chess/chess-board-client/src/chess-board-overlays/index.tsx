@@ -27,7 +27,7 @@ function probeInteraction(ctrl: BoardController): ChessBoardProbeInteraction {
       pending === null
         ? null
         : { from: pending.from, to: pending.to, color: pending.color },
-    premoves: ix.premves.map((p) => ({ from: p.from, to: p.to })),
+    premoves: ix.premoves.map((p) => ({ from: p.from, to: p.to })),
     cursor: ctrl.cursor(),
   };
 }

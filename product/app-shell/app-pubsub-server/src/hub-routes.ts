@@ -1,14 +1,17 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { HubRoute } from '@platform/pubsub-websocket-server/hub-publisher';
 import { createHubRing } from '@platform/pubsub-websocket-server/hub-ring';
-import { isDoorbellTopic } from '@product/app-module-shared/doorbell';
+import {
+  doorbellHubName,
+  isDoorbellTopic,
+} from '@product/app-module-shared/doorbell';
 import type { TopicFollowers } from '@product/app-module-shared/server';
 import { isUserTopic, userTopic } from '@product/app-module-shared/sync';
 
 export const liveHubs = createHubRing();
 
 export function hubRouteOf(topic: Topic): HubRoute {
-  if (isDoorbellTopic(topic)) return { hub: topic };
+  if (isDoorbellTopic(topic)) return { hub: doorbellHubName(topic) };
   return isUserTopic(topic) ? { home: topic } : 'followers';
 }
 

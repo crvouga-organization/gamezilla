@@ -99,4 +99,14 @@ describe('a search for an opponent', () => {
     await waiting.pass(SEARCH_LEASE_MS);
     expect(waiting.renewedAt).toEqual([SEARCH_RENEWAL_MS]);
   });
+
+  test('backs off exponentially on repeated renewal failures and stops at the cap', async () => {
+    const waiting = waitForOpponent({
+      renew: () => Promise.reject(new Error('no connection')),
+    });
+    await waiting.pass(400_000);
+    expect(waiting.renewedAt).toEqual([
+      10_000, 20_000, 40_000, 80_000, 160_000, 280_000,
+    ]);
+  });
 });

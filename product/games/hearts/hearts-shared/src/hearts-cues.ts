@@ -2,13 +2,13 @@ import type {
   GameCueTransition,
   TableCue,
 } from '@platform/turn-game-shared/game-cue';
-import { dealPoints, QUEEN_OF_SPADES } from './hearts-cards';
+import { dealPoints, QUEEN_OF_SPADES } from './card-values';
 import {
   decodeHearts,
   type HeartsPosition,
   positionRules,
 } from './hearts-position';
-import { heartsBroken } from './hearts-tricks';
+import { heartsBroken } from './legal-play';
 
 const CARDS_IN_DEAL = 52;
 
