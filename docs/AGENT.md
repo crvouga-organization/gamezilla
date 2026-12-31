@@ -2,7 +2,7 @@
 
 ## Delivery
 
-Merge immediately. See [delivery and repairs](DELIVERY.md).
+[Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
 
 ## Setup
 

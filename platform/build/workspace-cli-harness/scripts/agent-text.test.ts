@@ -61,6 +61,7 @@ const FORBIDDEN_SAMPLE_PATHS = [
 const ALLOWED_SAMPLE_PATHS = [
   'AGENTS.md',
   'docs/AGENT.md',
+  'docs/OPTIMISTIC_CI_CD.md',
   'docs/LANGUAGES.md',
   'docs/ROOT_CLEANUP_PLAN.md',
   '.agents/skills/workspace-change/SKILL.md',
