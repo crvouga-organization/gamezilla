@@ -358,7 +358,7 @@
     "SRP-MOD-EXPORTS": 0
   },
   "product/developer-tools/release-gate-harness": {
-    "SRP-MOD-IO-CAPS": 4,
+    "SRP-MOD-IO-CAPS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -428,7 +428,7 @@
   },
   "platform/build/workspace-cli-harness": {
     "SRP-MOD-EXPORTS": 12,
-    "SRP-MOD-IO-CAPS": 12,
+    "SRP-MOD-IO-CAPS": 9,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
