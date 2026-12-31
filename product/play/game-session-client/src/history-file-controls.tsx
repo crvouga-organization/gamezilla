@@ -112,7 +112,7 @@ function DeviceArchive(props: { game: GamePresentation }) {
   );
 }
 
-export function createFileDraft() {
+function createFileDraft() {
   const [text, write] = createSignal('');
   const [name, select] = createSignal<string | null>(null);
   const [number, choose] = createSignal('1');
@@ -210,7 +210,7 @@ function FileSource(props: Pick<ImportProps, 'draft'> & { pgn: boolean }) {
   );
 }
 
-export function OpenGame(props: ImportProps) {
+function OpenGame(props: ImportProps) {
   const draft = props.draft;
   const pgn = () => !!props.game.historyPgn;
   const items = createMemo(() => splitArchive(draft.text(), props.game));
@@ -262,7 +262,7 @@ export function OpenGame(props: ImportProps) {
   );
 }
 
-export function HistoryFiles(props: ImportProps & { model: Model }) {
+function HistoryFiles(props: ImportProps & { model: Model }) {
   const [all, prepare] = createSignal(false);
   return (
     <Section purpose="sequence">
