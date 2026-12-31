@@ -85,17 +85,16 @@ describe('Verify Nightly ending', () => {
       'verify-nightly-gate': { result: 'success' },
       'verify-nightly-random': { result: 'failure' },
       'verify-nightly-browser': { result: 'success' },
-      'verify-nightly-visual': { result: 'cancelled' },
-      'verify-nightly-coverage': { result: 'success' },
+      'verify-nightly-coverage': { result: 'cancelled' },
     };
     const groups = nightlyGroups(needs);
     expect(failedGroups(groups).map((group) => group.name)).toEqual([
       'random',
-      'visual',
+      'coverage',
       'performance',
     ]);
     expect(formatNightlyTable(groups)).toContain(
-      '3 of 6 nightly groups did not pass'
+      '3 of 5 nightly groups did not pass'
     );
     const markdown = formatNightlyMarkdown(groups, {
       url: 'https://example.test/run',

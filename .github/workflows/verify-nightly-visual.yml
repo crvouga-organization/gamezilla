@@ -1,0 +1,139 @@
+name: Verify Nightly Visual
+
+run-name: "Verify Nightly Visual · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: '8 5 * * *'
+  workflow_dispatch:
+
+env:
+  TURBO_UI: stream
+  VERIFY_PROFILE: nightly
+  SECRETS_ENV: dev
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+
+concurrency:
+  group: verify-nightly-visual-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: ci-budget-shell {0}  # zizmor: ignore[misfeature]
+
+jobs:
+  verify-nightly-admission:
+    name: verify-nightly:admission
+    runs-on: ubuntu-24.04
+    timeout-minutes: 1
+    permissions:
+      actions: read # read the workflow creation time before the Nightly matrix starts
+    outputs:
+      created_at: ${{ steps.timestamp.outputs.created_at }}
+    steps:
+      - id: timestamp
+        name: Read the attempt start timestamp
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          created=$(timeout 45 gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT" --jq ".run_started_at // .created_at")
+          [[ "$created" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]
+          echo "created_at=$created" >> "$GITHUB_OUTPUT"
+
+  verify-nightly-visual:
+    needs: verify-nightly-admission
+    name: verify-nightly:visual (${{ matrix.shard }}/12)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      STORYBOOK_SHARD: ${{ matrix.shard }}/12
+      PWTEST_SHARD_WEIGHTS: '19:22:22:22:22:22:22:21:22:20:15:14'
+    permissions:
+      contents: read
+      actions: read # read the workflow creation time
+    steps:
+      - name: Check remaining workflow time
+        id: budget
+        shell: bash
+        env:
+          SHARED_CREATED_AT: ${{ needs.verify-nightly-admission.outputs.created_at }}
+          STAGE_SECONDS: '2340'
+        run: |
+          set -euo pipefail
+          created=${SHARED_CREATED_AT:?Missing attempt start timestamp}
+          if [[ "${GITHUB_JOB:-}" != verify-nightly-end ]]; then
+            STAGE_SECONDS=$(( STAGE_SECONDS - 120 ))
+          fi
+          created_epoch=$(date -d "$created" +%s)
+          deadline=$(( created_epoch + STAGE_SECONDS ))
+          remaining=$(( deadline - $(date +%s) ))
+          if (( remaining <= 0 )); then
+            message="Verification incomplete at job admission: $(( STAGE_SECONDS - remaining ))s elapsed since this attempt started (budget: ${STAGE_SECONDS}s)."
+            echo "::error::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "CI_STAGE_DEADLINE=$deadline" >> "$GITHUB_ENV"
+          echo "utc_day=$(( created_epoch / 86400 ))" >> "$GITHUB_OUTPUT"
+          echo "minutes=$(( (remaining + 59) / 60 ))" >> "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/ci-budget"
+          cat > "$RUNNER_TEMP/ci-budget/ci-budget-shell" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          remaining=$(( CI_STAGE_DEADLINE - $(date +%s) ))
+          if (( remaining <= 1 )); then
+            echo "::error::The workflow deadline expired."
+            exit 124
+          fi
+          exec timeout --kill-after=1 "$(( remaining - 1 ))" bash --noprofile --norc -eo pipefail "$@"
+          SH
+          chmod +x "$RUNNER_TEMP/ci-budget/ci-budget-shell"
+          echo "$RUNNER_TEMP/ci-budget" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/setup
+        timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          tools: bun node
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - name: verify-nightly:visual
+        timeout-minutes: 40
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:visual
+      - name: Retain the run summaries
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-nightly-visual-${{ github.run_id }}-${{ matrix.shard }}
+          path: .turbo/runs/*.json
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Retain desktop Pong failure evidence
+        if: failure() && !cancelled()
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pong-rendering-${{ github.run_id }}-${{ matrix.shard }}
+          overwrite: true
+          path: product/developer-tools/storybook-harness/.cache/storybook-test-results/pong-live*1440*/**
+          retention-days: 3
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Confirm completion within the workflow deadline
+        run: 'true'
