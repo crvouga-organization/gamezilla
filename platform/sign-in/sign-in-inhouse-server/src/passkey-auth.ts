@@ -26,6 +26,7 @@ import type { AskedPasskey } from './passkey-challenge-repository';
 import { PasskeyChallengeRepository } from './passkey-challenge-repository';
 import {
   creationOptions,
+  PASSKEY_ALGORITHMS,
   passkeyLabel,
   readAssertion,
   readAttestation,
@@ -35,12 +36,9 @@ import {
 import type { PasskeyRelyingParty } from './passkey-relying-party';
 import type { Passkey } from './passkey-repository';
 import { PasskeyRepository } from './passkey-repository';
-import {
-  challengeIn,
-  verifyAssertion,
-  verifyAttestation,
-} from './passkey-verifier';
 import { answerWithSession } from './session-answer';
+
+const loadVerifier = () => import('./passkey-verifier');
 
 const REGISTERING: readonly RegisteringPurpose[] = [
   'create',
@@ -156,6 +154,7 @@ export async function handleRegister(
   const raw: unknown = await c.req.json().catch(() => null);
   const attestation = readAttestation(fieldOf(raw, 'passkey'));
   if (attestation === null) return c.json({ error: 'invalid_request' }, 400);
+  const { challengeIn, verifyAttestation } = await loadVerifier();
   const challenge = challengeIn(attestation.clientDataJSON);
   if (challenge === null)
     return refuse(c, { error: PASSKEY_ERROR.passkeyRefused });
@@ -169,7 +168,12 @@ export async function handleRegister(
     if (asker?.proofHash !== asked.proofHash)
       return refuse(c, { error: 'unauthorized' });
   }
-  const passkey = await verifyAttestation({ party, challenge, attestation });
+  const passkey = await verifyAttestation({
+    party,
+    challenge,
+    attestation,
+    algorithms: PASSKEY_ALGORITHMS,
+  });
   if (passkey === null)
     return refuse(c, { error: PASSKEY_ERROR.passkeyRefused });
   const outcome = await registerPasskey(deps, asked, passkey);
@@ -191,6 +195,7 @@ async function prove(
   const refused = { error: PASSKEY_ERROR.passkeyRefused };
   const assertion = readAssertion(fieldOf(raw, 'passkey'));
   if (assertion === null) return refused;
+  const { challengeIn, verifyAssertion } = await loadVerifier();
   const challenge = challengeIn(assertion.clientDataJSON);
   if (challenge === null) return refused;
   const db = deps.getSql();

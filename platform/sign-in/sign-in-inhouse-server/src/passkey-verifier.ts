@@ -11,7 +11,6 @@ import {
   decodeClientDataJSON,
   isoBase64URL,
 } from '@simplewebauthn/server/helpers';
-import { PASSKEY_ALGORITHMS } from './passkey-options';
 import type { PasskeyRelyingParty } from './passkey-relying-party';
 import type { NewPasskey, Passkey } from './passkey-repository';
 
@@ -52,6 +51,7 @@ export async function verifyAttestation(args: {
   readonly party: PasskeyRelyingParty;
   readonly challenge: string;
   readonly attestation: PasskeyAttestation;
+  readonly algorithms: readonly number[];
 }): Promise<NewPasskey | null> {
   const { party, attestation } = args;
   return await unlessRefused(async () => {
@@ -72,7 +72,7 @@ export async function verifyAttestation(args: {
       expectedOrigin: party.origin,
       expectedRPID: party.rpId,
       requireUserVerification: true,
-      supportedAlgorithmIDs: [...PASSKEY_ALGORITHMS],
+      supportedAlgorithmIDs: [...args.algorithms],
     });
     if (registrationInfo?.credential.id !== attestation.id) return null;
     const { credential } = registrationInfo;
