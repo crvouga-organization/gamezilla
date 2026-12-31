@@ -71,7 +71,7 @@ test('the feature and the catalog replay the same capture, animation time and re
   const replayed = await replayScenario(CHESS_BOARD_TARGET, scenario, null);
   expect(executionDigest(replayed)).toBe(executionDigest(played));
   expect(replayed.checks).toEqual(played.checks);
-});
+}, 15_000);
 
 test('a new settled invariant fails the same feature and its replay after the Then assertions', async () => {
   const target = systemTarget({

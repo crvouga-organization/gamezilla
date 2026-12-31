@@ -36,6 +36,10 @@ test('only one approved choice may be changed and callers cannot supply an owner
     { board: { key: 'chess:theme', value: 'emerald' }, ownerId: 'bob' },
     { board: { key: 'chess:pieces', value: 'a'.repeat(65) } },
     { board: { key: 'chess:other', value: 'carved' } },
+    { board: { key: 'chess:premoves', value: 'maybe' } },
+    { board: { key: 'chess:last-move', value: 'on', ownerId: 'bob' } },
+    { board: { key: 'sound:volume', value: '101' } },
+    { board: { key: 'sound:volume', value: '-1' } },
     { pet: { ...FIRST_PET, name: ' ' } },
     { pet: { ...FIRST_PET, shared: 'true' } },
     { pet: { ...FIRST_PET, look: { ...FIRST_PET.look, hat: 'custom' } } },
@@ -82,6 +86,18 @@ function ownerQuery(
   };
 }
 
+const SAVED_CHOICES = {
+  'chess:theme': 'emerald',
+  'chess:confirmation': 'always',
+  'chess:pieces': 'high-contrast',
+  'tiles:theme': 'plain',
+  'chess:premoves': 'on',
+  'chess:legal-moves': 'off',
+  'chess:last-move': 'off',
+  'sound:muted': 'on',
+  'sound:volume': '25',
+};
+
 test('an avatar and a private language share one startup read without widening the rows', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -127,8 +143,18 @@ async function saveBoardChoices(
     ['chess:pieces', 'high-contrast'],
     ['chess:theme', 'emerald'],
     ['tiles:theme', 'plain'],
+    ['chess:premoves', 'on'],
+    ['chess:legal-moves', 'off'],
+    ['chess:last-move', 'off'],
+    ['sound:muted', 'on'],
+    ['sound:volume', '0'],
+    ['sound:volume', '25'],
   ] as const) {
-    await updateProfileAppearanceMutation.run(ctx, { board: { key, value } });
+    const edit = { board: { key, value } };
+    expect(
+      (await parseStandardSchema(updateProfileAppearanceMutation.args, edit)).ok
+    ).toBe(true);
+    await updateProfileAppearanceMutation.run(ctx, edit);
   }
 }
 
@@ -165,12 +191,7 @@ async function checkBatch(ctx: QueryCtx) {
 
 function expectSavedAppearance(row: Record<string, unknown> | undefined) {
   expect(row?.['languages']).toBe('{"ui":"pl"}');
-  expect(JSON.parse(String(row?.['profile_theme']))).toEqual({
-    'chess:theme': 'emerald',
-    'chess:confirmation': 'always',
-    'chess:pieces': 'high-contrast',
-    'tiles:theme': 'plain',
-  });
+  expect(JSON.parse(String(row?.['profile_theme']))).toEqual(SAVED_CHOICES);
   expect(savedProfileAppearance(row)).toEqual({
     showBadge: true,
     pet: { ...FIRST_PET, shared: true, name: 'Mochi' },

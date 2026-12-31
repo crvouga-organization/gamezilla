@@ -33,7 +33,10 @@ export type DropOutcome =
   | { readonly kind: 'premove'; readonly premove: QueuedPremove };
 
 export type BoardInteractionHooks = {
-  readonly onApplied?: (result: TryMoveOk) => void;
+  readonly onApplied?: (
+    result: TryMoveOk,
+    origin: 'manual' | 'premove'
+  ) => void;
   readonly onIllegal?: (from: Square, to: Square) => void;
   readonly onSelect?: (square: Square) => void;
   readonly onPromotionCancel?: () => void;
@@ -107,6 +110,8 @@ export class BoardInteraction {
       color === null || color === 'w' || color === 'b',
       'BoardInteraction: playerColor must be w, b, or null'
     );
+    if (this.playerColor !== color && this.snapshot.premove !== null)
+      this.cancelAll();
     this.playerColor = color;
   }
 
@@ -273,13 +278,21 @@ export class BoardInteraction {
 
   drop(from: Square, to: Square, promotion?: Move['promotion']): DropOutcome {
     if (!this.acceptsGestures()) return { kind: 'ignored' };
+    const move = promotion ? { from, to, promotion } : { from, to };
     if (this.isPremovable(from) && !this.ownsPiece(from)) {
-      return this.queuePremove({ from, to });
+      return this.queuePremove(move);
     }
-    if (this.rules.moveRequiresPromotion(from, to)) {
-      if (promotion) return this.applyMove({ from, to, promotion });
+    return this.play(move, 'manual');
+  }
+
+  private play(move: Move, origin: 'manual' | 'premove'): DropOutcome {
+    const { from, to } = move;
+    if (
+      move.promotion === undefined &&
+      this.rules.moveRequiresPromotion(from, to)
+    ) {
       if (this.autoPromoteQueen) {
-        return this.applyMove({ from, to, promotion: 'q' });
+        return this.applyMove({ from, to, promotion: 'q' }, origin);
       }
       const position = this.rules.getPosition();
       const pending: PendingPromotion = {
@@ -290,10 +303,10 @@ export class BoardInteraction {
       this.publish({ dragFrom: null, pendingPromotion: pending });
       return { kind: 'promotion', pending };
     }
-    return this.applyMove({ from, to });
+    return this.applyMove(move, origin);
   }
 
-  private applyMove(move: Move): DropOutcome {
+  private applyMove(move: Move, origin: 'manual' | 'premove'): DropOutcome {
     const result = this.rules.tryMove(move);
     if (!result.ok) {
       this.publish({ dragFrom: null });
@@ -304,7 +317,7 @@ export class BoardInteraction {
       dragFrom: null,
       pendingPromotion: null,
     });
-    this.hooks.onApplied?.(result);
+    this.hooks.onApplied?.(result, origin);
     return { kind: 'applied', result };
   }
 
@@ -314,15 +327,11 @@ export class BoardInteraction {
     const queued = this.premoveQueue.shift();
     if (queued === null) return null;
     this.publish();
-    if (!this.ownsPiece(queued.from)) return null;
-    if (queued.promotion !== undefined) {
-      return this.applyMove({
-        from: queued.from,
-        to: queued.to,
-        promotion: queued.promotion,
-      });
-    }
-    return this.drop(queued.from, queued.to);
+    const outcome = this.ownsPiece(queued.from)
+      ? this.play(queued, 'premove')
+      : null;
+    if (outcome === null || outcome.kind === 'illegal') this.cancelAll();
+    return outcome;
   }
 
   pickPromotion(promotion: NonNullable<Move['promotion']>): boolean {
@@ -338,7 +347,7 @@ export class BoardInteraction {
       this.hooks.onIllegal?.(pending.from, pending.to);
       return false;
     }
-    this.hooks.onApplied?.(result);
+    this.hooks.onApplied?.(result, 'manual');
     return true;
   }
 

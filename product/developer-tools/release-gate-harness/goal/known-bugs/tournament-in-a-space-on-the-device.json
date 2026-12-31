@@ -1,0 +1,4 @@
+{
+  "summary": "Somebody alone in a space that was not shared yet could not create a tournament: the button stayed off and asked them to reconnect.",
+  "regressionTest": "product/game-catalog/game-plugins-harness/tests/tournament-menu.test.ts"
+}
