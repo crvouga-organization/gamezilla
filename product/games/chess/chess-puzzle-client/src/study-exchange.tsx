@@ -19,7 +19,6 @@ import {
 } from '@product/chess-study-client/study-notes';
 import {
   canonicalPosition,
-  FEN_LIMIT,
   MAX_MOVES,
   PGN_LIMIT,
   type PgnGame,
@@ -33,6 +32,7 @@ import {
   createPgnRunner,
   type PgnJob,
 } from '@product/chess-study-client/study-pgn-jobs';
+import { FEN_LIMIT } from '@product/chess-study-client/study-position';
 import {
   analysis,
   type Session,

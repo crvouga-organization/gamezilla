@@ -82,6 +82,7 @@ export type HistoryData = {
   modeControl?: (() => JSX.Element) | undefined;
   readonly onTournaments?: () => void;
   readonly onWeekly?: () => void;
+  readonly files?: (() => JSX.Element) | undefined;
   readonly practice?: JSX.Element;
   readonly bookmarks?: SavedGames | undefined;
   readonly onLoadMore?: (() => void) | undefined;
