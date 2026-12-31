@@ -155,6 +155,12 @@
       var(--whole-board-fit, calc((100cqb - 12rem) / 2))
     );
   }
+  [data-game-board-content]:has(
+    > div > [data-paired-panels] [data-action="analyze-shot"]
+  ) {
+    max-block-size: 100cqb;
+    overflow-y: auto;
+  }
   [data-paired-panels] [data-side-by-side="wide"] {
     & [data-panel] .whole[data-focus] {
       animation: none;
