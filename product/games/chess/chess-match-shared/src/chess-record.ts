@@ -1,10 +1,10 @@
-import {
-  type GameRecordMetadata,
-  gameClockTime,
-  type RecordedMove,
+import { gameClockTime } from '@platform/turn-game-shared/game-record';
+import type {
+  GameRecordMetadata,
+  RecordedMove,
 } from '@platform/turn-game-shared/game-rules';
 import { chess960Fen } from '@product/chess-rules-shared/chess960-position';
-import { withoutClockTags } from '@product/chess-rules-shared/moves';
+import { withoutClockTags } from '@product/chess-rules-shared/move-notation';
 import { Chess, type Move } from 'chess.js';
 import { numberedMoves } from './numbered-moves';
 

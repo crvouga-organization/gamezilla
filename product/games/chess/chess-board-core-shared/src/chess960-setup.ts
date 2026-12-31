@@ -6,7 +6,7 @@ import {
   withStart,
 } from '@product/chess-rules-shared/chess960-position';
 import { validateFen } from 'chess.js';
-import { fileOf, isSquare, rankOf, squareOf } from './geometry';
+import { fileOf, isSquare, rankOf } from './geometry';
 import type { Move, PieceColor, Square } from './types';
 
 export type Chess960Castle = {
@@ -35,8 +35,8 @@ function castleOf(uci: string, san: string): Chess960Castle[] {
       uci,
       king,
       rook,
-      kingTo: squareOf(long ? 'c' : 'g', rank),
-      rookTo: squareOf(long ? 'd' : 'f', rank),
+      kingTo: `${long ? 'c' : 'g'}${rank}`,
+      rookTo: `${long ? 'd' : 'f'}${rank}`,
       san,
     },
   ];
@@ -94,7 +94,7 @@ export function castleTargets(
 ): readonly Square[] {
   const files = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
   return files
-    .map((file) => squareOf(file, rankOf(from)))
+    .map((file): Square => `${file}${rankOf(from)}`)
     .filter((to) => castleMeant(setup, from, to) !== undefined);
 }
 
@@ -117,7 +117,7 @@ export function castlePremoves(
     if ((right === right.toUpperCase() ? 'w' : 'b') !== color) return [];
     const rook = `${right.toLowerCase()}${rankOf(king)}`;
     if (!isSquare(rook)) return [];
-    const end = squareOf(fileOf(rook) > fileOf(king) ? 'g' : 'c', rankOf(king));
+    const end: Square = `${fileOf(rook) > fileOf(king) ? 'g' : 'c'}${rankOf(king)}`;
     return filesApart(king, end) > 1 ? [rook, end] : [rook];
   });
 }
@@ -141,6 +141,6 @@ export function playedSquares(
   if (squares.charAt(to.charCodeAt(0) - 97) !== '.') return { from, to };
   return {
     from,
-    to: squareOf(fileOf(to) > fileOf(from) ? 'g' : 'c', rankOf(from)),
+    to: `${fileOf(to) > fileOf(from) ? 'g' : 'c'}${rankOf(from)}`,
   };
 }

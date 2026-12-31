@@ -25,7 +25,7 @@ import {
   parseServerToClientWire,
   type ServerToClientWire,
 } from '@platform/room-shared/wire';
-import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { RoomStatus } from './room-readable';
 
 export type RoomStateActor =
@@ -53,6 +53,7 @@ export type RoomClientConfig<
   clock: Clock;
   timers: Timers;
   createId: CreateId;
+  random?: Random;
   effectHandlers?: readonly RoomEffectHandler[];
   prepareCommand?: (state: S, payload: C, status: RoomStatus) => C | null;
   prepareSignal?: (

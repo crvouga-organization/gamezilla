@@ -2,8 +2,8 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { BoardRulesPort } from './board-rules';
 import type { TryMoveOk } from './game';
 import { indexFromSquare } from './geometry';
-import type { PremoveController } from './premove-controller';
-import { createPremoveController } from './premove-controller';
+import type { PremoveQueue, QueuedPremove } from './premove-queue';
+import { createPremoveQueue } from './premove-queue';
 import type { Move, PieceColor, Square } from './types';
 
 type PendingPromotion = {
@@ -12,27 +12,25 @@ type PendingPromotion = {
   readonly color: PieceColor;
 };
 
-export type BoardPremmove = {
-  readonly from: Square;
-  readonly to: Square;
-  readonly promotion?: NonNullable<Move['promotion']>;
-};
-
-export type BoardInteractionSnapshot = {
+type InteractionState = {
   readonly interactive: boolean;
   readonly selected: Square | null;
   readonly dragFrom: Square | null;
   readonly pendingPromotion: PendingPromotion | null;
-  readonly premove: BoardPremmove | null;
-  readonly premves: readonly BoardPremmove[];
+};
+
+export type BoardInteractionSnapshot = InteractionState & {
+  readonly premove: QueuedPremove | null;
+  readonly premoves: readonly QueuedPremove[];
   readonly legalTargets: readonly Square[];
 };
 
 export type DropOutcome =
   | { readonly kind: 'promotion'; readonly pending: PendingPromotion }
   | { readonly kind: 'illegal' }
+  | { readonly kind: 'ignored' }
   | { readonly kind: 'applied'; readonly result: TryMoveOk }
-  | { readonly kind: 'premove'; readonly premove: BoardPremmove };
+  | { readonly kind: 'premove'; readonly premove: QueuedPremove };
 
 export type BoardInteractionHooks = {
   readonly onApplied?: (result: TryMoveOk) => void;
@@ -49,7 +47,7 @@ export class BoardInteraction {
   private premovesEnabled = false;
   private autoPromoteQueen = false;
   private playerColor: PieceColor | null = null;
-  private readonly premoveCtl: PremoveController;
+  private readonly premoveQueue: PremoveQueue;
 
   constructor(
     private readonly rules: BoardRulesPort,
@@ -61,14 +59,14 @@ export class BoardInteraction {
       premoveMax,
       'BoardInteraction: premoveMax must be a non-negative integer'
     );
-    this.premoveCtl = createPremoveController(premoveMax);
+    this.premoveQueue = createPremoveQueue(premoveMax);
     this.snapshot = {
       interactive,
       selected: null,
       dragFrom: null,
       pendingPromotion: null,
       premove: null,
-      premves: [],
+      premoves: this.premoveQueue.list(),
       legalTargets: EMPTY_TARGETS,
     };
   }
@@ -95,24 +93,13 @@ export class BoardInteraction {
     const clearSelection = selected !== null && !this.ownsPiece(selected);
     if (!clearSelection && premove === null) return;
 
-    this.premoveCtl.clear();
-    this.publish({
-      selected: clearSelection ? null : selected,
-      premove: null,
-      premves: [],
-    });
+    this.premoveQueue.clear();
+    this.publish({ selected: clearSelection ? null : selected });
   }
 
   setPremoveMax(max: number): void {
-    this.premoveCtl.queue.setMax(max);
-    this.publishPremoves();
-  }
-
-  private publishPremoves(): void {
-    this.publish({
-      premove: this.premoveCtl.current(),
-      premves: this.premoveCtl.all(),
-    });
+    this.premoveQueue.setMax(max);
+    if (this.premoveQueue.list() !== this.snapshot.premoves) this.publish();
   }
 
   setPlayerColor(color: PieceColor | null): void {
@@ -131,9 +118,15 @@ export class BoardInteraction {
     this.autoPromoteQueen = enabled;
   }
 
-  private publish(patch: Partial<BoardInteractionSnapshot>): void {
+  private publish(patch: Partial<InteractionState> = {}): void {
     assert.record(patch, 'BoardInteraction: snapshot patch must be an object');
-    const next = { ...this.snapshot, ...patch };
+    const premoves = this.premoveQueue.list();
+    const next = {
+      ...this.snapshot,
+      ...patch,
+      premoves,
+      premove: premoves[0] ?? null,
+    };
     const origin = next.selected ?? next.dragFrom;
     next.legalTargets =
       origin === null ? EMPTY_TARGETS : this.targetsFrom(origin);
@@ -167,25 +160,21 @@ export class BoardInteraction {
       this.publish({ interactive });
       return;
     }
-    this.premoveCtl.clear();
+    this.premoveQueue.clear();
     this.publish({
       interactive,
       selected: null,
       dragFrom: null,
       pendingPromotion: null,
-      premove: null,
-      premves: [],
     });
   }
 
-  clear(opts?: { readonly retainPremmove?: boolean }): void {
-    if (opts?.retainPremmove !== true) this.premoveCtl.clear();
+  clear(opts?: { readonly retainPremove?: boolean }): void {
+    if (opts?.retainPremove !== true) this.premoveQueue.clear();
     this.publish({
       selected: null,
       dragFrom: null,
       pendingPromotion: null,
-      premove: this.premoveCtl.current(),
-      premves: this.premoveCtl.all(),
     });
   }
 
@@ -196,15 +185,13 @@ export class BoardInteraction {
       s.selected === null &&
       s.dragFrom === null &&
       !hadPromotion &&
-      s.premves.length === 0;
+      s.premoves.length === 0;
     if (idle) return;
-    this.premoveCtl.clear();
+    this.premoveQueue.clear();
     this.publish({
       selected: null,
       dragFrom: null,
       pendingPromotion: null,
-      premove: null,
-      premves: [],
     });
     if (hadPromotion) this.hooks.onPromotionCancel?.();
   }
@@ -225,12 +212,12 @@ export class BoardInteraction {
 
   private tapWithoutSelection(
     square: Square,
-    premove: BoardPremmove | null
+    premove: QueuedPremove | null
   ): void {
     const selectable = this.ownsPiece(square) || this.isPremovable(square);
     if (premove !== null && !selectable) {
-      this.premoveCtl.clear();
-      this.publishPremoves();
+      this.premoveQueue.clear();
+      this.publish();
       return;
     }
     if (selectable) this.select(square);
@@ -284,17 +271,19 @@ export class BoardInteraction {
     this.publish({ dragFrom: null });
   }
 
+  private queuePremove(premove: QueuedPremove): DropOutcome {
+    const queued = this.premoveQueue.enqueue(premove);
+    const { dragFrom, selected } = this.snapshot;
+    if (queued || dragFrom !== null || selected !== null) {
+      this.publish({ dragFrom: null, selected: null });
+    }
+    return queued ? { kind: 'premove', premove } : { kind: 'ignored' };
+  }
+
   drop(from: Square, to: Square): DropOutcome {
+    if (!this.acceptsGestures()) return { kind: 'ignored' };
     if (this.isPremovable(from) && !this.ownsPiece(from)) {
-      const premove: BoardPremmove = { from, to };
-      this.premoveCtl.enqueue(premove);
-      this.publish({
-        dragFrom: null,
-        selected: null,
-        premove: this.premoveCtl.current(),
-        premves: this.premoveCtl.all(),
-      });
-      return { kind: 'premove', premove };
+      return this.queuePremove({ from, to });
     }
     if (this.rules.moveRequiresPromotion(from, to)) {
       if (this.autoPromoteQueen) {
@@ -322,19 +311,17 @@ export class BoardInteraction {
     this.publish({
       dragFrom: null,
       pendingPromotion: null,
-      premove: this.premoveCtl.current(),
-      premves: this.premoveCtl.all(),
     });
     this.hooks.onApplied?.(result);
     return { kind: 'applied', result };
   }
 
-  flushPremmove(): DropOutcome | null {
-    if (this.premoveCtl.current() === null) return null;
+  flushPremove(): DropOutcome | null {
+    if (this.snapshot.premove === null || !this.acceptsGestures()) return null;
     if (this.rules.getTurn() !== this.playerColor) return null;
-    const queued = this.premoveCtl.shift();
-    this.publishPremoves();
+    const queued = this.premoveQueue.shift();
     if (queued === null) return null;
+    this.publish();
     if (!this.ownsPiece(queued.from)) return null;
     if (queued.promotion !== undefined) {
       return this.applyMove({

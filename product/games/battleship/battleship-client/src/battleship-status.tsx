@@ -15,7 +15,6 @@ import {
   decodeBattleshipPosition,
   encodeBattleshipPosition,
   type Shot,
-  strongestShot,
 } from '@product/battleship-shared/battleship-position';
 import { revealedFleets } from '@product/battleship-shared/battleship-reveal';
 import {
@@ -26,6 +25,7 @@ import {
   shotsThrough,
   shotTimeline,
 } from '@product/battleship-shared/battleship-review';
+import { strongestShot } from '@product/battleship-shared/shot-codec';
 import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { assessTargets } from './battleship-companion';
 import {

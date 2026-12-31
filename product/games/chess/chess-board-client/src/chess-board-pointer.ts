@@ -197,10 +197,7 @@ export class BoardPointer {
       touch,
       wasSelected: null,
     });
-    this.args.userShapes.begin(
-      square,
-      brushFromModifiers(e.shiftKey, e.altKey, e.ctrlKey || e.metaKey)
-    );
+    this.args.userShapes.begin(square, brushFromModifiers(e));
   }
 
   private startPress(e: PointerEvent, press: Press): void {

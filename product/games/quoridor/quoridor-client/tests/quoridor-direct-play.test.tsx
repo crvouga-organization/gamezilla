@@ -8,8 +8,8 @@ import {
   encodeQuoridor,
   newQuoridor,
   playQuoridor,
-  type Quoridor,
 } from '@product/quoridor-shared/quoridor';
+import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
 
 import { fireEvent } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';

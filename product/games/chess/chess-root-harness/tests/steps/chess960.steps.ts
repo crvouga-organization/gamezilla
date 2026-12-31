@@ -1,7 +1,6 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
-import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   chessRulesNamed,
   chooseChessRules,
@@ -19,10 +18,6 @@ import {
   chess960Start,
   isChess960,
 } from '@product/chess-rules-shared/chess960-position';
-import {
-  openGameChoice,
-  pickGame,
-} from '@product/game-session-harness/game-navigation';
 import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
@@ -78,8 +73,6 @@ Given(
   async (w, host: string) => {
     w.memo.set('custom-host', host);
     await w.s.apply(startSpace, host);
-    await w.s.apply(pickGame, host, CHESS_GAME_ID);
-    await w.s.apply(openGameChoice, host, 'vs-bot');
     await w.s.apply(startChess960AgainstBot, host);
     expect((await gameSession(w)).status).toBe('active');
     w.memo.set('chess960-start', await position(w));

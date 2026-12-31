@@ -5,9 +5,9 @@ import type {
 } from '@platform/turn-game-shared/game-cue';
 import {
   encodeQuoridor,
-  type QuoridorMode,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import { quoridorCues } from '@product/quoridor-shared/quoridor-cues';
 
 const MOVERS: readonly GameCueMover[] = ['viewer', 'opponent', 'watcher'];

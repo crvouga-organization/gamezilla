@@ -5,7 +5,7 @@ import {
   indexFromSquare,
   squareFromIndex,
 } from '@product/chess-board-core-shared/geometry';
-import { pieceCode } from '@product/chess-board-core-shared/piece-code';
+import { pieceCode } from '@product/chess-board-core-shared/position';
 import {
   chessBoardLiveRegionTestId,
   DEFAULT_CHESS_BOARD_TEST_ID,
@@ -101,7 +101,7 @@ function useWashes(
       selected: ix.selected ?? ix.dragFrom,
       checkSquare: g.inCheck ? findKingSquare(g.position, g.turn) : null,
       highlightLastMove: props.highlightLastMove !== false,
-      premoveSquares: ix.premves.flatMap((p) => [p.from, p.to]),
+      premoveSquares: ix.premoves.flatMap((p) => [p.from, p.to]),
     });
   });
 }
@@ -111,7 +111,7 @@ function usePremoveGhosts(
 ): Accessor<readonly PremoveGhost[]> {
   return createMemo(() => {
     const position = ctrl.model.game().position;
-    return ctrl.model.interaction().premves.flatMap((p) => {
+    return ctrl.model.interaction().premoves.flatMap((p) => {
       const piece = position[indexFromSquare(p.from)];
       const code =
         piece === null || piece === undefined

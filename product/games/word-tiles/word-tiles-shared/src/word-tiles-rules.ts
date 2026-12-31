@@ -7,7 +7,7 @@ import type {
   PlayedPosition,
   RecordedMove,
 } from '@platform/turn-game-shared/game-rules';
-import { plainWinner } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import { actionLayout, formatProposal } from './word-tiles-action';
 import { pendingInvalid, resolveProposal } from './word-tiles-authority';
 import { chooseWordTilesProposal } from './word-tiles-bot';

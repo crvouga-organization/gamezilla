@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
-import { chessCampaign } from './scripted-mutants';
+import { campaign } from './scripted-mutants';
 
 test('chess setup, replay and adjudication reject every scripted mutation', () => {
-  expect(verifyMutations(chessCampaign)).toEqual(
+  expect(verifyMutations(campaign)).toEqual(
     new Set([
       'king-capture',
       'phantom-castle',

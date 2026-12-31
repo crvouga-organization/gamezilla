@@ -1,6 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import type { GameRules } from '@platform/turn-game-shared/game-rules';
-import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { CHESS_PLAYABLE } from './chess-playable';
 
 const PLAYOUTS = 2_000;
 const LONGEST = 24;
@@ -11,7 +11,7 @@ type Line = {
   readonly history: string;
 };
 
-const rules: GameRules = chessGameShared.turnGame.rules;
+const rules: GameRules = CHESS_PLAYABLE.shared.turnGame.rules;
 
 export function backRow(position: string, side: 'white' | 'black'): string {
   const rows = (position.split(' ')[0] ?? '').split('/');

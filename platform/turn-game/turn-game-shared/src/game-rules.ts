@@ -1,10 +1,9 @@
 import { present } from '@platform/assert-shared/present';
 import type { BotSearch } from './game-companion';
-import type { GameConfiguration } from './game-configuration';
 import type { PuzzleFeedCapability } from './game-puzzle-feed';
 import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
-import type { MatchPreset } from './match-preset';
+import type { GameConfiguration, MatchPreset } from './match-preset';
 import { assertMatchedTurns } from './matched-turns';
 
 export { type GameRecordMetadata, gameClockTime } from './game-record';

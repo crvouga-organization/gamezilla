@@ -3,32 +3,16 @@ import {
   parseChess960,
   standardFen,
 } from '@product/chess-rules-shared/chess960-position';
-import {
-  type FenFields,
-  fenConsistencyError,
-  parseFen,
-} from '@product/chess-rules-shared/fen';
+import { parseFen } from '@product/chess-rules-shared/fen';
 import { Chess } from 'chess.js';
 
-function validClocks(fields: FenFields): boolean {
-  return (
-    Number.isSafeInteger(fields.fullmoveNumber) &&
-    Number.isSafeInteger(fields.halfmoveClock) &&
-    (fields.enPassant === '-' || fields.halfmoveClock === 0)
-  );
-}
-
-function standardFields(position: string): FenFields | null {
-  const parsed = parseFen(position);
-  if (!parsed.ok || position.trim() !== position) return null;
-  return fenConsistencyError(parsed.fields) === null ? parsed.fields : null;
+function isReadable(position: string): boolean {
+  if (isChess960(position)) return parseChess960(position) !== null;
+  return parseFen(position).ok && position.trim() === position;
 }
 
 export function readChessPosition(position: string): Chess | null {
-  const fields = isChess960(position)
-    ? parseChess960(position)
-    : standardFields(position);
-  if (fields === null || !validClocks(fields)) return null;
+  if (!isReadable(position)) return null;
   const board = new Chess(standardFen(position));
   const [otherKing] = board.findPiece({
     type: 'k',

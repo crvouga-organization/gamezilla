@@ -5,6 +5,11 @@ import {
   sokobanSolutionWins,
 } from '@product/sokoban-shared/boxoban-import';
 import {
+  sokobanBoxobanPacks,
+  sokobanBoxobanSource,
+  sokobanWarehousePacks,
+} from '@product/sokoban-shared/sokoban-catalog';
+import {
   cropSokobanWalls,
   validateSokobanDefinition,
 } from '@product/sokoban-shared/sokoban-definition';
@@ -149,4 +154,10 @@ test('all 1,092 shipped Sokoban puzzles are tight, deduplicated, and ordered cle
   );
 
   expect(problems).toEqual([]);
+});
+
+test('bundled Sokoban catalog loads warehouse and Boxoban packs', () => {
+  expect(sokobanWarehousePacks.length).toBeGreaterThan(0);
+  expect(sokobanBoxobanPacks.length).toBe(sokobanBoxobanSource.packs.length);
+  expect(sokobanWarehousePacks[0]?.puzzles.length).toBeGreaterThan(0);
 });

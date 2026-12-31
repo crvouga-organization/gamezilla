@@ -16,9 +16,9 @@ import type {
   PostMoveAudio,
 } from '@product/chess-board-core-shared/move-sound';
 import { createMoveSoundScheduler } from '@product/chess-board-core-shared/move-sound';
-import { pieceCode } from '@product/chess-board-core-shared/piece-code';
 import type { ChessPieceRow } from '@product/chess-board-core-shared/piece-rows';
 import { createPieceRowsTracker } from '@product/chess-board-core-shared/piece-rows';
+import { pieceCode } from '@product/chess-board-core-shared/position';
 import type {
   BoardOrientation,
   Move,
@@ -87,10 +87,10 @@ function createExternalFenSync(
       const result = args.game.applyExternalFen(fen);
       if (result === null) return;
       cancelSound();
-      interaction.clear({ retainPremmove: result.moved !== null });
+      interaction.clear({ retainPremove: result.moved !== null });
       if (result.moved !== null) {
         playMove(result.moved, result);
-        interaction.flushPremmove();
+        interaction.flushPremove();
         return;
       }
       interaction.clear();
@@ -341,7 +341,7 @@ function createPremoveFlush(
   createSteadyEffect(
     () => game().turn,
     () => {
-      actions.flushPremmove();
+      actions.flushPremove();
     },
     { defer: true }
   );

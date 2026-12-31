@@ -4,6 +4,7 @@ import type {
   ReviewPhase,
 } from '@platform/turn-game-shared/game-companion';
 import { isChess960 } from '@product/chess-rules-shared/chess960-position';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
 import {
   boardAt,
   chess960Castle,
@@ -202,7 +203,7 @@ function centipawnLoss({ before, after, move }: Weighed) {
 
 function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   const { move, after } = weighed;
-  const white = move.before.split(' ')[1] === 'w';
+  const white = sideToMoveOf(move.before) === 'w';
   const whiteShare = white ? judgement.shareAfter : 1 - judgement.shareAfter;
   const facts = judged(weighed);
   return {

@@ -23,7 +23,7 @@ function fakeInteraction(owns = true): PointerSessionInteraction {
       dragFrom,
       pendingPromotion: null,
       premove: null,
-      premves: [],
+      premoves: [],
       legalTargets: [],
     }),
     beginDrag: (sq: Square) => {

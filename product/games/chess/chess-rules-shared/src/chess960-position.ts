@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { board960, start960 } from './chess960';
-import { type FenFields, fenConsistencyError, parseFen } from './fen';
+import { type FenFields, parseFen } from './fen';
 
 const START_TAG = /^960:(0|[1-9]\d{0,2})$/;
 const STARTS = 960;
@@ -67,7 +67,7 @@ export function parseChess960(position: string): FenFields | null {
   const start = chess960Start(position);
   if (start === null || position.split(' ').length !== 7) return null;
   const parsed = parseFen(standardFen(position));
-  if (!parsed.ok || fenConsistencyError(parsed.fields) !== null) return null;
+  if (!parsed.ok) return null;
   const { sideToMove, fullmoveNumber } = parsed.fields;
   const unplayed = sideToMove === 'w' && fullmoveNumber === 1;
   if (unplayed && position !== chess960Initial(start)) return null;

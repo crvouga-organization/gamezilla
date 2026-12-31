@@ -6,7 +6,6 @@ import {
   newQuoridor,
   playQuoridor,
   replayQuoridor,
-  wallRefusal,
 } from './quoridor';
 import { chooseQuoridorAction } from './quoridor-bot';
 import {
@@ -17,6 +16,7 @@ import {
   quoridorDistance,
   quoridorNeighbor,
 } from './quoridor-geometry';
+import { wallRefusal } from './quoridor-walls';
 
 export type RouteTrial =
   | 'detour'

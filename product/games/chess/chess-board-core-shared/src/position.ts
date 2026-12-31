@@ -1,6 +1,32 @@
+import { parseFen } from '@product/chess-rules-shared/fen';
 import type { Chess } from 'chess.js';
-import { fileAt, indexFromSquare, rankAt, squareOf } from './geometry';
-import type { Piece, Position } from './types';
+import { indexFromSquare, squareFromCoordinates } from './geometry';
+import type { Piece, PieceCode, PieceColor, Position } from './types';
+
+export function pieceCode(color: PieceColor, type: string): PieceCode | null {
+  if (
+    type !== 'p' &&
+    type !== 'n' &&
+    type !== 'b' &&
+    type !== 'r' &&
+    type !== 'q' &&
+    type !== 'k'
+  ) {
+    return null;
+  }
+  return `${color}${type}`;
+}
+
+export function isWaitingForTurn(
+  fen: string,
+  player: 'white' | 'black'
+): boolean {
+  const position = parseFen(fen);
+  return (
+    position.ok &&
+    position.fields.sideToMove === (player === 'white' ? 'b' : 'w')
+  );
+}
 
 type ChessJsPiece = {
   type: 'p' | 'n' | 'b' | 'r' | 'q' | 'k';
@@ -18,7 +44,7 @@ export function positionFromChess(chess: Chess): Position {
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
       const piece = board[row]?.[col] ?? null;
-      const square = squareOf(fileAt(col), rankAt(7 - row));
+      const square = squareFromCoordinates(col, 7 - row);
       out[indexFromSquare(square)] = pieceFromChessJs(piece);
     }
   }

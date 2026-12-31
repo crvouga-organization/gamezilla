@@ -25,7 +25,6 @@ import { chess960Moves, playChess960, replayChess960 } from './chess960-line';
 
 export {
   capturedPiecesText,
-  type MaterialBalance,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-rules-shared/material';
@@ -38,9 +37,13 @@ export function chessPositionDraw(position: string): string | null {
   if (board.isInsufficientMaterial()) return 'insufficient material';
   return board.isDrawByFiftyMoves() ? 'fifty moves' : null;
 }
-export function chessPositionInCheck(position: string): boolean {
-  return readChessPosition(position)?.inCheck() ?? false;
+
+export function chessSideInCheck(position: string): 'white' | 'black' | null {
+  const board = readChessPosition(position);
+  if (!board?.inCheck()) return null;
+  return board.turn() === 'w' ? 'white' : 'black';
 }
+
 export type ChessRulesChoice = 'standard' | 'chess960';
 
 export function chessRulesOf(position: string): ChessRulesChoice {

@@ -1,14 +1,13 @@
 import {
-  COLUMNS,
   type ConnectFour,
   type Disc,
   dropDisc,
   landingCell,
   legalColumns,
-  ROWS,
   winningDrops,
 } from './connect-four';
 import { bitboardFromGame, bitMoveWins } from './connect-four-bitboard';
+import { COLUMNS, ROWS } from './connect-four-config';
 
 type ThreatSquare = {
   readonly column: number;

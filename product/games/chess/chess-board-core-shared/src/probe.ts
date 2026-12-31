@@ -1,9 +1,8 @@
 import { standardFen } from '@product/chess-rules-shared/chess960-position';
-import { Chess } from 'chess.js';
+import { Chess, DEFAULT_POSITION } from 'chess.js';
 
 import { squareCenter, squareFromIndex } from './geometry';
-import { pieceCode } from './piece-code';
-import { positionFromChess } from './position';
+import { pieceCode, positionFromChess } from './position';
 import type {
   BoardOrientation,
   Move,
@@ -137,8 +136,6 @@ export type ChessBoardProbe = ChessBoardProbeInteraction & {
   readonly pieces: readonly ChessBoardProbePiece[];
 };
 
-const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-
 function statusOf(chess: Chess): ChessBoardProbeStatus {
   if (chess.isCheckmate()) return 'checkmate';
   if (chess.isStalemate()) return 'stalemate';
@@ -178,7 +175,7 @@ type ProbeLayout = {
 
 export function probeForBoardPosition(args: ProbeLayout) {
   const fen =
-    args.fen !== undefined && args.fen.length > 0 ? args.fen : START_FEN;
+    args.fen !== undefined && args.fen.length > 0 ? args.fen : DEFAULT_POSITION;
   const chess = new Chess(standardFen(fen));
   const position = {
     size: args.size,
@@ -194,12 +191,6 @@ export function probeForBoardPosition(args: ProbeLayout) {
     ...interaction,
     legalTargets: [...interaction.legalTargets].sort(),
   });
-}
-
-export function buildChessBoardProbe(
-  args: ProbeLayout & { readonly interaction: ChessBoardProbeInteraction }
-): ChessBoardProbe {
-  return probeForBoardPosition(args)(args.interaction);
 }
 
 function isProbeScalars(v: object): boolean {

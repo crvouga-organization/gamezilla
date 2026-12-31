@@ -1,0 +1,4 @@
+{
+  "summary": "At the end of a game the board and the players vanished for a moment, because the result drew its controls first and its board later, although a board was already on screen",
+  "regressionTest": "product/play/game-ui-client/tests/play-stage-turns.test.tsx"
+}

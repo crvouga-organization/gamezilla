@@ -1,6 +1,6 @@
 import type { Chess } from 'chess.js';
 
-import { fileAt, rankAt, squareOf } from './geometry';
+import { squareFromCoordinates } from './geometry';
 import type { Square } from './types';
 
 export type Destination = {
@@ -27,7 +27,7 @@ const KSIDE_CASTLE = 32;
 const QSIDE_CASTLE = 64;
 
 function algebraic(square: number): Square {
-  return squareOf(fileAt(square & 0xf), rankAt(7 - (square >> 4)));
+  return squareFromCoordinates(square & 0xf, 7 - (square >> 4));
 }
 
 function castleOf(flags: number): 'k' | 'q' | null {

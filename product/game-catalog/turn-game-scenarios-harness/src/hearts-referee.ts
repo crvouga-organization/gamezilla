@@ -7,10 +7,8 @@ import {
 import type { HeartsPosition } from '@product/hearts-shared/hearts-position';
 import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import { heartsHands } from '@product/hearts-shared/hearts-rules';
-import {
-  penaltyPointsTaken,
-  takenPoints,
-} from '@product/hearts-shared/hearts-tricks';
+import { penaltyPointsTaken } from '@product/hearts-shared/hearts-tricks';
+import { takenPoints } from '@product/hearts-shared/scoring';
 import { cardsIn, DECK, isPoint, rank, suit } from './cards';
 import type { HeartsTable, HouseRules, Points } from './hearts-table';
 import {
