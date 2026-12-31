@@ -6,6 +6,10 @@ import {
 } from '@platform/clock-client/solid';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { ThemeProvider } from '@platform/ui-client/theme-context';
+import {
+  SessionState,
+  type SpaceSessionStatus,
+} from '@platform/ui-semantic-client/semantic-session';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { BoardMoves } from '../src/game-screen/index';
@@ -101,4 +105,64 @@ test('a move that arrives while the menu is open leaves its buttons where they a
   expect(screen.getByTestId('review')).toBe(review);
   expect(review).toBeEnabled();
   expect(order()).toBe(true);
+});
+
+function boardUnder(sessionStatus: Omit<SpaceSessionStatus, 'content'>) {
+  const [status, change] = createSignal(sessionStatus);
+  const session = {
+    content: null,
+    get readOnly() {
+      return status().readOnly;
+    },
+    get paused() {
+      return status().paused === true;
+    },
+    get following() {
+      return status().following === true;
+    },
+  };
+  render(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <SurfaceStackProvider>
+        <SessionState value={session}>
+          <BoardMoves
+            count={1}
+            latest="e4"
+            review={() => {}}
+            history={() => {}}
+            testId="review"
+          >
+            <p data-testid="record">e4</p>
+          </BoardMoves>
+        </SessionState>
+      </SurfaceStackProvider>
+    </ThemeProvider>
+  ));
+  return (next: Omit<SpaceSessionStatus, 'content'>) => {
+    change(next);
+    flush();
+  };
+}
+
+// regression: moves-menu-snaps-shut-in-a-pause
+test('an open move list stays open while play is paused, and only its commands wait', () => {
+  const change = boardUnder({ readOnly: false });
+  fireEvent.click(screen.getByTestId('board-moves'));
+  flush();
+  const record = screen.getByTestId('record');
+  expect(screen.getByTestId('review')).toBeEnabled();
+  change({ readOnly: true, paused: true });
+  expect(screen.queryByTestId('record')).toBe(record);
+  expect(screen.getByTestId('review')).toBeDisabled();
+  expect(screen.getByTestId('game-session-history-stats')).toBeDisabled();
+  change({ readOnly: false });
+  expect(screen.queryByTestId('record')).toBe(record);
+  expect(screen.getByTestId('review')).toBeEnabled();
+});
+
+test('a device that follows another has no moves button, paused or not', () => {
+  const change = boardUnder({ readOnly: true, following: true });
+  expect(screen.queryByTestId('board-moves')).toBeNull();
+  change({ readOnly: true, following: true, paused: true });
+  expect(screen.queryByTestId('board-moves')).toBeNull();
 });
