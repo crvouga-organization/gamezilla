@@ -914,5 +914,6 @@
   "@product/app-scenarios-harness#test:unit:3": 120,
   "@product/app-scenarios-harness#test:unit:4": 135,
   "@product/question-scenarios-harness#test": 145,
-  "@product/wander-scenarios-harness#test": 160
+  "@product/wander-scenarios-harness#test": 130,
+  "@product/wander-scenarios-harness#test:unit:1": 30
 }

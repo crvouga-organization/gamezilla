@@ -9,10 +9,11 @@
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/regression.test.ts tests/exploratory.test.ts tests/targets.test.ts tests/page-news.test.ts tests/nameless-controls.test.ts tests/proven-rules.test.ts",
+    "test": "bun test --shard=1/2 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/regression.test.ts tests/exploratory.test.ts tests/targets.test.ts tests/what-is-new-on-a-page.test.ts tests/nameless-controls.test.ts tests/proven-rules.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/wander-defects.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/exploratory.test.ts",
-    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/regression.test.ts"
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/regression.test.ts",
+    "test:unit:1": "bun test --shard=2/2 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests/regression.test.ts tests/exploratory.test.ts tests/targets.test.ts tests/what-is-new-on-a-page.test.ts tests/nameless-controls.test.ts tests/proven-rules.test.ts"
   },
   "dependencies": {
     "@platform/a11y-shared": "workspace:*",
