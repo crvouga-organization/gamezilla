@@ -82,7 +82,10 @@ export function releaseTarget(
   if (sha256(record) !== digest) throw new Error('Wrong release handoff');
   const data: unknown = JSON.parse(new TextDecoder().decode(record));
   const { version } = verifiedVersions(data, commit);
-  return version;
+  const artifact = fieldOf(data, 'artifact');
+  if (!isDigest(artifact))
+    throw new Error('Missing immutable artifact identity');
+  return { versionId: version, artifact };
 }
 
 export function verifiedUpload(

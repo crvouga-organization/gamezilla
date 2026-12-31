@@ -1,4 +1,3 @@
-// @io-wall-ok timers
 import type { CloudflareCall } from '../scripts/rollback.ts';
 import {
   type Deployment,
@@ -7,7 +6,7 @@ import {
   requireSameDeployment,
 } from './cloudflare-wire.ts';
 import { COMMIT_SHA, isRollbackMessage } from './promotion.ts';
-import { sendReleaseRequest } from './release-context.ts';
+import { releaseFile } from './release-context.ts';
 import {
   dict,
   fieldOf,
@@ -105,21 +104,12 @@ export async function readRollbackLedger(
   repository: string,
   token: string
 ) {
-  if (!COMMIT_SHA.test(commit)) throw new Error('Missing rollback commit');
-  const response = await sendReleaseRequest(
-    'https://api.github.com/repos/' +
-      repository +
-      '/contents/apps/api/contract-manifest.json?ref=' +
-      commit,
-    {
-      headers: {
-        authorization: 'Bearer ' + token,
-        accept: 'application/vnd.github.raw+json',
-      },
-      signal: AbortSignal.timeout(8000),
-    }
+  const response = await releaseFile(
+    repository,
+    token,
+    commit,
+    'apps/api/contract-manifest.json'
   );
-  if (!response.ok) throw new Error('Unavailable rollback reader manifest');
   const result = contracts(await response.json());
   if (!result.protocol && !legacyReleases.has(commit))
     throw new Error('Unsupported legacy rollback version');

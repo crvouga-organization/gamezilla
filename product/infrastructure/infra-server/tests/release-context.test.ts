@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
+  currentWebSource,
   requireReleaseWorkflow,
   requireRollbackWorkflow,
 } from '@product/infra-server/release-context';
@@ -92,4 +93,18 @@ test('only a manual Repair Rollback run on main can initiate manual rollback', (
     { ...rollback, GITHUB_REPOSITORY: 'other/repo' },
   ])
     expect(() => requireRollbackWorkflow(wrong)).toThrow('Repair Rollback');
+});
+
+test('desired release checks include renamed source paths and refuse incomplete comparisons', () => {
+  const docs = { filename: 'docs/note.md' };
+  const newer = (files: unknown[]) =>
+    currentWebSource({ status: 'ahead', files });
+  expect(currentWebSource({ status: 'identical' })).toBe(true);
+  expect(newer([docs])).toBe(true);
+  expect(
+    newer([{ ...docs, previous_filename: 'apps/api/src/server.ts' }])
+  ).toBe(false);
+  expect(newer([{ filename: 'apps/stack/src/worker.ts' }])).toBe(false);
+  expect(newer(Array.from({ length: 300 }, () => docs))).toBe(false);
+  expect(currentWebSource({ status: 'diverged', files: [] })).toBe(false);
 });

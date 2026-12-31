@@ -30,6 +30,7 @@ import {
   roomMigrations,
 } from '@product/infra-shared/worker-lifecycle';
 import { writeDistHeaders } from './release-headers';
+import { publishReleaseAssets } from './retain-release-assets';
 
 const productDir = join(import.meta.dirname, '..');
 
@@ -147,7 +148,11 @@ async function buildAndUploadVersion() {
     artifactManifest(materializedFiles(dist), commitHash, 'release')
   );
   const release = releaseConfig(rawSecrets, before, handover);
-  return uploadAppWorker({ ...release, prebuiltConfig, previousVersion });
+  const [upload] = await Promise.all([
+    uploadAppWorker({ ...release, prebuiltConfig, previousVersion }),
+    publishReleaseAssets(dist),
+  ]);
+  return upload;
 }
 
 try {

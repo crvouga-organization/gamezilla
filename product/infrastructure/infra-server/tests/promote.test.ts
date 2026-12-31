@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { type PromotePorts, promote } from '@product/infra-server/promote';
+import {
+  type PromotePorts,
+  promote,
+  refusedCandidate,
+} from '@product/infra-server/promote';
 import { exerciseRecovery as recover } from './promotion-world';
 import {
   NEW_COMMIT,
@@ -307,4 +311,48 @@ test('failed recovery is reported without cascading rollback attempts', async ()
     })
   ).rejects.toThrow('does not answer ok');
   expect(r.posts).toHaveLength(1);
+});
+
+test('a main update during publication prevents a stale traffic switch', async () => {
+  const w = world({ relation: 'ahead' });
+  expect(
+    await promote({ ...w.ports, desired: async () => false }, REQUEST)
+  ).toEqual({ kind: 'skipped', reason: 'superseded' });
+  expect(w.posts).toHaveLength(0);
+});
+
+test('fresh provider IDs cannot replay an abandoned source or exact artifact', async () => {
+  const history = [
+    {
+      created_on: '2026-01-01T00:00:00Z',
+      versions: [{ version_id: NEW_VERSION, percentage: 100 }],
+      annotations: { 'workers/message': NEW_COMMIT },
+    },
+    {
+      created_on: '2026-01-01T00:01:00Z',
+      versions: [{ version_id: OLD_VERSION, percentage: 100 }],
+      annotations: {
+        'workers/message': `rollback from ${NEW_VERSION} to ${OLD_VERSION}`,
+      },
+    },
+  ];
+  const upload = {
+    ...REQUEST,
+    versionId: '33333333-3333-4333-8333-333333333333',
+  };
+  const version = async () => ({
+    annotations: {
+      'workers/message': NEW_COMMIT + ' sha256:' + REQUEST.artifact,
+    },
+  });
+  expect(await refusedCandidate(history, upload, version)).toBe(true);
+  const replay = { ...upload, commit: 'c'.repeat(40) };
+  expect(await refusedCandidate(history, replay, version)).toBe(true);
+  expect(
+    await refusedCandidate(
+      history,
+      { ...replay, artifact: 'f'.repeat(64) },
+      version
+    )
+  ).toBe(false);
 });

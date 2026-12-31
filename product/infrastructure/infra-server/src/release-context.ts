@@ -1,6 +1,12 @@
 // @io-wall-ok network timers
-import { type CommitRelation, parseRelation, retryRead } from './promotion.ts';
+import {
+  COMMIT_SHA,
+  type CommitRelation,
+  parseRelation,
+  retryRead,
+} from './promotion.ts';
 import { ROLLBACK_READ_TIMEOUT_MS } from './release-health.ts';
+import { affectsWebDeployment } from './release-inputs.ts';
 import { fieldOf } from './wire-shape.ts';
 
 type RetriablePorts = {
@@ -116,26 +122,77 @@ export async function readTimedProbe(
   };
 }
 
+export function currentWebSource(comparison: unknown) {
+  const status = parseRelation(fieldOf(comparison, 'status'));
+  if (status === 'identical') return true;
+  if (status !== 'ahead') return false;
+  const files = fieldOf(comparison, 'files');
+  if (!Array.isArray(files) || files.length >= 300) return false;
+  return files.every((file) => {
+    const path = fieldOf(file, 'filename');
+    const previous = fieldOf(file, 'previous_filename');
+    return (
+      typeof path === 'string' &&
+      !affectsWebDeployment(path) &&
+      (previous === undefined ||
+        (typeof previous === 'string' && !affectsWebDeployment(previous)))
+    );
+  });
+}
+
 export function githubRelation(
   repository: string,
   token: string
 ): (liveCommit: string, candidate: string) => Promise<CommitRelation> {
-  return async (liveCommit, candidate) => {
-    const response = await sendReleaseRequest(
-      `https://api.github.com/repos/${repository}/compare/${liveCommit}...${candidate}`,
-      {
-        headers: {
-          authorization: `Bearer ${token}`,
-          accept: 'application/vnd.github+json',
-        },
-        signal: AbortSignal.timeout(5_000),
-      }
+  return async (liveCommit, candidate) =>
+    parseRelation(
+      fieldOf(
+        await compareGithub(repository, token, liveCommit, candidate),
+        'status'
+      )
     );
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error(`GitHub compare answered ${String(response.status)}`);
+}
+
+export async function compareGithub(
+  repository: string,
+  token: string,
+  liveCommit: string,
+  candidate: string
+): Promise<unknown> {
+  const response = await sendReleaseRequest(
+    `https://api.github.com/repos/${repository}/compare/${liveCommit}...${candidate}`,
+    {
+      headers: {
+        authorization: `Bearer ${token}`,
+        accept: 'application/vnd.github+json',
+      },
+      signal: AbortSignal.timeout(5_000),
     }
-    const body: unknown = await response.json();
-    return parseRelation(fieldOf(body, 'status'));
-  };
+  );
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`GitHub compare answered ${String(response.status)}`);
+  }
+  return response.json();
+}
+
+export async function releaseFile(
+  repository: string,
+  token: string,
+  commit: string,
+  file: 'apps/stack/wrangler.toml' | 'apps/api/contract-manifest.json'
+) {
+  if (!COMMIT_SHA.test(commit)) throw new Error('Missing release commit');
+  const response = await sendReleaseRequest(
+    `https://api.github.com/repos/${repository}/contents/${file}?ref=${commit}`,
+    {
+      headers: {
+        authorization: 'Bearer ' + token,
+        accept: 'application/vnd.github.raw+json',
+      },
+      signal: AbortSignal.timeout(8000),
+    }
+  );
+  if (!response.ok) throw new Error('Unavailable release file ' + file);
+  return response;
 }
