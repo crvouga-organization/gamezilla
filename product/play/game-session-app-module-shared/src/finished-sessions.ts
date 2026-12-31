@@ -16,7 +16,13 @@ import {
   gameSessionSchema,
   gameSessionSeatedPeople,
 } from '@product/game-session-shared/game-session-state';
+import * as z from 'zod';
 import { seatedIn } from './finished-sessions-query';
+
+const compactSessionRecordSchema = z.object({
+  v: z.literal(1),
+  m: z.array(z.unknown()),
+});
 
 export const KEPT_SESSIONS_AT_ONCE = 20;
 const UNSCORED = { outcome: 'unscored', winners: null } as const;
@@ -140,14 +146,7 @@ export function keptSessionOf(row: {
 export function isCompactSessionRecord(raw: unknown): boolean {
   if (typeof raw !== 'string') return false;
   try {
-    const parsed: unknown = JSON.parse(raw);
-    return (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      !Array.isArray(parsed) &&
-      (parsed as Record<string, unknown>)['v'] === 1 &&
-      Array.isArray((parsed as Record<string, unknown>)['m'])
-    );
+    return compactSessionRecordSchema.safeParse(JSON.parse(raw)).success;
   } catch {
     return false;
   }

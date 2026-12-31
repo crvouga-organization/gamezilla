@@ -10,10 +10,7 @@ import {
   type ChessHistoryCodecPort,
   exportMatchHistoryRecord,
 } from '@product/match-history-shared/match-history-codec';
-import {
-  eraseMatchHistory,
-  matchHistoryPlayerMatchIdsSql,
-} from '@product/match-history-shared/match-history-sql';
+import { eraseMatchHistory } from '@product/match-history-shared/match-history-sql';
 import { eraseFinishedSessions } from './finished-sessions';
 import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';
@@ -50,7 +47,14 @@ async function snapshotMatchHistory(
   deps?: MatchHistoryExportDeps
 ) {
   const rows = await tx.query(sql<Record<string, unknown>>`
-    WITH own_ids AS (${matchHistoryPlayerMatchIdsSql(person)})
+    WITH own_ids AS (
+      SELECT id FROM match_history WHERE white_id = ${person}
+      UNION
+      SELECT id FROM match_history WHERE black_id = ${person}
+      UNION
+      SELECT match_id AS id FROM match_history_extra_seats
+      WHERE owner_id = ${person}
+    )
     SELECT mh.*, es_r.owner_id AS red_id, es_b.owner_id AS blue_id,
       sp.space_id AS space_id
     FROM own_ids
