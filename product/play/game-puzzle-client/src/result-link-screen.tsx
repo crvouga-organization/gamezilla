@@ -124,6 +124,7 @@ export function ResultLinkScreenView(props: {
             action={{
               label: t`Go to home`,
               onClick: props.onGoHome,
+              dataSet: { testid: 'result-link-home' },
             }}
           />
         }
