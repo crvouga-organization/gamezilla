@@ -5,6 +5,7 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
 
+import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
 import { useMultiplayerScopeQueries } from './use-multiplayer-data';
@@ -19,10 +20,12 @@ const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
  * or watching the host's search and game for anyone else in the space.
  */
 export function FindOpponentOffer(props: {
+  readonly gameId: string;
   /** What seeking is for, as the game says it. */
   readonly children: JSX.Element;
 }): JSX.Element {
   const myId = useMyId();
+  const rules = useTurnGames();
   const { game, isLoading } = useUnfinishedGame();
   const spaceId = useSpaceRoomSessionId();
   const seeks = useSpaceCan(
@@ -46,6 +49,20 @@ export function FindOpponentOffer(props: {
         dataSet={{ offer: offer() }}
       >
         <Switch fallback={props.children}>
+          <Match
+            when={
+              !seeks() &&
+              scope.games
+                .rows()
+                .some(
+                  (row) =>
+                    row.outcome === 'ongoing' &&
+                    rules.byId(props.gameId).recognizes(row.fen)
+                )
+            }
+          >
+            <Trans>Watch live</Trans>
+          </Match>
           <Match when={game()?.kind === 'custom'}>
             <Trans>Finish your game first</Trans>
           </Match>

@@ -86,7 +86,7 @@ test('what is played opens the screen as one compact card, and the one command i
     expect(screen.getByText('Four in a row wins.')).toBeVisible();
     const note = screen.getByTestId('multiplayer-find-space');
     expect(dock?.contains(note)).toBe(false);
-    expect(note.textContent).toContain('Everyone in this space can watch');
+    expect(note.textContent).toContain('Up to eight people can watch');
     cleanup();
   }
 });
@@ -184,7 +184,7 @@ test('a bigger game says how many players it finds, and names its command so', (
     'Find players'
   );
   expect(screen.getByTestId('multiplayer-find-space')).toHaveTextContent(
-    'Other players'
+    'Only friends of the host can watch rated games.'
   );
   view.set({ online: false });
   expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(

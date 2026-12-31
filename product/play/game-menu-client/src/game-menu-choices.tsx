@@ -368,20 +368,24 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
   return choices;
 }
 
-function matchmakingChoice(offers: Offers): GameChoiceItem[] {
+function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
   if (!offers('matchmaking')) return [];
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
       title: () => <Trans>Find a match</Trans>,
-      status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
+      status: () => (
+        <FindOpponentOffer gameId={game.shared.id}>
+          {undefined}
+        </FindOpponentOffer>
+      ),
     },
   ];
 }
 
-function playChoices(offers: Offers): GameChoiceItem[] {
+function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...matchmakingChoice(offers),
+    ...matchmakingChoice(game, offers),
     ...(offers('vs-human')
       ? [
           {
@@ -455,7 +459,7 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
 
 function sharedChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...playChoices(offers),
+    ...playChoices(game, offers),
     ...puzzleChoices(game),
     ...historyChoice(game, offers),
   ];
