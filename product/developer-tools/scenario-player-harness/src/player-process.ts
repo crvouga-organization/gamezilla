@@ -65,7 +65,7 @@ export function startPlayer({
   const child = Bun.spawn({
     cmd: [
       process.execPath,
-      'test',
+      'run',
       '--tsconfig-override',
       join(REPOSITORY, 'tsconfig.json'),
       '--conditions=browser',

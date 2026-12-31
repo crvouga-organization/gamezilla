@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { HttpFetch } from '@platform/http-client-shared/types';
+import { mayAnswerLater } from '@product/auth-shared/identity-answer';
 import {
   isUnauthorizedRefreshError,
   RefreshAuthError,
@@ -69,7 +70,7 @@ describe('refreshAuth', () => {
     expect(result).toEqual({ accountId: 'acc-1' });
   });
 
-  test('throws recoverable RefreshAuthError on empty 200 body', async () => {
+  test('an answer without content refuses nobody: it can be asked for again', async () => {
     const fetchFn: HttpFetch = async () =>
       new Response('', {
         status: 200,
@@ -86,8 +87,9 @@ describe('refreshAuth', () => {
       expect.unreachable('expected RefreshAuthError');
     } catch (e) {
       expect(e).toBeInstanceOf(RefreshAuthError);
-      expectRefreshStatus(e, 401);
-      expect(isUnauthorizedRefreshError(e)).toBe(true);
+      expectRefreshStatus(e, 200);
+      expect(isUnauthorizedRefreshError(e)).toBe(false);
+      expect(mayAnswerLater(e)).toBe(true);
     }
   });
 });

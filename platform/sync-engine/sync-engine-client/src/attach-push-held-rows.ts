@@ -193,7 +193,8 @@ export function planTopics(
   byTable: TableTopics
 ) {
   const desired = new Map<Topic, Set<string>>();
-  const covered = new Set<string>();
+  const listening = new Set<string>();
+  const missing = new Set<string>();
   const grantedBy = new Map<Topic, Set<string>>();
   const followed = new Map<string, FollowedList>();
   for (const [table, topics] of byTable) {
@@ -203,23 +204,30 @@ export function planTopics(
   const add = (topic: Topic, scope: string) => {
     let scopes = desired.get(topic);
     if (!scopes) {
-      if (options.canSubscribe?.(topic, ctx) === false) return;
+      if (options.canSubscribe?.(topic, ctx) === false) {
+        missing.add(scope);
+        return;
+      }
       scopes = new Set();
       desired.set(topic, scopes);
     }
     scopes.add(scope);
-    covered.add(scope);
+    listening.add(scope);
   };
   for (const sub of active) {
     const wanted = topicsFollowed(options, sub, ctx, byTable);
     for (const topic of wanted) add(topic, sub.scope);
     const topics = new Set([...wanted].filter((topic) => desired.has(topic)));
     const query = options.queryRegistry[sub.name];
+    if (query?.entryChannel === false) missing.add(sub.scope);
     followed.set(sub.scope, {
       name: sub.name,
       topics: topicsDeciding(query, topics, ctx.actorId),
     });
   }
+  const covered = new Set(
+    [...listening].filter((scope) => !missing.has(scope))
+  );
   return { desired, covered, grantedBy, followed };
 }
 

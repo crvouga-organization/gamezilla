@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  applyPuzzleAttemptRating,
   PUZZLE_RATING_DEFAULT_RD,
   PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
   PUZZLE_RATING_MAX,
@@ -8,6 +7,7 @@ import {
   PUZZLE_RATING_RD_MIN,
   PUZZLE_SCORE_PERMILLE,
 } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 
 const { win, half, loss } = PUZZLE_SCORE_PERMILLE;
 

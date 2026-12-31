@@ -1,3 +1,5 @@
+import { normalizeSearchQuery } from './search-query-text';
+
 const MIN_TYPO_LENGTH = 4;
 const TWO_EDIT_LENGTH = 7;
 const MIN_ID_PREFIX_LENGTH = 6;
@@ -14,10 +16,6 @@ export type SearchableUserFields = {
   readonly locationLabel?: string | null | undefined;
   readonly playStyle?: string | null | undefined;
 };
-
-export function normalizeSearchQuery(raw: string): string {
-  return raw.trim().replace(/^@+/, '').trim().toLowerCase();
-}
 
 export function userSearchHighlightQuery(raw: string): string {
   return raw.trim().replace(/^@+/, '').trim();

@@ -1,7 +1,7 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { dynamic, type JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { ChevronRightIcon } from '../create-icon/index';
 import type { ScreenBaseBreadcrumb } from '../screen-base-types';
 import { useUiCue } from '../theme-context/index';

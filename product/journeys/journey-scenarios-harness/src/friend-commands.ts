@@ -26,8 +26,8 @@ import { mayBeInside, memberHere, personOn, tieBetween } from './journey-model';
 import type { JourneyWorld } from './journey-world';
 import { isOnline } from './journey-world';
 import { hosts, openOwnSpaceOn, spaceReachedServer } from './space-commands';
-import type { TieChoice, TieShown } from './tie-rules';
-import { tieShownTo } from './tie-rules';
+import type { TieChoice, TieShown } from './standing-rules';
+import { tieShownTo } from './standing-rules';
 
 function beginTie(
   model: JourneyModel,

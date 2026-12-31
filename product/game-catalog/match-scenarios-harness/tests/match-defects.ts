@@ -27,7 +27,7 @@ import {
   roomsHearing,
   roomsKeepingAlarms,
   roomsMaking,
-  roomsWithoutAnswer,
+  roomsTrippingOver,
   running,
   sendingToRooms,
   withDeliveryThatFails,
@@ -113,7 +113,7 @@ const countsTwoOffersAsAgreement = roomsHearing((command, game) => {
     : command;
 });
 
-const isSilentAboutASecondOffer = roomsWithoutAnswer(
+const tripsOverASecondOffer = roomsTrippingOver(
   ({ payload }, { draw_offer_by }) =>
     DecideMultiplayerGame.is(payload) &&
     payload.payload.kind === 'offer-draw' &&
@@ -350,9 +350,9 @@ export const RECORD_DEFECTS = defectsIn('pairs', [
   ['a record that keeps its own clock', 'record', recordsItsOwnClock],
   ['a room that believes old news', 'oldNews', believesOldNews],
   [
-    'a room without an answer to a second draw offer',
+    'a room that trips over a second draw offer',
     'rooms',
-    isSilentAboutASecondOffer,
+    tripsOverASecondOffer,
   ],
   ['a screen that only shows the record', 'shownAlike', showsOnlyTheRecord],
   [

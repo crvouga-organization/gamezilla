@@ -7,6 +7,7 @@ import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   MULTIPLAYER_SESSION_GAMES_LIMIT,
   multiplayerSessionQuery,
@@ -22,6 +23,7 @@ async function openPlayedGames() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
+    ...FRIENDS_TABLES,
     ...BILLING_TABLES,
     finishedSessions,
   ]);

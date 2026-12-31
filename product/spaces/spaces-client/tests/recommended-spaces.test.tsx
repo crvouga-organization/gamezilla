@@ -50,7 +50,7 @@ function mount(initial: readonly RecommendedSpace[]) {
   const time = createHarnessClock();
   const [spaces, setSpaces] = createSignal(initial);
   const join = mock((_id: string) => {});
-  const retry = mock(() => {});
+  const retry = mock(() => Promise.resolve());
   const [problem, setProblem] = createSignal<'offline' | 'failed' | 'denied'>();
   const issue = () => {
     const kind = problem();
@@ -74,6 +74,11 @@ function mount(initial: readonly RecommendedSpace[]) {
     container,
     join,
     retry,
+    async pass(ms: number) {
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      time.clock.advance(ms);
+      flush();
+    },
     problem(next?: 'offline' | 'failed' | 'denied') {
       setProblem(next);
       flush();
@@ -154,13 +159,14 @@ test('a live recommendation refresh preserves the focused Join button and update
   expect(join).toHaveBeenCalledWith('Library');
 });
 
-test('Discover separates a failed read from a real empty result and offers retry', () => {
-  const { problem, retry } = mount([]);
+test('Discover separates a failed read from a real empty result and offers retry', async () => {
+  const { problem, retry, pass } = mount([]);
   for (const cause of ['offline', 'failed'] as const) {
     problem(cause);
     expect(screen.queryByText('Nothing to discover yet')).toBeNull();
     expect(screen.getByText('Couldn’t load recommended spaces')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await pass(1_000);
   }
   expect(retry).toHaveBeenCalledTimes(2);
   problem('denied');

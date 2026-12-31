@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
 import { useEnsureGamesLoaded } from '@product/spaces-client/game-registry-source';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import type { PuzzleFeedClient } from './puzzle-feed-client';
 
 export type PuzzleGameScope = {
@@ -54,7 +55,7 @@ export function PuzzleGameProvider(props: {
   const scope = createMemo(() =>
     readPuzzleGameScope(turnGames, props.gameId, props.client)
   );
-  createEffect(
+  createSteadyEffect(
     () => turnGames.games.length === 0,
     (waiting) => {
       if (waiting) ensureGamesLoaded();

@@ -1,8 +1,8 @@
 import { SoundIndicator } from '@platform/ui-client/sound-indicator';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createSignal } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
+import { SdkButton } from '../button-parts/index';
 
 const TINT_OVERRIDES = {
   backgroundColor: 'tintSubtle',

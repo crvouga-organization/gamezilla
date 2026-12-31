@@ -10,7 +10,7 @@ import {
   resolveSpaceMemberId,
   spaceOpenSessionEntityId,
   spaceUserEntityId,
-} from '@product/spaces-shared/participation-ids';
+} from '@product/space-membership-shared/participation-ids';
 import type {
   LocalSoloPromotionOutcome,
   LocalSoloSpaceEntry,

@@ -5,7 +5,11 @@ import {
   type Message,
 } from '@platform/message-shared/message';
 import { createMessageRouter } from '@platform/message-shared/router';
-import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import {
+  type HandleResult,
+  ROOM_ERROR_TYPE,
+  type RoomState,
+} from '@platform/room-shared/types';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type {
   GameCommandContext,
@@ -155,20 +159,16 @@ const contentTrailCommandRouter = createMessageRouter<
   RoomState,
   GameCommandContext,
   HandleResult
->(contentTrailCmdNs).on(ShowContentTrail, (state, ctx, cmd) =>
-  contentTrailOf(state, ctx.identity, cmd.payload.game) === cmd.payload.trail
-    ? { ok: true, events: [] }
-    : {
-        ok: true,
-        events: [
-          ContentTrailShown({
-            identity: ctx.identity,
-            game: cmd.payload.game,
-            trail: cmd.payload.trail,
-          }),
-        ],
-      }
-);
+>(contentTrailCmdNs).on(ShowContentTrail, (_state, ctx, cmd) => ({
+  ok: true,
+  events: [
+    ContentTrailShown({
+      identity: ctx.identity,
+      game: cmd.payload.game,
+      trail: cmd.payload.trail,
+    }),
+  ],
+}));
 
 const contentTrailEventReducer = createMessageRouter<
   RoomState,
@@ -375,25 +375,22 @@ const contentWatchCommandRouter = createMessageRouter<
   GameCommandContext,
   HandleResult
 >(contentWatchCmdNs)
-  .on(PublishContentAttempt, (state, _ctx, cmd) =>
-    sameWatchedContentAttempt(
-      ContentWatchAttr.active.from(state),
-      cmd.payload.attempt
-    )
-      ? { ok: true, events: [] }
-      : {
-          ok: true,
-          events: [ContentAttemptPublished({ attempt: cmd.payload.attempt })],
-        }
-  )
+  .on(PublishContentAttempt, (_state, _ctx, cmd) => ({
+    ok: true,
+    events: [ContentAttemptPublished({ attempt: cmd.payload.attempt })],
+  }))
   .on(ClearContentAttempt, (state, _ctx, cmd) => {
+    const { game } = cmd.payload;
     const active = ContentWatchAttr.active.from(state);
-    if (
-      active === null ||
-      (cmd.payload.game !== undefined && active.game !== cmd.payload.game)
-    )
-      return { ok: true, events: [] };
-    return { ok: true, events: [ContentAttemptCleared({})] };
+    return active !== null && game !== undefined && active.game !== game
+      ? {
+          ok: false,
+          error: {
+            type: ROOM_ERROR_TYPE.conflict,
+            reason: 'another puzzle is being watched',
+          },
+        }
+      : { ok: true, events: [ContentAttemptCleared({})] };
   });
 
 const contentWatchEventReducer = createMessageRouter<

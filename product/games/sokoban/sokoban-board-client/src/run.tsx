@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
@@ -10,7 +11,7 @@ import {
 } from '@product/game-board-ui-client/tile-board';
 import type { BoardRefusalProps } from '@product/game-ui-client/game-board-stage';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import { useWarehouseGestures } from './gestures';
 import { warehouseArt } from './piece';
 import type { SokobanBoard, SokobanPosition, Words } from './tiles';
@@ -304,7 +305,7 @@ function useBoardCamera(props: Props) {
     gestures.bind(board);
     setElement(board);
   }
-  createEffect(
+  createSteadyEffect(
     () => (large() && !closeView() ? element() : undefined),
     (board) => {
       if (!board || typeof ResizeObserver === 'undefined') return;

@@ -177,14 +177,18 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
     painted.paint();
     clock.advance(0);
     flush();
-    for (let i = 0; i < 6; i += 1) await Promise.resolve();
+    await flushAsync();
   };
 
   return { mutations, paintThenRun, unmount: view.unmount };
 }
 
+const MOST_TURNS_BEFORE_IT_SETTLES = 100;
+
 async function flushAsync(): Promise<void> {
-  for (let i = 0; i < 8; i += 1) await Promise.resolve();
+  for (let i = 0; i < MOST_TURNS_BEFORE_IT_SETTLES; i += 1) {
+    await Promise.resolve();
+  }
   flush();
 }
 

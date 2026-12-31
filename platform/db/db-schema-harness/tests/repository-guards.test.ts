@@ -79,7 +79,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
       'the isolated PostgreSQL emulator removes its query statistics extension before taking the fixture snapshot',
     statement: 'DROP EXTENSION IF EXISTS pg_stat_statements',
   },
-  'product/app-shell/command-scenarios-harness/src/recipes.ts': {
+  'product/app-shell/product-server-harness/src/recipes.ts': {
     reason: 'literal hostile text supplied as a command argument',
     statement: "`'; DROP TABLE spaces; -- ${mark}`",
   },
@@ -87,6 +87,10 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     reason: 'SQLite leases for running local verification tasks',
     statement:
       'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+  },
+  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts': {
+    reason: 'known exception: ownership repair; not covered',
+    statement: 'ALTER TABLE %I.%I OWNER TO %I',
   },
   'platform/matchmaking/matchmaking-formal-harness/src/lobby-rows.ts':
     'formal harness fixture table for recording matched games',
@@ -104,8 +108,6 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'automatic index management (own lifecycle, not covered by this assurance case)',
   'product/games/chess/chess-puzzle-server/src/defer-indexes.ts':
     'known exception: drops indexes during a catalogue load; not covered',
-  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts':
-    'known exception: ownership repair; not covered',
   'platform/kv/kv-postgres-shared/src/postgres-storage-knobs.ts':
     'known exception: storage parameters and SET UNLOGGED; not covered',
   'platform/sql/sql-client-postgres-server/src/impl-emulates-postgres.ts':

@@ -72,7 +72,9 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/async-client#src",
+        "@platform/async-shared#src",
         "@platform/cache-shared#src",
+        "@platform/clock-client#src",
         "@platform/dinosaur-pet-client#src",
         "@platform/i18n-shared#src",
         "@platform/intl-format-client#src",

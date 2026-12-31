@@ -16,6 +16,7 @@ import {
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
+  createAuthBridgeRefs,
   isRefreshDue,
   resolveWarmBootRefreshedAt,
 } from '@product/auth-client/auth-bridge-refresh';
@@ -401,12 +402,7 @@ test('AuthBridgeRefresh persists and clears SESSION_REFRESHED_AT_KEY and enforce
     log: createNoopLogger(),
     timers: time.timers,
     createId: () => '22222222-2222-4222-8222-222222222222',
-    lastSyncedTokenRef: { current: null },
-    lastSyncedAtRef: { current: null },
-    inFlightRef: { current: false },
-    pendingTokenRef: { current: null },
-    signingInTokenRef: { current: null },
-    signOutIntentRef: { current: false },
+    ...createAuthBridgeRefs(time.timers),
   };
   expect(resolveWarmBootRefreshedAt({ deps, expiresAt: null })).toBeNull();
   expect(isRefreshDue({ deps, expiresAt: null })).toBe(true);

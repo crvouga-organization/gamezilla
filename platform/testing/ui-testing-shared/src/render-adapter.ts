@@ -12,6 +12,8 @@ export interface RenderedApp {
 
   isVisible(element: HostNode): boolean;
 
+  withinReach(testIds: readonly string[]): ReadonlySet<string>;
+
   getText(element: HostNode): string | null;
 
   getAttribute(element: HostNode, name: string): string | null;

@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PathTone } from '@product/game-ui-client/game-tile/board-art';
-import { createEffect, createMemo, untrack } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 import type { PathGridBoardProps, PathGridLine } from '../path-grid-pointer';
 import type { BackgroundPainter } from './canvas-draw';
 import { center, extent, runs } from './geometry';
@@ -379,13 +380,13 @@ export function createStrokeRef(props: {
         a.columns === b.columns && a.rows === b.rows && a.terrain === b.terrain,
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => [grid(), props.line] as const,
     ([board, line]) => {
       if (node) reconcileStroke(node, board, line);
     }
   );
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         grid(),

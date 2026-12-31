@@ -1,8 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { controlSize } from '@platform/ui-shared/sizes';
 import type { JSX } from '@solidjs/web';
+import { Button as LibraryButton } from '@ui-sdk/solid/button';
 import {
+  type ComponentProps,
   children,
-  createEffect,
   createSignal,
   dynamicComponent,
   Show,
@@ -155,7 +157,7 @@ function BusyFace(props: {
 }): JSX.Element {
   const [face, setFace] = createSignal<HTMLElement>();
   const [fits, setFits] = createSignal(true);
-  createEffect(face, (element) => {
+  createSteadyEffect(face, (element) => {
     if (element === undefined) return undefined;
     const read = (): void => {
       setFits(labelFits(element));
@@ -220,4 +222,39 @@ export function LabelReserve(props: { label: JSX.Element }): JSX.Element {
       )}
     </Show>
   );
+}
+
+type LibraryButtonProps = ComponentProps<typeof LibraryButton>;
+
+type Press = Exclude<
+  LibraryButtonProps['onClick'],
+  readonly unknown[] | { 0: unknown } | undefined
+>;
+
+export type SdkButtonProps = Omit<LibraryButtonProps, 'onClick'> & {
+  readonly onClick?: Press | undefined;
+};
+
+export function raise(error: unknown): void {
+  queueMicrotask(() => {
+    throw error;
+  });
+}
+
+/**
+ * The library's button keeps an error of its action to itself, so a press that
+ * fails looks like a dead button and nobody hears of it. This one raises the
+ * error as an uncaught one instead: crash reports and tests see it, once.
+ */
+export function SdkButton(props: SdkButtonProps): JSX.Element {
+  const press: Press = (event, details) => {
+    try {
+      const running = props.onClick?.(event, details);
+      return running instanceof Promise ? running.catch(raise) : running;
+    } catch (error) {
+      raise(error);
+      return undefined;
+    }
+  };
+  return <LibraryButton {...props} onClick={press} />;
 }

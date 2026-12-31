@@ -11,6 +11,8 @@ import {
   serializeError,
   serializeSql,
   settleRpcResponse,
+  untouched,
+  wasUntouched,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 describe('web rpc wire format', () => {
@@ -35,6 +37,13 @@ describe('web rpc wire format', () => {
     expect(revived).toMatchObject({ code: 'E_LEADER_LOST' });
     expect(revived.stack).toBe('stack-line');
     expect(isLeaderLostError(revived)).toBe(true);
+    expect(wasUntouched(revived)).toBe(false);
+  });
+
+  test('an error keeps telling that nothing was carried out', () => {
+    const wire = serializeError(untouched(leaderLostError()));
+    expect(wasUntouched(rehydrateError(wire))).toBe(true);
+    expect(wasUntouched({ wasUntouched: true })).toBe(false);
   });
 });
 

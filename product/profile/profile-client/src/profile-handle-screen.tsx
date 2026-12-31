@@ -2,7 +2,10 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
 import type { JSX } from '@solidjs/web';
 import { createSignal } from 'solid-js';
-import { ProfileHandleScreenView } from './profile-handle-screen-view';
+import {
+  ProfileHandleScreenView,
+  type UsernameRefusal,
+} from './profile-handle-screen-view';
 import { useMyProfileId } from './public-use-my-profile-id';
 import { useProfileRow } from './public-use-profile-row';
 import { useLeaveProfileEditor } from './use-leave-profile-editor';
@@ -25,11 +28,9 @@ export function ProfileHandleScreen(): JSX.Element {
   const { change: usernameChange, acknowledgeRefusal } =
     useUsernameFormChange(submittedId);
   const mutationClient = useMutationClient();
-  const [lastError, setLastError] = createSignal<{
-    readonly code: string;
-  } | null>(null);
+  const [lastError, setLastError] = createSignal<UsernameRefusal | null>(null);
 
-  const save = async () => {
+  const save = async (): Promise<UsernameRefusal | null> => {
     const attempt = ++revision;
     acknowledgeRefusal();
     setSubmittedId(null);
@@ -37,9 +38,14 @@ export function ProfileHandleScreen(): JSX.Element {
     const result = await mutationClient.mutate(claimUsernameMutation, {
       username: value(),
     });
-    if (attempt !== revision) return;
-    if (result.ok) setSubmittedId(result.mutationId);
-    else setLastError(result.failures[0] ?? { code: '' });
+    if (attempt !== revision) return null;
+    if (result.ok) {
+      setSubmittedId(result.mutationId);
+      return null;
+    }
+    const refusal = result.failures[0] ?? { code: '' };
+    setLastError(refusal);
+    return refusal;
   };
 
   const edit = (next: string) => {

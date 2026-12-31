@@ -1,4 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Avatar } from '@platform/ui-client/avatar';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
@@ -7,11 +9,9 @@ import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
   children,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -258,7 +258,7 @@ function ChipNameLine(props: {
 function createLabelFit() {
   const [label, ref] = createSignal<HTMLElement>();
   const [fits, setFits] = createSignal(true);
-  createEffect(label, (element) => {
+  createSteadyEffect(label, (element) => {
     if (element === undefined) return undefined;
     const read = () => setFits(element.scrollWidth <= element.clientWidth + 1);
     read();
@@ -366,7 +366,7 @@ function ChipFaceSlot(props: {
 export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const slots = createChipSlots(props);
   const addTrailing = useContext(TrailingSeats);
-  createEffect(
+  createSteadyEffect(
     () => slots.trailing.present(),
     (present) => (present ? addTrailing() : undefined)
   );

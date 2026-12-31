@@ -22,7 +22,7 @@ const IN_RANGE: InvariantSpec = {
 };
 
 export function diceTarget(faces: number): ScenarioTarget {
-  return propertyTarget<number>({
+  const target = propertyTarget<number>({
     id: 'test/dice',
     title: 'A die',
     domain: 'gameplay',
@@ -39,4 +39,8 @@ export function diceTarget(faces: number): ScenarioTarget {
       },
     ],
   });
+  return {
+    ...target,
+    invariants: target.invariants.filter(({ id }) => id === IN_RANGE.id),
+  };
 }

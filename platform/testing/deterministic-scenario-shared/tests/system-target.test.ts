@@ -91,6 +91,28 @@ test('a sound system passes and every contract was evaluated', async () => {
   expect(virtualMs).toBeGreaterThanOrEqual(1_100);
 });
 
+test('a scenario plays in the time zone it names, or else in the same one everywhere', async () => {
+  const hours: number[] = [];
+  const machine = process.env['TZ'];
+  process.env['TZ'] = 'Asia/Tokyo';
+  try {
+    for (const setup of [SETUP, { ...SETUP, zone: 'Asia/Kolkata' } as const])
+      await mailboxTarget(null).play(
+        setup,
+        () => {
+          hours.push(new Date(0).getHours());
+          return Promise.resolve();
+        },
+        null
+      );
+    hours.push(new Date(0).getHours());
+  } finally {
+    if (machine === undefined) delete process.env['TZ'];
+    else process.env['TZ'] = machine;
+  }
+  expect(hours).toEqual([0, 5, 9]);
+});
+
 test('a loss recorded for one letter never falls on a letter of the recovery', async () => {
   const lastLetter = (restore: boolean) =>
     systemTarget<Mailbox>({
@@ -208,7 +230,9 @@ describe('a target that hides something is refused', () => {
 
 test('an incomplete catalog names every gap', () => {
   const target = mailboxTarget(null);
-  const [first] = target.invariants;
+  const first = target.invariants.find(
+    ({ id }) => id === 'mailbox.nothing-invented'
+  );
   if (first === undefined) throw new Error('the fixture has invariants');
   expect(catalogProblems(target)).toEqual([]);
   expect(

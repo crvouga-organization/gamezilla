@@ -12,7 +12,7 @@ import {
   type ResolvedIdentityAuth,
 } from '@product/auth-server/auth-routes';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   SYNTHETIC_DEVICE_PATH,
   SYNTHETIC_MONITOR_TOKEN_HEADER,

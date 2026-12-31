@@ -1,6 +1,7 @@
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createRenderEffect, For, untrack } from 'solid-js';
+import { createMemo, For, untrack } from 'solid-js';
 import type { MutationFace, MutationStepProps } from '../mutation-step/index';
 import { useMutationStep } from '../mutation-step/index';
 import { ResponsiveSurface } from '../responsive-surface/index';
@@ -60,12 +61,10 @@ const FACES: readonly MutationFace[] = ['idle', 'loading', 'success', 'error'];
 export function MutationModal(props: MutationModalProps): JSX.Element {
   const step = useMutationStep(props);
   const mode = useLayoutMode();
-  createRenderEffect(
-    () => props.visible,
-    (visible) => {
-      if (visible && untrack(step.phase) !== 'loading') step.reset();
-    }
-  );
+  const opened = createMemo(() => props.visible);
+  createSteadyRenderEffect(opened, (visible) => {
+    if (visible && untrack(step.phase) !== 'loading') step.reset();
+  });
   return (
     <>
       <For each={FACES}>

@@ -1,4 +1,7 @@
-import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  deferredComponent,
+  expectSoon,
+} from '@platform/async-client/deferred-component';
 import { NotificationSourceProvider } from '@product/notifications-client/notification-sources';
 import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -53,11 +56,11 @@ const SEARCH_SLOTS = {
   ),
   aside: () => <FriendRequestsAside />,
   requests: () => {
-    void SearchFriendResultRow.preload();
+    expectSoon(SearchFriendResultRow.preload);
     return <DeferredFriendRequests />;
   },
   suggestions: () => {
-    void SearchFriendResultRow.preload();
+    expectSoon(SearchFriendResultRow.preload);
     return <RecommendedFriendsSection />;
   },
 };

@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   BootProductHarnessOptions,
   ProductHarnessSession,
 } from '@platform/test-console-shared/ports';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 
 export type ProductHarnessSessionState =
   | { readonly status: 'idle' }
@@ -123,7 +124,7 @@ export function useProductHarnessSession(
   });
   const [generation, setGeneration] = createSignal(0);
   const lifecycle = createSessionLifecycle(bootProductHarness, setState);
-  createEffect(
+  createSteadyEffect(
     () => ({ generation: generation(), active: active() }),
     (wanted) => {
       if (!wanted.active) {

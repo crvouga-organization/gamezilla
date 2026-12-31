@@ -4,6 +4,7 @@ import type { Decision } from '@platform/policy-shared/decision';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useCreateId } from '@platform/uuid-client/solid';
+import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import {
   useMyAccountId,
   useMyDeviceId,
@@ -14,7 +15,6 @@ import {
   PERMISSION,
 } from '@product/permissions-shared/permission-catalog';
 import { untrack } from 'solid-js';
-import { useHostingInvite } from './hosting-invite';
 import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { useHostedSpaceCount } from './use-hosted-space-count';
@@ -52,7 +52,7 @@ export function useStartSpace(): () => Promise<StartSpaceResult> {
   const limit = useLimitDecision(LIMIT.hostedSpaces, hosted.count);
 
   return async () => {
-    const known = limit();
+    const known = untrack(limit);
     if (!known.allowed) {
       invite.offer(known);
       return { kind: 'limited', decision: known };

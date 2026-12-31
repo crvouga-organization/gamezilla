@@ -9,9 +9,6 @@ async function setup() {
   await db.run(
     sql`CREATE TABLE matchmaking_owners(id TEXT PRIMARY KEY,current_id TEXT,available BOOLEAN,created_at TEXT,updated_at TEXT,deleted_at TEXT)`
   );
-  await db.run(
-    sql`CREATE TABLE profile(id TEXT PRIMARY KEY, username TEXT,created_at TEXT,account_kind TEXT,deleted_at TEXT)`
-  );
   await db.run(sql`INSERT INTO profile(id) VALUES ('bob'),('alice')`);
   return { db, actorId: 'alice', nowMs: 1800000000000, server: true };
 }
@@ -59,9 +56,6 @@ test('reports are private, deduplicated and cancel contact', async () => {
 test('cancelled requests still consume the daily allowance', async () => {
   const ctx = await setup();
   const { db } = ctx;
-  await db.run(
-    sql`CREATE TABLE profile_privacy_settings(id TEXT,owner_id TEXT,deleted_at TEXT,friend_requests_policy TEXT,profile_visibility TEXT,activity_visibility TEXT,friends_visibility TEXT,matches_visibility TEXT,stats_visibility TEXT,presence_visibility TEXT,account_private BOOLEAN,space_invites_policy TEXT)`
-  );
   for (let i = 0; i < 20; i++)
     await db.run(
       sql`INSERT INTO friends_requests(id,from_user_id,to_user_id,status,created_at) VALUES (${String(i)},'alice','other','cancelled',${new Date(ctx.nowMs).toISOString()})`
@@ -80,9 +74,6 @@ test('cancelled requests still consume the daily allowance', async () => {
 test('contact limits require three established reporters and lift automatically', async () => {
   const ctx = await setup();
   const { db } = ctx;
-  await db.run(
-    sql`CREATE TABLE profile_privacy_settings(id TEXT,owner_id TEXT,deleted_at TEXT,friend_requests_policy TEXT,profile_visibility TEXT,activity_visibility TEXT,friends_visibility TEXT,matches_visibility TEXT,stats_visibility TEXT,presence_visibility TEXT,account_private BOOLEAN,space_invites_policy TEXT)`
-  );
   for (const id of ['r1', 'r2', 'r3']) {
     await db.run(
       sql`INSERT INTO profile(id,created_at) VALUES (${id},'2020-01-01')`

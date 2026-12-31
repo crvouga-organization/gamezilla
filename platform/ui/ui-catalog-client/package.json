@@ -18,7 +18,6 @@
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/ui-shared": "workspace:*",
     "@solidjs/web": "catalog:",
-    "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

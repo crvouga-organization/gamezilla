@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { beginExperience } from '@platform/observability-shared/experience-metrics';
 import {
   type GameCuePort,
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 import type { useMultiplayerData } from './use-multiplayer-data';
 
 export type MatchedGameSeen = {
@@ -97,7 +98,7 @@ export function createMatchedGameReady(
 
 function useMatchedGameReady(seen: () => MatchedGameSeen): void {
   const observe = createMatchedGameReady(useGameCuePort());
-  createEffect(seen, observe);
+  createSteadyEffect(seen, observe);
   onCleanup(() =>
     observe({
       seeking: false,

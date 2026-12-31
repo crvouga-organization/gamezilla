@@ -1,0 +1,62 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-late-goodbye-failed-a-waiting-commit",
+  "summary": "In a browser with shared workers, a change failed when the tab that kept the database closed just before it received the change's last step, because the news that the tab was gone overtook its goodbye.",
+  "invariant": "browser-database.calm-requests-succeed",
+  "issue": null,
+  "failedAt": "c430db4615b4bbbae3e44938b7d022770e2b9bc5",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "9bff3b16ffa9dfcc",
+    "scenario": {
+      "target": "browser-database/shared-worker",
+      "fidelity": "in-process",
+      "seed": 2051859609,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "isLoaded": true,
+        "pace": "slow messages",
+        "spareBytes": null,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "saveTogether",
+          "args": [
+            1,
+            0,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "hideTab",
+          "args": [0, 0, 2]
+        },
+        {
+          "action": "closeTab",
+          "args": [0, 0, 6]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

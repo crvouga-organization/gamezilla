@@ -18,6 +18,10 @@ import { invariants } from '@platform/room-harness/observations';
 import { recoverAll } from '@platform/room-harness/room-actions';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
+import {
+  ContentWatchAttr,
+  contentTrailOf,
+} from '@product/game-puzzle-shared/content-trail-selection';
 import { CounterRoomAttr } from '@product/spaces-shared/counter';
 import { GamesRoomAttr } from '@product/spaces-shared/games';
 import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
@@ -30,6 +34,7 @@ import {
 import { SPACE_INVARIANTS } from './space-invariants';
 import { GUESTS, HOST, SPACE_DEVICES } from './space-people';
 import { gameIn } from './space-play';
+import { SPACE_PUZZLE } from './space-puzzle';
 import type { SpaceArgs, SpaceParts, SpaceWorld } from './space-world';
 import {
   deliverMembership,
@@ -135,6 +140,8 @@ function observeSpace(world: SpaceWorld): Observation {
     screen: GamesRoomAttr.screen.from(state),
     game: game?.status ?? 'none',
     moves: game?.moves.length ?? 0,
+    puzzle: contentTrailOf(state, HOST, SPACE_PUZZLE) ?? 'none',
+    watched: ContentWatchAttr.active.from(state)?.positionId ?? 'nothing',
   };
 }
 
@@ -152,6 +159,7 @@ export function spaceTarget(
       'product/spaces/spaces-client',
       'product/spaces/spaces-device-shared',
       'product/permissions/permissions-shared',
+      'product/play/game-puzzle-shared',
       'product/play/game-session-shared',
       'platform/room/room-client',
       'platform/room/room-server',
@@ -165,6 +173,8 @@ export function spaceTarget(
       'tapCounter',
       'showScreen',
       'takeControl',
+      'openPuzzle',
+      'playPuzzle',
       'continueGame',
       'leaveSpace',
       'removePerson',

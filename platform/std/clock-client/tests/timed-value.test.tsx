@@ -83,6 +83,32 @@ describe('createTimedValue', () => {
     expect(read()).toBe('free');
     expect(clock.pendingOneShotCount()).toBe(0);
   });
+
+  test('a device whose clock only ticks every 100 ms waits for the deadline again', () => {
+    const { clock, timers } = createHarnessClock({ startMs: LAPSE_MS });
+    const coarse = { now: () => Math.floor(clock.now() / 100) * 100 };
+    const lapsesAt = LAPSE_MS + 50;
+    function Probe() {
+      const read = createTimedValue(
+        (nowMs) => (nowMs < lapsesAt ? 'paid' : 'free'),
+        (value) => (value === 'paid' ? lapsesAt : null)
+      );
+      return <Observation testId="plan">{read()}</Observation>;
+    }
+    const view = render(() => (
+      <ClockProvider clock={coarse} timers={timers}>
+        <Probe />
+      </ClockProvider>
+    ));
+    clock.advance(50);
+    flush();
+    expect(view.getByTestId('plan')).toHaveTextContent('paid');
+    expect(clock.pendingOneShotCount()).toBe(1);
+    clock.advance(50);
+    flush();
+    expect(view.getByTestId('plan')).toHaveTextContent('free');
+    view.unmount();
+  });
 });
 
 // regression: times-stand-still-after-sleep

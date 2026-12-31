@@ -3,21 +3,30 @@ import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-c
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
 import type { Domain } from '@platform/deterministic-scenario-shared/taxonomy';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import type { Holder, Member, Person } from './cast';
+import type { Holder, Member } from './cast';
 import { GUEST, memberOn } from './cast';
 import { is } from './commands';
-import type {
-  GameFacts,
-  JourneyModel,
-  SpaceFacts,
-  TieFacts,
-} from './journey-model';
-import { mayBeInside, memberHere } from './journey-model';
-import { STEP_INVARIANTS } from './journey-system';
+import type { GameFacts, JourneyModel, SpaceFacts } from './journey-model';
+import { devicesOf, mayBeInside, memberHere } from './journey-model';
+import {
+  isOwedTheSpace,
+  maySeeInTheLobby,
+  STEP_INVARIANTS,
+} from './journey-system';
 import type { JourneyWorld } from './journey-world';
-import { mayBeBack, worldOf } from './journey-world';
+import { worldOf } from './journey-world';
 import { movesIn } from './playable-games';
-import type { DeviceView, SpaceView, Survey, TieSeen, Visit } from './survey';
+import type { Breach } from './standing-rules';
+import {
+  CONTROLLING,
+  describeTie,
+  fits,
+  loneDeviceWaits,
+  oneDeviceActs,
+  TIES,
+  theSides,
+} from './standing-rules';
+import type { DeviceView, SpaceView, Survey, Visit } from './survey';
 import {
   boardOf,
   gameFits,
@@ -29,42 +38,8 @@ import {
   tiesSeen,
   visitsTo,
 } from './survey';
-import type { Tie } from './tie-rules';
-import { TIES } from './tie-rules';
 
-function isOwedTheSpace(
-  world: JourneyWorld,
-  space: SpaceFacts,
-  member: Member
-): boolean {
-  return (
-    is(space.status, 'open') &&
-    (member === space.host || space.visitors.get(member)?.known() === 'in') &&
-    mayBeBack(world, space.host)
-  );
-}
-
-function maySeeInTheLobby(
-  model: JourneyModel,
-  member: Member,
-  host: Person
-): boolean {
-  return model.spaces.some(
-    (space) =>
-      space.host === host &&
-      mayBeInside(space, member) &&
-      space.status.possible().includes('open')
-  );
-}
-
-const CONTROLLING = 'controlling';
-
-type Settled = {
-  readonly world: JourneyWorld;
-  readonly views: readonly DeviceView[];
-};
-
-export type Breach = { readonly what: string; readonly shown: string };
+type Settled = Survey & { readonly world: JourneyWorld };
 
 type Claim = {
   readonly id: string;
@@ -90,7 +65,7 @@ function settledInvariant({
     check: ({ surface }) => {
       const world = worldOf(surface);
       const survey = present(world.seen.survey, 'the survey after settling');
-      const breach = broken({ world, views: survey.views });
+      const breach = broken({ ...survey, world });
       if (breach !== null)
         throw new BrokenContract(
           `${breach.what}. ${spec.contract}`,
@@ -126,22 +101,9 @@ function wrongHolder(
     : 'Another account is signed in';
 }
 
-function fits(tie: Tie, seen: readonly TieSeen[]): boolean {
-  return seen.every(({ allowed, shown }) =>
-    allowed(tie).some((one) => one === shown)
-  );
-}
-
-function describeTie({ pair }: TieFacts, seen: readonly TieSeen[]): string {
-  return `${pair.join(' and ')}: ${seen
-    .map(({ device, shown }) => `${device} shows "${shown}"`)
-    .join(', ')}`;
-}
-
-function theSides(seen: readonly TieSeen[]): string {
-  return [...new Set(seen.map(({ shown }) => `"${shown}"`))]
-    .toSorted()
-    .join(' and ');
+function isOnlyDevice(model: JourneyModel, [visit]: readonly Visit[]): boolean {
+  const member = visit === undefined ? null : memberOf(visit.view);
+  return member !== null && devicesOf(model, member).length === 1;
 }
 
 function whoIsThere(visits: readonly Visit[]): readonly string[] {
@@ -179,6 +141,34 @@ function wrongGame(
     : 'Other moves were made';
 }
 
+export const KNOWN_TO_THE_SERVER = {
+  id: 'accounts.server-knows-who-is-here',
+  domain: 'auth',
+  contract:
+    'The server knows each device by the person the device itself goes by, guests included. Only a new guest who has not needed the server yet is unknown to it, and the device says so.',
+  scope: 'every device in use, once every outage is over',
+  severity: 'critical',
+  evidence: 'the person a device goes by and the one the server has for it',
+  basis: 'product/auth/specs/sign-in-ends.feature',
+} as const;
+
+export function strangerOn({
+  device,
+  memberId,
+  knownAs,
+  unmetGuest,
+}: Pick<
+  DeviceView,
+  'device' | 'memberId' | 'knownAs' | 'unmetGuest'
+>): Breach | null {
+  const isUnmet = memberId !== null && memberId === unmetGuest;
+  if (memberId !== null && knownAs === (isUnmet ? null : memberId)) return null;
+  return {
+    what: `The server knows ${knownAs === null ? 'nobody' : 'somebody else'} there`,
+    shown: `${device} goes by ${memberId ?? 'nobody'}, the server has ${knownAs ?? 'nobody'}`,
+  };
+}
+
 const CLAIMS: readonly Claim[] = [
   {
     id: 'accounts.device-shows-its-account',
@@ -199,6 +189,10 @@ const CLAIMS: readonly Claim[] = [
               shown: `${device} shows ${holder}, expected ${possible.join(' or ')}`,
             };
       }),
+  },
+  {
+    ...KNOWN_TO_THE_SERVER,
+    broken: ({ views }) => firstOf(views, strangerOn),
   },
   {
     id: 'accounts.guests-see-nothing-private',
@@ -379,8 +373,8 @@ const CLAIMS: readonly Claim[] = [
     id: 'spaces.one-device-acts-for-a-person',
     domain: 'spaces',
     contract:
-      'When a person has a space open on several devices, exactly one of them acts and the others follow.',
-    scope: 'every person who has one space open on several devices',
+      'When a person has a space open on several devices, exactly one of them acts and the others follow. The only device of a person never waits for another one.',
+    scope: 'every person who has a space open',
     severity: 'high',
     evidence: 'the devices of that person and whether each of them acts',
     basis: 'product/spaces/specs/space-device-control.feature',
@@ -389,23 +383,11 @@ const CLAIMS: readonly Claim[] = [
         const visits = visitsTo(space, views);
         return firstOf(visits, ({ view: { memberId } }) => {
           const mine = visits.filter(({ view }) => view.memberId === memberId);
-          const acting = mine.filter(
-            ({ space: seen }) => seen.control === CONTROLLING
-          );
-          return mine.length < 2 || acting.length === 1
-            ? null
-            : {
-                what:
-                  acting.length === 0
-                    ? 'None of the devices acts'
-                    : 'Several devices act',
-                shown: mine
-                  .map(
-                    ({ view, space: seen }) =>
-                      `${view.device} is ${seen.control ?? 'silent about it'}`
-                  )
-                  .join(', '),
-              };
+          if (mine.length > 1) return oneDeviceActs(mine);
+          const [only] = mine;
+          return only !== undefined && isOnlyDevice(world.model, mine)
+            ? loneDeviceWaits(only)
+            : null;
         });
       }),
   },
@@ -465,6 +447,23 @@ const CLAIMS: readonly Claim[] = [
       }),
   },
   {
+    id: 'games.finished-games-are-kept',
+    domain: 'persistence',
+    contract:
+      'A game that people finished together is in their history, however soon its space stopped afterwards.',
+    scope: 'every space that has stopped',
+    severity: 'critical',
+    evidence: 'the finished games of the stopped spaces that no history has',
+    basis: 'product/play/specs/game-history.feature',
+    broken: ({ gamesLost }) =>
+      gamesLost.length === 0
+        ? null
+        : {
+            what: 'A finished game is in no history',
+            shown: `${gamesLost.length} lost: ${gamesLost.join(', ')}`,
+          },
+  },
+  {
     id: 'app.recovers-from-outages',
     domain: 'recovery',
     contract:
@@ -501,11 +500,11 @@ export const JOURNEY_INVARIANTS: readonly SystemInvariant<ProductHarness>[] = [
 
 export function breachesIn(
   world: JourneyWorld,
-  { views }: Survey
+  survey: Survey
 ): ReadonlyMap<string, Breach> {
   const breaches = new Map<string, Breach>();
   for (const { id, broken } of CLAIMS) {
-    const breach = broken({ world, views });
+    const breach = broken({ ...survey, world });
     if (breach !== null) breaches.set(id, breach);
   }
   return breaches;

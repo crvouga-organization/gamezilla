@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 
 import {
   BOOT_NOTIFICATIONS_UNREAD_COUNT,
@@ -20,7 +21,7 @@ export function NotificationsUnreadCountLiveBridge(props: {
   const publish = useNotificationsUnreadCountPublisher();
   const unreadCount = useNotificationsUnreadCount();
   useNotificationArrivalCue(useNewestUnreadAt());
-  createEffect(
+  createSteadyEffect(
     () => unreadCount(),
     (count) => {
       if (count !== null) publish(count);

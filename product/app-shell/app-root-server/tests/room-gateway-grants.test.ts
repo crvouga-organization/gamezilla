@@ -15,14 +15,13 @@ import {
 import type { ApiRequestAsyncStore } from '@product/app-root-shared/request-scope';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 import { AnonUserService } from '@product/auth-shared/anon-user-service';
-import {
-  ANON_ID_HEADER,
-  SessionAuth,
-} from '@product/auth-shared/session-middleware';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import {
   ACCOUNT_ID,
   INSTALL_ID,
+  knowsNobody,
   NO_BEARER_AUTH_SERVER,
   recordingRoomHost,
   requestStore,
@@ -39,7 +38,7 @@ function plainStore(): ApiRequestAsyncStore {
   const time = createHarnessAdapters({ seed: 1, startMs: START_MS });
   return requestStore(
     time,
-    unusedSqlClient,
+    knowsNobody,
     new SessionAuth(NO_BEARER_AUTH_SERVER, time)
   );
 }
@@ -166,11 +165,11 @@ describe('room gateway: the decisions forwarded to the space', () => {
     ]);
   });
 
-  test('a failed decision refuses the space connection', async () => {
+  test('a failed decision opens no connection to the space, and is no refusal', async () => {
     const result = await upgrade(() => Promise.reject(new Error('db down')), {
       [ROOM_ACTOR_GRANTS_HEADER]: 'spaces:select-game',
     });
-    expect(result.response.status).toBe(403);
+    expect(result.response.status).toBe(503);
     expect(result.forwarded).toEqual([]);
   });
 });

@@ -1,11 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import type { FramePhase } from './game-frame-view-types';
 
 export function canCancelSetup(
@@ -43,7 +38,7 @@ function useCancelledSetup<T>(source: SetupReturn<T>) {
     if (source.phase() !== 'cancelled' || source.started?.()) return null;
     return request && request.id === source.id() ? request : snapshot;
   };
-  createEffect(
+  createSteadyEffect(
     () => (pending() ? null : held()),
     (remote) => {
       if (!remote) return;
