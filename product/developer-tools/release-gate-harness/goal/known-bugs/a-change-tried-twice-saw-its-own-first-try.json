@@ -1,0 +1,4 @@
+{
+  "summary": "A change that looked at the result of its own write ran twice on the device, and its second run saw what the first had written: it could count twice, be refused because of itself, or leave a row it wrote out of the rows to read again.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/tried-twice.test.ts"
+}

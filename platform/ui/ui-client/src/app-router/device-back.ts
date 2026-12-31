@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { browserHistory } from '@solidjs/router';
-import { createContext, createEffect, useContext } from 'solid-js';
+import { createContext, useContext } from 'solid-js';
 
 type Register = (handler: () => void, fallback: string) => () => void;
 export const DeviceBackContext = createContext<Register | null>(null);
@@ -9,7 +10,10 @@ export function useDeviceBack(
   fallback: string
 ): void {
   const register = useContext(DeviceBackContext);
-  createEffect(handler, (active) => active && register?.(active, fallback));
+  createSteadyEffect(
+    handler,
+    (active) => active && register?.(active, fallback)
+  );
 }
 
 export function prepareDeviceBack(fallback: string): void {

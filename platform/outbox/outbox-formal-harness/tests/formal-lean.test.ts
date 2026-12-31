@@ -6,12 +6,9 @@ import {
   items,
   text,
   texts,
-} from '@platform/outbox-formal-harness/formal-json';
-import {
-  ALLOWED_LEAN_AXIOMS,
-  buildLean,
-  leanAxioms,
-} from '@platform/outbox-formal-harness/lean';
+} from '@platform/formal-tools-server/formal-json';
+import { ALLOWED_LEAN_AXIOMS } from '@platform/formal-tools-server/lean';
+import { buildLean, leanAxioms } from '@platform/outbox-formal-harness/lean';
 import {
   forbiddenLeanConstructs,
   leanSourceFiles,

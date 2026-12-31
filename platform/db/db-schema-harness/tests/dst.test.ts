@@ -258,11 +258,15 @@ describe('production reconcilers under deterministic simulation', () => {
       expect(tally.applied).toBeGreaterThanOrEqual(6 * 24);
       for (const fault of ['fail', 'lose-connection', 'ambiguous-commit'])
         expect(tally.features.has(`state:fault=${fault}`)).toBe(true);
-      const { 'reconcile.retryRestoresSchemaAndRows': settled, ...safety } =
-        tally.checks;
+      const {
+        'reconcile.retryRestoresSchemaAndRows': settled = 0,
+        'code.nothing-fails-unseen': unseen,
+        ...safety
+      } = tally.checks;
       expect(settled).toBe(
         tally.scenarios + tally.faultSearch.explored - tally.faultSearch.skipped
       );
+      expect(unseen).toBe(tally.applied + tally.sweptSteps + settled);
       expect(Object.keys(safety)).toHaveLength(8);
       for (const checked of Object.values(safety))
         expect(checked).toBe(tally.applied + tally.sweptSteps);

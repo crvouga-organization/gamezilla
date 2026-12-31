@@ -7,9 +7,11 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 
 type Garage = { cars: number };
 
+type Trouble = 'overfills' | 'forgets-an-error';
+
 const CAPACITY = 3;
 
-function garageSystem(overfills: boolean) {
+function garageSystem(trouble: Trouble | null) {
   return defineSystem<Garage>({
     name: 'garage',
     create: () => ({ cars: 0 }),
@@ -24,9 +26,11 @@ function garageSystem(overfills: boolean) {
     actions: [
       defineAction<Garage>({
         name: 'enter',
-        enabled: ({ cars }) => overfills || cars < CAPACITY,
+        enabled: ({ cars }) => trouble === 'overfills' || cars < CAPACITY,
         act: (garage) => {
           garage.cars += 1;
+          if (trouble === 'forgets-an-error' && garage.cars === CAPACITY)
+            void Promise.reject(new Error('the full sign is broken'));
         },
       }),
       defineAction<Garage>({
@@ -40,10 +44,11 @@ function garageSystem(overfills: boolean) {
   });
 }
 
-export const SOUND_GARAGE = garage(false);
-export const OVERFILLED_GARAGE = garage(true);
+export const SOUND_GARAGE = garage(null);
+export const OVERFILLED_GARAGE = garage('overfills');
+export const FORGETFUL_GARAGE = garage('forgets-an-error');
 
-function garage(overfills: boolean): ScenarioTarget {
+function garage(trouble: Trouble | null): ScenarioTarget {
   return systemTarget<Garage>({
     id: 'test/garage',
     title: 'A garage',
@@ -51,7 +56,7 @@ function garage(overfills: boolean): ScenarioTarget {
     sources: ['product/developer-tools/exploratory-testing-harness'],
     mechanisms: ['model-based'],
     simulation: 'Nothing outside this fixture exists.',
-    system: garageSystem(overfills),
+    system: garageSystem(trouble),
     invariants: [
       {
         id: 'garage.within-capacity',

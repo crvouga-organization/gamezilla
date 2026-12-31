@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
-import { type Accessor, createEffect, createSignal, flush } from 'solid-js';
+import { type Accessor, createSignal, flush } from 'solid-js';
 import type { ElementHandle } from './element-handle';
 import { createElementHandle } from './element-handle';
 
@@ -176,7 +177,7 @@ export function createMeasure(
   const source = createElementHandle<'measure'>();
   const [width, setWidth] = createSignal(0);
   const [height, setHeight] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => (active() ? source.element() : undefined),
     (element) => {
       if (element === undefined) return undefined;

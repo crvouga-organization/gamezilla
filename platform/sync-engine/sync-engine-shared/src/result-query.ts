@@ -65,16 +65,17 @@ export function resultLimitsAreValid(def: {
   readonly staleAfterMs: number;
   readonly maxBytes: number;
 }): string | null {
+  const bad = (detail: string) => `Query ${def.name}: ${detail}`;
   if (!Number.isInteger(def.version) || def.version < 1)
-    return `Query ${def.name}: version must be a positive integer`;
+    return bad('version must be a positive integer');
   if (!Number.isFinite(def.staleAfterMs) || def.staleAfterMs <= 0)
-    return `Query ${def.name}: staleAfterMs must be positive`;
+    return bad('staleAfterMs must be positive');
   if (
     !Number.isInteger(def.maxBytes) ||
     def.maxBytes <= 0 ||
     def.maxBytes > MAX_RESULT_BYTES
   )
-    return `Query ${def.name}: maxBytes must be within 1..${String(MAX_RESULT_BYTES)}`;
+    return bad(`maxBytes must be within 1..${String(MAX_RESULT_BYTES)}`);
   return null;
 }
 

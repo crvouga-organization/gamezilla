@@ -1,10 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useSpacePresenceState } from './public-use-space-presence';
 import { useJoinSpace } from './use-join-space';
 
@@ -32,7 +28,7 @@ export function useReopenLostHostSession(
     return hostCanReopen() ? 'enter' : 'wait';
   });
 
-  createEffect(
+  createSteadyEffect(
     () => ({ id: spaceId(), standing: standing() }),
     (now) => {
       if (now.standing === 'active') {

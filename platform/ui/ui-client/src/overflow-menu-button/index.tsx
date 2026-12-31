@@ -1,8 +1,8 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, onSettled, Show, untrack } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import {
   EllipsisIcon,
   type IconComponent,

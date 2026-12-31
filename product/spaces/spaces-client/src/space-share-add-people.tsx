@@ -58,7 +58,7 @@ function useAdditionOutcome(
     return {
       kind: 'failed',
       name: untrack(picked)?.name ?? '',
-      reason: state.error.message,
+      failure: state.error,
     };
   });
 }

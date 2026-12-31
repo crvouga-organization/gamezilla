@@ -1,0 +1,4 @@
+{
+  "summary": "The shared worker heard that a closed tab was gone before it had read the tab's last message, and failed saves that the message would have named as untouched. It now waits up to a quarter of a second for that message when the fate of a save depends on it.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/broker-next-owner.test.ts"
+}

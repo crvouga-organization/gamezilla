@@ -3,9 +3,10 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { withScopedRequestCache } from '@platform/sql-client-shared/statement-cache';
 import { forgetReads } from '@platform/sync-engine-shared/define-mutation';
-import type {
-  ContentRules,
-  Mutation,
+import {
+  type ContentRules,
+  type Mutation,
+  MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
@@ -89,6 +90,10 @@ function shouldPrepareMutation(
   );
 }
 
+function leaveRefusalToSave(error: unknown): undefined {
+  if (!(error instanceof MutationError)) throw error;
+}
+
 async function prepareSingleMutation(input: {
   readonly request: Request;
   readonly db: SqlClient;
@@ -119,7 +124,10 @@ async function prepareSingleMutation(input: {
     mutation: preparsed.mutation,
     createdAt: row.createdAt,
   });
-  const value = await prepare({ tx: prepareDb, env }, preparsed.parsedValue);
+  const value = await prepare(
+    { tx: prepareDb, env },
+    preparsed.parsedValue
+  ).catch(leaveRefusalToSave);
   return value === undefined ? { kind: 'none' } : { kind: 'prepared', value };
 }
 

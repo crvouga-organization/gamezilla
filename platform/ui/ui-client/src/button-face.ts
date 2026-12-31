@@ -1,3 +1,4 @@
+import { type Accessor, createMemo } from 'solid-js';
 import type { UiCue, UiCueChoice } from './theme-context/index';
 
 export type ButtonIntent = 'primary' | 'reward' | 'danger' | 'neutral';
@@ -104,6 +105,15 @@ export function buttonInteraction(input: ButtonRenderInput): ButtonInteraction {
     handleClick: input.onClick,
     pressCue: buttonPressCue(input),
   };
+}
+
+export function createButtonInteraction(
+  input: Accessor<ButtonRenderInput>
+): Accessor<ButtonInteraction> {
+  const drawn = createMemo<ButtonInteraction | undefined>(() =>
+    buttonInteraction(input())
+  );
+  return () => drawn() ?? buttonInteraction(input());
 }
 
 const PRESS_CUE = {

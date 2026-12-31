@@ -1,0 +1,34 @@
+{
+  "name": "@platform/device-model-harness",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
+  },
+  "dependencies": {
+    "@platform/clock-shared": "workspace:*",
+    "@platform/device-shared": "workspace:*",
+    "@platform/http-client-shared": "workspace:*",
+    "@platform/logger-shared": "workspace:*",
+    "@platform/pubsub-shared": "workspace:*",
+    "@platform/pubsub-websocket-server": "workspace:*",
+    "@platform/pubsub-websocket-shared": "workspace:*",
+    "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-server": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-shared": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "harness",
+  "language": "typescript"
+}

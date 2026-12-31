@@ -12,7 +12,6 @@ import {
   AcceptDeclinePills,
   SingleActionPill,
 } from './friend-action-pill-buttons';
-import { useFriendRequestErrorText } from './friend-request-error-label';
 import type { FriendRequestDelivery } from './friend-request-feedback-view';
 
 type WrapMutation = (fn: () => Promise<void>) => () => Promise<void>;
@@ -180,11 +179,9 @@ function renderFriends(username: string | undefined): JSX.Element {
 function renderNone(
   wrap: WrapMutation,
   mutations: FriendActionMutations,
-  addFailureCode: Accessor<string | null>,
   { username, displayName, compact }: ActionContext
 ): JSX.Element {
   const { t } = useLingui();
-  const sendFailureText = useFriendRequestErrorText();
   return (
     <Section purpose="command">
       <SingleActionPill
@@ -194,7 +191,7 @@ function renderNone(
         idle={<Trans>Add friend</Trans>}
         name={displayName ? t`Add friend (${displayName})` : undefined}
         loading={t`Sending…`}
-        error={sendFailureText(addFailureCode() ?? '')}
+        error={t`Friend request not sent`}
         outcome="friend-request-sent"
         testID={
           username !== undefined && username.length > 0
@@ -210,7 +207,6 @@ export function renderFriendActionPillsForStatus({
   status,
   delivery,
   mutations,
-  addFailureCode,
   wrap,
   username,
   displayName,
@@ -219,7 +215,6 @@ export function renderFriendActionPillsForStatus({
   status: FriendshipStatus;
   delivery: Accessor<FriendRequestDelivery>;
   mutations: FriendActionMutations;
-  addFailureCode: Accessor<string | null>;
   wrap: WrapMutation;
   username?: string | undefined;
   displayName?: string | undefined;
@@ -238,6 +233,6 @@ export function renderFriendActionPillsForStatus({
     case 'friends':
       return renderFriends(username);
     default:
-      return renderNone(wrap, mutations, addFailureCode, context);
+      return renderNone(wrap, mutations, context);
   }
 }

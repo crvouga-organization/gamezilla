@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { readTlcManifest } from '@platform/sync-engine-harness/formal-tools';
 import * as z from 'zod';
+import { readTlcManifest } from '../scripts/formal-tools';
 import { MUTANTS } from '../scripts/mutation-evidence';
 
 const PACKAGE_DIR = join(import.meta.dirname, '..');

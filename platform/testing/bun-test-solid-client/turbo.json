@@ -4,8 +4,8 @@
   "tasks": {
     "src": {
       "dependsOn": [
-        "@platform/clock-shared#src",
-        "@platform/lingui-solid-client#src"
+        "@platform/lingui-solid-client#src",
+        "@platform/test-page-client#src"
       ]
     }
   }

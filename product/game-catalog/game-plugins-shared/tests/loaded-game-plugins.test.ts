@@ -4,6 +4,7 @@ import {
   PLAYABLE_GAME_DEFINITIONS,
 } from '@product/game-plugins-shared/game-plugins';
 import {
+  bringGame,
   loadSharedGame,
   sealLoadedGameDefinitions,
 } from '@product/game-plugins-shared/loaded-game-plugins';
@@ -69,4 +70,12 @@ test('dynamic shared loaders seal the same definitions and playable set as the r
     'numberlink',
   ]);
   expect(subset.playable.map((game) => game.id)).toEqual(['connect-four']);
+});
+
+test('a game brings its rules together with what it shows', async () => {
+  const [rules, screen] = await bringGame(loadSharedGame.chess, () =>
+    Promise.resolve('board')
+  );
+  expect(rules).toBe(await loadSharedGame.chess());
+  expect(screen).toBe('board');
 });

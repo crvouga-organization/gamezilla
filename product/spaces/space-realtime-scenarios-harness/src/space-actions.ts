@@ -11,6 +11,11 @@ import { WIRE_VERSION } from '@platform/room-shared/wire';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { Action } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
+import {
+  ClearContentAttempt,
+  PublishContentAttempt,
+  ShowContentTrail,
+} from '@product/game-puzzle-shared/content-trail-selection';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 import { Increment } from '@product/spaces-shared/counter';
 import { SelectGame, ShowGameScreen } from '@product/spaces-shared/games';
@@ -29,6 +34,12 @@ import fc from 'fast-check';
 import { SPACE_GAME } from './space-game';
 import { devicesOf, GUESTS, HOST, personOf } from './space-people';
 import { gameCommand, nextGameChoices, TIMED_SOLO_GAME } from './space-play';
+import {
+  attemptAfter,
+  PUZZLE_MOVES,
+  PUZZLE_PLACES,
+  SPACE_PUZZLE,
+} from './space-puzzle';
 import type { SpaceWorld } from './space-world';
 import {
   applyMembershipChange,
@@ -104,7 +115,7 @@ const nothing = fc.constant(null);
 const chooseGame = deviceAction({
   name: 'chooseGame',
   weight: 1,
-  details: fc.constantFrom(SPACE_GAME, null),
+  details: fc.constantFrom(SPACE_GAME, SPACE_PUZZLE, null),
   payload: (_moment, game) => SelectGame({ game }),
 });
 
@@ -155,6 +166,32 @@ const takeControl = deviceAction({
       expectedToken:
         SpaceDeviceControlAttr.controls.from(state)[person]?.token ?? null,
     }),
+});
+
+const openPuzzle = deviceAction({
+  name: 'openPuzzle',
+  weight: 1,
+  details: fc.constantFrom(...PUZZLE_PLACES),
+  payload: (_moment, trail) => ShowContentTrail({ game: SPACE_PUZZLE, trail }),
+});
+
+const isHost = ({ person }: Moment): boolean => person === HOST;
+
+const playPuzzle = deviceAction({
+  name: 'playPuzzle',
+  weight: 1,
+  details: fc.constantFrom(...PUZZLE_MOVES),
+  useful: isHost,
+  payload: (_moment, moves) =>
+    PublishContentAttempt({ attempt: attemptAfter(moves) }),
+});
+
+const leavePuzzle = deviceAction({
+  name: 'leavePuzzle',
+  weight: 1,
+  details: fc.constantFrom({ game: SPACE_PUZZLE }, { game: SPACE_GAME }, {}),
+  useful: isHost,
+  payload: (_moment, left) => ClearContentAttempt(left),
 });
 
 type GameTurn = { readonly device: string; readonly choice: GameSessionInput };
@@ -359,6 +396,9 @@ export const SPACE_ACTIONS = [
   greetAfterJoining,
   noteActivity,
   takeControl,
+  openPuzzle,
+  playPuzzle,
+  leavePuzzle,
   continueGame,
   startTimedGame,
   joinSpace,

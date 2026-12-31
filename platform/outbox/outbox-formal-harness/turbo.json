@@ -3,7 +3,11 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@platform/fs-server#src", "@platform/outbox-shared#src"]
+      "dependsOn": [
+        "@platform/formal-tools-server#src",
+        "@platform/fs-server#src",
+        "@platform/outbox-shared#src"
+      ]
     }
   }
 }

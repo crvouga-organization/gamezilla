@@ -1,4 +1,5 @@
 import type { I18n } from '@lingui/core';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import {
@@ -6,7 +7,7 @@ import {
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
 
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';
 
@@ -104,7 +105,7 @@ export function useEmailSignIn(params: EmailSignInParams) {
     resend.reset();
     setStep('address');
   };
-  createEffect(
+  createSteadyEffect(
     () => params.visible(),
     (visible) => {
       if (!visible) return;

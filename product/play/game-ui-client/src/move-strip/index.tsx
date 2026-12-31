@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import type { PointerHandlers } from '../board-fit/index';
 import styles from './move-strip.module.css';
 
@@ -45,7 +46,7 @@ function revealMove(strip: HTMLElement, move: Element | null) {
 
 function ScrollableMoves(props: MoveStripProps): JSX.Element {
   const [view, setView] = createSignal<HTMLDivElement>();
-  createEffect(view, (strip) => {
+  createSteadyEffect(view, (strip) => {
     if (!strip) return undefined;
     const keyboardMove = () =>
       strip.querySelector('button[aria-pressed]:focus-visible');

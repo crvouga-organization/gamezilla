@@ -1,10 +1,10 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   CellGridBoard,
   type CellGridBoardProps,
 } from '@product/game-board-ui-client/cell-grid-board';
-import { createEffect } from 'solid-js';
 import { bindGrid } from './bind';
 import type { ShipDrag } from './contact';
 import styles from './surface.module.css';
@@ -21,7 +21,7 @@ type GridProps = CellGridBoardProps & {
 export function BattleshipNavigableGrid(props: GridProps) {
   let root: HTMLElement | undefined;
   const timers = useTimers();
-  createEffect(
+  createSteadyEffect(
     () => ((props.pickup ?? props.onActivate) ? { hold: props.onHold } : null),
     (active) => {
       if (!active || !root) return;

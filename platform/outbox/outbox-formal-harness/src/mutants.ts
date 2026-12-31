@@ -2,13 +2,13 @@
 
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { runTool } from '@platform/formal-tools-server/tool-run';
 import {
   findWorkspaceRoot,
   readWorkspaces,
   workspaceByName,
 } from '@platform/fs-server/workspaces';
 import { PACKAGE_DIR } from './paths';
-import { runTool } from './tool-run';
 
 const REPO_ROOT = findWorkspaceRoot(PACKAGE_DIR);
 const WORKSPACES = readWorkspaces(REPO_ROOT);

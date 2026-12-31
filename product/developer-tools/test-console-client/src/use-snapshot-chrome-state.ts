@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type { ProductHarnessSnapshotInfo } from '@platform/test-console-shared/ports';
 import { createMemo, createSignal } from 'solid-js';
 import type { useProductHarnessSnapshots } from './use-product-harness-snapshots';
@@ -30,10 +31,11 @@ function snapByIdMap(
 function useCheckedSnapshotIds(
   snaps: () => readonly ProductHarnessSnapshotInfo[]
 ) {
-  const [checkedIds, setCheckedIds] = createSignal<ReadonlySet<string>>(
-    (prev: ReadonlySet<string> | undefined) => {
+  const [checkedIds, setCheckedIds] = createSteadySignal(
+    snaps,
+    (current, prev: ReadonlySet<string> | undefined): ReadonlySet<string> => {
       const next = new Set<string>();
-      for (const s of snaps()) {
+      for (const s of current) {
         if (prev?.has(s.id)) next.add(s.id);
       }
       return prev !== undefined && next.size === prev.size ? prev : next;
@@ -64,9 +66,9 @@ function useCheckedSnapshotIds(
 function useSelectedSnapshotId(
   snaps: () => readonly ProductHarnessSnapshotInfo[]
 ) {
-  const [selectedId, setSelectedId] = createSignal<string | null>(
-    (prev: string | null | undefined) => {
-      const current = snaps();
+  const [selectedId, setSelectedId] = createSteadySignal(
+    snaps,
+    (current, prev: string | null | undefined): string | null => {
       if (prev != null && current.some((s) => s.id === prev)) return prev;
       const firstCompatible = current.find((s) => s.compatible);
       return (firstCompatible ?? current[0])?.id ?? null;

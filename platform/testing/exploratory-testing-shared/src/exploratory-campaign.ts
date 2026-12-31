@@ -64,6 +64,7 @@ export type ExploratoryCampaignRequest = {
   readonly batchMs: number;
   readonly maxRuns: number;
   readonly maxBatches: number;
+  readonly goesOn?: (state: ExploratoryCampaignState) => boolean;
   readonly maxShrinks: number;
   readonly auditShare: number;
   readonly schedulesPerBase: number;
@@ -465,12 +466,16 @@ async function runBatch(
   await searchAround(request, state, target, report);
 }
 
+const MOST_BATCHES = Number.MAX_SAFE_INTEGER;
+
 export async function runExploratoryCampaign(
   request: ExploratoryCampaignRequest
 ): Promise<ExploratoryCampaignState> {
+  const { maxBatches, goesOn = () => false } = request;
   const state = createExploratoryCampaignState(request);
   const root = createRng(request.seed);
-  for (let batch = 0; batch < request.maxBatches; batch++) {
+  for (let batch = 0; batch < MOST_BATCHES; batch += 1) {
+    if (batch >= maxBatches && !goesOn(state)) break;
     if (timeIsUp(request.budget, request.deadlineMs)) break;
     const rng = root.fork(`batch:${String(batch)}`);
     const target = chooseTarget(

@@ -1,0 +1,4 @@
+{
+  "summary": "When a request about an older session was refused after somebody had signed in again, the app dropped the newer sign-in and showed a guest.",
+  "regressionTest": "product/auth/auth-client/tests/identity-asked-again.test.ts"
+}

@@ -48,7 +48,7 @@ async function checkRoundtrip({
     const rows = await backend.client.query(renderSelectAll(table));
     assertWireSafeRows(rows, `${backend.name}:roundtrip`);
     expect(rows.length).toBe(1);
-    const got = canonicalizeRows(rows, table.columns);
+    const got = canonicalizeRows(rows, table.columns, backend.dialect);
     expect(stableJson(got), backend.name).toBe(expected);
     checked.push(backend.kind);
   });

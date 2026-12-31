@@ -8,6 +8,7 @@ import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { FriendProfileHeader } from '@product/friends-client/friend-profile-header';
+import { FriendUserRow } from '@product/friends-client/friend-user-row';
 import { FriendUserPlaceholder } from '@product/friends-client/friend-user-screen-content';
 import { FriendUserScreenView } from '@product/friends-client/friend-user-screen-view';
 import { useFriendRequestFeedback } from '@product/friends-client/use-friend-request-feedback';
@@ -36,7 +37,10 @@ test('loading a friend names the profile before their identity is available', ()
       viewport={{ width: 390, height: 844 }}
       destination={router}
     >
-      <FriendUserPlaceholder presence="loading" onRetry={() => undefined} />
+      <FriendUserPlaceholder
+        presence="loading"
+        onRetry={() => Promise.resolve()}
+      />
     </TaskContext>
   ));
   expect(screen.getByText('Loading profile…')).toBeVisible();
@@ -125,10 +129,9 @@ function renderOutgoingRequest() {
           cancelRequest,
           unblock: done,
         }}
-        addFailureCode={null}
         confirming={null}
         onChanged={noop}
-        onRetry={noop}
+        onRetry={done}
         onRequestRemove={noop}
         onRequestBlock={noop}
         onRequestReport={noop}
@@ -226,6 +229,26 @@ test('a new outgoing request does not inherit an older confirmation or refusal',
   flush();
   expect(screen.queryByTestId(Handles.friendRequestRefusal)).toBeNull();
   expect(screen.queryByText('Request sent')).toBeNull();
+});
+
+test('someone whose name is not known is called a player, never a piece of their id', () => {
+  // regression: a-person-was-named-by-a-piece-of-their-id
+  const nobody = {
+    userId: MORGAN,
+    username: markWritten('username', ''),
+    avatarConfig: null,
+  };
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <FriendProfileHeader profile={nobody} joinedAt={null} />
+        <FriendUserRow profile={nobody} onPress={() => undefined} />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  expect(screen.getByRole('heading', { name: 'Player' })).toBeVisible();
+  expect(screen.getAllByText('Player')).toHaveLength(2);
+  expect(document.body).not.toHaveTextContent(MORGAN.slice(0, 8));
 });
 
 test('the primary profile identity exposes the complete valid 32-character username', () => {

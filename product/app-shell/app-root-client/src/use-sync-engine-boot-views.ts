@@ -1,6 +1,7 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SyncClientAuth } from '@platform/sync-engine-client/sync-http-client';
 import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/released-answers';
@@ -12,13 +13,7 @@ import {
 import type { SyncApiFetch } from '@product/app-env-client/sync-api';
 import { exposeLocalSqlForTests } from '@product/app-root-shared/test-local-sql';
 import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { useAppData, useReleasedAnswers } from './app-subs-context';
 import { BOOT_STUCK_MESSAGE } from './boot-error-message';
 import type {
@@ -159,7 +154,7 @@ export function useSyncEngineBootViews(
     onError: (error) =>
       log.error('local database boot failed', { error: error.message }),
   });
-  createEffect(boot, (state) => {
+  createSteadyEffect(boot, (state) => {
     if (state.phase !== 'ready') return;
     const { engine } = state.ready;
     void traceBrowserStartup('client.sync.connect', () =>
@@ -173,7 +168,7 @@ export function useSyncEngineBootViews(
   });
 
   const [stuck, setStuck] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => ({ active: enabled(), phase: boot().phase }),
     ({ active, phase }) => {
       setStuck(false);

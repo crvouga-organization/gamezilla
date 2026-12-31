@@ -5,13 +5,13 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { resolveColor } from '@platform/ui-shared/resolve-color';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, For, children as resolveChildren, Show } from 'solid-js';
 import {
   type AvatarPixels,
   type AvatarSizeName,
   avatarSizePx,
 } from '../avatar/index';
+import { SdkButton } from '../button-parts/index';
 import { useThemeTokens, useUiCue } from '../theme-context/index';
 
 export type AvatarGroupProps = {

@@ -6,8 +6,8 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
 import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
-import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 import * as z from 'zod';
 
 function isRecordRow<T extends Record<string, unknown>>(
@@ -28,6 +28,12 @@ async function queryRecordRows<T extends Record<string, unknown>>(
 }
 
 export const multiplayerSpaceQuery = defineQuery({
+  hydrates: [
+    'chess_multiplayer_games',
+    'chess_multiplayer_players',
+    'chess_opponent_searches',
+    'profile',
+  ],
   name: 'chessMultiplayerSpace',
   changesWith: 'followed',
   heldByNewOwner: isOwnSpaceHere,

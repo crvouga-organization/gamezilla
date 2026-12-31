@@ -7,10 +7,10 @@ import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-sc
 import { SessionAuth } from '@product/auth-shared/session-middleware';
 import {
   INSTALL_ID,
+  knowsNobody,
   NO_BEARER_AUTH_SERVER,
   recordingRoomHost,
   requestStore,
-  unusedSqlClient,
 } from './room-gateway.fixture';
 
 const TOPIC = 'space:the-space';
@@ -30,7 +30,7 @@ async function askWith(
   return apiRequestAsyncLocalStorage.run(
     requestStore(
       time,
-      unusedSqlClient,
+      knowsNobody,
       new SessionAuth(NO_BEARER_AUTH_SERVER, time)
     ),
     async () =>

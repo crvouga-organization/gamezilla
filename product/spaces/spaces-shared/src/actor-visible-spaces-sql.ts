@@ -1,53 +1,81 @@
 import type { Sql } from '@platform/sql-shared/sql';
-import sql from '@platform/sql-shared/sql';
+import sql, { join } from '@platform/sql-shared/sql';
+import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
 import type { QueryHeldCtx } from '@platform/sync-engine-shared/queries-types';
 
 export function friendIdsForMemberSql(
   memberId: string
 ): Sql<{ readonly friend_id: string }> {
   return sql<{ readonly friend_id: string }>`
-    SELECT f.user_high AS friend_id
-    FROM friends_friendships AS f
-    WHERE f.user_low = ${memberId} AND f.deleted_at IS NULL
+    SELECT user_high AS friend_id FROM friends_friendships
+    WHERE user_low = ${memberId} AND deleted_at IS NULL
     UNION
-    SELECT f.user_low AS friend_id
-    FROM friends_friendships AS f
-    WHERE f.user_high = ${memberId} AND f.deleted_at IS NULL
+    SELECT user_low AS friend_id FROM friends_friendships
+    WHERE user_high = ${memberId} AND deleted_at IS NULL
   `;
 }
 
-export function friendIdsForMemberIncludingTombstonesSql(
+export function personAndFriendsSql(
   memberId: string
-): Sql<{ readonly friend_id: string }> {
-  return sql<{ readonly friend_id: string }>`
-    SELECT f.user_high AS friend_id
-    FROM friends_friendships AS f
-    WHERE ${memberId} = f.user_low
-    UNION
-    SELECT f.user_low AS friend_id
-    FROM friends_friendships AS f
-    WHERE ${memberId} = f.user_high
-  `;
-}
-
-function actorVisibleSpaceIdsSql(
-  actorId: string
 ): Sql<{ readonly id: string }> {
   return sql<{ readonly id: string }>`
-    WITH friends AS (
-      ${friendIdsForMemberIncludingTombstonesSql(actorId)}
-    )
-    SELECT id FROM spaces WHERE host_member_id = ${actorId}
+    SELECT CAST(${memberId} AS TEXT) AS id
     UNION
-    SELECT id FROM spaces WHERE host_account_id = ${actorId}
+    ${friendIdsForMemberSql(memberId)}
+  `;
+}
+
+export const cameIntoSpaceSql = (): Sql<Record<string, unknown>> =>
+  sql<
+    Record<string, unknown>
+  >`CASE WHEN su.joined = ${true} THEN 1 ELSE su.participation_revision END > 0`;
+
+const hasBeenThereSql = (actorId: string): Sql<unknown> =>
+  sql`CASE WHEN su.user_id = ${actorId} THEN 1 WHEN su.joined = ${true} THEN 1 ELSE su.participation_revision END > 0`;
+
+export const isToldEverything = (bookmark: Bookmark | undefined): boolean =>
+  bookmark === undefined || bookmark.changedBehind;
+
+export function onlyLiveSql(bookmark: Bookmark | undefined): Sql<unknown> {
+  return isToldEverything(bookmark)
+    ? sql``
+    : sql`AND s.stopped_at IS NULL AND s.ended_at IS NULL`;
+}
+
+export const believedLive = (
+  bookmark: Bookmark | undefined
+): readonly string[] =>
+  isToldEverything(bookmark) ? [] : (bookmark?.open ?? []);
+
+function visibleBelievedLiveSql(actorId: string, ids: readonly string[]) {
+  if (ids.length === 0) return sql``;
+  return sql`
     UNION
-    SELECT space_id AS id FROM spaces_users WHERE user_id = ${actorId}
+    SELECT s.id FROM spaces AS s
+    INNER JOIN people ON people.id IN (s.host_member_id, s.host_account_id)
+    WHERE s.id IN (${join([...ids])})
     UNION
-    SELECT s.id FROM spaces AS s INNER JOIN friends AS fa ON s.host_account_id = fa.friend_id
+    SELECT su.space_id AS id FROM spaces_users AS su
+    WHERE su.space_id IN (${join([...ids])}) AND su.user_id IN (SELECT id FROM people)
+      AND ${hasBeenThereSql(actorId)}`;
+}
+
+export function actorVisibleSpaceIdsSql(
+  actorId: string,
+  bookmark?: Bookmark
+): Sql<{ readonly id: string }> {
+  return sql<{ readonly id: string }>`
+    WITH people AS (${personAndFriendsSql(actorId)})
+    SELECT s.id FROM spaces AS s
+    WHERE s.host_member_id IN (SELECT id FROM people) ${onlyLiveSql(bookmark)}
     UNION
-    SELECT s.id FROM spaces AS s INNER JOIN friends AS fm ON s.host_member_id = fm.friend_id
+    SELECT s.id FROM spaces AS s
+    WHERE s.host_account_id IN (SELECT id FROM people) ${onlyLiveSql(bookmark)}
     UNION
-    SELECT su.space_id AS id FROM spaces_users AS su INNER JOIN friends AS fu ON su.user_id = fu.friend_id
+    SELECT s.id FROM spaces_users AS su INNER JOIN spaces AS s ON s.id = su.space_id
+    WHERE su.user_id IN (SELECT id FROM people)
+      AND ${hasBeenThereSql(actorId)} ${onlyLiveSql(bookmark)}
+    ${visibleBelievedLiveSql(actorId, believedLive(bookmark))}
   `;
 }
 

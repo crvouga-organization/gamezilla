@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import { useCan } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 const NO_BILLING: Accessor<boolean> = () => false;
 
@@ -38,7 +39,7 @@ export function BillingAccessRoot(props: {
 export function BillingAccessLiveBridge(): JSX.Element {
   const publish = BillingAccessPublisherContext.useOptional();
   const canView = useCan(PERMISSION.billingView);
-  createEffect(
+  createSteadyEffect(
     () => canView,
     (read) => {
       publish?.(read);

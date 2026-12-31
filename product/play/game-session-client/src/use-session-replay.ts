@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   GameRules,
   RecordedMove,
@@ -8,7 +9,7 @@ import {
   gameSessionPositionAt,
 } from '@product/game-session-shared/game-session-position';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { historyPublicLog, playedThrough } from './history-public-log';
 import {
   openReplayActor,
@@ -35,7 +36,7 @@ function useLine(
 ) {
   const [ready, setReady] = createSignal<Loaded | null>(null);
   const request = () => ({ chosen: game(), available: turns() });
-  createEffect(request, ({ chosen, available }) => {
+  createSteadyEffect(request, ({ chosen, available }) => {
     setReady(null);
     if (!chosen) return;
     const source = sessionSource(chosen);
@@ -169,10 +170,13 @@ function useSelection(
       reply?.replay === replay && reply.ply === target ? reply.fen : undefined;
     return { replay, ply: target, fen };
   });
-  createEffect(request, (selection) => {
-    if (!selection || selection.fen !== undefined) return remote.stop();
-    remote.run(selection.replay, selection.ply);
-  });
+  createSteadyEffect(
+    () => ({ selection: request(), answered: remote.reply() }),
+    ({ selection }) => {
+      if (!selection || selection.fen !== undefined) return remote.stop();
+      remote.run(selection.replay, selection.ply);
+    }
+  );
   return createMemo<Selection | null>((previous) => {
     const current = request();
     if (!current) return null;

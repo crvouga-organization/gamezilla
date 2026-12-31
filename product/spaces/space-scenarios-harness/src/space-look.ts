@@ -1,6 +1,6 @@
 import type { RoomState } from '@platform/room-shared/types';
 import sql, { join } from '@platform/sql-shared/sql';
-import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import type { RoomServerApp } from '@product/space-server-harness/in-process-room-node';
 import { MemberLeft } from '@product/spaces-shared/space-log-messages';
 import {
   SpaceMembersRoomAttr,

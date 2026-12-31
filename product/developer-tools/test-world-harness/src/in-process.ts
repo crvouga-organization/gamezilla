@@ -9,6 +9,7 @@ import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-r
 import type { MultiAppSolidDomSession } from '@platform/ui-testing-solid-dom-client/multi-app-solid-dom-session';
 import { createSignal } from 'solid-js';
 import type { HarnessComposition } from './composition';
+import { letPagesDraw, showWindow } from './harness-frame-port';
 import { loadSolidDomSessionFactory } from './in-process-dom';
 import { compositionMigratePostgres } from './migrate-composition';
 import type { ProductExtra } from './ports';
@@ -88,6 +89,20 @@ async function openInProcessServerSql(
     : openSeededServerSql(opts.composition, session.ports.clock);
 }
 
+async function openDevices(withDom: boolean, nudge: () => void) {
+  const [focusedActor, setFocusedActor] = createSignal<string>();
+  if (!withDom) return { focusedActor };
+  const createSession = await loadSolidDomSessionFactory();
+  const session: MultiAppSolidDomSession = createSession({
+    onActorFocus: (actorId) => {
+      setFocusedActor(actorId);
+      nudge();
+    },
+    onActorBlur: () => setFocusedActor(undefined),
+  });
+  return { focusedActor, session };
+}
+
 export function inProcessRuntime(
   opts: InProcessRuntimeOptions
 ): Runtime<Ports & ProductExtra> {
@@ -98,11 +113,15 @@ export function inProcessRuntime(
   let runFor: ((durationMs: number) => Promise<void>) | null = null;
   return virtualTimeRuntime({
     startTime,
-    waitForIdle: async () => {
+    waitForIdle: async ({ scheduler }) => {
       if (runFor === null) {
         throw new Error('inProcessRuntime: waitForIdle before extras wired');
       }
       await runFor(0);
+      await letPagesDraw(scheduler.underlying, runFor);
+    },
+    beforeAct: async ({ scheduler }) => {
+      if (runFor !== null) await letPagesDraw(scheduler.underlying, runFor);
     },
     advanceTime: async (_session, ms) => {
       if (runFor === null) {
@@ -118,24 +137,16 @@ export function inProcessRuntime(
     runFor = createSerializedRunFor(session.scheduler.underlying, {
       after: () => drainServerHttp.current(),
     });
-    const [focusedActor, setFocusedActor] = createSignal<string>();
-    const domSession: MultiAppSolidDomSession | undefined = withDom
-      ? (await loadSolidDomSessionFactory())({
-          onActorFocus: (actorId) => {
-            setFocusedActor(actorId);
-            void runFor?.(0).catch(() => undefined);
-          },
-          onActorBlur: () => setFocusedActor(undefined),
-        })
-      : undefined;
+    if (withDom)
+      session.onDispose(
+        showWindow(window, session.scheduler.underlying, session.ports.timers)
+      );
+    const devices = await openDevices(withDom, () => {
+      void runFor?.(0).catch(() => undefined);
+    });
     return {
       sql,
-      ui: {
-        kind: 'solid-dom' as const,
-        focusedActor,
-        ...(domSession !== undefined ? { session: domSession } : {}),
-        runFor,
-      },
+      ui: { kind: 'solid-dom' as const, ...devices, runFor },
       http: { kind: 'in-process' as const },
       drainServerHttp,
     };

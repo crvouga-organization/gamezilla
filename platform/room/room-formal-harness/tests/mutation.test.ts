@@ -105,6 +105,23 @@ const MUTANTS: readonly Mutant[] = [
     killedBy: hardening,
   },
   {
+    id: 'undecided-command-stays-unanswered',
+    package: '@platform/room-server',
+    file: 'room-server-command.ts',
+    search:
+      '    await args.reject(commandId, UNDECIDED_ERROR, conn.send);\n    throw failure;',
+    replace: '    throw failure;',
+    killedBy: contract,
+  },
+  {
+    id: 'success-without-events-hangs',
+    package: '@platform/room-server',
+    file: 'room-server-command.ts',
+    search: '    if (result.ok) requireEvents(result.events);\n',
+    replace: '',
+    killedBy: contract,
+  },
+  {
     id: 'storage-commits-over-a-refusal',
     package: '@platform/room-adapter-durable-object-shared',
     file: 'storage.ts',

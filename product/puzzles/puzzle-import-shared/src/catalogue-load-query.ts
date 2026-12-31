@@ -10,6 +10,7 @@ import {
 } from './catalogue-load';
 
 export const catalogueLoadQuery = defineQuery({
+  hydrates: ['chess_puzzle_load'],
   name: CATALOGUE_LOAD_QUERY,
   params: z.object({ namespace: catalogueNamespaceSchema }),
   sampleParams: { namespace: '' },

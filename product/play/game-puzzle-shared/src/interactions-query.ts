@@ -8,6 +8,7 @@ export const newestPuzzleInteractions = sql`
 `;
 
 export const puzzleFeedInteractionsQuery = defineQuery({
+  hydrates: ['chess_puzzle_interactions'],
   name: 'chessPuzzleInteractions',
   changesWith: 'owner',
   limit: PUZZLE_FEED_INTERACTION_LIMIT,

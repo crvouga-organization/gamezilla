@@ -56,6 +56,17 @@ export type NetworkProfiles = Partial<
 
 export type ElapseRange = { readonly minMs: number; readonly maxMs: number };
 
+export type StartRange = {
+  readonly firstMs: number;
+  readonly lastMs: number;
+  readonly mostly?: 'soon' | 'anywhere';
+};
+
+export const ANY_START: StartRange = {
+  firstMs: Date.UTC(2026, 11, 1),
+  lastMs: Date.UTC(2032, 11, 1),
+};
+
 export type FidelityGaps = {
   readonly actions: Readonly<Record<string, string>>;
   readonly observations: Readonly<Record<string, string>>;
@@ -77,6 +88,7 @@ export type ScenarioSession = {
     options?: { readonly seededNetwork?: boolean }
   ) => Promise<boolean>;
   readonly skip: () => void;
+  readonly awaits: (fault: string) => boolean;
 };
 
 type ScenarioDriver = (session: ScenarioSession) => Promise<void>;
@@ -98,6 +110,7 @@ export type ScenarioTarget = {
   readonly accepts: (step: ScenarioStep) => boolean;
   readonly networks: NetworkProfiles;
   readonly elapse: ElapseRange | null;
+  readonly starts: StartRange | null;
   readonly maxSteps: number;
   readonly play: (
     setup: ScenarioSetup,

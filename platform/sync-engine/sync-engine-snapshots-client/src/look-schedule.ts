@@ -1,5 +1,5 @@
 const TICKS_BETWEEN_LOOKS_AT_LEAST = 2;
-const TICKS_BETWEEN_LOOKS_AT_MOST = 20;
+export const TICKS_BETWEEN_LOOKS_AT_MOST = 20;
 const QUIET_TICKS_PER_TICK = 5;
 
 export type LookSchedule = {
