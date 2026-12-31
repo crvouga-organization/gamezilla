@@ -9,7 +9,7 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-config';
-import { puzzleFeedHasNarrowingFilters } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { puzzleFeedHasNarrowingFilters } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   Preparation,
   PreparationStep,

@@ -2,25 +2,23 @@ import { describe, expect, test } from 'bun:test';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+  resolveProfilePuzzleRating,
+} from '@product/game-puzzle-shared/pool-ratings';
+import {
+  computeNextPuzzleLoading,
+  pickNextPuzzle,
+  puzzleSelectionHalfWindow,
+  resolvePuzzlePickOffset,
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
   buildExhaustedPuzzleCandidatesSql,
   buildPuzzleBandCountSql,
   buildPuzzleCandidatesSql,
   buildPuzzleMatchedCountSql,
-  computeNextPuzzleLoading,
-  DEFAULT_PUZZLE_RATING,
-  PUZZLE_CANDIDATE_MAX_OFFSET,
-  PUZZLE_WINDOW_HALF_MAX,
-  PUZZLE_WINDOW_HALF_MIN,
-  pickNextPuzzle,
-  puzzleSelectionHalfWindow,
-  resolveProfilePuzzleRating,
-  resolvePuzzlePickOffset,
-} from '@product/game-puzzle-shared/puzzle-feed-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-sql';
 import {
-  PUZZLE_RATING_DEFAULT_RD,
-  PUZZLE_RATING_RD_MIN,
+  DEFAULT_PUZZLE_RATING_STATE,
+  PUZZLE_RATING_LIMITS,
 } from '@product/game-puzzle-shared/rating';
 
 const ready = { rows: [{ id: 'b', rating: 1500 }], isLoading: false };
@@ -134,7 +132,7 @@ describe('resolvePuzzlePickOffset', () => {
     const a = resolvePuzzlePickOffset('sess-1', 10_000);
     expect(a).toBe(resolvePuzzlePickOffset('sess-1', 10_000));
     expect(a).toBeGreaterThanOrEqual(0);
-    expect(a).toBeLessThanOrEqual(PUZZLE_CANDIDATE_MAX_OFFSET);
+    expect(a).toBeLessThanOrEqual(150);
   });
 
   test('clamps to zero for tiny catalogs', () => {
@@ -143,11 +141,23 @@ describe('resolvePuzzlePickOffset', () => {
 });
 
 describe('resolveProfilePuzzleRating', () => {
+  test('a non-finite rating falls back to the initial puzzle rating', () => {
+    expect(resolveProfilePuzzleRating(Infinity)).toBe(
+      DEFAULT_PUZZLE_RATING_STATE.rating
+    );
+  });
+
   test('uses a positive recorded rating, else the default seed', () => {
     expect(resolveProfilePuzzleRating(1732)).toBe(1732);
-    expect(resolveProfilePuzzleRating(0)).toBe(DEFAULT_PUZZLE_RATING);
-    expect(resolveProfilePuzzleRating(undefined)).toBe(DEFAULT_PUZZLE_RATING);
-    expect(resolveProfilePuzzleRating('1500')).toBe(DEFAULT_PUZZLE_RATING);
+    expect(resolveProfilePuzzleRating(0)).toBe(
+      DEFAULT_PUZZLE_RATING_STATE.rating
+    );
+    expect(resolveProfilePuzzleRating(undefined)).toBe(
+      DEFAULT_PUZZLE_RATING_STATE.rating
+    );
+    expect(resolveProfilePuzzleRating('1500')).toBe(
+      DEFAULT_PUZZLE_RATING_STATE.rating
+    );
   });
 });
 
@@ -177,23 +187,27 @@ describe('buildPuzzleBandCountSql', () => {
 
 describe('§9 selection window', () => {
   test('±200 while the deviation is maximal, ±100 once settled', () => {
-    expect(puzzleSelectionHalfWindow(PUZZLE_RATING_DEFAULT_RD)).toBe(
-      PUZZLE_WINDOW_HALF_MAX
+    expect(
+      puzzleSelectionHalfWindow(DEFAULT_PUZZLE_RATING_STATE.ratingDeviation)
+    ).toBe(200);
+    expect(puzzleSelectionHalfWindow(PUZZLE_RATING_LIMITS.minDeviation)).toBe(
+      100
     );
-    expect(puzzleSelectionHalfWindow(PUZZLE_RATING_RD_MIN)).toBe(
-      PUZZLE_WINDOW_HALF_MIN
-    );
-    expect(puzzleSelectionHalfWindow(0)).toBe(PUZZLE_WINDOW_HALF_MIN);
-    expect(puzzleSelectionHalfWindow(Number.NaN)).toBe(PUZZLE_WINDOW_HALF_MAX);
+    expect(puzzleSelectionHalfWindow(0)).toBe(100);
+    expect(puzzleSelectionHalfWindow(Number.NaN)).toBe(200);
   });
 
   test('the window widens monotonically with the deviation', () => {
     let previous = 0;
-    for (let rd = PUZZLE_RATING_RD_MIN; rd <= PUZZLE_RATING_DEFAULT_RD; rd++) {
+    for (
+      let rd = PUZZLE_RATING_LIMITS.minDeviation;
+      rd <= DEFAULT_PUZZLE_RATING_STATE.ratingDeviation;
+      rd++
+    ) {
       const half = puzzleSelectionHalfWindow(rd);
       expect(half).toBeGreaterThanOrEqual(previous);
-      expect(half).toBeGreaterThanOrEqual(PUZZLE_WINDOW_HALF_MIN);
-      expect(half).toBeLessThanOrEqual(PUZZLE_WINDOW_HALF_MAX);
+      expect(half).toBeGreaterThanOrEqual(100);
+      expect(half).toBeLessThanOrEqual(200);
       previous = half;
     }
   });

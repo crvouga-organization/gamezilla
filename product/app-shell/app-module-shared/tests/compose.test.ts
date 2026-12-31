@@ -21,12 +21,14 @@ const gadget = defineTable({
 });
 
 const listWidgets = defineQuery({
+  hydrates: ['widget'],
   name: 'listWidgets',
   allowAnon: true,
   run: () => Promise.resolve({ widget: [] }),
 });
 
 const listGadgets = defineQuery({
+  hydrates: ['gadget'],
   name: 'listGadgets',
   allowAnon: true,
   run: () => Promise.resolve({ gadget: [] }),
@@ -59,6 +61,40 @@ const gadgetSub = defineSub({
   topicMap: { gadget: { topics: () => ['user:a'] } },
   queries: [listGadgets],
   mutations: () => Promise.resolve([]),
+});
+
+describe('privacy registration', () => {
+  test('a guarded composition rejects omitted or outdated table declarations', () => {
+    const guarded = {
+      ...widgetSub(),
+      accountPrivacyGuard: () => async () => undefined,
+    };
+    expect(() => composeSubs([guarded])).toThrow(/privacy disposition/);
+    const classified = {
+      ...guarded,
+      privacyExclusions: { widget: 'configuration' as const },
+    };
+    expect(() => composeSubs([classified])).not.toThrow();
+    expect(() => composeSubs([classified, gadgetSub])).toThrow(
+      /privacy disposition.*gadget/
+    );
+  });
+  test('two contributors cannot overwrite the same export category', () => {
+    const accountPrivacy = {
+      name: 'shared-category',
+      tables: ['widget'],
+      withdrawalStatus: 'immediate' as const,
+      snapshot: async () => ({}),
+      withdraw: async () => undefined,
+      erase: async () => undefined,
+    };
+    expect(() =>
+      composeSubs([
+        { ...widgetSub(), accountPrivacy },
+        { ...gadgetSub, accountPrivacy },
+      ])
+    ).toThrow(/duplicate privacy category 'shared-category'/);
+  });
 });
 
 describe('composeSubs', () => {
@@ -220,18 +256,21 @@ const siblingRow = defineTable({
 });
 
 const listParent = defineQuery({
+  hydrates: ['parent_row'],
   name: 'listParent',
   allowAnon: true,
   run: () => Promise.resolve({ parent_row: [] }),
 });
 
 const listChild = defineQuery({
+  hydrates: ['child_row'],
   name: 'listChild',
   allowAnon: true,
   run: () => Promise.resolve({ child_row: [] }),
 });
 
 const listSibling = defineQuery({
+  hydrates: ['sibling_row'],
   name: 'listSibling',
   allowAnon: true,
   run: () => Promise.resolve({ sibling_row: [] }),
@@ -339,3 +378,25 @@ describe('composeSubs tree', () => {
     expect(() => composeSubs([loop])).toThrow(/re-enters 'loop'/);
   });
 });
+
+test.each(['local_pending', 'sync_engine_mutations', 'sync_engine_scope_meta'])(
+  'a product manifest cannot claim reserved storage %s',
+  (name) => {
+    const table = defineTable({
+      domain: name,
+      name,
+      columns: { label: 'text' },
+    });
+    expect(() =>
+      composeSubs([
+        defineSub({
+          name: 'widget',
+          tables: [table],
+          topicMap: {},
+          queries: [],
+          mutations: async () => [],
+        }),
+      ])
+    ).toThrow(/Domain table category/);
+  }
+);

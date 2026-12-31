@@ -1,7 +1,7 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
-import { STAGED_ORPHAN_TTL_MS } from '@platform/sync-engine-results-shared/blob-wire';
+import { STAGED_ORPHAN_TTL_MS } from '@platform/sync-engine-results-shared/storage-limits';
 import { deleteStagedBlobs, idChunks } from './staged-blobs';
 
 async function releaseChunk(

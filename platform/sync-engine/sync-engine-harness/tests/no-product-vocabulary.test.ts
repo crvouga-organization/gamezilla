@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
-import { slashPath } from '@platform/os-shared/slash-path';
+import { join, posix } from 'node:path';
 
 const PKG_ROOT = join(import.meta.dir, '..');
 
@@ -39,16 +38,16 @@ const SKIPPED_DIRS = new Set(['node_modules', 'dist', 'example-app']);
 const SOURCE_FILE = /\.(ts|tsx|md)$/;
 
 function isDirectory(path: string): boolean {
-  return statSync(path).isDirectory();
+  return statSync(join(PKG_ROOT, path)).isDirectory();
 }
 
 function childPaths(path: string): string[] {
   if (!isDirectory(path)) return [];
-  return readdirSync(path)
+  return readdirSync(join(PKG_ROOT, path))
     .filter(
-      (name) => !(SKIPPED_DIRS.has(name) && isDirectory(join(path, name)))
+      (name) => !(SKIPPED_DIRS.has(name) && isDirectory(posix.join(path, name)))
     )
-    .map((name) => join(path, name));
+    .map((name) => posix.join(path, name));
 }
 
 function walkFiles(dir: string): string[] {
@@ -66,10 +65,9 @@ function walkFiles(dir: string): string[] {
   );
 }
 
-function scanFile(path: string): string[] {
-  const rel = slashPath(relative(PKG_ROOT, path));
+function scanFile(rel: string): string[] {
   const hits: string[] = [];
-  const lines = readFileSync(path, 'utf8').split('\n');
+  const lines = readFileSync(join(PKG_ROOT, rel), 'utf8').split('\n');
   for (const [index, line] of lines.entries()) {
     if (SKIP_LINE.test(line)) continue;
     for (const { re, label } of DENY) {
@@ -87,7 +85,7 @@ describe('no product vocabulary in sync-engine runtime', () => {
   test('runtime stays domain-agnostic', () => {
     const files: string[] = [];
     for (const dir of SCAN_DIRS) {
-      files.push(...walkFiles(join(PKG_ROOT, dir)));
+      files.push(...walkFiles(dir));
     }
     const hits = files.flatMap(scanFile);
     expect(hits).toEqual([]);

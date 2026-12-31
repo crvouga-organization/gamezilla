@@ -16,6 +16,7 @@ import { Hono } from 'hono';
 import * as z from 'zod';
 
 const packs = defineQuery({
+  hydrates: ['packs'],
   name: 'packs',
   params: z.object({ game: z.string() }).strict(),
   async run(ctx, { game }) {

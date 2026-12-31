@@ -5,6 +5,12 @@ import { FriendRequestClosed } from './friends-outbox-messages';
 
 export const FRIENDS_PRIVACY = {
   name: 'friends and requests',
+  tables: [
+    'friends_reports',
+    'friends_requests',
+    'friends_friendships',
+    'friends_blocks',
+  ],
   snapshot: async ({ tx, env }) => ({
     friendships: await tx.query(
       sql<
@@ -27,6 +33,7 @@ export const FRIENDS_PRIVACY = {
       >`SELECT blocked_id, created_at FROM friends_blocks WHERE blocker_id = ${env.actorId} AND deleted_at IS NULL`
     ),
   }),
+  withdrawalStatus: 'immediate',
   withdraw: async (ctx) => {
     const now = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
     const requests = await ctx.tx.query(
