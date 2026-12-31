@@ -30,9 +30,6 @@ resource "cloudflare_workers_custom_domain" "this" {
   }
 }
 
-# $0 Free-plan Cloudflare WAF Rate Limiting rule:
-# Free plan caps zones at 1 rule, 10 s counting window, 10 s mitigation timeout,
-# and IP + colo characteristics.
 resource "cloudflare_ruleset" "api_rate_limit" {
   zone_id     = var.zone_id
   name        = "api-edge-rate-limit"
