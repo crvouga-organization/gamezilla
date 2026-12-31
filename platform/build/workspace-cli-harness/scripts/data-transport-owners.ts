@@ -305,6 +305,11 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: AUTH_PORT,
   },
   {
+    path: 'platform/sign-in/sign-in-inhouse-client/src/passkey-requests.ts',
+    category: 'AUTH_BOOTSTRAP',
+    reason: AUTH_PORT,
+  },
+  {
     path: 'platform/sign-in/sign-in-inhouse-client/src/sign-out-revocations.ts',
     category: 'AUTH_BOOTSTRAP',
     reason: AUTH_PORT,

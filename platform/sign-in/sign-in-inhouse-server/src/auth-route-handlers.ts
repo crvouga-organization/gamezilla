@@ -1,37 +1,10 @@
-import { AUTH_SET_TOKEN_HEADER } from '@platform/sign-in-inhouse-shared/auth-constants';
 import type { Context } from 'hono';
 import type { AuthAppCtx, CreateAuthAppDeps } from './create-auth-app-types';
 import { endSessions } from './end-sessions';
-import { whileHoldingUser } from './held-user';
 import { IdentityRepository } from './identity-repository';
 import { IdpRepository } from './idp-repository';
 import { fieldOf } from './json-record';
-
-type SessionUserJson = {
-  readonly id: string;
-  readonly email: string | null;
-  readonly name: string | null;
-  readonly image: string | null;
-};
-
-function sessionJson(
-  user: SessionUserJson,
-  token: string,
-  expiresAtMs: number,
-  authenticatedAtMs: number
-): {
-  readonly token: string;
-  readonly expiresAt: string;
-  readonly authenticatedAt: string;
-  readonly user: SessionUserJson;
-} {
-  return {
-    token,
-    expiresAt: new Date(expiresAtMs).toISOString(),
-    authenticatedAt: new Date(authenticatedAtMs).toISOString(),
-    user,
-  };
-}
+import { respondWithSession } from './session-answer';
 
 export function readBearer(header: string | undefined): string | null {
   if (header === undefined) return null;
@@ -67,26 +40,6 @@ export async function bearerUserId(
   if (token === null) return null;
   const found = await repo(deps).findSessionByToken(token);
   return found?.user.id ?? null;
-}
-
-export async function respondWithSession(
-  c: Context,
-  deps: CreateAuthAppDeps,
-  userId: string
-): Promise<Response> {
-  const opened = await whileHoldingUser(deps, userId, async (users, user) => ({
-    user,
-    session: await users.createSession(user.id, deps.sessionLifetimeMs),
-  }));
-  if (opened === null) {
-    return c.json({ error: 'user_missing' }, 400);
-  }
-  const { user, session } = opened;
-  c.header(AUTH_SET_TOKEN_HEADER, session.token);
-  return c.json(
-    sessionJson(user, session.token, session.expiresAtMs, deps.clock.now()),
-    200
-  );
 }
 
 export async function handleSessionExchange(

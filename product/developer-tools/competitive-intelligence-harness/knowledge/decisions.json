@@ -658,15 +658,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "sign-in-methods",
-      "game": null,
-      "choice": "leave",
-      "reason": "The flow for a link by email exists, but no production code connects it to a sender, and the live site does not offer Apple. Both need an account with an outside service.",
-      "revisit": "As soon as the owner approves an email sender and an Apple sign-in key.",
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "solution-scoring",
       "game": "numberlink",
       "choice": "fix",

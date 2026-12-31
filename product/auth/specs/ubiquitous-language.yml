@@ -1,7 +1,7 @@
 # The ubiquitous language of Auth: how people get into accounts without ever
 # choosing a secret of their own. The outside accounts they already have at
-# Google and Apple get them in, whatever those companies do, and so does a
-# sign-in link sent to their email address. It is the capability any app built
+# Google and Apple get them in, whatever those companies do, and so do a
+# sign-in link sent to their email address and a passkey their device keeps. It is the capability any app built
 # on this product's sign-in has; Identity is this product's use of it. Auth
 # borrows Identity's published terms (account, sign in, sign out, sign-in
 # method, Google, Apple) and publishes the terms of signing in with a sign-in
@@ -10,7 +10,8 @@
 context: Auth
 purpose: >-
   People get into their accounts with the outside accounts they already have
-  at Google and Apple, or with a sign-in link sent to their email address:
+  at Google and Apple, with a sign-in link sent to their email address, or
+  with a passkey their own device keeps:
   each outside account and each email address gets into exactly one account,
   a matching account is confirmed before a new outside account is added to
   it, a sign-in link gets in only someone who can read the mailbox it was
@@ -178,6 +179,42 @@ terms:
       What an environment needs before anything it sends can arrive in a
       mailbox. An environment that has none offers no sign-in links at all.
     forms: [a way to send mail, no way to send mail]
+
+  # --- Passkeys ------------------------------------------------------------------------
+
+  - term: passkey
+    definition: >-
+      A key that a person's own device, or the password manager they use,
+      makes and keeps for the app. The device asks for a fingerprint, a face
+      or its own unlock code before it uses the key. A passkey gets into the
+      one account it was made for, an account has at most one, and the app
+      never holds anything that could be used to sign in with it.
+    forms: [passkeys, second passkey, their passkey, lost passkey]
+    avoid: [password, security key, credential, WebAuthn]
+    published: true
+
+  - term: create an account with a passkey
+    definition: >-
+      Start an account that a new passkey gets into, with no email address and
+      no outside account. The person is told a recovery code.
+    forms: [creates an account with a passkey, created an account with a passkey]
+
+  - term: recovery code
+    definition: >-
+      What a person is told once when a passkey is made, to write down for the
+      day no device of theirs keeps that passkey any more. It gets them back
+      into the account once: they make a new passkey, every device is signed
+      out, the lost passkey no longer works, and they are told a new recovery
+      code. Replacing it, or removing the passkey, ends it.
+    forms: [recovery codes, first recovery code, new recovery code, replaced their recovery code]
+    avoid: [backup code, recovery key, secret]
+    published: true
+
+  - term: lost device
+    definition: >-
+      A device a person no longer has, which still keeps their passkey and may
+      still be signed in.
+    forms: [lost every device]
 
   # --- Managing sign-in methods ----------------------------------------------------
 

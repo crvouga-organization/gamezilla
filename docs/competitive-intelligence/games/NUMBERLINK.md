@@ -28,7 +28,7 @@
 | Play without an account | unrated | [present 4/5](../OURS.md#oursguest-play) | [dot-knot.guest-play](../rivals/DOT_KNOT.md#dot-knotguest-play) | 3 |
 | Short path to the first move | unmatched | [partial 3/5](../OURS.md#ourstime-to-first-move) |  | 3 |
 | First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 1 |
-| Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [dot-knot.sign-in-methods](../rivals/DOT_KNOT.md#dot-knotsign-in-methods) | 2 |
+| Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [dot-knot.sign-in-methods](../rivals/DOT_KNOT.md#dot-knotsign-in-methods) | 2 |
 | Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 1 |
 | Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [flow-free.cross-device-sync](../rivals/FLOW_FREE.md#flow-freecross-device-sync) | 1 |
 | Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |

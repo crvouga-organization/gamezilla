@@ -24,6 +24,7 @@ import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
 import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
+import { usePasskeyLabel } from './use-passkey-attempts';
 
 const ACCOUNT_WAIT_MS = 10_000;
 
@@ -82,16 +83,38 @@ export type SignInMethods = {
   readonly removing: Accessor<SignInMethodId | null>;
   readonly connect: (provider: OauthProviderId) => Promise<void>;
   readonly remove: (method: SignInMethodId) => void;
+  readonly connectPasskey: () => Promise<void>;
+  readonly renewRecoveryCode: () => Promise<void>;
   readonly cancelRemove: () => void;
   readonly confirmRemove: () => Promise<void>;
   readonly refresh: () => Promise<void>;
 };
+
+function usePasskeyUpkeep(): Pick<
+  SignInMethods,
+  'connectPasskey' | 'renewRecoveryCode'
+> {
+  const { i18n } = useLingui();
+  const { passkeys } = useAuthClientPort();
+  const label = usePasskeyLabel();
+  return {
+    connectPasskey: () =>
+      explainingAuthFailure(i18n(), async () => {
+        await passkeys?.connect(label());
+      }),
+    renewRecoveryCode: () =>
+      explainingAuthFailure(i18n(), async () => {
+        await passkeys?.renewRecoveryCode();
+      }),
+  };
+}
 
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const { i18n } = useLingui();
   const capabilities = useSignInCapabilities();
   useServerSignInMethods(() => true);
   const port = useAuthClientPort();
+  const passkeys = usePasskeyUpkeep();
   const linked = useLinkedIdentities();
   const { arriving, syncFailed } = useMethodsArrival(signedIn, linked);
   const refresh = useIdentityRefresh();
@@ -118,6 +141,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
       syncFailed: syncFailed(),
       identities: linked.identities(),
       providers: providers(),
+      passkeysOffered: port.passkeys !== undefined,
     })
   );
   return {
@@ -126,6 +150,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
     connect: (provider) =>
       explainingAuthFailure(i18n(), () => port.linkProvider(provider)),
     remove: setRemoving,
+    ...passkeys,
     cancelRemove: () => setRemoving(null),
     confirmRemove: async () => {
       try {

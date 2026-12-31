@@ -4,6 +4,7 @@ import type { AuthProviderEnv } from '@platform/sign-in-shared/auth-provider-mod
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { EmailLinkDelivery } from './email-link-delivery';
+import type { PasskeyRelyingParty } from './passkey-relying-party';
 import type { OauthProviders, OauthProvidersConfig } from './registry';
 import type { SyntheticMonitorConfig } from './synthetic-monitor';
 
@@ -23,6 +24,7 @@ export type CreateAuthAppDeps = {
   readonly callbackOrigin?: string;
   readonly syntheticMonitor?: SyntheticMonitorConfig;
   readonly emailLinks?: EmailLinkDelivery;
+  readonly passkeys?: PasskeyRelyingParty;
   readonly onUserChanged?: AuthProviderEnv['onUserChanged'];
   readonly onProviderTokenReleased?: AuthProviderEnv['onProviderTokenReleased'];
 };

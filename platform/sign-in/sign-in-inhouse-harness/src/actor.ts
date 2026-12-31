@@ -5,16 +5,19 @@ import {
   createAuthCookieJar,
   createInProcessOpenAuthSession,
 } from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
+import type { PasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
 import type { AuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 
 import {
   AUTH_SYSTEM_BASE_URL,
   AUTH_SYSTEM_CALLBACK_URL,
+  AUTH_SYSTEM_WEB_ORIGIN,
 } from './relying-party';
 import type { ActorOutcome, ActorState, AuthStore } from './types';
 
@@ -25,15 +28,17 @@ export function startActor(args: {
   readonly store: AuthStore;
   readonly session: Session;
   readonly storage?: AuthClientStorage;
+  readonly keychain: PasskeyKeychainEmulator;
 }): ActorState {
   const bearerStore = createBearerTokenStore({
     storage: args.storage ?? createInMemoryAuthClientStorage(),
     storageKey: 'myapp.auth.bearer',
   });
   const jar = createAuthCookieJar();
-  const state: Pick<ActorState, 'online' | 'answers'> = {
+  const state: Pick<ActorState, 'online' | 'answers' | 'unlocks'> = {
     online: true,
     answers: { email: '', consent: 'allow', emailChoice: 'share' },
+    unlocks: args.keychain,
   };
   const fetch = async (
     input: RequestInfo | URL,
@@ -50,6 +55,12 @@ export function startActor(args: {
     fetch,
     bearerStore,
     callbackUrl: AUTH_SYSTEM_CALLBACK_URL,
+    passkeyDevice: {
+      create: (options) =>
+        args.keychain.device(AUTH_SYSTEM_WEB_ORIGIN).create(options),
+      get: (options) =>
+        state.unlocks.device(AUTH_SYSTEM_WEB_ORIGIN).get(options),
+    },
     openAuthSession: (url, callbackUrl) =>
       createInProcessOpenAuthSession({
         fetch,
@@ -63,6 +74,7 @@ export function startActor(args: {
     id: args.id,
     port,
     bearerStore,
+    keychain: args.keychain,
     pendingLink: null,
     last: null,
     offered: null,
@@ -77,6 +89,8 @@ function classify(error: unknown): ActorOutcome {
   }
   if (error instanceof AuthFlowError)
     return { kind: 'error', code: error.code };
+  if (error instanceof PasskeyRefusedError)
+    return { kind: 'error', code: error.refusal };
   const message = error instanceof Error ? error.message : String(error);
   return { kind: 'failed', message };
 }

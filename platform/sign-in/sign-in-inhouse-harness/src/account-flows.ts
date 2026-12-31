@@ -61,7 +61,7 @@ function ticketVerdict(
   return args.cached ? 'expired' : 'failed';
 }
 
-async function expectSwappedSession(
+export async function expectSwappedSession(
   s: AuthSurface,
   actor: ActorState,
   args: {
@@ -222,6 +222,7 @@ export async function unlinkFlow(
   }
   if (!expectOutcome(s, context, outcome, 'ok') || target === undefined) return;
   s.model.identities.delete(identityKey(target.provider, target.sub));
+  if (provider === 'passkey') s.model.recoveryCodes.delete(userId);
 }
 
 export async function signOutFlow(

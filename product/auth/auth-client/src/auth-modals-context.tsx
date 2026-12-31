@@ -1,7 +1,10 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
+import type { UnsavedRecoveryCode } from '@platform/sign-in-shared/passkey-client';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
+import type { RecoveryCodeDialogProps } from '@product/auth-passkey-client/recovery-code-dialog';
 import {
   HOSTED_SIGN_IN_UNAVAILABLE_REASON,
   NO_SIGN_IN_METHODS_REASON,
@@ -16,8 +19,10 @@ import {
   createSignal,
   dynamicComponent,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
+import { useAuthClientPort } from './auth-client-provider';
 import { useConfigService } from './config-service-context';
 import {
   useServerSignInMethods,
@@ -62,9 +67,35 @@ function SignInModalSlot(props: {
   );
 }
 
+function RecoveryCodeSlot(props: {
+  readonly dialog: Component<RecoveryCodeDialogProps>;
+}): JSX.Element {
+  const unsaved = useAuthClientPort().passkeys?.unsavedRecoveryCode;
+  return (
+    <Show when={unsaved}>
+      {(kept) => <UnsavedCode unsaved={kept()} dialog={props.dialog} />}
+    </Show>
+  );
+}
+
+function UnsavedCode(props: {
+  readonly unsaved: UnsavedRecoveryCode;
+  readonly dialog: Component<RecoveryCodeDialogProps>;
+}): JSX.Element {
+  const unsaved = untrack(() => props.unsaved);
+  const code = createSubscriptionSignal(unsaved);
+  const Dialog = dynamicComponent(() => props.dialog);
+  return (
+    <Show when={code()}>
+      {(shown) => <Dialog code={shown()} onSaved={unsaved.clear} />}
+    </Show>
+  );
+}
+
 export function AuthModalsProviderCore(props: {
   readonly signInModal: Component<SignInModalProps>;
   readonly signOutModal: Component<SignOutConfirmationModalProps>;
+  readonly recoveryCodeDialog: Component<RecoveryCodeDialogProps>;
   readonly children: JSX.Element;
 }): JSX.Element {
   const [signInModalOpen, setSignInModalOpen] = createSignal(false);
@@ -97,6 +128,7 @@ export function AuthModalsProviderCore(props: {
         signInModal={props.signInModal}
         connection={connection}
       />
+      <RecoveryCodeSlot dialog={props.recoveryCodeDialog} />
       <Show when={signOutConfirmOpen()}>
         {createComponent(props.signOutModal, {
           get visible() {
@@ -116,6 +148,7 @@ function useSignInModalConnection(args: {
   closeSignInModal: () => void;
 }) {
   const apiUrl = useConfigService().getApiUrl();
+  const port = useAuthClientPort();
   const { signInWith, createSeparateAccount } = useSignIn();
   const capabilities = useSignInCapabilities();
   const signInLog = useLogger('auth-sign-in');
@@ -143,7 +176,10 @@ function useSignInModalConnection(args: {
       ...(capabilities.apple ? (['apple'] as const) : []),
     ];
   });
-  const anyMethod = createMemo(() => providers().length > 0);
+  const anyMethod = createMemo(
+    () =>
+      providers().length > 0 || (apiReachable && port.passkeys !== undefined)
+  );
   const visible = createMemo(() => args.signInModalOpen() || resumePending());
   useServerSignInMethods(visible);
   const signInUnavailableReason = createMemo<string | null>(() =>

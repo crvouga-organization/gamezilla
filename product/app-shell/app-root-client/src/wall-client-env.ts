@@ -1,6 +1,7 @@
 // @io-wall-ok random network platform timers
 
 import { deferredModule } from '@platform/async-shared/deferred';
+import { maybeMissing } from '@platform/browser-client/maybe-missing';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 import {
@@ -33,6 +34,7 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import { createWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-device';
 import { createLazyWebAudioPlaybackPort } from '@platform/sounds-shared/lazy-web-audio-playback-port';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import type { WebAudioPlaybackOptions } from '@platform/sounds-shared/web-audio-playback-port';
@@ -103,6 +105,24 @@ const RECOVER_IN_PROCESS = deferredModule(
 const WEB_PUSH = deferredModule(
   () => import('@platform/device-client/wall-web-push')
 );
+
+const WEB_PASSKEY_DEVICE = deferredModule(
+  () => import('@platform/sign-in-inhouse-client/web-passkey-device')
+);
+
+function wallPasskeyDevice(args: WallClientEnvArgs): PasskeyDevice | undefined {
+  const reachable =
+    args.platform === undefined &&
+    globalThis.isSecureContext &&
+    maybeMissing(globalThis.PublicKeyCredential) !== undefined;
+  if (!reachable) return undefined;
+  const load = () =>
+    WEB_PASSKEY_DEVICE.load().then((web) => web.WEB_PASSKEY_DEVICE);
+  return {
+    create: async (options) => (await load()).create(options),
+    get: async (options) => (await load()).get(options),
+  };
+}
 
 function pageHasBeenActivated(): boolean {
   return (
@@ -365,6 +385,7 @@ function wallAuthClientFactory(
       ),
       openAuthSession,
       callbackUrl,
+      passkeyDevice: wallPasskeyDevice(args),
     });
 }
 

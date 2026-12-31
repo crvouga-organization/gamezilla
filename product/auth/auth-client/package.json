@@ -40,9 +40,12 @@
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/uuid-client": "workspace:*",
     "@platform/uuid-shared": "workspace:*",
+    "@product/auth-passkey-client": "workspace:*",
     "@product/auth-shared": "workspace:*",
     "@product/feedback-shared": "workspace:*",
     "@product/moderation-client": "workspace:*",
+    "@product/moderation-shared": "workspace:*",
+    "@product/profile-shared": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

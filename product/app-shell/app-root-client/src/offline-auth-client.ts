@@ -2,6 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-state';
+import type { PasskeyClient } from '@platform/sign-in-shared/passkey-client';
 import { sharePendingSignupUsername } from '@product/auth-shared/pending-signup-username';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
@@ -17,6 +18,22 @@ function offlineSession(
       offline.isOffline()
         ? Promise.reject(offlineNetworkError())
         : inner.refresh(),
+  };
+}
+
+type RequireOnline = <T>(work: () => Promise<T>) => Promise<T>;
+
+function onlinePasskeys(
+  inner: PasskeyClient,
+  requireOnline: RequireOnline
+): PasskeyClient {
+  return {
+    unsavedRecoveryCode: inner.unsavedRecoveryCode,
+    createAccount: (label) => requireOnline(() => inner.createAccount(label)),
+    signIn: () => requireOnline(() => inner.signIn()),
+    connect: (label) => requireOnline(() => inner.connect(label)),
+    recover: (code) => requireOnline(() => inner.recover(code)),
+    renewRecoveryCode: () => requireOnline(() => inner.renewRecoveryCode()),
   };
 }
 
@@ -44,6 +61,9 @@ export function createOfflineAuthClient(
       requireOnline(() => inner.requestEmailLink(email, options)),
     signInWithEmailLink: (link) =>
       requireOnline(() => inner.signInWithEmailLink(link)),
+    ...(inner.passkeys === undefined
+      ? {}
+      : { passkeys: onlinePasskeys(inner.passkeys, requireOnline) }),
     signOut: () => inner.signOut(),
     signOutEverywhere: () => requireOnline(() => inner.signOutEverywhere()),
     listIdentities: () => requireOnline(() => inner.listIdentities()),

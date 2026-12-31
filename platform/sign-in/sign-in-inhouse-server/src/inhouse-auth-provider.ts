@@ -15,6 +15,8 @@ import {
 import type { EmailLinkDelivery } from './email-link-delivery';
 import type { InhouseAuthConfig } from './inhouse-auth-config';
 import { readInhouseAuthConfig } from './inhouse-auth-config';
+import type { PasskeyRelyingParty } from './passkey-relying-party';
+import { passkeyRelyingParty } from './passkey-relying-party';
 import { reconcileIdpPostgres } from './reconcile-idp-postgres';
 import { createOauthProviders } from './registry';
 
@@ -25,17 +27,24 @@ export type InhouseAuthProviderOptions = {
   readonly emailLinks?: (
     env: AuthProviderEnv
   ) => EmailLinkDelivery | Promise<EmailLinkDelivery>;
+  readonly passkeys?: { readonly name: string };
   readonly linkAppAccount?: boolean;
   readonly onLinkedSessionPrefetch?: LinkedSessionPrefetchHook;
+};
+
+type OfferedMethods = {
+  readonly emailLinks: EmailLinkDelivery | undefined;
+  readonly passkeys: PasskeyRelyingParty | undefined;
 };
 
 function authAppFor(
   env: AuthProviderEnv,
   config: InhouseAuthConfig,
   options: InhouseAuthProviderOptions,
-  emailLinks: EmailLinkDelivery | undefined
+  offered: OfferedMethods
 ): Hono {
   const { sessionLifetimeMs } = options;
+  const { emailLinks, passkeys } = offered;
   return createAuthApp({
     getSql: env.getSql,
     clock: env.clock,
@@ -60,16 +69,18 @@ function authAppFor(
       ? {}
       : { syntheticMonitor: config.syntheticMonitor }),
     ...(emailLinks === undefined ? {} : { emailLinks }),
+    ...(passkeys === undefined ? {} : { passkeys }),
   });
 }
 
 function signInMethodsFor(
   config: InhouseAuthConfig,
-  emailLinks: EmailLinkDelivery | undefined
+  { emailLinks, passkeys }: OfferedMethods
 ): AuthProvider['signInMethods'] {
   return [
     ...OAUTH_PROVIDER_IDS.filter((id) => config.providers[id] !== undefined),
     ...(emailLinks === undefined ? [] : (['email'] as const)),
+    ...(passkeys === undefined ? [] : (['passkey'] as const)),
   ];
 }
 
@@ -78,8 +89,14 @@ async function createInhouseAuthProvider(
   options: InhouseAuthProviderOptions
 ): Promise<AuthProvider> {
   const config = await readInhouseAuthConfig(env);
-  const emailLinks = await options.emailLinks?.(env);
-  const app = authAppFor(env, config, options, emailLinks);
+  const offered: OfferedMethods = {
+    emailLinks: await options.emailLinks?.(env),
+    passkeys:
+      options.passkeys === undefined
+        ? undefined
+        : passkeyRelyingParty(options.passkeys.name, env.clientOrigins[0]),
+  };
+  const app = authAppFor(env, config, options, offered);
   const hosted =
     env.apiPathPrefix === '' ? app : new Hono().route(env.apiPathPrefix, app);
   const oauth = createOauthProviders({
@@ -101,7 +118,7 @@ async function createInhouseAuthProvider(
         ? {}
         : { onLinkedSessionPrefetch: options.onLinkedSessionPrefetch }),
     }),
-    signInMethods: signInMethodsFor(config, emailLinks),
+    signInMethods: signInMethodsFor(config, offered),
     handler: {
       pathPrefix: AUTH_PATH_PREFIX,
       fetch: async (request) => await hosted.fetch(request),

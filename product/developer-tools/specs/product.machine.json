@@ -2209,6 +2209,7 @@
                     "source": [
                       "product/auth/specs/at-google-and-apple.feature",
                       "product/auth/specs/matching-accounts.feature",
+                      "product/auth/specs/passkey.feature",
                       "product/auth/specs/provider-trouble.feature",
                       "product/auth/specs/sign-in-ends.feature",
                       "product/auth/specs/sign-in-link.feature",
@@ -2235,6 +2236,7 @@
                         "snapshot": "Available sign-in methods are offered with the current profile preserved.",
                         "confidence": "assumed",
                         "source": [
+                          "product/auth/specs/passkey.feature",
                           "product/auth/specs/sign-in-ends.feature#rule-signing-out-everywhere-signs-out-every-device-of-one-s-own-account-and-only-those",
                           "product/auth/specs/sign-in-ends.feature#rule-a-sign-in-lapses-30-days-after-it-starts",
                           "product/auth/specs/sign-in-link.feature",

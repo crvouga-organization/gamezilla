@@ -65,6 +65,7 @@
         "@product/observatory-shared#src",
         "@product/permissions-server#src",
         "@product/permissions-shared#src",
+        "@product/product-identity-shared#src",
         "@product/profile-shared#src",
         "@product/puzzle-catalogue-server#src",
         "@product/puzzle-import-shared#src",

@@ -17,6 +17,15 @@ import {
   requestEmailLinkFlow,
 } from '@platform/sign-in-inhouse-harness/email-link-flows';
 import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import {
+  connectPasskeyFlow,
+  createPasskeyAccountFlow,
+  lastPasskeyOf,
+  recoverWithCodeFlow,
+  recoveryCodeTold,
+  renewRecoveryCodeFlow,
+  signInWithPasskeyFlow,
+} from '@platform/sign-in-inhouse-harness/passkey-flows';
 import { seenIdentity } from '@platform/sign-in-inhouse-harness/provider-grants';
 import type { ActorState } from '@platform/sign-in-inhouse-harness/types';
 import { requireActor } from '@platform/sign-in-inhouse-harness/types';
@@ -25,8 +34,14 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { Action } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
+import { recoveryCodesTold } from './sign-in-codes';
 import { SIGN_IN_EVENTS, SIGN_IN_TROUBLE } from './sign-in-events';
-import { asked, somebodyIsIn } from './sign-in-moments';
+import {
+  asked,
+  somebodyIsIn,
+  somebodyKeepsAPasskey,
+  somebodyWasToldACode,
+} from './sign-in-moments';
 import type { ProviderStepArgs } from './sign-in-people';
 import {
   account,
@@ -82,6 +97,7 @@ function onDevice<A>(
       args: A,
       actor: ActorState
     ) => boolean;
+    readonly registers?: true;
     readonly ticket?: TicketUse;
     readonly weight?: number | ((world: SignInWorld) => number);
   }
@@ -96,8 +112,12 @@ function onDevice<A>(
       const device = world.devices.get(id);
       const actor = world.clients.get(id);
       if (device === undefined || actor === undefined) return;
+      const kept = lastPasskeyOf(actor);
       await undertake(world, {
         device: id,
+        ...(how.registers === true
+          ? { amend: () => registered(actor, kept) }
+          : {}),
         unpredictable: how.ticket !== undefined && device.unsure,
         describe: async () => ({
           ...NO_ACT,
@@ -115,6 +135,18 @@ function onDevice<A>(
       });
     },
   });
+}
+
+function passkeyKey(id: string | null): string | null {
+  return id === null ? null : identityKey('passkey', id);
+}
+
+function registered(actor: ActorState, before: string | null): Partial<Act> {
+  const now = lastPasskeyOf(actor);
+  return {
+    ...(now === before ? {} : { proves: passkeyKey(now) }),
+    told: reportedSuccess(actor) ? recoveryCodeTold(actor) : null,
+  };
 }
 
 function reportedSuccess({ last }: ActorState): boolean {
@@ -162,7 +194,7 @@ type Theft = { readonly from: string; readonly to: string };
 export const signIn = onDevice<ProviderStepArgs>('signIn', clientOf, {
   perform: (world, { provider, answers }, actor) =>
     signInFlow(world, actor, provider, answers),
-  weight: 9,
+  weight: 11,
   sample: (world) => atProvider(world, anyDevice(world)),
   describe: async (world, args) => ({
     kind: 'prove',
@@ -195,7 +227,7 @@ export const declinePendingLink = onDevice<string>(
     enabled: (world) => asked(world).length > 0,
     sample: (world) =>
       fc.constantFrom(...asked(world).map((actor) => actor.id)),
-    weight: 7,
+    weight: 9,
     describe: (world, _id, actor) => ({
       kind: 'separate',
       ...parkedOn(world, actor.pendingLink?.token ?? null),
@@ -338,7 +370,7 @@ export const unlinkProvider = onDevice<RemoveMethod>(
     sample: (world) =>
       fc.record({
         clientId: account(world),
-        provider: fc.constantFrom('google', 'apple', 'email'),
+        provider: fc.constantFrom('google', 'apple', 'email', 'passkey'),
       }),
     describe: (_world, { provider }) => ({ kind: 'remove', provider }),
   }
@@ -371,6 +403,82 @@ export const stealBearer = onDevice<Theft>('stealBearer', ({ to }) => to, {
   describe: (_world, { from }) => ({ kind: 'steal', from }),
 });
 
+type PasskeyUse = { readonly clientId: string; readonly keptBy: string };
+type CodeUse = { readonly clientId: string; readonly nth: number };
+
+export const createPasskeyAccount = onDevice<string>(
+  'createPasskeyAccount',
+  itself,
+  {
+    perform: (world, _id, actor) => createPasskeyAccountFlow(world, actor),
+    weight: 2,
+    sample: anyDevice,
+    describe: () => ({ kind: 'prove' }),
+    registers: true,
+  }
+);
+
+export const signInWithPasskey = onDevice<PasskeyUse>(
+  'signInWithPasskey',
+  clientOf,
+  {
+    perform: (world, { keptBy }, actor) =>
+      signInWithPasskeyFlow(world, actor, requireActor(world.clients, keptBy)),
+    weight: 3,
+    enabled: somebodyKeepsAPasskey,
+    sample: (world) =>
+      fc.record({ clientId: anyDevice(world), keptBy: anyDevice(world) }),
+    describe: (world, { keptBy }) => ({
+      kind: 'prove',
+      proves: passkeyKey(lastPasskeyOf(requireActor(world.clients, keptBy))),
+    }),
+  }
+);
+
+export const connectPasskey = onDevice<string>('connectPasskey', itself, {
+  perform: (world, _id, actor) => connectPasskeyFlow(world, actor),
+  weight: 1.5,
+  enabled: somebodyIsIn,
+  sample: account,
+  describe: () => ({ kind: 'connect' }),
+  registers: true,
+});
+
+function codeTold(world: SignInWorld, nth: number): string | null {
+  return recoveryCodesTold(world).at(-nth) ?? null;
+}
+
+export const recoverWithCode = onDevice<CodeUse>('recoverWithCode', clientOf, {
+  perform: async (world, { nth }, actor) =>
+    recoverWithCodeFlow(
+      world,
+      actor,
+      present(codeTold(world, nth), 'recovery code somebody was told')
+    ),
+  weight: 2,
+  enabled: somebodyWasToldACode,
+  sample: (world) =>
+    fc.record({
+      clientId: anyDevice(world),
+      nth: fc.integer({ min: 1, max: 3 }),
+    }),
+  possible: (world, { nth }) => codeTold(world, nth) !== null,
+  describe: (world, { nth }) => ({
+    kind: 'recover',
+    code: codeTold(world, nth),
+  }),
+  registers: true,
+});
+
+export const renewRecoveryCode = onDevice<string>('renewRecoveryCode', itself, {
+  perform: (world, _id, actor) => renewRecoveryCodeFlow(world, actor),
+  weight: 0.7,
+  enabled: somebodyKeepsAPasskey,
+  sample: account,
+  describe: () => ({}),
+  registers: true,
+});
+
 const SIGNING_IN = [
   signIn,
   confirmPendingLink,
@@ -378,10 +486,15 @@ const SIGNING_IN = [
   requestEmailLink,
   requestEmailLinkAsProof,
   openEmailLinkNumber,
+  createPasskeyAccount,
+  signInWithPasskey,
+  recoverWithCode,
 ] as const;
 const KEEPING = [
   linkProvider,
   prepareLink,
+  connectPasskey,
+  renewRecoveryCode,
   unlinkProvider,
   signOut,
   signOutEverywhere,

@@ -17,6 +17,7 @@ import {
   handleUnlink,
 } from './identity-handlers';
 import { handleOauthCallback, handleOauthLaunch } from './oauth-handlers';
+import { createPasskeyAuthApp } from './passkey-routes';
 import { reconcileAppleNotification } from './reconcile-apple-notification';
 import { createOauthProviders } from './registry';
 import { handleSyntheticMonitorCode } from './synthetic-monitor';
@@ -32,6 +33,8 @@ export function createAuthApp(deps: CreateAuthAppDeps): Hono {
   };
   const app = new Hono();
   app.route('/auth/email', createEmailLinkAuthApp(deps));
+  if (deps.passkeys !== undefined)
+    app.route('/auth/passkey', createPasskeyAuthApp(deps, deps.passkeys));
 
   app.get('/auth/providers', (c) =>
     c.json({

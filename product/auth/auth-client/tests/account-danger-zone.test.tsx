@@ -40,6 +40,7 @@ function mountAccount(syncFailed = false, signedIn = true): void {
               },
             ],
             providers: ['google'],
+            passkeysOffered: false,
           }}
           removingMethod={null}
           signingOutEverywhere={false}
@@ -50,6 +51,8 @@ function mountAccount(syncFailed = false, signedIn = true): void {
           onSignOut={() => undefined}
           onConnectMethod={() => Promise.resolve()}
           onRemoveMethod={() => undefined}
+          onConnectPasskey={() => Promise.resolve()}
+          onRenewRecoveryCode={() => Promise.resolve()}
           onCancelRemoveMethod={() => undefined}
           onConfirmRemoveMethod={() => Promise.resolve()}
           onSignOutEverywhere={() => undefined}

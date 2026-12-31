@@ -1,3 +1,4 @@
+import { RecoveryCodeDialog } from '@product/auth-passkey-client/recovery-code-dialog';
 import type { JSX } from '@solidjs/web';
 import { AuthModalsProviderCore } from './auth-modals-context';
 import { SignInModal } from './sign-in-modal';
@@ -16,6 +17,7 @@ export function AuthModalsProvider(props: {
     <AuthModalsProviderCore
       signInModal={SignInModal}
       signOutModal={SignOutConfirmationModal}
+      recoveryCodeDialog={RecoveryCodeDialog}
     >
       {props.children}
     </AuthModalsProviderCore>

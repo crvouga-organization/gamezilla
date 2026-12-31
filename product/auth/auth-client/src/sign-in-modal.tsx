@@ -7,12 +7,15 @@ import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
+import { RecoveryCodeSurface } from '@product/auth-passkey-client/recovery-code-surface';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show, untrack } from 'solid-js';
+import { useAuthClientPort } from './auth-client-provider';
 import { EmailSignInSurface } from './email-sign-in-surface';
 import { useSignInCapabilities } from './sign-in-capabilities-context';
 import { linkRequiredOf, SignInModalView } from './sign-in-modal-view';
+import { usePasskeyAttempts } from './use-passkey-attempts';
 import type { SignInPhase } from './use-sign-in-modal-lifecycle';
 import {
   type UseSignInModalLifecycleResult,
@@ -59,7 +62,7 @@ function useResetOnClose(args: {
   );
 }
 
-function useEmailSurface(args: {
+function useFollowUpSurface(args: {
   visible: () => boolean;
   start: (runner: () => Promise<void>) => Promise<void>;
 }) {
@@ -88,7 +91,9 @@ function useSignInActions(
   props: SignInModalProps,
   lifecycle: UseSignInModalLifecycleResult
 ): SignInActions {
-  const anyMethod = () => props.providers.length > 0;
+  const port = useAuthClientPort();
+  const anyMethod = () =>
+    props.providers.length > 0 || port.passkeys !== undefined;
   const trigger = <A extends unknown[]>(
     runner: (...args: A) => Promise<void>,
     ...args: A
@@ -137,6 +142,23 @@ function useSignedInToast(args: {
   });
 }
 
+function RecoverySurface(props: {
+  readonly surface: ReturnType<typeof useFollowUpSurface>;
+}): JSX.Element {
+  const port = useAuthClientPort();
+  return (
+    <Show when={props.surface.visible()}>
+      <RecoveryCodeSurface
+        visible={props.surface.visible()}
+        onClose={props.surface.close}
+        onRecover={(code) => {
+          void props.surface.start(async () => port.passkeys?.recover(code));
+        }}
+      />
+    </Show>
+  );
+}
+
 /** Signs a guest in to an account without leaving the screen they are on. */
 export function SignInModal(props: SignInModalProps): JSX.Element {
   const capabilities = useSignInCapabilities();
@@ -149,7 +171,12 @@ export function SignInModal(props: SignInModalProps): JSX.Element {
     phase: lifecycle.phase,
     reset: lifecycle.reset,
   });
-  const email = useEmailSurface({
+  const passkeys = usePasskeyAttempts(lifecycle.start);
+  const recovery = useFollowUpSurface({
+    visible: () => props.visible,
+    start: passkeys.recovering,
+  });
+  const email = useFollowUpSurface({
     visible: () => props.visible,
     start: lifecycle.start,
   });
@@ -178,7 +205,10 @@ export function SignInModal(props: SignInModalProps): JSX.Element {
           actions.trigger(props.onCreateSeparate, token);
         }}
         onContinueWithEmail={email.open}
+        passkeys={passkeys.choices}
+        onUseRecoveryCode={passkeys.triedToReturn() ? recovery.open : null}
       />
+      <RecoverySurface surface={recovery} />
       <Show when={capabilities.email && email.visible()}>
         <EmailSignInSurface
           visible={email.visible()}

@@ -28,7 +28,7 @@
 | Play without an account | level | [present 4/5](../OURS.md#oursguest-play) | [poki.guest-play](../rivals/POKI.md#pokiguest-play) 4/5 | 4 |
 | Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
-| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [crazygames.sign-in-methods](../rivals/CRAZYGAMES.md#crazygamessign-in-methods) 4/5 | 3 |
+| Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [crazygames.sign-in-methods](../rivals/CRAZYGAMES.md#crazygamessign-in-methods) 4/5 | 3 |
 | Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
 | Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |

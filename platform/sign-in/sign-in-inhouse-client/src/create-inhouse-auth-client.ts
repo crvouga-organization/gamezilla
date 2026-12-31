@@ -22,6 +22,7 @@ import {
   retireReplacedSession,
   signInWithEmailLink,
 } from './email-link-auth-client';
+import { createPasskeyClient } from './passkey-client';
 import {
   createSignOutRevocations,
   SIGN_OUT_UNCONFIRMED_ERROR,
@@ -196,6 +197,9 @@ export function createInhouseAuthClient(
   return {
     provider: IDP_PROVIDER_LABEL,
     session,
+    ...(config.passkeyDevice === undefined
+      ? {}
+      : { passkeys: createPasskeyClient(ctx, config.passkeyDevice) }),
     requestEmailLink: (email, options) => requestEmailLink(ctx, email, options),
     signInWithEmailLink: (link) => signInWithEmailLink(ctx, link),
     async signIn(provider, options) {

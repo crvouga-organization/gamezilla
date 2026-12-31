@@ -39,6 +39,15 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'product/auth/specs/sign-in-link.feature: a sign-in link works once',
   },
   {
+    id: 'sign-in/any-recovery-code-replaces-the-passkey',
+    kind: 'wrong authorization',
+    file: 'platform/sign-in/sign-in-inhouse-server/src/passkey-repository.ts',
+    find: '        AND recovery_code_hash = ${args.codeHash}\n',
+    replace: '',
+    breaks:
+      'product/auth/specs/passkey.feature: a recovery code gets a person back in once',
+  },
+  {
     id: 'game-sessions/a-move-leaves-the-draw-offer-open',
     kind: 'wrong state transition',
     file: 'product/play/game-session-shared/src/game-session-play.ts',

@@ -15,7 +15,7 @@ _Nothing recorded._
 | Play without an account | unknown | [present 4/5](../OURS.md#oursguest-play) |  | 0 |
 | Short path to the first move | unknown | [partial 3/5](../OURS.md#ourstime-to-first-move) |  | 0 |
 | First-run guidance | unknown | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | unknown | [partial 2/5](../OURS.md#ourssign-in-methods) |  | 0 |
+| Sign-in methods | unknown | [present 4/5](../OURS.md#ourssign-in-methods) |  | 0 |
 | Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unknown | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
 | Primary navigation | unknown | [present 3/5](../OURS.md#oursprimary-navigation) |  | 0 |

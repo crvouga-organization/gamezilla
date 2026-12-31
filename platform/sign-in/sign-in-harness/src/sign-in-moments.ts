@@ -18,6 +18,12 @@ export const appleIsUsed = ({ trouble }: SignInWorld): boolean =>
     ({ provider }) => provider === 'apple'
   );
 
+export const somebodyKeepsAPasskey = ({ clients }: SignInWorld): boolean =>
+  [...clients.values()].some(({ keychain }) => keychain.kept().length > 0);
+
+export const somebodyWasToldACode = ({ facts }: SignInWorld): boolean =>
+  facts.codes.size > 0;
+
 export const hasStarted = ({ trouble }: SignInWorld): boolean =>
   trouble.last !== null;
 

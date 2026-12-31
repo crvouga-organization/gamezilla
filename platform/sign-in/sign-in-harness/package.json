@@ -20,6 +20,7 @@
     "@platform/assert-shared": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/sign-in-inhouse-harness": "workspace:*",
+    "@platform/sign-in-inhouse-server": "workspace:*",
     "@platform/sign-in-inhouse-shared": "workspace:*",
     "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-client-harness": "workspace:*",

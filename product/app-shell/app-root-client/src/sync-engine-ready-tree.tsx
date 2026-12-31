@@ -35,6 +35,11 @@ const DeferredSignOutConfirmationModal = deferredComponent(
   'SignOutConfirmationModal',
   { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
+const DeferredRecoveryCodeDialog = deferredComponent(
+  () => import('@product/auth-passkey-client/recovery-code-dialog'),
+  'RecoveryCodeDialog',
+  { fallback: () => null, whenMissing: 'say-so' }
+);
 const DeferredSignedOutNoticeBanner = deferredComponent(
   () => import('@product/auth-client/signed-out-notice-banner'),
   'SignedOutNoticeBanner',
@@ -121,6 +126,7 @@ export default function ReadyEngineTree(
                     <AppUiProvider>
                       <AuthModalsProviderCore
                         signInModal={DeferredSignInModal}
+                        recoveryCodeDialog={DeferredRecoveryCodeDialog}
                         signOutModal={DeferredSignOutConfirmationModal}
                       >
                         <SignedOutNoticeBannerGate />
