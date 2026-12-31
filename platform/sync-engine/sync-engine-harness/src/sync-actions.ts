@@ -19,7 +19,7 @@ import type { HarnessAuthStatus } from './client-factory-parts';
 import type { HarnessPubsubFault } from './edge-fault-pubsub';
 import type { HarnessCrashEvent, HarnessHttpFault } from './edge-faults';
 import type { HarnessSessionQuery } from './harness-domain-pack';
-import { otherTabsSignedIn } from './lifecycle';
+import { otherTabsSignedIn, peerClientIdsSharingRawDb } from './lifecycle';
 import {
   forgetOwedRestart,
   isExpectedRestartFault,
@@ -313,7 +313,11 @@ const clearLocalData = definePoolAction<[string]>({
   name: 'clearLocalData',
   sample: drawClient,
   act: async (s, clientId) => {
-    await s.clients.get(clientId)?.clearLocalData('pbt');
+    const client = s.clients.get(clientId);
+    if (client === undefined) return;
+    const peers = peerClientIdsSharingRawDb(s.clients, clientId);
+    await client.clearLocalData('pbt');
+    for (const peer of peers) oweRestart(s, peer);
   },
 });
 

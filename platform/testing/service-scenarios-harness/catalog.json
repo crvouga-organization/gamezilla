@@ -1027,12 +1027,6 @@
       "replays": "139c5f765068977a",
       "minimumSteps": 0
     },
-    "cut-protocol-of-an-unopened-client": {
-      "target": "services/sync",
-      "invariant": null,
-      "replays": "2ff182654e832f83",
-      "minimumSteps": 1
-    },
     "ending-a-sign-in-left-one-tab-on-a-deleted-database": {
       "target": "services/sync",
       "invariant": "sync.saved-write-is-never-lost",
@@ -1051,10 +1045,10 @@
       "replays": "8edddb3d379d3267",
       "minimumSteps": 7
     },
-    "refusal-of-another-tab-leaves-the-screen": {
+    "outdated-tab-clears-the-shared-database": {
       "target": "services/sync",
       "invariant": "sync.devices-recover-by-themselves",
-      "replays": "8ed9f099e827526e",
+      "replays": "038de8113caf54bd",
       "minimumSteps": 4
     },
     "revoked-device-database-closed": {

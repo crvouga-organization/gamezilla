@@ -1,0 +1,62 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "outdated-tab-clears-the-shared-database",
+  "summary": "services/sync breaks sync.devices-recover-by-themselves: a device did not recover by itself: c2 shows [{\"id\":\"refused-1\",\"folderId\":null,\"t…",
+  "invariant": "sync.devices-recover-by-themselves",
+  "issue": 4053,
+  "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "30e25a371c8e44e0",
+    "scenario": {
+      "target": "services/sync",
+      "fidelity": "in-process",
+      "seed": 1541198636,
+      "input": {
+        "atAppPace": true,
+        "clientCount": 2,
+        "liveResendOnReconnect": false,
+        "rowImageFanout": false
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "write",
+          "args": [
+            {
+              "by": "c0",
+              "note": 0,
+              "refused": false
+            }
+          ]
+        },
+        {
+          "action": "addPeerEngine",
+          "args": ["c3", "c1"]
+        },
+        {
+          "action": "protocolCut",
+          "args": ["c1"]
+        },
+        {
+          "action": "clearLocalData",
+          "args": ["c1"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
