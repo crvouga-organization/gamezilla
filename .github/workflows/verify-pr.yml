@@ -337,8 +337,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -s .git/shallow ]]; then
-            git rev-list "$PR_BASE...$PR_HEAD" > "$RUNNER_TEMP/divergent"
-            if ! git merge-base "$PR_BASE" "$PR_HEAD" >/dev/null || grep -Fxqf .git/shallow "$RUNNER_TEMP/divergent"; then
+            if ! git rev-list "$PR_BASE...$PR_HEAD" > "$RUNNER_TEMP/divergent" || ! git merge-base "$PR_BASE" "$PR_HEAD" >/dev/null || grep -Fxqf .git/shallow "$RUNNER_TEMP/divergent"; then
               git fetch --unshallow --no-tags --filter=blob:none origin "$PR_BASE" "$PR_HEAD"
             fi
           fi
