@@ -44,8 +44,8 @@ export function isoFromMs(ms: number): string {
   return new Date(ms).toISOString();
 }
 
-export function isLive(expiresAt: string, nowMs: number): boolean {
-  const expiresMs = Date.parse(expiresAt);
+export function isLive(expiresAt: string | Date, nowMs: number): boolean {
+  const expiresMs = new Date(expiresAt).getTime();
   return Number.isFinite(expiresMs) && expiresMs > nowMs;
 }
 
