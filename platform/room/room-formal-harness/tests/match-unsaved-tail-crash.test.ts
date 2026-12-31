@@ -15,8 +15,8 @@ import {
 import {
   buildChessMove,
   createMatchCrashWorld,
-  deviceReturns,
   DrawCrashMatch,
+  deviceReturns,
   FlagCrashMatch,
   MAX_ATTACHMENT_BYTES,
   MAX_HELD_BYTES,

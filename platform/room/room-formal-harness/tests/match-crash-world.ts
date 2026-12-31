@@ -2,23 +2,15 @@ import { serialize } from 'node:v8';
 import { assert } from '@platform/assert-shared/singleton';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Message } from '@platform/message-shared/message';
-import {
-  DurableObjectRoomStorage,
-} from '@platform/room-adapter-durable-object-shared/storage';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
 import type {
   EntryHolders,
   HeldEntries,
 } from '@platform/room-adapter-durable-object-shared/unsaved-tail';
-import {
-  TransactionalKv,
-} from '@platform/room-formal-harness/transactional-kv';
+import { TransactionalKv } from '@platform/room-formal-harness/transactional-kv';
 import { RoomServer } from '@platform/room-server/room-server';
-import type {
-  RoomTamperRefusal,
-} from '@platform/room-shared/room-server-types';
-import {
-  createTimerScheduleStack,
-} from '@platform/room-shared/timer-schedule-stack';
+import type { RoomTamperRefusal } from '@platform/room-shared/room-server-types';
+import { createTimerScheduleStack } from '@platform/room-shared/timer-schedule-stack';
 import type { LogEntry, RoomState } from '@platform/room-shared/types';
 import {
   type ReturnedEntries,
@@ -110,10 +102,7 @@ function makeDevice(id: Player): DeviceSlot {
   };
 }
 
-function appendEntries(
-  device: DeviceSlot,
-  entries: readonly LogEntry[]
-): void {
+function appendEntries(device: DeviceSlot, entries: readonly LogEntry[]): void {
   const seen = new Set(device.log.map((e) => e.seq));
   for (const entry of entries) if (!seen.has(entry.seq)) device.log.push(entry);
   device.log.sort((a, b) => a.seq - b.seq);
@@ -131,9 +120,10 @@ function receiveOnDevice(device: DeviceSlot, raw: unknown): void {
     return;
   appendEntries(device, frame.entries);
   device.unsaved = frame.unsaved ?? null;
-  device.persisted = JSON.parse(
-    JSON.stringify({ log: device.log, unsaved: device.unsaved })
-  ) as PersistedDevice;
+  device.persisted = structuredClone({
+    log: device.log,
+    unsaved: device.unsaved,
+  });
 }
 
 export function deviceReturns(device: DeviceSlot): ReturnedEntries | null {

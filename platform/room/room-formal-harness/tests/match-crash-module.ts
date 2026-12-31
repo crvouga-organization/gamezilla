@@ -19,8 +19,7 @@ export type CrashOutcome = 'ongoing' | 'white' | 'black' | 'draw';
 export const START_MS = 1_800_000_000_000;
 const STATE_KEY = asKeyword('match-crash/game');
 const DEADLINE_ID = 'match-crash/clock';
-const INITIAL_FEN =
-  'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const INITIAL_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const WHITE_FEN =
   'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
 const BLACK_FEN =
@@ -258,21 +257,18 @@ function reduceCrash(state: RoomState, event: Message): RoomState {
     : state;
 }
 
-export const crashMatchModule = defineRoom<
-  RoomState,
-  Message,
-  Message,
-  string
->({
-  name: 'match-crash',
-  initial: () => ({}),
-  groupedSaves: {
-    mayWait: (e) => MatchMoved.is(e) && e.payload.outcome === 'ongoing',
-    keepers: () => [...PLAYERS],
-  },
-  decide: decideCrash,
-  reduce: reduceCrash,
-});
+export const crashMatchModule = defineRoom<RoomState, Message, Message, string>(
+  {
+    name: 'match-crash',
+    initial: () => ({}),
+    groupedSaves: {
+      mayWait: (e) => MatchMoved.is(e) && e.payload.outcome === 'ongoing',
+      keepers: () => [...PLAYERS],
+    },
+    decide: decideCrash,
+    reduce: reduceCrash,
+  }
+);
 
 function reasonForOutcome(outcome: CrashOutcome): string | null {
   if (outcome === 'white' || outcome === 'black') return 'checkmate';
@@ -286,8 +282,7 @@ export function buildChessMove(
 ) {
   const fullMove = Math.floor(at / 2) + 1;
   const piece = String((at % 3) + 1);
-  const san =
-    at % 2 === 0 ? `${String(fullMove)}. Nf${piece}` : `Nc${piece}`;
+  const san = at % 2 === 0 ? `${String(fullMove)}. Nf${piece}` : `Nc${piece}`;
   const fen = at % 2 === 0 ? WHITE_FEN : BLACK_FEN;
   return PlayCrashMove({
     at,
