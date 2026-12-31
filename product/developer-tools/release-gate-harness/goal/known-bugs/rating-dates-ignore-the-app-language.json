@@ -1,0 +1,4 @@
+{
+  "summary": "The first and last day in the rating history of past games were written in the language of the browser instead of the language of the app.",
+  "regressionTest": "product/play/game-session-client/tests/history-ratings.test.tsx"
+}
