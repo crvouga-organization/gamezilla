@@ -44,11 +44,36 @@ export const ROLLBACK_BUDGET_SECONDS = 30;
 
 export type ProbeHeaders = Readonly<Record<string, string>>;
 
+export type ProbeOptions = {
+  readonly confirmations?: number;
+};
+
+export type ManifestProbeVerdict =
+  | 'pass'
+  | 'fail'
+  | { readonly kind: 'retry' | 'confirm'; readonly delayMs: number };
+
+export type ProbeAttemptState = {
+  readonly attempt: number;
+  readonly staleAttempt: number;
+  readonly matches: number;
+};
+
+export function nextProbeAttemptState(
+  state: ProbeAttemptState,
+  verdict: Exclude<ManifestProbeVerdict, 'pass' | 'fail'>
+): { readonly staleAttempt: number; readonly matches: number } {
+  return verdict.kind === 'confirm'
+    ? { staleAttempt: state.staleAttempt, matches: state.matches + 1 }
+    : { staleAttempt: state.staleAttempt + 1, matches: 0 };
+}
+
 export type HealthPorts = {
   readonly probe: (
     url: string,
     timeoutMs: number,
-    headers?: ProbeHeaders
+    headers?: ProbeHeaders,
+    options?: ProbeOptions
   ) => Promise<boolean>;
   readonly sleep: (ms: number) => Promise<void>;
 };
@@ -95,6 +120,8 @@ export async function smokeCheck(
 }
 
 export const MANIFEST_PATH = '/artifact-provenance.json';
+export const PROPAGATION_MANIFEST_CONFIRMATIONS = 4;
+export const MANIFEST_CONFIRMATION_DELAY_MS = 500;
 const MANIFEST_PROPAGATION_RETRY_DELAYS_MS = [
   400, 800, 1200, 800, 1000, 1000, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
   2000, 2000, 2000, 2000, 2000, 2000, 2000, 2000,
@@ -149,6 +176,7 @@ export type ProbeContext = {
   readonly pathname: string;
   readonly expected: string | null;
   readonly retryable: boolean;
+  readonly confirmations: number;
   readonly maxAttempts: number;
   readonly timeoutMs: number;
   readonly deadlineMs: number;
@@ -159,20 +187,32 @@ export function createProbeContext(
   url: string,
   timeoutMs: number,
   headers: ProbeHeaders,
-  nowMs: number
+  options: { readonly nowMs: number; readonly confirmations?: number }
 ): ProbeContext {
+  const confirmations = options.confirmations ?? 1;
+  if (
+    !Number.isSafeInteger(confirmations) ||
+    confirmations < 1 ||
+    confirmations > 10
+  ) {
+    throw new Error('Invalid probe confirmation count');
+  }
   const { pathname, searchParams } = new URL(url);
   const expected =
     pathname === MANIFEST_PATH ? searchParams.get('sha256') : null;
   const retryable = pathname === MANIFEST_PATH && isDigest(expected);
+  const requiredConfirmations = retryable ? confirmations : 1;
   return {
     url,
     pathname,
     expected,
     retryable,
-    maxAttempts: retryable ? MAX_MANIFEST_PROBE_ATTEMPTS : 1,
+    confirmations: requiredConfirmations,
+    maxAttempts: retryable
+      ? MAX_MANIFEST_PROBE_ATTEMPTS * requiredConfirmations
+      : 1,
     timeoutMs,
-    deadlineMs: nowMs + timeoutMs,
+    deadlineMs: options.nowMs + timeoutMs,
     headers,
   };
 }
@@ -180,13 +220,15 @@ export function createProbeContext(
 export async function checkManifestResponse(
   response: Response,
   context: {
-    readonly attempt: number;
+    readonly staleAttempt: number;
+    readonly matches: number;
+    readonly confirmations: number;
     readonly expected: string | null;
     readonly retryable: boolean;
     readonly remainingMs: () => number;
   },
   report: (line: string) => void
-): Promise<'pass' | 'fail' | number> {
+): Promise<ManifestProbeVerdict> {
   const buffer = await response.arrayBuffer();
   if (buffer.byteLength > 10 * 1024 * 1024) {
     throw new Error('manifest response exceeds maximum allowed size');
@@ -198,15 +240,24 @@ export async function checkManifestResponse(
     report('Probe failed (manifest deadline exceeded)');
     return 'fail';
   }
-  if (isDigest(context.expected) && observed === context.expected)
-    return 'pass';
+  if (isDigest(context.expected) && observed === context.expected) {
+    if (context.matches + 1 >= context.confirmations) return 'pass';
+    if (
+      remainingMs >
+      MANIFEST_CONFIRMATION_DELAY_MS + MANIFEST_RETRY_MIN_REMAINING_MS
+    ) {
+      return { kind: 'confirm', delayMs: MANIFEST_CONFIRMATION_DELAY_MS };
+    }
+    report('Probe failed (manifest deadline exceeded)');
+    return 'fail';
+  }
   const delayMs = manifestRetryDelayMs({
-    attempt: context.attempt,
+    attempt: context.staleAttempt,
     retryable: context.retryable,
     bytes,
     remainingMs,
   });
-  if (delayMs !== undefined) return delayMs;
+  if (delayMs !== undefined) return { kind: 'retry', delayMs };
   report(`Probe failed (manifest, status 200, observed sha256:${observed})`);
   return 'fail';
 }
