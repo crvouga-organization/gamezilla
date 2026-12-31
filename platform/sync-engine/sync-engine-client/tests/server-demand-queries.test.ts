@@ -13,6 +13,14 @@ import { emptySql, mergeDepsDouble } from './engine-doubles';
 const db = emptySql();
 const run = async () => ({ rows: [] });
 
+const anyTally = {
+  '~standard': {
+    version: 1 as const,
+    vendor: 'test',
+    validate: (value: unknown) => ({ value }),
+  },
+};
+
 const queryRegistry: QueryRegistry = {
   myNotes: defineQuery({
     hydrates: ['rows'],
@@ -37,6 +45,11 @@ const queryRegistry: QueryRegistry = {
   }),
   news: defineQuery({ hydrates: ['rows'], name: 'news', run }),
   rules: defineQuery({ hydrates: ['rows'], name: 'rules', run }),
+  tally: defineQuery({
+    name: 'tally',
+    result: anyTally,
+    entryChannel: () => ['tally'],
+  }),
 };
 
 function releaseWith(names: readonly string[]) {
@@ -169,6 +182,21 @@ test('opening something only the server knows asks for it first and for everythi
   expect(app.reasons).toEqual(['query:news']);
   expect(app.asked).toEqual([['news'], ['myNotes']]);
   expect(await app.answered(opened)).toBe(true);
+  await app.runtime.stopAndDrain();
+});
+
+test('a result fetched ahead before the server was needed is asked for when a screen shows it', async () => {
+  const app = newOwner();
+  const ahead = app.always('tally');
+  app.runtime.start();
+  expect(await app.answered(ahead)).toBe(true);
+  app.demand.need('sign-in');
+  await settle();
+  expect(app.asked).toEqual([]);
+
+  app.opens('tally');
+  await settle();
+  expect(app.asked.flat()).toContain('tally');
   await app.runtime.stopAndDrain();
 });
 

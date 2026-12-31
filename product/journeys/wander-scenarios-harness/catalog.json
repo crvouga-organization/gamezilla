@@ -309,6 +309,12 @@
       "invariant": "code.nothing-fails-unseen",
       "replays": "990702e6ea474a4a",
       "minimumSteps": 14
+    },
+    "matches-of-your-own-profile-never-arrived": {
+      "target": "journeys/anywhere",
+      "invariant": "app.loading-ends",
+      "replays": "224c926bcb9f66e2",
+      "minimumSteps": 3
     }
   }
 }
