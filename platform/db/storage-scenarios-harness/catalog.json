@@ -1016,6 +1016,12 @@
       "replays": "e7fc81532bb27cbb",
       "minimumSteps": 2
     },
+    "reconcile-added-column-stays": {
+      "target": "storage/reconcile",
+      "invariant": "reconcile.deployedVersionsStaySupported",
+      "replays": "ccf2491beeab0fb7",
+      "minimumSteps": 2
+    },
     "retried-delivery-runs-after-backoff": {
       "target": "storage/outbox",
       "invariant": "outbox.older-deliveries-run-first",

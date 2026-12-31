@@ -1,0 +1,58 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "reconcile-added-column-stays",
+  "summary": "storage/reconcile breaks reconcile.deployedVersionsStaySupported: deployed v1 lost column c1",
+  "invariant": "reconcile.deployedVersionsStaySupported",
+  "issue": 4147,
+  "failedAt": "c430db4615b4bbbae3e44938b7d022770e2b9bc5",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "33766c1c1a507964",
+    "scenario": {
+      "target": "storage/reconcile",
+      "fidelity": "in-process",
+      "seed": 797141596,
+      "input": {
+        "engine": "postgres",
+        "mutations": [
+          {
+            "backfilled": false,
+            "kind": "addColumn",
+            "table": 0,
+            "type": "integer"
+          }
+        ]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "reconcile",
+          "args": [
+            0,
+            {
+              "kind": "none"
+            }
+          ]
+        },
+        {
+          "action": "deploy",
+          "args": [1]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
