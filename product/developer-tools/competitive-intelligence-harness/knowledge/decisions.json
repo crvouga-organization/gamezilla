@@ -598,10 +598,10 @@
       "feature": "safety-controls",
       "game": null,
       "choice": "fix",
-      "reason": "Unfair play can be reported after a matched game. A place to record decisions and appeals is missing, and reactions need a mute that lasts.",
+      "reason": "Players can report suspected cheating from safety controls or report unfair play after a matched game. Fair play decisions and appeals need a place to be recorded, and reactions need a mute that lasts.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "scheduled-tournaments",

@@ -193,3 +193,21 @@ test('People shows each person once with their own connected devices and control
   fireEvent.click(toggle);
   expect(host).not.toHaveTextContent('Spectating');
 });
+
+test('the roster offers safety for another person, never a bot or the viewer', () => {
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <SpaceMemberRosterView
+        members={[
+          ALICE_ROW,
+          guestRow(personNamed('bob', 'Bob'), null),
+          guestRow({ ...personNamed('bot', 'Bot'), bot: true }, null),
+        ]}
+        onSafety={async () => {}}
+      />
+    </TaskContext>
+  ));
+  expect(screen.queryByTestId('player-safety-alice')).toBeNull();
+  expect(screen.queryByTestId('player-safety-bot')).toBeNull();
+  expect(screen.getByTestId('player-safety-bob')).toBeTruthy();
+});

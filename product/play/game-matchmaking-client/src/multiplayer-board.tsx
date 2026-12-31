@@ -15,6 +15,7 @@ import {
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
 import { Playfield } from '@product/game-ui-client/game-activity';
 import { Players } from '@product/game-ui-client/participants';
+import type { SafetySubmission } from '@product/spaces-client/player-safety';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
@@ -35,6 +36,7 @@ const otherSide = (side: MultiplayerSide): MultiplayerSide =>
   side === 'white' ? 'black' : 'white';
 
 type BoardProps = {
+  readonly onSafety?: SafetySubmission | undefined;
   readonly game: MultiplayerGame;
   readonly room: MatchRoomClient | null;
   readonly myId: string;
@@ -58,6 +60,8 @@ type BoardProps = {
 };
 
 function Seats(props: {
+  readonly onSafety: SafetySubmission | undefined;
+  readonly seats: GameFrameBoardProps['seats'];
   readonly game: MultiplayerGame;
   readonly position: string;
   readonly near: MultiplayerSide;
@@ -74,6 +78,8 @@ function Seats(props: {
       <For each={sides()}>
         {(side) => (
           <MultiplayerSeat
+            onSafety={props.onSafety}
+            seatName={props.seats.find((seat) => seat.side === side)?.name}
             game={props.game}
             position={props.position}
             side={side}
@@ -234,6 +240,8 @@ function BoardStage(props: StageProps): JSX.Element {
       state={gameMark(props, shown())}
       players={
         <Seats
+          onSafety={props.onSafety}
+          seats={board.seats}
           game={props.game}
           position={board.position}
           near={nearSide()}
@@ -302,6 +310,7 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
       : props.game.turn === props.myId);
   return (
     <BoardStage
+      onSafety={props.onSafety}
       game={props.game}
       room={props.room}
       myId={props.myId}

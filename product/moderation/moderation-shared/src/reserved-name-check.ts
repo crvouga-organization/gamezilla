@@ -45,7 +45,16 @@ export function reservedNameMatcher(
   const reserved = new Set([...names, ...TEAM_WORDS]);
   return (text) => {
     const words = nameWords(text);
-    return words.some((word) => reserved.has(word)) || spellsName(words, names);
+    return (
+      spellsName(words, reserved) ||
+      spellsName(
+        text
+          .split(/[\s_.-]+/)
+          .map(normalizeForMatch)
+          .filter(Boolean),
+        reserved
+      )
+    );
   };
 }
 
@@ -58,7 +67,7 @@ export const isReservedName = reservedNameMatcher([
 
 export const reservedNameCheck = predicateCheck({
   id: 'impersonation.reserved-name',
-  version: 1,
+  version: 2,
   code: 'reserved_name',
   matches: isReservedName,
 });
