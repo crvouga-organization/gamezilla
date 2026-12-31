@@ -1,0 +1,58 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "host-block-overrides-listed-seat",
+  "summary": "A block between a visitor and the host overrides a listed seat at room admission",
+  "invariant": "questions.doors-keep-their-word",
+  "issue": 4727,
+  "failedAt": "32ffc879ef2db6f085109bb43184808f0c09ba0d",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "857c24f67bbb68c7",
+    "scenario": {
+      "target": "questions/everybody",
+      "fidelity": "in-process",
+      "seed": 8,
+      "input": {
+        "leaver": null,
+        "open": ["ada-tablet"]
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "changesWhatIsShown",
+          "args": ["ada-tablet", "mySpaceUsers", 3438]
+        },
+        {
+          "action": "knocks",
+          "args": [
+            "cleo",
+            [
+              [
+                "spaceAdmission",
+                {
+                  "spaceId": {
+                    "#known space_id": 1
+                  }
+                }
+              ]
+            ]
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
