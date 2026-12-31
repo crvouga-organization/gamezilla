@@ -10,7 +10,7 @@ import {
 import type { BackgroundWork } from '@platform/test-runtime-shared/background-work';
 import type { Timers } from '@platform/test-runtime-shared/resting-timers';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import type { RoomServerApp } from '@product/spaces-harness/in-process-room-node';
+import type { RoomServerApp } from '@product/space-server-harness/in-process-room-node';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,

@@ -4,20 +4,22 @@ import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { decodePosition } from '@product/word-tiles-shared/word-tiles-position';
+import type { WordTilesTable } from './seating';
 import { TABLE_INVARIANTS } from './table-invariants';
 import {
   challengePublished,
   challengeSolved,
+  openChallenge,
+} from './table-reads';
+import {
   disputePlay,
   exchangeTiles,
-  openChallenge,
   passTurn,
   placeTiles,
   placeWord,
   publishChallenge,
   startTable,
   tableOf,
-  type WordTilesTable,
 } from './word-tiles-table';
 
 const wordTilesTableSystem = defineSystem<WordTilesTable>({

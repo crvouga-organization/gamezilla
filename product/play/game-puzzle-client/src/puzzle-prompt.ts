@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
@@ -13,7 +14,7 @@ import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
 import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
 import { lineActions } from '@product/game-puzzle-shared/step';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
@@ -201,7 +202,7 @@ export function usePuzzlePrompt(
   });
   let event = 0;
   let misses = 0;
-  createEffect(moment, (now, before) => {
+  createSteadyEffect(moment, (now, before) => {
     if (now.id !== before?.id) misses = 0;
     if (now.status === 'wrong' && before?.status !== 'wrong') misses++;
     const next = buildPrompt(before, now, misses, () => ++event);

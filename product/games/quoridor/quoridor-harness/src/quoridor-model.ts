@@ -4,7 +4,7 @@ import {
   playOnGameSessionBoard,
 } from '@product/game-session-harness/game-session-moves';
 import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
-import type { QuoridorMode } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import { establishQuoridor, quoridorView } from './quoridor-actions';
 

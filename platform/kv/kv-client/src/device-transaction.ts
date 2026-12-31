@@ -4,9 +4,9 @@ import type { Keyword } from '@platform/keyword-shared/keyword';
 import type { Kv } from '@platform/kv-shared/interface';
 
 function createWriteQueue() {
-  const pending = new Map<Keyword, Promise<void>>();
+  const pending = new Map<string, Promise<void>>();
 
-  return function enqueue<T>(key: Keyword, edit: () => Promise<T>): Promise<T> {
+  return function enqueue<T>(key: string, edit: () => Promise<T>): Promise<T> {
     const previous = pending.get(key) ?? Promise.resolve();
     const work = previous.then(edit);
     const release = () => {
@@ -20,14 +20,19 @@ function createWriteQueue() {
 }
 const inProcess = createWriteQueue();
 
-export async function deviceTransaction<T>(
+export async function deviceTurn<T>(
+  name: string,
+  work: () => Promise<T>,
+  locks: TabLocks | null = webTabLocks()
+): Promise<T> {
+  return locks === null ? inProcess(name, work) : locks.hold(name, {}, work);
+}
+
+export function deviceTransaction<T>(
   kv: Kv,
   key: Keyword,
   edit: (tx: Kv) => Promise<T>,
   locks: TabLocks | null = webTabLocks()
 ): Promise<T> {
-  const run = () => kv.tx(edit);
-  return locks === null
-    ? inProcess(key, run)
-    : locks.hold(`device:${key}`, {}, run);
+  return deviceTurn(`device:${key}`, () => kv.tx(edit), locks);
 }

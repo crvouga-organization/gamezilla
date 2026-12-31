@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { VisitActivity } from '@product/space-ui-client/visit';
@@ -11,7 +12,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   onCleanup,
   untrack,
@@ -57,7 +57,7 @@ function useQuietTeller(): (quiet: boolean) => void {
     dispatch(MarkQuiet({ clientId: id, quiet }));
   };
 
-  createEffect(inCompany, (accompanied) => {
+  createSteadyEffect(inCompany, (accompanied) => {
     if (accompanied) tell();
   });
 
@@ -96,7 +96,7 @@ export function SpaceQuietHost(props: {
     arm();
   };
 
-  createEffect(clientId, (id) => {
+  createSteadyEffect(clientId, (id) => {
     if (id === null || id.length === 0) return;
     arm();
     return registerSpaceQuiet(id, (quiet) => {
@@ -105,7 +105,7 @@ export function SpaceQuietHost(props: {
     });
   });
 
-  createEffect(
+  createSteadyEffect(
     () => engine.status().online,
     (online, wasOnline) => {
       if (online && wasOnline === false) poke();

@@ -13,7 +13,7 @@ _Nothing recorded._
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | unknown | [present 4/5](../OURS.md#oursguest-play) |  | 0 |
-| Short path to the first move | unknown | [partial 3/5](../OURS.md#ourstime-to-first-move) |  | 0 |
+| Short path to the first move | unknown | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 0 |
 | First-run guidance | unknown | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
 | Sign-in methods | unknown | [partial 2/5](../OURS.md#ourssign-in-methods) |  | 0 |
 | Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
@@ -26,7 +26,7 @@ _Nothing recorded._
 | One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | unknown | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 0 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultylight-cycles) |  | 0 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 0 |
+| Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |
 | Two people on one device | unknown | [partial 3/5](../OURS.md#ourspass-and-playlight-cycles) |  | 0 |
 | Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
 | Invite by link | unknown | [present 3/5](../OURS.md#oursinvite-by-link) |  | 0 |

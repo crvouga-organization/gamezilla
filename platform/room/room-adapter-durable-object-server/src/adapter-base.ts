@@ -21,6 +21,7 @@ import { newWebSocketPair } from '@platform/room-adapter-durable-object-shared/t
 import { decodeRoomGrants } from '@platform/room-server/grants-header';
 import { RoomServer } from '@platform/room-server/room-server';
 import { exceedsClientFrameLimit } from '@platform/room-shared/bounds';
+import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import type {
   RoomCommandPayload,
   RoomEvent,
@@ -32,7 +33,11 @@ import { createAuthorityTracker } from './authority-tracker';
 import { entryHolders, noteThatItKeepsEntries } from './entry-holders';
 import type { WsMeta } from './hibernation-restore';
 import {
+  closeSupersededSockets,
+  hasActiveSessionGrant,
   restoreHibernatedSockets,
+  validateUpgradeMeta,
+  WS_CLOSE_SESSION_EXPIRED,
   WS_CLOSE_SESSION_LOST,
 } from './hibernation-restore';
 import {
@@ -62,6 +67,7 @@ const WS_CLOSE = {
   frameTooLarge: 1009,
   sessionLost: WS_CLOSE_SESSION_LOST,
   sessionTakenOver: 4000,
+  sessionExpired: WS_CLOSE_SESSION_EXPIRED,
 } as const;
 
 type AdapterConfig<S extends RoomState, Env> = ResolvedAdapterConfig<
@@ -200,37 +206,36 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
 
   private async handleUpgrade(request: Request, url: URL): Promise<Response> {
     await this.ensureRestored();
-    const topic = url.searchParams.get('topic')?.trim() ?? '';
-    if (topic.length === 0) return errorResponse(400, 'missing topic');
-    const moduleName = parseModuleQuery(url, this.config.modulesByName);
-    if (moduleName instanceof Response) return moduleName;
-    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
-      return errorResponse(426, 'expected WebSocket upgrade');
-    }
+    const checked = validateUpgradeMeta({
+      request,
+      url,
+      config: this.config,
+      errorResponse,
+      parseModuleQuery,
+    });
+    if (checked instanceof Response) return checked;
+    const { topic, moduleName, schemaVersion } = checked;
     const auth = parseUpgradeIdentity(
       request,
       this.config.identityHeader,
       this.config.parseIdentity
     );
     if (auth instanceof Response) return auth;
-    const schemaVersion =
-      this.config.modulesByName.get(moduleName)?.connections.schemaVersion;
-    if (
-      schemaVersion !== undefined &&
-      url.searchParams.get('roomSchema') !== schemaVersion
-    )
-      return errorResponse(426, 'upgrade_required');
     bindIdentity({ userId: auth.identityRaw });
-    const server = await this.getOrCreateServer(topic, moduleName);
     const grants = decodeRoomGrants(
       request.headers.get(this.config.grantsHeader)
     );
+    if (!hasActiveSessionGrant(grants, this.config.clock.now()))
+      return errorResponse(401, 'session expired');
+    const server = await this.getOrCreateServer(topic, moduleName);
+    const { identity, identityRaw } = auth;
+    const clientId = this.resolveClientId(request);
     const response = this.acceptUpgrade({
       server,
-      identity: auth.identity,
-      identityRaw: auth.identityRaw,
+      identity,
+      identityRaw,
       schemaVersion,
-      clientId: this.resolveClientId(request),
+      clientId,
       grants,
       moduleName,
       topic,
@@ -241,9 +246,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   }
 
   private resolveClientId(request: Request): string {
-    const header =
-      request.headers.get(this.config.clientIdHeader)?.trim() ?? '';
-    return header.length > 0 ? header : this.config.createId();
+    const header = request.headers.get(this.config.clientIdHeader)?.trim();
+    return header ? header : this.config.createId();
   }
 
   async webSocketMessage(
@@ -443,6 +447,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       effectHandlers: [schedule.handler, ...effectHandlers],
       onKeepsEntries: (id) => noteThatItKeepsEntries(this.ctx, id),
       onForgotten: schedule.forget,
+      onTamper: (event) => emitTamperRefusal(event),
     });
   }
 
@@ -489,6 +494,8 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       send: (msg) => sendJson(serverWs, msg),
       actor: { id: identityRaw, clientId },
       grants,
+      close: (code = WS_CLOSE.sessionExpired, reason = 'session expired') =>
+        serverWs.close(code, reason),
     });
     this.ctx.acceptWebSocket(serverWs, [id, moduleName]);
     const init: WebSocketUpgradeResponseInit = {
@@ -507,18 +514,14 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     identityRaw: string,
     clientId: string
   ): void {
-    const staleIds = server.connectionIdsForActor(identityRaw, clientId);
-    for (const connId of staleIds) {
-      for (const ws of this.ctx.getWebSockets(connId)) {
-        const meta = this.wsMeta.get(ws);
-        if (meta === undefined || meta.id !== connId) continue;
-        try {
-          ws.close(WS_CLOSE.sessionTakenOver, 'session taken over');
-        } catch (error: unknown) {
-          recordSocketFailure(error, 'supersede');
-        }
-      }
-      server.detach(connId);
-    }
+    const { ctx, wsMeta } = this;
+    closeSupersededSockets({
+      ctx,
+      wsMeta,
+      server,
+      identityRaw,
+      clientId,
+      onFailure: recordSocketFailure,
+    });
   }
 }

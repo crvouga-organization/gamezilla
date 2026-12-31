@@ -12,6 +12,14 @@ Feature: Friends in an open space
     Scenario: A friend in an open space shows as live
       Given Bob is viewing their friends list with Alice in it
       When Alice starts a space
+      And Alice takes the link to the space
+      Then Bob's friends list shows Alice as live within 15 seconds
+
+    @regression:friend-in-another-space-not-shown-as-live
+    Scenario: A friend who joins someone else's space shows as live
+      Given Bob is viewing their friends list with Alice in it
+      And Carol is hosting a space
+      When Alice joins the space from the link
       Then Bob's friends list shows Alice as live within 15 seconds
 
     Scenario: A friend joins a live friend's space from their friends list
@@ -23,4 +31,10 @@ Feature: Friends in an open space
       Given Alice is hosting a space
       And Bob's friends list shows Alice as live
       When Alice stops the space
+      Then Bob's friends list stops showing Alice as live within 15 seconds
+
+    Scenario: A friend's live mark goes when they leave someone else's space
+      Given Carol is hosting a space that Alice joined from the link
+      And Bob's friends list shows Alice as live
+      When Alice leaves the space
       Then Bob's friends list stops showing Alice as live within 15 seconds

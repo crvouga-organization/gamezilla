@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@platform/async-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
     "@platform/i18n-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-client": "workspace:*",
@@ -30,7 +31,6 @@
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
-    "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",

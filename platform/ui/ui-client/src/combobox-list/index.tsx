@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { isValueSelected } from '@platform/ui-shared/combobox-selection';
 import type {
@@ -10,8 +11,8 @@ import { dataAttrs } from '@platform/ui-shared/component-id';
 import { cssPx } from '@platform/ui-shared/css-px';
 import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createMemo, Show, untrack } from 'solid-js';
+import { createMemo, Show, untrack } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { CheckIcon } from '../icons';
 import type { ComboboxResults } from '../use-combobox-controller';
 import { VirtualList } from '../virtual-list/index';
@@ -193,7 +194,7 @@ export function ComboboxList<T extends ComboboxValue>(
     hoveredIndex = index;
     props.onHighlight?.(index);
   };
-  createEffect(
+  createSteadyEffect(
     () => {
       const index = props.highlightedIndex;
       return untrack(() => ({

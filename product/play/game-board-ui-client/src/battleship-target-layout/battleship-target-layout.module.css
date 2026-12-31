@@ -26,6 +26,7 @@
   );
   margin-inline: auto;
   overflow-x: auto;
+  flex-shrink: 0;
 }
 .confirmationSlot {
   display: flex;

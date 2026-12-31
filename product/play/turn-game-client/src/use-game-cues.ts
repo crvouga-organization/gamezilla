@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameCue, GameCues } from '@platform/turn-game-shared/game-cue';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 import {
   endingArrival,
   type GameCueMoment,
@@ -19,7 +20,7 @@ export function useGameCues(
   let resolved:
     | { readonly gameId: string; readonly cues: GameCues | undefined }
     | undefined;
-  createEffect(moment, (now, before) => {
+  createSteadyEffect(moment, (now, before) => {
     if (before === undefined) return;
     untrack(() => {
       const cues = momentCues(before, now, (position) => {

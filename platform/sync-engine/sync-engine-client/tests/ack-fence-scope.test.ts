@@ -7,10 +7,7 @@ import sql from '@platform/sql-shared/sql';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import {
-  defineQuery,
-  resolveQueryHydrates,
-} from '@platform/sync-engine-shared/define-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type {
   Mutation,
   MutationRegistry,
@@ -24,10 +21,12 @@ const schema = registerTables(
 );
 
 const readNotes = defineQuery({
+  hydrates: ['fence_notes'],
   name: 'fenceNotes',
   run: async () => ({ fence_notes: [] }),
 });
 const readLabels = defineQuery({
+  hydrates: ['fence_labels'],
   name: 'fenceLabels',
   run: async () => ({ fence_labels: [] }),
 });
@@ -107,7 +106,6 @@ function deviceEnv(createId: () => string, now: () => number) {
 }
 
 async function openLoadingDevice() {
-  await Promise.all([readNotes, readLabels].map(resolveQueryHydrates));
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   const time = createHarnessClock({ startMs: 1_000 });

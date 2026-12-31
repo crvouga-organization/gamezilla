@@ -30,6 +30,7 @@ export const Handles = {
     `connection-state-${state}`,
   connectionWithoutConnection: 'connection-without-connection',
   navBack: 'nav-back',
+  rootErrorBoundary: 'root-error-boundary',
   tabHarnessHome: 'tab-harness-home',
 
   spaceCard: (hostUsername: string) => `space-card-${hostUsername}`,

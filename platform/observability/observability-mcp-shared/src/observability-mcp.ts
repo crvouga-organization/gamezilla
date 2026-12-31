@@ -12,14 +12,14 @@ import type {
   TraceStore,
 } from '@platform/observability-shared/types';
 
-export type McpTextResult = {
+type McpTextResult = {
   readonly content: [{ readonly type: 'text'; readonly text: string }];
   readonly isError?: boolean;
 };
 
 type Range = { readonly startMs: number; readonly endMs: number };
 
-export type ObservabilityMcpTools = {
+type ObservabilityMcpTools = {
   find_user_activity(
     input: Range & { readonly userId: string }
   ): Promise<McpTextResult>;

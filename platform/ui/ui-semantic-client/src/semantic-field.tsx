@@ -438,7 +438,10 @@ function ConnectCredential(props: {
 }) {
   const { t } = useLingui();
   const connect = useOperation({
-    operation: () => props.change.connect(),
+    operation: (allowDeparture, whilePersonDecides) => {
+      allowDeparture();
+      return whilePersonDecides(props.change.connect());
+    },
     get labels() {
       return {
         idle: t`Connect`,

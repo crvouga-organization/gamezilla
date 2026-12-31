@@ -17,6 +17,7 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/async-shared": "workspace:*",
+    "@platform/policy-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

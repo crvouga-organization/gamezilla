@@ -18,12 +18,14 @@ function mountBoard(mode: 'classic' | 'hill') {
   const { clock, timers } = createHarnessClock();
   const [game, setGame] = createSignal(newQuoridor(mode));
   const [syncKey, setSyncKey] = createSignal(0);
+  const [news, setNews] = createSignal(0);
   const actions: string[] = [];
   const view = render(() => (
     <ClockProvider clock={clock} timers={timers}>
       <TaskContext scope="content">
         {createQuoridorBoard({
           get position() {
+            news();
             return encodeQuoridor(game());
           },
           get syncKey() {
@@ -52,6 +54,10 @@ function mountBoard(mode: 'classic' | 'hill') {
     anchor,
     actions,
     setSyncKey,
+    hearNews: () => {
+      setNews((n) => n + 1);
+      flush();
+    },
     advance: () =>
       setGame(
         present(playQuoridor(game(), 'e2'), "playQuoridor(game(), 'e2')")
@@ -98,6 +104,25 @@ test('a host reset clears the proposed wall even when the position is unchanged'
     flush();
     expect(view.queryByTestId('lifecycle-wall-commit')).toBeNull();
     expect(anchor().getAttribute('data-preview-edge-top')).toBe('false');
+    view.unmount();
+  }
+});
+
+// regression: any-news-cleared-the-planned-walls
+test('news that changes nothing on the board keeps the planned walls and the way back', () => {
+  for (const mode of ['classic', 'hill'] as const) {
+    const { view, anchor, hearNews } = mountBoard(mode);
+    fireEvent.click(view.getByTestId('lifecycle-action-d5h'));
+    hearNews();
+    expect(
+      view
+        .getByTestId('lifecycle-action-d5h')
+        .getAttribute('data-preview-edge-top')
+    ).toBe('true');
+    fireEvent.click(view.getByTestId('lifecycle-wall-undo'));
+    hearNews();
+    expect(anchor().getAttribute('data-preview-edge-top')).toBe('true');
+    expect(view.queryByTestId('lifecycle-wall-commit')).not.toBeNull();
     view.unmount();
   }
 });

@@ -206,6 +206,12 @@ function castlingConsistencyError(fields: FenFields): FenError | null {
 function enPassantConsistencyError(fields: FenFields): FenError | null {
   const ep = fields.enPassant;
   if (ep === '-') return null;
+  if (fields.halfmoveClock !== 0) {
+    return {
+      field: 'halfmoveClock',
+      message: 'An en-passant target requires a reset halfmove clock',
+    };
+  }
   const file = ep[0] ?? '';
   const white = fields.sideToMove === 'w';
   const pawnSquare = `${file}${white ? 5 : 4}`;

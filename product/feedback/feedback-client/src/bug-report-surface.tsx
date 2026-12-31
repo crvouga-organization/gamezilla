@@ -1,4 +1,5 @@
 import { setupI18n } from '@lingui/core';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -11,7 +12,7 @@ import {
 } from '@product/ui-shell-client/evidence-draft';
 import type { SubjectActions } from '@product/ui-shell-client/subject';
 import { SubjectTasks } from '@product/ui-shell-client/tasks';
-import { createEffect, createMemo, Errored, omit, Show } from 'solid-js';
+import { createMemo, Errored, omit, Show } from 'solid-js';
 import {
   BugReportFormView,
   type BugReportFormViewProps,
@@ -126,7 +127,7 @@ function BugReportSurface(props: { controller: BugReportController }) {
   const notice = createMemo(() => state().notice);
   const waiting = createMemo(() => state().waiting);
   const report = useOutcome();
-  createEffect(
+  createSteadyEffect(
     () => (phase() === 'done' ? doneNotice(notice()) : null),
     (done) => {
       if (done === null) return;

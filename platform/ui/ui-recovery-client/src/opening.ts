@@ -1,8 +1,9 @@
 // @io-wall-ok dynamic
 
 import { applyOpeningStyles, OPENING_STYLES } from './opening-styles';
-import { preloadAssets, stagedAssets } from './staged-assets';
+import { type FileArrives, preloadAssets, stagedAssets } from './staged-assets';
 import { launchPolicy } from './state-policy';
+import { fileArrives } from './wall-arriving-files';
 
 function element<K extends keyof HTMLElementTagNameMap>(
   document: Document,
@@ -91,8 +92,19 @@ type Delay = {
   readonly reload: () => void;
 };
 
+const LANDING = 'data-fresh-landing-shell';
+const OPENING = 'data-startup-shell';
+
 function openingShell(document: Document): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-startup-shell]');
+  return document.querySelector<HTMLElement>(`[${OPENING}],[${LANDING}]`);
+}
+
+function clearLanding(shell: HTMLElement): void {
+  if (!shell.hasAttribute(LANDING)) return;
+  shell.removeAttribute(LANDING);
+  shell.setAttribute(OPENING, '');
+  shell.className = 'startup-shell';
+  shell.replaceChildren();
 }
 
 export function launchState(
@@ -131,6 +143,7 @@ export function reportLaunch(args: Failure | Delay): void {
     shell.classList.contains('startup-shell-failed')
   )
     return;
+  clearLanding(shell);
   shell.setAttribute('role', plan.role);
   shell.setAttribute('aria-label', plan.name);
   if (args.state === 'delayed') offerReload(shell, args);
@@ -152,50 +165,43 @@ export function createReportHost(document: Document): HTMLElement {
   return host;
 }
 
-function preloadStages(document: Document, urls: string[][]) {
-  preloadAssets(document, urls.flat());
-  return urls.map((stage) =>
+function preloadStages(
+  document: Document,
+  stages: readonly (readonly string[])[],
+  arrives: FileArrives
+) {
+  preloadAssets(document, stages.flat(), arrives);
+  return stages.map((stage) =>
     stage
       .filter((url) => !url.endsWith('.css'))
       .map((url) => ({
         url,
-        evaluate: (): Promise<unknown> => import(/* @vite-ignore */ url),
+        evaluate: (): Promise<unknown> =>
+          arrives(url).then(() => import(/* @vite-ignore */ url)),
       }))
   );
 }
 
-type OpeningStages = ReturnType<typeof preloadStages>;
-
-function openingStyles(document: Document): OpeningStages {
-  return stagedAssets(document, OPENING_STYLES).map((stage) =>
+export function preloadOpening(
+  document: Document,
+  name = 'opening-stages',
+  arrives: FileArrives = fileArrives
+): ReturnType<typeof preloadStages> {
+  const stages = stagedAssets(document, name);
+  if (name !== OPENING_STYLES) return preloadStages(document, stages, arrives);
+  return stages.map((stage) =>
     stage.map((url) => ({
       url,
-      evaluate: () => applyOpeningStyles(document),
+      evaluate: () => applyOpeningStyles(document, arrives),
     }))
   );
 }
 
-function* preloadOneStageAtATime(document: Document, groups: string[][]) {
-  for (const group of groups) yield* preloadStages(document, [group]);
-}
-
-export function preloadOpening(
-  document: Document,
-  name?: string
-): OpeningStages;
-export function preloadOpening(
+export function* preloadInTurn(
   document: Document,
   name: string,
-  priority: 'idle'
-): Iterable<OpeningStages[number]>;
-export function preloadOpening(
-  document: Document,
-  name = 'opening-stages',
-  priority?: 'idle'
+  arrives: FileArrives = fileArrives
 ) {
-  if (name === OPENING_STYLES) return openingStyles(document);
-  const groups = stagedAssets(document, name);
-  return priority === 'idle'
-    ? preloadOneStageAtATime(document, groups)
-    : preloadStages(document, groups);
+  for (const stage of stagedAssets(document, name))
+    yield* preloadStages(document, [stage], arrives);
 }

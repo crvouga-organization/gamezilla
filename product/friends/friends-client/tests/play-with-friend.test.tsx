@@ -19,6 +19,7 @@ import {
   PlayWithFriend,
   PlayWithFriendView,
 } from '@product/friends-client/play-with-friend';
+import '@product/spaces-client/local-solo-space-actions';
 import '@product/spaces-shared/start-space-mutation';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { type ComponentProps, createSignal, flush } from 'solid-js';

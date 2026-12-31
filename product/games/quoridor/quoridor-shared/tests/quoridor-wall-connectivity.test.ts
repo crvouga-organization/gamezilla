@@ -3,12 +3,14 @@ import { present } from '@platform/assert-shared/present';
 import {
   legalQuoridorActions,
   playQuoridor,
-  type Quoridor,
-  type QuoridorMode,
-  quoridorDistance,
-  quoridorWall,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import {
+  type Quoridor,
+  quoridorDistance,
+  quoridorWall,
+} from '@product/quoridor-shared/quoridor-geometry';
 
 type Fixture = {
   readonly mode: QuoridorMode;

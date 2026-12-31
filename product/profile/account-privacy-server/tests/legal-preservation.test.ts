@@ -49,6 +49,8 @@ test('what the law asks for is kept with its reason, also from rooms already put
       contributions: [
         {
           name: 'games',
+          tables: [],
+          withdrawalStatus: 'immediate',
           snapshot: async (_ctx, rooms) => [
             await rooms.read('game:over'),
             await rooms.read('game:live'),

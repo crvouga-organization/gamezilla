@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
@@ -6,7 +7,6 @@ import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import {
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -40,7 +40,7 @@ import {
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
 import { measureHostFrame, windowRectToHostLocal } from '../portal-host-frame';
-import { createPresence, endingStyleAttr } from '../presence';
+import { createPresence } from '../presence';
 import {
   SurfaceStackSlot,
   useIsTopSurface,
@@ -133,7 +133,7 @@ function useMenuFocus(
   onClose: () => void
 ): void {
   const moveFocus = useMoveFocusAfterPaint();
-  createEffect(createMemo(active), (isActive) => {
+  createSteadyEffect(createMemo(active), (isActive) => {
     const el = host();
     if (!isActive || el === undefined) return undefined;
     const focused = focusedElement(document);
@@ -293,7 +293,7 @@ function createFloatingMenuAnchor(args: {
     const anchor = props.anchor;
     return props.open && anchor instanceof Element ? anchor : undefined;
   };
-  createEffect(openAnchor, (anchor) => {
+  createSteadyEffect(openAnchor, (anchor) => {
     if (anchor === undefined) return undefined;
     const bump = (): void => {
       setLayoutEpoch((n) => n + 1);
@@ -373,7 +373,7 @@ export function FloatingMenu(props: FloatingMenuProps): JSX.Element {
             class="box absolute inset-0 flex-1"
             {...dataAttrs({ component: 'FloatingMenu', ...props.dataSet })}
             ref={presence.ref}
-            data-ending-style={endingStyleAttr(presence.ending())}
+            data-ending-style={presence.endingStyle()}
             inert={presence.ending()}
           >
             <div

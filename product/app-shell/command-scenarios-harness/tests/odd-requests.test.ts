@@ -5,10 +5,14 @@ import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import { createRng } from '@platform/test-runtime-shared/rng';
+import { oneOf, recipeFor } from '@product/product-server-harness/arguments';
+import {
+  COMMANDS,
+  commandNamed,
+  fieldsIn,
+} from '@product/product-server-harness/commands';
+import { hasRight } from '@product/product-server-harness/rights';
 import { COMMAND_STEPS } from '../src/actions';
-import { oneOf, recipeFor } from '../src/arguments';
-import { COMMANDS, commandNamed, fieldsIn } from '../src/commands';
-import { hasRight } from '../src/rights';
 import { EVERYBODY_TARGET } from '../src/targets';
 import {
   type Commands,

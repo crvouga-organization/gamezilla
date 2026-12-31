@@ -118,6 +118,7 @@ async function seedStartupDb() {
 }
 
 const sharedGamesProbe = defineQuery({
+  hydrates: ['chess_multiplayer_games', 'game_finished_sessions'],
   name: 'sharedGamesProbe',
   async run({ db, env }) {
     const [matched, withFriends] = await Promise.all([

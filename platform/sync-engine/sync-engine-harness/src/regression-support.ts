@@ -28,7 +28,6 @@ export function resolveMutation(
 
 const DRIVE_STEP_MS = 25;
 const DRIVE_BUDGET_MS = 2_000;
-export const SUBSCRIBE_ALL_BUDGET_MS = 30_000;
 
 async function advanceUntilSettled(
   s: SyncHarness,
@@ -90,5 +89,3 @@ export function subscriptions(
   subsBySurface.set(s, next);
   return next;
 }
-
-export type PostRows = Parameters<HarnessClient['postMutations']>[0];

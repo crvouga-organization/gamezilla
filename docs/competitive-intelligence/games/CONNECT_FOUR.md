@@ -11,7 +11,7 @@
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 6 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 7 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [papergames.disconnect-handling.connect-four](../rivals/PAPERGAMES.md#papergamesdisconnect-handlingconnect-four) 2/5 | 5 |
@@ -26,7 +26,7 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [papergames.guest-play](../rivals/PAPERGAMES.md#papergamesguest-play) 5/5 | 7 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 4 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 5 |
 | Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 4 |
@@ -39,7 +39,7 @@
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [papergames.computer-opponent.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-opponentconnect-four) 3/5 | 7 |
 | Graded computer difficulty | ahead | [present 4/5](../OURS.md#ourscomputer-difficultyconnect-four) | [papergames.computer-difficulty.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-difficultyconnect-four) 3/5 | 3 |
-| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |
+| Computer characters | unrated | [partial 3/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 5 |
 | Hints and take-back | unrated | [present 4/5](../OURS.md#oursmove-help-in-playconnect-four) | [board-game-arena.move-help-in-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenamove-help-in-play) | 3 |
 | Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 4 |

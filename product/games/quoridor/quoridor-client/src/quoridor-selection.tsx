@@ -1,24 +1,22 @@
 import { t } from '@lingui/core/macro';
+
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   GameFrameAction,
   GameFrameBoardProps,
 } from '@platform/turn-game-shared/game-frame';
+
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { quoridorPlayerName } from '@product/quoridor-board-client/position';
+import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
+import type { RouteTrial } from '@product/quoridor-shared/quoridor-training';
 import {
   blockedQuoridorPlayers,
-  type Quoridor,
   wallRefusal,
-} from '@product/quoridor-shared/quoridor';
-import type { RouteTrial } from '@product/quoridor-shared/quoridor-training';
+} from '@product/quoridor-shared/quoridor-walls';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {
   type QuoridorTool,
   quoridorBoardCells,
@@ -180,11 +178,11 @@ function createWallProposal(props: BoardViewProps) {
     setDirectPreview(null);
     setPreview(null);
   };
-  createEffect(
+  createSteadyEffect(
     () => [props.position, props.syncKey, props.interactive] as const,
     cancel
   );
-  createEffect(
+  createSteadyEffect(
     () => tool() === 'move',
     (moving) => {
       if (moving) cancel();
@@ -297,7 +295,7 @@ export function createBoardSelection(props: BoardViewProps) {
     const cells = withWallPreview(
       targets(),
       action,
-      reason !== null,
+      reason === null ? 'allowed' : 'refused',
       game().size
     );
     if (reason !== 'blocks-path') return cells;

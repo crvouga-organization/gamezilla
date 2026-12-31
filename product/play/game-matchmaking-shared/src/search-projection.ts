@@ -6,7 +6,11 @@ import sql, { join } from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { OPPONENT_TIME_CONTROL_KEY } from '@product/game-matchmaking-search-shared/search-config';
 import * as z from 'zod';
-import { OPPONENT_STAKES_KEY, type PlayStakes, stakesOf } from './match-choice';
+import {
+  askedStakes,
+  OPPONENT_STAKES_KEY,
+  type PlayStakes,
+} from './match-choice';
 import {
   multiplayerSpaceControl,
   requireMultiplayerDeviceControl,
@@ -79,7 +83,7 @@ export async function projectOpponentSearch(
   const stakes =
     search.result === null || search.result === undefined
       ? null
-      : stakesOf({ stakes: typeof asked === 'string' ? asked : null });
+      : askedStakes(asked);
   const iso = new Date(nowMs).toISOString();
   await tx.run(sql`INSERT INTO chess_opponent_searches
     (id, owner_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes, created_at, updated_at, deleted_at)

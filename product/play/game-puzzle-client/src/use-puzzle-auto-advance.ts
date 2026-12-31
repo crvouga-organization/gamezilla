@@ -1,8 +1,9 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useCompanionBusy } from '@platform/ui-semantic-client/semantic-surface';
 import { puzzleAutoAdvanceDelayMs } from '@product/game-puzzle-shared/puzzle-feed-config';
 import type { SolveStatus } from '@product/game-puzzle-shared/solve-status';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { usePuzzleFeedConfig } from './use-puzzle-feed-config';
 
 const MAX_HANDOFF_MS = 5000;
@@ -29,7 +30,7 @@ export function useAdvanceTimer(
 ): void {
   const timers = useTimers();
   const [waiting, setWaiting] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => ({
       status: args.status(),
       canDrive: args.canDrive(),
@@ -59,7 +60,7 @@ export function useAdvanceTimer(
       };
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => waiting() && !busy() && args.canDrive() && args.status() === 'solved',
     (done) => {
       if (!done) return;

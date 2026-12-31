@@ -8,6 +8,7 @@ import type {
 } from '@platform/test-runtime-shared/effect';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Rng } from '@platform/test-runtime-shared/rng';
+import type { Trouble } from '@product/command-contents-harness/connection';
 import { NO_TROUBLE } from '@product/command-contents-harness/connection';
 import type { Device } from '@product/command-contents-harness/people';
 import {
@@ -15,19 +16,34 @@ import {
   NOBODY,
   SECOND_DEVICE,
 } from '@product/command-contents-harness/people';
-import { between, oneOf, recipeFor, weighted } from './arguments';
-import type { Command } from './commands';
-import { COMMANDS, commandNamed } from './commands';
+import {
+  between,
+  mostlyEarly,
+  oneOf,
+  recipeFor,
+} from '@product/product-server-harness/arguments';
+import type { Command } from '@product/product-server-harness/commands';
+import {
+  COMMANDS,
+  commandNamed,
+} from '@product/product-server-harness/commands';
+import type { Envelope } from '@product/product-server-harness/requests';
+import { LEAVING } from '@product/product-server-harness/rights';
+import { nowOn, reread } from '@product/product-server-harness/stage';
+import type { Asked, FieldChange } from './envelopes';
+import { envelopeFor } from './envelopes';
 import { opensTheApp } from './kept-lists';
 import { send, sendAgain, workInBackground } from './moments';
 import { signInAt } from './personal-data';
-import type { Envelope } from './product-server';
 import type { PuzzleResult } from './puzzle-ratings';
 import { playOf, puzzleResult, ratingOf } from './puzzle-ratings';
-import { hasRight, LEAVING } from './rights';
-import { nowOn } from './stage';
-import type { Asked, Delivery, FieldChange, NextTrouble, World } from './world';
-import { canStopRetry, deviceNamed, envelopeFor, signInOf } from './world';
+import type { Prefer, Proposal } from './rehearsal';
+import { mostlyAccepted } from './rehearsal';
+import { leavesEveryRoom, roomSteps } from './room-actions';
+import type { Choose } from './senders';
+import { devicesInUse, everyStanding, mostlyThoseWhoMay } from './senders';
+import type { Delivery, NextTrouble, World } from './world';
+import { canStopRetry, deviceNamed, signInOf } from './world';
 
 const travelsAlone = ({ name }: Envelope): boolean =>
   commandNamed(name).needsConnection;
@@ -84,7 +100,7 @@ function gather(world: World, delivery: Delivery): Promise<void> {
   return over;
 }
 
-function perform(
+export function perform(
   world: World,
   device: Device,
   { isModified, ...asked }: Asked & { readonly isModified: boolean }
@@ -103,54 +119,26 @@ function perform(
   });
 }
 
-type Choose = (world: World, command: Command, rng: Rng) => Device;
+const drawnFor =
+  (world: World, command: Command, choose: Choose, rng: Rng) =>
+  (): Proposal => {
+    const { name } = command;
+    const recipe = recipeFor(command, rng);
+    return { name, recipe, device: choose(world, { name, recipe }, rng) };
+  };
 
-const devicesInUse = ({ point, gone }: World): readonly Device[] =>
-  point.devices.filter(({ person }) => !gone.has(person));
-
-function mostlyThoseWhoMay(
-  world: World,
-  { name, needsConnection }: Command,
-  rng: Rng
-): Device {
-  const devices = devicesInUse(world).filter(
-    (device) => !needsConnection || !world.offline.has(device.name)
-  );
-  const allowed = devices.filter((device) => hasRight(device, name));
-  const offline = allowed.filter((device) => world.offline.has(device.name));
-  return weighted(rng, [
-    [offline.length > 0 ? 30 : 0, () => oneOf(rng, offline)],
-    [allowed.length > 0 ? 80 : 0, () => oneOf(rng, allowed)],
-    [17, () => oneOf(rng, devices)],
-    [2, () => oneOf(rng, world.point.devices)],
-  ]);
-}
-
-export function everyStanding(
-  world: World,
-  { name }: Command,
-  rng: Rng
-): Device {
-  const devices = devicesInUse(world);
-  const allowed = devices.filter((device) => hasRight(device, name));
-  const others = devices.filter(
-    (device) => device.name !== NOBODY && !hasRight(device, name)
-  );
-  return weighted(rng, [
-    [allowed.length > 0 ? 55 : 0, () => oneOf(rng, allowed)],
-    [others.length > 0 ? 45 : 0, () => oneOf(rng, others)],
-    [3, () => deviceNamed(world, NOBODY)],
-  ]);
-}
-
-function commandActions(choose: Choose) {
+function commandActions(
+  choose: Choose,
+  prefer: Prefer = (_world, draw) => draw()
+) {
   return [...COMMANDS.values()].map((command) =>
     defineAction<World, [string, JsonValue]>({
       name: command.name,
-      sample: (world) => (rng) => [
-        choose(world, command, rng).name,
-        recipeFor(command, rng),
-      ],
+      sample: (world) => async (rng) => {
+        const draw = drawnFor(world, command, choose, rng);
+        const { device, recipe } = await prefer(world, draw, rng);
+        return [device.name, recipe];
+      },
       act: (world, device, recipe) =>
         perform(world, deviceNamed(world, device), {
           name: command.name,
@@ -186,7 +174,7 @@ const backgroundRound = defineAction<World>({
 
 const goesOffline = defineAction<World, [string]>({
   name: 'goesOffline',
-  weight: 3,
+  weight: 5,
   enabled: ({ offline }) => offline.size < MOST_OFFLINE,
   sample: (world) => (rng) => [
     oneOf(
@@ -196,14 +184,16 @@ const goesOffline = defineAction<World, [string]>({
       )
     ).name,
   ],
-  act: ({ offline }, name) => {
-    if (!offline.has(name)) offline.set(name, []);
+  act: async (world, name) => {
+    if (world.offline.has(name)) return;
+    world.offline.set(name, []);
+    await leavesEveryRoom(world, deviceNamed(world, name));
   },
 });
 
 const comesBack = defineAction<World, [string]>({
   name: 'comesBack',
-  weight: 10,
+  weight: 24,
   enabled: ({ offline }) => offline.size > 0,
   sample:
     ({ offline }) =>
@@ -230,11 +220,9 @@ const modifiedClientSends = defineAction<World, [string, string, JsonValue]>({
   weight: 5,
   sample: (world) => (rng) => {
     const command = oneOf(rng, [...COMMANDS.values()]);
-    return [
-      mostlyThoseWhoMay(world, command, rng).name,
-      command.name,
-      recipeFor(command, rng, 'odd'),
-    ];
+    const { name } = command;
+    const recipe = recipeFor(command, rng, 'odd');
+    return [mostlyThoseWhoMay(world, { name, recipe }, rng).name, name, recipe];
   },
   act: (world, device, name, recipe) =>
     perform(world, deviceNamed(world, device), {
@@ -309,7 +297,20 @@ const ratesTwice = defineAction<
   },
 });
 
+const ROOMS = roomSteps<World>({
+  perform: (world, device, asked) =>
+    perform(world, device, { ...asked, isModified: false }),
+  inReach: (world) =>
+    devicesInUse(world).filter(
+      ({ name }) => name !== NOBODY && !world.offline.has(name)
+    ),
+  look: ({ memory, stage }) => {
+    memory.contents = reread(stage.place, memory.contents);
+  },
+});
+
 export const COURSE_ACTIONS: readonly CatalogAction<World>[] = [
+  ...Object.values(ROOMS),
   backgroundRound,
   goesOffline,
   comesBack,
@@ -350,15 +351,19 @@ function nextCommit(
   });
 }
 
-const nextStatementMeetsDeadlock = defineAction<World, [number]>({
-  name: 'nextStatementMeetsDeadlock',
-  weight: FAULT_WEIGHT,
-  enabled: isCalm,
-  sample: () => (rng) => [between(rng, 1, LAST_STATEMENT)],
-  act: ({ memory }, at) => {
-    memory.next = { kind: 'statement refused', at };
-  },
-});
+const nextStatement = (
+  name: string,
+  kind: 'statement refused' | 'statement takes too long'
+) =>
+  defineAction<World, [number]>({
+    name,
+    weight: FAULT_WEIGHT,
+    enabled: isCalm,
+    sample: () => (rng) => [mostlyEarly(rng, LAST_STATEMENT)],
+    act: ({ memory }, at) => {
+      memory.next = { kind, at };
+    },
+  });
 
 export const savesOf = ({ moments }: World): readonly Delivery[] =>
   moments.flatMap(({ kind, reactions }) =>
@@ -379,12 +384,40 @@ const arrivesAgain = defineAction<World, [number]>({
   },
 });
 
-const backgroundRoundStops = defineAction<World, [number]>({
-  name: 'backgroundRoundStops',
-  weight: FAULT_WEIGHT,
-  sample: () => (rng) => [between(rng, 1, 2 * LAST_STATEMENT)],
-  act: (world, at) => workInBackground(world, { kind: 'worker stops', at }),
-});
+const troubledRound = (
+  name: string,
+  troubleAt: (at: number, phase?: 'after-commit') => Trouble
+) =>
+  defineAction<World, [number, 'after-commit'?]>({
+    name,
+    weight: FAULT_WEIGHT,
+    sample: () => (rng) => [mostlyEarly(rng, 2 * LAST_STATEMENT)],
+    act: (world, at, phase) => workInBackground(world, troubleAt(at, phase)),
+  });
+
+const TROUBLED_ROUNDS = [
+  troubledRound('backgroundRoundStops', (at, phase) => ({
+    kind: 'worker stops',
+    at,
+    afterCommit: phase === 'after-commit',
+  })),
+  troubledRound('backgroundCommitIsRefused', (at) => ({
+    kind: 'commit refused',
+    at,
+  })),
+  troubledRound('backgroundAnswerIsLost', (at) => ({
+    kind: 'commit answer lost',
+    at,
+  })),
+  troubledRound('backgroundStatementMeetsDeadlock', (at) => ({
+    kind: 'statement refused',
+    at,
+  })),
+  troubledRound('backgroundStatementTakesTooLong', (at) => ({
+    kind: 'statement takes too long',
+    at,
+  })),
+];
 
 const nextWorkerStops = defineAction<
   World,
@@ -392,7 +425,7 @@ const nextWorkerStops = defineAction<
 >({
   name: 'nextWorkerStops',
   weight: (world) => (isCalm(world) ? FAULT_WEIGHT : 0),
-  sample: () => (rng) => [between(rng, 1, LAST_STATEMENT)],
+  sample: () => (rng) => [mostlyEarly(rng, LAST_STATEMENT)],
   act: ({ memory }, ...[at, phase]) => {
     if (at === 'retry') {
       assert.ok(canStopRetry(memory.next), 'a retry follows a save fault');
@@ -408,7 +441,10 @@ const nextWorkerStops = defineAction<
 });
 
 export const COMMAND_STEPS = {
-  commands: commandActions(mostlyThoseWhoMay),
+  commands: commandActions(mostlyThoseWhoMay, mostlyAccepted),
+  rooms: ROOMS,
+  backgroundRound,
+  goesOffline,
   signsInAgain,
   modifiedClientSends,
   sendsChangedFields,
@@ -418,7 +454,14 @@ export const COMMAND_STEPS = {
   }),
   nextAnswerIsLost: nextCommit('nextAnswerIsLost', 'commit answer lost'),
   nextCommitIsRefused: nextCommit('nextCommitIsRefused', 'commit refused'),
-  nextStatementMeetsDeadlock,
+  nextStatementMeetsDeadlock: nextStatement(
+    'nextStatementMeetsDeadlock',
+    'statement refused'
+  ),
+  nextStatementTakesTooLong: nextStatement(
+    'nextStatementTakesTooLong',
+    'statement takes too long'
+  ),
 };
 
 export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
@@ -427,8 +470,9 @@ export const FAULT_ACTIONS: readonly CatalogAction<World>[] = [
   COMMAND_STEPS.nextAnswerIsLost,
   COMMAND_STEPS.nextCommitIsRefused,
   COMMAND_STEPS.nextStatementMeetsDeadlock,
+  COMMAND_STEPS.nextStatementTakesTooLong,
   nextWorkerStops,
-  backgroundRoundStops,
+  ...TROUBLED_ROUNDS,
 ];
 
 const PROOF_AGES_MS = [0, 1, 599_999, 600_000, 600_001, 3_600_000] as const;

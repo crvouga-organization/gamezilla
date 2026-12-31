@@ -7,6 +7,7 @@
         "@platform/assert-shared#src",
         "@platform/browser-client#src",
         "@platform/browser-model-harness#src",
+        "@platform/browser-scenarios-harness#src",
         "@platform/clock-shared#src",
         "@platform/deterministic-scenario-shared#src",
         "@platform/keyword-shared#src",

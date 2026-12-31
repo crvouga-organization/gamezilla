@@ -1,6 +1,6 @@
 import type { BrowserThread } from './browser-thread';
+import type { Lasts } from './pace';
 
-const LOCK_MS = 1;
 const GIVE_UP_MS = 50;
 
 type Lock = { readonly name: string };
@@ -15,6 +15,7 @@ type Wish = LockOptions & { readonly name: string; readonly granted: Granted };
 type Waiting = { readonly by: BrowserThread; readonly grant: () => void };
 
 type LockTable = {
+  readonly lasts: Lasts;
   readonly holders: Map<string, BrowserThread>;
   readonly queues: Map<string, readonly Waiting[]>;
 };
@@ -80,7 +81,7 @@ function ask(
   thread: BrowserThread,
   wish: Wish
 ): Promise<unknown> {
-  const { holders } = table;
+  const { holders, lasts } = table;
   const { name, granted, signal } = wish;
   thread.touch();
   if (signal?.aborted === true) return Promise.reject(signal.reason);
@@ -96,7 +97,7 @@ function ask(
         if (lock !== null && holders.get(name) === thread)
           grantNext(table, name);
       });
-    }, LOCK_MS);
+    }, lasts());
   if (!holders.has(name)) {
     holders.set(name, thread);
     run({ name });
@@ -113,8 +114,8 @@ function ask(
   return answer.promise;
 }
 
-export function createWebLocks(): WebLocks {
-  const table: LockTable = { holders: new Map(), queues: new Map() };
+export function createWebLocks(lasts: Lasts): WebLocks {
+  const table: LockTable = { lasts, holders: new Map(), queues: new Map() };
   const { holders, queues } = table;
   const listed = () => ({
     held: [...holders.keys()].map((name) => ({ name })),
@@ -140,7 +141,7 @@ export function createWebLocks(): WebLocks {
             : ask(table, thread, { ...how, name, granted }),
         query: () =>
           new Promise((resolve) => {
-            thread.later(() => resolve(listed()), LOCK_MS);
+            thread.later(() => resolve(listed()), lasts());
           }),
       };
     },

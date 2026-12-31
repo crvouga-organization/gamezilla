@@ -451,6 +451,29 @@ describe('wrangler.toml bindings', () => {
       expect(renderWranglerConfig(base, env)['hyperdrive']).toBe(undefined);
     }
   });
+
+  test('declares free-plan Workers rate limit bindings with distinct namespaces', () => {
+    const expected = [
+      {
+        name: 'DOORBELL_LIMITER',
+        namespace_id: '1001',
+        simple: { limit: 60, period: 60 },
+      },
+      {
+        name: 'TELEMETRY_LIMITER',
+        namespace_id: '1002',
+        simple: { limit: 120, period: 60 },
+      },
+      {
+        name: 'ROOM_LIMITER',
+        namespace_id: '1003',
+        simple: { limit: 60, period: 60 },
+      },
+    ];
+    for (const env of Object.values(ENV_FILES)) {
+      expect(renderWranglerConfig(base, env)['ratelimits']).toEqual(expected);
+    }
+  });
 });
 
 describe('security.txt', () => {

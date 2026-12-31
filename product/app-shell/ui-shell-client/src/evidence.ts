@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   ANNOTATION_INK_TOKENS,
   type AnnotationInk,
@@ -23,7 +24,7 @@ import type {
   FeedbackCategory,
   ScreenshotFile,
 } from '@product/feedback-shared/types';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { useCanvasInput, type useStrokeHistory } from './annotation-input';
 import {
   browserScreenshotPort,
@@ -450,7 +451,7 @@ export function useCanvasSession(
   const [saving, setSaving] = createSignal(false);
   const [image, setImage] = createSignal<HTMLImageElement | null>(null);
   let canvas: HTMLCanvasElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => props.imageUrl,
     (url) =>
       loadCanvasImage(url, MAX_CANVAS_EDGE, (next, dims) => {
@@ -458,7 +459,7 @@ export function useCanvasSession(
         setImage(next);
       })
   );
-  createEffect(
+  createSteadyEffect(
     () => [image(), history.strokes(), history.active()] as const,
     ([img, strokes, cur]) => paintCanvas(canvas, img, strokes, cur)
   );

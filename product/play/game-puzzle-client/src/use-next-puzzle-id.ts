@@ -1,18 +1,20 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
+import { PUZZLE_RATING_BAND_SIZE } from '@product/game-puzzle-shared/pool-ratings';
 import type { PuzzleFeedHistoryFilter } from '@product/game-puzzle-shared/puzzle-feed-config';
-import type { PuzzlePickSource } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import {
-  buildPuzzleBandCountSql,
-  buildPuzzleMatchedCountSql,
-  buildPuzzlePoolArrivalReadSql,
   computeNextPuzzleLoading,
-  PUZZLE_NEXT_MAX_BAND,
+  type PuzzlePickSource,
   pickNextPuzzle,
   puzzleSelectionHalfWindow,
   resolvePuzzlePickOffset,
 } from '@product/game-puzzle-shared/puzzle-feed-selection';
+import {
+  buildPuzzleBandCountSql,
+  buildPuzzleMatchedCountSql,
+  buildPuzzlePoolArrivalReadSql,
+} from '@product/game-puzzle-shared/puzzle-feed-sql';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRating } from './use-effective-puzzle-rating';
@@ -69,7 +71,7 @@ function useLocalPuzzleTotal(rating: Accessor<number>): {
     buildPuzzleBandCountSql({
       namespace,
       rating: rating(),
-      halfWindow: PUZZLE_NEXT_MAX_BAND,
+      halfWindow: PUZZLE_RATING_BAND_SIZE,
     })
   );
   return {

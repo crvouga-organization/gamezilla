@@ -12,7 +12,7 @@ import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { Hono } from 'hono';
 

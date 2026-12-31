@@ -1,5 +1,6 @@
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
-import { createRenderEffect, onCleanup, untrack } from 'solid-js';
+import { onCleanup, untrack } from 'solid-js';
 
 export type DataSetProps = {
   /**
@@ -38,7 +39,7 @@ export function bindDataSet(
     for (const [name, value] of wanted) target.setAttribute(name, value);
     written = wanted;
   };
-  createRenderEffect(() => {
+  createSteadyRenderEffect(() => {
     wanted = attributesOf(host.dataSet);
     return wanted;
   }, sync);

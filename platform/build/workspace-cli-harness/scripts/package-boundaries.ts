@@ -83,6 +83,7 @@ const FAMILIES = [
 const PRODUCT_FAMILIES = [
   [/^app-shell-(?:client|harness|server|shared)$/, COMPOSITION_ROOT],
   [/^app-shell-/, undefined],
+  [/^app-scenarios-/, COMPOSITION_ROOT],
   [/^app-module-/, 'sub'],
   [/^game-plugins-/, 'games'],
   [/^test-world-/, 'harness'],

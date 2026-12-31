@@ -174,6 +174,65 @@ describe('room server: invalid commands are refused', () => {
   });
 });
 
+describe('room server: a command the room cannot decide', () => {
+  const failing = {
+    'breaks while deciding': () => {
+      throw new Error('the rules broke');
+    },
+    'succeeds without saying what happened': () => ({
+      ok: true as const,
+      events: [],
+    }),
+  };
+
+  // regression: room-command-never-answered
+  test.each(Object.entries(failing))(
+    'that %s is refused, remembered and reported',
+    async (_name, decide) => {
+      const rig = await serverWith(['alice'], {
+        module: {
+          ...gameRoomModule,
+          decide: (state, command, identity) =>
+            command.id === 'broken'
+              ? decide()
+              : gameRoomModule.decide(state, command, identity),
+        },
+      });
+      await sendAddOne(rig, 'alice', 'good');
+      await expect(sendAddOne(rig, 'alice', 'broken')).rejects.toThrow();
+      await sendAddOne(rig, 'alice', 'next');
+      await sendAddOne(rig, 'alice', 'broken');
+      const refusals = shapedFrames(
+        framesOfKind(connection(rig, 'alice').frames, 'rejected'),
+        isErrorFrame
+      );
+      expect(refusals.map((f) => f.error.type)).toEqual([
+        ROOM_ERROR_TYPE.internal,
+        ROOM_ERROR_TYPE.internal,
+      ]);
+      expect(rig.storage.dedup.get('broken')?.kind).toBe('rejected');
+      expect(rig.storage.entries).toHaveLength(2);
+      expect(tally(rig)).toBe(2);
+    }
+  );
+
+  test('is not refused when only saving it failed', async () => {
+    const rig = await serverWith(['alice']);
+    const save = rig.storage.commitCommand.bind(rig.storage);
+    rig.storage.commitCommand = () => Promise.reject(new Error('disk is busy'));
+    await expect(sendAddOne(rig, 'alice', 'later')).rejects.toThrow(
+      'disk is busy'
+    );
+    expect(framesOfKind(connection(rig, 'alice').frames, 'rejected')).toEqual(
+      []
+    );
+    expect(rig.storage.dedup.has('later')).toBe(false);
+    rig.storage.commitCommand = save;
+    await sendAddOne(rig, 'alice', 'later');
+    expect(tally(rig)).toBe(1);
+  });
+});
+
 describe('room server: connections are answered', () => {
   test('a ping is answered with a pong', async () => {
     const rig = await serverWith(['alice']);

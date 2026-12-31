@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   cancelFrameBatch,
   createFitObserver,
@@ -9,12 +10,7 @@ import {
 import { BREAKPOINT_MIN_TABLET } from '@platform/ui-shared/breakpoints';
 import { spacing } from '@platform/ui-shared/scale';
 import { maxWidth } from '@platform/ui-shared/sizes';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {
   compositeScale,
   createRelaxations,
@@ -302,7 +298,7 @@ export function createCompositeFit(
   board: ElementRef,
   roomLimit?: Accessor<number | undefined>
 ) {
-  createEffect(
+  createSteadyEffect(
     () => [region(), board()] as const,
     ([box, content]) => {
       const view = box?.ownerDocument.defaultView;
@@ -462,7 +458,7 @@ export function createViewportSquareFit(
 ): Accessor<number | undefined> {
   const [limit, setLimit] = createSignal<number>();
   const fitting = createMemo(() => enabled());
-  createEffect(
+  createSteadyEffect(
     () => [fitting(), root(), region?.(), content?.()] as const,
     ([on, stage, regionBox, drawnBoard]) => {
       if (!on) {

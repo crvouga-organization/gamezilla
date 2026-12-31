@@ -3,6 +3,7 @@ import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 export const friendships = defineQuery({
+  hydrates: ['friends_friendships', 'profile'],
   name: 'friendships',
   changesWith: 'owner',
   async run(ctx) {

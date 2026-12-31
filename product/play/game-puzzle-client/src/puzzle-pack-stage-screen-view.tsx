@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { PuzzleMoveTarget } from '@platform/turn-game-shared/game-puzzle-packs';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -41,7 +42,7 @@ import {
 } from '@product/puzzle-publication-client/content-unavailable';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
+import { createSignal, Match, Show, Switch } from 'solid-js';
 import type { useAttemptBookmarks } from './attempt-bookmarks';
 import { AttemptCompanion } from './puzzle-pack-attempt-companion';
 import { attemptStatusLine } from './puzzle-pack-attempt-figures';
@@ -570,19 +571,19 @@ function AttemptUnavailable(props: {
 
 function useSolvedDialogMemory(props: PuzzlePackStageScreenViewProps) {
   const [dismissed, setDismissed] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => props.attempt.id,
     (_id, previousId) => {
       if (previousId !== undefined) setDismissed(false);
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => props.complete,
     (complete) => {
       if (!complete) setDismissed(false);
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => props.place.screen === 'progress' && props.complete,
     (viewedProgress) => {
       if (viewedProgress) setDismissed(true);

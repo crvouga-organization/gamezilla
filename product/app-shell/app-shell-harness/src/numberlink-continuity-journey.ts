@@ -34,17 +34,17 @@ async function beginAndKeep(device: ContentJourneyDevice): Promise<string> {
   await drawNumberlinkJourneyRow(device, 0);
   await contentTap(device, 'content-undo');
   await waitForJourneyPosition(device);
-  await observeNumberlinkJourneyRow(device, 0, false);
+  await observeNumberlinkJourneyRow(device, 0, 'empty');
   await contentTap(device, 'content-redo');
   await waitForJourneyPosition(device);
-  await observeNumberlinkJourneyRow(device, 0, true);
+  await observeNumberlinkJourneyRow(device, 0, 'connected');
   const restarted = await restartJourneyAttempt(device);
   if (restarted === id)
     throw new Error('Restart did not create another personal attempt');
-  await observeNumberlinkJourneyRow(device, 0, false);
+  await observeNumberlinkJourneyRow(device, 0, 'empty');
   await leaveContentStage(device);
   await openJourneyAttempt(device, id);
-  await observeNumberlinkJourneyRow(device, 0, true);
+  await observeNumberlinkJourneyRow(device, 0, 'connected');
   await leaveContentStage(device);
   return id;
 }
@@ -55,7 +55,7 @@ async function finishAndContinue(
   pack: PublishedJourneyPack
 ): Promise<string> {
   await openJourneyAttempt(device, id);
-  await observeNumberlinkJourneyRow(device, 0, true);
+  await observeNumberlinkJourneyRow(device, 0, 'connected');
   await drawNumberlinkJourneyRow(device, 1);
   await drawNumberlinkJourneyRow(device, 2);
   await expectJourneyCompletion(device, 'Completion saved');
@@ -92,7 +92,7 @@ export async function continueNumberlinkAcrossDevices(
   await host.actAsGuest('resumeNumberlinkAfterClosingApp', async (ui) => {
     const device = { ui, timeoutMs: JOURNEY_WAIT_MS };
     await openJourneyAttempt(device, id);
-    await observeNumberlinkJourneyRow(device, 0, true);
+    await observeNumberlinkJourneyRow(device, 0, 'connected');
   });
   await host.peerDevice.anotherSignedInDevice('close');
   await openNumberlinkSpace(guest, link, 'history');
@@ -123,7 +123,7 @@ export async function observeNumberlinkContinuity(
       throw new Error(
         'Continuing the pack did not reopen its unfinished attempt'
       );
-    await observeNumberlinkJourneyRow(device, 0, true);
+    await observeNumberlinkJourneyRow(device, 0, 'connected');
     await showContentControl(device, 'content-return-pack');
     await ui.get('content-return-pack').wait('enabled', device);
   });

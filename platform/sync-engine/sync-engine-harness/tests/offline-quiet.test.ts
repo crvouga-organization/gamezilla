@@ -1,10 +1,13 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { QUERY_RECONCILE_INTERVAL_MS } from '@platform/sync-engine-client/subscription-runtime';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
+
+beforeAll(warmEngine);
 
 const DAY_MS = 86_400_000;
 

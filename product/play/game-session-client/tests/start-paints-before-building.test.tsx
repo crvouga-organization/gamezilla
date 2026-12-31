@@ -8,8 +8,9 @@ import {
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
 import { render } from '@solidjs/testing-library';
-import { createMemo, flush } from 'solid-js';
+import { createMemo, createSignal, flush } from 'solid-js';
 import { frameProps, mountFrame } from './frame-fixture';
+import { over } from './frame-place-fixture';
 
 function paintedScreen() {
   const waiting = new Map<number, (at: number) => void>();
@@ -197,3 +198,31 @@ test('live seats paint before the game board is built', () => {
   paint();
   expect(view.getByTestId('story-board')).toBeDefined();
 });
+
+test.each(['vs-human', 'vs-bot'] as const)(
+  'a %s game keeps its board on screen while its result opens',
+  (mode) => {
+    const screen = paintedScreen();
+    const [ended, setEnded] = createSignal(false);
+    const view = mountFrame(
+      () => (ended() ? over() : frameProps()),
+      390,
+      mode,
+      { access: 'active', frame: screen.port }
+    );
+    cleanups.push(view.unmount);
+    const boardsAfterPaints = (paints: number): number[] =>
+      Array.from({ length: paints }, () => {
+        screen.paint();
+        view.clock.advance(50);
+        flush();
+        return view.queryAllByTestId('story-board').length;
+      });
+    expect(boardsAfterPaints(5).at(-1)).toBe(1);
+
+    setEnded(true);
+    flush();
+    expect(boardsAfterPaints(20)).toEqual(Array.from({ length: 20 }, () => 1));
+    expect(view.getByText('You lost')).toBeVisible();
+  }
+);

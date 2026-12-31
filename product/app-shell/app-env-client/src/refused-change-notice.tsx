@@ -1,4 +1,5 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
 import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
@@ -6,14 +7,7 @@ import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
 
 import { isRefusedChangeToldInContext } from './refused-changes-told-in-context';
 
@@ -117,7 +111,7 @@ export function UnopenedDialog(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const asked = (): boolean => props.visible !== false;
-  createEffect(asked, (now, before) => {
+  createSteadyEffect(asked, (now, before) => {
     if (now && before === false) props.onRetry();
   });
   return (

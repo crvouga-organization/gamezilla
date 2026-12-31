@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
@@ -10,14 +11,7 @@ import {
   useScreenPlace,
 } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createMemo,
-  createSignal,
-  onFlush,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, onFlush, Show, untrack } from 'solid-js';
 import { denialWithWayForward } from './catalogue-denial';
 import type {
   CatalogueLoad,
@@ -64,10 +58,10 @@ function useCatalogueSource(
   readonly source: Accessor<CatalogueSourceView>;
   readonly save: () => Promise<void>;
 } {
-  const [saveError, setSaveError] = createSignal((): string | null => {
-    load.chosenFile();
-    return null;
-  });
+  const [saveError, setSaveError] = createSteadySignal(
+    load.chosenFile,
+    (): string | null => null
+  );
   const source = createMemo((): CatalogueSourceView => {
     const check = load.source();
     const chosen = load.chosenFile();

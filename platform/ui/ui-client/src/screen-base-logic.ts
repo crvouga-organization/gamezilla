@@ -111,11 +111,15 @@ export function splitBreadcrumbTrail(
   };
 }
 
-export function buildBodyContentProps(
-  scroll: boolean,
-  titleScroll: ScreenTitleScrollProps | undefined
-): BodyContentProps {
-  const bodyClass = scroll ? '' : 'flex-1 min-h-0';
+export function buildBodyContentProps({
+  scroll,
+  titleScroll,
+}: {
+  readonly scroll: boolean;
+  readonly titleScroll?: ScreenTitleScrollProps | undefined;
+}): BodyContentProps {
+  if (scroll) return { bodyClass: '' };
+  const bodyClass = 'flex-1 min-h-0';
   if (titleScroll === undefined) return { bodyClass };
   return { bodyClass, titleScroll };
 }

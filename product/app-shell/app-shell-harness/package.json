@@ -68,6 +68,7 @@
     "@product/quoridor-harness": "workspace:*",
     "@product/search-harness": "workspace:*",
     "@product/sokoban-harness": "workspace:*",
+    "@product/space-server-harness": "workspace:*",
     "@product/spaces-harness": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@product/test-world-harness": "workspace:*",

@@ -14,8 +14,8 @@ import { serverEnforcementLayer } from '@product/permissions-shared/server';
 import {
   SPACE_ID,
   SPACE_TABLES,
-  seedPlaceInSpaceOnDevice,
-} from '@product/spaces-harness/space-decision-world';
+} from '@product/space-server-harness/space-tables';
+import { seedPlaceInSpaceOnDevice } from '@product/spaces-harness/space-decision-world';
 import { gamesHeldTo } from '../conformance-world';
 import {
   performGameSessionDecision,

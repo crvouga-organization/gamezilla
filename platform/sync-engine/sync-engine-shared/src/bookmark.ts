@@ -71,9 +71,10 @@ export function tokenNaming(
   token: string,
   open: readonly string[]
 ): string | undefined {
-  const naming = [token, ...[...new Set(open)].sort()].join(' ');
+  const unique = new Set(open);
+  const naming = [token, ...[...unique].sort()].join(' ');
   const { length } = readBookmarkToken(naming)?.open ?? [];
-  return length === new Set(open).size ? naming : undefined;
+  return length === unique.size ? naming : undefined;
 }
 
 export function tokenAlone(token: string): string {

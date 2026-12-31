@@ -14,6 +14,11 @@ import {
   readMutationSettlement,
 } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
+import {
+  createQueryRetryOutcomes,
+  createUnpromptedReads,
+} from '@platform/sync-engine-wire-client/query-network-retry';
+import { uploadRetryMs } from '@platform/sync-engine-wire-client/upload-retry-delay';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
 
 async function retryFixture(tab: 'owner' | 'follower' = 'owner') {
@@ -257,4 +262,51 @@ test('a write still waiting after repeated 503s is sent within 20s of recovery',
     await queue.stop();
     await db.disconnect();
   }
+});
+
+test('uploadRetryMs keeps 10s ceiling through 12 errors then escalates up to 5 minutes with jitter', () => {
+  expect(uploadRetryMs(new Error('503'), 12, () => 0)).toBe(10_000);
+  expect(uploadRetryMs(new Error('503'), 12, () => 1)).toBe(12_000);
+  expect(uploadRetryMs(new Error('503'), 13, () => 1)).toBe(20_000);
+  expect(uploadRetryMs(new Error('503'), 13, () => 0)).toBe(10_000);
+  expect(uploadRetryMs(new Error('503'), 50, () => 1)).toBe(300_000);
+  expect(uploadRetryMs(new Error('503'), 50, () => 0)).toBe(150_000);
+});
+
+test('query network retry applies jitter, caps attempts at 12, and enforces a minimum outcome retry floor', () => {
+  const { clock, timers } = createHarnessClock({ startMs: 0 });
+  let checks = 0;
+  const unprompted = createUnpromptedReads(
+    { timers, random: () => 0 },
+    {
+      signal: () => new AbortController().signal,
+      ask: () => undefined,
+      check: () => {
+        checks += 1;
+      },
+    }
+  );
+  const delays: (number | null)[] = [];
+  for (let i = 0; i < 13; i += 1) {
+    delays.push(unprompted.retry.failed(new Error('offline')));
+    clock.advance(60_000);
+  }
+  expect(delays[0]).toBe(500);
+  expect(delays[6]).toBe(30_000);
+  expect(delays[12]).toBeNull();
+  expect(checks).toBe(12);
+
+  const retried: string[] = [];
+  const outcomes = createQueryRetryOutcomes(timers, (scope) =>
+    retried.push(scope)
+  );
+  outcomes.set('games', {
+    code: 'slow',
+    retryAfterMs: 1,
+  });
+  clock.advance(249);
+  expect(retried).toEqual([]);
+  clock.advance(1);
+  expect(retried).toEqual(['games']);
+  outcomes.stop();
 });

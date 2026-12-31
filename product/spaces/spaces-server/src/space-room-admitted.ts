@@ -1,9 +1,9 @@
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { RoomAdmittedCtx } from '@product/app-module-shared/server';
 import { takesPartInSpace } from '@product/permissions-shared/space-roles';
+import { readSpaceMembership } from '@product/space-membership-shared/stored-space-presence';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 import { ApplySpaceMembership } from '@product/spaces-shared/space-service-command';
-import { readSpaceMembership } from '@product/spaces-shared/stored-space-presence';
 import { spaceIdOf } from './space-room-grants';
 import { memberSeatRevision } from './space-seat-revision';
 

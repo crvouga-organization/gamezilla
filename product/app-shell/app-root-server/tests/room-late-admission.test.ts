@@ -12,9 +12,9 @@ import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-sc
 import { SessionAuth } from '@product/auth-shared/session-middleware';
 import {
   INSTALL_ID,
+  knowsNobody,
   NO_BEARER_AUTH_SERVER,
   requestStore,
-  unusedSqlClient,
 } from './room-gateway.fixture';
 
 const SPACE = 'space:the-space';
@@ -72,7 +72,7 @@ function connection(args: {
   const store = {
     ...requestStore(
       time,
-      withScopedRequestCache(unusedSqlClient),
+      withScopedRequestCache(knowsNobody),
       new SessionAuth(NO_BEARER_AUTH_SERVER, time)
     ),
     afterResponse: args.afterResponse,

@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Logger } from '@platform/logger-shared/logger';
 import type { Topic } from '@platform/pubsub-shared/topic';
 
@@ -22,6 +23,10 @@ export class TopicHandlers {
   }
 
   add(topic: Topic, handler: TopicHandler): { readonly isFirst: boolean } {
+    assert.ok(
+      typeof handler === 'function',
+      'Subscription requires a topic handler'
+    );
     const known = this.joinedAt.get(topic);
     const handlers = known ?? new Map<TopicHandler, number>();
     if (known === undefined) this.joinedAt.set(topic, handlers);

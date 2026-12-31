@@ -1,0 +1,4 @@
+{
+  "summary": "In browsers without shared workers the next tab could announce that it had taken over the database before the goodbye of the closing tab arrived. The other tabs then gave up saves and commits that nobody had begun, although the goodbye a moment later said so. They now wait up to a quarter of a second for it.",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/owner-mail.test.ts"
+}

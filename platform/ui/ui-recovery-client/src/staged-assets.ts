@@ -1,3 +1,5 @@
+export type FileArrives = (url: string) => Promise<void>;
+
 export function stagedAssets(document: Document, name: string): string[][] {
   if (!/^[a-zA-Z0-9:-]+$/.test(name)) throw new Error('Invalid stage name');
   const urls =
@@ -20,7 +22,8 @@ export function stagedAssets(document: Document, name: string): string[][] {
 
 export function preloadAssets(
   document: Document,
-  urls: readonly string[]
+  urls: readonly string[],
+  arrives: FileArrives
 ): void {
   if (urls.length === 0) return;
   if (
@@ -28,23 +31,5 @@ export function preloadAssets(
     new URL(document.baseURI).origin !== new URL(document.URL).origin
   )
     throw new Error('Invalid opening asset origin');
-  const existing = new Set(
-    [
-      ...document.head.querySelectorAll<HTMLLinkElement>(
-        'link[rel="modulepreload"],link[rel="preload"][as="style"],link[rel="stylesheet"]'
-      ),
-    ].map((link) => link.getAttribute('href'))
-  );
-  for (const url of urls) {
-    if (existing.has(url)) continue;
-    existing.add(url);
-    const link = document.createElement('link');
-    if (url.endsWith('.css')) {
-      link.rel = 'preload';
-      link.as = 'style';
-    } else link.rel = 'modulepreload';
-    link.crossOrigin = '';
-    link.href = url;
-    document.head.append(link);
-  }
+  for (const url of urls) void arrives(url);
 }

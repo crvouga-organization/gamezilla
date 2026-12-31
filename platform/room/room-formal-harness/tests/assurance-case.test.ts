@@ -13,13 +13,9 @@ import {
   wallSource,
 } from '@platform/room-formal-harness/assurance-case';
 import { FORMAL_DIR } from '@platform/room-formal-harness/formal-tools';
-import {
-  list,
-  parseWith,
-  shape,
-  text,
-} from '@platform/room-formal-harness/json-guard';
+import { parseWith, shape } from '@platform/room-formal-harness/json-guard';
 import { required } from '@platform/room-formal-harness/required';
+import { list, text } from '@platform/room-formal-harness/value-guards';
 
 const leanDir = join(FORMAL_DIR, 'lean');
 const proofDir = join(leanDir, 'roomproofs');

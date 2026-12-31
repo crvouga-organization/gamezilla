@@ -1,8 +1,11 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { AccessScope } from '@product/permissions-shared/access-scope';
-import type { SpaceActor } from './stored-space-presence';
-import { membershipRole, readSpaceMembership } from './stored-space-presence';
+import type { SpaceActor } from '@product/space-membership-shared/stored-space-presence';
+import {
+  membershipRole,
+  readSpaceMembership,
+} from '@product/space-membership-shared/stored-space-presence';
 
 export async function areSpaceFriends(
   tx: Pick<SqlClient, 'query'>,

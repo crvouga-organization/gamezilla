@@ -82,6 +82,7 @@ function createConcurrencyTrackingDb(inner: SqlClient) {
 }
 
 const entityA = defineQuery({
+  hydrates: ['games'],
   name: 'entityA',
   sharedCacheTopic: 'topic:shared',
   async run({ db }) {
@@ -91,6 +92,7 @@ const entityA = defineQuery({
 });
 
 const entityB = defineQuery({
+  hydrates: ['games'],
   name: 'entityB',
   sharedCacheTopic: 'topic:shared',
   async run({ db }) {

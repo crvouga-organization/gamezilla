@@ -21,6 +21,7 @@ function openGate(failures: number) {
         ? Promise.reject(new Error('no answer'))
         : Promise.resolve({ role: 'proxy' });
     },
+    handOver: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
     leaveOnUnload: () => {
       released = true;
@@ -35,7 +36,6 @@ function openGate(failures: number) {
   };
   const gate = createConnectionGate({
     transport,
-    prepared: new Map(),
     logger: createNoopLogger(),
     timers,
     onReturned: () => {
@@ -83,7 +83,7 @@ test.each([false, true])(
       transport,
       logger: createNoopLogger(),
       letGo: new AbortController().signal,
-      letNextStart: () => undefined,
+      letNextStart: () => () => true,
       awaitNextOwner: () => Promise.resolve(),
       fn: async () => {
         if (released) transport.leaveOnUnload();

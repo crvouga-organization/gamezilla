@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import {
@@ -6,7 +7,7 @@ import {
   type TileBoardPiece,
   type TileBoardTile,
 } from '@product/game-board-ui-client/tile-board';
-import { createEffect, createMemo } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useWarehouseGestures } from './gestures';
 import { relayArt } from './relay';
 import { roomArt } from './room-piece';
@@ -184,7 +185,7 @@ function tiles(
 
 function useSeatFeedback(props: Relay) {
   const cue = useUiCue();
-  createEffect(
+  createSteadyEffect(
     () => ({
       identity: props.identity,
       seat: props.players.indexOf(props.identity),

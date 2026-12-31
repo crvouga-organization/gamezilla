@@ -14,8 +14,8 @@ import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import {
   SPACE_ID,
   SPACE_TABLES,
-  seedPlaceInSpace,
-} from '@product/spaces-harness/space-decision-world';
+} from '@product/space-server-harness/space-tables';
+import { seedPlaceInSpace } from '@product/spaces-harness/space-decision-world';
 import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
 
 const invite = replayOperation(addSpaceUserMutation, (c) => ({

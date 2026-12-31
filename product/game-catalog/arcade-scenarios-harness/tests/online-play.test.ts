@@ -70,7 +70,11 @@ for (const game of REAL_TIME_GAMES) {
   });
 
   test(`${game.label} advances on all screens through lag, a frozen frame and rejoining`, () => {
-    const match = openOnlineMatch(game, {}, { seed: 5, options: [] });
+    const match = openOnlineMatch(
+      game,
+      {},
+      { seed: 5, options: [], underway: false }
+    );
     const ticks = () =>
       match.devices.map(({ replica }) =>
         present(replica.sampledTick(), 'a rendered frame')
@@ -122,7 +126,11 @@ test.each([150, 400] as const)(
       REAL_TIME_GAMES.find((game) => game.shared.id === 'pong'),
       'Pong'
     );
-    const match = openOnlineMatch(pong, {}, { seed: 5, options: [] });
+    const match = openOnlineMatch(
+      pong,
+      {},
+      { seed: 5, options: [], underway: false }
+    );
     const [player, ...others] = match.devices;
     const sender = present(player, 'left player');
     sender.line.travel(0, LATENCIES_MS.indexOf(latencyMs), 0);

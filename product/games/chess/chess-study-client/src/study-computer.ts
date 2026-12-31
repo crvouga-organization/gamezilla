@@ -1,21 +1,28 @@
 import { useTimers } from '@platform/clock-client/solid';
-import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { isEqual } from '@platform/equal-shared/is-equal';
 import { repertoireMove } from '@product/chess-companion-shared/openings';
-import { chooseChessBotMove } from '@product/chess-match-shared/chess-bots';
+import {
+  type Level,
+  type Opponent,
+  practiceMove,
+} from '@product/chess-match-shared/practice-opponent';
 import { isDrawnPosition, legalMoves } from '@product/chess-rules-shared/moves';
 import type { Variant, variantLine } from '@product/chess-rules-shared/variant';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from './study-book';
 import { firstSide, START, type StudyMove } from './study-lines';
-
 import { useStudyPosition } from './study-session';
+
+export { levels } from '@product/chess-match-shared/practice-opponent';
 
 export type ComputerGame = {
   position: string;
   history?: readonly StudyMove[];
   variant?: Variant | undefined;
   side: TrainingSide;
-  level: BotDifficulty;
+  level: Level;
+  opponent: Opponent;
 };
 
 type Outcome =
@@ -103,8 +110,8 @@ function distance(square: string) {
   );
 }
 
-function useOpening(repertoire: boolean) {
-  const [counter, setCounter] = createSignal(false);
+function useOpening(repertoire: boolean, opponent: Opponent) {
+  const [counter, setCounter] = createSignal(opponent === 'kit');
   const next = (moves: readonly StudyMove[]) =>
     repertoire
       ? repertoireMove(
@@ -127,19 +134,20 @@ function useReplyTimer(
   failed: () => void
 ) {
   const timers = useTimers();
-  const { moves, setMoves } = board;
+  const { moves, revision, setMoves } = board;
   let timer: unknown;
   const cancel = () => {
     if (timer !== undefined) timers.clearTimeout(timer);
     timer = undefined;
   };
-  createEffect(
-    () => (waiting() ? moves() : null),
-    (line) => {
-      if (!line) return;
+  createSteadyEffect(
+    () => (waiting() ? { line: moves(), revision: revision() } : null),
+    (turn) => {
+      if (!turn) return;
+      const { line } = turn;
       timer = timers.setTimeout(() => {
         timer = undefined;
-        if (moves() !== line || !waiting()) return;
+        if (!isEqual(moves(), line) || !waiting()) return;
         const move = reply();
         if (move) setMoves([...line, move]);
         else failed();
@@ -151,12 +159,15 @@ function useReplyTimer(
 }
 
 export function useStudyComputer(config: ComputerGame, random: () => number) {
-  const { position, side, level, history = [], variant } = config;
+  const { position, side, level, opponent, history = [], variant } = config;
   const root = startingKey(position);
   const board = useStudyPosition(position, history, variant);
   const { moves, fen, replace, nextMove, setMoves } = board;
   const [failed, setFailed] = createSignal(false);
-  const { next, ...opening } = useOpening(position === START && !variant);
+  const { next, ...opening } = useOpening(
+    position === START && !variant,
+    opponent
+  );
   const outcome = createMemo(() => result(root, board));
   const playerTurn = () => firstSide(fen()) === side;
   const waiting = () => !outcome() && !playerTurn() && !failed();
@@ -166,7 +177,7 @@ export function useStudyComputer(config: ComputerGame, random: () => number) {
       const book = next(moves());
       const preferred =
         variant || book ? chooseReply(fen(), board.outcome(), book) : undefined;
-      const uci = preferred ?? chooseChessBotMove(fen(), level, random);
+      const uci = preferred ?? practiceMove(fen(), level, opponent, random);
       return uci ? nextMove(uci) : null;
     } catch {
       return null;

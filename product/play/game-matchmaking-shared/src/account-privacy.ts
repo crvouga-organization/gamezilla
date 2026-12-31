@@ -33,7 +33,7 @@ async function withdrawnInRoom(
     stored,
     { kind: 'withdraw', actorId: ctx.env.actorId },
     `account-deletion:${stored.id}`
-  ).catch(() => null);
+  );
 }
 
 async function withdrawFromGames(
@@ -109,16 +109,51 @@ async function clearAgreements(ctx: MutationCtx, iso: string): Promise<void> {
   }
 }
 
-export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
-  const games = await ctx.tx.query(sql<{
-    id: string;
-    white_id: string;
-    black_id: string;
-    red_id: string | null;
-    blue_id: string | null;
-  }>`SELECT id, white_id, black_id, red_id, blue_id
-    FROM chess_multiplayer_games WHERE white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId} OR red_id = ${ctx.env.actorId} OR blue_id = ${ctx.env.actorId}`);
+async function purgeSettledHidden(
+  ctx: MutationCtx,
+  settledIds: readonly string[]
+): Promise<void> {
+  const iso = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
+  await runSqlChunks(settledIds, 200, async (chunk) => {
+    await ctx.tx.run(
+      sql`UPDATE chess_multiplayer_hidden
+          SET hidden = ${''}, updated_at = ${iso}, deleted_at = ${iso}
+          WHERE game_id IN (${join(chunk)}) AND deleted_at IS NULL`
+    );
+  });
+}
+
+async function scrubPlayerTables(ctx: MutationCtx): Promise<void> {
   const actorId = ctx.env.actorId;
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_players SET owner_id = ${null}, game_id = ${null} WHERE owner_id = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_opponent_searches SET owner_id = ${null}, search_id = ${null}, match_id = ${null}, formulas = ${null} WHERE owner_id = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_ratings SET owner_id = ${null} WHERE owner_id = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_games SET draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}
+    WHERE draw_offer_by = ${actorId} OR rematch_offer_by = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_commands SET owner_id = ${null}, request_id = ${null}, game_id = ${null}, kind = ${null} WHERE owner_id = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_setups SET owner_id = ${null}, setup = ${''} WHERE owner_id = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${actorId}`
+  );
+}
+
+export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
+  const actorId = ctx.env.actorId;
+  const games = await ctx.tx.query(sql<{ id: string; outcome: string }>`
+    SELECT id, outcome FROM chess_multiplayer_games
+    WHERE white_id = ${actorId} OR black_id = ${actorId} OR red_id = ${actorId} OR blue_id = ${actorId}`);
   await runSqlChunks(
     games.map((game) => game.id),
     200,
@@ -133,6 +168,10 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
         WHERE id IN (${join(chunk)})`);
     }
   );
+  await purgeSettledHidden(
+    ctx,
+    games.filter((g) => g.outcome !== 'ongoing').map((g) => g.id)
+  );
   if (ctx.env.serverNow !== undefined) {
     const repository = new MultiplayerGameRepository(ctx.tx);
     for (const game of games) {
@@ -140,26 +179,5 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
       if (updated) await publishMatchGame(ctx, updated);
     }
   }
-  await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_players SET owner_id = ${null}, game_id = ${null} WHERE owner_id = ${ctx.env.actorId}`
-  );
-  await ctx.tx.run(
-    sql`UPDATE chess_opponent_searches SET owner_id = ${null}, search_id = ${null}, match_id = ${null}, formulas = ${null} WHERE owner_id = ${ctx.env.actorId}`
-  );
-  await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_ratings SET owner_id = ${null} WHERE owner_id = ${ctx.env.actorId}`
-  );
-  await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_games SET draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}
-    WHERE draw_offer_by = ${ctx.env.actorId} OR rematch_offer_by = ${ctx.env.actorId}`
-  );
-  await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_commands SET owner_id = ${null}, request_id = ${null}, game_id = ${null}, kind = ${null} WHERE owner_id = ${ctx.env.actorId}`
-  );
-  await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_setups SET owner_id = ${null}, setup = ${''} WHERE owner_id = ${ctx.env.actorId}`
-  );
-  await ctx.tx.run(
-    sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${ctx.env.actorId}`
-  );
+  await scrubPlayerTables(ctx);
 }

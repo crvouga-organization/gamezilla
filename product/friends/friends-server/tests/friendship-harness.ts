@@ -17,6 +17,7 @@ import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
 } from '@product/moderation-shared/policy';
+import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const clientConfigFixture = defineTable({
   domain: 'client_config',
@@ -30,6 +31,7 @@ export async function openFriendsDb(): Promise<SqlClient> {
     db,
     registerTables([
       ...FRIENDS_TABLES,
+      ...PROFILE_TABLES,
       ...BILLING_TABLES,
       clientConfigFixture,
       ...OUTBOX_TABLES,
