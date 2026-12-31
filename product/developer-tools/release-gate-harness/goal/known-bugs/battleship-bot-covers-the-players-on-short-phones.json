@@ -1,0 +1,4 @@
+{
+  "summary": "In a Battleship game against the computer on a short, narrow phone the speech bubble of the computer covered both player cards, and the columns after H were cut off. The shared arrangement with the players beside the board overrode only half of the arrangement Battleship has of its own.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/battleship-small-screens/integration.checks.ts"
+}

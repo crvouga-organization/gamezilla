@@ -281,7 +281,7 @@
 
 @container game-column (width < 550px) and (480px <= height < 650px) {
   [data-game-column]
-    > [data-game-fixed]:has(
+    > [data-game-fixed]:where(:not([data-bot-result])):has(
       [data-game-board-stage] [data-paired-panels] .review
     ):has([data-action="analyze-shot"]) {
     grid-template-rows: max-content max-content minmax(420px, 1fr) var(
@@ -328,5 +328,15 @@
         }
       }
     }
+  }
+}
+
+@container arena-room (width < 16rem) {
+  [data-game-replay]
+    [data-paired-panels]
+    [data-companion-target="review"]
+    [data-button-label] {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }

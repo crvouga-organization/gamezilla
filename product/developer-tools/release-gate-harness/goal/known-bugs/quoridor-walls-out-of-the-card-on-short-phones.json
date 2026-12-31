@@ -1,0 +1,4 @@
+{
+  "summary": "In Quoridor against the computer on a short phone the players stand beside the board. The number of walls left ran out of their cards and was cut off by the edge of the screen.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/bot-game-result/integration.checks.ts"
+}

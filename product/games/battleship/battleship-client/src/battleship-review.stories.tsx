@@ -1,4 +1,10 @@
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { battleshipRules } from '@product/battleship-shared/battleship-rules';
+import {
+  type CompanionReviewStoryArgs,
+  type CompanionReviewStoryGame,
+  renderCompanionReview,
+} from '@product/game-session-client/companion-review-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
@@ -8,6 +14,7 @@ import {
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { BattleshipBoard } from './battleship-board';
+import { battleshipCompanion } from './battleship-companion';
 import { battleshipPresentation } from './battleship-presentation';
 import {
   after,
@@ -70,4 +77,36 @@ export const ShotComparison: Story = {
     await expect(dialog.getByText(/Blue fleet · \d+% hit rate/)).toBeVisible();
     await expect(dialog.getByText(/sank the Destroyer/)).toBeVisible();
   },
+};
+
+const RECORDED_GAME: CompanionReviewStoryGame = {
+  companion: battleshipCompanion,
+  moves: battleshipRules.moves(after(BLUE_VICTORY), '', []),
+  scored: true,
+  board: (shown) => (
+    <BattleshipBoard
+      testId="game-history-board"
+      position={shown.position}
+      orientation="white"
+      interactive={false}
+      sound={false}
+      syncKey={0}
+      onAction={() => undefined}
+      setup={BLUE_FLEET}
+      hand={null}
+      committed={[]}
+      commitment={null}
+      replay
+    />
+  ),
+};
+
+/**
+ * A finished game opened from the history of a space, halfway through. The
+ * whole sea keeps its shape and the steps stay on the screen, on every phone.
+ */
+export const RecordedGame: StoryObj<CompanionReviewStoryArgs> = {
+  globals: { spaceViewpoint: 'host' },
+  args: { ply: 12, report: false },
+  render: (args) => renderCompanionReview(RECORDED_GAME, args),
 };
