@@ -131,7 +131,7 @@ function resolveSelfTarget(
   const subpath = specifier.slice((manifest.name?.length ?? 0) + 1);
   for (const pattern of selfTargets(manifest, specifier)) {
     if (typeof pattern !== 'string' || !pattern.startsWith('./')) continue;
-    const key = stripExt(pattern.slice(2).replace('*', subpath));
+    const key = stripExt(pattern.slice(2).replaceAll('*', () => subpath));
     if (knownKeys.has(key)) return key;
   }
   return undefined;
