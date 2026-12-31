@@ -20,7 +20,7 @@ import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
 import { multiplayerOwner, multiplayerPeople } from './multiplayer-roster';
 import { publishMatchGame } from './publish-match-game';
-import { rateFinishedGame } from './rate-finished-game';
+import { rateFinishedGame, recordThinkingTimes } from './rate-finished-game';
 import { recordGameTransition } from './telemetry';
 
 const COLUMNS = idents(MULTIPLAYER_GAME_COLUMNS);
@@ -403,6 +403,7 @@ export class MultiplayerGameRepository {
         synthetic: publish?.synthetic,
         serverNow: publish?.serverNow,
       }),
+      ...(ended ? [recordThinkingTimes(this.tx, game, nowMs)] : []),
     ]);
     await Promise.allSettled([written, followed]);
     await written;

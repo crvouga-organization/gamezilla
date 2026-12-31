@@ -32,6 +32,7 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly commands: MultiplayerGameCommands;
   readonly canCommand: boolean;
   readonly onMoves: () => void;
+  readonly onReport: () => void;
 };
 
 function AcceptRematchButton(props: {
@@ -225,6 +226,24 @@ function Flip(props: {
   );
 }
 
+function Report(props: {
+  readonly match: Pick<ResultProps, 'game' | 'onReport' | 'canCommand'>;
+}): JSX.Element {
+  return (
+    <Show when={props.match.game.reportable.length > 0}>
+      <Action
+        purpose="alternative"
+        label={<Trans>Report</Trans>}
+        name={t`Report unfair play`}
+        task="report"
+        disabled={!props.match.canCommand}
+        run={() => props.match.onReport()}
+        dataSet={{ testid: 'multiplayer-report', kind: 'board-tool' }}
+      />
+    </Show>
+  );
+}
+
 function ResultPrimaryAction(props: {
   readonly match: ResultProps;
 }): JSX.Element {
@@ -281,6 +300,7 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
             </Show>
             <Review match={props} />
             <Flip match={props} />
+            <Report match={props} />
           </TurnActions>
         }
       >

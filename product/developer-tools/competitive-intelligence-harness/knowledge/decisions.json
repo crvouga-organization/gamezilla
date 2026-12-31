@@ -634,7 +634,7 @@
       "feature": "safety-controls",
       "game": null,
       "choice": "fix",
-      "reason": "Cheating is not a reason to choose when reporting, and reactions need a mute that lasts.",
+      "reason": "Unfair play can be reported after a matched game. A place to record decisions and appeals is missing, and reactions need a mute that lasts.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"
