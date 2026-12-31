@@ -74,7 +74,7 @@ export const multiplayerSpaceQuery = defineQuery({
     if (!decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed)
       return false;
     if (membership?.host_member_id === actor.memberId) return true;
-    const { matchAdmissionSql } = await import('./multiplayer-space-access');
+    const { matchAdmissionSql } = await import('./match-audience');
     const [match] = await db.query(
       matchAdmissionSql(params.spaceId, actor.memberId)
     );

@@ -9,7 +9,6 @@ import {
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
-import { matchAudienceSql } from '@product/game-matchmaking-shared/multiplayer-space-access';
 import { Hono } from 'hono';
 
 const publicBoard = matchRoomGameSchema.pick({
@@ -58,6 +57,9 @@ export async function watchedPosition(
     gameId,
   }: { spaceId: string; viewer: string; gameId: string }
 ) {
+  const { matchAudienceSql } = await import(
+    '@product/game-matchmaking-shared/match-audience'
+  );
   const [saved] = await db.query(matchAudienceSql(spaceId, viewer));
   if (
     !saved ||
