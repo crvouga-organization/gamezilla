@@ -62,7 +62,6 @@ test('waiting searches do not pre-open match rooms before players match', async 
         clock: { now: () => NOW_MS },
         createId: () => `generated-${++nextId}`,
         registry,
-        eventIds: [`requested-alice`, `requested-bob`],
       });
 
     await search(db, 'alice', NOW_MS - 2_000);
@@ -71,6 +70,7 @@ test('waiting searches do not pre-open match rooms before players match', async 
     expect(sent).toEqual([]);
 
     await search(db, 'bob', NOW_MS);
+    await deliver();
     await deliver();
     const games = await db.query(
       sql<{ id: string }>`SELECT id FROM chess_multiplayer_games`
