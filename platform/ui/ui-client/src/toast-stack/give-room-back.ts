@@ -2,6 +2,7 @@ import type { Timers } from '@platform/clock-shared/types';
 
 const AFTER_TAP_MS = 50;
 const AFTER_SCROLL_MS = 150;
+const MAX_DEPTH = 100;
 
 function isScroller(element: Element): boolean {
   return /^(?:auto|scroll)$/.test(getComputedStyle(element).overflowY);
@@ -13,8 +14,12 @@ function scrollerBelow(room: Element): Element | undefined {
 }
 
 function isScrolledAway(room: Element): boolean {
-  for (let around = room.parentElement; around; around = around.parentElement)
+  let around = room.parentElement;
+  for (let depth = 0; depth < MAX_DEPTH; depth += 1) {
+    if (around === null) return false;
     if (around.scrollTop > 0) return true;
+    around = around.parentElement;
+  }
   return false;
 }
 
@@ -27,11 +32,6 @@ function keepContentInPlace(room: Element, giveBack: () => void): void {
   scroller.scrollTop = Math.max(0, scroller.scrollTop - movedUp);
 }
 
-/**
- * Gives back the room an alert held once the alert is gone, at a moment that
- * moves nothing by surprise: after a scroll far enough for the content to stay
- * where it is, or right after the person taps.
- */
 export function watchForRoomBack(args: {
   readonly room: HTMLElement;
   readonly timers: Timers;
