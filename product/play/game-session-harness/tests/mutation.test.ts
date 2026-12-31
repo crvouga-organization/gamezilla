@@ -12,6 +12,7 @@ test('live room controls, restart safety, delivery budgets and finished matches 
       'double-snapshot-fanout',
       'a-late-command-begins-the-room-of-a-finished-match',
       'nobody-looks-again-after-starting-a-room',
+      'a-room-brought-up-to-date-repeats-its-refusal',
       'an-emptied-room-refuses-the-command',
       'a-room-goes-on-after-the-end-of-its-match',
       'another-end-is-taken-for-the-saved-one',
