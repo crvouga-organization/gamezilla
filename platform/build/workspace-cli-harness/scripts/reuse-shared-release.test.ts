@@ -4,6 +4,9 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
+
+isolateGitFixtures();
 
 const root = join(import.meta.dir, '../../../..');
 const script = join(import.meta.dir, 'reuse-shared-release.sh');
