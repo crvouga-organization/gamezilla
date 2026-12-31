@@ -19,9 +19,9 @@ function deviceFailure(error: unknown): unknown {
   return error;
 }
 
-export async function onPasskeyDevice<T>(work: () => Promise<T>): Promise<T> {
+export async function onPasskeyDevice<T>(work: Promise<T>): Promise<T> {
   try {
-    return await work();
+    return await work;
   } catch (error) {
     throw deviceFailure(error);
   }

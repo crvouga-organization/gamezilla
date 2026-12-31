@@ -16,7 +16,6 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/async-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/browser-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",

@@ -24,11 +24,9 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { passkeysOn } from '@platform/sign-in-inhouse-client/passkey-requests';
 import { createPasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
-import type {
-  LoadPasskeyDevice,
-  PasskeyDevice,
-} from '@platform/sign-in-inhouse-shared/passkey-ceremony';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
@@ -290,7 +288,7 @@ function harnessAuthClientFactory(args: {
   readonly timers: ClientEnv['timers'];
   readonly secureStorage: ClientEnv['secureStorage'];
   readonly openAuthSession: HarnessBrowser['openAuthSession'];
-  readonly passkeyDevice: LoadPasskeyDevice;
+  readonly passkeyDevice: PasskeyDevice;
 }): {
   readonly createAuthClient: ClientEnv['createAuthClient'];
   readonly setPendingUsername: (username: string) => void;
@@ -310,7 +308,7 @@ function harnessAuthClientFactory(args: {
           createSecureStoreAuthClientStorage(args.secureStorage)
         ),
         openAuthSession: args.openAuthSession,
-        passkeyDevice: args.passkeyDevice,
+        loadPasskeys: () => Promise.resolve(passkeysOn(args.passkeyDevice)),
         callbackUrl: `${HARNESS_SERVER_URL}/sso-callback`,
       });
       sharePendingSignupUsername(client, usernameOwner);
@@ -420,14 +418,13 @@ function createClientBrowserAndAuth(args: {
     timers: args.timers,
     secureStorage: args.secureStorage,
     openAuthSession: browser.openAuthSession,
-    passkeyDevice: () =>
-      Promise.resolve<PasskeyDevice>({
-        create: async (options) => {
-          setPendingUsername(fixtureSignupName(args.session, args.id));
-          return await passkeys.create(options);
-        },
-        get: async (options) => await passkeys.get(options),
-      }),
+    passkeyDevice: {
+      create: async (options) => {
+        setPendingUsername(fixtureSignupName(args.session, args.id));
+        return await passkeys.create(options);
+      },
+      get: async (options) => await passkeys.get(options),
+    },
   });
   setPendingUsername = authFactory.setPendingUsername;
   return { browser, createAuthClient: authFactory.createAuthClient };

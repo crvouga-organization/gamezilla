@@ -73,7 +73,9 @@ function RecoveryCodeSlot(props: {
   const Dialog = dynamicComponent(() => props.dialog);
   return (
     <Show when={code?.()}>
-      {(shown) => <Dialog code={shown()} onSaved={() => unsaved?.clear()} />}
+      {(shown) => (
+        <Dialog code={shown()} onSaved={() => unsaved?.publish(null)} />
+      )}
     </Show>
   );
 }

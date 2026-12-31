@@ -28,6 +28,7 @@ import {
   SIGN_OUT_UNCONFIRMED_ERROR,
   type SignOutRevocations,
 } from './sign-out-revocations';
+import { watchedValue } from './watched-value';
 
 const SESSION_CAPTURE_RESUME_MS = 500;
 
@@ -66,32 +67,23 @@ function createAuthSessionStore(args: {
   readonly bearerStore: BearerTokenStore;
   readonly beforeRefresh: () => Promise<void>;
 }): AuthSessionStore & { fail(error: Error): void } {
-  const listeners = new Set<() => void>();
-  let state: AuthSessionState = AUTH_SESSION_INITIAL;
+  const { getSnapshot, subscribe, publish } =
+    watchedValue<AuthSessionState>(AUTH_SESSION_INITIAL);
   let generation = 0;
-  const publish = (next: AuthSessionState): void => {
-    state = next;
-    for (const listener of listeners) listener();
-  };
   return {
     fail(error) {
       generation += 1;
       publish({ session: null, isHydrated: true, error });
     },
-    getSnapshot: () => state,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
+    getSnapshot,
+    subscribe,
     async refresh() {
       await args.beforeRefresh();
       generation += 1;
       const mine = generation;
       const next = await loadSessionState(args);
       if (mine !== generation) return;
-      if (next.error !== null && state.session !== null) return;
+      if (next.error !== null && getSnapshot().session !== null) return;
       publish(next);
     },
   };
@@ -197,9 +189,8 @@ export function createInhouseAuthClient(
   return {
     provider: IDP_PROVIDER_LABEL,
     session,
-    ...(config.passkeyDevice === undefined
-      ? {}
-      : { passkeys: createPasskeyClient(ctx, config.passkeyDevice) }),
+    passkeys:
+      config.loadPasskeys && createPasskeyClient(ctx, config.loadPasskeys),
     requestEmailLink: (email, options) => requestEmailLink(ctx, email, options),
     signInWithEmailLink: (link) => signInWithEmailLink(ctx, link),
     async signIn(provider, options) {

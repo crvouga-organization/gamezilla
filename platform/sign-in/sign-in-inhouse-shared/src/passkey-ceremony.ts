@@ -77,5 +77,3 @@ export interface PasskeyDevice {
   create(options: PasskeyCreationOptions): Promise<PasskeyAttestation>;
   get(options: PasskeyRequestOptions): Promise<PasskeyAssertion>;
 }
-
-export type LoadPasskeyDevice = () => Promise<PasskeyDevice>;

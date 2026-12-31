@@ -40,7 +40,7 @@ async function runPasskeys(
   call: (passkeys: PasskeyClient) => Promise<void>
 ): Promise<ActorOutcome> {
   const passkeys = passkeysOf(actor);
-  passkeys.unsavedRecoveryCode.clear();
+  passkeys.unsavedRecoveryCode.publish(null);
   return await runClient(actor, () => call(passkeys));
 }
 

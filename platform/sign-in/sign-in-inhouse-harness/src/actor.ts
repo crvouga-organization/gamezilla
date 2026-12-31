@@ -5,6 +5,7 @@ import {
   createAuthCookieJar,
   createInProcessOpenAuthSession,
 } from '@platform/sign-in-inhouse-client/in-process-open-auth-session';
+import { passkeysOn } from '@platform/sign-in-inhouse-client/passkey-requests';
 import type { PasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
 import type { AuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import {
@@ -22,6 +23,17 @@ import {
 import type { ActorOutcome, ActorState, AuthStore } from './types';
 
 const OFFLINE_ERROR = 'Failed to fetch (offline)';
+
+function passkeysIn(
+  keychain: PasskeyKeychainEmulator,
+  state: Pick<ActorState, 'unlocks'>
+) {
+  return passkeysOn({
+    create: (options) =>
+      keychain.device(AUTH_SYSTEM_WEB_ORIGIN).create(options),
+    get: (options) => state.unlocks.device(AUTH_SYSTEM_WEB_ORIGIN).get(options),
+  });
+}
 
 export function startActor(args: {
   readonly id: string;
@@ -55,13 +67,7 @@ export function startActor(args: {
     fetch,
     bearerStore,
     callbackUrl: AUTH_SYSTEM_CALLBACK_URL,
-    passkeyDevice: () =>
-      Promise.resolve({
-        create: (options) =>
-          args.keychain.device(AUTH_SYSTEM_WEB_ORIGIN).create(options),
-        get: (options) =>
-          state.unlocks.device(AUTH_SYSTEM_WEB_ORIGIN).get(options),
-      }),
+    loadPasskeys: () => Promise.resolve(passkeysIn(args.keychain, state)),
     openAuthSession: (url, callbackUrl) =>
       createInProcessOpenAuthSession({
         fetch,

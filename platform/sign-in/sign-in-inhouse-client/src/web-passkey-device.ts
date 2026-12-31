@@ -9,6 +9,7 @@ import type {
   PasskeyRequestOptions,
 } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { passkeysUnavailable } from './device-refusal';
+import { passkeysOn } from './passkey-requests';
 
 const MAX_PASSKEY_BYTES = 1_048_576;
 
@@ -95,4 +96,6 @@ async function get(options: PasskeyRequestOptions): Promise<PasskeyAssertion> {
   };
 }
 
-export const WEB_PASSKEY_DEVICE: PasskeyDevice = { create, get };
+const WEB_PASSKEY_DEVICE: PasskeyDevice = { create, get };
+
+export const WEB_PASSKEYS = passkeysOn(WEB_PASSKEY_DEVICE);

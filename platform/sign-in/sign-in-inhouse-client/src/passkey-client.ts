@@ -1,46 +1,15 @@
-import { deferredModule } from '@platform/async-shared/deferred';
-import type { LoadPasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
-import type {
-  PasskeyClient,
-  UnsavedRecoveryCode,
-} from '@platform/sign-in-shared/passkey-client';
-import type { SignInCtx } from './auth-client-oauth';
-
-const PASSKEY_REQUESTS = deferredModule(() => import('./passkey-requests'));
-
-function createUnsavedCode(): UnsavedRecoveryCode & {
-  keep(code: string): void;
-} {
-  const listeners = new Set<() => void>();
-  let unsaved: string | null = null;
-  const publish = (next: string | null): void => {
-    unsaved = next;
-    for (const listener of listeners) listener();
-  };
-  return {
-    getSnapshot: () => unsaved,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-    clear: () => publish(null),
-    keep: publish,
-  };
-}
+import type { PasskeyClient } from '@platform/sign-in-shared/passkey-client';
+import type { LoadPasskeys, SignInCtx } from './auth-client-oauth';
+import { watchedValue } from './watched-value';
 
 export function createPasskeyClient(
   ctx: SignInCtx,
-  device: LoadPasskeyDevice
+  load: LoadPasskeys
 ): PasskeyClient {
-  const unsavedRecoveryCode = createUnsavedCode();
-  const args = { ctx, device, keep: unsavedRecoveryCode.keep };
+  const unsavedRecoveryCode = watchedValue<string | null>(null);
   return {
     unsavedRecoveryCode,
-    async attempt(asked) {
-      const { attemptPasskey } = await PASSKEY_REQUESTS.load();
-      await attemptPasskey(args, asked);
-    },
+    attempt: async (asked) =>
+      (await load())({ ctx, keep: unsavedRecoveryCode.publish }, asked),
   };
 }

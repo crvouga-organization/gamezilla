@@ -21,15 +21,13 @@ function offlineSession(
   };
 }
 
-type RequireOnline = <T>(work: () => Promise<T>) => Promise<T>;
-
 function onlinePasskeys(
-  inner: PasskeyClient,
-  requireOnline: RequireOnline
+  passkeys: PasskeyClient,
+  requireOnline: (work: () => Promise<void>) => Promise<void>
 ): PasskeyClient {
   return {
-    unsavedRecoveryCode: inner.unsavedRecoveryCode,
-    attempt: (asked) => requireOnline(() => inner.attempt(asked)),
+    ...passkeys,
+    attempt: (asked) => requireOnline(() => passkeys.attempt(asked)),
   };
 }
 
@@ -57,9 +55,7 @@ export function createOfflineAuthClient(
       requireOnline(() => inner.requestEmailLink(email, options)),
     signInWithEmailLink: (link) =>
       requireOnline(() => inner.signInWithEmailLink(link)),
-    ...(inner.passkeys === undefined
-      ? {}
-      : { passkeys: onlinePasskeys(inner.passkeys, requireOnline) }),
+    passkeys: inner.passkeys && onlinePasskeys(inner.passkeys, requireOnline),
     signOut: () => inner.signOut(),
     signOutEverywhere: () => requireOnline(() => inner.signOutEverywhere()),
     listIdentities: () => requireOnline(() => inner.listIdentities()),

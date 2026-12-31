@@ -24,7 +24,7 @@ export class PasskeyRefusedError extends Error {
 export type UnsavedRecoveryCode = {
   getSnapshot(): string | null;
   subscribe(listener: () => void): () => void;
-  clear(): void;
+  publish(code: string | null): void;
 };
 
 export type PasskeyAttempt =

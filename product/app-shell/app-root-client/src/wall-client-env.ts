@@ -33,9 +33,9 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import { createLazyWebSocketPubSub } from '@platform/pubsub-websocket-shared/lazy-websocket-pubsub';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
+import type { LoadPasskeys } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
-import type { LoadPasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import { createLazyWebAudioPlaybackPort } from '@platform/sounds-shared/lazy-web-audio-playback-port';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import type { WebAudioPlaybackOptions } from '@platform/sounds-shared/web-audio-playback-port';
@@ -107,19 +107,16 @@ const WEB_PUSH = deferredModule(
   () => import('@platform/device-client/wall-web-push')
 );
 
-const WEB_PASSKEY_DEVICE = deferredModule(
+const WEB_PASSKEYS = deferredModule(
   () => import('@platform/sign-in-inhouse-client/web-passkey-device')
 );
 
-function wallPasskeyDevice(
-  args: WallClientEnvArgs
-): LoadPasskeyDevice | undefined {
+function wallPasskeys(args: WallClientEnvArgs): LoadPasskeys | undefined {
   const reachable =
     args.platform === undefined &&
-    globalThis.isSecureContext &&
     maybeMissing(globalThis.PublicKeyCredential) !== undefined;
   return reachable
-    ? async () => (await WEB_PASSKEY_DEVICE.load()).WEB_PASSKEY_DEVICE
+    ? async () => (await WEB_PASSKEYS.load()).WEB_PASSKEYS
     : undefined;
 }
 
@@ -384,7 +381,7 @@ function wallAuthClientFactory(
       ),
       openAuthSession,
       callbackUrl,
-      passkeyDevice: wallPasskeyDevice(args),
+      loadPasskeys: wallPasskeys(args),
     });
 }
 

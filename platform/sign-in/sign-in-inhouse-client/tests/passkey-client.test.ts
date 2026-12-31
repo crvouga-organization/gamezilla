@@ -3,6 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { passkeysOn } from '@platform/sign-in-inhouse-client/passkey-requests';
 import {
   base64UrlOf,
   bytesOf,
@@ -58,7 +59,7 @@ async function clientAnswering(
     callbackUrl: 'https://app.test/sso-callback',
     ...createHarnessClock(),
     bearerStore,
-    passkeyDevice: () => Promise.resolve(options.device ?? DEVICE),
+    loadPasskeys: () => Promise.resolve(passkeysOn(options.device ?? DEVICE)),
     fetch: (input, init) => {
       const path = new URL(String(input)).pathname.replace('/api/auth/', '');
       sent.push({
@@ -112,7 +113,7 @@ describe('a passkey on this device', () => {
       authorization: null,
     });
     expect(await bearerStore.read()).toBe('new-bearer');
-    passkeys.unsavedRecoveryCode.clear();
+    passkeys.unsavedRecoveryCode.publish(null);
     stop();
     await passkeys.attempt({ purpose: 'renew-code' });
     expect(shown).toEqual([CODE, null]);

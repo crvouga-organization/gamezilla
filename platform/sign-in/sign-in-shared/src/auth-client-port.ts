@@ -20,7 +20,7 @@ export type SignInOptions = {
 export interface AuthClientPort {
   readonly provider: string;
   readonly session: AuthSessionStore;
-  readonly passkeys?: PasskeyClient;
+  readonly passkeys?: PasskeyClient | undefined;
   signIn(provider: OauthProviderId, options?: SignInOptions): Promise<void>;
   requestEmailLink(email: string, options?: SignInOptions): Promise<void>;
   signInWithEmailLink(link: string): Promise<void>;
