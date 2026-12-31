@@ -96,6 +96,7 @@ function mountSubscriptionHook(
   const [canWatch, setCanWatch] = createSignal(true);
   const [ready, setReady] = createSignal(true);
   const [localIds, setLocalIds] = createSignal<ReadonlySet<string>>(new Set());
+  const [room] = createSignal<matchRoomModule.MatchRoomClient | null>(null);
   const spy = createSubscriptionSpyEngine();
 
   const localSolo =
@@ -117,7 +118,7 @@ function mountSubscriptionHook(
     spyOn(matchRoomModule, 'useMatchRoom').mockReturnValue({
       game: () => null,
       presence: () => ({}),
-      room: () => null,
+      room,
       opening: () => false,
     }),
     spyOn(localSoloModule, 'useOptionalLocalSoloSpaces').mockReturnValue(
