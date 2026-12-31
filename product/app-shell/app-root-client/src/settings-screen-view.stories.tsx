@@ -1,5 +1,14 @@
+import { LanguagePreferenceSlot } from '@product/app-module-client/client';
+import type { LanguageChoice } from '@product/app-module-shared/language';
+import { createSignal } from 'solid-js';
 import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
-import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import {
+  createJSXDecorator,
+  type Meta,
+  type StoryObj,
+} from 'storybook-solidjs-vite';
+import { LanguageHost } from './app-shell-provider';
+import { LanguageScope } from './language';
 import { SettingsScreenView } from './settings-screen-view';
 
 const meta = {
@@ -201,5 +210,69 @@ export const OpenConnectionStatus: Story = {
     const troubleshooting = await canvas.findByText('Connection status');
     await userEvent.click(troubleshooting);
     await expect(args.onNavigate).toHaveBeenCalledWith('/more/troubleshooting');
+  },
+};
+
+function withLanguage(initial: LanguageChoice, canSave = true) {
+  return createJSXDecorator((Story) => {
+    const [choice, setChoice] = createSignal(initial);
+    return (
+      <LanguagePreferenceSlot
+        value={({ children }) =>
+          children({
+            choice,
+            async save(next) {
+              if (canSave) setChoice(next);
+              return canSave;
+            },
+          })
+        }
+      >
+        <LanguageHost>
+          <LanguageScope>
+            <Story />
+          </LanguageScope>
+        </LanguageHost>
+      </LanguagePreferenceSlot>
+    );
+  });
+}
+
+export const Polish: Story = {
+  args: { bugReportsWaiting: 22 },
+  decorators: [withLanguage('pl')],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const pending = await canvas.findByText('22 opinie czekają na wysłanie');
+    await expect(pending).toBeVisible();
+  },
+};
+
+export const Arabic: Story = {
+  decorators: [withLanguage('ar')],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const arabic = await canvas.findByText('حالة الاتصال');
+    await expect(arabic).toBeVisible();
+    await userEvent.click(canvas.getByTestId('language-en'));
+    const english = await canvas.findByText('Connection status');
+    await expect(english).toBeVisible();
+  },
+};
+
+export const SaveLanguageFailed: Story = {
+  decorators: [withLanguage('en', false)],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const option = await canvas.findByTestId('language-pl');
+    await userEvent.click(option);
+    const error = await canvas.findByText(
+      'Couldn’t save your language. Try again.'
+    );
+    await expect(error).toBeVisible();
+    await expect(canvas.getByTestId('language-en')).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
   },
 };

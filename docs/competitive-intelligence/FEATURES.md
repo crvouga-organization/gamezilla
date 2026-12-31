@@ -241,7 +241,7 @@ What can a player adjust about look, sound and control?
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
 | Sound and vibration | level | [present 4/5](OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 28 |
 | Dark appearance | level | [present 4/5](OURS.md#oursdark-appearance) | [papergames.dark-appearance](rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 23 |
-| Languages | missing | [absent 1/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
+| Languages | incomplete | [partial 2/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
 
 ## Communication and notices
 
