@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
+  readQuantizedClocksV1,
+  writeQuantizedClocksV1,
+} from '@product/chess-match-shared/clock-history-v1';
+import {
   CHESS_HISTORY_FORMAT_VERSION,
   decodeChessHistory,
   encodeChessHistory,
@@ -8,7 +12,15 @@ import {
   MAX_FEN_BYTES,
   MAX_HISTORY_PLIES,
 } from '@product/chess-match-shared/history-codec';
-import { crc8, writeVarint } from '@product/chess-match-shared/move-bit-stream';
+import {
+  type BitReader,
+  crc8,
+  createBitReader,
+  createBitWriter,
+  decodePrefixIndex,
+  encodePrefixIndex,
+  writeVarint,
+} from '@product/chess-match-shared/move-bit-stream';
 import { DEFAULT_POSITION } from 'chess.js';
 import fc from 'fast-check';
 
@@ -243,4 +255,120 @@ test('arbitrary byte buffers never throw during decoding', () => {
     }),
     { numRuns: 300, seed: 99991 }
   );
+});
+
+function cappedBitReader(bytes: Uint8Array, maxBits: number): BitReader {
+  const inner = createBitReader(bytes, 0, bytes.length);
+  let used = 0;
+  const readBit = (): 0 | 1 | null => {
+    if (used >= maxBits) return null;
+    used += 1;
+    return inner.readBit();
+  };
+  return {
+    readBit,
+    readBits(bitCount) {
+      let value = 0;
+      for (let step = 0; step < bitCount; step++) {
+        const bit = readBit();
+        if (bit === null) return null;
+        value = (value << 1) | bit;
+      }
+      return value;
+    },
+    consumeZeroPadding: () => inner.consumeZeroPadding(),
+    bytePosition: () => inner.bytePosition(),
+  };
+}
+
+test('bit-stream edge cases and guard errors behave cleanly', () => {
+  const writer = createBitWriter();
+  expect(writer.byteLength()).toBe(0);
+  writer.writeBits(0, 0);
+  expect(writer.byteLength()).toBe(0);
+  writer.writeBits(1, 1);
+  expect(writer.byteLength()).toBe(1);
+  expect(createBitReader(new Uint8Array([0xff]), 0, 1).readBits(8)).toBe(0xff);
+  expect(createBitReader(new Uint8Array([0xff]), 0, 1).readBits(9)).toBeNull();
+  expect(() => writeVarint([], 2 ** 28)).toThrow();
+  const buckets = [
+    { prefixBits: 0, prefixLength: 1, payloadBits: 1, base: 0 },
+  ] as const;
+  expect(() => encodePrefixIndex(createBitWriter(), 999, buckets)).toThrow();
+  expect(
+    decodePrefixIndex(createBitReader(new Uint8Array([0xff]), 0, 1), buckets)
+  ).toBeNull();
+});
+
+test('quantized clocks round-trip every delta branch and fail on bit truncation', () => {
+  const denseClocks = [
+    5_000, 5_000, 5_000, 5_000, 4_900, 4_900, 4_700, 4_700, 4_800, 4_800, 4_400,
+    4_400, 3_400, 3_400, 400, 400, 1_400, 1_400,
+  ];
+  const denseWriter = createBitWriter();
+  writeQuantizedClocksV1(denseWriter, denseClocks, 'dense');
+  const denseBytes = denseWriter.toBytes();
+  expect(
+    readQuantizedClocksV1(
+      createBitReader(denseBytes, 0, denseBytes.length),
+      denseClocks.length,
+      'dense'
+    )
+  ).toEqual({ ok: true, clocksMs: denseClocks });
+  let maxBits = 0;
+  for (; maxBits <= denseBytes.length * 8; maxBits++) {
+    const res = readQuantizedClocksV1(
+      cappedBitReader(denseBytes, maxBits),
+      denseClocks.length,
+      'dense'
+    );
+    if (res.ok) break;
+    expect(res.code).toBe('truncated-bitstream');
+  }
+  expect(maxBits).toBeGreaterThan(0);
+  expect(maxBits).toBeLessThanOrEqual(denseBytes.length * 8);
+  const sparseClocks: (number | null)[] = [null, 5_000];
+  const sparseWriter = createBitWriter();
+  writeQuantizedClocksV1(sparseWriter, sparseClocks, 'sparse');
+  const sparseBytes = sparseWriter.toBytes();
+  for (let maxBits = 0; maxBits < 2; maxBits++) {
+    const res = readQuantizedClocksV1(
+      cappedBitReader(sparseBytes, maxBits),
+      sparseClocks.length,
+      'sparse'
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.code).toBe('truncated-bitstream');
+  }
+});
+
+test('explicit default startFen, bad custom FEN varint, and clock padding fail or round-trip', () => {
+  const defaultEncoded = encodeChessHistory({
+    moves: ['e2e4'],
+    startFen: DEFAULT_POSITION,
+  });
+  expect(defaultEncoded.ok).toBe(true);
+  if (defaultEncoded.ok) {
+    const decoded = decodeChessHistory(defaultEncoded.value);
+    expect(decoded.ok).toBe(true);
+    if (decoded.ok) expect(decoded.value.startFen).toBe(DEFAULT_POSITION);
+  }
+  const badFenVarint = decodeChessHistory(
+    frameWithCrc([CHESS_HISTORY_FORMAT_VERSION, 0x01, 0x80])
+  );
+  expect(badFenVarint.ok).toBe(false);
+  if (!badFenVarint.ok) expect(badFenVarint.error.code).toBe('invalid-varint');
+  const timed = encodeChessHistory({
+    moves: ['e2e4'],
+    remainingClocksMs: [180_000],
+  });
+  expect(timed.ok).toBe(true);
+  if (timed.ok) {
+    const body = Array.from(timed.value.slice(0, -1));
+    const last = body.length - 1;
+    body[last] = (body[last] ?? 0) ^ 0x01;
+    const decoded = decodeChessHistory(frameWithCrc(body));
+    expect(decoded.ok).toBe(false);
+    if (!decoded.ok) expect(decoded.error.code).toBe('invalid-padding');
+  }
 });
