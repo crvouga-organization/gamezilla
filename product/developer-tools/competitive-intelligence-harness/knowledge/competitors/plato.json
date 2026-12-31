@@ -242,7 +242,7 @@
       "title": "Sea battle page",
       "description": "Sea Battle page: store badges, two in-app screenshots with a turn banner and fleet tracker, rules including ship placement, and a winners list.",
       "url": "https://platoapp.com/en/games/sea-battle",
-      "capturedAt": "2026-12-22T07:42:00Z",
+      "capturedAt": "2026-12-28T22:18:28Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -308,7 +308,7 @@
       "title": "Games list",
       "description": "Games page: claim of 50 or more titles, category chips (arcade, board, card, social, sports, word) and large cards each with a one-line pitch.",
       "url": "https://platoapp.com/en/games",
-      "capturedAt": "2026-12-22T07:41:36Z",
+      "capturedAt": "2026-12-28T22:18:05Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -394,7 +394,7 @@
       "title": "More games",
       "description": "Further down the catalog: cards for bubble shooter, poker, monster matching, bowling, tank arena and Ludo.",
       "url": "https://platoapp.com/en/games",
-      "capturedAt": "2026-12-22T07:41:39Z",
+      "capturedAt": "2026-12-28T22:18:09Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -480,7 +480,7 @@
       "title": "Four in a row page",
       "description": "4 in a Row page: store badges, pictures of the in-app board with numbered highlights and cosmetic skins, rule tabs including Settings, and a winners list.",
       "url": "https://platoapp.com/en/games/4-in-a-row",
-      "capturedAt": "2026-12-22T07:41:53Z",
+      "capturedAt": "2026-12-28T22:18:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -547,7 +547,7 @@
       "title": "Leaderboard",
       "description": "Leaderboard page with one top list per game and a claim of real-time rankings across 50 or more games; player entries are public.",
       "url": "https://platoapp.com/en/leaderboard",
-      "capturedAt": "2026-12-22T07:41:47Z",
+      "capturedAt": "2026-12-28T22:18:15Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -722,7 +722,7 @@
       "title": "Phone four in a row page",
       "description": "The phone page of 4 in a row leads with two store badges, pictures of the app board and tabs for basics, gameplay and settings above the rules. It has no button to play in the browser.",
       "url": "https://platoapp.com/en/games/4-in-a-row",
-      "capturedAt": "2026-12-22T07:23:33Z",
+      "capturedAt": "2026-12-28T22:18:49Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -791,7 +791,7 @@
       "title": "Phone games list",
       "description": "The phone games list has category chips in two rows under a short pitch and one large picture card per game in a single column.",
       "url": "https://platoapp.com/en/games",
-      "capturedAt": "2026-12-22T07:23:26Z",
+      "capturedAt": "2026-12-28T22:18:43Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -877,7 +877,7 @@
       "title": "Phone home",
       "description": "The phone home gives the first screen to one browser card game with a large Play now button in a small carousel, then a card for a word game. The menu is folded behind one button.",
       "url": "https://platoapp.com/en",
-      "capturedAt": "2026-12-22T07:23:20Z",
+      "capturedAt": "2026-12-28T22:18:37Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -963,7 +963,7 @@
       "title": "Unknown address on a phone",
       "description": "An unknown address shows a broken dice drawing and one sentence under the normal header; there is no link or suggestion besides the logo and the menu.",
       "url": "https://platoapp.com/en/no-such-page",
-      "capturedAt": "2026-12-22T07:23:39Z",
+      "capturedAt": "2026-12-28T22:18:55Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1137,7 +1137,7 @@
       "title": "After Play now",
       "description": "Pressing Play now leads to a blank page holding a Cloudflare human verification widget; nothing was interacted with and no game was reached.",
       "url": "https://platoapp.com/en/login",
-      "capturedAt": "2026-12-22T03:57:37Z",
+      "capturedAt": "2026-12-28T22:19:13Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1162,7 +1162,7 @@
       "title": "Home",
       "description": "Desktop home: Ocho hero with a Play now button, an editorial card for a word game and a list of top ranked winners.",
       "url": "https://platoapp.com/en",
-      "capturedAt": "2026-12-22T03:57:25Z",
+      "capturedAt": "2026-12-28T22:19:03Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1259,7 +1259,7 @@
         "plato.web-play.entry",
         "plato.doc-game-faq"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The groups page promises no account walls; this could not be tested."
       ],
@@ -1275,7 +1275,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["plato.games.battle", "plato.doc-game-faq"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1296,7 +1296,7 @@
         "plato.games.catalog",
         "plato.doc.news"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1313,7 +1313,7 @@
       },
       "verification": "verified",
       "evidence": ["plato.games.four", "plato.owner.chess-guide-desktop"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1330,7 +1330,7 @@
       },
       "verification": "verified",
       "evidence": ["plato.games.leaderboard", "plato.games.battle"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1518,7 +1518,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["plato.games.four"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1532,7 +1532,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["plato.games.catalog"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1555,7 +1555,7 @@
         "plato.phone.games",
         "plato.phone.four"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2129,7 +2129,7 @@
         "plato.doc.store",
         "plato.phone.missing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": [
         {
@@ -2153,7 +2153,7 @@
       },
       "verification": "verified",
       "evidence": ["plato.games.catalog", "plato.owner.chess-guide-desktop"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
