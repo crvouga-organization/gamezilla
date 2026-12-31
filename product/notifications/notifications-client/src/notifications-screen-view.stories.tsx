@@ -250,7 +250,7 @@ export const Populated: Story = {
     const canvas = within(canvasElement);
     for (const item of NEEDS_YOU.filter((item) => item.actions.length === 0)) {
       await expect(
-        await canvas.findByRole('button', { name: `Open ${item.title}` })
+        await canvas.findByRole('button', { name: `Open board ${item.title}` })
       ).toHaveTextContent('Open board');
       await expect(
         canvas.getByRole('button', { name: `More for ${item.title}` })

@@ -118,7 +118,7 @@ function CardOpenAnswer(props: {
               scope="item"
               purpose="alternative"
               label={label}
-              name={props.target && t`Open ${props.target}`}
+              name={props.target && t`${label} ${props.target}`}
               run={open}
             />
           )}
