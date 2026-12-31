@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { assert } from '@platform/assert-shared/singleton';
 import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
 import { TABS } from '@platform/browser-scenarios-harness/area-troubles';
 import {
@@ -8,7 +9,8 @@ import {
   FIRST_START,
   openAreaBrowser,
   openFirstTabs,
-  pageStarter,
+  pageScript,
+  startsPages,
   type Tamper,
   VIRTUAL_RUNTIMES,
 } from '@platform/browser-scenarios-harness/browser-start';
@@ -33,10 +35,16 @@ import { keptSpaces } from './world';
 
 const MANY = 3;
 
-export const soloPages = (edits?: Parameters<typeof pageStarter>[1]) =>
-  pageStarter<typeof startPage>(join(import.meta.dir, 'page-script.ts'), edits);
+export const soloPages = (edits?: Parameters<typeof pageScript>[1]) =>
+  pageScript(join(import.meta.dir, 'page-script.ts'), edits);
 
 const realPages = await soloPages();
+
+function isPageScript(
+  exported: unknown
+): exported is { readonly startPage: typeof startPage } {
+  return startsPages(exported);
+}
 
 export type SoloParts = {
   readonly id?: string;
@@ -46,7 +54,7 @@ export type SoloParts = {
 
 export function startSoloWorld(
   session: Session,
-  { tamper, pages = realPages }: SoloParts,
+  { tamper, pages: script = realPages }: SoloParts,
   start: BrowserStart
 ): SoloWorld {
   const { browser, sharedWorkers } = openAreaBrowser(session, start);
@@ -54,7 +62,11 @@ export function startSoloWorld(
     session,
     browser,
     sharedWorkers,
-    startPage: pages(browser, tamper),
+    startPage: (page) => {
+      const exported = script(page, tamper);
+      assert.ok(isPageScript(exported), 'the page script starts a page');
+      return exported.startPage();
+    },
     tabs: closedTabs(TABS),
     load: (tab) => loadSolo(world, tab),
     spaces: [],

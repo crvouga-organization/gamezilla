@@ -1,7 +1,4 @@
-import { assert } from '@platform/assert-shared/singleton';
-import type { Browser } from '@platform/browser-model-harness/browser';
 import { openBrowser } from '@platform/browser-model-harness/browser';
-import { timersOf } from '@platform/browser-model-harness/browser-globals';
 import {
   CHROMIUM,
   FIREFOX,
@@ -84,31 +81,21 @@ export function openFirstTabs<A extends LoadedPage>(
   for (let at = 0; at < tabs; at += 1) openTab(world, at);
 }
 
-function isPageScript<Start>(
+export async function pageScript(file: string, edits: readonly Edit[] = []) {
+  const script = await bundleScript(file, { plugins: edits.map(edited) });
+  return (
+    { globals }: ModelPage,
+    tamper: Tamper = (untouched) => untouched
+  ): unknown => script(tamper(globals)).exported;
+}
+
+export function startsPages(
   exported: unknown
-): exported is { readonly startPage: Start } {
+): exported is { readonly startPage: (timers: Timers) => unknown } {
   return (
     typeof exported === 'object' &&
     exported !== null &&
     'startPage' in exported &&
     typeof exported.startPage === 'function'
   );
-}
-
-export async function pageStarter<Start extends (timers: Timers) => object>(
-  file: string,
-  edits: readonly Edit[] = []
-) {
-  const script = await bundleScript(file, {
-    plugins: edits.map(edited),
-  });
-  return (browser: Browser, tamper: Tamper = (globals) => globals) =>
-    ({ globals, thread }: ModelPage): ReturnType<Start> => {
-      const { exported } = script(tamper(globals));
-      assert.ok(
-        isPageScript<(timers: Timers) => ReturnType<Start>>(exported),
-        'the page script starts a page'
-      );
-      return exported.startPage(timersOf(browser, thread));
-    };
 }

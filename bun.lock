@@ -3563,7 +3563,6 @@
       "name": "@platform/browser-scenarios-harness",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/assert-shared": "workspace:*",
         "@platform/browser-model-harness": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/deterministic-scenario-shared": "workspace:*",

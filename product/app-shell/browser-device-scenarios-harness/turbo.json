@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/assert-shared#src",
         "@platform/browser-client#src",
         "@platform/browser-model-harness#src",
         "@platform/browser-scenarios-harness#src",

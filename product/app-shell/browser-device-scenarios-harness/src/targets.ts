@@ -1,4 +1,6 @@
 import { join } from 'node:path';
+import { assert } from '@platform/assert-shared/singleton';
+import { timersOf } from '@platform/browser-model-harness/browser-globals';
 import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
 import {
   AREA_FAULTS,
@@ -11,7 +13,8 @@ import {
   FIRST_START,
   openAreaBrowser,
   openFirstTabs,
-  pageStarter,
+  pageScript,
+  startsPages,
   type Tamper,
   VIRTUAL_RUNTIMES,
 } from '@platform/browser-scenarios-harness/browser-start';
@@ -40,9 +43,13 @@ export type DeviceParts = {
   readonly tamper?: Tamper;
 };
 
-const startPages = await pageStarter<typeof startPage>(
-  join(import.meta.dir, 'page-script.ts')
-);
+const script = await pageScript(join(import.meta.dir, 'page-script.ts'));
+
+function isPageScript(
+  exported: unknown
+): exported is { readonly startPage: typeof startPage } {
+  return startsPages(exported);
+}
 
 export function startWorld(
   session: Session,
@@ -54,7 +61,11 @@ export function startWorld(
     session,
     browser,
     sharedWorkers,
-    startPage: startPages(browser, tamper),
+    startPage: (page) => {
+      const exported = script(page, tamper);
+      assert.ok(isPageScript(exported), 'the page script starts a page');
+      return exported.startPage(timersOf(browser, page.thread));
+    },
     tabs: closedTabs(TABS),
     load: (tab) => loadDevice(world, tab),
     notes: [],
