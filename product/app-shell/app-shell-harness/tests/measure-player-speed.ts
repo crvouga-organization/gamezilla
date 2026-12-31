@@ -22,6 +22,7 @@ async function prepare(page: Page, profile: Profile) {
     uploadThroughput: throughput,
   });
   await page.addInitScript(() => {
+    performance.setResourceTimingBufferSize(2_000);
     document.addEventListener(
       'feedback:app-usable',
       () => performance.mark('usable'),
@@ -115,7 +116,17 @@ async function visit(page: Page) {
       if (!found) throw new Error('Missing timing ' + name);
       return found;
     }
+    const scripts = performance
+      .getEntriesByType('resource')
+      .filter(
+        (item) =>
+          item instanceof PerformanceResourceTiming &&
+          item.initiatorType === 'fetch' &&
+          item.name.endsWith('.js')
+      )
+      .map((item) => item.name);
     return {
+      repeatedScriptReads: scripts.length - new Set(scripts).size,
       fcp: Math.round(entry('first-contentful-paint').startTime),
       usable: Math.round(entry('usable').startTime),
       connect: Math.round(entry('db.connect').duration),
@@ -223,6 +234,7 @@ async function sample(browser: Browser, profile: Profile, directory: string) {
       ...tabs,
       bytes: bytes.total,
       installedBytes,
+      repeatedScriptReads: first.repeatedScriptReads,
       fcp: first.fcp,
       usable: first.usable,
       connect: first.connect,
