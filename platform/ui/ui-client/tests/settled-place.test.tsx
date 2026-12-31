@@ -28,6 +28,10 @@ test.each([
   ['floating over it', '<p id="wait"></p><p class="absolute">Over</p>'],
   ['empty', '<p id="wait"></p><p></p>'],
   [
+    'after a hidden panel',
+    '<section hidden><p id="wait"></p></section><p>After</p>',
+  ],
+  [
     'outside a box that holds its own size',
     '<div class="flex-1"><p id="wait"></p></div><p>After</p>',
   ],

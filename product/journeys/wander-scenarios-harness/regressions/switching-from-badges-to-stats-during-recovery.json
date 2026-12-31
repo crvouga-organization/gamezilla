@@ -1,0 +1,111 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "switching-from-badges-to-stats-during-recovery",
+  "summary": "After visiting Badges and Matches on a slow connection, returning online with Stats selected caused a hidden loading panel to trigger an error screen.",
+  "invariant": "code.nothing-fails-unseen",
+  "issue": null,
+  "failedAt": "24a6dfb8639a77fb79aca093df3afae4025d238b",
+  "minimumSteps": 18,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "f57006dd4e75805d",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 666745412,
+      "input": {
+        "state": 2,
+        "game": 0,
+        "files": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openPage",
+          "args": ["bob", "/admin/puzzles"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["bob"]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "permission-denial-action"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["tablet"]
+        },
+        {
+          "action": "reload",
+          "args": ["bob", ""]
+        },
+        {
+          "action": "filesGetLost",
+          "args": []
+        },
+        {
+          "action": "goBack",
+          "args": ["bob", ""]
+        },
+        {
+          "action": "phoneGetsVerySlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["bob"]
+        },
+        {
+          "action": "tapTwice",
+          "args": ["bob", "nav-back"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "tab-profile"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "profile-tabs-badges"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "profile-tabs-matches"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "profile-tabs-stats"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "tab-spaces"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "status-current-user"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["carol"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
