@@ -78,6 +78,8 @@
   "devDependencies": {
     "@platform/a11y-shared": "workspace:*",
     "@platform/async-shared": "workspace:*",
+    "@platform/browser-database-scenarios-harness": "workspace:*",
+    "@platform/browser-model-harness": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/db-indexes-harness": "workspace:*",
     "@platform/db-indexes-shared": "workspace:*",

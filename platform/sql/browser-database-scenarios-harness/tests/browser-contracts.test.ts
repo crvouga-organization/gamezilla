@@ -1,13 +1,18 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import type { Tampering } from '@platform/browser-model-harness/browser';
-import { CHROMIUM } from '@platform/browser-model-harness/browser-kinds';
+import {
+  type BrowserKind,
+  CHROMIUM,
+  MOBILE_WEBKIT,
+} from '@platform/browser-model-harness/browser-kinds';
 import { openTab } from '@platform/browser-model-harness/tab-moves';
 import sql from '@platform/sql-shared/sql';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { DATABASE, loadPage, type Page } from '../src/browser-page';
 import type { World } from '../src/browser-world';
 import { DATA_STARTS_AT, type Kept, keptRowsReader } from '../src/kept-rows';
+import { loseFirstTransactionReply } from '../src/lost-transaction-reply';
 import {
   bundleProductScripts,
   type ProductScripts,
@@ -55,14 +60,15 @@ function openPages(world: World) {
 
 async function database(
   hasSharedWorkers: boolean,
-  tampering: Partial<Tampering> = {}
+  tampering: Partial<Tampering> = {},
+  kind: BrowserKind = CHROMIUM
 ) {
   const session = await virtualTimeRuntime().open(1);
   const world = startWorld(
     session,
     { scripts, tampering: () => tampering },
     {
-      kind: { ...CHROMIUM, hasSharedWorkers },
+      kind: { ...kind, hasSharedWorkers },
       tabs: 0,
     }
   );
@@ -338,4 +344,42 @@ for (const transport of ['leader-election', 'shared-worker'] as const) {
     expect(guest.isOwner()).toBe(true);
     await expectRows([1, 2]);
   });
+}
+
+for (const shared of [true, false]) {
+  test.each(['visible', 'suspended'] as const)(
+    `mobile WebKit opens saved data after a lost transaction reply (%s, shared worker ${shared})`,
+    async (state) => {
+      const fault = loseFirstTransactionReply();
+      await using db = await database(shared, fault.tampering, MOBILE_WEBKIT);
+      const { session, guest, owner, finish, pages } = db;
+      await finish(owner.run(insert(42)));
+      const second = present(pages[1], 'returning tab');
+      let calls = 0;
+      const opening = guest.transaction(async (tx) => {
+        calls++;
+        return tx.query(read);
+      });
+      await session.advanceTime(500);
+      expect(fault.replies()).toBe(1);
+      expect(calls).toBe(0);
+      if (state === 'suspended') {
+        second.setHidden(true);
+        second.freeze();
+        await session.advanceTime(35_000);
+        expect(calls).toBe(0);
+        second.thaw(false);
+      }
+      expect(await finish(opening, 19_000)).toEqual([{ work: 42 }]);
+      expect(fault.replies()).toBe(2);
+      expect(calls).toBe(1);
+      expect(db.reloads).toEqual([]);
+      expect(db.browser.problems).toEqual([]);
+      for (const page of pages.splice(0)) page.thread.end();
+      await session.advanceTime(1_000);
+      const reopened = db.open();
+      expect(await finish(reopened.query(read))).toEqual([{ work: 42 }]);
+      await db.expectRows([42]);
+    }
+  );
 }

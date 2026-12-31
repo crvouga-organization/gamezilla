@@ -4,6 +4,7 @@ import type { BrowserKind } from '@platform/browser-model-harness/browser-kinds'
 import {
   CHROMIUM,
   FIREFOX,
+  MOBILE_WEBKIT,
 } from '@platform/browser-model-harness/browser-kinds';
 import {
   closedTabs,
@@ -47,15 +48,18 @@ const LOADS_WITHIN_MS = 2_000;
 
 type Start = Pick<BrowserKind, 'announcesFreezing' | 'announcesClosing'> & {
   readonly tabs: number;
+  readonly mobileWebKit?: boolean;
   readonly pace?: PaceName;
   readonly spareBytes?: number | null;
   readonly isLoaded?: boolean;
 };
 
 function kindOf(
-  { announcesFreezing, announcesClosing, pace = 'even' }: Start,
+  { announcesFreezing, announcesClosing, mobileWebKit, pace = 'even' }: Start,
   hasSharedWorkers: boolean
 ): BrowserKind {
+  if (mobileWebKit)
+    return { ...MOBILE_WEBKIT, hasSharedWorkers, pace: PACES[pace] };
   const likely = announcesFreezing ? CHROMIUM : FIREFOX;
   return {
     ...likely,
@@ -139,6 +143,7 @@ const STARTS = fc.record({
     fc.integer({ min: 2, max: TABS }),
     fc.constant(TABS)
   ),
+  mobileWebKit: fc.boolean(),
   announcesFreezing: fc.boolean(),
   announcesClosing: fc.boolean(),
   pace: fc.constantFrom(...PACE_NAMES),

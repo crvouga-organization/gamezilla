@@ -57,3 +57,12 @@ export const LINUX_WEBKIT: BrowserKind = {
   savesAreasAfterMs: 0,
   pace: EVEN_PACE,
 };
+
+// Model a persistent mobile web session. A hidden page can be suspended
+// without a freeze event, even while its worker holds an open database.
+export const MOBILE_WEBKIT: BrowserKind = {
+  ...LINUX_WEBKIT,
+  hasOriginFiles: true,
+  keepsPages: true,
+  cutsOffLeavingPages: true,
+};

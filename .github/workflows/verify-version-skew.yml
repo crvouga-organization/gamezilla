@@ -39,5 +39,10 @@ jobs:
             product/infrastructure/infra-server/tests/release-recovery.test.ts \
             product/infrastructure/infra-server/tests/rollback-probe.test.ts \
             product/infrastructure/infra-server/tests/rollback-confirmation.test.ts
+      - name: Replay mobile startup with the SQLite worker and persistent files
+        run: |
+          bun test --conditions=browser --conditions=development --timeout 120000 platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts
+          cd product/app-shell/app-shell-harness
+          bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests/mobile-startup.test.ts
       - name: Check older clients preserve newer data
         run: bun run --cwd platform/sync-engine/sync-engine-harness test:spec ../specs/notes-across-app-updates.feature

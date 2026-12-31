@@ -108,6 +108,8 @@ Run `bun run experience:coverage --policy full`.
 
 [SQLite replays](../platform/sql/sql-client-contract-harness/tests/sqlite-replay.test.ts) compare emulated and native SQLite on overlap, delivery takeover and SQL faults during retries. Reopen a file to check durable rows independently. [Generated histories](../platform/sql/sql-client-contract-harness/tests/sqlite-transaction-fidelity.test.ts) compare rollback and retry after each attempt.
 
+[Mobile startup](../product/app-shell/app-shell-harness/tests/mobile-startup.test.ts) runs the startup watchdog, bundled database workers and SQLite WebAssembly on one virtual clock. The browser model owns message delivery, tab suspension, locks and persistent files. Drop the first transaction reply after the owner starts the transaction. Check that the returning tab reads the saved revision before automatic reload. [Browser contracts](../platform/sql/browser-database-scenarios-harness/tests/browser-contracts.test.ts) also suspend the reader and reopen the database after both tabs exit. Run these cases in CI without a phone. When an incident exposes a missing browser behavior, model it at the browser boundary and replay the failure against the affected code.
+
 Targets declare unsupported actions, observations and environmental noise in `gaps`. A missing capability makes a scenario unsupported.
 
 | Verdict | Meaning |
