@@ -9,6 +9,7 @@ import { fakeSyncEngine } from './fake-sync-engine';
 type ProfileSubscription = {
   readonly ids: readonly string[];
   readonly params: Readonly<Record<string, unknown>>;
+  readonly asksAgain: boolean;
   closed: boolean;
 };
 
@@ -26,7 +27,8 @@ export function subscriptionEngine() {
     },
     subscribeQuery: (
       name: string,
-      params: Readonly<Record<string, unknown>>
+      params: Readonly<Record<string, unknown>>,
+      options?: { readonly asksAgain?: boolean }
     ) => {
       if (name !== profilesByIds.name)
         throw new Error('Unexpected profile query');
@@ -34,7 +36,12 @@ export function subscriptionEngine() {
       if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string')) {
         throw new Error('Expected profile identifiers');
       }
-      const subscription = { ids, params, closed: false };
+      const subscription = {
+        ids,
+        params,
+        closed: false,
+        asksAgain: options?.asksAgain === true,
+      };
       subscriptions.push(subscription);
       return {
         unsubscribe: () => {
