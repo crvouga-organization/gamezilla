@@ -54,6 +54,22 @@ function currentOrDeleted(players: readonly Record<string, unknown>[]) {
     game['deleted_at'] != null || current.has(game['id']);
 }
 
+export async function withStatementTimeoutRetry<T>(
+  attempt: () => Promise<T>
+): Promise<T> {
+  try {
+    return await attempt();
+  } catch (error) {
+    const isTimeout =
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === '57014';
+    if (!isTimeout) throw error;
+    return attempt();
+  }
+}
+
 export const multiplayerSpaceQuery = defineQuery({
   hydrates: [
     'chess_multiplayer_games',
@@ -81,14 +97,16 @@ export const multiplayerSpaceQuery = defineQuery({
       deviceId: ctx.env.deviceId ?? ctx.env.actorId,
     };
     const nowMs = ctx.env.now().getTime();
-    const [membership, decide] = await Promise.all([
-      readSpaceMembership(db, params.spaceId, actor),
-      scopedDeciderForActor(db, {
-        identity: ctx.env,
-        nowMs,
-        clientAtMs: nowMs,
-      }),
-    ]);
+    const [membership, decide] = await withStatementTimeoutRetry(() =>
+      Promise.all([
+        readSpaceMembership(db, params.spaceId, actor),
+        scopedDeciderForActor(db, {
+          identity: ctx.env,
+          nowMs,
+          clientAtMs: nowMs,
+        }),
+      ])
+    );
     const spacePresence = membershipRole(membership, actor);
     if (!decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed)
       return false;
