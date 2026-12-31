@@ -1,6 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { trackBrowserConsole } from '../../storybook/browser-console-tracker';
 import { expect, test } from '../../storybook/browser-test';
+import { trackBrowserLayout } from '../../storybook/layout-stability-tracker';
 import { captureFontSchedule } from './font-capture';
 
 const cases = [
@@ -59,14 +61,54 @@ for (const [story, width] of cases) {
 
 // regression: storybook-word-tiles-font-focus-scroll-race
 test('storybook integration: font readiness failure stays a native loader failure', async ({
-  page,
+  playwright,
+  launchOptions,
+  baseURL,
 }) => {
-  await page.route(/\.woff2?(?:\?|$)/, (route) => route.abort('failed'));
-  await page.goto(
-    '/iframe.html?id=screens-games-word-tiles-puzzle--enlarged-blank&viewMode=story'
-  );
-  await expect(page.locator('.sb-errordisplay')).toBeVisible();
-  expect(
-    await page.locator('#storybook-root').getAttribute('data-story-ready')
-  ).not.toBe('true');
+  if (!baseURL) throw new Error('Missing Storybook base URL');
+  const browser = await playwright.chromium.launch(launchOptions);
+  try {
+    const consoleLog = trackBrowserConsole(browser).begin();
+    const layout = trackBrowserLayout(browser).begin();
+    const page = await browser.newPage({ baseURL });
+    const story = 'screens-games-word-tiles-puzzle--enlarged-blank';
+    const url = new URL(`/iframe.html?id=${story}&viewMode=story`, baseURL)
+      .href;
+    let blocked = 0;
+    await page.route(/\.woff2?(?:\?|$)/, (route) => {
+      blocked += 1;
+      return route.abort('failed');
+    });
+    await page.goto(url);
+    await expect(page.locator('.sb-errordisplay')).toBeVisible();
+    expect(
+      await page.locator('#storybook-root').getAttribute('data-story-ready')
+    ).not.toBe('true');
+    await layout.settle();
+    expect(layout.measured()).toBeGreaterThan(0);
+    expect(layout.problems()).toEqual([]);
+    expect(blocked).toBeGreaterThan(0);
+    const error = (message: string) => ({ kind: 'error', url, message });
+    expect(consoleLog.entries()).toEqual(
+      expect.arrayContaining([
+        error(`Error rendering story '${story}':`),
+        error('NetworkError: A network error occurred.'),
+      ])
+    );
+    expect(
+      consoleLog
+        .entries()
+        .filter(
+          (entry) =>
+            entry.message === 'Failed to load resource: net::ERR_FAILED'
+        )
+    ).toEqual(
+      Array.from({ length: blocked }, () =>
+        error('Failed to load resource: net::ERR_FAILED')
+      )
+    );
+    expect(consoleLog.entries()).toHaveLength(blocked + 2);
+  } finally {
+    await browser.close();
+  }
 });

@@ -16,6 +16,10 @@ import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
+  PUZZLE_POOL_PAGES,
+  puzzlePoolPageCount,
+} from '@product/game-puzzle-shared/pool-pages';
+import {
   PUZZLE_POOL_BAND_ROW_LIMIT,
   puzzleFeedNearestQuery,
   puzzleFeedPoolQuery,
@@ -236,6 +240,17 @@ async function refuses(
   return parsed?.issues !== undefined;
 }
 
+test('only the unprefixed pool accepts a rotating page', async () => {
+  const pages = puzzlePoolPageCount('');
+  expect(pages).toBeGreaterThan(1);
+  expect(await refuses(puzzleFeedPoolQuery, { page: pages - 1 })).toBe(false);
+  expect(await refuses(puzzleFeedPoolQuery, { page: pages })).toBe(true);
+  expect(puzzlePoolPageCount('pile/')).toBe(1);
+  expect(
+    await refuses(puzzleFeedPoolQuery, { namespace: 'pile/', page: 0 })
+  ).toBe(true);
+});
+
 const POOL_COLUMNS = [
   'deleted_at',
   'fen',
@@ -248,6 +263,46 @@ const POOL_COLUMNS = [
   'rating_deviation',
   'themes',
 ];
+
+describe.each([
+  ['SQLite', openSqlite],
+  ['Postgres', openPostgres],
+])('paging the catalogue (%s)', (dialect, open) => {
+  test(`${dialect} deals a large band across pages and keeps small pools intact`, async () => {
+    const db = await open();
+    try {
+      await writeCatalogue(db);
+      const band = { ratingMin: 1200, ratingMax: 1599 };
+      expect(await poolIds(db, { ...band, page: 1 })).toEqual([
+        'AbC12',
+        'ZzZ99',
+      ]);
+      expect(
+        await refuses(puzzleFeedPoolQuery, { ...band, page: PUZZLE_POOL_PAGES })
+      ).toBe(true);
+      expect(
+        await poolIds(db, { ratingMin: 0, ratingMax: 399, page: 1 })
+      ).toEqual([]);
+      await seedPoolCutoff(db);
+      expect(await poolIds(db, band)).toEqual(
+        await poolIds(db, { ...band, page: 0 })
+      );
+      const ids = new Set<string>();
+      for (let page = 0; page < PUZZLE_POOL_PAGES; page++) {
+        const dealt = await poolIds(db, { ...band, page });
+        expect(dealt.length).toBeLessThanOrEqual(320);
+        expect(dealt.length).toBeGreaterThan(0);
+        for (const id of dealt) {
+          expect(ids.has(id)).toBe(false);
+          ids.add(id);
+        }
+      }
+      expect(ids.size).toBe(PUZZLE_POOL_BAND_ROW_LIMIT + 4);
+    } finally {
+      await db.disconnect();
+    }
+  });
+});
 
 describe.each([
   ['SQLite', openSqlite],
@@ -296,16 +351,16 @@ describe.each([
   });
 });
 
-async function seedPoolCutoff(db: SqlClient): Promise<void> {
+async function seedPoolCutoff(db: SqlClient, prefix = ''): Promise<void> {
   const ranked = Array.from({ length: PUZZLE_POOL_BAND_ROW_LIMIT }, (_, i) => [
-    `ranked-${String(i).padStart(4, '0')}`,
+    `${prefix}ranked-${String(i).padStart(4, '0')}`,
     1500,
     90,
     10,
   ]);
   const unranked = [
-    ['missing-popularity', 1500, null, 10],
-    ['missing-plays', 1500, 90, null],
+    [`${prefix}missing-popularity`, 1500, null, 10],
+    [`${prefix}missing-plays`, 1500, 90, null],
   ];
   await db.run(sql`
     INSERT INTO chess_puzzles (id, rating, popularity, nb_plays)
@@ -319,10 +374,10 @@ test('the capped puzzle pool has the same hash on Postgres and SQLite with missi
   try {
     await sqlite.connect();
     await reconcileSqliteSchema(sqlite, TABLES);
-    await seedPoolCutoff(sqlite);
-    await seedPoolCutoff(postgres);
+    await seedPoolCutoff(sqlite, 'pile/');
+    await seedPoolCutoff(postgres, 'pile/');
 
-    const params = { ratingMin: 1200, ratingMax: 1599, namespace: '' };
+    const params = { ratingMin: 1200, ratingMax: 1599, namespace: 'pile/' };
     const localRows = await puzzleFeedPoolQuery.run(
       { db: { query: rowsOf(sqlite) }, env: env() },
       params

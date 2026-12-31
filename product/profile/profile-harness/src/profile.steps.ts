@@ -13,6 +13,7 @@ import {
   remember,
 } from '@product/test-world-harness/spec-world';
 import { ageUsername } from './age-username';
+import { standInNameOf, standInNoticeShown } from './identity-reads';
 import {
   cancelAvatarEdits,
   chooseDinosaur,
@@ -30,8 +31,6 @@ import {
   readSavedAvatar,
   readUsernameRules,
   readUsernameSaveFace,
-  standInNameOf,
-  standInNoticeShown,
   usernameWaitingToShareShown,
 } from './profile-ui-reads';
 import {

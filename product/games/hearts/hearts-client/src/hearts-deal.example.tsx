@@ -1,11 +1,10 @@
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { type Card, writeCards } from '@product/hearts-shared/hearts-cards';
 import { twoOfClubsSeat } from '@product/hearts-shared/hearts-hidden';
-import {
-  type HeartsPosition,
-  sideOfSeat,
-} from '@product/hearts-shared/hearts-position';
-import { legalCards, seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import type { HeartsPosition } from '@product/hearts-shared/hearts-position';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { legalCards } from '@product/hearts-shared/legal-play';
+import { sideOfSeat } from '@product/hearts-shared/seating';
 import { journeyDeal } from './hearts-pass-journey.example';
 
 export const DEAL = journeyDeal;

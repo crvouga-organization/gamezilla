@@ -14,17 +14,18 @@ import {
   gameSessionCommitting,
   gameSessionPersonSide,
   gameSessionPlayingSide,
-  gameSessionRemaining,
   gameSessionSharesBoard,
-  gameSessionTimeLeft,
   otherGameSessionSide,
 } from './game-session-state';
-
 import {
   isTakebackVote,
   takeBack,
   voteTakeback,
 } from './game-session-takeback';
+import {
+  gameSessionRemaining,
+  gameSessionTimeLeft,
+} from './game-session-times';
 
 export function finishGameSession(
   game: GameSession,

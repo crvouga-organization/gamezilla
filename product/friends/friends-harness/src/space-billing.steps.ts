@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
+import { openBilling } from '@product/billing-harness/billing-actions';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import {
   observeSubscription,
-  openBilling,
   providerEvent,
-} from '@product/billing-harness/billing-actions';
-import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
+} from '@product/billing-harness/provider-scenarios';
 import { letTimePass } from '@product/test-world-harness/actions';
 import { Given } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';

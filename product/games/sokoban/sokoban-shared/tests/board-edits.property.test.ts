@@ -17,10 +17,10 @@ import {
   sokobanBoardRows,
   sokobanCorrections,
 } from '@product/sokoban-shared/sokoban-definition';
+import { parseSquareName } from '@product/sokoban-shared/sokoban-notation';
 import { solveSokoban } from '@product/sokoban-shared/sokoban-solver';
 import {
   type Cell,
-  parseSquareName,
   SOKOBAN_SQUARES,
   type SokobanBoard,
   type SokobanSquare,

@@ -17,21 +17,23 @@ import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
   encodeQuoridor,
-  pawnMoves,
-  type Quoridor,
-  quoridorCell,
-  quoridorCellName,
-  quoridorCenter,
-  quoridorDistance,
-  quoridorGoal,
-  quoridorWall,
 } from '@product/quoridor-shared/quoridor';
 import { quoridorSearch } from '@product/quoridor-shared/quoridor-analysis';
 import {
   evaluateQuoridor,
   type QuoridorEvaluation,
 } from '@product/quoridor-shared/quoridor-bot';
-import { quoridorConnected } from '@product/quoridor-shared/quoridor-geometry';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
+import {
+  type Quoridor,
+  quoridorCell,
+  quoridorCellName,
+  quoridorConnected,
+  quoridorDistance,
+  quoridorGoal,
+  quoridorWall,
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   type QuoridorTactic,

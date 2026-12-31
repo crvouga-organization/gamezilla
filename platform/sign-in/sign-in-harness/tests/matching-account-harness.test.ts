@@ -3,8 +3,8 @@ import {
   confirmPendingLink,
   declinePendingLink,
   signIn,
-} from '@platform/sign-in-harness/sign-in-actions';
-import { appleConsentRevoked } from '@platform/sign-in-harness/sign-in-events';
+} from '@platform/sign-in-harness/authentication-attempts';
+import { appleConsentRevoked } from '@platform/sign-in-harness/provider-events';
 import { SIGN_IN_TARGET, signInSetup } from '@platform/sign-in-harness/system';
 import {
   accountsOnRecord,

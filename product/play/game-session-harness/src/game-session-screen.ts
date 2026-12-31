@@ -1,9 +1,7 @@
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import {
-  gameSessionActiveParticipant,
-  gameSessionTimeLeft,
-} from '@product/game-session-shared/game-session-state';
+import { gameSessionActiveParticipant } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { readGameSessionBoundary } from './game-session-boundary';
 import type { GameSessionProbe } from './game-session-probe';

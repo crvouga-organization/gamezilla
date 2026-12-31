@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const clock = {
@@ -187,7 +188,9 @@ const mutants: readonly Mutant[] = [
     replace: '',
   },
 ];
-export const matchmakingCampaign = { entry: import.meta, mutants };
-runMutations(matchmakingCampaign);
-
-export const poolId = 'game-matchmaking-shared-ts';
+export const campaign = {
+  poolId: 'game-matchmaking-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
+runMutations(campaign);

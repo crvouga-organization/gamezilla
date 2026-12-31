@@ -1,0 +1,4 @@
+{
+  "summary": "On phones and tablets a replayed game never showed which move the board stands at or how the game ended, because the strip under the players was only as high as the list of moves.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/replay-phones/integration.checks.ts"
+}

@@ -13,12 +13,12 @@ import {
   legalQuoridorActions,
   newQuoridor,
   playQuoridor,
-  type Quoridor,
-  type QuoridorMode,
   quoridorSetup,
   replayQuoridor,
 } from './quoridor';
 import { chooseQuoridorAction } from './quoridor-bot';
+import type { QuoridorMode } from './quoridor-config';
+import type { Quoridor } from './quoridor-geometry';
 
 export const QUORIDOR_SIDES = ['white', 'black', 'red', 'blue'] as const;
 export const QUORIDOR_IDS = {

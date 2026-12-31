@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack, useContext } from 'solid-js';
+import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -33,12 +33,9 @@ const chapters = {
 };
 function chapterName(request: Topic): JSX.Element {
   if (request.topic === 'progress') return request.subject;
-  return {
-    standings: <Trans>Match leaderboard</Trans>,
-    'match-moves': <Trans>Moves</Trans>,
-    'session-moves': <Trans>Moves</Trans>,
-    'private-setup': <Trans>Private setups</Trans>,
-  }[request.topic];
+  if (request.topic === 'standings') return <Trans>Match leaderboard</Trans>;
+  if (request.topic === 'private-setup') return <Trans>Private setups</Trans>;
+  return <Trans>Moves</Trans>;
 }
 /** Associate supplemental information with its topic in the current game. */
 export function GameInformation(
@@ -130,6 +127,7 @@ function playTitle(req: Play): JSX.Element {
   return req.name;
 }
 function playSource(req: Play) {
+  if (req.activity === 'result') return { activity: 'result' };
   if (req.activity === 'match')
     return { testid: 'multiplayer-screen', stage: req.stage };
   if (req.activity === 'puzzle')
@@ -196,6 +194,7 @@ export function GameActivity(
             when={
               props.activity === 'puzzle' ||
               props.activity === 'practice' ||
+              props.activity === 'result' ||
               (props.activity === 'play' && !props.preparing) ||
               (props.activity === 'match' && MATCH_HELP_STAGES.has(props.stage))
             }
@@ -264,10 +263,7 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   );
 }
 
-import {
-  createScreenSlot,
-  useStageReady,
-} from '@platform/ui-client/screen-slot';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import {
   type MatchPosition,
   matchData,
@@ -280,7 +276,7 @@ import {
   GameBoardSurface,
   GameBoardTemplate,
   StageDetails,
-  useDeferredBoard,
+  useBoardReady,
 } from './game-session-layout/fixed-game-session';
 
 type PlayfieldKind =
@@ -338,15 +334,10 @@ function participants(arena: Arena): JSX.Element {
 export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
-  const deferBoard = useDeferredBoard();
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
-  const ready = useStageReady(
-    untrack(() =>
-      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
-    )
-  );
+  const ready = useBoardReady(() => props.source === 'match');
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardSurface

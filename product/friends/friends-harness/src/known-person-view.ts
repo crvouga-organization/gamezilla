@@ -1,4 +1,5 @@
 import sql from '@platform/sql-shared/sql';
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { actorLocalSql } from '@product/test-world-harness/identity';
@@ -24,4 +25,15 @@ export async function showKnownPerson(
   if ((await actor.currentPath()) !== path) await actor.openLink(path);
   await bringToFront(s, actorId);
   return true;
+}
+
+export async function expectPersonScreen(
+  s: ProductHarness,
+  actorId: string,
+  username: string
+): Promise<void> {
+  const ui = await actorUi(s, actorId);
+  await ui
+    .get(Handles.friendUserUsername)
+    .expect.text(`@${actorUsername(s, username)}`, { timeoutMs: 10_000 });
 }

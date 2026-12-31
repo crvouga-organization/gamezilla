@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   capabilitiesOf,
   sharedSpecificationNeeds,
-} from '@product/game-plugins-harness/game-conformance';
+} from '@product/game-plugins-harness/shared-specifications';
 import {
   goBackInGame,
   offeredGameChoices,

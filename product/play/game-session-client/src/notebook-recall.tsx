@@ -1,5 +1,5 @@
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
-import { useClock } from '@platform/clock-client/solid';
+import { useClockContext } from '@platform/clock-client/solid';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   GAME_SIDES,
@@ -70,7 +70,7 @@ export function DuePractice(props: {
   start: (round: Rehearsal) => void;
   continuing?: boolean;
 }) {
-  const clock = useClock();
+  const time = useClockContext();
   const [invalid, flag] = createSignal(false);
   const due = createDisplayTimedValue(
     (now) => pendingReviews(props.book.entries(), now),
@@ -78,7 +78,9 @@ export function DuePractice(props: {
       Number.isFinite(next) ? Math.min(now + 86_400_000, next) : null
   );
   function start() {
-    const round = nextRehearsal(props.source, props.book, () => clock.now());
+    const round = nextRehearsal(props.source, props.book, () =>
+      time.clock.now()
+    );
     if (round) props.start(round);
     else flag(true);
   }

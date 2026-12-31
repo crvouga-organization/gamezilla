@@ -392,6 +392,19 @@ export function lightCyclesFrame(
   return {
     drawOffers: false,
     players: lightCyclesPlayers(count),
+    presets: [
+      { id: 'open', label: () => t`Open` },
+      {
+        id: 'labyrinth',
+        label: () => t`Labyrinth`,
+        option: { group: 'arena', value: 'labyrinth' },
+      },
+      {
+        id: 'portals',
+        label: () => t`Portals`,
+        option: { group: 'arena', value: 'portals' },
+      },
+    ],
     options: lightCyclesOptions(readPosition),
     seats: lightCyclesSeats(readPosition),
     target: (position) => {

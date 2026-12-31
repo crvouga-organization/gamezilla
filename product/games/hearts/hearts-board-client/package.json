@@ -6,7 +6,8 @@
     "**/*.css"
   ],
   "exports": {
-    "./deal": "./src/deal.tsx"
+    "./deal": "./src/deal.tsx",
+    "./playfield": "./src/playfield.ts"
   },
   "scripts": {
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",

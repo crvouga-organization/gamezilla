@@ -1,10 +1,7 @@
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import type { Timers } from '@platform/clock-shared/types';
-import {
-  monotonicClock,
-  wallClock,
-  wallTimers,
-} from '@platform/clock-shared/wall';
+import { monotonicClock, wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
 import { createBatchedArchiveHttp } from '@platform/observability-archive-shared/batched-archive-http';

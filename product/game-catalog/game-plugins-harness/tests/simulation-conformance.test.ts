@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { conformanceMatrix } from '@product/game-plugins-harness/game-conformance';
 import {
-  conformanceMatrix,
   offersAll,
   specificationGames,
-} from '@product/game-plugins-harness/game-conformance';
+} from '@product/game-plugins-harness/shared-specifications';
 import { PONG_HARNESS_GAME } from '@product/pong-harness/pong-harness-game';
 
 test('a simulation-only game owes its actual shared capabilities without fabricated turns', () => {

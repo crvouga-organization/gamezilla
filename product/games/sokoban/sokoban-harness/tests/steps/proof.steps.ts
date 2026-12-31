@@ -4,20 +4,22 @@ import {
   contentDeviceOffline,
   contentDeviceOnline,
 } from '@product/game-puzzle-harness/offline-actions';
+import {
+  ordinaryCompletions,
+  playableBy,
+  proofShown,
+  publicationWaiting,
+  toldToPlaytest,
+} from '@product/sokoban-harness/proof-reads';
 import { editSokobanSquare } from '@product/sokoban-harness/sokoban-building';
 import {
   changeSokobanRules,
   completeSokobanPlaytest,
-  ordinaryCompletions,
-  playableBy,
   playtestSokobanDraft,
   privatePlaytestOpens,
-  proofShown,
-  publicationWaiting,
   publishedBoard,
   publishSokobanDraft,
   stopSokobanPlaytest,
-  toldToPlaytest,
 } from '@product/sokoban-harness/sokoban-proof';
 import { Given, Then, When } from './world';
 

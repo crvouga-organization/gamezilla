@@ -8,6 +8,7 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -20,6 +21,10 @@ import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  DecideMultiplayerGame,
+  MATCH_NOT_IN_ROOM,
+} from '@product/game-matchmaking-shared/match-intent';
 import {
   EVERYONE_LEFT,
   MATCH_AWAY_CLAIM_MS,
@@ -47,6 +52,7 @@ import {
   openConformanceDb,
 } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import * as z from 'zod';
 import { countingRules } from './counting-rules';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
@@ -130,6 +136,7 @@ async function startGame(
       id,
       ...people,
       timeControl,
+      stakes: 'rated',
       rematchOf: null,
       nowMs: START_MS,
       createId: () => `${id}-${String((ids += 1))}`,
@@ -363,7 +370,17 @@ function roomsWith(presence: MatchPresence): RoomServicePort {
         ? { [MATCH_PRESENCE_KEY]: presence }
         : {},
     hasAuthority: async () => false,
-    send: async () => ({ ok: true, state: {} }),
+    send: async (_topic, _id, payload) =>
+      DecideMultiplayerGame.is(payload)
+        ? {
+            ok: false,
+            error: {
+              type: ROOM_ERROR_TYPE.conflict,
+              code: MATCH_NOT_IN_ROOM,
+              reason: 'this game is unavailable',
+            },
+          }
+        : { ok: true, state: {} },
     setAvailability: async () => undefined,
     disconnect: async () => undefined,
     sendAndDisconnect: async () => ({ ok: true, state: {} }),
@@ -468,9 +485,11 @@ test('finishing a rated game updates an active waiting search of a prior stand-i
   expect(waitingRow?.primary_bucket).toBe(
     Math.floor((ratingRow?.rating ?? 0) / 50)
   );
-  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(
-    ratingRow?.rating
-  );
+  expect(
+    z
+      .record(z.string(), z.unknown())
+      .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
+  ).toBe(ratingRow?.rating);
 });
 
 test('finishing a rated game leaves a prior stand-in waiting search in another rating pool unchanged', async () => {
@@ -487,5 +506,9 @@ test('finishing a rated game leaves a prior stand-in waiting search in another r
     }>`SELECT data, primary_rating FROM matchmaking_waiting WHERE id = ${'search-1'}`
   );
   expect(waitingRow?.primary_rating).toBe(1500);
-  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(1500);
+  expect(
+    z
+      .record(z.string(), z.unknown())
+      .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
+  ).toBe(1500);
 });

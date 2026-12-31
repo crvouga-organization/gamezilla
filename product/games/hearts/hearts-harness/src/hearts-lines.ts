@@ -3,12 +3,11 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { parseCards } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
-  HEARTS_SIDES,
   type HeartsPosition,
-  sideOfSeat,
 } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
 import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { HEARTS_SIDES, sideOfSeat } from '@product/hearts-shared/seating';
 import { heartsDealDraws } from './hearts-deal-draws';
 
 const COMMITMENTS = 'commit:';

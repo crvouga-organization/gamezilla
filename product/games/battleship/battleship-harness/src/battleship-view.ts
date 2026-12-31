@@ -1,5 +1,5 @@
 import {
-  CELLS,
+  CLASSIC,
   type ShipId,
 } from '@product/battleship-shared/battleship-board';
 import { GAME_SESSION_BOARD } from '@product/game-session-harness/game-session-moves';
@@ -52,13 +52,13 @@ export function shipCells(
   board: BattleshipBoardShown,
   ship: ShipId
 ): readonly string[] {
-  return CELLS.filter(
+  return CLASSIC.cells.filter(
     (cell) => board[cell]?.ship === ship && board[cell]?.mark !== 'open'
   );
 }
 
 export function shotCells(board: BattleshipBoardShown): readonly string[] {
-  return CELLS.filter((cell) => {
+  return CLASSIC.cells.filter((cell) => {
     const mark = board[cell]?.mark;
     return mark === 'miss' || mark === 'hit' || mark === 'sunk';
   });

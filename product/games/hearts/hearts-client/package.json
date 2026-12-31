@@ -41,7 +41,6 @@
     "@platform/ui-testing-solid-dom-client": "workspace:*",
     "@product/game-session-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",
-    "@testing-library/user-event": "catalog:",
     "@types/bun": "catalog:",
     "@types/pg": "catalog:",
     "@typescript/native": "catalog:",

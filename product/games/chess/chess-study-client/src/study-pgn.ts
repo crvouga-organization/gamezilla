@@ -1,4 +1,4 @@
-import { applySan } from '@product/chess-rules-shared/moves';
+import { applySan } from '@product/chess-rules-shared/move-notation';
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { type Entry, LIMIT, validLineName } from './study-entries';
 import {

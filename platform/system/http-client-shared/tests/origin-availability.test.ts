@@ -3,6 +3,7 @@ import type { Clock, Timers } from '@platform/clock-shared/types';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { createHealthOriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { createOriginAwareFetch } from '@platform/http-client-shared/origin-aware-fetch';
+import { jitteredBackoffMs } from '@platform/http-client-shared/origin-health-probe';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 
 const HEALTH = 'http://localhost:8788/api/health';
@@ -361,4 +362,10 @@ test('the first health check waits until server contact is allowed', async () =>
   expect(probes).toBe(1);
   expect(availability.getSnapshot().notAskedYet).toBe(false);
   availability.stop();
+});
+
+test('origin probe backoff applies equal jitter when random is provided', () => {
+  expect(jitteredBackoffMs(60_000, undefined)).toBe(60_000);
+  expect(jitteredBackoffMs(60_000, () => 0)).toBe(30_000);
+  expect(jitteredBackoffMs(60_000, () => 1)).toBe(60_000);
 });

@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways the buttons Flip board and Focus board covered the last row of a board that another person or device was playing on. On very small screens the board itself shrank to a stamp. The buttons now have a row of their own.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/space-session-notice/integration.checks.ts"
+}

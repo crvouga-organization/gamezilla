@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
 import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
-import { CELLS, cellLabel } from '@product/battleship-shared/battleship-board';
+import { CLASSIC } from '@product/battleship-shared/battleship-board';
 import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
 import {
   battleshipGameShared,
   battleshipNoticeText,
+  battleshipRecord,
 } from '@product/battleship-shared/battleship-game';
-import { battleshipRecord } from '@product/battleship-shared/battleship-record';
+import { cellLabel } from '@product/battleship-shared/battleship-grid';
 import { rules } from './battleship-oracle';
 
 type Ui = Parameters<typeof battleshipAutomation.perform>[0];
@@ -103,7 +104,7 @@ describe('the Battleship registration', () => {
     });
     expect(JSON.stringify(record)).not.toContain('fleet:');
     expect(cellLabel('j10')).toBe('J10');
-    expect(CELLS).toHaveLength(100);
+    expect(CLASSIC.cells).toHaveLength(100);
   });
 });
 

@@ -24,12 +24,9 @@ test('the first left move on the solved maximum board does not parse its terrain
   const [definition, setDefinition] = createSignal(MAXIMUM_BOARD);
   const [state, setState] = createSignal(present(states[1], 'states[1]'));
   const time = createHarnessClock();
-  const parse = JSON.parse;
-  let boardReads = 0;
-  const observed = spyOn(JSON, 'parse').mockImplementation((text, reviver) => {
-    if (text === MAXIMUM_BOARD) boardReads += 1;
-    return parse(text, reviver);
-  });
+  const observed = spyOn(JSON, 'parse');
+  const boardReads = () =>
+    observed.mock.calls.filter(([text]) => text === MAXIMUM_BOARD).length;
   try {
     const view = renderWithI18n(() => (
       <ClockProvider clock={time.clock} timers={time.timers}>
@@ -44,21 +41,21 @@ test('the first left move on the solved maximum board does not parse its terrain
         </ThemeProvider>
       </ClockProvider>
     ));
-    expect(boardReads).toBe(1);
-    boardReads = 0;
+    expect(boardReads()).toBe(1);
+    observed.mockClear();
     setState(present(states[2], 'states[2]'));
     flush();
     expect(view.getByTestId('sokoban-counts').getAttribute('data-moves')).toBe(
       '3'
     );
-    expect(boardReads).toBe(0);
+    expect(boardReads()).toBe(0);
     setDefinition('{}');
     flush();
     expect(view.queryByTestId('sokoban-unreadable')).not.toBeNull();
     setDefinition(MAXIMUM_BOARD);
     flush();
     expect(view.queryByTestId('sokoban-unreadable')).toBeNull();
-    expect(boardReads).toBe(1);
+    expect(boardReads()).toBe(1);
   } finally {
     observed.mockRestore();
   }

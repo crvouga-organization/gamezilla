@@ -6,7 +6,8 @@
     "./grants-header": "./src/grants-header.ts",
     "./handle-room-service": "./src/handle-room-service.ts",
     "./kept-rooms": "./src/kept-rooms.ts",
-    "./room-server": "./src/room-server.ts"
+    "./room-server": "./src/room-server.ts",
+    "./session-grant": "./src/session-grant.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",

@@ -1,15 +1,10 @@
-// @io-wall-ok timers filesystem process
+// @io-wall-ok filesystem
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { replacePrivateTextFile } from '@platform/fs-server/rename-replacing';
 import { requireArray, requireRecord, requireString } from './json-shape';
 import type { LocalAdminIdentity } from './local-admin-accounts';
 import type { StackPlan } from './stack-plan';
@@ -76,9 +71,7 @@ function publish<K extends ServiceName>(
 ): void {
   const path = servicePath(plan, name);
   mkdirSync(join(plan.dataDir, 'services'), { recursive: true });
-  const temp = `${path}.${String(process.pid)}.tmp`;
-  writeFileSync(temp, JSON.stringify(published), 'utf8');
-  renameReplacing(temp, path);
+  replacePrivateTextFile(path, JSON.stringify(published));
 }
 
 export function publishReady<K extends ServiceName>(
@@ -142,7 +135,7 @@ export async function awaitService<K extends ServiceName>(
   const path = servicePath(plan, name);
   const maxPolls = Math.ceil(timeoutMs / POLL_MS);
   for (let poll = 0; poll < maxPolls && !existsSync(path); poll++) {
-    await Bun.sleep(POLL_MS);
+    await wallSleep(POLL_MS);
   }
   if (!existsSync(path)) {
     throw new Error(`timed out waiting for ${name} to start`);

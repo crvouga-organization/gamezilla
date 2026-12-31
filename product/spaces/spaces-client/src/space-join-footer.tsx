@@ -18,7 +18,10 @@ function SpaceJoinButton(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const join = useOperation({
-    operation: () => props.space.onJoin(),
+    operation: (allowDeparture) => {
+      allowDeparture();
+      return props.space.onJoin();
+    },
     labels: {
       get idle() {
         if (props.space.joinPending) return t`Check if I'm in`;

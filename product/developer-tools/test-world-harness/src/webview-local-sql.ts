@@ -1,4 +1,5 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { RunResult, SqlTx } from '@platform/sql-client-shared/interface';
 import type {
   ExecuteSqlStatements,

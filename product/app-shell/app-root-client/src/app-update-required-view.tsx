@@ -1,39 +1,61 @@
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Interruption } from '@platform/ui-semantic-client/semantic-session';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
+import type { UpdateState } from './use-game-update';
 
 export type AppUpdateRequiredBannerViewProps = {
-  /** Shown while the product refuses this version and it is not dismissed. */
   readonly visible: boolean;
+  readonly state?: UpdateState | 'temporary';
+  readonly temporaryStorage?: boolean;
   readonly onDismiss: () => void;
   readonly onUpdate: () => void;
 };
 
-/**
- * Top banner asking the person to update when the product no longer accepts
- * this version, presentational. Nothing local is lost. `AppUpdateRequiredBanner`
- * follows the sync status and reloads.
- */
 export function AppUpdateRequiredBannerView(
   props: AppUpdateRequiredBannerViewProps
 ): JSX.Element {
   const { t } = useLingui();
+  const title = () => {
+    if (props.state === 'temporary')
+      return t`This device can’t save your progress`;
+    if (props.state === 'failed') return t`Couldn’t update the app`;
+    if (props.state === 'updating') return t`Getting the update`;
+    return t`Update the app`;
+  };
+  const message = () => {
+    if (props.state === 'temporary')
+      return t`Keep this tab open. Closing or reloading it loses changes that haven’t synced.`;
+    if (props.state === 'updating')
+      return t`Keep this tab open. The app will reload when the update is ready.`;
+    if (props.temporaryStorage)
+      return props.state === 'failed'
+        ? t`Check your connection before trying again. Updating loses changes that haven’t synced.`
+        : t`Update to play with others. This device can’t save your progress. Updating loses changes that haven’t synced.`;
+    if (props.state === 'failed')
+      return t`Check your connection or try again in a moment. Your saved games are still here.`;
+    return t`Update to keep playing with others. Your saved games will be here when the app reopens.`;
+  };
+  const action = () => {
+    if (props.state === 'temporary') return t`Keep playing`;
+    if (props.state === 'failed') return t`Try again`;
+    return t`Update`;
+  };
   return (
     <Interruption
-      cause="update-required"
+      cause={
+        props.state === 'temporary' ? 'temporary-storage' : 'update-required'
+      }
       visible={props.visible}
       onDismiss={() => props.onDismiss()}
-      title={t`Update the app`}
-      message={
-        <Trans>
-          This version of the app is out of date. Update it to keep playing with
-          others — everything you did is kept.
-        </Trans>
-      }
-      recovery={t`Update`}
+      title={title()}
+      message={message()}
+      recovery={action()}
+      recovering={props.state === 'updating'}
       onRecover={() => props.onUpdate()}
-      dataSet={{ testid: Handles.appUpdateRequired }}
+      dataSet={
+        props.state === 'temporary' ? {} : { testid: Handles.appUpdateRequired }
+      }
     />
   );
 }

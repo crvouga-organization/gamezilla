@@ -87,7 +87,7 @@ test('outside wall anchors never paint a partial wall preview', () => {
     const cells = withWallPreview(
       quoridorBoardCells(newQuoridor('hill'), 'h', true),
       preview,
-      true
+      'refused'
     );
     expect(cells.every((cell) => cell.previewEdges?.length === 0)).toBe(true);
   }

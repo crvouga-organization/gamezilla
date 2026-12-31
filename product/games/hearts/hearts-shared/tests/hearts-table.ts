@@ -5,8 +5,8 @@ import type {
   PlayedPosition,
 } from '@platform/turn-game-shared/game-rules';
 import { heartsBots } from '@product/hearts-shared/hearts-bot';
-import { HEARTS_SIDES } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import { HEARTS_SIDES } from '@product/hearts-shared/seating';
 
 export type Table = {
   position: string;

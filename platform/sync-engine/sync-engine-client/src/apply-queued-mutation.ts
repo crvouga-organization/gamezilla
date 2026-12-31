@@ -232,11 +232,11 @@ function choiceSql<A>(
   const value = joined?.args ?? args.value;
   const timing = {
     waitsUntil: isUrgent ? null : waitsUntil(args.mutation, value, nowMs),
-    writes: capture.tables.length > 0,
+    writes: capture.tables.length > 0 || joined?.optimisticWrites === true,
   };
   return [
-    joined === null
-      ? ownChangeSql(attempt, timing)
+    joined === null || joined.replacedId !== undefined
+      ? ownChangeSql({ ...attempt, args: { ...args, value } }, timing)
       : joinedChangeSql(joined, createdAt, timing),
     ...buildOptimisticOwnRowStatements(
       attempt.tx,
@@ -272,12 +272,10 @@ async function runOnto<A>(
   const wrapped = wrapMutationDbWithFallback(db, env, attempt.loadAst);
   if (mutation.execution !== 'server')
     await mutation.run({ tx: wrapped.tx, env }, value);
-  const joined = await takeIn(
-    { tx: db, env },
-    mutation,
-    await attempt.open,
-    value
-  );
+  const joined = await takeIn({ tx: db, env }, mutation, await attempt.open, {
+    args: value,
+    mutationId: attempt.mutationId,
+  });
   if (joined === null) await linkMutationBlobs(db, blobLink(attempt));
   return { wrapped, joined, isUrgent };
 }

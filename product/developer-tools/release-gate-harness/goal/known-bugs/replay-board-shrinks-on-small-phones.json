@@ -1,0 +1,4 @@
+{
+  "summary": "On phones with less than 570 pixels of height the board of a replayed game took only 60 percent of the width while half of the screen stayed empty, because the layout for very short windows also applied to them.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/replay-phones/integration.checks.ts"
+}

@@ -11,24 +11,13 @@ import { accountIdOf } from '@product/test-world-harness/identity';
 import { actorUsername } from '@product/test-world-harness/run-scope';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { USER_SEARCH_DEBOUNCE_MS } from '@product/user-search-shared/user-search-types';
-import { showKnownPerson } from './known-person-view';
+import { expectPersonScreen, showKnownPerson } from './known-person-view';
 
 const WAIT_MS = 10_000;
 const HIDDEN_MS = 5_000;
 const OVERFLOW_MENU = 'header-overflow-menu';
 
 type Surface = ProductHarness;
-
-export async function expectPersonScreen(
-  s: Surface,
-  actorId: string,
-  username: string
-): Promise<void> {
-  const ui = await actorUi(s, actorId);
-  await ui
-    .get(Handles.friendUserUsername)
-    .expect.text(`@${actorUsername(s, username)}`, { timeoutMs: WAIT_MS });
-}
 
 export const openPersonFromSearch = scenarioAction({
   name: 'openPersonFromSearch',

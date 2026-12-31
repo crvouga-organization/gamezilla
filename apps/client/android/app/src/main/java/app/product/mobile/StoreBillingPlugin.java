@@ -22,6 +22,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import org.json.JSONException;
 
 @CapacitorPlugin(name = "StoreBilling")
@@ -29,8 +30,9 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
     private BillingClient billingClient;
     private PluginCall pendingPurchaseCall;
     private String pendingProductId;
+    private boolean purchaseLaunched;
 
-    private synchronized void withReadyClient(Runnable onReady, PluginCall errorCall) {
+    private synchronized void withReadyClient(Runnable onReady, Consumer<String> onError) {
         if (billingClient == null) {
             billingClient = BillingClient.newBuilder(getContext())
                 .setListener(this)
@@ -52,24 +54,45 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
                     onReady.run();
                 } else {
-                    clearPendingPurchaseCallWithError("Google Play Billing unavailable: " + result.getDebugMessage());
-                    errorCall.reject("Google Play Billing unavailable: " + result.getDebugMessage());
+                    onError.accept("Google Play Billing unavailable: " + result.getDebugMessage());
                 }
             }
 
             @Override
             public void onBillingServiceDisconnected() {
-                clearPendingPurchaseCallWithError("Google Play Billing service disconnected");
+                rejectDisconnectedPurchase();
             }
         });
     }
 
-    private synchronized void clearPendingPurchaseCallWithError(String reason) {
+    private synchronized void rejectDisconnectedPurchase() {
         if (pendingPurchaseCall != null) {
-            PluginCall active = pendingPurchaseCall;
-            pendingPurchaseCall = null;
-            pendingProductId = null;
-            active.reject(reason);
+            rejectPurchase(pendingPurchaseCall, "Google Play Billing service disconnected");
+        }
+    }
+
+    private synchronized void rejectPurchase(PluginCall call, String reason) {
+        if (pendingPurchaseCall != call) return;
+        clearPurchase();
+        call.reject(reason);
+    }
+
+    private void clearPurchase() {
+        pendingPurchaseCall = null;
+        pendingProductId = null;
+        purchaseLaunched = false;
+    }
+
+    private synchronized void launchPurchase(PluginCall call, Activity activity, BillingFlowParams params) {
+        if (pendingPurchaseCall != call || purchaseLaunched) return;
+        purchaseLaunched = true;
+        try {
+            BillingResult launch = billingClient.launchBillingFlow(activity, params);
+            if (launch.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                rejectPurchase(call, "Unable to launch Play Billing flow: " + launch.getDebugMessage());
+            }
+        } catch (RuntimeException error) {
+            rejectPurchase(call, "Unable to launch Play Billing flow");
         }
     }
 
@@ -117,11 +140,11 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
             JSObject payload = new JSObject();
             payload.put("products", out);
             call.resolve(payload);
-        }), call);
+        }), call::reject);
     }
 
     @PluginMethod
-    public void purchase(PluginCall call) {
+    public synchronized void purchase(PluginCall call) {
         String productId = call.getString("productId");
         String accountId = call.getString("accountId");
         if (productId == null || accountId == null) {
@@ -132,6 +155,16 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
             call.reject("A Play Billing purchase is already in progress");
             return;
         }
+        pendingPurchaseCall = call;
+        pendingProductId = productId;
+        try {
+            startPurchase(call, productId, accountId, reason -> rejectPurchase(call, reason));
+        } catch (RuntimeException error) {
+            rejectPurchase(call, "Unable to connect to Play Billing");
+        }
+    }
+
+    void startPurchase(PluginCall call, String productId, String accountId, Consumer<String> onError) {
         List<QueryProductDetailsParams.Product> list = new ArrayList<>();
         list.add(
             QueryProductDetailsParams.Product.newBuilder()
@@ -142,55 +175,61 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
         QueryProductDetailsParams query = QueryProductDetailsParams.newBuilder()
             .setProductList(list)
             .build();
-        withReadyClient(() -> billingClient.queryProductDetailsAsync(query, (result, detailsList) -> {
-            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || detailsList.isEmpty()) {
-                call.reject("Play subscription product not found: " + productId);
-                return;
-            }
-            ProductDetails details = detailsList.get(0);
-            List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
-            if (offers == null || offers.isEmpty()) {
-                call.reject("Play subscription offer unavailable: " + productId);
-                return;
-            }
-            BillingFlowParams.ProductDetailsParams productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
-                .setProductDetails(details)
-                .setOfferToken(offers.get(0).getOfferToken())
-                .build();
-            List<BillingFlowParams.ProductDetailsParams> paramsList = new ArrayList<>();
-            paramsList.add(productParams);
-            BillingFlowParams flowParams = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(paramsList)
-                .setObfuscatedAccountId(accountId)
-                .build();
-            Activity activity = getActivity();
-            if (activity == null) {
-                call.reject("Activity unavailable for Play Billing flow");
-                return;
-            }
-            pendingPurchaseCall = call;
-            pendingProductId = productId;
-            activity.runOnUiThread(() -> {
-                BillingResult launch = billingClient.launchBillingFlow(activity, flowParams);
-                if (launch.getResponseCode() != BillingClient.BillingResponseCode.OK) {
-                    PluginCall active = pendingPurchaseCall;
-                    pendingPurchaseCall = null;
-                    pendingProductId = null;
-                    if (active != null) {
-                        active.reject("Unable to launch Play Billing flow: " + launch.getDebugMessage());
-                    }
+        withReadyClient(() -> queryPurchase(call, query, productId, accountId), onError);
+    }
+
+    private synchronized void queryPurchase(PluginCall call, QueryProductDetailsParams query,
+                                             String productId, String accountId) {
+        if (pendingPurchaseCall != call) return;
+        try {
+            billingClient.queryProductDetailsAsync(query, (result, details) -> {
+                try {
+                    preparePurchase(call, productId, accountId, result, details);
+                } catch (RuntimeException error) {
+                    rejectPurchase(call, "Unable to prepare Play Billing flow");
                 }
             });
-        }), call);
+        } catch (RuntimeException error) {
+            rejectPurchase(call, "Unable to query Play products");
+        }
+    }
+
+    private void preparePurchase(PluginCall call, String productId, String accountId,
+                                 BillingResult result, List<ProductDetails> detailsList) {
+        if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || detailsList.isEmpty()) {
+            rejectPurchase(call, "Play subscription product not found: " + productId);
+            return;
+        }
+        ProductDetails details = detailsList.get(0);
+        List<ProductDetails.SubscriptionOfferDetails> offers = details.getSubscriptionOfferDetails();
+        if (offers == null || offers.isEmpty()) {
+            rejectPurchase(call, "Play subscription offer unavailable: " + productId);
+            return;
+        }
+        BillingFlowParams.ProductDetailsParams productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(details)
+            .setOfferToken(offers.get(0).getOfferToken())
+            .build();
+        List<BillingFlowParams.ProductDetailsParams> paramsList = new ArrayList<>();
+        paramsList.add(productParams);
+        BillingFlowParams flowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(paramsList)
+            .setObfuscatedAccountId(accountId)
+            .build();
+        Activity activity = getActivity();
+        if (activity == null) {
+            rejectPurchase(call, "Activity unavailable for Play Billing flow");
+            return;
+        }
+        activity.runOnUiThread(() -> launchPurchase(call, activity, flowParams));
     }
 
     @Override
-    public void onPurchasesUpdated(@NonNull BillingResult result, List<Purchase> purchases) {
+    public synchronized void onPurchasesUpdated(@NonNull BillingResult result, List<Purchase> purchases) {
+        if (!purchaseLaunched || pendingPurchaseCall == null) return;
         PluginCall call = pendingPurchaseCall;
         String fallbackProduct = pendingProductId;
-        pendingPurchaseCall = null;
-        pendingProductId = null;
-        if (call == null) return;
+        clearPurchase();
         int code = result.getResponseCode();
         if (code == BillingClient.BillingResponseCode.USER_CANCELED) {
             JSObject canceled = new JSObject();
@@ -254,7 +293,7 @@ public class StoreBillingPlugin extends Plugin implements PurchasesUpdatedListen
             JSObject payload = new JSObject();
             payload.put("purchases", out);
             call.resolve(payload);
-        }), call);
+        }), call::reject);
     }
 
     @PluginMethod

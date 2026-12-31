@@ -1,1 +1,0 @@
-export const INFRA_CLI_USER_AGENT = 'infra-cli';

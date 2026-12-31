@@ -13,7 +13,8 @@
     "apps/client/android/app/src/androidTest/java/app/product/mobile/NumberlinkDragTest.java": "Android instrumentation must inject native MotionEvents into the Capacitor Activity. TypeScript in the WebView cannot exercise Android touch dispatch.",
     "apps/client/android/app/src/main/java/app/product/mobile/MainActivity.java": "Android invokes the native Activity to create the Capacitor bridge and configure edge-to-edge rendering.",
     "apps/client/android/app/src/main/java/app/product/mobile/ProductApplication.java": "Android invokes the native Application subclass at process start before any Activity or WebView exists, so TypeScript cannot apply the saved light/dark night mode before the launch screen renders.",
-    "apps/client/android/app/src/main/java/app/product/mobile/StoreBillingPlugin.java": "First-party Google Play Billing Library Capacitor plugin exposing subscription purchase, restoration, and management."
+    "apps/client/android/app/src/main/java/app/product/mobile/StoreBillingPlugin.java": "First-party Google Play Billing Library Capacitor plugin exposing subscription purchase, restoration, and management.",
+    "apps/client/android/app/src/test/java/app/product/mobile/StoreBillingPluginTest.java": "JUnit unit test exercising the Java StoreBillingPlugin purchase reservation and failure-release contract on the JVM, which TypeScript cannot compile or invoke."
   },
   "tools": {
     "bun": "the one runtime, package manager and test runner",
@@ -56,6 +57,7 @@
     "durable_objects": "live rooms and the live-update hub",
     "migrations": "Durable Object class migrations",
     "observability": "Workers logs and traces",
+    "ratelimits": "in-colo ephemeral edge rate limiter ($0) that rejects abusive bursts before hitting Postgres, Hyperdrive, or waking Durable Objects",
     "rules": "the split worker uploads each module as an ES module instead of one bundle",
     "triggers": "cron triggers",
     "vars": "public configuration"

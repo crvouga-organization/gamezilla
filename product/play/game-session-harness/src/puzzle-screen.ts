@@ -10,10 +10,6 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import { spaceBarShown } from '@product/test-world-harness/driver-gestures';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import {
-  bringToFront,
-  visible,
-} from '@product/test-world-harness/observations';
 import { pressToFirstHint, readPuzzleIdeaShown } from './puzzle-first-hint';
 import {
   choosePuzzleSetting,
@@ -275,26 +271,6 @@ async function startOffered(
   return (
     (await start.isVisible()) && (await start.attribute('disabled')) === null
   );
-}
-
-export type PuzzleView = 'Board' | 'GameChoices' | 'GameChoice' | 'Elsewhere';
-
-export async function readPuzzleView(
-  s: ProductHarness,
-  actorId: string,
-  gameId: string
-): Promise<PuzzleView> {
-  await bringToFront(s, actorId);
-  if (
-    (await visible(s, actorId, [Handles.puzzleFeedPlayScreen])) ||
-    (await visible(s, actorId, [Handles.puzzleFeedSetup]))
-  )
-    return 'Board';
-  if (await visible(s, actorId, [Handles.gameChoice('puzzle')]))
-    return 'GameChoices';
-  if (await visible(s, actorId, [Handles.gameMenu(gameId)]))
-    return 'GameChoice';
-  return 'Elsewhere';
 }
 
 async function tapControl(

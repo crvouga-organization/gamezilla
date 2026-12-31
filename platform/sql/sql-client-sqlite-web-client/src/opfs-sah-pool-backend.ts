@@ -12,6 +12,7 @@ import type {
 } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import { Oo1SqlClient } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import { isLikelyOpfsLockError } from '@platform/sql-client-sqlite-web-shared/open-retry';
+import { isFullStorageError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import type {
   SqliteWorkerBackend,
   SqliteWorkerOpenedDatabase,
@@ -108,7 +109,12 @@ export async function explainPoolFailure(
   error: unknown,
   keepsFiles: () => Promise<boolean> = keepsPrivateFiles
 ): Promise<never> {
-  if (isLikelyOpfsLockError(error) || (await keepsFiles())) throw error;
+  if (
+    isLikelyOpfsLockError(error) ||
+    isFullStorageError(error) ||
+    (await keepsFiles())
+  )
+    throw error;
   throw noStorageError(error);
 }
 

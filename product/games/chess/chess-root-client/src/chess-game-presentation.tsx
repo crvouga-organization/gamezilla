@@ -18,7 +18,7 @@ import {
   capturedPiecesText,
   chessGameShared,
   chessPositionDraw,
-  chessPositionInCheck,
+  chessSideInCheck,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-game-shared/chess-game';
@@ -128,8 +128,8 @@ function chessTurnStatus(
   viewer: GameSide | null,
   nameOf: (side: GameSide) => string | null
 ): string | null {
-  if (!chessPositionInCheck(position)) return null;
-  const mover = position.split(' ')[1] === 'b' ? 'black' : 'white';
+  const mover = chessSideInCheck(position);
+  if (mover === null) return null;
   if (viewer === mover) return t`You are in check.`;
   const name = nameOf(mover) ?? (mover === 'white' ? t`White` : t`Black`);
   return t`${name} is in check.`;
@@ -155,6 +155,22 @@ export const chessPresentation: GameClientPresentation = {
     playfield: 'square-grid',
     players: fixedPlayers(2),
     options: [],
+    presets: [
+      ...(
+        [
+          [1, 0],
+          [3, 2],
+          [5, 3],
+          [10, 0],
+          [15, 10],
+        ] as const
+      ).map(([minutes, increment]) => ({
+        id: `${minutes}+${increment}`,
+        label: () => `${minutes} + ${increment}`,
+        clock: { minutes, increment },
+      })),
+      { id: 'untimed', label: () => t`Untimed` },
+    ],
     seats: {
       stat: (position, side) => {
         if (side !== 'white' && side !== 'black') return null;
