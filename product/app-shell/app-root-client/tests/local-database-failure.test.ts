@@ -7,6 +7,7 @@ import { createFaultInjectingSqlClient } from '@platform/sql-client-shared/fault
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
+import { noStorageError } from '@platform/sql-client-sqlite-web-client/no-storage-error';
 import sql from '@platform/sql-shared/sql';
 import { createSyncEnginePool } from '@platform/sync-engine-client/sync-engine-pool';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
@@ -222,6 +223,22 @@ describe('device data that can no longer be read', () => {
       world(() => Promise.reject(STORAGE_FAULTS.corrupt()))
     );
     await expectUsable(engine);
+  });
+});
+
+// regression: private-window-cannot-open-the-app
+describe('a browser that keeps no files, such as a private window', () => {
+  const openInPrivateWindow = () =>
+    boot(world(() => Promise.reject(noStorageError())));
+
+  test('opens the app on a disposable database', async () => {
+    await expectUsable(await openInPrivateWindow());
+  });
+
+  test('has nothing left to delete when the sign-in is withdrawn', async () => {
+    const engine = await openInPrivateWindow();
+    await engine.clearLocalData({ reason: 'revoked' });
+    expect(engine.status.getSnapshot().connection).toBe('disconnected');
   });
 });
 

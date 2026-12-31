@@ -1,0 +1,4 @@
+{
+  "summary": "A guest who joined a space was told that its host joined or that its game started, although both had happened long before.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-activity-pill.test.ts"
+}

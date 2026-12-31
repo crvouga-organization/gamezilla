@@ -185,7 +185,26 @@
 .shell[data-layout="compact"] .sessionStatus[data-has-session="true"] {
   min-inline-size: var(--ui-space-4);
 }
-@container space-bar (width < 22rem) {
+@container space-bar (width < 30rem) {
+  .shell[data-layout="compact"] .statusPlace {
+    z-index: 1;
+    display: flex;
+    order: 1;
+    flex: none;
+    inline-size: 0;
+    pointer-events: none;
+    & :has(> [data-component="Badge"]) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+@media (width < 19.5rem) {
   .shell[data-layout="compact"] .statusPlace:not(:has([role="status"])) {
     display: none;
   }
@@ -196,21 +215,9 @@
       display: contents;
     }
     & .statusPlace {
-      display: flex;
       flex-basis: 100%;
-      order: 1;
       justify-content: center;
     }
-  }
-}
-
-@container space-bar (22rem <= width < 30rem) {
-  .shell[data-layout="compact"] .statusPlace {
-    z-index: 1;
-    display: flex;
-    flex: none;
-    inline-size: 0;
-    pointer-events: none;
   }
 }
 

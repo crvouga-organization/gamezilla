@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import type { Arcade } from '@product/pong-shared/pong-arcade';
 import type { PongArena } from '@product/pong-shared/pong-arena';
 import type { PongState } from '@product/pong-shared/pong-state';
@@ -27,11 +27,15 @@ function powerLabel(kind: Kind) {
 
 import { createMemo } from 'solid-js';
 
+function livesText(lives: number): string {
+  return plural(lives, { one: '# life', other: '# lives' });
+}
+
 export function matchGoal(state: PongState): string {
   if (state.variant?.scoring === 'deuce')
     return t`To ${state.targetScore}, win by 2 · cap ${suddenDeathTarget(state)}`;
   if (state.variant?.scoring === 'survival')
-    return t`Endless rally · ${state.targetScore} lives`;
+    return t`Endless rally · ${livesText(state.targetScore)}`;
   return t`First to ${state.targetScore}`;
 }
 
@@ -88,7 +92,7 @@ function stakes(state: PongState): string {
     return t`Rally ${stats.rally} · Best ${stats.best}`;
   }
   if (variant.scoring === 'survival')
-    return t`${state.targetScore - state.feedback.points} lives · Rally ${variant.rally}`;
+    return t`${livesText(state.targetScore - state.feedback.points)} · Rally ${variant.rally}`;
   if (variant.scoring === 'deuce') return deuceLine(state);
   if (variant.scoring === 'rally')
     return t`Rally ${variant.rally} · ×${pointValue(state)}`;

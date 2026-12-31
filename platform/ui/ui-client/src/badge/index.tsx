@@ -83,7 +83,7 @@ function BadgeHost(props: {
   return (
     <span
       class={[
-        'badge inline-flex shrink-0 self-start items-center justify-center min-w-0 max-w-full',
+        'badge inline-flex h-fit w-fit shrink-0 items-center justify-center min-w-0 max-w-full',
         {
           invisible: props.invisible,
           'gap-1': props.dot !== undefined,
@@ -139,6 +139,9 @@ function BadgeHost(props: {
  * ```
  *
  * `dot` leads the label with a {@link StatusDot}: a presence pill.
+ *
+ * A badge is never stretched by its parent, and the parent decides where it
+ * stands: a row that centres its content centres the badge too.
  */
 export function Badge(props: BadgeProps): JSX.Element {
   return (

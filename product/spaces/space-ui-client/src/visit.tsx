@@ -44,14 +44,6 @@ export type { SpacePersonCapability } from './space-person-actions';
 export type { SpaceShellTestIds as SpaceReferences } from './space-shell';
 export type { SpacePerson, SpaceUpdate, SpaceViewerCan } from './space-types';
 
-export type SpacePresencePerson = {
-  readonly id: string;
-  readonly name: string;
-  readonly you?: boolean | undefined;
-  readonly host?: boolean | undefined;
-  readonly active: boolean;
-};
-
 type Visit = Omit<SpaceScreenChrome, 'notice'> & { hostName: string };
 type Room = { visit: Visit; notice: JSX.Element };
 

@@ -12,6 +12,7 @@ import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import { tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import type { Candidate } from './word-tiles-candidate';
+import { pointsText, tilesText } from './word-tiles-counts';
 
 export type WordTilesPreview =
   | {
@@ -62,7 +63,7 @@ function exchangePreview(
     : {
         kind: 'none',
         playable: true,
-        message: t`Exchange ${count} tiles, scoring nothing.`,
+        message: t`Exchange ${tilesText(count)}, scoring nothing.`,
       };
 }
 
@@ -181,5 +182,5 @@ export function scoreLine(score: {
           ...(score.bonus > 0 ? [t`bonus ${score.bonus}`] : []),
         ].join(' + ');
   const total = score.total;
-  return t`${sum} = ${total} points`;
+  return t`${sum} = ${pointsText(total)}`;
 }
