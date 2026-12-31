@@ -1,12 +1,15 @@
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
+import { Region } from '@platform/ui-semantic-client/semantic-section';
+import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 import { withChessPreferences } from '@product/chess-puzzle-client/chess-puzzle-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
+  GameFrameOptions,
   type GameTableStory,
   renderGameTable,
 } from '@product/game-session-client/game-frame-table.example';
-import { merge } from 'solid-js';
+import { createSignal, merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessBoardContext } from './chess-board-story.example';
@@ -57,6 +60,11 @@ const STALEMATE_MOVES = [
   'Kg6',
   'Qe6',
 ];
+const CHESS960_START =
+  'rqbbnnkr/pppppppp/8/8/8/8/PPPPPPPP/RQBBNNKR w HAha - 0 1 960:405';
+const CHESS960_BEFORE_CASTLING =
+  'rqbb2kr/pppp1ppp/3nn3/4p3/4P3/3NN3/PPPP1PPP/RQBB2KR w HAha - 4 4 960:405';
+const CHESS960_MOVES = ['e4', 'e5', 'Nd3', 'Nd6', 'Ne3', 'Ne6'];
 const BARE_KINGS = '8/8/4k3/8/8/3K4/8/8 w - - 0 60';
 
 const meta = {
@@ -430,5 +438,73 @@ export const MaterialLead: Story = {
   },
   play: async ({ canvasElement }) => {
     await expect(await within(canvasElement).findByText('+1')).toBeVisible();
+  },
+};
+
+/** Chess960: the same shuffled back row for both sides, named beside the terms, with how to castle. */
+export const Chess960: Story = {
+  args: { position: CHESS960_START },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByTestId('game-session-variant')).toHaveTextContent(
+      'Chess960'
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'g1, White king' })
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'g8, Black king' })
+    ).toBeVisible();
+  },
+};
+
+/** The king has nowhere further to go than its own square, so its rook is the way to castle. */
+export const Chess960Castling: Story = {
+  args: { position: CHESS960_BEFORE_CASTLING, lastAction: 'f8e6' },
+  parameters: { table: { turn: 'white', moves: CHESS960_MOVES } },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'g1, White king' })
+    );
+    await userEvent.click(
+      canvas.getByRole('button', { name: /^h1, White rook/ })
+    );
+    await expect(
+      canvas.getByRole('button', { name: 'f1, White rook' })
+    ).toBeVisible();
+    await expect(args.onAction).toHaveBeenCalledWith('g1h1');
+  },
+};
+
+/** Before the game: the host picks the rules, and the choice says what it changes. */
+export const RulesChoice: Story = {
+  render: () => {
+    const { rules } = chessTurnGame;
+    const [position, setPosition] = createSignal(rules.initial());
+    return (
+      <Region purpose="preparation">
+        <GameFrameOptions
+          options={chessPresentation.frame.options}
+          position={position()}
+          editable={true}
+          apply={(choice) => {
+            const next = rules.configuration?.apply(position(), choice, 'a:1');
+            if (!next) throw new Error('Invalid chess rules');
+            setPosition(next);
+            return Promise.resolve();
+          }}
+        />
+      </Region>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByTestId('game-session-option-rules-chess960')
+    );
+    await expect(
+      canvas.getByText('Shuffled back row, the same for both sides.')
+    ).toBeVisible();
   },
 };
