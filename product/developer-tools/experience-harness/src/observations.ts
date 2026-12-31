@@ -86,6 +86,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'save',
     'Lichess CSV saved to the local file store'
   ),
+  'chess/opening-explorer': point(
+    'opening-explorer',
+    'offline',
+    'After e4 and c5, undo c5 offline and check that Black’s score for c5 is still visible.'
+  ),
   'chess/puzzle-accessibility': point(
     'puzzle-mistake',
     'setup-move',
