@@ -8,7 +8,7 @@ import { PracticeSession } from '@platform/ui-evidence-client/testing/game';
 import {
   type CompanionQuery,
   CompanionVoiceProvider,
-} from '@platform/ui-semantic-client/semantic-surface';
+} from '@platform/ui-semantic-client/semantic-identity';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import type {
   Classroom,

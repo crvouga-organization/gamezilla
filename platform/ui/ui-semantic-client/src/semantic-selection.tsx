@@ -453,12 +453,9 @@ export function Selection<K extends SelectValue>(
 }
 
 import { createSignal } from 'solid-js';
-import { Section } from './semantic-section';
-
-export { type Topic, Topics } from './semantic-section';
-
 import { Entry, type EntryTopic } from './semantic-collection';
 import { Narrative } from './semantic-content';
+import { Section } from './semantic-section';
 
 /**
  * A preference with a few named answers, as a settings row: the caption, then

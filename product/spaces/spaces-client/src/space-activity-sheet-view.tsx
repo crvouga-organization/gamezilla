@@ -1,7 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Topics } from '@platform/ui-semantic-client/semantic-selection';
+import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { Handles } from '@product/test-ids-shared/handles';

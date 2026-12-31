@@ -563,8 +563,4 @@ export function Ongoing(props: {
   );
 }
 
-export {
-  type CompanionQuery,
-  CompanionVoiceProvider,
-  useCompanionBusy,
-} from '@platform/ui-client/companion-voice';
+export { useCompanionBusy } from '@platform/ui-client/companion-voice';
