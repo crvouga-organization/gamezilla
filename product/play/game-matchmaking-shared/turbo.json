@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/async-shared#src",
         "@platform/db-schema-shared#src",
         "@platform/glicko2-shared#src",
         "@platform/keyword-shared#src",

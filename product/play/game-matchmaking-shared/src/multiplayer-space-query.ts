@@ -36,9 +36,9 @@ async function queryRecordRows<T extends Record<string, unknown>>(
 
 const audienceSql = unlistedModule(() => import('./match-audience'));
 
-function visibleMatchHost(spaceId: string, actor: string) {
+function matchHostConditions(spaceId: string, actor: string) {
   const seats = sql`(game.white_id,game.black_id,game.red_id,game.blue_id)`;
-  return sql`INNER JOIN spaces AS s ON s.id = ${spaceId} AND p.owner_id = s.host_member_id
+  return sql`s.id = ${spaceId} AND p.owner_id = s.host_member_id
       AND NOT EXISTS (
         SELECT 1 FROM chess_multiplayer_players AS host
         JOIN chess_multiplayer_games AS game ON game.id=host.game_id
@@ -104,8 +104,9 @@ export const multiplayerSpaceQuery = defineQuery({
   },
   async run(ctx, params) {
     const { matchSpaceSql } = audienceSql.peek() ?? (await audienceSql.load());
-    const hostJoin = visibleMatchHost(params.spaceId, ctx.env.actorId);
-    const queries = matchSpaceSql(hostJoin);
+    const queries = matchSpaceSql(
+      matchHostConditions(params.spaceId, ctx.env.actorId)
+    );
     const [players, games, searches, profiles] = await Promise.all([
       ctx.db.query(queries.players),
       ctx.db.query(queries.games),

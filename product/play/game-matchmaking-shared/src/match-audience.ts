@@ -1,4 +1,4 @@
-import sql from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { MultiplayerGame } from './game-state';
 
 const MATCH_WATCH_LIMIT = 8;
@@ -67,7 +67,8 @@ function audience<T>(
     LEFT JOIN admitted_people v ON v.person = ${viewer}`;
 }
 
-export function matchSpaceSql(hostJoin: ReturnType<typeof sql>) {
+export function matchSpaceSql(hostConditions: Sql<unknown>) {
+  const hostJoin = sql`INNER JOIN spaces AS s ON ${hostConditions}`;
   return {
     players: sql`
 SELECT p.* FROM chess_multiplayer_players AS p
