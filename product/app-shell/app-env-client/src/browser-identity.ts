@@ -1,3 +1,4 @@
+// @io-wall-ok clock
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import type { ObservabilityIdentity } from '@platform/observability-shared/identity';
 import {
@@ -34,8 +35,21 @@ export async function trackBrowserStartup<T>(
   work: () => Promise<T>
 ): Promise<T> {
   pendingStartup.set(stage, (pendingStartup.get(stage) ?? 0) + 1);
+  const timing =
+    stage === 'db.connect' || stage === 'db.migrate'
+      ? globalThis.performance
+      : undefined;
+  const start = timing?.now();
   try {
-    return await work();
+    const value = await work();
+    if (start !== undefined) {
+      try {
+        timing?.measure(stage, { start });
+      } catch {
+        return value;
+      }
+    }
+    return value;
   } finally {
     const remaining = (pendingStartup.get(stage) ?? 1) - 1;
     if (remaining === 0) pendingStartup.delete(stage);
