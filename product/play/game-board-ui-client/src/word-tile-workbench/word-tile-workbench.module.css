@@ -143,27 +143,15 @@
   margin-inline: calc(var(--game-board-workspace-inset, 0px) * -1);
 }
 .layout[data-fill="true"][data-layout="stacked"] .board > * {
-  --word-tile-fitted-size: min(
-    100cqi,
-    100cqb -
-    var(--ui-control-size-md) -
-    var(--ui-space-6)
-  );
+  --word-tile-fitted-size: min(100cqi, 100cqb - var(--ui-space-6));
   --word-tile-fitted-margin: auto;
 }
 .layout[data-layout="stacked"] .board [data-square-details] {
   padding-inline: var(--ui-space-4);
 }
-.layout[data-fill="true"][data-layout="stacked"][data-finished="true"] .tray {
+.layout[data-fill="true"][data-layout="stacked"][data-finished="true"] .tray,
+[data-game-replay] .layout[data-fill="true"][data-layout="stacked"] .tray {
   min-height: 0;
-}
-[data-game-replay] .layout[data-fill="true"][data-layout="stacked"] {
-  & .tray {
-    min-height: 0;
-  }
-  & .board > * {
-    --word-tile-fitted-size: min(100cqi, 100cqb - var(--ui-space-6));
-  }
 }
 .layout[data-fill="true"][data-layout="wide"] {
   row-gap: 0;
@@ -398,9 +386,27 @@
       & .board {
         min-height: calc(var(--board-span) + var(--ui-space-5));
       }
-      & .board [data-enlarged="true"][role="region"] {
+      &:not([data-bot-result], :has([data-component="CompanionLine"]))
+        .board
+        [data-enlarged="true"][role="region"] {
         height: var(--board-span);
         min-height: var(--board-span);
+      }
+      &[data-component]:is(
+          [data-bot-result],
+          :has([data-component="CompanionLine"])
+        ) {
+        --board-span: calc(4 * var(--ui-control-size-md) + 1.75rem);
+        min-height: 100%;
+        grid-template-rows: var(--word-room, 5.5rem) max-content minmax(
+            var(--play-height),
+            1fr
+          ) max-content var(--controls-room);
+      }
+      &[data-component][data-bot-result] {
+        --word-room: max-content;
+        --play-height: 0px;
+        height: 100%;
       }
       & .layout .tray {
         min-height: 0;

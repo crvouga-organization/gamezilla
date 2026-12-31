@@ -200,3 +200,40 @@ export const GameOverAfterScorelessTurns: Story = {
     } satisfies GameTableStory,
   },
 };
+
+/**
+ * A game against a bot, with the companion above the players. On a short
+ * phone the board shows fewer rows, so that the letters and Play word stay on
+ * the same screen as the board.
+ */
+export const AgainstABot: Story = {
+  parameters: {
+    table: {
+      turn: 'white',
+      mode: 'vs-bot',
+      companion: {
+        line: {
+          message:
+            'Look for bonus squares and parallel hooks where one play scores two words at once.',
+          mood: 'calm',
+        },
+        canHint: true,
+        onHint: fn(),
+      },
+    } satisfies GameTableStory,
+  },
+};
+
+/**
+ * The person resigned a game against a bot. The result stands above the
+ * players, and Play again stays on the screen of a short phone.
+ */
+export const LostToABot: Story = {
+  args: { interactive: false },
+  parameters: {
+    table: {
+      mode: 'vs-bot',
+      ending: { winner: 'black', reason: 'resignation' },
+    } satisfies GameTableStory,
+  },
+};
