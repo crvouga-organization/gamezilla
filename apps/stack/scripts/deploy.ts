@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { COMMIT_HASH_HEX_REGEX } from '@platform/git-shared/git';
+import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import {
   artifactManifest,
   materializedFiles,
@@ -20,6 +21,7 @@ import {
 import { requireReleaseWorkflow } from '@product/infra-server/release-context';
 import {
   activeEnvFile,
+  buildWorkerModules,
   prepareWorkerConfig,
   uploadAppWorker,
 } from '@product/infra-server/worker-deploy';
@@ -29,7 +31,12 @@ import {
   retiredWorker,
   roomMigrations,
 } from '@product/infra-shared/worker-lifecycle';
+import { retainedAssetStore } from '../src/retained-asset-store';
+import { materializeComponent } from './release-components';
 import { writeDistHeaders } from './release-headers';
+import { releaseInputs } from './release-inputs';
+import { publishReleaseAssets } from './retain-release-assets';
+import { WORKER_MODULE_DIR } from './split-worker';
 
 const productDir = join(import.meta.dirname, '..');
 
@@ -97,57 +104,106 @@ function releaseConfig(
   };
 }
 
-async function buildReleaseArtifacts() {
+async function buildWeb() {
   const configuredCacheDir = process.env['LINGUI_MACRO_CACHE_DIR']?.trim();
-  const ownsCacheDir = !configuredCacheDir;
-  const linguiCacheDir = ownsCacheDir
-    ? mkdtempSync(join(tmpdir(), 'lingui-macro-cache-'))
-    : configuredCacheDir;
-  if (!ownsCacheDir) mkdirSync(linguiCacheDir, { recursive: true });
-  const buildEnv: NodeJS.ProcessEnv = {
-    ...process.env,
-    LINGUI_MACRO_CACHE_DIR: linguiCacheDir,
-  };
+  const linguiCacheDir =
+    configuredCacheDir || mkdtempSync(join(tmpdir(), 'lingui-macro-cache-'));
+  if (configuredCacheDir) mkdirSync(linguiCacheDir, { recursive: true });
   try {
-    const webBuild = runAsync('bun', ['run', 'build'], {
+    await runAsync('bun', ['run', 'build'], {
       cwd: productDir,
-      env: buildEnv,
+      env: {
+        ...process.env,
+        VITE_COMMIT_HASH: commitHash,
+        LINGUI_MACRO_CACHE_DIR: linguiCacheDir,
+      },
       label: 'product-worker: web build',
     });
-    const preflight = Promise.all([
-      workerSecrets(),
-      state.namespaces(),
-      handoverPending(),
-    ]);
-    const workerConfig = preflight.then(([, before]) =>
-      prepareWorkerConfig(productDir, {
-        hyperdriveId: hyperdriveId(),
-        roomMigrations: roomMigrations(env, before),
-      })
+    assembleWeb();
+    const dist = join(productDir, 'dist');
+    writeFileSync(
+      join(dist, 'artifact-provenance.json'),
+      artifactManifest(materializedFiles(dist), commitHash, 'release')
     );
-    return await Promise.all([
-      webBuild.then(assembleWeb),
-      workerConfig,
-      preflight,
-    ]);
   } finally {
-    if (ownsCacheDir) removeTree(linguiCacheDir);
+    if (!configuredCacheDir) removeTree(linguiCacheDir);
   }
 }
 
+async function buildComponents() {
+  const inputs = releaseInputs(REPO_ROOT);
+  const store = await retainedAssetStore(process.env, createGlobalHttpClient());
+  const common = {
+    store,
+    commit: commitHash,
+    secret: process.env['AUTH_SECRET'] ?? '',
+    warn: (message: string) => console.warn(message),
+  };
+  return Promise.all([
+    materializeComponent({
+      ...common,
+      part: 'web',
+      input: inputs.web,
+      dir: join(productDir, 'dist'),
+      build: buildWeb,
+      publish: () => publishReleaseAssets(join(productDir, 'dist')),
+    }),
+    materializeComponent({
+      ...common,
+      part: 'api',
+      input: inputs.api,
+      dir: join(productDir, WORKER_MODULE_DIR),
+      build: () => buildWorkerModules(productDir),
+    }),
+  ]);
+}
+
 async function buildAndUploadVersion() {
+  const preflight = Promise.all([
+    workerSecrets(),
+    state.namespaces(),
+    handoverPending(),
+  ]);
+  const workerConfig = preflight.then(([, before]) =>
+    prepareWorkerConfig(
+      productDir,
+      {
+        hyperdriveId: hyperdriveId(),
+        roomMigrations: roomMigrations(env, before),
+      },
+      true
+    )
+  );
   const [
-    ,
+    [web, api],
     { config: prebuiltConfig, previousVersion },
     [rawSecrets, before, handover],
-  ] = await buildReleaseArtifacts();
-  const dist = join(productDir, 'dist');
-  writeFileSync(
-    join(dist, 'artifact-provenance.json'),
-    artifactManifest(materializedFiles(dist), commitHash, 'release')
-  );
+  ] = await Promise.all([buildComponents(), workerConfig, preflight]);
+  const components = {
+    web: { input: web.input, commit: web.commit },
+    api: { input: api.input, commit: api.commit },
+  };
+  for (const [part, component] of Object.entries({ web, api })) {
+    ok(
+      part,
+      (component.reused ? 'reused ' : 'built ') +
+        component.input +
+        ' from ' +
+        component.commit
+    );
+  }
   const release = releaseConfig(rawSecrets, before, handover);
-  return uploadAppWorker({ ...release, prebuiltConfig, previousVersion });
+  const [upload] = await Promise.all([
+    uploadAppWorker({
+      ...release,
+      prebuiltConfig,
+      previousVersion,
+      components,
+    }),
+    web.publish(),
+    api.publish(),
+  ]);
+  return upload;
 }
 
 try {

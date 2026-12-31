@@ -127,7 +127,8 @@ type GamesProps = {
   readonly takeArena: (game: string) => string | undefined;
 };
 
-function OfflineGameDownloadFallback(props: {
+function GameDownloadFallback(props: {
+  readonly offline: boolean;
   readonly gameTitle: string;
   readonly canSelectGame: boolean;
   readonly onRetry: () => void;
@@ -145,9 +146,13 @@ function OfflineGameDownloadFallback(props: {
       </Show>
       <Failure
         scope="page"
-        cause="offline"
+        cause={props.offline ? 'offline' : 'failure'}
         title={t`Couldn’t open ${props.gameTitle}`}
-        body={t`Connect to the internet to download this screen, then try again. Anything already saved on this device is kept.`}
+        body={
+          props.offline
+            ? t`Connect to the internet to download this screen, then try again. Anything already saved on this device is kept.`
+            : t`This game couldn’t load. Try again or return to games.`
+        }
         retry={{ label: t`Try again`, onClick: props.onRetry }}
         secondary={
           props.canSelectGame
@@ -184,14 +189,12 @@ function SelectedGameMenu(
         <Errored
           fallback={(error, reset) => {
             const thrown = untrack(error);
-            if (
-              !isDeferredDownloadError(thrown) ||
-              !untrack(() => props.offline)
-            ) {
-              throw thrown;
-            }
             return (
-              <OfflineGameDownloadFallback
+              <GameDownloadFallback
+                offline={
+                  isDeferredDownloadError(thrown) &&
+                  untrack(() => props.offline)
+                }
                 gameTitle={props.game.title}
                 canSelectGame={props.canSelectGame}
                 onRetry={reset}

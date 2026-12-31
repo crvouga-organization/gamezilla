@@ -10,7 +10,7 @@ const commit = process.env['RELEASE_COMMIT'];
 const path = process.env['RELEASE_RECORD'];
 if (!commit || !path) throw new Error('Missing release web evidence');
 const root = join(import.meta.dirname, '..');
-verifyReleaseWeb(root, commit, readFileSync(path));
+const source = verifyReleaseWeb(root, commit, readFileSync(path));
 assertPublicPages(join(root, 'dist'), PRODUCT.brand);
 
-assertDistBuiltFor(join(root, 'dist'), commit, 'release');
+assertDistBuiltFor(join(root, 'dist'), source, 'release');

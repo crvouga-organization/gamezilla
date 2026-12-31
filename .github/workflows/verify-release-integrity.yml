@@ -1,5 +1,5 @@
 name: Verify Release Integrity
-run-name: "Verify Release Integrity · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+run-name: "Verify Release Integrity · attempt ${{ github.event.workflow_run.run_attempt }} · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Deploy Web]

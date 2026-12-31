@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
@@ -15,6 +16,8 @@ import {
   removeReleaseArtifacts,
   writeReleaseStubs,
 } from './release-artifacts';
+import { materializeComponent } from './release-components';
+import { inputKey } from './release-inputs';
 import { parseReleasePart } from './release-selection';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../..');
@@ -194,4 +197,112 @@ test('preparedConfiguredReleaseEnv validates prepared configured identity and sk
     PRODUCT_IDENTITY_MODE: 'configured',
     DATABASE_URL: 'postgres://fixture:fixture@localhost/db',
   });
+});
+
+test('web and API keys use complete desired inputs across skipped intermediate pushes', () => {
+  const web = 'a\tproduct/app-shell/app-root-client/src/home.ts';
+  const server = 'b\tapps/api/src/request.ts';
+  const shared = 'c\tproduct/play/game-session-shared/src/schema.ts';
+  const versions = (paths: string[], env: NodeJS.ProcessEnv = {}) => ({
+    web: inputKey('web', paths, env),
+    api: inputKey('api', paths, env),
+  });
+  const base = versions([web, server, shared]);
+  const webOnly = versions(['x' + web, server, shared]);
+  const apiOnly = versions([web, 'y' + server, shared]);
+  expect(webOnly.api).toBe(base.api);
+  expect(webOnly.web).not.toBe(base.web);
+  expect(apiOnly.web).toBe(base.web);
+  expect(apiOnly.api).not.toBe(base.api);
+  expect(versions(['x' + web, 'y' + server, shared])).toEqual({
+    web: webOnly.web,
+    api: apiOnly.api,
+  });
+  expect(
+    versions([web, server, shared, 'd\tdocs/design.md'], {
+      VITE_COMMIT_HASH: 'latest',
+    })
+  ).toEqual(base);
+  const revised = versions([web, server, 'z' + shared]);
+  expect(revised.web).not.toBe(base.web);
+  expect(revised.api).not.toBe(base.api);
+  expect(
+    versions([web, server, shared], { VITE_API_URL: 'other' }).web
+  ).not.toBe(base.web);
+});
+
+test.each(['web', 'api'] as const)(
+  '%s is independently reusable after a superseded build and untrusted bytes are discarded',
+  async (part) => {
+    const dir = mkdtempSync(join(tmpdir(), 'release-component-'));
+    const store = new ObjectStoreImplInMemory();
+    const entry = part === 'api' ? 'worker.js' : 'index.html';
+    const built = 'a'.repeat(40);
+    const next = 'b'.repeat(40);
+    let builds = 0;
+    const options = {
+      dir,
+      part,
+      store,
+      input: 'd'.repeat(64),
+      secret: 'fixture',
+      warn: () => {},
+      build: async () => {
+        builds++;
+        putFile(join(dir, entry), 'source');
+        putFile(join(dir, 'chunks/a.js'), 'asset');
+      },
+    };
+    try {
+      const first = await materializeComponent({ ...options, commit: built });
+      await first.publish();
+      putFile(join(dir, 'chunks/a.js'), 'stale');
+      const second = await materializeComponent({ ...options, commit: next });
+      expect(second.reused).toBe(true);
+      expect(second.commit).toBe(built);
+      expect(readFileSync(join(dir, 'chunks/a.js'), 'utf8')).toBe('asset');
+      expect(builds).toBe(1);
+      const changed = await materializeComponent({
+        ...options,
+        secret: 'changed',
+        commit: next,
+      });
+      await changed.publish();
+      expect(changed.reused).toBe(false);
+      expect(builds).toBe(2);
+    } finally {
+      removeTree(dir);
+    }
+  }
+);
+
+test('incomplete asset publication cannot be reused as a complete web component', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'release-publication-'));
+  const store = new ObjectStoreImplInMemory();
+  const component = {
+    dir,
+    store,
+    input: 'd'.repeat(64),
+    secret: 'fixture',
+    part: 'web' as const,
+    commit: 'a'.repeat(40),
+    warn: () => {},
+    build: async () => {
+      putFile(join(dir, 'index.html'), 'source');
+    },
+  };
+  try {
+    const first = await materializeComponent({
+      ...component,
+      publish: async () => {
+        throw new Error('unavailable');
+      },
+    });
+    await expect(first.publish()).rejects.toThrow('unavailable');
+    const retry = await materializeComponent(component);
+    await retry.publish();
+    expect(retry.reused).toBe(false);
+  } finally {
+    removeTree(dir);
+  }
 });

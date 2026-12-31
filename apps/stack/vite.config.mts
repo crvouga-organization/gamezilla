@@ -52,6 +52,7 @@ import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
 import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
+import { gameArtifactsPlugin } from './scripts/game-artifacts.ts';
 import { zodWithoutJsonSchemas } from './scripts/zod-without-json-schemas.ts';
 
 const consoleDir = import.meta.dirname;
@@ -194,6 +195,7 @@ function devPlugins(): PluginOption[] {
     steadyChunkNames(),
     compileWhileDownloading(START_FILES),
     artifactProtection(),
+    gameArtifactsPlugin(),
     offlinePlay(publicDir),
     feedbackDevPlugin({ repoRoot }),
     devFastReload({ preloadEntry: '/src/main.tsx' }),

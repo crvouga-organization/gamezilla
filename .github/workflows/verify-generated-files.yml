@@ -28,12 +28,8 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           tools: bun node opentofu conftest
-      - name: Reuse successful Turbo tasks for this commit
-        if: github.event_name == 'schedule' && github.run_attempt == 1
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .turbo/cache
-          key: verification-v1-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+      - uses: ./.github/actions/verification-inputs
+        if: github.event_name == 'schedule' && github.run_attempt == 1 && github.ref == 'refs/heads/main'
       - run: |
           bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @product/release-gate-harness#ci:i18n \
             @product/release-gate-harness#verify:brand-policy \

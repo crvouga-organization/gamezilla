@@ -2,6 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 import type { Message } from '@platform/message-shared/message';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { acceptsGameStarts } from '@platform/turn-game-shared/game-capabilities';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import type { GameCommandContext } from '@product/spaces-shared/game';
@@ -259,7 +260,8 @@ function startedRematch(
   game: GameSession,
   { games, members, rules, play }: RematchContext
 ): HandleResult {
-  if (!rules.offers(rules.forPosition(game.fen).id, game.mode))
+  const prior = rules.forPosition(game.fen);
+  if (!rules.offers(prior.id, game.mode) || !acceptsGameStarts(prior))
     return refuseGameSession('the game offers no Game Sessions');
   const created = rematchGameSession(
     game,

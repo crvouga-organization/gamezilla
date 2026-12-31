@@ -190,6 +190,12 @@ export type GameClientRegistration<
     ? { readonly presentation: GamePresentation<JSX.Element> }
     : unknown);
 
+export function isGameClientRegistration(
+  value: unknown
+): value is GameClientRegistration {
+  return DefinedGameClient.made(value);
+}
+
 function assertPuzzlesPart(game: GameClient): void {
   assertPuzzleOffer(game);
   assertPuzzleCatalogue(game);

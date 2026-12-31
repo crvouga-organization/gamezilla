@@ -15,7 +15,9 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
+    "@platform/async-shared": "workspace:*",
     "@platform/room-client": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
     "@product/battleship-client": "workspace:*",
     "@product/chess-root-client": "workspace:*",
     "@product/connect-four-client": "workspace:*",

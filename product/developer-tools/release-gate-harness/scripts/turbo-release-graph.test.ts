@@ -68,7 +68,7 @@ describe('turbo verify/deploy graph invariants', () => {
     expect(release).toContain("steps.data.outputs.data == 'applied'");
     expect(release).toContain('release.js data');
     expect(release.indexOf('release.js data')).toBeLessThan(
-      release.indexOf('scripts/promote.ts')
+      release.indexOf('scripts/promote.ts\n')
     );
     expect(tasks['@apps/stack#deploy']).toBeUndefined();
     expect(tasks['@apps/api#publish:permission-policy']?.dependsOn).toEqual([

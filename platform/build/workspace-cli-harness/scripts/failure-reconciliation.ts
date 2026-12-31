@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem environment network
-import { readdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
 import {
   arrayOf,
   checked,
@@ -10,18 +10,20 @@ import {
   objectOf,
   optional,
 } from './checked-shape';
-import { issueReport } from './failure-reconciliation-report';
+import { failureMetrics, metricsSummary } from './failure-metrics';
+import {
+  type Issue,type Change,alreadyReported,metadata,red,scope,reconcile,scheduledSkip,
+  retainOpeningCases,
+} from './failure-reconciliation-report';
 import {
   currentIssueKey,
-  currentRun,
-  resultKey,
-  resultScope,
+  currentRun,sourceAttempt,sourceJob,
+
 } from './failure-workflow-history';
 import { nullable } from './json-narrow';
 import { scriptClock } from './script-clock';
 import {
   grace,
-  type Job,
   jobShape,
   missingObservers,
   observedRun,
@@ -29,6 +31,7 @@ import {
   origin,
   type Run,
   runShape,
+
   stalled,
   superseded,
   workflowSource,
@@ -39,9 +42,9 @@ import {
   workflowsShape,
 } from './workflow-schedule';
 
+export { reconcile };
 export { due } from './workflow-schedule';
 
-type Issue = { number: number; body: string | null; state?: string };
 const issueShape = objectOf({
   number: isSafeInteger,
   body: nullable(isString),
@@ -49,122 +52,6 @@ const issueShape = objectOf({
   user: objectOf({ login: isString }),
   pull_request: optional(isObjectValue),
 });
-const metadata = /<!-- ci-result:(\S+) (\d+) (\d+) -->/;
-const red = (result: string) =>
-  !['success', 'neutral', 'skipped'].includes(result);
-const scope = (run: Run) => resultScope(run.path, run.event);
-type Change = {
-  run: Run;
-  key: string;
-  number?: number;
-  title: string;
-  body: string;
-  state: 'open' | 'closed';
-};
-
-function alreadyReported(run: Run, prior: Issue | undefined, pass: boolean) {
-  const marker = prior?.body?.match(metadata);
-  if (!marker) return false;
-  if (Number(marker[2]) !== run.id) return Number(marker[2]) > run.id;
-  if (Number(marker[3]) !== run.run_attempt)
-    return Number(marker[3]) > run.run_attempt;
-  return !(pass && run.event.startsWith('completion-'));
-}
-
-function addResult(
-  changes: Map<string, Change>,
-  run: Run,
-  known: ReadonlyMap<string, Issue>,
-  { job, pass, reason }: { job: string; pass: boolean; reason: string }
-) {
-  const key = resultKey(run.path, run.event, job);
-  const prior = known.get(key);
-  if (alreadyReported(run, prior, pass)) return;
-  if (pass && (!prior || prior.state === 'closed' || changes.has(key))) return;
-  const { title, body } = issueReport(run, { job, pass, reason, key }, prior);
-  changes.set(key, {
-    run,
-    key,
-    ...(prior ? { number: prior.number } : {}),
-    title,
-    body,
-    state: pass ? 'closed' : 'open',
-  });
-}
-
-function scheduledSkip(run: Run) {
-  return run.conclusion === 'skipped' && run.event === 'schedule';
-}
-export function reconcile(
-  run: Run,
-  jobs: readonly Job[],
-  known: ReadonlyMap<string, Issue>
-): Change[] {
-  const changes = new Map<string, Change>();
-  const record = (job: string, pass: boolean, reason: string) =>
-    addResult(changes, run, known, { job, pass, reason });
-  if (scheduledSkip(run))
-    record('workflow execution', false, 'scheduled execution skipped');
-  const attempted = jobs.filter(
-    (j) => j.conclusion !== 'cancelled' || j.steps?.length
-  );
-  for (const job of attempted) {
-    if (job.conclusion === 'success') record(job.name, true, 'passed');
-    else if (red(job.conclusion)) {
-      const step = job.steps?.find((s) => s.conclusion && red(s.conclusion));
-      record(
-        job.name,
-        false,
-        job.conclusion + (step ? ' during ' + step.name : '')
-      );
-    }
-  }
-  retiredShards(run, jobs, known, record);
-  if (red(run.conclusion) && !attempted.some((j) => red(j.conclusion)))
-    record('workflow execution', false, run.conclusion);
-  if (
-    run.conclusion === 'success' &&
-    jobs.some((j) => j.conclusion === 'success')
-  )
-    record('workflow execution', true, 'passed');
-  return [...changes.values()];
-}
-
-function retiredShards(
-  run: Run,
-  jobs: readonly Job[],
-  known: ReadonlyMap<string, Issue>,
-  record: (job: string, pass: boolean, reason: string) => void
-) {
-  for (const key of known.keys()) {
-    const prefix = scope(run) + '.';
-    if (!key.startsWith(prefix)) continue;
-    const name = decodeURIComponent(key.slice(prefix.length));
-    const family = name.replace(/ \(\d+\/\d+\)$/, '');
-    if (family === name || jobs.some((j) => j.name === name)) continue;
-    const siblings = jobs.filter(
-      (j) => j.name.replace(/ \(\d+\/\d+\)$/, '') === family
-    );
-    if (allShardsPassed(siblings))
-      record(name, true, 'all replacement shards passed');
-  }
-}
-
-function allShardsPassed(siblings: Job[]) {
-  if (!siblings.length || siblings.some((j) => j.conclusion !== 'success'))
-    return false;
-  const names = new Set(siblings.map((j) => j.name));
-  return siblings.every(({ name }) => {
-    const match = name.match(/ \((\d+)\/(\d+)\)$/);
-    return (
-      match &&
-      Number(match[2]) === names.size &&
-      Number(match[1]) >= 1 &&
-      Number(match[1]) <= names.size
-    );
-  });
-}
-
 async function api<T>(
   path: string,
   guard: Guard<T>,
@@ -236,9 +123,19 @@ export async function sweep() {
     previous.workflow_runs[0]?.created_at ?? (await previousCheckpoint());
   const from = checkpoint ? Date.parse(checkpoint) : now - 3600000;
   const known = await readIssues(from);
+  let historical: Map<string, Issue> | undefined;
+  const updates: Issue[] = [];
   async function apply(changes: Change[]) {
     for (const change of changes) {
-      const { key, number, title, body, state } = change;
+      const { key, title, state } = change;
+      if (!known.has(key) && state === 'open') {
+        historical ??= await readIssues();
+        const closed = historical.get(key);
+        if (closed) known.set(key, closed);
+      }
+      if (state === 'open' && alreadyReported(change.run,known.get(key),false)) continue;
+      const number = known.get(key)?.number;
+      const body = retainOpeningCases(change.body, known.get(key)?.body);
       if (!(await applicable(change, known.get(key)))) continue;
       const result = number
         ? await api('issues/' + number, issueShape, { title, body, state })
@@ -248,18 +145,26 @@ export async function sweep() {
             labels: ['ci-failure'],
           });
       known.set(key, result);
+      updates.push(result);
     }
   }
   const runs = await results(from, now, known, apply);
   await schedules({ from, now }, apply, known, runs);
+  const metrics = failureMetrics(known.values(), updates, now);
+  const summary = process.env['GITHUB_STEP_SUMMARY'];
+  if (summary && (updates.length || metrics.open)) appendFileSync(summary, metricsSummary(metrics));
 }
 
-async function readIssues(from: number) {
+async function readIssues(from?: number) {
   const known = new Map<string, Issue>();
-  for (const filter of [
-    'state=open',
-    'state=closed&since=' + new Date(from - 60000).toISOString(),
-  ]) {
+  const filters =
+    from === undefined
+      ? ['state=closed']
+      : [
+          'state=open',
+          'state=closed&since=' + new Date(from - 60000).toISOString(),
+        ];
+  for (const filter of filters) {
     for (const issue of (
       await pages(
         'issues?labels=ci-failure&' + filter,
@@ -315,7 +220,12 @@ async function freshness(
     await apply(
       reconcile(
         r,
-        [{ name: 'source run ' + r.id, conclusion: r.conclusion }],
+        [
+          {
+            name: sourceJob(String(r.id), r.run_attempt),
+            conclusion: r.conclusion,
+          },
+        ],
         known
       )
     );
@@ -324,8 +234,12 @@ async function freshness(
     if (id && run.conclusion === 'success')
       await apply(
         reconcile(
-          { ...run, event: 'missing-observer', conclusion: 'success' },
-          [{ name: 'source run ' + id, conclusion: 'success' }],
+          {
+            ...observedRun(run),
+            event: 'missing-observer',
+            conclusion: 'success',
+          },
+          [{ name: sourceJob(id, sourceAttempt(run)), conclusion: 'success' }],
           known
         )
       );
@@ -375,6 +289,7 @@ async function applicable(change: Change, previous: Issue | undefined) {
   if (!prior) return change.state === 'open';
   if (!/^[a-f0-9]{40}$/.test(run.head_sha)) return false;
   if (prior === run.head_sha) return true;
+  if (run.event === 'missing-observer') return false;
   const comparison = await api(
     'compare/' + prior + '...' + run.head_sha + '?per_page=1',
     objectOf({ status: isString })

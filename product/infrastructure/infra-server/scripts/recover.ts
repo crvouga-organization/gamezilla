@@ -10,7 +10,7 @@ import {
   validateCandidate,
   verifiedUpload,
 } from '../src/cloudflare-wire.ts';
-import { openingStatus } from '../src/opening.ts';
+import { missingOpeningParts, openingStatus } from '../src/opening.ts';
 import { COMMIT_SHA, parseCrons, sameCrons } from '../src/promotion.ts';
 import {
   candidateHealthUrls,
@@ -154,13 +154,19 @@ async function inspectRelease(
 }
 
 function checkOpening() {
-  const status = openingStatus(
-    readFileSync(required('OPENING_FILE')),
-    required('OPENING_SHA256')
-  );
-  if (status === 'healthy') return;
+  const bytes = readFileSync(required('OPENING_FILE'));
+  const digest = required('OPENING_SHA256');
+  const status = openingStatus(bytes, digest);
+  if (status === 'healthy') {
+    if (sha256(bytes) === digest)
+      appendFileSync(required('GITHUB_OUTPUT'), 'verified=true\n');
+    return;
+  }
   if (status === 'broken')
-    appendFileSync(required('GITHUB_OUTPUT'), 'unhealthy=true\n');
+    appendFileSync(
+      required('GITHUB_OUTPUT'),
+      'unhealthy=true\nmissing=' + missingOpeningParts(bytes).join(',') + '\n'
+    );
   throw new Error(
     'Invalid opening controls or application module (' + status + ')'
   );

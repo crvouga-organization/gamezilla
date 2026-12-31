@@ -9,7 +9,33 @@ import type {
 import { type AssetFetcher, serveAsset } from './asset-fallback';
 
 export { PubSubHub } from '@apps/api/pubsub-hub';
-export { RoomServer } from '@apps/api/room';
+
+import { RoomServer as AppRoom } from '@apps/api/room';
+
+async function refreshGameSelection(env: ApiWorkerEnv) {
+  if (!env.S3_BUCKET) return;
+  const recovery = await import('./game-recovery');
+  await recovery.refreshGameSelection(env);
+}
+
+export class RoomServer extends AppRoom {
+  private readonly worker: ApiWorkerEnv;
+  constructor(...args: ConstructorParameters<typeof AppRoom>) {
+    super(...args);
+    this.worker = args[1];
+  }
+  override async webSocketMessage(
+    ws: WebSocket,
+    message: string | ArrayBuffer
+  ) {
+    await refreshGameSelection(this.worker);
+    return super.webSocketMessage?.(ws, message);
+  }
+  override async fetch(request: Request) {
+    if (request.method === 'POST') await refreshGameSelection(this.worker);
+    return super.fetch(request);
+  }
+}
 export { RoomStorageArchive } from './room-storage-archive';
 
 export type AppWorkerEnv = ApiWorkerEnv & {
@@ -23,6 +49,18 @@ export default {
     ctx: ExecutionContext
   ): Promise<Response> {
     const path = new URL(request.url).pathname;
+    if (path === '/artifact-provenance.json') {
+      const response = await env.ASSETS.fetch(request);
+      if (
+        !env.BUILD_SHA &&
+        response.headers.get('Cache-Control') === 'no-store'
+      )
+        return response;
+      const headers = new Headers(response.headers);
+      headers.set('Cache-Control', 'no-store');
+      if (env.BUILD_SHA) headers.set('X-Deployment-Sha', env.BUILD_SHA);
+      return new Response(response.body, { status: response.status, headers });
+    }
     if (
       request.method === 'POST' &&
       /^\/api\/mobile-update\/\d+\.\d+\.\d+(?:-[a-f0-9]{64})?$/.test(path)
@@ -38,6 +76,12 @@ export default {
         url.origin
       );
     }
+    if (path === '/api/game-artifacts') {
+      const { gameSelectionResponse } = await import('./game-recovery');
+      return gameSelectionResponse(request, env);
+    }
+    if (request.method === 'POST' && path.endsWith('/mutations'))
+      await refreshGameSelection(env);
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
     }
@@ -74,7 +118,10 @@ export default {
       serveRetainedFallback(fallbackRequest, env, ctx)
     );
   },
-  scheduled: api.scheduled,
+  async scheduled(controller, env, ctx) {
+    await refreshGameSelection(env);
+    return api.scheduled(controller, env, ctx);
+  },
 } satisfies ExportedHandler<AppWorkerEnv>;
 
 async function serveRetainedFallback(

@@ -113,13 +113,24 @@ export function verifyReleaseWeb(
   record: Uint8Array
 ) {
   const assets = releaseTree(join(appDir, 'dist'), 'index.html');
-  const manifest = verifyWebManifest(appDir, assets.files, commit);
-  const files = fieldOf(JSON.parse(new TextDecoder().decode(record)), 'files');
+  const data: unknown = JSON.parse(new TextDecoder().decode(record));
+  const files = fieldOf(data, 'files');
+  const components = fieldOf(data, 'components');
+  const web = fieldOf(components, 'web');
+  const source = components === undefined ? commit : fieldOf(web, 'commit');
+  if (
+    fieldOf(data, 'message') !== commit ||
+    typeof source !== 'string' ||
+    (components !== undefined && fieldOf(web, 'digest') !== assets.digest)
+  )
+    throw new Error('Wrong deployment or web artifact');
+  const manifest = verifyWebManifest(appDir, assets.files, source);
   if (
     manifest !== fieldOf(files, 'manifest') ||
     assets.digest !== fieldOf(files, 'assets')
   )
     throw new Error('Published web assets differ from the uploaded release');
+  return source;
 }
 
 export function releaseFiles(appDir: string, config: string, commit: string) {
@@ -258,9 +269,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+export async function buildWorkerModules(appDir: string) {
+  const builder = Bun.spawn([hostRuntime.execPath, 'scripts/split-worker.ts'], {
+    cwd: appDir,
+    env: { PATH: process.env['PATH'], NODE_ENV: 'production' },
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if ((await builder.exited) !== 0)
+    throw new Error('Worker module build failed');
+}
+
 async function writeRenderedWranglerConfig(
   appDir: string,
-  resources: WorkerResources = {}
+  resources: WorkerResources = {},
+  prebuilt = false
 ): Promise<string> {
   const env = activeEnvFile();
   const { build, ...config } = renderWranglerConfig(
@@ -270,27 +293,21 @@ async function writeRenderedWranglerConfig(
   );
   if (!isRecord(build) || build['command'] !== 'bun scripts/split-worker.ts')
     throw new Error('Unsupported Worker build command');
-  const builder = Bun.spawn([hostRuntime.execPath, 'scripts/split-worker.ts'], {
-    cwd: appDir,
-    env: { PATH: process.env['PATH'], NODE_ENV: 'production' },
-    stdout: 'inherit',
-    stderr: 'inherit',
-  });
-  if ((await builder.exited) !== 0)
-    throw new Error('Worker module build failed');
+  if (!prebuilt) await buildWorkerModules(appDir);
   return writeConfig(appDir, env.env, config);
 }
 
 export async function prepareWorkerConfig(
   appDir: string,
-  resources: WorkerResources = {}
+  resources: WorkerResources = {},
+  prebuilt = false
 ): Promise<{
   readonly config: string;
   readonly previousVersion: string | undefined;
 }> {
   const env = activeEnvFile();
   const [config, previousVersion] = await Promise.all([
-    writeRenderedWranglerConfig(appDir, resources),
+    writeRenderedWranglerConfig(appDir, resources, prebuilt),
     currentVersionId(releasePorts(env.cloudflare.account_id), env.worker.name),
   ]);
   return { config, previousVersion };
@@ -312,6 +329,9 @@ type ReleaseOptions = {
   readonly secrets: Readonly<Record<string, string>>;
   readonly resources?: WorkerResources;
   readonly prebuiltConfig?: string;
+  readonly components?: Readonly<
+    Record<'web' | 'api', { readonly input: string; readonly commit: string }>
+  >;
   readonly message: string;
   readonly handover?: boolean;
 };
@@ -389,6 +409,14 @@ export async function uploadAppWorker(
     const record = {
       message: options.message,
       previous,
+      ...(options.components
+        ? {
+            components: {
+              web: { ...options.components.web, digest: prebuilt.files.assets },
+              api: { ...options.components.api, digest: prebuilt.files.worker },
+            },
+          }
+        : {}),
       materials,
       ...prebuilt,
     };

@@ -1,5 +1,6 @@
 import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
+import { acceptsGameStarts } from '@platform/turn-game-shared/game-capabilities';
 import {
   gameSides,
   type TurnGames,
@@ -99,7 +100,9 @@ function createdGameSession(
 ): GameSession | null {
   const game = games.current;
   if (choice.operation === 'rematch' && game !== null) {
-    const rematchId = rules.forPosition(game.fen).id;
+    const previous = rules.forPosition(game.fen);
+    if (!acceptsGameStarts(previous)) return null;
+    const rematchId = previous.id;
     return rules.offers(rematchId, game.mode)
       ? rematchGameSession(
           game,
@@ -112,7 +115,8 @@ function createdGameSession(
   if (choice.operation !== 'create') return null;
   const id = choice.game ?? GamesRoomAttr.selected.from(state) ?? '';
   const mode = choice.mode ?? 'vs-human';
-  if (!rules.offers(id, mode)) return null;
+  if (!rules.offers(id, mode) || !acceptsGameStarts(rules.byId(id)))
+    return null;
   return newGameSession({
     id: ctx.commandId,
     creator: ctx.identity,

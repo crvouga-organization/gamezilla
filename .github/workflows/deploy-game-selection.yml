@@ -1,0 +1,55 @@
+name: Deploy Game Selection
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Game ID or edition for starts, family ID for UI
+        required: true
+        type: string
+      operation:
+        description: Select one game’s UI or change admission to new games
+        required: true
+        type: choice
+        options: [pause, resume, select-ui, bundled-ui]
+      manifest:
+        description: Game manifest SHA-256 from Deploy Web for select-ui
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  selection:
+    name: Select game release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      deployment: false
+    env:
+      SECRETS_ENV: prd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Publish the selected game change
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+          GAME: ${{ inputs.game }}
+          OPERATION: ${{ inputs.operation }}
+          MANIFEST: ${{ inputs.manifest }}
+        run: bun apps/stack/scripts/publish-game-release.ts "$OPERATION" "$GAME" "$MANIFEST"

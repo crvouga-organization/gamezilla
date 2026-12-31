@@ -7,10 +7,8 @@ import type {
   DurableObjectTelemetry,
 } from '@platform/room-adapter-durable-object-shared/types';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import {
-  createTurnGames,
-  prepareTurnGames,
-} from '@platform/turn-game-shared/game-rules';
+import { prepareAvailableGames } from '@platform/turn-game-shared/game-capabilities';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   GAME_DEFINITIONS,
   PLAYABLE_GAME_DEFINITIONS,
@@ -72,7 +70,9 @@ export function createRoomServerDurableObject<
     authorize: createSpaceRoomAuthorizer(GAME_DEFINITIONS),
     readRoom: (workerEnv: WorkerEnv, topic: string) =>
       createRoomService(workerEnv.ROOM).read(topic),
-    ready: () => prepareTurnGames(TURN_GAMES),
+    ready: async () => {
+      await prepareAvailableGames(TURN_GAMES);
+    },
     readyForService: needsTurnGameRulesForService,
     clock: env.clock,
     timers: env.timers,

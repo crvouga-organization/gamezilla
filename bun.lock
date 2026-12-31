@@ -298,6 +298,7 @@
         "@platform/s3-server": "workspace:*",
         "@platform/sync-engine-harness": "workspace:*",
         "@platform/tts-shared": "workspace:*",
+        "@platform/turn-game-shared": "workspace:*",
         "@platform/ui-recovery-client": "workspace:*",
         "@platform/ui-semantic-client": "workspace:*",
         "@platform/ui-testing-bun-webview-server": "workspace:*",
@@ -6666,7 +6667,9 @@
       "name": "@product/game-plugins-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/async-shared": "workspace:*",
         "@platform/room-client": "workspace:*",
+        "@platform/turn-game-shared": "workspace:*",
         "@product/battleship-client": "workspace:*",
         "@product/chess-root-client": "workspace:*",
         "@product/connect-four-client": "workspace:*",

@@ -46,6 +46,7 @@ jobs:
         env:
           TURBO_CONCURRENCY: '1'
           PBT_CONCURRENCY: '1'
+          TURBO_FORCE: 'true'
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:random
       - name: Retain seeds and the run summary
         if: always() && !cancelled()

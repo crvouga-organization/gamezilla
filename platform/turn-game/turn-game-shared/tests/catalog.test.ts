@@ -1,9 +1,12 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
+  acceptsGameStarts,
   findPositionRules,
   isTurnRules,
   offeredCapabilities,
+  prepareAvailableGames,
+  setPausedGames,
 } from '@platform/turn-game-shared/game-capabilities';
 import type { PuzzleFeedCapability } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
@@ -421,4 +424,37 @@ test('a retained edition cannot replace another game or ambiguously own a positi
   ]);
   expect(findPositionRules(overlapping, 'counter:8')).toBeUndefined();
   expect(() => overlapping.forPosition('counter:8')).toThrow('ambiguous');
+});
+
+test('failed preparation or a paused edition stops starts without retiring its persisted reader', async () => {
+  let healthy = false;
+  const broken = {
+    ...game,
+    prepare: async () => {
+      if (!healthy) throw new Error('unavailable');
+    },
+  };
+  const other = rulesOf('other');
+  const registry = createTurnGames([
+    registration({}, broken),
+    registration({}, other),
+  ]);
+  expect(await prepareAvailableGames(registry)).toEqual(['counter']);
+  expect(acceptsGameStarts(broken)).toBe(false);
+  expect(acceptsGameStarts(other)).toBe(true);
+  expect(registry.forPosition('counter:4')).toBe(broken);
+  healthy = true;
+  expect(await prepareAvailableGames(registry)).toEqual([]);
+  expect(acceptsGameStarts(broken)).toBe(true);
+  try {
+    setPausedGames(['counter@0_legacy']);
+    expect(acceptsGameStarts(broken)).toBe(false);
+    expect(acceptsGameStarts({ ...broken, edition: 'v2' })).toBe(true);
+    setPausedGames(['counter']);
+    expect(acceptsGameStarts({ ...broken, edition: 'v2' })).toBe(false);
+    expect(registry.forPosition('counter:4')).toBe(broken);
+  } finally {
+    setPausedGames([]);
+  }
+  expect(acceptsGameStarts(broken)).toBe(true);
 });

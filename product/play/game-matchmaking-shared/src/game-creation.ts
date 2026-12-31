@@ -3,6 +3,7 @@ import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { join } from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { acceptsGameStarts } from '@platform/turn-game-shared/game-capabilities';
 import {
   type GamePositionRules,
   gameSides,
@@ -261,6 +262,11 @@ export async function createMultiplayerGame(
   input: NewMultiplayerGame,
   rules: TurnGames
 ): Promise<void> {
+  if (!acceptsGameStarts(rules.forControl(input.timeControl)))
+    throw new MutationError(
+      'GAME_PAUSED',
+      'This game is temporarily unavailable for new matches.'
+    );
   const ratings = input.preloadedRatings ?? (await shownRatings(tx, input));
   const game = buildInitialMultiplayerGame(input, rules, ratings);
   const iso = new Date(input.nowMs).toISOString();

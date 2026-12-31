@@ -1,8 +1,11 @@
+import { bringPart } from '@platform/async-shared/deferred';
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
-import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
+import {
+  assertGameClientDefinitions,
+  isGameClientRegistration,
+} from '@product/game-menu-client/game-client';
 import { assertGameModes } from '@product/game-menu-client/game-frame-contract';
 import {
-  bringGame,
   loadSharedGame,
   sealLoadedGameDefinitions,
 } from '@product/game-plugins-shared/loaded-game-plugins';
@@ -10,10 +13,12 @@ import {
   assertGameRegistry,
   assertMatchingGameIds,
 } from '@product/spaces-shared/load-game-plugins';
+import { selectedGameModules } from './wall-game-release';
 
 type SealedGames = ReturnType<typeof sealLoadedGameDefinitions>;
 
 export type BundledGamePlugins = {
+  readonly unavailable: readonly string[];
   readonly definitions: SealedGames['definitions'];
   readonly clients: readonly GameClientRegistration[];
   readonly turnGames: SealedGames['turnGames'];
@@ -21,138 +26,132 @@ export type BundledGamePlugins = {
 
 type LoadedDefinition = Awaited<ReturnType<typeof loadSharedGame.chess>>;
 
-type GamePiece = {
-  readonly definition: LoadedDefinition;
-  readonly clients: readonly GameClientRegistration[];
+export type FamilyLoader = {
+  readonly family: string;
+  readonly rules: () => Promise<LoadedDefinition | readonly LoadedDefinition[]>;
+  readonly ui: () => Promise<unknown>;
 };
-
-async function loadChess(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.chess,
-    () => import('@product/chess-root-client/chess-game-client')
-  );
-  return { definition, clients: [client.chessGameClient] };
-}
-
-async function loadConnectFour(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.connectFour,
-    () => import('@product/connect-four-client/connect-four-game-client')
-  );
-  return { definition, clients: [client.connectFourGameClient] };
-}
-
-async function loadBattleship(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.battleship,
-    () => import('@product/battleship-client/battleship-game-client')
-  );
-  return { definition, clients: [client.battleshipGameClient] };
-}
-
-async function loadNumberlink(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.numberlink,
-    () => import('@product/numberlink-client/numberlink-game-client')
-  );
-  return { definition, clients: [client.numberlinkGameClient] };
-}
-
-async function loadSokoban(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.sokoban,
-    () => import('@product/sokoban-client/sokoban-game-client')
-  );
-  return { definition, clients: [client.sokobanGameClient] };
-}
-
-async function loadQuoridor(): Promise<readonly GamePiece[]> {
-  const [definitions, client] = await bringGame(
-    loadSharedGame.quoridor,
-    () => import('@product/quoridor-client/quoridor-game-client')
-  );
-  return [
-    { definition: definitions[0], clients: [client.quoridorGameClient] },
-    { definition: definitions[1], clients: [client.quoridorFourGameClient] },
-    { definition: definitions[2], clients: [client.quoridorHillGameClient] },
-  ];
-}
-
-async function loadHearts(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.hearts,
-    () => import('@product/hearts-client/hearts-game-client')
-  );
-  return { definition, clients: [client.heartsGameClient] };
-}
-
-async function loadPong(): Promise<GamePiece> {
-  const [definition, client] = await bringGame(
-    loadSharedGame.pong,
-    () => import('@product/pong-client/pong-game-client')
-  );
-  return { definition, clients: [client.pongGameClient] };
-}
-
-async function loadWordTiles(): Promise<readonly GamePiece[]> {
-  const [definitions, client] = await bringGame(
-    loadSharedGame.wordTiles,
-    () => import('@product/word-tiles-client/word-tiles-game-client')
-  );
-  return [
-    { definition: definitions[0], clients: [client.wordTilesGameClient] },
-    { definition: definitions[1], clients: [client.wordTiles3GameClient] },
-    { definition: definitions[2], clients: [client.wordTiles4GameClient] },
-  ];
-}
-
-async function loadLightCycles(): Promise<readonly GamePiece[]> {
-  const [definitions, client] = await bringGame(
-    loadSharedGame.lightCycles,
-    () => import('@product/light-cycles-client/light-cycles-game-client')
-  );
-  return [
-    { definition: definitions[0], clients: [client.lightCyclesDuelClient] },
-    { definition: definitions[1], clients: [client.lightCyclesTrioClient] },
-    { definition: definitions[2], clients: [client.lightCyclesQuadClient] },
-  ];
-}
-
-const GAME_PLUGIN_TURNS: readonly (() => Promise<readonly GamePiece[]>)[] = [
-  async () => [await loadChess()],
-  async () => [await loadConnectFour()],
-  async () => [await loadBattleship()],
-  async () => [await loadNumberlink()],
-  async () => [await loadSokoban()],
-  loadQuoridor,
-  loadWordTiles,
-  async () => [await loadHearts()],
-  async () => [await loadPong()],
-  loadLightCycles,
+const GAME_PLUGIN_TURNS: readonly FamilyLoader[] = [
+  {
+    family: 'chess',
+    rules: loadSharedGame.chess,
+    ui: () => import('@product/chess-root-client/chess-game-client'),
+  },
+  {
+    family: 'connect-four',
+    rules: loadSharedGame.connectFour,
+    ui: () => import('@product/connect-four-client/connect-four-game-client'),
+  },
+  {
+    family: 'battleship',
+    rules: loadSharedGame.battleship,
+    ui: () => import('@product/battleship-client/battleship-game-client'),
+  },
+  {
+    family: 'numberlink',
+    rules: loadSharedGame.numberlink,
+    ui: () => import('@product/numberlink-client/numberlink-game-client'),
+  },
+  {
+    family: 'sokoban',
+    rules: loadSharedGame.sokoban,
+    ui: () => import('@product/sokoban-client/sokoban-game-client'),
+  },
+  {
+    family: 'quoridor',
+    rules: loadSharedGame.quoridor,
+    ui: () => import('@product/quoridor-client/quoridor-game-client'),
+  },
+  {
+    family: 'word-tiles',
+    rules: loadSharedGame.wordTiles,
+    ui: () => import('@product/word-tiles-client/word-tiles-game-client'),
+  },
+  {
+    family: 'hearts',
+    rules: loadSharedGame.hearts,
+    ui: () => import('@product/hearts-client/hearts-game-client'),
+  },
+  {
+    family: 'pong',
+    rules: loadSharedGame.pong,
+    ui: () => import('@product/pong-client/pong-game-client'),
+  },
+  {
+    family: 'light-cycles',
+    rules: loadSharedGame.lightCycles,
+    ui: () => import('@product/light-cycles-client/light-cycles-game-client'),
+  },
 ];
 
-export async function loadGamePluginsAcrossTurns(
-  yieldTurn: () => Promise<void>
-): Promise<BundledGamePlugins> {
-  const definitions: LoadedDefinition[] = [];
-  const clients: GameClientRegistration[] = [];
-  for (const load of GAME_PLUGIN_TURNS) {
-    const pieces = await load();
-    for (const piece of pieces) {
-      definitions.push(piece.definition);
-      clients.push(...piece.clients);
-    }
-    await yieldTurn();
-  }
-  const sealed = sealLoadedGameDefinitions(definitions);
+function checkedClients(
+  module: unknown,
+  definitions: readonly LoadedDefinition[]
+) {
+  if (!module || typeof module !== 'object')
+    throw new Error('Invalid game client module');
+  const entries = Object.values(module).filter(isGameClientRegistration);
+  const clients = definitions.map((game) => {
+    const client = entries.find((entry) => entry.id === game.id);
+    if (!client) throw new Error('Missing game client');
+    return client;
+  });
   assertGameRegistry(clients);
   assertGameClientDefinitions('GAME_CLIENT_DEFINITIONS', clients);
   assertGameModes('GAME_CLIENT_DEFINITIONS', clients);
   assertMatchingGameIds(definitions, clients);
+  return clients;
+}
+
+async function loadClients(
+  loader: FamilyLoader,
+  definitions: readonly LoadedDefinition[],
+  selected: (() => Promise<unknown>) | undefined
+) {
+  if (selected) {
+    try {
+      return checkedClients(await selected(), definitions);
+    } catch {}
+  }
+  return checkedClients(await bringPart(loader.ui), definitions);
+}
+
+function groupOf(
+  group: LoadedDefinition | readonly LoadedDefinition[]
+): readonly LoadedDefinition[] {
+  return 'id' in group ? [group] : group;
+}
+
+export async function loadGamePluginsAcrossTurns(
+  yieldTurn: () => Promise<void>,
+  loaders: readonly FamilyLoader[] = GAME_PLUGIN_TURNS,
+  choices = selectedGameModules(import.meta.url)
+): Promise<BundledGamePlugins> {
+  const definitions: LoadedDefinition[] = [];
+  const clients: GameClientRegistration[] = [];
+  const selected = await choices;
+  const unavailable: string[] = [];
+  for (const loader of loaders) {
+    try {
+      const group = groupOf(await loader.rules());
+      sealLoadedGameDefinitions([...definitions, ...group]);
+      definitions.push(...group);
+      clients.push(
+        ...(await loadClients(loader, group, selected.get(loader.family)))
+      );
+    } catch {
+      unavailable.push(loader.family);
+    }
+    await yieldTurn();
+  }
+  if (!clients.length && loaders.length)
+    throw new Error('Game modules are unavailable');
+  const sealed = sealLoadedGameDefinitions(definitions);
   await yieldTurn();
   return {
     definitions: sealed.definitions,
     clients,
     turnGames: sealed.turnGames,
+    unavailable,
   };
 }

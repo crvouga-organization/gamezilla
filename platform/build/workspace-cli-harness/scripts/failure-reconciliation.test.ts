@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { failureMetrics } from './failure-metrics';
 import { due, reconcile } from './failure-reconciliation';
+import { retainOpeningCases } from './failure-reconciliation-report';
 import {
   missingObservers,
   observedRun,
@@ -142,7 +144,7 @@ test('replays an interrupted issue write without assigning the repository owner'
  globalThis.fetch=async (url,options)=>{
   const {pathname,searchParams}=new URL(url);
   if(pathname.endsWith('/issues')){
-    if(!options.method)return Response.json(searchParams.get('state')==='open'?[...issues,{number:1,state:'open',body:null,user:{login:'user'}}]:[]);
+    if(!options.method)return Response.json(searchParams.get('state')==='open'?[...issues.filter(i=>i.state==='open'),{number:1,state:'open',body:null,user:{login:'user'}}]:searchParams.has('since')?[]:issues.filter(i=>i.state==='closed'));
     if(reject)return new Response(null,{status:403});
     const body=JSON.parse(options.body);
     if('assignees' in body||body.labels[0]!=='ci-failure')throw Error('unexpected issue fields');
@@ -175,6 +177,10 @@ test('replays an interrupted issue write without assigning the repository owner'
  ancestry='ahead';
  await sweep();
  if(issues.length!==1||issues[0].state!=='closed')throw Error('missing verified recovery');
+ failed.id++;
+ failed.conclusion='failure';
+ await sweep();
+ if(issues.length!==1||issues[0].number!==42||issues[0].state!=='open')throw Error('recurrence lost original issue');
  `;
   const result = Bun.spawnSync(
     [process.execPath, '--no-install', '-e', script],
@@ -379,4 +385,137 @@ test('sweep ignores newly created workflows before grace and flags them once a p
     }
   );
   expect(result.exitCode, result.stderr.toString()).toBe(0);
+});
+
+test('observer coverage is specific to the source SHA and deployment attempt', () => {
+  const source = {
+    ...run,
+    run_attempt: 2,
+    name: 'deploy',
+    conclusion: 'success',
+  };
+  const now = Date.parse(source.updated_at) + 46 * 60000;
+  const observed = (attempt: number, sha: string) =>
+    missingObservers(
+      [
+        source,
+        {
+          ...source,
+          id: 11,
+          event: 'workflow_run',
+          path: 'check.yml',
+          name: 'check',
+          display_title:
+            'check · attempt ' + attempt + ' · source run 10 · ' + sha,
+        },
+      ],
+      new Map([['deploy', ['check.yml']]]),
+      now - 120000,
+      now
+    );
+  expect(observed(1, run.head_sha)).toHaveLength(1);
+  expect(observed(2, 'b'.repeat(40))).toHaveLength(1);
+  expect(observed(2, run.head_sha)).toEqual([]);
+});
+
+test('only an exact live observation clears a smoke issue and reduced incident data survives recovery', () => {
+  const smoke = {
+    ...run,
+    path: '.github/workflows/verify-production-smoke.yml',
+    event: 'workflow_run',
+    display_title:
+      'Verify Production Smoke · attempt 2 · source run 9 · ' + run.head_sha,
+  };
+  const name = 'Production smoke';
+  const step = (name: string) => ({ name, conclusion: 'success' });
+  const failed = reconcile(
+    smoke,
+    [
+      {
+        name,
+        conclusion: 'failure',
+        steps: [
+          { name: 'Inspect the opening', conclusion: 'failure' },
+          step('Missing opening part compact'),
+          step('Missing opening part module'),
+          step('Missing opening part unsafe'),
+        ],
+      },
+    ],
+    new Map()
+  );
+  const known = new Map(
+    failed.map(({ key, body }) => [key, { number: 10, body }])
+  );
+  const green = { ...smoke, id: 12, conclusion: 'success' };
+  const passed = {
+    name,
+    conclusion: 'success',
+    steps: [step('Live opening matches the deployment')],
+  };
+  expect(reconcile(green, [{ ...passed, steps: [] }], known)).toEqual([]);
+  expect(
+    reconcile(
+      {
+        ...green,
+        display_title: green.display_title.replace('attempt 2', 'attempt 1'),
+      },
+      [passed],
+      known
+    )
+  ).toEqual([]);
+  const closed = reconcile(green, [passed], known);
+  expect(closed[0]?.state).toBe('closed');
+  const retained = retainOpeningCases(closed[0]?.body ?? '', failed[0]?.body);
+  expect(retained).toContain('Opening regression v1: compact,module');
+  expect(retained).not.toContain('unsafe');
+  expect(retainOpeningCases(retained, retained)).toEqual(retained);
+});
+
+test('issue evidence and identity do not expose credentials in job or step names', () => {
+  const failed = reconcile(
+    run,
+    [
+      {
+        name: 'test token=privateValue',
+        conclusion: 'failure',
+        steps: [
+          {
+            name: 'GET https://example.com/secretValue',
+            conclusion: 'failure',
+          },
+        ],
+      },
+    ],
+    new Map()
+  );
+  expect(JSON.stringify(failed)).not.toMatch(/privateValue|secretValue/);
+});
+
+test('verification metrics distinguish an evidence gap from a production investigation and verified recovery', () => {
+  const now = Date.parse(run.updated_at) + 120000;
+  const [gap] = report({ ...run, event: 'missing-observer' });
+  const [prod] = report({ ...run, path: '.github/workflows/deploy-web.yml' });
+  const closed = report(
+    {
+      ...run,
+      id: 14,
+      updated_at: new Date(now).toISOString(),
+      conclusion: 'success',
+    },
+    [{ name: 'A', conclusion: 'success' }],
+    open
+  );
+  if (!prod || !gap) throw Error('missing issue');
+  expect(failureMetrics([gap, prod], [prod, ...closed], now)).toEqual({
+    open: 2,
+    oldestOpenSeconds: 120,
+    missingChecks: 1,
+    productionInvestigations: 1,
+    observedFailures: 1,
+    longestDetectionSeconds: 60,
+    longestReportingDelaySeconds: 120,
+    verifiedRecoveries: 1,
+    longestRecoverySeconds: 120,
+  });
 });

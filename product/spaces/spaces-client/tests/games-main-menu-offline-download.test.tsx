@@ -73,7 +73,7 @@ test('retrying an offline module import failure opens the game once connected wi
   expect(mounted.outerErrors).toEqual([]);
 });
 
-test('online module download failures and ordinary errors still reach the root boundary', async () => {
+test('online module download failures and ordinary errors stay inside their game', async () => {
   const onlineDownloadFail = deferredGame(() =>
     Promise.reject(new TypeError('Importing a module script failed.'))
   );
@@ -83,8 +83,11 @@ test('online module download failures and ordinary errors still reach the root b
     game: onlineDownloadFail,
   });
   fireEvent.click(screen.getByTestId(Handles.gameMenu(GAME_ID)));
-  await waitFor(() => expect(screen.getByTestId('root-crash')).toBeTruthy());
-  expect(first.outerErrors).toHaveLength(1);
+  await waitFor(() => expect(screen.getByRole('button', {name:'Back to games'})).toBeTruthy());
+  expect(screen.queryByTestId('root-crash')).toBeNull();
+  expect(first.outerErrors).toEqual([]);
+  fireEvent.click(screen.getByRole('button', {name:'Back to games'}));
+  await waitFor(() => expect(first.browse()).toEqual({kind:'list'}));
   cleanup();
 
   const bugFail = deferredGame(() =>
@@ -92,8 +95,11 @@ test('online module download failures and ordinary errors still reach the root b
   );
   const second = await mountSpaceGames({ online: false, game: bugFail });
   fireEvent.click(screen.getByTestId(Handles.gameMenu(GAME_ID)));
-  await waitFor(() => expect(screen.getByTestId('root-crash')).toBeTruthy());
-  expect(second.outerErrors).toHaveLength(1);
+  await waitFor(() => expect(screen.getByRole('button', {name:'Back to games'})).toBeTruthy());
+  expect(screen.queryByTestId('root-crash')).toBeNull();
+  expect(second.outerErrors).toEqual([]);
+  fireEvent.click(screen.getByRole('button', {name:'Back to games'}));
+  await waitFor(() => expect(second.browse()).toEqual({kind:'list'}));
 });
 
 async function pickBeforeSync(online: boolean) {

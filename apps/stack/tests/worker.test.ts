@@ -463,3 +463,24 @@ test('the updater POST reads only the matching native version without forwarding
   expect(missing.status).toBe(404);
   expect(requested).toEqual(['/mobile-update/0.9.0.json']);
 });
+
+test('the provenance response identifies the executing Worker separately from the deployed web build', async () => {
+  const sha = 'b'.repeat(40);
+  const response = await worker.fetch(
+    new Request(APP_ORIGIN + '/artifact-provenance.json'),
+    {
+      BUILD_SHA: sha,
+      ASSETS: {
+        fetch: async () =>
+          Response.json(
+            { commit: 'a'.repeat(40) },
+            { headers: { 'Cache-Control': 'max-age=600' } }
+          ),
+      },
+    },
+    context
+  );
+  expect(response.headers.get('X-Deployment-Sha')).toBe(sha);
+  expect(response.headers.get('Cache-Control')).toBe('no-store');
+  expect(await response.json()).toEqual({ commit: 'a'.repeat(40) });
+});

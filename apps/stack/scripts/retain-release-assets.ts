@@ -20,7 +20,7 @@ export async function retainReleaseAssets(
   const files = await readdir(directory, { withFileTypes: true });
   const names = files.map((file) => {
     const key = retainedAssetKey(`/assets/${file.name}`);
-    if (!file.isFile() || key === null)
+    if (!file.isFile() || key === null || key.endsWith('.map'))
       throw new Error(`Release asset is not a versioned file: ${file.name}`);
     return key;
   });
@@ -55,9 +55,7 @@ export async function retainReleaseAssets(
     if (result.status === 'rejected') throw result.reason;
 }
 
-if (import.meta.main) {
-  const dist = process.argv[2];
-  if (!dist) throw new Error('Missing release dist directory');
+export async function publishReleaseAssets(dist: string) {
   const store = await retainedAssetStore(
     process.env,
     createGlobalHttpClient(),
@@ -73,4 +71,17 @@ if (import.meta.main) {
     throw new Error('Release asset storage requires S3 credentials');
   const { wallClock } = await import('@platform/clock-shared/wall');
   await retainReleaseAssets(dist, store, wallClock.now(), supported);
+  const manifest = Bun.file(join(dist, 'game-artifacts.json'));
+  if (await manifest.exists()) {
+    const { retainGameManifest } = await import('./publish-game-release');
+    const games = await retainedAssetStore(
+      process.env,
+      createGlobalHttpClient(),
+      RELEASE_STORE_ATTEMPTS,
+      'game-releases'
+    );
+    if (!games) throw new Error('Missing game release storage');
+    const id = await retainGameManifest(games, await manifest.bytes());
+    process.stdout.write('Retained game manifest ' + id + '\n');
+  }
 }

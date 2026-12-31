@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import {setPausedGames} from '@platform/turn-game-shared/game-capabilities';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   ApplySpaceMembership,
@@ -93,4 +94,17 @@ test('restrictions include an unseated organizer only before play starts', () =>
     room.send('eve', { operation: 'move', uci: 'advance', ply: 0 }).ok
   ).toBe(true);
   expect(room.current().status).toBe('active');
+});
+
+test('pausing new assignments leaves active games playable and resuming permits new sessions', () => {
+ const room = fourSeatRoom();
+ room.fill();
+ expect(room.send('alice',{operation:'start'}).ok).toBe(true);
+ const other = fourSeatRoom();
+ setPausedGames(['four-seat-race']);
+ try {
+ expect(other.send('alice',{operation:'create',mode:'vs-human'}).ok).toBe(false);
+ expect(room.send('alice',{operation:'move',uci:'advance',ply:0}).ok).toBe(true);
+ } finally {setPausedGames([]);}
+ expect(other.send('alice',{operation:'create',mode:'vs-human'}).ok).toBe(true);
 });

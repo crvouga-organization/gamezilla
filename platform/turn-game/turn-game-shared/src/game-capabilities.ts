@@ -85,3 +85,35 @@ export function assertPositionReaders(readers: readonly GamePositionRules[]) {
     identities.add(identity);
   }
 }
+
+const unprepared = new WeakSet<GamePositionRules>();
+let paused: ReadonlySet<string> = new Set();
+
+export function setPausedGames(games: readonly string[]) {
+  paused = new Set(games);
+}
+
+export function acceptsGameStarts(rules: GamePositionRules) {
+  return (
+    !unprepared.has(rules) &&
+    !paused.has(rules.id) &&
+    !paused.has(rules.id + '@' + (rules.edition ?? '0_legacy'))
+  );
+}
+
+export async function prepareAvailableGames(games: TurnGames) {
+  const failures = await Promise.all(
+    positionReaders(games.games).map(async (rules) => {
+      if (!isTurnRules(rules) || !rules.prepare) return [];
+      try {
+        await rules.prepare();
+        unprepared.delete(rules);
+        return [];
+      } catch {
+        unprepared.add(rules);
+        return [rules.id];
+      }
+    })
+  );
+  return failures.flat();
+}

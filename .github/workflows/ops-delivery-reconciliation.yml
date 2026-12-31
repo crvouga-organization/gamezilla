@@ -1,0 +1,67 @@
+name: Ops Delivery Reconciliation
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    name: Reconcile ${{ matrix.component }}
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [web, mobile-ota]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: production
+      deployment: false
+    concurrency:
+      group: reconcile-${{ matrix.component }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: write # dispatch the corresponding main publisher for missed work
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          sparse-checkout: |
+            .github/workflows
+            apps/client/scripts
+            product/infrastructure/infra-server
+            product/infrastructure/infra-shared/tofu/envs
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache: false
+      - name: Compare production with main
+        id: state
+        env:
+          PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          COMPONENT: ${{ matrix.component }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ matrix.component == 'web' && secrets.CLOUDFLARE_API_TOKEN || '' }}
+        run: |
+          if [[ "$COMPONENT" == mobile-ota ]]; then
+            NATIVE_LANE=$(bun -e 'import {installedLane} from "./apps/client/scripts/native-lane"; console.log(installedLane())')
+            export NATIVE_LANE
+          fi
+          bun product/infrastructure/infra-server/scripts/reconcile-delivery.ts
+      - name: Resume missed publication
+        if: steps.state.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ matrix.component }}
+        run: |
+          set -euo pipefail
+          workflow="deploy-$COMPONENT.yml"
+          active=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?branch=main&per_page=10" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [[ "$active" == 0 ]]; then gh workflow run "$workflow" --ref main; fi

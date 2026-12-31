@@ -289,12 +289,15 @@ test('a release survives a storage server error that clears on retry', async () 
   expect(requests).toEqual(['HEAD', 'HEAD', 'PUT', 'PUT']);
 });
 
-test('unversioned files cannot enter the immutable archive', async () => {
-  const directory = await release({ 'board.js': 'board' });
-  await expect(
-    retainReleaseAssets(directory, new ObjectStoreImplInMemory(), NOW)
-  ).rejects.toThrow('not a versioned file');
-});
+test.each(['board.js', 'board-12345678.map'])(
+  '%s cannot enter the public immutable archive',
+  async (name) => {
+    const directory = await release({ [name]: 'board' });
+    await expect(
+      retainReleaseAssets(directory, new ObjectStoreImplInMemory(), NOW)
+    ).rejects.toThrow('not a versioned file');
+  }
+);
 
 test('a slow archive lookup does not block the next available upload slot', async () => {
   const files = Array.from({ length: 65 }, (_, i) => [

@@ -25,6 +25,7 @@ import {
   releaseSbom,
   uploadPrebuilt,
   verifyBuildEvidence,
+  verifyReleaseWeb,
 } from '@product/infra-server/worker-deploy';
 import type { ReleasePorts } from '@product/infra-server/worker-release';
 import { exerciseRecovery as recover } from './promotion-world';
@@ -383,4 +384,48 @@ test('an interrupted promotion still verifies the immutable uploaded artifact', 
       step.uses?.startsWith('actions/download-artifact@')
     )?.with?.['artifact-ids']
   ).toBe('${{ steps.evidence.outputs.artifact }}');
+});
+
+test('an API-only deploy keeps verifiable original web provenance tied to its own handoff', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'release-source-'));
+  try {
+    const { config } = fixture(dir);
+    const files = releaseFiles(dir, config, REQUEST.commit);
+    const commit = 'c'.repeat(40);
+    const web = {
+      commit: REQUEST.commit,
+      input: sha256('web'),
+      digest: files.assets,
+    };
+    const api = { commit, input: sha256('api'), digest: files.worker };
+    const record = (components: unknown) =>
+      Buffer.from(
+        JSON.stringify({
+          components,
+          message: commit,
+          files,
+          materials,
+          artifact: artifactDigest(files),
+          previous: OLD_VERSION,
+          upload: { mode: 'version', versionId: NEW_VERSION },
+        })
+      );
+    const bytes = record({ web, api });
+    expect(verifiedUpload(bytes, sha256(bytes), commit).manifest).toBe(
+      files.manifest
+    );
+    expect(verifyReleaseWeb(dir, commit, bytes)).toBe(REQUEST.commit);
+    expect(() => verifyReleaseWeb(dir, REQUEST.commit, bytes)).toThrow(
+      'Wrong deployment'
+    );
+    expect(() =>
+      verifyReleaseWeb(dir, commit, record({ api, web: { ...web, commit } }))
+    ).toThrow('web manifest');
+    const swapped = record({ web: api, api: web });
+    expect(() => verifiedUpload(swapped, sha256(swapped), commit)).toThrow(
+      'component provenance'
+    );
+  } finally {
+    removeTree(dir);
+  }
 });

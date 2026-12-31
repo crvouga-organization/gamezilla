@@ -111,7 +111,11 @@ export function resultKey(path: string, event: string, job: string) {
         target === 'repair-rollback.yml' ? 'workflow_dispatch' : 'workflow_run'
       )
     : resultScope(path, event);
-  return scope + '.' + encode(job);
+  const identifier =
+    sanitized(job) === job && job.length <= 240
+      ? job
+      : 'job-' + new Bun.CryptoHasher('sha256').update(job).digest('hex');
+  return scope + '.' + encode(identifier);
 }
 
 export function currentIssueKey(key: string | undefined) {
@@ -134,3 +138,23 @@ export function currentIssueKey(key: string | undefined) {
     return;
   }
 }
+
+export function sourceAttempt(run: Run): number {
+  return Number(
+    run.display_title?.match(
+      /attempt (\d+) · source run \d+ · [a-f0-9]{40}$/
+    )?.[1] ?? 1
+  );
+}
+
+export function sourceJob(id: string, attempt: number) {
+  return 'source run ' + id + (attempt === 1 ? '' : ' attempt ' + attempt);
+}
+
+export function sanitized(value: string) {
+  return value.replace(
+    /(?:https?:\/\/|github_pat_|gh[pousr]_|AKIA|Bearer\s+|(?:token|password|secret|api[_-]?key)\s*[:=]\s*)\S+/gi,
+    'redacted'
+  );
+}
+

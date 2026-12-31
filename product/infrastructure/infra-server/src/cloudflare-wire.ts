@@ -82,8 +82,19 @@ export function releaseTarget(
   if (sha256(record) !== digest) throw new Error('Wrong release handoff');
   const data: unknown = JSON.parse(new TextDecoder().decode(record));
   const { version } = verifiedVersions(data, commit);
-  return version;
+  const artifact = fieldOf(data, 'artifact');
+  if (!isDigest(artifact))
+    throw new Error('Missing immutable artifact identity');
+  return { versionId: version, artifact };
 }
+
+const component = shape({
+  input: isDigest,
+  digest: isDigest,
+  commit: (value: unknown): value is string =>
+    typeof value === 'string' && COMMIT_SHA.test(value),
+});
+const releaseComponents = shape({ web: component, api: component });
 
 export function verifiedUpload(
   record: Uint8Array,
@@ -98,12 +109,20 @@ export function verifiedUpload(
   const files = fieldOf(data, 'files');
   const artifact = fieldOf(data, 'artifact');
   const materials = fieldOf(data, 'materials');
+  const components = fieldOf(data, 'components');
   if (
     !releaseInputs(files) ||
     !buildMaterials(materials) ||
     artifact !== artifactDigest(files)
   )
     throw new Error('Invalid release artifact or build materials');
+  if (
+    components !== undefined &&
+    (!releaseComponents(components) ||
+      components.web.digest !== files.assets ||
+      components.api.digest !== files.worker)
+  )
+    throw new Error('Invalid component provenance');
   return {
     versionId: version,
     previous,

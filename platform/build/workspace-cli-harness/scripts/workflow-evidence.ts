@@ -8,6 +8,7 @@ import {
   objectOf,
   optional,
 } from './checked-shape';
+import { sourceAttempt } from './failure-workflow-history';
 import { nullable } from './json-narrow';
 export const runShape = objectOf({
   id: isSafeInteger,
@@ -107,13 +108,20 @@ export function missingObservers(
   from: number,
   now: number
 ) {
-  const seen = new Set(runs.map((r) => r.path + '@' + origin(r)?.[1]));
+  const seen = new Set<string>();
+  for (const observer of runs) {
+    const source = origin(observer);
+    if (source)
+      seen.add(
+        [observer.path, source[1], sourceAttempt(observer), source[2]].join('@')
+      );
+  }
   const missing: Run[] = [];
   for (const r of runs) {
     const at = Date.parse(r.updated_at) + grace;
     if (at < from || at > now) continue;
     for (const path of expectedObservers(r, expected)) {
-      if (!seen.has(path + '@' + r.id))
+      if (!seen.has([path, r.id, r.run_attempt, r.head_sha].join('@')))
         missing.push({
           ...r,
           path,

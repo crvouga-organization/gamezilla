@@ -9,6 +9,7 @@ export async function retainedAssetStore(
   maxAttempts = 1,
   prefix:
     | { readonly lane: string }
+    | 'game-releases'
     | 'supported-assets'
     | 'release-assets'
     | 'mobile-updates'
@@ -30,9 +31,11 @@ export async function retainedAssetStore(
   const pointers =
     typeof prefix === 'object'
       ? ['mobile-update/' + prefix.lane + '.json']
-      : prefix === 'public-content'
-        ? ['voice/index.json', 'answers/index.json']
-        : [];
+      : prefix === 'game-releases'
+        ? ['selection.json']
+        : prefix === 'public-content'
+          ? ['voice/index.json', 'answers/index.json']
+          : [];
   return createS3ObjectStore({
     publication: { pointers },
     accessKeyId,
