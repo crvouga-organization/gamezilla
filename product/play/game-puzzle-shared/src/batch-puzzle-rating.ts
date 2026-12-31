@@ -14,10 +14,7 @@ import {
   evaluateQuotaWithLedger,
   type QuotaLedgerRow,
 } from '@product/permissions-shared/evaluate-quota';
-import {
-  QUOTA_NOT_CHARGED,
-  requireChargedInMutation,
-} from '@product/permissions-shared/mutation-permission';
+import { QUOTA_NOT_CHARGED } from '@product/permissions-shared/mutation-permission';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
@@ -220,13 +217,6 @@ export async function verifySingleQuota(
   ctx: QuotaCtx,
   args: RatePuzzleAttemptArgs
 ): Promise<void> {
-  if (args.chargeQuota !== true) {
-    await requireChargedInMutation(ctx, {
-      quota: ACTION.puzzleRatedSolve,
-      keyPrefix: ratedStartKeyPrefix(args.puzzleId),
-    });
-    return;
-  }
   const atMs = ctx.env.now().getTime();
   const nowMs = (ctx.env.serverNow ?? ctx.env.now)().getTime();
   const key = ratedStartKey(args.puzzleId, atMs);

@@ -443,6 +443,24 @@ test('limited-quota batch bulk-inserts charges up to the daily limit and denies 
         }
       )
     ).rejects.toThrow(`Quota ${ACTION.puzzleRatedSolve} denied.`);
+    const second = await openLimitedQuotaDb();
+    try {
+      await ratePuzzleAttemptMutation.run(
+        { tx: second.db, env: second.limitedEnv },
+        {
+          ...second.entry(0, { chargeQuota: true }),
+          earlier: [
+            { ...second.entry(0, { chargeQuota: true }), attemptKey: 'a-dup' },
+          ],
+        }
+      );
+      const dupLedger = await second.db.query(sql<{ readonly id: string }>`
+        SELECT id FROM permissions_quota_ledger WHERE owner_id = ${second.limitedEnv.actorId}
+      `);
+      expect(dupLedger).toHaveLength(1);
+    } finally {
+      await second.db.disconnect();
+    }
   } finally {
     await db.disconnect();
   }
@@ -459,7 +477,8 @@ test('batched rating skips missing-profile conflict when inserted concurrently a
       ) VALUES
       ('s1', ${OWNER}, 'p1', 1500, 'started', 0, NULL, ${SEEDED_AT}, 1, ${SEEDED_AT}, ${SEEDED_AT}),
       ('h1', ${OWNER}, 'p1', 1500, 'used_hint', 0, NULL, ${SEEDED_AT}, 2, ${SEEDED_AT}, ${SEEDED_AT}),
-      ('m1', ${OWNER}, 'p1', 1500, 'moved', 1, 'e7e5', ${SEEDED_AT}, 3, ${SEEDED_AT}, ${SEEDED_AT})
+      ('m1', ${OWNER}, 'p1', 1500, 'moved', 1, 'e7e5', ${SEEDED_AT}, 3, ${SEEDED_AT}, ${SEEDED_AT}),
+      ('m2', ${OWNER}, 'p1', 1500, 'moved', 1, NULL, ${SEEDED_AT}, 4, ${SEEDED_AT}, ${SEEDED_AT})
     `);
     const racingInsert: SqlClient = {
       ...db,
