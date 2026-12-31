@@ -170,6 +170,14 @@ async function completeHostedRedirect(
   }
 }
 
+function lazyLinkingOps(ctx: SignInCtx): () => Promise<LinkingOps> {
+  let linking: LinkingOps | undefined;
+  return async () => {
+    const { createLinkingOps } = await LINKING.load();
+    return (linking ??= createLinkingOps(ctx, ctx.config.clock));
+  };
+}
+
 export function createInhouseAuthClient(
   config: AuthClientAdapterConfig
 ): AuthClientPort {
@@ -188,11 +196,7 @@ export function createInhouseAuthClient(
   });
   void revocations.flush();
   const ctx: SignInCtx = { config, bearerStore, callbackUrl, session };
-  let linking: LinkingOps | undefined;
-  const linkingOps = async () => {
-    const { createLinkingOps } = await LINKING.load();
-    return (linking ??= createLinkingOps(ctx, config.clock));
-  };
+  const linkingOps = lazyLinkingOps(ctx);
   const signOut = createSignOut({
     bearerStore,
     session,
