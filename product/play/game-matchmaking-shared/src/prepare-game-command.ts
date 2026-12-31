@@ -52,6 +52,7 @@ export type GameCommandInput = GameCommandBaseArgs &
           | 'accept-draw'
           | 'decline-draw'
           | 'claim-win'
+          | 'claim-draw'
           | 'take-seat-back'
           | 'settle';
       }

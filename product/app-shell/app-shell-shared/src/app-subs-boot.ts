@@ -96,6 +96,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'acceptMultiplayerRematch',
   'archiveNotification',
   'chooseMultiplayerSetup',
+  'claimMultiplayerDraw',
   'claimMultiplayerWin',
   'claimUsername',
   'confirmAccountDeletion',

@@ -66,7 +66,7 @@ function AccountSection(props: {
         topic="account"
         href="/more/account"
         navigate={props.settings.onNavigate}
-        dataSet={{ testid: 'settings-account' }}
+        dataSet={{ testid: Handles.settingsAccount }}
       />
       <Entry
         behavior="visit"

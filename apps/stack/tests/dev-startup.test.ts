@@ -213,7 +213,7 @@ function isolatedOpeningPage() {
       addEventListener: (_type: string, cb: (e: unknown) => void) =>
         clicks.push(cb),
       querySelectorAll: (s: string) =>
-        s === '[data-testid="sound"]' ? [control] : [],
+        s === '[data-testid="settings-page"]' ? [control] : [],
       querySelector: () => null,
       elementFromPoint: () => control,
     },
@@ -234,7 +234,7 @@ test('the opening observer samples in an isolated page until settings survive tw
     openingObserverScript({
       settings: 'settings',
       menu: 'menu',
-      sound: 'sound',
+      settingsPage: 'settings-page',
       spinner: '.spinner',
     }),
     context

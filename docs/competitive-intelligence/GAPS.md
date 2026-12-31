@@ -13,7 +13,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
-| Chat and quick messages | missing | [absent 1/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
 | Scheduled tournaments | missing | [absent 1/5](OURS.md#oursscheduled-tournaments) | [lichess.scheduled-tournaments.chess](rivals/LICHESS.md#lichessscheduled-tournamentschess) 4/5 | 21 |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
@@ -33,7 +32,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
-| Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
 | One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
@@ -83,6 +81,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Clear errors | behind | [present 4/5](OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 24 |
+| Chat and quick messages | behind | [present 4/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
 | Leaderboards | behind | [present 4/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |

@@ -12,7 +12,7 @@ import {
 } from '@platform/turn-game-shared/game-frame';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import type {
-  GamePositionRules,
+  GameRules,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
@@ -131,10 +131,7 @@ const engine = (profiles: Profiles, blocks: readonly Block[]): SyncEngine => ({
   clearLocalData: unused('clearLocalData'),
   waitForFirstSync: unused('waitForFirstSync'),
   refreshQueries: unused('refreshQueries'),
-  subscribeQuery: () => ({
-    unsubscribe: () => undefined,
-    waitForFirstSync: () => Promise.resolve(),
-  }),
+  subscribeQuery: unused('subscribeQuery'),
   subscribeQueries: unused('subscribeQueries'),
   status: {
     getSnapshot: () => INITIAL_SYNC_STATUS,
@@ -190,17 +187,22 @@ export function presentationFixture(
   };
 }
 
-const fixtureRules: GamePositionRules = {
+const fixtureRules: GameRules = {
   id: 'fixture',
   recognizes: unused('recognizes'),
   initial: unused('initial'),
+  play: unused('play'),
+  replay: unused('replay'),
+  legal: unused('legal'),
+  moves: unused('moves'),
+  canWin: (position, side) => position !== `fixture:bare-${side}`,
 };
 
 const fixtureTurnGames: TurnGames = {
   games: [],
   forPosition: () => fixtureRules,
   byId: () => fixtureRules,
-  turnsForPosition: () => undefined,
+  turnsForPosition: () => fixtureRules,
   simulation: () => undefined,
   forControl: unused('forControl'),
   offers: () => false,

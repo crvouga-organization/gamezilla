@@ -650,25 +650,25 @@ Proof: [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-
 
 #### ours.disconnect-handling
 
-partial · 3/5
+present · 4/5
 
-In a space, an opponent away for 60 seconds lets the other player claim the win, and in games for three or more a bot takes the empty seat after 60 seconds until the person returns. In matched games nothing can be claimed: the clock simply runs down. If the host leaves, the game pauses.
+In a live two-player game with turns, the player who stays sees who is away and a countdown as soon as the server reports the absence. After the first minute they may claim the win or keep waiting. In a matched game they may also choose a draw. A side that cannot win gets a draw. Previous waits count against a 120-second allowance for each player. Each new wait lasts between 15 and 60 seconds. The disconnected device estimates the time left to return. Coming back on any device before a claim lets play continue. In spaces with three or more players a computer fills the empty seat after 60 seconds.
 
-**Why.** Room games recover well, but in a matched game at 30 minutes you may have to sit out the whole clock of someone who left.
+**Why.** The server checks the claim against the connections it sees. Time spent waiting alone shortens later waits. The countdown warns both players, but a silent connection failure can delay detection.
 
-Proof: [source](../../product/play/game-session-shared/src/game-session-refusal.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [test](../../product/play/game-session-shared/tests/game-session-away-claim.test.ts), [test](../../product/play/game-session-client/tests/frame-away-claim.test.tsx), [spec](../../product/play/specs/game-session-away.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
+**Limits.** A claim of a draw exists in matched games only. In a space the player who stayed claims the win or waits. A phone that loses its signal without closing the connection counts as away only once the network gives the connection up. After a server restart, a new absence starts when the first player returns. If only one player was already recorded as away, the earlier deadline can survive the restart. The game clock keeps running. In daily games the clock for each move decides the result.
+
+Proof: [source](../../product/play/game-matchmaking-shared/src/game-decisions.ts), [source](../../product/play/game-matchmaking-shared/src/match-presence.ts), [source](../../product/play/game-matchmaking-client/src/use-match-absence.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [test](../../product/play/game-session-shared/tests/false-absence-claim.test.ts), [test](../../product/play/game-matchmaking-shared/tests/match-away-claim.test.ts), [test](../../product/play/game-matchmaking-client/tests/absence-claims.test.tsx), [test](../../product/play/game-session-client/tests/frame-away-claim.test.tsx), [spec](../../product/play/specs/matched-game-away-claim.feature), [spec](../../product/play/specs/matched-game-cannot-win.feature), [spec](../../product/play/specs/game-session-away.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
 
 #### ours.disconnect-handling.hearts
 
-partial · 1/5
+present · 4/5
 
-A matched Hearts game has no clock and no claim for absence, so one absent player can hold three others in a rated game. Because only one unfinished matched game is allowed, they must resign to search again. In a space a bot takes over after 60 seconds.
+A matched Hearts game gives each player 30 seconds to play a card, counted down on the table. When the time runs out a computer player takes the seat and the other three play on. The player who left can reclaim the seat before the game ends. If they stay away, only they lose rating. In a space a computer player takes over after 60 seconds.
 
-**Why.** The three players who stayed have to choose between waiting forever and taking a rated loss.
+**Why.** The three who stayed wait at most one turn and can finish the rated game. Only the player who left is scored as having left.
 
-**Limits.** This comes from reading the clock and limit rules and was not reproduced in a running game.
-
-Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [source](../../product/permissions/permissions-shared/src/unfinished-games-permission.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-clock.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
+Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [source](../../product/play/game-matchmaking-shared/src/match-turn-limit.ts), [source](../../product/play/game-matchmaking-shared/src/match-stand-in.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [spec](../../product/games/hearts/specs/hearts-matched-turn-limit.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
 
 #### ours.disconnect-handling.light-cycles
 
@@ -1100,15 +1100,15 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.in-game-chat
 
-absent · 1/5
+present · 4/5
 
-Players cannot send text, preset phrases, emoji or reactions, neither with strangers nor with friends in a private space.
+Players in a matched game can send six fixed phrases with Fluent emoji, including Good game and Thanks. Mute hides reactions immediately and lasts on the device. The room allows three reactions during play and one brief sign-off.
 
-**Why.** Not even a good game can be said, which makes games with strangers and friends feel silent; it does remove a moderation risk.
+**Why.** One press silences the table. Players can acknowledge each other without accepting typed abuse, interrupting an opponent on move or adding chat to the record. A short sign-off window can be missed.
 
-**Limits.** Searched source for chat, emote, reaction, quick message and sendMessage; no product feature was found.
+**Limits.** No free text, spectator chat or private-space chat. Sign-offs are live only and can disappear on a room restart.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/play/game-session-client/src/game-session-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx)
+Proof: [source](../../product/play/game-matchmaking-client/src/match-reactions.tsx), [source](../../product/play/game-session-shared/src/simulation-match-control.ts), [test](../../product/play/game-session-shared/tests/match-reactions.test.ts), [test](../../product/play/game-matchmaking-client/tests/match-reactions.test.tsx), [spec](../../product/play/specs/match-reactions.feature), [ours.match-reactions-phone.picker](OURS.md#oursmatch-reactions-phonepicker), [ours.match-reactions-wide.board](OURS.md#oursmatch-reactions-wideboard), [ours.match-reactions-phone.result](OURS.md#oursmatch-reactions-phoneresult), [ours.match-reactions-wide.last](OURS.md#oursmatch-reactions-widelast)
 
 #### ours.invite-by-link
 
@@ -5798,3 +5798,51 @@ The first warehouse move survives a full browser restart. The guest pushes the c
 [Video](../../docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4)
 
 **Limits.** Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.
+
+#### ours.match-reactions-phone.picker
+
+**Six quick reactions**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:26:41Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quick-reactions&viewMode=story`
+
+The player can choose one of six illustrated phrases. The picker explains how many are available during the game and at the end.
+
+![Six quick reactions](../../docs/competitive-intelligence/images/ours-cd576fbe8dd20927.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.
+
+#### ours.match-reactions-wide.board
+
+**Acknowledging a move**
+
+web-desktop · 1440×900 · anonymous · player · browser-automation · 2026-12-31T07:26:52Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quick-reactions&viewMode=story`
+
+The sender sees Thanks beside the match status, with Mute available in one press.
+
+![Acknowledging a move](../../docs/competitive-intelligence/images/ours-0328b2f155361324.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.
+
+#### ours.match-reactions-phone.result
+
+**A reaction after the game**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:26:46Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quiet-result&viewMode=story`
+
+The player can react or mute from the result screen.
+
+![A reaction after the game](../../docs/competitive-intelligence/images/ours-2bd1ffc4e530625c.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.
+
+#### ours.match-reactions-wide.last
+
+**One last reaction**
+
+web-desktop · 1440×900 · anonymous · player · browser-automation · 2026-12-31T07:26:58Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quiet-result&viewMode=story`
+
+The result screen offers the same six phrases for a final sign-off.
+
+![One last reaction](../../docs/competitive-intelligence/images/ours-2a433914b0fdef2d.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.

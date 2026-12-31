@@ -60,6 +60,7 @@
         "chooseMultiplayerSetup",
         "choosePuzzleContentDraft",
         "choosePuzzleContinuation",
+        "claimMultiplayerDraw",
         "claimMultiplayerWin",
         "claimUsername",
         "closeEndedOpenSessions",

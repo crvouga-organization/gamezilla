@@ -63,7 +63,7 @@
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [unblock-me.sound-and-haptics](../rivals/UNBLOCK_ME.md#unblock-mesound-and-haptics) | 1 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
-| Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
+| Chat and quick messages | unknown | [present 4/5](../OURS.md#oursin-game-chat) |  | 0 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 1 |

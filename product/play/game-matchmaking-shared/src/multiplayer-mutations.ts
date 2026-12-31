@@ -8,6 +8,7 @@ import {
   reportOpponentMutation,
 } from './match-result-mutations';
 import {
+  claimDrawMutation,
   claimWinMutation,
   takeSeatBackMutation,
 } from './multiplayer-absence-mutations';
@@ -43,6 +44,7 @@ export const MULTIPLAYER_MUTATIONS = [
   resignMultiplayerMutation,
   takeSeatBackMutation,
   claimWinMutation,
+  claimDrawMutation,
   abortMultiplayerMutation,
   offerMultiplayerDrawMutation,
   acceptMultiplayerDrawMutation,

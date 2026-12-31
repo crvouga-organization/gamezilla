@@ -1,0 +1,4 @@
+{
+  "summary": "In a matched game a player whose side could no longer win on the board was still given the win, and the rating points, when the opponent stayed away for a minute. A game started inside a space already made that a draw. A matched game now does too.",
+  "regressionTest": "product/play/game-matchmaking-shared/tests/match-away-claim.test.ts"
+}

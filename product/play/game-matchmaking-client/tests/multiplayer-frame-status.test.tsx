@@ -1,8 +1,11 @@
 import { expect, test } from 'bun:test';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { MultiplayerStatus } from '@product/game-matchmaking-client/multiplayer-status';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
+  DRAWN_BY_ABSENCE,
   EVERYONE_LEFT,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
@@ -405,17 +408,26 @@ test('arriving rating changes and rematch offers replace the detail span instead
 });
 
 test('an opponent going away replaces the detail span instead of shifting it in place', () => {
-  const [opponent, setOpponent] = createSignal<'away' | 'claimable'>('away');
+  const [due, setDue] = createSignal(false);
+  const time = createHarnessClock({ startMs: 100_000 });
   const view = renderMatchFrame(
     frameFixture(),
     () => (
-      <MultiplayerStatus
-        game={MATCH}
-        viewer={VIEWER}
-        winnerName="Alice"
-        lowOnTime={null}
-        opponent={opponent()}
-      />
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <MultiplayerStatus
+          game={MATCH}
+          viewer={VIEWER}
+          winnerName="Alice"
+          lowOnTime={null}
+          absence={{
+            who: 'opponent',
+            brings: 'either',
+            name: 'Bob',
+            deadline: 142_000,
+            due: due(),
+          }}
+        />
+      </ClockProvider>
     ),
     PEOPLE
   );
@@ -424,11 +436,18 @@ test('an opponent going away replaces the detail span instead of shifting it in 
       .getByTestId('multiplayer-announcement')
       .querySelector('[data-turn-pill-line="detail"] > span');
   const waiting = detailSpan();
-  expect(waiting).toHaveTextContent('After a minute you may claim the win.');
-  setOpponent('claimable');
+  expect(waiting).toHaveTextContent(
+    'Bob is away. You may claim the win or a draw in a minute or less'
+  );
+  const countdown = view.getByTestId('game-absence-countdown');
+  expect(countdown).toHaveTextContent('0:42');
+  expect(countdown.closest('[aria-live="polite"]')).toBeNull();
+  time.clock.advance(42_000);
+  setDue(true);
   flush();
+  expect(countdown.querySelector('[role=timer]')).toHaveTextContent('');
   const claimable = detailSpan();
-  expect(claimable).toHaveTextContent('You may claim the win.');
+  expect(claimable).toHaveTextContent('You may claim the win or a draw.');
   expect(waiting?.isConnected).toBe(false);
   expect(claimable).not.toBe(waiting);
 });
@@ -461,10 +480,20 @@ test('a claimed win tells each person who was away', () => {
   expect(resultFor(claimed, 'watcher')).toContain(
     'The other player stayed away'
   );
-  expect(resultFor(claimed, 'bob')).toContain(
-    'You were away for more than a minute'
-  );
+  expect(resultFor(claimed, 'bob')).toContain('You were away too long');
   expect(resultFor(claimed, 'bob')).not.toContain('The other player');
+});
+
+test('a claimed draw reads the same for everyone and blames nobody', () => {
+  const drawn: MultiplayerGame = {
+    ...MATCH,
+    outcome: 'draw',
+    reason: DRAWN_BY_ABSENCE,
+  };
+  for (const person of ['alice', 'bob', 'watcher'])
+    expect(resultFor(drawn, person)).toContain(
+      'Drawn because a player stayed away'
+    );
 });
 
 test('a game everyone else left never tells a person who left that the others did', () => {

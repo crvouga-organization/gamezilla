@@ -57,3 +57,13 @@ export async function pongSharedView(s: ProductHarness, actor = 'alice') {
     controlledPaddles: await pongControlledPaddles(s, actor, board),
   };
 }
+
+export async function pongAbsenceView(s: ProductHarness, actor: string) {
+  await bringToFront(s, actor);
+  const ui = await actorUi(s, actor);
+  const line = ui.get('game-absence-countdown');
+  return {
+    countdown: (await line.isVisible()) ? await line.text() : null,
+    outcome: await ui.get('multiplayer-game').attribute('data-outcome'),
+  };
+}

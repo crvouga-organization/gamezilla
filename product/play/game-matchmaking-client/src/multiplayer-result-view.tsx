@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { PlaySession } from '@product/game-ui-client/game-activity';
 import { GameCommand, TurnActions } from '@product/game-ui-client/game-command';
@@ -26,6 +27,7 @@ type ResultProps = MultiplayerPlaceFrame & {
   readonly title: string;
   /** The seats around the board on the final position. */
   readonly board: MultiplayerBoardSlot;
+  readonly reactions?: JSX.Element;
   /** How the game ended, why, and the rating change: the screen's announcement. */
   readonly result: MultiplayerResultShown | undefined;
   readonly game: MultiplayerGameView;
@@ -279,7 +281,18 @@ export function MultiplayerResultView(props: ResultProps): JSX.Element {
         seats={props.game.players}
         notices={props.notices}
         status={null}
-        outcome={<MultiplayerResultCard result={props.result} />}
+        outcome={
+          <Show when={props.result}>
+            <MultiplayerResultCard result={props.result} />
+            <Show when={props.reactions}>
+              {(reactions) => (
+                <Section purpose="alternativeActions" name={t`Reactions`}>
+                  {reactions()}
+                </Section>
+              )}
+            </Show>
+          </Show>
+        }
         next={<ResultPrimaryAction match={props} />}
         commands={
           <TurnActions

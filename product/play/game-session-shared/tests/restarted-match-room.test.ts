@@ -74,6 +74,38 @@ test('a room that restarted behind the saved match never takes a saved move back
   }
 });
 
+test.each(['claim-win', 'claim-draw'] as const)(
+  '%s restores the missing move and refuses an immediate claim after restart',
+  async (kind) => {
+    const f = await roomRestartedOneMoveBehind();
+    try {
+      const saved = await savedGame(f);
+      await f.connect('alice');
+      expect(inRoom(f).revision).toBeLessThan(saved.revision);
+      await expect(
+        runLiveMatchCommand(
+          {
+            rooms: present(f.env.rooms, 'the room service'),
+            games: new MultiplayerGameRepository(f.db),
+          },
+          saved,
+          { kind, actorId: 'alice' },
+          'just-returned'
+        )
+      ).rejects.toThrow('Your opponent may still return.');
+      expect(inRoom(f)).toMatchObject({
+        revision: saved.revision,
+        fen: saved.fen,
+        pgn: saved.pgn,
+        outcome: 'ongoing',
+      });
+      expect(await savedGame(f)).toEqual(saved);
+    } finally {
+      await f.dispose();
+    }
+  }
+);
+
 test('a player who resigns in a room that restarted behind the saved match ends the match as it was saved', async () => {
   const f = await roomRestartedOneMoveBehind();
   try {

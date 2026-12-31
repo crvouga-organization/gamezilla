@@ -21,6 +21,7 @@ import {
   type SimulationPresentation,
   samePresentation,
 } from '@product/game-session-client/simulation-presentation-session';
+import { MatchReaction } from '@product/game-session-shared/simulation-match-input';
 import {
   simulationFrameMeasures,
   simulationReplicaMeasures,
@@ -107,7 +108,10 @@ function connectPresentation(wiring: PresentationWiring): () => void {
     isReady: () =>
       untrack(online) && acceptedRoom() !== null && live.status.read().isSynced,
     send: live.live.send,
-    subscribeSignal: live.live.watch,
+    subscribeSignal: (receive) =>
+      live.live.watch((message) => {
+        if (!MatchReaction.is(message)) receive(message);
+      }),
     subscribeRoom: (listener) => watchMatchRoom(live, listener),
     watching,
     changed: setShown,

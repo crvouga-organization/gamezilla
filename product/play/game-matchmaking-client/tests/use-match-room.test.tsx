@@ -1,6 +1,7 @@
 import { afterEach, expect, spyOn, test } from 'bun:test';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { AppLifecycleProvider } from '@platform/device-client/solid';
 import * as kvSolid from '@platform/kv-client/solid';
 import {
   RoomClient,
@@ -12,6 +13,7 @@ import type {
   RoomEvent,
   RoomState,
 } from '@platform/room-shared/types';
+import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import {
   createTurnGames,
   type PlayedPosition,
@@ -83,10 +85,14 @@ function stubGame(id: string): RegisteredTurnGame {
   };
 }
 
-function makeFakeTransport(onDestroy: () => void): ClientTransport {
+function makeFakeTransport(
+  onDestroy: () => void,
+  probeLiveness: () => void
+): ClientTransport {
   let destroyed = false;
   return {
     isConnected: false,
+    probeLiveness,
     connect: () => undefined,
     sendJson: () => undefined,
     subscribe: () => () => undefined,
@@ -109,7 +115,7 @@ function makeMemoryKv(): ReturnType<typeof kvSolid.useKv> {
   return kv;
 }
 
-function stubMatchRoomPorts(onDestroy: () => void) {
+function stubMatchRoomPorts(createTransport: () => ClientTransport) {
   const kv = makeMemoryKv();
   return [
     spyOn(configContext, 'useConfigService').mockReturnValue({
@@ -126,8 +132,8 @@ function stubMatchRoomPorts(onDestroy: () => void) {
     spyOn(spaceRoomSelector, 'useSpaceRoomSelector').mockReturnValue(
       () => ({})
     ),
-    spyOn(transportFactory, 'useCreateRoomTransport').mockReturnValue(() =>
-      makeFakeTransport(onDestroy)
+    spyOn(transportFactory, 'useCreateRoomTransport').mockReturnValue(
+      createTransport
     ),
     spyOn(authToken, 'useGetFreshAuthToken').mockReturnValue(async () => null),
     spyOn(kvSolid, 'useKv').mockReturnValue(kv),
@@ -145,6 +151,7 @@ async function drainOpens(pendingOpens: Promise<unknown>[]): Promise<void> {
 
 function mountMatchRoom(initialRules: TurnGames, gameId: string) {
   const time = createHarnessClock();
+  const device = createControllableLifecycle();
   const [rules, setRules] = createSignal<TurnGames>(initialRules);
   let opening: () => boolean = () => false;
   function Probe() {
@@ -155,7 +162,9 @@ function mountMatchRoom(initialRules: TurnGames, gameId: string) {
     <ClockProvider clock={time.clock} timers={time.timers}>
       <IdProvider createId={() => 'id-1'} random={() => 0.5}>
         <TurnGamesProvider rules={rules()} presentations={[]}>
-          <Probe />
+          <AppLifecycleProvider value={device.lifecycle}>
+            <Probe />
+          </AppLifecycleProvider>
         </TurnGamesProvider>
       </IdProvider>
     </ClockProvider>
@@ -163,6 +172,7 @@ function mountMatchRoom(initialRules: TurnGames, gameId: string) {
   flush();
   return {
     opening: () => opening(),
+    setForeground: device.setForeground,
     setRules: (next: TurnGames) => {
       setRules(next);
       flush();
@@ -196,6 +206,24 @@ function trackRoomOpen(
   };
 }
 
+function trackTransports() {
+  const probes: number[] = [];
+  let opened = 0;
+  let destroyed = 0;
+  const createTransport = () => {
+    const id = ++opened;
+    return makeFakeTransport(
+      () => {
+        destroyed += 1;
+      },
+      () => {
+        probes.push(id);
+      }
+    );
+  };
+  return { createTransport, probes, destroyedTransports: () => destroyed };
+}
+
 function captureRealRoomOpens(gate?: Promise<void>) {
   const realOpen: typeof RoomClient.open = RoomClient.open.bind(RoomClient);
   const realCreate = matchInput.createMatchRoomModule;
@@ -204,7 +232,6 @@ function captureRealRoomOpens(gate?: Promise<void>) {
   const modules: ReturnType<typeof matchInput.createMatchRoomModule>[] = [];
   const passedRules: (TurnGames | undefined)[] = [];
   let closedRooms = 0;
-  let destroyedTransports = 0;
   const createSpy = spyOn(
     matchInput,
     'createMatchRoomModule'
@@ -236,15 +263,15 @@ function captureRealRoomOpens(gate?: Promise<void>) {
       return promise;
     }
   );
-  const stubs = stubMatchRoomPorts(() => {
-    destroyedTransports += 1;
-  });
+  const { createTransport, probes, destroyedTransports } = trackTransports();
+  const stubs = stubMatchRoomPorts(createTransport);
   return {
+    probes,
     stateActors,
     modules,
     passedRules,
     closedRooms: () => closedRooms,
-    destroyedTransports: () => destroyedTransports,
+    destroyedTransports,
     waitForOpens: () => drainOpens(pendingOpens),
     restore: () => {
       cleanup();
@@ -340,6 +367,33 @@ test('useMatchRoom closes a late-resolving room if disposed before open resolves
     gate.resolve();
     await harness.waitForOpens();
     expect(harness.closedRooms()).toBe(1);
+  } finally {
+    harness.restore();
+  }
+});
+
+// regression: returning-player-stays-away
+test('returning to the app probes only the current match connection', async () => {
+  const harness = captureRealRoomOpens();
+  try {
+    const first = stubGame('stub-match');
+    const view = mountMatchRoom(createTurnGames([first]), 'match-1');
+    await harness.waitForOpens();
+    view.setForeground(false);
+    expect(harness.probes).toEqual([]);
+    view.setForeground(true);
+    expect(harness.probes).toEqual([1]);
+
+    view.setForeground(false);
+    view.setRules(createTurnGames([first, stubGame('second-match')]));
+    await harness.waitForOpens();
+    view.setForeground(true);
+    expect(harness.probes).toEqual([1, 2]);
+
+    cleanup();
+    view.setForeground(false);
+    view.setForeground(true);
+    expect(harness.probes).toEqual([1, 2]);
   } finally {
     harness.restore();
   }

@@ -33,6 +33,12 @@ function CountdownLabel(props: {
   );
 }
 
+function shownTime(seconds: number, unit: 'count' | 'clock'): string {
+  if (unit === 'count') return String(seconds);
+  const rest = String(seconds % 60).padStart(2, '0');
+  return `${Math.floor(seconds / 60)}:${rest}`;
+}
+
 /** Shows an existing deadline; never schedules or delays a game command. */
 export function GameCountdown(props: {
   deadline: number | null;
@@ -46,6 +52,8 @@ export function GameCountdown(props: {
   labelRoom?: readonly string[] | undefined;
   pausedAt?: number | null;
   onSecond?: (secondsLeft: number) => void;
+  /** `count` (default) shows bare seconds; `clock` reads as time: `0:42`. */
+  unit?: 'count' | 'clock';
   dataSet?: ComponentDataSet;
 }): JSX.Element {
   const seconds = createDisplayTimedValue(
@@ -68,12 +76,19 @@ export function GameCountdown(props: {
   return (
     <Show when={props.deadline !== null}>
       <div
-        class={`${styles['countdown']} shrink-0 max-w-full`}
+        class="inline-flex items-baseline gap-ui-sm shrink-0 max-w-full"
+        data-unit={props.unit ?? 'count'}
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
         <CountdownLabel text={label()} room={props.labelRoom} />
-        <span class="text textLabel textNumeral" role="timer" aria-live="off">
-          {seconds() === 0 && props.expiredLabel != null ? null : seconds()}
+        <span
+          class={`${styles['countdownTime']} text textLabel textNumeral flex-none whitespace-nowrap text-start`}
+          role="timer"
+          aria-live="off"
+        >
+          {seconds() === 0 && props.expiredLabel != null
+            ? null
+            : shownTime(seconds(), props.unit ?? 'count')}
         </span>
       </div>
     </Show>

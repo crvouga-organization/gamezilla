@@ -434,13 +434,16 @@ export type MatchFacts = {
   canFlip: boolean;
   recorded: boolean;
   choosing: boolean;
+  claiming?: boolean;
 };
 export function matchPlan(game: MatchFacts, capacity: number) {
   const slots = game.choosing ? 0 : capacity;
   const answering = game.draw === 'answer';
   const used = answering
     ? 2
-    : Number(game.draw !== 'none') + Number(!!game.leave);
+    : Number(game.draw !== 'none') +
+      Number(!!game.leave) +
+      Number(game.claiming === true);
   const tools = [
     ...(game.canFlip ? ['flip'] : []),
     ...(game.recorded ? ['moves'] : []),

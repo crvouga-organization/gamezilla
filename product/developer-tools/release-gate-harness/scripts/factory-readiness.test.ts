@@ -2,8 +2,10 @@
 
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { PR_TASKS } from '@platform/workspace-cli-harness/ci-stage';
 import {
   GOVERNANCE_FILE_CAP,
@@ -246,24 +248,18 @@ test('unverified migration mode blocks publication before any data write', () =>
   ]);
 });
 
-test('an infrastructure approval cannot authorize a stale apply or an unreadable main ref', () => {
-  const gate = command('infra', 'infra-fleet', 'commits/main');
-  for (const sha of [HEAD, 'old', '']) {
-    const body = 'timeout() { echo "$CURRENT"; }\n' + gate;
-    expect(
-      shell(body, { GITHUB_SHA: HEAD, GITHUB_REPOSITORY: 'o/r', CURRENT: sha })
-    ).toBe(sha === HEAD ? 0 : 1);
-  }
-  for (const id of [
-    'infra-fleet',
-    'infra-repository-policy',
-    'infra-production',
-  ]) {
-    const list = steps('infra', id);
-    for (const [index, step] of list.entries()) {
-      if (String(fieldOf(step, 'run')).includes('#apply:'))
-        expect(fieldOf(list[index - 1], 'run')).toBe(gate);
-    }
+test('every infrastructure job works on the newest main, one run at a time', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/infra.yml'));
+  expect(workflow['concurrency']).toEqual({
+    group: 'infra-main',
+    'cancel-in-progress': false,
+  });
+  for (const id of Object.keys(workflow['jobs'] ?? {})) {
+    const checkouts = steps('infra', id).filter((step) =>
+      String(fieldOf(step, 'uses')).startsWith('actions/checkout@')
+    );
+    expect(checkouts, id).toHaveLength(1);
+    expect(valueAt(checkouts[0], 'with', 'ref'), id).toBe('main');
   }
 });
 
@@ -304,6 +300,44 @@ test('feedback uses its own credential and data publication requires a verdict',
       ['applied', 'superseded'].includes(status) ? 0 : 1
     );
 });
+
+// regression: a-newer-merge-failed-the-release-before-it
+test.each([
+  ['identical', 0, 'data=applied\n'],
+  ['ahead', 0, 'data=superseded\n'],
+  ['diverged', 1, ''],
+  ['', 1, ''],
+])(
+  'when main is "%s" the data step ends with %d and says "%s"',
+  (order, status, said) => {
+    const root = mkdtempSync(join(tmpdir(), 'release-order-'));
+    try {
+      const tool = (name: string, body: string) =>
+        writeFileSync(join(root, name), `#!/bin/sh\n${body}\n`, {
+          mode: 0o755,
+        });
+      tool('gh', `echo "${order}"`);
+      tool('bun', 'echo "data=applied" >> "$GITHUB_OUTPUT"');
+      const output = join(root, 'output');
+      writeFileSync(output, '');
+      const publish = command('deploy', 'release-data', 'deploy:local data');
+      expect(
+        shell(publish, {
+          PATH: `${root}:${process.env['PATH']}`,
+          GITHUB_REPOSITORY: 'owner/app',
+          GITHUB_SHA: HEAD,
+          GITHUB_OUTPUT: output,
+          GITHUB_STEP_SUMMARY: join(root, 'summary'),
+          RELEASE_DEADLINE: '99999999999',
+          RELEASE_MINIMUM_BEFORE_PRODUCTION: '40',
+        })
+      ).toBe(status);
+      expect(readFileSync(output, 'utf8')).toBe(said);
+    } finally {
+      removeTree(root, { whenLocked: 'leave' });
+    }
+  }
+);
 
 test('hardening ledger covers every requirement with local evidence and explicit limits', () => {
   const ledger: unknown = JSON.parse(

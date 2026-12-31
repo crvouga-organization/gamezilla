@@ -4,7 +4,7 @@ import { sampleOpeningFrames } from './screen-opening-frames';
 export type OpeningControls = {
   readonly settings: string;
   readonly menu: string;
-  readonly sound: string;
+  readonly settingsPage: string;
   readonly spinner: string;
 };
 
@@ -133,7 +133,7 @@ function sampleSpinner(state: OpeningState, now: number): void {
 }
 
 function sampleSettings(state: OpeningState, now: number): void {
-  const settings = findExposed(testIdSelector(state.controls.sound));
+  const settings = findExposed(testIdSelector(state.controls.settingsPage));
   const arrived =
     state.activated && location.pathname === '/more' && settings !== null;
   if (arrived && state.settingsOnPreviousFrame)

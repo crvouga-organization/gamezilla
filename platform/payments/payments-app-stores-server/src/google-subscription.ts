@@ -23,8 +23,8 @@ import {
   readString,
   resolveOfferPriceKey,
 } from './store-offer-map';
+import { GOOGLE_PROVIDER } from './store-providers';
 
-export const GOOGLE_PROVIDER = 'google';
 const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const GOOGLE_PLAY_API = 'https://androidpublisher.googleapis.com';
 const ANDROID_PUBLISHER_SCOPE =

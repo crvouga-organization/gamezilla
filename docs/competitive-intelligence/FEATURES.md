@@ -78,7 +78,7 @@ How do people get into the same game and through it?
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Rematch | level | [present 4/5](OURS.md#oursrematch) | [cardgames-io.rematch.hearts](rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 17 |
 | Ending early | level | [present 4/5](OURS.md#oursdraw-resign-abort) | [fleet-battle.draw-resign-abort.battleship](rivals/FLEET_BATTLE.md#fleet-battledraw-resign-abortbattleship) 4/5 | 18 |
-| Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
+| Absent opponent handling | level | [present 4/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 
 ## Finding opponents
 
@@ -249,7 +249,7 @@ How do players talk, and how does the product call them back?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Chat and quick messages | missing | [absent 1/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
+| Chat and quick messages | behind | [present 4/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
 | Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 
 ## Accessibility

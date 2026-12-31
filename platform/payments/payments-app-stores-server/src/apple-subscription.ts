@@ -27,8 +27,8 @@ import {
   readString,
   resolveOfferPriceKey,
 } from './store-offer-map';
+import { APPLE_PROVIDER } from './store-providers';
 
-export const APPLE_PROVIDER = 'apple';
 const APPLE_PROD_API = 'https://api.storekit.itunes.apple.com';
 const APPLE_SANDBOX_API = 'https://api.storekit-sandbox.itunes.apple.com';
 const APPLE_MANAGE_URL = 'https://apps.apple.com/account/subscriptions';

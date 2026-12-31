@@ -66,7 +66,7 @@
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [dot-knot.sound-and-haptics](../rivals/DOT_KNOT.md#dot-knotsound-and-haptics) | 4 |
 | Dark appearance | unrated | [present 4/5](../OURS.md#oursdark-appearance) | [dot-knot.dark-appearance](../rivals/DOT_KNOT.md#dot-knotdark-appearance) | 4 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [connect-balls.language-support](../rivals/CONNECT_BALLS.md#connect-ballslanguage-support) | 4 |
-| Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 1 |
+| Chat and quick messages | unmatched | [present 4/5](../OURS.md#oursin-game-chat) |  | 1 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [dot-knot.turn-notifications](../rivals/DOT_KNOT.md#dot-knotturn-notifications) | 2 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 4 |
