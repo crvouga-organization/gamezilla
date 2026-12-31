@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 
-// @io-wall-ok filesystem process environment platform
+// @io-wall-ok filesystem process environment
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +19,7 @@ import { sha256 } from '@platform/conformance-shared/evidence';
 import type { VariantRequirements } from '@platform/conformance-shared/variants';
 import { specVariants } from '@platform/conformance-shared/variants';
 import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import { hostRuntime } from '@platform/os-server/host';
 import { modelTemporalProperties } from '@platform/quint-server/temporal';
 import { requiredRoutes } from '@product/test-world-harness/product-journey';
 import type { ReportInput, ReportSpec } from '../conformance/evaluate';
@@ -149,8 +150,8 @@ const report: ConformanceReport = {
   },
   environment: {
     secretsEnv: process.env['SECRETS_ENV']?.trim() || null,
-    platform: process.platform,
-    arch: process.arch,
+    platform: hostRuntime.platform,
+    arch: hostRuntime.arch,
     bun: Bun.version,
   },
   evidence: records.map((record) => ({

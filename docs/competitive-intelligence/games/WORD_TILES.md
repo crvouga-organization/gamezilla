@@ -64,7 +64,7 @@
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 5 |
 | Watch live | unmatched | [partial 3/5](../OURS.md#ourslive-spectating) |  | 5 |
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [nyt-crossplay.replay-viewer.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayreplay-viewerword-tiles) | 5 |
-| Share a result | unrated | [partial 2/5](../OURS.md#oursshareable-result) | [scrabble-go.shareable-result](../rivals/SCRABBLE_GO.md#scrabble-goshareable-result) | 5 |
+| Share a result | unrated | [partial 4/5](../OURS.md#oursshareable-result) | [scrabble-go.shareable-result](../rivals/SCRABBLE_GO.md#scrabble-goshareable-result) | 5 |
 | Skill rating | ahead | [present 4/5](../OURS.md#oursskill-rating) | [scrabble-go.skill-rating](../rivals/SCRABBLE_GO.md#scrabble-goskill-rating) 3/5 | 5 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
 | Casual or rated choice | unmatched | [partial 3/5](../OURS.md#oursunrated-choice) |  | 5 |

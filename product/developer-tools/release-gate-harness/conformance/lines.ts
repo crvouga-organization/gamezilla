@@ -1,7 +1,7 @@
 import type { Layer, SpecKind } from '@platform/conformance-shared/evidence';
 import type { Proof } from '@platform/conformance-shared/proofs';
 
-export type SpecSubset =
+type SpecSubset =
   | 'all'
   | 'accessibility'
   | 'journeys'

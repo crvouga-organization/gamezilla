@@ -22,7 +22,7 @@ import { alloyNames } from './spec-alloy-names';
 import { REPO_ROOT } from './spec-constants';
 
 export const GLOSSARY_FILE = 'ubiquitous-language.yml';
-export const KERNEL_GLOSSARY = productSpecFile(REPO_ROOT, GLOSSARY_FILE);
+const KERNEL_GLOSSARY = productSpecFile(REPO_ROOT, GLOSSARY_FILE);
 
 function readGlossary(
   uri: string,

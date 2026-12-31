@@ -123,6 +123,7 @@ async function saveBoardChoices(
 ) {
   for (const [key, value] of [
     ['chess:theme', 'ocean'],
+    ['chess:confirmation', 'always'],
     ['chess:pieces', 'high-contrast'],
     ['chess:theme', 'emerald'],
     ['tiles:theme', 'plain'],
@@ -166,6 +167,7 @@ function expectSavedAppearance(row: Record<string, unknown> | undefined) {
   expect(row?.['languages']).toBe('{"ui":"pl"}');
   expect(JSON.parse(String(row?.['profile_theme']))).toEqual({
     'chess:theme': 'emerald',
+    'chess:confirmation': 'always',
     'chess:pieces': 'high-contrast',
     'tiles:theme': 'plain',
   });
@@ -218,6 +220,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     const reset = await checkBatch(ownerQuery(db));
     expect(reset['profile_details']?.[0]).toMatchObject({
       languages: null,
+      profile_theme: local?.['profile_theme'],
       setup_presets: presets,
     });
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
