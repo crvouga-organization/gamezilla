@@ -8,9 +8,15 @@ export type SpaceDoorbellEnv = Pick<
   'timers' | 'lifecycle' | 'serverDemand' | 'windowFocus' | 'doorbells'
 >;
 
+export type SpaceDoorbellDemand = NonNullable<SpaceDoorbellEnv['serverDemand']>;
+
 export type SpaceDoorbell = {
   readonly listen: () => void;
   readonly stop: () => void;
+};
+
+export type CompanyAwaitedOptions = {
+  readonly includeIdleTimeout?: boolean | undefined;
 };
 
 export function spaceDoor(spaceId: string): string {
@@ -19,22 +25,23 @@ export function spaceDoor(spaceId: string): string {
 
 export function createSpaceDoorbell(
   env: SpaceDoorbellEnv,
-  spaceId: string
+  spaceId: string,
+  demand: SpaceDoorbellDemand | undefined = env.serverDemand
 ): SpaceDoorbell {
-  const { doorbells, serverDemand } = env;
-  if (doorbells === undefined || serverDemand === undefined)
+  const { doorbells } = env;
+  if (doorbells === undefined || demand === undefined)
     return { listen: () => undefined, stop: () => undefined };
   let stopListening: (() => void) | null = null;
   const hangUp = (): void => {
     stopListening?.();
     stopListening = null;
   };
-  const forgetNeed = serverDemand.onNeeded(hangUp);
+  const forgetNeed = demand.onNeeded(hangUp);
   return {
     listen() {
-      if (serverDemand.isNeeded()) return;
+      if (demand.isNeeded()) return;
       stopListening ??= doorbells.listen(spaceDoor(spaceId), () =>
-        serverDemand.need('visitor')
+        demand.need('visitor')
       );
     },
     stop() {
@@ -75,9 +82,13 @@ export function whenAddressSelected(
 
 export function whenCompanyAwaited(
   env: SpaceDoorbellEnv,
-  notice: () => void
+  notice: () => void,
+  options?: CompanyAwaitedOptions
 ): () => void {
-  const forget = onceShownFor(env, COMPANY_AWAITED_MS, notice);
+  const forget =
+    options?.includeIdleTimeout === false
+      ? () => undefined
+      : onceShownFor(env, COMPANY_AWAITED_MS, notice);
   const stop = env.lifecycle.subscribe((event) => {
     if (event === 'background') notice();
   });

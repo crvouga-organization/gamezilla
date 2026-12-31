@@ -12,6 +12,7 @@ import type { SelectedGameId } from '@product/spaces-shared/games';
 import { SelectGame } from '@product/spaces-shared/games';
 import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import { useGameOutlines } from './game-registry-source';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceRoomSessionId } from './space-room-context';
 import {
   useSpaceRoomDispatch,
@@ -117,18 +118,31 @@ function usePromoteStoredBrowse(
   );
 }
 
+function browseOnline(
+  engine: ReturnType<typeof useSyncEngine>,
+  localSoloSpaces: ReturnType<typeof useOptionalLocalSoloSpaces>,
+  spaceId: string | null
+): boolean {
+  return (
+    reachesServer(engine.status()) &&
+    !(localSoloSpaces?.isLocal(spaceId ?? '') ?? false)
+  );
+}
+
 export function useOfflineGameBrowse(
   selectedGame: () => SelectedGameId | null,
   stored: StoredBrowse
 ) {
   const dispatch = useSpaceRoomDispatch();
   const engine = useSyncEngine();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const spaceId = useSpaceRoomSessionId();
   const { local, choose } = stored;
   const session = useSpaceSessionStatus();
   const synced = useSpaceRoomStatusField('isSynced');
   const chooseGame = (game: SelectedGameId): void => {
     if (session?.readOnly) return;
-    const online = reachesServer(engine.status());
+    const online = browseOnline(engine, localSoloSpaces, spaceId());
     if (online && synced()) {
       if (!stored.ready() || local().kind !== 'room') choose({ kind: 'room' });
     } else {

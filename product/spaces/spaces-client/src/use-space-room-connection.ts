@@ -11,6 +11,10 @@ import type { ConfigService } from '@product/auth-shared/config-service-types';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, untrack } from 'solid-js';
 import { SpaceRoomFactory } from './create-space-room';
+import {
+  createSoloGatedRoomTransport,
+  useOptionalLocalSoloSpaces,
+} from './local-solo-spaces';
 import { useCreateRoomTransport } from './room-transport-factory';
 import {
   admissionLanded,
@@ -137,8 +141,42 @@ function sessionTokenReader(args: {
   };
 }
 
+function buildInnerSpaceTransport(
+  args: UseSpaceRoomConnectionArgs,
+  deps: ReturnType<typeof useSpaceRoomConnectionDeps>,
+  session: Parameters<
+    Parameters<typeof createSpaceRoomSession>[0]['transportFor']
+  >[0],
+  clientId: string
+): ClientTransport {
+  const inner = deps.createTransport({
+    topic: `space:${session.spaceId}`,
+    module: deps.module.name,
+    identity: session.myId,
+    installId: session.installId,
+    clientId,
+    apiUrl: args.configService.getApiUrl(),
+    clock: deps.clock,
+    timers: deps.timers,
+    random: deps.random,
+    getSessionToken: sessionTokenReader({
+      spaceId: session.spaceId,
+      sessionToken: args.sessionToken,
+      getFreshToken: args.getFreshToken,
+      timers: deps.timers,
+      admissions: deps.admissions,
+      engine: deps.engine,
+    }),
+  });
+  const isLeaving = () => untrack(args.clientId) !== clientId;
+  return session.hostsSpace
+    ? hostTransport(inner, clientId, { ...deps, isLeaving })
+    : inner;
+}
+
 export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
   const deps = useSpaceRoomConnectionDeps();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const factory = new SpaceRoomFactory(deps.clock, deps.timers, deps.createId);
   return createSpaceRoomSession({
     session: args.bootstrap,
@@ -166,29 +204,20 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
         },
       }),
     transportFor: (session, clientId) => {
-      const inner = deps.createTransport({
-        topic: `space:${session.spaceId}`,
-        module: deps.module.name,
-        identity: session.myId,
-        installId: session.installId,
-        clientId,
-        apiUrl: args.configService.getApiUrl(),
-        clock: deps.clock,
-        timers: deps.timers,
-        random: deps.random,
-        getSessionToken: sessionTokenReader({
-          spaceId: session.spaceId,
-          sessionToken: args.sessionToken,
-          getFreshToken: args.getFreshToken,
-          timers: deps.timers,
-          admissions: deps.admissions,
-          engine: deps.engine,
-        }),
-      });
-      const isLeaving = () => untrack(args.clientId) !== clientId;
-      return session.hostsSpace
-        ? hostTransport(inner, clientId, { ...deps, isLeaving })
-        : inner;
+      const openInner = () =>
+        buildInnerSpaceTransport(args, deps, session, clientId);
+      const needsGate =
+        localSoloSpaces !== null &&
+        untrack(
+          () => !localSoloSpaces.ready() || localSoloSpaces.isLocal(session.spaceId)
+        );
+      return needsGate
+        ? createSoloGatedRoomTransport(
+            openInner,
+            localSoloSpaces,
+            session.spaceId
+          )
+        : openInner();
     },
     logger: deps.logger,
   });
