@@ -330,6 +330,16 @@ test('storybook integration: tall phones show the Hearts table at its full size'
       [412, 915],
       [430, 932],
     ]);
+  for (const screen of [
+    [390, 757],
+    [384, 832],
+    [390, 844],
+    [393, 852],
+  ] as const) {
+    await show(page, 'screens-games-hearts-variants--guaranteed-claim', screen);
+    const claim = await boxOf(page.getByTestId('game-session-board-claim'));
+    expect(claim.height, `claim on one line at ${screen.join('x')}`).toBe(44);
+  }
 });
 
 // regression: hearts-matched-table-shrunk-on-phones

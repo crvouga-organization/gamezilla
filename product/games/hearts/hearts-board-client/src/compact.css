@@ -150,6 +150,7 @@
         }
         & > button {
           flex: 1 1 0;
+          padding-inline: var(--ui-space-2);
         }
       }
     }
@@ -172,6 +173,7 @@
         }
         & > button {
           flex: 1 1 0;
+          padding-inline: var(--ui-space-2);
         }
       }
     }
