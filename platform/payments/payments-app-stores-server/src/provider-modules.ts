@@ -2,12 +2,7 @@ import type {
   SubscriptionProviderModule,
   SubscriptionProviderSecretDef,
 } from '@platform/payments-shared/provider-module';
-import { APPLE_PROVIDER, AppleSubscriptionBilling } from './apple-subscription';
-import {
-  GOOGLE_PROVIDER,
-  GoogleSubscriptionBilling,
-  parseGoogleServiceAccount,
-} from './google-subscription';
+import { APPLE_PROVIDER, GOOGLE_PROVIDER } from './store-providers';
 
 export const AppleSecretKeys = {
   keyId: 'APPLE_IAP_KEY_ID',
@@ -89,6 +84,9 @@ const googleSecretDefs: readonly SubscriptionProviderSecretDef[] = [
     optional: true,
     pushToApiWorker: true,
     validate: async ({ secretValue }) => {
+      const { parseGoogleServiceAccount } = await import(
+        './google-subscription'
+      );
       parseGoogleServiceAccount(secretValue);
     },
   },
@@ -136,6 +134,7 @@ export const APPLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
         'Apple IAP requires APPLE_IAP_KEY_ID, APPLE_IAP_ISSUER_ID, APPLE_IAP_PRIVATE_KEY, and APPLE_IAP_BUNDLE_ID'
       );
     }
+    const { AppleSubscriptionBilling } = await import('./apple-subscription');
     return new AppleSubscriptionBilling({
       keyId,
       issuerId,
@@ -167,6 +166,8 @@ export const GOOGLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
         'Google Play billing requires GOOGLE_PLAY_SERVICE_ACCOUNT_JSON and GOOGLE_PLAY_PACKAGE_NAME'
       );
     }
+    const { GoogleSubscriptionBilling, parseGoogleServiceAccount } =
+      await import('./google-subscription');
     return new GoogleSubscriptionBilling({
       packageName,
       serviceAccount: parseGoogleServiceAccount(serviceAccountRaw),
