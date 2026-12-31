@@ -341,13 +341,13 @@ export const RecoverWallPlacement: Story = {
     await chooseQuoridorCoordinate(canvasElement, 'e5');
     await expect(
       await canvas.findByTestId('game-session-board-wall-status')
-    ).toHaveTextContent(/overlaps/);
+    ).toHaveTextContent('Overlaps another wall');
     await expectQuoridorWallPreview(canvasElement, { refused: true });
     await chooseQuoridorCoordinate(canvasElement, 'a1');
     await expectQuoridorWallPreview(canvasElement);
     await expect(
       canvas.getByTestId('game-session-board-wall-status')
-    ).not.toHaveTextContent(/overlaps/);
+    ).not.toHaveTextContent('Overlaps another wall');
     await expectQuoridorTargetVisible(
       canvas.getByTestId('game-session-board-wall-commit')
     );
