@@ -6,7 +6,7 @@ import { resourceNames } from './naming';
 
 const API = 'https://api.planetscale.com/v1';
 
-export const LIVE_BRANCH = 'main';
+const LIVE_BRANCH = 'main';
 
 export type DatabaseAddress = {
   readonly organization: string;
@@ -44,7 +44,7 @@ export function successfulBackupsUrl(input: {
   return `${branchPath(input.at, input.branch)}/backups?${query.toString()}`;
 }
 
-export function branchUrl(at: DatabaseAddress, branch: string): string {
+function branchUrl(at: DatabaseAddress, branch: string): string {
   return branchPath(at, branch);
 }
 

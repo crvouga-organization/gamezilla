@@ -372,11 +372,16 @@ const ownActivity: Role = {
 export const ROLES: Readonly<Record<string, Role>> = {
   updateProfileAppearance: {
     named:
-      'someone with the requested appearance permission or restoring defaults',
+      'someone choosing a board, restoring defaults or granted the requested appearance',
     refusal: 'not_granted',
     basis: 'product/profile/specs/profile-appearance.dmn',
     belongs: ({ before, device, args, nowMs }) => {
-      if (args['showBadge'] === false || args['pet'] === null) return 'theirs';
+      if (
+        'board' in args ||
+        args['showBadge'] === false ||
+        args['pet'] === null
+      )
+        return 'theirs';
       const accountId = device.hasAccount ? device.member : null;
       const decision = decideGrant({
         ...accessFromSnapshot(before, accountId, nowMs),

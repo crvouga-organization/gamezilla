@@ -47,7 +47,7 @@ export type HelperQuery = {
   readonly sql: string;
 };
 
-export function endpointUsesSsl(endpoint: string): boolean {
+function endpointUsesSsl(endpoint: string): boolean {
   try {
     return new URL(endpoint).protocol !== 'http:';
   } catch {
@@ -55,7 +55,7 @@ export function endpointUsesSsl(endpoint: string): boolean {
   }
 }
 
-export function toDuckdbS3Endpoint(endpoint: string): string {
+function toDuckdbS3Endpoint(endpoint: string): string {
   try {
     const url = new URL(endpoint);
     if (url.port.length > 0) return `${url.hostname}:${url.port}`;
@@ -73,9 +73,7 @@ function nonEmptyOrUndefined(text: string): string | undefined {
   return text.length > 0 ? text : undefined;
 }
 
-export function readS3FromMap(
-  map: ReadonlyMap<string, string>
-): S3Config | null {
+function readS3FromMap(map: ReadonlyMap<string, string>): S3Config | null {
   const accessKeyId = trimmedEntry(map, 'S3_ACCESS_KEY_ID');
   const secretAccessKey = trimmedEntry(map, 'S3_SECRET_ACCESS_KEY');
   const region = trimmedEntry(map, 'S3_REGION');
@@ -113,11 +111,11 @@ export function parseDatabaseUrl(databaseUrl: string): PgVars {
 
 export const INSPECT_ENV_PREFIX = 'INSPECT_';
 
-export function s3EnvPrefix(envName: SecretsEnvName): string {
+function s3EnvPrefix(envName: SecretsEnvName): string {
   return `${INSPECT_ENV_PREFIX}S3_${envVarSuffix(envName)}`;
 }
 
-export function pgEnvPrefix(envName: SecretsEnvName): string {
+function pgEnvPrefix(envName: SecretsEnvName): string {
   return `${INSPECT_ENV_PREFIX}PG_${envVarSuffix(envName)}`;
 }
 

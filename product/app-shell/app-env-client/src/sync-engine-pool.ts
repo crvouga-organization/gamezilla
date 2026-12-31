@@ -1,17 +1,19 @@
 import { deferredModule } from '@platform/async-shared/deferred';
 import { onceItWorked } from '@platform/async-shared/until-it-works';
 import { createSyncEnginePool } from '@platform/sync-engine-client/sync-engine-pool';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { traceBrowserStartup } from './browser-boundaries';
-import type { CreateAppLocalSyncEnginePoolArgs } from './create-local-sync-engine';
+import type {
+  AppSyncEngine,
+  CreateAppLocalSyncEnginePoolArgs,
+} from './create-local-sync-engine';
 
 export type AppSyncEnginePool = {
   readonly getOrCreate: (
     args: CreateAppLocalSyncEnginePoolArgs
-  ) => Promise<SyncEngine>;
+  ) => Promise<AppSyncEngine>;
   readonly mutationRegistry: () => Promise<MutationRegistry>;
-  readonly peekReady: (databaseName: string) => SyncEngine | null;
+  readonly peekReady: (databaseName: string) => AppSyncEngine | null;
   readonly releaseAll: () => Promise<void>;
 };
 

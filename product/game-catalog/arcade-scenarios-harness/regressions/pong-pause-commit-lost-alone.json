@@ -7,7 +7,7 @@
   "issue": 4425,
   "failedAt": "36546d6f44bea57a923eee14776e43e8ac325435",
   "minimumSteps": 1,
-  "supersededBy": null,
+  "supersededBy": "pong-spectator-drops-after-a-broken-link",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
