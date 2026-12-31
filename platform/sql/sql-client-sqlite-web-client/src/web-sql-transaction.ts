@@ -164,12 +164,19 @@ async function runTransactionOnce<T>(
     }
   };
   return gate.use(async () => {
-    // Both transports roll back late begin replies. No user work has run yet.
-    const begin = await request('beginTx', how).catch((error: unknown) => {
-      if (!isRpcTimeoutError(error) || transport.pageReleased) throw error;
-      letGo.throwIfAborted();
-      return request('beginTx', how);
-    });
+    // Both transports roll back late begin replies. No user work has run yet,
+    // so a timed-out beginTx is safe to ask again while the worker warms up.
+    let begin: unknown;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        begin = await request('beginTx', how);
+        break;
+      } catch (error: unknown) {
+        if (!isRpcTimeoutError(error) || transport.pageReleased || attempt >= 3)
+          throw error;
+        letGo.throwIfAborted();
+      }
+    }
     const txId = parseTxId(begin);
     const tx = openWebTx(request, txId, begin);
     const commit = armCommit(request, tx, txId);
