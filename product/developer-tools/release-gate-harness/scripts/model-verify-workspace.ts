@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem
-import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
-import { evidenceKey } from '@platform/conformance-shared/evidence';
+import { removeSpecEvidence } from '@platform/conformance-server/evidence-store';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { copyModelEvidence } from '@platform/workspace-cli-harness/verify-model-evidence';
 
@@ -9,16 +9,7 @@ function removeModelEvidence(report: string, specUri: string): void {
   const out = specUri.replace(/\W+/g, '-');
   for (const checker of ['apalache', 'tlc'])
     removeTree(join(report, checker, out));
-  const evidence = join(report, 'evidence');
-  let names: readonly string[];
-  try {
-    names = readdirSync(evidence);
-  } catch {
-    return;
-  }
-  const prefix = `${evidenceKey(specUri)}.`;
-  for (const name of names)
-    if (name.startsWith(prefix)) rmSync(join(evidence, name), { force: true });
+  removeSpecEvidence(report, specUri);
 }
 
 export async function withModelWorkspace<T>(

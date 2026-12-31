@@ -81,6 +81,7 @@ async function saveBoardChoices(
 ) {
   for (const [key, value] of [
     ['chess:theme', 'ocean'],
+    ['chess:confirmation', 'always'],
     ['chess:pieces', 'high-contrast'],
     ['chess:theme', 'emerald'],
     ['tiles:theme', 'plain'],
@@ -164,6 +165,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     for (const row of [batched['profile_details']?.[0], local]) {
       expect(JSON.parse(String(row?.['profile_theme']))).toEqual({
         'chess:theme': 'emerald',
+        'chess:confirmation': 'always',
         'chess:pieces': 'high-contrast',
         'tiles:theme': 'plain',
         'chess:premoves': 'on',

@@ -344,15 +344,6 @@
     },
     {
       "feature": "move-confirmation",
-      "game": "chess",
-      "choice": "fix",
-      "reason": "One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "move-confirmation",
       "game": "hearts",
       "choice": "fix",
       "reason": "One tap plays a card for good by default. Confirmation will be on for the first rated games on a phone.",

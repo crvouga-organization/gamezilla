@@ -276,7 +276,7 @@ function numericColumn(column: string): boolean {
   return column === 'integer' || column === 'real' || column === 'numeric';
 }
 
-export function columnTypeOf(node: Node, scope: Scope): string | null {
+function columnTypeOf(node: Node, scope: Scope): string | null {
   const ref = columnRef(node);
   if (ref === null || ref.name === '*') return null;
   const relations = [...scope.local, ...scope.outer];

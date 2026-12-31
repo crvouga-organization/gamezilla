@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { ChessAppearancePreview } from '@product/chess-board-client/match';
 import {
@@ -13,7 +14,10 @@ import {
   chessPieceSet,
   chessPremoves,
 } from '@product/chess-puzzle-client/chess-board-style-preferences';
-import { preferencesGroup } from '@product/game-menu-client/game-preferences';
+import {
+  gamePreferences,
+  preferencesGroup,
+} from '@product/game-menu-client/game-preferences';
 import type { GameSettings } from '@product/game-menu-client/game-settings';
 
 export function ChessSettingsPreview(props: {
@@ -29,11 +33,27 @@ export function ChessSettingsPreview(props: {
   );
 }
 
+export const confirmChessMoves = gamePreferences('chess').choice(
+  'confirm-moves',
+  {
+    boardAppearance: 'confirmation',
+    default: 'slow',
+    title: () => t`Confirm moves`,
+    caption: () =>
+      t`Slow games include classical and daily games. Your clock keeps running until you confirm.`,
+    options: [
+      { key: 'slow', label: () => t`Slow only` },
+      { key: 'always', label: () => t`Always` },
+      { key: 'never', label: () => t`Never` },
+    ],
+  }
+);
+
 export const chessSettings: GameSettings = {
-  caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,
+  caption: () => <Trans>Board, pieces, confirmation and promotion</Trans>,
   subtitle: () => (
     <Trans>
-      Board theme, piece style, premoves and highlights follow your account when
+      Board theme, pieces, move confirmation, premoves and highlights sync when
       signed in. Other chess settings stay on this device.
     </Trans>
   ),
@@ -59,8 +79,15 @@ export const chessSettings: GameSettings = {
     {
       key: 'moves',
       title: () => <Trans>Moves</Trans>,
-      caption: () => <Trans>Premoves, promotion and piece animation</Trans>,
-      opens: preferencesGroup([chessPremoves, chessAutoQueen, chessAnimation]),
+      caption: () => (
+        <Trans>Confirmation, premoves, promotion and animation</Trans>
+      ),
+      opens: preferencesGroup([
+        confirmChessMoves,
+        chessPremoves,
+        chessAutoQueen,
+        chessAnimation,
+      ]),
     },
   ],
 };

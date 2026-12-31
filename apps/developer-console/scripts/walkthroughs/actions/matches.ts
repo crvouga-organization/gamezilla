@@ -21,7 +21,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
-import { playLine } from './chess-line';
+import { confirmDailyPawn, dailyOpening, playLine } from './chess-line';
 import { find } from './games';
 import { accounts, friends, privacy } from './people';
 import { formMatch, host, queue } from './play';
@@ -234,7 +234,8 @@ async function review(d: Director) {
   );
 }
 async function daily(d: Director) {
-  const { white, black } = await opening(d, '1d');
+  const { white, black } = await opponents(d, '1d');
+  await dailyOpening(d, white, black);
   const key = await white.loc(gameBoard).getAttribute('data-game-id');
   if (!key) throw Error('No daily game');
   await d.step(
@@ -458,7 +459,7 @@ async function notices(d: Director, result: boolean) {
         if (await white.loc('game-result-close').isVisible())
           await white.hit('game-result-close');
       } else {
-        await PLAY_E4(white.ui);
+        await confirmDailyPawn(white, 'e4');
         await white.see('multiplayer-move-1', 'e4');
       }
       await black.see(

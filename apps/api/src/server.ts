@@ -23,6 +23,10 @@ import {
 export { PubSubHub } from './pubsub-hub';
 export { RoomServer } from './room';
 
+function isLichessExport(pathname: string, method: string): boolean {
+  return pathname === '/api/lichess-export' && method === 'POST';
+}
+
 function isRootHealthRequest(pathname: string, method: string): boolean {
   if (pathname === '/api/health') return method === 'GET' || method === 'HEAD';
   if (pathname === '/api/health/ready' || pathname === '/api/pubsub/health') {
@@ -105,6 +109,10 @@ export default {
     const { pathname } = new URL(request.url);
     if (isRootHealthRequest(pathname, request.method)) {
       return dispatchRootHealth(request, pathname, env, ctx);
+    }
+    if (isLichessExport(pathname, request.method)) {
+      const { lichessExport } = await import('./lichess-export');
+      return lichessExport(request, env);
     }
     if (pathname === BUG_REPORT_PATH && request.method === 'POST') {
       const { countedBugReportSend } = await import('./root-bug-report-boot');

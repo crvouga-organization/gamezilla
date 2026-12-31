@@ -6,7 +6,7 @@ export type Definition =
   | ts.ArrowFunction
   | ts.MethodDeclaration;
 
-export type Binding =
+type Binding =
   | { readonly kind: 'function'; readonly node: Definition }
   | { readonly kind: 'other' };
 

@@ -106,6 +106,66 @@ async function stalemate(d: Director) {
     }
   );
 }
+
+async function importedHistory(d: Director) {
+  await hosting(d);
+  const a = d.actor('A');
+  const game = {
+    id: 'Game0001',
+    createdAt: 1798600000000,
+    variant: 'standard',
+    pgn: `[Site "https://lichess.org/game/Game0001"]
+[White "River"]
+[Black "Pine"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 1-0`,
+  };
+  await a.page.route('**/api/lichess-export**', async (route) => {
+    const user = new URL(route.request().url()).searchParams.get('user');
+    await route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': d.stack.web },
+      contentType: 'application/x-ndjson',
+      body: user === 'River' ? JSON.stringify(game) + '\n' : '',
+    });
+  });
+  const button = (name: string) =>
+    a.page.getByRole('button', { name, exact: true });
+  await d.step(
+    ['import', 'Chess History', 'A'],
+    'Import the public games of River twice',
+    'History keeps one copy and reports the duplicate',
+    async () => {
+      await a.hit(H.gameMenu('chess'), H.gameChoice('history'));
+      await button('Lichess games').click();
+      await a.page
+        .getByRole('textbox', { name: /Lichess username/ })
+        .fill('River');
+      await button('Import games').click();
+      await a.page.getByText('1 added · 0 already here').waitFor();
+      await button('Import games').click();
+      await a.verify('One game already here', () =>
+        a.page.getByText('0 added · 1 already here').innerText()
+      );
+    }
+  );
+  await d.step(
+    ['replay', 'Chess History', 'A'],
+    'Open River vs Pine, return to the start and advance one move',
+    'The imported game opens in Study with the white pawn on e4',
+    async () => {
+      await a.page.getByText('River vs Pine', { exact: true }).click();
+      await button('First position').click();
+      await button('Next move').click();
+      await a.attribute(
+        'chess-study-board-square-e4',
+        'aria-label',
+        'e4, White pawn'
+      );
+    }
+  );
+}
+
 export const chessLessons: Plan[] = [
   {
     spec: journey({
@@ -196,5 +256,19 @@ export const chessLessons: Plan[] = [
       sources: ['chess/learning-chess'],
     }),
     perform: stalemate,
+  },
+  {
+    spec: journey({
+      id: 'lichess-history',
+      title: 'Bring public Lichess games to Chess History',
+      description:
+        'Import a sample public game twice, keep a single device copy and replay the first move.',
+      roles: ['Player'],
+      features: ['games', 'chess'],
+      routes: spaceRoutes,
+      states: ['import', 'replay'],
+      sources: ['chess/lichess-history'],
+    }),
+    perform: importedHistory,
   },
 ];

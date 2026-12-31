@@ -1,6 +1,11 @@
 import { additionalPoints, type Point, point } from './focus';
 export const checkpoints: Readonly<Record<string, Point>> = {
   ...additionalPoints,
+  'play/shareable-result': point(
+    'shared-result',
+    'play',
+    'A guest starts a fresh game from a read-only Chess result. The device share sheet and message contents are covered separately.'
+  ),
   'play/matched-game-watchers': point(
     'watchers',
     'caught-up',
@@ -85,6 +90,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'catalogue-load',
     'save',
     'Lichess CSV saved to the local file store'
+  ),
+  'chess/lichess-history': point(
+    'lichess-history',
+    'replay',
+    'The first move of a device copy after importing the same fixture twice'
   ),
   'chess/puzzle-accessibility': point(
     'puzzle-mistake',
