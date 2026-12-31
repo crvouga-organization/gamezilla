@@ -256,15 +256,15 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-board.tsx), 
 
 #### ours.chess-opening-explorer.chess
 
-partial · 2/5
+present · 3/5
 
-An explorer in game history shows next moves with results, but only from the player's own loaded games. Opening names come from an open CC0 list. There is no database of master or public games.
+In study and a finished game's Analyze line, choose a move to follow a public opening. The explorer names positions, explains which move was played most, compares scores for the side to move, and shows frequency and wins, draws and losses. Previously fetched positions work offline. Personal results remain in game history.
 
-**Why.** It answers how I score in a line, but not what other people play, which is the main reason to open an explorer.
+**Why.** A player can compare real alternatives and try them without signing in. A single historical month limits what the results can say about current play.
 
-**Limits.** Searched explorer, master and database in the chess and history libraries: only personal history is used.
+**Limits.** The public sample covers 121,332 rated standard games from January 2013, the first six moves per side and positions with at least 20 games. No masters, date, rating or speed filters and no endgame tablebase.
 
-Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx)
+Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx), [source](../../product/games/chess/chess-study-client/src/opening-explorer.tsx), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [test](../../product/games/chess/chess-study-client/tests/opening-explorer.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts), [ours.chess-opening-explorer.study](OURS.md#ourschess-opening-explorerstudy), [ours.chess-opening-explorer.review](OURS.md#ourschess-opening-explorerreview)
 
 #### ours.clock-options.battleship
 
@@ -818,13 +818,13 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Chess History separately opens device copies of public Lichess games for replay and analysis.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Players can download a single replay or all their games for the current game and mode on this device. Chess uses PGN and other games use documented JSON Lines. Chess History separately opens device copies of public Lichess games for replay and analysis.
 
 **Why.** One list across games can be searched offline. Replay still starts in the individual game’s history.
 
 **Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts), [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -2302,11 +2302,11 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-remat
 
 present · 4/5
 
-Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them.
+Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them. Guests can open local game files or pasted PGN, choose a game in an archive and review it without adding it to their account.
 
 **Why.** The replay is deep, the same across six turn games and one press away from the result; only games against bots are lost with their space.
 
-Proof: [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-file-replay.test.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
 
 #### ours.replay-viewer.light-cycles
 
@@ -5702,6 +5702,30 @@ Rue and Advanced are selected. The description explains the preference for devel
 ![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
 
 **Limits.** Captured the Study screen in a local Vite fixture with test storage.
+
+#### ours.chess-opening-explorer.study
+
+**Opening explorer in study**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:09:57Z · `ours:/chess/fixture/study`
+
+Study compares the two most common replies to e4 from the perspective of Black.
+
+![Opening explorer in study](../../docs/competitive-intelligence/images/ours-4b3fcaed7bcbdb37.webp)
+
+**Limits.** Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture.
+
+#### ours.chess-opening-explorer.review
+
+**Opening explorer in review**
+
+web-desktop · 1440×1080 · anonymous · player · browser-automation · 2026-12-31T07:11:11Z · `ours:/chess/fixture/review`
+
+Choosing c5 in a finished game’s analysis updates the board to the Sicilian Defense and shows scores for White.
+
+![Opening explorer in review](../../docs/competitive-intelligence/images/ours-b189e33c05514508.webp)
+
+**Limits.** Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture.
 
 #### ours.offline-return.bot
 

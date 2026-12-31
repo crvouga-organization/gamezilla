@@ -6,6 +6,7 @@ import {
   encodeChessHistory,
 } from '@product/chess-history-shared/history-codec';
 import { replayChess } from '@product/chess-match-shared/chess-line';
+import { historyPgn } from '@product/chess-study-client/history-pgn';
 import { studyPgnReader } from '@product/chess-study-client/study-pgn-jobs';
 import { Chess } from 'chess.js';
 import fc from 'fast-check';
@@ -44,6 +45,15 @@ test('public PGN round trips legal lines including the final position', () => {
         if (!decoded.ok) throw new Error(decoded.error.message);
         expect(decoded.value.finalFen).toBe(board.fen());
         expect(decoded.value.moves.map((move) => move.uci)).toEqual([
+          ...parsed.line.actions,
+        ]);
+        const file = historyPgn.read(board.pgn());
+        if (!file) throw new Error('Expected a playable file');
+        const anonymous = historyPgn.write(file);
+        expect(anonymous).not.toMatch(/River|Pine|Abcd0123/);
+        const reopened = historyPgn.read(anonymous);
+        expect(reopened?.position).toBe(decoded.value.finalFen);
+        expect(reopened?.moves.map((move) => move.action)).toEqual([
           ...parsed.line.actions,
         ]);
         const replay = new Chess(parsed.line.position);

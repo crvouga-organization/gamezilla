@@ -26,12 +26,17 @@ import {
   CLASSROOM_LOOK,
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
-import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
+import {
+  ChessReviewExplorer,
+  ChessStudy,
+} from '@product/chess-puzzle-client/chess-puzzle-feed-client';
+import { historyPgn } from '@product/chess-study-client/history-pgn';
 import {
   confirmableBoard,
   type GameClientPresentation,
 } from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
+import { Show } from 'solid-js';
 import type { ChessCompanion } from './chess-companion';
 import { confirmChessMoves } from './chess-settings';
 
@@ -157,6 +162,7 @@ function chessTurnStatus(
 }
 
 export const chessPresentation: GameClientPresentation = {
+  historyPgn,
   historyNumberedMoves: true,
   historyPositionKey: chessGameShared.capabilities.history.positionKey,
   Study: ChessStudy,
@@ -170,6 +176,28 @@ export const chessPresentation: GameClientPresentation = {
   companion: async () =>
     (await import('./chess-companion')).chessCompanion satisfies ChessCompanion,
   Board: ChessGameBoard,
+  AnalysisBoard: (props) => (
+    <>
+      <ChessGameBoard
+        position={props.position}
+        orientation={props.orientation}
+        lastAction={props.lastAction}
+        suggested={props.suggested}
+        interactive={props.interactive}
+        sound={props.sound}
+        syncKey={props.syncKey}
+        onAction={props.onAction}
+        testId={props.testId}
+      />
+      <Show when={props.replay}>
+        <ChessReviewExplorer
+          position={props.position}
+          play={props.onAction}
+          disabled={!props.interactive}
+        />
+      </Show>
+    </>
+  ),
   sideLabel: (side) => (side === 'white' ? t`White` : t`Black`),
   frame: {
     drawOffers: true,

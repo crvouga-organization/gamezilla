@@ -145,6 +145,7 @@ export function ArchiveControls(props: {
           )}
         </Show>
       </Collection>
+      {props.history.files?.()}
       {props.history.practice}
     </>
   );
