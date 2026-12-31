@@ -45,13 +45,10 @@ const result = ({ puzzleId, outcome }: Played) => ({
 });
 
 async function rateTheVisit(db: SqlClient): Promise<void> {
-  for (const { puzzleId } of VISIT) {
+  for (const { puzzleId, outcome } of VISIT) {
     await seedCatalogue(db, puzzleId, 1500);
-    await seedPlayerMoves(db, puzzleId);
+    if (outcome === 'solved') await seedPlayerMoves(db, puzzleId);
   }
-  await db.run(sql`
-    DELETE FROM chess_puzzle_interactions WHERE puzzle_id = ${'p2'}
-  `);
   const [first, second, third, fourth, last] = VISIT;
   await ratePuzzleAttemptMutation.run(
     { tx: db, env: env(LEFT_AT_MS) },
