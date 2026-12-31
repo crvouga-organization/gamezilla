@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import {
@@ -22,7 +23,12 @@ import {
   matchRoomModule,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
-import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
+import {
+  MATCH_SEAT_CONTROLS_KEY,
+  readMatchSeatControls,
+  SeatControlChanged,
+  SubmitMatchDecision,
+} from '@product/game-matchmaking-shared/simulation-execution';
 
 const accepted: MatchRoomGame = {
   id: 'accepted-match',
@@ -406,4 +412,102 @@ test('a decision about the match in the room is left for the server to settle', 
     ok: false,
     error: { code: MATCH_NOT_IN_ROOM },
   });
+});
+
+test('SeatControlChanged is service-only, hashed, and stores no raw token', () => {
+  const hashA = 'a'.repeat(64);
+  const msg = {
+    ownerId: 'alice',
+    clientId: 'phone',
+    tokenHash: hashA,
+    epoch: 2,
+  };
+  for (const caller of ['alice', 'bob', 'guest', ROOM_PRESENCE_IDENTITY]) {
+    expect(
+      matchRoomModule.decide(
+        {},
+        { id: 'sc-deny', ts: 1, payload: SeatControlChanged(msg) },
+        caller
+      ).ok
+    ).toBe(false);
+  }
+  const acceptedCmd = matchRoomModule.decide(
+    {},
+    { id: 'sc-1', ts: 1, payload: SeatControlChanged(msg) },
+    ROOM_SERVICE_IDENTITY
+  );
+  expect(acceptedCmd).toEqual({ ok: true, events: [SeatControlChanged(msg)] });
+  const state = matchRoomModule.reduce({}, SeatControlChanged(msg));
+  expect(readMatchSeatControls(state)).toEqual({
+    alice: { clientId: 'phone', tokenHash: hashA, epoch: 2 },
+  });
+  expect(JSON.stringify(state)).not.toContain('"token"');
+  expect(readMatchSeatControls({})).toEqual({});
+  expect(
+    readMatchSeatControls({ [MATCH_SEAT_CONTROLS_KEY]: { alice: 'bad' } })
+  ).toEqual({});
+});
+
+test('SeatControlChanged ignores stale or equal epochs and accepts higher epochs', () => {
+  const msg = {
+    ownerId: 'alice',
+    clientId: 'phone',
+    tokenHash: 'a'.repeat(64),
+    epoch: 2,
+  };
+  const hashB = 'b'.repeat(64);
+  const state = matchRoomModule.reduce({}, SeatControlChanged(msg));
+  for (const staleEpoch of [1, 2]) {
+    const stale = {
+      ...msg,
+      clientId: 'old',
+      tokenHash: hashB,
+      epoch: staleEpoch,
+    };
+    expect(
+      matchRoomModule.decide(
+        state,
+        { id: 'sc-stale', ts: 2, payload: SeatControlChanged(stale) },
+        ROOM_SERVICE_IDENTITY
+      )
+    ).toEqual({ ok: true, events: [] });
+    expect(matchRoomModule.reduce(state, SeatControlChanged(stale))).toBe(
+      state
+    );
+  }
+  const newer = { ...msg, clientId: 'tablet', tokenHash: hashB, epoch: 3 };
+  const advanced = matchRoomModule.reduce(state, SeatControlChanged(newer));
+  expect(readMatchSeatControls(advanced)['alice']).toEqual({
+    clientId: 'tablet',
+    tokenHash: hashB,
+    epoch: 3,
+  });
+});
+
+test('SeatControlChanged rejects non-hex hashes, bad epochs, raw tokens, and unsafe owner keys', () => {
+  const msg = {
+    ownerId: 'alice',
+    clientId: 'phone',
+    tokenHash: 'a'.repeat(64),
+    epoch: 2,
+  };
+  for (const invalid of [
+    { ...msg, tokenHash: 'raw-token' },
+    { ...msg, tokenHash: 'A'.repeat(64) },
+    { ...msg, tokenHash: 'a'.repeat(63) },
+    { ...msg, epoch: 0 },
+    { ...msg, epoch: -1 },
+    { ...msg, token: 'secret' },
+    { ...msg, ownerId: '__proto__' },
+  ]) {
+    const envelope = { type: SeatControlChanged.type, payload: invalid };
+    expect(SeatControlChanged.is(envelope)).toBe(false);
+    expect(
+      matchRoomModule.decide(
+        {},
+        { id: 'sc-bad', ts: 1, payload: envelope },
+        ROOM_SERVICE_IDENTITY
+      ).ok
+    ).toBe(false);
+  }
 });

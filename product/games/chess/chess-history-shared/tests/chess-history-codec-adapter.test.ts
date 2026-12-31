@@ -149,3 +149,20 @@ test('rejects unknown codec version, missing decoder, and corrupt bytes', () => 
     error: { code: 'unsupported-version' },
   });
 });
+
+test('refuses a Chess960 start instead of storing it without its castling rights', () => {
+  for (const startFen of [
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w HAha - 0 1 960:518',
+    'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1 960:0',
+    'rkrnnqbb/pppppppp/8/8/8/8/PPPPPPPP/RKRNNQBB w CAca - 0 1 960:959',
+  ]) {
+    const encoded = encodeChessHistoryPayloadText(chessHistoryCodecAdapter, {
+      startFen,
+      moves: [],
+    });
+    expect(encoded).toMatchObject({
+      ok: false,
+      error: { code: 'unsupported-variant' },
+    });
+  }
+});

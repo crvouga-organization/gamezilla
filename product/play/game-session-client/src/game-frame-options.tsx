@@ -26,6 +26,7 @@ export function GameFrameOptions(props: GameFrameOptionsProps): JSX.Element {
                 value={choice().read(props.position)}
                 gamePosition={props.position}
                 options={choice().options}
+                summary={choice().summary}
                 save={
                   props.editable
                     ? (value) => props.apply(choice().encode(value))

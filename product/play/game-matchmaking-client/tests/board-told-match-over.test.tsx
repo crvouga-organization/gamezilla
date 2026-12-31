@@ -106,6 +106,19 @@ test('only the live daily board can plan and acknowledge a turn, with safety ava
   expect(board.getByTestId('player-safety-bob')).toBeInTheDocument();
 });
 
+test('a daily move in flight allows planning without acknowledging a turn', () => {
+  const { boards, visible, setMoving } = mountMatch('alice', {
+    ...MATCH,
+    time_control: '1d',
+  });
+  expect(visible.size).toBe(1);
+  setMoving(true);
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBe('white');
+  expect(boards.at(-1)?.interactive).toBe(false);
+  expect(visible.size).toBe(0);
+});
+
 test('an online match tells its board that the game is over when the rival resigns', () => {
   const { boards, setGame } = mountMatch();
   expect(boards.at(-1)?.finalPosition).toBeUndefined();

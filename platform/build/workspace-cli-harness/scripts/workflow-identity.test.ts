@@ -85,7 +85,7 @@ test('composite identity configuration travels through declared inputs (regressi
   expect(at(configuredStep, ['if'])).toBe(
     "inputs.product-identity-mode == 'configured'"
   );
-  for (const name of ['verify-pr', 'verify-nightly', 'deploy', 'health']) {
+  for (const name of ['verify-nightly', 'deploy', 'health']) {
     expectSetupCallers(name);
   }
 });

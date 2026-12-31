@@ -1,0 +1,4 @@
+{
+  "summary": "When a live match started in a space, the message about its new game and player rows counted as the whole change, so the open space merged it and never showed the profile of the new opponent. A player row of a space game now makes the space ask again.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/space-new-player-profile.test.ts"
+}

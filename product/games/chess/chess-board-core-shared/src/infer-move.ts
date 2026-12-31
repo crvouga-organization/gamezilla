@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
-import { indexFromSquare, squareFromIndex } from './geometry';
+import { squareFromIndex } from './geometry';
 import { pieceEq } from './position';
-import type { Move, Piece, PieceType, Position, Square } from './types';
+import type { Move, Piece, PieceType, Position } from './types';
 
 type CellChange = { i: number; prev: Piece | null; next: Piece | null };
 
@@ -15,18 +15,6 @@ function collectChanges(prev: Position, next: Position): CellChange[] {
   return out;
 }
 
-function sortIndices(a: number[]): number[] {
-  return [...a].sort((x, y) => x - y);
-}
-
-function setsEqual(a: number[], b: number[]): boolean {
-  if (a.length !== b.length) return false;
-  const sa = sortIndices(a);
-  const sb = sortIndices(b);
-  for (let k = 0; k < sa.length; k++) if (sa[k] !== sb[k]) return false;
-  return true;
-}
-
 export function inferLastMoveFromPositionDiff(
   prev: Position,
   next: Position
@@ -35,10 +23,10 @@ export function inferLastMoveFromPositionDiff(
   const n = ch.length;
   if (n === 0 || n > 4) return null;
 
+  const castle = inferCastle(prev, next, ch);
+  if (castle !== null) return castle;
   if (n === 2) return inferTwoSquareChange(ch);
-  if (n === 3) return inferEnPassantChange(ch);
-  if (n === 4) return inferCastleChange(prev, next, ch);
-  return null;
+  return n === 3 ? inferEnPassantChange(ch) : null;
 }
 
 function captureFromDestination(
@@ -150,123 +138,67 @@ function inferEnPassantChange(ch: CellChange[]): Move | null {
   };
 }
 
-type CastleSpec = {
-  indices: number[];
-  kingFrom: Square;
-  kingTo: Square;
-  rookFrom: Square;
-  rookTo: Square;
-};
-
-const CASTLE_SPECS: CastleSpec[] = [
-  {
-    indices: [4, 5, 6, 7],
-    kingFrom: 'e1',
-    kingTo: 'g1',
-    rookFrom: 'h1',
-    rookTo: 'f1',
-  },
-  {
-    indices: [0, 2, 3, 4],
-    kingFrom: 'e1',
-    kingTo: 'c1',
-    rookFrom: 'a1',
-    rookTo: 'd1',
-  },
-  {
-    indices: [60, 61, 62, 63],
-    kingFrom: 'e8',
-    kingTo: 'g8',
-    rookFrom: 'h8',
-    rookTo: 'f8',
-  },
-  {
-    indices: [56, 58, 59, 60],
-    kingFrom: 'e8',
-    kingTo: 'c8',
-    rookFrom: 'a8',
-    rookTo: 'd8',
-  },
-];
-
-function kingEndsOk(pk: Piece | null, nk: Piece | null): pk is Piece {
-  return !!(
-    pk &&
-    nk &&
-    pk.type === 'k' &&
-    nk.type === 'k' &&
-    pk.color === nk.color
-  );
+function backRank(changes: readonly CellChange[]): 0 | 7 | null {
+  const ranks = new Set(changes.map((change) => Math.floor(change.i / 8)));
+  if (ranks.size !== 1) return null;
+  return ranks.has(0) ? 0 : ranks.has(7) ? 7 : null;
 }
 
-function rookEndsMatchKing(
-  pr: Piece | null,
-  nr: Piece | null,
-  king: Piece
-): boolean {
-  return !!(
-    pr &&
-    nr &&
-    pr.type === 'r' &&
-    nr.type === 'r' &&
-    pr.color === nr.color &&
-    pr.color === king.color
-  );
+function holds(piece: Piece | null | undefined, type: PieceType, home: Piece) {
+  return piece?.type === type && piece.color === home.color;
 }
 
-type CastleIdx = { kf: number; kt: number; rf: number; rt: number };
+const WINGS = [
+  { side: 1, king: 6, rook: 5 },
+  { side: -1, king: 2, rook: 3 },
+] as const;
 
-function castleOriginsDestEmpty(
-  prev: Position,
-  next: Position,
-  ix: CastleIdx
-): boolean {
-  const { kf, kt, rf, rt } = ix;
-  return (
-    (prev[kt] ?? null) === null &&
-    (next[kf] ?? null) === null &&
-    (prev[rt] ?? null) === null &&
-    (next[rf] ?? null) === null
-  );
+type Row = readonly (Piece | null)[];
+type Wing = (typeof WINGS)[number];
+
+function castledRow(before: Row, king: number, rook: number, wing: Wing): Row {
+  return before.map((piece, file) => {
+    if (file === wing.king) return before[king] ?? null;
+    if (file === wing.rook) return before[rook] ?? null;
+    return file === king || file === rook ? null : piece;
+  });
 }
 
-function tryCastleSpec(
-  spec: CastleSpec,
-  prev: Position,
-  next: Position,
-  changeIndices: number[]
-): Move | null {
-  if (!setsEqual(changeIndices, spec.indices)) return null;
-
-  const ix: CastleIdx = {
-    kf: indexFromSquare(spec.kingFrom),
-    kt: indexFromSquare(spec.kingTo),
-    rf: indexFromSquare(spec.rookFrom),
-    rt: indexFromSquare(spec.rookTo),
-  };
-  const pk = prev[ix.kf] ?? null;
-  const nk = next[ix.kt] ?? null;
-  if (!kingEndsOk(pk, nk)) return null;
-  if (!rookEndsMatchKing(prev[ix.rf] ?? null, next[ix.rt] ?? null, pk))
-    return null;
-  if (!castleOriginsDestEmpty(prev, next, ix)) return null;
-
-  return {
-    from: spec.kingFrom,
-    to: spec.kingTo,
-    castle: { rookFrom: spec.rookFrom, rookTo: spec.rookTo },
-  };
-}
-
-function inferCastleChange(
-  prev: Position,
-  next: Position,
-  ch: CellChange[]
-): Move | null {
-  const idx = ch.map((c) => c.i);
-  for (const spec of CASTLE_SPECS) {
-    const m = tryCastleSpec(spec, prev, next, idx);
-    if (m) return m;
-  }
+function castleBetween(before: Row, after: Row, home: Piece) {
+  const king = before.findIndex((piece) => holds(piece, 'k', home));
+  if (king < 0) return null;
+  for (const wing of WINGS)
+    for (const [rook, piece] of before.entries()) {
+      if (Math.sign(rook - king) !== wing.side || !holds(piece, 'r', home))
+        continue;
+      const castled = castledRow(before, king, rook, wing);
+      if (castled.every((held, file) => pieceEq(held, after[file] ?? null)))
+        return { king, rook, wing };
+    }
   return null;
+}
+
+function inferCastle(
+  prev: Position,
+  next: Position,
+  changes: readonly CellChange[]
+): Move | null {
+  const rank = backRank(changes);
+  if (rank === null) return null;
+  const row = (position: Position): Row =>
+    position.slice(rank * 8, rank * 8 + 8);
+  const found = castleBetween(row(prev), row(next), {
+    type: 'k',
+    color: rank === 0 ? 'w' : 'b',
+  });
+  if (found === null) return null;
+  const square = (file: number) => squareFromIndex(rank * 8 + file);
+  return {
+    from: square(found.king),
+    to: square(found.wing.king),
+    castle: {
+      rookFrom: square(found.rook),
+      rookTo: square(found.wing.rook),
+    },
+  };
 }

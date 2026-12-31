@@ -23,7 +23,7 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-draw-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
-import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/quit-match-mutations';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {

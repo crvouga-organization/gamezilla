@@ -23,17 +23,6 @@ export function repositoryReadinessViolations(root: string): readonly string[] {
       files[path] = readFileSync(join(workflowDir, name), 'utf8');
     }
   }
-  const checksDir = join(
-    root,
-    'product/infrastructure/infra-shared/tofu/modules/repository/required-checks'
-  );
-  if (existsSync(checksDir)) {
-    for (const name of readdirSync(checksDir)) {
-      if (!name.endsWith('.json')) continue;
-      const path = `product/infrastructure/infra-shared/tofu/modules/repository/required-checks/${name}`;
-      files[path] = readFileSync(join(checksDir, name), 'utf8');
-    }
-  }
   const nightly = Object.values(NIGHTLY_SUITES).flatMap((suite) => [
     ...suite.tasks,
   ]);

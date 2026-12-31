@@ -63,6 +63,7 @@ export const multiplayerSpaceQuery = defineQuery({
   ],
   name: 'chessMultiplayerSpace',
   changesWith: 'followed',
+  bringsOthers: { chess_multiplayer_players: () => true },
   heldByNewOwner: isOwnSpaceHere,
   params: z.object({ spaceId: z.string().min(1) }),
   entryChannel: (params, ctx) => [

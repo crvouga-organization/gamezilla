@@ -90,6 +90,30 @@ test('only supported public boards can be shared and reopened', () => {
   });
 });
 
+test('a finished Chess960 board keeps its start number through the link', () => {
+  for (const [shuffled, token] of [
+    [
+      '5rk1/8/8/8/8/8/5PPP/3r2K1 w - - 0 30 960:518',
+      '5rk1-8-8-8-8-8-5PPP-3r2K1_w_-_-_0_30_960-518',
+    ],
+    [
+      'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1 960:0',
+      'bbqnnrkr-pppppppp-8-8-8-8-PPPPPPPP-BBQNNRKR_w_HFhf_-_0_1_960-0',
+    ],
+  ] as const) {
+    expect(publicBoard(shuffled)).toBe(token);
+    expect(readBoard(token)).toEqual({ gameId: 'chess', position: shuffled });
+  }
+  for (const altered of [
+    `${position} 960:1234`,
+    `${position} 960:`,
+    `${position} 960:518 note`,
+    position.replace('KQkq', 'HAha'),
+  ])
+    expect(publicBoard(altered)).toBeNull();
+  expect(readBoard(`${publicBoard(position)}_960:518`)).toBeNull();
+});
+
 test('a hint or an earlier failure changes the claim and an unfinished puzzle stays link only', () => {
   expect(puzzleMessage('Chess', { ...puzzle, helped: true })?.text).toContain(
     'with a hint'

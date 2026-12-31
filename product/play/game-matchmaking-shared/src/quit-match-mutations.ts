@@ -6,7 +6,7 @@ import {
   readGameCommandAhead,
   runGameCommand,
 } from './game-command';
-import { resignGame } from './game-decisions';
+import { abortGame, resignGame } from './game-decisions';
 import { bothHaveMoved } from './game-state';
 import { leaveSeat } from './match-stand-in';
 import { matchTurnLimit } from './match-turn-limit';
@@ -37,4 +37,16 @@ export const resignMultiplayerMutation = defineMutation({
       },
       PERMISSION.gameMultiplayerResign
     ),
+});
+
+export const abortMultiplayerMutation = defineMutation({
+  name: 'abortMultiplayer',
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: gameCommandArgs,
+  readAhead: (tx, args, auth) => readGameCommandAhead(tx, args, auth),
+  prepareRequiresRooms: true,
+  prepare: (ctx, args) => prepareGameCommand(ctx, { ...args, kind: 'abort' }),
+  run: (ctx, args) =>
+    runGameCommand(ctx, { ...args, kind: 'abort' }, (game) => abortGame(game)),
 });

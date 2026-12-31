@@ -8,10 +8,28 @@ import { createSignal, flush } from 'solid-js';
 import { ChessPosition } from '../src/position';
 import { BOARD_PX, noopAudio } from './board-fixture';
 
-const WAITING = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
-const REPLY = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2';
-const ANSWER =
-  'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+type Reply = {
+  readonly player: 'white' | 'black';
+  readonly waiting: string;
+  readonly reply: string;
+  readonly answer: string;
+  readonly squares: readonly [string, string];
+};
+
+const KNIGHT_REPLY: Reply = {
+  player: 'black',
+  waiting: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+  reply: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2',
+  answer: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',
+  squares: ['b8', 'c6'],
+};
+const CHESS960_CASTLE: Reply = {
+  player: 'white',
+  waiting: 'bqnnrkrb/pppppppp/8/8/4P3/8/PPPP1PPP/BQNNRKRB b GEge - 0 1 960:3',
+  reply: 'bqnnrkrb/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/BQNNRKRB w GEge - 0 2 960:3',
+  answer: 'bqnnrkrb/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/BQNNRRKB b ge - 1 2 960:3',
+  squares: ['f1', 'g1'],
+};
 const look = {
   coordinates: () => false,
   lastMove: () => true,
@@ -20,10 +38,10 @@ const look = {
   animation: () => 'off',
 };
 
-test('a Black player facing White submits once when the position and turn arrive together', () => {
+function expectOneReply(planned: Reply) {
   const { clock, timers } = createHarnessClock();
-  const [fen, setFen] = createSignal(WAITING);
-  const active = () => fen() === REPLY;
+  const [fen, setFen] = createSignal(planned.waiting);
+  const active = () => fen() === planned.reply;
   const moves: string[] = [];
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers}>
@@ -32,7 +50,7 @@ test('a Black player facing White submits once when the position and turn arrive
           <ChessPosition
             activity="match"
             testId="reply"
-            player="black"
+            player={planned.player}
             fen={fen()}
             fenSyncKey={0}
             orientation="white"
@@ -40,9 +58,9 @@ test('a Black player facing White submits once when the position and turn arrive
             interactive={active()}
             silent
             onMove={(move) => {
-              if (!active()) throw new Error('Not Black’s turn');
+              if (!active()) throw new Error('Not the player’s turn');
               moves.push(move.from + move.to);
-              setFen(ANSWER);
+              setFen(planned.answer);
             }}
           />
         </AudioPlaybackProvider>
@@ -53,7 +71,7 @@ test('a Black player facing White submits once when the position and turn arrive
   host.getBoundingClientRect = () => new DOMRect(0, 0, BOARD_PX, BOARD_PX);
   host.dispatchEvent(new Event('ui-testing:element-layout'));
   flush();
-  for (const square of ['b8', 'c6']) {
+  for (const square of planned.squares) {
     host
       .querySelector(`[data-square="${square}"]`)
       ?.dispatchEvent(
@@ -61,11 +79,19 @@ test('a Black player facing White submits once when the position and turn arrive
       );
     flush();
   }
-  expect(host.textContent).toContain('b8 to c6');
+  expect(host.textContent).toContain(planned.squares.join(' to '));
   expect(moves).toEqual([]);
-  setFen(REPLY);
+  setFen(planned.reply);
   flush();
-  expect(moves).toEqual(['b8c6']);
+  expect(moves).toEqual([planned.squares.join('')]);
   expect(host.textContent).not.toContain('premove-ghost');
   view.unmount();
+}
+
+test('a Black player facing White submits once when the position and turn arrive together', () => {
+  expectOneReply(KNIGHT_REPLY);
+});
+
+test('a Chess960 castle queued onto the rook is submitted once when the turn arrives', () => {
+  expectOneReply(CHESS960_CASTLE);
 });

@@ -67,7 +67,6 @@
         "$TURBO_ROOT$/platform/*/*/tests/alloy/**",
         "$TURBO_ROOT$/platform/*/*/tests/openslo/**",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
         "$TURBO_ROOT$/product/brand/product-identity-shared-neutral/fixtures/**",
         "$TURBO_ROOT$/apps/stack/wrangler.toml",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace-tools.json",

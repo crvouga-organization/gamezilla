@@ -362,7 +362,7 @@ Which rules, variants and options does each game carry?
 | Clock choices (quoridor) | unrated | [present 4/5](OURS.md#oursclock-optionsquoridor) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 1 |
 | Clock choices (word-tiles) | level | [present 4/5](OURS.md#oursclock-optionsword-tiles) | [scrabble-go.clock-options.word-tiles](rivals/SCRABBLE_GO.md#scrabble-goclock-optionsword-tiles) 4/5 | 5 |
 | Rule variants (battleship) | behind | [present 4/5](OURS.md#oursrule-variantsbattleship) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 7 |
-| Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
+| Rule variants (chess) | incomplete | [partial 3/5](OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
 | Rule variants (connect-four) | behind | [present 4/5](OURS.md#oursrule-variantsconnect-four) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 4 |
 | Rule variants (hearts) | behind | [present 4/5](OURS.md#oursrule-variantshearts) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 4 |
 | Rule variants (light-cycles) | unknown | [present 4/5](OURS.md#oursrule-variantslight-cycles) |  | 0 |

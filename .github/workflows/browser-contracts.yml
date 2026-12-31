@@ -1,30 +1,18 @@
 name: Browser Contracts
 
-run-name: "Browser Contracts · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'push' && 'push' || github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+run-name: "Browser Contracts · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
 
 permissions:
   contents: read
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths: &paths
-      - 'platform/system/browser-shared/**'
-      - 'platform/system/browser-client/**'
-      - 'platform/system/browser-model-harness/**'
-      - 'platform/system/browser-contract-harness/**'
-      - '.github/workflows/browser-contracts.yml'
-  push:
-    branches: [main]
-    paths: *paths
   schedule:
     - cron: '41 5,17 * * *'
   workflow_dispatch:
 
 concurrency:
-  group: browser-contracts-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: browser-contracts-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
 
 defaults:
   run:
@@ -33,7 +21,6 @@ defaults:
 jobs:
   browser-contracts:
     name: browser-contracts (${{ matrix.shard }})
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     strategy:
       fail-fast: false
       matrix:

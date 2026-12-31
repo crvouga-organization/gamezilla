@@ -2,6 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { moveUci } from '@product/chess-companion-shared/engine-move-code';
 import { readChessPosition } from '@product/chess-match-shared/chess-position';
+import { isChess960 } from '@product/chess-rules-shared/chess960-position';
 import { DEFAULT_POSITION } from 'chess.js';
 import {
   CLOCK_RESOLUTION_POLICY,
@@ -46,6 +47,7 @@ export type ChessHistoryCodecErrorCode =
   | 'invalid-flags'
   | 'invalid-varint'
   | 'invalid-fen'
+  | 'unsupported-variant'
   | 'ply-count-out-of-range'
   | 'invalid-move'
   | 'truncated-bitstream'
@@ -164,6 +166,11 @@ function encodeStartFen(
 ): CodecResult<{ readonly fen: string; readonly bytes: Uint8Array | null }> {
   if (rawFen === undefined)
     return { ok: true, value: { fen: DEFAULT_POSITION, bytes: null } };
+  if (isChess960(rawFen))
+    return fail(
+      'unsupported-variant',
+      'this format cannot keep Chess960 castling rights or the start number'
+    );
   const board = readChessPosition(rawFen);
   if (board === null)
     return fail('invalid-fen', 'starting position FEN is invalid');

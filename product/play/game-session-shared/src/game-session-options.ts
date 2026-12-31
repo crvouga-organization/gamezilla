@@ -137,7 +137,11 @@ export function configuredGameSession(
   if (choice.operation === 'rules') {
     if (game.tournamentRules)
       return { game, reason: 'tournament rules are fixed' };
-    const position = definition.configuration?.apply(game.fen, choice.choice);
+    const position = definition.configuration?.apply(
+      game.fen,
+      choice.choice,
+      `${game.id}:${game.revision}`
+    );
     return position == null
       ? { game, reason: 'invalid game options; choose an offered value' }
       : {

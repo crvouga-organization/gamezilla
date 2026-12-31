@@ -2106,11 +2106,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/abort-multiplayer-mutation.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/resign-multiplayer-mutation.ts"
+          "path": "product/play/game-matchmaking-shared/src/quit-match-mutations.ts"
         },
         {
           "kind": "source",
@@ -2716,7 +2712,7 @@
       "feature": "game-setup-options",
       "game": "chess",
       "status": "present",
-      "statement": "Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, but only standard rules. No Chess960, blitz variants, custom start position or odds are offered in live play.",
+      "statement": "Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 0 to 30 seconds on live minutes, plus Chess960 for games with a friend or the computer. Matched games use standard rules only. No other variant, custom start position or odds are offered in live play.",
       "quality": {
         "rating": 3,
         "reason": "Clocks match expectations, but major rivals include several variants and custom positions, so an enthusiast will notice the gap."
@@ -2748,7 +2744,7 @@
         }
       ],
       "limitations": [
-        "Searched chess source for chess960, fischer random, antichess and three-check; only study and puzzle tools matched."
+        "Searched chess source for antichess and three-check; only study and puzzle tools matched."
       ]
     },
     {
@@ -7852,39 +7848,46 @@
       "feature": "rule-variants",
       "game": "chess",
       "status": "partial",
-      "statement": "Chess960, Three-Check and King of the Hill exist only in the local study area against oneself or a computer. Matched games, private games and computer opponents play standard chess only.",
+      "statement": "Chess960 can be chosen beside the clock for a game with a friend, against the computer, on one device or in a space tournament. The server deals the start, checks every move and castle by Chess960 rules and keeps the rules fixed once the game begins; the board, hints, review, history and replay follow them. Three-Check and King of the Hill still exist only in the study area.",
       "quality": {
-        "rating": 1,
-        "reason": "A variant that cannot be played with another person is close to missing; leading free sites run rated pools for eight or more."
+        "rating": 3,
+        "reason": "The most wanted variant is a full game from setup to review, castling included. Leading free sites offer about eight variants and pair strangers for them."
       },
       "proof": [
-        {
-          "kind": "source",
-          "path": "product/games/chess/chess-puzzle-client/src/study-tools.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/games/chess/chess-study-client/src/study-computer.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/games/chess/chess-rules-shared/src/variant.ts"
-        },
         {
           "kind": "source",
           "path": "product/games/chess/chess-rules-shared/src/chess960.ts"
         },
         {
           "kind": "source",
+          "path": "product/games/chess/chess-match-shared/src/chess960-line.ts"
+        },
+        {
+          "kind": "source",
           "path": "product/games/chess/chess-root-client/src/chess-game-presentation.tsx"
         },
         {
+          "kind": "spec",
+          "path": "product/games/chess/specs/chess960.feature"
+        },
+        {
           "kind": "test",
-          "path": "product/games/chess/chess-rules-shared/tests/variant.test.ts"
+          "path": "product/games/chess/chess-companion-shared/tests/engine-chess960-perft.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/game-catalog/game-plugins-harness/tests/chess960-session.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-rules-shared/src/variant.ts"
         }
       ],
       "limitations": [
-        "The game presentation lists no rule options for chess.",
+        "Matched games, casual and rated, are standard chess only, so a stranger cannot be met for a variant.",
+        "Chess960 games are always unrated.",
+        "A start position cannot be picked by number.",
+        "Three-Check and King of the Hill cannot be played with a friend.",
         "Searched crazyhouse, antichess, atomic and horde: none."
       ]
     },

@@ -32,6 +32,7 @@ function fakeInteraction(owns = true): PointerSessionInteraction {
       selected = null;
       return true;
     },
+    completesCastle: () => false,
     canDrag: () => owns,
     cancelDrag: () => {
       dragFrom = null;
@@ -154,5 +155,70 @@ describe('createPointerSession castling', () => {
     session.up('g1');
     expect(onApplied).toHaveBeenCalledTimes(1);
     expect(game.getSnapshot().lastMove?.san).toBe('O-O');
+  });
+});
+
+const STANDARD = '4k3/8/8/8/8/8/7R/4K2R w K - 0 1';
+
+function clicked(position: string, waitingWhite = false) {
+  const game = new ChessGame(position);
+  const interaction = new BoardInteraction(chessGameRules(game));
+  if (waitingWhite) {
+    interaction.setPlayerColor('w');
+    interaction.setPremovesEnabled(true);
+  }
+  const session = createPointerSession(interaction);
+  const click = (...squares: readonly Square[]) => {
+    for (const square of squares) {
+      session.down(square);
+      session.up(square);
+    }
+    return interaction.getSnapshot();
+  };
+  return { game, click };
+}
+
+describe('clicking the king and then its rook', () => {
+  it.each([
+    {
+      board: 'Chess960 with the king already on g1',
+      start: '4k3/8/8/8/8/8/8/6KR w H - 0 9 960:405',
+      taps: ['g1', 'h1'],
+      end: '4k3/8/8/8/8/8/8/5RK1 b - - 1 9 960:405',
+    },
+    {
+      board: 'Chess960 with the rook beside the king',
+      start: '4k3/8/8/8/8/8/8/2RK4 w C - 0 9 960:776',
+      taps: ['d1', 'c1'],
+      end: '4k3/8/8/8/8/8/8/2KR4 b - - 1 9 960:776',
+    },
+  ] as const)('castles in $board', ({ start, taps, end }) => {
+    const { game, click } = clicked(start);
+    expect(click(...taps).selected).toBeNull();
+    expect(game.getSnapshot().fen).toBe(end);
+  });
+
+  it('selects the rook in standard chess, so nobody castles by reselecting', () => {
+    const { game, click } = clicked(STANDARD);
+    expect(click('e1', 'h1').selected).toBe('h1');
+    expect(game.getSnapshot().fen).toBe(STANDARD);
+    expect(click('e1', 'g1').selected).toBeNull();
+    expect(game.getSnapshot().fen).toBe('4k3/8/8/8/8/8/7R/5RK1 b - - 1 1');
+  });
+
+  it('selects a rook the king cannot castle with', () => {
+    const { game, click } = clicked(STANDARD);
+    expect(click('e1', 'h2').selected).toBe('h2');
+    expect(game.getSnapshot().fen).toBe(STANDARD);
+  });
+
+  it('lines a Chess960 castle up while waiting, and still reselects in standard chess', () => {
+    const waiting = '4k3/8/8/8/8/8/8/6KR b H - 0 9 960:405';
+    const { click } = clicked(waiting, true);
+    expect(click('g1', 'h1').premove).toEqual({ from: 'g1', to: 'h1' });
+    const standard = clicked(STANDARD.replace(' w ', ' b '), true);
+    const after = standard.click('e1', 'h1');
+    expect(after.premove).toBeNull();
+    expect(after.selected).toBe('h1');
   });
 });

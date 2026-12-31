@@ -29,6 +29,7 @@ export const MUTATION_ACTIONS: Readonly<
   stopPuzzleImport: PERMISSION.puzzlesManage,
   uploadCatalogueSource: PERMISSION.puzzlesManage,
   renewOpponentSearch: PERMISSION.matchmakingUse,
+  takeMultiplayerDeviceControl: PERMISSION.matchmakingUse,
   findChessOpponent: PERMISSION.matchmakingUse,
   stopFindingChessOpponent: PERMISSION.matchmakingStop,
   playMultiplayerMove: PERMISSION.gameMultiplayerPlay,

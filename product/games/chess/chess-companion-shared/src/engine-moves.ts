@@ -9,7 +9,7 @@ import {
   ROOK,
   STEPS,
 } from './engine-piece';
-import type { EnginePosition } from './engine-position';
+import { type EnginePosition, kingEnd, rookEnd } from './engine-position';
 
 const PROMOTIONS = [QUEEN, ROOK, BISHOP, KNIGHT] as const;
 
@@ -86,31 +86,56 @@ function slideMoves(
     }
 }
 
-function clear(position: EnginePosition, squares: readonly number[]): boolean {
-  return squares.every((square) => at(position.squares, square) === 0);
+type Castle = { readonly king: number; readonly rook: number };
+
+function clearWay(
+  position: EnginePosition,
+  { king, rook }: Castle,
+  start: number,
+  end: number
+): boolean {
+  const last = Math.max(start, end);
+  for (let square = Math.min(start, end); square <= last; square++)
+    if (
+      square !== king &&
+      square !== rook &&
+      at(position.squares, square) !== 0
+    )
+      return false;
+  return true;
 }
 
-function safe(position: EnginePosition, squares: readonly number[]): boolean {
-  return !squares.some((square) => position.attacked(square, -position.side));
+function safeWay(position: EnginePosition, king: number, end: number): boolean {
+  const last = Math.max(king, end);
+  for (let square = Math.min(king, end); square <= last; square++) {
+    const passed = square !== end || square === king;
+    if (passed && position.attacked(square, -position.side)) return false;
+  }
+  return true;
+}
+
+function mayCastle(position: EnginePosition, king: number, to: number) {
+  const castle = { king, rook: position.castlingRook(king, to) };
+  const end = kingEnd(king, to);
+  return (
+    clearWay(position, castle, king, end) &&
+    clearWay(position, castle, castle.rook, rookEnd(king, to)) &&
+    safeWay(position, king, end)
+  );
 }
 
 function castles(into: Collector, from: number): void {
   const { position } = into;
-  const rights =
-    position.side === 1 ? position.castling : position.castling >> 2;
-  if (into.capturesOnly || (rights & 3) === 0) return;
-  if (
-    (rights & 1) !== 0 &&
-    clear(position, [from + 1, from + 2]) &&
-    safe(position, [from, from + 1])
-  )
-    into.moves.push(encodeMove(from, from + 2, 0, MOVE_FLAG.castle));
-  if (
-    (rights & 2) !== 0 &&
-    clear(position, [from - 1, from - 2, from - 3]) &&
-    safe(position, [from, from - 1])
-  )
-    into.moves.push(encodeMove(from, from - 2, 0, MOVE_FLAG.castle));
+  const first = position.side === 1 ? 0 : 2;
+  if (into.capturesOnly || ((position.castling >> first) & 3) === 0) return;
+  for (const wing of [0, 1]) {
+    if ((position.castling & (1 << (first + wing))) === 0) continue;
+    const to = position.chess960
+      ? at(position.castleRooks, first + wing)
+      : from + (wing === 0 ? 2 : -2);
+    if (mayCastle(position, from, to))
+      into.moves.push(encodeMove(from, to, 0, MOVE_FLAG.castle));
+  }
 }
 
 type Mover = (into: Collector, from: number) => void;
@@ -155,9 +180,10 @@ export function pieceMoves(position: EnginePosition, kind: number): number[] {
 }
 
 export function isCapture(position: EnginePosition, move: number): boolean {
+  const flag = moveFlag(move);
   return (
-    at(position.squares, moveTo(move)) !== 0 ||
-    moveFlag(move) === MOVE_FLAG.enPassant
+    flag === MOVE_FLAG.enPassant ||
+    (flag !== MOVE_FLAG.castle && at(position.squares, moveTo(move)) !== 0)
   );
 }
 

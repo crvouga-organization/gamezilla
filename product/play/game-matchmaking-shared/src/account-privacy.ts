@@ -102,6 +102,9 @@ export async function withdrawMultiplayer(
   await ctx.tx.run(
     sql`UPDATE chess_multiplayer_players SET deleted_at = ${iso} WHERE owner_id = ${ctx.env.actorId}`
   );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_device_control SET deleted_at = ${iso} WHERE chess_multiplayer_device_control.owner_id = ${ctx.env.actorId}`
+  );
 }
 
 async function clearAgreements(ctx: MutationCtx, iso: string): Promise<void> {
@@ -159,6 +162,9 @@ async function scrubPlayerTables(ctx: MutationCtx): Promise<void> {
   );
   await ctx.tx.run(
     sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_device_control SET owner_id = ${null}, client_id = ${null}, token_hash = ${null}, epoch = ${0} WHERE chess_multiplayer_device_control.owner_id = ${actorId}`
   );
 }
 

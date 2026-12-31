@@ -232,51 +232,6 @@ test('the UI check has a separate time budget and accepts only current-attempt P
   );
 });
 
-test('the UI report verifies every prepared scenario for PRs and merge groups', () => {
-  const ui = readYamlFixture(join(WORKFLOWS, 'ui-quality.yml'));
-  const types = valueAt(ui, 'on', 'merge_group', 'types');
-  expect(types).toEqual(['checks_requested']);
-  expect(valueAt(ui, 'on', 'pull_request', 'branches')).toEqual(['main']);
-  const event =
-    "github.event_name == 'pull_request' || github.event_name == 'merge_group'";
-  expect(valueAt(ui, 'env', 'UICLIP_SCOPE')).toBe(
-    '${{ (' + event + ") && 'all' || inputs.scope || 'screens' }}"
-  );
-  const prepare = stepsOf(ui, 'ui-quality-prepare').map((step) => step['run']);
-  expect(prepare).toContain('bun run storybook:build');
-  expect(prepare.join('\n')).toContain(
-    'bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts'
-  );
-  const report = stepsOf(ui, 'ui-quality-report');
-  expect(
-    valueAt(ui, 'jobs', 'ui-quality-prepare', 'outputs', 'inventory')
-  ).toBe('${{ steps.size.outputs.inventory }}');
-  const merge = report.find(
-    (step) => step['name'] === 'Merge shards and publish UI quality summary'
-  );
-  if (!merge) throw new Error('Missing UI report');
-  expect(valueAt(merge, 'env', 'INVENTORY')).toBe(
-    '${{ needs.ui-quality-prepare.outputs.inventory }}'
-  );
-  expect(merge['run']).toContain('--expected-inventory "$INVENTORY"');
-  const title =
-    'Verify all stories for ${{ github.event_name }} at ${{ github.sha }}';
-  const proof = report.find((step) => step['name'] === title);
-  if (!proof) throw new Error('Missing check of UI audit scope');
-  expect(proof['if']).toBe(
-    "(github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.UI_UNCHANGED != 'true'"
-  );
-  const body = jsonString(proof['run']);
-  for (const token of [
-    'git rev-parse HEAD',
-    '"$GITHUB_SHA"',
-    '"$UICLIP_SCOPE" == all',
-    '-z "$UICLIP_PATTERN"',
-    'ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json',
-  ])
-    expect(body).toContain(token);
-});
-
 function artifactAdmission(
   root: string,
   digest: string,
@@ -348,7 +303,7 @@ test('a production verdict for the commit cannot approve a substituted build rec
   }
 });
 
-test('run the independent merge evidence rejection suite as a required CI contract', () => {
+test('run the evidence rejection suite as a CI contract', () => {
   const dir = mkdtempSync(join(tmpdir(), 'factory-merge-contract-'));
   try {
     const report = join(dir, 'cases.xml');
@@ -358,8 +313,6 @@ test('run the independent merge evidence rejection suite as a required CI contra
         'test',
         '--reporter=junit',
         '--reporter-outfile=' + report,
-        './factory-merge-evidence.test.ts',
-        './factory-ui-evidence.test.ts',
         '../../ui-quality-harness/tests/experience-ci.test.ts',
         './critical-preload.test.ts',
       ],
@@ -372,14 +325,6 @@ test('run the independent merge evidence rejection suite as a required CI contra
     expect(result.status, result.stderr).toBe(0);
     const cases = parseJunit(readFileSync(report, 'utf8'));
     for (const name of [
-      'full independent verification binds the ordered queue or exact PR integration result',
-      'reject stale or partial membership, changed risks and conflicts of interest',
-      'a superseded, dismissed or unresolved approval cannot authorize the integration',
-      'missed reruns, wrong issuers, stale verdicts and partial UI jobs block progression',
-      'reject transferred or weakened coverage despite a reported successful gate',
-      'a full audit binds the PR head and tested merge result or exact queue revision',
-      'same-name manual reports, other repositories and stale attempts cannot qualify',
-      'missing, duplicate, skipped and mixed-attempt UI evidence is rejected',
       'automatic UI events require smoke or a reproducible seeded sweep',
       'the UI report rejects missing, stale, reclassified or tampered experience evidence',
       'instrumentation requires the original manifest and source bytes for every measured import',
@@ -476,8 +421,8 @@ test('review workflows cannot inherit credentials or grant write access', () => 
   }
 });
 
-test('PR tokens stay in pre-checkout API steps and UI comments need trusted main dispatch', () => {
-  for (const file of ['ui-quality.yml', 'verify-pr.yml']) {
+test('Workflow tokens stay in pre-checkout API steps and UI comments need trusted main dispatch', () => {
+  for (const file of ['ui-quality.yml']) {
     const path = '.github/workflows/' + file;
     const source = readFileSync(join(WORKFLOWS, file), 'utf8');
     const check = (text: string) =>

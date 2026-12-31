@@ -4,7 +4,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { type CiBudgets, parseCiBudgets } from './ci-budgets';
+import type { CiBudgets } from './ci-budgets';
+import { budgetsWithPullRequestStage } from './ci-budgets-fixture';
 import {
   type Breach,
   classifyBottleneck,
@@ -17,9 +18,7 @@ import {
 } from './ci-watchdog';
 import { ghCommand, runWatchdog } from './ci-watchdog-cli';
 
-const BUDGETS: CiBudgets = parseCiBudgets(
-  readFileSync(join(import.meta.dirname, '../ci-budgets.json'), 'utf8')
-);
+const BUDGETS: CiBudgets = budgetsWithPullRequestStage();
 const CREATED = '2026-12-01T10:00:00Z';
 const START = epochSeconds(CREATED);
 
@@ -332,7 +331,13 @@ describe('a sweep from another workflow', () => {
   test('a sweep from another workflow cancels but never fails its host job', () => {
     const dir = mkdtempSync(join(tmpdir(), 'watchdog-sweep-'));
     try {
-      const payload = JSON.stringify(run({ status: 'queued' }));
+      const payload = JSON.stringify(
+        run({
+          status: 'queued',
+          path: '.github/workflows/deploy.yml',
+          displayTitle: 'Release · push',
+        })
+      );
       writeFileSync(
         join(dir, 'gh'),
         `#!/bin/sh\ncase "$*" in *status=queued*) echo '${payload}';; esac\n`,
@@ -362,7 +367,13 @@ describe('the command line', () => {
     const dir = mkdtempSync(join(tmpdir(), 'watchdog-'));
     try {
       const log = join(dir, 'calls');
-      const payload = JSON.stringify(run({ status: 'queued' }));
+      const payload = JSON.stringify(
+        run({
+          status: 'queued',
+          path: '.github/workflows/deploy.yml',
+          displayTitle: 'Release · push',
+        })
+      );
       writeFileSync(
         join(dir, 'gh'),
         `#!/bin/sh\necho "$*" >> "${log}"\ncase "$*" in *status=queued*) echo '${payload}';; esac\n`,
