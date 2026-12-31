@@ -1852,13 +1852,13 @@ Proof: [source](../../product/app-shell/app-shell-server/src/shipped-match-contr
 
 partial · 3/5
 
-A host can run a tournament for people in the space in all eight opponent games: everyone meets everyone with up to 6 players, or Swiss or Arena with up to 8. An Arena lasts 5, 15, 30 or 60 minutes. Clock and rules can be fixed or free, and the start delayed by up to 7 days. The result of each game names the points and the place and leads to the standings.
+Friends join by space link and register for round robin (up to 6), Swiss or Arena (up to 8) across eight opponent games. The host can fix rules and clock or delay play up to 7 days. Standings show rounds, byes, points and replays. Players can withdraw and watch. Leaving skips unplayed games and preserves settled results.
 
-**Why.** Three formats across eight games suit a family evening, but a limit of 6 or 8 people excludes any club, class or stream.
+**Why.** A small group can finish even if friends leave. One table at a time and small rosters still limit larger events.
 
-**Limits.** The host must stay online, and there is no knockout format.
+**Limits.** The space needs a host online. Friends still have to register after following the link. There is no knockout format.
 
-Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts), [source](../../product/play/game-session-client/src/tournament-setup.tsx), [source](../../product/play/game-session-client/src/tournament-options.tsx), [source](../../product/play/game-session-client/src/tournament-arena.tsx), [test](../../product/play/game-session-client/tests/tournament-controls.test.tsx), [test](../../product/play/game-session-client/tests/arena-setup.test.tsx), [test](../../product/play/game-session-shared/tests/arena-rotation.test.ts), [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate), [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin), [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings), [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings), [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result)
+Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts), [source](../../product/play/game-session-client/src/tournament-setup.tsx), [source](../../product/play/game-session-shared/src/competition-results.ts), [source](../../product/play/game-session-client/src/tournament-arena.tsx), [test](../../product/play/game-session-client/tests/tournament-controls.test.tsx), [test](../../product/play/game-session-shared/tests/tournament-rounds.test.ts), [test](../../product/play/game-session-shared/tests/tournament-rounds.property.test.ts), [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate), [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin), [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings), [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings), [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result)
 
 #### ours.player-profile
 

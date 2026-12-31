@@ -5958,10 +5958,10 @@
       "feature": "player-made-tournaments",
       "game": null,
       "status": "partial",
-      "statement": "A host can run a tournament for people in the space in all eight opponent games: everyone meets everyone with up to 6 players, or Swiss or Arena with up to 8. An Arena lasts 5, 15, 30 or 60 minutes. Clock and rules can be fixed or free, and the start delayed by up to 7 days. The result of each game names the points and the place and leads to the standings.",
+      "statement": "Friends join by space link and register for round robin (up to 6), Swiss or Arena (up to 8) across eight opponent games. The host can fix rules and clock or delay play up to 7 days. Standings show rounds, byes, points and replays. Players can withdraw and watch. Leaving skips unplayed games and preserves settled results.",
       "quality": {
         "rating": 3,
-        "reason": "Three formats across eight games suit a family evening, but a limit of 6 or 8 people excludes any club, class or stream."
+        "reason": "A small group can finish even if friends leave. One table at a time and small rosters still limit larger events."
       },
       "proof": [
         {
@@ -5974,7 +5974,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/tournament-options.tsx"
+          "path": "product/play/game-session-shared/src/competition-results.ts"
         },
         {
           "kind": "source",
@@ -5986,11 +5986,11 @@
         },
         {
           "kind": "test",
-          "path": "product/play/game-session-client/tests/arena-setup.test.tsx"
+          "path": "product/play/game-session-shared/tests/tournament-rounds.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-session-shared/tests/arena-rotation.test.ts"
+          "path": "product/play/game-session-shared/tests/tournament-rounds.property.test.ts"
         },
         {
           "kind": "observed",
@@ -6014,7 +6014,7 @@
         }
       ],
       "limitations": [
-        "The host must stay online, and there is no knockout format."
+        "The space needs a host online. Friends still have to register after following the link. There is no knockout format."
       ]
     },
     {
