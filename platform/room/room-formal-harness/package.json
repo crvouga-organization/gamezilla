@@ -20,6 +20,7 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/formal-tools-server": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/keyword-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",

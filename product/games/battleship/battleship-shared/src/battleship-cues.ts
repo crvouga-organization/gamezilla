@@ -5,8 +5,8 @@ import type {
 import {
   readBattleshipPosition,
   type ShotOutcome,
-  strongestShot,
 } from './battleship-position';
+import { strongestShot } from './shot-codec';
 
 const OUTCOME_CUES: Readonly<Record<ShotOutcome, TableCue>> = {
   miss: 'miss',

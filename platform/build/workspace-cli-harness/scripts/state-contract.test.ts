@@ -21,6 +21,9 @@ test('only an explained reason carries words for the person', () => {
   expect(rules('const label = save.error()?.message ?? fallback;')).toEqual([
     'thrown-copy',
   ]);
+  expect(rules('const shown = { reason: state.error.message };')).toEqual([
+    'thrown-copy',
+  ]);
   expect(rules('throw explained(t`The space is full`);')).toEqual([]);
   expect(rules("throw new Error('Missing row');")).toEqual([]);
   expect(rules('log.warn(error.message);')).toEqual([]);

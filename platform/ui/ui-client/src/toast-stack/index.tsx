@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { type JSX, Portal } from '@solidjs/web';
@@ -6,7 +7,6 @@ import {
   type Accessor,
   children,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -17,7 +17,7 @@ import {
 import { useBottomChrome } from '../app-frame-chrome/index';
 import { CloseIconButton } from '../close-icon-button/index';
 import { useContainedPortalHost } from '../overlay-portal/index';
-import { createPresence, endingStyleAttr, useSwipeDismiss } from '../presence';
+import { createPresence, useSwipeDismiss } from '../presence';
 import { useScreenActive } from '../screen-focus/index';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
 import styles from './toast-stack.module.css';
@@ -60,7 +60,7 @@ export function useClaimAlertDismissal(
   onDismiss?: () => void
 ): void {
   const claims = useContext(AlertDismissalContext);
-  createEffect(hasOwnDismissal, (own) =>
+  createSteadyEffect(hasOwnDismissal, (own) =>
     own ? claims?.claim(onDismiss) : undefined
   );
 }
@@ -180,7 +180,7 @@ function ReserveRoom(props: {
 }): JSX.Element {
   const [spacer, setSpacer] = createSignal<HTMLElement>();
   const [height, setHeight] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => ({ stack: props.stack(), spacer: spacer() }),
     ({ stack, spacer: room }) => {
       if (stack === undefined || room === undefined) return undefined;
@@ -355,6 +355,7 @@ function StackPortal(props: {
         aria-live="polite"
         data-reduced-motion={reducedMotion?.() ? 'true' : undefined}
         data-placement={props.stackProps.placement ?? 'bottom'}
+        data-holds-place={props.stackProps.reserve === true ? '' : undefined}
         data-docked-pill={hasDockedPill() ? '' : undefined}
         data-bottom-chrome={chrome().chrome}
         data-bottom-actions={chrome().bottomActions ? '' : undefined}
@@ -363,7 +364,7 @@ function StackPortal(props: {
           props.presence.ref(element);
           props.place.ref(element);
         }}
-        data-ending-style={endingStyleAttr(props.presence.ending())}
+        data-ending-style={props.presence.endingStyle()}
         inert={props.presence.ending()}
       >
         <SwipeItem
@@ -390,14 +391,14 @@ function createToastSwap(
   const [swap, setSwap] = createSignal<'odd' | 'even' | undefined>(undefined);
   let lastKey: string | undefined;
   let flips = 0;
-  createEffect(mounted, (isMounted) => {
+  createSteadyEffect(mounted, (isMounted) => {
     if (!isMounted) {
       lastKey = undefined;
       flips = 0;
       setSwap(undefined);
     }
   });
-  createEffect(
+  createSteadyEffect(
     () => (shown() ? key() : undefined),
     (current) => {
       if (current === undefined) return;
@@ -418,7 +419,7 @@ function StackBody(
   const alerts = createHeldAlerts(() => props.children);
   const { nodes, held, key } = alerts;
   const [dismissed, setDismissed] = createSignal<string | null>(null);
-  createEffect(key, (now) => {
+  createSteadyEffect(key, (now) => {
     if (now !== untrack(dismissed)) setDismissed(null);
   });
   const shown = (): boolean =>

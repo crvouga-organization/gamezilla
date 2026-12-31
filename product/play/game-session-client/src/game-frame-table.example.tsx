@@ -84,6 +84,7 @@ export type GameTableStory = {
   readonly moves?: readonly string[] | undefined;
   readonly turns?: boolean;
   readonly seatedMoves?: boolean;
+  readonly peopleListed?: boolean;
   readonly sending?: boolean;
   readonly timed?:
     | {
@@ -283,7 +284,11 @@ function reviewableTable(props: TableProps, viewer: () => GameSide | null) {
 }
 
 function tableShape(props: TableProps): FrameTable['shape'] {
-  if (props.game.frame.playfield === 'card-table') return 'board';
+  if (
+    props.game.frame.playfield === 'card-table' &&
+    props.table.peopleListed !== true
+  )
+    return 'board';
   return props.sides.length > 2 ? 'rail' : 'strip';
 }
 

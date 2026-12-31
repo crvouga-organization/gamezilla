@@ -10,7 +10,7 @@ import { disconnectContentDevice } from '@product/game-puzzle-harness/offline-ac
 import { titleText } from '@product/game-puzzle-harness/title-text';
 import { sokobanStarterPack } from '@product/sokoban-shared/sokoban-starter-pack';
 import { fireEvent } from '@solidjs/testing-library';
-import { completeOnScreen } from './sokoban-play';
+import { completeOnScreen } from './play-controls';
 import {
   activeOpenProgress,
   clickWhenReady,

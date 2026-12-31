@@ -40,6 +40,7 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
+    "@platform/async-client": "workspace:*",
     "@platform/clock-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-client": "workspace:*",
@@ -48,7 +49,6 @@
     "@product/game-ui-client": "workspace:*",
     "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
-    "@ui-sdk/solid": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {

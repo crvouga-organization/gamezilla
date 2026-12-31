@@ -2,29 +2,20 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import {
-  type Card,
   cardPoints,
-  DECK,
   JACK_OF_DIAMONDS,
   QUEEN_OF_SPADES,
-} from '@product/hearts-shared/hearts-cards';
+} from '@product/hearts-shared/card-values';
+import { type Card, DECK } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
+  type HeartsPosition,
   initialHearts,
   positionRules,
 } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
-import {
-  canClaimRemainingTricks,
-  cardRefusal,
-  computeDealScores,
-  heartsBroken,
-  legalCards,
-  moonShot,
-  seatToPlay,
-  takenPoints,
-} from '@product/hearts-shared/hearts-tricks';
+import { moonShot, seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import {
   applyHeartsChoice,
   DEFAULT_HEARTS_RULES,
@@ -32,6 +23,13 @@ import {
   type HeartsRulesConfig,
   parseHeartsRules,
 } from '@product/hearts-shared/hearts-variants';
+import {
+  canClaimRemainingTricks,
+  cardRefusal,
+  heartsBroken,
+  legalCards,
+} from '@product/hearts-shared/legal-play';
+import { computeDealScores, takenPoints } from '@product/hearts-shared/scoring';
 import { SUITS_DEAL } from './hearts-deals';
 import { finished, newTable, playBots } from './hearts-table';
 
@@ -286,6 +284,23 @@ test('Queen of Spades breaks Hearts and Points on Trick 1 rules enforce accurate
   expect(
     cardRefusal(t1PointsPos, 1, [QUEEN_OF_SPADES, '2D'], QUEEN_OF_SPADES)
   ).toBeNull();
+});
+
+test('whoever leads a rotating first trick hears one reason for every card held back', () => {
+  const start = present(heartsRules.matchedInitial?.(), 'matched start');
+  const matched = present(decodeHearts(start), 'matched position');
+  const leader = present(seatToPlay(matched), 'leader');
+  const hand = ['3C', QUEEN_OF_SPADES, '2H', 'AH'] as const;
+  const reasons = (position: HeartsPosition) =>
+    hand.map((card) => cardRefusal(position, leader, hand, card));
+  const noPoints = 'no points on the first trick';
+  expect(reasons(matched)).toEqual([null, noPoints, noPoints, noPoints]);
+  const pointsAllowed: HeartsPosition = {
+    ...matched,
+    rules: { ...positionRules(matched), breaking: 't1points' },
+  };
+  const unbroken = 'hearts not broken';
+  expect(reasons(pointsAllowed)).toEqual([null, null, unbroken, unbroken]);
 });
 
 test('No Passing plays full multi-deal games with bots and replays deterministically', () => {

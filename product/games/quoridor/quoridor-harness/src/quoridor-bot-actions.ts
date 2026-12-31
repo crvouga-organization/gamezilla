@@ -1,13 +1,13 @@
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { configureGameSession } from '@product/game-session-harness/game-session-ui';
+import { decodeQuoridor } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import {
-  decodeQuoridor,
-  pawnMoves,
   type Quoridor,
-  type QuoridorMode,
   quoridorCellName,
   quoridorGoal,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { establishQuoridor } from './quoridor-actions';
 

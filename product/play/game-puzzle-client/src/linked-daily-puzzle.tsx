@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dailyDayOf } from '@platform/turn-game-shared/daily-puzzles';
 import {
   useLocalSearchParams,
@@ -11,7 +12,7 @@ import {
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { usePuzzlePacksLibraryState } from '@product/puzzle-draft-client/puzzle-packs-library-context';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import { dailyTriesFrom, puzzlePackDailyPick } from './puzzle-pack-daily';
 import { useContentPlay } from './use-content-play';
 import { useDailyRules } from './use-daily-rules';
@@ -40,7 +41,7 @@ export function LinkedDailyPuzzle(props: {
       return null;
     return puzzlePackDailyPick(data.content(), game.id, game.content, day);
   });
-  createEffect(pick, (linked) => {
+  createSteadyEffect(pick, (linked) => {
     if (linked === null) return;
     untrack(() => {
       player.play(linked.puzzle.id, linked.pack.id, dailyTriesFrom(linked.day));

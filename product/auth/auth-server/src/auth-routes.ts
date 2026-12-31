@@ -10,9 +10,9 @@ import {
 } from '@product/auth-shared/account-privacy';
 import { AnonUserService } from '@product/auth-shared/anon-user-service';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import { BearerAuthResolver } from '@product/auth-shared/bearer-resolve';
 import { DEVICE_ATTRIBUTE_COLUMNS } from '@product/auth-shared/ensure-device-write';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import {
   SYNTHETIC_DEVICE_PATH,
   SYNTHETIC_MONITOR_TOKEN_HEADER,

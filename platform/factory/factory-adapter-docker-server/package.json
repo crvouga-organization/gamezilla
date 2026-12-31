@@ -1,0 +1,27 @@
+{
+  "name": "@platform/factory-adapter-docker-server",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./container": "./src/container.ts",
+    "./docker-sandbox": "./src/docker-sandbox.ts",
+    "./sandbox-config": "./src/sandbox-config.ts",
+    "./wall-node-fs": "./src/wall-node-fs.ts",
+    "./workspace": "./src/workspace.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/factory-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "server",
+  "language": "typescript"
+}

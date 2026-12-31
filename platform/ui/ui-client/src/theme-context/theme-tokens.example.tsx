@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Badge } from '@platform/ui-client/badge';
 import { Button } from '@platform/ui-client/button';
 import { Chip } from '@platform/ui-client/chip';
@@ -18,7 +19,7 @@ import { radiusRole, spaceSize } from '@platform/ui-shared/scale';
 import { SURFACE_ROLES, type SurfaceRole } from '@platform/ui-shared/shadows';
 import { textStyles } from '@platform/ui-shared/typography';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, onCleanup } from 'solid-js';
+import { createSignal, For, onCleanup } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import { ExampleSection } from '../../storybook/fixtures/example-section';
 
@@ -267,7 +268,7 @@ export function RethemeExample(): JSX.Element {
   const [palette, setPalette] = createSignal<Palette>('violet');
   const [on, setOn] = createSignal(true);
   const [chip, setChip] = createSignal(true);
-  createEffect(palette, (chosen) => applyPalette(chosen));
+  createSteadyEffect(palette, (chosen) => applyPalette(chosen));
   onCleanup(() => applyPalette('violet'));
   return (
     <ExampleRoot gap="xl">

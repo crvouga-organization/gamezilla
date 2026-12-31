@@ -1,6 +1,7 @@
 import type { RoomModuleName } from '@platform/room-shared/types';
 import { parseRoomModuleName } from '@platform/room-shared/types';
 import type { StoredLogEntry } from './event-rows';
+import type { HibernatableWebSocket } from './types';
 import type { HeldEntries } from './unsaved-tail';
 
 export type RoomSocketAttachment = {
@@ -14,11 +15,6 @@ export type RoomSocketAttachment = {
   readonly grants: readonly string[];
   readonly keepsEntries?: true;
   readonly held?: HeldEntries;
-};
-
-type HibernatableWebSocket = WebSocket & {
-  serializeAttachment(value: unknown): void;
-  deserializeAttachment(): unknown;
 };
 
 function isHibernatable(ws: WebSocket): ws is HibernatableWebSocket {

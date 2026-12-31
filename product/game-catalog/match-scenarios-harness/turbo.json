@@ -6,11 +6,11 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/deterministic-scenario-shared#src",
-        "@platform/sql-client-shared#src",
         "@platform/sql-shared#src",
         "@platform/sync-engine-shared#src",
         "@platform/test-runtime-shared#src",
         "@platform/turn-game-shared#src",
+        "@product/app-shell-server#src",
         "@product/app-shell-shared#src",
         "@product/command-server-harness#src",
         "@product/game-matchmaking-client#src",

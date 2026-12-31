@@ -1,0 +1,4 @@
+{
+  "summary": "When a second person came into a space, the panel with the two dinosaurs appeared above the games and pushed them down by about 280 pixels while the host was choosing one.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-home-company.test.tsx"
+}

@@ -44,7 +44,7 @@ import {
   VERSION_STRIDE,
 } from '@platform/sync-engine-snapshots-client/local-schema-version';
 import { transactionView } from './merge-batch';
-import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
+import { bindTxToDb, invalidateTableShapes } from './merge-upsert';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import { forgetBookmarks } from './scope-progress';
 
@@ -79,7 +79,7 @@ async function dropSqliteTables(
       .map((table) => raw(`DROP TABLE IF EXISTS "${asPhysicalIdent(table)}"`));
   });
   await runSqlStatements(client, statements);
-  invalidateTableColumnsCache(client);
+  invalidateTableShapes(client);
   invalidateOptimisticPeerCache(client);
 }
 
@@ -205,7 +205,7 @@ async function createCurrentSchema(
       schema.domainSchema,
     ]));
   if (!installed) await reconcileExistingSchema(db, schema, tables);
-  invalidateTableColumnsCache(db);
+  invalidateTableShapes(db);
   invalidateOptimisticPeerCache(db);
 }
 

@@ -1,0 +1,4 @@
+{
+  "summary": "In the list of people, Invite and Remove stood under each other in the middle of the row, at a different place for every person.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

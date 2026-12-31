@@ -24,11 +24,12 @@ type SnapshotMode = 'direct' | 'gated' | 'grouped';
 
 function makeSnapshotQuery(mode: SnapshotMode, onExecute: () => void) {
   const baseDef = {
+    hydrates: ['snapshot_items'],
     name: 'snapshotContent',
     params: z.object({ id: z.string() }).strict(),
     sampleParams: { id: 'doc-1' },
     sharedCacheTopic: TOPIC,
-    async run(ctx: QueryCtx, { id }: { readonly id: string }) {
+    async run(ctx: Pick<QueryCtx, 'db'>, { id }: { readonly id: string }) {
       onExecute();
       const rows = await ctx.db.query(
         sql<{
@@ -213,6 +214,7 @@ test.each(['direct', 'gated', 'grouped'] as const)(
 
 function makeMultiPartQuery(onExecute: () => void) {
   return defineQuery({
+    hydrates: ['snapshot_parts'],
     name: 'multiPart',
     allowAnon: true,
     sharedCacheTopic: TOPIC,

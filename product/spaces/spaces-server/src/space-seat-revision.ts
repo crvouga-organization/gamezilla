@@ -1,6 +1,6 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 
 export type SeatNow = {
   readonly isMember: boolean;

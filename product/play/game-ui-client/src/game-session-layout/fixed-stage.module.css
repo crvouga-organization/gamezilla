@@ -136,10 +136,8 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .status:not(:has([role="timer"], [data-component="Notice"]))
-    [data-turn-pill-words]
-    > [data-turn-pill-line] {
-    line-height: var(--ui-space-4);
+  .status:not(:has([role="timer"], [data-component="Notice"])) {
+    --ui-text-caption-leading: var(--ui-space-4);
   }
 }
 .fixed[data-puzzle-attempt] .status,
@@ -152,7 +150,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--ui-space-1) var(--ui-space-3);
-  padding: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--status-padding, var(--ui-space-1) var(--ui-space-3));
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -412,9 +410,6 @@
       width: 2.6rem;
       height: 2.6rem;
     }
-    & [data-speech-heading] {
-      --speech-heading: 1.25rem;
-    }
   }
 }
 
@@ -454,7 +449,7 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
-    & :global(.btn) {
+    & :global(.btn):has(svg) {
       width: 2.75rem;
       padding-inline: 0;
       & p {

@@ -4,6 +4,8 @@ import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/syst
 import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import { startLeaving, startWork } from './app-page';
 import type { AppPage, World } from './browser-world';
+import { disturb, noteTroubles } from './calm';
+import { ONE_SAVE } from './work-actions';
 import { endLosses } from './work-ledger';
 
 const LONGEST_BUSY_MS = 9_001;
@@ -22,11 +24,14 @@ type Probe = ScenarioProbe<World>;
 function endTroubles(world: World): void {
   const { browser, tabs } = world;
   const { troubles, files } = browser;
+  noteTroubles(world);
   troubles.databaseLoad.calm();
   troubles.sharedLoad.calm();
   troubles.linger = null;
   troubles.areOver = true;
   files.limitTo(null);
+  files.disk.calm();
+  world.native?.calmDown();
   for (const { at } of tabs) showTab(world, at);
 }
 
@@ -45,7 +50,10 @@ async function waitUntil(
 function waitingCalls(world: World): ReadonlyMap<number, string> {
   return new Map(
     openApps(world).flatMap(({ id, calls }) =>
-      [...calls].map(([call, what]) => [call, `${what} on page ${String(id)}`])
+      [...calls].map(([call, { what }]) => [
+        call,
+        `${what} on page ${String(id)}`,
+      ])
     )
   );
 }
@@ -83,14 +91,7 @@ async function everyTabWorks(probe: Probe): Promise<boolean> {
   const since = ledger.works.length;
   for (let attempt = 0; attempt < TRIES; attempt += 1) {
     const idle = openApps(world).filter((app) => !hasSaved(app, since));
-    for (const app of idle)
-      startWork(world, app, {
-        kind: 'save',
-        parts: 1,
-        how: 'alone',
-        pauseMs: 0,
-        looksFirst: false,
-      });
+    for (const app of idle) startWork(world, app, ONE_SAVE);
     await probe.run.advanceTime(1);
     await waitUntil(probe, PROBE_SLICES, () => waitingCalls(world).size === 0);
   }
@@ -135,10 +136,12 @@ function leftBy(world: World, { id, page }: AppPage): readonly string[] {
 }
 
 async function everybodyLeaves({ run, surface: world }: Probe): Promise<void> {
+  disturb(world);
   const apps = openApps(world);
   for (const app of apps) startLeaving(world, app);
   await run.advanceTime(LEAVING_MS);
   const left = apps.flatMap((app) => leftBy(world, app));
+  if (world.native?.isInTransaction() === true) left.push('a transaction');
   if (left.length > 0)
     breakRule(world.findings, 'left behind', left.join(', '));
 }

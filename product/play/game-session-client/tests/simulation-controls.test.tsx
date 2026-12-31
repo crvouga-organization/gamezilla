@@ -48,7 +48,7 @@ test('a control surface reads no reactive state, so releasing input while a boar
   }
 });
 
-test('a new rule registry reconnects the same active game exactly once', async () => {
+test('a registry with other rules reconnects the same active game exactly once, an equal one leaves it alone', async () => {
   const rig = await localFailure();
   const [rules, setRules] = createSignal(rig.rules);
   let starts = 0;
@@ -75,6 +75,13 @@ test('a new rule registry reconnects the same active game exactly once', async (
     for (let n = 0; n < 100; n++) await Promise.resolve();
     expect(starts).toBe(1);
     setRules({ ...rig.rules });
+    flush();
+    for (let n = 0; n < 100; n++) await Promise.resolve();
+    expect(starts).toBe(1);
+    setRules({
+      ...rig.rules,
+      forPosition: (position) => rig.rules.forPosition(position),
+    });
     flush();
     for (let n = 0; n < 100; n++) await Promise.resolve();
     expect(starts).toBe(2);

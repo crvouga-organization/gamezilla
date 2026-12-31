@@ -274,17 +274,17 @@ test('an answer replaced while its batch is written is not saved, and the others
 });
 
 test.each(['program', 'local'] as const)(
-  'an answer the database refuses leaves the answers before it saved through the %s path',
+  'an answer the database refuses leaves every other answer saved through the %s path',
   async (mode) => {
     const { store, ctx, settled } = await openSweep(mode);
     try {
       await store.run(
-        raw('CREATE UNIQUE INDEX one_label ON commit_counters (label)')
+        raw('CREATE UNIQUE INDEX one_label ON commit_counters (lower(label))')
       );
       await store.run(sql`
-        INSERT INTO commit_counters (id, label) VALUES (${'held'}, ${'label-1'})
+        INSERT INTO commit_counters (id, label) VALUES (${'held'}, ${'LABEL-1'})
       `);
-      const active = entries(3);
+      const active = entries(20);
       await expect(
         applySweepResponses({
           ctx,
@@ -293,8 +293,11 @@ test.each(['program', 'local'] as const)(
           responses: active.map((_, index) => answer(index, 1)),
         })
       ).rejects.toThrow('UNIQUE');
-      expect(settled).toEqual(['scope-0']);
-      expect(await savedScopes(store)).toEqual(['scope-0']);
+      const others = active
+        .map((entry) => entry.scope)
+        .filter((scope) => scope !== 'scope-1');
+      expect(settled).toEqual(others);
+      expect(await savedScopes(store)).toEqual(others);
     } finally {
       await store.disconnect();
     }

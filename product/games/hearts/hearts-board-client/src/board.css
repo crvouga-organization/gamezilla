@@ -62,7 +62,8 @@
   outline: 2px dashed var(--ui-color-focus-ring);
 }
 @container arena-room (min-width: 31.5rem) and (max-height: 39rem) {
-  [data-game-fixed="true"] [data-hearts-table]:not([data-reviewing]) {
+  [data-game-fixed="true"]
+    [data-hearts-table]:not([data-reviewing], [data-watching]) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
@@ -76,6 +77,11 @@
     min-height: 0;
     --guide-h: 0px;
   }
+  [data-game-fixed="true"]
+    [data-hearts-table]:has([data-trick="true"], [data-passed="true"])
+    > :nth-child(2) {
+    --guide-h: clamp(1.25rem, 100cqb - 12.5rem, 2.625rem);
+  }
   [data-game-fixed="true"] [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 42px;
     min-height: 15rem;
@@ -83,7 +89,7 @@
     gap: var(--ui-space-1);
   }
   [data-game-fixed="true"]
-    [data-hearts-table]
+    [data-hearts-table]:not([data-watching])
     section[data-position]:is([data-position="left"], [data-position="right"]) {
     padding-block: 0;
   }
@@ -303,22 +309,11 @@
 @media (max-width: 599.98px) and (max-height: 780px) {
   [data-hearts-table][data-component] {
     gap: var(--ui-space-1);
+    padding-block: 0;
   }
   [data-hearts-table]
     section[data-position]:is([data-position="left"], [data-position="right"]) {
     padding-block: 0;
-  }
-  [data-game-column]:has(> [data-game-fixed="true"] [data-hearts-table])
-    > [data-game-heading] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  [data-hearts-table] {
-    padding-block: 0;
-    row-gap: var(--ui-space-1);
   }
   [data-hearts-table] > :nth-child(2) {
     row-gap: var(--ui-space-1);
@@ -329,6 +324,9 @@
   [data-hearts-table] [data-table-felt][role="group"] {
     --card-w: 36px;
     min-height: 16.5rem;
+    @media (max-height: 700px) {
+      min-height: 12rem;
+    }
     padding-block: var(--ui-space-1);
     row-gap: var(--ui-space-1);
   }
@@ -344,6 +342,7 @@
     }
     & > button {
       flex: 1 1 0;
+      min-height: var(--ui-control-size-lg);
     }
   }
 }
@@ -358,12 +357,6 @@
     }
   }
 }
-@media (max-width: 599.98px) and (max-height: 700px) {
-  [data-hearts-table] [data-table-felt][role="group"] {
-    min-height: 12rem;
-  }
-}
-
 [data-hearts-table] [data-table-felt]::before {
   content: "";
   position: absolute;

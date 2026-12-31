@@ -1,10 +1,11 @@
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local-sync-engine';
 import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
+import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
 import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import {
   defineQuery,
@@ -13,6 +14,8 @@ import {
 } from '@platform/sync-engine-shared/define-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import * as z from 'zod';
+
+beforeAll(warmEngine);
 
 async function settle(): Promise<void> {
   for (let i = 0; i < 200; i += 1) await Promise.resolve();
@@ -40,6 +43,7 @@ type FixtureCounters = { attempts: number; siblingAttempts: number };
 
 function defineFixtureQueries(counters: FixtureCounters) {
   const lookup = defineQuery({
+    hydrates: ['notes'],
     name: 'lookup',
     params: z.object({}),
     sampleParams: {},
@@ -51,6 +55,7 @@ function defineFixtureQueries(counters: FixtureCounters) {
     },
   });
   const notes = defineQuery({
+    hydrates: ['notes'],
     name: 'notes',
     params: z.object({}),
     sampleParams: {},

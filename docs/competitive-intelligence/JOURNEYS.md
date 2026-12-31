@@ -12,7 +12,7 @@ Reach the first move of any game without an account.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.first-game](OURS.md#oursflowfirst-game) | chess | 7 | No name, account, cookie banner or advert stands between arrival and the board. | The front page asks the visitor to create a space before it has shown that there are games, and the word space is never explained in terms of playing. |
+| **ours** | [ours.flow.first-game](OURS.md#oursflowfirst-game) | chess | 8 | No name, account, cookie banner or advert stands between arrival and the board. | The front page asks for a new space before it shows that there are games. One line of text says that a space is where a game is picked. |
 | unblock-me | [unblock-me.flow.tutorial](rivals/UNBLOCK_ME.md#unblock-meflowtutorial) | sokoban | 1 | Teaching happens on the playable board. |  |
 | board-game-arena | [board-game-arena.flow.visitor-to-play](rivals/BOARD_GAME_ARENA.md#board-game-arenaflowvisitor-to-play) |  | 2 |  | No guest or trial game despite instant-play wording. |
 | connect-balls | [connect-balls.flow.first-levels](rivals/CONNECT_BALLS.md#connect-ballsflowfirst-levels) | numberlink | 2 | No text is needed to explain the goal. | Skip is offered before there is anything to be stuck on. |
@@ -33,9 +33,9 @@ Start and play a game against a computer opponent.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.chess-computer](OURS.md#oursflowchess-computer) | chess | 5 | Hints are staged from a nudge to the exact move, and undo is available in casual play. | The first hint is empty of content. In a watched repeat, a useful line about a piece in danger was shown for under a second before the vague line replaced it. |
+| **ours** | [ours.flow.chess-computer](OURS.md#oursflowchess-computer) | chess | 5 | Hints are staged from an area to a piece to the move, and each stage is marked on the board as well as said in words. | The first hint is cut after two lines, so its second sentence needs another press. |
 | **ours** | [ours.flow.games-phone](OURS.md#oursflowgames-phone) |  | 5 | The primary button is always in thumb reach. | Two fifths or more of the screen above the board is spent on titles, a companion and player rows. |
-| **ours** | [ours.flow.games-tour](OURS.md#oursflowgames-tour) |  | 8 | One learned layout covers every game, so the second game needs no new orientation. | The Hint button in Word Tiles is enabled and does nothing, with no message. |
+| **ours** | [ours.flow.games-tour](OURS.md#oursflowgames-tour) |  | 8 | One learned layout covers every game, so the second game needs no new orientation. | Hints and comments are cut off after one or two lines in several games, so the advice ends before its point. |
 | papergames | [papergames.flow.battleship-phone](rivals/PAPERGAMES.md#papergamesflowbattleship-phone) | battleship | 2 | Target cells are large because only one grid is shown at a time. | A floating video ad lies over part of the weapon buttons. |
 | cardgames-io | [cardgames-io.flow.sea-battle](rivals/CARDGAMES_IO.md#cardgames-ioflowsea-battle) | battleship | 3 | One press from page to first shot after the sound question. |  |
 | four-in-a-row-classic | [four-in-a-row-classic.flow.computer](rivals/FOUR_IN_A_ROW_CLASSIC.md#four-in-a-row-classicflowcomputer) | connect-four | 3 | A win counts towards several goals at once. | The same dialog is also used to ask for a store rating. |
@@ -63,7 +63,7 @@ Get a friend into the same game by sharing something.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.friend-link](OURS.md#oursflowfriend-link) | connect-four | 9 | Neither side needs an account, a name or a download. | The friend consents three times to one game: join, accept, ready. The host also confirms readiness and then starts. |
+| **ours** | [ours.flow.friend-link](OURS.md#oursflowfriend-link) | connect-four | 8 | Neither side needs an account, a name or a download. | The link carries no game. The friend joins a space and waits while the host works through setup. |
 | cardgames-io | [cardgames-io.flow.multiplayer-entry](rivals/CARDGAMES_IO.md#cardgames-ioflowmultiplayer-entry) | hearts | 1 | Only a display name is requested. | A friend game starts from a lobby of strangers rather than a share button on the table. |
 | chess-com | [chess-com.flow.invite-friend](rivals/CHESS_COM.md#chess-comflowinvite-friend) | chess | 3 | A link can be sent from the same form that sets the rules. | Five similar buttons come before the friends list, and the link, the most universal one, is last. |
 | crazygames | [crazygames.flow.friends](rivals/CRAZYGAMES.md#crazygamesflowfriends) |  | 3 | Modes are named by device situation. | Friends need an account. |
@@ -83,7 +83,7 @@ Be paired with a stranger and start playing.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.find-opponent](OURS.md#oursflowfind-opponent) | battleship | 3 | The wait is honest: it shows how few people are online, and says that a bot may be paired and will be labelled as one. | Eighteen choices for a game with single-digit numbers online split a tiny pool, and no choice shows where people are waiting. |
+| **ours** | [ours.flow.find-opponent](OURS.md#oursflowfind-opponent) | battleship | 3 | Two choices and one button stand between the menu and the search, and casual with five minutes is chosen already. | How many people are online and how long a wait is typical stand behind Match details, so the first look says only that a search is running. |
 | cardgames-io | [cardgames-io.flow.multiplayer-name](rivals/CARDGAMES_IO.md#cardgames-ioflowmultiplayer-name) | hearts | 1 | No account, only a name. | The prompt does not say what comes next: a lobby, a table or a game. |
 | fleet-battle | [fleet-battle.flow.quick-match-entry](rivals/FLEET_BATTLE.md#fleet-battleflowquick-match-entry) | battleship | 1 | The main action is one press from home. | Rules are fixed and not named on the card. |
 | poki | [poki.flow.find-pong](rivals/POKI.md#pokiflowfind-pong) | pong | 1 |  | No titles on results. |
@@ -102,9 +102,9 @@ Understand the result and start the next game.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.friend-rematch](OURS.md#oursflowfriend-rematch) | connect-four | 3 | The winning line is marked on the board and the last mistake is graded in the move list. | The player who lost, and is most likely to want another game, has no button to ask for one. |
+| **ours** | [ours.flow.friend-rematch](OURS.md#oursflowfriend-rematch) | connect-four | 3 | Either player can ask for another game, including the one who lost. | While one player waits for the answer, the panel does not say who still has to agree. |
+| **ours** | [ours.flow.finish-computer](OURS.md#oursflowfinish-computer) | chess | 4 | One confirmation and no further dialog stand between resigning and the next game. | Show result opens a dialog that adds only the score to what the panel already says. |
 | **ours** | [ours.flow.results-tour](OURS.md#oursflowresults-tour) |  | 4 | One layout for all games makes the next step predictable. | A resignation is a draw in Hearts and a loss everywhere else. |
-| **ours** | [ours.flow.finish-computer](OURS.md#oursflowfinish-computer) | chess | 5 | The result names the outcome, the reason and the score, and offers rematch, review and history together. | Three dialogs follow each other for one resignation, and the middle one shows a success tick without saying who won. |
 | cardgames-io | [cardgames-io.flow.chess-phone-mate](rivals/CARDGAMES_IO.md#cardgames-ioflowchess-phone-mate) | chess | 2 | The result says who won and shows how on the board. | The card covers the middle of the board, and a reason in words is missing beyond the speech bubble. |
 | chess-optime | [chess-optime.flow.result-box](rivals/CHESS_OPTIME.md#chess-optimeflowresult-box) | chess | 2 | The result is short and cannot be missed. | There is no button for another game or for looking back in the box. |
 | fleet-battle | [fleet-battle.flow.retreat](rivals/FLEET_BATTLE.md#fleet-battleflowretreat) | battleship | 2 | Leaving is quick and asked only once. | No look at the hidden fleet, no result and no repeat with the same rules. |
@@ -123,7 +123,7 @@ Look back over a finished game and learn from it.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.review-chess](OURS.md#oursflowreview-chess) | chess | 4 | The full report is open to a guest, even after a six-move game. | Arrow keys do nothing until something in the page has focus, although they are the usual way to replay chess on a computer. |
+| **ours** | [ours.flow.review-chess](OURS.md#oursflowreview-chess) | chess | 3 | The full report is open to a guest, even after a game of three moves each. | Moves are counted by half-move instead of standard chess numbering, so written notes do not match any other chess site or book. |
 | **ours** | [ours.flow.look-back](OURS.md#oursflowlook-back) | connect-four | 6 | A lost game is explained move by move for free. | Computer games are missing from the profile, so there are two places called history with different content. |
 | geoguessr | [geoguessr.flow.review-missed](rivals/GEOGUESSR.md#geoguessrflowreview-missed) |  | 1 | Turns a poor score straight into fitting practice, free and without an account. | The button is pale and does not say what it does. |
 | poki | [poki.flow.after-resign](rivals/POKI.md#pokiflowafter-resign) | chess | 2 | The board and move list stay as long as the player likes. | The learning part is behind a video ad. |
@@ -142,9 +142,9 @@ Choose, solve and move on from a puzzle.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.sokoban-puzzle](OURS.md#oursflowsokoban-puzzle) | sokoban | 1 | Reachable squares are marked, and the goal is stated in one sentence. | A newcomer is steered to the two-mover variant instead of the pack that teaches the rules. |
-| **ours** | [ours.flow.chess-puzzle](OURS.md#oursflowchess-puzzle) | chess | 6 | Help comes in clear stages from piece to move to full line. | A notice reading sign in to continue sits above a button that works without signing in. |
-| **ours** | [ours.flow.path-and-crate-puzzles](OURS.md#oursflowpath-and-crate-puzzles) | numberlink | 7 | The result shows stars, the reason for a lost star and an obvious next step. | Start does two different things depending on how soon it is pressed. |
+| **ours** | [ours.flow.sokoban-puzzle](OURS.md#oursflowsokoban-puzzle) | sokoban | 5 | The recommended first pack is now the one that teaches the basics, with a Start button. | The first puzzle never states its goal, which is to push every crate onto a target. |
+| **ours** | [ours.flow.path-and-crate-puzzles](OURS.md#oursflowpath-and-crate-puzzles) | numberlink | 6 | The result shows stars, the reason for a lost star and an obvious next step. | Start does two different things depending on how soon it is pressed. |
+| **ours** | [ours.flow.chess-puzzle](OURS.md#oursflowchess-puzzle) | chess | 7 | Help comes in clear stages, from a sentence to the piece to an arrow, and the button always says what the next press will do. | A notice reads sign in to continue although guests can press the button below it. |
 | flow-free | [flow-free.flow.perfect-and-next](rivals/FLOW_FREE.md#flow-freeflowperfect-and-next) | numberlink | 1 | The primary action is the next level, so momentum is kept. |  |
 | flow-free | [flow-free.flow.choose-level](rivals/FLOW_FREE.md#flow-freeflowchoose-level) | numberlink | 2 | Progress is visible at both pack and level depth. |  |
 | geoguessr | [geoguessr.flow.continent-quiz](rivals/GEOGUESSR.md#geoguessrflowcontinent-quiz) |  | 2 | Seven questions take under half a minute, and the next quizzes are one press away. | Saving the score is the brightest button and needs an account. |
@@ -161,7 +161,7 @@ Understand how to play before or during a first game.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.learn-rules](OURS.md#oursflowlearn-rules) |  | 7 | All ten games teach by doing on the real board, in the same layout. | No complete written rule summary was found: How it works explains only the current step. |
+| **ours** | [ours.flow.learn-rules](OURS.md#oursflowlearn-rules) |  | 7 | All ten games teach by doing on the real board, in the same layout, with the companion giving the task. | No complete written summary of the rules was found, because How it works explains only the current step. |
 | crazygames | [crazygames.flow.rules-cards](rivals/CRAZYGAMES.md#crazygamesflowrules-cards) | chess | 1 | One picture and one sentence at a time is easy to take in. | Reading only: the player never tries a move, and the menu has to be found first. |
 | poki | [poki.flow.lesson-path](rivals/POKI.md#pokiflowlesson-path) | chess | 1 | Small ordered steps with a visible goal. | Somebody who knows the basics cannot jump ahead. |
 | cardgames-io | [cardgames-io.flow.read-rules](rivals/CARDGAMES_IO.md#cardgames-ioflowread-rules) | hearts | 2 | Personal, plain wording and a two minute video on the same page. | It is a long text without pictures of the cards, and there is no guided first hand. |
@@ -179,7 +179,7 @@ Follow a game that other people are playing.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.watch-friends](OURS.md#oursflowwatch-friends) | quoridor | 4 | Joining late needs no choice: the link leads straight to the board. | During the game no label says that the visitor is watching, and the People panel does not separate players from watchers. |
+| **ours** | [ours.flow.watch-friends](OURS.md#oursflowwatch-friends) | quoridor | 4 | Joining late needs no choice, because the link leads straight to the board. | Only the eye tells the visitor that they are watching. No sentence says so, and the People panel does not separate players from watchers. |
 | playok | [playok.flow.watch-table](rivals/PLAYOK.md#playokflowwatch-table) | chess | 2 | Any public table can be watched by a guest, in one press and without a wait. | Nothing marks the best or most followed games; tables are only numbers and names. |
 | chess-com | [chess-com.flow.watch-live](rivals/CHESS_COM.md#chess-comflowwatch-live) | chess | 3 | Friends and top players have separate lists, so a known person is quick to find. | A viewer first has to choose among streams, events and games. |
 | colonist | [colonist.flow.spectate-list](rivals/COLONIST.md#colonistflowspectate-list) |  | 3 | Watching has its own tab beside the open rooms, so it is found without a search. | A press that does nothing leaves the visitor guessing whether an account is needed. |
@@ -192,7 +192,7 @@ Find, enter and play in organised competition.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.space-tournament](OURS.md#oursflowspace-tournament) | connect-four | 7 | Defaults make a tournament one press away once the page is open. | Each tournament game repeats the invitation and ready steps of a normal game. |
+| **ours** | [ours.flow.space-tournament](OURS.md#oursflowspace-tournament) | connect-four | 7 | Defaults make a tournament one press away once the page is open. | Each tournament game repeats the invitation and ready steps of a normal game, and its setup page does not mention the tournament. |
 | board-game-arena | [board-game-arena.flow.tournament-list](rivals/BOARD_GAME_ARENA.md#board-game-arenaflowtournament-list) |  | 1 | Very fine filters, and the empty list says why it is empty. | A visitor sees no event at all with the default filters. |
 | papergames | [papergames.flow.tournament-setup](rivals/PAPERGAMES.md#papergamesflowtournament-setup) |  | 1 | Preview card shows the rules that will apply. |  |
 | lichess | [lichess.flow.arena](rivals/LICHESS.md#lichessflowarena) | chess | 3 | No round waiting. | Requires an account in practice. |
@@ -204,7 +204,7 @@ Leave and come back without losing the game.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.resume-computer](OURS.md#oursflowresume-computer) | chess | 3 | The way back follows the guest across pages and needs no account. | The bar does not say which game, against whom or whose turn it is. |
+| **ours** | [ours.flow.resume-computer](OURS.md#oursflowresume-computer) | chess | 3 | The way back follows the guest across pages and needs no account. | The bar says only that a game is under way. It does not say which game, against whom or whose turn it is. |
 | poki | [poki.flow.reload-bot-game](rivals/POKI.md#pokiflowreload-bot-game) | chess | 1 | Nothing to press and nothing lost, without an account. | Nothing on the portal itself shows that a game is waiting. |
 | scrabble-go | [scrabble-go.flow.reload-game](rivals/SCRABBLE_GO.md#scrabble-goflowreload-game) | word-tiles | 1 | Nothing to press and no account needed. | The clock runs while the page is away, which nothing announces. |
 | cardgames-io | [cardgames-io.flow.reload-hand](rivals/CARDGAMES_IO.md#cardgames-ioflowreload-hand) | hearts | 2 |  | No warning before leaving, and no trace of the lost hand afterwards. |
@@ -221,7 +221,7 @@ Move from guest to a kept identity.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.create-account](OURS.md#oursflowcreate-account) |  | 4 | The dialog says what an account adds and that nothing is lost. | A visitor without a Google account cannot sign in on the live site. |
+| **ours** | [ours.flow.create-account](OURS.md#oursflowcreate-account) |  | 4 | The dialog says what an account adds and that guest progress is kept. | Google is the only method, so a visitor without such an account cannot sign in. |
 | crazygames | [crazygames.flow.account-panel](rivals/CRAZYGAMES.md#crazygamesflowaccount-panel) |  | 1 | Login and sign-up are one step, so nobody has to know which they need. | The panel itself gives no reason to sign up. |
 | fleet-battle | [fleet-battle.flow.register-entry](rivals/FLEET_BATTLE.md#fleet-battleflowregister-entry) | battleship | 1 | The benefit is stated: statistics are safe and the account works on other devices. | The question comes before the visitor has seen the game. |
 | geoguessr | [geoguessr.flow.sign-up-entry](rivals/GEOGUESSR.md#geoguessrflowsign-up-entry) |  | 1 | Four choices on one calm page. | The page does not repeat what an account gives, or what stays free. |
@@ -242,12 +242,12 @@ Change the look, sound or controls of play.
 | --- | --- | --- | --- | --- | --- |
 | **ours** | [ours.flow.settings-and-appearance](OURS.md#oursflowsettings-and-appearance) | chess | 3 | A guest can change everything, including a high-contrast piece set. | Board themes and piece styles are words only. The player must start a game to see what a choice looks like. |
 | crazygames | [crazygames.flow.design-tab](rivals/CRAZYGAMES.md#crazygamesflowdesign-tab) | chess | 1 | Pieces and boards are chosen separately, with pictures. | Nearly every choice asks for a video first. |
+| cardgames-io | [cardgames-io.flow.own-opponent](rivals/CARDGAMES_IO.md#cardgames-ioflowown-opponent) | hearts | 2 | Playful and free, with ready-made faces for those who do not want to draw. | Card backs, card faces and table colour cannot be chosen. |
 | papergames | [papergames.flow.dark-mode-in-game](rivals/PAPERGAMES.md#papergamesflowdark-mode-in-game) | connect-four | 2 | Two presses away during play, with an instant change. | Only light or dark: there are no board, disc or piece themes. |
 | playok | [playok.flow.dark-surround](rivals/PLAYOK.md#playokflowdark-surround) | chess | 2 | The change is instant and needs no menu. | Three unlabelled buttons above the board do not say what they do. |
 | poki | [poki.flow.piece-themes](rivals/POKI.md#pokiflowpiece-themes) | chess | 2 | Sets are earned by beating bots, so they mark progress. | Nothing can be changed on day one without a video. |
 | scrabble-go | [scrabble-go.flow.dark-in-game](rivals/SCRABBLE_GO.md#scrabble-goflowdark-in-game) | word-tiles | 2 | The switch works during a game without a reload. | The board stays bright in the middle of a dark page. |
 | skribbl | [skribbl.flow.settings-in-game](rivals/SKRIBBL.md#skribblflowsettings-in-game) |  | 2 | Drawing keys can be changed in the middle of a round. | The look of board and page cannot be changed. |
-| cardgames-io | [cardgames-io.flow.own-opponent](rivals/CARDGAMES_IO.md#cardgames-ioflowown-opponent) | hearts | 3 | Playful and free, with ready-made faces for those who do not want to draw. | Card backs, card faces and table colour cannot be chosen. |
 | fleet-battle | [fleet-battle.flow.change-portrait](rivals/FLEET_BATTLE.md#fleet-battleflowchange-portrait) | battleship | 3 | A large free choice that opponents will see on the plate. | Looks are spread over profile, fleet setup and options. |
 | chess-com | [chess-com.flow.change-board](rivals/CHESS_COM.md#chess-comflowchange-board) | chess | 4 | One theme choice sets background, board, pieces and sound together. | The web and mobile routes differ, and appearance and move behaviour are on different pages. |
 | real-chess-3d | [real-chess-3d.flow.customize](rivals/REAL_CHESS_3D.md#real-chess-3dflowcustomize) | chess | 4 | Four parts are changed on one screen on the real table, so there is no guessing from small samples. | Whether the look can be changed during a game is not shown. |
@@ -259,7 +259,7 @@ Complete a daily challenge and keep a streak.
 
 | Who | Flow | Game | Steps | Works | Friction |
 | --- | --- | --- | --- | --- | --- |
-| **ours** | [ours.flow.guest-record](OURS.md#oursflowguest-record) |  | 6 | Limits and prices are stated openly and can be read before signing in. | The main button on the front page turns into a sales dialog on the second visit, because the first space is still open. The player probably wanted a game, not another space. |
+| **ours** | [ours.flow.guest-record](OURS.md#oursflowguest-record) |  | 6 | Limits and prices are stated openly and can be read before signing in. | The main button on the front page leads to a sales dialog while the first space is still open. The player probably wanted a game, not another space. |
 | cardgames-io | [cardgames-io.flow.daily-solitaire](rivals/CARDGAMES_IO.md#cardgames-ioflowdaily-solitaire) |  | 1 | The same winnable deal for everybody, with an archive for missed days. | The clock starts before the player is ready, and no reminder is offered. |
 | fleet-battle | [fleet-battle.flow.daily-battles](rivals/FLEET_BATTLE.md#fleet-battleflowdaily-battles) | battleship | 1 | The reward and the time left are visible at a glance. | It asks for quantity, not for a special task, and needs three whole games in a day. |
 | poki | [poki.flow.daily-chess-puzzle](rivals/POKI.md#pokiflowdaily-chess-puzzle) | chess | 1 | The clock starts only when the player is ready. | Solving fast is rewarded, which works against thinking it through. |

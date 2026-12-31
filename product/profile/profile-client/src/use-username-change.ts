@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
 import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
-import { type Accessor, createEffect, createMemo, onCleanup } from 'solid-js';
+import { type Accessor, createMemo, onCleanup } from 'solid-js';
 import type { UsernameChange } from './username-change-feedback-view';
 
 export function useUsernameChange(): Accessor<UsernameChange | null> {
@@ -41,7 +42,7 @@ export function useUsernameFormChange(
     if (current?.status === 'rejected') acknowledge(current.mutationId);
   };
 
-  createEffect(
+  createSteadyEffect(
     () => {
       if (submittedId() !== null) return null;
       const current = feedback();

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameCues, TableCue } from '@platform/turn-game-shared/game-cue';
 import type { CompanionPrompt } from '@product/game-companion-client/guidance';
 import {
@@ -6,7 +7,7 @@ import {
   practiceVoice,
 } from '@product/game-companion-shared/practice-voice';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 
 type AttemptShown = {
   readonly game: string;
@@ -106,7 +107,7 @@ export function useContentAttemptCues(args: {
     if (!before.complete && now.complete) finish(now, played);
     else if (!now.complete) show(now, stepEvent(played));
   };
-  createEffect(args.shown, (now, before) => {
+  createSteadyEffect(args.shown, (now, before) => {
     if (!ready(now)) {
       setPrompt(undefined);
       return;

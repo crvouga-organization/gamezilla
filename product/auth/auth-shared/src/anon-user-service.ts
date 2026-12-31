@@ -9,6 +9,7 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import { assertUuid } from '@platform/uuid-shared/uuid';
 import { AccountDeviceMembership } from './account-device-membership';
 import { assertDeviceId } from './device-id';
+import { isAnonFlag } from './own-user-query';
 
 type DeviceUserRow = {
   readonly user_id: string | null;
@@ -39,27 +40,12 @@ type UserAnonState = {
   readonly synthetic: boolean;
 };
 
-function isAnonFlag(value: unknown): boolean {
-  return value === true || value === 1 || value === '1' || value === 't';
-}
-
 export type EnsureAnonUserResult = {
   readonly userId: string;
   readonly isAnon: true;
   readonly leftAccountIds: readonly string[];
   readonly changed: boolean;
 };
-
-export async function isGuestUser(
-  db: Pick<SqlTx, 'query'>,
-  userId: string
-): Promise<boolean | null> {
-  const rows = await db.query(sql<{ readonly is_anon: unknown }>`
-    SELECT is_anon FROM auth_users WHERE id = ${userId} AND deleted_at IS NULL LIMIT 1
-  `);
-  const row = rows[0];
-  return row === undefined ? null : isAnonFlag(row.is_anon);
-}
 
 export class AnonUserService {
   constructor(

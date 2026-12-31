@@ -1,3 +1,7 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { createKvState, useKvOptional } from '@platform/kv-client/solid';
 import { enumKvCodec } from '@platform/kv-shared/kv-state-codec';
@@ -23,7 +27,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   type ParentProps,
@@ -126,7 +129,7 @@ export const useOptionalCompanionSound = CompanionSoundContext.useOptional;
 
 export function useValidationCue(invalid: Accessor<boolean>): void {
   const cue = useUiCue();
-  createEffect(invalid, (now, was) => {
+  createSteadyEffect(invalid, (now, was) => {
     if (was === undefined || now === was) return;
     cue(now ? 'validation-error' : 'validation-success');
   });
@@ -200,7 +203,7 @@ function observeDocumentScheme(
   enabled: Accessor<boolean>
 ): Accessor<ColorScheme | undefined> {
   const [scheme, setScheme] = createSignal(paintedScheme());
-  createEffect(enabled, (follow) => {
+  createSteadyEffect(enabled, (follow) => {
     if (
       !follow ||
       typeof document === 'undefined' ||
@@ -273,7 +276,7 @@ function createThemePreferenceState(
       settled: () => true,
     };
   }
-  const [local, setLocal] = createSignal<ThemePreference>(
+  const [local, setLocal] = createSteadySignal<ThemePreference>(
     () => props.colorScheme ?? 'system'
   );
   return { preference: local, setPreference: setLocal, settled: () => true };
@@ -293,7 +296,7 @@ function createHostLayout(
   if (fixed !== undefined || typeof ResizeObserver === 'undefined') {
     return layout;
   }
-  createEffect(host, (el) => {
+  createSteadyEffect(host, (el) => {
     if (el === undefined) return undefined;
     const apply = (entry?: ResizeObserverEntry): void => {
       const box = entry?.borderBoxSize[0];
@@ -321,7 +324,7 @@ function useDocumentThemeSync(
   preference: Accessor<ThemePreference>
 ): void {
   if (!isRoot) return;
-  createEffect(
+  createSteadyEffect(
     () =>
       typeof document === 'undefined' || !manage()
         ? undefined

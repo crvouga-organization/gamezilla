@@ -34,6 +34,8 @@ const GATHER_FOR_MS = 10;
 const GATHER_PATIENTLY_FOR_MS = 1_000;
 const RETURNS_PER_SECOND = 50;
 const RETURNS_ANYWAY_WITHIN_MS = 500;
+export const MAX_CLIENT_FRAME_BYTES = 64 * 1024;
+const UTF8_ENCODER = new TextEncoder();
 
 export const CONNECTION_PREFIX = 'conn|';
 const connectionKey = (connId: string) => `${CONNECTION_PREFIX}${connId}`;
@@ -44,16 +46,27 @@ const ownedPrefix = (connId: string) => `own|${connId}|`;
 const ownedKey = (connId: string, topic: Topic) =>
   `${ownedPrefix(connId)}${topic}`;
 
-type StoredConnection = { readonly grants: readonly Topic[] | null };
+type StoredConnection = {
+  readonly grants: readonly Topic[] | null;
+  readonly listenOnly?: boolean;
+};
 
 function isStoredConnection(value: unknown): value is StoredConnection {
   if (typeof value !== 'object' || value === null) return false;
   if (!('grants' in value)) return false;
   const grants = value.grants;
+  const listenOnly = 'listenOnly' in value ? value.listenOnly : undefined;
   return (
-    grants === null ||
-    (Array.isArray(grants) && grants.every((t) => typeof t === 'string'))
+    (grants === null ||
+      (Array.isArray(grants) && grants.every((t) => typeof t === 'string'))) &&
+    (listenOnly === undefined || typeof listenOnly === 'boolean')
   );
+}
+
+function isFrameTooLarge(raw: string): boolean {
+  if (raw.length > MAX_CLIENT_FRAME_BYTES) return true;
+  if (raw.length * 3 <= MAX_CLIENT_FRAME_BYTES) return false;
+  return UTF8_ENCODER.encode(raw).byteLength > MAX_CLIENT_FRAME_BYTES;
 }
 
 export class PubSubHub {
@@ -74,8 +87,14 @@ export class PubSubHub {
         : new SharedReading(positions, GATHER_PATIENTLY_FOR_MS);
   }
 
-  open(connId: string, grants: readonly Topic[] | null): Promise<void> {
-    return this.serially(() => this.admit(connId, grants));
+  open(
+    connId: string,
+    grants: readonly Topic[] | null,
+    options?: { readonly listenOnly?: boolean }
+  ): Promise<void> {
+    return this.serially(() =>
+      this.admit(connId, grants, options?.listenOnly === true)
+    );
   }
 
   async message(connId: string, raw: string): Promise<void> {
@@ -106,14 +125,17 @@ export class PubSubHub {
 
   private async admit(
     connId: string,
-    grants: readonly Topic[] | null
+    grants: readonly Topic[] | null,
+    listenOnly: boolean
   ): Promise<void> {
-    const stored: StoredConnection = { grants };
+    const stored: StoredConnection = listenOnly
+      ? { grants, listenOnly: true }
+      : { grants };
     await this.deps.store.put({ [connectionKey(connId)]: stored });
     this.sendTo(connId, {
       op: 'grants',
       topics: grants,
-      ...(this.soon === null ? {} : { answersLooks: true }),
+      ...(this.soon === null || listenOnly ? {} : { answersLooks: true }),
       ...(await this.returning()),
     });
   }
@@ -125,15 +147,35 @@ export class PubSubHub {
   }
 
   private async handle(connId: string, raw: string): Promise<Reply | null> {
+    if (isFrameTooLarge(raw)) {
+      this.deps.socket(connId)?.close(1009, 'message too large');
+      return null;
+    }
     const frame = parseClientFrame(raw);
     if (frame === null) return null;
-    const grants = await this.grantsOf(connId);
-    if (grants === undefined) {
+    const connection = await this.connectionOf(connId);
+    if (connection === undefined) {
       this.deps.socket(connId)?.close(1011, 'unknown connection');
       return null;
     }
+    return this.routeFrame(connId, connection, frame);
+  }
+
+  private async routeFrame(
+    connId: string,
+    connection: {
+      readonly grants: ReadonlySet<Topic> | null;
+      readonly listenOnly: boolean;
+    },
+    frame: NonNullable<ReturnType<typeof parseClientFrame>>
+  ): Promise<Reply | null> {
+    if (connection.listenOnly && (frame.op === 'pub' || frame.op === 'look')) {
+      this.deps.socket(connId)?.close(1008, 'listen only');
+      return null;
+    }
     if (frame.op === 'look') return this.look(connId, frame.patiently);
-    const granted = grants === null || grants.has(frame.topic);
+    const granted =
+      connection.grants === null || connection.grants.has(frame.topic);
     if (frame.op === 'unsub') {
       await this.deps.store.delete([
         subscriberKey(frame.topic, connId),
@@ -142,7 +184,8 @@ export class PubSubHub {
       return null;
     }
     if (frame.op === 'sub') {
-      if (granted) return this.subscribe(connId, frame.topic);
+      if (granted)
+        return this.subscribe(connId, frame.topic, connection.listenOnly);
       this.sendTo(connId, { op: 'refused', topic: frame.topic });
       return null;
     }
@@ -150,12 +193,16 @@ export class PubSubHub {
     return null;
   }
 
-  private async subscribe(connId: string, topic: Topic): Promise<Reply> {
+  private async subscribe(
+    connId: string,
+    topic: Topic,
+    listenOnly: boolean
+  ): Promise<Reply> {
     await this.deps.store.put({
       [subscriberKey(topic, connId)]: 1,
       [ownedKey(connId, topic)]: 1,
     });
-    const reading = this.soon?.positionsOf([topic]);
+    const reading = listenOnly ? undefined : this.soon?.positionsOf([topic]);
     return async () => {
       const position = (await reading)?.[topic];
       this.sendTo(connId, {
@@ -250,12 +297,19 @@ export class PubSubHub {
     return delivered;
   }
 
-  private async grantsOf(
-    connId: string
-  ): Promise<ReadonlySet<Topic> | null | undefined> {
+  private async connectionOf(connId: string): Promise<
+    | {
+        readonly grants: ReadonlySet<Topic> | null;
+        readonly listenOnly: boolean;
+      }
+    | undefined
+  > {
     const stored = await this.deps.store.get(connectionKey(connId));
     if (!isStoredConnection(stored)) return undefined;
-    return stored.grants === null ? null : new Set(stored.grants);
+    return {
+      grants: stored.grants === null ? null : new Set(stored.grants),
+      listenOnly: stored.listenOnly === true,
+    };
   }
 
   private sendTo(connId: string, frame: HubFrame): void {

@@ -90,7 +90,7 @@ for (const me of [AVERY, CASEY]) {
 }
 
 // regression: watchers-lose-the-moves-when-the-space-locks
-test('a guest whose space is locked reads the moves from the bar and returns to the live turn', () => {
+test('a guest whose space is locked reads the moves from the bar and returns to the live turn', async () => {
   const game = matchAfter(MID_GAME);
   mountBoard(() => (
     <VisitSession access="mirror">
@@ -103,7 +103,7 @@ test('a guest whose space is locked reads the moves from the bar and returns to 
     screen.getByTestId('multiplayer-game').closest('fieldset:disabled');
   expect(locked()).not.toBeNull();
   expect(screen.queryByTestId('board-moves')).toBeNull();
-  const moves = screen.getByRole('button', { name: 'Moves' });
+  const moves = await screen.findByRole('button', { name: 'Moves' });
   expect(moves).toBeEnabled();
   fireEvent.click(moves);
   flush();
@@ -167,4 +167,30 @@ test('a finished game keeps its board and record available and returns to the re
   press('multiplayer-open-record-close');
   press('multiplayer-moves-close');
   expect(review()).toBeVisible();
+});
+
+test('a match keeps its board on screen while its result opens', () => {
+  const waiting = new Set<(at: number) => void>();
+  const mounted = mountScreen({
+    stage: 'playing',
+    frame: {
+      synchronizedWithPaint: true,
+      request: (run) => waiting.add(run).size,
+      cancel: () => undefined,
+    },
+  });
+  const boardsAfterPaints = (paints: number): number[] =>
+    Array.from({ length: paints }, () => {
+      const due = [...waiting];
+      waiting.clear();
+      for (const run of due) run(0);
+      mounted.advance(50);
+      return screen.queryAllByTestId('slot-board').length;
+    });
+  expect(boardsAfterPaints(6).at(-1)).toBe(1);
+
+  mounted.set({ game: FINISHED });
+  mounted.setStage('finished');
+  expect(boardsAfterPaints(20)).toEqual(Array.from({ length: 20 }, () => 1));
+  expect(screen.getByRole('dialog', { name: 'Game over' })).toBeVisible();
 });

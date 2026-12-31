@@ -1,12 +1,11 @@
 import type { ShipId } from './battleship-board';
-import {
-  type BattleshipPosition,
-  type BattleshipSide,
-  otherSide,
-  parseRound,
-  type Shot,
+import type {
+  BattleshipPosition,
+  BattleshipSide,
+  Shot,
 } from './battleship-position';
 import { keepsTurn } from './battleship-rounds';
+import { otherSide, parseRound } from './shot-codec';
 
 export function lastRound(battle: BattleshipPosition) {
   const action = battle.actions.at(-1);

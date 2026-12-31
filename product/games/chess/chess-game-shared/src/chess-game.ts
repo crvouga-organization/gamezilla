@@ -14,8 +14,7 @@ import { chessAutomation } from './chess-automation';
 export {
   capturedPiecesText,
   chessPositionDraw,
-  chessPositionInCheck,
-  type MaterialBalance,
+  chessSideInCheck,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-match-shared/chess-rules';

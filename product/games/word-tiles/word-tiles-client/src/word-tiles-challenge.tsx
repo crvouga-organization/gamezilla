@@ -4,6 +4,7 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { challengeMode } from '@product/word-tiles-shared/word-tiles-settings';
 import type { JSX } from '@solidjs/web';
+import { pointsText } from './word-tiles-counts';
 import type { WordTilesDraft } from './word-tiles-draft';
 
 function answersPlay(draft: WordTilesDraft): boolean {
@@ -40,8 +41,8 @@ function ChallengeMessage(props: PendingPlay) {
     >
       <Narrative purpose="conclusion" update="urgent">
         {answersPlay(props.draft)
-          ? t`${props.words} for ${props.points} points. Accept it or challenge it?`
-          : t`${props.words} for ${props.points} points, waiting to be accepted or challenged.`}
+          ? t`${props.words} for ${pointsText(props.points)}. Accept it or challenge it?`
+          : t`${props.words} for ${pointsText(props.points)}, waiting to be accepted or challenged.`}
       </Narrative>
       <Narrative purpose="guidance">
         {t`A successful challenge removes the play.`}{' '}

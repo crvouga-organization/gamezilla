@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-catalog';
 import {
   decodeSokobanBoard,
   encodeSokobanBoard,
@@ -10,6 +9,7 @@ import {
   writeSokobanNotation,
 } from '@product/sokoban-shared/sokoban-notation';
 import { sokobanPuzzlePacks as game } from '@product/sokoban-shared/sokoban-puzzle-packs';
+import { sokobanWarehousePacks } from '@product/sokoban-shared/sokoban-seed-packs';
 
 const layout = '6#/##3-#/#-.--#/#--$-#/#-@--#/6#';
 const layers = 'bridge=D3;item=key@E3;player2=B3;teleport=C3,F3';

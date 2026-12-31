@@ -62,7 +62,7 @@ export function preloadAfterTap(args: {
 }): () => void {
   const lifetime = new AbortController();
   void behindNextPaint(args.timers, args.frame)
-    .then(() => yieldForPrewarm(lifetime.signal))
+    .then(() => yieldForPrewarm(lifetime.signal, args.timers))
     .then(() => {
       if (!lifetime.signal.aborted) args.preload();
     });

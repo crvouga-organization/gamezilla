@@ -1,4 +1,6 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import {
   emitCue,
   type UiCueChoice,
@@ -15,8 +17,7 @@ import {
   type PlayingSuit,
 } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import styles from './card-table.module.css';
 import componentStyles from './card-table-details.module.css';
 
@@ -28,6 +29,7 @@ import {
   handSpan,
   NARROW_ROW,
   ONE_ROW_MAX,
+  sameList,
 } from './hand-focus';
 import {
   CardTableContext,
@@ -162,6 +164,8 @@ function CardFace(props: { card: CardTableCard }): JSX.Element {
   );
 }
 
+const STATUS_LINE = 2;
+
 function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
   const seat = () => props.seat();
   return (
@@ -184,8 +188,11 @@ function Seat(props: { seat: () => CardTableSeat; trick: boolean }) {
       </Show>
       <span data-seat-facts class={[styles['facts'], componentStyles['facts']]}>
         <For keyed={false} each={seat().facts}>
-          {(fact) => (
-            <span class={[styles['fact'], componentStyles['fact']]}>
+          {(fact, line) => (
+            <span
+              class={[styles['fact'], componentStyles['fact']]}
+              data-status={line === STATUS_LINE ? seat().status : undefined}
+            >
               {fact()}
             </span>
           )}
@@ -352,13 +359,6 @@ function HandCard(props: HandCardProps): JSX.Element {
   );
 }
 
-function sameList(previous: readonly string[], next: readonly string[]) {
-  return (
-    previous.length === next.length &&
-    next.every((item, i) => item === previous[i])
-  );
-}
-
 function Hand(props: HandProps): JSX.Element {
   let row: HTMLDivElement | undefined;
   const ids = createMemo(() => props.hand.map((card) => card.id), {
@@ -415,6 +415,7 @@ function PassArea(props: {
   return (
     <div
       class={[styles['pass'], componentStyles['pass']]}
+      data-passed={String(props.table.action === undefined)}
       aria-hidden={props.table.action ? undefined : 'true'}
     >
       <span class={[styles['passLabel'], componentStyles['passLabel']]}>
@@ -483,22 +484,43 @@ function ActionRow(props: { action: CardTableAction }): JSX.Element {
   );
 }
 
+function useHandHint(props: CardTableProps, reasons: () => readonly string[]) {
+  const instruction = () =>
+    props.handWaiting === undefined &&
+    !props.hand.some((card) => card.refusal !== undefined)
+      ? props.handInstruction
+      : undefined;
+  const words = () => instruction() ?? props.handWaiting ?? reasons()[0];
+  const last = createMemo<string | undefined>((before) =>
+    props.hand.length > 0 ? (words() ?? before) : undefined
+  );
+  return {
+    instruction,
+    kept: () => (words() === undefined ? last() : undefined),
+  };
+}
+
 function HandGuidance(
   props: CardTableProps & {
     readonly reasons: readonly string[];
     readonly refused: string;
   }
 ): JSX.Element {
+  const hint = useHandHint(props, () => props.reasons);
   return (
     <>
-      <Show
-        when={
-          props.handInstruction &&
-          props.handWaiting === undefined &&
-          !props.hand.some((card) => card.refusal !== undefined)
-        }
-      >
-        <p class={styles['guidance']}>{props.handInstruction}</p>
+      <Show when={hint.instruction()}>
+        {(words) => <p class={styles['guidance']}>{words()}</p>}
+      </Show>
+      <Show when={hint.kept()}>
+        {(words) => (
+          <p
+            class={styles['guidance']}
+            data-kept-hint={words()}
+            data-said="true"
+            aria-hidden="true"
+          />
+        )}
       </Show>
       <Show when={props.handWaiting}>
         {(waiting) => (
@@ -527,10 +549,10 @@ function HandGuidance(
 }
 
 function HandTray(props: CardTableProps): JSX.Element {
-  const [refusal, setRefusal] = createSignal(() => {
-    void props.center;
-    return '';
-  });
+  const [refusal, setRefusal] = createSteadySignal(
+    () => props.center,
+    () => ''
+  );
   const reasons = createMemo(
     () => [
       ...new Set(

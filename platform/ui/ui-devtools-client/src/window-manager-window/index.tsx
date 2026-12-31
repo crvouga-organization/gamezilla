@@ -5,7 +5,7 @@ import {
   windowGroups,
   windowOfPanel,
   windowPanels,
-} from '@platform/ui-devtools-shared/window-layout';
+} from '@platform/ui-devtools-shared/layout-tree';
 import type { WindowRect } from '@platform/ui-devtools-shared/window-layout-geometry';
 import { Command } from '@platform/ui-semantic-client/semantic-action';
 import {

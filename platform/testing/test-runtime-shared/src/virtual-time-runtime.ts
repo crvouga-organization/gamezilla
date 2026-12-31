@@ -1,10 +1,13 @@
+// @io-wall-ok environment
+import { startAfresh } from '@platform/cache-shared/fresh-start';
 import type { Timers } from '@platform/clock-shared/types';
 import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
 import type { VirtualClock } from './clock';
-import { createVirtualClock } from './clock';
+import { createVirtualClock, timeOfDay } from './clock';
 import { createRuntime, disposeHooks } from './create-runtime';
 import type { DecisionPlan, Decisions } from './decisions';
 import { createDecisions } from './decisions';
+import { enterTimeZone } from './enter-time-zone';
 import { createNetwork } from './network';
 import type { Network } from './network-state';
 import { RELIABLE_NETWORK } from './network-state';
@@ -12,6 +15,7 @@ import { createRngInternal } from './rng';
 import type {
   Capability,
   Endpoint,
+  Moment,
   Ports,
   Runtime,
   Session,
@@ -85,7 +89,10 @@ type VirtualWorld = {
   readonly decisions: Decisions;
   readonly caps: ReadonlySet<Capability>;
   readonly startTime: number;
+  readonly leaveZone: (() => void) | undefined;
+  readonly leaveStart: () => void;
   readonly waitForIdleOverride: VirtualTimeRuntimeOptions['waitForIdle'];
+  readonly beforeAct: VirtualTimeRuntimeOptions['beforeAct'];
   readonly advanceTimeOverride: VirtualTimeRuntimeOptions['advanceTime'];
   readonly forks: Map<string, Session<Ports>>;
   readonly disposeHooks: (() => void | Promise<void>)[];
@@ -100,6 +107,8 @@ async function disposeWorld(world: VirtualWorld): Promise<void> {
   } finally {
     for (const s of world.forks.values()) s.ports.network.unlisten();
     world.scheduler.underlying.reset(world.startTime);
+    world.leaveStart();
+    world.leaveZone?.();
   }
 }
 
@@ -109,7 +118,7 @@ function makeVirtualSession(
   rng: RngInternal
 ): Session<Ports> {
   const ports: Ports = {
-    clock: world.clock,
+    clock: timeOfDay(world.clock),
     timers: world.timers,
     rng,
     createId: createSeededCreateId(rng._seeded.fork('ids').random),
@@ -144,6 +153,9 @@ function makeVirtualSession(
       }
       await world.scheduler.waitForIdle();
     },
+    async beforeAct() {
+      await world.beforeAct?.(session);
+    },
     async advanceTime(ms) {
       if (world.advanceTimeOverride !== undefined) {
         await world.advanceTimeOverride(session, ms);
@@ -162,14 +174,15 @@ function makeVirtualSession(
 type OpenRequest = {
   readonly seed: number | bigint | string;
   readonly plan: DecisionPlan | undefined;
+  readonly moment: Moment | undefined;
 };
 
 async function openVirtualSession(
   opts: VirtualTimeRuntimeOptions | undefined,
   caps: ReadonlySet<Capability>,
-  { seed, plan }: OpenRequest
+  { seed, plan, moment }: OpenRequest
 ): Promise<Session<Ports>> {
-  const startTime = opts?.startTime ?? 0;
+  const startTime = moment?.startsAt ?? opts?.startTime ?? 0;
   const rootRng = createRngInternal(seed);
   const clock = createVirtualClock(startTime);
   const trace: TraceRecorder = createTraceRecorder();
@@ -201,7 +214,11 @@ async function openVirtualSession(
       decisions,
       caps,
       startTime,
+      leaveZone:
+        moment?.zone === undefined ? undefined : enterTimeZone(moment.zone),
+      leaveStart: startAfresh(),
       waitForIdleOverride: opts?.waitForIdle,
+      beforeAct: opts?.beforeAct,
       advanceTimeOverride: opts?.advanceTime,
       forks: new Map(),
       disposeHooks: [],
@@ -218,6 +235,7 @@ export function virtualTimeRuntime(
   const caps = new Set<Capability>(VIRTUAL_CAPS);
   return createRuntime({
     caps,
-    open: (seed, plan) => openVirtualSession(opts, caps, { seed, plan }),
+    open: (seed, plan, moment) =>
+      openVirtualSession(opts, caps, { seed, plan, moment }),
   });
 }

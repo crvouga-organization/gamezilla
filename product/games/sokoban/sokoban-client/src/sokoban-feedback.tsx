@@ -12,10 +12,10 @@ import type {
   SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
 import type { SokobanDeadlockReview } from '@product/sokoban-shared/sokoban-cues';
-import {
-  type SokobanDirection,
-  type SokobanPosition,
-  squareName,
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
+import type {
+  SokobanDirection,
+  SokobanPosition,
 } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
@@ -227,7 +227,9 @@ function WalkDetails(props: { walk: Walk }) {
   return (
     <Section purpose="sequence">
       <Narrative purpose="instruction">
-        {t`Save ${props.walk.difference} steps before push ${props.walk.number}`}
+        {props.walk.difference === 1
+          ? t`Save 1 step before push ${props.walk.number}`
+          : t`Save ${props.walk.difference} steps before push ${props.walk.number}`}
       </Narrative>
       <Narrative purpose="body">
         {props.walk.length === props.walk.saved.length

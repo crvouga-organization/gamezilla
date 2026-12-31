@@ -1,29 +1,28 @@
 import { plural, t } from '@lingui/core/macro';
+import {
+  createSteadyMemo,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { cardLabel, cardPoints } from '@product/hearts-shared/card-values';
 import { stepHearts } from '@product/hearts-shared/hearts-actions';
-import {
-  type Card,
-  cardLabel,
-  cardPoints,
-  suitOf,
-} from '@product/hearts-shared/hearts-cards';
+import { type Card, suitOf } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsPosition,
   type HeartsRulesConfig,
   positionRules,
-  seatAfter,
-  sideOfSeat,
 } from '@product/hearts-shared/hearts-position';
 import {
   currentTrick,
-  trickPoints,
   tricksOf,
   trickWinner,
 } from '@product/hearts-shared/hearts-tricks';
-import { createMemo, createSignal } from 'solid-js';
+import { trickPoints } from '@product/hearts-shared/scoring';
+import { seatAfter, sideOfSeat } from '@product/hearts-shared/seating';
+import { createMemo } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { useEndingPractice } from './hearts-ending';
 import { settledDeal } from './hearts-scorebook';
@@ -48,8 +47,8 @@ function verifiedPreviousDeal(board: ReviewBoard): HeartsPosition | null {
 }
 
 function useReviewDeal(board: ReviewBoard) {
-  const live = createMemo(() => decodeHearts(board.position));
-  const previous = createMemo(() => {
+  const live = createSteadyMemo(() => decodeHearts(board.position));
+  const previous = createSteadyMemo(() => {
     const current = live();
     return current?.last && current.plays.length < 4
       ? verifiedPreviousDeal(board)
@@ -61,10 +60,10 @@ function useReviewDeal(board: ReviewBoard) {
     return number ? t`Review deal ${number}` : t`Review tricks`;
   };
   const count = () => Math.floor((deal()?.plays.length ?? 0) / 4);
-  const [cursor, setCursor] = createSignal(() => {
-    deal();
-    return 0;
-  });
+  const [cursor, setCursor] = createSteadySignal(
+    () => [live(), previous()],
+    () => 0
+  );
   const reviewing = createMemo(() => cursor() > 0);
   return { live, deal, label, count, cursor, setCursor, reviewing };
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "On phones narrower than 390px the notice “Publishing needs a verified account” ran off the right edge, because a notice in a wrapping row kept its full text width.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

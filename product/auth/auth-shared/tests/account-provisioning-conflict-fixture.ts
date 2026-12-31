@@ -57,7 +57,10 @@ export async function provisioningHost(
     db,
     userId,
     attempts: () => attempts,
-    execute: () =>
-      new EnsureInternalAccountUseCase(wrapper, time, AUTH).execute(args),
+    execute: (extra: { readonly synthetic?: boolean } = {}) =>
+      new EnsureInternalAccountUseCase(wrapper, time, AUTH).execute({
+        ...args,
+        ...extra,
+      }),
   };
 }

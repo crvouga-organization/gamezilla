@@ -24,15 +24,15 @@ import {
   analyzeBattle,
   battleshipSearch,
 } from '@product/battleship-shared/battleship-analysis.actor';
+import { boardFor } from '@product/battleship-shared/battleship-board';
+import { shotDensity } from '@product/battleship-shared/battleship-bot-density';
 import {
-  boardFor,
   type CellCoordinates,
   cellCoordinates,
   cellLabel,
   ORTHOGONAL,
   offsetCell,
-} from '@product/battleship-shared/battleship-board';
-import { shotDensity } from '@product/battleship-shared/battleship-bot-density';
+} from '@product/battleship-shared/battleship-grid';
 import {
   type ShotIntel,
   shotIntel,
@@ -40,11 +40,11 @@ import {
 import {
   type BattleshipPosition,
   type BattleshipSide,
-  parseRound,
   readBattleshipPosition,
 } from '@product/battleship-shared/battleship-position';
 import { shotStats } from '@product/battleship-shared/battleship-review';
 import { salvoProposal } from '@product/battleship-shared/battleship-salvo';
+import { parseRound } from '@product/battleship-shared/shot-codec';
 import { createMemo, createSignal, Show } from 'solid-js';
 import { shipName } from './battleship-copy';
 

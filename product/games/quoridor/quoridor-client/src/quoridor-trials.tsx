@@ -1,6 +1,7 @@
 import { plural, t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -13,12 +14,14 @@ import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
   encodeQuoridor,
-  pawnMoves,
   playQuoridor,
-  type Quoridor,
-  type QuoridorMode,
-  quoridorGoal,
 } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import {
+  type Quoridor,
+  quoridorGoal,
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   evaluateTrial,
@@ -266,10 +269,7 @@ function createTrialExample(
 ) {
   const available = () => props.showGuide && !props.complete && !props.readOnly;
   const attempt = () => [props.position, props.syncKey, available()];
-  const [step, seek] = createSignal((): number | null => {
-    attempt();
-    return null;
-  });
+  const [step, seek] = createSteadySignal(attempt, (): number | null => null);
   let frames: readonly Quoridor[] | undefined;
   const line = () => (frames ??= trialExample(start, trial));
   const frame = () => (step() === null ? null : line()[step() ?? 0]);

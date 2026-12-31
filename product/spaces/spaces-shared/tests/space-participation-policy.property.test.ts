@@ -10,7 +10,7 @@ import {
   resolveMemberId,
   resolvePresenceRole,
   resolveRoomActorId,
-} from '@product/spaces-shared/space-participation-policy';
+} from '@product/space-membership-shared/space-participation-policy';
 import fc from 'fast-check';
 
 const arbId = fc.constantFrom('', 'a', 'b', 'c');

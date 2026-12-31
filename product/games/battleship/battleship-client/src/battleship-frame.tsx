@@ -18,10 +18,8 @@ import {
 } from '@product/battleship-shared/battleship-board';
 import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
 import {
-  BATTLESHIP_PREFIX,
   type BattleshipPosition,
   decodeBattleshipPosition,
-  otherSide,
   readBattleshipPosition,
 } from '@product/battleship-shared/battleship-position';
 import {
@@ -29,6 +27,10 @@ import {
   turnRuleOf,
 } from '@product/battleship-shared/battleship-salvo';
 import { isNoTouch } from '@product/battleship-shared/battleship-spacing';
+import {
+  BATTLESHIP_PREFIX,
+  otherSide,
+} from '@product/battleship-shared/shot-codec';
 import type { JSX } from '@solidjs/web';
 import { statusText } from './battleship-status';
 

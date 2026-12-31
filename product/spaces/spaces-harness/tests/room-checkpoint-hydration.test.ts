@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
 import {
   SpaceAwayChanged,
   SpaceMembersRoomAttr,

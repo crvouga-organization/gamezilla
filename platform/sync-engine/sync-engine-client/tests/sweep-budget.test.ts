@@ -18,6 +18,7 @@ const notesTable = defineTable({
   columns: { title: 'text' },
 });
 const notesQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'notesAll',
   async run() {
     return { notes: [] };

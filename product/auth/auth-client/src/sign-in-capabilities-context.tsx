@@ -1,11 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createEffect,
-  useContext,
-} from 'solid-js';
+import { type Accessor, createContext, useContext } from 'solid-js';
 
 export type SignInCapabilities = {
   readonly google: boolean;
@@ -57,7 +53,7 @@ export function useSignInCapabilities(): SignInCapabilities {
 
 export function useServerSignInMethods(shown: Accessor<boolean>): void {
   const capabilities = useSignInCapabilities();
-  createEffect(
+  createSteadyEffect(
     () => shown(),
     (isShown) => {
       if (isShown) capabilities.askServer?.();

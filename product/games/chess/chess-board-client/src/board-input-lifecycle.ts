@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-types';
-import { type Accessor, createEffect, untrack } from 'solid-js';
+import { type Accessor, untrack } from 'solid-js';
 import type { BoardController } from './chess-board-controller';
 import type { BoardPointer } from './chess-board-pointer';
 export function watchBoardInput(
@@ -12,7 +13,7 @@ export function watchBoardInput(
   },
   pointer: BoardPointer
 ): void {
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         parts.model.interaction().interactive,
@@ -34,7 +35,7 @@ export function watchBoardInput(
       pointer.cancelPress();
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => props.onUserMark,
     (owner, previous) => {
       if (owner !== previous) untrack(parts.userShapes.clear);

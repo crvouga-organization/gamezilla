@@ -15,7 +15,7 @@ import {
   type RoomGrantsCtx,
   type SubServer,
 } from '@product/app-module-shared/server';
-import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@product/app-shell-shared/app-subs-boot';
+
 import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import {
   MultiplayerNoticesDue,
@@ -35,6 +35,7 @@ import {
 } from '@product/game-puzzle-shared/content-topic-map';
 import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { PUZZLE_TELEMETRY } from '@product/game-puzzle-shared/telemetry';
+import { keepFinishedSessionsConsumer } from '@product/game-session-server/kept-sessions-consumer';
 import {
   createMatchControlCatalog,
   type LazyMatchRulesSource,
@@ -255,6 +256,9 @@ function deferredResultServer(
     registerOutbox(registry) {
       const before = new Set(registry.all().map((consumer) => consumer.id));
       registerMatchRoomConsumers(registry, state.deps.rooms);
+      registry.register(
+        keepFinishedSessionsConsumer(matchRules.loadRules, state.deps.rooms)
+      );
       registerLazyGameOutboxConsumers(registry, state);
       for (const consumer of registry.all()) {
         if (!before.has(consumer.id)) state.eagerConsumerIds.add(consumer.id);
@@ -371,6 +375,9 @@ function wrapWithGameServers(
   return {
     ...core,
     authorizeMutation: async (ctx) => {
+      const { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } = await import(
+        '@product/app-shell-shared/app-subs-boot'
+      );
       const needsGame = GAME_SERVER_MUTATIONS_BEFORE_ACCEPT.has(ctx.name);
       if (needsGame) await loadGameServers(state);
       await core.authorizeMutation(ctx);

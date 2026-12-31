@@ -14,7 +14,6 @@
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json"
   },
   "dependencies": {
-    "@platform/attribute-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
     "@platform/outbox-shared": "workspace:*",
     "@platform/policy-shared": "workspace:*",
@@ -24,13 +23,13 @@
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-server": "workspace:*",
     "@product/app-module-shared": "workspace:*",
-    "@product/auth-shared": "workspace:*",
     "@product/moderation-shared": "workspace:*",
     "@product/notifications-server": "workspace:*",
     "@product/notifications-shared": "workspace:*",
     "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
     "@product/spaces-shared": "workspace:*"
   },
   "devDependencies": {

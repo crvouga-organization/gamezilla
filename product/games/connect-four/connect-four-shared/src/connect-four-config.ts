@@ -1,3 +1,7 @@
+export const CONNECT_FOUR_ID = 'connect-four';
+export const COLUMNS = 7;
+export const ROWS = 6;
+
 type ConnectFourMode = 'classic' | 'pop-out';
 export type ConnectFourBoardPreset = '7x6' | '8x7' | '9x7-5';
 type ConnectFourTargetWins = 1 | 2 | 3;
@@ -22,10 +26,19 @@ export const DEFAULT_CONFIG: ConnectFourConfig = {
 
 export const BOARD_SPECS: Readonly<Record<ConnectFourBoardPreset, BoardSpec>> =
   {
-    '7x6': { columns: 7, rows: 6, connect: 4 },
+    '7x6': { columns: COLUMNS, rows: ROWS, connect: 4 },
     '8x7': { columns: 8, rows: 7, connect: 4 },
     '9x7-5': { columns: 9, rows: 7, connect: 5 },
   };
+
+export function maxMovesPerRound(
+  game: Pick<BoardSpec, 'columns' | 'rows'> & {
+    readonly config: ConnectFourConfig;
+  }
+): number {
+  const cells = game.columns * game.rows;
+  return game.config.mode === 'pop-out' ? cells * 2 : cells;
+}
 
 const MODE_TO_CHAR: Readonly<Record<ConnectFourMode, string>> = {
   classic: 'c',

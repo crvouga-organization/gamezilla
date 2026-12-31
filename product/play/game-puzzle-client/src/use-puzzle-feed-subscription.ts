@@ -1,19 +1,16 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
-import type {
-  PuzzleFeedConfig,
-  PuzzlePoolRange,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+import type { PuzzlePoolRange } from '@product/game-puzzle-shared/pool-ratings';
 import {
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+} from '@product/game-puzzle-shared/pool-ratings';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-config';
 import { puzzlePoolQuestions } from '@product/puzzle-import-shared/puzzle-questions';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRatingFor } from './use-effective-puzzle-rating';
 
@@ -31,12 +28,11 @@ export function usePuzzleFeedSubscription(
     equals: (a, b) => rangesKey(a) === rangesKey(b),
   });
   const nearestRating = createMemo(() => puzzleNearestRating(rating()));
-  const [poolReady, setPoolReady] = createSignal((): boolean => {
-    ranges();
-    nearestRating();
-    return false;
-  });
-  createEffect(
+  const [poolReady, setPoolReady] = createSteadySignal(
+    () => [ranges(), nearestRating()],
+    () => false
+  );
+  createSteadyEffect(
     () => (isLoading() ? null : { bands: ranges(), nearest: nearestRating() }),
     (settled) => {
       if (settled === null) return;

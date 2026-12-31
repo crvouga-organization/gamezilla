@@ -1,9 +1,9 @@
-import { useNamedRoomRoster } from '@platform/room-client/room-clients-context';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createMemo, mapArray } from 'solid-js';
+import { type Accessor, createMemo, mapArray } from 'solid-js';
 import {
   type MemberConnection,
   memberConnection,
@@ -21,10 +21,7 @@ import {
 import { useSpaceCan } from './use-space-can';
 import { useClearSpaceQuiet } from './use-space-device-quiet';
 import { useSpacePerson } from './use-space-people';
-import {
-  SPACE_ROOM_NAME,
-  useSpaceRoomSelector,
-} from './use-space-room-selector';
+import { useSpaceRoomSelector } from './use-space-room-selector';
 
 export type SpaceMemberRosterProps = {
   spaceId: string;
@@ -111,17 +108,16 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
   const myId = useMyId();
   const presence = useOpenSpacePresence(() => props.spaceId);
   const selfClientId = useSpaceRoomClientId();
-  const roster = useNamedRoomRoster(SPACE_ROOM_NAME);
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
   const devices = createMemo(() =>
-    memberDevices(roster(), controls(), myId(), selfClientId())
+    memberDevices(presence.roster(), controls(), myId(), selfClientId())
   );
   const clearQuiet = useClearSpaceQuiet();
   const canManage = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
-  createEffect(
+  createSteadyEffect(
     () => props.visible,
     (visible) => {
       if (visible) clearQuiet();
@@ -160,7 +156,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
       loading={props.loading}
       actions={props.presenceOnly === true ? undefined : props.actions}
       onRemove={canManage() ? props.onRemove : undefined}
-      participants={roster().map((member) => member.id)}
+      participants={presence.roster().map((member) => member.id)}
       presentCount={presence.people().length}
       members={combinedMembers()}
     />

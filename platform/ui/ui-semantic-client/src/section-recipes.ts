@@ -85,7 +85,7 @@ export const recipes = {
     justify: 'center',
     gap: 'sm',
   },
-  value: { direction: 'horizontal', gap: 'xs', align: 'baseline' },
+  value: { direction: 'horizontal', gap: 'xs', align: 'baseline', grow: true },
   unit: unitPlan,
   telemetry: {
     direction: 'vertical',
@@ -99,6 +99,7 @@ export const recipes = {
   indicator: indicatorPlan,
   identity: identityPlan,
   acknowledgement: { direction: 'vertical', justify: 'center' },
+  attendance: { direction: 'vertical', gap: 'xs', minHeight: 'compact' },
   signIn: {
     direction: 'vertical',
     self: 'stretch',

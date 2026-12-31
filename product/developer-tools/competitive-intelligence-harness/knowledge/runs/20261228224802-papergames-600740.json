@@ -1,0 +1,98 @@
+{
+  "id": "20261228224802-papergames-600740",
+  "startedAt": "2026-12-28T22:48:02Z",
+  "finishedAt": "2026-12-28T23:00:52Z",
+  "scope": "captures for competitor papergames",
+  "units": [
+    {
+      "id": "papergames.battleship-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.board-look-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.daily-solved-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.friend-connect-four",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.friend-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.friend-recovery-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.puzzles-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.register-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.robot-battleship",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.robot-chess",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.robot-connect-four",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.settings-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.spectate-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "papergames.surfaces",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

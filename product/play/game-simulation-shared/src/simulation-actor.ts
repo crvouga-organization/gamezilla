@@ -4,6 +4,10 @@ import type {
 } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
 import {
+  type DisplayBeat,
+  isDisplayBeat,
+} from '@platform/clock-shared/display-beat';
+import {
   isMessageEnvelope,
   isPlainRecord,
   type Message,
@@ -51,6 +55,7 @@ export type SimulationWork = {
   readonly target: number;
   readonly watching: boolean;
   readonly stream?: boolean;
+  readonly beat?: DisplayBeat;
   readonly player?: {
     readonly input: number;
     readonly onDevice: boolean;
@@ -111,6 +116,13 @@ function validPlayer(value: unknown, watching: unknown) {
   );
 }
 
+function validPace(stream: unknown, beat: unknown) {
+  return (
+    (stream === undefined || typeof stream === 'boolean') &&
+    (beat === undefined || isDisplayBeat(beat))
+  );
+}
+
 function validWork(value: unknown): value is SimulationWork {
   return (
     isPlainRecord(value) &&
@@ -118,7 +130,7 @@ function validWork(value: unknown): value is SimulationWork {
     Number.isFinite(value['at']) &&
     Number.isSafeInteger(value['target']) &&
     typeof value['watching'] === 'boolean' &&
-    (value['stream'] === undefined || typeof value['stream'] === 'boolean') &&
+    validPace(value['stream'], value['beat']) &&
     validPlayer(value['player'], value['watching']) &&
     validOrigin(value['origin']) &&
     validSignal(value['message'])
@@ -345,7 +357,7 @@ class SimulationWorker {
         states: [],
         pending: [],
         watched: null,
-        position: this.stream.start(snapshot, work.at, limit),
+        position: this.stream.start(snapshot, work.at, limit, work.beat),
       };
     }
     this.stream?.stop();

@@ -17,22 +17,22 @@
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [connect-balls.native-app](../rivals/CONNECT_BALLS.md#connect-ballsnative-app) | 5 |
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
-| Completion feedback | behind | [present 3/5](../OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
 | Moves and best solution | incomplete | [partial 2/5](../OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](../rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
+| Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | unrated | [present 4/5](../OURS.md#oursguest-play) | [dot-knot.guest-play](../rivals/DOT_KNOT.md#dot-knotguest-play) | 3 |
-| Short path to the first move | unmatched | [partial 2/5](../OURS.md#ourstime-to-first-move) |  | 3 |
+| Short path to the first move | unmatched | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 3 |
 | First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 1 |
 | Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [dot-knot.sign-in-methods](../rivals/DOT_KNOT.md#dot-knotsign-in-methods) | 2 |
 | Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 1 |
 | Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [flow-free.cross-device-sync](../rivals/FLOW_FREE.md#flow-freecross-device-sync) | 1 |
 | Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |
-| Search | unknown | [partial 2/5](../OURS.md#oursglobal-search) |  | 0 |
+| Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [dot-link.resume-prompt](../rivals/DOT_LINK.md#dot-linkresume-prompt) | 1 |
 | Game catalog | unrated | [partial 2/5](../OURS.md#oursgame-catalog) | [dot-knot.game-catalog](../rivals/DOT_KNOT.md#dot-knotgame-catalog) | 3 |
 | Configurable game setup | unrated | [present 4/5](../OURS.md#oursgame-setup-options) | [flow-free.game-setup-options](../rivals/FLOW_FREE.md#flow-freegame-setup-options) | 1 |
@@ -44,7 +44,7 @@
 | Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 1 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
-| Presence | unknown | [present 3/5](../OURS.md#oursroom-presence) |  | 0 |
+| Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
@@ -57,11 +57,11 @@
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Adaptive puzzle difficulty | unknown | [absent](../OURS.md#ourspuzzle-adaptive-difficultynumberlink) |  | 1 |
 | Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modesnumberlink) | [dot-knot.puzzle-modes.numberlink](../rivals/DOT_KNOT.md#dot-knotpuzzle-modesnumberlink) | 3 |
-| Daily puzzle | unrated | [present 2/5](../OURS.md#oursdaily-puzzlenumberlink) | [dot-knot.daily-puzzle](../rivals/DOT_KNOT.md#dot-knotdaily-puzzle) | 4 |
+| Daily puzzle | unrated | [present 3/5](../OURS.md#oursdaily-puzzlenumberlink) | [dot-knot.daily-puzzle](../rivals/DOT_KNOT.md#dot-knotdaily-puzzle) | 4 |
 | Hints and solutions | unrated | [partial 3/5](../OURS.md#ourspuzzle-hintsnumberlink) | [dot-knot.puzzle-hints.numberlink](../rivals/DOT_KNOT.md#dot-knotpuzzle-hintsnumberlink) | 5 |
-| Completion feedback | behind | [present 3/5](../OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
+| Completion feedback | level | [present 4/5](../OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
 | Make and share puzzles | unknown | [present 4/5](../OURS.md#ourspuzzle-creationnumberlink) |  | 0 |
-| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [flow-free.streaks](../rivals/FLOW_FREE.md#flow-freestreaks) | 2 |
+| Streaks | unrated | [present 3/5](../OURS.md#oursstreaks) | [flow-free.streaks](../rivals/FLOW_FREE.md#flow-freestreaks) | 2 |
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [dot-knot.sound-and-haptics](../rivals/DOT_KNOT.md#dot-knotsound-and-haptics) | 4 |
@@ -93,7 +93,7 @@
 
 ## Flows
 
-- [ours.flow.path-and-crate-puzzles](../OURS.md#oursflowpath-and-crate-puzzles) Solve a first Numberlink puzzle (7 steps)
+- [ours.flow.path-and-crate-puzzles](../OURS.md#oursflowpath-and-crate-puzzles) Solve a first Numberlink puzzle (6 steps)
 - [flow-free.flow.choose-level](../rivals/FLOW_FREE.md#flow-freeflowchoose-level) Choose a pack and a level (2 steps)
 - [flow-free.flow.draw-and-finish](../rivals/FLOW_FREE.md#flow-freeflowdraw-and-finish) Draw paths until the board is full (3 steps)
 - [flow-free.flow.perfect-and-next](../rivals/FLOW_FREE.md#flow-freeflowperfect-and-next) Perfect a level and continue (1 steps)

@@ -13,6 +13,7 @@ import { createSolidDomDriver } from '@platform/ui-testing-solid-dom-client/soli
 import { readEmbeddedHref } from '@product/app-root-shared/embedded-href';
 import {
   DEVICE_ID_KEY,
+  GUEST_INTRODUCTION_KEY,
   LAST_LOCAL_ACCOUNT_ID_KEY,
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
@@ -28,6 +29,7 @@ import type {
   ActorNetworkPort,
   HarnessActor,
 } from './harness';
+import { letPagesDraw } from './harness-frame-port';
 import { inProcessCheckpoint } from './in-process-checkpoint';
 import { inProcessMutations } from './in-process-mutations';
 import { injectWebViewSnapshotAuth } from './inject-webview-snapshot-auth';
@@ -80,10 +82,19 @@ async function createSolidDomClientDriver(args: {
             history: args.history,
             viewport: args.viewport,
             shortcutsActive: args.shortcutsActive,
+            host: args.harness.composition.host,
           })
         );
         await args.runFor(0);
-        return app;
+        const drawn = () => letPagesDraw(args.harness.scheduler, args.runFor);
+        await drawn();
+        return {
+          ...app,
+          activate: async () => {
+            await app.activate();
+            await drawn();
+          },
+        };
       },
     },
   });
@@ -267,6 +278,20 @@ async function startWebviewPage(
   }
 }
 
+const webviewBrowser = ({
+  documentControls,
+  loadedUrl,
+  readyDocument,
+}: WebviewView) => ({
+  ...createBrowserNavigation({
+    readUrl: loadedUrl,
+    clock: wallClock,
+    timers: wallTimers,
+  }),
+  readyDocument,
+  documentControls,
+});
+
 async function launchWebview(args: WebviewLaunchArgs) {
   const webOrigin = args.ui.webOrigin;
   if (args.browserStorage === undefined)
@@ -288,7 +313,7 @@ async function launchWebview(args: WebviewLaunchArgs) {
     await browser.close();
   };
   const network = webviewNetworkPort(view, args.offlineState);
-  const { openLink, currentPath, setViewport } = webviewPageActions(
+  const { openLink, goBack, currentPath, setViewport } = webviewPageActions(
     view,
     webOrigin,
     appBuild,
@@ -302,21 +327,14 @@ async function launchWebview(args: WebviewLaunchArgs) {
   return {
     raw,
     localSql: () => pageSql,
-    browser: {
-      ...createBrowserNavigation({
-        readUrl: view.loadedUrl,
-        clock: wallClock,
-        timers: wallTimers,
-      }),
-      readyDocument: view.readyDocument,
-      documentControls: view.documentControls,
-    },
+    browser: webviewBrowser(view),
     externalPage: webviewExternalPagePort(view, webOrigin, openLink),
     checkpoint: webviewCheckpoint(view, openLink),
     executeStatements: webviewSqlStatements(view),
     mutations: webviewMutations(view),
     closeResources,
     openLink,
+    goBack,
     currentPath,
     addressBar: webviewAddressBar(view),
     setViewport,
@@ -325,6 +343,7 @@ async function launchWebview(args: WebviewLaunchArgs) {
     sessionToken: storedWebviewValue(view, SESSION_TOKEN_KEY),
     deviceId: storedWebviewValue(view, DEVICE_ID_KEY),
     memberId: storedWebviewValue(view, LAST_LOCAL_ACCOUNT_ID_KEY),
+    unmetGuest: storedWebviewValue(view, GUEST_INTRODUCTION_KEY),
   };
 }
 
@@ -359,6 +378,7 @@ function inProcessActorPorts(
     sessionToken: stored(SESSION_TOKEN_KEY),
     deviceId: stored(DEVICE_ID_KEY),
     memberId: stored(LAST_LOCAL_ACCOUNT_ID_KEY),
+    unmetGuest: stored(GUEST_INTRODUCTION_KEY),
   };
 }
 
@@ -398,6 +418,10 @@ async function launchSolid(args: SolidLaunchArgs) {
       return Promise.resolve();
     },
     openLink: (path: string) => navigateActor(history, runFor, path),
+    goBack: async () => {
+      history.back();
+      await runFor(0);
+    },
     currentPath,
     addressBar: inProcessAddressBar(args.harness, args.id, runFor),
     setViewport,
@@ -445,7 +469,11 @@ async function navigateActor(
   runFor: (durationMs: number) => Promise<void>,
   path: string
 ): Promise<void> {
-  history.set({ value: path });
+  const before = history.get();
+  history.set({ value: path, replace: path === before });
+  await runFor(0);
+  if (path === before || history.get() !== before) return;
+  history.back();
   await runFor(0);
 }
 

@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite';
-import { expect, test } from 'bun:test';
+import { beforeAll, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
@@ -9,10 +9,13 @@ import { createMutationClient } from '@platform/sync-engine-client/create-mutati
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { serverRejectNote } from '@platform/sync-engine-harness/mutations';
 import { notesAllQuery } from '@platform/sync-engine-harness/queries';
+import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
+
+beforeAll(warmEngine);
 
 const DEVICE = 'laptop';
 const mutations = mutationRegistry([serverRejectNote]);

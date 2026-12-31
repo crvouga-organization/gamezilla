@@ -192,6 +192,7 @@
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/package-platform-loads.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/source-comments.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/state-contract.ts",
+        "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/steady-state.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-perf-lint.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-verify.ts",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/scripts/sql-analyze.ts",

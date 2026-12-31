@@ -6,6 +6,7 @@ import {
   AST_MUTATION_SQL,
   LOCAL_WRITE_CAPTURE,
 } from '@platform/sync-engine-client/create-mutation-client';
+import { QUEUED_MUTATION } from '@platform/sync-engine-client/framework-options';
 import { syncEngineLocalSchema } from '@platform/sync-engine-shared/tables';
 
 test('a new engine has the write code loaded, so no first write waits to download it', async () => {
@@ -43,6 +44,7 @@ test('a new engine has the write code loaded, so no first write waits to downloa
     enableMutationUpload: false,
   });
   try {
+    expect(QUEUED_MUTATION.peek()?.writeQueuedMutation).toBeFunction();
     expect(LOCAL_WRITE_CAPTURE.peek()).toBeDefined();
     expect(AST_MUTATION_SQL.peek()).toBeDefined();
   } finally {

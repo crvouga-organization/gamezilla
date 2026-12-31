@@ -112,7 +112,7 @@ type NotifyArgs = {
   readonly nextCheckpoint?: () => string;
 };
 
-function resolveDrainPubSub(args: Pick<NotifyArgs, 'pubsub'>): PubSub | null {
+export function drainPubSub(args: Pick<NotifyArgs, 'pubsub'>): PubSub | null {
   if (args.pubsub !== undefined) return args.pubsub;
   const store = apiRequestAsyncLocalStorage.getStore();
   if (store?.pubsub !== undefined) return store.pubsub;
@@ -165,7 +165,7 @@ export function publishRaisedChanges(
   raised: RaisedChanges,
   publishLater: PublishQueue['later']
 ): void {
-  const pubsub = resolveDrainPubSub(args);
+  const pubsub = drainPubSub(args);
   if (pubsub === null || raised.numbers.size === 0) return;
   const { nextCheckpoint } = args;
   const fresh =

@@ -12,19 +12,25 @@ import {
 } from '@platform/turn-game-shared/hint-area';
 import {
   decodeQuoridor,
-  pawnMoves,
+  quoridorMustPass,
+} from '@product/quoridor-shared/quoridor';
+import type { QuoridorEvaluation } from '@product/quoridor-shared/quoridor-bot';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
+import {
   type Quoridor,
   quoridorCell,
   quoridorCellName,
-  quoridorCenter,
+  quoridorConnected,
   quoridorDistance,
   quoridorGoal,
-  quoridorMustPass,
   quoridorWall,
-} from '@product/quoridor-shared/quoridor';
-import type { QuoridorEvaluation } from '@product/quoridor-shared/quoridor-bot';
-import { quoridorConnected } from '@product/quoridor-shared/quoridor-geometry';
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
+
+function stepsText(steps: number): string {
+  return steps === 1 ? t`1 step` : t`${steps} steps`;
+}
 
 function race(
   game: Quoridor,
@@ -58,14 +64,14 @@ function race(
       mood: 'thinking',
       quiet: true,
       message: moves.length
-        ? t`Your route is ${own} steps while theirs is ${rival}. Check if a wall slows them more.`
+        ? t`Your route is ${stepsText(own)} while theirs is ${rival}. Check if a wall slows them more.`
         : t`No pawn step is open. Find the wall that slows them most.`,
     };
   return {
     topic: own < rival ? 'pathAhead' : own > rival ? 'pathBehind' : 'pathRace',
     mood: own < rival ? 'pleased' : 'calm',
     quiet: true,
-    message: t`You're ${own} steps from the goal; closest rival is ${rival} steps away.`,
+    message: t`You're ${stepsText(own)} from the goal; closest rival is ${stepsText(rival)} away.`,
   };
 }
 

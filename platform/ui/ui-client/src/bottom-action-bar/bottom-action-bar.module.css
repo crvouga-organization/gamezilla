@@ -98,8 +98,21 @@
   .row :global(.btn[data-slot="button"]) {
     flex: 1 1 0;
     width: 0;
-    min-width: var(--ui-control-size-md);
+    min-width: max(var(--ui-control-size-md), var(--command-words, 0px));
     container: action-item / inline-size;
+  }
+  .row[data-measuring="true"] {
+    & :global(.btn[data-slot="button"]) {
+      width: min-content !important;
+      min-width: var(--ui-control-size-md);
+      container-type: normal;
+    }
+    & [data-button-label] {
+      padding-inline-end: var(--ui-space-hairline);
+      font-size: var(--ui-font-size-xs);
+      white-space: normal;
+      overflow-wrap: normal;
+    }
   }
 }
 @media (max-height: 560px) {
@@ -166,6 +179,19 @@
 @container action-item (width < 4rem) {
   .row [data-button-label] {
     font-size: var(--ui-font-size-xs);
+  }
+}
+@container action-surface (width < 550px) and (height < 440px) {
+  @container action-item (2.5rem <= width < 7rem) {
+    .row [data-button-face] {
+      --action-direction: column;
+      --action-gap: var(--ui-space-0);
+      --action-icon: var(--ui-space-4);
+      --action-label: var(--ui-font-size-xs);
+      & [data-button-label] {
+        line-height: 1.1;
+      }
+    }
   }
 }
 @container action-item (width < 2.5rem) {

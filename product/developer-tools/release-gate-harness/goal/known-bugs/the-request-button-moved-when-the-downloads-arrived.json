@@ -1,0 +1,4 @@
+{
+  "summary": "On the screen for downloading personal data, the button that asks for a new copy moved when the finished downloads arrived, just as a person might tap it. The two downloads now have their place from the start.",
+  "regressionTest": "product/profile/account-privacy-client/tests/export-download.test.tsx"
+}

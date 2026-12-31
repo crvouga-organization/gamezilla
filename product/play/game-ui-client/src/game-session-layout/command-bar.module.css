@@ -138,7 +138,7 @@
     gap: var(--ui-space-1);
   }
   & :global([data-component="PopoverAnchor"]) {
-    flex: 1 1 0;
+    flex: 1 1 calc(2 * (var(--ui-space-1) + var(--ui-space-hairline)));
     min-width: fit-content;
   }
 }
@@ -225,6 +225,10 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
+  .primary {
+    min-width: min-content;
+    --control-label-wrap: break-word;
+  }
   .commandBar[data-layout="bar"][data-has-primary="true"] {
     flex-direction: row;
     align-items: center;
@@ -241,10 +245,16 @@
             [data-companion-target="opponent"],
             [data-companion-target="accept"]
           ) {
-          --ui-text-body-strong-size: var(--ui-text-caption-size);
-          --ui-text-body-strong-leading: var(--ui-leading-xs);
+          font-size: var(--ui-text-caption-size);
+          line-height: var(--ui-leading-xs);
           padding-block: var(--ui-space-0);
+          --control-icon-display: none;
         }
+      }
+      @container game-column (height < 440px) {
+        font-size: var(--ui-text-caption-size);
+        line-height: var(--ui-leading-xs);
+        padding-block: var(--ui-space-0);
       }
       @media (max-height: 560px) {
         min-height: var(--ui-control-size-md);
@@ -419,7 +429,60 @@
   }
 }
 
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-fixed][data-game-replay]:has([data-has-status][data-has-history]) {
+    --rail-min: 9.25rem;
+    --rail-share: 38cqb;
+    --status-room: calc(var(--ui-space-10) + var(--ui-space-6));
+    & [data-game-information] > [data-stage-status] {
+      flex: 1 1 0;
+      min-block-size: 0;
+      padding-block: 0;
+    }
+    & [data-shown-position] {
+      flex-direction: row;
+      column-gap: var(--ui-space-2);
+    }
+  }
+}
+
+@container game-column (width < 550px) and (aspect-ratio > 0.58) {
+  [data-game-fixed][data-game-replay]:has([data-game-players])
+    > .compact:has(> p, > fieldset > p) {
+    min-block-size: 4.75rem;
+    @container game-column (width < 360px) {
+      min-block-size: 5.5rem;
+    }
+    & > p,
+    & > fieldset > p {
+      font-size: var(--ui-font-size-xs);
+      line-height: var(--ui-space-4);
+    }
+  }
+}
+
 @container game-column (width < 550px) and (height < 440px) {
+  [data-screen="game-session-stage-moves"]
+    [data-game-fixed]:has(> .compact):has(
+      [data-has-status][data-has-history] [data-component="GameMoveList"]
+    ) {
+    --controls-room: calc(
+      var(--ui-control-size-md) +
+      env(safe-area-inset-bottom, 0px)
+    );
+    --status-room: calc(var(--ui-space-10) + var(--ui-space-6));
+    grid-template-rows: minmax(0, auto) minmax(0, auto) var(--status-room) minmax(
+        0,
+        1fr
+      ) var(--controls-room);
+    & [data-game-information] > [data-stage-status] {
+      flex: 1 1 0;
+      min-block-size: 0;
+      padding-block: calc(var(--ui-space-1) / 2);
+    }
+  }
   [data-game-fixed][data-game-replay]:has(> .compact [data-companion-figures]) {
     &:not(:has([data-game-players])) {
       grid-template-rows: 4.75rem 0 var(--status-room) minmax(0, 1fr) var(

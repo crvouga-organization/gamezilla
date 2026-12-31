@@ -45,12 +45,12 @@ const INVARIANT = z.object({
 });
 
 const FAULT = z.object({
-  appliesTo: z.array(z.string()).min(1).optional(),
   action: z.string(),
   fault: z.string(),
   boundary: z.string(),
   level: z.string(),
   contract: z.string(),
+  appliesTo: z.array(z.string()).min(1).optional(),
 });
 
 const REGRESSION = z.object({

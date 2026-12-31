@@ -36,7 +36,7 @@ import {
   type HarnessWorld,
   remember,
 } from '@product/test-world-harness/spec-world';
-import { rememberedSpaceLink } from './spaces.steps';
+import { rememberedSpaceLink, shareSpaceLink } from './spaces.steps';
 
 async function memberOf(w: HarnessWorld, actor: Actor): Promise<string> {
   const member = await w.s.read(profileIdOf, actor);
@@ -180,6 +180,14 @@ When(
   async (w, actor: Actor) => {
     await w.s.apply(focusActor, otherDevice(actor));
     await w.s.apply(startSpaceForOutcome, otherDevice(actor));
+  }
+);
+
+When(
+  '{actor} takes the link to the space on her other device',
+  async (w, actor: Actor) => {
+    await w.s.apply(focusActor, otherDevice(actor));
+    await shareSpaceLink(w, actor, otherDevice(actor));
   }
 );
 

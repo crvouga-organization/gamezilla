@@ -12,6 +12,8 @@ const MANIFEST_ICONS = [192, 512].flatMap((size) =>
   }))
 );
 
+const MANIFEST_SHORTCUTS = [{ name: 'Play now', url: '/play' }];
+
 function renderWebManifest(identity: ProductIdentity, canvas: string): string {
   const manifest = {
     name: identity.brand.name,
@@ -22,6 +24,7 @@ function renderWebManifest(identity: ProductIdentity, canvas: string): string {
     background_color: canvas,
     theme_color: canvas,
     icons: MANIFEST_ICONS,
+    shortcuts: MANIFEST_SHORTCUTS,
   };
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }

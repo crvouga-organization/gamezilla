@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack, useContext } from 'solid-js';
+import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -13,7 +13,9 @@ import {
 import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
+import { useOwnReview } from './game-watching/index';
 
+export type { SessionPosition } from './game-board-stage/index';
 export { useResultReveal } from './game-session-layout/game-result-dialog';
 
 type Topic =
@@ -184,6 +186,7 @@ export function GameActivity(
 ): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
+  useOwnReview(() => props.activity === 'record');
   return (
     <GameScreen
       screenId={playRoute(props)}
@@ -261,17 +264,20 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   );
 }
 
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import {
-  createScreenSlot,
-  useStageReady,
-} from '@platform/ui-client/screen-slot';
-import { playfieldPlan } from './game-board-stage/index';
+  type MatchPosition,
+  matchData,
+  playfieldPlan,
+  type SessionPosition,
+  sessionData,
+} from './game-board-stage/index';
 import {
   FixedStageShell,
   GameBoardSurface,
   GameBoardTemplate,
   StageDetails,
-  useDeferredBoard,
+  useBoardReady,
 } from './game-session-layout/fixed-game-session';
 
 type PlayfieldKind =
@@ -279,26 +285,6 @@ type PlayfieldKind =
   | 'card-table'
   | 'board-and-rack'
   | 'board-and-reserves';
-export type SessionPosition = {
-  readonly roundId?: string | undefined;
-  readonly position: string;
-  readonly status: string;
-  readonly turn: string;
-  readonly outcome: string;
-  readonly ply: number;
-  readonly canMove: boolean;
-};
-type MatchPosition = {
-  id: string;
-  canMove: boolean;
-  current: boolean;
-  daily: boolean;
-  revision: number;
-  position: string;
-  shown: string;
-  outcome: string;
-  reason: string;
-};
 type ContestBoard = {
   readonly versus?: VersusRound | undefined;
   participants: number;
@@ -329,36 +315,13 @@ type Arena =
     }
   | { source: 'practice' }
   | { source: 'puzzle'; rules: JSX.Element };
-function sessionData(state: SessionPosition | undefined) {
-  const testid = 'game-session-public';
-  if (!state) return { testid };
-  return {
-    testid,
-    state: JSON.stringify(state),
-    fen: state.position,
-    status: state.status,
-    turn: state.turn,
-    outcome: state.outcome,
-    ply: String(state.ply),
-    canmove: String(state.canMove),
-  };
-}
 function boardData(arena: Arena) {
   if (arena.source === 'session') return sessionData(arena.state);
-  if (arena.source !== 'match' || !arena.state) return undefined;
-  const game = arena.state;
-  return {
-    testid: 'multiplayer-game',
-    'game-id': game.id,
-    'can-move': String(game.canMove),
-    'board-takes-moves': String(game.canMove && game.current),
-    daily: String(game.daily),
-    revision: String(game.revision),
-    fen: game.position,
-    'shown-position': game.shown,
-    outcome: game.outcome,
-    reason: game.reason,
-  };
+  return arena.source === 'match' ? matchData(arena.state) : undefined;
+}
+function awaitedBoard(arena: Arena) {
+  const kind = arena.source === 'search' ? undefined : boardKind(arena);
+  return kind === undefined ? undefined : { playfield: kind };
 }
 function boardKind(arena: Arena) {
   if (arena.source === 'puzzle') return 'puzzle' as const;
@@ -372,22 +335,20 @@ function participants(arena: Arena): JSX.Element {
 export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
-  const deferBoard = useDeferredBoard();
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
-  const ready = useStageReady(
-    untrack(() =>
-      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
-    )
-  );
+  const ready = useBoardReady(() => props.source === 'match');
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardSurface
       seatCount={'participants' in props ? props.participants : undefined}
       viewportFit={plan().fit}
       workspace={plan().workspace}
-      dataSet={boardData(props)}
+      dataSet={{
+        ...boardData(props),
+        ...(preparation.present() ? undefined : awaitedBoard(props)),
+      }}
       players={participants(props)}
       overlay={
         props.source === 'search' ? (
@@ -482,10 +443,7 @@ function taskMark(round: Round) {
 function sessionActivity(round: Round) {
   if (round.task === 'review' || round.task === 'practice') return undefined;
   if (round.task === 'puzzle') return 'puzzle' as const;
-  if (round.task === 'play' || round.task === 'result') return 'play' as const;
-  if (round.task === 'preparation' && round.phase !== undefined)
-    return 'play' as const;
-  return 'match' as const;
+  return 'phase' in round ? ('play' as const) : ('match' as const);
 }
 function historyContent(request: Session, label: string): JSX.Element {
   if (request.task !== 'review') return request.history;

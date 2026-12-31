@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone 320 pixels wide the button Next defense in Connect Four's practice dialog was cut off at the side, because Previous defense and Next defense did not fit beside each other.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

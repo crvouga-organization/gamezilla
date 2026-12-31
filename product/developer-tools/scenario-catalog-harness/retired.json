@@ -165,6 +165,11 @@
     "evidence": "product/journeys/journey-scenarios-harness/regressions/answered-upload-leaves-app-offline.json is marked superseded by accept-request-on-a-slow-phone-after-stopping-a-space. 'a server that answers a waiting change accepts online-only actions at once' in platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts still checks it and fails when an answered upload only resets the count of unanswered requests."
   },
   {
+    "retired": "regression decline-request-waits-for-modal-close replays 60b883cf2225927b for at least 81 steps",
+    "reason": "The case became one step shorter. Its sixth step had Bob block Carol, and later steps need Bob and Carol to become friends. Since a blocked person is shown by name again and not by a piece of an id, blocking back works at that point, and the steps after it are no longer offered. The other 80 steps are the recorded ones, in their order.",
+    "evidence": "product/journeys/journey-scenarios-harness/regressions/decline-request-waits-for-modal-close.json replays 80 steps and still breaks app.offered-actions-finish when declineFriendRequest in product/friends/friends-harness/src/friends-actions.ts does not wait until the button has gone."
+  },
+  {
     "retired": "target commands/everybody performs refreshMembership",
     "reason": "The command now refreshes the subscription under its new name. The actor and operation are unchanged.",
     "evidence": "product/app-shell/command-scenarios-harness/catalog.json lists refreshSubscription for commands/everybody."
@@ -283,5 +288,10 @@
     "retired": "target commands/rights performs setSpaceTheme",
     "reason": "Removing space themes also removed the permission to apply them. Supporter customization now belongs to the owner of the dinosaur.",
     "evidence": "product/profile/profile-harness/tests/profile-appearance.test.ts checks that one account cannot change another account’s dinosaur and that a pet grant cannot enable the badge."
+  },
+  {
+    "retired": "regression overlapping-export-keeps-notification-order",
+    "reason": "The corpus keeps one active case per fingerprint, and the case overlapping-export-keeps-game-order (issue 3851, regression:returned) has the same fingerprint (250db22e635a2f37) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, with a longer history: the export overlaps an account deletion that rewrites a shared matched game.",
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/overlapping-export-keeps-notification-order.json is marked superseded by overlapping-export-keeps-game-order. Every table of a personal-data snapshot, notifications included, is now ordered by product/profile/account-privacy-server/src/snapshot-order.ts and checked by product/profile/account-privacy-server/tests/snapshot-order.test.ts. The notifications order itself is still checked by product/notifications/notifications-server/tests/account-privacy-snapshot.test.ts."
   }
 ]

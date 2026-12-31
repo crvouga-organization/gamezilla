@@ -115,6 +115,9 @@ function saveApp(args: {
     {
       name: 'save',
       tables: AUTH_TABLES,
+      privacyExclusions: Object.fromEntries(
+        AUTH_TABLES.map((table) => [table.name, 'privacy-administration'])
+      ),
       topicMap: {
         auth_devices: {
           topics: () => ['user:guest'],

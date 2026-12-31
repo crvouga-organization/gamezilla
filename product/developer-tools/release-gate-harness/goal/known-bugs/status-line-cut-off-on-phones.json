@@ -1,0 +1,4 @@
+{
+  "summary": "On phones the line under the players that says whose turn it is or which move is shown was up to eight pixels taller than its room, so the ends of its letters, the piece beside it or half of a second line were cut off.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

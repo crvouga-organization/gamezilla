@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import {
   boundaryViolations,
   isAestheticSource,
+  silentButtonViolations,
+  silentDialogViolations,
   viewTransitionApiViolations,
 } from './design-boundary';
 
@@ -38,7 +40,7 @@ describe('the design system owns every aesthetic', () => {
 
   test.each([
     'product/brand/product-brand-shared/src/synthetic-identity.ts',
-    'product/games/chess/chess-board-harness/src/options-model.ts',
+    'product/games/chess/chess-board-harness/src/options-reads.ts',
     'product/developer-tools/storybook-harness/storybook/account-face.ts',
     'platform/sync-engine/sync-engine-harness/scripts/fault-evidence.ts',
     'product/developer-tools/release-gate-harness/scripts/proof-bundle.ts',
@@ -51,6 +53,14 @@ describe('the design system owns every aesthetic', () => {
 
   test('app views update without startViewTransition', () => {
     expect(viewTransitionApiViolations(FILES)).toEqual([]);
+  });
+
+  test('every button reports a press that fails', () => {
+    expect(silentButtonViolations(FILES)).toEqual([]);
+  });
+
+  test('every dialog that is downloaded on demand says that it is opening', () => {
+    expect(silentDialogViolations(FILES)).toEqual([]);
   });
 });
 
@@ -142,4 +152,36 @@ describe('view-transition ownership', () => {
       ])
     ).toHaveLength(1);
   });
+
+  test.each([
+    ['product/play/x-client/src/a.tsx', 1],
+    ['platform/ui/ui-client/src/button/index.tsx', 1],
+    ['platform/ui/ui-client/src/button-parts/index.tsx', 0],
+  ])('the silent library button in %s', (path, refusals) => {
+    expect(
+      silentButtonViolations([
+        { path, text: "import { Button } from '@ui-sdk/solid/button';" },
+      ])
+    ).toHaveLength(refusals);
+  });
+
+  test.each([
+    ['null', 1],
+    ['<Signal event="opening" />', 0],
+    ["null, whenMissing: 'arrive-later'", 0],
+  ])(
+    'a downloaded dialog that shows %s until it is here',
+    (shown, refusals) => {
+      const text = `const SignIn = deferredComponent(
+  () => import('./sign-in-modal'),
+  'SignInModal',
+  { fallback: () => ${shown} }
+);`;
+      expect(
+        silentDialogViolations([
+          { path: 'product/play/x-client/src/a.tsx', text },
+        ])
+      ).toHaveLength(refusals);
+    }
+  );
 });

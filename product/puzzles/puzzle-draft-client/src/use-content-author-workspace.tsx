@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   ContentDocument,
   ContentDraft,
 } from '@product/game-puzzle-shared/content-types';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { useContentCopyChoice } from './use-content-copy-choice';
 import { useContentDraftSave } from './use-content-draft-save';
 import { useDraftEditHistory } from './use-draft-edit-history';
@@ -25,7 +26,7 @@ export function useContentAuthorWorkspace(
   });
   const [withdrawing, setWithdrawing] = createSignal(false);
   const written = new Set<string>();
-  createEffect(writer.draftId, (id) => {
+  createSteadyEffect(writer.draftId, (id) => {
     written.add(id);
   });
   return {

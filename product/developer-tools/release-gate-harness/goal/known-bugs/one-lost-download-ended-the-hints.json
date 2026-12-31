@@ -1,0 +1,4 @@
+{
+  "summary": "When the code that gives hints could not be downloaded once, no game of that kind offered hints again until the person left the space.",
+  "regressionTest": "product/play/game-session-client/tests/live-companion.test.tsx"
+}

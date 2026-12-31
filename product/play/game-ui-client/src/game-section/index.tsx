@@ -140,6 +140,8 @@ export function GameActions(props: {
 export const MORE_COMMANDS = 'game-command-more';
 const COMMAND_MIN_WIDTH = 60;
 const RANK = { menu: 0, step: 10, command: 100, destructive: 1000 } as const;
+const MENU_COMMAND =
+  '[aria-haspopup="menu"], [aria-haspopup][data-companion-target="more"]';
 
 export function destructiveCommand(node: unknown): boolean {
   return (
@@ -174,7 +176,7 @@ function commandRank(command: HTMLElement, at: number): number {
   const given = Number(command.dataset['barRank'] ?? Number.NaN);
   if (!Number.isNaN(given)) return given;
   if (destructiveCommand(command)) return RANK.destructive + at;
-  if (command.matches('[aria-haspopup]')) return RANK.menu;
+  if (command.matches(MENU_COMMAND)) return RANK.menu;
   return command.matches('[data-variant="solid"][data-intent="primary"]')
     ? RANK.step + at
     : RANK.command + at;
@@ -197,6 +199,7 @@ const PAINT_ONLY_ATTRIBUTES = new Set([
   'data-disabled',
   'data-face',
   'data-pressed',
+  'style',
 ]);
 
 function commandLook(command: HTMLElement): string {
@@ -332,6 +335,7 @@ type RowOverflowPlan =
       readonly kind: 'apply';
       readonly commands: readonly HTMLElement[];
       readonly more: readonly HTMLElement[];
+      readonly widths?: ReadonlyMap<HTMLElement, number>;
     }
   | {
       readonly kind: 'measure';
@@ -350,9 +354,14 @@ function planRowOverflow(
   const widths = rememberedWidths(cache, metrics.key, commands);
   if (widths !== undefined) {
     const more = computeOverflow(commands, metrics.width, metrics.gap, widths);
-    return { kind: 'apply', commands, more };
+    return { kind: 'apply', commands, more, widths };
   }
   return { kind: 'measure', commands, metrics };
+}
+
+function keepWordsWhole(widths: ReadonlyMap<HTMLElement, number>): void {
+  for (const [command, width] of widths)
+    command.style.setProperty('--command-words', `${width}px`);
 }
 
 function commitRowOverflow(
@@ -371,10 +380,12 @@ function commitRowOverflow(
       widths
     );
     applyOverflowMarks(plan.commands, more);
+    keepWordsWhole(widths);
     onMore(more.length > 0);
     return;
   }
   applyOverflowMarks(plan.commands, plan.more);
+  if (plan.widths) keepWordsWhole(plan.widths);
   onMore(plan.more.length > 0);
 }
 

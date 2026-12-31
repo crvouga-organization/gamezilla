@@ -1,7 +1,9 @@
-import { type Component, createContext, useContext } from 'solid-js';
+import type { Component } from 'solid-js';
 
-export const DeviceNoticesSlot = createContext<Component>(() => null);
+import { createSlot } from './slot';
 
-export function useDeviceNotices(): Component {
-  return useContext(DeviceNoticesSlot);
-}
+const notices = createSlot<Component>(() => null);
+
+export const DeviceNoticesSlot = notices.Slot;
+
+export const useDeviceNotices = notices.useOffer;

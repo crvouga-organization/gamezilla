@@ -1,4 +1,5 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Heading } from '@platform/ui-semantic-client/semantic-content';
 import {
@@ -14,13 +15,7 @@ import type {
 } from '@product/collab-ui-client/space-directory';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 
 const SpacesList = deferredComponent(
   () => import('./spaces-list'),
@@ -39,7 +34,7 @@ function useSpaceListComplete(enabled: Accessor<boolean>): Accessor<boolean> {
   const [complete, setComplete] = createSignal(
     SpacesList.isLoaded?.() ?? false
   );
-  createEffect(
+  createSteadyEffect(
     () => enabled() && !complete(),
     (needed) => {
       if (!needed) return;

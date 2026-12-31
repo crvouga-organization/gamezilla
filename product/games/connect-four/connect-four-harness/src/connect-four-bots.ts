@@ -5,7 +5,8 @@ import {
 import { configureGameSession } from '@product/game-session-harness/game-session-ui';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import { connectFourView, establishConnectFour } from './connect-four-actions';
+import { connectFourView } from './board-reads';
+import { establishConnectFour } from './connect-four-actions';
 
 export const establishConnectFourBotPosition = scenarioAction({
   name: 'establishConnectFourBotPosition',

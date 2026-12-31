@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -8,14 +9,12 @@ import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs
 import { WarehouseBuilder } from '@product/sokoban-board-client/warehouse';
 import { sokobanCorrections } from '@product/sokoban-shared/sokoban-definition';
 import { requestSokobanSolvability } from '@product/sokoban-shared/sokoban-game';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import type { SokobanBoardSolvability } from '@product/sokoban-shared/sokoban-puzzle-packs';
-import {
-  type SokobanBoard,
-  squareName,
-} from '@product/sokoban-shared/sokoban-types';
+import type { SokobanBoard } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 import { SokobanSizeControls } from './sokoban-size-controls';
 import { SOKOBAN_TOOLS, useSokobanEditor } from './use-sokoban-editor';
@@ -27,6 +26,10 @@ function SolvabilityNotice(props: {
   solvability: SokobanBoardSolvability;
 }): JSX.Element {
   const { t } = useLingui();
+  const movesText = (moves: number) =>
+    moves === 1 ? t`1 move` : t`${moves} moves`;
+  const pushesText = (pushes: number) =>
+    pushes === 1 ? t`1 push` : t`${pushes} pushes`;
   const detail = (): { severity: 'neutral' | 'warning'; text: string } => {
     const result = props.solvability;
     if (result.status === 'solvable') {
@@ -34,8 +37,8 @@ function SolvabilityNotice(props: {
         severity: 'neutral',
         text:
           result.optimalMoves !== null
-            ? t`Solvable! Optimal: ${result.optimalMoves} moves (${result.pushes} pushes). Playtest the board to prove it.`
-            : t`Solvable in ${result.moves} moves (${result.pushes} pushes). Playtest the board to prove it.`,
+            ? t`Solvable! Optimal: ${movesText(result.optimalMoves)} (${pushesText(result.pushes)}). Playtest the board to prove it.`
+            : t`Solvable in ${movesText(result.moves)} (${pushesText(result.pushes)}). Playtest the board to prove it.`,
       };
     }
     if (result.status === 'unsolvable') {
@@ -73,7 +76,7 @@ function useBoardSolvability(
 ) {
   const [solvability, setSolvability] =
     createSignal<SokobanBoardSolvability | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => [board(), issueCount()] as const,
     ([currentBoard, count]) => {
       setSolvability(null);

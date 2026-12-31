@@ -4,6 +4,7 @@ import {
   useOptionalFramePort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   normalizePath,
   usePathname,
@@ -22,7 +23,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   For,
@@ -54,7 +54,7 @@ function useTabDeckPerfAssertions(args: {
   const guardRenderStorm = createRenderStormGuard('TabsLayout');
   let previousMountedCount = 0;
   let previousPath: string | null = null;
-  createEffect(
+  createSteadyEffect(
     () => ({ path: args.pathname(), mounted: args.mountedTabs() }),
     ({ path, mounted }) => {
       const startedAt = monotonicPerfNow();
@@ -152,7 +152,7 @@ function useIdleWarm(
 ): Accessor<boolean> {
   const timers = useTimers();
   const [warm, setWarm] = createSignal(false);
-  createEffect(when, (active) => {
+  createSteadyEffect(when, (active) => {
     if (!active) {
       setWarm(false);
       return undefined;

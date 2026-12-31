@@ -25,21 +25,3 @@ export function hasInventory(
 ): driver is Driver & InventoryCapable {
   return 'inventory' in driver && typeof driver.inventory === 'function';
 }
-
-export type ErrorTextsCapable = {
-  readonly errorTexts: () => Promise<readonly string[]>;
-};
-
-export function hasErrorTexts(
-  driver: Driver
-): driver is Driver & ErrorTextsCapable {
-  return 'errorTexts' in driver && typeof driver.errorTexts === 'function';
-}
-
-export const EMPTY_INVENTORY: Inventory = {
-  pressables: [],
-  inputs: [],
-  canGoBack: false,
-  screen: null,
-  errors: [],
-};

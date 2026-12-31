@@ -1,0 +1,4 @@
+{
+  "summary": "While the content of a newly chosen tab was loading, the page still showed the tab before it as well, and jumped when the content arrived.",
+  "regressionTest": "platform/ui/ui-client/tests/tabs-panels.test.tsx"
+}

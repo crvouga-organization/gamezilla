@@ -8,6 +8,7 @@ import {
 } from '@product/spaces-shared/space-device-control';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createMemo } from 'solid-js';
+import { useConfirmedAbsences } from './ids-through-drops';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
   useSpaceInControl,
@@ -53,11 +54,12 @@ function useGuestConnections(online: () => boolean) {
       !hosts.some((actor) => actor.clientId === owner.clientId)
     );
   };
-  const guests = useSpacePeople(() =>
+  const missing = createMemo(() =>
     online()
       ? disconnectedGuests(roster(), Object.keys(seats()), host(), memberId())
       : []
   );
+  const guests = useSpacePeople(useConfirmedAbsences(missing, host));
   return {
     hostWaiting,
     offlineGuests: () =>
@@ -102,7 +104,7 @@ export function useSpaceDeviceControl() {
   );
   const control = createMemo(() => controls()[memberId()]);
   const inControl = useSpaceInControl(() => spaceId() ?? '');
-  const following = () => !inControl();
+  const following = () => viewing() && !inControl();
   const devices = createMemo(() => viewingDeviceIds(roster(), memberId()));
   return {
     control,
