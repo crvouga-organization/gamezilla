@@ -1,4 +1,4 @@
 {
   "summary": "On a short phone, the heading, the players and the board jumped a moment after a Quoridor game began, and the board grew by a third. The tighter spacing for short phones was in the stylesheet that only loads together with the board.",
-  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-room-before-the-board.test.ts"
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-room-before-the-board.test.tsx"
 }
