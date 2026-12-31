@@ -5,9 +5,9 @@ import type { Layer } from '@platform/conformance-shared/evidence';
 import type { StepOutcome } from '@platform/gherkin-shared/failure';
 import {
   formatScenarioFailure,
+  takeObservedCases,
   undefinedStepSnippet,
 } from '@platform/gherkin-shared/failure';
-import { takeObservedCases } from '@platform/gherkin-shared/failure';
 import type { SpecScenario, SpecStep } from '@platform/gherkin-shared/parse';
 import { parseFeature } from '@platform/gherkin-shared/parse';
 import type {
