@@ -57,7 +57,7 @@
 | Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 7 |
 | Player profile | level | [present 4/5](../OURS.md#oursplayer-profile) | [fleet-battle.player-profile](../rivals/FLEET_BATTLE.md#fleet-battleplayer-profile) 4/5 | 6 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 7 |
-| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 6 |
+| Friend activity | unrated | [present 4/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 6 |
 | Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](../rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 8 |
 | Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [crazygames.shared-room](../rivals/CRAZYGAMES.md#crazygamesshared-room) | 3 |
 | Presence | unrated | [present 4/5](../OURS.md#oursroom-presence) | [board-game-arena.room-presence](../rivals/BOARD_GAME_ARENA.md#board-game-arenaroom-presence) | 5 |

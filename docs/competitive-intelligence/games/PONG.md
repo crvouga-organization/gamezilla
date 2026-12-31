@@ -56,7 +56,7 @@
 | Friends list | ahead | [present 4/5](../OURS.md#oursfriends-list) | [crazygames.friends-list](../rivals/CRAZYGAMES.md#crazygamesfriends-list) 3/5 | 3 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [crazygames.player-profile](../rivals/CRAZYGAMES.md#crazygamesplayer-profile) | 2 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 2 |
-| Friend activity | incomplete | [partial 2/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 2 |
+| Friend activity | unrated | [present 4/5](../OURS.md#oursactivity-feed) | [crazygames.activity-feed](../rivals/CRAZYGAMES.md#crazygamesactivity-feed) | 2 |
 | Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [crazygames.safety-controls](../rivals/CRAZYGAMES.md#crazygamessafety-controls) | 3 |
 | Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [crazygames.shared-room](../rivals/CRAZYGAMES.md#crazygamesshared-room) | 2 |
 | Presence | unrated | [present 4/5](../OURS.md#oursroom-presence) | [crazygames.room-presence](../rivals/CRAZYGAMES.md#crazygamesroom-presence) | 2 |
