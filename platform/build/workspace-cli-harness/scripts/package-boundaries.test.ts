@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import {
-  categoryViolations,
-  familyMayDependOn,
-  familyOf,
-} from './package-boundaries';
+import { categoryViolations } from './package-boundaries';
+import { familyMayDependOn, familyOf } from './package-names';
 
 const workspace = new Map([
   ['@product/y-client', { category: 'client' }],
@@ -137,10 +134,28 @@ describe('package families', () => {
     expect(familyOf('@platform/ui-client')).toBeUndefined();
     expect(familyOf('@product/app-root-client')).toBe('app');
     expect(familyOf('@product/app-shell-client')).toBe('runtime');
-    expect(familyOf('@product/app-shell-vite-server')).toBeUndefined();
+    expect(familyOf('@product/app-shell-vite-server')).toBe('build-tooling');
     expect(familyOf('@product/app-module-shared')).toBe('sub');
     expect(familyOf('@product/game-plugins-harness')).toBe('games');
     expect(familyOf('@product/test-world-harness')).toBe('harness');
+  });
+
+  test('unfamiliar and renamed product features cannot pull in the composition root', () => {
+    for (const name of [
+      'account-privacy-shared',
+      'game-session-server',
+      'renamed-client',
+      'app-shell-new-shared',
+    ]) {
+      const family = present(familyOf('@product/' + name), name);
+      expect(familyMayDependOn(family, 'runtime')).toBe(false);
+      expect(familyMayDependOn('app', family)).toBe(false);
+      expect(familyMayDependOn('sub', family)).toBe(false);
+    }
+    expect(familyOf('@product/journey-scenarios-harness')).toBe('integration');
+    expect(familyMayDependOn('integration', 'runtime')).toBe(true);
+    expect(familyMayDependOn('observatory', 'runtime')).toBe(false);
+    expect(familyOf('@upstream/renamed-client')).toBeUndefined();
   });
 
   test('sub is the algebra family and chess-game-shared stays chess', () => {

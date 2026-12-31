@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock process environment filesystem
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
+// @io-wall-ok process environment filesystem
+import { wallClock } from '@platform/clock-shared/wall';
 import { isJsonRecord } from './checked-json';
 
 export type Gh = (args: readonly string[]) => string;
@@ -207,7 +208,7 @@ function main(env: NodeJS.ProcessEnv): number {
     gh: ghCommand,
     repo,
     event: env['GH_EVENT'] ?? '',
-    nowMs: Date.now(),
+    nowMs: wallClock.now(),
   });
   process.stdout.write(`${admission.reason}\n`);
   if (env['GITHUB_STEP_SUMMARY'])

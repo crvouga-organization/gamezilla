@@ -8,6 +8,9 @@ import {
   oldTool,
   removeFixtures,
 } from './reorg-fixture';
+import { isolateGitFixtures } from './test-git';
+
+isolateGitFixtures();
 
 afterEach(removeFixtures);
 

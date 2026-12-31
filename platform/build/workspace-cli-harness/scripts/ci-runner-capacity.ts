@@ -5,13 +5,13 @@ export const WARM_START_SECONDS = 30;
 export const SLACK_SECONDS = 15;
 export const WORK_BUDGET_SECONDS = 240;
 export const SPEC_WORKER_CAP = 16;
-export const RESERVED_CORES = 2;
+const RESERVED_CORES = 2;
 export const SPEC_WORKER_GIB = 2;
-export const RESERVE_GIB = 8;
+const RESERVE_GIB = 8;
 export const RUNNER_VCPU = 32;
 export const RUNNER_RAM_GIB = 64;
-export const RUNNERS_PER_VERIFICATION = 4;
-export const CONCURRENT_VERIFICATIONS = 2;
+const RUNNERS_PER_VERIFICATION = 4;
+const CONCURRENT_VERIFICATIONS = 2;
 export const RUNNER_COUNT = RUNNERS_PER_VERIFICATION * CONCURRENT_VERIFICATIONS;
 
 export type RunnerFit = {

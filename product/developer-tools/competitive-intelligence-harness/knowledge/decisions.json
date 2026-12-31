@@ -1,15 +1,6 @@
 {
   "decisions": [
     {
-      "feature": "achievements",
-      "game": null,
-      "choice": "fix",
-      "reason": "After the first sessions nothing marks progress or suggests a next goal besides the rating.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "activity-feed",
       "game": null,
       "choice": "fix",

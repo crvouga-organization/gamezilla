@@ -23,9 +23,8 @@ type BiomeConfig = {
 export type Slice = Record<string, string[]>;
 
 const ROOT = join(import.meta.dirname, '../../../..');
-export const SLICE_FILE = 'biome-scope.json';
-export const SHARED_FILE =
-  'platform/build/workspace-cli-harness/biome.shared.json';
+const SLICE_FILE = 'biome-scope.json';
+const SHARED_FILE = 'platform/build/workspace-cli-harness/biome.shared.json';
 
 function includeLists(config: BiomeConfig): Map<string, string[]> {
   const lists = new Map<string, string[]>();

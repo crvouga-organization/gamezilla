@@ -7,7 +7,7 @@ import {
   STORYBOOK_JOURNEY_PARTS,
   STORYBOOK_PARTS,
   STORYBOOK_TASKS,
-} from './turbo-ci-run';
+} from './turbo-ci-catalog';
 import { balanceShards, type VerifyTask } from './verify-shards';
 import {
   executionRoots,
