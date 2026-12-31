@@ -83,7 +83,10 @@ async function buildAndUploadExport(args: {
     categories.set(
       contribution.name,
       inStableOrder(
-        await contribution.snapshot(accountContext(accountId, ctx.tx, ctx), rooms)
+        await contribution.snapshot(
+          accountContext(accountId, ctx.tx, ctx),
+          rooms
+        )
       )
     );
   }
