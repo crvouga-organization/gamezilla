@@ -52,3 +52,32 @@ test('approvedChoicesForStyle matches approvedChoices without loading art', asyn
     approvedChoices(funEmoji, sample)
   );
 });
+
+test('only enumerated string choices and background defaults reach the avatar', async () => {
+  const style = await loadUncachedStyle('funEmoji');
+  const choices = allowedChoicesForLoadedStyle({
+    ...style,
+    schema: {
+      properties: {
+        eyes: { type: 'array', items: { enum: ['wink', 'cute'] } },
+        mixed: { type: 'array', items: { enum: ['wink', 1] } },
+        seed: { type: 'array', items: { enum: ['override'] } },
+        scale: { type: 'integer', default: 50 },
+        angles: { type: 'array', items: { type: 'integer', enum: ['45'] } },
+        hairColor: {
+          type: 'array',
+          items: { type: 'string', pattern: '[a-fA-F0-9]', enum: ['ffaa00'] },
+        },
+        backgroundColor: {
+          type: 'array',
+          items: { type: 'string', pattern: '[a-fA-F0-9]', enum: ['abcdef'] },
+          default: ['ffeeaa'],
+        },
+      },
+    },
+  });
+  expect(choices['eyes']).toEqual(['wink', 'cute']);
+  expect(choices['backgroundColor']).toEqual(['ffeeaa']);
+  for (const key of ['mixed', 'seed', 'scale', 'angles', 'hairColor'])
+    expect(choices[key]).toBeUndefined();
+});
