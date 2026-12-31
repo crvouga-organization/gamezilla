@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const privacy =
@@ -130,7 +131,9 @@ const mutants: readonly Mutant[] = [
     replace: 'if (false)',
   },
 ];
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  poolId: 'permissions-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'permissions-shared-ts';

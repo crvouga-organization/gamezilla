@@ -4,7 +4,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
 import { wallClock } from '@platform/clock-shared/wall';
-import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createLogger } from '@platform/logger-shared/logger';
 import { createRepoTreeObjectStore } from '@platform/object-store-node-fs-server/repo-tree-store';
 import { openPgClient } from '@platform/sql-client-postgres-server/connect';
@@ -82,8 +81,6 @@ export async function exportChessPuzzlesLoadFile(
   });
   const { databaseUrl, env } = await resolveToolingDatabaseUrl({
     configStore,
-    http: createGlobalHttpClient(),
-    repoRoot: REPO_ROOT,
     surface: 'chess:export-puzzles-load',
     guardEnv: (active) => {
       if (isProductionEnv(active) && !confirmProd) {

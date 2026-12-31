@@ -1,4 +1,4 @@
-import { isKnightJump, squareCenter } from './geometry';
+import { squareCenter } from './geometry';
 import type { BoardArrow, BoardOrientation, Square } from './types';
 
 export type Point = { readonly x: number; readonly y: number };
@@ -28,6 +28,12 @@ function headDimensions(thickness: number): {
     headLen: Math.max(thickness * 2.4, 14),
     headHalfWidth: Math.max(thickness * 1.6, 9),
   };
+}
+
+export function isKnightJump(from: Square, to: Square): boolean {
+  const df = Math.abs(from.charCodeAt(0) - to.charCodeAt(0));
+  const dr = Math.abs(from.charCodeAt(1) - to.charCodeAt(1));
+  return (df === 1 && dr === 2) || (df === 2 && dr === 1);
 }
 
 export function knightCorner(a: Point, b: Point): Point {

@@ -41,13 +41,16 @@ import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/pl
 import { pairScore } from '@product/game-matchmaking-shared/rate-finished-game';
 import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
   mutationEnvFor,
   openConformanceDb,
 } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import * as z from 'zod';
 import { countingRules } from './counting-rules';
+import { emptyMatchRooms } from './empty-match-rooms';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
 import { sealedTx } from './sealed-tx';
@@ -130,6 +133,7 @@ async function startGame(
       id,
       ...people,
       timeControl,
+      stakes: 'rated',
       rematchOf: null,
       nowMs: START_MS,
       createId: () => `${id}-${String((ids += 1))}`,
@@ -357,18 +361,9 @@ test('a game nobody got going ends without a result when everyone but one leaves
 });
 
 function roomsWith(presence: MatchPresence): RoomServicePort {
-  return {
-    read: async (topic) =>
-      topic === matchRoomTopic('pair')
-        ? { [MATCH_PRESENCE_KEY]: presence }
-        : {},
-    hasAuthority: async () => false,
-    send: async () => ({ ok: true, state: {} }),
-    setAvailability: async () => undefined,
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => undefined,
-  };
+  return emptyMatchRooms(async (topic) =>
+    topic === matchRoomTopic('pair') ? { [MATCH_PRESENCE_KEY]: presence } : {}
+  );
 }
 
 test('an opponent who stays away for a minute loses to the person who waited', async () => {
@@ -468,9 +463,11 @@ test('finishing a rated game updates an active waiting search of a prior stand-i
   expect(waitingRow?.primary_bucket).toBe(
     Math.floor((ratingRow?.rating ?? 0) / 50)
   );
-  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(
-    ratingRow?.rating
-  );
+  expect(
+    z
+      .record(z.string(), z.unknown())
+      .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
+  ).toBe(ratingRow?.rating);
 });
 
 test('finishing a rated game leaves a prior stand-in waiting search in another rating pool unchanged', async () => {
@@ -487,5 +484,55 @@ test('finishing a rated game leaves a prior stand-in waiting search in another r
     }>`SELECT data, primary_rating FROM matchmaking_waiting WHERE id = ${'search-1'}`
   );
   expect(waitingRow?.primary_rating).toBe(1500);
-  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(1500);
+  expect(
+    z
+      .record(z.string(), z.unknown())
+      .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
+  ).toBe(1500);
+});
+
+test('a hostile joined watcher cannot reach the match through move, claim, settle, resign or sync', async () => {
+  await startTable();
+  await roundPlayed();
+  await db().run(
+    sql`INSERT INTO spaces_users(id, space_id, user_id, joined) VALUES ('guest', 'space-1', 'watcher', ${true})`
+  );
+  const before = await saved();
+  const calls: string[] = [];
+  const ctx = at(START_MS + MATCH_AWAY_CLAIM_MS, {
+    ...roomsWith({}),
+    read: async (topic) => {
+      if (topic === matchRoomTopic('table')) calls.push(topic);
+      return {};
+    },
+    send: async (topic) => {
+      calls.push(topic);
+      return { ok: true, state: {} };
+    },
+  });
+  const watcher = {
+    ...ctx,
+    env: { ...ctx.env, actorId: 'watcher', accountId: 'watcher' },
+  };
+  const move = { ...asked('move'), revision: 4, uci: 'step' };
+  await playMultiplayerMoveMutation.prepare?.(watcher, move);
+  await expect(playMultiplayerMoveMutation.run(watcher, move)).rejects.toThrow(
+    'Only the matched'
+  );
+  for (const command of [
+    claimWinMutation,
+    settleMultiplayerClockMutation,
+    resignMultiplayerMutation,
+  ]) {
+    const args = asked(command.name);
+    await command.prepare?.(watcher, args);
+    await expect(command.run(watcher, args)).rejects.toThrow(
+      'Only the matched'
+    );
+  }
+  await expect(
+    synchronizeLiveMatchMutation.run(watcher, asked('sync'))
+  ).rejects.toThrow('No multiplayer game');
+  expect(calls).toEqual([]);
+  expect(await saved()).toEqual(before);
 });

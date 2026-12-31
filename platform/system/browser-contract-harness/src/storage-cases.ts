@@ -98,7 +98,7 @@ export const STORAGE_CASES: readonly ContractCase[] = [
       },
       firefox: {
         expected: ['visible', 'restored', 'reads 1'],
-        or: ['shown'],
+        or: [['shown']],
         because:
           'Firefox can decline to cache a page. Both pagehide and pageshow then report persisted as false.',
       },

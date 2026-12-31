@@ -1,7 +1,7 @@
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import type { GameCommandContext } from '@product/spaces-shared/game';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
-import { withdrawArena } from './arena-membership';
+import { recordWithdrawal } from './arena-membership';
 import type { GameSessionOperation } from './game-session-choice';
 import type { GameSession } from './game-session-state';
 import { TournamentChanged, TournamentsAttr } from './space-tournament';
@@ -66,7 +66,7 @@ export function withArenaResignation(
     return result;
   const { state, ctx, game } = decision;
   const entry = resigningArena(state, game);
-  const update = entry && withdrawArena(state, entry, ctx.identity, ctx.ts);
+  const update = entry && recordWithdrawal(state, entry, ctx.identity, ctx.ts);
   return update
     ? { ...result, events: [...result.events, TournamentChanged(update)] }
     : result;

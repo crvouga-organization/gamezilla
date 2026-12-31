@@ -4,17 +4,22 @@ import {
   type RoomAudience,
 } from '@platform/room-shared/private-events';
 import type { RoomConnection } from '@platform/room-shared/room-server-types';
+import {
+  emitTamperRefusal,
+  type RoomTamperSink,
+} from '@platform/room-shared/room-server-types';
 import type {
   LogEntry,
   RoomEvent,
   RoomModule,
   RoomState,
 } from '@platform/room-shared/types';
-import type {
-  ReturnedEntries,
-  TakenBack,
-  Unsaved,
-  UnsavedStore,
+import {
+  MAX_UNSAVED_READ_ENTRIES,
+  type ReturnedEntries,
+  type TakenBack,
+  type Unsaved,
+  type UnsavedStore,
 } from '@platform/room-shared/unsaved';
 import { hasAuthority, readsHistory } from './room-server-connections';
 import type { RoomCommit } from './room-server-ledger';
@@ -76,8 +81,25 @@ export async function takeBackEntries(
     readonly topic: string;
     readonly lastSeq: number;
     readonly restoreWith: (entries: readonly LogEntry[]) => Promise<void>;
+    readonly onTamper?: RoomTamperSink;
   }
 ): Promise<TakenBack> {
+  if (
+    !Number.isSafeInteger(returned.after) ||
+    returned.after < 0 ||
+    returned.after > room.lastSeq ||
+    room.lastSeq - returned.after > MAX_UNSAVED_READ_ENTRIES
+  ) {
+    emitTamperRefusal(
+      {
+        code: 'take_back_out_of_bounds',
+        layer: 'room-server',
+        reason: 'returned entries anchor outside unsaved tail window',
+      },
+      room.onTamper
+    );
+    return 'refused';
+  }
   const taken = await room.store?.takeBack(room.topic, returned);
   if (taken === 'restored')
     await room.restoreWith(

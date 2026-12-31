@@ -108,18 +108,6 @@ function isPending(body: unknown): boolean {
   return typeof body === 'function' && PENDING in body;
 }
 
-const HOST_LIMIT = Symbol.for('gherkin.host-limit');
-
-export function hostLimit(reason: string): Error {
-  return Object.assign(new Error(`host limit: ${reason}`), {
-    [HOST_LIMIT]: true,
-  });
-}
-
-export function isHostLimit(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && HOST_LIMIT in error;
-}
-
 function callerLocation(at: Error): string {
   const stack = at.stack ?? '';
   const frames = stack.split('\n').slice(1);

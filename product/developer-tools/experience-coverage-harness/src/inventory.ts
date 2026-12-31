@@ -184,12 +184,49 @@ function* productFiles() {
   }
 }
 
+function nestedScreenExports(
+  file: ts.SourceFile
+): Map<string, ReadonlySet<string>> {
+  const names = exportedNames(file).filter((name) =>
+    /^[A-Z]\w*Screen(?:View)?$/.test(name)
+  );
+  const nested = new Map<string, ReadonlySet<string>>();
+  for (const node of file.statements) {
+    const name = declarationName(node);
+    if (name === undefined || !names.includes(name)) continue;
+    const siblings = new Set(
+      names.filter(
+        (sibling) =>
+          sibling !== name &&
+          new RegExp(`<${sibling}\\b`).test(node.getText(file))
+      )
+    );
+    if (siblings.size) nested.set(name, siblings);
+  }
+  return nested;
+}
+
+function declarationName(node: ts.Statement): string | undefined {
+  if (ts.isFunctionDeclaration(node)) return node.name?.text;
+  if (!ts.isVariableStatement(node)) return undefined;
+  const declaration = node.declarationList.declarations.find((candidate) =>
+    ts.isIdentifier(candidate.name)
+  );
+  return declaration !== undefined && ts.isIdentifier(declaration.name)
+    ? declaration.name.text
+    : undefined;
+}
+
 export function screenEvidence(
   stories: readonly StoryCatalogEntry[],
   files: Iterable<ts.SourceFile>
 ) {
   const indexed = storyIndex(stories);
   const screens = new Map<string, string[]>();
+  const nestedByFile = new Map<
+    string,
+    ReadonlyMap<string, ReadonlySet<string>>
+  >();
   const reached = new Set<string>();
   const ids = new Set<string>();
   const gaps: string[] = [];
@@ -203,31 +240,58 @@ export function screenEvidence(
       for (const id of evidence.ids) ids.add(id);
       continue;
     }
+    const stripped = path.replace(/\.tsx?$/, '');
     for (const name of exportedNames(file)) {
       if (!/^[A-Z]\w*Screen(?:View)?$/.test(name)) continue;
-      screens.set(path.replace(/\.tsx?$/, '') + '#' + name, [
-        ...namedImports(file).values(),
-      ]);
+      screens.set(stripped + '#' + name, [...namedImports(file).values()]);
     }
+    nestedByFile.set(stripped, nestedScreenExports(file));
   }
   for (const path of indexed.keys())
     gaps.push(path + ': indexed story source missing');
-  includeNestedViews(screens, reached, gaps);
+  includeNestedViews(screens, nestedByFile, reached, gaps);
   const views = resolveScreens(screens, reached, ids, gaps);
   return { ids, views, gaps };
 }
 
 function includeNestedViews(
   screens: ReadonlyMap<string, string[]>,
+  nestedByFile: ReadonlyMap<string, ReadonlyMap<string, ReadonlySet<string>>>,
   reached: Set<string>,
   gaps: string[]
 ) {
   for (const target of reached) {
     if (target.endsWith('ScreenView') && !screens.has(target))
       gaps.push(target + ': indexed screen source missing');
-    for (const child of screens.get(target) ?? [])
-      if (screens.has(child)) reached.add(child);
   }
+  const worklist = [...reached];
+  for (let index = 0; index < worklist.length; index++) {
+    const target = worklist[index];
+    if (target === undefined) continue;
+    for (const child of nestedChildren(target, screens, nestedByFile)) {
+      if (!reached.has(child)) {
+        reached.add(child);
+        worklist.push(child);
+      }
+    }
+  }
+}
+
+function nestedChildren(
+  target: string,
+  screens: ReadonlyMap<string, string[]>,
+  nestedByFile: ReadonlyMap<string, ReadonlyMap<string, ReadonlySet<string>>>
+): string[] {
+  const children = [...(screens.get(target) ?? [])].filter((child) =>
+    screens.has(child)
+  );
+  const [path, name] = target.split('#');
+  const siblings = nestedByFile.get(path ?? '')?.get(name ?? '') ?? [];
+  for (const sibling of siblings) {
+    const child = `${path ?? ''}#${sibling}`;
+    if (screens.has(child)) children.push(child);
+  }
+  return children;
 }
 
 function resolveScreens(

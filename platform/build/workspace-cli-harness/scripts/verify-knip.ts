@@ -9,7 +9,7 @@ function keys(issue: unknown) {
   if (!isRecord(issue) || typeof issue['file'] !== 'string')
     throw new Error('Missing Knip file');
   const path = issue['file'].replaceAll('\\', '/');
-  return ['files', 'exports', 'types', 'cycles'].flatMap((kind) => {
+  const findings = ['files', 'exports', 'types', 'cycles'].flatMap((kind) => {
     const entries: unknown = issue[kind];
     if (!Array.isArray(entries)) throw new Error('Invalid Knip issue ' + kind);
     return entries.map((item: unknown) => {
@@ -18,12 +18,18 @@ function keys(issue: unknown) {
       return path + ' ' + kind + (kind === 'files' ? '' : ' ' + item['name']);
     });
   });
+  if (!findings.length) throw new Error('Empty Knip issue ' + path);
+  return findings;
+}
+
+export function knipFindings(data: unknown): string[] {
+  if (!isRecord(data) || !Array.isArray(data['issues']))
+    throw new Error('Invalid Knip report');
+  return data['issues'].flatMap(keys).sort();
 }
 
 export function compareKnip(data: unknown, allowed: readonly string[]) {
-  if (!isRecord(data) || !Array.isArray(data['issues']))
-    throw new Error('Invalid Knip report');
-  const current: string[] = data['issues'].flatMap(keys).sort();
+  const current = knipFindings(data);
   const remaining = new Map<string, number>();
   for (const id of allowed) remaining.set(id, (remaining.get(id) ?? 0) + 1);
   const added = current.filter((id) => {

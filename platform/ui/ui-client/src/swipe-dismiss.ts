@@ -1,4 +1,7 @@
-import { useOptionalTimers } from '@platform/clock-client/solid';
+import {
+  type ClockContextValue,
+  useOptionalClockContext,
+} from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   moveSwipe,
@@ -21,7 +24,7 @@ const SETTLE_DURATION_MS = 150;
 const IGNORED_SELECTOR =
   'input, textarea, select, [contenteditable="true"], [role="slider"], [data-swipe-ignore]';
 
-type TimersApi = ReturnType<typeof useOptionalTimers>;
+type TimersApi = ClockContextValue['timers'] | undefined;
 
 type SwipeEdgeZone = {
   readonly edge: 'left' | 'right';
@@ -446,7 +449,7 @@ function swipeElementStyle(
 export function useSwipeDismiss(
   options: SwipeDismissOptions
 ): SwipeDismissHandle {
-  const timers = useOptionalTimers();
+  const time = useOptionalClockContext();
   const [host, setHost] = createSignal<HTMLElement | undefined>();
   const [surface, setSurface] = createSignal<HTMLElement | undefined>();
   const [swiping, setSwiping] = createSignal(false);
@@ -465,7 +468,9 @@ export function useSwipeDismiss(
       setProgress,
     },
     options,
-    timers,
+    get timers() {
+      return time?.timers;
+    },
   };
 
   createSteadyEffect(host, (hostEl) =>

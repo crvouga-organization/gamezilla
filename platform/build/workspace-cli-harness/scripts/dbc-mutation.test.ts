@@ -12,6 +12,8 @@ test('DBC static analyzer rejects every scripted mutation to its own rules', () 
       'allow-uncovered-return-path',
       'allow-unguarded-division',
       'allow-unguarded-state-mutation',
+      'skip-returned-classes',
+      'skip-unary-updates',
       'allow-spec-only-bypass',
     ])
   );

@@ -37,7 +37,7 @@ export function publishedTasks(plan: VerifyPlan, shard: VerifyShard) {
 
 type StageTask = VerifyShard['tasks'][number];
 
-export const PUBLISHED_RETRY_TIMEOUTS_MS = [60_000, 120_000, 240_000] as const;
+const PUBLISHED_RETRY_TIMEOUTS_MS = [60_000, 120_000, 240_000] as const;
 
 export async function ensurePublishedHits(
   hits: readonly StageTask[],

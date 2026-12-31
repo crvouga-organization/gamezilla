@@ -18,10 +18,8 @@ import {
 } from '@product/battleship-shared/battleship-board';
 import { sunkShipCells } from '@product/battleship-shared/battleship-intel';
 import {
-  BATTLESHIP_PREFIX,
   type BattleshipPosition,
   decodeBattleshipPosition,
-  otherSide,
   readBattleshipPosition,
 } from '@product/battleship-shared/battleship-position';
 import {
@@ -29,6 +27,10 @@ import {
   turnRuleOf,
 } from '@product/battleship-shared/battleship-salvo';
 import { isNoTouch } from '@product/battleship-shared/battleship-spacing';
+import {
+  BATTLESHIP_PREFIX,
+  otherSide,
+} from '@product/battleship-shared/shot-codec';
 import type { JSX } from '@solidjs/web';
 import { statusText } from './battleship-status';
 
@@ -72,6 +74,19 @@ function preset(value: string, label: () => string) {
 export const battleshipFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   players: fixedPlayers(2),
+  presets: [
+    { id: 'classic', label: () => t`Classic · 10×10` },
+    {
+      id: 'quick',
+      label: () => t`Quick · 8×8`,
+      option: { group: 'fleet', value: PRESETS.quick },
+    },
+    {
+      id: 'armada',
+      label: () => t`Armada · 12×12`,
+      option: { group: 'fleet', value: PRESETS.armada },
+    },
+  ],
   options: [
     {
       kind: 'choice',

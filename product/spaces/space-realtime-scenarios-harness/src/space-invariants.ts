@@ -19,7 +19,7 @@ const SETTLED = {
 } as const;
 
 const COMMANDS_WHILE_QUIET = 10;
-const WAITS_FOR_AN_ANSWER_MS = 11_000;
+const ANSWER_GRACE_MS = 1_000;
 
 function keepsRule(
   rule: SpaceRule,
@@ -255,7 +255,7 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
     ...STEP,
     id: 'spaces.silent-connection-is-replaced',
     contract:
-      'A device that has waited 10 seconds for the first answer on an open connection opens it afresh.',
+      'A device that has waited 10 seconds for the first answer on an open connection opens it afresh. While its own new connections stay silent too, it waits twice as long each time, up to a minute, and rests after seven. A connection that dropped by itself starts over with 10 seconds.',
     domain: 'recovery',
     guarantee: 'recovery',
     scope: 'every connected device that does not know the room yet',
@@ -266,7 +266,8 @@ const ROOM: readonly SystemInvariant<SpaceWorld>[] = [
       const waiting = connected(world).filter(
         (device) =>
           world.kit.clients.get(device)?.isSynced() === false &&
-          world.connections.unansweredMs(device) > WAITS_FOR_AN_ANSWER_MS
+          world.connections.unansweredMs(device) >
+            world.connections.patienceMs(device) + ANSWER_GRACE_MS
       );
       if (waiting.length > 0)
         throw new BrokenContract(

@@ -1,17 +1,22 @@
+import type { runStructureSpec } from '@platform/alloy-server/bun-test';
 import {
   alloyStubFileName,
   alloyStubSource,
 } from '@platform/alloy-shared/stubs';
+import type { runDecisionSpec } from '@platform/dmn-server/bun-test';
 import { dmnStubFileName, dmnStubSource } from '@platform/dmn-shared/stubs';
-import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/stubs';
+import type { runObjectiveSpec } from '@platform/openslo-server/bun-test';
+import { sloStubFileName, sloStubSource } from '@platform/openslo-shared/check';
+import type { runQuintModel } from '@platform/quint-server/bun-test';
 
-type VerifyStubInput = {
-  readonly packageName: string;
-  readonly specPath: string;
-  readonly specUri: string;
+export type SpecRegistration = Parameters<typeof runDecisionSpec>[0] &
+  Parameters<typeof runStructureSpec>[0] &
+  Parameters<typeof runObjectiveSpec>[0] &
+  Parameters<typeof runQuintModel>[0];
+
+type VerifyStubInput = SpecRegistration & {
   readonly entry: string;
   readonly bridge: string;
-  readonly reportDir: string;
 };
 
 export type VerifyKind = {

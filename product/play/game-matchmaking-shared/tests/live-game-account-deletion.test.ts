@@ -188,13 +188,8 @@ test('leaving a live game of four ends it for everyone without a winner', async 
 });
 
 test.each(['nothing', 'only a refusal'] as const)(
-  'an account goes and its saved game ends although the room answers %s',
+  'an account withdrawal propagates when the room answers %s instead of overwriting SQL',
   async (answers) => {
-    const ended = await deleteAccountDuring({ moves: 5, answers });
-    expect(ended.saved).toEqual({
-      outcome: 'aborted',
-      reason: 'account deletion',
-      revision: 0,
-    });
+    await expect(deleteAccountDuring({ moves: 5, answers })).rejects.toThrow();
   }
 );

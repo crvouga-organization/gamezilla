@@ -1,0 +1,4 @@
+{
+  "summary": "After Join space the guest saw the space, then the invitation again with a warning that the join was not confirmed, then the space, because the stored seat was read a moment before the unanswered join.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-join-answer.test.tsx"
+}

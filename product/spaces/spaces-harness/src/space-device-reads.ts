@@ -3,10 +3,9 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   actorHtml,
   bringToFront,
-  visible,
 } from '@product/test-world-harness/observations';
 
-export function probeLines(text: string): readonly string[] {
+function probeLines(text: string): readonly string[] {
   return text
     .split('\n')
     .map((line) => line.trim())
@@ -72,40 +71,4 @@ export async function presencePeople(
   return probeLines(
     await hiddenProbeText(s, actorId, Handles.spacePresencePeople)
   );
-}
-
-export async function presenceIdle(
-  s: ProductHarness,
-  actorId: string
-): Promise<readonly string[]> {
-  return probeLines(
-    await hiddenProbeText(s, actorId, Handles.spacePresenceIdle)
-  );
-}
-
-export async function hostedSpaceIds(
-  s: ProductHarness,
-  actorId: string
-): Promise<readonly string[]> {
-  return probeLines(
-    await hiddenProbeText(s, actorId, Handles.spacesHostedProbe)
-  );
-}
-
-export function spaceBackOffered(
-  s: ProductHarness,
-  actorId: string
-): Promise<boolean> {
-  return visible(s, actorId, [Handles.navBack]);
-}
-
-export async function memberRowCount(
-  s: ProductHarness,
-  actorId: string,
-  memberId: string
-): Promise<number> {
-  await bringToFront(s, actorId);
-  const html = (await actorHtml(s, actorId)) ?? '';
-  const needle = `data-testid="${Handles.spaceMemberRow(memberId)}"`;
-  return html.split(needle).length - 1;
 }

@@ -54,8 +54,18 @@ const PR_SIZING_CASES = [
   ],
   [
     1,
+    { filename: 'platform/build/workspace-cli-harness/workspace-tools.json' },
+    32,
+  ],
+  [
+    1,
+    { filename: 'platform/build/workspace-cli-harness/cache-hygiene.json' },
+    1,
+  ],
+  [
+    1,
     {
-      filename: 'platform/build/srp-lint-harness/srp-ratchet.json',
+      filename: 'platform/build/srp-lint-harness/src/evaluate.ts',
     },
     32,
   ],

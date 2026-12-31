@@ -1,24 +1,21 @@
 import { t } from '@lingui/core/macro';
-import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Details,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
-import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { useRandom } from '@platform/uuid-client/solid';
 import {
   ChessPosition,
   type StudyMark,
 } from '@product/chess-board-client/position';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
 import { isSquare } from '@product/chess-rules-shared/squares';
 import { formatUci } from '@product/chess-rules-shared/uci';
 import {
   MAX_PLIES,
   type StudyBook,
-  type TrainingSide,
 } from '@product/chess-study-client/study-book';
 import {
   type ComputerGame,
@@ -38,11 +35,16 @@ import {
   GuidedPlay,
 } from '@product/game-ui-client/game-activity';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import { useChessBoardLook } from './chess-board-preferences';
 import { moveLabel, StudySaveWarning } from './study-annotation';
 import { RehearsalProgress } from './study-lines';
-import { CastleControls, VariantStatus } from './study-tools';
+import {
+  CastleControls,
+  NextLevel,
+  opponentLabel,
+  VariantStatus,
+} from './study-tools';
 
 const markColors = new Map<string, StudyMark['color']>([
   ['G', 'green'],
@@ -140,7 +142,7 @@ export function StudyStatus(props: {
 }): JSX.Element {
   const s = props.state;
   const turn = () =>
-    s.fen().split(' ')[1] === 'w' ? t`White to move` : t`Black to move`;
+    sideToMoveOf(s.fen()) === 'w' ? t`White to move` : t`Black to move`;
   const message = () => {
     if (s.feedback()) return s.feedback();
     if (s.waiting()) return t`Opponent replying…`;
@@ -185,93 +187,6 @@ export function StudyStatus(props: {
 
 type Game = ReturnType<typeof useStudyComputer>;
 
-function label(level: BotDifficulty) {
-  if (level === 'hard') return t`Hard`;
-  return level === 'medium' ? t`Medium` : t`Easy`;
-}
-
-function canPlay(state: StudyState) {
-  if (!state.interactive()) return false;
-  if (state.variant) return true;
-  const status = state.boardStatus();
-  return status && !status.isCheckmate && !status.isDraw;
-}
-
-function computerGame(
-  state: StudyState,
-  side: TrainingSide,
-  level: BotDifficulty
-): ComputerGame {
-  return {
-    position: state.line.position,
-    history: state.moves(),
-    variant: state.variant,
-    side,
-    level,
-  };
-}
-
-export function ComputerStart(props: {
-  state: StudyState;
-  start: (config: ComputerGame) => void;
-}) {
-  const [open, toggle] = createSignal(false);
-  const [level, choose] = createSignal<BotDifficulty>('medium');
-  const available = createMemo(() => canPlay(props.state));
-  const start = (side: TrainingSide) => {
-    toggle(false);
-    props.start(computerGame(props.state, side, level()));
-  };
-  return (
-    <Show when={available()}>
-      <Action
-        purpose="alternative"
-        scope="item"
-        label={t`Play from here`}
-        opens="dialog"
-        run={() => toggle(true)}
-      />
-      <Show when={open()}>
-        <Surface
-          purpose="setup"
-          title={t`Play against the computer`}
-          visible
-          onClose={() => toggle(false)}
-          closeDataSet={{ testid: 'study-computer-cancel' }}
-        >
-          <Section purpose="workflow">
-            <Narrative purpose="instruction">{t`Unrated game against the computer from this position. Your study stays unchanged.`}</Narrative>
-            <Choice
-              purpose="mode"
-              accessibleName={t`Computer level`}
-              value={level()}
-              change={(key) =>
-                choose(key === 'easy' || key === 'hard' ? key : 'medium')
-              }
-              options={(['easy', 'medium', 'hard'] as const).map((key) => ({
-                key,
-                label: label(key),
-              }))}
-            />
-            <Action
-              purpose="alternative"
-              scope="item"
-              label={t`Play as White`}
-              run={() => start('white')}
-            />
-            <Action
-              purpose="alternative"
-              scope="item"
-              label={t`Play as Black`}
-              run={() => start('black')}
-            />
-          </Section>
-        </Surface>
-      </Show>
-    </Show>
-  );
-}
-
 function message(game: Game) {
   switch (game.outcome()) {
     case 'w':
@@ -303,7 +218,12 @@ function turnMessage(game: Game) {
     : t`Your move`;
 }
 
-type Controls = { back: () => void; analyze: (actions: string[]) => void };
+type Controls = {
+  config: ComputerGame;
+  start: (config: ComputerGame) => void;
+  back: () => void;
+  analyze: (actions: string[]) => void;
+};
 
 function Commands(props: Controls & { game: Game }) {
   const g = props.game;
@@ -316,6 +236,9 @@ function Commands(props: Controls & { game: Game }) {
           interactive: g.interactive,
         }}
       />
+      <Show when={g.outcome() === props.config.side}>
+        <NextLevel config={props.config} start={props.start} />
+      </Show>
       <Show when={g.failed()}>
         <Action purpose="primary" label={t`Retry reply`} run={g.retry} />
       </Show>
@@ -350,12 +273,15 @@ function Commands(props: Controls & { game: Game }) {
 }
 
 function ComputerStatus(props: {
-  side: TrainingSide;
+  config: ComputerGame;
   last: string | undefined;
   game: Game;
 }) {
   return (
     <Section purpose="announcement">
+      <Narrative purpose="label" testId="study-opponent">
+        {opponentLabel(props.config)}
+      </Narrative>
       <VariantStatus outcome={props.game.variantState} practice />
       <Show when={props.game.repertoire}>
         <Action
@@ -376,7 +302,7 @@ function ComputerStatus(props: {
         </Narrative>
       </Show>
       <Narrative purpose="metadata">
-        {props.side === 'white' ? t`You play White` : t`You play Black`}
+        {props.config.side === 'white' ? t`You play White` : t`You play Black`}
       </Narrative>
       <Narrative purpose="instruction" update="event">
         <Show when={props.last}>
@@ -393,7 +319,7 @@ function ComputerStatus(props: {
   );
 }
 
-export function ComputerPractice(props: Controls & { config: ComputerGame }) {
+export function ComputerPractice(props: Controls) {
   const config = props.config;
   const game = useStudyComputer(config, useRandom());
   const look = useChessBoardLook();
@@ -403,20 +329,26 @@ export function ComputerPractice(props: Controls & { config: ComputerGame }) {
   return (
     <GameActivity
       activity="study"
-      name={t`Computer practice · ${label(config.level)}`}
+      name={t`Computer practice`}
       finish={props.back}
     >
       <GuidedPlay
         task="study"
         objective={
           <ComputerStatus
-            side={config.side}
+            config={config}
             last={notation().at(-1)}
             game={game}
           />
         }
         commands={
-          <Commands game={game} back={props.back} analyze={props.analyze} />
+          <Commands
+            game={game}
+            config={config}
+            start={props.start}
+            back={props.back}
+            analyze={props.analyze}
+          />
         }
         explanation={
           <Section purpose="workflow">

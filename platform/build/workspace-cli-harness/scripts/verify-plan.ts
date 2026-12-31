@@ -18,7 +18,6 @@ import {
   planFromDryRun,
   planFromTasks,
   resolveRemoteHits,
-  wallArtifactQuery,
 } from './turbo-preflight';
 import { BATCH_ID } from './unit-batch';
 import { resolveRunDeadlineSeconds } from './verify-budget';
@@ -29,6 +28,7 @@ import {
   writeSchedule,
 } from './verify-plan-schedule';
 import { profileManifest } from './verify-profile';
+import { wallArtifactQuery } from './verify-remote-cache';
 import type { ShardSizing, VerifyPlan, VerifyTask } from './verify-shards';
 import {
   adaptiveShardTarget,
@@ -210,7 +210,7 @@ function printCacheMisses(
     printLine(`cache miss ${miss.taskId} ${miss.hash}: ${miss.reason}`);
 }
 
-export async function createVerifyPlan(): Promise<void> {
+async function createVerifyPlan(): Promise<void> {
   const started = process.hrtime.bigint();
   const auditMs = captureAudit(ROOT);
   const discoveryStarted = process.hrtime.bigint();
@@ -313,7 +313,7 @@ async function resolveCache(
   return { resolved, remoteResponses, responsesByHash };
 }
 
-export function repoWideInputs(global: GlobalCacheInputs | undefined) {
+function repoWideInputs(global: GlobalCacheInputs | undefined) {
   return {
     files: Object.fromEntries(
       Object.entries(global?.files ?? {})

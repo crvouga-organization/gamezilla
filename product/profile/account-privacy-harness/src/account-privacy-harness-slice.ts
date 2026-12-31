@@ -5,22 +5,24 @@ import type { HarnessSlice } from '@product/test-world-harness/slices';
 import {
   askForExport,
   cancelDeletion,
-  completeExport,
   confirmDeletion,
   confirmExportReplacement,
-  openExportAddress,
   openPrivacy,
-  privacyTimePasses,
-  proofAges,
   proveAccount,
   requestExport,
   reviewDeletion,
-  runPrivacyJobs,
 } from './privacy-actions';
 import {
   preserveProfileForLegalObligation,
   releaseLegalObligation,
 } from './retention';
+import {
+  completeExport,
+  openExportAddress,
+  privacyTimePasses,
+  proofAges,
+  runPrivacyJobs,
+} from './retention-jobs';
 
 export const ACCOUNT_PRIVACY_HARNESS_SLICE: HarnessSlice = {
   name: 'account-privacy',
@@ -46,3 +48,7 @@ export const ACCOUNT_PRIVACY_HARNESS_SLICE: HarnessSlice = {
   server: (deps) =>
     createAccountPrivacyServer(deps.app.accountPrivacy, deps.rooms),
 };
+
+export function privacyStore<T extends { readonly tables: unknown }>(sub: T) {
+  return { ...sub, queries: [], sessionQueries: [], mutations: async () => [] };
+}

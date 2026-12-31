@@ -18,6 +18,21 @@ function multiplayerRatingId(
   return JSON.stringify([ownerId, speed]);
 }
 
+export async function searchRating(
+  tx: SqlTx,
+  args: {
+    readonly ownerId: string;
+    readonly ratingPool: MultiplayerRatingPool;
+  }
+): Promise<number> {
+  const [player] = await tx.query(sql<{ rating: number }>`
+    SELECT rating FROM chess_multiplayer_ratings
+    WHERE owner_id = ${args.ownerId} AND speed = ${args.ratingPool}
+      AND deleted_at IS NULL LIMIT 1
+  `);
+  return Number(player?.rating ?? NEW_MULTIPLAYER_RATING.rating);
+}
+
 export class MultiplayerRatingRepository {
   constructor(private readonly tx: SqlTx) {}
 
@@ -32,6 +47,40 @@ export class MultiplayerRatingRepository {
     >`SELECT owner_id,
       rating, rating_deviation, volatility_micros, games FROM chess_multiplayer_ratings
       WHERE owner_id IN (${join(owners)}) AND speed = ${speed} AND deleted_at IS NULL`);
+    const byOwner = new Map(rows.map((row) => [row.owner_id, row]));
+    return new Map(
+      owners.map((ownerId) => [ownerId, ratingOf(byOwner.get(ownerId))])
+    );
+  }
+
+  async readManyForUpdate(
+    ownerIds: readonly string[],
+    speed: MultiplayerRatingPool,
+    nowMs: number
+  ): Promise<ReadonlyMap<string, MultiplayerRating>> {
+    const owners: readonly string[] = [...new Set(ownerIds)].sort();
+    if (owners.length === 0) return new Map();
+    if (!hasPostgresRatingLocking(this.tx)) return this.readMany(owners, speed);
+    const iso = new Date(nowMs).toISOString();
+    const start = NEW_MULTIPLAYER_RATING;
+    const sorted = owners
+      .map((ownerId) => ({ ownerId, id: multiplayerRatingId(ownerId, speed) }))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    await this.tx.run(sql`INSERT INTO chess_multiplayer_ratings
+      (id, owner_id, speed, rating, rating_deviation, volatility_micros, games, created_at, updated_at, deleted_at)
+      VALUES ${join(
+        sorted.map(
+          (e) =>
+            sql`(${e.id}, ${e.ownerId}, ${speed}, ${start.rating}, ${start.ratingDeviation}, ${start.volatilityMicros}, ${start.games}, ${iso}, ${iso}, ${null})`
+        )
+      )}
+      ON CONFLICT (id) DO NOTHING`);
+    const rows = await lockRatingRowsForUpdate<
+      RatingRow & { owner_id: string }
+    >(
+      this.tx,
+      sorted.map((e) => e.id)
+    );
     const byOwner = new Map(rows.map((row) => [row.owner_id, row]));
     return new Map(
       owners.map((ownerId) => [ownerId, ratingOf(byOwner.get(ownerId))])
@@ -113,6 +162,22 @@ export class MultiplayerRatingRepository {
   ): Promise<void> {
     await this.countCasualMany([ownerId], speed, nowMs);
   }
+}
+
+function hasPostgresRatingLocking(tx: SqlTx): boolean {
+  return 'dbScope' in tx && tx.dbScope !== undefined;
+}
+
+function lockRatingRowsForUpdate<T extends Record<string, unknown>>(
+  tx: SqlTx,
+  ids: readonly string[]
+): Promise<T[]> {
+  return tx.query(sql<T>`SELECT owner_id,
+    rating, rating_deviation, volatility_micros, games
+    FROM chess_multiplayer_ratings
+    WHERE id IN (${join(ids)}) AND deleted_at IS NULL
+    ORDER BY owner_id
+    FOR UPDATE`);
 }
 
 function ratingOf(row: RatingRow | undefined): MultiplayerRating {

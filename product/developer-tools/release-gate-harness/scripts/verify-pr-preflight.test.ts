@@ -14,6 +14,7 @@ import {
   runScope,
 } from '@platform/workspace-cli-harness/factory-scope-fixture';
 import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { KNOWN_BUGS_DIR } from '../goal/known-bugs';
 import { changedRegressionErrors } from './changed-regressions';
 import {
@@ -25,6 +26,8 @@ import {
   skipCiViolations,
 } from './verify-pr-preflight';
 import { writeWorkspaceRoot } from './workspace-root-fixture';
+
+isolateGitFixtures();
 
 describe('verify-pr-preflight', () => {
   test('parseChangedFiles separates deletions from added, modified, and type-changed files', () => {

@@ -91,6 +91,7 @@ const PLAYED_FROM_A_SPACE = [
 const GAMES_BETWEEN_PEOPLE = [
   ...PLAYED_FROM_A_SPACE,
   'dismissMultiplayerResultNotice',
+  'reportMultiplayerOpponent',
   'synchronizeLiveMatch',
 ];
 const ASKED_BY_A_HOST = [
@@ -122,6 +123,7 @@ const FEED_SETTINGS = JSON.stringify({
 });
 
 const OTHERS: Readonly<Record<string, Hint>> = {
+  'updateProfileAppearance.board.key': words('chess:theme', 'chess:pieces'),
   'publishAccessRules.reason': words('Temporary access', 'Restore settings'),
   'publishAccessRules.expectedRevision': {
     source: 'numbers',

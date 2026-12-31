@@ -1,4 +1,3 @@
-// @io-wall-ok environment
 import { requireNonEmpty, Secret } from './secret';
 
 export const SHARED_DATA_SECRET_NAMES = [

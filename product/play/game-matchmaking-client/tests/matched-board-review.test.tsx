@@ -18,7 +18,7 @@ import { GameVisit, VisitSession } from '@product/space-ui-client/testing';
 import { AVERY, CASEY } from '@product/spaces-client/spaces-story.example';
 import { cleanup, fireEvent, screen, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { FINISHED, mountScreen } from './matchmaking-screen-fixture';
 
 afterEach(cleanup);
@@ -167,4 +167,53 @@ test('a finished game keeps its board and record available and returns to the re
   press('multiplayer-open-record-close');
   press('multiplayer-moves-close');
   expect(review()).toBeVisible();
+});
+
+test('a match keeps its board on screen while its result opens', () => {
+  const waiting = new Set<(at: number) => void>();
+  const mounted = mountScreen({
+    stage: 'playing',
+    frame: {
+      synchronizedWithPaint: true,
+      request: (run) => waiting.add(run).size,
+      cancel: () => undefined,
+    },
+  });
+  const boardsAfterPaints = (paints: number): number[] =>
+    Array.from({ length: paints }, () => {
+      const due = [...waiting];
+      waiting.clear();
+      for (const run of due) run(0);
+      mounted.advance(50);
+      return screen.queryAllByTestId('slot-board').length;
+    });
+  expect(boardsAfterPaints(6).at(-1)).toBe(1);
+
+  mounted.set({ game: FINISHED });
+  mounted.setStage('finished');
+  expect(boardsAfterPaints(20)).toEqual(Array.from({ length: 20 }, () => 1));
+  expect(screen.getByRole('dialog', { name: 'Game over' })).toBeVisible();
+});
+
+test('review stays on move two while the live game advances, then catches up in one press', () => {
+  const [live, update] = createSignal(matchAfter(MID_GAME));
+  mountBoard(() => <LiveMatch game={live()} me={CASEY.id} online />);
+  press('board-moves');
+  press('multiplayer-move-2');
+  const board = () => screen.getByTestId('multiplayer-game');
+  const selected = board().getAttribute('data-shown-position');
+  const next = matchAfter([...MID_GAME, 1]);
+  update(next);
+  flush();
+  expect(board()).toHaveAttribute('data-fen', next.fen);
+  expect(board()).toHaveAttribute('data-shown-position', selected);
+  expect(screen.getByTestId('multiplayer-moves-close')).toHaveTextContent(
+    'Back to live'
+  );
+  expect(screen.getByTestId('multiplayer-reviewing')).toHaveTextContent(
+    '5 moves behind'
+  );
+  press('multiplayer-moves-close');
+  expect(board()).toHaveAttribute('data-shown-position', next.fen);
+  expect(board()).toHaveAttribute('data-can-move', 'false');
 });

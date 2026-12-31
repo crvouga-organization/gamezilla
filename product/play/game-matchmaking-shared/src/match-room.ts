@@ -5,10 +5,18 @@ import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { defineRoom } from '@platform/room-shared/module';
 import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import type { RoomState } from '@platform/room-shared/types';
+import type {
+  RoomPresenceDetails,
+  RoomState,
+} from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
-import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
+import { stakesOf } from './match-choice';
+import {
+  applyPgnDelta,
+  MATCH_NOT_IN_ROOM,
+  multiplayerGameFromRoom,
+} from './match-intent';
 import {
   MATCH_PRESENCE_KEY,
   type MatchPresence,
@@ -18,7 +26,10 @@ import {
 } from './match-presence';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
-import { simulationExecutionSchema } from './simulation-execution';
+import {
+  SubmitMatchDecision,
+  simulationExecutionSchema,
+} from './simulation-execution';
 import { isDailyTimeControl } from './time-control';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
@@ -56,6 +67,7 @@ export const matchRoomGameSchema = z.object({
   clock_at_ms: z.number().nullable().optional(),
   paused_at_ms: z.number().nullable(),
   draw_offer_by: z.string().nullable().optional(),
+  draw_revision: z.number().int().nonnegative().optional(),
   rematch_offer_by: z.string().nullable().optional(),
   draw_votes: z.string().nullable().optional(),
   rematch_votes: z.string().nullable().optional(),
@@ -124,6 +136,8 @@ export const MatchMoveApplied = matchRoomMessages(
 
 const connectedPeopleSchema = z.object({
   present: z.array(z.string().min(1)),
+  departed: z.array(z.string().min(1)).optional(),
+  connectedAt: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 const MatchPeopleConnected = matchRoomMessages(
   'people-connected',
@@ -159,11 +173,73 @@ function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
   );
 }
 
+const SETTLED_IMMUTABLE_KEYS = [
+  'outcome',
+  'reason',
+  'winners',
+  'fen',
+  'pgn',
+  'turn',
+  'white_ms',
+  'black_ms',
+  'red_ms',
+  'blue_ms',
+  'clock_at_ms',
+  'paused_at_ms',
+] as const;
+
+const RATING_DIFF_KEYS = [
+  'white_rating_diff',
+  'black_rating_diff',
+  'red_rating_diff',
+  'blue_rating_diff',
+] as const;
+
+const SEAT_KEYS = [
+  ['white', 'white_id'],
+  ['black', 'black_id'],
+  ['red', 'red_id'],
+  ['blue', 'blue_id'],
+] as const;
+
+function ratingDiffChanged(
+  current: MatchRoomGame,
+  game: MatchRoomGame
+): boolean {
+  const allowFirstDiff = stakesOf(current) === 'rated';
+  return RATING_DIFF_KEYS.some((key) => {
+    const before = current[key] ?? null;
+    const after = game[key] ?? null;
+    if (before === after) return false;
+    return before !== null || !allowFirstDiff;
+  });
+}
+
+function settledCoreChanged(
+  current: MatchRoomGame,
+  game: MatchRoomGame
+): boolean {
+  const immutableDiff = SETTLED_IMMUTABLE_KEYS.some(
+    (key) => (current[key] ?? null) !== (game[key] ?? null)
+  );
+  if (
+    immutableDiff ||
+    stakesOf(current) !== stakesOf(game) ||
+    ratingDiffChanged(current, game)
+  )
+    return true;
+  return SEAT_KEYS.some(([side, key]) => {
+    const before = current[key] ?? null;
+    const after = game[key] ?? null;
+    return before !== after && after !== `deleted:${current.id}:${side}`;
+  });
+}
+
 function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
   return (
     current.id !== game.id ||
     current.revision > game.revision ||
-    (current.outcome !== 'ongoing' && game.outcome === 'ongoing') ||
+    (current.outcome !== 'ongoing' && settledCoreChanged(current, game)) ||
     readinessWithdrawn(current, game) ||
     seatChangesLost(current, game)
   );
@@ -205,12 +281,21 @@ function turnTimesAfterMove(
     : { turn_times: `${before.turn_times ?? ''}${reading}` };
 }
 
+function canApplyMoveDelta(
+  current: MatchRoomGame | null,
+  deltaId: string
+): current is MatchRoomGame {
+  return (
+    current !== null && current.id === deltaId && current.outcome === 'ongoing'
+  );
+}
+
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
 ): RoomState {
   const current = matchRoomGame(state);
-  if (current === null || current.id !== delta.id) return state;
+  if (!canApplyMoveDelta(current, delta.id)) return state;
   const next: MatchRoomGame = {
     ...current,
     revision: delta.revision,
@@ -229,7 +314,7 @@ function applyMatchMoveDelta(
       : { clock_at_ms: delta.clock_at_ms }),
     ...(delta.draw_offer_by === undefined
       ? {}
-      : { draw_offer_by: delta.draw_offer_by }),
+      : { draw_offer_by: delta.draw_offer_by, draw_revision: 0 }),
     ...(delta.draw_votes === undefined ? {} : { draw_votes: delta.draw_votes }),
   };
   return {
@@ -262,6 +347,19 @@ function decideClientMove(
   return { ok: true as const, events: [] };
 }
 
+function decideClientDecision(state: RoomState, gameId: string) {
+  if (matchRoomGame(state)?.id !== gameId)
+    return {
+      ok: false as const,
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        reason: 'this game is unavailable',
+        code: MATCH_NOT_IN_ROOM,
+      },
+    };
+  return { ok: true as const, events: [] };
+}
+
 function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
@@ -269,7 +367,8 @@ function watchesPresence(game: MatchRoomGame): boolean {
 function presenceAfter(
   state: RoomState,
   present: readonly string[],
-  nowMs: number
+  nowMs: number,
+  details?: RoomPresenceDetails
 ): MatchPresence | null {
   const game = matchRoomGame(state);
   return game === null
@@ -278,15 +377,24 @@ function presenceAfter(
         present,
         people: multiplayerPeople(rosterOf(game)),
         nowMs,
+        ...(details?.departed === undefined
+          ? {}
+          : { departed: details.departed }),
+        ...(details?.connectedAt === undefined
+          ? {}
+          : { connectedAt: details.connectedAt }),
       });
 }
 
 function decidePresence(
   state: RoomState,
-  present: readonly string[],
+  payload: z.infer<typeof connectedPeopleSchema>,
   nowMs: number
 ) {
-  const next = presenceAfter(state, present, nowMs);
+  const next = presenceAfter(state, payload.present, nowMs, {
+    departed: payload.departed ?? [],
+    connectedAt: payload.connectedAt ?? {},
+  });
   return {
     ok: true as const,
     events: next === null ? [] : [MatchPresenceChanged(next)],
@@ -308,11 +416,13 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   decide(state, command, identity) {
     if (SubmitMatchMove.is(command.payload))
       return decideClientMove(state, command.payload.payload, identity);
+    if (SubmitMatchDecision.is(command.payload))
+      return decideClientDecision(state, command.payload.payload.gameId);
     if (
       identity === ROOM_PRESENCE_IDENTITY &&
       MatchPeopleConnected.is(command.payload)
     )
-      return decidePresence(state, command.payload.payload.present, command.ts);
+      return decidePresence(state, command.payload.payload, command.ts);
     if (
       identity !== ROOM_SERVICE_IDENTITY ||
       !MultiplayerGameChanged.is(command.payload)
@@ -357,12 +467,21 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   },
   connections: {
     knowsItsPeople: (state) => matchRoomGame(state) !== null,
-    presenceCommand(state, present) {
+    presenceCommand(state, present, ...rest) {
+      const details = rest[2];
       const game = matchRoomGame(state);
       return game !== null &&
         watchesPresence(game) &&
-        presenceAfter(state, present, 0) !== null
-        ? MatchPeopleConnected({ present })
+        presenceAfter(state, present, 0, details) !== null
+        ? MatchPeopleConnected({
+            present,
+            ...(details?.departed === undefined
+              ? {}
+              : { departed: details.departed }),
+            ...(details?.connectedAt === undefined
+              ? {}
+              : { connectedAt: details.connectedAt }),
+          })
         : null;
     },
   },

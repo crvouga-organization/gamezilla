@@ -1,4 +1,5 @@
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
+import { chessHistoryCodecAdapter } from '@product/chess-history-shared/chess-history-codec-adapter';
 import { chessNoticeText } from '@product/chess-match-shared/chess-notice-text';
 import { chessReply } from '@product/chess-match-shared/chess-reply';
 import {
@@ -14,8 +15,7 @@ import { chessAutomation } from './chess-automation';
 export {
   capturedPiecesText,
   chessPositionDraw,
-  chessPositionInCheck,
-  type MaterialBalance,
+  chessSideInCheck,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-match-shared/chess-rules';
@@ -47,3 +47,7 @@ export const chessGameShared = defineGame({
 export const chessTurnGame = chessGameShared.turnGame;
 
 export const CHESS_TURN_GAMES = createTurnGames([chessTurnGame]);
+
+export function loadChessHistoryCodec() {
+  return Promise.resolve(chessHistoryCodecAdapter);
+}

@@ -2,12 +2,12 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import { FEEDBACK_GITHUB_TOKEN } from '@product/infra-secrets-shared/infra-secrets';
-import { activeSecretsEnv } from '@product/infra-secrets-shared/secret';
 import type { EnvFile } from '@product/infra-shared/env-file';
 import { apiWorkerVars, isProductionEnv } from '@product/infra-shared/env-file';
 import { envFile, secretsEnv } from '@product/infra-shared/envs';
 import { getApiWorkerSecrets } from './registry';
 import { refreshSecretsIntoEnv } from './secrets';
+import { activeSecretsEnv } from './secrets-io';
 
 const WORKER_EXTRA_ENV_KEYS = ['OBSERVABILITY_ENABLED'] as const;
 

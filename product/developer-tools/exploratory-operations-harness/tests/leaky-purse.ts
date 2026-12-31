@@ -1,7 +1,10 @@
 import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
 import { readExplorationInput } from '@product/exploratory-testing-harness/exploration-input';
 import { exploreLane } from '@product/exploratory-testing-harness/exploration-lane';
-import type { LaneReport } from '@product/exploratory-testing-harness/exploration-report';
+import {
+  type LaneReport,
+  readLaneReport,
+} from '@product/exploratory-testing-harness/exploration-report';
 import fc from 'fast-check';
 
 const LEAKY_PURSE = propertyTarget<number>({
@@ -57,5 +60,5 @@ export async function leakyPurseLane(input: unknown): Promise<LaneReport> {
       save: () => undefined,
     }
   );
-  return JSON.parse(JSON.stringify(report));
+  return readLaneReport(JSON.parse(JSON.stringify(report)));
 }

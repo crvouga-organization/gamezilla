@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import {
-  boardOnly,
   fixedPlayers,
   standingsFromWinner,
 } from '@platform/turn-game-shared/game-frame';
@@ -11,6 +10,7 @@ import {
   TWO_PLAYER_SIDES,
 } from '@platform/turn-game-shared/game-rules';
 import {
+  FinalPosition,
   MatchPosition,
   preloadMatchPosition,
 } from '@product/chess-board-client/match';
@@ -18,7 +18,7 @@ import {
   capturedPiecesText,
   chessGameShared,
   chessPositionDraw,
-  chessPositionInCheck,
+  chessSideInCheck,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-game-shared/chess-game';
@@ -27,9 +27,13 @@ import {
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
 import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
-import type { GameClientPresentation } from '@product/game-menu-client/game-client';
+import {
+  confirmableBoard,
+  type GameClientPresentation,
+} from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
+import { confirmChessMoves } from './chess-settings';
 
 export function loadChessBoard() {
   return preloadMatchPosition();
@@ -77,6 +81,7 @@ export function ChessGameBoard(
     GameBoardProps,
     | 'onBrowse'
     | 'position'
+    | 'finalPosition'
     | 'lastAction'
     | 'orientation'
     | 'interactive'
@@ -97,39 +102,55 @@ export function ChessGameBoard(
 ): JSX.Element {
   const saved = useChessBoardLook();
   return (
-    <MatchPosition
-      activity={props.classroom ? 'lesson' : 'match'}
-      preferences={props.classroom ? CLASSROOM_LOOK : saved}
-      player={
-        props.livePlayer === 'white' || props.livePlayer === 'black'
-          ? props.livePlayer
-          : undefined
-      }
-      silent={props.sound === false}
-      fen={props.position}
-      fenSyncKey={props.syncKey}
-      lastMove={chessMoveSquares(props.lastAction)}
-      orientation={requireTwoPlayerSide(props.orientation)}
-      onBrowse={props.onBrowse}
-      interactive={props.interactive && !props.onBrowse}
-      arrival={props.arrival}
-      onSelectionChange={props.onSelectionChange}
-      guide={props.guide ?? chessMoveSquares(props.suggested)}
-      onMove={(move) =>
-        props.interactive &&
-        props.onAction(move.from + move.to + (move.promotion ?? ''))
-      }
-      testId={props.testId}
-    />
+    <>
+      <FinalPosition value={props.finalPosition} />
+      <MatchPosition
+        activity={props.classroom ? 'lesson' : 'match'}
+        preferences={props.classroom ? CLASSROOM_LOOK : saved}
+        player={
+          props.livePlayer === 'white' || props.livePlayer === 'black'
+            ? props.livePlayer
+            : undefined
+        }
+        silent={props.sound === false}
+        fen={props.position}
+        fenSyncKey={props.syncKey}
+        lastMove={chessMoveSquares(props.lastAction)}
+        orientation={requireTwoPlayerSide(props.orientation)}
+        onBrowse={props.onBrowse}
+        interactive={props.interactive && !props.onBrowse}
+        arrival={props.arrival}
+        onSelectionChange={props.onSelectionChange}
+        guide={props.guide ?? chessMoveSquares(props.suggested)}
+        onMove={(move) =>
+          props.interactive &&
+          props.onAction(move.from + move.to + (move.promotion ?? ''))
+        }
+        testId={props.testId}
+      />
+    </>
   );
 }
+function describeMove(action: string): string {
+  const from = action.slice(0, 2);
+  const to = action.slice(2, 4);
+  const pieces: Record<string, string> = {
+    q: t`queen`,
+    r: t`rook`,
+    b: t`bishop`,
+    n: t`knight`,
+  };
+  const piece = pieces[action.slice(4)];
+  return piece ? t`${from} to ${to}, ${piece}` : t`${from} to ${to}`;
+}
+
 function chessTurnStatus(
   position: string,
   viewer: GameSide | null,
   nameOf: (side: GameSide) => string | null
 ): string | null {
-  if (!chessPositionInCheck(position)) return null;
-  const mover = position.split(' ')[1] === 'b' ? 'black' : 'white';
+  const mover = chessSideInCheck(position);
+  if (mover === null) return null;
   if (viewer === mover) return t`You are in check.`;
   const name = nameOf(mover) ?? (mover === 'white' ? t`White` : t`Black`);
   return t`${name} is in check.`;
@@ -155,6 +176,22 @@ export const chessPresentation: GameClientPresentation = {
     playfield: 'square-grid',
     players: fixedPlayers(2),
     options: [],
+    presets: [
+      ...(
+        [
+          [1, 0],
+          [3, 2],
+          [5, 3],
+          [10, 0],
+          [15, 10],
+        ] as const
+      ).map(([minutes, increment]) => ({
+        id: `${minutes}+${increment}`,
+        label: () => `${minutes} + ${increment}`,
+        clock: { minutes, increment },
+      })),
+      { id: 'untimed', label: () => t`Untimed` },
+    ],
     seats: {
       stat: (position, side) => {
         if (side !== 'white' && side !== 'black') return null;
@@ -176,7 +213,11 @@ export const chessPresentation: GameClientPresentation = {
       },
       out: () => false,
     },
-    createBoard: boardOnly(ChessGameBoard),
+    createBoard: confirmableBoard(
+      ChessGameBoard,
+      confirmChessMoves.use,
+      describeMove
+    ),
     turnStatus: (position, viewer, _committed, nameOf) =>
       chessTurnStatus(position, viewer, nameOf),
     result: (_position, winner) => ({

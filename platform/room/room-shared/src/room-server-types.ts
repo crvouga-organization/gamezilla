@@ -10,6 +10,7 @@ import type {
   RoomEvent,
   RoomModule,
   RoomState,
+  RoomTamperSink,
 } from './types';
 import type { ClientToServerWire } from './wire';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from './wire';
@@ -36,6 +37,7 @@ export type RoomServerConfig<
   effectHandlers?: readonly RoomEffectHandler[];
   onKeepsEntries?: (connectionId: string) => void;
   onForgotten?: () => Promise<void>;
+  onTamper?: RoomTamperSink;
 };
 
 type Sender = (payload: unknown) => void;
@@ -46,7 +48,9 @@ export type RoomConnection = {
   readonly actor: RoomActor;
   readonly view: import('./types').RoomConnectionView;
   readonly grants: readonly string[];
+  readonly connectedAt?: number;
   readonly keepsEntries?: () => boolean;
+  readonly close?: (code?: number, reason?: string) => void;
 };
 
 export type RoomPeer = {
@@ -60,7 +64,9 @@ export type RoomAttachment<Identity = string> = {
   readonly send: RoomConnection['send'];
   readonly silent?: boolean;
   readonly grants?: readonly string[];
+  readonly connectedAt?: number;
   readonly keepsEntries?: boolean;
+  readonly close?: (code?: number, reason?: string) => void;
 };
 
 export const NO_GRANTS: readonly string[] = Object.freeze([]);
@@ -86,3 +92,11 @@ export const PONG_FRAME = Object.freeze({
 export function rejectedFrame(commandId: string, error: RoomError): unknown {
   return { v: WIRE_VERSION, kind: ROOM_WIRE_KIND.rejected, commandId, error };
 }
+
+export type {
+  RoomTamperCode,
+  RoomTamperLayer,
+  RoomTamperRefusal,
+  RoomTamperSink,
+} from './types';
+export { emitTamperRefusal } from './types';

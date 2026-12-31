@@ -1,7 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { Trans } from '@platform/lingui-solid-client/macro';
-import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
+import type {
+  GameStudyProps,
+  PracticeLine,
+} from '@platform/turn-game-shared/game-presentation';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -31,22 +34,24 @@ import {
   StudyLoadFailure,
   StudySaveWarning,
 } from './study-annotation';
-import {
-  ComputerPractice,
-  ComputerStart,
-  StudyBoard,
-  StudyStatus,
-} from './study-board';
+import { ComputerPractice, StudyBoard, StudyStatus } from './study-board';
 import { Challenge } from './study-challenge';
 import { StudyEditor } from './study-editor';
 import { StudyFen, StudyPgn } from './study-exchange';
 import { Library, type StudyProps, useLibrary } from './study-library';
 import { RehearsalResult, RehearsalStart } from './study-lines';
-import { CastleControls, StudyTools, variantName } from './study-tools';
+import {
+  CastleControls,
+  ComputerStart,
+  StudyTools,
+  variantName,
+} from './study-tools';
 
 type ActiveProps = StudyProps & { readonly state: StudyState };
 
-function DrillControls(props: ActiveProps): JSX.Element {
+function DrillControls(
+  props: ActiveProps & { start: (config: ComputerGame) => void }
+): JSX.Element {
   const s = props.state;
   const next = () => {
     if (props.deck.length === 0) return;
@@ -80,6 +85,9 @@ function DrillControls(props: ActiveProps): JSX.Element {
         >
           {(run) => <RehearsalResult run={run} state={s} open={props.open} />}
         </Show>
+      </Show>
+      <Show when={!s.rehearsal}>
+        <ComputerStart start={props.start} />
       </Show>
       <Action
         purpose="alternative"
@@ -254,7 +262,7 @@ function StudyAside(props: ActiveProps): JSX.Element {
 }
 
 function Workspace(
-  props: StudyProps & { session: Session; onExit: () => void }
+  props: StudyProps & { session: Session; onExit: () => void; review: boolean }
 ): JSX.Element {
   if (props.session.run)
     return (
@@ -274,6 +282,7 @@ function Workspace(
       keyed
       fallback={
         <StudyWorkspace
+          review={props.review}
           open={props.open}
           book={props.book}
           deck={props.deck}
@@ -286,6 +295,7 @@ function Workspace(
     >
       {(config) => (
         <ComputerPractice
+          start={start}
           config={config}
           back={() => start(undefined)}
           analyze={(actions) =>
@@ -301,61 +311,132 @@ function Workspace(
 }
 
 type WorkspaceProps = ActiveProps & {
+  review: boolean;
   onExit: () => void;
   start: (config: ComputerGame) => void;
 };
+function studyTitle(s: StudyState) {
+  return s.variant
+    ? variantName(s.variant)
+    : (s.branch()?.lineName ?? s.line.title);
+}
+
+function reviewSession(line: PracticeLine): Session {
+  return { line, practice: false, resume: true, temporary: true };
+}
+
+function ReplayControls(props: { state: StudyState }) {
+  const s = props.state;
+  const beginning = () => !s.moves().length;
+  const end = () => s.moves().length === s.variation().length;
+  return (
+    <>
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`First position`}
+        disabled={beginning()}
+        run={() => s.browse('start')}
+      />
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Previous move`}
+        disabled={beginning()}
+        run={() => s.browse('back')}
+      />
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Next move`}
+        disabled={end()}
+        run={() => s.browse('forward')}
+      />
+      <Action
+        scope="item"
+        purpose="alternative"
+        label={t`Last position`}
+        disabled={end()}
+        run={() => s.browse('end')}
+      />
+    </>
+  );
+}
+
+function ReplaySummary(props: { state: StudyState }) {
+  const s = props.state;
+  const recent = () => {
+    const moves = s.moves();
+    const start = Math.max(0, moves.length - 4);
+    return moves
+      .slice(start)
+      .map((m, i) => moveLabel(s.line.position, start + i, m.san))
+      .join('  ');
+  };
+  return (
+    <>
+      <Narrative purpose="label">{s.line.explanation}</Narrative>
+      <Narrative purpose="identifier">{recent()}</Narrative>
+    </>
+  );
+}
+
+function studyCommands(props: WorkspaceProps) {
+  if (props.review) return <ReplayControls state={props.state} />;
+  if (props.state.practice)
+    return (
+      <DrillControls
+        start={props.start}
+        open={props.open}
+        book={props.book}
+        deck={props.deck}
+        root={props.root}
+        state={props.state}
+      />
+    );
+  return (
+    <BranchControls
+      start={props.start}
+      open={props.open}
+      book={props.book}
+      deck={props.deck}
+      root={props.root}
+      state={props.state}
+    />
+  );
+}
+
 function StudyWorkspace(props: WorkspaceProps) {
   const s = props.state;
   const [leaving, setLeaving] = createSignal(false);
   return (
     <GameActivity
       activity="study"
-      name={
-        s.variant
-          ? variantName(s.variant)
-          : (s.branch()?.lineName ?? s.line.title)
-      }
+      name={props.review ? s.line.title : studyTitle(s)}
       finish={() => props.book.finish(props.onExit, () => setLeaving(true))}
     >
       <GuidedPlay
         task="study"
         objective={
-          <StudyStatus
-            state={s}
-            book={props.book}
-            leave={leaving() ? props.onExit : undefined}
-          />
-        }
-        commands={
-          <Show
-            when={s.practice}
-            fallback={
-              <BranchControls
-                start={props.start}
-                open={props.open}
-                book={props.book}
-                deck={props.deck}
-                root={props.root}
-                state={s}
-              />
-            }
-          >
-            <DrillControls
-              open={props.open}
-              book={props.book}
-              deck={props.deck}
-              root={props.root}
+          <>
+            <Show when={props.review}>
+              <ReplaySummary state={s} />
+            </Show>
+            <StudyStatus
               state={s}
+              book={props.book}
+              leave={leaving() ? props.onExit : undefined}
             />
-          </Show>
+          </>
         }
+        commands={studyCommands(props)}
         explanation={
           <StudyAside
             open={props.open}
             book={props.book}
             deck={props.deck}
             root={props.root}
-            state={s}
+            state={props.state}
           />
         }
       >
@@ -366,7 +447,9 @@ function StudyWorkspace(props: WorkspaceProps) {
 }
 
 /** Guided chess study: the board, the lesson steps and the tools to browse and try lines. */
-export function ChessStudy(props: GameStudyProps): JSX.Element {
+export function ChessStudy(
+  props: GameStudyProps & { readonly review?: PracticeLine }
+): JSX.Element {
   const book = useStudyBook();
   const builtIn = tactics();
   const deck = createMemo(() => [
@@ -379,6 +462,7 @@ export function ChessStudy(props: GameStudyProps): JSX.Element {
   ]);
   const [session, setSession] = createSignal<Session>();
   const initial = (): Session => {
+    if (props.review) return reviewSession(props.review);
     const first = deck().find((line) => !builtIn.includes(line));
     if (first) return { line: first, practice: true };
     const root = props.position ?? props.exercises?.[0]?.position;
@@ -401,10 +485,16 @@ export function ChessStudy(props: GameStudyProps): JSX.Element {
             {(current) => (
               <Workspace
                 session={current}
+                review={current.line === props.review}
                 open={setSession}
                 book={book}
                 deck={deck()}
-                root={props.position ?? props.exercises?.[0]?.position ?? START}
+                root={
+                  props.review?.position ??
+                  props.position ??
+                  props.exercises?.[0]?.position ??
+                  START
+                }
                 onExit={props.onExit}
               />
             )}

@@ -10,12 +10,8 @@ import { sha256 } from '@platform/conformance-shared/evidence';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { runFeature } from '@platform/gherkin-server/bun-test';
 import { recordScenario } from '@platform/gherkin-server/evidence';
-import { observeCase } from '@platform/gherkin-shared/observed-cases';
-import {
-  hostLimit,
-  setWorld,
-  stepsFor,
-} from '@platform/gherkin-shared/registry';
+import { hostLimit, observeCase } from '@platform/gherkin-shared/failure';
+import { setWorld, stepsFor } from '@platform/gherkin-shared/registry';
 
 const reportDir = mkdtempSync(join(tmpdir(), 'gherkin-evidence-'));
 afterAll(() => removeTree(reportDir, { whenLocked: 'leave' }));

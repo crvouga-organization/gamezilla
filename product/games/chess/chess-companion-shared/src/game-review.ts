@@ -3,6 +3,7 @@ import type {
   MoveGrade,
   ReviewPhase,
 } from '@platform/turn-game-shared/game-companion';
+import { sideToMoveOf } from '@product/chess-rules-shared/fen';
 import { Chess } from 'chess.js';
 import { ChessReader, type Reading, shareOf } from './chess-reader';
 import { isEndgame } from './game-plan';
@@ -197,7 +198,7 @@ function centipawnLoss({ before, after, move }: Weighed) {
 
 function verdictOf(judgement: Judgement, weighed: Weighed): ChessVerdict {
   const { move, after } = weighed;
-  const white = move.before.split(' ')[1] === 'w';
+  const white = sideToMoveOf(move.before) === 'w';
   const whiteShare = white ? judgement.shareAfter : 1 - judgement.shareAfter;
   const facts = judged(weighed);
   return {

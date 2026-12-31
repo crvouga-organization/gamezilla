@@ -8,8 +8,8 @@ import {
   partitioned,
   serverIds,
 } from '@product/test-world-harness/observations';
-import { billingProviders } from './billing-provider-driver';
 import { billingButtonEnabled } from './billing-reads';
+import { billingProviders } from './subscriber-accounts';
 
 export const BILLING_WAIT_MS = 20_000;
 

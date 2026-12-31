@@ -2,12 +2,10 @@ import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { boardFor, CLASSIC } from '@product/battleship-shared/battleship-board';
 import { battleshipCues } from '@product/battleship-shared/battleship-cues';
-import {
-  BATTLESHIP_REASON,
-  readBattleshipPosition,
-} from '@product/battleship-shared/battleship-position';
+import { readBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import { modeBase } from '@product/battleship-shared/battleship-salvo';
 import { isNoTouch } from '@product/battleship-shared/battleship-spacing';
+import { BATTLESHIP_REASON } from '@product/battleship-shared/shot-codec';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import { battleshipCompanionTip } from './battleship-companion';
 import { sideName } from './battleship-copy';

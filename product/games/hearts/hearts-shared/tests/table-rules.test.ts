@@ -1,13 +1,10 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import {
-  cardPoints,
-  DECK,
-  dealPoints,
-} from '@product/hearts-shared/hearts-cards';
+import { cardPoints, dealPoints } from '@product/hearts-shared/card-values';
+import { DECK } from '@product/hearts-shared/hearts-cards';
 import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
-import { dealScores, matchOver } from '@product/hearts-shared/hearts-tricks';
+import { dealScores, matchOver } from '@product/hearts-shared/scoring';
 import { SUITS_DEAL } from './hearts-deals';
 import { finished, newTable, playBots } from './hearts-table';
 

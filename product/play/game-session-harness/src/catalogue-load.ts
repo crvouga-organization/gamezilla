@@ -8,11 +8,11 @@ import { GAME_PUZZLE_SUB } from '@product/game-puzzle-shared/sub';
 import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { createCatalogueLoadConsumer } from '@product/puzzle-catalogue-server/catalogue-load-consumer';
 import { csvPartsOf } from '@product/puzzle-catalogue-server/catalogue-source-slices';
+import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
 import {
   catalogueSourcePartKey,
   savedCatalogueSourceKey,
-} from '@product/puzzle-import-shared/catalogue-load';
-import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+} from '@product/puzzle-import-shared/source-storage';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { accountIdOf } from '@product/test-world-harness/identity';

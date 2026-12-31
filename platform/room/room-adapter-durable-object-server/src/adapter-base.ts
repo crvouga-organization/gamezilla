@@ -1,7 +1,6 @@
 import { Assert } from '@platform/assert-shared/assert';
 import { present } from '@platform/assert-shared/present';
 import { ATTR } from '@platform/observability-shared/attributes';
-import { serializeTraceContext } from '@platform/observability-shared/correlation';
 import { bindIdentity } from '@platform/observability-shared/identity-scope';
 import { withSpan } from '@platform/observability-shared/span';
 import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
@@ -10,48 +9,46 @@ import {
   type DoModuleSchedule,
   openDoModuleSchedule,
 } from '@platform/room-adapter-durable-object-shared/do-schedule';
-import { writeRoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
 import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type {
   DurableObjectInstance,
   DurableObjectInstanceState,
-  WebSocketUpgradeResponseInit,
 } from '@platform/room-adapter-durable-object-shared/types';
-import { newWebSocketPair } from '@platform/room-adapter-durable-object-shared/types';
 import { decodeRoomGrants } from '@platform/room-server/grants-header';
 import { RoomServer } from '@platform/room-server/room-server';
-import { exceedsClientFrameLimit } from '@platform/room-shared/bounds';
+import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import type {
   RoomCommandPayload,
   RoomEvent,
   RoomModuleName,
   RoomState,
 } from '@platform/room-shared/types';
-import { isRealtimeClientFrame } from '@platform/room-shared/wire';
 import { createAuthorityTracker } from './authority-tracker';
 import { entryHolders, noteThatItKeepsEntries } from './entry-holders';
 import type { WsMeta } from './hibernation-restore';
 import {
+  acceptRoomUpgrade,
+  closeSupersededSockets,
+  hasActiveSessionGrant,
   restoreHibernatedSockets,
+  validateUpgradeMeta,
   WS_CLOSE_SESSION_LOST,
 } from './hibernation-restore';
 import {
   observeRoomError,
   observeRoomLiveError,
-  observeRoomMessage,
   observeRoomUpgrade,
   recordSocketFailure,
 } from './observability';
 import { installPingAutoResponse } from './ping-auto-response';
+import { RoomUsageTracker } from './room-usage';
 import { handleDoRoomServiceFetch } from './service-fetch';
 import {
+  dispatchIncomingMessage,
   errorResponse,
-  parseJsonOrNull,
   parseModuleQuery,
   parseUpgradeIdentity,
   sendJson,
-  utf8Decoder,
-  utf8Encoder,
 } from './socket-helpers';
 import { StorageFlushTracker } from './storage-coalesce';
 
@@ -61,7 +58,6 @@ const WS_CLOSE = {
   invalidFrame: 1003,
   frameTooLarge: 1009,
   sessionLost: WS_CLOSE_SESSION_LOST,
-  sessionTakenOver: 4000,
 } as const;
 
 type AdapterConfig<S extends RoomState, Env> = ResolvedAdapterConfig<
@@ -88,6 +84,7 @@ type AcceptUpgradeArgs<S extends RoomState> = {
   moduleName: RoomModuleName;
   schemaVersion: string | undefined;
   topic: string;
+  connectedAt: number;
 };
 
 export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
@@ -109,6 +106,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   private readyPromise: Promise<void> | undefined;
   private readonly telemetry;
   private readonly authority;
+  private readonly usage: RoomUsageTracker;
 
   constructor(
     ctx: DurableObjectInstanceState,
@@ -124,6 +122,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     this.telemetry = config.telemetry(env);
     this.authority = createAuthorityTracker(ctx, config, env);
     this.storageFlushes = new StorageFlushTracker(ctx);
+    this.usage = new RoomUsageTracker(config.clock, config.onUsageSummary);
     installPingAutoResponse(ctx);
   }
 
@@ -144,46 +143,52 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     await this.ensureRestored();
     await this.startSavedModules();
     await this.storageFlushes.flushAll();
-    for (const fire of this.scheduleFire.values()) await fire();
+    for (const [moduleName, fire] of this.scheduleFire.entries())
+      await this.usage.trackActive(moduleName, fire);
     await this.storageFlushes.flushAll();
   }
 
   private async startSavedModules(): Promise<void> {
     for (const moduleName of this.config.modulesByName.keys()) {
       if (this.servers.has(moduleName)) continue;
+      this.usage.recordStorageRead(moduleName);
       const topic = await this.ctx.storage.get<string>(
         roomDoKeyNs(moduleName).topic
       );
       if (typeof topic !== 'string' || topic.length === 0) continue;
-      await this.getOrCreateServer(topic, moduleName);
+      await this.usage.trackActive(moduleName, () =>
+        this.getOrCreateServer(topic, moduleName)
+      );
     }
   }
 
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     try {
-      if (
-        url.pathname === '/room-service' &&
-        this.config.serviceIdentity !== null
-      ) {
+      const { serviceIdentity } = this.config;
+      if (url.pathname === '/room-service' && serviceIdentity !== null) {
         const name = parseModuleQuery(url, this.config.modulesByName);
         if (name instanceof Response) return name;
         const topic = url.searchParams.get('topic') ?? '';
         if (topic.length === 0) return errorResponse(400, 'missing topic');
-        return await handleDoRoomServiceFetch(request, name, topic, {
-          ctx: this.ctx,
-          servers: this.servers,
-          wsMeta: this.wsMeta,
-          serviceIdentity: this.config.serviceIdentity,
-          hasAuthorityGrants: (grants) =>
-            this.authority.hasGrants(name, grants),
-          onAuthorityLost: (lostTopic) => this.authority.lost(lostTopic),
-          ensureRestored: () => this.ensureRestored(),
-          ensureReady: () => this.ensureReady(),
-          needsReady: (context) => this.config.readyForService(context),
-          getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
-          flushStorage: (m) => this.storageFlushes.flushModule(m),
-        });
+        return await this.usage.trackActive(name, () =>
+          handleDoRoomServiceFetch(request, name, topic, {
+            ctx: this.ctx,
+            servers: this.servers,
+            wsMeta: this.wsMeta,
+            serviceIdentity,
+            hasAuthorityGrants: (g) => this.authority.hasGrants(name, g),
+            onAuthorityLost: (t) => this.authority.lost(t),
+            ensureRestored: () => this.ensureRestored(),
+            ensureReady: () => this.ensureReady(),
+            needsReady: (c) => this.config.readyForService(c),
+            getOrCreateServer: (t, m) => this.getOrCreateServer(t, m),
+            flushStorage: (m) => this.storageFlushes.flushModule(m),
+            onCommandHandled: () => this.usage.recordCommandHandled(name),
+            onAfterDisconnect: () =>
+              this.usage.emitIfLastDetached(this.ctx, this.wsMeta, name),
+          })
+        );
       }
       return await observeRoomUpgrade(
         request,
@@ -200,50 +205,51 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
 
   private async handleUpgrade(request: Request, url: URL): Promise<Response> {
     await this.ensureRestored();
-    const topic = url.searchParams.get('topic')?.trim() ?? '';
-    if (topic.length === 0) return errorResponse(400, 'missing topic');
-    const moduleName = parseModuleQuery(url, this.config.modulesByName);
-    if (moduleName instanceof Response) return moduleName;
-    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
-      return errorResponse(426, 'expected WebSocket upgrade');
-    }
-    const auth = parseUpgradeIdentity(
+    const checked = validateUpgradeMeta({
       request,
-      this.config.identityHeader,
-      this.config.parseIdentity
-    );
-    if (auth instanceof Response) return auth;
-    const schemaVersion =
-      this.config.modulesByName.get(moduleName)?.connections.schemaVersion;
-    if (
-      schemaVersion !== undefined &&
-      url.searchParams.get('roomSchema') !== schemaVersion
-    )
-      return errorResponse(426, 'upgrade_required');
-    bindIdentity({ userId: auth.identityRaw });
-    const server = await this.getOrCreateServer(topic, moduleName);
-    const grants = decodeRoomGrants(
-      request.headers.get(this.config.grantsHeader)
-    );
-    const response = this.acceptUpgrade({
-      server,
-      identity: auth.identity,
-      identityRaw: auth.identityRaw,
-      schemaVersion,
-      clientId: this.resolveClientId(request),
-      grants,
-      moduleName,
-      topic,
+      url,
+      config: this.config,
+      errorResponse,
+      parseModuleQuery,
     });
-    await this.authority.upgraded(moduleName, topic, grants);
-    this.ctx.waitUntil(this.ensureReady().catch(() => undefined));
-    return response;
+    if (checked instanceof Response) return checked;
+    const { topic, moduleName, schemaVersion } = checked;
+    return this.usage.trackActive(moduleName, async () => {
+      const auth = parseUpgradeIdentity(
+        request,
+        this.config.identityHeader,
+        this.config.parseIdentity
+      );
+      if (auth instanceof Response) return auth;
+      bindIdentity({ userId: auth.identityRaw });
+      const grants = decodeRoomGrants(
+        request.headers.get(this.config.grantsHeader)
+      );
+      if (!hasActiveSessionGrant(grants, this.config.clock.now()))
+        return errorResponse(401, 'session expired');
+      const server = await this.getOrCreateServer(topic, moduleName);
+      const { identity, identityRaw } = auth;
+      const clientId = this.resolveClientId(request);
+      const response = this.acceptUpgrade({
+        server,
+        identity,
+        identityRaw,
+        schemaVersion,
+        clientId,
+        grants,
+        moduleName,
+        topic,
+        connectedAt: this.config.clock.now(),
+      });
+      await this.authority.upgraded(moduleName, topic, grants);
+      this.ctx.waitUntil(this.ensureReady().catch(() => undefined));
+      return response;
+    });
   }
 
   private resolveClientId(request: Request): string {
-    const header =
-      request.headers.get(this.config.clientIdHeader)?.trim() ?? '';
-    return header.length > 0 ? header : this.config.createId();
+    const header = request.headers.get(this.config.clientIdHeader)?.trim();
+    return header ? header : this.config.createId();
   }
 
   async webSocketMessage(
@@ -251,48 +257,30 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     message: string | ArrayBuffer
   ): Promise<void> {
     let observed = true;
+    let activeModule = this.wsMeta.get(ws)?.moduleName;
+    if (activeModule !== undefined) this.usage.beginActive(activeModule);
     try {
       await this.ensureReady();
       await this.ensureRestored();
       const routed = this.routeSocket(ws);
       if (routed === null) return;
       const { server, meta } = routed;
-      const text =
-        typeof message === 'string' ? message : utf8Decoder.decode(message);
-      const realtime = exceedsClientFrameLimit(text)
-        ? null
-        : parseJsonOrNull(text);
-      if (isRealtimeClientFrame(realtime)) {
-        observed = false;
-        try {
-          await server.peer(meta.id, meta.identity).receive(realtime);
-        } catch (error: unknown) {
-          observed = true;
-          recordSocketFailure(error, 'message');
-          throw error;
-        }
-        return;
+      if (activeModule === undefined) {
+        activeModule = meta.moduleName;
+        this.usage.beginActive(activeModule);
       }
-      await observeRoomMessage(
+      observed = await dispatchIncomingMessage({
         meta,
-        utf8Encoder.encode(text).byteLength,
-        async (span) => {
-          if (exceedsClientFrameLimit(text)) {
-            span.setAttribute(ATTR.APP_ROOM_OUTCOME, 'frame_too_large');
-            ws.close(WS_CLOSE.frameTooLarge, 'frame too large');
-            return;
-          }
-          const parsed = parseJsonOrNull(text);
-          if (parsed === null) {
-            span.setAttribute(ATTR.APP_ROOM_OUTCOME, 'invalid_frame');
-            ws.close(WS_CLOSE.invalidFrame, 'invalid JSON frame');
-            return;
-          }
-          await server.peer(meta.id, meta.identity).receive(parsed);
-          span.setAttribute(ATTR.APP_ROOM_OUTCOME, 'accepted');
-        }
-      );
+        message,
+        ws,
+        frameTooLargeCode: WS_CLOSE.frameTooLarge,
+        invalidFrameCode: WS_CLOSE.invalidFrame,
+        onCommands: (n) => this.usage.recordCommandHandled(meta.moduleName, n),
+        receive: (parsed) =>
+          server.peer(meta.id, meta.identity).receive(parsed),
+      });
     } finally {
+      if (activeModule !== undefined) this.usage.endActive(activeModule);
       if (observed) this.flushTelemetry();
     }
   }
@@ -303,15 +291,26 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       const meta = this.wsMeta.get(ws);
       if (meta === undefined)
         this.ctx.waitUntil(this.storageFlushes.flushAll());
-      else await observeRoomError(meta, error, () => this.leave(ws));
+      else
+        await this.usage.trackActive(meta.moduleName, () =>
+          observeRoomError(meta, error, () => this.leave(ws))
+        );
     } finally {
       this.flushTelemetry();
     }
   }
 
   async webSocketClose(ws: WebSocket): Promise<void> {
-    await this.ensureRestored(ws);
-    this.leave(ws);
+    let activeModule: RoomModuleName | undefined;
+    try {
+      await this.ensureRestored(ws);
+      activeModule = this.wsMeta.get(ws)?.moduleName;
+      if (activeModule !== undefined) this.usage.beginActive(activeModule);
+      this.leave(ws);
+    } finally {
+      if (activeModule !== undefined) this.usage.endActive(activeModule);
+      this.flushTelemetry();
+    }
   }
 
   private leave(ws: WebSocket): void {
@@ -324,6 +323,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       meta.topic
     );
     this.storageFlushes.scheduleModuleFlush(meta.moduleName);
+    this.usage.emitIfLastDetached(this.ctx, this.wsMeta, meta.moduleName);
   }
 
   private ensureReady(): Promise<void> {
@@ -341,20 +341,27 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     await this.ctx.blockConcurrencyWhile(async () => {
       if (this.restored) return;
       this.leaving = leaving;
-      await restoreHibernatedSockets({
-        ctx: this.ctx,
-        config: this.config,
-        servers: this.servers,
-        wsMeta: this.wsMeta,
-        createServerLocked: (topic, moduleName) =>
-          this.createServerLocked(topic, moduleName),
-        flushStorage: (moduleName) =>
-          this.storageFlushes.flushModule(moduleName),
-        sendJson,
-        leaving,
-        leave: (ws) => this.leave(ws),
-      });
-      this.leaving = undefined;
+      const restoreStartedAt = this.config.clock.now();
+      try {
+        await restoreHibernatedSockets({
+          ctx: this.ctx,
+          config: this.config,
+          servers: this.servers,
+          wsMeta: this.wsMeta,
+          createServerLocked: (t, m) => this.createServerLocked(t, m),
+          flushStorage: (m) => this.storageFlushes.flushModule(m),
+          sendJson,
+          leaving,
+          leave: (ws) => this.leave(ws),
+          onModuleRestored: (m) =>
+            this.usage.recordHibernationRestore(
+              m,
+              this.config.clock.now() - restoreStartedAt
+            ),
+        });
+      } finally {
+        this.leaving = undefined;
+      }
       this.authority.restored(this.servers.values());
       this.restored = true;
     });
@@ -398,7 +405,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       clock: this.config.clock,
       createId: this.config.createId,
       hub: this.alarmHub,
-      storage: this.ctx.storage,
+      storage: this.usage.wrapStorage(this.ctx.storage, moduleName),
       topic,
       injectCommand: (cmd) =>
         present(server, 'room server').injectCommand({
@@ -424,7 +431,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     schedule: DoModuleSchedule
   ): AdapterServer<S> {
     const storage = this.config.createStorage(
-      this.ctx,
+      this.usage.wrapContext(this.ctx, moduleName),
       this._env,
       moduleName,
       entryHolders(() => this.socketsOf(moduleName))
@@ -442,7 +449,11 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
       ...(authorize === undefined ? {} : { authorize }),
       effectHandlers: [schedule.handler, ...effectHandlers],
       onKeepsEntries: (id) => noteThatItKeepsEntries(this.ctx, id),
-      onForgotten: schedule.forget,
+      onForgotten: async () => {
+        await schedule.forget();
+        this.usage.emit(moduleName, 'forgotten');
+      },
+      onTamper: (event) => emitTamperRefusal(event),
     });
   }
 
@@ -466,36 +477,17 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
   }
 
   private acceptUpgrade(args: AcceptUpgradeArgs<S>): Response {
-    const { server, identity, identityRaw, clientId, moduleName, topic } = args;
+    const { server, identityRaw, clientId, moduleName } = args;
     this.supersedeActorSession(server, identityRaw, clientId);
-    const [client, serverWs] = newWebSocketPair();
-    const id = this.config.createId();
-    const traceparent = serializeTraceContext() ?? null;
-    const shared = { identityRaw, clientId, moduleName, topic, traceparent };
-    this.wsMeta.set(serverWs, { id, identity, ...shared });
-    const schema =
-      args.schemaVersion === undefined
-        ? {}
-        : { schemaVersion: args.schemaVersion };
-    const { grants } = args;
-    writeRoomSocketAttachment(serverWs, {
-      connId: id,
-      ...schema,
-      ...shared,
-      grants,
+    const response = acceptRoomUpgrade({
+      ctx: this.ctx,
+      wsMeta: this.wsMeta,
+      id: this.config.createId(),
+      sendJson,
+      ...args,
     });
-    server.attach({
-      id,
-      send: (msg) => sendJson(serverWs, msg),
-      actor: { id: identityRaw, clientId },
-      grants,
-    });
-    this.ctx.acceptWebSocket(serverWs, [id, moduleName]);
-    const init: WebSocketUpgradeResponseInit = {
-      status: 101,
-      webSocket: client,
-    };
-    return new Response(null, init);
+    this.usage.recordConnectionOpened(moduleName);
+    return response;
   }
 
   private flushTelemetry(): void {
@@ -507,18 +499,14 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
     identityRaw: string,
     clientId: string
   ): void {
-    const staleIds = server.connectionIdsForActor(identityRaw, clientId);
-    for (const connId of staleIds) {
-      for (const ws of this.ctx.getWebSockets(connId)) {
-        const meta = this.wsMeta.get(ws);
-        if (meta === undefined || meta.id !== connId) continue;
-        try {
-          ws.close(WS_CLOSE.sessionTakenOver, 'session taken over');
-        } catch (error: unknown) {
-          recordSocketFailure(error, 'supersede');
-        }
-      }
-      server.detach(connId);
-    }
+    const { ctx, wsMeta } = this;
+    closeSupersededSockets({
+      ctx,
+      wsMeta,
+      server,
+      identityRaw,
+      clientId,
+      onFailure: recordSocketFailure,
+    });
   }
 }

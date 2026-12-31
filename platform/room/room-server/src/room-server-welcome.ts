@@ -3,12 +3,17 @@ import {
   MAX_WELCOME_ENTRIES_PER_FRAME,
 } from '@platform/room-shared/bounds';
 import type { RoomConnection } from '@platform/room-shared/room-server-types';
+import {
+  emitTamperRefusal,
+  type RoomTamperSink,
+} from '@platform/room-shared/room-server-types';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
 import type { LogEntry, RoomActor } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { hasAuthority, readsHistory } from './room-server-connections';
 import { sendConnectionWelcome } from './room-server-fanout';
+import { sessionGrantValid } from './session-grant';
 
 type WelcomeView = Parameters<typeof sendConnectionWelcome>[0]['view'];
 
@@ -19,6 +24,8 @@ export type WelcomePorts = {
   readonly getRoster: () => readonly RoomActor[];
   readonly tip: () => Promise<number>;
   readonly view: (connection: RoomConnection) => WelcomeView;
+  readonly now?: () => number;
+  readonly onTamper?: RoomTamperSink;
 };
 
 export function sendStartOver(conn: RoomConnection, fromSeq: number): void {
@@ -47,6 +54,7 @@ export async function welcomeConnection(
     roster: ports.getRoster(),
     tip: ports.tip,
     view: ports.view(conn),
+    ...(ports.onTamper === undefined ? {} : { onTamper: ports.onTamper }),
   });
 }
 
@@ -68,16 +76,26 @@ function sendRosterOnly(
 function sendWelcomeRejected(
   dependents: readonly RoomConnection[],
   ports: WelcomePorts,
-  err: unknown
+  _err: unknown
 ): void {
+  emitTamperRefusal(
+    {
+      code: 'welcome_internal_error',
+      layer: 'room-server',
+      reason: 'dependent welcome failed',
+    },
+    ports.onTamper
+  );
   const error = {
     type: ROOM_ERROR_TYPE.internal,
-    reason: err instanceof Error ? err.message : String(err),
+    reason: 'welcome_unavailable',
   };
   const authority = hasAuthority(ports.connections);
   for (const conn of dependents) {
     if (ports.connections.get(conn.id) !== conn) continue;
     if (!readsHistory(conn, authority)) continue;
+    if (ports.now !== undefined && !sessionGrantValid(conn.grants, ports.now()))
+      continue;
     conn.send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.rejected,
@@ -98,6 +116,8 @@ function fanOutWelcome(args: {
   const authority = hasAuthority(ports.connections);
   for (const conn of dependents) {
     if (ports.connections.get(conn.id) !== conn) continue;
+    if (ports.now !== undefined && !sessionGrantValid(conn.grants, ports.now()))
+      continue;
     if (!readsHistory(conn, authority)) {
       conn.send({
         v: WIRE_VERSION,

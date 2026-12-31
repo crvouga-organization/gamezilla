@@ -1,54 +1,16 @@
 import { timersOf } from '@platform/browser-model-harness/browser-globals';
-import { openPage } from '@platform/browser-model-harness/browser-page';
 import type { Tab } from '@platform/browser-model-harness/browser-tabs';
-import type { AreaStore } from '@platform/browser-model-harness/storage-areas';
-import { loadAgain } from '@platform/browser-model-harness/tab-moves';
+import { ask, loadPage } from '@platform/browser-scenarios-harness/page-loads';
 import type { DeviceApp, DeviceWorld, Note } from './device-world';
 
-const tabAreas = new WeakMap<Tab<DeviceApp>, AreaStore>();
-
-function areaOf({ browser }: DeviceWorld, tab: Tab<DeviceApp>): AreaStore {
-  const area = tabAreas.get(tab) ?? browser.newTabArea();
-  tabAreas.set(tab, area);
-  return area;
-}
-
 export function loadDevice(world: DeviceWorld, tab: Tab<DeviceApp>): void {
-  const { tally, browser, sharedWorkers, startPage } = world;
-  tally.pages += 1;
-  const id = tally.pages;
-  const page = openPage(browser, sharedWorkers, {
-    name: `page ${String(id)}`,
-    isHidden: tab.state === 'hidden',
-    tabArea: areaOf(world, tab),
-    reload: () => loadAgain(world, tab, app),
-  });
-  const app: DeviceApp = {
+  loadPage(world, tab, (page, id) => ({
     id,
     page,
-    device: startPage(page),
-    calls: new Set(),
+    device: world.startPage(page),
+    calls: new Set<string>(),
     hasFailed: false,
-  };
-  tab.app = app;
-  page.start();
-}
-
-function ask(
-  { page, calls }: DeviceApp,
-  what: string,
-  work: () => Promise<void>,
-  done: (isSaved: boolean) => void
-): void {
-  calls.add(what);
-  page.thread.later(() => {
-    void work()
-      .then(
-        () => done(true),
-        () => done(false)
-      )
-      .then(() => calls.delete(what));
-  });
+  }));
 }
 
 export function addNote(

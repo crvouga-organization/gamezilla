@@ -139,6 +139,8 @@ function resultPlaceOffline(): void {
       const dialog = screen.getByRole('dialog', { name: 'Game over' });
       const buttons = () => [...dialog.querySelectorAll('button')];
       const online = buttons();
+      const moves = screen.getByTestId('board-moves');
+      const label = moves.getAttribute('aria-label');
       const command = within(dialog).getByTestId(
         state === 'offer'
           ? 'game-session-rematch'
@@ -149,6 +151,8 @@ function resultPlaceOffline(): void {
       flush();
       expect(buttons()).toEqual(online);
       expect(command).toBeDisabled();
+      expect(screen.queryByTestId('board-moves')).toBe(moves);
+      expect(moves.getAttribute('aria-label')).toBe(label);
       setPaused(false);
       flush();
       expect(buttons()).toEqual(online);

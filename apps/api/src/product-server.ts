@@ -36,7 +36,8 @@ import {
 import { context, SpanKind, SpanStatusCode } from '@opentelemetry/api';
 import { ThrowingCrashHandler } from '@platform/assert-shared/crash-handler-throwing';
 import { assert } from '@platform/assert-shared/singleton';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 import { createLogger, type Logger } from '@platform/logger-shared/logger';

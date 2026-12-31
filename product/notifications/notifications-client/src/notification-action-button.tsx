@@ -57,7 +57,7 @@ export function NotificationActionButton(
         return t`Working…`;
       },
       get error() {
-        return failureText(inboxChoiceFailure(mutation.error(), true));
+        return failureText(inboxChoiceFailure(mutation.error()));
       },
     },
     get disabled() {

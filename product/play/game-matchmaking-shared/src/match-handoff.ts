@@ -26,10 +26,10 @@ import {
 } from './game-repository';
 import {
   agreedStakes,
+  askedStakes,
   OPPONENT_STAKES_KEY,
   offeredMatchChoices,
   type PlayStakes,
-  stakesOf,
 } from './match-choice';
 import { multiplayerSeatOwners } from './multiplayer-roster';
 import { projectFormedOpponentSearches } from './search-projection';
@@ -59,10 +59,9 @@ function timeControlOf(fact: MatchFormation): string {
 
 function formedStakes(fact: MatchFormation): PlayStakes {
   return agreedStakes(
-    fact.participants.map((person) => {
-      const asked = person.data[asKeyword(OPPONENT_STAKES_KEY)];
-      return stakesOf({ stakes: typeof asked === 'string' ? asked : null });
-    })
+    fact.participants.map((person) =>
+      askedStakes(person.data[asKeyword(OPPONENT_STAKES_KEY)])
+    )
   );
 }
 

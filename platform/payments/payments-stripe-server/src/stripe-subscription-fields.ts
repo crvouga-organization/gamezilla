@@ -1,7 +1,7 @@
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { matchesOfferPriceHandle } from '@platform/payments-shared/regional-pricing';
 import type { Subscription } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import {
   STRIPE_CATALOG_PRICE_METADATA_KEY,
   STRIPE_PRICE_VERSION_METADATA_KEY,
@@ -132,11 +132,11 @@ export function readPriceFields(
 
 function accessEndMs(
   subscription: UnknownRecord,
-  ended: boolean
+  status: Subscription['status']
 ): number | null {
   const periodEndMs = readPeriodEndMs(subscription);
   const endedAtS = readNumber(subscription, 'ended_at');
-  if (!ended || endedAtS === null) return periodEndMs;
+  if (status !== 'ended' || endedAtS === null) return periodEndMs;
   const endedAtMs = endedAtS * 1000;
   return periodEndMs === null ? endedAtMs : Math.min(periodEndMs, endedAtMs);
 }
@@ -151,16 +151,11 @@ export function creditCentsFromCustomer(
   return Math.max(0, -Math.trunc(balance));
 }
 
-export function toSubscription(
-  subscription: UnknownRecord,
-  forcedEnded: boolean
-): Subscription {
-  const status = forcedEnded
-    ? 'ended'
-    : subscriptionStatusOf(readString(subscription, 'status') ?? '');
+export function toSubscription(subscription: UnknownRecord): Subscription {
+  const status = subscriptionStatusOf(readString(subscription, 'status') ?? '');
   return {
     status,
-    periodEndMs: accessEndMs(subscription, status === 'ended'),
+    periodEndMs: accessEndMs(subscription, status),
     endsAtPeriodEnd:
       status !== 'ended' && readBoolean(subscription, 'cancel_at_period_end'),
   };

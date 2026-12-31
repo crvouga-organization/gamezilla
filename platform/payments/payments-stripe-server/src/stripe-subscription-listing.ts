@@ -20,7 +20,7 @@ function listingOf(
 ): SubscriptionListing | null {
   const record = asRecord(stripeSubscription);
   if (record === null) return null;
-  const subscription = toSubscription(record, false);
+  const subscription = toSubscription(record);
   const customerId = readId(record, 'customer');
   if (customerId === null || !isSubscriptionListed(subscription, endedSinceMs))
     return null;

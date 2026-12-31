@@ -9,10 +9,13 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { SetupChoice } from '@platform/ui-semantic-client/semantic-selection';
 import {
   arenaPaused,
-  assignedToArena,
+  assignedToTournament,
 } from '@product/game-session-shared/arena-membership';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
-import type { Tournament } from '@product/game-session-shared/space-tournament';
+import {
+  type Tournament,
+  tournamentRevision,
+} from '@product/game-session-shared/space-tournament';
 import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { createSignal, Show } from 'solid-js';
@@ -88,17 +91,21 @@ export function ArenaTime(props: {
   );
 }
 
-type ArenaActions = Pick<Actions, 'send' | 'disabled'>;
+type ParticipationActions = Pick<Actions, 'send' | 'disabled'>;
 
 type WithdrawalProps = {
   entry: Tournament;
   me: string;
-  actions: ArenaActions;
+  actions: ParticipationActions;
 };
 
 function useWithdrawalEligibility(props: WithdrawalProps) {
   const reserved = useSpaceRoomSelector((state) =>
-    assignedToArena(GameSessionsAttr.from(state).current, props.entry, props.me)
+    assignedToTournament(
+      GameSessionsAttr.from(state).current,
+      props.entry,
+      props.me
+    )
   );
   return () =>
     props.entry.players.includes(props.me) &&
@@ -106,25 +113,22 @@ function useWithdrawalEligibility(props: WithdrawalProps) {
     !reserved();
 }
 
-export function ArenaWithdrawal(props: WithdrawalProps) {
+export function TournamentWithdrawal(props: WithdrawalProps) {
   const eligible = useWithdrawalEligibility(props);
   const [confirm, ask] = createSignal<string>();
   const paused = () => arenaPaused(props.entry, props.me);
-  const withdraw = () => {
-    ask(undefined);
-    void props.actions.send({ operation: 'withdraw', id: props.entry.id });
-  };
+  const { key, withdraw } = withdrawalActions(props, () => ask(undefined));
   return (
     <Show when={eligible()}>
       <Section purpose="report">
         <Show
-          when={confirm() === props.entry.id}
+          when={confirm() === key()}
           fallback={
             <PairingControls
               entry={props.entry}
               actions={props.actions}
               paused={paused()}
-              requestWithdrawal={() => ask(props.entry.id)}
+              requestWithdrawal={() => ask(key())}
             />
           }
         >
@@ -134,8 +138,8 @@ export function ArenaWithdrawal(props: WithdrawalProps) {
           />
           <Narrative purpose="metadata" update="event">
             <Trans>
-              Keep your points and stay in the space as a spectator. You can’t
-              rejoin this Arena.
+              You keep your points and can stay to watch. You can’t rejoin this
+              tournament.
             </Trans>
           </Narrative>
           <Section purpose="quickActions">
@@ -163,7 +167,7 @@ export function ArenaWithdrawal(props: WithdrawalProps) {
 
 function PairingControls(props: {
   entry: Tournament;
-  actions: ArenaActions;
+  actions: ParticipationActions;
   paused: boolean;
   requestWithdrawal: () => void;
 }) {
@@ -174,35 +178,62 @@ function PairingControls(props: {
       revision: props.entry.pauseRevision ?? 0,
     });
   };
+  const arena = () => props.entry.format === 'arena';
   return (
     <>
-      <Narrative purpose="metadata" update="event">
-        {props.paused
-          ? t`Pairings paused. You keep your points and the Arena timer keeps running.`
-          : t`Pause pairings to take a break. You keep your points and the Arena timer keeps running.`}
-      </Narrative>
+      <Show when={arena()}>
+        <Narrative purpose="metadata" update="event">
+          {props.paused
+            ? t`Pairings paused. You keep your points and the Arena timer keeps running.`
+            : t`Pause pairings to take a break. You keep your points and the Arena timer keeps running.`}
+        </Narrative>
+      </Show>
       <Section purpose="quickActions">
-        <Action
-          purpose="alternative"
-          scope="task"
-          label={props.paused ? t`Resume pairings` : t`Pause pairings`}
-          run={changePairings}
-          disabled={props.actions.disabled()}
-          dataSet={{
-            testid: props.paused
-              ? 'tournament-arena-resume'
-              : 'tournament-arena-pause',
-          }}
-        />
+        <Show when={arena()}>
+          <Action
+            purpose="alternative"
+            scope="task"
+            label={props.paused ? t`Resume pairings` : t`Pause pairings`}
+            run={changePairings}
+            disabled={props.actions.disabled()}
+            dataSet={{
+              testid: props.paused
+                ? 'tournament-arena-resume'
+                : 'tournament-arena-pause',
+            }}
+          />
+        </Show>
         <Action
           purpose="request-removal"
           scope="task"
-          label={t`Withdraw from Arena`}
+          label={arena() ? t`Withdraw from Arena` : t`Withdraw from tournament`}
           run={props.requestWithdrawal}
           disabled={props.actions.disabled()}
-          dataSet={{ testid: 'tournament-arena-withdraw' }}
+          dataSet={{
+            testid: arena()
+              ? 'tournament-arena-withdraw'
+              : 'tournament-withdraw',
+          }}
         />
       </Section>
     </>
   );
+}
+
+function withdrawalActions(props: WithdrawalProps, cancel: () => void) {
+  const revision = () =>
+    props.entry.format === 'arena'
+      ? undefined
+      : tournamentRevision(props.entry);
+  const key = () => JSON.stringify([props.entry.id, revision()]);
+  const withdraw = () => {
+    cancel();
+    const expected = revision();
+    void props.actions.send({
+      operation: 'withdraw',
+      id: props.entry.id,
+      ...(expected ? { expected } : {}),
+    });
+  };
+  return { key, withdraw };
 }

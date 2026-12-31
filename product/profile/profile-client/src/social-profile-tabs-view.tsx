@@ -25,13 +25,19 @@ import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Match, Show, Switch, untrack } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
+import { ProfileAchievements } from './profile-achievements';
 import { NO_MATCHES_YET, profileWinRate } from './profile-bio-meta-view';
 import { useProfileScreenSlots } from './profile-screen-slots';
 import { SocialActivityFeedView } from './social-activity-feed-view';
 import { useUserActivityFeed, useUserFriendsList } from './use-social-profile';
 import { UserProfileAvatar } from './user-profile-avatar';
 
-export type ProfileTabKey = 'activity' | 'friends' | 'matches' | 'stats';
+export type ProfileTabKey =
+  | 'activity'
+  | 'friends'
+  | 'matches'
+  | 'stats'
+  | 'badges';
 
 function FriendRow(props: { readonly friend: UserFriendEntry }): JSX.Element {
   const { t } = useLingui();
@@ -359,6 +365,7 @@ function ProfileTabPanel(props: {
   readonly activity: JSX.Element;
   readonly friends: JSX.Element;
   readonly matchActivity?: JSX.Element | undefined;
+  readonly achievements?: JSX.Element | undefined;
   readonly leaderboard?: JSX.Element | undefined;
 }): JSX.Element {
   return (
@@ -371,6 +378,7 @@ function ProfileTabPanel(props: {
           matchActivity={props.matchActivity}
         />
       </Match>
+      <Match when={props.tab === 'badges'}>{props.achievements}</Match>
       <Match when={props.tab === 'stats'}>
         <StatsTabContent
           canView={props.profileView?.canViewStats !== false}
@@ -383,6 +391,7 @@ function ProfileTabPanel(props: {
 }
 
 export type SocialProfileTabsViewProps = {
+  readonly showBadges?: boolean | undefined;
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
   readonly profileView: UserProfileViewResult | null;
@@ -391,11 +400,12 @@ export type SocialProfileTabsViewProps = {
   /** The Friends tab's panel, drawn only while that tab is open. */
   readonly friends: JSX.Element;
   readonly matchActivity?: JSX.Element | undefined;
+  readonly achievements?: JSX.Element | undefined;
   readonly leaderboard?: JSX.Element | undefined;
 };
 
 /**
- * A profile's Activity / Friends / Matches / Stats tabs, presentational:
+ * A profile's Activity / Badges / Friends / Matches / Stats tabs, presentational:
  * the Activity and Friends panels arrive as elements, Matches and Stats are
  * drawn here from the profile view (or locked when it is private). Stats is
  * the standings; the totals already head the profile, so they are repeated
@@ -408,6 +418,9 @@ export function SocialProfileTabsView(
   const { t } = useLingui();
   const items = (): readonly Topic<ProfileTabKey>[] => [
     { value: 'activity', label: t`Activity` },
+    ...(props.showBadges
+      ? [{ value: 'badges' as const, label: t`Badges` }]
+      : []),
     { value: 'friends', label: t`Friends` },
     { value: 'matches', label: t`Matches` },
     { value: 'stats', label: t`Stats` },
@@ -416,7 +429,11 @@ export function SocialProfileTabsView(
     <Topics<ProfileTabKey>
       purpose="sections"
       label={t`Profile sections`}
-      current={props.activeTab}
+      current={
+        props.activeTab === 'badges' && !props.showBadges
+          ? 'activity'
+          : props.activeTab
+      }
       choose={(next) => props.onTabChange(next)}
       topics={items()}
       keepMounted
@@ -429,6 +446,7 @@ export function SocialProfileTabsView(
           activity={props.activity}
           friends={props.friends}
           matchActivity={props.matchActivity}
+          achievements={props.achievements}
           leaderboard={props.leaderboard}
         />
       )}
@@ -438,6 +456,7 @@ export function SocialProfileTabsView(
 
 /** {@link SocialProfileTabsView} with its Activity and Friends panels read from sync. */
 export function SocialProfileTabs(props: {
+  readonly isFriend?: boolean;
   readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
@@ -451,8 +470,15 @@ export function SocialProfileTabs(props: {
   readonly matchActivity?: JSX.Element | undefined;
   readonly leaderboard?: JSX.Element | undefined;
 }): JSX.Element {
+  const showBadges = () =>
+    (props.isOwnProfile || props.isFriend === true) &&
+    props.profileView?.userId === props.userId &&
+    props.profileView.canViewProfile &&
+    props.profileView.canViewMatches &&
+    props.profileView.canViewStats;
   return (
     <SocialProfileTabsView
+      showBadges={showBadges()}
       activeTab={props.activeTab}
       onTabChange={props.onTabChange}
       profileView={props.profileView}
@@ -475,6 +501,16 @@ export function SocialProfileTabs(props: {
         />
       }
       matchActivity={props.matchActivity}
+      achievements={
+        <Show
+          keyed
+          when={showBadges() && props.activeTab === 'badges' && props.userId}
+        >
+          {(userId) => (
+            <ProfileAchievements userId={userId} owner={props.isOwnProfile} />
+          )}
+        </Show>
+      }
       leaderboard={props.leaderboard}
     />
   );

@@ -5,11 +5,11 @@ import { useFriendRequestErrorText } from './friend-request-error-label';
 import { useAcceptFriendRequest } from './use-accept-friend-request';
 import { useCancelFriendRequest } from './use-cancel-friend-request';
 import { useDeclineFriendRequest } from './use-decline-friend-request';
+import { useUnblockUser } from './use-friendship-change';
 import {
   SendFriendRequestError,
   useSendFriendRequest,
 } from './use-send-friend-request';
-import { useUnblockUser } from './use-unblock-user';
 
 export function useFriendActionMutations(input: {
   readonly userId: Accessor<string>;

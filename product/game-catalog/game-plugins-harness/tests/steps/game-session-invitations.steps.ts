@@ -7,7 +7,7 @@ import {
 } from '@product/game-session-harness/game-session-reads';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 import { GAME_SESSION_SIDES } from '@product/game-session-shared/game-session-state';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { Then, When } from '@product/test-world-harness/define';
 import {
   choose,

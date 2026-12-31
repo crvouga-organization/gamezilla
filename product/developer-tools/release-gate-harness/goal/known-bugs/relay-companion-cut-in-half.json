@@ -1,0 +1,4 @@
+{
+  "summary": "On phones and tablets the companion of the shared Sokoban relay was cut in half: after a step into a wall only a sliver of the hint could be read, because title, companion and players had to share the height that the layout keeps for the companion alone.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

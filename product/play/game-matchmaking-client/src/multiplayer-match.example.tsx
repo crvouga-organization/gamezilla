@@ -42,7 +42,7 @@ import {
   SetupStatusLine,
 } from './multiplayer-private-setup';
 import { useMultiplayerGameView } from './use-multiplayer-game-view';
-import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
+import { useMultiplayerPrivateSetup } from './use-multiplayer-private-data';
 import { useOwnBoard } from './use-own-board';
 
 export const STORY_NOW = 1_700_000_000_000;
@@ -205,7 +205,8 @@ export type LiveMatchArgs = {
 };
 
 function useStoryMatch(match: LiveMatchArgs) {
-  const [game, setGame] = createSignal(match.game);
+  const [local, setGame] = createSignal<MultiplayerGame>();
+  const game = () => local() ?? match.game;
   const myId = () => match.me;
   const view = useOwnBoard(game);
   const play = async (action: string): Promise<void> => {

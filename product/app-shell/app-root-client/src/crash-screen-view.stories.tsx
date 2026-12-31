@@ -91,3 +91,13 @@ export const ReportBug: Story = {
     await expect(args.onReportBug).toHaveBeenCalledOnce();
   },
 };
+
+export const ReloadFailed: Story = {
+  args: { recovery: 'reload', updateState: 'failed' },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/Couldn’t reload the app/)).toBeVisible();
+    await userEvent.click(canvas.getByRole('button', { name: 'Go to Spaces' }));
+    await expect(args.onGoToSpaces).toHaveBeenCalledOnce();
+  },
+};

@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import type { Action, Read } from '@platform/test-runtime-shared/effect';
 import { ActionNotEnabled } from '@platform/test-runtime-shared/probe';
 import {

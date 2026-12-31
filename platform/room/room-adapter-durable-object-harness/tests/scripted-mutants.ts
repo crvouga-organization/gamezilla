@@ -67,9 +67,9 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'an-old-app-hears-of-moves-at-risk',
-    file: `${server}/room-server.ts`,
-    find: 'else await this.storage.unsaved?.save(this.topic);',
-    replace: 'else await this.storage.unsaved?.read(this.topic);',
+    file: `${server}/room-server-session.ts`,
+    find: 'else await deps.storage.unsaved?.save(deps.topic);',
+    replace: 'else await deps.storage.unsaved?.read(deps.topic);',
     test: grouped,
     evidence:
       /\(fail\).*is only told what is saved by an app that keeps no moves/,
@@ -149,9 +149,10 @@ const mutants: readonly Mutant[] = [
   },
   {
     id: 'a-phone-with-another-story-is-believed',
-    file: `${stored}/unsaved-tail.ts`,
-    find: "if (!followsOn(own, returned)) return { outcome: 'refused' };",
-    replace: "if (!followsOn(own, returned)) return { outcome: 'known' };",
+    file: `${stored}/storage.ts`,
+    find: "if (!this.tail.isMissing || !this.tail.hasSealKey) return 'refused';",
+    replace:
+      "if (!this.tail.isMissing || !this.tail.hasSealKey) return 'known';",
     test: grouped,
     evidence: /\(fail\).*starts over when the room went on without it/,
   },
@@ -200,9 +201,9 @@ const mutants: readonly Mutant[] = [
   {
     id: 'notes-grow-without-end',
     file: `${adapter}/entry-holders.ts`,
-    find: 'if (JSON.stringify(held).length > MAX_HELD_CHARACTERS) return false;',
+    find: 'if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)\n        return false;',
     replace:
-      'if (JSON.stringify(held).length > MAX_HELD_CHARACTERS) return true;',
+      'if (utf8Encoder.encode(JSON.stringify(held)).byteLength > MAX_HELD_BYTES)\n        return true;',
     test: grouped,
     evidence: /\(fail\).*that is too long for the note of a connection/,
   },
@@ -324,7 +325,15 @@ const mutants: readonly Mutant[] = [
   {
     id: 'visitors-are-written-down-in-an-empty-room',
     file: `${server}/room-server-presence.ts`,
-    find: 'if (this.isOwed) return;',
+    find: 'if (this.isOwed) {\n      this.pendingDeparted.clear();\n      return;\n    }',
+    replace: '',
+    test: forgotten,
+    evidence: /\(fail\).*writes them down only once it knows its people/,
+  },
+  {
+    id: 'players-who-came-early-are-forgotten',
+    file: `${server}/room-server.ts`,
+    find: 'this.presence.noteIfOwed();',
     replace: '',
     test: forgotten,
     evidence: /\(fail\).*writes them down only once it knows its people/,

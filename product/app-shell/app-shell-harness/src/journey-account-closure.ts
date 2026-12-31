@@ -4,7 +4,6 @@ import {
   parseExportDetail,
 } from '@product/account-privacy-harness/export-detail';
 import {
-  completeExport,
   confirmDeletion,
   openPrivacy,
   requestExport,
@@ -14,6 +13,7 @@ import {
   downloadedExport,
   privacyStatus,
 } from '@product/account-privacy-harness/privacy-reads';
+import { completeExport } from '@product/account-privacy-harness/retention-jobs';
 import {
   cancellationPending,
   pauseCancellation,

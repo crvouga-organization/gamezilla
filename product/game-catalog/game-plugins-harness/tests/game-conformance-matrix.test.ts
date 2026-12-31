@@ -1,21 +1,23 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/parse';
 import type { ConformanceSuite } from '@product/game-plugins-harness/game-conformance';
 import {
   CONFORMANCE_AREAS,
   codeConformanceSuites,
   conformanceMatrix,
   formatConformanceMatrix,
-  offersAll,
   planConformance,
-  SHARED_SPECIFICATION_KINDS,
-  SHARED_SPECIFICATIONS,
-  sharedSpecificationNeeds,
   specificationConformanceSuites,
 } from '@product/game-plugins-harness/game-conformance';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import {
+  offersAll,
+  SHARED_SPECIFICATION_KINDS,
+  SHARED_SPECIFICATIONS,
+  sharedSpecificationNeeds,
+} from '@product/game-plugins-harness/shared-specifications';
 import { PLAYABLE_GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
 import { planCodeSuites } from './conformance/game-suite';

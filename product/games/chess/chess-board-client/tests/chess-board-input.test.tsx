@@ -54,10 +54,10 @@ function dragMoveWrites(board: MountedBoard, at: Point): Records {
   return mutationsDuring(document.body, () => board.move({ at }));
 }
 
-function everyChildWritten(parent: HTMLElement, records: Records): boolean {
-  return [...parent.children].every((child) =>
-    records.some((r) => r.target === child)
-  );
+function everySquareWritten(parent: HTMLElement, records: Records): boolean {
+  const squares = parent.querySelectorAll('button[data-square]');
+  expect(squares).toHaveLength(64);
+  return [...squares].every((child) => records.some((r) => r.target === child));
 }
 
 describe('hot paths stay out of the framework', () => {
@@ -127,7 +127,7 @@ describe('hot paths stay out of the framework', () => {
 });
 
 const grid = (board: MountedBoard) =>
-  board.host.querySelector('[data-square="a8"]')?.parentElement ?? null;
+  board.host.querySelector<HTMLElement>('[role="grid"]');
 
 describe('render budgets', () => {
   test('releasing a tap on a piece changes nothing already painted (one reactive pass)', () => {
@@ -178,14 +178,17 @@ describe('render budgets', () => {
     const board = open();
     const buttons = grid(board);
     if (buttons === null) throw new Error('no hit grid');
+    const focused = buttons.querySelector<HTMLElement>('[data-square="a1"]');
+    focused?.focus();
     const records = mutationsDuring(buttons, () =>
       board.setOrientation('black')
     );
+    expect(document.activeElement).toBe(focused);
     expect(records.filter((r) => r.type === 'childList')).toHaveLength(0);
     expect(records).toHaveLength(64);
     expect(records.every((r) => r.attributeName === 'style')).toBe(true);
     expect(new Set(records.map((r) => r.target)).size).toBe(64);
-    expect(everyChildWritten(buttons, records)).toBe(true);
+    expect(everySquareWritten(buttons, records)).toBe(true);
   });
 });
 
@@ -233,7 +236,11 @@ describe('pick-up', () => {
     const c = centerOf('g1');
     const avatar = board.avatar();
     expect(avatar.style.transform).toBe(
-      avatarTransform(c.x, c.y, dragGeometry(BOARD_PX / 8, true))
+      avatarTransform(
+        c.x,
+        c.y,
+        dragGeometry({ cellPx: BOARD_PX / 8, touch: true })
+      )
     );
     expect(avatar.style.width).toBe(`${(BOARD_PX / 8) * TOUCH_ZOOM}px`);
   });

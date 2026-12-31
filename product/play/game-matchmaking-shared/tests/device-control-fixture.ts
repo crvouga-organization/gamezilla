@@ -7,7 +7,6 @@ import {
   matchmakingWaiting,
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
-import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { ReplicatedMutationInput } from '@platform/sync-engine-shared/mutations-types';
@@ -25,6 +24,7 @@ import {
   SpaceDeviceControlAttr,
 } from '@product/spaces-shared/space-device-control';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import { emptyMatchRooms } from './empty-match-rooms';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
@@ -74,18 +74,10 @@ export async function deviceControlFixture() {
   );
   let control: SpaceDeviceControl = OLD_CONTROL;
   const reads: string[] = [];
-  const rooms: RoomServicePort = {
-    read: async (topic) => {
-      reads.push(topic);
-      return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
-    },
-    send: async () => ({ ok: true, state: {} }),
-    hasAuthority: async () => false,
-    setAvailability: async () => {},
-    disconnect: async () => {},
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => {},
-  };
+  const rooms = emptyMatchRooms(async (topic) => {
+    reads.push(topic);
+    return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
+  });
   const env = { ...identity, turnGames: MULTISEAT_GAMES, rooms };
   await reconcileOutbox(db);
   await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)

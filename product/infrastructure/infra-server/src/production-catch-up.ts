@@ -53,7 +53,7 @@ export type CatchUpDecision =
   | { readonly kind: 'hold'; readonly reason: string }
   | { readonly kind: 'refuse'; readonly reason: string };
 
-export const RELEASE_START_GRACE_MS = 30 * 60_000;
+const RELEASE_START_GRACE_MS = 30 * 60_000;
 
 const DEPLOYMENT_MESSAGE = 'workers/message';
 
@@ -61,7 +61,7 @@ function atOrAfter(at: string, since: string): boolean {
   return Date.parse(at) >= Date.parse(since);
 }
 
-export function rollbackSince(
+function rollbackSince(
   deployments: readonly RecordedDeployment[],
   since: string
 ): RecordedDeployment | undefined {

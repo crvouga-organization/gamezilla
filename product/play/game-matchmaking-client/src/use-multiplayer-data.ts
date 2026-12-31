@@ -11,6 +11,8 @@ import {
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
+import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { useOptionalLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
@@ -33,7 +35,7 @@ import {
   type OptimisticMatchmaking,
 } from './optimistic-matchmaking';
 import { useMatchRoom } from './use-match-room';
-import { useMatchedGameToday } from './use-matched-game-today';
+import { useWatchedMatch } from './use-watched-match';
 
 export type MultiplayerSearchRow = {
   readonly search_id: string;
@@ -108,12 +110,21 @@ export function useMultiplayerHost() {
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
+  const spaces = useMatchHost(spaceId);
+  useSpaceSubscription(spaceId, sync);
+  return () =>
+    !spaces.isLoading() && spaces.rows()[0]?.host_member_id === myId();
+}
+
+function useSpaceSubscription(
+  spaceId: Accessor<string | null | undefined>,
+  sync: ReturnType<typeof useSyncEngineInstance>
+): void {
   const localSoloSpaces = useOptionalLocalSoloSpaces();
   const canWatch = useSpaceCan(
     () => spaceId() ?? '',
     PERMISSION.gameMultiplayerWatch
   );
-  const spaces = useMatchHost(spaceId);
   createSteadyEffect(
     () => {
       const id = spaceId();
@@ -134,22 +145,6 @@ export function useMultiplayerHost() {
       return () => held.unsubscribe();
     }
   );
-  return () =>
-    !spaces.isLoading() && spaces.rows()[0]?.host_member_id === myId();
-}
-
-function useSpaceSubscription(
-  spaceId: Accessor<string | null | undefined>,
-  sync: ReturnType<typeof useSyncEngineInstance>
-): void {
-  createSteadyEffect(spaceId, (id) => {
-    if (!id) return;
-    const held = sync.subscribeQueries([
-      { name: 'chessMultiplayerSpace', params: { spaceId: id } },
-    ]);
-    void sync.refreshQueries('changed');
-    return () => held.unsubscribe();
-  });
 }
 
 function useOwnGame(
@@ -234,15 +229,35 @@ function useStoredMatch(
 ) {
   const rules = useTurnGames();
   const ownGame = useOwnGame(games, gameId);
-  const roomGame = useMatchRoom(() => matchRoomToOpen(ownGame()));
+  const myId = useMyId();
+  const watching = () => {
+    const game = ownGame();
+    return game !== null && multiplayerSideOf(game, myId()) === null;
+  };
+  const watched = useWatchedMatch(
+    () => (watching() ? matchRoomToOpen(ownGame()) : undefined),
+    useSpaceRoomSessionId()
+  );
+  const roomGame = useMatchRoom(() =>
+    watching() ? undefined : matchRoomToOpen(ownGame())
+  );
   const lastShown = createMemo<MatchRoomGame | null>((before = null) =>
     lastShownInRoom(roomGame.game(), before, ownGame()?.id)
   );
   const awaitingRoom = () =>
-    awaitsMatchRoom(ownGame(), roomGame.opening(), rules);
+    watching()
+      ? ownGame()?.outcome === 'ongoing' && watched() === undefined
+      : awaitsMatchRoom(ownGame(), roomGame.opening(), rules);
   const rawGame = () => {
     const row = ownGame();
-    return row === null || awaitingRoom() ? null : withRoom(row, lastShown());
+    if (row === null || awaitingRoom()) return null;
+    if (watching()) {
+      if (row.outcome !== 'ongoing') return row;
+      const board = watched();
+      if (!board || board.id !== row.id) return null;
+      return board.revision >= row.revision ? board : row;
+    }
+    return withRoom(row, lastShown());
   };
   return { ownGame, roomGame, awaitingRoom, rawGame };
 }
@@ -305,3 +320,17 @@ export function useMultiplayerData(
 }
 
 export type MultiplayerData = ReturnType<typeof useMultiplayerData>;
+
+export function useMatchedGameToday() {
+  const myId = useMyId();
+  const begun = createQuery(() => begunGamesSql(myId()));
+  const allowance = useMatchedGameAllowance(() =>
+    begun.rows().map((row) => row.created_at)
+  );
+  const isLoading = () => begun.isLoading() || allowance.isLoading();
+  return {
+    decision: allowance.decision,
+    left: () => (isLoading() ? null : allowance.left()),
+    isLoading,
+  };
+}

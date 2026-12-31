@@ -9,6 +9,7 @@ import type {
   RoomEvent,
   RoomState,
 } from '@platform/room-shared/types';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useCreateId } from '@platform/uuid-client/solid';
 import { useConfigService } from '@product/auth-client/config-service-context';
 import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
@@ -26,6 +27,7 @@ import {
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, createMemo } from 'solid-js';
 import { useSpaceOpenRooms } from './space-open-rooms-store';
+import { isSpaceDetailHref } from './space-routes';
 import { useRoomQueryRefresh } from './use-room-query-refresh';
 import { useRoomResumeLiveness } from './use-room-resume-liveness';
 import { useSpacePermissionScope } from './use-space-can';
@@ -46,6 +48,45 @@ function resolveId(spaceId: string | Accessor<string>): string {
   return typeof spaceId === 'string' ? spaceId : spaceId();
 }
 
+function spaceClientPlace(args: {
+  readonly spaceId: string;
+  readonly viewingIds: ReadonlySet<string>;
+  readonly href: string | undefined;
+  readonly hostsSpace: boolean;
+}): SpaceClientPlace {
+  if (
+    args.viewingIds.has(args.spaceId) ||
+    (args.href !== undefined && isSpaceDetailHref(args.href, args.spaceId))
+  ) {
+    return 'viewing';
+  }
+  return args.hostsSpace ? 'hosting-from-lobby' : 'lobby';
+}
+
+function buildSpaceBootstrap(args: {
+  readonly spaceId: string;
+  readonly deviceId: string;
+  readonly memberId: string;
+  readonly sessionId: string;
+  readonly hostsSpace: boolean;
+  readonly roleKnown: boolean;
+}): SpaceRoomConnectionBootstrap | null {
+  const ready =
+    args.spaceId.length > 0 &&
+    args.deviceId.length > 0 &&
+    args.memberId.length > 0 &&
+    args.sessionId.length > 0 &&
+    args.roleKnown;
+  if (!ready) return null;
+  return {
+    spaceId: args.spaceId,
+    myId: args.memberId,
+    hostsSpace: args.hostsSpace,
+    installId: args.deviceId,
+    clientId: args.sessionId,
+  };
+}
+
 function useSpaceRoomIdentity(
   spaceId: string | Accessor<string>,
   hostsSpace: Accessor<boolean>,
@@ -55,6 +96,7 @@ function useSpaceRoomIdentity(
   const memberId = useMyId();
   const createId = useCreateId();
   const rooms = useSpaceOpenRooms();
+  const router = useOptionalRouter();
   const identity = createLiveRead(
     () => {
       const id = resolveId(spaceId);
@@ -69,36 +111,29 @@ function useSpaceRoomIdentity(
   const sessionId = createMemo(() =>
     identity.loading() ? '' : (identity.shown() ?? '')
   );
-
-  const bootstrap = createMemo((): SpaceRoomConnectionBootstrap | null => {
-    const id = resolveId(spaceId);
-    const device = deviceId();
-    const member = memberId();
-    const client = sessionId();
-    if (
-      id.length === 0 ||
-      device.length === 0 ||
-      member.length === 0 ||
-      client.length === 0 ||
-      !roleKnown()
-    ) {
-      return null;
-    }
-    return {
-      spaceId: id,
-      myId: member,
+  const bootstrap = createMemo(() =>
+    buildSpaceBootstrap({
+      spaceId: resolveId(spaceId),
+      deviceId: deviceId(),
+      memberId: memberId(),
+      sessionId: sessionId(),
       hostsSpace: hostsSpace(),
-      installId: device,
-      clientId: client,
-    };
-  });
-  const place = (): SpaceClientPlace => {
-    if (rooms.viewingIds().has(resolveId(spaceId))) return 'viewing';
-    return hostsSpace() ? 'hosting-from-lobby' : 'lobby';
-  };
-  const clientId = createMemo(() =>
-    sessionId() ? spacePresenceClientId(sessionId(), place()) : ''
+      roleKnown: roleKnown(),
+    })
   );
+  const clientId = createMemo(() => {
+    const id = sessionId();
+    if (!id) return '';
+    return spacePresenceClientId(
+      id,
+      spaceClientPlace({
+        spaceId: resolveId(spaceId),
+        viewingIds: rooms.viewingIds(),
+        href: router?.currentHref?.(),
+        hostsSpace: hostsSpace(),
+      })
+    );
+  });
   return { clientId, bootstrap };
 }
 

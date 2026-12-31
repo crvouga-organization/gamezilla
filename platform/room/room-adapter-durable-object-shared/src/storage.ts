@@ -16,18 +16,21 @@ import type {
   RoomStorage,
 } from '@platform/room-shared/server-core-storage';
 import type { LogEntry, RoomModuleName } from '@platform/room-shared/types';
-import type {
-  ReturnedEntries,
-  TakenBack,
-  UnsavedStore,
+import {
+  MAX_UNSAVED_READ_ENTRIES,
+  type ReturnedEntries,
+  type TakenBack,
+  type UnsavedStore,
 } from '@platform/room-shared/unsaved';
 import {
   encodeEventBatch,
   entriesOf,
   eventRows,
+  type KeyedEventRow,
+  mergedStoredEntries,
   type StoredEventRow,
   type StoredLogEntry,
-  storedRowLastSeq,
+  selectLastRow,
   stripStoredCid,
   unpackStoredRow,
 } from './event-rows';
@@ -152,35 +155,36 @@ export class DurableObjectRoomStorage
     );
     const meta = await this.kv.get<RoomDoMeta>(this.ns.meta);
     if (meta === undefined) await migrateLegacyBlobToV3(this.kv, this.ns);
-    const [last = null] = await this.lastRows(this.kv);
-    this.tail.wakeAfter(last);
+    const tail = await this.lastKeyedRow(this.kv);
+    this.tail.wakeAfter(tail?.row ?? null);
     this.migrated = true;
   }
 
-  private async lastRows(
+  private async lastKeyedRow(
     tx: DurableObjectKvTransaction
-  ): Promise<readonly StoredEventRow[]> {
-    const rows = await tx.list<StoredEventRow>({
-      prefix: this.ns.eventPrefix,
-      reverse: true,
-      limit: 1,
-    });
-    return [...rows.values()];
+  ): Promise<KeyedEventRow | null> {
+    const [singleRow, listed] = await Promise.all([
+      tx.get<StoredEventRow>(this.ns.singleLog),
+      tx.list<StoredEventRow>({
+        prefix: this.ns.eventPrefix,
+        reverse: true,
+        limit: 1,
+      }),
+    ]);
+    return selectLastRow(this.ns.singleLog, singleRow, listed);
   }
 
   private async hydrateInlineDedup(): Promise<void> {
     assert.nonEmptyString(this.ns.eventPrefix, 'eventPrefix non-empty');
     if (this.hydratedEventDedup) return;
-    const listed = await this.kv.list<StoredEventRow>({
-      prefix: this.ns.eventPrefix,
-    });
-    for (const row of listed.values()) {
-      for (const stored of unpackStoredRow(row)) {
-        const entry = this.noteDecided(stored);
-        if (this.lastSeq === null || entry.seq > this.lastSeq) {
-          this.lastSeq = entry.seq;
-        }
-      }
+    const [singleRow, listed] = await Promise.all([
+      this.kv.get<StoredEventRow>(this.ns.singleLog),
+      this.kv.list<StoredEventRow>({ prefix: this.ns.eventPrefix }),
+    ]);
+    for (const stored of mergedStoredEntries(singleRow, listed.values())) {
+      const entry = this.noteDecided(stored);
+      if (this.lastSeq === null || entry.seq > this.lastSeq)
+        this.lastSeq = entry.seq;
     }
     this.hydratedEventDedup = true;
   }
@@ -222,16 +226,18 @@ export class DurableObjectRoomStorage
     await this.ensureV3();
     if (limit !== undefined && limit <= 0) return [];
     const waitingBefore = this.tail.entries;
-    const listed = await this.kv.list<StoredEventRow>({
-      prefix: this.ns.eventPrefix,
-      startAfter: eventKey(this.ns, afterSeq),
-      ...(limit === undefined ? {} : { limit }),
-    });
+    const [singleRow, listed] = await Promise.all([
+      this.kv.get<StoredEventRow>(this.ns.singleLog),
+      this.kv.list<StoredEventRow>({
+        prefix: this.ns.eventPrefix,
+        startAfter: eventKey(this.ns, afterSeq),
+        ...(limit === undefined ? {} : { limit }),
+      }),
+    ]);
     const entries: LogEntry[] = [];
     const state = { lastEmittedSeq: afterSeq };
-    for (const row of listed.values()) {
-      this.collectEntries(unpackStoredRow(row), entries, state, limit);
-    }
+    const stored = mergedStoredEntries(singleRow, listed.values());
+    this.collectEntries(stored, entries, state, limit);
     this.collectEntries(waitingBefore, entries, state, limit);
     this.collectEntries(this.tail.entries, entries, state, limit);
     if (afterSeq === 0 && limit === undefined) {
@@ -310,6 +316,9 @@ export class DurableObjectRoomStorage
         }
         await putEntriesBatched(tx, batch);
       }
+      const singleLog = await tx.get<StoredEventRow>(this.ns.singleLog);
+      if (singleLog !== undefined)
+        await tx.put(this.ns.singleLog, eraseRoomIdentity(singleLog, erasure));
       const liveState = await tx.get<RoomLiveState>(this.ns.liveState);
       if (liveState !== undefined)
         await tx.put(this.ns.liveState, eraseRoomIdentity(liveState, erasure));
@@ -421,15 +430,14 @@ export class DurableObjectRoomStorage
   }
 
   private async nothingFollows(): Promise<void> {
-    const [row] = await this.lastRows(this.kv);
-    const last = row === undefined ? null : storedRowLastSeq(row);
-    if (row === undefined || last === null) return;
-    const closed = encodeEventBatch(unpackStoredRow(row), null);
+    const tail = await this.lastKeyedRow(this.kv);
+    if (tail === null) return;
+    const closed = encodeEventBatch(unpackStoredRow(tail.row), null);
     await this.kv.transaction(async (tx) => {
-      await tx.put(eventKey(this.ns, last), closed);
+      await tx.put(tail.key, closed);
       if (this.tail.isMissing) await tx.delete(this.ns.missingSince);
     });
-    this.tail.saved(last, null);
+    this.tail.saved(tail.seq, null);
   }
 
   private async missingSince(now: number): Promise<number | null> {
@@ -448,8 +456,20 @@ export class DurableObjectRoomStorage
     topic: string,
     returned: ReturnedEntries
   ): Promise<TakenBack> {
-    if (returned.after > (await this.readLastSeq())) return 'refused';
-    const own = await this.loadEventsAfter(topic, returned.after);
+    if (!this.tail.isMissing || !this.tail.hasSealKey) return 'refused';
+    const lastSeq = await this.readLastSeq();
+    if (
+      !Number.isSafeInteger(returned.after) ||
+      returned.after < 0 ||
+      returned.after > lastSeq ||
+      lastSeq - returned.after > MAX_UNSAVED_READ_ENTRIES
+    )
+      return 'refused';
+    const own = await this.loadEventsAfter(
+      topic,
+      returned.after,
+      MAX_UNSAVED_READ_ENTRIES
+    );
     const beyond = await this.tail.beyond(topic, own, returned);
     if (beyond.outcome !== 'restored') return beyond.outcome;
     const last = present(beyond.entries.at(-1), 'a returned entry');
@@ -493,10 +513,8 @@ export class DurableObjectRoomStorage
   private async readLastSeqFrom(
     tx: DurableObjectKvTransaction
   ): Promise<number> {
-    for (const row of await this.lastRows(tx)) {
-      const seq = storedRowLastSeq(row);
-      if (seq !== null) return seq;
-    }
+    const tail = await this.lastKeyedRow(tx);
+    if (tail !== null) return tail.seq;
     const meta = await tx.get<RoomDoMeta>(this.ns.meta);
     return meta?.lastSeq ?? 0;
   }

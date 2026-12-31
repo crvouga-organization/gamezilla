@@ -45,7 +45,9 @@ const GUEST = 'guest';
 const journeyGestures = scenarioAction({
   name: 'journeyGestures',
   act: async (s, actorId: string, _name: string, gestures: JourneyGestures) => {
-    await gestures(await actorUi(s, actorId));
+    const ui = await actorUi(s, actorId);
+    await ui.activate?.();
+    await gestures(ui);
   },
 });
 
@@ -127,7 +129,6 @@ async function actOnHost(
   name: string,
   gestures: JourneyGestures
 ): Promise<void> {
-  await w.s.apply(focusActor, HOST);
   await w.s.apply(journeyGestures, HOST, name, gestures);
 }
 
@@ -137,7 +138,6 @@ async function actOnGuest(
   name: string,
   gestures: JourneyGestures
 ): Promise<void> {
-  await w.s.apply(focusActor, state.guestId);
   await w.s.apply(journeyGestures, state.guestId, name, gestures);
 }
 
@@ -219,9 +219,9 @@ async function openGuestDevice(
     access === 'signed-in' ? signInWithGoogle : spawnActor,
     GUEST
   );
-  await w.s.apply(focusActor, GUEST);
   if (access === 'signed-in')
     await w.s.apply(journeyGestures, GUEST, 'confirmSignedIn', confirmSignedIn);
+  else await w.s.apply(focusActor, GUEST);
 }
 
 async function reopenHost(

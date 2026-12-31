@@ -1,14 +1,5 @@
 import { expect } from 'bun:test';
-
-import {
-  cancelSubscription,
-  observeSubscription,
-  openBilling,
-  payWithNewCard,
-  providerEvent,
-  resumeSubscription,
-  switchSubscriptionInterval,
-} from '@product/billing-harness/billing-actions';
+import { openBilling } from '@product/billing-harness/billing-actions';
 import type { BillingObserveKind } from '@product/billing-harness/billing-provider-driver';
 import type { SubscriptionShown } from '@product/billing-harness/billing-reads';
 import {
@@ -16,6 +7,16 @@ import {
   serverSubscriptionRow,
   subscriptionShown,
 } from '@product/billing-harness/billing-reads';
+import {
+  cancelSubscription,
+  payWithNewCard,
+  resumeSubscription,
+  switchSubscriptionInterval,
+} from '@product/billing-harness/portal-actions';
+import {
+  observeSubscription,
+  providerEvent,
+} from '@product/billing-harness/provider-scenarios';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { Handles } from '@product/test-ids-shared/handles';
 import { letTimePass } from '@product/test-world-harness/actions';

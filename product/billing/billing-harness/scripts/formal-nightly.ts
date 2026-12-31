@@ -1,14 +1,14 @@
 // @io-wall-ok process
 
-import { present } from '@product/billing-harness/present-value';
-import type { ManifestCheck } from '@product/billing-harness/reconciliation-manifest';
-import { readReconciliationManifest } from '@product/billing-harness/reconciliation-manifest';
+import { present } from '@platform/assert-shared/present';
+import type { ManifestCheck } from './reconciliation-manifest';
+import { readReconciliationManifest } from './reconciliation-manifest';
 import {
   NIGHTLY_LIMITS,
   runTlcPool,
   type TlcResult,
   type TlcRun,
-} from '@product/billing-harness/reconciliation-tlc';
+} from './reconciliation-tlc';
 
 function selectedChecks(only: string | undefined): readonly ManifestCheck[] {
   return readReconciliationManifest().nightly.filter(
@@ -43,8 +43,7 @@ async function main(): Promise<void> {
   const checks = selectedChecks(process.argv[2]);
   const results = await runTlcPool(
     checks.map((check) => check.config),
-    NIGHTLY_LIMITS,
-    'nightly'
+    NIGHTLY_LIMITS
   );
   const outcomes = checks.map((check, index) =>
     reportCheck(check, present(results[index], 'results[index]'))

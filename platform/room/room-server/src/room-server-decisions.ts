@@ -1,6 +1,8 @@
+import type { Timers } from '@platform/clock-shared/types';
 import type {
   CommitArgs,
   RoomConnection,
+  RoomTamperSink,
 } from '@platform/room-shared/room-server-types';
 import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
@@ -40,6 +42,9 @@ type DecisionPorts<S extends RoomState, Identity> = {
     commandState(state: S): S;
     isPlaying(state: S): boolean;
   };
+  readonly readRoom?: ((topic: string) => Promise<RoomState>) | undefined;
+  readonly timers?: Timers | undefined;
+  readonly onTamper?: RoomTamperSink;
 };
 
 export type InjectedCommand<Identity> = {
@@ -98,8 +103,19 @@ export class RoomDecisions<S extends RoomState, Identity> {
     parsed: WireCommand,
     reject = this.reject
   ): Promise<void> {
-    const { authorize, connections, ledger, module, now, storage, topic } =
-      this.ports;
+    const {
+      authorize,
+      connections,
+      ledger,
+      module,
+      now,
+      readRoom,
+      runtime,
+      storage,
+      timers,
+      topic,
+    } = this.ports;
+    const authorizeCommand = module.authorizeCommand;
     return processRoomCommand({
       connection: connections.get(connectionId),
       connections,
@@ -109,9 +125,26 @@ export class RoomDecisions<S extends RoomState, Identity> {
       now,
       view: (conn) => viewOf(module, conn),
       authorize: (command, grants) => authorize(identity, command, grants),
+      ...(authorizeCommand === undefined
+        ? {}
+        : {
+            admit: (command) =>
+              Promise.resolve(
+                authorizeCommand({
+                  state: runtime.commandState(ledger.state),
+                  command,
+                  identity,
+                  readRoom,
+                  timers,
+                })
+              ),
+          }),
       handle: (command) => this.decide(command, identity),
       reject,
       commit: (args) => ledger.commit(args),
+      ...(this.ports.onTamper === undefined
+        ? {}
+        : { onTamper: this.ports.onTamper }),
     });
   }
 

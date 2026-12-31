@@ -11,11 +11,13 @@ import type { ContentSection } from '@product/game-puzzle-client/content-places'
 import { dailyPuzzleGameOf } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
+import { DefineBackButton } from '@product/spaces-client/spaces-nav-context';
 import type {
   GameScreen,
   VisitedGameScreen,
 } from '@product/spaces-client/use-game-screen';
 import type { JSX } from '@solidjs/web';
+import { createSignal, Show } from 'solid-js';
 import { GameClassroomScreen } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import { GameHistoryHomeScreenView } from './game-history-home-screen-view';
@@ -230,20 +232,41 @@ function historyScreens(
   navigation: GameScreen
 ): readonly SharedScreen[] {
   if (!offers('history')) return [];
-  const puzzleStats = game.puzzleFeed
-    ? () => <GameHistoryHomeScreenView onOpen={navigation.show} />
-    : undefined;
-  const Screen = () => (
-    <GameHistory
-      onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
-      gameId={game.shared.id}
-      onBack={navigation.showChoices}
-      puzzleStats={puzzleStats}
-    />
-  );
+  const extra = game.importedHistory;
+  const Screen = () => {
+    const [opened, setOpened] = createSignal(false);
+    const actions = () => (
+      <GameHistoryHomeScreenView
+        onOpen={game.puzzleFeed ? navigation.show : undefined}
+        imports={extra && { label: extra.label(), open: () => setOpened(true) }}
+      />
+    );
+    const back = () => setOpened(false);
+    return (
+      <Show
+        when={opened() && extra}
+        keyed
+        fallback={
+          <GameHistory
+            onPlayFriends={() => navigation.show(SHARED_GAME_SCREEN.vsHuman)}
+            gameId={game.shared.id}
+            onBack={navigation.showChoices}
+            puzzleStats={game.puzzleFeed || extra ? actions : undefined}
+          />
+        }
+      >
+        {(history) => (
+          <>
+            <DefineBackButton label={t`History`} onPress={back} />
+            <history.Screen />
+          </>
+        )}
+      </Show>
+    );
+  };
   return [
     { screen: SHARED_GAME_SCREEN.historyHome, Screen },
-    ...(puzzleStats
+    ...(game.puzzleFeed
       ? [{ screen: SHARED_GAME_SCREEN.historyGames, Screen }]
       : []),
   ];
@@ -368,20 +391,20 @@ function historyChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
   return choices;
 }
 
-function matchmakingChoice(offers: Offers): GameChoiceItem[] {
+function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
   if (!offers('matchmaking')) return [];
   return [
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
       title: () => <Trans>Find a match</Trans>,
-      status: () => <FindOpponentOffer>{undefined}</FindOpponentOffer>,
+      status: () => <FindOpponentOffer gameId={game.shared.id} />,
     },
   ];
 }
 
-function playChoices(offers: Offers): GameChoiceItem[] {
+function playChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...matchmakingChoice(offers),
+    ...matchmakingChoice(game, offers),
     ...(offers('vs-human')
       ? [
           {
@@ -455,7 +478,7 @@ function puzzleChoices(game: GameClient): GameChoiceItem[] {
 
 function sharedChoices(game: GameClient, offers: Offers): GameChoiceItem[] {
   return [
-    ...playChoices(offers),
+    ...playChoices(game, offers),
     ...puzzleChoices(game),
     ...historyChoice(game, offers),
   ];

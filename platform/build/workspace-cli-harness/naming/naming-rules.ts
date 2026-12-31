@@ -3,7 +3,7 @@ const BUNDLE_BASENAMES: Readonly<Record<string, string>> = {
 };
 const EXEMPT_PREFIXES: readonly string[] = [];
 
-export const NAMING_EXEMPT = {
+const NAMING_EXEMPT = {
   basenames: new Set([
     'Dockerfile',
     'Caddyfile',
@@ -45,7 +45,7 @@ const EXT_PART = /^[a-zA-Z0-9]+$/;
 const LOWER_EXT_PART = /^[a-z0-9]+$/;
 const DENSITY_SUFFIX = /@\d+x$/;
 
-export function splitWords(name: string): string[] {
+function splitWords(name: string): string[] {
   return name
     .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
     .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
@@ -171,7 +171,7 @@ function isNativeHostSegment(path: string): boolean {
   return (
     segment === 'androidTest' ||
     segment === 'main/AndroidManifest.xml' ||
-    /^(?:main|androidTest)\/java\/(?:[a-z]+\/)+[A-Z][A-Za-z0-9]*\.java$/.test(
+    /^(?:main|androidTest|test)\/java\/(?:[a-z]+\/)+[A-Z][A-Za-z0-9]*\.java$/.test(
       segment
     ) ||
     /^main\/res\/[a-z0-9-]+\/[a-z][a-z0-9_]*\.xml$/.test(segment)
@@ -197,7 +197,7 @@ export function convertSegment(
   return kind === 'dir' ? convertDirSegment(name) : convertFileSegment(name);
 }
 
-export function isExemptPath(path: string): boolean {
+function isExemptPath(path: string): boolean {
   return NAMING_EXEMPT.prefixes.some((p) => path.startsWith(p));
 }
 

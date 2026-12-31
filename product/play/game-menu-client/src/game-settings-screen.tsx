@@ -117,7 +117,7 @@ function shownPreferences(
   );
 }
 
-function GameSettingsGroup(props: {
+export function GameSettingsGroup(props: {
   gameId: string;
   node: GameSettingsNode;
   rows: readonly GameSettingsRow[];

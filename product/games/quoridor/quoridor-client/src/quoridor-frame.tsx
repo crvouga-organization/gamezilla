@@ -12,11 +12,13 @@ import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
+  quoridorMustPass,
+} from '@product/quoridor-shared/quoridor';
+import {
   type QuoridorMode,
   quoridorDefaultWalls,
   quoridorMaxWalls,
-  quoridorMustPass,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-config';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import type { JSX } from '@solidjs/web';
 
@@ -117,6 +119,19 @@ export function quoridorFrame(
     drawOffers: true,
     playfield: 'board-and-reserves',
     players: fixedPlayers(fourPlayer ? 4 : 2),
+    presets: [
+      { id: 'standard', label: () => t`Standard · 9×9` },
+      {
+        id: 'quick',
+        label: () => t`Quick · 7×7`,
+        option: { group: 'size', value: '7' },
+      },
+      {
+        id: 'mini',
+        label: () => t`Mini · 5×5`,
+        option: { group: 'size', value: '5' },
+      },
+    ],
     options: quoridorOptions(mode),
     target: quoridorTarget,
     seats: {

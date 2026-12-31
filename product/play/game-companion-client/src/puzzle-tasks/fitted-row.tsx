@@ -166,8 +166,9 @@ export function LatestCommand(props: {
   );
 }
 
-/** Copy a link to this puzzle. */
+/** Say when sharing will also include the outcome. */
 export function ShareCommand(props: {
+  result: boolean;
   placement: Placement;
   onShare: () => void;
   done: () => void;
@@ -179,7 +180,13 @@ export function ShareCommand(props: {
       label={
         <Show
           when={props.placement === 'bar'}
-          fallback={<Trans>Share puzzle link</Trans>}
+          fallback={
+            props.result ? (
+              <Trans>Share result</Trans>
+            ) : (
+              <Trans>Share puzzle link</Trans>
+            )
+          }
         >
           <Trans>Share</Trans>
         </Show>

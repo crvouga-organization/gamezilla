@@ -1,18 +1,15 @@
-// @io-wall-ok clock timers random network environment
+// @io-wall-ok timers network
 import { fetchWithRetry } from '@platform/async-shared/fetch-with-retry';
-import { cliHttp, cliTimers } from './cli-io';
-import { cfHeaders, probeCfPermission } from './cloudflare';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
+import { cliHttp } from './cli-io';
+import { cfHeaders } from './cloudflare';
 import type { SecretInput } from './secret';
 import { Secret } from './secret';
 
 interface PermissionCheck {
   readonly label: string;
-  readonly probe: Promise<boolean>;
-}
-
-interface ZoneChecks {
-  readonly leading: readonly PermissionCheck[];
-  readonly trailing: readonly PermissionCheck[];
+  readonly url: string;
+  readonly optionalResource?: true;
 }
 
 const NO_ACCOUNTS_ERROR =
@@ -22,15 +19,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-function resultItems(body: unknown): readonly unknown[] {
+function firstResourceId(
+  body: unknown,
+  resource: 'accounts' | 'zones'
+): string | undefined {
   const result = isRecord(body) ? body['result'] : undefined;
-  return Array.isArray(result) ? result : [];
-}
-
-function idOf(item: unknown): string | undefined {
-  if (!isRecord(item)) return undefined;
-  const id = item['id'];
-  return typeof id === 'string' ? id : undefined;
+  if (Array.isArray(result)) {
+    if (result.length === 0) return undefined;
+    const item: unknown = result[0];
+    const id = isRecord(item) ? item['id'] : undefined;
+    if (typeof id === 'string' && id.trim().length > 0) return id;
+  }
+  throw new Error(`Cloudflare API returned an invalid list of ${resource}`);
 }
 
 function tokenStatus(body: unknown): string | undefined {
@@ -39,103 +39,99 @@ function tokenStatus(body: unknown): string | undefined {
   return typeof status === 'string' ? status : undefined;
 }
 
-function permissionCheck(
+async function probeCfPermission(
   headers: Record<string, string>,
-  label: string,
-  url: string
-): PermissionCheck {
-  return { label, probe: probeCfPermission(headers, 'GET', url) };
+  check: PermissionCheck
+): Promise<boolean> {
+  const res = await cliHttp.fetch(check.url, { headers });
+  await res.body?.cancel();
+  if (res.status === 403) return false;
+  if (res.status === 404 && check.optionalResource) return true;
+  if (!res.ok)
+    throw new Error(
+      `Cloudflare API returned HTTP ${String(res.status)} for ${check.label}`
+    );
+  return true;
 }
 
-function accountChecks(
-  headers: Record<string, string>,
-  accountId: string
-): PermissionCheck[] {
+function accountChecks(accountId: string): PermissionCheck[] {
   const base = `https://api.cloudflare.com/client/v4/accounts/${accountId}`;
   return [
-    permissionCheck(
-      headers,
-      'Account Settings Read  (Account permission — wrangler account discovery)',
-      base
-    ),
-    permissionCheck(
-      headers,
-      'Cloudflare Pages Edit  (Account permission)',
-      `${base}/pages/projects`
-    ),
-    permissionCheck(
-      headers,
-      'Workers Scripts Edit   (Account permission)',
-      `${base}/workers/scripts`
-    ),
-    permissionCheck(
-      headers,
-      'Workers KV Storage Edit (Account permission — wrangler deploy/delete)',
-      `${base}/storage/kv/namespaces`
-    ),
+    {
+      label:
+        'Account Settings Read  (Account permission — wrangler account discovery)',
+      url: base,
+    },
+    {
+      label: 'Cloudflare Pages Edit  (Account permission)',
+      url: `${base}/pages/projects`,
+    },
+    {
+      label: 'Workers Scripts Edit   (Account permission)',
+      url: `${base}/workers/scripts`,
+    },
+    {
+      label:
+        'Workers KV Storage Edit (Account permission — wrangler deploy/delete)',
+      url: `${base}/storage/kv/namespaces`,
+    },
   ];
 }
 
-function zoneChecks(
-  headers: Record<string, string>,
-  zoneId: string
-): PermissionCheck[] {
+function zoneChecks(zoneId: string): PermissionCheck[] {
   const base = `https://api.cloudflare.com/client/v4/zones/${zoneId}`;
   return [
-    permissionCheck(
-      headers,
-      'Zone Settings Write    (Zone permission — for redirect rulesets)',
-      `${base}/rulesets`
-    ),
-    permissionCheck(
-      headers,
-      'Zone WAF Write         (Zone permission — for WAF custom rules / bot-challenge skip)',
-      `${base}/rulesets/phases/http_request_firewall_custom/entrypoint`
-    ),
-    permissionCheck(
-      headers,
-      'Workers Routes Edit    (Zone permission — for custom domain routing)',
-      `${base}/workers/routes`
-    ),
+    {
+      label: 'Zone Settings Write    (Zone permission — for redirect rulesets)',
+      url: `${base}/rulesets`,
+    },
+    {
+      label:
+        'Zone WAF Write         (Zone permission — for WAF custom rules / bot-challenge skip)',
+      url: `${base}/rulesets/phases/http_request_firewall_custom/entrypoint`,
+      optionalResource: true,
+    },
+    {
+      label:
+        'Workers Routes Edit    (Zone permission — for custom domain routing)',
+      url: `${base}/workers/routes`,
+    },
   ];
 }
 
 async function lookupZoneChecks(
   headers: Record<string, string>,
   accountId: string
-): Promise<ZoneChecks> {
+): Promise<PermissionCheck[]> {
   const zonesRes = await fetchWithRetry(
     `https://api.cloudflare.com/client/v4/zones?account.id=${accountId}&per_page=1`,
     { headers },
-    { fetch: cliHttp.fetch, timers: cliTimers }
+    { fetch: cliHttp.fetch, timers: wallTimers }
   );
   if (!zonesRes.ok) {
-    return {
-      leading: [
-        {
-          label: 'Zone Read              (Zone permission — list zones)',
-          probe: Promise.resolve(false),
-        },
-      ],
-      trailing: [],
-    };
+    await zonesRes.body?.cancel();
+    if (zonesRes.status === 403) {
+      throw missingPermissionsError([
+        'Zone Read              (Zone permission — list zones)',
+      ]);
+    }
+    throw new Error(
+      `Cloudflare API returned HTTP ${String(zonesRes.status)} listing zones`
+    );
   }
-  const zoneId = idOf(resultItems(await zonesRes.json())[0]);
-  const hasZone = zoneId !== undefined && zoneId !== '';
-  return {
-    leading: [],
-    trailing: hasZone ? zoneChecks(headers, zoneId) : [],
-  };
+  const zoneId = firstResourceId(await zonesRes.json(), 'zones');
+  return zoneId === undefined ? [] : zoneChecks(zoneId);
 }
 
 async function probeAccountPermissions(
   headers: Record<string, string>,
   accountId: string
 ): Promise<string[]> {
-  const accounts = accountChecks(headers, accountId);
   const zones = await lookupZoneChecks(headers, accountId);
-  const checks = [...zones.leading, ...accounts, ...zones.trailing];
-  const results = await Promise.all(checks.map((c) => c.probe));
+  const checks = [...accountChecks(accountId), ...zones];
+  const results = await Promise.all(
+    checks.map((check) => probeCfPermission(headers, check))
+  );
   return checks.filter((_, i) => !results[i]).map((c) => c.label);
 }
 
@@ -145,9 +141,10 @@ async function assertTokenActive(
   const res = await fetchWithRetry(
     'https://api.cloudflare.com/client/v4/user/tokens/verify',
     { headers },
-    { fetch: cliHttp.fetch, timers: cliTimers }
+    { fetch: cliHttp.fetch, timers: wallTimers }
   );
   if (!res.ok) {
+    await res.body?.cancel();
     throw new Error(`Cloudflare API returned HTTP ${String(res.status)}`);
   }
   const status = tokenStatus(await res.json());
@@ -164,14 +161,15 @@ async function firstAccountId(
   const res = await fetchWithRetry(
     'https://api.cloudflare.com/client/v4/accounts',
     { headers },
-    { fetch: cliHttp.fetch, timers: cliTimers }
+    { fetch: cliHttp.fetch, timers: wallTimers }
   );
   if (!res.ok) {
+    await res.body?.cancel();
     throw new Error(
       `Token cannot list accounts (HTTP ${String(res.status)}) — check permissions`
     );
   }
-  const accountId = idOf(resultItems(await res.json())[0]);
+  const accountId = firstResourceId(await res.json(), 'accounts');
   if (accountId === undefined) throw new Error(NO_ACCOUNTS_ERROR);
   return accountId;
 }

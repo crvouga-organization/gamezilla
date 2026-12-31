@@ -2,9 +2,9 @@ export type StopReason =
   | { readonly kind: 'shard-deadline'; readonly deadlineSeconds: number }
   | { readonly kind: 'task-budget' };
 
-export type RunningTask = { readonly taskId: string; readonly seconds: number };
-export type FinishedTask = RunningTask;
-export type FailedTaskFacts = RunningTask & {
+type RunningTask = { readonly taskId: string; readonly seconds: number };
+type FinishedTask = RunningTask;
+type FailedTaskFacts = RunningTask & {
   readonly tail: string;
   readonly detail: string;
 };
@@ -35,7 +35,7 @@ export type ShardFacts = {
   readonly budgetOverruns: string;
 };
 
-export type DiagnosisKind =
+type DiagnosisKind =
   | 'shard-deadline'
   | 'task-budget'
   | 'task-failed'

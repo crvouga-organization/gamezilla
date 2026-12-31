@@ -1,6 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
   type CpuPerInvocation,
+  HOURLY_COST_LIMITS,
+  HOURS_PER_MONTH,
+  type HourlyUsage,
+  judgeHourlyCost,
   judgeMeasuredCost,
   MEASURED_COST_DAYS,
   type MeasuredUsage,
@@ -186,4 +190,153 @@ test('a costlier background round fails on its own, not hidden among requests', 
   expect(failing({ ...quiet, cpu: { ...quiet.cpu, round } })).toEqual([
     'mean CPU per background round (ms)',
   ]);
+});
+
+const quietHour: HourlyUsage = {
+  workerRequests: 2_800,
+  workerCpuMs: 52_000,
+  objectRequests: 3_200,
+  objectGbSeconds: 190,
+  objectRowsRead: 1_500,
+  objectRowsWritten: 1_800,
+  busiestObjectAwakeShare: 0.05,
+  databaseBusiestMinuteMs: 45_000,
+  r2ClassAOps: 1_250,
+  r2ClassBOps: 8_000,
+};
+
+const zeroHour: HourlyUsage = {
+  workerRequests: 0,
+  workerCpuMs: 0,
+  objectRequests: 0,
+  objectGbSeconds: 0,
+  objectRowsRead: 0,
+  objectRowsWritten: 0,
+  busiestObjectAwakeShare: 0,
+  databaseBusiestMinuteMs: 0,
+  r2ClassAOps: 0,
+  r2ClassBOps: 0,
+};
+
+const failingHourly = (usage: HourlyUsage, limits = HOURLY_COST_LIMITS) =>
+  judgeHourlyCost(usage, limits)
+    .checks.filter((check) => !check.passed)
+    .map((check) => check.name);
+
+test('a quiet hour and a zero-traffic hour pass hourly cost limits', () => {
+  const normal = judgeHourlyCost(quietHour);
+  expect(normal.passed).toBe(true);
+  expect(normal.projectedMonthlyOverageUsd).toBeLessThan(1);
+  expect(normal.hourlyOverageRunRateUsd).toBeCloseTo(
+    normal.projectedMonthlyOverageUsd / HOURS_PER_MONTH,
+    9
+  );
+  const empty = judgeHourlyCost(zeroHour);
+  expect(empty.passed).toBe(true);
+  expect(empty.projectedMonthlyOverageUsd).toBe(0);
+  expect(empty.hourlyOverageRunRateUsd).toBe(0);
+});
+
+test('a normal 4x peak hour stays within hourly spike limits', () => {
+  expect(
+    failingHourly({
+      ...quietHour,
+      workerRequests: quietHour.workerRequests * 4,
+      workerCpuMs: quietHour.workerCpuMs * 4,
+      objectRequests: quietHour.objectRequests * 4,
+      objectGbSeconds: quietHour.objectGbSeconds * 4,
+      objectRowsRead: quietHour.objectRowsRead * 4,
+      objectRowsWritten: quietHour.objectRowsWritten * 4,
+      busiestObjectAwakeShare: 0.25,
+      r2ClassAOps: quietHour.r2ClassAOps * 4,
+      r2ClassBOps: quietHour.r2ClassBOps * 4,
+    })
+  ).toEqual([]);
+});
+
+test('an individual hourly spike fails its own threshold', () => {
+  expect(failingHourly({ ...zeroHour, workerRequests: 50_001 })).toEqual([
+    'Worker requests in the hour',
+  ]);
+  expect(failingHourly({ ...zeroHour, workerCpuMs: 1_000_001 })).toEqual([
+    'Worker CPU in the hour (ms)',
+  ]);
+  expect(failingHourly({ ...zeroHour, objectRequests: 50_001 })).toEqual([
+    'Durable Object requests in the hour',
+  ]);
+  expect(failingHourly({ ...zeroHour, objectGbSeconds: 5_001 })).toEqual([
+    'Durable Object active duration in the hour (GB-s)',
+  ]);
+  expect(failingHourly({ ...zeroHour, objectRowsRead: 10_000_001 })).toEqual([
+    'Durable Object rows read in the hour',
+  ]);
+  expect(failingHourly({ ...zeroHour, objectRowsWritten: 100_001 })).toEqual([
+    'Durable Object rows written in the hour',
+  ]);
+  expect(failingHourly({ ...zeroHour, busiestObjectAwakeShare: 0.51 })).toEqual(
+    ['share of the hour the busiest Durable Object stayed awake']
+  );
+  expect(
+    failingHourly({ ...zeroHour, databaseBusiestMinuteMs: 300_001 })
+  ).toEqual(['share of database connections busy in the busiest minute']);
+  expect(failingHourly({ ...zeroHour, r2ClassAOps: 10_001 })).toEqual([
+    'R2 Class A operations in the hour',
+  ]);
+  expect(failingHourly({ ...zeroHour, r2ClassBOps: 100_001 })).toEqual([
+    'R2 Class B operations in the hour',
+  ]);
+});
+
+test('a multi-meter retry storm breaches projected overage run-rate', () => {
+  expect(
+    failingHourly({
+      ...zeroHour,
+      workerRequests: 25_000,
+      workerCpuMs: 500_000,
+      objectRequests: 25_000,
+      objectGbSeconds: 2_500,
+      objectRowsWritten: 50_000,
+      r2ClassAOps: 5_000,
+      r2ClassBOps: 50_000,
+    })
+  ).toEqual(['projected monthly overage run-rate (USD)']);
+});
+
+test('hourly cost checks accept custom limits and exact boundaries', () => {
+  expect(
+    failingHourly(
+      { ...zeroHour, workerRequests: 100, r2ClassAOps: 10 },
+      { ...HOURLY_COST_LIMITS, workerRequests: 100, r2ClassAOps: 10 }
+    )
+  ).toEqual([]);
+  expect(
+    failingHourly(
+      { ...zeroHour, workerRequests: 101 },
+      { ...HOURLY_COST_LIMITS, workerRequests: 100 }
+    )
+  ).toEqual(['Worker requests in the hour']);
+});
+
+test('invalid hourly usage or limits are refused', () => {
+  expect(() => judgeHourlyCost({ ...quietHour, r2ClassAOps: NaN })).toThrow(
+    'r2ClassAOps'
+  );
+  expect(() => judgeHourlyCost({ ...quietHour, workerRequests: -1 })).toThrow(
+    'workerRequests'
+  );
+  expect(() =>
+    judgeHourlyCost(quietHour, { ...HOURLY_COST_LIMITS, r2ClassBOps: -1 })
+  ).toThrow('r2ClassBOps');
+  expect(() =>
+    judgeHourlyCost(quietHour, {
+      ...HOURLY_COST_LIMITS,
+      busiestObjectAwakeShare: 1.1,
+    })
+  ).toThrow('busiestObjectAwakeShare');
+  expect(() =>
+    judgeHourlyCost(quietHour, {
+      ...HOURLY_COST_LIMITS,
+      databaseBusyShare: 1.1,
+    })
+  ).toThrow('databaseBusyShare');
 });

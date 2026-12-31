@@ -1,4 +1,5 @@
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
+import { offeredCapabilities } from '@platform/turn-game-shared/game-capabilities';
 import type { TableCue } from '@platform/turn-game-shared/game-cue';
 import type {
   DealtHandsRules,
@@ -7,11 +8,7 @@ import type {
   GameWinner,
   TurnGameCapabilities,
 } from '@platform/turn-game-shared/game-rules';
-import {
-  GAME_SIDES,
-  gameSides,
-  offeredCapabilities,
-} from '@platform/turn-game-shared/game-rules';
+import { GAME_SIDES, gameSides } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
 import { assertGameClientDefinitions } from '@product/game-menu-client/game-client';
@@ -52,6 +49,7 @@ type RulesFixtures = {
   readonly refusedOpenings: readonly string[];
   readonly secondSideCannotWin?: readonly string[];
   readonly drawByRules?: readonly string[];
+  readonly publicFinalPosition?: true;
   readonly sharedVictories?: {
     readonly shared: readonly string[];
     readonly alone: readonly string[];

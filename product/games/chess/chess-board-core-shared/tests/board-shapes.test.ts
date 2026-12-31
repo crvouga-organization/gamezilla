@@ -6,12 +6,19 @@ import {
 } from '@product/chess-board-core-shared/board-shapes';
 
 describe('brushFromModifiers', () => {
-  test('maps shift/alt/ctrl to brushes', () => {
-    expect(brushFromModifiers(false, false, false)).toBe('primary');
-    expect(brushFromModifiers(true, false, false)).toBe('danger');
-    expect(brushFromModifiers(false, true, false)).toBe('secondary');
-    expect(brushFromModifiers(false, false, true)).toBe('alt');
-    expect(brushFromModifiers(true, true, true)).toBe('alt');
+  test('uses the primary brush until a modifier is pressed', () => {
+    expect(brushFromModifiers({})).toBe('primary');
+    expect(brushFromModifiers({ shiftKey: true })).toBe('danger');
+    expect(brushFromModifiers({ altKey: true })).toBe('secondary');
+    expect(brushFromModifiers({ ctrlKey: true })).toBe('alt');
+    expect(brushFromModifiers({ metaKey: true })).toBe('alt');
+  });
+
+  test('Control and Command take priority over Alt, followed by Shift', () => {
+    const keys = { shiftKey: true, altKey: true };
+    expect(brushFromModifiers(keys)).toBe('secondary');
+    expect(brushFromModifiers({ ...keys, ctrlKey: true })).toBe('alt');
+    expect(brushFromModifiers({ ...keys, metaKey: true })).toBe('alt');
   });
 });
 

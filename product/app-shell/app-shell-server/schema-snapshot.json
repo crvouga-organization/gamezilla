@@ -1,5 +1,5 @@
 {
-  "release": 54,
+  "release": 56,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -169,11 +169,25 @@
         "speed": "text",
         "volatility_micros": "integer"
       },
+      "chess_multiplayer_reports": {
+        "game_id": "text",
+        "reporter_id": "text",
+        "subject_id": "text"
+      },
       "chess_multiplayer_setups": {
         "game_id": "text",
         "owner_id": "text",
         "setup": "text",
         "side": "text"
+      },
+      "chess_multiplayer_thinking_times": {
+        "game_id": "text",
+        "median_ms": "integer",
+        "owner_id": "text",
+        "quick_permille": "integer",
+        "side": "text",
+        "spread_permille": "integer",
+        "turns": "integer"
       },
       "chess_opponent_searches": {
         "formulas": "json",
@@ -300,6 +314,25 @@
         "game_id": "text",
         "lesson_id": "text",
         "owner_id": "text"
+      },
+      "match_history": {
+        "black_id": "text",
+        "meta": "integer",
+        "payload": "text",
+        "ratings": "integer",
+        "rematch_of": "text",
+        "white_id": "text"
+      },
+      "match_history_extra_seats": {
+        "ended_at": "timestamp",
+        "match_id": "text",
+        "owner_id": "text",
+        "seat": "integer"
+      },
+      "match_history_spaces": {
+        "ended_at": "timestamp",
+        "match_id": "text",
+        "space_id": "text"
       },
       "notifications": {
         "actions": "json",
@@ -478,6 +511,7 @@
         "profile_pet": "text",
         "profile_theme": "text",
         "region": "text",
+        "setup_presets": "text",
         "show_badge": "boolean",
         "street_address": "text",
         "timezone": "text"
@@ -676,7 +710,10 @@
       ["chess_multiplayer_games", "white_id", "created_at"],
       ["chess_multiplayer_hands", "owner_id"],
       ["chess_multiplayer_players", "game_id"],
+      ["chess_multiplayer_reports", "reporter_id", "created_at"],
+      ["chess_multiplayer_reports", "subject_id"],
       ["chess_multiplayer_setups", "owner_id"],
+      ["chess_multiplayer_thinking_times", "owner_id"],
       ["chess_opponent_searches", "space_id"],
       ["chess_puzzle_interactions", "owner_id", "activity_order"],
       ["chess_puzzle_interactions", "owner_id", "puzzle_id"],
@@ -690,6 +727,10 @@
       ["friends_requests", "from_user_id", "status"],
       ["friends_requests", "to_user_id", "status"],
       ["game_finished_sessions", "space_id"],
+      ["match_history", "black_id", "created_at"],
+      ["match_history", "white_id", "created_at"],
+      ["match_history_extra_seats", "owner_id", "ended_at"],
+      ["match_history_spaces", "space_id", "ended_at"],
       ["notifications_push_devices", "user_id"],
       ["permissions_quota_ledger", "consumed_at"],
       ["permissions_quota_ledger", "owner_id", "quota", "consumed_at"],
@@ -742,7 +783,9 @@
       ["chess_multiplayer_hidden", "game_id"],
       ["chess_multiplayer_players", "owner_id"],
       ["chess_multiplayer_ratings", "owner_id", "speed"],
+      ["chess_multiplayer_reports", "reporter_id", "game_id", "subject_id"],
       ["chess_multiplayer_setups", "game_id", "side"],
+      ["chess_multiplayer_thinking_times", "game_id", "side"],
       ["chess_opponent_searches", "owner_id"],
       ["chess_puzzles", "position_key"],
       ["friends_blocks", "blocker_id", "blocked_id"],
@@ -755,6 +798,8 @@
         "target_id"
       ],
       ["game_lesson_completions", "owner_id", "game_id", "lesson_id"],
+      ["match_history_extra_seats", "match_id", "seat"],
+      ["match_history_spaces", "match_id"],
       [
         "notifications",
         "user_id",

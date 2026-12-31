@@ -12,13 +12,13 @@ import {
 import { join, relative, resolve } from 'node:path';
 import { wallClock } from '@platform/clock-shared/wall';
 import { specKey } from '@platform/conformance-shared/spec-paths';
-import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/extract';
 import { specParallelism } from '@platform/os-server/test-concurrency';
 import { slashPath } from '@platform/os-shared/slash-path';
 import {
   modelStubFileName,
   modelStubSource,
-} from '@platform/quint-shared/stubs';
+} from '@platform/quint-shared/replay';
 import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import { testFailureSpans } from '@product/test-world-harness/test-failure-spans';
@@ -35,7 +35,11 @@ import {
   packageSpecs,
   specWorkers,
 } from './spec-sources';
-import { isSpecPath, VERIFY_KINDS } from './spec-verify-kinds';
+import {
+  isSpecPath,
+  type SpecRegistration,
+  VERIFY_KINDS,
+} from './spec-verify-kinds';
 import { specWorkspace } from './spec-workspace';
 
 const PACKAGE_DIR = process.cwd();
@@ -226,6 +230,15 @@ function writeFeatureStubs(features: readonly SpecUnit[]): string[] {
   });
 }
 
+function specRegistration(specPath: string) {
+  return {
+    packageName: TEST_PACKAGE_NAME,
+    specPath,
+    specUri: repoPath(specPath),
+    reportDir: REPORT_DIR,
+  } satisfies SpecRegistration;
+}
+
 function writeModelStubs(models: readonly SpecUnit[]): string[] {
   const plans = readReplayPlans(PACKAGE_DIR);
   const quintBridge = Bun.resolveSync(
@@ -233,20 +246,17 @@ function writeModelStubs(models: readonly SpecUnit[]): string[] {
     import.meta.dir
   );
   return models.map(({ path: specPath, slice }) => {
-    const specUri = repoPath(specPath);
+    const registration = specRegistration(specPath);
     const file = join(
       SPEC_STUB_DIR,
-      modelStubFileName(specKey(specUri), slice)
+      modelStubFileName(specKey(registration.specUri), slice)
     );
     writeFileSync(
       file,
       modelStubSource({
-        packageName: TEST_PACKAGE_NAME,
-        specPath,
-        specUri,
+        ...registration,
         quintEntry: QUINT_ENTRY,
         bridge: quintBridge,
-        reportDir: REPORT_DIR,
         slice,
         replayPlan: replayPlanFor(plans, specPath),
       })
@@ -263,17 +273,17 @@ function writeCheckStubs(units: readonly SpecUnit[]): readonly string[] {
     requireEntry(entry, kind.what);
     const bridge = Bun.resolveSync(kind.bridge, import.meta.dir);
     return specs.map(({ path: specPath }) => {
-      const specUri = repoPath(specPath);
-      const file = join(SPEC_STUB_DIR, kind.fileName(specKey(specUri)));
+      const registration = specRegistration(specPath);
+      const file = join(
+        SPEC_STUB_DIR,
+        kind.fileName(specKey(registration.specUri))
+      );
       writeFileSync(
         file,
         kind.source({
-          packageName: TEST_PACKAGE_NAME,
-          specPath,
-          specUri,
+          ...registration,
           entry,
           bridge,
-          reportDir: REPORT_DIR,
         })
       );
       return `./${slashPath(relative(PACKAGE_DIR, file))}`;

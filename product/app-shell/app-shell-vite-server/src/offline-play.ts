@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { artifactDigest } from '@product/app-shell-vite-server/artifact-protection';
 import type { Plugin } from 'vite';
@@ -13,6 +13,16 @@ const database = [
 ];
 
 const hashedAsAsset = new Set(['sqlite-worker.js', 'sqlite3.wasm']);
+
+function databasePaths(publicDir: string, hashedWorker: boolean) {
+  const programs = readdirSync(resolve(publicDir, 'sql-workers/programs'))
+    .filter((name) => name.endsWith('.js'))
+    .sort()
+    .map((name) => 'programs/' + name);
+  return [...database, ...programs]
+    .filter((name) => !(hashedWorker && hashedAsAsset.has(name)))
+    .map((name) => '/sql-workers/' + name);
+}
 
 export function offlinePlay(publicDir: string): Plugin {
   return {
@@ -39,9 +49,7 @@ export function offlinePlay(publicDir: string): Plugin {
         const hashedWorker = assets.some((path) =>
           path.startsWith('assets/sqlite-worker-')
         );
-        const sql = database
-          .filter((name) => !(hashedWorker && hashedAsAsset.has(name)))
-          .map((name) => '/sql-workers/' + name);
+        const sql = databasePaths(publicDir, hashedWorker);
         const worker = readFileSync(
           new URL('./offline-worker.js', import.meta.url),
           'utf8'
@@ -51,6 +59,7 @@ export function offlinePlay(publicDir: string): Plugin {
             worker,
             html.source,
             assets,
+            sql,
             ...sql.map((path) =>
               artifactDigest(readFileSync(resolve(publicDir, path.slice(1))))
             ),

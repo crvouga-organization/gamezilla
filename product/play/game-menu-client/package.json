@@ -43,6 +43,8 @@
     "@product/how-to-play-client": "workspace:*",
     "@product/permissions-client": "workspace:*",
     "@product/permissions-shared": "workspace:*",
+    "@product/profile-client": "workspace:*",
+    "@product/profile-shared": "workspace:*",
     "@product/quick-play-client": "workspace:*",
     "@product/spaces-client": "workspace:*",
     "@product/spaces-shared": "workspace:*",
@@ -61,8 +63,6 @@
     "@product/auth-shared": "workspace:*",
     "@product/billing-shared": "workspace:*",
     "@product/friends-shared": "workspace:*",
-    "@product/profile-client": "workspace:*",
-    "@product/profile-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:",
@@ -75,8 +75,7 @@
     "game-client",
     "game-preferences",
     "game-preferences-device",
-    "game-settings",
-    "game-table-people.example"
+    "game-settings"
   ],
   "language": "typescript"
 }

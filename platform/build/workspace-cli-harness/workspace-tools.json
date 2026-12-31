@@ -134,13 +134,7 @@
     "@product/hearts-client#tc": 34,
     "@product/turn-game-scenarios-harness#tc": 44,
     "@product/game-matchmaking-client#tc": 31,
-    "@platform/browser-database-scenarios-harness#test:unit:4": 174,
-    "@platform/browser-database-scenarios-harness#test:unit:5": 125,
-    "@platform/browser-database-scenarios-harness#test": 144,
-    "@platform/browser-database-scenarios-harness#test:unit:6": 131,
-    "@product/scenario-player-harness#test": 51,
-    "@platform/browser-database-scenarios-harness#test:unit:1": 156,
-    "@platform/browser-database-scenarios-harness#test:unit:7": 119
+    "@product/scenario-player-harness#test": 51
   },
   "verification": {
     "releaseJourneys": [
@@ -149,6 +143,8 @@
       "@apps/stack#test:release-journeys:2"
     ],
     "root": [
+      "//#task:deps:cycles",
+      "//#task:deps:unused",
       "@platform/workspace-cli-harness#verify:root-lint",
       "@platform/workspace-cli-harness#ci:syncpack",
       "@platform/workspace-cli-harness#ci:audit",
@@ -175,7 +171,11 @@
       "@product/release-gate-harness#verify:brand-policy",
       "@product/release-gate-harness#verify:rebrand"
     ],
-    "prRoot": ["@product/release-gate-harness#ci:conformance"],
+    "prRoot": [
+      "//#task:deps:cycles",
+      "//#task:deps:unused",
+      "@product/release-gate-harness#ci:conformance"
+    ],
     "prPackages": [
       "@apps/stack#verify:worker-retirement",
       "@apps/stack#verify:bundle-budget",

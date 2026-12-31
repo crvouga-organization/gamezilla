@@ -1,3 +1,5 @@
+import { assert } from '@platform/assert-shared/singleton';
+import type { Timers } from '@platform/clock-shared/types';
 import type { Keyword } from '@platform/keyword-shared/keyword';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { Message } from '@platform/message-shared/message';
@@ -105,6 +107,23 @@ export type RoomConnectionView =
   | { readonly mode: 'dependent-read'; readonly reason: string }
   | { readonly mode: 'presence'; readonly reason: string };
 
+export type RoomCommandAdmission<
+  S extends RoomState = RoomState,
+  C extends RoomCommandPayload = RoomCommandPayload,
+  Identity = unknown,
+> = {
+  readonly state: S;
+  readonly command: RoomCommand<C>;
+  readonly identity: Identity;
+  readonly readRoom: ((topic: string) => Promise<RoomState>) | undefined;
+  readonly timers: Timers | undefined;
+};
+
+export type RoomPresenceDetails = {
+  readonly departed: readonly string[];
+  readonly connectedAt: Readonly<Record<string, number>>;
+};
+
 export type RoomModule<
   S extends RoomState = RoomState,
   C extends RoomCommandPayload = RoomCommandPayload,
@@ -113,6 +132,9 @@ export type RoomModule<
 > = {
   readonly name: RoomModuleName;
   initial(): S;
+  authorizeCommand?(
+    admission: RoomCommandAdmission<S, C, Identity>
+  ): Promise<RoomError | null> | RoomError | null;
   decide(
     state: S,
     command: RoomCommand<C>,
@@ -140,7 +162,8 @@ export type RoomModule<
       state: S,
       present: readonly string[],
       roster?: readonly RoomActor[],
-      authorities?: readonly string[]
+      authorities?: readonly string[],
+      details?: RoomPresenceDetails
     ): C | null;
     presentActor?(actor: RoomActor): boolean;
     availabilityChange?(
@@ -153,3 +176,62 @@ export type RoomModule<
     } | null;
   };
 };
+
+export type RoomTamperLayer =
+  | 'wire'
+  | 'gateway'
+  | 'adapter'
+  | 'room-server'
+  | 'storage'
+  | 'matchmaking';
+
+export type RoomTamperCode =
+  | 'missing_entries_unvalidated_return'
+  | 'missing_entries_refused_return'
+  | 'missing_entries_patience_already_armed'
+  | 'take_back_out_of_bounds'
+  | 'refusal_cap_reached'
+  | 'session_expired_upgrade'
+  | 'session_expired_socket'
+  | 'dedup_cross_actor_probe'
+  | 'welcome_internal_error'
+  | 'rematch_depth_exceeded'
+  | 'non_safe_integer_seq'
+  | 'reserved_identity_rejected'
+  | 'settled_match_mutation_blocked'
+  | 'active_player_slot_conflict'
+  | 'blocked_actor_match_room'
+  | 'match_decision_refused';
+
+export type RoomTamperRefusal = {
+  readonly code: RoomTamperCode;
+  readonly layer: RoomTamperLayer;
+  readonly reason: string;
+  readonly count?: number;
+};
+
+export type RoomTamperSink = (event: RoomTamperRefusal) => void;
+
+export function emitTamperRefusal(
+  event: RoomTamperRefusal,
+  sink?: RoomTamperSink
+): void {
+  assert.nonEmptyString(event.code, 'tamper refusal code must be non-empty');
+  assert.nonEmptyString(
+    event.reason,
+    'tamper refusal reason must be non-empty'
+  );
+  if (sink !== undefined) {
+    sink(event);
+    return;
+  }
+  console.warn(
+    JSON.stringify({
+      event: 'match.tamper_refused',
+      code: event.code,
+      layer: event.layer,
+      reason: event.reason,
+      ...(event.count === undefined ? {} : { count: event.count }),
+    })
+  );
+}

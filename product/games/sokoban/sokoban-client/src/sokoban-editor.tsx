@@ -9,11 +9,9 @@ import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs
 import { WarehouseBuilder } from '@product/sokoban-board-client/warehouse';
 import { sokobanCorrections } from '@product/sokoban-shared/sokoban-definition';
 import { requestSokobanSolvability } from '@product/sokoban-shared/sokoban-game';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import type { SokobanBoardSolvability } from '@product/sokoban-shared/sokoban-puzzle-packs';
-import {
-  type SokobanBoard,
-  squareName,
-} from '@product/sokoban-shared/sokoban-types';
+import type { SokobanBoard } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, For, Show } from 'solid-js';
@@ -72,18 +70,22 @@ function SolvabilityNotice(props: {
   );
 }
 
+const UNPROVEN: SokobanBoardSolvability = { status: 'inconclusive' };
+
 function useBoardSolvability(
   board: () => SokobanBoard,
   issueCount: () => number
 ) {
   const [solvability, setSolvability] =
-    createSignal<SokobanBoardSolvability | null>(null);
+    createSignal<SokobanBoardSolvability>(UNPROVEN);
   createSteadyEffect(
     () => [board(), issueCount()] as const,
     ([currentBoard, count]) => {
-      setSolvability(null);
+      setSolvability(UNPROVEN);
       if (count > 0) return;
-      return requestSokobanSolvability(currentBoard, 2_000, setSolvability);
+      return requestSokobanSolvability(currentBoard, 2_000, (result) =>
+        setSolvability(result ?? UNPROVEN)
+      );
     }
   );
   return solvability;
@@ -123,11 +125,7 @@ function Feedback(props: { editor: Editor; board: SokobanBoard }) {
       </Show>
       <Show
         when={corrections().length > 0}
-        fallback={
-          <Show when={solvability()}>
-            {(result) => <SolvabilityNotice solvability={result()} />}
-          </Show>
-        }
+        fallback={<SolvabilityNotice solvability={solvability()} />}
       >
         <Alert severity="warning" dataSet={{ testid: 'sokoban-corrections' }}>
           <Section purpose="sequence">

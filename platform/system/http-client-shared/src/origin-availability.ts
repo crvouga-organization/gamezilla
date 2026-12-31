@@ -3,7 +3,11 @@ import type { Clock, Timers } from '@platform/clock-shared/types';
 
 import { createDeadlineFetch } from './deadline-fetch';
 import { HttpAbortError } from './http-abort-error';
-import { nextBackoffMs, probeHealthEndpoint } from './origin-health-probe';
+import {
+  jitteredBackoffMs,
+  nextBackoffMs,
+  probeHealthEndpoint,
+} from './origin-health-probe';
 import { hrefEquals, tryParseUrl } from './origin-href';
 import type { HttpFetch } from './types';
 
@@ -40,6 +44,7 @@ export type CreateHealthOriginAvailabilityArgs = {
   readonly clock: Clock;
   readonly initialBackoffMs?: number;
   readonly maxBackoffMs?: number;
+  readonly random?: () => number;
   readonly onDeviceReturn?: (returned: () => void) => void;
   readonly startAfter?: Promise<void>;
   readonly provenByUseWithinMs?: number;
@@ -51,7 +56,7 @@ type Waiter = {
 };
 
 const DEFAULT_INITIAL_BACKOFF_MS = 1_000;
-const DEFAULT_MAX_BACKOFF_MS = 30_000;
+const DEFAULT_MAX_BACKOFF_MS = 60_000;
 const ORIGIN_PHASES: readonly OriginAvailabilityPhase[] = [
   'unavailable',
   'probing',
@@ -99,6 +104,7 @@ class HealthOriginAvailability implements OriginAvailability {
   private readonly clock: Clock;
   private readonly initialBackoffMs: number;
   private readonly maxBackoffMs: number;
+  private readonly random: (() => number) | undefined;
   private readonly listeners = new Set<() => void>();
   private readonly waiters = new Set<Waiter>();
   private phase: OriginAvailabilityPhase = 'unavailable';
@@ -148,6 +154,7 @@ class HealthOriginAvailability implements OriginAvailability {
     this.clock = args.clock;
     this.initialBackoffMs = initialBackoffMs;
     this.maxBackoffMs = maxBackoffMs;
+    this.random = args.random;
     this.backoffMs = this.initialBackoffMs;
     const health = tryParseUrl(args.healthUrl);
     this.served = health === null ? null : new URL('.', health).href;
@@ -417,7 +424,7 @@ class HealthOriginAvailability implements OriginAvailability {
     this.lastLatencyMs = null;
     this.lastCheckFailed = true;
     this.setPhase('unavailable');
-    const delay = this.backoffMs;
+    const delay = jitteredBackoffMs(this.backoffMs, this.random);
     this.backoffMs = nextBackoffMs(this.backoffMs, this.maxBackoffMs);
     if (this.started) this.scheduleProbe(delay);
   }

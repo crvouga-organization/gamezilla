@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { isSubscriptionLive } from '@platform/payments-shared/precedence';
 import type {
@@ -15,6 +14,7 @@ import type {
   SubscriptionListPage,
   SubscriptionListRequest,
 } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import { STRIPE_SUBSCRIPTION_CALLBACK_EVENTS } from '@platform/payments-stripe-shared/callback-events';
 import {
   STRIPE_PORTAL_CONFIGURATION_ID,
@@ -183,7 +183,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
       offer: this.offer,
       input,
       nowMs: this.now(),
-      changeOf: (subscription) => this.changeOf(subscription, false),
+      changeOf: (subscription) => this.changeOf(subscription),
     });
   }
 
@@ -196,7 +196,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
     customerId: string
   ): Promise<SubscriptionChange | null> {
     const live = await liveStripeSubscription(this.stripe, customerId);
-    return live === null ? null : await this.changeOf(live, false);
+    return live === null ? null : await this.changeOf(live);
   }
 
   async openPortal(input: OpenPortalInput): Promise<{ readonly url: string }> {
@@ -354,8 +354,9 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
     const subscription = await this.current(id);
     if (subscription === null) return { kind: 'ignored' };
     const change = await this.changeOf(
-      subscription,
       event.type === 'customer.subscription.deleted'
+        ? { ...subscription, status: 'canceled' }
+        : subscription
     );
     return change === null
       ? { kind: 'ignored' }
@@ -369,9 +370,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
 
   async readSubscription(subscriptionId: string) {
     const subscription = await this.current(subscriptionId);
-    return subscription === null
-      ? null
-      : await this.changeOf(subscription, false);
+    return subscription === null ? null : await this.changeOf(subscription);
   }
 
   listSubscriptions(
@@ -395,7 +394,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
     }
     const subscription = asRecord(session.subscription);
     if (subscription === null) return null;
-    const change = await this.changeOf(subscription, false);
+    const change = await this.changeOf(subscription);
     if (change === null) return null;
     if (!isSubscriptionLive(change.subscription.status)) return null;
     return {
@@ -405,8 +404,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
   }
 
   private async changeOf(
-    subscription: UnknownRecord,
-    deleted: boolean
+    subscription: UnknownRecord
   ): Promise<SubscriptionChange | null> {
     const subscriptionId = readString(subscription, 'id');
     const customerId = readId(subscription, 'customer');
@@ -417,7 +415,7 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
       customerId,
       subscriptionId,
       offerPriceKey: readOfferPriceKey(subscription, this.offer),
-      subscription: await this.subscriptionOf(subscription, deleted),
+      subscription: await this.subscriptionOf(subscription),
       ...readPriceFields(subscription),
       ...stripeChangedAt(subscription),
       ...(creditCents === undefined ? {} : { creditCents }),
@@ -441,10 +439,9 @@ export class StripeSubscriptionBilling implements SubscriptionBilling {
   }
 
   private async subscriptionOf(
-    stripeSubscription: UnknownRecord,
-    deleted: boolean
+    stripeSubscription: UnknownRecord
   ): Promise<Subscription> {
-    const subscription = toSubscription(stripeSubscription, deleted);
+    const subscription = toSubscription(stripeSubscription);
     if (subscription.status !== 'ended') return subscription;
     const subscriptionId = readString(stripeSubscription, 'id');
     const latestInvoice = readId(stripeSubscription, 'latest_invoice');

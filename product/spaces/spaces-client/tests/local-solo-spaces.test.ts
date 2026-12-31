@@ -2,148 +2,21 @@ import { expect, test } from 'bun:test';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
-import type { ClientTransport } from '@platform/room-shared/transport';
-import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import {
   insertLocalSoloSpace,
   stopLocalSoloSpace,
 } from '@product/spaces-client/local-solo-space-actions';
-import {
-  createLocalSoloSpaces,
-  type LocalSoloSpaces,
-} from '@product/spaces-client/local-solo-spaces';
-import { createSoloGatedRoomTransport } from '@product/spaces-client/solo-gated-room-transport';
+import { createLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
 import { createSpaceAdmissionsInFlight } from '@product/spaces-client/space-admissions-in-flight';
-import { createRoot, createSignal, flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
+import {
+  countedGated,
+  fakeMutationClient,
+  spyTransport,
+  withRoot,
+} from './solo-space-doubles';
 import { syncEngineDouble } from './sync-engine-double';
-
-type FakeMutationOptions = {
-  readonly failWith?: {
-    readonly message: string;
-    readonly meta?: Record<string, unknown>;
-  };
-};
-
-function fakeMutationClient(options?: FakeMutationOptions): {
-  readonly client: MutationClient;
-  readonly calls: { readonly name: string; readonly args: unknown }[];
-} {
-  const calls: { readonly name: string; readonly args: unknown }[] = [];
-  const client: MutationClient = {
-    query: async () => [],
-    drain: async () => undefined,
-    mutate: async (mutation, args) => {
-      calls.push({ name: mutation.name, args });
-      if (options?.failWith !== undefined && mutation.name === 'startSpace') {
-        return {
-          ok: false,
-          mutationId: 'mut-fail',
-          failures: [
-            {
-              rule: 'test',
-              code: 'FAILED',
-              message: options.failWith.message,
-              ...(options.failWith.meta === undefined
-                ? {}
-                : { meta: options.failWith.meta }),
-            },
-          ],
-        };
-      }
-      return {
-        ok: true,
-        mutationId: `mut-${String(calls.length)}`,
-        result: undefined,
-      };
-    },
-  };
-  return { client, calls };
-}
-
-type SpyTransport = {
-  readonly transport: ClientTransport;
-  readonly connects: () => number;
-  readonly destroys: () => number;
-  readonly sends: () => number;
-  readonly probes: () => number;
-  readonly reconnects: () => number;
-  readonly emit: (raw: unknown) => void;
-};
-
-function spyTransport(): SpyTransport {
-  let connects = 0;
-  let destroys = 0;
-  let sends = 0;
-  let probes = 0;
-  let reconnects = 0;
-  const listeners = new Set<(raw: unknown) => void>();
-  let connected = false;
-  return {
-    transport: {
-      get isConnected() {
-        return connected;
-      },
-      connect: () => {
-        connects += 1;
-        connected = true;
-      },
-      sendJson: () => {
-        sends += 1;
-      },
-      subscribe: (handler) => {
-        listeners.add(handler);
-        return () => listeners.delete(handler);
-      },
-      onHandlers: () => () => undefined,
-      destroy: () => {
-        destroys += 1;
-        connected = false;
-      },
-      probeLiveness: () => {
-        probes += 1;
-      },
-      reconnect: () => {
-        reconnects += 1;
-      },
-    },
-    connects: () => connects,
-    destroys: () => destroys,
-    sends: () => sends,
-    probes: () => probes,
-    reconnects: () => reconnects,
-    emit: (raw) => {
-      for (const listener of listeners) listener(raw);
-    },
-  };
-}
-
-function withRoot(run: () => Promise<void>): Promise<void> {
-  return createRoot(async (dispose) => {
-    try {
-      await run();
-    } finally {
-      dispose();
-    }
-  });
-}
-
-function countedGated(
-  store: LocalSoloSpaces,
-  spaceId: string,
-  inner: SpyTransport
-) {
-  let opens = 0;
-  const gated = createSoloGatedRoomTransport(
-    () => {
-      opens += 1;
-      return inner.transport;
-    },
-    store,
-    spaceId
-  );
-  return { gated, opens: () => opens };
-}
 
 test('persists registered spaces and titles in kv across reloads and isolates accounts', async () => {
   const kv = new KvImplInMemory();
@@ -185,21 +58,23 @@ test('gates room transport until promote succeeds and replays queued rename', as
     gated.subscribe((raw) => received.push(raw));
     const connecting = gated.connect();
     gated.sendJson({ hello: true });
+    gated.sendWaiting?.();
     gated.probeLiveness?.();
     gated.reconnect?.();
     expect(opens()).toBe(0);
     expect(inner.connects()).toBe(0);
     expect(inner.sends()).toBe(0);
+    expect(inner.flushes()).toBe(0);
     expect(inner.probes()).toBe(0);
 
     const promotedEvents: string[] = [];
     await Promise.all([
-      store.promote('space-solo', 'share-link', {
+      store.promote('space-solo', {
         mutationClient: client,
         admissions,
         onPromoting: () => promotedEvents.push('promoting'),
       }),
-      store.promote('space-solo', 'copy-link', {
+      store.promote('space-solo', {
         mutationClient: client,
         admissions,
         onPromoting: () => promotedEvents.push('promoting-dup'),
@@ -220,6 +95,8 @@ test('gates room transport until promote succeeds and replays queued rename', as
     expect(store.isLocal('space-solo')).toBe(false);
     expect(opens()).toBe(1);
     expect(inner.connects()).toBe(1);
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(1);
     inner.emit('welcome');
     expect(received).toEqual(['welcome']);
     gated.destroy();
@@ -227,7 +104,7 @@ test('gates room transport until promote succeeds and replays queued rename', as
   });
 });
 
-test('never opens transport when a local solo space is stopped and removed', async () => {
+test('never opens transport when a local solo space is stopped', async () => {
   const kv = new KvImplInMemory();
   await withRoot(async () => {
     const [accountId] = createSignal<string | null>('acct-1');
@@ -235,10 +112,10 @@ test('never opens transport when a local solo space is stopped and removed', asy
     await store.register('space-stop', 'acct-1');
     const { gated, opens } = countedGated(store, 'space-stop', spyTransport());
     const connecting = gated.connect();
-    await store.remove('space-stop');
+    await store.markStopped('space-stop');
     await connecting;
     expect(opens()).toBe(0);
-    expect(store.isLocal('space-stop')).toBe(false);
+    expect(store.isActiveLocal('space-stop')).toBe(false);
   });
 });
 
@@ -276,7 +153,7 @@ test('keeps space local and notifies hosting limit when promote fails', async ()
     const store = createLocalSoloSpaces(kv, accountId);
     await store.register('space-limited', 'acct-1');
     await expect(
-      store.promote('space-limited', 'share-link', {
+      store.promote('space-limited', {
         mutationClient: client,
         admissions: null,
         onLimited: (d) => offered.push(d),
@@ -307,7 +184,7 @@ test('markStopped keeps isLocal true, disables isActiveLocal, blocks promote, an
     expect(store.isActiveLocal('space-mark-stop')).toBe(false);
     expect(await store.waitUntilPromoted('space-mark-stop')).toBe('removed');
     const stoppedEvents: string[] = [];
-    await store.promote('space-mark-stop', 'share-link', {
+    await store.promote('space-mark-stop', {
       mutationClient: client,
       admissions: null,
       onPromoting: () => stoppedEvents.push('unexpected'),

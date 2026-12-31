@@ -13,7 +13,7 @@ test('causation reconciliation preserves pre-existing pending events and indexes
     await db.run(sql`CREATE TABLE outbox_events (
       id TEXT NOT NULL PRIMARY KEY, type TEXT, payload TEXT, available_at TEXT,
       created_at TEXT, updated_at TEXT, deleted_at TEXT
-    )`);
+    ) STRICT`);
     const timestamp = '2026-10-01T00:00:00.000Z';
     await db.run(sql`INSERT INTO outbox_events (id, type, payload, available_at, created_at, updated_at, deleted_at)
       VALUES (${'old'}, ${'example:pending'}, ${'{}'}, ${timestamp}, ${timestamp}, ${timestamp}, ${null})`);

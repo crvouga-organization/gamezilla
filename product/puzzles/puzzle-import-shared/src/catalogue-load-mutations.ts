@@ -6,16 +6,18 @@ import { requireInMutation } from '@product/permissions-shared/mutation-permissi
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 import {
-  CATALOGUE_UPLOAD_MAX_CHUNKS,
   CatalogueLoadRequested,
   catalogueCountSql,
   catalogueLoadId,
+} from './catalogue-load';
+import { uploadCatalogueSource } from './catalogue-source-contracts';
+import {
+  CATALOGUE_UPLOAD_MAX_CHUNKS,
   catalogueNamespaceSchema,
   catalogueSourceIdSchema,
   catalogueSourceKeySchema,
   catalogueSourcePartKey,
-} from './catalogue-load';
-import { uploadCatalogueSource } from './catalogue-source-contracts';
+} from './source-storage';
 
 export const startCatalogueLoad = defineMutation({
   name: 'startPuzzleImport',

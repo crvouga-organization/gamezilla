@@ -6,6 +6,7 @@ import type { MultiplayerGame } from './game-state';
 import {
   DecideMultiplayerGame,
   MATCH_NOT_IN_ROOM,
+  MATCH_ROOM_BEHIND,
   type MatchDecision,
   multiplayerGameFromRoom,
 } from './match-intent';
@@ -18,6 +19,11 @@ import {
 export type MatchRooms = {
   readonly rooms: RoomServicePort;
   readonly games: Pick<MultiplayerGameRepository, 'byId'>;
+};
+
+type SentDecision = MatchDecision & {
+  readonly actorId: string;
+  readonly savedRevision?: number;
 };
 
 async function emptyMatchRoom(
@@ -49,7 +55,7 @@ export async function emptyMatchRoomIfOver(
 async function sendMatchDecision(
   rooms: RoomServicePort,
   gameId: string,
-  intent: MatchDecision & { readonly actorId: string },
+  intent: SentDecision,
   requestId: string
 ): Promise<MultiplayerGame | null> {
   const receipt = await rooms.send(
@@ -89,15 +95,36 @@ async function seedMatchRoom(
   return matchRoomGame(seeded.state)?.id === game.id;
 }
 
-async function isInItsRoom(
-  { rooms, games }: MatchRooms,
-  game: MultiplayerGame
+async function seedMissingMatchRoom(
+  at: MatchRooms,
+  gameId: string
 ): Promise<boolean> {
-  if (await seedMatchRoom(rooms, game, false)) return true;
-  const saved = await games.byId(game.id);
+  const saved = await at.games.byId(gameId);
   if (saved?.outcome !== 'ongoing') return false;
-  const isSeeded = await seedMatchRoom(rooms, saved, true);
-  return isSeeded && !(await emptyMatchRoomIfOver({ rooms, games }, game.id));
+  const isSeeded = await seedMatchRoom(at.rooms, saved, true);
+  return isSeeded && !(await emptyMatchRoomIfOver(at, gameId));
+}
+
+async function decideCaughtUp(
+  rooms: RoomServicePort,
+  game: MultiplayerGame,
+  intent: SentDecision,
+  requestId: string
+): Promise<MultiplayerGame | null> {
+  try {
+    return await sendMatchDecision(rooms, game.id, intent, requestId);
+  } catch (error) {
+    if (!(error instanceof MutationError) || error.code !== MATCH_ROOM_BEHIND)
+      throw error;
+  }
+  const told = await rooms.send(
+    matchRoomTopic(game.id),
+    `match:${game.id}:saved:${game.revision}`,
+    MultiplayerGameChanged(game),
+    { mayBegin: false }
+  );
+  if (!told.ok) throw new Error('could not bring the matched room up to date');
+  return sendMatchDecision(rooms, game.id, intent, `${requestId}:caught-up`);
 }
 
 export async function runLiveMatchCommand(
@@ -106,8 +133,11 @@ export async function runLiveMatchCommand(
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
 ): Promise<MultiplayerGame | null> {
-  return (await isInItsRoom(at, game))
-    ? sendMatchDecision(at.rooms, game.id, intent, requestId)
+  const asked = { ...intent, savedRevision: game.revision };
+  const decided = await decideCaughtUp(at.rooms, game, asked, requestId);
+  if (decided !== null) return decided;
+  return (await seedMissingMatchRoom(at, game.id))
+    ? sendMatchDecision(at.rooms, game.id, asked, requestId)
     : null;
 }
 
