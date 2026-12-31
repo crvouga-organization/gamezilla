@@ -84,3 +84,45 @@ test('an existing server remains outside the verification process group', async 
   expect(result).toBe(0);
   expect(tests.stops()).toBe(1);
 });
+
+test('cancelling startup stops readiness polling without launching tests', async () => {
+  const api = group();
+  const controller = new AbortController();
+  const started = Promise.withResolvers<AbortSignal>();
+  const pending = verifyApi(
+    () => api,
+    (_api, signal) => {
+      started.resolve(signal);
+      return new Promise<void>((resolve) => {
+        signal.addEventListener('abort', () => resolve(), { once: true });
+      });
+    },
+    () => {
+      throw new Error('tests started after cancellation');
+    },
+    controller.signal
+  );
+  const startup = await started.promise;
+  expect(startup.aborted).toBe(false);
+  controller.abort();
+  expect(await pending).toBe(1);
+  expect(startup.aborted).toBe(true);
+  expect(api.stops()).toBe(1);
+});
+
+test('failed startup closes the API process exactly once and preserves the failure', async () => {
+  const api = group();
+  await expect(
+    verifyApi(
+      () => api,
+      async () => {
+        throw new Error('health probe failed');
+      },
+      () => {
+        throw new Error('tests must not start');
+      },
+      new AbortController().signal
+    )
+  ).rejects.toThrow('health probe failed');
+  expect(api.stops()).toBe(1);
+});
