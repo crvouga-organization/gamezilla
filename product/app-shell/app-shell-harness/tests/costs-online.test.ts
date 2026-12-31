@@ -94,5 +94,5 @@ test('an online match costs what the cost model plans, also after a year of them
   take();
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
-  expectPlanned('openAgain', take(), { onlineReports: 3 });
+  expectPlanned('openSharedAgain', take(), { onlineReports: 3 });
 }, 240_000);
