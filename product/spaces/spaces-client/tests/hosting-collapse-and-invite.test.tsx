@@ -166,6 +166,7 @@ function renderHostingTree(args: {
                         <AuthModalsProviderCore
                           signInModal={() => null}
                           signOutModal={() => null}
+                          recoveryCodeDialog={() => null}
                         >
                           <args.Router>
                             {(page) => (
