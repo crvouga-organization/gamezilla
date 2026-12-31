@@ -14,6 +14,7 @@ import {
   MATCH_ROOM_MODULE,
   type MatchRoomGame,
   MultiplayerGameChanged,
+  matchRoomGame,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
@@ -122,10 +123,9 @@ async function tellMatchRoom(
     if (!receipt.ok) throw new Error('matched room refused its SQL projection');
     return receipt;
   };
-  if (isLast || game.revision !== 0) {
-    await tell(false);
+  const told = await tell(false);
+  if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null)
     return;
-  }
   const games = new MultiplayerGameRepository(db);
   if (!(await isStillTheOpening(games, game.id))) return;
   const begun = await tell(true);

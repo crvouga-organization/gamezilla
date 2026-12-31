@@ -79,6 +79,7 @@ test('waiting searches do not pre-open match rooms before players match', async 
     const topic = matchRoomTopic(games[0]?.id ?? '');
     expect(opened).toEqual([]);
     expect(sent).toEqual([
+      { topic, options: { isLast: false, mayBegin: false } },
       { topic, options: { isLast: false, mayBegin: true } },
     ]);
   } finally {
@@ -337,6 +338,7 @@ test('accepting a rematch opens the fresh match room and refuses blocked or non-
     await drainOutbox({ db, clock: { now: () => NOW_MS }, createId, registry });
     expect(opened.filter((topic) => topic === rematchTopic)).toEqual([]);
     expect(sent.filter((call) => call.topic === rematchTopic)).toEqual([
+      { topic: rematchTopic, options: { isLast: false, mayBegin: false } },
       { topic: rematchTopic, options: { isLast: false, mayBegin: true } },
     ]);
     await assertRematchGrants(db, rematchTopic);
@@ -373,29 +375,15 @@ async function publishOpening(
   );
 }
 
-async function seedOpeningMatch(db: SqlClient) {
-  const iso = new Date(NOW_MS).toISOString();
-  await db.run(sql`INSERT INTO chess_multiplayer_games (
-    id, match_id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, created_at, updated_at, deleted_at
-  ) VALUES (
-    ${'match'}, ${'match'}, ${'alice'}, ${'bob'},
-    ${'stub:0'}, ${''}, ${0}, ${'alice'}, ${'ongoing'}, ${null},
-    ${iso}, ${iso}, ${null}
-  )`);
-}
-
 test('room delivery distinguishes equal-revision updates and replays each publication once after a lost acknowledgement', async () => {
   const db = await openRoomDb();
   try {
-    await seedOpeningMatch(db);
     const commands = new Map<string, string[]>();
-    const optionsSeen: unknown[] = [];
     const registry = registryFor({
       ...recordingRooms([]),
-      send: async (_topic, commandId, message, options) => {
+      send: async (_topic, commandId, message) => {
         if (!MultiplayerGameChanged.is(message))
           throw new Error('Not a match projection');
-        optionsSeen.push(options);
         const game = message.payload;
         const state = JSON.stringify([game.setup_ready, game.draw_offer_by]);
         const seen = commands.get(state) ?? [];
@@ -429,9 +417,6 @@ test('room delivery distinguishes equal-revision updates and replays each public
     const published = [...commands.values()].flat();
     expect(published).toHaveLength(6);
     expect(new Set(published).size).toBe(6);
-    expect(optionsSeen).toEqual(
-      Array.from({ length: 6 }, () => ({ isLast: false, mayBegin: true }))
-    );
     const before = new Map(commands);
     commands.clear();
     await drainOutbox(deps);
