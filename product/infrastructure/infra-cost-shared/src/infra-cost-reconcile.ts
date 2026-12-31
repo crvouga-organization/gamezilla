@@ -10,26 +10,20 @@ import {
   scenarioValues,
 } from './infra-cost-assumptions';
 import {
+  FORECAST_INTERNALS,
   FORECAST_NOW,
   type ForecastBasis,
   type ForecastRow,
-  MOVES_PER_SAVED_ROW,
-  MOVES_WHEN_MEASURED,
-  ownLoad,
   type Play,
-  peopleLoadFromPlay,
-  rowFromLoads,
 } from './infra-cost-forecast';
 import {
-  METER_IDS,
-  METERS,
+  METER_CATALOG,
   type MeterId,
   type MonthlyBill,
   type MonthlyUsage,
   monthlyBill,
   NO_USAGE,
   type PlanetScaleTierId,
-  usageFromBill,
 } from './infra-cost-model';
 
 const DAYS_PER_MONTH = 30;
@@ -178,7 +172,7 @@ function reconcileMeter(
     readonly high: number;
   }
 ): MeterReconciliation {
-  const { name, usdPerUnit } = METERS[id];
+  const { name, usdPerUnit } = METER_CATALOG.specs[id];
   const predictedLow = Math.min(usages.low, usages.expected, usages.high);
   const predictedHigh = Math.max(usages.low, usages.expected, usages.high);
   const error = usages.metered - usages.expected;
@@ -218,13 +212,16 @@ function playFromCounts(
   const used = usageOf(counts, side);
   const moves =
     ((counts.onlineMatch ?? 0) + (counts.friendGame ?? 0)) *
-    Math.max(0, values.movesPerMatch - MOVES_WHEN_MEASURED);
+    Math.max(0, values.movesPerMatch - FORECAST_INTERNALS.movesWhenMeasured);
   return {
     ...used,
     known,
     roomMessages: used.roomMessages + moves,
     roomRows:
-      used.roomRows + (side === 'before' ? moves : moves / MOVES_PER_SAVED_ROW),
+      used.roomRows +
+      (side === 'before'
+        ? moves
+        : moves / FORECAST_INTERNALS.movesPerSavedRow),
   };
 }
 
@@ -266,12 +263,17 @@ export function forecastFromActionCounts(
   assert.positive(known, 'a forecast needs known players');
   const played = playFromCounts(known, input.counts, values, world.side);
   const derived = derivedActivityValues(known, input.counts, values);
-  const people = peopleLoadFromPlay(input.mau, played, derived, world);
+  const people = FORECAST_INTERNALS.peopleLoadFromPlay(
+    input.mau,
+    played,
+    derived,
+    world
+  );
   const own =
     input.includeOwnLoad === false
       ? { statements: 0, usage: NO_USAGE }
-      : ownLoad(world, values);
-  return rowFromLoads(input.mau, people, own, derived);
+      : FORECAST_INTERNALS.ownLoad(world, values);
+  return FORECAST_INTERNALS.rowFromLoads(input.mau, people, own, derived);
 }
 
 function forecastRowFor(
@@ -300,11 +302,11 @@ export function reconcileForecast(input: ReconcileInput): CostReconciliation {
   const lowRow = forecastRowFor(input, counts, scenarioValues('low'));
   const expectedRow = forecastRowFor(input, counts, expectedValues);
   const highRow = forecastRowFor(input, counts, scenarioValues('high'));
-  const lowUsage = usageFromBill(lowRow.bill);
-  const expectedUsage = usageFromBill(expectedRow.bill);
-  const highUsage = usageFromBill(highRow.bill);
+  const lowUsage = METER_CATALOG.usageFromBill(lowRow.bill);
+  const expectedUsage = METER_CATALOG.usageFromBill(expectedRow.bill);
+  const highUsage = METER_CATALOG.usageFromBill(highRow.bill);
   const meteredBill = monthlyBill(metered, input.readings.planetscale.tier);
-  const meters = METER_IDS.map((id) =>
+  const meters = METER_CATALOG.ids.map((id) =>
     reconcileMeter(id, {
       metered: metered[id],
       low: lowUsage[id],

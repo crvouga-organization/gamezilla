@@ -39,8 +39,8 @@ const MINUTES_PER_MONTH = SECONDS_PER_MONTH / 60;
 const BYTES_PER_GB = 1_000_000_000;
 const MONTHS_OF_PLAY = 12;
 const MESSAGES_PER_BILLED_CALL = 20;
-export const MOVES_WHEN_MEASURED = 4;
-export const MOVES_PER_SAVED_ROW = 20;
+const MOVES_WHEN_MEASURED = 4;
+const MOVES_PER_SAVED_ROW = 20;
 const PUZZLES_PER_VISIT = 5;
 const PEOPLE_PER_HUB = 10_000;
 const MOST_HUBS = 1_024;
@@ -308,7 +308,7 @@ function billedObjectMetrics(args: {
   return { objectRequests, objectGbSeconds };
 }
 
-export function peopleLoadFromPlay(
+function peopleLoadFromPlay(
   mau: number,
   played: Play,
   values: AssumptionValues,
@@ -374,7 +374,7 @@ function peopleLoad(
   return peopleLoadFromPlay(mau, play(mau, values, world.side), values, world);
 }
 
-export function ownLoad(
+function ownLoad(
   { side, production, ownAsMeasured = side === 'before' }: ForecastBasis,
   values: AssumptionValues
 ): Load {
@@ -426,7 +426,7 @@ function databaseNeed(
   };
 }
 
-export function rowFromLoads(
+function rowFromLoads(
   mau: number,
   people: Load,
   own: Load,
@@ -470,3 +470,11 @@ export function buildForecast(
   const expected = scenarioValues('expected');
   return FORECAST_MAU_TIERS.map((mau) => forecastAt(mau, expected, world));
 }
+
+export const FORECAST_INTERNALS = {
+  movesWhenMeasured: MOVES_WHEN_MEASURED,
+  movesPerSavedRow: MOVES_PER_SAVED_ROW,
+  peopleLoadFromPlay,
+  ownLoad,
+  rowFromLoads,
+} as const;

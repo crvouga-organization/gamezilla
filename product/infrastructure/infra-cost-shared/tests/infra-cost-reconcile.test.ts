@@ -6,7 +6,7 @@ import {
 } from '../src/infra-cost-actions';
 import { scenarioValues } from '../src/infra-cost-assumptions';
 import { forecastAt } from '../src/infra-cost-forecast';
-import { METER_IDS, NO_USAGE, usageFromBill } from '../src/infra-cost-model';
+import { METER_CATALOG, NO_USAGE } from '../src/infra-cost-model';
 import {
   forecastFromActionCounts,
   type MeteredReadings,
@@ -49,7 +49,7 @@ function lichessMonthlyCounts(mau: number): ActionCounts {
 
 function readingsFromForecast(mau: number, days: number): MeteredReadings {
   const row = forecastAt(mau);
-  const usage = usageFromBill(row.bill);
+  const usage = METER_CATALOG.usageFromBill(row.bill);
   const factor = days / 30;
   return {
     days,
@@ -83,8 +83,8 @@ test('forecastFromActionCounts matches forecastAt when counts match assumptions'
   });
   expect(fromCounts.database.tier).toBe(expectedRow.database.tier);
   expect(fromCounts.bill.totalUsd).toBeCloseTo(expectedRow.bill.totalUsd, 6);
-  expect(usageFromBill(fromCounts.bill)).toEqual(
-    usageFromBill(expectedRow.bill)
+  expect(METER_CATALOG.usageFromBill(fromCounts.bill)).toEqual(
+    METER_CATALOG.usageFromBill(expectedRow.bill)
   );
 });
 
@@ -95,7 +95,7 @@ test('reconcileForecast reports zero error when metered usage matches forecast',
     actionCounts: lichessMonthlyCounts(mau),
     readings: readingsFromForecast(mau, 30),
   });
-  expect(result.meters).toHaveLength(METER_IDS.length);
+  expect(result.meters).toHaveLength(METER_CATALOG.ids.length);
   expect(result.outOfRangeMeters).toEqual([]);
   expect(result.withinRange).toBe(true);
   expect(result.totalUsdError).toBeCloseTo(0, 6);

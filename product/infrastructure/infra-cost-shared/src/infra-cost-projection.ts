@@ -17,7 +17,7 @@ import {
   type ForecastRow,
   forecastAt,
 } from './infra-cost-forecast';
-import { meteredUsd, usageFromBill } from './infra-cost-model';
+import { METER_CATALOG, meteredUsd } from './infra-cost-model';
 
 const DRAWS = 2_000;
 const LIKELY_LOW = 0.1;
@@ -98,7 +98,7 @@ function matchSample(row: ForecastRow, values: AssumptionValues) {
   const known = row.mau * (1 - values.serverFree);
   const matches = (known * (values.onlineMatches + values.friendGames)) / 2;
   assert.positive(matches, 'match cost requires positive matches');
-  const publicUsd = meteredUsd(usageFromBill(row.bill));
+  const publicUsd = meteredUsd(METER_CATALOG.usageFromBill(row.bill));
   return {
     matches,
     publicUsd,
