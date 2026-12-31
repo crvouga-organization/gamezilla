@@ -2,12 +2,6 @@ import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
 import { chooseDinosaur } from '@product/profile-harness/profile-actions';
-import { chooseDinosaur } from '@product/profile-harness/profile-actions';
-||||||| parent of 6c425bf2df (Separate subscription providers and enforce account and permission contracts)
-import { setAvatarSeed } from '@product/profile-harness/profile-actions';
-=======
-import { setAvatarSeed } from '@product/profile-harness/avatar-actions';
->>>>>>> 6c425bf2df (Separate subscription providers and enforce account and permission contracts)
 import {
   openProfileAddress,
   pressProfileControl,
