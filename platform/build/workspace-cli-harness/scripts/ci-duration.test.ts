@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import {
   durationReport,
   historyWindows,
+  mergeThroughput,
   WORKFLOW_DURATION_SECONDS,
   type WorkflowRun,
 } from './ci-duration';
@@ -23,6 +24,55 @@ function run(
     html_url: 'https://example.test/run',
   };
 }
+
+test('the merge objective counts distinct healthy squashes and includes idle hours', () => {
+  const now = new Date('2026-12-01T00:00:00Z');
+  const green = (id: number, age: number) => ({
+    ...run('success', 45, 'completed', (24 - age) * 3600),
+    event: 'push',
+    head_branch: 'main',
+    head_sha: String(id).padStart(40, '0'),
+    head_commit: { message: `Work (#${id})\n\nBody` },
+    display_title: 'Release · push',
+    run_attempt: 1,
+  });
+  const first = green(1, 0.5);
+  const report = mergeThroughput(
+    [
+      first,
+      green(2, 1.5),
+      green(3, 2.5),
+      green(4, 2.5),
+      green(5, 24),
+      green(6, -1),
+      first,
+      { ...green(7, 1.5), head_sha: first.head_sha },
+      { ...green(1, 1.5), head_sha: 'different' },
+      { ...green(8, 3.5), event: 'workflow_dispatch' },
+      { ...green(9, 3.5), conclusion: 'failure' },
+      { ...green(10, 3.5), run_attempt: 2 },
+      { ...green(11, 3.5), head_branch: 'feature' },
+      {
+        ...green(12, 3.5),
+        head_commit: { message: 'Direct push\n\nRefs (#12)' },
+      },
+    ],
+    now
+  );
+  expect(report).toContain('0.17 over 24h (4 PRs)');
+  expect(report).toContain('three consecutive hours 1, target 21');
+  expect(mergeThroughput([], now)).toContain('0.00 over 24h (0 PRs)');
+});
+
+test('a queue attempt is subject to the same verification deadline', () => {
+  const group = { ...run('success', 301), event: 'merge_group' };
+  const report = durationReport(
+    'Verify PR',
+    [group],
+    new Date(group.updated_at)
+  );
+  expect(report.missed).toBe(1);
+});
 
 // regression: cd-duration-omits-failures
 test('duration reports count failures, cancellations and incomplete runs beside successful p95', () => {
