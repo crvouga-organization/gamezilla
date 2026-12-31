@@ -136,6 +136,22 @@ test('opens immediately for existing server-saved spaces', async () => {
   });
 });
 
+// regression: solo-host-commands-held-back
+test('lets what waits go out as soon as somebody asks for it', async () => {
+  const kv = new KvImplInMemory();
+  const inner = spyTransport();
+  await withRoot(async () => {
+    const [accountId] = createSignal<string | null>('acct-1');
+    const store = createLocalSoloSpaces(kv, accountId);
+    const { gated } = countedGated(store, 'existing-server-space', inner);
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(0);
+    await gated.connect();
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(1);
+  });
+});
+
 test('keeps space local and notifies hosting limit when promote fails', async () => {
   const kv = new KvImplInMemory();
   const decision = {
