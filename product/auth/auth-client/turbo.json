@@ -32,8 +32,6 @@
         "@product/auth-shared#src",
         "@product/feedback-shared#src",
         "@product/moderation-client#src",
-        "@product/moderation-shared#src",
-        "@product/profile-shared#src",
         "@product/test-ids-shared#src"
       ]
     }

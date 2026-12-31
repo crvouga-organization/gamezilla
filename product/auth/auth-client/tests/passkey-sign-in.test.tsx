@@ -6,7 +6,7 @@ import { PasskeyRefusedError } from '@platform/sign-in-shared/passkey-client';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { SignInMethodsSection } from '@product/auth-client/sign-in-methods-section';
 import { SignInModalView } from '@product/auth-client/sign-in-modal-view';
-import { RecoveryCodeSurface } from '@product/auth-passkey-client/recovery-code-surface';
+import { RecoveryCodeSurface } from '@product/auth-passkey-client/recovery-code-dialog';
 import { Handles } from '@product/test-ids-shared/handles';
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';

@@ -7,7 +7,8 @@ import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
-import { RecoveryCodeSurface } from '@product/auth-passkey-client/recovery-code-surface';
+import { RecoveryCodeSurface } from '@product/auth-passkey-client/recovery-code-dialog';
+import { usePasskeyAttempts } from '@product/auth-passkey-client/use-passkey-attempts';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, Show, untrack } from 'solid-js';
@@ -15,7 +16,7 @@ import { useAuthClientPort } from './auth-client-provider';
 import { EmailSignInSurface } from './email-sign-in-surface';
 import { useSignInCapabilities } from './sign-in-capabilities-context';
 import { linkRequiredOf, SignInModalView } from './sign-in-modal-view';
-import { usePasskeyAttempts } from './use-passkey-attempts';
+import { useMyId } from './use-current-user';
 import type { SignInPhase } from './use-sign-in-modal-lifecycle';
 import {
   type UseSignInModalLifecycleResult,
@@ -76,6 +77,14 @@ function useFollowUpSurface(args: {
       return args.start(runner);
     },
   };
+}
+
+function useModalPasskeys(start: UseSignInModalLifecycleResult['start']) {
+  return usePasskeyAttempts({
+    passkeys: useAuthClientPort().passkeys,
+    playerId: useMyId(),
+    start,
+  });
 }
 
 type SignInActions = {
@@ -171,7 +180,7 @@ export function SignInModal(props: SignInModalProps): JSX.Element {
     phase: lifecycle.phase,
     reset: lifecycle.reset,
   });
-  const passkeys = usePasskeyAttempts(lifecycle.start);
+  const passkeys = useModalPasskeys(lifecycle.start);
   const recovery = useFollowUpSurface({
     visible: () => props.visible,
     start: passkeys.recovering,

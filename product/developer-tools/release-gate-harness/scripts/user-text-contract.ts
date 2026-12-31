@@ -26,7 +26,7 @@ export const RAW_USER_TEXT_ALLOWED: Readonly<Record<string, string>> = {
 const HANDLE = 'names test handles and route parameters, never the screen';
 
 export const UNWRAPS_USER_TEXT: Readonly<Record<string, string>> = {
-  'product/auth/auth-client/src/use-passkey-attempts.ts':
+  'product/auth/auth-passkey-client/src/use-passkey-attempts.ts':
     'labels the passkey on its owner’s own device with their own name',
   'product/friends/friends-client/src/friend-request-decision-modal.tsx':
     HANDLE,

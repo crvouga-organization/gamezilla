@@ -11,6 +11,7 @@ import type {
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { usePasskeyLabel } from '@product/auth-passkey-client/use-passkey-attempts';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';
@@ -20,11 +21,11 @@ import {
   useSignInCapabilities,
 } from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
+import { useMyId } from './use-current-user';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
 import type { LinkedIdentities, LinkedIdentity } from './use-linked-identities';
 import { useLinkedIdentities } from './use-linked-identities';
-import { usePasskeyLabel } from './use-passkey-attempts';
 
 const ACCOUNT_WAIT_MS = 10_000;
 
@@ -96,7 +97,7 @@ function usePasskeyUpkeep(): Pick<
 > {
   const { i18n } = useLingui();
   const { passkeys } = useAuthClientPort();
-  const label = usePasskeyLabel();
+  const label = usePasskeyLabel(useMyId());
   return {
     connectPasskey: () =>
       explainingAuthFailure(i18n(), async () => {
