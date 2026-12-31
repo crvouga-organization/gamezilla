@@ -6,14 +6,18 @@ import {
 import type {
   MutationDb,
   MutationEnv,
+  SharedLater,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { requireChargedInMutation } from '@product/permissions-shared/mutation-permission';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
+import { STEP_SHARED_WITHIN_MS } from './attempt-types';
 import {
   type CatalogueLine,
+  canSkipForPuzzleRating,
   flattenPuzzleRatingArgs,
+  joinPuzzleRatings,
   puzzleRatingRules,
   type RatePuzzleAttemptArgs,
   ratePuzzleAttemptArgs,
@@ -566,10 +570,20 @@ export async function preloadBatchedPuzzleRatings(): Promise<void> {
   await import('./rate-puzzle-batch');
 }
 
+export const RATE_PUZZLE_SHARED_LATER: SharedLater<RatePuzzleAttemptArgs> = {
+  waitsMs: () => STEP_SHARED_WITHIN_MS,
+  takesIn: {
+    join: joinPuzzleRatings,
+    forget: async () => ({}),
+    maySkip: canSkipForPuzzleRating,
+  },
+};
+
 export const ratePuzzleAttemptMutation = defineMutation({
   name: 'ratePuzzleAttempt',
   concerns: 'owner',
   sealsAtWrite: true,
+  sharedLater: RATE_PUZZLE_SHARED_LATER,
   args: ratePuzzleAttemptArgs,
   readAhead: readRateAttemptAhead,
   async run(ctx, args) {

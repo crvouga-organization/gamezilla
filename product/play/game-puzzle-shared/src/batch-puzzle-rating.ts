@@ -4,6 +4,7 @@ import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
+  SkippableChange,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import {
@@ -116,6 +117,36 @@ export function joinPuzzleRatings(
   return JSON.stringify(joined).length <= MAX_JOINED_BATCH_CHARS
     ? joined
     : null;
+}
+
+const skippableQuotaSchema = z.object({
+  quota: z.literal(ACTION.puzzleRatedSolve),
+});
+
+const skippableInteractionSchema = z.object({
+  ownerId: z.string().min(1),
+  puzzleId: z.string().min(1),
+});
+
+export function canSkipForPuzzleRating(
+  earlier: SkippableChange,
+  waiting: RatePuzzleAttemptArgs
+): boolean {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(earlier.args);
+  } catch {
+    return false;
+  }
+  if (earlier.name === 'consumeQuota') {
+    return skippableQuotaSchema.safeParse(raw).success;
+  }
+  if (earlier.name !== 'appendPuzzleInteraction') return false;
+  const parsed = skippableInteractionSchema.safeParse(raw);
+  if (!parsed.success || parsed.data.ownerId !== waiting.ownerId) return false;
+  return flattenPuzzleRatingArgs(waiting).every(
+    (entry) => entry.puzzleId !== parsed.data.puzzleId
+  );
 }
 
 function hasPrefixCharge(

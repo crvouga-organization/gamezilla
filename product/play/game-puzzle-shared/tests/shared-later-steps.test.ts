@@ -5,7 +5,10 @@ import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
 import { puzzleFeedByIdQuery } from '@product/game-puzzle-shared/by-id-query';
 import { STEPS_SHARED_LATER } from '@product/game-puzzle-shared/change-attempt-mutation';
-import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import {
+  RATE_PUZZLE_SHARED_LATER,
+  ratePuzzleAttemptMutation,
+} from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 import { arrangeAttempt, replayFirstMove } from './attempt-fixture';
 import { withContentFixture } from './content-fixture';
@@ -36,6 +39,39 @@ test('a result is shared within seconds, and what only its owner sees may wait',
       createPuzzlePacksCatalog([])
     ).sharedLater?.waitsMs(START)
   ).toBe(300_000);
+});
+
+test('solo puzzle ratings batch across a visit and skip only unrelated puzzle starts and charges', () => {
+  const first = {
+    ownerId: 'alice',
+    puzzleId: 'chess/p1',
+    attemptKey: 'a1',
+    solveIdx: 0,
+    puzzleRating: 1500,
+    puzzleRatingDeviation: 80,
+    outcome: 'solved' as const,
+    scorePermille: 1000,
+  };
+  const second = { ...first, puzzleId: 'chess/p2', attemptKey: 'a2' };
+  expect(ratePuzzleAttemptMutation.sharedLater).toBe(RATE_PUZZLE_SHARED_LATER);
+  expect(RATE_PUZZLE_SHARED_LATER.waitsMs(first)).toBe(300_000);
+  const { ownerId: _ownerId, ...earlier } = first;
+  expect(RATE_PUZZLE_SHARED_LATER.takesIn?.join(first, second, 5_000)).toEqual({
+    ...second,
+    earlier: [earlier],
+  });
+  const maySkip = RATE_PUZZLE_SHARED_LATER.takesIn?.maySkip;
+  const check = (name: string, args: Record<string, unknown>) =>
+    maySkip?.({ name, args: JSON.stringify(args) }, first, second);
+  expect(check('consumeQuota', { quota: 'puzzle.rated.solve' })).toBeTrue();
+  expect(check('consumeQuota', { quota: 'puzzle.play.start' })).toBeFalse();
+  expect(
+    check('appendPuzzleInteraction', { ownerId: 'alice', puzzleId: 'chess/p2' })
+  ).toBeTrue();
+  expect(
+    check('appendPuzzleInteraction', { ownerId: 'alice', puzzleId: 'chess/p1' })
+  ).toBeFalse();
+  expect(check('savePuzzleFeedSettings', { ownerId: 'alice' })).toBeFalse();
 });
 
 test('a step that was passed before it was sent leaves no position behind', async () => {
