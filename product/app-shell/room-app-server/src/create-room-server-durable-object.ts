@@ -5,6 +5,8 @@ import type {
   DurableObjectInstance,
   DurableObjectInstanceState,
   DurableObjectTelemetry,
+  RoomUsageSink,
+  RoomUsageSummary,
 } from '@platform/room-adapter-durable-object-shared/types';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
@@ -30,6 +32,8 @@ import {
   type RoomAuthorityHubNamespace,
   reportRoomAuthority,
 } from './room-authority-hub';
+
+export type { RoomUsageSink, RoomUsageSummary };
 
 const TURN_GAMES = createTurnGames(
   PLAYABLE_GAME_DEFINITIONS.map((game) => game.registration)
@@ -61,7 +65,8 @@ export function createRoomServerDurableObject<
   },
 >(
   env: RoomServerEnv,
-  telemetry: (workerEnv: WorkerEnv) => DurableObjectTelemetry
+  telemetry: (workerEnv: WorkerEnv) => DurableObjectTelemetry,
+  onUsageSummary?: RoomUsageSink | undefined
 ) {
   const options = {
     modules: composeRoomModules(
@@ -81,6 +86,7 @@ export function createRoomServerDurableObject<
     serviceIdentity: ROOM_SERVICE_IDENTITY,
     onAuthorityChange: (workerEnv: WorkerEnv, topic: string, online: boolean) =>
       reportRoomAuthority(workerEnv.PUBSUB_HUB, topic, online),
+    ...(onUsageSummary === undefined ? {} : { onUsageSummary }),
   };
   return class RoomServer implements DurableObjectInstance {
     private readonly room: DurableObjectInstance;

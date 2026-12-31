@@ -1,9 +1,16 @@
 import { crash } from '@platform/assert-shared/crash';
 import type { RateLimiterBinding } from '@product/auth-shared/api-worker-bindings';
 
+export type RoomNamespaceGetOptions = {
+  readonly locationHint?: string;
+};
+
 export type RoomNamespace = {
   idFromName(name: string): object;
-  get(id: object): { fetch: (request: Request) => Promise<Response> };
+  get(
+    id: object,
+    options?: RoomNamespaceGetOptions
+  ): { fetch: (request: Request) => Promise<Response> };
 };
 
 type HyperdriveBinding = {

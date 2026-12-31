@@ -1,6 +1,9 @@
 type RoomNamespace = {
   idFromName(name: string): object;
-  get(id: object): {
+  get(
+    id: object,
+    options?: { readonly locationHint?: string }
+  ): {
     fetch: (request: Request) => Promise<Response>;
   };
 };

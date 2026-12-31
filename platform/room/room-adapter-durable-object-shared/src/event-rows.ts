@@ -62,49 +62,105 @@ export function entriesOf(
   );
 }
 
-function groupsThatFitARow(
-  pending: readonly StoredLogEntry[],
-  commits: readonly CommandCommit[]
-): readonly StoredLogEntry[][] {
-  const rows: StoredLogEntry[][] = [];
-  let row: StoredLogEntry[] = [...pending];
-  let size = pending.length === 0 ? 0 : JSON.stringify(pending).length;
-  for (const commit of commits) {
-    if (commit.entries.length === 0) continue;
-    const added = JSON.stringify(commit.entries).length;
-    if (row.length > 0 && size + added > MAX_ROW_CHARACTERS) {
-      rows.push(row);
-      row = [];
-      size = 0;
-    }
-    row.push(...entriesOf([commit]));
-    size += added;
-  }
-  return row.length === 0 ? rows : [...rows, row];
+function isSameCommand(
+  first: StoredLogEntry,
+  next: StoredLogEntry | undefined
+): next is StoredLogEntry {
+  return first._cid !== undefined && next?._cid === first._cid;
 }
 
-export function eventRows(
+function groupEntriesByCommand(
+  entries: readonly StoredLogEntry[]
+): readonly (readonly StoredLogEntry[])[] {
+  const groups: StoredLogEntry[][] = [];
+  for (const entry of entries) {
+    const prev = groups.at(-1);
+    const prevEntry = prev?.at(-1);
+    if (
+      prev !== undefined &&
+      prevEntry !== undefined &&
+      isSameCommand(prevEntry, entry)
+    ) {
+      prev.push(entry);
+    } else {
+      groups.push([entry]);
+    }
+  }
+  return groups;
+}
+
+function splitIntoRowChunks(
+  entries: readonly StoredLogEntry[]
+): readonly (readonly StoredLogEntry[])[] {
+  const chunks: StoredLogEntry[][] = [];
+  let chunk: StoredLogEntry[] = [];
+  let size = 0;
+  for (const group of groupEntriesByCommand(entries)) {
+    const added = JSON.stringify(group).length;
+    if (chunk.length > 0 && size + added > MAX_ROW_CHARACTERS) {
+      chunks.push(chunk);
+      chunk = [];
+      size = 0;
+    }
+    chunk.push(...group);
+    size += added;
+  }
+  return chunk.length === 0 ? chunks : [...chunks, chunk];
+}
+
+export function combineStoredEntries(
+  existingSingle: readonly StoredLogEntry[],
+  existingEvents: readonly StoredLogEntry[],
+  added: readonly StoredLogEntry[]
+): readonly StoredLogEntry[] {
+  const lastExisting = existingSingle.at(-1);
+  const firstAdded = added[0];
+  if (
+    existingEvents.length === 0 &&
+    (lastExisting === undefined ||
+      firstAdded === undefined ||
+      firstAdded.seq > lastExisting.seq)
+  ) {
+    return added.length === 0 ? existingSingle : [...existingSingle, ...added];
+  }
+  const bySeq = new Map<number, StoredLogEntry>();
+  for (const entry of existingEvents) bySeq.set(entry.seq, entry);
+  for (const entry of existingSingle) bySeq.set(entry.seq, entry);
+  for (const entry of added) bySeq.set(entry.seq, entry);
+  return [...bySeq.values()].sort((a, b) => a.seq - b.seq);
+}
+
+export function emptyDedupRows(
   ns: RoomDoKeyNs,
-  pending: readonly StoredLogEntry[],
-  commits: readonly CommandCommit[],
-  moreKey: string | null
+  commits: readonly CommandCommit[]
 ): Record<string, unknown> {
   const rows: Record<string, unknown> = {};
-  const groups = groupsThatFitARow(pending, commits);
-  for (const [at, group] of groups.entries()) {
-    const last = group.at(-1);
-    assert.defined(last, 'a stored row holds at least one event');
-    rows[eventKey(ns, last.seq)] = encodeEventBatch(
-      group,
-      at === groups.length - 1 ? moreKey : null
-    );
-  }
-  for (const { commandId, entries } of commits)
-    if (entries.length === 0)
+  for (const { commandId, entries } of commits) {
+    if (entries.length === 0) {
       rows[dedupKey(ns, commandId)] = {
         kind: 'committed',
         entries: [],
       } satisfies CommandDedupOutcome;
+    }
+  }
+  return rows;
+}
+
+export function singleLogWriteMap(
+  ns: RoomDoKeyNs,
+  entries: readonly StoredLogEntry[],
+  moreKey: string | null,
+  extraRows: Record<string, unknown> = {}
+): Record<string, unknown> {
+  const rows: Record<string, unknown> = { ...extraRows };
+  const chunks = splitIntoRowChunks(entries);
+  for (const [at, chunk] of chunks.entries()) {
+    const last = chunk.at(-1);
+    assert.defined(last, 'a stored row holds at least one event');
+    const isTail = at === chunks.length - 1;
+    const key = isTail ? ns.singleLog : eventKey(ns, last.seq);
+    rows[key] = encodeEventBatch(chunk, isTail ? moreKey : null);
+  }
   return rows;
 }
 

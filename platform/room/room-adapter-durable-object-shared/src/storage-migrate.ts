@@ -1,9 +1,22 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
+import type { RoomLiveState } from '@platform/room-shared/live-state';
+import type { RoomIdentityErasure } from '@platform/room-shared/room-service';
+import { eraseRoomIdentity } from '@platform/room-shared/room-service';
+import type { CommandDedupOutcome } from '@platform/room-shared/server-core-storage';
 import type { LogEntry } from '@platform/room-shared/types';
+import {
+  combineStoredEntries,
+  moreMayFollow,
+  type StoredEventRow,
+  type StoredLogEntry,
+  singleLogWriteMap,
+  unpackStoredRow,
+} from './event-rows';
 import type { RoomDoKeyNs } from './storage-keys';
-import { DO_KV_MULTI_KEY_LIMIT, dedupKey, eventKey } from './storage-keys';
+import { DO_KV_MULTI_KEY_LIMIT, dedupKey } from './storage-keys';
+import { requireRoomTip } from './storage-tip';
 import type {
   DurableObjectKvStorage,
   DurableObjectKvTransaction,
@@ -92,6 +105,95 @@ export async function putEntriesBatched(
   }
 }
 
+function mapEntries(
+  entries: readonly StoredLogEntry[],
+  transform?: (entry: StoredLogEntry) => StoredLogEntry
+): readonly StoredLogEntry[] {
+  return transform === undefined ? entries : entries.map(transform);
+}
+
+export async function writeSingleLogRows(args: {
+  readonly tx: DurableObjectKvTransaction;
+  readonly ns: KeyNs;
+  readonly added: readonly StoredLogEntry[];
+  readonly moreKey: string | null;
+  readonly compactLegacy: boolean;
+  readonly extraRows?: Record<string, unknown>;
+  readonly transformExisting?: (entry: StoredLogEntry) => StoredLogEntry;
+}): Promise<void> {
+  const { tx, ns, added, moreKey, compactLegacy, extraRows = {} } = args;
+  const [singleRow, listed] = await Promise.all([
+    tx.get<StoredEventRow>(ns.singleLog),
+    compactLegacy
+      ? tx.list<StoredEventRow>({ prefix: ns.eventPrefix })
+      : Promise.resolve(new Map<string, StoredEventRow>()),
+  ]);
+  if (
+    added.length === 0 &&
+    !compactLegacy &&
+    args.transformExisting === undefined &&
+    moreMayFollow(singleRow ?? null) === moreKey
+  ) {
+    await putEntriesBatched(tx, extraRows);
+    return;
+  }
+  const existingSingle = mapEntries(
+    singleRow === undefined ? [] : unpackStoredRow(singleRow),
+    args.transformExisting
+  );
+  const existingEvents = mapEntries(
+    [...listed.values()].flatMap(unpackStoredRow),
+    args.transformExisting
+  );
+  const combined = combineStoredEntries(existingSingle, existingEvents, added);
+  const rows = singleLogWriteMap(ns, combined, moreKey, extraRows);
+  for (const key of listed.keys()) {
+    if (!(key in rows)) await tx.delete(key);
+  }
+  await putEntriesBatched(tx, rows);
+}
+
+export async function eraseIdentityInStorage(args: {
+  readonly tx: DurableObjectKvTransaction;
+  readonly ns: KeyNs;
+  readonly erasure: RoomIdentityErasure;
+  readonly invalidation: { commandId: string; entry: LogEntry };
+  readonly clearMissingSince: boolean;
+}): Promise<boolean> {
+  const { tx, ns, erasure, invalidation, clearMissingSince } = args;
+  if ((await tx.get(dedupKey(ns, invalidation.commandId))) !== undefined)
+    return false;
+  await requireRoomTip(ns, tx, invalidation.entry.seq - 1);
+  const entries = await tx.list({ prefix: ns.dedupPrefix });
+  const batch: Record<string, unknown> = {};
+  for (const [key, value] of entries) {
+    const nextKey = eraseRoomIdentity(key, erasure);
+    if (nextKey !== key) await tx.delete(key);
+    batch[nextKey] = eraseRoomIdentity(value, erasure);
+  }
+  await putEntriesBatched(tx, batch);
+  const liveState = await tx.get<RoomLiveState>(ns.liveState);
+  if (liveState !== undefined)
+    await tx.put(ns.liveState, eraseRoomIdentity(liveState, erasure));
+  await writeSingleLogRows({
+    tx,
+    ns,
+    added: [invalidation.entry],
+    moreKey: null,
+    compactLegacy: true,
+    transformExisting: (entry) => eraseRoomIdentity(entry, erasure),
+    extraRows: {
+      [dedupKey(ns, invalidation.commandId)]: {
+        kind: 'committed',
+        entries: [invalidation.entry],
+      } satisfies CommandDedupOutcome,
+      [ns.meta]: { lastSeq: invalidation.entry.seq } satisfies RoomDoMeta,
+    },
+  });
+  if (clearMissingSince) await tx.delete(ns.missingSince);
+  return true;
+}
+
 export async function migrateLegacyBlobToV3(
   kv: Pick<DurableObjectKvStorage, 'get' | 'transaction'>,
   ns: KeyNs
@@ -99,10 +201,11 @@ export async function migrateLegacyBlobToV3(
   const raw = await kv.get(ns.legacyBlob);
   if (raw === undefined) return;
   const legacy = parseLegacyPersistedBlob(raw);
-  const entries: Record<string, unknown> = {};
-  for (const e of legacy.events) {
-    entries[eventKey(ns, e.seq)] = e;
-  }
+  const entries: Record<string, unknown> = singleLogWriteMap(
+    ns,
+    legacy.events,
+    null
+  );
   for (const [commandId, outcome] of Object.entries(legacy.dedup)) {
     entries[dedupKey(ns, commandId)] = outcome;
   }

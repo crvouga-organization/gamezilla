@@ -7,6 +7,7 @@ import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { RoomNamespace } from '@product/app-root-shared/env';
 import { createRoomServerDurableObject } from '@product/room-app-server/create-room-server-durable-object';
 import type { RoomServerEnv } from '@product/room-app-shared/room-server-env';
+import { recordRoomUsageSummary } from './room-usage-metrics';
 import { ensureRoomTelemetry } from './worker-telemetry';
 
 export type RoomWorkerEnv = {
@@ -47,7 +48,11 @@ export const roomEnv: RoomServerEnv = {
 function createRoomServerClass(
   ensureTelemetry: (env: RoomWorkerEnv) => RoomTelemetryRuntime
 ) {
-  return createRoomServerDurableObject<RoomWorkerEnv>(roomEnv, ensureTelemetry);
+  return createRoomServerDurableObject<RoomWorkerEnv>(
+    roomEnv,
+    ensureTelemetry,
+    recordRoomUsageSummary
+  );
 }
 
 export function createRoomServerWithTelemetry() {

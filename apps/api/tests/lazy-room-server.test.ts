@@ -1,5 +1,12 @@
 import { expect, test } from 'bun:test';
-import { needsTurnGameRulesForService } from '@product/room-app-server/create-room-server-durable-object';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
+import { assertRoomModuleName } from '@platform/room-shared/types';
+import {
+  createRoomServerDurableObject,
+  needsTurnGameRulesForService,
+  type RoomUsageSummary,
+} from '@product/room-app-server/create-room-server-durable-object';
 import {
   createLazyRoomServerDurableObject,
   type DurableObjectClass,
@@ -290,4 +297,43 @@ test('needsTurnGameRulesForService skips eager turn-game lexicon loading for spa
       commandType: 'game-session/play-turn',
     })
   ).toBe(true);
+});
+
+test('createRoomServerDurableObject forwards onUsageSummary to the room adapter', async () => {
+  const summaries: RoomUsageSummary[] = [];
+  const RoomServer = createRoomServerDurableObject(
+    {
+      clock: wallClock,
+      timers: wallTimers,
+      createId: () => 'id-1',
+      random: () => 0.5,
+      seed: 1n,
+    },
+    () => ({ flushWith: () => undefined }),
+    (summary) => summaries.push(summary)
+  );
+  const socket = Object.assign(
+    hibernated({
+      connId: 'conn-1',
+      identityRaw: 'alice',
+      clientId: 'client-1',
+      moduleName: 'space',
+      schemaVersion: '2',
+      topic: 'space:usage-forward',
+      traceparent: null,
+      grants: [],
+    }),
+    {
+      send: () => undefined,
+      close: () => undefined,
+      serializeAttachment: () => undefined,
+    }
+  );
+  const room = new RoomServer(fakeState({ space: [socket] }), {});
+  await room.webSocketClose?.(socket, 1000, 'bye');
+  expect(summaries).toHaveLength(1);
+  expect(summaries[0]?.event).toBe('room.usage_summary');
+  expect(summaries[0]?.moduleName).toBe(assertRoomModuleName('space'));
+  expect(summaries[0]?.trigger).toBe('last_detach');
+  expect(summaries[0]?.hibernationRestores).toBe(1);
 });

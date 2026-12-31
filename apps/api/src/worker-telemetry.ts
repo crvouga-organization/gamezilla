@@ -204,7 +204,11 @@ function buildRoomTelemetry(
 
 function aggregateFetcher(aggregate: RoomNamespace) {
   return (req: Request) =>
-    aggregate.get(aggregate.idFromName(METRICS_AGGREGATE_NAME)).fetch(req);
+    aggregate
+      .get(aggregate.idFromName(METRICS_AGGREGATE_NAME), {
+        locationHint: 'enam',
+      })
+      .fetch(req);
 }
 
 function metricOptions(env: RoomTelemetryEnv, sink: TelemetrySink) {

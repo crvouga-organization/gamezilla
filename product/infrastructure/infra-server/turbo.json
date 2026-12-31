@@ -37,7 +37,15 @@
       "outputLogs": "errors-only",
       "outputs": []
     },
+    "drift:edge": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
     "drift:fleet": {
+      "cache": false,
+      "passThroughEnv": ["*"]
+    },
+    "drift:foundation": {
       "cache": false,
       "passThroughEnv": ["*"]
     },

@@ -1,0 +1,4 @@
+{
+  "summary": "When another device took over a game that was already open, the Spectating bar floated over the board for as long as the person watched and hid whole rows of it on small phones.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-spectator-banner-stability.test.tsx"
+}

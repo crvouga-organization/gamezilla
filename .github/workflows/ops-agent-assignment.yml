@@ -16,6 +16,7 @@ permissions:
 jobs:
   assign:
     name: Assign
+    environment: factory
     permissions:
       contents: read
       pull-requests: read # avoid concurrent fixes
@@ -34,6 +35,15 @@ jobs:
     outputs:
       issues: ${{ steps.assign.outputs.issues }}
     steps:
+      - name: Check factory credentials before claiming issues
+        env:
+          HAS_INFERENCE: ${{ secrets.INFERENCE_TOKEN != '' }}
+          HAS_PUBLISHER: ${{ (vars.AGENT_APP_ID != '' && secrets.AGENT_APP_PRIVATE_KEY != '') || (vars.AGENT_APP_ID == '' && secrets.FACTORY_GITHUB_TOKEN != '') }}
+        run: |
+          if [[ "$HAS_INFERENCE" != true || "$HAS_PUBLISHER" != true ]]; then
+            echo "::error::Missing factory credentials (inference=$HAS_INFERENCE, publisher=$HAS_PUBLISHER)"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -52,20 +62,90 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: bun platform/build/workspace-cli-harness/scripts/factory/entry/assign.ts >> "$GITHUB_OUTPUT"
 
-  repair:
-    name: Repair (${{ matrix.issue }})
-    permissions:
-      actions: read # locate the failing job
-      checks: read # read diagnostic locations
-      contents: read
-      pull-requests: read # avoid concurrent fixes
-      issues: write # lease issues and record outcomes
+  propose:
+    name: Propose (${{ matrix.issue }})
     needs: assign
     if: needs.assign.outputs.issues != '[]'
-    strategy:
+    strategy: &repairs
       fail-fast: false
       matrix:
         issue: ${{ fromJSON(needs.assign.outputs.issues) }}
-    uses: ./.github/workflows/repair-source.yml
-    with:
-      issue: ${{ matrix.issue }}
+    env: &repair-env
+      ISSUE: ${{ matrix.issue }}
+      CI_REPAIR_ISSUE: ${{ github.event.inputs.ci_issue }}
+      CI_REPAIR_MAINTAINERS: ${{ vars.CI_REPAIR_MAINTAINERS }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 42
+    environment: factory
+    permissions:
+      contents: read
+      issues: read # inspect the leased issue
+      actions: read # locate the failing job
+      checks: read # read diagnostic locations
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          generate: runtime
+          tools: bun node gitleaks actionlint zizmor ast-grep
+      - name: Investigate and propose edits
+        timeout-minutes: 36
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INFERENCE_PROTOCOL: ${{ vars.INFERENCE_PROTOCOL || 'chat-completions' }}
+          INFERENCE_ENDPOINT: https://llm.chrisvouga.dev/v1/chat/completions
+          INFERENCE_MODEL: ${{ vars.INFERENCE_MODEL || 'muse-glimmer' }}
+          INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}
+        run: FACTORY_TOOLS="$HOME/.local/share/mise/installs" bun platform/build/workspace-cli-harness/scripts/factory/entry/work.ts "$RUNNER_TEMP/proposal.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: proposal-${{ matrix.issue }}
+          path: ${{ runner.temp }}/proposal.json
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    name: Publish (${{ matrix.issue }})
+    needs: [assign, propose]
+    # A failed sibling must not discard successful proposals.
+    if: "!cancelled() && needs.assign.result == 'success' && needs.assign.outputs.issues != '[]'"
+    strategy: *repairs
+    env: *repair-env
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    environment: factory
+    permissions:
+      contents: read
+      pull-requests: read # recheck concurrent fixes
+      issues: write # record outcome and release lease
+    steps:
+      - *checkout
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: proposal-${{ matrix.issue }}
+          path: ${{ runner.temp }}/proposal
+      - id: app
+        if: vars.AGENT_APP_ID != ''
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Publish and merge the exact proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH_TOKEN: ${{ steps.app.outputs.token || secrets.FACTORY_GITHUB_TOKEN }}
+        run: bun platform/build/workspace-cli-harness/scripts/factory/entry/publish.ts "$RUNNER_TEMP/proposal/proposal.json"

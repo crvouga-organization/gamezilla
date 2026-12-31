@@ -20,10 +20,16 @@ import {
 
 const version = installedLane();
 
+type SharedCommit = (first: string, second: string) => string;
+
+const sharedCommit: SharedCommit = (first, second) =>
+  runCapture('git', ['merge-base', first, second]).trim();
+
 export async function publishMobileUpdate(
   store: Pick<ObjectStore, 'put' | 'get'>,
-  update: PreparedMobileUpdate
-): Promise<void> {
+  update: PreparedMobileUpdate,
+  sharedCommitOf: SharedCommit = sharedCommit
+): Promise<'published' | 'overtaken'> {
   if (
     update.lane !== version ||
     !COMMIT_HASH_HEX_REGEX.test(update.commit) ||
@@ -34,8 +40,13 @@ export async function publishMobileUpdate(
   const previous = await store.get(descriptor);
   if (previous && !previous.etag)
     throw new Error('Missing native descriptor validator');
-  if (previous)
-    requireCompatibleUpdate(await new Response(previous.body).json(), update);
+  const overtaken =
+    previous !== null &&
+    isOvertaken(
+      await new Response(previous.body).json(),
+      update,
+      sharedCommitOf
+    );
   const archive = 'assets/mobile-' + update.checksum + '.zip';
   const description = JSON.stringify({
     version: version + '+' + update.commit,
@@ -43,18 +54,21 @@ export async function publishMobileUpdate(
     checksum: update.checksum,
   });
   await store.put(archive, update.bytes, 'application/zip');
+  if (overtaken) return 'overtaken';
   await store.put(
     descriptor,
     new TextEncoder().encode(description),
     'application/json',
     previous?.etag ?? null
   );
+  return 'published';
 }
 
-function requireCompatibleUpdate(
+function isOvertaken(
   current: unknown,
-  update: PreparedMobileUpdate
-): void {
+  update: PreparedMobileUpdate,
+  sharedCommitOf: SharedCommit
+): boolean {
   if (
     !current ||
     typeof current !== 'object' ||
@@ -67,13 +81,16 @@ function requireCompatibleUpdate(
   if (!COMMIT_HASH_HEX_REGEX.test(prior))
     throw new Error('Invalid previous mobile commit');
   if (prior !== update.commit) {
-    runCapture('git', ['merge-base', '--is-ancestor', prior, update.commit]);
-    return;
+    const shared = sharedCommitOf(prior, update.commit);
+    if (shared !== prior && shared !== update.commit)
+      throw new Error('Mobile update does not share the published history');
+    return shared === update.commit;
   }
   if (!('checksum' in current) || current.checksum !== update.checksum)
     throw new Error(
       'Cannot replace a published mobile version with different bytes'
     );
+  return false;
 }
 
 if (import.meta.main) {
@@ -100,7 +117,8 @@ if (import.meta.main) {
       join(root, '../client/dist-mobile'),
       commit
     );
-    await publishMobileUpdate(store, update);
+    const outcome = await publishMobileUpdate(store, update);
+    process.stdout.write(`mobile update ${update.commit}: ${outcome}\n`);
     const output = process.env['GITHUB_OUTPUT'];
     if (output) appendFileSync(output, 'checksum=' + update.checksum + '\n');
   } else {
