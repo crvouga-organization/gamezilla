@@ -491,6 +491,7 @@ describe('room gateway: topics that are not a space or a match', () => {
       'space:a:b',
       'chess-match:',
       'chess-match:rematch:',
+      'chess-match:rematch:rematch:rematch:abc',
       'chess-match:foo:bar',
       tooLong,
     ]) {
