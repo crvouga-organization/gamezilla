@@ -26,12 +26,18 @@ const OFFLINE_ERROR = 'Failed to fetch (offline)';
 
 function passkeysIn(
   keychain: PasskeyKeychainEmulator,
-  state: Pick<ActorState, 'unlocks'>
+  state: Pick<ActorState, 'unlocks' | 'signedWith'>
 ) {
   return passkeysOn({
     create: (options) =>
       keychain.device(AUTH_SYSTEM_WEB_ORIGIN).create(options),
-    get: (options) => state.unlocks.device(AUTH_SYSTEM_WEB_ORIGIN).get(options),
+    get: async (options) => {
+      const assertion = await state.unlocks
+        .device(AUTH_SYSTEM_WEB_ORIGIN)
+        .get(options);
+      state.signedWith = assertion.id;
+      return assertion;
+    },
   });
 }
 
@@ -47,10 +53,14 @@ export function startActor(args: {
     storageKey: 'myapp.auth.bearer',
   });
   const jar = createAuthCookieJar();
-  const state: Pick<ActorState, 'online' | 'answers' | 'unlocks'> = {
+  const state: Pick<
+    ActorState,
+    'online' | 'answers' | 'unlocks' | 'signedWith'
+  > = {
     online: true,
     answers: { email: '', consent: 'allow', emailChoice: 'share' },
     unlocks: args.keychain,
+    signedWith: null,
   };
   const fetch = async (
     input: RequestInfo | URL,
