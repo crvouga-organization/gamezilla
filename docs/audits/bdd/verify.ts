@@ -468,7 +468,7 @@ function verifyRubricAndSummary(
 
 function main(): void {
   const args = new Set(process.argv.slice(2));
-  if (args.has('--repairs')) verifyRepairs();
+  if (args.has('--repairs')) verifyRepairs(args.has('--working-tree'));
   const { files, units, assessments } = verifyManifestAndUnits(
     args.has('--working-tree')
   );
