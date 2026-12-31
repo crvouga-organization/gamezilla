@@ -1,3 +1,5 @@
+import './profile-achievements.steps';
+
 import { expect } from 'bun:test';
 import {
   inboxAsksToSignIn,

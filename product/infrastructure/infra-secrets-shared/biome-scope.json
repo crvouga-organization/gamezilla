@@ -1,7 +1,6 @@
 {
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-di-container.grit": [
     "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
-    "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
@@ -20,7 +19,6 @@
   ],
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-bare-fs.grit": [
     "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
-    "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
@@ -39,7 +37,6 @@
   ],
   "plugin:./platform/build/workspace-cli-harness/biome-plugins/no-wall-io-defaults.grit": [
     "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
-    "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
     "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",

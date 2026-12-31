@@ -1,12 +1,13 @@
 // @io-wall-ok filesystem process
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 export const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
 export function listFiles(
-  pathspec: readonly string[]
+  pathspec: readonly string[],
+  root = REPO_ROOT
 ): readonly string[] | null {
   const result = spawnSync(
     'git',
@@ -18,12 +19,16 @@ export function listFiles(
       '--exclude-standard',
       ...pathspec,
     ],
-    { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
+    { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }
   );
   if (result.status !== 0) return null;
   return result.stdout
     .split('\0')
-    .filter((path) => path.length > 0 && existsSync(join(REPO_ROOT, path)));
+    .filter((path) => path.length > 0)
+    .filter(
+      (path) =>
+        lstatSync(join(root, path), { throwIfNoEntry: false }) !== undefined
+    );
 }
 
 export function readText(path: string): string | null {

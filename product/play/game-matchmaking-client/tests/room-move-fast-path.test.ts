@@ -11,9 +11,11 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import { withRoom } from '@product/game-matchmaking-client/multiplayer-room-game';
 import {
   type OptimisticCommandPort,
   type OptimisticReadPort,
+  runOptimisticMatchDecision,
   runOptimisticMove,
 } from '@product/game-matchmaking-client/optimistic-commands';
 import {
@@ -27,6 +29,7 @@ import {
   type MatchRoomGame,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
@@ -159,6 +162,10 @@ function createHarness(options: {
       now: () => 5_000,
       refresh: async () => undefined,
       room: () => options.room ?? null,
+      control: async () => ({
+        spaceId: 'space-1',
+        spaceControl: { clientId: 'alice-phone', token: 'tok-1' },
+      }),
       optimistic,
     };
     const game = () => applyOptimisticGame(rawGame(), optimistic.game());
@@ -311,5 +318,142 @@ test('a daily move is saved as it is made, so the other person is told it is the
     expect(h.sent.map((entry) => entry.name)).toEqual(['playMultiplayerMove']);
   } finally {
     h.dispose();
+  }
+});
+
+test('routes draw offers and declines over WebSocket with 0 HTTP mutations and shows draw_revision in withRoom', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const initial = makeGame({ revision: 2 });
+  const { room, commands } = stubRoom({
+    game: initial,
+    onCommand: (_payload, setGame) => {
+      setGame({
+        ...initial,
+        draw_offer_by: 'alice',
+        draw_revision: 1,
+      });
+      return { kind: 'committed', entries: [], throughSeq: 1 };
+    },
+  });
+  const h = createHarness({ game: initial, room });
+  let fallbacks = 0;
+  try {
+    await runOptimisticMatchDecision(h.reads, h.commands, rules, {
+      kind: 'offer-draw',
+      fallback: async () => {
+        fallbacks += 1;
+      },
+    });
+    expect(fallbacks).toBe(0);
+    expect(h.sent).toEqual([]);
+    expect(commands).toEqual([
+      SubmitMatchDecision({
+        gameId: 'game-1',
+        kind: 'offer-draw',
+        spaceId: 'space-1',
+        spaceControl: { clientId: 'alice-phone', token: 'tok-1' },
+      }),
+    ]);
+    expect(
+      withRoom(initial, {
+        ...initial,
+        draw_offer_by: 'alice',
+        draw_revision: 1,
+      }).draw_offer_by
+    ).toBe('alice');
+  } finally {
+    h.dispose();
+  }
+});
+
+test('routes terminal resign over WS and triggers synchronizeLiveMatch once', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const initial = makeGame({ revision: 2 });
+  const resignRoom = stubRoom({
+    game: initial,
+    onCommand: (_payload, setGame) => {
+      setGame({
+        ...initial,
+        revision: 3,
+        turn: '',
+        outcome: 'black',
+        reason: 'resignation',
+      });
+      return { kind: 'committed', entries: [], throughSeq: 1 };
+    },
+  });
+  const h1 = createHarness({ game: initial, room: resignRoom.room });
+  try {
+    await runOptimisticMatchDecision(h1.reads, h1.commands, rules, {
+      kind: 'resign',
+      fallback: async () => {
+        throw new Error('should not fall back');
+      },
+    });
+    expect(h1.sent).toEqual([
+      {
+        name: 'synchronizeLiveMatch',
+        args: { gameId: 'game-1', requestId: 'req-1' },
+      },
+    ]);
+  } finally {
+    h1.dispose();
+  }
+});
+
+test('refuses real WS decision errors without HTTP fallback and falls back only on missing room', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const initial = makeGame({ revision: 2 });
+  const pausedRoom = stubRoom({
+    game: initial,
+    onCommand: () => ({
+      kind: 'refused',
+      source: 'server',
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        code: 'CHESS_PLAY_UNAVAILABLE',
+        reason: 'Multiplayer game is temporarily unavailable.',
+      },
+    }),
+  });
+  const h2 = createHarness({ game: initial, room: pausedRoom.room });
+  let fallbackCalled = false;
+  try {
+    await expect(
+      runOptimisticMatchDecision(h2.reads, h2.commands, rules, {
+        kind: 'resign',
+        fallback: async () => {
+          fallbackCalled = true;
+        },
+      })
+    ).rejects.toThrow('Multiplayer game is temporarily unavailable.');
+    expect(fallbackCalled).toBe(false);
+  } finally {
+    h2.dispose();
+  }
+
+  const missingRoom = stubRoom({
+    game: initial,
+    onCommand: () => ({
+      kind: 'refused',
+      source: 'server',
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        code: 'CHESS_GAME_UNAVAILABLE',
+        reason: 'this game is unavailable',
+      },
+    }),
+  });
+  const h3 = createHarness({ game: initial, room: missingRoom.room });
+  try {
+    await runOptimisticMatchDecision(h3.reads, h3.commands, rules, {
+      kind: 'abort',
+      fallback: async () => {
+        fallbackCalled = true;
+      },
+    });
+    expect(fallbackCalled).toBe(true);
+  } finally {
+    h3.dispose();
   }
 });

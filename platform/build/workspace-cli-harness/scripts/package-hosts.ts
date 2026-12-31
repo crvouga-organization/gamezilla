@@ -1,10 +1,11 @@
-// @io-wall-ok filesystem platform
+// @io-wall-ok filesystem
 
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { hostRuntime } from '@platform/os-server/host';
 import { repositoryWorkspace } from './workspace-model';
 
-export const PLATFORMS = {
+const PLATFORMS = {
   linux: { host: 'linux' },
   macos: { host: 'macos' },
   ios: { host: 'macos' },
@@ -35,7 +36,7 @@ export function hostsOf(manifest: Manifest): readonly Host[] {
 }
 
 export function currentHost(
-  platform: NodeJS.Platform = process.platform
+  platform: NodeJS.Platform = hostRuntime.platform
 ): Host | undefined {
   if (platform === 'darwin') return 'macos';
   if (platform === 'linux') return 'linux';
@@ -104,13 +105,13 @@ export function isHost(value: string): value is Host {
   return Object.values(PLATFORMS).some(({ host }) => host === value);
 }
 
-export const HOST_KEY_FILE = 'turbo-host-key.json';
+const HOST_KEY_FILE = 'turbo-host-key.json';
 
 export function writeHostKey(
   root: string,
   key: { readonly platform: string; readonly arch: string } = {
-    platform: process.platform,
-    arch: process.arch,
+    platform: hostRuntime.platform,
+    arch: hostRuntime.arch,
   }
 ): void {
   writeFileSync(

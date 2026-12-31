@@ -16,7 +16,7 @@ const SIDE_BY_SIDE = new Set(['flex-row', 'grid', 'inline-flex']);
 const OUT_OF_FLOW = new Set(['absolute', 'fixed', 'hidden', 'sr-only']);
 const HELD_SIZE = new Set(['flex-1', 'grow', 'absolute', 'fixed']);
 const IN_ORDER = '[data-waits-in-order]';
-const BOUNDARY = '[role="dialog"], [role="row"]';
+const BOUNDARY = '[role="dialog"], [role="row"], [hidden], .hidden';
 const KEEPS_ROOM = '[data-holds-size]';
 const REPLACED_WHOLE = '[data-settles="together"], body';
 
