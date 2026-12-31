@@ -243,7 +243,7 @@ export function decodeGenericHistoryPayload(
     return {
       kind: 'error',
       code: 'unsupported-version',
-      message: `unsupported generic history version ${String(parsed['v'])}`,
+      message: 'unsupported generic history version',
     };
   }
   if (typeof parsed['g'] !== 'string' || !isStringArray(parsed['m'])) {
@@ -298,8 +298,27 @@ export function decodeMatchHistoryPayload(
     };
   }
   if ((meta.flags & META_FLAG.chessBinary) === 0) {
-    return decodeGenericHistoryPayload(row.payload);
+    const decoded = decodeGenericHistoryPayload(row.payload);
+    if (
+      decoded.kind === 'generic' &&
+      meta.gameKind !== 'custom' &&
+      meta.gameKind !== 'unknown' &&
+      decoded.gameId !== meta.gameKind
+    )
+      return {
+        kind: 'error',
+        code: 'game-mismatch',
+        message: 'history payload belongs to a different game',
+      };
+    return decoded;
   }
+  return decodeChessReplay(row.payload, chessCodec);
+}
+
+function decodeChessReplay(
+  payload: string,
+  chessCodec: ChessHistoryCodecPort | undefined
+): DecodedMatchHistoryPayload {
   if (chessCodec === undefined) {
     return {
       kind: 'error',
@@ -307,7 +326,7 @@ export function decodeMatchHistoryPayload(
       message: 'chess history decoder is required for binary chess payload',
     };
   }
-  const bytes = base64UrlDecode(row.payload);
+  const bytes = base64UrlDecode(payload);
   if (bytes === null) {
     return {
       kind: 'error',
@@ -315,7 +334,16 @@ export function decodeMatchHistoryPayload(
       message: 'match_history payload is not valid base64url',
     };
   }
-  const decoded = chessCodec.decode(bytes);
+  let decoded: ReturnType<ChessHistoryCodecPort['decode']>;
+  try {
+    decoded = chessCodec.decode(bytes);
+  } catch {
+    return {
+      kind: 'error',
+      code: 'decoder-failed',
+      message: 'chess history replay unavailable',
+    };
+  }
   if (!decoded.ok) {
     return {
       kind: 'error',
@@ -390,12 +418,17 @@ function buildExportBase(
     outcome: meta.outcome,
     winners: META_FLAGS.winners(meta.flags),
     reason: META_CODES.reasonLabel(meta.reasonCode),
-    rated: (meta.flags & META_FLAG.rated) !== 0,
+    rated:
+      meta.codecVersion === MATCH_HISTORY_META_VERSION &&
+      (meta.flags & META_FLAG.rated) !== 0,
     clocksRounded: (meta.flags & META_FLAG.clocksRounded) !== 0,
     erasedSeats,
     white,
     black,
-    ratings: MATCH_HISTORY_RATINGS.unpack(row.ratings),
+    ratings:
+      meta.codecVersion === MATCH_HISTORY_META_VERSION
+        ? MATCH_HISTORY_RATINGS.unpack(row.ratings)
+        : null,
     moves: [],
   };
 }

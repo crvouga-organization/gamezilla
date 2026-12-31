@@ -39,6 +39,7 @@ test('encodes and decodes Scholar mate with rounded clocks and version', () => {
   });
   expect(encoded.ok).toBe(true);
   if (!encoded.ok) return;
+  expect(encoded.value).toBe('AQIHJ2OEEBHQjnW6YJE');
   const flags = META_FLAG.clocksRounded | META_FLAGS.winnersMask(['white']);
   const row = {
     id: 'mh-chess-1',
@@ -164,5 +165,37 @@ test('refuses a Chess960 start instead of storing it without its castling rights
       ok: false,
       error: { code: 'unsupported-variant' },
     });
+  }
+});
+
+test('a decoder failure affects only its game and leaves the v1 replay intact after rollback', () => {
+  const row = {
+    id: 'scholars',
+    meta: chessMeta(),
+    payload: 'AQIHJ2OEEBHQjnW6YJE',
+  };
+  const unavailable = {
+    ...chessHistoryCodecAdapter,
+    decode: () => {
+      throw new Error('internal decoder detail');
+    },
+  };
+  for (const codec of [
+    unavailable,
+    chessHistoryCodecAdapter,
+    unavailable,
+    chessHistoryCodecAdapter,
+  ]) {
+    const exported = exportMatchHistoryRecord(row, codec);
+    expect(exported?.outcome).toBe('white');
+    if (codec === unavailable) {
+      expect(exported?.moves).toEqual([]);
+      expect(exported?.decodeError).toBe(
+        'decoder-failed: chess history replay unavailable'
+      );
+    } else {
+      expect(exported?.moves).toEqual(SCHOLARS_MATE);
+      expect(exported?.pgn).toContain('4. Qxf7# 1-0');
+    }
   }
 });

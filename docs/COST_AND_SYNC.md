@@ -1,6 +1,6 @@
 # Low costs and local-first sync
 
-The app must cost its flat plans up to 100 Lichess-like people a month (1,000 at $10.21) and only a little more after that. Minimize server work.
+Target flat plans for 100 Lichess-like users per month (1,000 at $10.21). Minimize growth. [Sync compatibility](EVOLUTIONARY_ARCHITECTURE.md).
 
 ## Where the money goes
 

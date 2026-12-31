@@ -1,8 +1,10 @@
 import { present } from '@platform/assert-shared/present';
 import {
+  assertPositionReaders,
   type BotDifficulty,
   GAME_CAPABILITIES,
   isTurnRules,
+  positionReaders,
 } from './game-capabilities';
 import type { BotSearch } from './game-companion';
 import type { PuzzleFeedCapability } from './game-puzzle-feed';
@@ -242,6 +244,7 @@ export type TurnGameCapabilities = {
 );
 export type GameCapability = keyof TurnGameCapabilities;
 export type RegisteredGame = {
+  readonly retainedRules?: readonly GameRules[];
   readonly rules: GamePositionRules;
   readonly simulation?: RegisteredSimulation;
   readonly capabilities: TurnGameCapabilities;
@@ -437,31 +440,42 @@ function assertDistinct(games: readonly RegisteredGame[]): void {
     }
   }
   assertCatalogueSources(games);
+}
+
+function assertRetainedRules(games: readonly RegisteredGame[]) {
   for (const game of games) {
-    const initial = game.rules.initial();
-    const claimed = games.filter((other) => other.rules.recognizes(initial));
-    if (claimed.length !== 1 || claimed[0] !== game)
-      throw new Error(
-        `${game.rules.id}: its starting position must be recognized by it alone`
-      );
+    for (const rules of game.retainedRules ?? []) {
+      if (
+        game.simulation ||
+        !isTurnRules(game.rules) ||
+        rules.id !== game.rules.id ||
+        gameFamily(rules) !== gameFamily(game.rules) ||
+        JSON.stringify(gameSides(rules)) !==
+          JSON.stringify(gameSides(game.rules))
+      )
+        throw new Error(game.rules.id + ': incompatible retained turn rules');
+      assertRequirements({ ...game, rules });
+    }
   }
 }
+
 export function createTurnGames(games: readonly RegisteredGame[]): TurnGames {
   assertDistinct(games);
+  const readers = positionReaders(games);
+  assertRetainedRules(games);
+  assertPositionReaders(readers);
   const one = (matches: readonly GamePositionRules[]): GamePositionRules => {
     if (matches.length !== 1)
       throw new Error('Unknown or ambiguous game rules');
     return present(matches[0], 'matches[0]');
   };
+  const forPosition = (position: string) =>
+    one(readers.filter((rules) => rules.recognizes(position)));
   const registered = (id: string) => games.find((game) => game.rules.id === id);
   return {
     games,
     turnsForPosition: (position) => {
-      const rules = one(
-        games
-          .filter((game) => game.rules.recognizes(position))
-          .map((game) => game.rules)
-      );
+      const rules = forPosition(position);
       return isTurnRules(rules) ? rules : undefined;
     },
     simulation: (id) => registered(id)?.simulation,
@@ -470,10 +484,7 @@ export function createTurnGames(games: readonly RegisteredGame[]): TurnGames {
     capability: (id, capability) => registered(id)?.capabilities[capability],
     byId: (id) =>
       one(games.filter((g) => g.rules.id === id).map((g) => g.rules)),
-    forPosition: (position) =>
-      one(
-        games.filter((g) => g.rules.recognizes(position)).map((g) => g.rules)
-      ),
+    forPosition,
     forControl: (control) => {
       const namespace = control.includes('/')
         ? `${control.split('/')[0]}/`
@@ -488,8 +499,8 @@ export function createTurnGames(games: readonly RegisteredGame[]): TurnGames {
 }
 export async function prepareTurnGames(turnGames: TurnGames): Promise<void> {
   await Promise.all(
-    turnGames.games.map((game) =>
-      turnGames.turnsForPosition(game.rules.initial())?.prepare?.()
+    positionReaders(turnGames.games).map((rules) =>
+      turnGames.turnsForPosition(rules.initial())?.prepare?.()
     )
   );
 }

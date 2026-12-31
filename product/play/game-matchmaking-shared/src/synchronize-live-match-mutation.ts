@@ -1,5 +1,6 @@
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
@@ -9,10 +10,10 @@ export function hasForwardRoomProgress(
   stored: MultiplayerGame,
   accepted: MultiplayerGame
 ): boolean {
-  if (accepted.id !== stored.id) return false;
+  if (accepted.id !== stored.id || accepted.revision < stored.revision)
+    return false;
   if (accepted.outcome !== stored.outcome) return true;
   if (accepted.revision > stored.revision) return true;
-  if (accepted.revision < stored.revision) return false;
   return accepted.fen !== stored.fen || accepted.pgn !== stored.pgn;
 }
 
@@ -35,6 +36,14 @@ export async function synchronizeLockedLiveMatch(
   );
   if (accepted === null || !hasForwardRoomProgress(stored, accepted))
     return stored;
+  if (env.turnGames !== undefined) {
+    const rules = findPositionRules(env.turnGames, stored.fen);
+    if (
+      rules === undefined ||
+      findPositionRules(env.turnGames, accepted.fen) !== rules
+    )
+      return stored;
+  }
   return repository.save(stored, accepted, nowMs, {
     server: true,
     decidedInRoom: true,

@@ -57,9 +57,8 @@ export function supersededLiveState(
   revision: number | undefined
 ): boolean {
   return (
-    revision !== undefined &&
     current?.atSeq === atSeq &&
     current.revision !== undefined &&
-    current.revision >= revision
+    (revision === undefined || current.revision >= revision)
   );
 }

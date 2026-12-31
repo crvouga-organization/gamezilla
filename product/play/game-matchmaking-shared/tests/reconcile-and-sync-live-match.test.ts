@@ -16,6 +16,7 @@ import {
 } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { matchGameIdOf } from '@product/game-matchmaking-shared/profile-match-standings';
 import { reconcileLiveGames } from '@product/game-matchmaking-shared/reconcile-live-games';
 import {
   synchronizeLiveMatchMutation,
@@ -157,10 +158,43 @@ test('reconcileLiveGames skips when rooms are absent, empty, or mismatched', asy
   }
 });
 
+const mixedGames = createTurnGames([
+  {
+    rules: OPEN_RULES,
+    retainedRules: [
+      {
+        ...OPEN_RULES,
+        initial: () => 'prior:0',
+        recognizes: (fen) => fen.startsWith('prior:') || fen === 'ambiguous',
+      },
+    ],
+    capabilities: {},
+  },
+  {
+    rules: {
+      ...OPEN_RULES,
+      id: 'another',
+      initial: () => 'other:0',
+      recognizes: (fen) => fen.startsWith('other:') || fen === 'ambiguous',
+    },
+    capabilities: {},
+  },
+]);
+
+test('prior positions keep their identity and an unavailable or ambiguous position has no attributed game', () => {
+  const identify = matchGameIdOf(mixedGames);
+  for (const fen of ['prior:1', 'open:2'])
+    expect(identify({ time_control: null, fen })).toBe('open-reconcile');
+  for (const fen of ['unknown:1', 'ambiguous'])
+    expect(identify({ time_control: null, fen })).toBeNull();
+});
+
 test('reconcileLiveGames syncs when the live room is ahead of SQL', async () => {
   const { db, baseEnv, storedGame } = await openFixture();
   try {
     const ongoing = [
+      { id: 'future', fen: 'unknown:1' },
+      { id: 'overlap', fen: 'ambiguous' },
       { id: 'live-game-1', fen: 'open:0', revision: 1, setup_ready: null },
     ];
     const aheadGame: MatchRoomGame = {
@@ -178,7 +212,7 @@ test('reconcileLiveGames syncs when the live room is ahead of SQL', async () => 
           env: {
             ...baseEnv,
             serverNow: () => new Date(CASE_NOW_MS),
-            turnGames: GAMES,
+            turnGames: mixedGames,
             rooms: roomServiceFor(
               () => ({ [MATCH_GAME_KEY]: aheadGame }),
               () => ({ [MATCH_GAME_KEY]: aheadGame }),
@@ -230,6 +264,42 @@ test('synchronizeLiveMatchMutation returns early without serverNow and skips sav
       { nowMs: CASE_NOW_MS, requestId: 'req-unchanged' }
     );
     expect(result).toBe(stored);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a delayed terminal receipt or a different position format cannot replace the saved match', async () => {
+  const { db, baseEnv, actorId, storedGame } = await openFixture();
+  try {
+    const repository = new MultiplayerGameRepository(db);
+    const stored = await repository.owned(storedGame.id, actorId, CASE_NOW_MS);
+    for (const [revision, fen] of [
+      [0, 'open:0'],
+      [2, 'other:1'],
+      [2, 'prior:1'],
+      [2, 'unknown:1'],
+      [2, 'ambiguous'],
+    ] as const) {
+      const receipt = {
+        ...storedGame,
+        revision,
+        fen,
+        outcome: 'white' as const,
+        reason: 'resignation',
+      };
+      const env = {
+        ...baseEnv,
+        turnGames: mixedGames,
+        rooms: roomServiceFor(() => ({ [MATCH_GAME_KEY]: receipt })),
+      };
+      const result = await synchronizeLockedLiveMatch(repository, stored, env, {
+        nowMs: CASE_NOW_MS,
+        requestId: fen,
+      });
+      expect(result).toBe(stored);
+    }
+    expect(await repository.byId(storedGame.id)).toEqual(stored);
   } finally {
     await db.disconnect();
   }

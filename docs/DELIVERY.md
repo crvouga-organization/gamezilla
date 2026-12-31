@@ -27,6 +27,33 @@ For manual recovery, dispatch Repair Rollback on main with an optional
 prior Worker version ID. Provision Worker renames or new Durable Object migrations
 separately before publishing a version that needs them.
 
+## Upgrade, rollback and redeployment
+
+Use [Evolutionary Architecture](EVOLUTIONARY_ARCHITECTURE.md) for the support
+matrix. Plan each release to work alone. Ship tolerant readers to every
+eligible rollback target before enabling writers. New command names need
+support on every receiving API. Keep the old executor until its work drains.
+A previously deployed binary cannot learn a new command during rollback.
+
+For a schema expansion, retain old columns, update the app snapshot and keep
+each release in Git history. For an optional same-type copy declare
+`caption: { type: 'text', onlineFrom: 'body' }` alongside `body`.
+[Deploy Database Indexes](../.github/workflows/deploy-database-indexes.yml)
+advances copies hourly. Inspect the changed count and remaining eligible rows.
+A skipped lock can produce zero changes. Resume with the same workflow.
+Reconcile edits from old writers before changing the authoritative field.
+Never undo schema or restore an old database to roll back code.
+
+During an incident, identify the live deployment, candidate and prior full
+version. Check the failed revision still owns traffic. A newer promotion
+invalidates automatic recovery. For a lost response inspect provider history
+before dispatching another switch. Keep the original issue open. Record
+the affected versions, last durable revision and sanitized reproduction.
+Check existing sessions, game history, pending operations, old assets and
+native updates independently. Repair a broken publisher in its own workflow.
+A web switch cannot recall an installed mobile bundle. Redeploy a corrected
+commit and let matching verification close the issue.
+
 ## Adding a check
 
 Give the check an executable command. Return a nonzero exit code and useful

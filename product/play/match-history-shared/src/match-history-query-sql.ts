@@ -1,6 +1,10 @@
 import sql, { join, type Sql } from '@platform/sql-shared/sql';
 import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
-import { META_CODES } from './match-history-meta';
+import {
+  MATCH_HISTORY_META,
+  MATCH_HISTORY_META_VERSION,
+  META_CODES,
+} from './match-history-meta';
 import { decodeUnionSessionGameRow } from './match-history-sql';
 import {
   matchHistoryFriendPredicate,
@@ -166,7 +170,11 @@ ORDER BY CASE WHEN outcome = 'ongoing' THEN 0 ELSE 1 END,
 }
 
 export function decodeSessionGameRows(rows: readonly Row[]): Row[] {
-  return rows.map(decodeUnionSessionGameRow);
+  return rows.flatMap((row) => {
+    const meta = row['mh_m'];
+    if (meta != null && MATCH_HISTORY_META.unpack(meta) === null) return [];
+    return [decodeUnionSessionGameRow(row)];
+  });
 }
 
 export function ownedSessionTablesSql(actor: string, bookmark?: Bookmark) {
@@ -272,15 +280,15 @@ const MH_FRIEND_JOINS = sql`INNER JOIN match_history_spaces AS sp ON sp.match_id
 
 const MH_FRIEND_TAIL = sql`mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${matchHistoryOutcomeSql()} AS outcome, ${matchHistoryWinnersSql()} AS winners, mh.created_at AS started_at, mh.created_at AS ended_at, mh.payload AS record, mh.created_at, mh.updated_at, mh.deleted_at`;
 
-const MH_FRIEND_PRED = matchHistoryFriendPredicate();
+const MH_FRIEND_PRED = sql`(mh.meta % 16) = ${MATCH_HISTORY_META_VERSION} AND ${matchHistoryFriendPredicate()}`;
 
 export function friendSessionsPageSql(
   person: string,
   gameId: string,
   cursor: FriendSessionsCursor
-): Sql<unknown> {
-  const code = META_CODES.gameKind(gameId);
-  return sql`WITH played AS (
+): Sql<Row> {
+  const code = META_CODES.gameKind(gameId) || -1;
+  return sql<Row>`WITH played AS (
         SELECT ${LEGACY_SESSION_COLS}
         FROM game_finished_sessions WHERE white_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))
         UNION ALL

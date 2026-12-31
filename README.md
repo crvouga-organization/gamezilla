@@ -5,7 +5,7 @@ Source available, not open source. © 2026 Chris Vouga. All rights reserved.
 
 `bun install` · `bun dev` · `bun run marketing:daily` · `bun run tools --help`
 
-[Optimistic CI/CD](docs/OPTIMISTIC_CI_CD.md)
+[Architecture](docs/EVOLUTIONARY_ARCHITECTURE.md)
 
 T3 Code → Localhost → Tools
 

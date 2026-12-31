@@ -293,21 +293,17 @@ function turnTimesAfterMove(
     : { turn_times: `${before.turn_times ?? ''}${reading}` };
 }
 
-function canApplyMoveDelta(
-  current: MatchRoomGame | null,
-  deltaId: string
-): current is MatchRoomGame {
-  return (
-    current !== null && current.id === deltaId && current.outcome === 'ongoing'
-  );
+function playing(state: RoomState, id: string): MatchRoomGame | null {
+  const game = matchRoomGame(state);
+  return game?.id === id && game.outcome === 'ongoing' ? game : null;
 }
 
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
 ): RoomState {
-  const current = matchRoomGame(state);
-  if (!canApplyMoveDelta(current, delta.id)) return state;
+  const current = playing(state, delta.id);
+  if (current === null || delta.revision !== current.revision + 1) return state;
   const next: MatchRoomGame = {
     ...current,
     revision: delta.revision,
@@ -340,11 +336,9 @@ function decideClientMove(
   payload: SubmitMatchMovePayload,
   identity: string
 ) {
-  const current = matchRoomGame(state);
+  const current = playing(state, payload.gameId);
   if (
     current === null ||
-    current.id !== payload.gameId ||
-    current.outcome !== 'ongoing' ||
     current.paused_at_ms !== null ||
     current.revision !== payload.revision ||
     current.turn !== identity

@@ -7,12 +7,14 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
+import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { encodeGenericHistoryPayload } from '@product/match-history-shared/match-history-codec';
 import {
   MATCH_HISTORY_META,
   META_CODES,
   META_FLAG,
 } from '@product/match-history-shared/match-history-meta';
+import { friendSessionsPageSql } from '@product/match-history-shared/match-history-query-sql';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
@@ -87,6 +89,46 @@ test('dual-read session query returns legacy and compact rows only', async () =>
       String(row['id'])
     );
     expect(ids.sort()).toEqual(['legacy-1', 'mh-online']);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('friend history never assigns an unknown game or an unreadable future format to another game', async () => {
+  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  try {
+    for (const [id, gameKind, codecVersion] of [
+      ['kept', 'custom', 1],
+      ['unknown', 'unknown', 1],
+      ['future', 'custom', 2],
+    ] as const) {
+      const meta = MATCH_HISTORY_META.pack({
+        codecVersion,
+        gameKind,
+        timeControlId: 0,
+        outcome: 'black',
+        reasonCode: 0,
+        flags: META_FLAG.friendSpace,
+      });
+      await db.run(sql`INSERT INTO match_history
+        (id,created_at,updated_at,white_id,black_id,meta,payload)
+        VALUES (${id},${NOW_ISO},${NOW_ISO},'alice','bob',${meta},'record')`);
+      await db.run(sql`INSERT INTO match_history_spaces
+        (id,match_id,space_id,ended_at) VALUES (${id},${id},'space',${NOW_ISO})`);
+    }
+    const page = async (game: string) => {
+      const query = friendSessionsPageSql('alice', game, {
+        beforeAt: NOW_ISO,
+        beforeId: 'zzz',
+      });
+      const rows = await db.query(query);
+      return rows.map((row) => row['id']);
+    };
+    expect(await page('new-game')).toEqual([]);
+    expect(await page('custom')).toEqual(['kept']);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM match_history`)
+    ).toHaveLength(3);
   } finally {
     await db.disconnect();
   }
