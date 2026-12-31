@@ -230,6 +230,7 @@ async function runRound(roundArgs: ScheduledRoundArgs): Promise<number> {
         clock: args.clock,
         reconcileSinceMs,
         shouldYield,
+        objectStore: args.objectStore,
       });
       return sweepThroughTheMinute({
         sweep: sweepOf({ deliver, hosts, args }),

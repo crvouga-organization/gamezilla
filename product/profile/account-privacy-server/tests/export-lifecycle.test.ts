@@ -166,44 +166,59 @@ async function readyExport() {
   return { ...h, drain };
 }
 
-for (const failure of ['snapshot', 'upload'] as const) {
-  test(
-    'a failed replacement removes the old export after a failed ' + failure,
-    async () => {
-      const h = await readyExport();
-      try {
-        expect(await h.objectStore.get(exportKey)).not.toBeNull();
-        const now = ASKED + 2 * MINUTE;
-        await replaceExport(h, now);
-        if (failure === 'snapshot') h.state.failSnapshot = true;
-        else h.objectStore.armFault(new Error('Storage unavailable'));
-        await h.drain(now + MINUTE);
-        await h.drain(now + 2 * MINUTE);
-        const [row] = await h.db.query(
-          sql<{
-            export_status: string;
-            export_detail: string | null;
-          }>`SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
-        );
-        expect(row?.export_status).toBe('ExportFailed');
-        expect(row?.export_detail).toBeNull();
-        expect(await h.objectStore.get(exportKey)).toBeNull();
-      } finally {
-        await h.db.disconnect();
-      }
-    }
-  );
-}
+test('a failed replacement removes a legacy export object after a failed snapshot', async () => {
+  const h = await readyExport();
+  try {
+    expect(await h.objectStore.get(exportKey)).toBeNull();
+    await h.objectStore.put(
+      exportKey,
+      new TextEncoder().encode('{}'),
+      'application/json'
+    );
+    const now = ASKED + 2 * MINUTE;
+    await replaceExport(h, now);
+    h.state.failSnapshot = true;
+    await h.drain(now + MINUTE);
+    await h.drain(now + 2 * MINUTE);
+    const [row] = await h.db.query(
+      sql<{
+        export_status: string;
+        export_detail: string | null;
+      }>`SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
+    );
+    expect(row?.export_status).toBe('ExportFailed');
+    expect(row?.export_detail).toBeNull();
+    expect(await h.objectStore.get(exportKey)).toBeNull();
+  } finally {
+    await h.db.disconnect();
+  }
+});
 
 test('an old expiry cannot remove a replacement before its own deadline', async () => {
   const h = await readyExport();
   try {
+    expect(await h.objectStore.get(exportKey)).toBeNull();
     await replaceExport(h, ASKED + 5 * DAY);
     await h.drain(ASKED + 5 * DAY + MINUTE);
     await h.drain(ASKED + 8 * DAY);
-    expect(await h.objectStore.get(exportKey)).not.toBeNull();
-    await h.drain(ASKED + 12 * DAY + MINUTE);
+    const [active] = await h.db.query(
+      sql<{
+        export_status: string;
+        export_detail: string | null;
+      }>`SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
+    );
+    expect(active?.export_status).toBe('Ready');
+    expect(active?.export_detail).not.toBeNull();
     expect(await h.objectStore.get(exportKey)).toBeNull();
+    await h.drain(ASKED + 12 * DAY + MINUTE);
+    const [expired] = await h.db.query(
+      sql<{
+        export_status: string;
+        export_detail: string | null;
+      }>`SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
+    );
+    expect(expired?.export_status).toBe('Expired');
+    expect(expired?.export_detail).toBeNull();
   } finally {
     await h.db.disconnect();
   }
@@ -213,6 +228,11 @@ test('cleanup retries a failed object deletion without losing the failed replace
   const h = await readyExport();
   const now = ASKED + 2 * MINUTE;
   try {
+    await h.objectStore.put(
+      exportKey,
+      new TextEncoder().encode('{}'),
+      'application/json'
+    );
     await replaceExport(h, now);
     h.state.failSnapshot = true;
     h.objectStore.armFault(new Error('Deletion temporarily unavailable'));
@@ -240,6 +260,11 @@ for (const replaced of [false, true]) {
       const h = await readyExport();
       const now = ASKED + 2 * MINUTE;
       try {
+        await h.objectStore.put(
+          exportKey,
+          new TextEncoder().encode('{}'),
+          'application/json'
+        );
         await h.db.run(
           sql`UPDATE profile_account_privacy SET export_status = ${'ExportFailed'}, ready_at = ${null}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${ACCOUNT}`
         );

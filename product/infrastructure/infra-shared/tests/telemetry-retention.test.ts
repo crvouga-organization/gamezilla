@@ -22,6 +22,7 @@ function lifecycleRules(telemetry: string): unknown[] {
       names: {
         var: {
           release_archive_prefix: 'p/release-assets/',
+          sync_blobs_prefix: 'p/sync-blobs/',
           telemetry_archive_prefix: telemetry,
         },
       },
@@ -45,9 +46,10 @@ function expiringPrefixes(telemetry: string): Record<string, number> {
   return expiring;
 }
 
-test('each telemetry signal expires on its own schedule; nothing else but release assets expires', () => {
+test('each telemetry signal expires on its own schedule; only release assets and sync blobs also expire', () => {
   expect(expiringPrefixes('p/telemetry/prd/')).toEqual({
     'p/release-assets/': 21,
+    'p/sync-blobs/': 30,
     'p/telemetry/prd/traces/': 14,
     'p/telemetry/prd/logs/': 14,
     'p/telemetry/prd/metrics/': 7,
@@ -56,7 +58,11 @@ test('each telemetry signal expires on its own schedule; nothing else but releas
 });
 
 test('the foundation archives telemetry under the environment the OTel resource names', () => {
-  expect(read('stacks/foundation/main.tf')).toContain(
+  const foundation = read('stacks/foundation/main.tf');
+  expect(foundation).toContain(
+    'sync_blobs_prefix        = "${var.project}/sync-blobs/"'
+  );
+  expect(foundation).toContain(
     'telemetry_archive_prefix = "${var.project}/telemetry/${var.env}/"'
   );
   expect(read('envs/prd.tfvars.json')).toContain('"env": "prd"');

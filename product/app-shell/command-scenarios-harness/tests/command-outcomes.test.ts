@@ -215,8 +215,10 @@ async function exported(app: App, person: string) {
       []
     );
   }
-  const key = 'privacy/exports/' + deviceNamed(app, person).member + '.json';
-  return new TextDecoder().decode(present(place.files.get(key), key).bytes);
+  const owner = deviceNamed(app, person).member;
+  const rows = rowsOf(place.database, 'profile_account_privacy');
+  const exportRow = [...rows.values()].find((r) => r['owner_id'] === owner);
+  return String(present(exportRow?.['export_detail'], 'export_detail'));
 }
 
 test('a profile change affects only its owner and leaves a bystander’s complete export untouched', async () => {

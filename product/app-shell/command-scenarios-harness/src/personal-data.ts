@@ -246,13 +246,24 @@ async function copyOfEverything(
   const { place } = world.stage;
   await ask(world, device, { name: 'requestPersonalDataExport', recipe: {} });
   await passTime(world, EXPORT_IS_READY_AFTER_MS);
-  const copy = place.files.get(`privacy/exports/${device.member}.json`);
+  const privacy = contentsOf(place.database, ['profile_account_privacy']).get(
+    'profile_account_privacy'
+  );
+  const exportRow = [...(privacy?.values() ?? [])].find(
+    (row) =>
+      row['owner_id'] === device.member &&
+      row['export_status'] === 'Ready' &&
+      typeof row['export_detail'] === 'string'
+  );
   const stored = rowsThatName(
     contentsOf(place.database, world.memory.contents.keys()),
     markOf(device.person)
   ).filter(({ place: where }) => !TRANSPORT.test(where));
   return {
-    exported: copy === undefined ? null : new TextDecoder().decode(copy.bytes),
+    exported:
+      typeof exportRow?.['export_detail'] === 'string'
+        ? exportRow['export_detail']
+        : null,
     written: [...own].flatMap((text) =>
       stored
         .filter((trace) => holds(trace.text, text))
