@@ -1,4 +1,4 @@
-import sql, { join } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   type ChessHistoryCodecPort,
@@ -157,31 +157,6 @@ export function normalizeMatchHistoryRow(
   };
 }
 
-async function eraseSeatIds(
-  ctx: MutationCtx,
-  matchIds: readonly string[],
-  seat: 'red' | 'blue',
-  iso: string
-): Promise<void> {
-  if (matchIds.length === 0) return;
-  for (let offset = 0; offset < matchIds.length; offset += 200) {
-    const chunk: readonly string[] = matchIds.slice(offset, offset + 200);
-    await ctx.tx.run(
-      seat === 'red'
-        ? sql`UPDATE match_history
-            SET meta = CASE WHEN ((meta / 4294967296) % 2) = 0
-              THEN meta + 4294967296 ELSE meta END,
-                updated_at = ${iso}
-            WHERE id IN (${join(chunk)})`
-        : sql`UPDATE match_history
-            SET meta = CASE WHEN ((meta / 8589934592) % 2) = 0
-              THEN meta + 8589934592 ELSE meta END,
-                updated_at = ${iso}
-            WHERE id IN (${join(chunk)})`
-    );
-  }
-}
-
 export async function eraseMatchHistory(ctx: MutationCtx): Promise<void> {
   const actorId = ctx.env.actorId;
   const iso = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
@@ -197,21 +172,19 @@ export async function eraseMatchHistory(ctx: MutationCtx): Promise<void> {
           THEN meta + 2147483648 ELSE meta END,
         updated_at = ${iso}
     WHERE black_id = ${actorId}`);
-  const extraSeats = await ctx.tx.query(sql<{
-    readonly match_id: string;
-    readonly seat: number;
-  }>`SELECT match_id, seat FROM match_history_extra_seats
-    WHERE owner_id = ${actorId}`);
-  if (extraSeats.length === 0) return;
+  await ctx.tx.run(sql`UPDATE match_history
+    SET meta = CASE WHEN ((meta / 4294967296) % 2) = 0
+          THEN meta + 4294967296 ELSE meta END,
+        updated_at = ${iso}
+    WHERE id IN (SELECT match_id FROM match_history_extra_seats
+      WHERE owner_id = ${actorId} AND seat = ${EXTRA_SEAT_NUMBER.red})`);
+  await ctx.tx.run(sql`UPDATE match_history
+    SET meta = CASE WHEN ((meta / 8589934592) % 2) = 0
+          THEN meta + 8589934592 ELSE meta END,
+        updated_at = ${iso}
+    WHERE id IN (SELECT match_id FROM match_history_extra_seats
+      WHERE owner_id = ${actorId} AND seat = ${EXTRA_SEAT_NUMBER.blue})`);
   await ctx.tx.run(sql`UPDATE match_history_extra_seats
     SET owner_id = NULL, updated_at = ${iso}
     WHERE owner_id = ${actorId}`);
-  const redIds = extraSeats
-    .filter((row) => Number(row.seat) === EXTRA_SEAT_NUMBER.red)
-    .map((row) => row.match_id);
-  const blueIds = extraSeats
-    .filter((row) => Number(row.seat) === EXTRA_SEAT_NUMBER.blue)
-    .map((row) => row.match_id);
-  await eraseSeatIds(ctx, redIds, 'red', iso);
-  await eraseSeatIds(ctx, blueIds, 'blue', iso);
 }
