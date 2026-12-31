@@ -98,7 +98,6 @@ async function autoMergeBehind(
   const refused = new Set<string>();
   for (const request of requests) {
     if (plan.states.get(request.id) !== 'behind' || request.autoMerge) continue;
-    if (request.author === 'factory') continue;
     if (
       !(
         await act(

@@ -55,12 +55,13 @@ function Join(props: {
   waitingForCard?: boolean;
   joinPending?: boolean;
   canLeave?: boolean;
+  title?: string;
   onBackToSpaces?: () => void;
   onRetry?: () => Promise<void>;
 }) {
   return (
     <SpaceJoinScreenView
-      title={JOINED_SPACE.title}
+      title={props.title ?? JOINED_SPACE.title}
       status={props.status}
       connection={props.connection}
       needsConnection={props.needsConnection}
@@ -338,6 +339,27 @@ test('a join that cannot go on heads its centred message with the screen title, 
       cleanup();
     }
   }
+});
+
+// regression: invitation-title-jumps-when-the-space-is-renamed
+test('a space renamed while its invitation waits keeps the title in place', () => {
+  const [title, setTitle] = createSignal('Nova and the long way round');
+  mount(() => (
+    <Join
+      status="live"
+      connection="loading"
+      needsConnection={false}
+      waitingForCard
+      title={title()}
+    />
+  ));
+  const before = screen.getByText('Nova and the long way round');
+  const line = before.closest('p');
+  expect(line?.parentElement?.className).toContain('w-full');
+  setTitle('Quoridor club');
+  flush();
+  expect(before.isConnected).toBe(false);
+  expect(screen.getByText('Quoridor club').closest('p')).toBe(line);
 });
 
 test('an unanswered join floats beside the check action and clears when confirmed (regression: space-unconfirmed-join-inline)', () => {

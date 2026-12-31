@@ -1,0 +1,4 @@
+{
+  "summary": "The title on a waiting invitation jumped sideways when the host renamed the space.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-entry-feedback.test.tsx"
+}
