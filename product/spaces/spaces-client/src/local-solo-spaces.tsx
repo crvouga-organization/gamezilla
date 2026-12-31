@@ -11,7 +11,6 @@ import type { MutationClient } from '@platform/sync-engine-client/create-mutatio
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
-import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -30,6 +29,9 @@ const SOLO_SPACES_ATTR = asKeyword('spaces.local-solo/entries');
 
 const START_SPACE_MUTATION = deferredModule(
   () => import('@product/spaces-shared/start-space-mutation')
+);
+const RENAME_SPACE_MUTATION = deferredModule(
+  () => import('@product/spaces-shared/space-settings-mutations')
 );
 
 export type LocalSoloSpaceEntry = {
@@ -216,6 +218,7 @@ async function promoteSoloEntry(
   deps.admissions?.recordStart(spaceId, result.mutationId);
   const savedTitle = entry.title?.trim() ?? '';
   if (savedTitle.length > 0) {
+    const { renameSpaceMutation } = await RENAME_SPACE_MUTATION.load();
     await deps.mutationClient
       .mutate(renameSpaceMutation, { spaceId, title: savedTitle })
       .catch(() => undefined);
