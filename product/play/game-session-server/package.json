@@ -27,6 +27,8 @@
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/app-module-shared": "workspace:*",
+    "@product/app-root-shared": "workspace:*",
+    "@product/auth-shared": "workspace:*",
     "@product/game-matchmaking-shared": "workspace:*",
     "@product/game-matchmaking-upkeep-shared": "workspace:*",
     "@product/game-session-app-module-shared": "workspace:*",
@@ -39,7 +41,8 @@
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",
     "@product/space-membership-shared": "workspace:*",
-    "@product/spaces-shared": "workspace:*"
+    "@product/spaces-shared": "workspace:*",
+    "hono": "catalog:"
   },
   "devDependencies": {
     "@platform/object-store-shared": "workspace:*",

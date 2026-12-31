@@ -26,6 +26,7 @@ export function attachedConnection<Identity>(
     send,
     actor,
     grants: requested,
+    connectedAt,
     keepsEntries,
     close,
   }: RoomAttachment<Identity>,
@@ -43,6 +44,7 @@ export function attachedConnection<Identity>(
     send,
     actor: { ...actor },
     grants,
+    ...(connectedAt === undefined ? {} : { connectedAt }),
     view: ports.view(grants),
     ...(close === undefined ? {} : { close }),
     peer: {

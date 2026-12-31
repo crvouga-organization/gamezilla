@@ -99,6 +99,25 @@ export const Offline: Story = { args: { online: false } };
 /** Someone else's match, watched: both names, no commands. */
 export const Watching: Story = { args: { me: CASEY.id } };
 
+export const WatchingEarlierPosition: Story = {
+  args: { me: CASEY.id },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('board-moves'));
+    await userEvent.click(await canvas.findByTestId('multiplayer-move-2'));
+    await expect(
+      canvas.getByTestId('multiplayer-moves-close')
+    ).toHaveTextContent('Back to live');
+    await expect(canvas.getByTestId('multiplayer-reviewing')).toHaveTextContent(
+      '4 moves behind'
+    );
+    await expect(canvas.getByTestId('multiplayer-game')).toHaveAttribute(
+      'data-can-move',
+      'false'
+    );
+  },
+};
+
 /** The host dropped off and the board is locked: the space's bar still opens the moves. */
 export const WatchingHostOffline: Story = {
   args: { me: CASEY.id },

@@ -148,8 +148,9 @@ function MatchNotes(props: {
       </Show>
       <Phrase purpose="citation" testId="multiplayer-find-space">
         <Trans>
-          Everyone in this space can watch. Other players join from their own
-          spaces.
+          Up to eight people can watch across the players’ spaces. Only friends
+          of the host can watch rated games. Choose Nobody under Live spaces
+          &amp; online status in Privacy to stop people watching.
         </Trans>
       </Phrase>
     </Narrative>
