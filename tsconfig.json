@@ -78,6 +78,9 @@
         "./platform/db/db-schema-postgres-shared/src/*"
       ],
       "@platform/db-schema-shared/*": ["./platform/db/db-schema-shared/src/*"],
+      "@platform/db-schema-sqlite-harness/*": [
+        "./platform/db/db-schema-sqlite-harness/src/*"
+      ],
       "@platform/db-schema-sqlite-shared/*": [
         "./platform/db/db-schema-sqlite-shared/src/*"
       ],
@@ -92,6 +95,9 @@
         "./platform/device/device-capacitor-client/src/*"
       ],
       "@platform/device-client/*": ["./platform/device/device-client/src/*"],
+      "@platform/device-model-harness/*": [
+        "./platform/system/device-model-harness/src/*"
+      ],
       "@platform/device-shared/*": ["./platform/device/device-shared/src/*"],
       "@platform/dmn-server/*": ["./platform/spec-languages/dmn-server/src/*"],
       "@platform/dmn-shared/*": ["./platform/spec-languages/dmn-shared/src/*"],
@@ -101,6 +107,23 @@
       "@platform/equal-shared/*": ["./platform/std/equal-shared/src/*"],
       "@platform/exploratory-testing-shared/*": [
         "./platform/testing/exploratory-testing-shared/src/*"
+      ],
+      "@platform/factory-adapter-agent-shared/*": [
+        "./platform/factory/factory-adapter-agent-shared/src/*"
+      ],
+      "@platform/factory-adapter-docker-server/*": [
+        "./platform/factory/factory-adapter-docker-server/src/*"
+      ],
+      "@platform/factory-adapter-github-shared/*": [
+        "./platform/factory/factory-adapter-github-shared/src/*"
+      ],
+      "@platform/factory-adapter-memory-shared/*": [
+        "./platform/factory/factory-adapter-memory-shared/src/*"
+      ],
+      "@platform/factory-server/*": ["./platform/factory/factory-server/src/*"],
+      "@platform/factory-shared/*": ["./platform/factory/factory-shared/src/*"],
+      "@platform/formal-tools-server/*": [
+        "./platform/spec-languages/formal-tools-server/src/*"
       ],
       "@platform/fs-server/*": ["./platform/system/fs-server/src/*"],
       "@platform/gherkin-server/*": [
@@ -253,6 +276,9 @@
       ],
       "@platform/payments-stripe-shared/*": [
         "./platform/payments/payments-stripe-shared/src/*"
+      ],
+      "@platform/phone-database-scenarios-harness/*": [
+        "./platform/device/phone-database-scenarios-harness/src/*"
       ],
       "@platform/policy-shared/*": ["./platform/policy/policy-shared/src/*"],
       "@platform/polyfill-shared/*": ["./platform/std/polyfill-shared/src/*"],
@@ -439,6 +465,9 @@
       "@platform/test-console-shared/*": [
         "./platform/testing/test-console-shared/src/*"
       ],
+      "@platform/test-page-client/*": [
+        "./platform/testing/test-page-client/src/*"
+      ],
       "@platform/test-runtime-shared/*": [
         "./platform/testing/test-runtime-shared/src/*"
       ],
@@ -527,6 +556,9 @@
       "@product/app-root-shared/*": [
         "./product/app-shell/app-root-shared/src/*"
       ],
+      "@product/app-scenarios-harness/*": [
+        "./product/app-shell/app-scenarios-harness/src/*"
+      ],
       "@product/app-shell-client/*": [
         "./product/app-shell/app-shell-client/src/*"
       ],
@@ -602,6 +634,9 @@
       ],
       "@product/chess-study-client/*": [
         "./product/games/chess/chess-study-client/src/*"
+      ],
+      "@product/command-contents-harness/*": [
+        "./product/app-shell/command-contents-harness/src/*"
       ],
       "@product/command-scenarios-harness/*": [
         "./product/app-shell/command-scenarios-harness/src/*"
@@ -803,9 +838,6 @@
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"
       ],
-      "@product/membership-scenarios-harness/*": [
-        "./product/billing/membership-scenarios-harness/src/*"
-      ],
       "@product/moderation-client/*": [
         "./product/moderation/moderation-client/src/*"
       ],
@@ -878,6 +910,9 @@
       "@product/product-identity-shared/*": [
         "./product/brand/product-identity-shared/src/*"
       ],
+      "@product/product-server-harness/*": [
+        "./product/app-shell/product-server-harness/src/*"
+      ],
       "@product/profile-client/*": ["./product/profile/profile-client/src/*"],
       "@product/profile-harness/*": ["./product/profile/profile-harness/src/*"],
       "@product/profile-shared/*": ["./product/profile/profile-shared/src/*"],
@@ -907,6 +942,9 @@
       ],
       "@product/puzzle-workspace-client/*": [
         "./product/puzzles/puzzle-workspace-client/src/*"
+      ],
+      "@product/question-scenarios-harness/*": [
+        "./product/app-shell/question-scenarios-harness/src/*"
       ],
       "@product/quick-play-client/*": [
         "./product/play/quick-play-client/src/*"
@@ -950,11 +988,20 @@
       "@product/sokoban-shared/*": [
         "./product/games/sokoban/sokoban-shared/src/*"
       ],
+      "@product/space-doorbell-client/*": [
+        "./product/spaces/space-doorbell-client/src/*"
+      ],
+      "@product/space-membership-shared/*": [
+        "./product/spaces/space-membership-shared/src/*"
+      ],
       "@product/space-realtime-scenarios-harness/*": [
         "./product/spaces/space-realtime-scenarios-harness/src/*"
       ],
       "@product/space-scenarios-harness/*": [
         "./product/spaces/space-scenarios-harness/src/*"
+      ],
+      "@product/space-server-harness/*": [
+        "./product/spaces/space-server-harness/src/*"
       ],
       "@product/spaces-client/*": ["./product/spaces/spaces-client/src/*"],
       "@product/spaces-device-shared/*": [
@@ -963,6 +1010,9 @@
       "@product/spaces-harness/*": ["./product/spaces/spaces-harness/src/*"],
       "@product/spaces-server/*": ["./product/spaces/spaces-server/src/*"],
       "@product/spaces-shared/*": ["./product/spaces/spaces-shared/src/*"],
+      "@product/subscription-scenarios-harness/*": [
+        "./product/billing/subscription-scenarios-harness/src/*"
+      ],
       "@product/test-console-client/*": [
         "./product/developer-tools/test-console-client/src/*"
       ],
@@ -993,6 +1043,9 @@
       ],
       "@product/walkthrough-harness/*": [
         "./product/developer-tools/walkthrough-harness/src/*"
+      ],
+      "@product/wander-scenarios-harness/*": [
+        "./product/journeys/wander-scenarios-harness/src/*"
       ],
       "@product/word-tiles-client/*": [
         "./product/games/word-tiles/word-tiles-client/src/*"

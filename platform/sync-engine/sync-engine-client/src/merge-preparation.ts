@@ -22,7 +22,11 @@ import {
 } from '@platform/sync-engine-wire-client/query-wire-response';
 import type { denyScope, ResultMergeInput } from './merge';
 import type { MergeApplierDeps, MergeFullInput } from './merge-upsert';
-import { invalidateTableColumnsCache, resolveDbCacheKey } from './merge-upsert';
+import {
+  invalidateTableShapes,
+  pendingForegroundWrites,
+  resolveDbCacheKey,
+} from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   peerEmptyProbe,
@@ -346,7 +350,7 @@ async function runPreparedMergeProgram(args: {
     prepareId,
   });
   if (work.kind === 'schema') {
-    invalidateTableColumnsCache(deps.db);
+    invalidateTableShapes(deps.db);
     invalidateOptimisticPeerCache(deps.db);
   } else if (result.peerEmpty) commitEmpty();
   if (result.rebased) fence?.onRebasedPending?.();
@@ -390,6 +394,8 @@ async function applyChunkedFullMergeProgram(args: {
       emit: false,
       collectChanged: changed,
     });
+    const writes = pendingForegroundWrites(deps.db);
+    if (writes !== undefined) await writes;
   }
   if (fence?.isCurrent?.() === false) return 'stale';
   return runPreparedMergeProgram({

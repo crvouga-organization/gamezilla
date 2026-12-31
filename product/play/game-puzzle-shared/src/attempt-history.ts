@@ -117,6 +117,13 @@ function navigate(args: {
   return compact({ ...history, cursor }, state);
 }
 
+export function inStoredOrder(history: AttemptHistory): AttemptHistory {
+  const { entries, hintsUsed, cursor } = history;
+  return hintsUsed === undefined
+    ? { entries, cursor }
+    : { entries, hintsUsed, cursor };
+}
+
 export function advanceAttemptHistory(args: {
   readonly game: PuzzlePacks;
   readonly definition: string;

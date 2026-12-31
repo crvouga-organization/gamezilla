@@ -22,6 +22,11 @@ const storage = {
   file: 'storage-conformance.test.ts',
 } as const;
 
+const batches = {
+  package: '@platform/room-harness',
+  file: 'command-batches.contract.test.ts',
+} as const;
+
 const MUTANTS: readonly Mutant[] = [
   {
     id: 'accept-reserved-command-ids',
@@ -44,7 +49,7 @@ const MUTANTS: readonly Mutant[] = [
   {
     id: 'register-reserved-identity',
     package: '@platform/room-server',
-    file: 'room-server-connections.ts',
+    file: 'attached-connection.ts',
     search: '    !isReservedRoomIdentity(actor.id),',
     replace: '    true,',
     killedBy: hardening,
@@ -52,7 +57,7 @@ const MUTANTS: readonly Mutant[] = [
   {
     id: 'keep-service-grant',
     package: '@platform/room-server',
-    file: 'room-server.ts',
+    file: 'attached-connection.ts',
     search: 'withoutServiceGrant(requested ?? NO_GRANTS)',
     replace: '(requested ?? NO_GRANTS)',
     killedBy: hardening,
@@ -60,9 +65,9 @@ const MUTANTS: readonly Mutant[] = [
   {
     id: 'trust-frame-identity',
     package: '@platform/room-server',
-    file: 'room-server.ts',
-    search: '      identity === connection.actor.id,',
-    replace: '      true,',
+    file: 'attached-connection.ts',
+    search: '    identity === connection.actor.id,',
+    replace: '    true,',
     killedBy: hardening,
   },
   {
@@ -100,12 +105,63 @@ const MUTANTS: readonly Mutant[] = [
     killedBy: hardening,
   },
   {
+    id: 'undecided-command-stays-unanswered',
+    package: '@platform/room-server',
+    file: 'room-server-command.ts',
+    search:
+      '    await args.reject(commandId, UNDECIDED_ERROR, conn.send);\n    throw failure;',
+    replace: '    throw failure;',
+    killedBy: contract,
+  },
+  {
+    id: 'success-without-events-hangs',
+    package: '@platform/room-server',
+    file: 'room-server-command.ts',
+    search: '    if (result.ok) requireEvents(result.events);\n',
+    replace: '',
+    killedBy: contract,
+  },
+  {
     id: 'storage-commits-over-a-refusal',
     package: '@platform/room-adapter-durable-object-shared',
     file: 'storage.ts',
-    search: '    if (decided !== null)\n      throw new Error(',
-    replace: '    if (Boolean(0))\n      throw new Error(',
+    search: "      if (decided?.kind === 'rejected')\n        throw new Error(",
+    replace: '      if (Boolean(0))\n        throw new Error(',
     killedBy: storage,
+  },
+  {
+    id: 'tell-several-commands-before-they-are-saved',
+    package: '@platform/room-server',
+    file: 'room-server-ledger.ts',
+    search:
+      '    await this.save(staged);\n    await this.ports.saved(staged);\n',
+    replace:
+      '    await this.ports.saved(staged);\n    await this.save(staged);\n',
+    killedBy: batches,
+  },
+  {
+    id: 'keep-the-state-of-commands-that-were-not-saved',
+    package: '@platform/room-server',
+    file: 'room-server-ledger.ts',
+    search: '    } catch (error) {\n      this.failed = true;\n',
+    replace: '    } catch (error) {\n',
+    killedBy: batches,
+  },
+  {
+    id: 'refuse-before-the-commands-ahead-are-saved',
+    package: '@platform/room-server',
+    file: 'room-server-command.ts',
+    search: 'args.process(command, refuseLater)',
+    replace: 'args.process(command, args.reject)',
+    killedBy: batches,
+  },
+  {
+    id: 'decide-several-commands-on-an-outdated-live-game',
+    package: '@platform/room-server',
+    file: 'room-server-decisions.ts',
+    search: '(playing ? work() : ledger.together(work))',
+    replace: 'ledger.together(work)',
+    killedBy: batches,
   },
 ];
 

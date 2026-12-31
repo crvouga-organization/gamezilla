@@ -1,0 +1,4 @@
+{
+  "summary": "The server's database driver handed out points in time as date objects, although every reader expects text. Reading such an object again dropped its milliseconds or gave nothing at all, so a payment was refused as contradicting its own record. A time from the database is now always the same text, whichever way it was read.",
+  "regressionTest": "platform/sql/sql-client-postgres-shared/tests/normalize-pg-int8.test.ts"
+}

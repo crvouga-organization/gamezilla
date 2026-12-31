@@ -15,9 +15,12 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/battleship-shared": "workspace:*",
     "@product/chess-game-shared": "workspace:*",
+    "@product/chess-puzzle-shared": "workspace:*",
     "@product/connect-four-shared": "workspace:*",
     "@product/game-session-shared": "workspace:*",
     "@product/hearts-shared": "workspace:*",
@@ -32,7 +35,6 @@
   "devDependencies": {
     "@platform/clock-shared": "workspace:*",
     "@platform/fs-server": "workspace:*",
-    "@platform/message-shared": "workspace:*",
     "@product/game-simulation-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

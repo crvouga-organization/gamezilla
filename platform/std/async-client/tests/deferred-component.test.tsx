@@ -1,17 +1,22 @@
-import { describe, expect, test } from 'bun:test';
+import { afterEach, describe, expect, test } from 'bun:test';
 import {
   DeferredFallback,
   deferredComponent,
   setDeferredMountYield,
+  setMissingNotice,
 } from '@platform/async-client/deferred-component';
-import { prefetchDeferred } from '@platform/async-shared/deferred';
+import {
+  deliverPartsThrough,
+  prefetchDeferred,
+} from '@platform/async-shared/deferred';
+import { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 import {
   Observation,
   SampleAction,
 } from '@platform/ui-evidence-client/testing';
 import { render, screen, waitFor } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { Errored, Loading } from 'solid-js';
+import { createSignal, Errored, Loading, Show } from 'solid-js';
 
 function Screen(props: { readonly name: string }): JSX.Element {
   return <Observation subject="route">{props.name}</Observation>;
@@ -167,50 +172,281 @@ test('inline deferred slots with an explicit empty fallback never render the rou
   );
 });
 
-function renderSlotUnderErrorBoundary(
-  load: () => Promise<{ readonly Screen: typeof Screen }>,
-  optional: boolean
-): void {
-  const Slot = deferredComponent(load, 'Screen', {
-    fallback: () => <Observation>Slot placeholder</Observation>,
-    optional,
-  });
-  render(() => (
+const lost = () => new Error('Importing a module script failed.');
+
+function Boundary(props: { readonly children: JSX.Element }): JSX.Element {
+  return (
     <Errored
       fallback={(error) => (
         <Observation>{`Crashed: ${errorMessage(error())}`}</Observation>
       )}
     >
-      <Slot name="Miniplayer" />
+      {props.children}
     </Errored>
-  ));
+  );
 }
 
-describe('optional deferred slot', () => {
-  test('a slot code download that fails keeps the fallback instead of crashing the app', async () => {
+function renderSlotUnderErrorBoundary(
+  load: () => Promise<{ readonly Screen: typeof Screen }>,
+  whenMissing?: 'reach-the-boundary'
+): () => void {
+  const Slot = deferredComponent(load, 'Screen', {
+    fallback: () => <Observation>Slot placeholder</Observation>,
+    whenMissing,
+  });
+  const { unmount } = render(() => (
+    <Boundary>
+      <Slot name="Miniplayer" />
+    </Boundary>
+  ));
+  return unmount;
+}
+
+function pausesOnDemand(): () => void {
+  let end: (() => void) | undefined;
+  let quick = 2;
+  setDeferredRetryPause(() => {
+    if (quick > 0) {
+      quick--;
+      return Promise.resolve();
+    }
+    quick = 2;
+    return new Promise((resolve) => {
+      end = resolve;
+    });
+  });
+  return () => end?.();
+}
+
+async function failEveryAttempt(
+  module: ReturnType<typeof controlledModule>
+): Promise<void> {
+  const first = module.attempts();
+  for (let attempt = first; attempt < first + 3; attempt++) {
+    await waitFor(() => expect(module.attempts()).toBe(attempt));
+    module.fail(lost());
+  }
+}
+
+// regression: one-missing-part-takes-the-app-down
+describe('a part of a page', () => {
+  afterEach(() => setDeferredRetryPause(undefined));
+
+  test('whose code was lost keeps its placeholder and arrives later', async () => {
+    const later = pausesOnDemand();
     const module = controlledModule();
-    renderSlotUnderErrorBoundary(module.load, true);
-    module.fail(new Error('Importing a module script failed.'));
-    await waitFor(() => expect(module.attempts()).toBe(1));
-    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    renderSlotUnderErrorBoundary(module.load);
+    await failEveryAttempt(module);
+    for (let turn = 0; turn < 20; turn++) await Promise.resolve();
     expect(screen.queryByText(/Crashed/)).toBeNull();
     expect(screen.getByText('Slot placeholder')).toBeInTheDocument();
+    expect(module.attempts()).toBe(3);
+
+    later();
+    await waitFor(() => expect(module.attempts()).toBe(4));
+    module.arrive();
+    expect(
+      await screen.findByRole('heading', { name: 'Miniplayer' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Slot placeholder')).toBeNull();
   });
 
-  test('a download that fails in a required slot still reaches the error boundary', async () => {
+  test('is not asked for any more once it left the page', async () => {
+    const later = pausesOnDemand();
     const module = controlledModule();
-    renderSlotUnderErrorBoundary(module.load, false);
-    module.fail(new Error('Importing a module script failed.'));
+    const unmount = renderSlotUnderErrorBoundary(module.load);
+    await failEveryAttempt(module);
+    for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+    unmount();
+    later();
+    for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+    expect(module.attempts()).toBe(3);
+  });
+
+  test('that is nothing without its code reaches the error boundary', async () => {
+    const module = controlledModule();
+    renderSlotUnderErrorBoundary(module.load, 'reach-the-boundary');
+    module.fail(lost());
     expect(
       await screen.findByText('Crashed: Importing a module script failed.')
     ).toBeInTheDocument();
   });
 
-  test('an optional slot still reports errors that are not download failures', async () => {
+  test('still reports errors that are not download failures', async () => {
     const module = controlledModule();
-    renderSlotUnderErrorBoundary(module.load, true);
+    renderSlotUnderErrorBoundary(module.load);
     module.fail(new Error('Boom'));
     expect(await screen.findByText('Crashed: Boom')).toBeInTheDocument();
+  });
+});
+
+function Question(props: { readonly onClose: () => void }): JSX.Element {
+  return (
+    <SampleAction run={() => props.onClose()}>Stop the space</SampleAction>
+  );
+}
+
+function dialogModule() {
+  const attempts: PromiseWithResolvers<{
+    readonly Question: typeof Question;
+  }>[] = [];
+  const Dialog = deferredComponent(
+    () => {
+      const attempt = Promise.withResolvers<{
+        readonly Question: typeof Question;
+      }>();
+      attempts.push(attempt);
+      return attempt.promise;
+    },
+    'Question',
+    {
+      fallback: () => null,
+      whenMissing: (props) => (
+        <>
+          <Observation>Not on this device</Observation>
+          <SampleAction run={() => props.onRetry()}>Try again</SampleAction>
+          <SampleAction run={() => props.onClose()}>Close</SampleAction>
+        </>
+      ),
+    }
+  );
+  const [asked, setAsked] = createSignal(true);
+  render(() => (
+    <Boundary>
+      <Observation>The game</Observation>
+      <Show when={asked()}>
+        <Dialog onClose={() => setAsked(false)} />
+      </Show>
+    </Boundary>
+  ));
+  return { attempts };
+}
+
+// regression: one-missing-part-takes-the-app-down
+describe('a dialog someone asked for', () => {
+  test('whose code was lost says so beside the page, and opens on another try', async () => {
+    const { attempts } = dialogModule();
+    expect(screen.queryByText('Not on this device')).toBeNull();
+    attempts[0]?.reject(lost());
+    expect(await screen.findByText('Not on this device')).toBeInTheDocument();
+    expect(screen.getByText('The game')).toBeInTheDocument();
+
+    screen.getByRole('button', { name: 'Try again' }).click();
+    await waitFor(() => expect(attempts).toHaveLength(2));
+    expect(screen.queryByText('Not on this device')).toBeNull();
+    attempts[1]?.resolve({ Question });
+    expect(
+      await screen.findByRole('button', { name: 'Stop the space' })
+    ).toBeInTheDocument();
+    expect(screen.getByText('The game')).toBeInTheDocument();
+  });
+
+  test('can be given up like the dialog itself', async () => {
+    const { attempts } = dialogModule();
+    attempts[0]?.reject(lost());
+    (await screen.findByRole('button', { name: 'Close' })).click();
+    await waitFor(() =>
+      expect(screen.queryByText('Not on this device')).toBeNull()
+    );
+    expect(screen.getByText('The game')).toBeInTheDocument();
+    expect(attempts).toHaveLength(1);
+  });
+
+  test('still reports a dialog that is broken', async () => {
+    const { attempts } = dialogModule();
+    attempts[0]?.reject(new Error('Boom'));
+    expect(await screen.findByText('Crashed: Boom')).toBeInTheDocument();
+  });
+});
+
+function sharedNotice(props: {
+  readonly visible?: boolean | undefined;
+  readonly onClose: () => void;
+  readonly onRetry: () => void;
+}): JSX.Element {
+  return (
+    <Show when={props.visible}>
+      <Observation>Could not open this</Observation>
+      <SampleAction run={() => props.onRetry()}>Try again</SampleAction>
+      <SampleAction run={() => props.onClose()}>Close</SampleAction>
+    </Show>
+  );
+}
+
+function Refusal(props: {
+  readonly visible: boolean;
+  readonly onDismiss: () => void;
+}): JSX.Element {
+  return <SampleAction run={() => props.onDismiss()}>Understood</SampleAction>;
+}
+
+function refusalModule(visible = true) {
+  const attempts: PromiseWithResolvers<{
+    readonly Refusal: typeof Refusal;
+  }>[] = [];
+  const Dialog = deferredComponent(
+    () => {
+      const attempt = Promise.withResolvers<{
+        readonly Refusal: typeof Refusal;
+      }>();
+      attempts.push(attempt);
+      return attempt.promise;
+    },
+    'Refusal',
+    {
+      fallback: () => <Observation>Waiting</Observation>,
+      whenMissing: 'say-so',
+    }
+  );
+  const heard: string[] = [];
+  render(() => (
+    <Boundary>
+      <Dialog visible={visible} onDismiss={() => heard.push('dismiss')} />
+    </Boundary>
+  ));
+  return { attempts, heard };
+}
+
+// regression: one-missing-part-takes-the-app-down
+describe('a dialog that leaves the answer to the app', () => {
+  afterEach(() => setMissingNotice(undefined));
+
+  test('shows the notice of the app, which can ask again', async () => {
+    setMissingNotice(sharedNotice);
+    const { attempts } = refusalModule();
+    attempts[0]?.reject(lost());
+    expect(await screen.findByText('Could not open this')).toBeInTheDocument();
+    screen.getByRole('button', { name: 'Try again' }).click();
+    await waitFor(() => expect(attempts).toHaveLength(2));
+    attempts[1]?.resolve({ Refusal });
+    expect(
+      await screen.findByRole('button', { name: 'Understood' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Could not open this')).toBeNull();
+  });
+
+  test('closing the notice dismisses the dialog', async () => {
+    setMissingNotice(sharedNotice);
+    const { attempts, heard } = refusalModule();
+    attempts[0]?.reject(lost());
+    (await screen.findByRole('button', { name: 'Close' })).click();
+    expect(heard).toEqual(['dismiss']);
+  });
+
+  test('says nothing while nobody asked for the dialog', async () => {
+    setMissingNotice(sharedNotice);
+    const { attempts } = refusalModule(false);
+    attempts[0]?.reject(lost());
+    await waitFor(() => expect(screen.queryByText('Waiting')).toBeNull());
+    expect(screen.queryByText('Could not open this')).toBeNull();
+  });
+
+  test('keeps its placeholder where the app has no notice', async () => {
+    const { attempts } = refusalModule();
+    attempts[0]?.reject(lost());
+    for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+    expect(screen.getByText('Waiting')).toBeInTheDocument();
+    expect(screen.queryByText(/Crashed/)).toBeNull();
   });
 });
 
@@ -246,4 +482,28 @@ test('setDeferredMountYield separates dynamic module evaluation from component m
   } finally {
     setDeferredMountYield(undefined);
   }
+});
+
+test('a delivery in place of the network brings a component anew', async () => {
+  const module = controlledModule();
+  const Deferred = deferredComponent(module.load, 'Screen');
+  const prefetched = Deferred.preload();
+  module.arrive();
+  await prefetched;
+  expect(Deferred.isLoaded?.()).toBe(true);
+  const back = deliverPartsThrough({ bring: (fetchPart) => fetchPart() });
+  expect(Deferred.isLoaded?.()).toBe(false);
+  render(() => (
+    <Loading fallback={<Observation>Loading</Observation>}>
+      <Deferred name="Space" />
+    </Loading>
+  ));
+  expect(screen.getByText('Loading')).toBeInTheDocument();
+  module.arrive();
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Space' })).toBeInTheDocument()
+  );
+  expect(module.attempts()).toBe(2);
+  back();
+  expect(Deferred.isLoaded?.()).toBe(true);
 });

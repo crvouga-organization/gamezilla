@@ -81,6 +81,7 @@ export async function recordAttemptCompletion(
     !args.game.rules.complete(args.definition, args.state)
   )
     return;
+  ctx.env.shareSoon?.();
   const score = solvedScore(args);
   const puzzleId = bundledPuzzleId(attempt.game_id, attempt.puzzle_id);
   await Promise.all([

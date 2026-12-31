@@ -6,6 +6,7 @@ import {
 } from '@platform/room-harness/game-room';
 import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
 import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { WIRE_VERSION } from '@platform/room-shared/wire';
 import {
@@ -111,11 +112,41 @@ describe('room server: a command id applies once', () => {
     });
     expect(committed(rig, 'alice')).toHaveLength(1);
   });
+
+  test('a message of the server that changes nothing is answered, and neither stored nor told', async () => {
+    const effects = [AddOne({})];
+    const rig = await serverWith(['alice'], {
+      module: {
+        ...gameRoomModule,
+        decide: (state, command, identity) => {
+          if (readTally(state) === 0)
+            return gameRoomModule.decide(state, command, identity);
+          return command.id === 'rings'
+            ? { ok: true, events: [], effects }
+            : { ok: true, events: [] };
+        },
+      },
+    });
+    const say = (id: string) =>
+      rig.server.injectServiceCommand({
+        id,
+        payload: AddOne({}),
+        identity: ROOM_SERVICE_IDENTITY,
+      });
+    const state = () => rig.server.getCommittedState();
+    expect(await say('first')).toMatchObject({ ok: true, state: state() });
+    expect(await say('again')).toEqual({ ok: true, state: state() });
+    expect(rig.storage.entries).toHaveLength(1);
+    expect(committed(rig, 'alice')).toHaveLength(1);
+    expect(await rig.storage.getDedupOutcome('room:1', 'again')).toBeNull();
+    await expect(say('rings')).rejects.toThrow('must produce events');
+  });
 });
 
 describe('room server: invalid commands are refused', () => {
   test('a non-message payload and an unknown command type are refused, remembered, and never logged', async () => {
     const rig = await serverWith(['alice']);
+    await send(rig, 'alice', addOneCommand('good'));
     await send(rig, 'alice', { ...addOneCommand('bad'), payload: 'garbage' });
     await send(rig, 'alice', {
       ...addOneCommand('unknown'),
@@ -130,7 +161,7 @@ describe('room server: invalid commands are refused', () => {
       ROOM_ERROR_TYPE.invalidCommand,
     ]);
     expect(rig.storage.dedup.get('bad')?.kind).toBe('rejected');
-    expect(rig.storage.entries).toHaveLength(0);
+    expect(rig.storage.entries).toHaveLength(1);
   });
 
   test('a frame of unknown kind is ignored: no answer, nothing logged', async () => {
@@ -140,6 +171,65 @@ describe('room server: invalid commands are refused', () => {
     expect(connection(rig, 'alice').frames).toHaveLength(before);
     expect(rig.storage.entries).toHaveLength(0);
     expect(tally(rig)).toBe(0);
+  });
+});
+
+describe('room server: a command the room cannot decide', () => {
+  const failing = {
+    'breaks while deciding': () => {
+      throw new Error('the rules broke');
+    },
+    'succeeds without saying what happened': () => ({
+      ok: true as const,
+      events: [],
+    }),
+  };
+
+  // regression: room-command-never-answered
+  test.each(Object.entries(failing))(
+    'that %s is refused, remembered and reported',
+    async (_name, decide) => {
+      const rig = await serverWith(['alice'], {
+        module: {
+          ...gameRoomModule,
+          decide: (state, command, identity) =>
+            command.id === 'broken'
+              ? decide()
+              : gameRoomModule.decide(state, command, identity),
+        },
+      });
+      await sendAddOne(rig, 'alice', 'good');
+      await expect(sendAddOne(rig, 'alice', 'broken')).rejects.toThrow();
+      await sendAddOne(rig, 'alice', 'next');
+      await sendAddOne(rig, 'alice', 'broken');
+      const refusals = shapedFrames(
+        framesOfKind(connection(rig, 'alice').frames, 'rejected'),
+        isErrorFrame
+      );
+      expect(refusals.map((f) => f.error.type)).toEqual([
+        ROOM_ERROR_TYPE.internal,
+        ROOM_ERROR_TYPE.internal,
+      ]);
+      expect(rig.storage.dedup.get('broken')?.kind).toBe('rejected');
+      expect(rig.storage.entries).toHaveLength(2);
+      expect(tally(rig)).toBe(2);
+    }
+  );
+
+  test('is not refused when only saving it failed', async () => {
+    const rig = await serverWith(['alice']);
+    const save = rig.storage.commitCommand.bind(rig.storage);
+    rig.storage.commitCommand = () => Promise.reject(new Error('disk is busy'));
+    await expect(sendAddOne(rig, 'alice', 'later')).rejects.toThrow(
+      'disk is busy'
+    );
+    expect(framesOfKind(connection(rig, 'alice').frames, 'rejected')).toEqual(
+      []
+    );
+    expect(rig.storage.dedup.has('later')).toBe(false);
+    rig.storage.commitCommand = save;
+    await sendAddOne(rig, 'alice', 'later');
+    expect(tally(rig)).toBe(1);
   });
 });
 

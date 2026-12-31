@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const file =
@@ -17,8 +18,43 @@ const walks =
   'platform/testing/exploratory-testing-shared/src/exploratory-scenarios.ts';
 const schedules =
   'platform/testing/exploratory-testing-shared/src/schedule-exploration.ts';
+const suites =
+  'platform/testing/exploratory-testing-shared/src/exploratory-suite.ts';
 const deadlineTest = 'tests/deadline-exploration.test.ts';
+const armed = 'tests/armed-fault.test.ts';
 const mutants: readonly Mutant[] = [
+  {
+    file: suites,
+    test: 'tests/proven-rules.test.ts',
+    id: 'accept-a-rule-that-cannot-fail',
+    find: '.filter((id) => !proven.has(id))',
+    replace: '.filter(() => false)',
+    evidence: /\(fail\) a rule that no planted defect breaks/,
+  },
+  {
+    file: suites,
+    test: 'tests/scenario-sweep.test.ts',
+    id: 'accept-a-listed-command-that-no-longer-exists',
+    find: 'if (!scenario.steps.every(target.accepts)) refuse(target, scenario);',
+    replace: '',
+    evidence: /\(fail\) a listed command that no longer exists proves nothing/,
+  },
+  {
+    file: suites,
+    test: 'tests/scenario-sweep.test.ts',
+    id: 'accept-a-listed-command-that-nobody-carried-out',
+    find: 'if (commands.skipped > 0) refuse(target, scenario);',
+    replace: '',
+    evidence: /\(fail\) a listed command nobody could carry out proves nothing/,
+  },
+  {
+    file: suites,
+    test: 'tests/scenario-sweep.test.ts',
+    id: 'end-a-sweep-with-the-first-scenario-that-passes',
+    find: 'if (found === null) continue;',
+    replace: 'if (found === null) break;',
+    evidence: /\(fail\) a sweep names every listed scenario/,
+  },
   {
     file: network,
     test: races,
@@ -106,6 +142,30 @@ const mutants: readonly Mutant[] = [
     find: 'if (picks.length > 0) search.observe?.(outcome);',
     replace: '',
     evidence: /\(fail\).* > a successful reordering/,
+  },
+  {
+    file: walks,
+    test: armed,
+    id: 'leave-armed-faults-waiting',
+    find: 'const meeting = draw % 2 === 0 ? towardsArmed(session, aim) : [];',
+    replace: 'const meeting: string[] = [];',
+    evidence: /\(fail\) stateful leads an armed fault/,
+  },
+  {
+    file: walks,
+    test: armed,
+    id: 'leave-armed-faults-waiting-between-faults',
+    find: 'const meeting = mayMeet ? towardsArmed(session, aim) : [];',
+    replace: 'const meeting: string[] = [];',
+    evidence: /\(fail\) faults leads an armed fault/,
+  },
+  {
+    file: 'platform/testing/deterministic-scenario-shared/src/system-target.ts',
+    test: armed,
+    id: 'forget-a-waiting-fault',
+    find: 'return since.length > 0 && !since.flat().some(({ fired }) => fired);',
+    replace: 'return false;',
+    evidence: /\(fail\) broad leads an armed fault/,
   },
   {
     file: walks,
@@ -231,7 +291,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  poolId: 'exploratory-testing-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'exploratory-testing-shared-ts';

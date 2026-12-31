@@ -1,0 +1,75 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-move-after-the-game-was-called-off-was-confirmed",
+  "summary": "A move was confirmed although the matched game had been called off: late news had started its emptied room again, and the move was played there",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 4257,
+  "failedAt": "365bce6e1cb340747f186610cd2e434d8f24c73e",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c064be65a6fddd38",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 14,
+      "input": {
+        "begins": "played",
+        "choices": ["7d"],
+        "opening": {
+          "from": "4k3/4q3/8/8/3K4/8/8/8 w - - 0 1",
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-phone", "5+0"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["ann-phone", "5+0"]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [1]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-laptop", "d4c4", 0]
+        },
+        {
+          "action": "abortMultiplayer",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "elapse",
+          "args": [1]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

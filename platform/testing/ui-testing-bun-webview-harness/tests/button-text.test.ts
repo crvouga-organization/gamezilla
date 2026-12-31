@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 // regression: webview-button-text-empty
 
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
@@ -34,7 +33,7 @@ function domView(): BunWebView {
 function driver(): BunWebviewDriver {
   return new BunWebviewDriver({
     view: domView(),
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
 }
 
@@ -58,7 +57,7 @@ test('one browser wait accepts a visible alternate in the same locator scope', a
   };
   const ui = new BunWebviewDriver({
     view,
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
   await ui
     .get('panel')

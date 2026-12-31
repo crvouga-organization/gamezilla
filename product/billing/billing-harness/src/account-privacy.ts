@@ -13,7 +13,7 @@ import {
   subscriptionsEverywhere,
 } from './billing-provider-driver';
 
-export async function membershipCannotRenew(
+export async function subscriptionCannotRenew(
   s: ProductHarness,
   accountId: string
 ): Promise<boolean> {
@@ -45,16 +45,20 @@ export const pauseCancellation = scenarioAction({
 });
 
 export async function minimumPayments(s: ProductHarness, accountId: string) {
-  return s.harness.serverSql.sqlClient.query(
+  const payments = await s.harness.serverSql.sqlClient.query(
     sql<{
       provider: string;
       payment_id: string;
-      paid_at: string;
+      paid_at: string | Date;
       amount_minor: number;
       currency: string;
       refunded_minor: number;
     }>`SELECT provider, payment_id, paid_at, amount_minor, currency, refunded_minor FROM billing_payment_evidence WHERE account_id = ${accountId} AND deleted_at IS NULL`
   );
+  return payments.map((payment) => ({
+    ...payment,
+    paid_at: new Date(payment.paid_at).toISOString(),
+  }));
 }
 
 export const paymentAfterDeletion = scenarioAction({
@@ -69,7 +73,7 @@ export const paymentAfterDeletion = scenarioAction({
     const customer = closures[0]?.customer_id;
     if (customer === undefined)
       throw new Error(
-        'The deleted account needs a membership payment customer'
+        'The deleted account needs a subscription payment customer'
       );
     await s.session.advanceTime(1_000);
     const payment = await provider.stripe.paymentIntents.create({
@@ -84,7 +88,7 @@ export const paymentAfterDeletion = scenarioAction({
         ? payment.latest_charge
         : payment.latest_charge?.id;
     if (chargeId === undefined)
-      throw new Error('The provider did not capture a membership payment');
+      throw new Error('The provider did not capture a subscription payment');
   },
 });
 
@@ -123,10 +127,10 @@ export async function newestPaymentRefund(
     }>`SELECT customer_id FROM billing_account_closures WHERE account_id = ${accountId} AND provider = ${provider.id}`
   );
   const customer = closures[0]?.customer_id;
-  if (customer === undefined) throw new Error('Membership customer missing');
+  if (customer === undefined) throw new Error('Subscription customer missing');
   const charges = await provider.stripe.charges.list({ customer, limit: 1 });
   const charge = charges.data[0];
-  if (charge === undefined) throw new Error('Membership payment missing');
+  if (charge === undefined) throw new Error('Subscription payment missing');
   return { paid: charge.amount_captured, refunded: charge.amount_refunded };
 }
 
@@ -149,7 +153,7 @@ export const agePaymentRetention = scenarioAction({
     );
     const deadline = rows[0]?.erase_by;
     if (deadline === undefined)
-      throw new Error('An actual membership payment is required');
+      throw new Error('An actual subscription payment is required');
     await sleepThroughTime(
       s,
       Math.max(0, Date.parse(deadline) - s.harness.clock.now())
@@ -169,8 +173,8 @@ export async function paymentHasLegalHold(
   return rows.length > 0;
 }
 
-export const makeMembershipPayment = scenarioAction({
-  name: 'makeMembershipPayment',
+export const makeSubscriptionPayment = scenarioAction({
+  name: 'makeSubscriptionPayment',
   act: async (s, accountId: string) => {
     const provider = billingProviders(s).checkout();
     const customer = await customerOf(s, accountId, provider);
@@ -186,7 +190,7 @@ export const makeMembershipPayment = scenarioAction({
         ? payment.latest_charge
         : payment.latest_charge?.id;
     if (chargeId === undefined)
-      throw new Error('The provider did not capture a membership payment');
+      throw new Error('The provider did not capture a subscription payment');
     await pollUntil(
       s,
       async () =>

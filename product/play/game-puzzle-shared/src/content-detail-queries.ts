@@ -108,7 +108,10 @@ function editionResultFor(
   };
 }
 
-function queryJoinedEditions(ctx: QueryCtx, ids: readonly string[]) {
+function queryJoinedEditions(
+  ctx: Pick<QueryCtx, 'db'>,
+  ids: readonly string[]
+) {
   return ctx.db.query(sql`
     SELECT
       r.*,
@@ -131,7 +134,7 @@ function queryJoinedEditions(ctx: QueryCtx, ids: readonly string[]) {
 }
 
 async function editionTables(
-  ctx: QueryCtx,
+  ctx: Pick<QueryCtx, 'db'>,
   requests: readonly { readonly ids: readonly string[] }[]
 ) {
   const ids = [...new Set(requests.flatMap((request) => request.ids))];
@@ -153,7 +156,7 @@ async function editionTables(
 }
 
 async function packItemTables(
-  ctx: QueryCtx,
+  ctx: Pick<QueryCtx, 'db'>,
   requests: readonly { readonly revisionId: string }[]
 ) {
   const ids = [...new Set(requests.map((request) => request.revisionId))];
@@ -183,8 +186,11 @@ async function packItemTables(
 }
 
 async function onlyTables<P, T>(
-  read: (ctx: QueryCtx, requests: readonly P[]) => Promise<readonly T[]>,
-  ctx: QueryCtx,
+  read: (
+    ctx: Pick<QueryCtx, 'db'>,
+    requests: readonly P[]
+  ) => Promise<readonly T[]>,
+  ctx: Pick<QueryCtx, 'db'>,
   params: P
 ): Promise<T> {
   const [tables] = await read(ctx, [params]);
@@ -193,7 +199,9 @@ async function onlyTables<P, T>(
 }
 
 export const puzzleContentEditions = defineQuery({
+  hydrates: ['puzzle_content_publications', 'puzzle_content_revisions'],
   name: 'puzzleContentEditions',
+  changesWith: 'followed',
   params: contentEditionParams,
   sampleParams: { ids: ['edition'] },
   limit: CONTENT_PAGE_SIZE * 2,
@@ -209,7 +217,10 @@ export const puzzleContentEditions = defineQuery({
 });
 
 export const puzzleContentDraftCopies = defineQuery({
+  hydrates: ['puzzle_content_drafts'],
   name: 'puzzleContentDraftCopies',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: contentCopyParams,
   sampleParams: { documentId: 'document', afterId: '' },
   limit: CONTENT_PAGE_SIZE,
@@ -227,7 +238,9 @@ export const puzzleContentDraftCopies = defineQuery({
 });
 
 export const puzzleContentPackItems = defineQuery({
+  hydrates: ['puzzle_content_pack_items'],
   name: 'puzzleContentPackItems',
+  changesWith: 'followed',
   params: z.object({ revisionId: contentId }).strict(),
   sampleParams: { revisionId: 'edition' },
   limit: 1_000,

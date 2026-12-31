@@ -1,5 +1,10 @@
 import type { Clock } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import {
+  numberedTransaction,
+  type RaisedNumbers,
+} from '@platform/sync-engine-server/numbered-transaction';
+import { changesToOwners } from '@platform/sync-engine-shared/owner-changes';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 
 import type {
@@ -19,10 +24,18 @@ export class HandleFriendsNotificationsActionUseCase {
 
   async execute(
     args: FriendsNotificationsActionArgs
-  ): Promise<FriendsNotificationsActionResult> {
-    return this.db.transaction(async (tx) => {
-      const handler = new FriendsNotificationsActionHandler(tx, this.time);
-      return handler.handle(args);
-    });
+  ): Promise<
+    FriendsNotificationsActionResult & { readonly numbers: RaisedNumbers }
+  > {
+    const { result, numbers } = await numberedTransaction(
+      this.db,
+      (tx) => new FriendsNotificationsActionHandler(tx, this.time).handle(args),
+      {
+        now: () => this.time.clock.now(),
+        changed: ({ userIds, tables }) =>
+          tables.length === 0 ? new Map() : changesToOwners(userIds, tables),
+      }
+    );
+    return { ...result, numbers };
   }
 }

@@ -10,8 +10,8 @@ import {
   createMutationClient,
   prefetchMutationCapture,
 } from '@platform/sync-engine-client/create-mutation-client';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 
 const budgetNotes = defineTable({
   domain: 'budget',

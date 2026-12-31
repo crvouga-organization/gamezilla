@@ -12,12 +12,17 @@ export function routeRoomMessage(
   connection: RoomConnection,
   raw: unknown,
   handlers: {
-    readonly sync: (fromSeq: number) => Promise<void>;
+    readonly sync: (
+      frame: Extract<ClientToServerWire, { kind: 'sync' }>
+    ) => Promise<void>;
     readonly signal: (
       frame: Extract<ClientToServerWire, { kind: 'signal' }>
     ) => Promise<void>;
     readonly command: (
       frame: Extract<ClientToServerWire, { kind: 'command' }>
+    ) => Promise<void>;
+    readonly commands: (
+      frame: Extract<ClientToServerWire, { kind: 'commands' }>
     ) => Promise<void>;
   }
 ): Promise<void> {
@@ -28,9 +33,11 @@ export function routeRoomMessage(
       connection.send(PONG_FRAME);
       return Promise.resolve();
     case ROOM_WIRE_KIND.sync:
-      return handlers.sync(parsed.fromSeq);
+      return handlers.sync(parsed);
     case ROOM_WIRE_KIND.signal:
       return handlers.signal(parsed);
+    case ROOM_WIRE_KIND.commands:
+      return handlers.commands(parsed);
     default:
       return handlers.command(parsed);
   }

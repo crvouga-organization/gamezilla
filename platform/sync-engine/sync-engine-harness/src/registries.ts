@@ -1,17 +1,17 @@
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
-import { appendNoteToken } from './append-note-mutation';
+import { appendNoteToken, jotNote } from './append-note-mutation';
+import {
+  amendErrand,
+  errandsQuery,
+  finishErrand,
+  startErrand,
+} from './errands';
 import { befriend } from './friendship-mutations';
 import {
-  notesAllV2Query,
-  notesAuthorizeThrowQuery,
-  notesByFolderQuery,
+  hardeningMutations,
+  hardeningQueries,
   retouchNotes,
-  setNoteArgsTight,
-  setNoteStrictExists,
-  setNoteUndeclaredFolderWrite,
-  setNoteUniqueSlug,
-  setNoteWrongTopic,
 } from './hardening-fixtures';
 import {
   createSpace,
@@ -72,21 +72,19 @@ export const exampleMutationRegistry = mutationRegistry([
   befriend,
   setProfileUsername,
   ensureProfileEmpty,
-  setNoteArgsTight,
-  setNoteUniqueSlug,
-  setNoteUndeclaredFolderWrite,
-  setNoteWrongTopic,
-  setNoteStrictExists,
+  ...hardeningMutations,
   retouchNotes,
   appendNoteToken,
+  jotNote,
+  startErrand,
+  finishErrand,
+  amendErrand,
 ]);
 
 export const exampleQueryRegistry = queryRegistry([
   notesAllQuery,
   notesLargeAllQuery,
-  notesAllV2Query,
-  notesByFolderQuery,
-  notesAuthorizeThrowQuery,
+  ...hardeningQueries,
   notesDeniedQuery,
   notesLimitedQuery,
   notesOwnedQuery,
@@ -96,5 +94,6 @@ export const exampleQueryRegistry = queryRegistry([
   spaceMembershipQuery,
   openSpaceSessionsQuery,
   folderNotes,
+  errandsQuery,
   ...exampleResultQueries,
 ]);

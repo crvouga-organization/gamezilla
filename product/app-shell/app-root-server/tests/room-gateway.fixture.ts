@@ -51,6 +51,11 @@ export const unusedSqlClient: SqlClient = {
   prepare: unused,
 };
 
+export const knowsNobody: SqlClient = {
+  ...unusedSqlClient,
+  query: () => Promise.resolve([]),
+};
+
 const unusedPorts: Pick<ApiRequestAsyncStore, 'objectStore' | 'kv' | 'http'> = {
   objectStore: {
     get: unused,

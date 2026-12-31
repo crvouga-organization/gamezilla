@@ -4,21 +4,25 @@ import type {
 } from '@platform/test-runtime-shared/fault-sites';
 import type { Browser } from './browser';
 import type { LoadedPage, TabHost } from './browser-tabs';
-import { AWAKE, OPEN } from './browser-tabs';
+import { AWAKE, OPEN, tabsIn } from './browser-tabs';
 import {
   busyFault,
   type Gently,
   LONGEST_PAUSE_MS,
   shownThreads,
-  tabsIn,
 } from './tab-actions';
 
 type Pages = Pick<TabHost<LoadedPage>, 'tabs'> & { readonly browser: Browser };
 
 export function tabFaults(world: Pages) {
   const open = tabsIn(world, OPEN);
+  const choices = open.map((at) => [at, 0]);
   return {
-    killTab: { choices: open.map((at) => [at, 0]), evidence: open.length },
+    killTab: { choices, evidence: open.length },
+    killOtherTabs: {
+      choices: open.length > 1 ? choices : [],
+      evidence: open.length,
+    },
     endBrowser: {
       choices: open.length > 0 ? [[0]] : [],
       evidence: open.length,

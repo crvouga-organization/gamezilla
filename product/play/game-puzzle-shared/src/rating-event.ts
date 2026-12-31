@@ -6,6 +6,10 @@ export function puzzleRatingEventId(ownerId: string, puzzleId: string): string {
   return `${ownerId}${PUZZLE_RATING_EVENT_ID_SEPARATOR}${puzzleId}`;
 }
 
+export function puzzleOutcomeId(ownerId: string, attemptKey: string): string {
+  return `${ownerId}|${attemptKey}`;
+}
+
 export type PuzzleRatingEvent = {
   readonly puzzleId: string;
   readonly puzzleRating: number;

@@ -32,7 +32,10 @@ export function nameBreakRuns(name: string): readonly NameRun[] {
   }));
 }
 
-/** A name that wraps after `_`, `.` or `-` before breaking mid-word. */
+/**
+ * A name that wraps after `_`, `.` or `-` before breaking mid-word, and stays
+ * whole where text keeps to one line: a `<wbr>` would break it even there.
+ */
 export function NameText(props: NameTextProps): JSX.Element {
   const runs = createMemo(() => nameBreakRuns(props.name));
   return (
@@ -42,7 +45,7 @@ export function NameText(props: NameTextProps): JSX.Element {
           <>
             {run().text}
             <Show when={run().breakAfter}>
-              <wbr />
+              <span class="nameBreak" aria-hidden="true" />
             </Show>
           </>
         )}

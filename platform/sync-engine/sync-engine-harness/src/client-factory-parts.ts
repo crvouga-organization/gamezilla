@@ -8,7 +8,6 @@ import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
-import { awaitMutationVerdict } from '@platform/sync-engine-client/mutation-status';
 import {
   HARNESS_QUERY_RECONCILE_INTERVAL_MS,
   QUERY_RECONCILE_INTERVAL_MS,
@@ -28,6 +27,7 @@ import type {
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { awaitMutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { recordBestEffortFailure } from './best-effort-failure';
 import type {
   HarnessPushChannels,
@@ -71,7 +71,6 @@ export type CreateEngineOptionsArgs = {
   readonly createId: () => string;
   readonly createPubSub: () => PubSub;
   readonly rowImageFanout?: boolean;
-  readonly bufferOutboundLive?: boolean;
   readonly atAppPace?: boolean;
   readonly sessionQuery: {
     readonly name: string;
@@ -186,7 +185,6 @@ export async function createEngineFromParts(
         actorId: args.actorId,
       }) ?? emptyHarnessPushChannels(args.actorId)),
       rowImageFanout: args.rowImageFanout !== false,
-      ...(args.bufferOutboundLive === true ? { bufferOutboundLive: true } : {}),
       ...(args.topicMap !== undefined ? { topicMap: args.topicMap } : {}),
       ...(args.defaultEntryChannel !== undefined
         ? { defaultEntryChannel: args.defaultEntryChannel }
@@ -215,10 +213,7 @@ export function createMutationSide(
     connectivity: { isOnline: () => args.lifecycle.lifecycle.isOnline() },
     createId: args.createId,
     awaitVerdict: (mutationId) => awaitMutationVerdict(args.engine, mutationId),
-    onQueued: ({ mutation, args: mutationArgs, capture }) => {
-      args.engine.wakeUploads();
-      args.engine.notifyLocalMutation(mutation, mutationArgs, capture);
-    },
+    onQueued: () => args.engine.wakeUploads(),
   });
   args.engine.registerMutationDrain(() => client.drain());
   return client;

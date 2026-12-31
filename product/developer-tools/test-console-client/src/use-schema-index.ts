@@ -1,13 +1,8 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  type Setter,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, type Setter } from 'solid-js';
 import type { SchemaRow } from './sql-schema-query';
 import {
   listProductHarnessTables,
@@ -55,7 +50,7 @@ export function useSchemaIndex(args: {
     if (active()) load(sqlClient());
   };
 
-  createEffect(
+  createSteadyEffect(
     () => (active() ? { token: reload(), client: sqlClient() } : null),
     (wanted) => {
       if (wanted !== null) load(wanted.client);
@@ -130,7 +125,7 @@ function refreshOnDomainWake(args: {
   readonly refresh: () => void;
 }): void {
   const { active, subscribeDomainWake, timers, refresh } = args;
-  createEffect(
+  createSteadyEffect(
     () => (active() ? subscribeDomainWake?.() : undefined),
     (subscribe) => {
       if (subscribe === undefined) return;

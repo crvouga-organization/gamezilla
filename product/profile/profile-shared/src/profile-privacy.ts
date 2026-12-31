@@ -3,6 +3,13 @@ import type { AccountPrivacyContribution } from '@product/app-module-shared/acco
 
 export const PROFILE_PRIVACY: AccountPrivacyContribution = {
   name: 'profile',
+  tables: [
+    'profile',
+    'profile_details',
+    'profile_privacy_settings',
+    'profile_activity_posts',
+    'profile_activity_reactions',
+  ],
   snapshot: async ({ tx, env }) => {
     const [profiles, details, privacy, posts] = await Promise.all([
       tx.query(
@@ -13,7 +20,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
       tx.query(
         sql<
           Record<string, unknown>
-        >`SELECT display_name, bio, street_address, city, region, postal_code, country, timezone, latitude_micros, longitude_micros, languages, favorite_games, interests, play_style FROM profile_details WHERE owner_id = ${env.actorId} AND deleted_at IS NULL`
+        >`SELECT display_name, bio, street_address, city, region, postal_code, country, timezone, latitude_micros, longitude_micros, languages, favorite_games, interests, play_style, show_badge, profile_theme, profile_pet FROM profile_details WHERE owner_id = ${env.actorId} AND deleted_at IS NULL`
       ),
       tx.query(
         sql<
@@ -28,6 +35,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
     ]);
     return [...profiles, ...details, ...privacy, ...posts];
   },
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const now = (env.serverNow ?? env.now)().toISOString();
     await tx.run(
@@ -51,7 +59,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
       sql`UPDATE profile SET username = ${''}, username_norm = ${null}, avatar_config = ${null}, username_changed_at = ${null} WHERE id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
     await tx.run(
-      sql`UPDATE profile_details SET display_name = ${null}, bio = ${null}, street_address = ${null}, city = ${null}, region = ${null}, postal_code = ${null}, country = ${null}, timezone = ${null}, latitude_micros = ${null}, longitude_micros = ${null}, languages = ${null}, favorite_games = ${null}, interests = ${null}, play_style = ${null} WHERE owner_id = ${env.actorId} AND deleted_at IS NOT NULL`
+      sql`UPDATE profile_details SET display_name = ${null}, bio = ${null}, street_address = ${null}, city = ${null}, region = ${null}, postal_code = ${null}, country = ${null}, timezone = ${null}, latitude_micros = ${null}, longitude_micros = ${null}, languages = ${null}, favorite_games = ${null}, interests = ${null}, play_style = ${null}, show_badge = ${null}, profile_theme = ${null}, profile_pet = ${null} WHERE owner_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
     await tx.run(
       sql`UPDATE profile_activity_posts SET body = ${''}, game_id = ${null} WHERE author_id = ${env.actorId} AND deleted_at IS NOT NULL`

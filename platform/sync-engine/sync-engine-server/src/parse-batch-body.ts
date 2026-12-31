@@ -11,6 +11,7 @@ export type QueryBatchItem = {
   readonly supportsRetryableErrors?: boolean;
   readonly lastHash?: string;
   readonly stamp?: string;
+  readonly bookmark?: string;
   readonly checkpoint?: string;
   readonly version?: number;
   readonly period?: string;
@@ -46,6 +47,7 @@ type Optional<T> =
 type QueryOptionals = {
   readonly lastHash?: string;
   readonly stamp?: string;
+  readonly bookmark?: string;
   readonly checkpoint?: string;
   readonly version?: number;
   readonly period?: string;
@@ -94,7 +96,13 @@ function optionalVersion(value: unknown): Optional<number> {
   return { ok: false };
 }
 
-const TEXT_OPTIONALS = ['lastHash', 'stamp', 'checkpoint', 'period'] as const;
+const TEXT_OPTIONALS = [
+  'lastHash',
+  'stamp',
+  'bookmark',
+  'checkpoint',
+  'period',
+] as const;
 
 function parseQueryOptionals(
   value: Record<string, unknown>

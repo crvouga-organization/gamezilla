@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { PuzzlePackPlayerProps } from '@product/puzzle-draft-client/puzzle-packs-client';
 import { useSpaceOpenRoomEntry } from '@product/spaces-client/space-open-rooms-store';
@@ -14,7 +15,7 @@ import {
   PreviewPuzzlePath,
   SpaceDeviceControlAttr,
 } from '@product/spaces-shared/space-device-control';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 
 const UPDATE_INTERVAL_MS = 50;
 const KEEP_ALIVE_MS = 1000;
@@ -40,6 +41,46 @@ function samePosition(a: Scope, b: Scope): boolean {
 
 type Timers = ReturnType<typeof useTimers>;
 type ShowPath = NonNullable<PuzzlePackPlayerProps['pathPreview']>['show'];
+
+type Target = {
+  readonly room: Room | undefined;
+  readonly scope: Scope;
+  readonly following: boolean;
+};
+type SharingPort = Target & {
+  readonly turn: symbol;
+  readonly show: ShowPath;
+};
+
+function samePort(port: SharingPort, next: Target): boolean {
+  return (
+    port.following === next.following &&
+    samePosition(port.scope, next.scope) &&
+    (port.room === undefined ||
+      next.room === undefined ||
+      port.room === next.room)
+  );
+}
+
+function createSharingPort(
+  target: () => Target,
+  send: ShowPath
+): () => SharingPort {
+  const open =
+    (turn: symbol): ShowPath =>
+    (read) => {
+      if (untrack(port).turn === turn) send(read);
+    };
+  const port = createMemo<SharingPort>((previous) => {
+    const next = target();
+    if (!previous || !samePort(previous, next)) {
+      const turn = Symbol('path sharing');
+      return { ...next, turn, show: open(turn) };
+    }
+    return { ...previous, room: next.room ?? previous.room };
+  });
+  return port;
+}
 
 function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
   let staged: (() => string) | undefined;
@@ -135,7 +176,7 @@ export function createPuzzlePathPreview(
   scope: () => Scope
 ): NonNullable<PuzzlePackPlayerProps['pathPreview']> {
   const timers = useTimers();
-  const target = createMemo(
+  const target = createMemo<Target>(
     () => ({ room: room(), scope: scope(), following: following() }),
     {
       equals: (a, b) =>
@@ -150,8 +191,9 @@ export function createPuzzlePathPreview(
       ? createPreviewSender(current.room, current.scope, timers)
       : undefined;
   });
+  const port = createSharingPort(target, (read) => untrack(sender)?.show(read));
   let active: ReturnType<typeof createPreviewSender> | undefined;
-  createEffect(sender, (next) => {
+  createSteadyEffect(sender, (next) => {
     active?.dispose(active.room === next?.room);
     active = next;
   });
@@ -160,21 +202,20 @@ export function createPuzzlePathPreview(
     target: ReturnType<typeof target>;
     action: string;
   } | null>(null);
-  createEffect(target, (current) => {
+  createSteadyEffect(target, (current) => {
     setRemote(null);
     if (!current.room || !current.following) return undefined;
     return receivePaths(current.room, current.scope, timers, (action) => {
       setRemote(action === null ? null : { target: current, action });
     });
   });
-  const ignore: ShowPath = () => {};
   return {
     get action() {
       const value = remote();
       return value?.target === target() ? value.action : null;
     },
     get show() {
-      return sender()?.show ?? ignore;
+      return port().show;
     },
   };
 }

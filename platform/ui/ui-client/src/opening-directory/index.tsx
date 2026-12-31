@@ -3,13 +3,13 @@ import {
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, For, Show } from 'solid-js';
 import barStyles from '../app-bar/bar-surface.module.css';
 import { Bar } from '../app-frame-chrome/index';
 import { AppLogo } from '../app-logo/index';
 import { BottomTabBar, type BottomTabBarItem } from '../bottom-tab-bar/index';
 import { Button } from '../button/index';
+import { SdkButton } from '../button-parts/index';
 import edgeStyles from '../content-edge-padding/content-edge-padding.module.css';
 import { type IconComponent, iconPixels, PlusIcon } from '../create-icon/index';
 import screenStyles from '../screen-layouts.module.css';
@@ -40,6 +40,13 @@ type OpeningNavItem = {
 
 export type OpeningTopic = TabItem;
 
+export type OpeningPart = 'body' | 'panel' | 'action' | 'navigation';
+
+export type DrawOpeningPart = (
+  part: OpeningPart,
+  render: () => JSX.Element
+) => JSX.Element;
+
 export type OpeningDirectoryProps = {
   readonly product: string;
   readonly mark?: string | undefined;
@@ -61,12 +68,7 @@ export type OpeningDirectoryProps = {
   readonly navItems: readonly OpeningNavItem[];
   readonly tabItems: readonly BottomTabBarItem[];
   readonly account?: JSX.Element | undefined;
-  readonly wrapBody?:
-    | ((renderBody: () => JSX.Element) => JSX.Element)
-    | undefined;
-  readonly wrapNavigation?:
-    | ((renderNav: () => JSX.Element) => JSX.Element)
-    | undefined;
+  readonly drawPart?: DrawOpeningPart | undefined;
 };
 
 function OpeningNavItemView(props: {
@@ -185,16 +187,12 @@ function OpeningEmptyPanel(props: {
 }
 
 function OpeningTopicsBody(props: {
-  readonly wide: boolean;
   readonly listReadyTestId?: string | undefined;
   readonly topicsLabel: string;
   readonly topics: readonly OpeningTopic[];
   readonly currentTopic: string;
-  readonly activeTopic: string;
   readonly onSelectTopic: (value: string) => void;
-  readonly emptyIcon: IconComponent;
-  readonly emptyTitle: JSX.Element;
-  readonly emptyBody: JSX.Element;
+  readonly panel: (topic: string) => JSX.Element;
 }): JSX.Element {
   return (
     <div class="box flex-1 gap-ui-md" data-testid={props.listReadyTestId}>
@@ -205,15 +203,7 @@ function OpeningTopicsBody(props: {
         value={props.currentTopic}
         onValueChange={props.onSelectTopic}
       >
-        {(value) => (
-          <OpeningEmptyPanel
-            wide={props.wide}
-            active={value === props.activeTopic}
-            icon={props.emptyIcon}
-            title={props.emptyTitle}
-            body={props.emptyBody}
-          />
-        )}
+        {(value) => props.panel(value)}
       </Tabs>
     </div>
   );
@@ -309,6 +299,7 @@ function OpeningCompactFooter(props: {
 function OpeningCompactScreen(props: {
   readonly props: OpeningDirectoryProps;
   readonly body: JSX.Element;
+  readonly footer: JSX.Element;
 }): JSX.Element {
   return (
     <div
@@ -341,11 +332,7 @@ function OpeningCompactScreen(props: {
             <OpeningCollectionFrame body={props.body} />
           </div>
         </div>
-        <OpeningCompactFooter
-          label={props.props.actionLabel}
-          testId={props.props.actionTestId}
-          onAction={props.props.onAction}
-        />
+        {props.footer}
       </div>
     </div>
   );
@@ -391,36 +378,54 @@ function OpeningDirectoryFrame(props: {
   );
 }
 
+function useOpeningParts(props: OpeningDirectoryProps, wide: () => boolean) {
+  const draw: DrawOpeningPart = (part, render) =>
+    props.drawPart ? props.drawPart(part, render) : render();
+  const panel = (topic: string): JSX.Element =>
+    draw('panel', () => (
+      <OpeningEmptyPanel
+        wide={wide()}
+        active={topic === (props.activeTopic ?? 'active')}
+        icon={props.emptyIcon}
+        title={props.emptyTitle}
+        body={props.emptyBody}
+      />
+    ));
+  const body = (): JSX.Element =>
+    draw('body', () => (
+      <OpeningTopicsBody
+        listReadyTestId={props.listReadyTestId}
+        topicsLabel={props.topicsLabel}
+        topics={props.topics}
+        currentTopic={props.currentTopic}
+        onSelectTopic={props.onSelectTopic}
+        panel={panel}
+      />
+    ));
+  const footer = (): JSX.Element =>
+    draw('action', () => (
+      <OpeningCompactFooter
+        label={props.actionLabel}
+        testId={props.actionTestId}
+        onAction={props.onAction}
+      />
+    ));
+  const navigation = (): JSX.Element =>
+    draw('navigation', () => (
+      <BottomTabBar
+        aria-label={props.navLabel}
+        items={props.tabItems}
+        dataSet={{ component: 'AppTabBar' }}
+      />
+    ));
+  return { body, footer, navigation };
+}
+
 /** Lightweight opening directory shell matching the application frame geometry without loading full-runtime chrome or routing. */
 export function OpeningDirectory(props: OpeningDirectoryProps): JSX.Element {
   const mode = useLayoutMode();
   const wide = (): boolean => mode() === 'wide';
-  const renderBody = (): JSX.Element => (
-    <OpeningTopicsBody
-      wide={wide()}
-      listReadyTestId={props.listReadyTestId}
-      topicsLabel={props.topicsLabel}
-      topics={props.topics}
-      currentTopic={props.currentTopic}
-      activeTopic={props.activeTopic ?? 'active'}
-      onSelectTopic={props.onSelectTopic}
-      emptyIcon={props.emptyIcon}
-      emptyTitle={props.emptyTitle}
-      emptyBody={props.emptyBody}
-    />
-  );
-  const body = (): JSX.Element =>
-    props.wrapBody ? props.wrapBody(renderBody) : renderBody();
-  const renderNav = (): JSX.Element => (
-    <BottomTabBar
-      aria-label={props.navLabel}
-      items={props.tabItems}
-      dataSet={{ component: 'AppTabBar' }}
-    />
-  );
-  const nav = (): JSX.Element =>
-    props.wrapNavigation ? props.wrapNavigation(renderNav) : renderNav();
-
+  const { body, footer, navigation } = useOpeningParts(props, wide);
   return (
     <OpeningDirectoryFrame
       mode={mode()}
@@ -441,8 +446,12 @@ export function OpeningDirectory(props: OpeningDirectoryProps): JSX.Element {
         when={wide()}
         fallback={
           <>
-            <OpeningCompactScreen props={props} body={body()} />
-            {nav()}
+            <OpeningCompactScreen
+              props={props}
+              body={body()}
+              footer={footer()}
+            />
+            {navigation()}
           </>
         }
       >

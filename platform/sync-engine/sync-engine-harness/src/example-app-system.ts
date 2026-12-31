@@ -10,7 +10,7 @@ import { exampleApp } from './example-app-app';
 import { FAULT_PROFILE_NAMES, FAULT_PROFILES } from './fault-profiles';
 import { DST_FAULTS } from './faults';
 import { toKernelFaults } from './network';
-import { foldersOnlyQuery } from './queries';
+import { foldersOnlyQuery, notesOnlyQuery } from './queries';
 import type { SyncApp } from './scenario-app';
 import { createSyncHarness, syncVirtual } from './scenario-boot';
 import { partitioned, pending } from './sync-observations';
@@ -47,13 +47,9 @@ export type SyncParts = {
   readonly actions?: readonly SyncAction[];
 };
 
-const WITH_A_SECOND_QUERY: SyncApp = {
-  ...exampleApp,
-  pack: {
-    ...exampleApp.pack,
-    alsoOpen: [{ name: foldersOnlyQuery.name, params: {} }],
-  },
-};
+const FOLDERS = { name: foldersOnlyQuery.name, params: {} };
+
+const NOTES = { name: notesOnlyQuery.name, params: {} };
 
 export function syncSystem(name: string, parts: SyncParts, kernelOnly = false) {
   return defineSystem<SyncWorld, SyncArgs>({
@@ -61,7 +57,6 @@ export function syncSystem(name: string, parts: SyncParts, kernelOnly = false) {
     args: {
       rowImageFanout: true,
       liveResendOnReconnect: false,
-      bufferOutboundLive: false,
       clientCount: 2,
       atAppPace: !kernelOnly,
       alsoOpenFolders: !kernelOnly,
@@ -74,17 +69,23 @@ export function syncSystem(name: string, parts: SyncParts, kernelOnly = false) {
     sample: () =>
       gen(
         fc
-          .tuple(arbSyncArgs(), fc.boolean())
-          .map(([args, atAppPace]) => ({ ...args, atAppPace }))
+          .tuple(arbSyncArgs(), fc.boolean(), fc.boolean())
+          .map(([args, atAppPace, asksApart]) => ({
+            ...args,
+            atAppPace,
+            ...(asksApart && !kernelOnly ? { sessionQuery: NOTES } : {}),
+          }))
       ),
     runtimes: RUNTIMES,
     create: async (session, args) => {
-      const app =
-        parts.app ??
-        (args.alsoOpenFolders === false ? exampleApp : WITH_A_SECOND_QUERY);
-      const harness = await createSyncHarness(session, app, args, {
-        localWorkKeepsUp: !kernelOnly,
-      });
+      const { app = exampleApp } = parts;
+      const alsoOpen = args.alsoOpenFolders === false ? [] : [FOLDERS];
+      const harness = await createSyncHarness(
+        session,
+        { ...app, pack: { ...app.pack, alsoOpen } },
+        args,
+        { localWorkKeepsUp: !kernelOnly }
+      );
       return Object.assign(harness, {
         record: openRecord(),
       });

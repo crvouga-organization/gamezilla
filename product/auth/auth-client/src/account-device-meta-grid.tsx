@@ -84,8 +84,9 @@ function DeviceFacts(props: AccountDeviceMetaGridProps): JSX.Element {
 }
 
 function DeviceActivity(props: AccountDeviceMetaGridProps): JSX.Element {
+  const { i18n } = useLingui();
   const known = (value: string | null) =>
-    value === null ? null : formatTimestamp(value);
+    value === null ? null : formatTimestamp(value, i18n().locale);
   return (
     <Collection
       scope="topic"

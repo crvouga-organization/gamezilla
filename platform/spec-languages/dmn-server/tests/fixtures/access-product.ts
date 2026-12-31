@@ -5,7 +5,7 @@ import type {
 import type { DecisionLayer } from '@platform/dmn-shared/registry';
 
 export type Facts = {
-  readonly tier: string;
+  readonly identity: string;
   readonly capability: string;
   readonly playsToday: number;
 };
@@ -15,13 +15,14 @@ export type Policy = { readonly dailyPlays: number };
 export const SHIPPED: Policy = { dailyPlays: 20 };
 
 export function can(policy: Policy, facts: Facts): DecisionOutput {
-  if (facts.tier === 'plus') return { decision: 'allow', reason: 'none' };
+  if (facts.identity === 'subscriber')
+    return { decision: 'allow', reason: 'none' };
   if (facts.capability === 'game.play') {
     return facts.playsToday < policy.dailyPlays
       ? { decision: 'allow', reason: 'none' }
       : { decision: 'deny', reason: 'limit reached' };
   }
-  if (facts.tier === 'guest') {
+  if (facts.identity === 'guest') {
     return { decision: 'deny', reason: 'requires account' };
   }
   return facts.capability === 'game.save'
@@ -38,7 +39,7 @@ export function serverOperation(policy: Policy, facts: Facts): 'done' {
 
 export function factsOf(input: DecisionInput): Facts {
   return {
-    tier: String(input['tier']),
+    identity: String(input['identity']),
     capability: String(input['capability']),
     playsToday: Number(input['plays today']),
   };

@@ -1,3 +1,5 @@
+import type { Timers } from '@platform/clock-shared/types';
+import { createPlacedPubSub } from '@platform/pubsub-contract-harness/placed-pubsub';
 import type { PubSub, PubSubStatus } from '@platform/pubsub-shared/interface';
 import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
 import type { Topic } from '@platform/pubsub-shared/topic';
@@ -30,12 +32,33 @@ type PubWire = {
   readonly source: EndpointId;
 };
 
+export type Positions = Readonly<Record<Topic, string>>;
+
+export type LookWire = {
+  readonly kind: 'pubsub-look';
+  readonly look: object;
+  readonly topics: readonly Topic[];
+  readonly source: EndpointId;
+};
+
+export type SeenWire = {
+  readonly kind: 'pubsub-seen';
+  readonly look: object;
+  readonly positions: Positions;
+};
+
+const LOOK_ANSWERED_WITHIN_MS = 2_000;
+
 function isDeliverWire(value: unknown): value is DeliverWire {
   return (
     isWireRecord(value) &&
     value['kind'] === 'pubsub-deliver' &&
     typeof value['topic'] === 'string'
   );
+}
+
+function isSeenWire(value: unknown): value is SeenWire {
+  return isWireRecord(value) && value['kind'] === 'pubsub-seen';
 }
 
 export type CreatePeerPubSubArgs = {
@@ -55,11 +78,15 @@ function handlersFor(peer: PubSubPeer, topic: Topic): Set<PeerHandler> {
   return created;
 }
 
+type Looks = Map<object, (positions: Positions | null) => void>;
+
 function registerPeerDelivery(
   args: CreatePeerPubSubArgs,
-  peer: PubSubPeer
+  peer: PubSubPeer,
+  looks: Looks
 ): void {
   args.network.register(args.clientEndpointId, (payload) => {
+    if (isSeenWire(payload)) looks.get(payload.look)?.(payload.positions);
     if (!isDeliverWire(payload)) return;
     const set = peer.handlers.get(payload.topic);
     if (set === undefined) return;
@@ -84,7 +111,50 @@ function closePeer(
   args.onClose?.(topics);
 }
 
-export function createPeerPubSub(args: CreatePeerPubSubArgs): PubSub {
+function lookThrough(
+  args: CreatePeerPubSubArgs,
+  timers: Timers,
+  looks: Looks
+): (topics: readonly Topic[]) => Promise<Positions | null> {
+  return async (topics) => {
+    const look = {};
+    const { promise, resolve } = Promise.withResolvers<Positions | null>();
+    looks.set(look, resolve);
+    const timer = timers.setTimeout(
+      () => resolve(null),
+      LOOK_ANSWERED_WITHIN_MS
+    );
+    args.network.send(args.clientEndpointId, args.brokerId, {
+      kind: 'pubsub-look',
+      look,
+      topics,
+      source: args.clientEndpointId,
+    } satisfies LookWire);
+    try {
+      return await promise;
+    } finally {
+      looks.delete(look);
+      timers.clearTimeout(timer);
+    }
+  };
+}
+
+export function createPlacedPeer(
+  args: CreatePeerPubSubArgs,
+  timers: Timers
+): PubSub {
+  const looks: Looks = new Map();
+  return createPlacedPubSub({
+    inner: createPeerPubSub(args, looks),
+    timers,
+    read: lookThrough(args, timers, looks),
+  });
+}
+
+export function createPeerPubSub(
+  args: CreatePeerPubSubArgs,
+  looks: Looks = new Map()
+): PubSub {
   const interestedTopics = new Set<Topic>();
   const peer: PubSubPeer = {
     endpointId: args.clientEndpointId,
@@ -95,7 +165,7 @@ export function createPeerPubSub(args: CreatePeerPubSubArgs): PubSub {
     closed: false,
   };
   args.peers.set(args.clientEndpointId, peer);
-  registerPeerDelivery(args, peer);
+  registerPeerDelivery(args, peer, looks);
 
   const assertOpen = (): void => {
     if (peer.closed) throw new PubSubClosedError();

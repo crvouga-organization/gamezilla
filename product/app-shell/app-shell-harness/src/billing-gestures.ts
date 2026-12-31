@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { Handles } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import {
@@ -10,7 +10,7 @@ import {
   tap,
 } from './journey-gestures';
 
-export async function viewBillingPlans(ui: Driver): Promise<void> {
+export async function viewSubscriptionOffer(ui: Driver): Promise<void> {
   await atTabShell(ui);
   await openGlobalMenu(ui, Handles.globalMenuSettings, JOURNEY_WAIT_MS);
   await tap(ui, Handles.globalMenuSettings);
@@ -35,9 +35,19 @@ function priceText(price: {
   return format.format(price.unitAmount / scale);
 }
 
-export async function expectPlusPrices(ui: Driver): Promise<void> {
+export async function expectOfferPrices(ui: Driver): Promise<void> {
   const { subscription_monthly: monthly, subscription_yearly: yearly } =
-    PLUS_MEMBERSHIP_OFFER.prices;
+    SUBSCRIPTION_OFFER.prices;
+  const benefits = ui.get(Handles.billingBenefits);
+  for (const text of [
+    SUBSCRIPTION_OFFER.product.name,
+    SUBSCRIPTION_OFFER.product.description,
+  ]) {
+    await benefits.expect.text(text, {
+      exact: false,
+      timeoutMs: JOURNEY_WAIT_MS,
+    });
+  }
   for (const price of [monthly, yearly]) {
     await ui
       .get(Handles.billingPrice(price.key))

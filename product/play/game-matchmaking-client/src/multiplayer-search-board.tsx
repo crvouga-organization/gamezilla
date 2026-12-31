@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   drawRegion,
   queryRegion,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
   type MatchmakingStatsResult,
@@ -15,7 +16,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   dynamicComponent,
@@ -99,7 +99,7 @@ function StatsSubscription(props: {
     timeControl: props.timeControl,
   }));
   const region = createMemo(() => queryRegion(state(), (value) => value));
-  createEffect(
+  createSteadyEffect(
     () =>
       drawRegion(region(), {
         reading: () => null,

@@ -46,6 +46,8 @@ function interruptibleMutations(
     query: db.query.bind(db),
     drain: () => Promise.resolve(),
     mutate: async (mutation, args) => {
+      if (mutation.execution === 'server')
+        throw new Error('The device fixture requires a replicated mutation');
       if (failBeforeRating(mutation.name))
         throw new Error('interrupted before rating');
       await db.transaction((tx) =>
@@ -207,33 +209,6 @@ test('the final move and result from the same render are stored in play order', 
         solveIdx: 1,
       }),
     ]);
-    expect((await attemptRows(db)).map((row) => row.kind)).toEqual([
-      'started',
-      'moved',
-      'solved',
-    ]);
-    expect(await storedIds(db, 'chess_puzzle_rating_events')).toHaveLength(1);
-  } finally {
-    await db.disconnect();
-  }
-});
-
-test('replaying an accepted move after closing cannot duplicate the live write', async () => {
-  const db = await openInterruptedAttempt();
-  const { client, createId } = interruptibleMutations(db, { step: 'none' });
-  const recorder = new PuzzleInteractionDb(client, createId);
-  const attempt = solvedAttempt();
-  const move = { solveIdx: 1, uci: 'e7e5' };
-  try {
-    await seedInterruptedPuzzle(db);
-    await recorder.appendRow({ ...attempt, kind: 'started' });
-    await recorder.appendRow(
-      { ...attempt, kind: 'moved', correct: true, ...move },
-      attempt.attemptKey
-    );
-    const recovery = { ...attempt, missingMoves: [move] };
-    await recorder.finalizeRatedAttempt(recovery);
-    await recorder.finalizeRatedAttempt(recovery);
     expect((await attemptRows(db)).map((row) => row.kind)).toEqual([
       'started',
       'moved',

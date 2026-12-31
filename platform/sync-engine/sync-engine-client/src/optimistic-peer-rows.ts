@@ -1,10 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql, { ident, join } from '@platform/sql-shared/sql';
-import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 import { SYNC_ENGINE_OPTIMISTIC_PEER_ROWS } from '@platform/sync-engine-shared/tables';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import type { MergeApplierDeps } from './merge-upsert';
 import { resolveDbCacheKey } from './merge-upsert';
+import { forgetBookmarks } from './scope-progress';
 
 const MAX_SQLITE_VARS = 999;
 const peerRowsEmpty = new WeakMap<object, boolean>();
@@ -61,6 +62,22 @@ export async function hasActivePeerMarkers(tx: SqlClient): Promise<boolean> {
     peerRowsEmpty.set(key, true);
   }
   return present;
+}
+
+export async function hasUnprovenRows(db: SqlClient): Promise<boolean> {
+  if (isOptimisticPeerCacheKnownEmpty(db)) return false;
+  const [unproven] = await db.query(sql<{ hit: number }>`
+    SELECT 1 AS hit FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
+    WHERE deleted_at IS NULL
+      AND (
+        mutation_id IS NULL
+        OR mutation_id NOT IN (
+          SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
+        )
+      )
+    LIMIT 1
+  `);
+  return unproven !== undefined;
 }
 
 export function createAckPeerEmptyProbe(
@@ -289,80 +306,85 @@ export async function healOptimisticPeerOrphans(
   for (const item of healed) {
     if (item.changed && !changed.includes(item.table)) changed.push(item.table);
   }
+  if (changed.length > 0) await tx.run(forgetBookmarks());
   return changed;
 }
 
-async function loadMarkedRowsForTable(
-  tx: SqlClient,
-  table: string
-): Promise<QueryRow[]> {
-  const markers = await tx.query(sql<{ row_id: string }>`
-    SELECT row_id FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
-    WHERE table_name = ${table}
-      AND deleted_at IS NULL
-  `);
-  if (markers.length === 0) return [];
-  const markedIds = markers.map((marker) => marker.row_id);
-  return querySqlChunks(markedIds, Math.max(2, MAX_SQLITE_VARS - 1), (chunk) =>
-    tx.query(sql<QueryRow>`
-        SELECT * FROM ${ident(table)}
-        WHERE id IN (${join(chunk.map((id) => sql`${id}`))})
-      `)
-  );
-}
-
-export async function reconcileOptimisticPeerMarkers(
-  tx: SqlClient,
-  nowIso: string
-): Promise<readonly string[]> {
-  if (!(await hasActivePeerMarkers(tx))) return [];
-
-  const tables = await tx.query(sql<{ table_name: string }>`
-    SELECT DISTINCT table_name FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
-    WHERE deleted_at IS NULL
-  `);
-  const pendingIds = await loadPendingMutationIds(tx);
-  const changed: string[] = [];
-  for (const row of tables) {
-    const table = row.table_name;
-    const marked = await loadMarkedRowsForTable(tx, table);
-    if (await healOrphansForTable(tx, table, marked, { nowIso, pendingIds })) {
-      if (!changed.includes(table)) changed.push(table);
-    }
-  }
-  return changed;
-}
-
-type Acknowledged = {
-  readonly name: string;
-  readonly optimistic_writes: number | string | null;
+type UnconfirmedRow = {
+  readonly id: string;
+  readonly table_name: string;
+  readonly row_id: string;
+  readonly updated_at: string;
 };
 
-export async function readTablesAtRisk(
-  db: SqlClient,
-  mutationIds: readonly string[],
-  savesNothingToRead: (name: string) => boolean
-): Promise<ReadonlySet<string> | null> {
-  const acknowledged = await db.query(sql<Acknowledged>`
-    SELECT name, optimistic_writes FROM sync_engine_mutations
-    WHERE id IN (${join([...mutationIds])})
-  `);
-  if (acknowledged.length !== mutationIds.length) return null;
-  let wrote = false;
-  for (const mutation of acknowledged) {
-    if (Number(mutation.optimistic_writes) === 1) wrote = true;
-    else if (!savesNothingToRead(mutation.name)) return null;
-  }
-  if (!wrote) return new Set();
-  const rows = await db.query(sql<{ table_name: string }>`
-    SELECT DISTINCT table_name FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
+async function readUnconfirmedRows(
+  db: SqlClient
+): Promise<readonly UnconfirmedRow[]> {
+  if (isOptimisticPeerCacheKnownEmpty(db)) return [];
+  return db.query(sql<UnconfirmedRow>`
+    SELECT id, table_name, row_id, updated_at
+    FROM ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)}
     WHERE deleted_at IS NULL
-      OR mutation_id IN (${join([...mutationIds])})
-      OR mutation_id IN (
-        SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
+      AND (
+        mutation_id IS NULL
+        OR mutation_id NOT IN (
+          SELECT id FROM sync_engine_mutations WHERE deleted_at IS NULL
+        )
       )
   `);
-  return rows.length === 0 ? null : new Set(rows.map((row) => row.table_name));
+}
+
+function rowIdsByTable(
+  rows: readonly UnconfirmedRow[]
+): ReadonlyMap<string, readonly string[]> {
+  const ids = new Map<string, string[]>();
+  for (const { table_name: table, row_id: id } of rows) {
+    const known = ids.get(table);
+    if (known === undefined) ids.set(table, [id]);
+    else known.push(id);
+  }
+  return ids;
+}
+
+async function dropUnconfirmedRows(
+  db: SqlClient,
+  unconfirmed: readonly UnconfirmedRow[],
+  nowIso: string
+): Promise<readonly string[]> {
+  if (unconfirmed.length === 0) return [];
+  const before = new Map(unconfirmed.map((row) => [row.id, row.updated_at]));
+  const tables = await db.transaction(async (tx) => {
+    const rows = await readUnconfirmedRows(tx);
+    const left = rowIdsByTable(
+      rows.filter((row) => before.get(row.id) === row.updated_at)
+    );
+    for (const [table, ids] of left) {
+      assertTableName(table);
+      await softDeleteOrphanRows(tx, table, ids, nowIso);
+    }
+    return [...left.keys()];
+  });
+  await hasActivePeerMarkers(db);
+  return tables;
+}
+
+export async function noteUnconfirmedRows({
+  db,
+  bus,
+  env,
+}: Pick<MergeApplierDeps, 'db' | 'bus' | 'env'>): Promise<{
+  readonly forget: (isSettled: (table: string) => boolean) => Promise<void>;
+} | null> {
+  const unconfirmed = await readUnconfirmedRows(db);
+  if (unconfirmed.length === 0) return null;
+  return {
+    async forget(isSettled) {
+      const nowIso = env.now().toISOString();
+      const settled = unconfirmed.filter((row) => isSettled(row.table_name));
+      const tables = await dropUnconfirmedRows(db, settled, nowIso);
+      if (tables.length > 0) bus.emit(tables);
+    },
+  };
 }
 
 export function peerEmptyProbe(db: object): () => void {

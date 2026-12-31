@@ -22,6 +22,7 @@ test('installPingAutoResponse registers the exact room wire ping and pong frames
         get: async () => undefined,
         put: async () => {},
         delete: async () => false,
+        deleteAll: async () => {},
         list: async () => new Map(),
         transaction: async (body) =>
           body({

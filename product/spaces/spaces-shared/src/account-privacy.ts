@@ -4,11 +4,14 @@ import { changeSpaceRoomMembership } from './space-withdrawal';
 
 export const SPACES_PRIVACY: AccountPrivacyContribution = {
   name: 'spaces',
+  tables: ['spaces', 'spaces_users', 'spaces_open_sessions'],
   snapshot: async ({ tx, env }) => ({
     hosted: await tx.query(
       sql<
         Record<string, unknown>
-      >`SELECT id, title, created_at, COALESCE(stopped_at, ended_at) AS stopped_at, visibility FROM spaces WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
+      >`SELECT id, title, created_at, COALESCE(stopped_at, ended_at) AS stopped_at, visibility,
+               CASE WHEN theme_host_id = ${env.actorId} THEN theme END AS theme
+        FROM spaces WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
     ),
     joined: await tx.query(
       sql<
@@ -16,6 +19,7 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
       >`SELECT space_id, created_at FROM spaces_users WHERE user_id = ${env.actorId}`
     ),
   }),
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const places = await tx.query(
       sql<{
@@ -75,6 +79,9 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
         env.actorId,
         `former-person:${env.createId()}`
       );
+    await tx.run(
+      sql`UPDATE spaces SET theme = ${null}, theme_host_id = ${null} WHERE theme_host_id = ${env.actorId}`
+    );
     await tx.run(
       sql`UPDATE spaces SET host_id = ${null}, host_account_id = ${null}, host_member_id = ${null}, title = ${'Stopped space'} WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
     );

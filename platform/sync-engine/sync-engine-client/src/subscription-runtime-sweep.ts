@@ -7,9 +7,12 @@ import type {
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
+import type { QueryRequestItem } from '@platform/sync-engine-shared/v2';
+import type { NamedList } from '@platform/sync-engine-snapshots-client/list-positions';
 import { confirmSnapshots } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import type { RetentionLimits } from '@platform/sync-engine-snapshots-client/result-retention';
 import type { ScopeActivityStore } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { postQueryBatch } from '@platform/sync-engine-wire-client/post-query-batch';
 import type {
   PostQueries,
   SyncQueryResponse,
@@ -18,7 +21,6 @@ import type { MergeApplierDeps } from './merge';
 import { denyScope } from './merge';
 import { applyMergeBatch } from './merge-batch';
 import { isOptimisticPeerCacheKnownEmpty } from './optimistic-peer-rows';
-import { postQueryBatch } from './post-query-batch';
 import { type Held, readHeld, readHeldOf } from './scope-progress';
 import {
   baseQueryItem,
@@ -45,6 +47,12 @@ import {
 
 export type SweepEntry = PendingEntry;
 
+export type AskedPositions = {
+  readonly asking: (lists: readonly NamedList[]) => void;
+  readonly confirmed: (scope: string) => void;
+  readonly denied: (scope: string) => void;
+};
+
 export type SubscriptionSweepContext = {
   readonly db: SqlClient;
   readonly postQueries: PostQueries;
@@ -69,10 +77,11 @@ export type SubscriptionSweepContext = {
   readonly recordSources: (scope: string, sources: readonly string[]) => void;
   readonly pinnedScopes: () => ReadonlySet<string>;
   readonly retention: RetentionLimits;
+  readonly positions?: AskedPositions | undefined;
 };
 
-function contractOf(
-  ctx: SubscriptionSweepContext,
+export function contractOf(
+  ctx: Pick<SubscriptionSweepContext, 'queryRegistry'>,
   entry: SweepEntry
 ): QueryContract | undefined {
   return ctx.queryRegistry?.[entry.spec.name];
@@ -91,6 +100,7 @@ async function settleDenied(
     queryName: entry.spec.name,
     kind,
   });
+  ctx.positions?.denied(entry.scope);
   ctx.activity.succeeded(entry.scope);
   if (settlement.isCurrent()) {
     markSweepFirst(entry);
@@ -137,16 +147,12 @@ function isStayedClean(
   );
 }
 
-async function flushConfirmedNotModified(
+export async function confirmUnchanged(
   ctx: SubscriptionSweepContext,
-  deferred: readonly DeferredNotModified[],
-  newlyClean: CleanCandidate[],
-  startVersions: {
-    readonly startScopeVersions?: ReadonlyMap<string, number> | undefined;
-    readonly startDataVersion?: number | undefined;
-  }
+  confirmed: readonly DeferredNotModified[],
+  onSettled: (scope: string) => void = () => undefined
 ): Promise<void> {
-  const active = deferred.filter((item) => item.settlement.isCurrent());
+  const active = confirmed.filter((item) => item.settlement.isCurrent());
   if (active.length === 0) return;
   const deps = ctx.getMergeDeps();
   const now = deps.env.now();
@@ -164,26 +170,31 @@ async function flushConfirmedNotModified(
   await ensureMissingEntitySnapshots(ctx.db, active, now.toISOString());
   if (active.some((item) => item.contract !== undefined))
     deps.bus.emit(['sync_engine_query_snapshots']);
-  for (const item of active) {
-    if (!item.settlement.isCurrent()) continue;
-    ctx.activity.succeeded(item.entry.scope);
-    markSweepFirst(item.entry);
+  for (const { entry, settlement } of active) {
+    if (!settlement.isCurrent()) continue;
+    ctx.activity.succeeded(entry.scope);
+    markSweepFirst(entry);
     ctx.onSynced();
-    ctx.onScopeSettled?.(item.entry.scope);
-    if (
-      canKeepScopeClean(
-        ctx,
-        item.entry.scope,
-        startVersions.startScopeVersions,
-        startVersions.startDataVersion
-      )
-    ) {
-      newlyClean.push({
-        scope: item.entry.scope,
-        version: currentScopeVersion(ctx, item.entry.scope),
-      });
-    }
+    ctx.onScopeSettled?.(entry.scope);
+    onSettled(entry.scope);
   }
+}
+
+async function flushConfirmedNotModified(
+  ctx: SubscriptionSweepContext,
+  deferred: readonly DeferredNotModified[],
+  newlyClean: CleanCandidate[],
+  startVersions: {
+    readonly startScopeVersions?: ReadonlyMap<string, number> | undefined;
+    readonly startDataVersion?: number | undefined;
+  }
+): Promise<void> {
+  const { startScopeVersions, startDataVersion } = startVersions;
+  await confirmUnchanged(ctx, deferred, (scope) => {
+    ctx.positions?.confirmed(scope);
+    if (canKeepScopeClean(ctx, scope, startScopeVersions, startDataVersion))
+      recordClean(ctx, newlyClean, scope);
+  });
 }
 
 async function settleRefusal(
@@ -234,7 +245,8 @@ async function refetchInFull(
   settlement: Settlement
 ): Promise<HealOutcome> {
   const heldWhenAsked = await readHeldOf(ctx.db, entry.scope, entry.spec.name);
-  const asked = { ...settlement, heldWhenAsked };
+  const asked = { ...settlement, heldWhenAsked, bookmarkSent: undefined };
+  ctx.positions?.asking([{ scope: entry.scope, name: entry.spec.name }]);
   const [full] = await postQueryBatch(ctx.postQueries, [
     baseQueryItem(entry.spec),
   ]);
@@ -265,6 +277,7 @@ function recordClean(
 async function applyEntryResponse(input: {
   readonly args: Parameters<typeof applySweepResponses>[0];
   readonly entry: SweepEntry;
+  readonly bookmarkSent: string | undefined;
   readonly response: SyncQueryResponse;
   readonly deferred: DeferredNotModified[];
   readonly newlyClean: CleanCandidate[];
@@ -276,6 +289,7 @@ async function applyEntryResponse(input: {
   if (!args.ctx.isRunning() || entry.stopped) return;
   const settlement: Settlement = {
     ...askedFor(entry, args.held?.get(entry.scope)),
+    bookmarkSent: input.bookmarkSent,
     isCurrent: () =>
       capturedGen === entry.generation &&
       args.ctx.isRunning() &&
@@ -320,6 +334,7 @@ export async function applySweepResponses(args: {
   readonly startScopeVersions?: ReadonlyMap<string, number>;
   readonly startDataVersion?: number;
   readonly held?: ReadonlyMap<string, Held>;
+  readonly requests?: readonly QueryRequestItem[];
 }): Promise<void> {
   if (args.responses.length !== args.active.length) {
     throw new Error(
@@ -336,6 +351,7 @@ export async function applySweepResponses(args: {
         await applyEntryResponse({
           args,
           entry,
+          bookmarkSent: args.requests?.[i]?.bookmark,
           response,
           deferred,
           newlyClean,
@@ -350,6 +366,7 @@ export async function applySweepResponses(args: {
     startDataVersion: args.startDataVersion,
   });
   commitCleanScopes(args.ctx, newlyClean);
+  await answers.finish();
 }
 
 async function collectNotModified(input: {
@@ -382,10 +399,15 @@ async function collectNotModified(input: {
   }
 }
 
+function listsOf(active: readonly SweepEntry[]) {
+  return active.map(({ scope, spec: { name } }) => ({ scope, name }));
+}
+
 export async function runSubscriptionSweep(
   ctx: SubscriptionSweepContext,
   active: readonly SweepEntry[]
 ): Promise<void> {
+  ctx.positions?.asking(listsOf(active));
   const unanswered = active.filter((entry) => !entry.firstDone);
   const known = active
     .filter((entry) => entry.firstDone)
@@ -405,6 +427,8 @@ async function sweepTogether(
   if (active.length === 0) return;
   for (const entry of active) entry.generation += 1;
   const gens = new Map(active.map((e) => [e.scope, e.generation]));
+  const lists = listsOf(active);
+  ctx.positions?.asking(lists);
   try {
     const startDataVersion = ctx.dataVersion?.() ?? 0;
     const startScopeVersions = new Map(
@@ -427,6 +451,7 @@ async function sweepTogether(
       buildSweepRequests(ctx, active, verifiedCleanScopes),
     ]);
     if (!ctx.isRunning()) return;
+    ctx.positions?.asking(lists);
     const responses = await postQueryBatch(ctx.postQueries, requests);
     if (!ctx.isRunning()) return;
     await applySweepResponses({
@@ -439,6 +464,7 @@ async function sweepTogether(
       startScopeVersions,
       startDataVersion,
       held,
+      requests,
     });
   } catch (error) {
     if (isHttpNetworkError(error)) {

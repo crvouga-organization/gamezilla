@@ -1,11 +1,15 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 
 export type SeatNow = {
   readonly isMember: boolean;
   readonly revision: number;
 };
+
+export function memberSeatRevision(departures: number): number {
+  return 2 * departures + 1;
+}
 
 export async function membershipNow(
   db: Pick<SqlTx, 'query'>,
@@ -23,5 +27,8 @@ export async function membershipNow(
   `);
   const isMember = Boolean(row?.is_member);
   const departures = row?.departures ?? 0;
-  return { isMember, revision: 2 * departures + (isMember ? 1 : 0) };
+  return {
+    isMember,
+    revision: isMember ? memberSeatRevision(departures) : 2 * departures,
+  };
 }

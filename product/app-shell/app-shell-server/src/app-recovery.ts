@@ -6,11 +6,13 @@ import {
   writeUtf8,
 } from '@platform/object-store-shared/helpers';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
+import { roomsWithKept } from '@platform/room-server/kept-rooms';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import type { Value } from '@platform/sql-shared/sql';
 import sql, { bulk, ident, join } from '@platform/sql-shared/sql';
 import { mapSqlPerTable, runSqlChunks } from '@platform/sql-shared/sql-batches';
+import { raiseEveryNumber } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { RecoverAccountData } from '@product/account-privacy-server/recover-account-data';
 import { APP } from '@product/app-shell-shared/app-subs';
@@ -139,12 +141,14 @@ export class AppRecovery {
   private async restore(copy: RecoveryCopy): Promise<void> {
     const protection = new RecoverAccountData(this.db, {
       ...this.ports,
+      rooms: roomsWithKept(this.ports.rooms, this.ports.objectStore),
       contributions: APP.accountPrivacy,
     });
     await protection.execute(async (tx) => {
       await mapSqlPerTable(RECOVERY_TABLES, (table) =>
         restoreTable(tx, table, copy[table] ?? [])
       );
+      await raiseEveryNumber(tx, this.ports.clock.now);
     });
   }
 }
@@ -214,6 +218,17 @@ function isRecoveryCopy(
   );
 }
 
+function storedValue(
+  table: string,
+  column: string,
+  value: Value | undefined
+): Value {
+  if (value === undefined || value === null) return null;
+  return SCHEMA.tables[table]?.[column] === 'json'
+    ? JSON.stringify(value)
+    : value;
+}
+
 async function restoreTable(
   tx: SqlTx,
   table: string,
@@ -230,7 +245,9 @@ async function restoreTable(
       ? sql`DO NOTHING`
       : sql`DO UPDATE SET ${join(updates)}`;
   await runSqlChunks(rows, RESTORE_BATCH_SIZE, async (chunk) => {
-    const values = chunk.map((row) => columns.map((column) => row[column]));
+    const values = chunk.map((row) =>
+      columns.map((column) => storedValue(table, column, row[column]))
+    );
     await tx.run(
       sql`INSERT INTO ${ident(table)} (${join(columns.map(ident))}) VALUES ${bulk(values)} ON CONFLICT (id) ${conflict}`
     );

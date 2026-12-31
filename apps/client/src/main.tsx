@@ -2,6 +2,7 @@
 
 import { browserSyncFetch } from '@platform/browser-client/sync-post';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { monotonicClock, wallTimers } from '@platform/clock-shared/wall';
 import { installBrowserActors } from '@product/app-actors-client/actor-host';
 import { preloadAfterTap } from '@product/app-root-client/after-first-screen-idle';
@@ -15,20 +16,18 @@ import { wallOfflineNetworkController } from '@product/app-root-client/wall-offl
 import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
 import {
   APP_SUB_CLIENTS,
+  appReleasedAnswers,
   onAppGamePluginsLoaded,
   preloadNavigation,
 } from '@product/app-shell-client/app-sub-clients';
 import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { wallSpaceRoomTransport } from '@product/spaces-client/wall-room-transport';
-import {
-  ApplicationRewards,
-  renderApplication,
-} from '@product/ui-shell-client/browser-entry';
+import { renderApplication } from '@product/ui-shell-client/browser-entry';
 import {
   BrowserOpening,
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 import { loadPlatformPorts } from './load-platform-ports';
 
 const offline = wallOfflineNetworkController();
@@ -72,6 +71,7 @@ onAppGamePluginsLoaded(() => {
 const client = createClient(clientEnv, {
   subs: APP_SUB_CLIENTS,
   loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+  releasedAnswers: appReleasedAnswers,
   poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
   offlineController: offline,
 });
@@ -176,7 +176,7 @@ function AppBoot(props: {
   readonly onDisposeAgent: () => void;
 }) {
   const opening = useBrowserOpening();
-  createEffect(
+  createSteadyEffect(
     () => opening,
     (current) => {
       props.scheduleAgentReveal(current);
@@ -213,11 +213,7 @@ function AppBoot(props: {
     cancelPreload();
     props.onDisposeAgent();
   });
-  return (
-    <ApplicationRewards platform={platform}>
-      <client.App />
-    </ApplicationRewards>
-  );
+  return <client.App />;
 }
 const uiAgent = createAfterRevealLoader();
 const dispose = renderApplication(

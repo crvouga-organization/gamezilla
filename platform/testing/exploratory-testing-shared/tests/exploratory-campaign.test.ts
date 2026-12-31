@@ -46,15 +46,25 @@ describe('an exploratory campaign', () => {
   test('is the same campaign when it is run again with its seed', async () => {
     const target = tallyTarget('wrong-sum');
     const summary = async (seed: string) => {
-      const { findings, tallies, corpus } = await campaign([target], { seed });
+      const { findings, tallies, corpus } = await campaign([target], {
+        seed,
+        maxBatches: 4,
+        maxRuns: 3,
+        schedulesPerBase: 4,
+      });
+      expect(findings.map(({ failure }) => failure.invariant)).toContain(
+        'tally.adds-up'
+      );
+      expect(corpus.length).toBeGreaterThan(0);
       return JSON.stringify([
         findings.map(({ minimized }) => minimized.scenario),
         [...tallies.values()].map(({ applied, idle }) => [applied, idle]),
         corpus.map(({ id }) => id),
       ]);
     };
-    expect(await summary('one')).toBe(await summary('one'));
-    expect(await summary('one')).not.toBe(await summary('two'));
+    const first = await summary('one');
+    expect(await summary('one')).toBe(first);
+    expect(await summary('two')).not.toBe(first);
   });
 
   test('stops at its deadline', async () => {

@@ -27,7 +27,7 @@ import {
   Switch,
 } from 'solid-js';
 import { useSpaceGameInvites } from './space-management-context';
-import type { MemberDevices } from './space-member-devices';
+import type { MemberConnection, MemberDevices } from './space-member-devices';
 import type { SpacePerson } from './space-person-view';
 import {
   SpacePersonAvatar,
@@ -39,7 +39,7 @@ import { SpaceProbe } from './space-probe';
 
 export type SpaceMemberRow = SpacePresenceFace & {
   readonly isYou: boolean;
-  readonly devices: MemberDevices | null;
+  readonly devices: MemberConnection;
   readonly idle: boolean;
   readonly isHost: boolean;
 };
@@ -206,9 +206,13 @@ function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
 function MemberPresence(props: {
   readonly member: SpaceMemberRow;
 }): JSX.Element {
-  const devices = (): MemberDevices | null => props.member.devices;
+  const devices = (): MemberDevices | null =>
+    props.member.devices === 'unknown' ? null : props.member.devices;
   return (
     <Switch>
+      <Match when={props.member.devices === 'unknown'}>
+        <Phrase purpose="metadata">–</Phrase>
+      </Match>
       <Match when={devices() === null}>
         <Phrase purpose="metadata">
           <Trans>Offline</Trans>
@@ -329,12 +333,10 @@ function rosterRow({
       </Section>
     ),
     get state() {
-      const current = member();
-      return current.devices === null
-        ? 'absent'
-        : current.idle
-          ? 'idle'
-          : 'present';
+      const { devices, idle } = member();
+      if (devices === 'unknown') return 'unknown';
+      if (devices === null) return 'absent';
+      return idle ? 'idle' : 'present';
     },
     details: (
       <Section purpose="sequence">

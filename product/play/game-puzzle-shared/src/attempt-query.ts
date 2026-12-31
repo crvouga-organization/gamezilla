@@ -11,6 +11,7 @@ import { queryRequires } from '@product/permissions-shared/query-permission';
 import * as z from 'zod';
 import { bundledIdPattern } from './bundled-content';
 import { CONTENT_PAGE_SIZE, contentIds } from './content-query-scope';
+import { puzzleAuthorsLeftTopic } from './content-topic-map';
 import { contentId } from './content-types';
 import { savedStars } from './puzzle-stars';
 
@@ -92,7 +93,10 @@ const contentAttemptParams = z
       .min(0)
       .max(Number.MAX_SAFE_INTEGER)
       .default(Number.MAX_SAFE_INTEGER),
-    beforeAt: z.string().max(40).default('9999-12-31T23:59:59.999Z'),
+    beforeAt: z.iso
+      .datetime({ offset: true })
+      .max(40)
+      .default('9999-12-31T23:59:59.999Z'),
     beforeId: z.string().max(160).default(''),
     attemptId: contentId.optional(),
     sourceId: contentId.optional(),
@@ -258,7 +262,17 @@ async function attemptsOwnedMany(
 }
 
 export const puzzleContentAttemptsOwned = defineQuery({
+  hydrates: [
+    'puzzle_content_attempts',
+    'puzzle_content_completions',
+    'puzzle_content_drafts',
+    'puzzle_content_positions',
+    'puzzle_content_revisions',
+  ],
   name: 'puzzleContentAttemptsOwned',
+  changesWith: 'owner',
+  changesAlsoWith: [puzzleAuthorsLeftTopic],
+  heldByNewOwner: true,
   params: contentAttemptParams,
   sampleParams: {
     gameId: 'game',
@@ -274,7 +288,10 @@ export const puzzleContentAttemptsOwned = defineQuery({
 });
 
 export const puzzleContentPositionsOwned = defineQuery({
+  hydrates: ['puzzle_content_positions'],
   name: 'puzzleContentPositionsOwned',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: z
     .object({ attemptId: contentId, afterId: z.string().max(160).default('') })
     .strict(),
@@ -294,7 +311,10 @@ export const puzzleContentPositionsOwned = defineQuery({
 });
 
 export const puzzleContentCompletionsOwned = defineQuery({
+  hydrates: ['puzzle_content_completions'],
   name: 'puzzleContentCompletionsOwned',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: z
     .object({ revisionIds: z.array(contentId).min(1).max(CONTENT_PAGE_SIZE) })
     .strict(),
@@ -313,7 +333,16 @@ export const puzzleContentCompletionsOwned = defineQuery({
 export const PACK_PROGRESS_LIMIT = DEFAULT_QUERY_LIMIT * 2;
 
 export const puzzleContentPackProgress = defineQuery({
+  hydrates: [
+    'puzzle_content_attempts',
+    'puzzle_content_completions',
+    'puzzle_content_drafts',
+    'puzzle_content_positions',
+    'puzzle_content_revisions',
+  ],
   name: 'puzzleContentPackProgress',
+  changesWith: 'owner',
+  heldByNewOwner: true,
   params: z.object({ gameId: contentId }).strict(),
   sampleParams: { gameId: 'game' },
   limit: PACK_PROGRESS_LIMIT,

@@ -1,14 +1,18 @@
 import { useTimers } from '@platform/clock-client/solid';
-import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
-  drawRegion,
-  type QueryRegion,
-  queryRegion,
-} from '@platform/sync-engine-client/query-region';
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import { createQuery } from '@platform/sync-engine-client/create-query';
 import {
   useSyncEngine,
   useSyncEngineInstance,
 } from '@platform/sync-engine-client/sync-engine-context';
+import {
+  drawRegion,
+  type QueryRegion,
+  queryRegion,
+} from '@platform/sync-engine-snapshots-client/query-region';
 import type { QueryState } from '@platform/sync-engine-snapshots-client/query-state';
 import {
   type DenialView,
@@ -31,17 +35,12 @@ import {
 } from '@product/user-search-shared/search-people-query';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
 import {
+  searchTextOf,
   USER_SEARCH_DEBOUNCE_MS,
   USER_SEARCH_MAX_RESULTS,
 } from '@product/user-search-shared/user-search-types';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import {
   createProfileChoices,
   useKnownUserProfiles,
@@ -54,8 +53,8 @@ function useDebouncedSearchQuery(
 ): Accessor<string> {
   const timers = useTimers();
   const [debouncedQuery, setDebouncedQuery] = createSignal('');
-  const wanted = createMemo(() => (canSearch() ? query().trim() : ''));
-  createEffect(
+  const wanted = createMemo(() => (canSearch() ? searchTextOf(query()) : ''));
+  createSteadyEffect(
     () => ({ trimmed: wanted(), allowed: canSearch() }),
     ({ trimmed, allowed }) => {
       if (!allowed || trimmed.length === 0) {
@@ -100,7 +99,7 @@ function useRemotePeopleSearch(
   const sync = useSyncEngineInstance();
   const [snapshot, setSnapshot] = createSignal<RemoteSnapshot | null>(null);
 
-  createEffect(
+  createSteadyEffect(
     () => ({ query: debouncedQuery(), allowed: canSearch() }),
     ({ query, allowed }) => {
       if (!allowed || query.length === 0) {
@@ -206,12 +205,12 @@ export type UserSearchStateInputs = {
   readonly rateLimited: Accessor<boolean>;
   readonly online: Accessor<boolean>;
   readonly lastError: Accessor<string | null>;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 };
 
 export function createUserSearchState(input: UserSearchStateInputs) {
   const current = createMemo(() => {
-    const query = input.query().trim();
+    const query = searchTextOf(input.query());
     return (
       input.canSearch() && query.length > 0 && query === input.debouncedQuery()
     );
@@ -228,7 +227,7 @@ export function createUserSearchState(input: UserSearchStateInputs) {
       return current() ? input.results() : [];
     },
     get searching() {
-      const trimmed = input.query().trim();
+      const trimmed = searchTextOf(input.query());
       if (!input.canSearch() || trimmed.length === 0) return false;
       if (trimmed !== input.debouncedQuery()) return true;
       if (input.localLoading()) return true;
@@ -251,9 +250,7 @@ export function createUserSearchState(input: UserSearchStateInputs) {
     get canSearch() {
       return input.canSearch();
     },
-    retry() {
-      input.onRetry();
-    },
+    retry: () => input.onRetry(),
   };
 }
 
@@ -355,9 +352,7 @@ function usePeopleSearch(
       remoteFlags().remoteFailed
         ? (engine.status().lastError ?? 'Search failed')
         : engine.status().lastError,
-    onRetry: () => {
-      void engine.refreshQueries();
-    },
+    onRetry: () => engine.refreshQueries(),
   });
 }
 
@@ -367,7 +362,7 @@ export function createPickerSession<T>(
   debounced: Accessor<string>,
   load: (query: Accessor<string>) => T
 ) {
-  const term = createMemo(() => (active() ? query().trim() : undefined));
+  const term = createMemo(() => (active() ? searchTextOf(query()) : undefined));
   return createMemo(() => {
     const text = term();
     if (text === undefined || (text && debounced() !== text)) return undefined;
@@ -380,13 +375,10 @@ export function usePeoplePicker(
   listedIds: Accessor<ReadonlySet<string>>
 ) {
   const canSearch = useCan(PERMISSION.peopleSearch);
-  const [open, setOpen] = createSignal(() => {
-    canSearch();
-    return false;
-  });
+  const [open, setOpen] = createSteadySignal(canSearch, () => false);
   const active = createMemo(() => canSearch() && open());
   const debounced = useDebouncedSearchQuery(query, active);
-  const live = createMemo(() => (active() ? query().trim() : undefined));
+  const live = createMemo(() => (active() ? searchTextOf(query()) : undefined));
   const known = createMemo(() => {
     const text = live();
     if (text === undefined) return undefined;

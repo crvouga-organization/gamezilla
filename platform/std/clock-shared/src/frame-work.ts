@@ -1,11 +1,6 @@
 import { foregroundInput } from './foreground-work';
 import { refreshRate } from './frame-cadence';
-import type { Timers } from './types';
-
-type Paint = {
-  request: (draw: (at: number) => void) => number;
-  cancel: (handle: number) => void;
-};
+import type { Paint, Timers } from './types';
 
 type Sample = (at: number | undefined) => boolean;
 type Job = {

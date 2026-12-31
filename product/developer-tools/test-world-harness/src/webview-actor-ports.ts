@@ -1,7 +1,7 @@
 import { wallTimers } from '@platform/clock-shared/wall';
 import { hostLimit } from '@platform/gherkin-shared/registry';
 import type { ActorBrowserStorage } from './actor-browser-storage';
-import type { ActorNetworkPort } from './harness';
+import type { ActorAddressBar, ActorNetworkPort } from './harness';
 import type { webviewAppBuild } from './webview-app-build';
 
 type DeviceBrowserView = Awaited<
@@ -63,6 +63,15 @@ export function webviewNetworkPort(
   };
 }
 
+export function webviewAddressBar(
+  view: Pick<WebviewView, 'evaluate'>
+): ActorAddressBar {
+  const tellPage = (event: 'blur' | 'focus') => async (): Promise<void> => {
+    await view.evaluate(`window.dispatchEvent(new Event('${event}'))`);
+  };
+  return { select: tellPage('blur'), leave: tellPage('focus') };
+}
+
 export function webviewPageActions(
   view: WebviewView,
   webOrigin: string,
@@ -88,7 +97,10 @@ export function webviewPageActions(
     await view.navigate(`${webOrigin}${path}`);
     await appBuild.apply();
   };
+  const goBack = async () => {
+    await view.evaluate('window.history.back()');
+  };
   const setViewport = (size: { width: number; height: number }) =>
     view.resize(size.width, size.height);
-  return { openLink, currentPath, setViewport };
+  return { openLink, goBack, currentPath, setViewport };
 }

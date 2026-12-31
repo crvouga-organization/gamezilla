@@ -1,6 +1,7 @@
 import { expect, waitFor, within } from 'storybook/test';
 import {
   assertClear,
+  leastBoard,
   precisionBoardHeight,
   reveal,
   SUBPIXEL_PX,
@@ -12,7 +13,7 @@ async function expectBoardViewportFits(canvasElement: HTMLElement) {
   });
   reveal(viewport);
   const bounds = viewport.getBoundingClientRect();
-  await expect(bounds.width).toBeGreaterThanOrEqual(308);
+  await expect(bounds.width).toBeGreaterThanOrEqual(leastBoard(viewport).width);
   await expect(bounds.height).toBeGreaterThanOrEqual(
     precisionBoardHeight(viewport.ownerDocument)
   );

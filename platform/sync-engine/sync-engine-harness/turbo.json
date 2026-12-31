@@ -32,12 +32,14 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/async-shared#src",
         "@platform/clock-shared#src",
         "@platform/db-schema-shared#src",
         "@platform/db-schema-sqlite-shared#src",
         "@platform/deterministic-scenario-shared#src",
         "@platform/http-client-shared#src",
         "@platform/object-store-shared#src",
+        "@platform/pubsub-contract-harness#src",
         "@platform/pubsub-shared#src",
         "@platform/sql-client-shared#src",
         "@platform/sql-client-sqlite-server#src",

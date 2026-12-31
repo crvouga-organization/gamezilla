@@ -20,7 +20,10 @@ import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
 } from '@product/spaces-device-shared/space-device-state';
-import { seatedSpaceModule } from '@product/spaces-shared/space-device-runtime';
+import {
+  seatedSpaceModule,
+  withHostSeat,
+} from '@product/spaces-shared/space-device-runtime';
 import { untrack } from 'solid-js';
 import {
   prepareSpaceDeviceCommand,
@@ -85,7 +88,16 @@ export class SpaceRoomFactory {
       topic,
       module: {
         ...seatedSpaceModule(module, seat, () => this.clock.now()),
-        initial: () => initialDeviceState(module.initial(), myId, clientId?.()),
+        initial: () => {
+          const empty = initialDeviceState(
+            module.initial(),
+            myId,
+            clientId?.()
+          );
+          return hostsSpace
+            ? withHostSeat(empty, myId, () => this.clock.now())
+            : empty;
+        },
       },
       ...spaceRoomActor(module.gameRegistry, seat),
       storage: clientStorage,

@@ -10,8 +10,8 @@ import {
   createSqlWatch,
   WATCH_RETRY_FIRST_MS,
   WATCH_RETRY_MAX_MS,
-} from '@platform/sync-engine-client/sql-watch';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+} from '@platform/sync-engine-snapshots-client/sql-watch';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 type Row = { id: string; value: number };
 

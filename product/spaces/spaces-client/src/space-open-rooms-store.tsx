@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useKvOptional } from '@platform/kv-client/solid';
 import type { RoomClient } from '@platform/room-client/room-client';
 import type {
@@ -5,10 +6,8 @@ import type {
   RoomEvent,
   RoomState,
 } from '@platform/room-shared/types';
-import {
-  type RecentTasks,
-  recentTasks,
-} from '@platform/ui-semantic-client/semantic-session';
+import type { RecentTasks } from '@platform/ui-semantic-client/semantic-session';
+import { recentTasks } from '@platform/ui-semantic-client/semantic-session';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { SessionIdentityPort } from '@platform/uuid-shared/session-identity';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
@@ -18,15 +17,14 @@ import {
 } from '@product/spaces-shared/space-open-rooms-pending';
 import { SpaceOpenSessionStore } from '@product/spaces-shared/space-open-session-store';
 import type { JSX } from '@solidjs/web';
+import type { Accessor } from 'solid-js';
 import {
-  type Accessor,
   createContext,
   createMemo,
   createSignal,
   onCleanup,
   useContext,
 } from 'solid-js';
-
 import { GameScreenHistory } from './game-screen-history';
 
 type SpaceRoom = RoomClient<RoomState, RoomCommandPayload, RoomEvent, string>;
@@ -156,7 +154,6 @@ function createSpaceOpenRoomsApi(deps: ApiDeps): SpaceOpenRoomsApi {
     },
     clearClientId: (spaceId, installId) => {
       void sessionRef.current?.clear(spaceId, installId).catch(() => undefined);
-      history.forget(spaceId);
     },
     viewingIds: deps.viewingIds,
     view: (spaceId) => {
@@ -259,4 +256,33 @@ export function useSpaceOpenRoomEntries(): Accessor<
   ReadonlyMap<string, SpaceOpenRoomEntry>
 > {
   return useContext(SpaceOpenRoomsEntriesContext);
+}
+
+export function useOpenSpaceWhere(
+  holds: (state: RoomState) => boolean
+): Accessor<string | null> {
+  const entries = useSpaceOpenRoomEntries();
+  const [revision, setRevision] = createSignal(0);
+  const lookAgain = () => {
+    setRevision((count) => count + 1);
+  };
+  createSteadyEffect(
+    () => [...entries().values()],
+    (open) => {
+      const stops = open.flatMap(({ room }) => [
+        room.state.watch(lookAgain),
+        room.status.watch(lookAgain),
+      ]);
+      return () => {
+        for (const stop of stops) stop();
+      };
+    }
+  );
+  return createMemo(() => {
+    revision();
+    for (const [spaceId, { admitted, room }] of entries())
+      if (admitted && room.status.read().isSynced && holds(room.state.read()))
+        return spaceId;
+    return null;
+  });
 }

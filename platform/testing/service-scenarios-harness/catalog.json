@@ -42,6 +42,7 @@
         "statementFails"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matchmaking.accepted-wait-is-kept",
         "matchmaking.compatible-people-get-matched",
         "matchmaking.earlier-waits-go-first",
@@ -121,6 +122,7 @@
         "setFaults"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "room.commands-commit-once",
         "room.every-event-has-one-command",
         "room.log-is-contiguous",
@@ -213,6 +215,7 @@
         "tamperLocalStorage"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "sync.applied-pushes-only-move-forward",
         "sync.devices-agree-after-recovery",
         "sync.devices-recover-by-themselves",
@@ -232,6 +235,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "matchmaking.accepted-wait-is-kept": {
       "contract": "An accepted wait keeps waiting until it is matched, stopped, or its person becomes unavailable.",
       "domain": "matchmaking",
@@ -468,7 +483,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the command id and the log entry that differs",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -492,7 +507,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the sequence number that was expected and the one found",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -540,7 +555,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the hash of the live state and of the rebuilt state",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -552,7 +567,7 @@
       "timing": "step",
       "severity": "high",
       "evidence": "the ids queued in storage and in memory",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -587,7 +602,7 @@
       "scope": "every device that kept running and connected with an undamaged database, within 90 seconds after the last trouble",
       "timing": "settled",
       "severity": "critical",
-      "evidence": "the device, and what it still has to send or how its notes differ",
+      "evidence": "the device, and what it still has to send or how its notes and folders differ",
       "basis": "platform/sync-engine/specs/notes-offline.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"
@@ -608,10 +623,10 @@
       "contract": "When the notice about a change got lost, the next one brings every open device up to date within 3 seconds, with the change it missed.",
       "domain": "realtime",
       "guarantee": "eventual",
-      "scope": "every device, for two notes somebody else writes after recovery, the first of them without a notice",
+      "scope": "every device, for a folder and then a note somebody else makes after recovery, the folder without a notice",
       "timing": "settled",
       "severity": "high",
-      "evidence": "how the notes of a device differ from the server",
+      "evidence": "how the notes and folders of a device differ from the server",
       "basis": "platform/sync-engine/specs/notes-across-devices.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"
@@ -647,7 +662,7 @@
       "scope": "one device, hidden for 3 seconds after recovery while another one writes a note and the server announces one",
       "timing": "settled",
       "severity": "high",
-      "evidence": "how the notes of the device differ from the server",
+      "evidence": "how the notes and folders of the device differ from the server",
       "basis": "product/friends/specs/relationships-after-time-away.feature",
       "needs": ["virtualTime", "partition"],
       "trust": "proven"

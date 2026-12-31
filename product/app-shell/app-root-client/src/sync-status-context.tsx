@@ -1,7 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { defineContext } from '@platform/solid-context-client/define-context';
-import type { SyncEngineStatus } from '@platform/sync-engine-client/sync-status';
+import type { SyncEngineStatus } from '@platform/sync-engine-snapshots-client/sync-status';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import { type Accessor, createSignal, onCleanup } from 'solid-js';
 
 export const BOOT_SYNC_STATUS: SyncEngineStatus = {
   connection: 'disconnected',
@@ -59,7 +60,7 @@ export function SyncStatusLiveBridge(props: {
   readonly status: Accessor<SyncEngineStatus>;
 }): JSX.Element {
   const publish = useSyncStatusPublisher();
-  createEffect(
+  createSteadyEffect(
     () => props.status,
     (read) => {
       publish(read);

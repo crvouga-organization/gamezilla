@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { recordAudioFailure } from '@platform/sounds-shared/audio-failure';
 import type {
@@ -23,7 +24,6 @@ import {
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   onCleanup,
   type ParentProps,
@@ -163,7 +163,7 @@ export function SoundEngineProvider(
     onCleanup(() => built.dispose());
     return built;
   });
-  createEffect(
+  createSteadyEffect(
     () => ({
       current: engine(),
       muted: prefs.muted(),

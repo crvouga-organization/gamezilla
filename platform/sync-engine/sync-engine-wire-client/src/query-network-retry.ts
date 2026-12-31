@@ -1,15 +1,10 @@
 import type { Timers } from '@platform/clock-shared/types';
-import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query';
-import { SyncHttpServerError } from './sync-http-server-error';
+import { SyncApiAuthError } from './sync-api-auth-error';
+import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 
-function transient(error: unknown): boolean {
-  if (error instanceof HttpNetworkError) return true;
-  if (error instanceof SyncHttpServerError) return true;
-  return (
-    error instanceof Error &&
-    (error.name === 'HttpNetworkError' || error.name === 'SyncHttpServerError')
-  );
+function isFinal(error: unknown): boolean {
+  return error instanceof SyncApiAuthError && error.reason !== 'expired';
 }
 
 function createQueryNetworkRetry(timers: Timers, wake: () => void) {
@@ -24,10 +19,16 @@ function createQueryNetworkRetry(timers: Timers, wake: () => void) {
   };
   return {
     reset,
+    succeeded: (withEverything: boolean): void => {
+      if (withEverything || timer === null) reset();
+    },
     failed: (error: unknown): number | null => {
-      if (!transient(error)) return null;
+      if (isFinal(error)) return null;
       if (timer !== null) return delay;
-      delay = Math.min(1000 * 2 ** failures, 30_000);
+      delay = Math.max(
+        parseRateLimitRetryMs(error) ?? 0,
+        Math.min(1000 * 2 ** failures, 30_000)
+      );
       failures = Math.min(failures + 1, 5);
       timer = timers.setTimeout(() => {
         timer = null;
@@ -47,27 +48,28 @@ type Scopes = 'all' | readonly string[];
 type Reader = {
   readonly signal: () => AbortSignal;
   readonly ask: (scopes: Scopes) => void;
+  readonly check: () => void;
 };
 
-function createAskOnceReachable(
+function createOnceReachable(
   untilReachable: UntilReachable | undefined,
   reader: Reader
-): (scopes: Scopes) => void {
+): (read: () => void) => void {
   let holding = false;
   const release = (): void => {
     holding = false;
   };
-  return (scopes) => {
+  return (read) => {
     if (holding) return;
     const reached = untilReachable?.(reader.signal());
     if (reached === undefined) {
-      reader.ask(scopes);
+      read();
       return;
     }
     holding = true;
     void reached.then(() => {
       release();
-      reader.ask('all');
+      reader.check();
     }, release);
   };
 }
@@ -79,10 +81,12 @@ export function createUnpromptedReads(
   },
   reader: Reader
 ) {
-  const ask = createAskOnceReachable(options.untilReachable, reader);
+  const onceReachable = createOnceReachable(options.untilReachable, reader);
   return {
-    retry: createQueryNetworkRetry(options.timers, () => ask('all')),
-    reconcile: ask,
+    retry: createQueryNetworkRetry(options.timers, () =>
+      onceReachable(reader.check)
+    ),
+    reconcile: (scopes: Scopes) => onceReachable(() => reader.ask(scopes)),
   };
 }
 

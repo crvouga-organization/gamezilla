@@ -1,7 +1,9 @@
 import { deferredModule } from '@platform/async-shared/deferred';
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import {
+  mayAnswer,
   useHttpClient,
   useOptionalOriginAvailability,
 } from '@platform/http-context-client/solid';
@@ -26,7 +28,6 @@ import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -58,7 +59,7 @@ const IDLE_SNAPSHOT: TtsPlayerSnapshot = {
 
 type TtsRuntime = Pick<
   TtsClient,
-  'localRecordings' | 'preloadRecording' | 'savedRecordings'
+  'availableRecordings' | 'preloadRecording' | 'savedRecordings'
 > & {
   readonly loadRecording: (args: TtsArgs) => Promise<TtsSynthesizeResponse>;
   readonly readEnvelope: (hash: string) => Promise<readonly number[] | null>;
@@ -68,7 +69,7 @@ type TtsRuntime = Pick<
 };
 
 type LazyTtsOptions = {
-  readonly apiUrl: string;
+  readonly recordingsUrl: string;
   readonly objectStore: ObjectStore;
   readonly timers: Timers | undefined;
   readonly fetch: FetchFn;
@@ -86,7 +87,7 @@ const TTS_PLAYER = deferredModule(() => import('./tts-player-controller'));
 const PLAY_SYNTHESIZED = deferredModule(() => import('./play-synthesized'));
 
 async function buildTtsRuntime(options: {
-  readonly apiUrl: string;
+  readonly recordingsUrl: string;
   readonly objectStore: ObjectStore;
   readonly timers: Timers | undefined;
   readonly fetch: FetchFn;
@@ -99,7 +100,7 @@ async function buildTtsRuntime(options: {
     PLAY_SYNTHESIZED.load(),
   ]);
   const client = new clientMod.TtsClient({
-    apiUrl: options.apiUrl,
+    recordingsUrl: options.recordingsUrl,
     objectStore: options.objectStore,
     timers: options.timers,
     fetch: options.fetch,
@@ -109,7 +110,7 @@ async function buildTtsRuntime(options: {
     volume: options.volume,
   });
   return {
-    localRecordings: (signal) => client.localRecordings(signal),
+    availableRecordings: (signal) => client.availableRecordings(signal),
     savedRecordings: (...args) => client.savedRecordings(...args),
     preloadRecording: (args) => client.preloadRecording(args),
     loadRecording: (args) => client.loadRecording(args),
@@ -255,8 +256,8 @@ export type TtsApi = {
 const TtsContext = defineContext<TtsApi>('Tts');
 
 export type TtsProviderProps = ParentProps<{
-  /** Origin of the API Worker, e.g. `https://api.example.com`. */
-  readonly apiUrl: string;
+  /** The folder that holds the recordings and the list of them. */
+  readonly recordingsUrl: string;
   /**
    * Preload every cue and skip playback if the recording is not ready. The
    * voice library is large, so it is fetched once this calls `start`.
@@ -312,13 +313,13 @@ function wireTtsEffects(args: {
   readonly snapshot: Accessor<TtsPlayerSnapshot>;
   readonly soundEngine: ReturnType<typeof useOptionalSoundEngine>;
 }): void {
-  createEffect(args.speechVolume, (vol) => {
+  createSteadyEffect(args.speechVolume, (vol) => {
     untrack(() => {
       if (vol <= 0) args.controller.stop();
       args.controller.syncVolume();
     });
   });
-  createEffect(
+  createSteadyEffect(
     () => args.snapshot().isPlaying,
     (speaking) => {
       untrack(() => args.soundEngine?.().setSpeechActive(speaking));
@@ -354,7 +355,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   };
   const controller = untrack(() =>
     createLazyTtsController({
-      apiUrl: props.apiUrl,
+      recordingsUrl: props.recordingsUrl,
       objectStore,
       timers,
       fetch: props.fetch ?? http.fetch.bind(http),
@@ -369,7 +370,7 @@ export function TtsProvider(props: TtsProviderProps): JSX.Element {
   );
   wireTtsEffects({ controller, speechVolume, snapshot, soundEngine });
   const origin = useOptionalOriginAvailability();
-  const online = () => !origin || origin.getSnapshot().phase === 'available';
+  const online = () => !origin || mayAnswer(origin.getSnapshot());
   if (preloads) {
     setupCompanionPreload(controller, online, origin);
   }
@@ -455,7 +456,7 @@ export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
   const [durationMs, setDurationMs] = createSignal<number | null>(null);
   let lastSpoken: string | null = null;
 
-  createEffect(
+  createSteadyEffect(
     () => [text(), enabled(), contextKey()] as const,
     ([value, speaks, key]) => {
       if (!speaks || value.trim().length === 0) {
@@ -482,7 +483,7 @@ export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
     () => tts.current()?.text === text() && tts.isPlaying()
   );
 
-  createEffect(
+  createSteadyEffect(
     () =>
       isSpeaking() && isLoading() ? { durationMs: tts.durationMs() } : null,
     (leadingEdge) => {

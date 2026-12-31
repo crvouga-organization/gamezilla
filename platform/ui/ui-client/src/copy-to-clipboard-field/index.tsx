@@ -1,11 +1,12 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { FieldName } from '../field-label/index';
 import { CircleCheckIcon, CopyIcon } from '../icons';
 import { useUiCue } from '../theme-context/index';
@@ -119,7 +120,7 @@ export function CopyToClipboardField(
   const copiedLabel = (): LocalizedString =>
     props.copiedLabel ?? t`Copied to clipboard`;
 
-  createEffect(
+  createSteadyEffect(
     () =>
       copied() ? (props.copiedResetMs ?? DEFAULT_COPIED_RESET_MS) : undefined,
     (resetMs) => {

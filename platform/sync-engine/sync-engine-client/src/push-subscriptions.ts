@@ -11,6 +11,8 @@ import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import { subscribeTables } from '@platform/sync-engine-shared/topic-map';
 import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
+import type { OwnSave } from '@platform/sync-engine-snapshots-client/list-positions';
+import { RecentImages } from '@platform/sync-engine-snapshots-client/recent-images';
 import type { HeldTopicProgram } from './held-topic-program';
 import type { MergeApplierDeps } from './merge';
 import { movedPast } from './scope-progress';
@@ -28,8 +30,8 @@ export type AttachPushOptions = {
   readonly rowImageFanout?: boolean;
   readonly getMergeDeps?: () => MergeApplierDeps;
   readonly onBindTopicRefresh?: (refresh: () => void) => void;
-  readonly onBindTopicReread?: (
-    reread: (topics: readonly string[]) => void
+  readonly onBindEchoes?: (
+    settleEchoes: (saved: OwnSave) => Promise<void>
   ) => void;
   readonly onTablesChanged?: (
     listener: (tables: ReadonlySet<string>) => void
@@ -61,6 +63,8 @@ export type PushSubscriptions = {
   lastStatus: PubSubStatus;
   connection: object | null;
   readonly awaitingAck: Set<string>;
+  readonly images: RecentImages;
+  isPlanned: boolean;
   unbindStatus: (() => void) | null;
   readonly topicUnsubs: Map<Topic, () => void>;
   readonly topicToScopes: Map<Topic, Set<string>>;
@@ -83,6 +87,8 @@ export function createPushSubscriptions(
     lastStatus: options.pubsub.status(),
     connection: null,
     awaitingAck: new Set(),
+    images: new RecentImages(),
+    isPlanned: false,
     unbindStatus: null,
     topicUnsubs: new Map(),
     topicToScopes: new Map(),

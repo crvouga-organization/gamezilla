@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createMemo, createSignal } from 'solid-js';
@@ -52,9 +53,10 @@ export function useGameSessionReview(model: ReviewModel) {
   const [error, setError] = createSignal('');
   const game = useReviewedGame(model, selection);
   const replay = createMemo(game, { equals: sameReplay });
-  const [point, setPoint] = createSignal<ReviewPoint | null>((previous) =>
-    retainedPoint(game(), previous)
-  );
+  const [point, setPoint] = createSteadySignal<
+    GameSession | null,
+    ReviewPoint | null
+  >(game, retainedPoint);
   const displayedPly = createMemo(
     () => point()?.ply ?? game()?.moves.length ?? 0
   );

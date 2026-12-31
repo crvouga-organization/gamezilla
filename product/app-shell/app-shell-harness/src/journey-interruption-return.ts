@@ -1,6 +1,7 @@
 import { expect } from 'bun:test';
 import {
   leaveAppOutdated,
+  lookForPeople,
   updateApp,
   updateRequested,
 } from '@product/app-shell-harness/app-lifecycle';
@@ -100,6 +101,7 @@ export async function update(w: AppWorld): Promise<Path> {
           await w.s.apply(partition, d.id);
           await w.s.apply(leaveAppOutdated, d.id);
           await w.s.apply(restoreActorConnection, d.id);
+          await w.s.apply(lookForPeople, d.id);
           await d.see(H.appUpdateRequired);
         }
       ),
@@ -115,6 +117,7 @@ export async function update(w: AppWorld): Promise<Path> {
         await w.s.apply(updateApp, d.id);
         d = await device(w, d.id);
         await d.hidden(H.appUpdateRequired);
+        await d.tab(H.tabSpaces);
         await d.see(H.spaceStart);
       }),
       via('Opens Settings', 'App: Settings', async () => {

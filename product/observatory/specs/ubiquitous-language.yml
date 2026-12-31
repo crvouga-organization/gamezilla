@@ -7,7 +7,11 @@ terms:
     definition: >-
       The administration pages inside the app, where a person signed in
       with an account marked as an administrator can use the dashboard,
-      observe activity and load chess puzzles.
+      observe activity, load chess puzzles and review, publish or restore
+      access rules globally or for one account. An administrator inspecting
+      an account sees its current decisions, the applicable rule and revision,
+      any expiry and the remaining allowance before the next action. A space
+      theme is evaluated for a host controlling their own space.
       Anyone else who opens them is told that administrator permission is
       required.
   - term: User Observatory
@@ -46,6 +50,8 @@ terms:
     from: app-shell
   - term: people search
     from: friends
+  - term: guest
+    from: profile
   - term: sign-in method
     from: profile
   - term: sign in

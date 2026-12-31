@@ -1,4 +1,3 @@
-import { assert } from '@platform/assert-shared/singleton';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   beginSyncMeasurement,
@@ -14,19 +13,21 @@ import {
   SYNC_PROTOCOL_HEADER,
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
+import { postQueriesVia } from '@platform/sync-engine-wire-client/post-query-batch';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
+import { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
 import {
   createBlobTransport,
   decodeSync,
   encodedUpload,
   syncLimitError,
   throwForServerError,
-  warmSyncWire,
   warmSyncWireReady,
 } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { validMutationResponse } from '@platform/sync-engine-wire-client/valid-mutation-response';
 import type { MutationUploadRow } from './mutation-upload-queue';
-import { postQueriesVia } from './post-query-batch';
+
+export { SyncApiAuthError } from '@platform/sync-engine-wire-client/sync-api-auth-error';
 
 export type SyncHttpFetch = (
   input: RequestInfo | URL,
@@ -42,22 +43,6 @@ export type SyncClientAuth = {
   readonly getDeviceId: () => string | null;
   readonly getSessionToken: () => string | null;
 };
-
-export class SyncApiAuthError extends Error {
-  readonly reason: 'expired' | 'revoked' | 'upgrade_required';
-  constructor(
-    reason: 'expired' | 'revoked' | 'upgrade_required',
-    message?: string
-  ) {
-    assert.oneOf(
-      reason,
-      ['expired', 'revoked', 'upgrade_required'] as const,
-      'sync auth error requires valid reason'
-    );
-    super(message ?? `auth:${reason}`);
-    this.reason = reason;
-  }
-}
 
 type SyncHttpClientPaths = {
   readonly query: string;
@@ -196,13 +181,11 @@ export type SyncHttpClient = {
   readonly postMutations: (
     mutations: readonly MutationUploadRow[]
   ) => Promise<unknown>;
-  readonly primeReads: () => Promise<void>;
-  readonly primeWrites: () => Promise<void>;
   readonly blobs: BlobTransport;
 };
 
 type SyncRequest = {
-  readonly method: 'GET' | 'POST' | 'PUT' | 'OPTIONS';
+  readonly method: 'GET' | 'POST' | 'PUT';
   readonly path: string;
   readonly queryCount?: number;
   readonly body?: string | Uint8Array;
@@ -424,32 +407,8 @@ async function sendAuthed(
   });
 }
 
-function primeRoute(
-  options: CreateSyncHttpClientOptions,
-  anonIdHeader: string,
-  path: string
-): Promise<void> {
-  warmSyncWire();
-  const bearer =
-    options.auth.getAccountId() === null
-      ? null
-      : options.auth.getSessionToken();
-  const preflight = Promise.resolve()
-    .then(() =>
-      postJson({
-        options,
-        anonIdHeader,
-        request: { method: 'OPTIONS', path },
-        bearer,
-        deviceId: options.auth.getDeviceId(),
-      })
-    )
-    .then((response) => response.body?.cancel())
-    .then(
-      () => undefined,
-      () => undefined
-    );
-  return Promise.all([preflight, warmSyncWireReady()]).then(() => undefined);
+export function warmSyncClient(): Promise<void> {
+  return warmSyncWireReady();
 }
 
 export function createSyncHttpClient(
@@ -492,8 +451,6 @@ export function createSyncHttpClient(
           }
         )
       ),
-    primeReads: () => primeRoute(options, anonIdHeader, paths.query),
-    primeWrites: () => primeRoute(options, anonIdHeader, paths.mutations),
     blobs: createBlobTransport(blobBase, blobRequest),
   };
 }

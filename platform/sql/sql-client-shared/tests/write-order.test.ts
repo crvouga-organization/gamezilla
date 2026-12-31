@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   createWriteOrder,
+  type LetNextStart,
   type WriteKind,
 } from '@platform/sql-client-shared/write-order';
 
@@ -12,7 +13,7 @@ function openOrder() {
   const { inOrder, letGo } = createWriteOrder();
   const started: string[] = [];
   const told = new Map<string, AbortSignal>();
-  const lets = new Map<string, () => void>();
+  const lets = new Map<string, LetNextStart>();
   const ends = new Map<string, PromiseWithResolvers<string>>();
   return {
     started,
@@ -27,7 +28,7 @@ function openOrder() {
         ends.set(name, end);
         return end.promise;
       }),
-    isBeingSaved: (name: string): void => lets.get(name)?.(),
+    isBeingSaved: (name: string) => lets.get(name)?.(),
     finish: async (name: string): Promise<void> => {
       ends.get(name)?.resolve(name);
       await settle();
@@ -126,6 +127,21 @@ describe('what a person does', () => {
     expect(started.slice(2)).toEqual(['urgent-3']);
     await finish('urgent-3');
     expect(started.slice(3)).toEqual(['save-4', 'transaction-5']);
+  });
+
+  test('goes again in its place unless something later has started', async () => {
+    const { ask, started, isBeingSaved, finish } = openOrder();
+    void ask('urgent', 'urgent-1');
+    const takeBack = isBeingSaved('urgent-1');
+    expect(takeBack?.()).toBe(true);
+    void ask('save', 'save-2');
+    expect(started).toEqual(['urgent-1']);
+    const takeBackLater = isBeingSaved('urgent-1');
+    expect(started).toEqual(['urgent-1', 'save-2']);
+    expect(takeBackLater?.()).toBe(false);
+    void ask('urgent', 'urgent-3');
+    await finish('urgent-1');
+    expect(started).toEqual(['urgent-1', 'save-2', 'urgent-3']);
   });
 });
 

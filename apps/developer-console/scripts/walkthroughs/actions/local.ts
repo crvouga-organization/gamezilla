@@ -326,7 +326,7 @@ async function watchPong(d: Director) {
     'Join the space during play',
     'The observer sees the court without paddle controls',
     async () => {
-      await b.goto(spaceLinkFromLocation(a.page.url()));
+      await b.goto(spaceLinkFromLocation(await a.takeAddress()));
       await joinFromLink(b.ui);
       await courtControls(b, []);
       await b.see(court + 'ball');

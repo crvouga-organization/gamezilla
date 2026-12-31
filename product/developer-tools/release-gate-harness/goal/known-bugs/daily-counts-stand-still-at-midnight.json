@@ -1,0 +1,4 @@
+{
+  "summary": "The numbers of puzzles, rated puzzles, hints and online games left today were worked out once and not again when the day ended. On a screen left open over midnight UTC they stayed at 0, while the Usage page promised a reset at midnight UTC and its row for matched games had already started again. The regression keeps a screen open over midnight UTC and requires the full count.",
+  "regressionTest": "product/permissions/permissions-client/tests/use-permissions-offline-grace.test.tsx"
+}

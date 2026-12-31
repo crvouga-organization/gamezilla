@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Details } from '@platform/ui-semantic-client/semantic-content';
@@ -5,7 +6,6 @@ import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { SokobanBoard } from '@product/sokoban-shared/sokoban-types';
 import type { JSX } from '@solidjs/web';
-import { createSignal } from 'solid-js';
 
 /** Resizing can remove pieces. Only apply the new dimensions when confirmed. */
 export function SokobanSizeControls(props: {
@@ -14,8 +14,10 @@ export function SokobanSizeControls(props: {
   onResize: (columns: number, rows: number) => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const [columns, setColumns] = createSignal(() => String(props.board.width));
-  const [rows, setRows] = createSignal(() => String(props.board.height));
+  const [columns, setColumns] = createSteadySignal(() =>
+    String(props.board.width)
+  );
+  const [rows, setRows] = createSteadySignal(() => String(props.board.height));
   const whole = (text: string): number =>
     /^\d{1,3}$/.test(text.trim()) ? Number(text.trim()) : Number.NaN;
   return (

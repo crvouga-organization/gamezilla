@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { OBSERVATORY_PRIVACY } from '@product/observatory-shared/account-privacy';
-import { liveSessionResultSchema } from '@product/observatory-shared/live-session-query';
+import {
+  liveSession,
+  liveSessionResultSchema,
+} from '@product/observatory-shared/live-session-query';
 import {
   OBSERVATORY_OPERATIONS,
   watchLiveSession,
@@ -35,6 +38,13 @@ test('online now answers entries bounded by the list limit', () => {
       entries: Array.from({ length: ONLINE_NOW_LIMIT + 1 }, () => ENTRY),
     }).success
   ).toBe(false);
+});
+
+test('an open screen asks again by itself, for nobody is told about presence', () => {
+  expect(onlineNow.entryChannel).toBe(false);
+  expect(onlineNow.staleAfterMs).toBeLessThanOrEqual(10_000);
+  expect(liveSession.entryChannel).toBe(false);
+  expect(liveSession.staleAfterMs).toBeLessThanOrEqual(3_000);
 });
 
 test('a live session is either not online or online with who they are', () => {

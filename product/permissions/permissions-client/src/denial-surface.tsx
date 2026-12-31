@@ -94,10 +94,8 @@ export function useDenialView(props: {
 }
 
 /**
- * The one denial / unlock surface (§22.5): renders a `Decision` by resolving
- * its `unlockRef` to config copy and CTA. The only place upsell or sign-in
- * copy renders (with `DenialModal`, its modal form), so a denied sub shows
- * this and nothing of its own.
+ * What a person sees where something is not allowed: why, in words that never
+ * reveal a block, and the one step that helps, or the way back.
  */
 export function DenialSurface(props: DenialSurfaceProps): JSX.Element {
   const denial = useDenialView(props);

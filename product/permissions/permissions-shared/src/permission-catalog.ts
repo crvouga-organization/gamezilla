@@ -1,6 +1,5 @@
 import { defineCatalog } from '@platform/policy-shared/catalog';
 import type { PermissionPolicy } from '@platform/policy-shared/policy';
-import * as z from 'zod';
 
 export const PERMISSION = defineCatalog({
   adminAccess: 'admin:access',
@@ -12,6 +11,8 @@ export const PERMISSION = defineCatalog({
   profileDeleteAccount: 'profile:delete-account',
   profileExportData: 'profile:export-data',
   profileEdit: 'profile:edit',
+  profileShowBadge: 'profile:show-badge',
+  profileCustomizePet: 'profile:customize-pet',
   profileReact: 'profile:react',
   profileView: 'profile:view',
   profileViewActivity: 'profile:view-activity',
@@ -71,6 +72,11 @@ export const PERMISSION = defineCatalog({
 });
 export type AppPermission = (typeof PERMISSION)[keyof typeof PERMISSION];
 
+export const OFFER_BENEFITS = [
+  PERMISSION.profileCustomizePet,
+  PERMISSION.profileShowBadge,
+] as const;
+
 export const LIMIT = defineCatalog({
   hostedSpaces: 'spaces:hosted',
   unfinishedMultiplayerGames: 'chess:unfinished-multiplayer-games',
@@ -115,9 +121,10 @@ export function isQuotaAction(action: string): action is AppQuota {
 export const ROLE = defineCatalog({
   admin: 'admin',
   baseline: 'baseline',
-  planGuest: 'plan:guest',
-  planFree: 'plan:free',
-  planPaid: 'plan:paid',
+
+  guest: 'identity:guest',
+  account: 'identity:account',
+  entitled: 'identity:entitled',
   puzzleAuthor: 'puzzle:author',
   puzzlePlayer: 'puzzle:player',
   spaceMember: 'space:member',
@@ -132,83 +139,32 @@ export const ROLE = defineCatalog({
   gameSessionCreator: 'game-session:creator',
 });
 export type AppRole = (typeof ROLE)[keyof typeof ROLE];
-export type PlanRole =
-  | typeof ROLE.planGuest
-  | typeof ROLE.planFree
-  | typeof ROLE.planPaid;
 export type SpacePresenceRole = 'host' | 'guest';
 
-export type PlanUsageLimits = {
+export type UsageLimitsByIdentity = {
   readonly guest: number | null;
-  readonly free: number | null;
-  readonly paid: number | null;
+  readonly account: number | null;
 };
 
 export type UsageLimitsConfig = {
-  readonly matchedGames: PlanUsageLimits;
-  readonly onlineGames: PlanUsageLimits;
-  readonly puzzlesPlayed: PlanUsageLimits;
-  readonly ratedPuzzles: PlanUsageLimits;
-  readonly puzzleHints: PlanUsageLimits;
-  readonly hostedSpaces: PlanUsageLimits;
-  readonly bugReports: PlanUsageLimits;
+  readonly matchedGames: UsageLimitsByIdentity;
+  readonly onlineGames: UsageLimitsByIdentity;
+  readonly puzzlesPlayed: UsageLimitsByIdentity;
+  readonly ratedPuzzles: UsageLimitsByIdentity;
+  readonly puzzleHints: UsageLimitsByIdentity;
+  readonly hostedSpaces: UsageLimitsByIdentity;
+  readonly bugReports: UsageLimitsByIdentity;
 };
 
 export const DEFAULT_USAGE_LIMITS: UsageLimitsConfig = {
-  matchedGames: { guest: 10, free: 15, paid: null },
-  onlineGames: { guest: 10, free: 25, paid: null },
-  puzzlesPlayed: { guest: 25, free: 50, paid: null },
-  ratedPuzzles: { guest: 20, free: null, paid: null },
-  puzzleHints: { guest: 5, free: 15, paid: null },
-  hostedSpaces: { guest: 1, free: 1, paid: null },
-  bugReports: { guest: 20, free: 100, paid: 100 },
+  matchedGames: { guest: null, account: null },
+  onlineGames: { guest: null, account: null },
+  puzzlesPlayed: { guest: null, account: null },
+  ratedPuzzles: { guest: null, account: null },
+  puzzleHints: { guest: null, account: null },
+  hostedSpaces: { guest: null, account: null },
+  bugReports: { guest: 20, account: 100 },
 };
-
-const limitValueSchema = z.number().int().min(0).nullable();
-
-const planUsageLimitsSchema = z
-  .object({
-    guest: limitValueSchema,
-    free: limitValueSchema,
-    paid: limitValueSchema,
-  })
-  .strict();
-
-const usageLimitsOverrideSchema = z
-  .object({
-    matchedGames: planUsageLimitsSchema.optional(),
-    onlineGames: planUsageLimitsSchema.optional(),
-    puzzlesPlayed: planUsageLimitsSchema.optional(),
-    ratedPuzzles: planUsageLimitsSchema.optional(),
-    puzzleHints: planUsageLimitsSchema.optional(),
-    hostedSpaces: planUsageLimitsSchema.optional(),
-    bugReports: planUsageLimitsSchema.optional(),
-  })
-  .strict();
-
-const USAGE_LIMIT_KEYS: readonly (keyof UsageLimitsConfig)[] = [
-  'matchedGames',
-  'onlineGames',
-  'puzzlesPlayed',
-  'ratedPuzzles',
-  'puzzleHints',
-  'hostedSpaces',
-  'bugReports',
-];
-
-export function parseUsageLimitsConfig(
-  raw: unknown
-): Partial<UsageLimitsConfig> {
-  const candidate: unknown = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  const parsed = usageLimitsOverrideSchema.parse(candidate);
-  const result: { -readonly [K in keyof UsageLimitsConfig]?: PlanUsageLimits } =
-    {};
-  for (const key of USAGE_LIMIT_KEYS) {
-    const value = parsed[key];
-    if (value !== undefined) result[key] = value;
-  }
-  return result;
-}
 
 const SIGN_UP_UNLOCK = {
   requires_account: { titleKey: 'unlock.account.title', ctaTarget: 'signup' },
@@ -300,6 +256,14 @@ const STATIC_POLICY_UNLOCK_REFS: NonNullable<
     ...SIGN_UP_UNLOCK,
     ...notGranted('billing-off'),
   },
+  [PERMISSION.profileShowBadge]: {
+    ...SIGN_UP_UNLOCK,
+    ...notGranted('appearance'),
+  },
+  [PERMISSION.profileCustomizePet]: {
+    ...SIGN_UP_UNLOCK,
+    ...notGranted('appearance'),
+  },
   [PERMISSION.profileDeleteAccount]: PRIVACY_UNLOCK,
   [PERMISSION.profileExportData]: PRIVACY_UNLOCK,
   [LIMIT.unfinishedMultiplayerGames]: {
@@ -329,25 +293,11 @@ const STATIC_POLICY_UNLOCK_REFS: NonNullable<
     limit_reached: {
       titleKey: 'unlock.hosted-spaces.title',
       bodyKey: 'unlock.hosted-spaces.body',
-      ctaTarget: 'billing',
+      ctaTarget: 'usage',
     },
   },
-  [ACTION.matchedGameStart]: {
-    quota_exhausted: {
-      titleKey: 'unlock.matched.keep-playing.title',
-      bodyKey: 'unlock.matched.keep-playing.body',
-      ctaTarget: 'signup',
-      secondaryCta: 'wait_for_reset',
-    },
-  },
-  [ACTION.puzzleRatedSolve]: {
-    quota_exhausted: {
-      titleKey: 'unlock.rated.limit.title',
-      bodyKey: 'unlock.rated.limit.body',
-      ctaTarget: 'signup',
-      secondaryCta: 'wait_for_reset',
-    },
-  },
+  [ACTION.matchedGameStart]: usageQuotaUnlock('unlock.matched.keep-playing'),
+  [ACTION.puzzleRatedSolve]: usageQuotaUnlock('unlock.rated.limit'),
   [ACTION.puzzleHintUse]: usageQuotaUnlock('unlock.hint.limit'),
   [ACTION.puzzlePlayStart]: usageQuotaUnlock('unlock.puzzle-play.limit'),
   [ACTION.onlineGameStart]: usageQuotaUnlock('unlock.online-game.limit'),

@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Icon } from '@platform/ui-client/icon';
 import { ActivityIcon, WifiOffIcon } from '@platform/ui-client/icons';
@@ -16,7 +17,7 @@ import {
   SpectatorBanner,
 } from '@product/space-ui-client/space-shell';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   type DeviceControlProps,
   devicePlan,
@@ -33,7 +34,7 @@ function useControlChange(device: () => DeviceControlProps) {
   const [change, setChange] = createSignal<ControlChange | null>(null);
   let previous: boolean | undefined;
   let disconnected = false;
-  createEffect(
+  createSteadyEffect(
     () => ({
       following: device().following,
       runsRoom: device().runsRoom,
@@ -343,6 +344,9 @@ export function SessionControl(props: {
     })
   );
   const locked = () => props.access !== 'play';
+  const reached = createMemo<boolean>(
+    (before) => before === true || !waiting(props.device)
+  );
   const catchingUp = () =>
     props.access === 'play' &&
     props.device.runsRoom === true &&
@@ -360,6 +364,7 @@ export function SessionControl(props: {
     <SpaceSessionStatusProvider
       following={props.device.following}
       paused={locked() && waiting(props.device)}
+      connecting={locked() && syncing(props.device) && !reached()}
       readOnly={locked()}
       checking={catchingUp()}
       liveReadOnly={props.access === 'watch'}

@@ -21,6 +21,7 @@ export interface DurableObjectKvStorage extends DurableObjectKvTransaction {
   transaction<T>(
     body: (tx: DurableObjectKvTransaction) => Promise<T>
   ): Promise<T>;
+  deleteAll(): Promise<void>;
   setAlarm?(ms: number): Promise<void>;
   getAlarm?(): Promise<number | null>;
   deleteAlarm?(): Promise<void>;

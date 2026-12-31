@@ -225,7 +225,7 @@ async function spectator(d: Director) {
     'Join after the puzzle starts',
     'Basil sees the host’s board and has no controls to skip it',
     async () => {
-      await b.goto(spaceLinkFromLocation(a.page.url()));
+      await b.goto(spaceLinkFromLocation(await a.takeAddress()));
       await joinFromLink(b.ui);
       await b.see(H.puzzleFeedBoard);
       await b.absent(H.puzzleFeedActionSkip);

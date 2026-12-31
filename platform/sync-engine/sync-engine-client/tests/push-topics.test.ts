@@ -2,17 +2,20 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
-import sql from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import { attachPush } from '@platform/sync-engine-client/attach-push';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import type { MergeApplierDeps } from '@platform/sync-engine-client/merge';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type {
   QueryDef,
   QueryRegistry,
 } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
+import { describeQueryStatements } from '@platform/sync-engine-snapshots-client/query-statements';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 
 function pushFixture(subscribed: string[]) {
   const pubsub: PubSub = {
@@ -189,76 +192,135 @@ test('incremental push topic changes wake only scopes on newly added topics and 
   }
 });
 
+async function settle(): Promise<void> {
+  for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();
+}
+
 function grantFixture() {
-  const membership: QueryDef<unknown> = {
-    storage: 'entities',
-    authority: 'server',
-    name: 'membership',
-    run: async () => ({}),
-    hydrates: ['memberships'],
-    entryChannel: () => ['user:actor'],
-  };
-  const visible: QueryDef<unknown> = {
-    storage: 'entities',
-    authority: 'server',
-    name: 'visible',
-    run: async () => ({}),
-    hydrates: ['places'],
-    entryChannel: () => ['user:actor'],
-  };
+  const reading = (name: string, table: string, statement: Sql<QueryRow>) =>
+    defineQuery({
+      hydrates: [table],
+      name,
+      entryChannel: () => ['user:actor'],
+      run: async (ctx) => ({ [table]: await ctx.db.query(statement) }),
+    });
   const topicMap: TopicMap = {
     memberships: {
       topics: () => [],
       subscribeTopics: (row) => [`room:${String(row['place_id'])}`],
     },
   };
-  return { queryRegistry: { membership, visible }, topicMap };
+  return {
+    queryRegistry: {
+      membership: reading(
+        'membership',
+        'memberships',
+        sql`SELECT * FROM memberships`
+      ),
+      visible: reading(
+        'visible',
+        'places',
+        sql`
+          SELECT p.* FROM places AS p JOIN memberships AS m ON m.place_id = p.id
+        `
+      ),
+      unrelated: reading('unrelated', 'settings', sql`SELECT * FROM settings`),
+    },
+    topicMap,
+  };
 }
 
-// regression: held-row-grant-skips-other-queries
-test('a held row granting a new topic to a live subscription fetches every subscription again', async () => {
+async function openGrantFixture(args: { readonly connected: boolean }) {
   const { timers, db, batches, runtime, pubsub } =
     await createIncrementalTopicFixture();
   await db.run(sql`
     CREATE TABLE memberships (id TEXT PRIMARY KEY, place_id TEXT, deleted_at TEXT)
   `);
   const { queryRegistry, topicMap } = grantFixture();
+  await Promise.all(Object.values(queryRegistry).map(describeQueryStatements));
   runtime.start();
-  const membershipSub = runtime.subscribe({ name: 'membership', params: {} });
-  const visibleSub = runtime.subscribe({ name: 'visible', params: {} });
-  await membershipSub.waitForFirstSync();
-  await visibleSub.waitForFirstSync();
-  let refreshTopics = (): void => undefined;
-  const detach = attachPush({
-    pubsub,
-    runtime,
-    queryRegistry,
-    topicMap,
-    getChannelsCtx: () => ({ actorId: 'actor' }),
-    remakePubSub: () => pubsub,
-    onBindTopicRefresh: (refresh) => {
-      refreshTopics = refresh;
-    },
-    db,
-    timers,
-    now: () => 0,
-  });
-  try {
-    for (let turn = 0; turn < 100; turn += 1) await Promise.resolve();
-    batches.length = 0;
-
-    await db.run(sql`
+  const subs = Object.keys(queryRegistry).map((name) =>
+    runtime.subscribe({ name, params: {} })
+  );
+  await Promise.all(subs.map((sub) => sub.waitForFirstSync()));
+  const link = args.connected
+    ? pubsub
+    : { ...pubsub, status: () => 'connecting' as const };
+  const join = (id: string, placeId: string) =>
+    db.run(sql`
       INSERT INTO memberships (id, place_id, deleted_at)
-      VALUES ('m1', 'granted', NULL)
+      VALUES (${id}, ${placeId}, NULL)
     `);
-    refreshTopics();
-    for (let turn = 0; turn < 200; turn += 1) await Promise.resolve();
-    expect(batches.flat()).toContain('visible');
+  let refreshTopics = (): void => undefined;
+  const attach = async () => {
+    batches.length = 0;
+    const detach = attachPush({
+      pubsub: link,
+      runtime,
+      queryRegistry,
+      topicMap,
+      getChannelsCtx: () => ({ actorId: 'actor' }),
+      remakePubSub: () => link,
+      onBindTopicRefresh: (refresh) => {
+        refreshTopics = refresh;
+      },
+      db,
+      timers,
+      now: () => 0,
+    });
+    await settle();
+    return detach;
+  };
+  return {
+    join,
+    attach,
+    asked: () => [...new Set(batches.flat())].sort(),
+    afterRefresh: async () => {
+      batches.length = 0;
+      refreshTopics();
+      await settle();
+    },
+    close: async (detach: () => void) => {
+      detach();
+      for (const sub of subs) sub.unsubscribe();
+      await runtime.stopAndDrain();
+      await db.disconnect();
+    },
+  };
+}
+
+// regression: held-row-grant-skips-other-queries
+test('a held row granting a new topic to a live subscription fetches every subscription that reads the granting table', async () => {
+  const device = await openGrantFixture({ connected: true });
+  const detach = await device.attach();
+  try {
+    await device.join('m1', 'granted');
+    await device.afterRefresh();
+    expect(device.asked()).toEqual(['membership', 'visible']);
   } finally {
-    detach();
-    membershipSub.unsubscribe();
-    visibleSub.unsubscribe();
-    await runtime.stopAndDrain();
-    await db.disconnect();
+    await device.close(detach);
+  }
+});
+
+// regression: known-membership-reloads-everything-at-every-open
+test('a grant the device already held when it opened asks again only for what joined the topic', async () => {
+  const device = await openGrantFixture({ connected: true });
+  await device.join('m1', 'known');
+  const detach = await device.attach();
+  try {
+    expect(device.asked()).toEqual(['membership']);
+  } finally {
+    await device.close(detach);
+  }
+});
+
+test('a grant the device already held waits for the connection, which asks for everything', async () => {
+  const device = await openGrantFixture({ connected: false });
+  await device.join('m1', 'known');
+  const detach = await device.attach();
+  try {
+    expect(device.asked()).toEqual([]);
+  } finally {
+    await device.close(detach);
   }
 });

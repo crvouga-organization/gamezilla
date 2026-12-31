@@ -32,7 +32,7 @@ async function notOffered(
 }
 
 Given(
-  '{actor} has a free account and has never had a matched game',
+  '{actor} has an account without a subscription and has never had a matched game',
   (w, actor: string) => readyPeople(w, [actor])
 );
 

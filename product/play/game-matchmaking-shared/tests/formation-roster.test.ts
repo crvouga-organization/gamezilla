@@ -15,6 +15,8 @@ const roster = fc
   .chain((size) =>
     fc.shuffledSubarray([...PEOPLE], { minLength: size, maxLength: size })
   );
+const TODAY = '2026-12-29T00:00:00.000Z';
+const NOON = '2026-12-29T12:00:00.000Z';
 const history = fc.array(
   fc.record({
     people: roster,
@@ -28,6 +30,7 @@ const history = fc.array(
       'aborted'
     ),
     deleted: fc.boolean(),
+    began: fc.constantFrom('2026-12-28T23:59:59.999Z', TODAY, NOON),
   }),
   { maxLength: 12 }
 );
@@ -36,12 +39,13 @@ type HistoryRow = {
   readonly people: readonly string[];
   readonly outcome: string;
   readonly deleted: boolean;
+  readonly began: string;
 };
 
 async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
   if (rows.length > 0)
     await db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, white_id, black_id, red_id, blue_id, outcome, deleted_at)
+      (id, white_id, black_id, red_id, blue_id, outcome, deleted_at, created_at)
       VALUES ${bulk(
         rows.map((row, index) => [
           `history-${index}`,
@@ -51,6 +55,7 @@ async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
           row.people[3] ?? null,
           row.outcome,
           row.deleted ? 'deleted-fixture' : null,
+          row.began,
         ])
       )}`);
   const games = new MultiplayerGameRepository(db);
@@ -61,10 +66,25 @@ async function assertHistory(db: SqlClient, rows: readonly HistoryRow[]) {
     const finished = rows.filter(
       (row) => !row.deleted && !['ongoing', 'aborted'].includes(row.outcome)
     );
-    expect(await games.searchLimits(owner)).toEqual({
-      unfinished: await games.unfinishedCount(owner),
-      startedAt: [...(await games.begunAt(owner))],
-    });
+    const begun = rows.filter(
+      (row) =>
+        !row.deleted && row.outcome !== 'aborted' && row.people.includes(owner)
+    );
+    const today = Date.parse(TODAY);
+    const limits = await games.searchLimits(owner, today);
+    expect(limits.unfinished).toBe(await games.unfinishedCount(owner));
+    expect(limits.startedAt.map(String).sort()).toEqual(
+      begun
+        .filter((row) => row.outcome === 'ongoing' || row.began >= TODAY)
+        .map((row) => row.began)
+        .sort()
+    );
+    expect((await games.begunAt(owner, today)).map(String).sort()).toEqual(
+      begun
+        .filter((row) => row.began >= TODAY)
+        .map((row) => row.began)
+        .sort()
+    );
     expect(grouped.get(owner)).toEqual({
       unfinished: await games.unfinishedCount(owner),
       colourBalance: finished.reduce(
@@ -107,11 +127,17 @@ test('consecutive formation examples leave no retained fixture history', async (
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
     await checkHistory(db, [
-      { people: ['alice', 'bob'], outcome: 'ongoing', deleted: false },
+      {
+        people: ['alice', 'bob'],
+        outcome: 'ongoing',
+        deleted: false,
+        began: NOON,
+      },
       {
         people: ['dave', 'carol', 'alice', 'bob'],
         outcome: 'draw',
         deleted: false,
+        began: TODAY,
       },
     ]);
     await checkHistory(db, []);

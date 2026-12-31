@@ -28,14 +28,18 @@
     display: flex;
     flex-wrap: nowrap;
     overflow: hidden;
-    @container game-column (max-width: 30rem) {
-      & > span:global(.text) {
-        min-width: 0;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-    }
+  }
+}
+@container game-column (max-width: 30rem) {
+  :is([data-puzzle-screen], [data-screen="puzzle-pack-stage"])
+    [data-game-column]
+    > [data-game-heading][data-component][data-keep-title]:first-child
+    > [data-game-facts]
+    > span:global(.text) {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 
@@ -49,17 +53,17 @@
     flex-direction: row;
     align-items: center;
     gap: var(--ui-space-1);
-    & [data-component="CompanionLine"] {
+    & :where([data-companion-line])[data-component="CompanionLine"] {
       flex: 1 1 0;
       min-inline-size: 0;
       container: stage-companion / size;
       block-size: 100%;
     }
-    & [data-component="Button"] {
+    & :where(:global(.btn))[data-component="Button"] {
       inline-size: auto;
     }
     @container game-column (width < 550px) and (aspect-ratio > 0.58) {
-      & [data-companion-figures] + [data-slot="button"] {
+      & [data-companion-figures] + [data-slot="button"]:global(.btn) {
         align-self: flex-end;
         flex: none;
         inline-size: 6rem;
@@ -85,15 +89,21 @@
       grid-area: 1 / 2;
       block-size: 100%;
       padding: var(--ui-space-1);
-      & [data-component="SpeakingAvatar"] > :first-child,
-      & [data-component="SpeechBubble"] > :first-child,
+      &
+        [data-component="SpeakingAvatar"]
+        > :where([data-companion-portrait]):first-child,
+      &
+        [data-component="SpeechBubble"]
+        > :where([data-speech-tail]):first-child,
       & [data-speech-heading]:empty {
         display: none;
       }
-      & [data-component="SpeechBubble"] > :last-child {
+      &
+        [data-component="SpeechBubble"]
+        > :where([data-speech-card]):last-child {
         padding-inline: var(--ui-space-1);
       }
-      & [data-component="SpeakingAvatar"] {
+      & :where([data-muted])[data-component="SpeakingAvatar"] {
         --speech-lines: 4;
         --speech-leading: var(--ui-space-4);
         padding-inline: 0;
@@ -101,7 +111,7 @@
     }
     & [data-game-players] {
       grid-area: 2 / 2;
-      & [data-component="GamePlayerRail"] {
+      & :where([data-player-rail])[data-component="GamePlayerRail"] {
         padding: 0;
         & > [data-seat-item] {
           flex-basis: 100%;
@@ -141,9 +151,12 @@
   }
   .compactFixed[data-game-fixed]:is(
     [data-game-replay],
+    [data-bot-result],
     [data-component="PlayBotsContent"]
   ):has([data-game-players]) {
-    & [data-game-players] [data-component="GamePlayerRail"] {
+    &
+      [data-game-players]
+      :where([data-player-rail])[data-component="GamePlayerRail"] {
       flex-flow: row nowrap;
       padding-inline: 0;
       & > [data-seat-item] {
@@ -164,12 +177,12 @@
       flex-direction: row;
       align-items: center;
       padding: 0 var(--ui-space-1);
-      & [data-component="CompanionLine"] {
+      & :where([data-companion-line])[data-component="CompanionLine"] {
         flex: 1 1 0;
         container: stage-companion / size;
         block-size: 100%;
       }
-      & [data-companion-figures] + [data-slot="button"] {
+      & [data-companion-figures] + [data-slot="button"]:global(.btn) {
         flex: none;
         inline-size: 5.75rem;
         padding-inline: var(--ui-space-1);
@@ -187,11 +200,11 @@
 ) {
   [data-game-fixed]
     [data-component="GameActions"]
-    > [data-component="StackVertical"],
+    > :global(div.box:not(.flex-row)),
   [data-game-fixed]
     [data-component="GameActions"]
-    > [data-component="StackVertical"]
-    > [data-component="StackHorizontal"] {
+    > :global(div.box:not(.flex-row))
+    > :global(div.box.flex-row) {
     display: contents;
   }
 }
@@ -282,7 +295,9 @@
   .compactFixed[data-game-fixed]:has(
     [data-game-board-stage][data-seat-count="2"]
   ) {
-    & [data-game-players] [data-component="GamePlayerRail"] {
+    &
+      [data-game-players]
+      :where([data-player-rail])[data-component="GamePlayerRail"] {
       padding-block: 0;
     }
   }
@@ -399,6 +414,11 @@
         --controls-room: calc(4.25rem + env(safe-area-inset-bottom, 0px));
       }
     }
+    @container game-column (width < 550px) and (height < 440px) {
+      [data-screen="game-lesson"] & {
+        --controls-room: calc(2.75rem + env(safe-area-inset-bottom, 0px));
+      }
+    }
     --rail-limit: 14.25rem;
     &:has(
         [data-seat-count="2"][data-board-workspace],
@@ -455,6 +475,7 @@
           flex: 1 1 0;
           min-block-size: 0;
           max-block-size: 100%;
+          padding-block: calc(var(--ui-space-1) / 2);
         }
       }
       & > [data-game-slot="controls"] {
@@ -468,7 +489,7 @@
       row-gap: 0;
     }
     &:has([data-game-tools]) > [data-game-slot="controls"] {
-      margin-inline-start: var(--tools-room);
+      padding-inline-start: calc(var(--tools-room) + var(--ui-space-1));
     }
     & [data-game-tools] {
       grid-area: 5 / 1;
@@ -479,7 +500,7 @@
         ) {
         gap: var(--ui-space-1);
         padding-inline: calc(var(--ui-space-1) / 2);
-        & > button[aria-pressed] {
+        & > :where(:global(.btn)):is(button)[aria-pressed] {
           flex: 1 1 0;
           min-width: 0;
           padding-inline: calc(var(--ui-space-1) / 2);
@@ -487,7 +508,7 @@
             font-size: var(--ui-text-caption-size);
             line-height: 1.2;
           }
-          & [data-component="Icon"] {
+          & [data-button-icon] {
             display: none;
           }
           &[aria-pressed="true"] {

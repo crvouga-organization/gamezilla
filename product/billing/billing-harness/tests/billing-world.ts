@@ -10,7 +10,7 @@ import type {
 import type { Hono } from 'hono';
 import type { BillingOperationName } from './billing-world-operations';
 
-export const MEMBER_ACCOUNT = '11111111-1111-4111-8111-111111111777';
+export const SUBSCRIBER_ACCOUNT = '11111111-1111-4111-8111-111111111777';
 
 export type BillingWorld = {
   readonly session: Session;
@@ -31,7 +31,7 @@ export type BillingWorld = {
 
 export async function customerOf(world: BillingWorld): Promise<string | null> {
   return await new CustomerLinks(world.db).customerOf(
-    MEMBER_ACCOUNT,
+    SUBSCRIBER_ACCOUNT,
     world.provider.id
   );
 }

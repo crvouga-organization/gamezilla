@@ -1,0 +1,4 @@
+{
+  "summary": "In Chrome a name with `_`, `.` or `-` broke into two or three lines on player cards and in rows that keep to one line and cut a long name with an ellipsis, because Chrome obeys `<wbr>` even under `white-space: nowrap`. The break is now a mark drawn by the page, which one-line text refuses.",
+  "regressionTest": "platform/ui/ui-client/tests/name-text-one-line.test.tsx"
+}

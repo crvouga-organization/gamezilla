@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import { CrownIcon } from '@platform/ui-client/icons';
@@ -7,13 +8,7 @@ import { useSurfaceStackOptional } from '@platform/ui-client/surface-stack';
 import { ToastStack } from '@platform/ui-client/toast-stack';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import styles from './game-result-dialog.module.css';
 
 export type GameResultDialogState = {
@@ -38,7 +33,7 @@ export function createGameResultDialog(
     setDismissed(next);
     options?.onDismissChange?.(next);
   };
-  createEffect(present, (now, previous) => {
+  createSteadyEffect(present, (now, previous) => {
     if (previous !== undefined && !now) update(false);
   });
   return {
@@ -90,9 +85,11 @@ export function GameResultDialog(props: {
       <div class={styles['body']}>
         {props.outcome}
         <ToastStack placement="dialog">{props.alerts}</ToastStack>
-        <div class={styles['primary']}>{props.primaryAction}</div>
-        <div class={styles['actions']}>{props.actions}</div>
-        <div class={styles['footer']}>{props.footer}</div>
+        <div class={styles['next']}>
+          <div class={styles['primary']}>{props.primaryAction}</div>
+          <div class={styles['actions']}>{props.actions}</div>
+          <div class={styles['footer']}>{props.footer}</div>
+        </div>
       </div>
     </ResponsiveSurface>
   );
@@ -129,7 +126,7 @@ export function useResultReveal(
     if (!finished()) return 'playing';
     return skip?.() ? 'immediate' : 'pause';
   });
-  createEffect(phase, (current, previous) => {
+  createSteadyEffect(phase, (current, previous) => {
     if (current !== 'pause' || previous !== 'playing' || !timers) {
       setReady(current !== 'playing');
       return;

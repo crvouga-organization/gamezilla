@@ -1,0 +1,4 @@
+{
+  "summary": "An outdated link to a multiplayer game led to a page whose only button did nothing.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/multiplayer-link-unavailable.test.tsx"
+}

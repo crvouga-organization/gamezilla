@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameFrameSeat } from '@platform/turn-game-shared/game-frame';
 import type {
   GameBoardProps,
@@ -15,7 +16,7 @@ import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Failure } from '@platform/ui-semantic-client/semantic-state';
 import { ArcadeEffects, PaddlePlay } from '@product/game-board-ui-client/rally';
 import { paddleSize } from '@product/pong-shared/pong-arcade';
-import { pongArenaGeometry } from '@product/pong-shared/pong-arena';
+import { arenaRests, pongArenaGeometry } from '@product/pong-shared/pong-arena';
 import { pongConfig } from '@product/pong-shared/pong-config';
 import type { PongSide, PongState } from '@product/pong-shared/pong-state';
 import { effectivePongConfig } from '@product/pong-shared/pong-variant';
@@ -24,13 +25,7 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { readPosition } from './pong-position';
 import { courtNames, dragSensitivity, serveBanner } from './pong-preferences';
 import { pongStatus } from './pong-status';
@@ -108,6 +103,11 @@ function useCourtStatus(props: PongSceneProps): () => string | undefined {
   const statusInput = createMemo(
     (): StatusInput | undefined => {
       const controls = props.board.simulation;
+      if (
+        props.board.finalPosition !== undefined &&
+        props.state.phase !== 'completed'
+      )
+        return undefined;
       if (
         props.state.phase === 'playing' &&
         !controls?.paused &&
@@ -212,7 +212,7 @@ function paddleSession(props: PongSceneProps) {
 
 function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
   const cues = useGameCuePort();
-  createEffect(
+  createSteadyEffect(
     () => {
       assert.positive(config.tickRate, 'pong tick rate must be positive');
       return props.state.phase === 'countdown' && enabled()
@@ -231,7 +231,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       a.feedback.points === b.feedback.points &&
       a.feedback.paddles === b.feedback.paddles,
   });
-  createEffect(rally, (after, before) => {
+  createSteadyEffect(rally, (after, before) => {
     if (
       before === undefined ||
       after.phase !== 'playing' ||
@@ -248,7 +248,7 @@ function usePongSceneCues(props: PongSceneProps, enabled: () => boolean): void {
       untrack(() => cues.play('combo'));
     rallyHits = nextHits;
   });
-  createEffect(
+  createSteadyEffect(
     () =>
       props.state.winner === null &&
       Math.max(props.state.score.left, props.state.score.right) ===
@@ -276,6 +276,20 @@ function SharedRallyReview(props: PongSceneProps): JSX.Element {
       </Show>
     </Section>
   );
+}
+
+function createObstacles(
+  variant: () => PongState['variant'],
+  rules: () => typeof config
+) {
+  const arena = createMemo(() => variant()?.arena);
+  const tick = createMemo(() => variant()?.arenaTick ?? 0);
+  const resting = createMemo(() => arenaRests(variant()?.obstacles ?? 0));
+  return createMemo(() => {
+    const name = arena();
+    if (name === undefined || name === 'classic') return undefined;
+    return { ...pongArenaGeometry(name, rules(), tick()), resting: resting() };
+  });
 }
 
 function PongScene(props: PongSceneProps): JSX.Element {
@@ -309,13 +323,7 @@ function PongScene(props: PongSceneProps): JSX.Element {
       },
     };
   });
-  const arena = createMemo(() => props.state.variant?.arena);
-  const arenaTick = createMemo(() => props.state.variant?.arenaTick ?? 0);
-  const obstacles = createMemo(() => {
-    const name = arena();
-    if (name === undefined || name === 'classic') return undefined;
-    return pongArenaGeometry(name, rules(), arenaTick());
-  });
+  const obstacles = createObstacles(() => props.state.variant, rules);
   return (
     <PaddlePlay
       rules={rules()}

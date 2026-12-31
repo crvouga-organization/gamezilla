@@ -8,14 +8,15 @@ import * as z from 'zod';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-  PUZZLE_POOL_BAND_ROW_LIMIT,
-  PUZZLE_POOL_NEAREST_ROW_LIMIT,
   PUZZLE_POOL_RATING_CEILING,
-} from './puzzle-feed-config';
+} from './pool-ratings';
 import {
   isPuzzleNamespace,
   puzzleNamespaceCondition,
 } from './puzzle-namespace';
+
+export const PUZZLE_POOL_BAND_ROW_LIMIT = 1500;
+const PUZZLE_POOL_NEAREST_ROW_LIMIT = 100;
 
 const namespaceParam = z
   .string()
@@ -23,7 +24,9 @@ const namespaceParam = z
   .default('');
 
 export const puzzleFeedPoolQuery = defineQuery({
+  hydrates: ['chess_puzzles'],
   name: 'chessPuzzlePool',
+  changesWith: 'followed',
   params: z
     .object({
       ratingMin: z
@@ -60,7 +63,6 @@ export const puzzleFeedPoolQuery = defineQuery({
         popularity,
         nb_plays, 
         themes, 
-        game_url, 
         opening_tags,
         deleted_at
       FROM chess_puzzles
@@ -88,7 +90,9 @@ function nearestRank(
 }
 
 export const puzzleFeedNearestQuery = defineQuery({
+  hydrates: ['chess_puzzles'],
   name: 'chessPuzzleNearest',
+  changesWith: 'followed',
   params: z.object({
     rating: z.number().int().min(0).max(PUZZLE_POOL_RATING_CEILING).default(0),
     namespace: namespaceParam,
@@ -102,7 +106,7 @@ export const puzzleFeedNearestQuery = defineQuery({
     const selectCols = sql`
       SELECT
         id, fen, moves, rating, rating_deviation, popularity,
-        nb_plays, themes, game_url, opening_tags, deleted_at
+        nb_plays, themes, opening_tags, deleted_at
       FROM chess_puzzles
     `;
     const [above, below] = await Promise.all([

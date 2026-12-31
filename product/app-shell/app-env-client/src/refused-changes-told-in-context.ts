@@ -12,6 +12,7 @@ const REFUSED_CHANGES_TOLD_IN_CONTEXT = [
   'cancelFriendRequest',
   'declineFriendRequest',
   'patchAvatar',
+  'updateProfileAppearance',
   'savePuzzleFeedSettings',
   'publishPuzzleContent',
 ] as const;

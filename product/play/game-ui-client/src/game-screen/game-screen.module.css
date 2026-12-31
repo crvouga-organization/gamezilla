@@ -87,6 +87,11 @@
 .moves {
   position: relative;
 }
+.tools > :where(:global(.inline-flex)):has(~ .moves),
+.moves > :not(.notice) {
+  grid-row: 1 / 3;
+  align-self: center;
+}
 .notice {
   position: absolute;
   inset-inline-end: 100%;
@@ -136,13 +141,13 @@
   }
   & > [data-game-facts] {
     flex-wrap: nowrap;
-    & [data-component="GameFacts"] {
+    & :where(.terms)[data-component="GameFacts"] {
       display: block;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
     }
-    & [data-component="GameFact"] {
+    & :where(.fact)[data-component="GameFact"] {
       display: inline;
       white-space: nowrap;
     }
@@ -161,11 +166,6 @@
     & .tools,
     & .moves {
       display: contents;
-    }
-    & .tools > :not(.moves),
-    & .moves > :not(.notice) {
-      grid-row: 1 / 3;
-      align-self: center;
     }
   }
   &:has(.notice[data-announcing]) > .facts {

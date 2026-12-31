@@ -1,18 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import {
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
-import { expectRecord, fieldOf } from '@platform/db-schema-harness/json-shape';
+import { expectRecord } from '@platform/db-schema-harness/json-shape';
 import { SIMULATED_ENGINES } from '@platform/db-schema-harness/reconcile-world-model';
+import { fieldOf } from '@platform/db-schema-harness/record-fields';
 import {
   FORMAL_ROOT,
   LEAN_VERSION,
   REPO_ROOT,
 } from '@platform/db-schema-harness/toolchain';
 import { ENGINE_CAPS } from '@platform/db-schema-shared/dialect-caps';
+import { temporaryGitDirectory } from '@platform/fs-server/isolated-git';
 import { readWorkspaces, workspaceOwner } from '@platform/fs-server/workspaces';
 import { capture } from '@platform/os-server/command';
 
-function trackedSources(): readonly string[] {
+function workingSources(root: string): readonly string[] {
   const listed = capture(
     'git',
     [
@@ -25,16 +33,34 @@ function trackedSources(): readonly string[] {
       '*.ts',
       '*.tsx',
     ],
-    {
-      cwd: REPO_ROOT,
-    }
+    { cwd: root }
   );
+  if (listed.status !== 0)
+    throw new Error(`Cannot list schema guard inputs: ${listed.stderr}`);
   return listed.stdout
     .split('\0')
     .filter((path) => path.length > 0)
     .filter((path) => !/(^|\/)(tests?|node_modules|\.cache)\//.test(path))
-    .filter((path) => !/\.test\.tsx?$|\.d\.ts$/.test(path));
+    .filter((path) => !/\.test\.tsx?$|\.d\.ts$/.test(path))
+    .filter(
+      (path) =>
+        lstatSync(join(root, path), { throwIfNoEntry: false }) !== undefined
+    );
 }
+
+test('schema guards follow unstaged renames and fail if source discovery fails', () => {
+  using fixture = temporaryGitDirectory(process.env);
+  const cwd = fixture.root;
+  expect(capture('git', ['init', '--quiet'], { cwd }).status).toBe(0);
+  writeFileSync(join(cwd, 'kept.ts'), 'export const value = 1;');
+  writeFileSync(join(cwd, 'old.ts'), 'export const value = 2;');
+  expect(capture('git', ['add', 'kept.ts', 'old.ts'], { cwd }).status).toBe(0);
+  renameSync(join(cwd, 'old.ts'), join(cwd, 'new.ts'));
+  expect(workingSources(cwd).toSorted()).toEqual(['kept.ts', 'new.ts']);
+  expect(() => workingSources(join(cwd, 'missing'))).toThrow(
+    'Cannot list schema guard inputs'
+  );
+});
 
 const SCHEMA_CHANGING =
   /\b(ALTER\s+TABLE|CREATE\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:TABLE|INDEX|SCHEMA|EXTENSION|FUNCTION|VIEW|TYPE)|DROP\s+(?:TABLE|INDEX|COLUMN|VIEW|TYPE|SCHEMA|EXTENSION|FUNCTION)|TRUNCATE\s+TABLE|RENAME\s+(?:TO|COLUMN))\b/i;
@@ -48,12 +74,12 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     statement:
       'CREATE TABLE IF NOT EXISTS work (place INTEGER PRIMARY KEY AUTOINCREMENT, work INTEGER NOT NULL, part INTEGER NOT NULL CHECK (part >= 0), seen INTEGER)',
   },
-  'product/app-shell/command-scenarios-harness/src/database.ts': {
+  'product/app-shell/command-contents-harness/src/database.ts': {
     reason:
       'the isolated PostgreSQL emulator removes its query statistics extension before taking the fixture snapshot',
     statement: 'DROP EXTENSION IF EXISTS pg_stat_statements',
   },
-  'product/app-shell/command-scenarios-harness/src/recipes.ts': {
+  'product/app-shell/product-server-harness/src/recipes.ts': {
     reason: 'literal hostile text supplied as a command argument',
     statement: "`'; DROP TABLE spaces; -- ${mark}`",
   },
@@ -61,6 +87,10 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     reason: 'SQLite leases for running local verification tasks',
     statement:
       'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+  },
+  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts': {
+    reason: 'known exception: ownership repair; not covered',
+    statement: 'ALTER TABLE %I.%I OWNER TO %I',
   },
   'platform/matchmaking/matchmaking-formal-harness/src/lobby-rows.ts':
     'formal harness fixture table for recording matched games',
@@ -78,8 +108,6 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'automatic index management (own lifecycle, not covered by this assurance case)',
   'product/games/chess/chess-puzzle-server/src/defer-indexes.ts':
     'known exception: drops indexes during a catalogue load; not covered',
-  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts':
-    'known exception: ownership repair; not covered',
   'platform/kv/kv-postgres-shared/src/postgres-storage-knobs.ts':
     'known exception: storage parameters and SET UNLOGGED; not covered',
   'platform/sql/sql-client-postgres-server/src/impl-emulates-postgres.ts':
@@ -259,7 +287,7 @@ function assertEveryModelChecked(): void {
 }
 
 describe('the repository cannot casually bypass the reconciliation guarantees', () => {
-  const sources = trackedSources();
+  const sources = workingSources(REPO_ROOT);
 
   test('no source outside the approved emitters writes schema-changing SQL', () => {
     expect(schemaSqlOffenders(sources)).toEqual([]);

@@ -1,9 +1,34 @@
+import { installAfresh, perInstall } from '@platform/cache-shared/fresh-start';
+import { currentRetryPause, type RetryPause } from './retry-pause';
+
 export type Deferred<T> = {
   readonly load: () => Promise<T>;
   readonly peek: () => T | undefined;
 };
 
+export type Delivery = {
+  readonly bring: <T>(
+    fetchPart: () => Promise<T>,
+    wanted: () => Promise<T>
+  ) => Promise<T>;
+};
+
+type Route = { readonly delivery: Delivery; readonly onTheWay: Set<object> };
+
+const route: { current: Route | undefined } = { current: undefined };
+
+export function deliverPartsThrough(delivery: Delivery): () => void {
+  const before = route.current;
+  const goBack = installAfresh();
+  route.current = { delivery, onTheWay: new Set() };
+  return () => {
+    route.current = before;
+    goBack();
+  };
+}
+
 const declared: (() => Promise<unknown>)[] = [];
+const arriving = perInstall(() => new Set<Promise<unknown>>());
 
 export function registerDeferred(load: () => Promise<unknown>): void {
   declared.push(load);
@@ -18,13 +43,6 @@ export function isDeferredDownloadError(error: unknown): boolean {
     (error.name === 'ChunkLoadError' ||
       DEFERRED_DOWNLOAD_ERROR.test(error.message))
   );
-}
-
-type RetryPause = (ms: number) => Promise<void>;
-const retryPause: { current: RetryPause | undefined } = { current: undefined };
-
-export function setDeferredRetryPause(pause: RetryPause | undefined): void {
-  retryPause.current = pause;
 }
 
 const RETRY_PAUSES_MS = [250, 1_000] as const;
@@ -57,17 +75,49 @@ async function downloadPersistently<T>(
   }
 }
 
-export function downloadDeferred<T>(load: () => Promise<T>): Promise<T> {
-  const pause = retryPause.current;
+function downloadDeferred<T>(load: () => Promise<T>): Promise<T> {
+  const pause = currentRetryPause();
   return pause === undefined ? load() : downloadPersistently(load, pause);
 }
 
-export function deferredModule<T>(load: () => Promise<T>): Deferred<T> {
+function noted<T>(arrival: Promise<T>): Promise<T> {
+  const others = arriving();
+  const arrived = (): void => void others.delete(arrival);
+  others.add(arrival);
+  arrival.then(arrived, arrived);
+  return arrival;
+}
+
+export function bringPart<T>(load: () => Promise<T>): Promise<T> {
+  const { current } = route;
+  if (current === undefined) return noted(downloadDeferred(load));
+  const { delivery, onTheWay } = current;
+  const part = {};
+  onTheWay.add(part);
+  return delivery
+    .bring(() => {
+      onTheWay.delete(part);
+      return noted(load());
+    }, load)
+    .finally(() => onTheWay.delete(part));
+}
+
+export function partsUnderWay(): {
+  readonly loading: number;
+  readonly onTheWay: number;
+} {
+  return {
+    loading: arriving().size,
+    onTheWay: route.current?.onTheWay.size ?? 0,
+  };
+}
+
+function createDeferred<T>(load: () => Promise<T>): Deferred<T> {
   let loaded: { readonly value: T } | undefined;
   let pending: Promise<T> | undefined;
   const once = (): Promise<T> => {
     if (loaded !== undefined) return Promise.resolve(loaded.value);
-    pending ??= downloadDeferred(load).then(
+    pending ??= bringPart(load).then(
       (value) => {
         loaded = { value };
         return value;
@@ -79,8 +129,24 @@ export function deferredModule<T>(load: () => Promise<T>): Deferred<T> {
     );
     return pending;
   };
-  registerDeferred(once);
   return { load: once, peek: () => loaded?.value };
+}
+
+export function unlistedModule<T>(load: () => Promise<T>): Deferred<T> {
+  const part = perInstall(() => createDeferred(load));
+  return { load: () => part().load(), peek: () => part().peek() };
+}
+
+export function deferredModule<T>(load: () => Promise<T>): Deferred<T> {
+  const part = unlistedModule(load);
+  registerDeferred(part.load);
+  return part;
+}
+
+export function expectSoon(load: () => Promise<unknown>): void {
+  void load().catch((error: unknown) => {
+    if (!isDeferredDownloadError(error)) throw error;
+  });
 }
 
 const PREFETCH_DEPTH = 16;

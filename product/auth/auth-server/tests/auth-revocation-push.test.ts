@@ -7,6 +7,7 @@ import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { AuthServerPort } from '@platform/sign-in-shared/auth-server-port';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AuthApiRoutes } from '@product/auth-server/auth-routes';
 import {
@@ -15,18 +16,20 @@ import {
 } from '@product/auth-server/changed-auth-user-consumer';
 import { LinkedIdentityMirror } from '@product/auth-server/linked-identity-mirror';
 import {
-  AUTH_REVOCATION_EVENT_TYPE,
-  AUTH_REVOCATION_TOPIC,
   type AuthRevocationPublisher,
   registerAuthRevocationPublisher,
 } from '@product/auth-shared/account-privacy';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   BearerAuthResolver,
   clearBearerAccountCache,
 } from '@product/auth-shared/bearer-resolve';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
+import {
+  AUTH_REVOCATION_EVENT_TYPE,
+  AUTH_REVOCATION_TOPIC,
+} from '@product/auth-shared/topic-map';
 import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { Hono } from 'hono';
 import {
@@ -93,6 +96,7 @@ async function openSeededRouteApp(args: {
   await db.connect();
   await reconcileOutbox(db);
   await reconcileSqliteSchema(db, registerTables(AUTH_TABLES));
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   const ports = createHarnessAdapters({
     seed: args.seed,
     startMs: args.startMs,

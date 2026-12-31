@@ -8,6 +8,7 @@ import type { VerifiedSession } from '@platform/sign-in-shared/verified-session'
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { AuthSnapshotRefresher } from '@product/auth-server/refresh-auth-snapshot';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
@@ -27,6 +28,7 @@ const AUTH_SERVER: AuthServerPort = {
 
 async function migrateAuthTables(db: SqlClient): Promise<void> {
   await reconcileSqliteSchema(db, registerTables([...AUTH_TABLES]));
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
 }
 
 async function openAuthDb(): Promise<SqlClient> {
@@ -264,8 +266,17 @@ describe('AuthSnapshotRefresher device moves', () => {
     const signInAs = (accountId: string) =>
       refresher.refresh({ ...REFRESH_INPUTS, accountId });
 
-    expect(await signInAs(ACCOUNT_ID)).toEqual([]);
-    expect(await signInAs(OTHER_ACCOUNT_ID)).toEqual([ACCOUNT_ID]);
+    expect(await signInAs(ACCOUNT_ID)).toEqual({
+      leftAccountIds: [],
+      numbers: new Map([[`user:${ACCOUNT_ID}`, '1']]),
+    });
+    expect(await signInAs(OTHER_ACCOUNT_ID)).toEqual({
+      leftAccountIds: [ACCOUNT_ID],
+      numbers: new Map([
+        [`user:${ACCOUNT_ID}`, '2'],
+        [`user:${OTHER_ACCOUNT_ID}`, '1'],
+      ]),
+    });
 
     const rows = await sqlClient.query(sql<{
       user_id: string;

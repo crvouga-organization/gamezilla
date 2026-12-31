@@ -1,0 +1,4 @@
+{
+  "summary": "A room timer whose work kept failing was set again for the same moment, so the room never slept and ran up cost. It now waits longer after each failure, at most an hour.",
+  "regressionTest": "platform/room/room-adapter-durable-object-harness/tests/alarm-hub.test.ts"
+}

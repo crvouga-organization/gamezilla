@@ -1,6 +1,6 @@
 import type { ActorDefinition } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
-import { sqliteWireValue } from '@platform/sync-engine-shared/sqlite-wire-value';
+import { sqliteWireValue } from '@platform/sync-engine-shared/canonical';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 
 export const MAX_SQLITE_VARS = 999;
@@ -16,14 +16,21 @@ export type MergeBatch = {
 type Binding = string | number | null;
 export type MergeGroup = {
   readonly cols: readonly string[];
+  readonly leftOut: readonly string[];
   readonly chunks: Binding[][];
 };
 
+const TIMES: readonly string[] = ['created_at', 'updated_at'];
+
 function columnSet(keys: readonly string[], local: readonly string[]) {
   const supplied = new Set(keys);
-  supplied.add('created_at');
-  supplied.add('updated_at');
-  return local.filter((key) => supplied.has(key));
+  const leftOut = TIMES.filter(
+    (time) => local.includes(time) && !supplied.has(time)
+  );
+  const cols = local.filter(
+    (column) => supplied.has(column) || leftOut.includes(column)
+  );
+  return { cols, leftOut };
 }
 
 function append(group: MergeGroup, row: QueryRow, nowIso: string) {
@@ -33,9 +40,7 @@ function append(group: MergeGroup, row: QueryRow, nowIso: string) {
     group.chunks.push(chunk);
   }
   for (const col of group.cols) {
-    const value =
-      row[col] ??
-      (col === 'created_at' || col === 'updated_at' ? nowIso : null);
+    const value = row[col] ?? (TIMES.includes(col) ? nowIso : null);
     const wire = sqliteWireValue(value);
     if (wire !== null && typeof wire !== 'string' && typeof wire !== 'number')
       throw new TypeError('Invalid SQLite binding');
@@ -66,10 +71,10 @@ export function planGroups({
       keys.some((key, i) => key !== previous[i])
     ) {
       previous = keys;
-      const cols = columnSet(keys, localCols);
+      const { cols, leftOut } = columnSet(keys, localCols);
       assert.ok(cols.includes('id'), `${table}: id required`);
-      const signature = cols.join('\0');
-      group = groups.get(signature) ?? { cols, chunks: [] };
+      const signature = [...cols, '', ...leftOut].join('\0');
+      group = groups.get(signature) ?? { cols, leftOut, chunks: [] };
       groups.set(signature, group);
     }
     append(group, row, nowIso);
@@ -89,6 +94,8 @@ function validGroup(value: unknown): value is MergeGroup {
     typeof value === 'object' &&
     'cols' in value &&
     strings(value.cols) &&
+    'leftOut' in value &&
+    strings(value.leftOut) &&
     'chunks' in value &&
     Array.isArray(value.chunks) &&
     value.chunks.every(Array.isArray)

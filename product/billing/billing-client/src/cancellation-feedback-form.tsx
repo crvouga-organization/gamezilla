@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Action,
@@ -19,13 +20,7 @@ import type {
 import { CANCELLATION_COMMENT_LIMIT } from '@product/billing-shared/cancellation-feedback';
 
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createSignal, Show, untrack } from 'solid-js';
 
 export type CancellationFeedbackFormProps = {
   readonly saved: CancellationFeedback | null;
@@ -41,7 +36,7 @@ export function CancellationFeedbackForm(
   const [reason, setReason] = createSignal<CancellationReason>('');
   const [comment, setComment] = createSignal('');
   const [dirty, setDirty] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => props.saved,
     (saved) => {
       if (saved === null || untrack(dirty)) return;
@@ -52,7 +47,7 @@ export function CancellationFeedbackForm(
   const report = useOutcome();
   const failure = useSaveFailureText();
   const save = useSaveFeedbackButton(props, reason, comment, setDirty);
-  createEffect(
+  createSteadyEffect(
     () => props.delivery === 'rejected',
     (rejected) => {
       if (!rejected) return;
@@ -129,7 +124,7 @@ function CancellationFeedbackIntro(): JSX.Element {
   return (
     <>
       <Heading purpose="topic">
-        <Trans>Help us improve Plus</Trans>
+        <Trans>Help us improve the subscription</Trans>
       </Heading>
       <Narrative purpose="body">
         <Trans>

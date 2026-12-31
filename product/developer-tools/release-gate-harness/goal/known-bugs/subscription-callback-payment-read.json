@@ -1,0 +1,4 @@
+{
+  "summary": "Subscription callbacks fetched unrelated payment history, so a valid provider-switch callback could fail before projecting subscription. Payment notifications fetch payment evidence; subscription notifications only project guarded subscription changes.",
+  "regressionTest": "product/billing/billing-harness/tests/multi-provider.test.ts"
+}

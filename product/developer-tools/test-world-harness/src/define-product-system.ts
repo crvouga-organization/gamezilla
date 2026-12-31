@@ -1,11 +1,14 @@
+import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import { isLayoutStabilityError } from '@platform/layout-stability-shared/layout-stability';
 import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { isMainThreadFreezeError } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { errors } from '@platform/ui-testing-shared/observations';
-import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import {
+  HARNESS_SERVER_URL,
+  STACK_BILLING_TEST_KEY,
+} from '@product/app-module-shared/harness-constants';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   closeApp,
@@ -20,7 +23,11 @@ import {
 import { describeWhereabouts } from './actor-whereabouts';
 import { bunWebviewRuntime } from './bun-webview';
 import type { HarnessComposition } from './composition';
-import { type CreateHarnessOptions, createHarness } from './create-harness';
+import {
+  type CreateHarnessOptions,
+  createHarness,
+  type Harness,
+} from './create-harness';
 import { expectShellShown, shellShown } from './driver-gestures';
 import type { HarnessActor, ProductHarness, ProductSession } from './harness';
 import { createProductHarness, productSessionOf } from './harness';
@@ -28,6 +35,7 @@ import { inProcessRuntime } from './in-process';
 import type { ProductExtra, ProductUi } from './ports';
 import { captureSnapshot } from './probes';
 import { atConfiguredGoogleHandoff } from './provider-handoff';
+import { firstRelease } from './release';
 import { productServerActions } from './server-actions';
 import { SHELL_SCENARIO_ACTIONS } from './shell-scenario-actions';
 import { wireProductRuntime } from './wire-product-runtime';
@@ -52,29 +60,29 @@ function extraOf(session: { readonly ports: unknown }): ProductExtra {
 const noErrorBoundaryAnyActor = defineProperty({
   name: 'noErrorBoundary',
   check: async (s: ProductHarness) => {
-    const failures: string[] = [];
-    for (const [id, handle] of s.actors) {
-      const errs = await errors(s, () => handle.ui);
-      const boundary = errs.filter((e) =>
-        e.toLowerCase().includes('error boundary')
+    const covered: string[] = [];
+    for (const [id, { ui }] of s.actors) {
+      const screen = ui.get(Handles.rootErrorBoundary);
+      if (await screen.isVisible())
+        covered.push(`${id}: ${(await screen.text()) ?? ''}`);
+    }
+    if (covered.length > 0)
+      throw new BrokenContract(
+        'the fatal error screen covers the app',
+        covered.join(' | ')
       );
-      if (boundary.length > 0) {
-        failures.push(`${id}: ${boundary.join('; ')}`);
-      }
-    }
-    if (failures.length > 0) {
-      throw new Error(failures.join(' | '));
-    }
   },
 });
 
 const WALL_TIME_SETTLE_MS = 30_000;
+const RELEASE_VISITOR = 'release-visitor';
 
 async function chromeVisible(
   ui: Pick<Driver, 'get'>,
   host: ProductUi['kind']
 ): Promise<boolean> {
   if (host === 'solid-dom') {
+    if (await shellShown(ui)) return true;
     const boot = ui.get(Handles.bootLoading);
     if (await boot.isVisible())
       await boot.expect.hidden({ timeoutMs: WALL_TIME_SETTLE_MS });
@@ -179,11 +187,28 @@ async function createProductSurface(
   };
   await harness.spawnServer();
   await composition.seedServer?.(harness.serverSql.sqlClient);
+  if (extra.ui.kind === 'solid-dom') await openToRelease(harness);
   const surface = createProductHarness(session, harness);
   await composition.beforeScenario?.(surface);
   wireProductRuntime(surface);
   surface.session.onDispose(() => surface.runtime.disposeResources());
   return surface;
+}
+
+async function openToRelease(harness: Harness): Promise<void> {
+  if (harness.composition.release === undefined) return;
+  await publishServerConfig(harness);
+  harness.setRelease(
+    await firstRelease(harness.composition, {
+      db: harness.serverSql.sqlClient,
+      now: harness.clock.now,
+    })
+  );
+}
+
+async function publishServerConfig(harness: Harness): Promise<void> {
+  const request = harness.loadBalancer.fetchFrom(RELEASE_VISITOR);
+  await request(`${HARNESS_SERVER_URL}/api/query`, { method: 'POST' });
 }
 
 export function defineProductSystem(

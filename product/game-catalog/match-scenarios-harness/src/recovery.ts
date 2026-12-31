@@ -237,6 +237,22 @@ function wakefulRoomDoubts({ ledger, rooms }: MatchWorld): readonly Doubt[] {
   });
 }
 
+function fullRoomDoubts({ ledger, rooms }: MatchWorld): readonly Doubt[] {
+  return ledger.lives.all().flatMap((life) => {
+    const { id, ending } = truthOf(life);
+    const entries = rooms.entriesOf(matchRoomTopic(id));
+    return ending === null || entries === 0
+      ? []
+      : [
+          {
+            invariant: INVARIANT.roomEmpties,
+            claim: 'the room of a matched game that is over is not emptied',
+            evidence: { game: id, ending, entries },
+          },
+        ];
+  });
+}
+
 async function leftoverDoubts({ server }: MatchWorld): Promise<Doubt[]> {
   const leftovers = await server.rounds.leftovers();
   return leftovers.length === 0
@@ -259,6 +275,7 @@ function lookAtEverything(world: MatchWorld): void {
   const doubts: readonly Doubt[] = [
     ...shownDoubts(games, new Set<Aspect>()),
     ...unrecordedDoubts(games),
+    ...fullRoomDoubts(world),
     ...deliveryDoubts(records, facts),
     ...(waits === undefined
       ? []

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import sql from '@platform/sql-shared/sql';
+import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { HandleFriendsNotificationsActionUseCase } from '@product/friends-server/handle-friends-notifications-action-use-case';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
@@ -24,6 +25,7 @@ async function seedPendingRequest() {
     ...PROFILE_TABLES,
     ...BILLING_TABLES,
     ...OUTBOX_TABLES,
+    syncEngineTopicSeq,
   ]);
   await db.run(sql`
     INSERT INTO profile (id, created_at, updated_at, username, username_norm)

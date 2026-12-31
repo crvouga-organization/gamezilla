@@ -24,29 +24,18 @@ type SyncCtx = {
   appendInteraction: AppendInteraction;
 };
 
-function appendMoveIfNeeded(ctx: SyncCtx): void {
+function appendWrongMove(ctx: SyncCtx): void {
   const { prev, status, solveIdx, prevSolveIdx, lastUci } = ctx;
   if (prev !== PUZZLE_PLAY_STATUS.solving || lastUci === null) return;
-  if (status === PUZZLE_PLAY_STATUS.wrong) {
-    ctx.appendInteraction(PUZZLE_INTERACTION_KIND.moved, {
-      uci: lastUci,
-      correct: false,
-      solveIdx: prevSolveIdx ?? solveIdx,
-    });
-    return;
-  }
-  const advanced =
-    status === PUZZLE_PLAY_STATUS.solving ||
-    status === PUZZLE_PLAY_STATUS.solved;
-  if (!advanced || prevSolveIdx === null || solveIdx <= prevSolveIdx) return;
+  if (status !== PUZZLE_PLAY_STATUS.wrong) return;
   ctx.appendInteraction(PUZZLE_INTERACTION_KIND.moved, {
     uci: lastUci,
-    correct: true,
-    solveIdx: prevSolveIdx,
+    correct: false,
+    solveIdx: prevSolveIdx ?? solveIdx,
   });
 }
 
 export function syncInteractionForRoomStatus(args: SyncCtx): void {
   if (args.myId.length === 0 || args.status === 'loading') return;
-  appendMoveIfNeeded(args);
+  appendWrongMove(args);
 }

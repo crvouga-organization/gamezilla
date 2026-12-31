@@ -55,7 +55,7 @@ import { sealedTx } from './sealed-tx';
 const TURN_SECONDS = 30;
 const TURN_MS = TURN_SECONDS * 1_000 + TURN_GRACE_MS;
 const START_MS = CASE_NOW_MS;
-const ME = mutationEnvFor('free account', START_MS).actorId;
+const ME = mutationEnvFor('account without a subscription', START_MS).actorId;
 
 const GAMES = createTurnGames([
   {
@@ -102,7 +102,10 @@ beforeEach(async () => {
     matchmakingWaiting,
   ]);
   await reconcileOutbox(db());
-  const { accountId } = mutationEnvFor('free account', START_MS);
+  const { accountId } = mutationEnvFor(
+    'account without a subscription',
+    START_MS
+  );
   const iso = new Date(START_MS).toISOString();
   await db().run(sql`INSERT INTO spaces
     (id, host_id, host_member_id, host_account_id, created_at, updated_at, deleted_at, ended_at)
@@ -146,7 +149,7 @@ function at(nowMs: number, rooms?: RoomServicePort) {
   return {
     tx: db(),
     env: {
-      ...mutationEnvFor('free account', nowMs),
+      ...mutationEnvFor('account without a subscription', nowMs),
       turnGames: GAMES,
       ...(rooms === undefined ? {} : { rooms }),
     },

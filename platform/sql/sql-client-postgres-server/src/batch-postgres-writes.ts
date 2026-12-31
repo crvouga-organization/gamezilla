@@ -7,8 +7,7 @@ import {
   schedulePipelinedCommit,
 } from '@platform/sql-client-shared/interface';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
-import type { Sql } from '@platform/sql-shared/sql';
-import sql, { join, raw, retypeSql } from '@platform/sql-shared/sql';
+import sql, { join, raw, Sql } from '@platform/sql-shared/sql';
 import {
   isCoalescableWrite,
   type ParsedWrite,
@@ -200,7 +199,7 @@ function createQueuedWriteQuery<T extends Record<string, unknown>>(
 ): QueuedWrite {
   return {
     kind: 'query',
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     writeTable: parsed.writeTable,
     readTables: parsed.readTables,
     allTables: parsed.allTables,
@@ -225,7 +224,7 @@ function createQueuedWriteRun(
 ): QueuedWrite {
   return {
     kind: 'run',
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     writeTable: parsed.writeTable,
     readTables: parsed.readTables,
     allTables: parsed.allTables,

@@ -5,7 +5,7 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
-test('one history read preserves unfinished counts and completed colour balances', async () => {
+test('reading two histories together preserves unfinished counts and completed colour balances', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
     const rows = [
@@ -38,7 +38,7 @@ test('one history read preserves unfinished counts and completed colour balances
       ['bob', { unfinished: 1, colourBalance: 0 }],
       ['carol', { unfinished: 0, colourBalance: 1 }],
     ]);
-    expect(reads).toBe(1);
+    expect(reads).toBe(2);
   } finally {
     await db.disconnect();
   }

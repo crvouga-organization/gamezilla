@@ -65,7 +65,7 @@ function reader() {
   };
 }
 
-test('cached policy skips billing_subscriptions for grants independent of membership', async () => {
+test('cached policy skips billing_subscriptions for grants independent of entitlement', async () => {
   const { db: raw, calls, replacePolicy } = reader();
   const scoped = attachRequestReadScope(raw);
   const adminPolicy = {
@@ -261,6 +261,18 @@ test('readPersonScope caches within a request scope and skips friendship/block s
   bumpRequestReadVersion(scoped, 'access');
   await readPersonScope(scoped, { viewerId: 'alice', targetId: 'alice' });
   expect(calls).toHaveLength(3);
+});
+
+// regression: unreadable-privacy-settings-counted-as-open
+test('privacy settings that cannot be read are never taken for open ones', async () => {
+  const db: AccessReader = {
+    query: () =>
+      Promise.reject(new Error('no such table: profile_privacy_settings')),
+  };
+  for (const targetId of ['alice', 'bob'])
+    await expect(
+      readPersonScope(db, { viewerId: 'alice', targetId })
+    ).rejects.toThrow('no such table');
 });
 
 test('mightAllowDefaultGrant evaluates signed-in and guest grants against the default policy without DB reads', () => {

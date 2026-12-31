@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
@@ -11,7 +12,6 @@ import {
   type Component,
   createComponent,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   dynamicComponent,
@@ -19,7 +19,10 @@ import {
   useContext,
 } from 'solid-js';
 import { useConfigService } from './config-service-context';
-import { useSignInCapabilities } from './sign-in-capabilities-context';
+import {
+  useServerSignInMethods,
+  useSignInCapabilities,
+} from './sign-in-capabilities-context';
 import type { SignInModalProps } from './sign-in-modal';
 import { useSignInPending } from './sign-in-pending';
 import type { SignOutConfirmationModalProps } from './sign-out-confirmation-modal';
@@ -119,7 +122,7 @@ function useSignInModalConnection(args: {
   const { pending, isHydrated } = useSignInPending();
   const resumePending = createMemo(() => isHydrated() && pending() !== null);
 
-  createEffect(
+  createSteadyEffect(
     () => resumePending(),
     (value) => {
       if (value) args.openSignInModal();
@@ -142,6 +145,7 @@ function useSignInModalConnection(args: {
   });
   const anyMethod = createMemo(() => providers().length > 0);
   const visible = createMemo(() => args.signInModalOpen() || resumePending());
+  useServerSignInMethods(visible);
   const signInUnavailableReason = createMemo<string | null>(() =>
     methodsLoading() || anyMethod()
       ? null

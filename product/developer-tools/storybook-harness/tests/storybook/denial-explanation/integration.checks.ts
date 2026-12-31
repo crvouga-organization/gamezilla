@@ -57,8 +57,8 @@ const examples = [
   },
   {
     story: 'with-way-forward',
-    title: 'Get Plus to host more spaces',
-    buttons: ['See plans', 'Not now'],
+    title: 'Your hosting limit is reached',
+    buttons: ['View usage', 'Not now'],
   },
   {
     story: 'quota-reset',

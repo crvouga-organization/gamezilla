@@ -15,7 +15,6 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@capacitor-community/admob": "9.1.0",
     "@capacitor/app": "9.0.2",
     "@capacitor/browser": "9.0.2",
     "@capacitor/core": "9.1.0",
@@ -28,6 +27,7 @@
     "@platform/secure-storage-shared": "workspace:*",
     "@platform/sign-in-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
+    "@platform/sql-client-sqlite-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
     "capacitor-secure-storage-plugin": "0.15.0"

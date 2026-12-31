@@ -5,6 +5,7 @@
   "exports": {
     "./grants-header": "./src/grants-header.ts",
     "./handle-room-service": "./src/handle-room-service.ts",
+    "./kept-rooms": "./src/kept-rooms.ts",
     "./room-server": "./src/room-server.ts"
   },
   "scripts": {
@@ -15,7 +16,9 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/keyword-shared": "workspace:*",
     "@platform/message-shared": "workspace:*",
+    "@platform/object-store-shared": "workspace:*",
     "@platform/room-shared": "workspace:*"
   },
   "devDependencies": {

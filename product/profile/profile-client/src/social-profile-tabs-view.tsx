@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import {
   Collection,
   Entry,
@@ -89,7 +89,7 @@ export type FriendsTabViewProps = {
   readonly isOwnProfile: boolean;
   readonly restricted?: boolean | undefined;
   readonly notDownloaded?: 'offline' | 'failed' | undefined;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
@@ -102,6 +102,7 @@ function NoFriendsShown(props: {
   return (
     <Empty
       scope="section"
+      besideMainAction={props.tab.isOwnProfile}
       read={{
         pending: props.tab.reading,
         failure:
@@ -110,7 +111,7 @@ function NoFriendsShown(props: {
             : {
                 title: <Trans>Friends list could not be loaded</Trans>,
                 offline: props.tab.notDownloaded === 'offline',
-                retry: () => props.tab.onRetry?.(),
+                retry: () => Promise.resolve(props.tab.onRetry?.()),
                 dataSet: { testid: 'profile-friends-unavailable' },
               },
       }}
@@ -170,7 +171,7 @@ export function FriendsTabView(props: FriendsTabViewProps): JSX.Element {
 function FriendsTabContent(props: {
   readonly userId: string;
   readonly isOwnProfile: boolean;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;
@@ -208,7 +209,7 @@ function FriendsTabContent(props: {
       data={data()}
       isOwnProfile={props.isOwnProfile}
       onRetry={() =>
-        props.onRetry ? props.onRetry() : void engine.refreshQueries()
+        props.onRetry ? props.onRetry() : engine.refreshQueries()
       }
       onFindFriends={() =>
         props.onFindFriends ? props.onFindFriends() : router.push('/search')
@@ -299,7 +300,7 @@ function ActivityTabContent(props: {
   readonly activityFeed?: ActivityFeed | undefined;
   readonly userId: string;
   readonly isOwnProfile: boolean;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
 }): JSX.Element {
   const engine = useSyncEngine();
   const feed =
@@ -335,7 +336,7 @@ function ActivityTabContent(props: {
       restricted={restricted()}
       notDownloaded={notDownloaded()}
       onRetry={() =>
-        props.onRetry ? props.onRetry() : void engine.refreshQueries()
+        props.onRetry ? props.onRetry() : engine.refreshQueries()
       }
       items={feedData()?.items ?? []}
       art={{
@@ -443,7 +444,7 @@ export function SocialProfileTabs(props: {
   readonly activeTab: ProfileTabKey;
   readonly onTabChange: (tab: ProfileTabKey) => void;
   readonly profileView: UserProfileViewResult | null;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
   readonly onFindFriends?: (() => void) | undefined;
   readonly friendsPlaying?: JSX.Element | undefined;
   readonly recommendedFriends?: JSX.Element | undefined;

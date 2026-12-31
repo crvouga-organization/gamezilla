@@ -2,7 +2,7 @@ import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   drawRegion,
   type QueryRegion,
-} from '@platform/sync-engine-client/query-region';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Narrative,
@@ -122,7 +122,7 @@ type RankingProps = {
   readonly myId: string;
   readonly ownerId?: string | undefined;
   readonly name: (person: string) => JSX.Element;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
   readonly onFindMatch?: (() => void) | undefined;
 };
 
@@ -224,7 +224,7 @@ function Ranking(props: { profile: RankingProps; board: Places }) {
 function BoardRegion<T extends Places>(props: {
   state: QueryRegion<T>;
   filtered?: boolean;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
   children: (values: T) => JSX.Element;
 }) {
   return (

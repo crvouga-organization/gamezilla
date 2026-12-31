@@ -7,6 +7,27 @@ function errors(text: string, path = 'src/widget.tsx') {
   return contractViolations('product/auth/auth-client', [{ text, path }]);
 }
 
+test('screens use pet data directly and render through the semantic components', () => {
+  expect(
+    errors(
+      "import { DinosaurPortrait } from '@platform/ui-semantic-client/semantic-portrait'; const avatar = <DinosaurPortrait purpose='account' look={look} />"
+    )
+  ).toEqual([]);
+  expect(
+    errors(
+      "import { dinosaurPreset, sameDinosaurLook } from '@platform/dinosaur-pet-client/catalog'; sameDinosaurLook(dinosaurPreset('soft'), dinosaurPreset('bold'))"
+    )
+  ).toEqual([]);
+  expect(
+    errors("import { DinosaurPet } from '@platform/dinosaur-pet-client/solid'")
+  ).toHaveLength(1);
+  expect(
+    errors(
+      "import { mountDinosaur } from '@platform/dinosaur-pet-client/renderer'"
+    )
+  ).toHaveLength(1);
+});
+
 test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
   'custom keyboard binding %s cannot be forwarded',
   (key) => {
@@ -18,6 +39,12 @@ test.each(['keyHint', 'shortcuts', 'shortcutDescription', 'shortcutRepeat'])(
     ).toBeGreaterThan(0);
   }
 );
+
+test('a harness may open the database of a phone, which renders nothing', () => {
+  const api = '@platform/device-capacitor-client/wall-capacitor-sqlite';
+  const call = 'createNativeSqliteClient';
+  expect(errors(`import { ${call} } from '${api}'; ${call}()`)).toEqual([]);
+});
 
 describe('example inputs and the runtime boundary', () => {
   const fixture = '@platform/ui-semantic-client/testing/examples';

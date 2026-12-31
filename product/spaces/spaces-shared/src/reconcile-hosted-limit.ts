@@ -8,6 +8,7 @@ import {
   decideLimitForActor,
   decideLimitFromAccess,
 } from '@product/permissions-shared/decide-for-actor';
+import { ledgerTimeMs } from '@product/permissions-shared/ledger-time';
 import { LIMIT } from '@product/permissions-shared/permission-catalog';
 import {
   type AccessSnapshot,
@@ -15,7 +16,10 @@ import {
 } from '@product/permissions-shared/read-access';
 import { stopSpace } from './space-mutation-helpers';
 
-export type LiveHosted = { readonly id: string; readonly created_at: string };
+export type LiveHosted = {
+  readonly id: string;
+  readonly created_at: string | Date | null;
+};
 
 export function readLiveHostedSpaces(
   tx: MutationDb,
@@ -83,10 +87,12 @@ export async function reconcileHostedLimit(
           clientAtMs,
         });
   if (decision.allowed) return 'ok';
-  const authoritativeNow =
-    env.serverNow !== undefined ? env.serverNow().toISOString() : args.now;
+  const startsAtMs = env.serverNow?.().getTime() ?? ledgerTimeMs(args.now);
   const earliest = others[0];
-  if (earliest !== undefined && authoritativeNow < earliest.created_at) {
+  if (
+    earliest !== undefined &&
+    startsAtMs < ledgerTimeMs(earliest.created_at)
+  ) {
     for (const other of others) await stopSpace(tx, env, other.id);
     return 'collapsed';
   }

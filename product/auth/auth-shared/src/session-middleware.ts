@@ -6,10 +6,8 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import { AnonUserService } from './anon-user-service';
 import type { AppAuth, AppAuthContext, AppClientContext } from './auth-context';
-import { appAuth, buildAppAuthContext } from './auth-context';
+import { ANON_ID_HEADER, appAuth, buildAppAuthContext } from './auth-context';
 import { BearerAuthResolver } from './bearer-resolve';
-
-export const ANON_ID_HEADER = 'x-anon-id';
 
 const UNAUTH_CLIENT_CONTEXT: AppClientContext = {};
 
@@ -101,8 +99,10 @@ export class SessionAuth {
       if (decoded !== null) await this.admit?.(sql, decoded);
       return ctx;
     }
-    if (await isAccountDeletedRequest(sql, request, session.deviceId)) {
-      return { accountDeleted: true };
+    if (isSaveRequest(request)) {
+      return (await isAccountDeleted(sql, session.deviceId))
+        ? { accountDeleted: true }
+        : UNAUTH_CLIENT_CONTEXT;
     }
     return this.resolveAnonymousContext(sql, session.deviceId);
   }
@@ -121,18 +121,17 @@ function isAuthoritativeAuthRequest(request: Request): boolean {
   );
 }
 
-async function isAccountDeletedRequest(
+function isSaveRequest(request: Request): boolean {
+  return (
+    request.method === 'POST' &&
+    new URL(request.url).pathname.endsWith('/mutations')
+  );
+}
+
+async function isAccountDeleted(
   sql: SqlClient,
-  request: Request,
   deviceId: string
 ): Promise<boolean> {
-  if (
-    request.method !== 'POST' ||
-    !new URL(request.url).pathname.endsWith('/mutations')
-  ) {
-    return false;
-  }
-  if (!isUuid(deviceId)) return false;
   const deleted = await sql.query(
     querySql<{
       id: string;

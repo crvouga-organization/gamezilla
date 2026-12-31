@@ -8,7 +8,7 @@ import { createSecureStorageStore } from '@platform/secure-storage-shared/secure
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { PuzzlePackAttemptControls } from '@product/game-puzzle-client/puzzle-pack-attempt-controls';
 import {
@@ -508,7 +508,9 @@ test('reaching the daily limit says so in words instead of naming the quota', as
     unused
   );
   fireEvent.click(await screen.findByTestId('content-board-next-puzzle'));
-  await screen.findByText(/You've reached today's puzzle limit/);
-  expect(document.body.textContent).toContain('come back at midnight UTC');
+  const notice = await screen.findByTestId('content-play-failed');
+  expect(notice.textContent).toContain(
+    "You've reached today's puzzle limit. Come back at midnight UTC."
+  );
   expect(document.body.textContent).not.toContain('denied');
 });

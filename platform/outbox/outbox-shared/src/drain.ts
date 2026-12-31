@@ -28,6 +28,7 @@ import {
   runPostCommitObservers,
 } from './reschedule-conflict';
 import {
+  type BeforeDelivered,
   type DeliveryInfo,
   type DeliveryResult,
   deliveryInfo,
@@ -60,6 +61,7 @@ export type DrainOutboxDeps = {
   readonly causationIds?: readonly string[];
   readonly reconcileSinceMs?: number;
   readonly observeDelivery?: ObserveDelivery;
+  readonly beforeDelivered?: BeforeDelivered;
   readonly observePhase?: ObserveOutboxPhase;
   readonly measureDelivery?: (info: {
     readonly consumerId: string;
@@ -115,7 +117,7 @@ function reportClaims(deps: DrainOutboxDeps, claims: readonly ClaimRow[]) {
     );
 }
 
-export async function drainOutbox(
+export async function drainOutboxPass(
   deps: DrainOutboxDeps
 ): Promise<DrainOutboxResult> {
   const observe: ObserveOutboxPhase =
@@ -129,10 +131,11 @@ export async function drainOutbox(
   let exhausted = 0;
   let delivered = 0;
   const batch = await claimDeliveries(deps, observe);
-  const claims = batch ?? [];
+  const groups = sideBySide(deps.registry, batch ?? []);
+  const claims = groups.flat();
   try {
     if (batch !== undefined) reportClaims(deps, batch);
-    for (const together of sideBySide(deps.registry, claims)) {
+    for (const together of groups) {
       if (delivered > 0 && deps.shouldYield?.()) {
         await releaseLeases(deps.db, claims.slice(delivered));
         break;
@@ -155,11 +158,19 @@ export async function drainOutbox(
       if (unreleased.length > 0) deps.onLeaseReleaseFailed?.(unreleased);
     });
     throw error;
-  } finally {
-    await settleRememberedPassOns();
   }
 
   return { processed, exhausted, notifyUserIds: [...notifyUserIds].sort() };
+}
+
+export async function drainOutbox(
+  deps: DrainOutboxDeps
+): Promise<DrainOutboxResult> {
+  try {
+    return await drainOutboxPass(deps);
+  } finally {
+    await settleRememberedPassOns();
+  }
 }
 
 function deliveryOutcome<T>(delivery: PromiseSettledResult<T>): T {
@@ -433,4 +444,4 @@ async function commitClaim(
 }
 
 export type { DeliveryInfo, DeliveryResult, ObserveDelivery };
-export { kickRememberedPassOns };
+export { kickRememberedPassOns, settleRememberedPassOns };

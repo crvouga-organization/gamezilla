@@ -10,7 +10,7 @@ import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
   type SyncStatusListener,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -18,7 +18,7 @@ import { GamesRegistryProvider } from '@product/spaces-client/games-registry-con
 import { useSpaceInvitation } from '@product/spaces-client/space-join-prompt';
 import { SpaceOpenRoomsStoreProvider } from '@product/spaces-client/space-open-rooms-store';
 import { cleanup } from '@solidjs/testing-library';
-import { flush } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import {
   answeredEmpty,
   syncEngineDouble,
@@ -78,7 +78,8 @@ const storeOfVisitor = () =>
     deleteItem: () => Promise.resolve(),
   });
 
-async function openInvitation() {
+async function openInvitation(link: 'ready' | 'loading' = 'ready') {
+  const [connection, connect] = createSignal<'ready' | 'loading'>(link);
   const status = createStatus();
   const hostAnswer = Promise.withResolvers<undefined>();
   const engine = syncEngineDouble({
@@ -98,10 +99,7 @@ async function openInvitation() {
   const time = createHarnessClock();
   let invitation: ReturnType<typeof useSpaceInvitation> | undefined;
   function Page() {
-    invitation = useSpaceInvitation(
-      () => SPACE,
-      () => 'ready'
-    );
+    invitation = useSpaceInvitation(() => SPACE, connection);
     return null;
   }
   renderWithI18n(() => (
@@ -128,6 +126,10 @@ async function openInvitation() {
   await settle();
   return {
     shown: () => invitation?.()?.title ?? null,
+    connects: () => {
+      connect('ready');
+      flush();
+    },
     syncFails: () => status.fail('The server did not answer'),
     syncWorksAgain: () => status.fail(null),
     hostAnswers: async () => {
@@ -151,6 +153,16 @@ test('an invitation shown while the server could not be asked stays when the nex
   expect(page.shown()).toBe('Friday game night');
   page.syncWorksAgain();
   expect(page.shown()).toBe('Friday game night');
+  await page.hostAnswers();
+  expect(page.shown()).toBe('Friday game night');
+});
+
+// regression: join-card-grows-when-the-host-name-arrives
+test('an invitation is not kept from the time before the host was known', async () => {
+  const page = await openInvitation('loading');
+  expect(page.shown()).toBeNull();
+  page.connects();
+  expect(page.shown()).toBeNull();
   await page.hostAnswers();
   expect(page.shown()).toBe('Friday game night');
 });

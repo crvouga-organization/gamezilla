@@ -9,9 +9,11 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
 import { decideInMutationSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import {
+  resolveSpaceMemberId,
+  spaceUserEntityId,
+} from '@product/space-membership-shared/participation-ids';
 import * as z from 'zod';
-
-import { resolveSpaceMemberId, spaceUserEntityId } from './participation-ids';
 import {
   closeSession,
   memberId,
@@ -44,6 +46,7 @@ function leaveSpacePrefetchTopics(
     {
       table: 'spaces_users',
       row: { space_id: args.spaceId, user_id: actorMemberId },
+      dependsOnTables: ['friends_friendships'],
       match: (row: Readonly<Record<string, unknown>>) =>
         row['space_id'] === args.spaceId && row['user_id'] === actorMemberId,
     },
@@ -101,6 +104,7 @@ const leaveSpaceArgs = spaceIdArgs.extend({
 
 export const leaveSpaceMutation = defineMutation({
   name: 'leaveSpace',
+  concerns: 'owner',
   sealsAtWrite: true,
   args: leaveSpaceArgs,
   readAhead: (tx, args, auth) => readLeaveSpaceAhead(tx, args, auth),

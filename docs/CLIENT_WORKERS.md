@@ -26,7 +26,8 @@ Codex · 2026-12-25 · Local Bun measurements exclude paint unless stated. [Earl
 - [x] **W140.** Coalesce drag previews. Refresh bounds on scroll.
 - [x] **W141.** Reuse dense grid bitmaps across active strokes.
 - [x] **W142.** Retire idle workers after 2 s under pressure.
-- [x] **W143.** [Check saved voice lines](../platform/tts/tts-client/tests/companion-check.test.ts) after startup in a quiet foreground. For 583 lines, one listing and stored keys replace 583 hashes and file lookups. Progress reports fell from 585 to 2. Main-thread time in Chromium at 4× CPU fell from 131–290 to 46–74 ms saved and 111–195 to 11–27 ms empty. No worker needed.
+- [x] **W143.** [Check saved voice lines](../platform/tts/tts-client/tests/companion-check.test.ts) once quiet. One listing replaces 583 hashes and lookups. Main thread at 4× CPU fell from 131–290 to 46–74 ms saved, 111–195 to 11–27 ms empty.
+- [x] **W144.** [Game workers](../product/games/pong/pong-harness/tests/pong-even-pictures.test.ts) aim pictures at their refresh.
 
 ### Shared frame budget
 
@@ -68,7 +69,7 @@ Use typed ports. Select hosts at the composition root and retain one owner per a
 
 ### Contracts and ownership
 
-- [x] **A01** Map the [SQLite protocol](../platform/sql/sql-client-sqlite-web-shared/src/rpc.ts), [owner queue](../platform/sql/sql-client-sqlite-web-shared/src/owner-queue.ts) and [sync port](../platform/sync-engine/sync-engine-client/src/sync-engine-port.ts) before extraction.
+- [x] **A01** Map the [SQLite protocol](../platform/sql/sql-client-sqlite-web-shared/src/rpc.ts), [owner queue](../platform/sql/sql-client-sqlite-shared/src/sql-lanes.ts) and [sync port](../platform/sync-engine/sync-engine-client/src/sync-engine-port.ts) before extraction.
 - [ ] **A02** Compare the TypeScript runtime with [XState](../product/spaces/spaces-client/src/play-navigation.ts), Effect and RPC libraries on size, ordering, supervision, testing and adapter effort. Keep library types private.
 - [x] **A03** Type commands, queries, replies, events and subscriptions. Validate payloads and failures. Define acknowledgement, completion, cancellation and unsubscribe.
 - [ ] **A04** Scope actor addresses and generations to sessions. Reject stale replies. Inject clocks, IDs, storage and networking.
@@ -142,7 +143,7 @@ Keep DOM access, accessibility, navigation, browser authentication, immediate in
 - [x] **W22** Reconstruct historical games from stored moves.
 - [x] **W23** Index historical positions and group matching continuations.
 - [x] **W24** Derive push topics from held rows and update affected subscriptions.
-- [ ] **W25** Partition and publish optimistic changes to peer subscribers.
+- [x] **W25** Retired. Peers hear of changes from the server only.
 - [ ] **W26** Validate sync caches, detect drift and recover missing data.
 - [x] **W27** Coordinate local schema migrations during startup.
 - [x] **W28** Repair local schemas and rebuild disposable caches in one transaction.

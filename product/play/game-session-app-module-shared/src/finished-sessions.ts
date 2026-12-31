@@ -25,7 +25,7 @@ export function keptSessionId(spaceId: string, game: GameSession): string {
   return `${spaceId}:${game.id}`;
 }
 
-function sessionsWorthKeeping({ current, history }: GameSessions) {
+export function sessionsWorthKeeping({ current, history }: GameSessions) {
   const sessions = current === null ? history : [...history, current];
   return sessions
     .filter(
@@ -64,13 +64,18 @@ export function sessionResult(game: GameSession, rules: GamePositionRules) {
   };
 }
 
+type KeepingCtx = {
+  readonly tx: MutationCtx['tx'];
+  readonly env: Pick<MutationCtx['env'], 'now' | 'turnGames'>;
+};
+
 export async function keepFinishedSessions(
-  ctx: MutationCtx,
+  ctx: KeepingCtx,
   spaceId: string,
   games: GameSessions
-): Promise<void> {
+): Promise<{ readonly all: boolean }> {
   const finished = sessionsWorthKeeping(games);
-  if (finished.length === 0) return;
+  if (finished.length === 0) return { all: true };
   const rows = await ctx.tx.query(
     sql<{
       readonly id: string;
@@ -79,25 +84,24 @@ export async function keepFinishedSessions(
   const kept = new Set(rows.map((row) => row.id));
   const { games: known } = requireTurnGames(ctx.env);
   const iso = ctx.env.now().toISOString();
-  const missing = finished
-    .flatMap((game) => {
-      const id = keptSessionId(spaceId, game);
-      const rules = known.find((each) => each.rules.recognizes(game.fen));
-      if (kept.has(id) || rules === undefined || game.endedAt === null)
-        return [];
-      return [
-        {
-          ...sessionResult(game, rules.rules),
-          id,
-          gameId: rules.rules.id,
-          startedAt: new Date(game.startedAt ?? game.endedAt).toISOString(),
-          endedAt: new Date(game.endedAt).toISOString(),
-          record: JSON.stringify(game),
-        },
-      ];
-    })
-    .slice(0, KEPT_SESSIONS_AT_ONCE);
-  if (missing.length === 0) return;
+  const unkept = finished.flatMap((game) => {
+    const id = keptSessionId(spaceId, game);
+    const rules = known.find((each) => each.rules.recognizes(game.fen));
+    if (kept.has(id) || rules === undefined || game.endedAt === null) return [];
+    return [
+      {
+        ...sessionResult(game, rules.rules),
+        id,
+        gameId: rules.rules.id,
+        startedAt: new Date(game.startedAt ?? game.endedAt).toISOString(),
+        endedAt: new Date(game.endedAt).toISOString(),
+        record: JSON.stringify(game),
+      },
+    ];
+  });
+  const missing = unkept.slice(0, KEPT_SESSIONS_AT_ONCE);
+  const all = missing.length === unkept.length;
+  if (missing.length === 0) return { all };
   await ctx.tx.run(sql`INSERT INTO game_finished_sessions (id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at)
     VALUES ${bulk(
       missing.map((row) => [
@@ -118,6 +122,7 @@ export async function keepFinishedSessions(
         null,
       ])
     )} ON CONFLICT (id) DO NOTHING`);
+  return { all };
 }
 
 export function keptSessionOf(row: {

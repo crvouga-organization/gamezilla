@@ -17,9 +17,9 @@ import {
   runHeldTopicProgram,
 } from '@platform/sync-engine-client/held-topic-program';
 import { SubscriptionRuntime } from '@platform/sync-engine-client/subscription-runtime';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { mergeDepsDouble, unexpectedCall } from './engine-doubles';
 
 async function settle() {
@@ -90,7 +90,11 @@ function ownerBridge(rawDb: SqlClient, topicMap: TopicMap) {
 async function seededDatabase() {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
-  await db.run(raw('CREATE TABLE sync_engine_mutations (deleted_at TEXT)'));
+  await db.run(
+    raw(
+      'CREATE TABLE sync_engine_mutations (deleted_at TEXT, waits_until TEXT)'
+    )
+  );
   await db.run(
     raw('CREATE TABLE sync_engine_push_applied (topic TEXT, deleted_at TEXT)')
   );
@@ -185,10 +189,9 @@ function attachState(
     connected: true,
     runtime,
     bus,
-    outboundLive: null,
     disposePush: null,
     refreshTopics: null,
-    rereadTopics: null,
+    settleEchoes: null,
     pushPubSub: null,
     options: {
       db,
@@ -269,17 +272,6 @@ test('configured push sends no held rows, reuses table topics for new scopes and
       'room:reader-second',
     ]);
     expect(app.subscribed).toHaveLength(3);
-    const runtime = app.state.runtime;
-    const wake = spyOn(runtime, 'wakeScopes');
-    app.state.rereadTopics?.([
-      'room:independent',
-      'room:reader-second',
-      'room:independent',
-    ]);
-    expect(wake).toHaveBeenCalledWith(
-      runtime.listActive().map((sub) => sub.scope)
-    );
-    wake.mockRestore();
   } finally {
     await app.close();
   }
@@ -288,7 +280,7 @@ test('configured push sends no held rows, reuses table topics for new scopes and
 test('pending mutations defer the change and a notification during the read schedules another pass', async () => {
   const app = await attach();
   try {
-    await app.db.run(sql`INSERT INTO sync_engine_mutations VALUES(NULL)`);
+    await app.db.run(sql`INSERT INTO sync_engine_mutations VALUES(NULL, NULL)`);
     await app.db.run(sql`UPDATE places SET id = 'second'`);
     app.bus.emit(['places']);
     await settle();

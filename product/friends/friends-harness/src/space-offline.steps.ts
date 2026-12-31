@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
 import {
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
   openSpacesTab,
@@ -14,6 +14,7 @@ import {
   returnToSpaceOffered,
   spaceHostOfflineShown,
 } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import {
   returnToTabs,
   signInWithGoogle,
@@ -52,7 +53,7 @@ Given('{actor} is hosting a space created offline', async (w, actor: Actor) => {
 });
 
 Then('{actor} is in the same space', async (w, actor: Actor) => {
-  expect(await w.s.read(readSpaceLink, actor)).toBe(
+  expect(await w.s.read(shownSpaceLink, actor)).toBe(
     recalledText(w, OFFLINE_SPACE_LINK)
   );
 });
@@ -83,7 +84,7 @@ Then(
   "{actor}'s other device is in the space her phone created",
   async (w, actor: Actor) => {
     const created = recalledText(w, OFFLINE_SPACE_LINK);
-    await w.s.until((s) => readSpaceLink(s, otherDevice(actor)), {
+    await w.s.until((s) => shownSpaceLink(s, otherDevice(actor)), {
       pred: (link) => link === created,
       maxMs: 20_000,
     });
@@ -98,7 +99,7 @@ async function hostOfflineOnBothDevices(
   await w.s.apply(signInWithGoogle, actor);
   if (plus) {
     await w.s.apply(openBilling, actor);
-    await w.s.apply(subscribeToPlus, actor);
+    await w.s.apply(subscribeToOffer, actor);
   }
   await w.s.apply(signInWithGoogleAsAccount, otherDevice(actor), actor);
   await w.s.apply(returnToTabs, otherDevice(actor));
@@ -120,7 +121,7 @@ Given(
 );
 
 Given(
-  '{actor} is a Plus member hosting a space created offline on her phone and a later space created offline on her other device',
+  '{actor} is a subscriber hosting a space created offline on her phone and a later space created offline on her other device',
   async (w, actor: Actor) => {
     await hostOfflineOnBothDevices(w, actor, true);
   }

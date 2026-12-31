@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { Sql } from '@platform/sql-shared/sql';
 import {
-  assertCompleteNewRowImages,
+  assertUsableRowImages,
   IncompleteRowImageError,
 } from '@platform/sync-engine-client/merge-upsert';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
@@ -15,6 +15,7 @@ function fixture(held: readonly string[] = []) {
         return ['id', 'body', 'deleted_at', 'created_at', 'updated_at'].map(
           (name) => ({ name })
         );
+      if (statement.text.includes('pragma_index_list')) return [];
       reads.push(statement);
       return held.map((id) => ({ id }));
     },
@@ -34,7 +35,7 @@ for (const size of [1, 999, 1000, 10_000]) {
       body: 'saved',
       deleted_at: null,
     }));
-    await assertCompleteNewRowImages(db, 'notes', rows);
+    await assertUsableRowImages(db, 'notes', rows);
     expect(reads).toHaveLength(0);
   });
 }
@@ -47,7 +48,7 @@ test('partial image reads scale with unique partial ids, not the push size', asy
     deleted_at: null,
   }));
   rows.push(...Array.from({ length: 2000 }, () => ({ id: 'held' })));
-  await assertCompleteNewRowImages(db, 'notes', rows);
+  await assertUsableRowImages(db, 'notes', rows);
   expect(reads).toHaveLength(1);
   expect(reads[0]?.values).toEqual(['held']);
 });
@@ -55,7 +56,7 @@ test('partial image reads scale with unique partial ids, not the push size', asy
 test('partial image lookups respect the mobile SQLite binding budget', async () => {
   const ids = Array.from({ length: 2000 }, (_, i) => `held-${i}`);
   const { db, reads } = fixture(ids);
-  await assertCompleteNewRowImages(
+  await assertUsableRowImages(
     db,
     'notes',
     ids.map((id) => ({ id }))
@@ -66,7 +67,7 @@ test('partial image lookups respect the mobile SQLite binding budget', async () 
 test('a complete sibling does not make a missing partial image safe to insert', async () => {
   const { db } = fixture();
   await expect(
-    assertCompleteNewRowImages(db, 'notes', [
+    assertUsableRowImages(db, 'notes', [
       { id: 'new', body: 'saved', deleted_at: null },
       { id: 'new', deleted_at: null },
     ])
@@ -75,10 +76,28 @@ test('a complete sibling does not make a missing partial image safe to insert', 
 
 test('invalid ids are ignored and held partial rows retain the existing allowance', async () => {
   const { db, reads } = fixture(['held']);
-  await assertCompleteNewRowImages(db, 'notes', [
+  await assertUsableRowImages(db, 'notes', [
     { id: '' },
     { id: null },
     { id: 'held', body: 'changed' },
   ]);
   expect(reads).toHaveLength(1);
+});
+
+// regression: damaged-row-image-counted-as-the-whole-row
+test('a held row whose image misses a column and brings an unknown one is not merged', async () => {
+  const { db } = fixture(['held']);
+  await expect(
+    assertUsableRowImages(db, 'notes', [
+      { id: 'held', body_corrupt: 'changed', deleted_at: null },
+    ])
+  ).rejects.toBeInstanceOf(IncompleteRowImageError);
+});
+
+test('an unknown column in a complete image comes from a newer server and is left out', async () => {
+  const { db, reads } = fixture(['held']);
+  await assertUsableRowImages(db, 'notes', [
+    { id: 'held', body: 'changed', deleted_at: null, color: 'red' },
+  ]);
+  expect(reads).toHaveLength(0);
 });

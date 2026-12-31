@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { mySpaceUsers } from '@product/spaces-shared/my-space-users-query';
 
 const SPACES = 30;
@@ -27,7 +27,10 @@ async function countingDatabase(): Promise<{
     },
   });
   await client.run(
-    sql`CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text)`
+    sql`CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text, stopped_at text, ended_at text, deleted_at text)`
+  );
+  await client.run(
+    sql`CREATE TABLE friends_friendships (user_low text, user_high text, deleted_at text)`
   );
   await client.run(
     sql`CREATE TABLE spaces_users_rows (id text PRIMARY KEY, space_id text, user_id text, created_at text, created_by_account_id text, joined boolean, participation_revision integer, deleted_at text)`
@@ -56,7 +59,7 @@ test("a person's space members are read in one pass over the memberships", async
       {
         db: {
           query: (query: Sql<unknown>) =>
-            client.query(retypeSql<Record<string, unknown>>(query)),
+            client.query(Sql.retype<Record<string, unknown>>(query)),
         },
         env: {
           actorId: 'm7',

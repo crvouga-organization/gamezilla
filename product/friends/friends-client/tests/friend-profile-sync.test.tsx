@@ -1,11 +1,18 @@
 import { afterEach, expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import type { Sql } from '@platform/sql-shared/sql';
+import {
+  createSqlWatchRegistry,
+  isRowRecords,
+} from '@platform/sync-engine-client/shared-watch-registry';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import {
   INITIAL_SYNC_STATUS,
   type SyncEngineStatus,
-} from '@platform/sync-engine-client/sync-status';
+} from '@platform/sync-engine-snapshots-client/sync-status';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { useFriendUserProfile } from '@product/friends-client/use-friend-user-profile';
 import {
@@ -16,7 +23,7 @@ import type { ProfileRow } from '@product/profile-shared/profile-row-sql';
 
 import { cleanup, render, waitFor } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { fakeRowEngine } from './fake-sync-engine';
+import { fakeRowEngine, type Row } from './fake-sync-engine';
 
 afterEach(cleanup);
 
@@ -85,22 +92,30 @@ function subscriptionSource() {
   };
 }
 
-function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
+function emptyStorage() {
+  return new SecureStorageStore({
+    getItem: async () => null,
+    setItem: async () => undefined,
+    deleteItem: async () => undefined,
+  });
+}
+
+type Watch = Parameters<typeof fakeRowEngine>[0];
+
+function profileProbe(
+  initialStatus: Partial<SyncEngineStatus> = {},
+  watch?: Watch
+) {
   const status = statusSource(initialStatus);
   const rows = rowSource();
   const queries = subscriptionSource();
   let refreshes = 0;
-  const engine = fakeRowEngine(rows.watch, {
+  const engine = fakeRowEngine(watch ?? rows.watch, {
     status: status.status,
     refreshQueries: async () => {
       refreshes += 1;
     },
     subscribeQuery: queries.subscribeQuery,
-  });
-  const storage = new SecureStorageStore({
-    getItem: async () => null,
-    setItem: async () => undefined,
-    deleteItem: async () => undefined,
   });
   const [id, setId] = createSignal('alice');
   let state: ReturnType<typeof useFriendUserProfile> | undefined;
@@ -109,7 +124,7 @@ function profileProbe(initialStatus: Partial<SyncEngineStatus> = {}) {
     return null;
   }
   const view = render(() => (
-    <SecureStorageStoreProvider value={storage}>
+    <SecureStorageStoreProvider value={emptyStorage()}>
       <SyncEngineProvider value={engine}>
         <TaskSession
           scope="content"
@@ -244,4 +259,83 @@ test('a synced tombstone identifies deletion without exposing the old identity',
   probe.setRows([]);
   expect(probe.state.deleted()).toBe(false);
   expect(probe.state.unavailable()).toBe(true);
+});
+
+function readsThatTakeTime() {
+  const bus = createTableChangeBus();
+  const underWay: (() => void)[] = [];
+  let stored: readonly ProfileData[] = [];
+  const db = {
+    ...fakeRowEngine(rowSource().watch, {}).db,
+    query: <T extends Row>(query: Sql<T>): Promise<T[]> => {
+      const rows = stored.filter((row) => query.values.includes(row.id));
+      return new Promise((answer, fail) => {
+        underWay.push(() => {
+          if (isRowRecords<T>(rows)) answer(rows);
+          else fail(new TypeError('stored rows must be records'));
+        });
+      });
+    },
+  };
+  const { timers } = createHarnessClock();
+  const { watch } = createSqlWatchRegistry({
+    db,
+    bus,
+    timers,
+    scheduleNotify: undefined,
+  });
+  return {
+    watch,
+    store: (rows: readonly ProfileData[]) => {
+      stored = rows;
+      bus.emit(['profile']);
+    },
+    finish: async () => {
+      for (const answer of underWay.splice(0)) answer();
+      await settled();
+    },
+  };
+}
+
+async function settled() {
+  await new Promise((done) => setImmediate(done));
+  flush();
+}
+
+// regression: profile-called-missing-while-its-rows-are-read
+test('a profile that just arrived is not called missing while its rows are being read', async () => {
+  const reads = readsThatTakeTime();
+  const probe = profileProbe({}, reads.watch);
+  await reads.finish();
+  expect(probe.state.loading()).toBe(true);
+  reads.store([
+    {
+      id: 'alice',
+      username: markWritten('username', 'alice_plays'),
+      avatar_config: 'avatar-alice',
+      created_at: null,
+      username_changed_at: null,
+      account_kind: null,
+    },
+  ]);
+  probe.subscriptions[0]?.resolve();
+  await settled();
+  expect(probe.state.unavailable()).toBe(false);
+  expect(probe.state.loading()).toBe(true);
+  await reads.finish();
+  expect(storedText(probe.state.profile().username)).toBe('alice_plays');
+  expect(probe.state.unavailable()).toBe(false);
+  expect(probe.state.loading()).toBe(false);
+});
+
+// regression: profile-called-missing-while-its-rows-are-read
+test('a profile the server does not have is called missing once the rows were read', async () => {
+  const reads = readsThatTakeTime();
+  const probe = profileProbe({}, reads.watch);
+  await reads.finish();
+  probe.subscriptions[0]?.resolve();
+  await settled();
+  await reads.finish();
+  expect(probe.state.unavailable()).toBe(true);
+  expect(probe.state.loading()).toBe(false);
 });

@@ -7,6 +7,7 @@ import {
 } from '@platform/ui-client/testing/actors';
 import { MULTI_APP_ACTOR_FRAME } from '@platform/ui-evidence-shared/testing/snapshot';
 import type { JSX } from '@solidjs/web';
+import { onDevice, separateClicks } from './device-clicks';
 import type { LayoutProvider } from './dom-layout';
 import type { SolidDomRenderedApp } from './renderer-solid-dom';
 import { createDomUser, createSolidDomRenderedApp } from './renderer-solid-dom';
@@ -49,7 +50,7 @@ export type MultiAppSolidDomSessionOptions = {
   readonly layoutProvider?: LayoutProvider | undefined;
 };
 
-export type FocusedRenderedApp = SolidDomRenderedApp;
+type FocusedRenderedApp = SolidDomRenderedApp;
 
 export type MultiAppSolidDomSession = {
   mountActor(actorId: string, component: () => JSX.Element): FocusedRenderedApp;
@@ -84,6 +85,7 @@ class SessionCore {
   constructor(readonly options: MultiAppSolidDomSessionOptions) {
     this.document = options.document ?? document;
     assert.defined(this.document, 'multi-app session requires a document');
+    separateClicks(this.document);
   }
 
   setViewport(
@@ -224,7 +226,8 @@ class SessionCore {
     const parked = this.mounts.get(actorId);
     let container: HTMLElement;
     if (parked === undefined) {
-      const mount = mountSolidRoot(record.component, host, actorId, viewport);
+      const app = onDevice(() => this.active === actorId, record.component);
+      const mount = mountSolidRoot(app, host, actorId, viewport);
       this.mounts.set(actorId, mount);
       container = mount.container;
     } else {

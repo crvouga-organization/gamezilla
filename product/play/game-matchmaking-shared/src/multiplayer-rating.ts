@@ -1,10 +1,10 @@
+import { glicko2Update } from '@platform/glicko2-shared/glicko2';
 import {
   GLICKO2_DEFAULT_RATING,
   GLICKO2_DEFAULT_RD,
   GLICKO2_DEFAULT_TAU,
   GLICKO2_DEFAULT_VOLATILITY,
-  glicko2Update,
-} from '@platform/glicko2-shared/glicko2';
+} from '@platform/glicko2-shared/glicko2-defaults';
 
 const VOLATILITY_SCALE = 1_000_000;
 export const RATING_MIN = 400;

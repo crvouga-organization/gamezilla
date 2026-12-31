@@ -1,5 +1,4 @@
 import { useLogger } from '@platform/logger-client/solid';
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
 import { PuzzleResultAttr } from '@product/game-puzzle-shared/play-result';
@@ -9,17 +8,14 @@ import { usePuzzleGame } from './puzzle-feed-game-context';
 import {
   usePuzzleEntity,
   usePuzzleInteractions,
+  usePuzzleOutcomeAwaited,
 } from './puzzle-feed-play-queries';
-import { missingPuzzleMoves } from './recover-puzzle-moves';
 import { usePuzzleInteractionWrites } from './use-puzzle-interaction-writes';
 import { usePuzzleResultRecorder } from './use-puzzle-result-recorder';
 
 export function ReconcilePuzzleResult(): null {
   const myId = useMyId();
-  const { namespace, game } = usePuzzleGame();
-  const layout = puzzleLineLayout(game.puzzles);
-  const line = useSpaceRoomSelector(PuzzlePlayAttr.line.from);
-  const furthest = useSpaceRoomSelector(PuzzlePlayAttr.furthestSolveIdx.from);
+  const { namespace } = usePuzzleGame();
   const log = useLogger('puzzle-feed-result');
   const puzzleId = useSpaceRoomSelector(
     (state) => PuzzlePlayAttr.puzzleId.from(state) ?? ''
@@ -34,6 +30,7 @@ export function ReconcilePuzzleResult(): null {
   const followedLine = useSpaceRoomSelector(PuzzlePlayAttr.line.from);
   const entity = usePuzzleEntity(puzzleId);
   const interactions = usePuzzleInteractions(puzzleId);
+  const outcomeAwaited = usePuzzleOutcomeAwaited(() => result().attempt);
   const writes = usePuzzleInteractionWrites({
     puzzleId,
     puzzleRating: () => entity.rating,
@@ -41,14 +38,6 @@ export function ReconcilePuzzleResult(): null {
     solveIdx,
     attemptKey: () => result().attempt,
     followedLine,
-    missingMoves: () =>
-      missingPuzzleMoves({
-        puzzleId: puzzleId(),
-        interactions: interactions.rows(),
-        line: line(),
-        furthest: furthest(),
-        layout,
-      }),
   });
   usePuzzleResultRecorder({
     myId,
@@ -56,6 +45,7 @@ export function ReconcilePuzzleResult(): null {
       puzzleId,
       interactionsReady: () => interactions.ready() && entity.fen.length > 0,
       canRecord: () =>
+        outcomeAwaited() &&
         result().owner === myId() &&
         puzzleNamespaceOf(puzzleId()) === namespace,
       result,

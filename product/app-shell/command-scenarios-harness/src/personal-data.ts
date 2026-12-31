@@ -1,21 +1,39 @@
 import { APP_ACCOUNT_PRIVACY } from '@product/app-shell-server/app-sub-servers-core';
+import {
+  connectionTo,
+  NO_TROUBLE,
+} from '@product/command-contents-harness/connection';
+import type {
+  Contents,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { contentsOf, plain } from '@product/command-contents-harness/database';
+import type { Device } from '@product/command-contents-harness/people';
 import { mutationEnvFor } from '@product/permissions-shared/world';
+import { inVirtualTime } from '@product/product-server-harness/in-virtual-time';
+import { APPLIED } from '@product/product-server-harness/product-server';
+import { markOf } from '@product/product-server-harness/recipes';
+import { LEAVING } from '@product/product-server-harness/rights';
+import type { RoomImage } from '@product/product-server-harness/rooms';
+import { roomServiceOver } from '@product/product-server-harness/rooms';
+import type { Parts, Stage } from '@product/product-server-harness/stage';
+import {
+  nowOn,
+  openPlace,
+  reread,
+} from '@product/product-server-harness/stage';
+import {
+  signIn,
+  textsTypedIn,
+} from '@product/product-server-harness/starting-point';
+import { textsOf } from '@product/product-server-harness/surroundings';
 import type { Breach } from './cases';
-import type { Contents, Trace } from './database';
-import { connectionTo, contentsOf, NO_TROUBLE, plain } from './database';
+import type { Asked } from './envelopes';
+import { envelopeFor } from './envelopes';
 import type { Moment } from './moments';
 import { sendQuietly, workInBackground } from './moments';
-import type { Device } from './people';
-import { APPLIED, inVirtualTime } from './product-server';
-import { markOf } from './recipes';
-import { LEAVING } from './rights';
-import type { Parts, Stage } from './stage';
-import { nowOn, openPlace, reread } from './stage';
-import { signIn, textsTypedIn } from './starting-point';
-import type { RoomImage } from './surroundings';
-import { roomServiceOver, textsOf } from './surroundings';
-import type { Asked, World } from './world';
-import { deviceNamed, envelopeFor, signInOf } from './world';
+import type { World } from './world';
+import { deviceNamed, signInOf } from './world';
 
 export type Farewell = {
   readonly person: string;
@@ -63,10 +81,10 @@ function copiesFor(
   member: string
 ): Promise<Copies> {
   const { clock } = session.ports;
-  const client = connection(connectionTo(place.database).client);
+  const client = connection(connectionTo(place.database));
   const rooms = roomServiceOver(() => place.rooms);
   const env = {
-    ...mutationEnvFor('free account', clock.now()),
+    ...mutationEnvFor('account without a subscription', clock.now()),
     actorId: member,
     accountId: member,
     deviceId: '',

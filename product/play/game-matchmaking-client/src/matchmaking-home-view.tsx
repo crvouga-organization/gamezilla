@@ -98,11 +98,11 @@ function GamesLeftNotice(props: {
       title={
         <Plural
           value={left()}
-          one="# free game left today"
-          other="# free games left today"
+          one="# matched game left today"
+          other="# matched games left today"
         />
       }
-      body={<Trans>Plus members play unlimited matched games.</Trans>}
+      body={<Trans>Resets at midnight UTC.</Trans>}
       action={
         props.gamesLeft.action === undefined
           ? undefined

@@ -1,6 +1,9 @@
 // @io-wall-ok dynamic
 
+import { applyOpeningStyles, OPENING_STYLES } from './opening-styles';
+import { type FileArrives, preloadAssets, stagedAssets } from './staged-assets';
 import { launchPolicy } from './state-policy';
+import { fileArrives } from './wall-arriving-files';
 
 function element<K extends keyof HTMLElementTagNameMap>(
   document: Document,
@@ -89,8 +92,19 @@ type Delay = {
   readonly reload: () => void;
 };
 
+const LANDING = 'data-fresh-landing-shell';
+const OPENING = 'data-startup-shell';
+
 function openingShell(document: Document): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-startup-shell]');
+  return document.querySelector<HTMLElement>(`[${OPENING}],[${LANDING}]`);
+}
+
+function clearLanding(shell: HTMLElement): void {
+  if (!shell.hasAttribute(LANDING)) return;
+  shell.removeAttribute(LANDING);
+  shell.setAttribute(OPENING, '');
+  shell.className = 'startup-shell';
+  shell.replaceChildren();
 }
 
 export function launchState(
@@ -129,6 +143,7 @@ export function reportLaunch(args: Failure | Delay): void {
     shell.classList.contains('startup-shell-failed')
   )
     return;
+  clearLanding(shell);
   shell.setAttribute('role', plan.role);
   shell.setAttribute('aria-label', plan.name);
   if (args.state === 'delayed') offerReload(shell, args);
@@ -150,54 +165,43 @@ export function createReportHost(document: Document): HTMLElement {
   return host;
 }
 
-export function preloadOpening(document: Document, name = 'opening-stages') {
-  if (!/^[a-zA-Z0-9:-]+$/.test(name)) throw new Error('Invalid stage name');
-  const urls =
-    document
-      .querySelector<HTMLMetaElement>(`meta[name="${name}"]`)
-      ?.content.split(' ')
-      .filter(Boolean)
-      .map((stage) => stage.split(',')) ?? [];
-  if (urls.length === 0) return [];
-  if (
-    document.querySelector('base[href]') &&
-    new URL(document.baseURI).origin !== new URL(document.URL).origin
-  )
-    throw new Error('Invalid opening asset origin');
-  if (
-    urls
-      .flat()
-      .some(
-        (path) => !/^\/(?:assets\/)?[a-zA-Z0-9_.-]+\.(?:js|css)$/.test(path)
-      )
-  ) {
-    throw new Error('Invalid opening asset path');
-  }
-  const existing = new Set(
-    [
-      ...document.head.querySelectorAll<HTMLLinkElement>(
-        'link[rel="modulepreload"],link[rel="preload"][as="style"]'
-      ),
-    ].map((link) => link.getAttribute('href'))
-  );
-  for (const url of urls.flat()) {
-    if (existing.has(url)) continue;
-    existing.add(url);
-    const link = document.createElement('link');
-    if (url.endsWith('.css')) {
-      link.rel = 'preload';
-      link.as = 'style';
-    } else link.rel = 'modulepreload';
-    link.crossOrigin = '';
-    link.href = url;
-    document.head.append(link);
-  }
-  return urls.map((stage) =>
+function preloadStages(
+  document: Document,
+  stages: readonly (readonly string[])[],
+  arrives: FileArrives
+) {
+  preloadAssets(document, stages.flat(), arrives);
+  return stages.map((stage) =>
     stage
       .filter((url) => !url.endsWith('.css'))
       .map((url) => ({
         url,
-        evaluate: () => import(/* @vite-ignore */ url),
+        evaluate: (): Promise<unknown> =>
+          arrives(url).then(() => import(/* @vite-ignore */ url)),
       }))
   );
+}
+
+export function preloadOpening(
+  document: Document,
+  name = 'opening-stages',
+  arrives: FileArrives = fileArrives
+): ReturnType<typeof preloadStages> {
+  const stages = stagedAssets(document, name);
+  if (name !== OPENING_STYLES) return preloadStages(document, stages, arrives);
+  return stages.map((stage) =>
+    stage.map((url) => ({
+      url,
+      evaluate: () => applyOpeningStyles(document, arrives),
+    }))
+  );
+}
+
+export function* preloadInTurn(
+  document: Document,
+  name: string,
+  arrives: FileArrives = fileArrives
+) {
+  for (const stage of stagedAssets(document, name))
+    yield* preloadStages(document, [stage], arrives);
 }

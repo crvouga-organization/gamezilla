@@ -1,0 +1,4 @@
+{
+  "summary": "A guest who signed in took a new username, but another device that had already read the guest's profile kept showing the generated name on that person's screen. profilesByIds is a followed list trusted for days, and a device may follow only its own user topic, so it never heard of the rename; opening the person from search showed the old name and blocking them could not be finished. A person's screen now asks for that profile again when it opens.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/list-asked-again.test.ts"
+}

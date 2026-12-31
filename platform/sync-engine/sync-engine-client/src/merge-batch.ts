@@ -7,6 +7,7 @@ import {
   transactionProgramPreparers,
   transactionPrograms,
 } from '@platform/sql-client-shared/statements';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   isPackedTables,
   type MergeTables,
@@ -39,7 +40,6 @@ import {
   markWorkerTransactionDb,
   type ResultMergeInput,
 } from './result-merge';
-import { createTableChangeBus } from './table-change-bus';
 
 export type AnswerMerge =
   | { readonly kind: 'full'; readonly input: MergeFullInput }
@@ -275,8 +275,9 @@ async function applyTogether(
       merges.length,
       'a merge batch must decide every answer'
     );
+    const batchCommit = Symbol();
     for (const [index, { outcome, changed }] of results.entries()) {
-      if (changed.length > 0) deps.bus.emit(changed);
+      if (changed.length > 0) deps.bus.emit(changed, batchCommit);
       merges[index]?.settle(outcome);
     }
     return true;
@@ -292,5 +293,13 @@ export async function applyMergeBatch(
     'a merge batch must stay bounded'
   );
   if (merges.length > 1 && (await applyTogether(deps, merges))) return;
-  for (const { work, settle } of merges) settle(await applyOne(deps, work));
+  const refused: unknown[] = [];
+  for (const { work, settle } of merges) {
+    try {
+      settle(await applyOne(deps, work));
+    } catch (error) {
+      refused.push(error);
+    }
+  }
+  if (refused.length > 0) throw refused[0];
 }

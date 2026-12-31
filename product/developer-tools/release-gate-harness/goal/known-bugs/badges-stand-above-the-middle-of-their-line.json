@@ -1,0 +1,4 @@
+{
+  "summary": "Badges stood at the top of their line instead of its middle: “Ready” in the final standings hung 8 px above the name and the score, “Bot” beside a profile's name 10 px, “Won” and “Lost” in the history up to 42 px. The badge had set its own place, which overruled every row that centres its content.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/badges-in-a-row/integration.checks.ts"
+}

@@ -57,10 +57,11 @@ Feature: Share a puzzle link
       When Bob opens Alice's puzzle link
       Then Bob is told the puzzle is no longer available
 
-  Rule: A guest opening a puzzle link uses one puzzle start, and past the daily puzzle limit is asked to sign in
+  Rule: A configured daily puzzle limit applies to puzzle links
 
     Background:
-      Given Alice has shared a puzzle link to the game's known puzzle
+      Given Bob plays with a daily puzzle limit of 20 rated puzzles for guests
+      And Alice has shared a puzzle link to the game's known puzzle
 
     Scenario: A guest's puzzle link uses one of today's puzzle starts
       Given Bob is a guest who has played 19 puzzles today
@@ -75,9 +76,9 @@ Feature: Share a puzzle link
       Then Bob is still asked to find the next move
       And Bob can read that 1 rated puzzles remain today
 
-    Scenario: A guest past the daily puzzle limit cannot open a puzzle link to an unplayed puzzle and is asked to sign in
+    Scenario: A guest past the daily puzzle limit cannot open a puzzle link to an unplayed puzzle
       Given Bob is a guest who has finished today's last allowed puzzle
       And Bob has never played the game's known puzzle
       When Bob opens Alice's puzzle link
       Then Bob is told no new puzzle can start because today's allowance is used within 15 seconds
-      And Bob is asked to sign in
+      And Bob is offered their puzzle usage

@@ -6,9 +6,9 @@ import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import type { CheckpointAction } from '@platform/test-runtime-shared/effect';
 import {
   governingRow,
-  rowGrantsMembership,
+  rowGrantsEntitlement,
 } from '@product/billing-shared/governing-row';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   accountIdOf,
@@ -22,7 +22,7 @@ import {
   billingStimulus,
 } from './billing-lifecycle-stimuli';
 import { subscriptionsEverywhere } from './billing-provider-driver';
-import { billingTier } from './billing-reads';
+import { subscriptionEntitlement } from './billing-reads';
 
 const DEFAULT_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -82,7 +82,7 @@ async function deviceAccount(
 }
 
 function offerKeyOf(lookupKey: string | null | undefined): string | null {
-  const match = Object.values(PLUS_MEMBERSHIP_OFFER.prices).find(
+  const match = Object.values(SUBSCRIPTION_OFFER.prices).find(
     (spec) => spec.catalogPriceId === lookupKey
   );
   return match?.key ?? null;
@@ -126,8 +126,8 @@ const billingServerAgreesWithProvider = defineProperty({
   },
 });
 
-const billingOneLiveMembership = defineProperty({
-  name: 'billingOneLiveMembership',
+const billingOneLiveSubscription = defineProperty({
+  name: 'billingOneLiveSubscription',
   check: async (
     s: ProductHarness,
     _model: unknown,
@@ -141,7 +141,7 @@ const billingOneLiveMembership = defineProperty({
     ).filter((row) => row.status !== 'ended');
     if (live.length > 1) {
       throw new Error(
-        `${String(live.length)} live memberships: ${canonical(live).join(', ')}`
+        `${String(live.length)} live subscriptions: ${canonical(live).join(', ')}`
       );
     }
   },
@@ -187,8 +187,8 @@ async function graceMs(db: SqlTx): Promise<number> {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : DEFAULT_GRACE_MS;
 }
 
-const billingTierMatchesMembership = defineProperty({
-  name: 'billingTierMatchesMembership',
+const entitlementMatchesSubscription = defineProperty({
+  name: 'entitlementMatchesSubscription',
   check: async (
     s: ProductHarness,
     _model: unknown,
@@ -196,21 +196,21 @@ const billingTierMatchesMembership = defineProperty({
   ) => {
     if (!walkStep(action)) return;
     for (const actorId of actorIds(s)) {
-      const shown = await billingTier(s, actorId);
+      const shown = await subscriptionEntitlement(s, actorId);
       const local = actorLocalSql(s, actorId);
       if (shown === null || local === null) continue;
       const accountId = await deviceAccount(s, actorId);
       const rows = accountId === null ? [] : await rowsIn(local, accountId);
       const governing = governingRow(rows);
-      const member = rowGrantsMembership(governing, {
+      const granted = rowGrantsEntitlement(governing, {
         nowMs: s.session.ports.clock.now(),
         graceMs: await graceMs(local),
         confirmedAtMs: await readLastSyncedAtMs(local),
       });
-      const expected = member ? 'paid' : 'free';
+      const expected = granted ? 'active' : 'none';
       if (shown !== expected) {
         throw new Error(
-          `${actorId} shows "${shown}", membership says ${expected} for ${JSON.stringify(governing)} at ${new Date(s.session.ports.clock.now()).toISOString()}`
+          `${actorId} shows "${shown}", subscription says ${expected} for ${JSON.stringify(governing)} at ${new Date(s.session.ports.clock.now()).toISOString()}`
         );
       }
     }
@@ -219,7 +219,7 @@ const billingTierMatchesMembership = defineProperty({
 
 export const BILLING_LIFECYCLE_PROPERTIES = [
   billingServerAgreesWithProvider,
-  billingOneLiveMembership,
+  billingOneLiveSubscription,
   billingDevicesConverge,
-  billingTierMatchesMembership,
+  entitlementMatchesSubscription,
 ];

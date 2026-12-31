@@ -113,7 +113,7 @@ test('Refusal plays the warning cue when shown and renders artwork above its bod
           denial={{
             subject: 'quota',
             title: "You've reached today's limit",
-            body: 'Come back tomorrow or upgrade to Plus.',
+            body: 'Come back tomorrow or upgrade to the offer.',
             dataSet: { testid: 'usage-limit-refusal' },
           }}
         />

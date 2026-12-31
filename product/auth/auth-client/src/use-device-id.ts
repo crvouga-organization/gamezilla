@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   createSecureStorageItem,
   useSecureStorageStore,
@@ -6,7 +7,7 @@ import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-
 import { useCreateId } from '@platform/uuid-client/solid';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import { DEVICE_ID_KEY } from '@product/auth-shared/auth-storage-keys';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 
 const mintedIds = new WeakMap<SecureStorageStore, string>();
 
@@ -18,6 +19,13 @@ function mintedIdFor(store: SecureStorageStore, createId: () => string) {
   return id;
 }
 
+export function isDeviceNew(
+  store: SecureStorageStore,
+  deviceId: string
+): boolean {
+  return deviceId.length > 0 && mintedIds.get(store) === deviceId;
+}
+
 export function useDeviceId(): Accessor<string> {
   const store = useSecureStorageStore();
   const createId = useCreateId();
@@ -27,7 +35,7 @@ export function useDeviceId(): Accessor<string> {
     if (value !== null && isUuid(value)) return value;
     return item.isHydrated() ? mintedIdFor(store, createId) : '';
   });
-  createEffect(
+  createSteadyEffect(
     () => deviceId(),
     (id) => {
       if (id.length === 0 || store.getValue(DEVICE_ID_KEY) === id) return;

@@ -9,6 +9,10 @@ const REDUNDANT_DECLARED_INDEXES: readonly (readonly [
   readonly string[],
 ])[] = [
   ['billing_subscriptions', ['account_id']],
+  ['chess_multiplayer_games', ['white_id']],
+  ['chess_multiplayer_games', ['black_id']],
+  ['chess_multiplayer_games', ['red_id']],
+  ['chess_multiplayer_games', ['blue_id']],
   ['chess_puzzle_rating_events', ['owner_id', 'at']],
   ['chess_puzzles', ['rating', 'popularity', 'nb_plays']],
   ['puzzle_content_attempts', ['owner_id', 'game_id', 'activity_order']],

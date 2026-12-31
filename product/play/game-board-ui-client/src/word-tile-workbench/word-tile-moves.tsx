@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts';
 import {
@@ -10,7 +11,7 @@ import {
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 
 export type MoveChoice = {
   readonly id: keyof typeof TASKS;
@@ -185,7 +186,7 @@ function useMoreDisclosure(more: Continuation) {
       return true;
     },
   });
-  createEffect(open, (shown) => {
+  createSteadyEffect(open, (shown) => {
     if (!shown) return undefined;
     const dismiss = (event: PointerEvent): void => {
       const inside =

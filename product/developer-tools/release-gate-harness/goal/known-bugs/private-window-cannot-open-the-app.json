@@ -1,0 +1,4 @@
+{
+  "summary": "Private windows in Safari and Firefox give a site no files of its own, and the app needs them for its local database. Every visit ended at \"Couldn't open your saved data\", and reloading never helped. The app now opens there on a disposable database, as it does when the saved data is damaged.",
+  "regressionTest": "product/app-shell/app-root-client/tests/local-database-failure.test.ts"
+}

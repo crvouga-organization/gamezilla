@@ -30,7 +30,7 @@ import {
   createAppModeration,
   SHIPPED_TEAM_RULES,
 } from '@product/moderation-shared/policy';
-import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/topic-map';
+import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/queries';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { pileContent } from './pile-game';
 

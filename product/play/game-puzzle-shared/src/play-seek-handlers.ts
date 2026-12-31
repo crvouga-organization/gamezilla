@@ -1,10 +1,13 @@
 import type { HandleResult, RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
-import { PUZZLE_PLAY_STATUS, PuzzlePlayAttr } from './play-attr';
+import {
+  gameInPlay,
+  PUZZLE_PLAY_STATUS,
+  type PuzzleGameLookup,
+  PuzzlePlayAttr,
+} from './play-attr';
 import { PuzzlePlayStepped } from './play-messages';
-import type { PuzzleGameLookup } from './puzzle-game-lookup';
-import { gameInPlay } from './puzzle-game-lookup';
 import { type PuzzleGame, positionAt } from './puzzle-setup';
 import {
   lineActions,

@@ -1,49 +1,17 @@
 import type { Assert } from '@platform/assert-shared/assert';
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  isLocalName,
+  isNamespacePrefix,
+  KEYWORD_MAX_LENGTH,
+  KEYWORD_NAMESPACE_MAX_SEGMENTS,
+  KEYWORD_SEGMENT_MAX_LENGTH,
+  KEYWORD_SEGMENT_MIN_LENGTH,
+} from './keyword-grammar';
 
 declare const KeywordBrand: unique symbol;
 
 export type Keyword = string & { readonly [KeywordBrand]: 'keyword' };
-
-export const CLOJURE_KEBAB_SEGMENT = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-
-export const KEYWORD_SEGMENT_MIN_LENGTH = 2;
-
-export const KEYWORD_SEGMENT_MAX_LENGTH = 64;
-
-export const KEYWORD_NAMESPACE_MAX_SEGMENTS = 16;
-
-export const KEYWORD_MAX_LENGTH = 256;
-
-assert.ok(
-  KEYWORD_SEGMENT_MIN_LENGTH <= KEYWORD_SEGMENT_MAX_LENGTH,
-  'Tiger: KEYWORD_SEGMENT_MIN_LENGTH must not exceed KEYWORD_SEGMENT_MAX_LENGTH'
-);
-assert.ok(
-  KEYWORD_NAMESPACE_MAX_SEGMENTS >= 1,
-  'Tiger: KEYWORD_NAMESPACE_MAX_SEGMENTS must allow at least one namespace segment'
-);
-assert.ok(
-  KEYWORD_MAX_LENGTH >=
-    KEYWORD_SEGMENT_MIN_LENGTH + 1 + KEYWORD_SEGMENT_MIN_LENGTH,
-  'Tiger: KEYWORD_MAX_LENGTH must fit a minimal valid key (prefix/local plus one slash)'
-);
-
-export const CLOJURE_NAMESPACED_KEYWORD_REGEX =
-  /^(?!.*\s)(?:[a-z][a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z][a-z0-9]+(?:-[a-z0-9]+)*)*)\/[a-z][a-z0-9]+(?:-[a-z0-9]+)*$/;
-
-assert.ok(
-  CLOJURE_NAMESPACED_KEYWORD_REGEX.test('todo/title'),
-  'CLOJURE_NAMESPACED_KEYWORD_REGEX must match valid keywords'
-);
-assert.ok(
-  !CLOJURE_NAMESPACED_KEYWORD_REGEX.test('todo/title '),
-  'CLOJURE_NAMESPACED_KEYWORD_REGEX must not match invalid keywords'
-);
-assert.ok(
-  !CLOJURE_NAMESPACED_KEYWORD_REGEX.test('todo/title\n'),
-  'CLOJURE_NAMESPACED_KEYWORD_REGEX must not match invalid keywords'
-);
 
 export type JoinDot<T extends readonly string[]> = T extends readonly [
   infer First extends string,
@@ -59,41 +27,6 @@ function isJoinedPrefixOf<const S extends readonly string[]>(
   segments: S
 ): value is JoinDot<S> {
   return value === segments.join('.');
-}
-
-function isWireKebabSegment(seg: string): boolean {
-  if (!CLOJURE_KEBAB_SEGMENT.test(seg)) return false;
-  if (seg.length < KEYWORD_SEGMENT_MIN_LENGTH) return false;
-  if (seg.length > KEYWORD_SEGMENT_MAX_LENGTH) return false;
-  return true;
-}
-
-function isWireNamespacePrefix(prefix: string): boolean {
-  if (prefix.startsWith('.')) return false;
-  if (prefix.endsWith('.')) return false;
-  if (prefix.includes('..')) return false;
-  const segments = prefix.split('.');
-  if (segments.length > KEYWORD_NAMESPACE_MAX_SEGMENTS) return false;
-  for (const seg of segments) {
-    if (seg.length === 0) return false;
-    if (!isWireKebabSegment(seg)) return false;
-  }
-  return true;
-}
-
-export function isKebabSegment(seg: unknown): seg is string {
-  return typeof seg === 'string' && isWireKebabSegment(seg);
-}
-
-export function isNamespacePrefix(prefix: unknown): prefix is string {
-  if (typeof prefix !== 'string') return false;
-  if (prefix.length === 0) return false;
-  return isWireNamespacePrefix(prefix);
-}
-
-export function isLocalName(name: unknown): name is string {
-  if (typeof name !== 'string') return false;
-  return isWireKebabSegment(name);
 }
 
 function isAsciiKeywordCharset(key: string): boolean {
@@ -134,10 +67,7 @@ function isUncachedNamespacedKeyword(key: string): boolean {
   if (slash !== key.lastIndexOf('/')) return false;
   const ns = key.slice(0, slash);
   const local = key.slice(slash + 1);
-  if (local.length === 0) return false;
-  if (!isWireNamespacePrefix(ns)) return false;
-  if (!isWireKebabSegment(local)) return false;
-  return true;
+  return isNamespacePrefix(ns) && isLocalName(local);
 }
 
 export function asKeyword<const S extends string>(key: S): S & Keyword {
@@ -189,7 +119,7 @@ export function namespacePrefixOf(key: string): string | null {
 
 export function assertNamespacePrefix(a: Assert, value: string): void {
   a.ok(
-    isWireNamespacePrefix(value),
+    isNamespacePrefix(value),
     `namespace prefix must be 1–${KEYWORD_NAMESPACE_MAX_SEGMENTS} dot-separated kebab segments, each ${KEYWORD_SEGMENT_MIN_LENGTH}–${KEYWORD_SEGMENT_MAX_LENGTH} chars (lowercase ASCII, single hyphens between alnum groups); no empty segments`
   );
 }

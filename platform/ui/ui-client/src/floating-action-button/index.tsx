@@ -1,15 +1,14 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, dynamicComponent, Match, Show, Switch } from 'solid-js';
+import { dynamicComponent, Match, Show, Switch } from 'solid-js';
 import type {
   ButtonIntent,
   ButtonPhase,
   ButtonRenderInput,
 } from '../button-face';
-import { buttonInteraction } from '../button-face';
-import { LabelReserve } from '../button-parts/index';
+import { createButtonInteraction } from '../button-face';
+import { LabelReserve, SdkButton } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { PlusIcon } from '../icons';
 import { Spinner } from '../spinner/index';
@@ -111,7 +110,7 @@ export function FloatingActionButton(
     loading: props.loading,
     onClick: props.onClick,
   });
-  const state = createMemo(() => buttonInteraction(input()));
+  const state = createButtonInteraction(input);
   return (
     <SdkButton
       class={`clickable clickableTint fab ${FAB_CLASS}`}

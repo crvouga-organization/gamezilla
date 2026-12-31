@@ -1,13 +1,8 @@
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import { onInputInterrupted } from '@platform/ui-client/use-document-shortcuts';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
-import {
-  createRenderEffect,
-  getOwner,
-  onCleanup,
-  onSettled,
-  untrack,
-} from 'solid-js';
+import { getOwner, onCleanup, onSettled, untrack } from 'solid-js';
 
 import {
   type CourtGeometry,
@@ -375,7 +370,7 @@ export function useCourtInputLifecycle(
   release: (sides?: readonly CourtSide[]) => void,
   court: () => HTMLElement | undefined
 ): void {
-  createRenderEffect(
+  createSteadyRenderEffect(
     () => ({ enabled: props.enabled, sides: [...props.controlled] }),
     (next, previous) => {
       if (

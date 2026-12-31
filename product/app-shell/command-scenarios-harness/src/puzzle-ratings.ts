@@ -1,6 +1,13 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Rng } from '@platform/test-runtime-shared/rng';
-import { oneOf, weighted } from './arguments';
+import type {
+  Contents,
+  Row,
+  Trace,
+} from '@product/command-contents-harness/database';
+import { plain } from '@product/command-contents-harness/database';
+import { oneOf, weighted } from '@product/product-server-harness/arguments';
+import { fieldsIn } from '@product/product-server-harness/commands';
 import {
   atEveryMoment,
   type Breach,
@@ -9,12 +16,10 @@ import {
   casesIn,
   firstOf,
 } from './cases';
-import { fieldsIn } from './commands';
-import type { Contents, Row, Trace } from './database';
-import { plain } from './database';
+import type { Asked } from './envelopes';
 import type { Moment } from './moments';
 import { ordersOf } from './moments';
-import type { Asked, World } from './world';
+import type { World } from './world';
 
 type Skill = {
   readonly rating: number;

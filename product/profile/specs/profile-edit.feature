@@ -15,22 +15,14 @@ Feature: Edit a profile
       When Alice renames themselves to @alice_w
       Then Alice's profile shows @alice_w
 
-    Scenario: A guest changes and saves their avatar
+    Scenario: A guest starts with a neutral dinosaur
       Given Alice is a guest
-      When Alice saves an avatar with seed "sunflower" and style "Bottts"
-      Then Alice's saved avatar has seed "sunflower"
-      And Alice's saved avatar uses style "Bottts"
+      Then Alice has the default dinosaur
 
-    Scenario: A signed-in person changes and saves their avatar
+    Scenario: Trying a look and leaving it unsaved keeps the default dinosaur
       Given Alice is signed in
-      When Alice saves an avatar with seed "moonbeam" and style "Bottts"
-      Then Alice's saved avatar has seed "moonbeam"
-      And Alice's saved avatar uses style "Bottts"
-
-    Scenario: An avatar draft left without saving keeps the saved avatar
-      Given Alice has saved an avatar with seed "kept-seed" and style "Bottts"
-      When Alice changes the avatar seed to "discarded-seed" and leaves without saving
-      Then Alice's saved avatar has seed "kept-seed"
+      When Alice discards a new dinosaur look
+      Then Alice has the default dinosaur
 
   Rule: A person can change their avatar directly from their profile
 
@@ -39,3 +31,19 @@ Feature: Edit a profile
       When Alice opens the avatar shortcut on their profile
       And Alice closes the avatar editor without a change
       Then Alice returns to Profile after closing the avatar editor
+
+  Rule: A preview stays private until the person chooses to share it
+
+    Scenario: A guest can preview every dinosaur without changing their profile
+      Given Alice is a guest
+      When Alice previews a triceratops in Dinosaur studio
+      Then Alice sees a triceratops preview
+      And Alice's profile still has the default dinosaur and no badge
+
+    Scenario: A member's saved choices follow them to another device
+      Given Alice is signed in
+      And Alice starts a subscription to customize their profile
+      When Alice previews a triceratops in Dinosaur studio
+      And Alice shares the triceratops and turns on their profile badge
+      And Alice's account opens on another device
+      Then Alice's other device shows the triceratops and their profile badge

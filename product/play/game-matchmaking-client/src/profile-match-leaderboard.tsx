@@ -1,6 +1,6 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
@@ -77,7 +77,7 @@ export function SyncedMatchLeaderboard(props: {
       ownerId={props.userId}
       readSpeed={(filter) => speedRanking(() => props.userId, filter)}
       name={(person) => <Opponent person={person} />}
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
       onFindMatch={props.onFindMatch}
     />
   );

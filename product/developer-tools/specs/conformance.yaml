@@ -40,8 +40,8 @@ product:
   # The kinds of person the product treats differently.
   tiers:
     - guest
-    - free account
-    - Plus member
+    - account without a subscription
+    - subscriber
 
   # Everything a person may or may not be allowed to do. Each is answered by
   # exactly one decision table, named by its decision.
@@ -52,6 +52,8 @@ product:
     - { id: delete their account, context: profile, decided by: privacy-access }
     - { id: take a personal-data export, context: profile, decided by: privacy-access }
     - { id: edit their profile, context: profile, decided by: access }
+    - { id: show their profile badge, context: profile, decided by: profile-appearance }
+    - { id: customize their dinosaur, context: profile, decided by: profile-appearance }
     - { id: react to activity, context: profile, decided by: access }
     - { id: see a profile, context: profile, decided by: profile-audience }
     - { id: "see a profile's activity", context: profile, decided by: profile-audience }
@@ -65,7 +67,7 @@ product:
     - { id: keep a friends list, context: friends, decided by: access }
     - { id: use people search, context: friends, decided by: access }
     - { id: get notifications, context: friends, decided by: access }
-    - { id: see the billing plans, context: billing, decided by: access }
+    - { id: see the subscription offer, context: billing, decided by: access }
     - { id: subscribe, context: billing, decided by: access }
     - { id: use the billing portal, context: billing, decided by: access }
     - { id: submit a bug report, context: feedback, decided by: daily-bug-report-limit }

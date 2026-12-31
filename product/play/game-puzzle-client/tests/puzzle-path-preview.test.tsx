@@ -1,10 +1,11 @@
 import { afterEach, expect, test } from 'bun:test';
+import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createPuzzlePathPreview } from '@product/game-puzzle-client/use-puzzle-path-preview';
 import { PreviewPuzzlePath } from '@product/spaces-shared/space-device-control';
 import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal, flush } from 'solid-js';
+import { createEffect, createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
 type Preview = ReturnType<typeof PreviewPuzzlePath>['payload'];
@@ -34,10 +35,12 @@ function deviceRoom() {
     },
   };
 }
-function setup(follower = false) {
+function setup(follower = false, line: 'connecting' | 'open' = 'open') {
   const a = deviceRoom(),
     b = deviceRoom();
-  const [room, setRoom] = createSignal<typeof a | undefined>(a);
+  const [room, setRoom] = createSignal<typeof a | undefined>(
+    line === 'open' ? a : undefined
+  );
   const [following, setFollowing] = createSignal(follower);
   const [scope, setScope] = createSignal(start);
   const { clock, timers } = createHarnessClock();
@@ -217,4 +220,62 @@ test('a matching refresh keeps the send window, a valid heartbeat renews the lea
   flush();
   expect(follower.preview.action).toBeNull();
   expect(follower.clock.nextDueAt()).toBeNull();
+});
+
+// regression: connection-change-drops-the-half-drawn-path
+test('a held drag keeps its port while the connection comes, goes and comes back', () => {
+  const { a, preview, clock, setRoom } = setup(false, 'connecting');
+  const held = preview.show;
+  held(() => 'before the room');
+  setRoom(a);
+  flush();
+  expect(preview.show).toBe(held);
+  held(() => 'one');
+  clock.advance(50);
+  setRoom(undefined);
+  flush();
+  expect(preview.show).toBe(held);
+  held(() => 'offline');
+  setRoom(a);
+  flush();
+  expect(preview.show).toBe(held);
+  held(() => 'two');
+  clock.advance(50);
+  expect(a.sent.map((v) => v.action)).toEqual(['one', 'two']);
+});
+
+test('another room, attempt or driver gets a port of its own', () => {
+  const { b, preview, setRoom, setScope, setFollowing } = setup();
+  const ports = [preview.show];
+  for (const change of [
+    () => setRoom(b),
+    () => setScope({ ...start, attemptId: 'other' }),
+    () => setFollowing(true),
+  ]) {
+    change();
+    flush();
+    ports.push(preview.show);
+  }
+  expect(new Set(ports).size).toBe(4);
+});
+
+// regression: path-preview-read-untracked-in-an-effect
+test('a board that shares its path from an effect leaves Solid nothing to report', () => {
+  const finish = observeSolidDiagnostics();
+  const { a, preview, clock } = setup();
+  const [path, setPath] = createSignal('first');
+  function Board() {
+    createEffect(
+      () => ({ show: preview.show, next: path() }),
+      ({ show, next }) => show(() => next)
+    );
+    return null;
+  }
+  render(() => <Board />);
+  flush();
+  setPath('second');
+  flush();
+  clock.advance(50);
+  expect(a.sent.map((v) => v.action)).toEqual(['second']);
+  finish();
 });

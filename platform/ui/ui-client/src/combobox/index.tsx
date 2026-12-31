@@ -174,6 +174,7 @@ export function Combobox<T extends ComboboxValue = string>(
         : { multiple: false as const, value: c.singleValue() })}
       disabled={props.disabled === true}
       query={c.query()}
+      onQueryChange={(_query, details) => details.cancel()}
       open={c.open()}
       onOpenChange={(next) => (next ? c.openSurface() : c.handleClose())}
       onValueChange={c.setSelection}

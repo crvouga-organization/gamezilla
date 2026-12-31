@@ -1,36 +1,28 @@
-import { isDeferredDownloadError } from '@platform/async-client/deferred-component';
-import { createOriginAvailabilitySnapshot } from '@platform/http-context-client/solid';
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import {
+  deferredComponent,
+  isDeferredDownloadError,
+} from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createDisplaySubscription } from '@platform/solid-context-client/subscription-signal';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
 import { Region } from '@platform/ui-semantic-client/semantic-section';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import {
-  Alert,
-  Alerts,
-  Failure,
-  Loading,
-} from '@platform/ui-semantic-client/semantic-state';
+import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { quickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import { useTellStillPlaying } from '@product/quick-play-client/quick-start-context';
+import { useDoorbellWhenCompanyAwaited } from '@product/space-doorbell-client/space-doorbell-context';
 import { SpaceHomeDeck } from '@product/space-ui-client/visit';
 import type { GameClientDefinition } from '@product/spaces-shared/game';
 import type { SelectedGameId } from '@product/spaces-shared/games';
 import { GamesRoomAttr, ShowGameScreen } from '@product/spaces-shared/games';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Errored,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Errored, Show, untrack } from 'solid-js';
 import { useGameOutlines } from './game-registry-source';
 import { GameSetupModeContext } from './game-setup-mode';
 import { useGamesRegistry } from './games-registry-context';
@@ -48,22 +40,30 @@ import { DefineBackButton } from './spaces-nav-context';
 import { createPlayLock, PlayLockContext } from './use-game-screen';
 import {
   type StoredBrowse,
+  useGameDownloads,
   useOfflineGameBrowse,
 } from './use-offline-game-browse';
 import {
+  useGameUnderWay,
   useSpaceRoomDispatch,
   useSpaceRoomSelector,
 } from './use-space-room-selector';
 import { useSpaceViewerCan } from './use-space-viewer-can';
 
+const SpaceDinosaurMeetup = deferredComponent(
+  () => import('./dinosaur-meetup'),
+  'SpaceDinosaurMeetup',
+  { fallback: () => null }
+);
+
 function useOpenLinkedGame(args: {
   readonly games: readonly GameClientDefinition[];
   readonly selectedGame: () => SelectedGameId;
   readonly canSelectGame: () => boolean;
-  readonly playing: () => boolean;
+  readonly underWay: () => SelectedGameId;
   readonly onSelectGame: (game: SelectedGameId) => void;
 }): void {
-  const { games, selectedGame, canSelectGame, playing, onSelectGame } = args;
+  const { games, selectedGame, canSelectGame, underWay, onSelectGame } = args;
   const params = useLocalSearchParams<{
     game?: string | undefined;
     play?: string | undefined;
@@ -72,12 +72,12 @@ function useOpenLinkedGame(args: {
   const router = useRouter();
   const sessionUi = useSpaceSessionUi();
   const tellStillPlaying = useTellStillPlaying();
-  const refuse = (): void => {
-    const running = games.find((game) => game.id === selectedGame());
+  const refuse = (playing: string): void => {
+    const running = games.find((game) => game.id === playing);
     if (running !== undefined) tellStillPlaying(running.title);
     router.replace(spaceDetailHref(sessionUi.spaceId));
   };
-  createEffect(
+  createSteadyEffect(
     () => {
       const game = params()[SPACE_GAME_PARAM];
       if (
@@ -92,7 +92,9 @@ function useOpenLinkedGame(args: {
     (linked) => {
       if (linked === undefined || linked === untrack(selectedGame)) return;
       const toPlay = untrack(() => quickPlayKind(params()[SPACE_PLAY_PARAM]));
-      if (toPlay !== null && untrack(playing)) untrack(refuse);
+      const playing = toPlay === null ? null : untrack(underWay);
+      if (playing !== null && playing !== linked)
+        untrack(() => refuse(playing));
       else untrack(() => onSelectGame(linked));
     }
   );
@@ -115,16 +117,6 @@ function gameModes(
           },
         ]
       : []
-  );
-}
-
-function HostChoosesNotice(): JSX.Element {
-  return (
-    <Alerts scope="page" lifetime="event">
-      <Alert severity="info" dataSet={{ testid: Handles.spaceHostChoosesGame }}>
-        <Trans>The host picks the game for this space.</Trans>
-      </Alert>
-    </Alerts>
   );
 }
 
@@ -170,16 +162,12 @@ function OfflineGameDownloadFallback(props: {
 function SelectedGameMenu(
   props: GamesProps & {
     readonly game: GameClientDefinition;
-    readonly hostChooses: boolean;
     readonly offline: boolean;
     readonly onBackToGames: () => void;
   }
 ): JSX.Element {
   return (
     <>
-      <Show when={props.hostChooses}>
-        <HostChoosesNotice />
-      </Show>
       <GameSetupModeContext
         value={{
           gameName: props.game.mode?.game,
@@ -249,25 +237,22 @@ function useSelectSpaceAction(chooseGame: (game: SelectedGameId) => void): {
 }
 
 function useBackToGames(
-  shownGame: () => SelectedGameId,
   canSelectGame: () => boolean,
   showList: () => void
-): {
-  readonly hostChooses: () => boolean;
-  readonly onBackToGames: () => void;
-} {
-  const [hostChooses, setHostChooses] = createSignal(() => {
-    shownGame();
-    return false;
-  });
-  const onBackToGames = (): void => {
-    if (!canSelectGame()) {
-      setHostChooses(true);
+): () => void {
+  const { t } = useLingui();
+  const tell = useOutcome();
+  return () => {
+    if (canSelectGame()) {
+      showList();
       return;
     }
-    showList();
+    tell({
+      result: 'deferred',
+      message: t`The host picks the game for this space.`,
+      testId: Handles.spaceHostChoosesGame,
+    });
   };
-  return { hostChooses, onBackToGames };
 }
 
 type EarlyChoice = { readonly game: string; readonly screen?: string };
@@ -282,7 +267,7 @@ function useChoiceBeforeGames(args: {
   const params = useLocalSearchParams<{ game?: string | undefined }>();
   const [held, setHeld] = createSignal<EarlyChoice | null>(null);
   const waiting = () => args.games.length === 0 && outlines.length > 0;
-  createEffect(
+  createSteadyEffect(
     () => (waiting() ? null : held()),
     (choice) => {
       if (choice === null) return;
@@ -312,9 +297,8 @@ function useChoiceBeforeGames(args: {
 
 function useGameMenu(browse: StoredBrowse) {
   const games = useGamesRegistry();
-  const engine = useSyncEngine();
-  const origin = createOriginAvailabilitySnapshot();
   const selectedGame = useSpaceRoomSelector(GamesRoomAttr.selected.from);
+  const gameUnderWay = useGameUnderWay();
   const lock = createPlayLock();
   const {
     shownGame,
@@ -328,20 +312,14 @@ function useGameMenu(browse: StoredBrowse) {
   const sessionUi = useSpaceSessionUi();
   const viewerCan = useSpaceViewerCan(() => sessionUi.spaceId);
   const canSelectGame = () => viewerCan.chooseGame;
-  const offline = (): boolean =>
-    !engine.status().online || origin().phase !== 'available';
-  const { hostChooses, onBackToGames } = useBackToGames(
-    shownGame,
-    canSelectGame,
-    () => {
-      if (!lock.held()) showList();
-    }
-  );
+  const onBackToGames = useBackToGames(canSelectGame, () => {
+    if (!lock.held()) showList();
+  });
   useOpenLinkedGame({
     games,
     selectedGame: shownGame,
     canSelectGame,
-    playing: lock.held,
+    underWay: () => gameUnderWay() ?? (lock.held() ? shownGame() : null),
     onSelectGame: chooseGame,
   });
   const selectedMenu = createMemo(
@@ -356,17 +334,19 @@ function useGameMenu(browse: StoredBrowse) {
       else if (!lock.held()) onSelectAction(game, screen);
     },
   });
+  const downloads = useGameDownloads(
+    () => early.openingGame() || early.opening() !== undefined
+  );
   return {
+    ...downloads,
     early,
     lock,
     selectedMenu,
     games,
-    offline,
     viewerCan,
     chooseGame,
     recentActionKeys,
     canSelectGame,
-    hostChooses,
     onBackToGames,
   };
 }
@@ -395,22 +375,26 @@ export function GamesMainMenu(props: {
     selectedMenu,
     games,
     offline,
+    canDownload,
     viewerCan,
     chooseGame,
     recentActionKeys,
     canSelectGame,
-    hostChooses,
     onBackToGames,
   } = useGameMenu(props.browse);
   const { chooseMode, takeArena } = arenaSelection(chooseGame);
+  const showingHome = () => selectedMenu() === null && !early.openingGame();
+  useDoorbellWhenCompanyAwaited(showingHome);
   return (
     <PlayLockContext value={lock}>
       <SpaceHomeDeck
-        showingHome={() => selectedMenu() === null && !early.openingGame()}
+        showingHome={showingHome}
         home={() => (
           <SpaceHomeScreenView
+            companions={<SpaceDinosaurMeetup active={showingHome()} />}
             games={early.homeGames()}
             offline={offline()}
+            canDownload={canDownload()}
             can={viewerCan}
             roleKnown={viewerCan.roleKnown}
             onSelectGame={(game) => early.choose({ game })}
@@ -431,7 +415,6 @@ export function GamesMainMenu(props: {
               canSelectGame={canSelectGame()}
               chooseGame={chooseMode}
               takeArena={takeArena}
-              hostChooses={hostChooses()}
               offline={offline()}
               onBackToGames={onBackToGames}
             />

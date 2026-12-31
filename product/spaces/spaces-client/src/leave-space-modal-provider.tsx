@@ -1,11 +1,12 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
 
 const ConnectedLeaveSpaceConfirmModal = deferredComponent(
   () => import('./leave-space-confirm-modal'),
   'ConnectedLeaveSpaceConfirmModal',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
 export function prefetchLeaveSpaceConfirmModal(): Promise<unknown> {

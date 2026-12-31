@@ -15,6 +15,7 @@ import {
 import { dailyScoreText } from './daily-result-text';
 import { useDailyResults, useUtcToday } from './use-daily-results';
 import { useGameTitle } from './use-game-title';
+import { usePrepareGames } from './use-prepare-games';
 
 function useOverallStreak() {
   const results = useDailyResults();
@@ -30,6 +31,7 @@ function useOverallStreak() {
 export function DailyPuzzlesScreen(props: {
   readonly games: readonly DailyPuzzleGame[];
 }): JSX.Element {
+  usePrepareGames();
   const { results, today, streak } = useOverallStreak();
   const title = useGameTitle();
   const router = useRouter();

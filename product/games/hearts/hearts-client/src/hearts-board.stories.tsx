@@ -119,7 +119,7 @@ export const PassedWaitingForOthers: Story = {
   args: {
     interactive: false,
     commitment: writeCards(heldBy(DEAL.hands, 0).slice(0, 3)),
-    committed: ['white', 'red'],
+    committed: ['white', 'black', 'red'],
   },
 };
 
@@ -210,8 +210,10 @@ export const CardsOnTheirWay: Story = {
       if (label === undefined) throw new Error(`${name} is not at the table`);
       const range = document.createRange();
       range.selectNodeContents(label);
-      const lines = [...range.getClientRects()];
-      await expect(lines.length).toBe(1);
+      const lines = new Set(
+        Array.from(range.getClientRects(), (box) => Math.round(box.top))
+      );
+      await expect(lines.size).toBe(1);
       await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     }
   },

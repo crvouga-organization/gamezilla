@@ -1,13 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, type ParentProps } from 'solid-js';
-import {
-  initialPushReconnectState,
-  nextPushReconnectState,
-  triggerImmediateSessionRevalidation,
-} from './session-invalidation';
-import { useCurrentAccountId } from './use-current-account-id';
+import type { ParentProps } from 'solid-js';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
 /**
@@ -17,10 +12,9 @@ import { useFreshAuthToken } from './use-fresh-auth-token';
  */
 export function AuthSyncBridge(props: ParentProps): JSX.Element {
   const token = useFreshAuthToken();
-  const accountId = useCurrentAccountId();
   const engine = useSyncEngineInstance();
   const log = useLogger('auth-sync');
-  createEffect(
+  createSteadyEffect(
     () => token(),
     () => {
       void engine.refreshQueries().catch((error: unknown) =>
@@ -30,23 +24,6 @@ export function AuthSyncBridge(props: ParentProps): JSX.Element {
       );
     },
     { defer: true }
-  );
-  createEffect(
-    () => token() !== null,
-    (signedIn) => {
-      if (!signedIn) return;
-      let reconnect = initialPushReconnectState(engine.status.getSnapshot());
-      return engine.status.subscribe((status) => {
-        const next = nextPushReconnectState(reconnect, status);
-        reconnect = next.state;
-        if (!next.revalidate) return;
-        const id = accountId();
-        triggerImmediateSessionRevalidation({
-          reason: 'push_reconnect',
-          ...(id === null ? {} : { accountId: id }),
-        });
-      });
-    }
   );
   return <>{props.children}</>;
 }

@@ -31,8 +31,9 @@ import {
   type LocalMergeInput,
   type MergeApplierDeps,
   type PreparedTables,
-  prefetchTableColumns,
+  prefetchTableShapes,
   startMergeTables,
+  type TableShapes,
 } from './merge-upsert';
 import {
   hasActivePeerMarkers,
@@ -192,9 +193,9 @@ function startFullMergeWrites(args: {
   readonly checkpoint: string;
   readonly nowIso: string;
   readonly changed: Set<string>;
-  readonly tableCols: ReadonlyMap<string, readonly string[]>;
+  readonly shapes: TableShapes;
 }): Promise<unknown> {
-  const { tx, deps, input, checkpoint, nowIso, changed, tableCols } = args;
+  const { tx, deps, input, checkpoint, nowIso, changed, shapes } = args;
   const writes: Promise<unknown>[] = [
     ...startMergeTables({
       tx,
@@ -202,7 +203,7 @@ function startFullMergeWrites(args: {
       tables: input.tables,
       prepared: args.prepared,
       changed,
-      tableCols,
+      shapes,
       ...(input.keepHeldRows === true ? { keepHeldRows: true } : {}),
     }),
     touchScopeMeta(tx, { ...input, checkpoint }, deps.env.now),
@@ -265,7 +266,7 @@ async function applyMergeChunkWrites(args: {
   readonly deps: MergeApplierDeps;
   readonly input: LocalMergeInput;
   readonly changed: Set<string>;
-  readonly tableCols: ReadonlyMap<string, readonly string[]>;
+  readonly shapes: TableShapes;
 }): Promise<void> {
   const writes = Promise.all(
     startMergeTables({
@@ -274,7 +275,7 @@ async function applyMergeChunkWrites(args: {
       tables: args.input.tables,
       prepared: args.prepared,
       changed: args.changed,
-      tableCols: args.tableCols,
+      shapes: args.shapes,
       ...(args.input.keepHeldRows === true ? { keepHeldRows: true } : {}),
     })
   );
@@ -289,7 +290,7 @@ async function healMergeMarkers(args: {
   readonly changed: Set<string>;
   readonly hasMarkers: boolean;
 }): Promise<void> {
-  if (!args.hasMarkers) return;
+  if (!args.hasMarkers || args.input.askedFrom !== undefined) return;
   for (const table of await healOptimisticPeerOrphans(
     args.tx,
     args.input.tables,
@@ -311,28 +312,29 @@ export async function applyFullMergeTx(args: {
   const { tx, deps, input, nonEmptyTables, changed } = args;
   bindTxToDb(tx, deps.db);
   if (input.isCurrent?.() === false) return false;
-  const [held, tableCols, hasMarkers, pending] = await Promise.all([
+  const applyingChunk = input.mergePhase === 'apply';
+  const [held, shapes, hasMarkers, pending] = await Promise.all([
     readHeldOf(tx, input.scopeHash, input.queryName),
-    prefetchTableColumns(tx, nonEmptyTables),
-    hasActivePeerMarkers(tx),
-    readPendingMutations(tx, deps.clientId),
+    prefetchTableShapes(tx, nonEmptyTables),
+    applyingChunk ? false : hasActivePeerMarkers(tx),
+    applyingChunk ? [] : readPendingMutations(tx, deps.clientId),
   ]);
   if (isOutdated(input, held)) return false;
-  const checkpoint = movedPast(input.checkpoint, held.checkpoint);
   if (input.isCurrent?.() === false) return false;
-  setPreloadedPending(tx, pending);
-  const nowIso = deps.env.now().toISOString();
-  if (input.mergePhase === 'apply') {
+  if (applyingChunk) {
     await applyMergeChunkWrites({
       prepared: args.prepared,
       tx,
       deps,
       input,
       changed,
-      tableCols,
+      shapes,
     });
     return true;
   }
+  const checkpoint = movedPast(input.checkpoint, held.checkpoint);
+  setPreloadedPending(tx, pending);
+  const nowIso = deps.env.now().toISOString();
   const writes =
     input.mergePhase === 'finish'
       ? startFullMergeFinish({
@@ -351,7 +353,7 @@ export async function applyFullMergeTx(args: {
           checkpoint,
           nowIso,
           changed,
-          tableCols,
+          shapes,
         });
   if (!hasMarkers && pending.length === 0) schedulePipelinedCommit(tx);
   await writes;
@@ -379,9 +381,10 @@ function matchesPlan(
   expected: number
 ): boolean {
   let count = 0;
-  for (const { cols, chunks } of groups) {
+  for (const { cols, leftOut, chunks } of groups) {
     if (!cols.includes('id') || !cols.every((name) => columns.includes(name)))
       return false;
+    if (!leftOut.every((name) => cols.includes(name))) return false;
     for (const chunk of chunks) {
       if (
         !chunk.length ||
@@ -409,13 +412,13 @@ export async function prepareBulkMerge(
     const planner = planners.get(db) ?? openRemoteActor(mergePlan);
     if (!planner) return;
     planners.set(db, planner);
-    const columns = await prefetchTableColumns(db, large);
+    const shapes = await prefetchTableShapes(db, large);
     const prepared = new Map<
       string,
       { readonly columns: readonly string[]; readonly groups: MergeGroup[] }
     >();
     for (const table of large) {
-      const localCols = columns.get(table);
+      const localCols = shapes.get(table)?.columns;
       const rows = tables[table];
       if (!localCols?.length || !rows) continue;
       const groups = await planner.ask({

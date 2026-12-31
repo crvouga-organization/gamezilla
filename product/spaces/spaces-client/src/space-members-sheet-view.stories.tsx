@@ -111,12 +111,21 @@ export const HostInLobby: Story = {
   },
 };
 
+/** Without a connection this device cannot tell who else is there. */
 export const Offline: Story = {
   args: {
-    members: MEMBERS.filter((member) => member.isYou).map((member) => ({
+    members: MEMBERS.map((member) => ({
       ...member,
-      devices: null,
+      idle: false,
+      devices: member.isYou ? null : ('unknown' as const),
     })),
+  },
+  play: async ({ canvasElement }) => {
+    const sheet = within(
+      await within(canvasElement.ownerDocument.body).findByRole('dialog')
+    );
+    await expect(sheet.getAllByText('Offline')).toHaveLength(1);
+    await expect(sheet.getAllByText('–')).toHaveLength(MEMBERS.length - 1);
   },
 };
 

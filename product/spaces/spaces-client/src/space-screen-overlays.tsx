@@ -1,12 +1,14 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import { Signal } from '@platform/ui-semantic-client/semantic-status';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { NoteActivity } from '@product/spaces-shared/space-activity';
 import type { SpaceFeedItem } from '@product/spaces-shared/space-feed';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   RenameSpaceModal,
   SpaceActivitySheet,
@@ -19,18 +21,21 @@ import {
 import type { SpacePerson } from './space-person-view';
 import { useSpaceRoomClientId } from './space-room-context';
 import type { SpaceFeedLine } from './use-space-feed-words';
-import { useSpaceRoomDispatch } from './use-space-room-selector';
+import {
+  useSpaceRoomDispatch,
+  useSpaceRoomSendWaiting,
+} from './use-space-room-selector';
 
 const RemoveSpacePersonModal = deferredComponent(
   () => import('./remove-space-person-modal'),
   'RemoveSpacePersonModal',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
 const SpaceManagement = deferredComponent(
   () => import('./space-management'),
   'SpaceManagement',
-  { fallback: () => null }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
 export function useSpaceOverlays() {
@@ -47,11 +52,13 @@ export function useSpaceOverlays() {
     navigate({ area: 'people', tab: 'people' });
   }
   const [activityOpen, setActivityOpen] = createSignal(false);
+  const sendWaiting = useSpaceRoomSendWaiting();
   return {
     page,
     navigate,
     activityOpen,
     openActivity: () => {
+      sendWaiting();
       navigate(null);
       setActivityOpen(true);
     },
@@ -77,7 +84,7 @@ function shownPage(
 
 function useCloseOnHandoff(overlays: SpaceOverlays, closeRename: () => void) {
   const session = useSpaceSessionStatus();
-  createEffect(
+  createSteadyEffect(
     () => session?.following,
     (following) => {
       if (!following) return;

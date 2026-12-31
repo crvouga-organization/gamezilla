@@ -140,6 +140,8 @@ export function GameActions(props: {
 export const MORE_COMMANDS = 'game-command-more';
 const COMMAND_MIN_WIDTH = 60;
 const RANK = { menu: 0, step: 10, command: 100, destructive: 1000 } as const;
+const MENU_COMMAND =
+  '[aria-haspopup="menu"], [aria-haspopup][data-companion-target="more"]';
 
 export function destructiveCommand(node: unknown): boolean {
   return (
@@ -174,7 +176,7 @@ function commandRank(command: HTMLElement, at: number): number {
   const given = Number(command.dataset['barRank'] ?? Number.NaN);
   if (!Number.isNaN(given)) return given;
   if (destructiveCommand(command)) return RANK.destructive + at;
-  if (command.matches('[aria-haspopup]')) return RANK.menu;
+  if (command.matches(MENU_COMMAND)) return RANK.menu;
   return command.matches('[data-variant="solid"][data-intent="primary"]')
     ? RANK.step + at
     : RANK.command + at;

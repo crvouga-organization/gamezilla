@@ -58,7 +58,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'product/play/specs/multi-seat-games.feature: every person must agree to a draw',
   },
   {
-    id: 'membership/a-failed-payment-ends-it',
+    id: 'subscription/a-failed-payment-ends-it',
     kind: 'wrong state transition',
     file: 'platform/payments/payments-stripe-shared/src/subscription-status.ts',
     find: "return 'delinquent';",
@@ -161,8 +161,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-closed-connection',
     kind: 'missing cleanup',
     file: 'platform/room/room-server/src/room-server.ts',
-    find: 'if (!this.connections.delete(id)) return;',
-    replace: 'if (!this.connections.has(id)) return;',
+    find: 'if (this.connections.delete(id)) this.broadcastRoster();',
+    replace: 'if (this.connections.has(id)) this.broadcastRoster();',
     breaks:
       'platform/room/specs/presence.feature: only people who are online are shown present',
   },
@@ -213,13 +213,13 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'platform/sql/sql-client-shared/tests/conflict-retry.test.ts: a conflicting transaction runs again',
   },
   {
-    id: 'membership/a-repeated-request-opens-another-checkout',
+    id: 'subscription/a-repeated-request-opens-another-checkout',
     kind: 'wrong retry',
     file: 'platform/payments/payments-stripe-server/src/stripe-start-checkout.ts',
-    find: '      idempotencyKey: `membership-checkout:${args.customer}:${args.generation}`,\n',
+    find: '      idempotencyKey: `subscription-checkout:${args.customer}:${args.generation}`,\n',
     replace: '',
     breaks:
-      'product/billing/specs/subscribe.feature: a person is charged for one membership',
+      'product/billing/specs/subscribe.feature: a person is charged for one subscription',
   },
   {
     id: 'rooms/waiting-commands-stay-behind',
@@ -237,7 +237,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: 'await storage.loadEventsAfter(topic, 0);',
     replace: 'await storage.loadEventsAfter(topic, 1);',
     breaks:
-      'platform/room/room-shared/src/tiger-invariants.ts: the live room equals its log',
+      'platform/room/room-harness/src/tiger-invariants.ts: the live room equals its log',
   },
   {
     id: 'live-games/a-restart-drops-the-saved-race',
@@ -295,7 +295,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'product/friends/specs/relationships-after-time-away.feature: returning reveals friend requests sent while away',
   },
   {
-    id: 'spaces/an-older-membership-change-wins',
+    id: 'spaces/an-older-subscription-change-wins',
     kind: 'invalid convergence',
     file: 'product/spaces/spaces-shared/src/space-service-command.ts',
     find: 'change.revision < known',
@@ -310,7 +310,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     find: 'const run = this.chain.then(() => this.runSerial(work));',
     replace: 'const run = this.runSerial(work);',
     breaks:
-      'platform/room/room-shared/src/tiger-invariants.ts: events are numbered without a gap or repeat',
+      'platform/room/room-harness/src/tiger-invariants.ts: events are numbered without a gap or repeat',
   },
   {
     id: 'spaces/an-old-claim-takes-control',
@@ -331,12 +331,39 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
       'platform/db/db-schema-postgres-server/tests/postgres-reconcile.integration.test.ts: concurrent reconcile serializes via advisory lock',
   },
   {
-    id: 'membership/a-payment-in-the-meantime-goes-unnoticed',
+    id: 'subscription/a-payment-in-the-meantime-goes-unnoticed',
     kind: 'concurrency',
     file: 'platform/payments/payments-stripe-server/src/stripe-start-checkout.ts',
     find: 'const paidMeanwhile = await liveSubscription(args, customer);',
     replace: 'const paidMeanwhile = existing;',
     breaks:
       'product/billing/specs/subscribe.feature: subscribing again takes no second payment',
+  },
+  {
+    id: 'app/a-screen-left-on-a-first-visit-hears-nothing',
+    kind: 'broken recovery',
+    file: 'product/app-shell/app-root-client/src/deferred-sync-engine.ts',
+    find: '        stopListening?.();\n        stopListening = null;\n',
+    replace: '        stopListening?.();\n',
+    breaks:
+      'product/app-shell/app-root-client/tests/deferred-reads-reconnect.test.ts: a screen that is shown again listens again',
+  },
+  {
+    id: 'spaces/a-rejoined-tab-is-taken-for-another-device',
+    kind: 'wrong state transition',
+    file: 'product/spaces/spaces-client/src/space-open-rooms-context.tsx',
+    find: 'if (!isBack && now.viewingIds.has(spaceId)) continue;',
+    replace: '',
+    breaks:
+      'product/spaces/spaces-client/tests/space-rejoin-identity.test.tsx: a tab that stays on a space keeps one device id while its person leaves and joins again',
+  },
+  {
+    id: 'games/a-finished-game-is-lost-with-its-space',
+    kind: 'lost acknowledged operation',
+    file: 'product/play/game-session-server/src/kept-sessions-consumer.ts',
+    find: "if (change !== 'stopped' && change !== 'ended') return null;",
+    replace: 'if (change) return null;',
+    breaks:
+      'product/play/game-session-server/tests/kept-sessions-consumer.test.ts: a game that ended just before its space stopped is kept with the room still there',
   },
 ];

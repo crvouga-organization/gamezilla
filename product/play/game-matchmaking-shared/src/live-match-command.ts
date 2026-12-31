@@ -1,8 +1,11 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import {
   DecideMultiplayerGame,
+  MATCH_NOT_IN_ROOM,
   type MatchDecision,
   multiplayerGameFromRoom,
 } from './match-intent';
@@ -12,12 +15,43 @@ import {
   matchRoomTopic,
 } from './match-room';
 
+export type MatchRooms = {
+  readonly rooms: RoomServicePort;
+  readonly games: Pick<MultiplayerGameRepository, 'byId'>;
+};
+
+async function emptyMatchRoom(
+  rooms: RoomServicePort,
+  game: MultiplayerGame
+): Promise<void> {
+  assert.ok(
+    game.outcome !== 'ongoing',
+    'only the room of a match that is over is emptied'
+  );
+  await rooms.send(
+    matchRoomTopic(game.id),
+    `match:${game.id}:over`,
+    MultiplayerGameChanged(game),
+    { isLast: true }
+  );
+}
+
+export async function emptyMatchRoomIfOver(
+  { rooms, games }: MatchRooms,
+  gameId: string
+): Promise<boolean> {
+  const game = await games.byId(gameId);
+  if (game === null || game.outcome === 'ongoing') return false;
+  await emptyMatchRoom(rooms, game);
+  return true;
+}
+
 async function sendMatchDecision(
   rooms: RoomServicePort,
   gameId: string,
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
-): Promise<MultiplayerGame> {
+): Promise<MultiplayerGame | null> {
   const receipt = await rooms.send(
     matchRoomTopic(gameId),
     `match-command:${JSON.stringify([intent.actorId, requestId])}`,
@@ -25,10 +59,10 @@ async function sendMatchDecision(
   );
   if (!receipt.ok) {
     const error = receipt.error;
+    const code = 'code' in error ? error.code : undefined;
+    if (code === MATCH_NOT_IN_ROOM) return null;
     throw new MutationError(
-      'code' in error
-        ? (error.code ?? 'GAME_COMMAND_REFUSED')
-        : 'GAME_COMMAND_REFUSED',
+      code ?? 'GAME_COMMAND_REFUSED',
       'reason' in error
         ? (error.reason ?? 'This game is unavailable. Try again.')
         : 'This game is unavailable. Try again.'
@@ -40,49 +74,53 @@ async function sendMatchDecision(
   return multiplayerGameFromRoom(accepted);
 }
 
-async function seedMatchRoom(rooms: RoomServicePort, game: MultiplayerGame) {
+async function seedMatchRoom(
+  rooms: RoomServicePort,
+  game: MultiplayerGame,
+  mayBegin: boolean
+): Promise<boolean> {
   const seeded = await rooms.send(
     matchRoomTopic(game.id),
     `match:${game.id}:initial`,
-    MultiplayerGameChanged(game)
+    MultiplayerGameChanged(game),
+    { mayBegin }
   );
   if (!seeded.ok) throw new Error('could not initialize the matched room');
-  return seeded.state;
+  return matchRoomGame(seeded.state)?.id === game.id;
+}
+
+async function isInItsRoom(
+  { rooms, games }: MatchRooms,
+  game: MultiplayerGame
+): Promise<boolean> {
+  if (await seedMatchRoom(rooms, game, false)) return true;
+  const saved = await games.byId(game.id);
+  if (saved?.outcome !== 'ongoing') return false;
+  const isSeeded = await seedMatchRoom(rooms, saved, true);
+  return isSeeded && !(await emptyMatchRoomIfOver({ rooms, games }, game.id));
 }
 
 export async function runLiveMatchCommand(
-  rooms: RoomServicePort,
-  game: MultiplayerGame,
-  intent: MatchDecision & { readonly actorId: string },
-  requestId: string
-): Promise<MultiplayerGame> {
-  await seedMatchRoom(rooms, game);
-  return sendMatchDecision(rooms, game.id, intent, requestId);
-}
-
-export async function tryRunLiveMatchCommand(
-  rooms: RoomServicePort,
+  at: MatchRooms,
   game: MultiplayerGame,
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
 ): Promise<MultiplayerGame | null> {
-  const current = matchRoomGame(await seedMatchRoom(rooms, game));
-  if (current === null || current.id !== game.id) return null;
-  return sendMatchDecision(rooms, game.id, intent, requestId);
+  return (await isInItsRoom(at, game))
+    ? sendMatchDecision(at.rooms, game.id, intent, requestId)
+    : null;
 }
 
-export async function tryReplayEndedLiveMatchCommand(
-  rooms: RoomServicePort,
+export async function replayEndedLiveMatchCommand(
+  { rooms }: Pick<MatchRooms, 'rooms'>,
   game: MultiplayerGame,
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
 ): Promise<MultiplayerGame | null> {
   const current = matchRoomGame(await rooms.read(matchRoomTopic(game.id)));
-  if (
-    current === null ||
-    current.id !== game.id ||
-    current.outcome === 'ongoing'
-  )
-    return null;
-  return sendMatchDecision(rooms, game.id, intent, requestId);
+  if (current?.id !== game.id) return null;
+  if (current.outcome === game.outcome && current.reason === game.reason)
+    return sendMatchDecision(rooms, game.id, intent, requestId);
+  await emptyMatchRoom(rooms, game);
+  return null;
 }

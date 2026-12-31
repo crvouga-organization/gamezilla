@@ -1,13 +1,14 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { registerFeedbackContext } from '@product/feedback-shared/context';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -16,6 +17,7 @@ import {
   untrack,
 } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { spaceMembershipUploadPending } from './space-membership-upload';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import {
@@ -102,7 +104,7 @@ function useAskChain(args: {
     }, delayMs);
   };
 
-  createEffect(due, (current) => {
+  createSteadyEffect(due, (current) => {
     if (current === null) return;
     void args.ask(current.asks).then((answer) => {
       if (current.run !== chain.run) return;
@@ -121,8 +123,52 @@ function useAskChain(args: {
   return { start, cancel };
 }
 
+function resolveSpaceLink(args: {
+  readonly synced: boolean;
+  readonly localSoloSpaces: ReturnType<typeof useOptionalLocalSoloSpaces>;
+  readonly spaceId: string;
+  readonly status: ReturnType<typeof useSyncEngine>['status'];
+}): 'synced' | 'offline' | 'waiting' {
+  if (args.synced) return 'synced';
+  if (
+    args.localSoloSpaces !== null &&
+    (!args.localSoloSpaces.ready() ||
+      args.localSoloSpaces.isLocal(args.spaceId))
+  ) {
+    return 'offline';
+  }
+  return reachesServer(args.status()) ? 'waiting' : 'offline';
+}
+
+async function askSpaceAdmission(args: {
+  readonly context: { readonly spaceId: string; readonly asks: number };
+  readonly engine: ReturnType<typeof useSyncEngine>;
+  readonly logger: ReturnType<typeof useLogger>;
+  readonly askAdmission: ReturnType<typeof useSpaceRoomAdmission>;
+  readonly synced: Accessor<boolean>;
+  readonly nudgeRoom: () => void;
+}): Promise<AskOutcome> {
+  if (
+    await spaceMembershipUploadPending(args.engine.db, args.context.spaceId)
+  ) {
+    args.logger.info(
+      'Space not uploaded yet; not asking about it',
+      args.context
+    );
+    args.engine.wakeUploads();
+    return 'ask-again';
+  }
+  const admission = await args.askAdmission();
+  const outcome = reportAdmission(args.logger, args.context, admission);
+  if (admission.verdict === 'admitted' && !untrack(args.synced)) {
+    args.nudgeRoom();
+  }
+  return outcome;
+}
+
 export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
   const engine = useSyncEngine();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const logger = useLogger('space-room');
   const askAdmission = useSpaceRoomAdmission(spaceId);
   const ensureGamesLoaded = useEnsureGamesLoaded();
@@ -137,34 +183,32 @@ export function useSpaceReach(spaceId: Accessor<string>): SpaceReach {
     else ensureGamesLoaded();
   };
 
-  const ask = async (asks: number): Promise<AskOutcome> => {
-    const context = { spaceId: untrack(spaceId), asks };
-    if (await spaceMembershipUploadPending(engine.db, context.spaceId)) {
-      logger.info('Space not uploaded yet; not asking about it', context);
-      engine.wakeUploads();
-      return 'ask-again';
-    }
-    const admission = await askAdmission();
-    const outcome = reportAdmission(logger, context, admission);
-    if (admission.verdict === 'admitted' && !untrack(synced)) {
-      nudgeRoom();
-    }
-    return outcome;
-  };
   const asks = useAskChain({
-    ask,
+    ask: (count) =>
+      askSpaceAdmission({
+        context: { spaceId: untrack(spaceId), asks: count },
+        engine,
+        logger,
+        askAdmission,
+        synced,
+        nudgeRoom,
+      }),
     onRefused: (next) => {
       setRefusal(next);
       void engine.refreshQueries().catch(() => undefined);
     },
   });
 
-  const link = createMemo((): 'synced' | 'offline' | 'waiting' => {
-    if (synced()) return 'synced';
-    return engine.status().online ? 'waiting' : 'offline';
-  });
+  const link = createMemo(() =>
+    resolveSpaceLink({
+      synced: synced(),
+      localSoloSpaces,
+      spaceId: spaceId(),
+      status: engine.status,
+    })
+  );
 
-  createEffect(
+  createSteadyEffect(
     () => ({ state: link(), attempt: attempt() }),
     ({ state }) => {
       if (state === 'synced') {

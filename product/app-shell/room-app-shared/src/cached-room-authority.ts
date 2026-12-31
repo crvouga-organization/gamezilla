@@ -102,9 +102,9 @@ export function withCachedRoomAuthority(
       ),
     disconnect: (topic, identity) =>
       withInvalidation(state, topic, () => rooms.disconnect(topic, identity)),
-    sendAndDisconnect: (topic, commandId, payload, identity) =>
+    sendAndDisconnect: (topic, ...sent) =>
       withInvalidation(state, topic, () =>
-        rooms.sendAndDisconnect(topic, commandId, payload, identity)
+        rooms.sendAndDisconnect(topic, ...sent)
       ),
     hasAuthority: (topic) => readAuthorityCached(state, rooms, topic),
   };

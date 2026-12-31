@@ -19,7 +19,10 @@
       "networks": [],
       "actions": ["impairNetwork", "raceTogether"],
       "faults": ["impairNetwork"],
-      "invariants": ["live-delivery.viewers-recover"]
+      "invariants": [
+        "code.nothing-fails-unseen",
+        "live-delivery.viewers-recover"
+      ]
     },
     "services/live-games": {
       "title": "Live games: two players and a watcher in one race",
@@ -75,6 +78,7 @@
         "setFaults"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "live-games.confirmed-race-is-kept",
         "live-games.each-moment-is-sent-once",
         "live-games.finished-stays-finished",
@@ -92,6 +96,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "live-delivery.viewers-recover": {
       "contract": "After delivery recovers, all three views agree with the room without rewinding or counting a control twice.",
       "domain": "recovery",
@@ -220,7 +236,7 @@
       "timing": "step",
       "severity": "critical",
       "evidence": "the broken law and the values that differ",
-      "basis": "platform/room/room-shared/src/tiger-invariants.ts",
+      "basis": "platform/room/room-harness/src/tiger-invariants.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },

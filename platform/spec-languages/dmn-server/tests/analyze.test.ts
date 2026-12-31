@@ -6,10 +6,10 @@ import { inputClasses } from '@platform/dmn-shared/partition';
 import type { TableSpec } from './fixtures/table';
 import { decisionOf } from './fixtures/table';
 
-const TIER = {
-  name: 'tier',
+const IDENTITY = {
+  name: 'identity',
   typeRef: 'string',
-  values: '"guest","free","plus"',
+  values: '"guest","account","subscriber"',
 };
 const PLAYS = { name: 'plays today', typeRef: 'number', values: '[0..1000]' };
 const DECISION = {
@@ -19,12 +19,12 @@ const DECISION = {
 };
 
 const complete: TableSpec = {
-  inputs: [TIER, PLAYS],
+  inputs: [IDENTITY, PLAYS],
   outputs: [DECISION],
   rules: [
-    { id: 'below', in: ['"guest","free"', '< 20'], out: ['"allow"'] },
-    { id: 'at', in: ['"guest","free"', '>= 20'], out: ['"deny"'] },
-    { id: 'plus', in: ['"plus"', '-'], out: ['"allow"'] },
+    { id: 'below', in: ['"guest","account"', '< 20'], out: ['"allow"'] },
+    { id: 'at', in: ['"guest","account"', '>= 20'], out: ['"deny"'] },
+    { id: 'subscriber', in: ['"subscriber"', '-'], out: ['"allow"'] },
   ],
 };
 
@@ -37,18 +37,18 @@ describe('completeness', () => {
     const seeded = decisionOf({
       ...complete,
       rules: complete.rules.map((r) =>
-        r.id === 'at' ? { ...r, in: ['"guest","free"', '> 20'] } : r
+        r.id === 'at' ? { ...r, in: ['"guest","account"', '> 20'] } : r
       ),
     });
     const found = gaps(seeded);
     expect(found).toEqual([
       {
-        input: { tier: 'guest', 'plays today': 20 },
-        region: { tier: '"guest"', 'plays today': '20' },
+        input: { identity: 'guest', 'plays today': 20 },
+        region: { identity: '"guest"', 'plays today': '20' },
       },
       {
-        input: { tier: 'free', 'plays today': 20 },
-        region: { tier: '"free"', 'plays today': '20' },
+        input: { identity: 'account', 'plays today': 20 },
+        region: { identity: '"account"', 'plays today': '20' },
       },
     ]);
     for (const gap of found) {
@@ -66,8 +66,8 @@ describe('completeness', () => {
     });
     expect(gaps(noPlus)).toEqual([
       {
-        input: { tier: 'plus', 'plays today': 0 },
-        region: { tier: '"plus"', 'plays today': '-' },
+        input: { identity: 'subscriber', 'plays today': 0 },
+        region: { identity: '"subscriber"', 'plays today': '-' },
       },
     ]);
   });
@@ -78,19 +78,19 @@ describe('consistency', () => {
     const seeded = decisionOf({
       ...complete,
       rules: complete.rules.map((r) =>
-        r.id === 'at' ? { ...r, in: ['"guest","free"', '>= 19'] } : r
+        r.id === 'at' ? { ...r, in: ['"guest","account"', '>= 19'] } : r
       ),
     });
     const found = overlaps(seeded);
     expect(found).toEqual([
       {
-        input: { tier: 'guest', 'plays today': 19 },
-        region: { tier: '"guest"', 'plays today': '19' },
+        input: { identity: 'guest', 'plays today': 19 },
+        region: { identity: '"guest"', 'plays today': '19' },
         rules: ['below', 'at'],
       },
       {
-        input: { tier: 'free', 'plays today': 19 },
-        region: { tier: '"free"', 'plays today': '19' },
+        input: { identity: 'account', 'plays today': 19 },
+        region: { identity: '"account"', 'plays today': '19' },
         rules: ['below', 'at'],
       },
     ]);
@@ -104,15 +104,15 @@ describe('consistency', () => {
         hitPolicy: 'ANY',
         rules: [
           ...complete.rules,
-          { id: 'extra', in: ['"plus"', '> 500'], out: [second] },
+          { id: 'extra', in: ['"subscriber"', '> 500'], out: [second] },
         ],
       });
     expect(overlaps(any('"allow"'))).toEqual([]);
     expect(overlaps(any('"deny"'))).toEqual([
       {
-        input: { tier: 'plus', 'plays today': 501 },
-        region: { tier: '"plus"', 'plays today': '501..1000' },
-        rules: ['plus', 'extra'],
+        input: { identity: 'subscriber', 'plays today': 501 },
+        region: { identity: '"subscriber"', 'plays today': '501..1000' },
+        rules: ['subscriber', 'extra'],
       },
     ]);
   });
@@ -137,17 +137,17 @@ function largeTableRules(games: readonly string[]) {
     return [
       {
         id: `g${String(g)}-below`,
-        in: [game, '"guest","free"', '-', `< ${String(limit)}`],
+        in: [game, '"guest","account"', '-', `< ${String(limit)}`],
         out: ['"allow"'],
       },
       {
         id: `g${String(g)}-at`,
-        in: [game, '"guest","free"', '-', `>= ${String(limit)}`],
+        in: [game, '"guest","account"', '-', `>= ${String(limit)}`],
         out: ['"deny"'],
       },
       {
-        id: `g${String(g)}-plus`,
-        in: [game, '"plus"', '-', '-'],
+        id: `g${String(g)}-subscriber`,
+        in: [game, '"subscriber"', '-', '-'],
         out: ['"allow"'],
       },
     ];
@@ -181,7 +181,7 @@ describe('partition', () => {
     const decision = decisionOf({
       inputs: [
         { name: 'game', typeRef: 'string', values: games.join(',') },
-        TIER,
+        IDENTITY,
         { name: 'signed in', typeRef: 'boolean', values: 'true,false' },
         { name: 'plays today', typeRef: 'number', values: '[0..100000]' },
       ],

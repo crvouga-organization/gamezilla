@@ -8,7 +8,10 @@ import type { SubscriptionBilling } from '@platform/payments-shared/subscription
 import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
-import { syncEngineExternalEvents } from '@platform/sync-engine-shared/tables';
+import {
+  syncEngineExternalEvents,
+  syncEngineServerSchema,
+} from '@platform/sync-engine-shared/tables';
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { NotificationGate } from '@platform/test-runtime-shared/notification-policy';
@@ -17,7 +20,7 @@ import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 import { BillingApp } from '@product/billing-server/billing-app';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import type {
   BillingProviderStorage,
@@ -25,7 +28,7 @@ import type {
   HarnessBillingProviders,
 } from '@product/test-world-harness/billing';
 import {
-  harnessMembershipBilling,
+  harnessSubscriptionBilling,
   openHarnessBillingProviders,
 } from '@product/test-world-harness/billing';
 import { createHarnessNet } from '@product/test-world-harness/net';
@@ -37,7 +40,7 @@ import {
   providerRecovers,
   useNotificationPolicy,
 } from './billing-convergence-steps';
-import { type BillingWorld, MEMBER_ACCOUNT } from './billing-world';
+import { type BillingWorld, SUBSCRIBER_ACCOUNT } from './billing-world';
 import { billingOperations } from './billing-world-operations';
 import { clientConfigFixture, enableBilling } from './client-config-fixture';
 
@@ -99,6 +102,7 @@ async function openDatabase(): Promise<SqlClient> {
       clientConfigFixture,
     ])
   );
+  await reconcileSqliteSchema(db, syncEngineServerSchema);
   await enableBilling(db);
   return db;
 }
@@ -107,7 +111,7 @@ function worldBilling(world: {
   readonly session: Session;
   readonly providers: HarnessBillingProviders;
 }): SubscriptionProviders {
-  const billing = harnessMembershipBilling({
+  const billing = harnessSubscriptionBilling({
     billing: world.providers,
     net: createHarnessNet(),
     from: APP_SERVER,
@@ -157,7 +161,7 @@ function operationsOf(world: {
 }): BillingWorld['operate'] {
   const notify = notifierOf(world);
   return billingOperations({
-    accountId: MEMBER_ACCOUNT,
+    accountId: SUBSCRIBER_ACCOUNT,
     db: world.db,
     clock: world.session.ports.clock,
     services: {
@@ -207,7 +211,7 @@ async function openBillingWorld(session: Session): Promise<BillingWorld> {
       : Promise.resolve(new Response(null, { status: 503 }));
   const providers = await openHarnessBillingProviders({
     openStorage: () => providerStorage(session),
-    offer: PLUS_MEMBERSHIP_OFFER,
+    offer: SUBSCRIPTION_OFFER,
     clock: session.ports.clock,
     timers: session.ports.timers,
     toApi,

@@ -28,7 +28,7 @@ import {
   roomsHearing,
   roomsKeepingAlarms,
   roomsMaking,
-  roomsWithoutAnswer,
+  roomsTrippingOver,
   running,
   sendingToRooms,
   withDeliveryThatFails,
@@ -114,7 +114,7 @@ const countsTwoOffersAsAgreement = roomsHearing((command, game) => {
     : command;
 });
 
-const isSilentAboutASecondOffer = roomsWithoutAnswer(
+const tripsOverASecondOffer = roomsTrippingOver(
   ({ payload }, { draw_offer_by }) =>
     DecideMultiplayerGame.is(payload) &&
     payload.payload.kind === 'offer-draw' &&
@@ -135,10 +135,14 @@ const confirmsWhatItRefused = running(
     run(ctx, args).catch(swallowing('CHESS_NO_DRAW_OFFER'))
 );
 
+const neverSaysThatAGameIsOverForGood = sendingToRooms(
+  (rooms) => (topic, id, payload) => rooms.send(topic, id, payload)
+);
+
 const recordsItsOwnClock = sendingToRooms(
-  (rooms) => async (topic, id, payload) => {
+  (rooms) => async (topic, id, payload, options) => {
     const before = matchRoomGame(await rooms.read(topic));
-    const receipt = await rooms.send(topic, id, payload);
+    const receipt = await rooms.send(topic, id, payload, options);
     const game = receipt.ok ? matchRoomGame(receipt.state) : null;
     if (!receipt.ok || game === null || before === null) return receipt;
     const { clock_at_ms } = before;
@@ -208,14 +212,8 @@ const waitsAMinuteTooLong = afterCommands(SEARCHING, ({ tx, env }) =>
      WHERE owner_id = ${env.actorId} AND ended_at IS NULL`)
 );
 
-function isFinishedGame(row: unknown): boolean {
-  return (
-    typeof row === 'object' &&
-    row !== null &&
-    'white_id' in row &&
-    'outcome' in row &&
-    row.outcome !== 'ongoing'
-  );
+function saysWhoBegan(row: unknown): boolean {
+  return typeof row === 'object' && row !== null && 'balance' in row;
 }
 
 const forgetsWhoBeganBefore = duringDeliveries(FORMING, ({ tx, ...ctx }) => ({
@@ -223,7 +221,7 @@ const forgetsWhoBeganBefore = duringDeliveries(FORMING, ({ tx, ...ctx }) => ({
   tx: {
     run: (statement) => tx.run(statement),
     query: async (statement) =>
-      (await tx.query(statement)).filter((row) => !isFinishedGame(row)),
+      (await tx.query(statement)).filter((row) => !saysWhoBegan(row)),
   },
 }));
 
@@ -348,9 +346,9 @@ export const RECORD_DEFECTS = defectsIn('pairs', [
   ['a record that keeps its own clock', 'record', recordsItsOwnClock],
   ['a room that believes old news', 'oldNews', believesOldNews],
   [
-    'a room without an answer to a second draw offer',
+    'a room that trips over a second draw offer',
     'rooms',
-    isSilentAboutASecondOffer,
+    tripsOverASecondOffer,
   ],
   ['a screen that only shows the record', 'shownAlike', showsOnlyTheRecord],
   [
@@ -416,6 +414,11 @@ export const LATER_DEFECTS = defectsIn('pairs', [
     'a room that keeps its alarm after the game',
     'roomRests',
     roomsKeepingAlarms(),
+  ],
+  [
+    'a room that keeps a game that is over',
+    'roomEmpties',
+    neverSaysThatAGameIsOverForGood,
   ],
   [
     'a delivery that fails again and again',

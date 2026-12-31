@@ -1,23 +1,18 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
-import type {
-  PuzzleFeedConfig,
-  PuzzlePoolRange,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+import type { PuzzlePoolRange } from '@product/game-puzzle-shared/pool-ratings';
 import {
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+} from '@product/game-puzzle-shared/pool-ratings';
+import type { PuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { puzzlePoolQuestions } from '@product/puzzle-import-shared/puzzle-questions';
+import { type Accessor, createMemo } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import { useEffectivePuzzleRatingFor } from './use-effective-puzzle-rating';
-
-const POOL_QUERY_NAME = 'chessPuzzlePool';
-const NEAREST_QUERY_NAME = 'chessPuzzleNearest';
 
 function rangesKey(ranges: readonly PuzzlePoolRange[]): string {
   return ranges.map((r) => `${r.ratingMin}-${r.ratingMax}`).join(',');
@@ -28,29 +23,22 @@ export function usePuzzleFeedSubscription(
 ): Accessor<boolean> {
   const sync = useSyncEngineInstance();
   const { namespace } = usePuzzleGame();
-  const scope = namespace === '' ? {} : { namespace };
   const { rating, isLoading } = useEffectivePuzzleRatingFor(config);
   const ranges = createMemo(() => puzzlePoolRangesForRating(rating()), {
     equals: (a, b) => rangesKey(a) === rangesKey(b),
   });
   const nearestRating = createMemo(() => puzzleNearestRating(rating()));
-  const [poolReady, setPoolReady] = createSignal((): boolean => {
-    ranges();
-    nearestRating();
-    return false;
-  });
-  createEffect(
+  const [poolReady, setPoolReady] = createSteadySignal(
+    () => [ranges(), nearestRating()],
+    () => false
+  );
+  createSteadyEffect(
     () => (isLoading() ? null : { bands: ranges(), nearest: nearestRating() }),
     (settled) => {
       if (settled === null) return;
-      const { bands, nearest } = settled;
-      const handle = sync.subscribeQueries([
-        ...bands.map((range) => ({
-          name: POOL_QUERY_NAME,
-          params: { ...range, ...scope },
-        })),
-        { name: NEAREST_QUERY_NAME, params: { rating: nearest, ...scope } },
-      ]);
+      const handle = sync.subscribeQueries(
+        puzzlePoolQuestions(namespace, settled)
+      );
       let live = true;
       void handle.ready.then((ready) => {
         if (live && ready) setPoolReady(true);

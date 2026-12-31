@@ -13,20 +13,41 @@ import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Rng } from '@platform/test-runtime-shared/rng';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
-import { acceptsStep, COMMAND_STEPS } from '../src/actions';
-import { oneOf, recipeFor } from '../src/arguments';
-import { HOUSEKEEPING } from '../src/cases';
-import type { Command } from '../src/commands';
-import { COMMANDS, commandNamed } from '../src/commands';
-import { connectionTo } from '../src/database';
+import { connectionTo } from '@product/command-contents-harness/connection';
+import {
+  dinosaurOptions,
+  FIRST_PET,
+} from '@product/permissions-shared/dinosaur';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { oneOf, recipeFor } from '@product/product-server-harness/arguments';
+import type { Command } from '@product/product-server-harness/commands';
+import {
+  COMMANDS,
+  commandNamed,
+} from '@product/product-server-harness/commands';
+import { inVirtualTime } from '@product/product-server-harness/in-virtual-time';
+import {
+  decisionOn,
+  hasRight,
+  RIGHTS,
+  ROLES,
+} from '@product/product-server-harness/rights';
+import { NEWEST_ONE_IS_THE_STATE } from '@product/product-server-harness/rooms';
+import { START_MS } from '@product/product-server-harness/starting-point';
+import { acceptsStep } from '../src/accepted-steps';
+import { COMMAND_STEPS } from '../src/actions';
+import { HOUSEKEEPING } from '../src/housekeeping';
 import { COMMAND_INVARIANTS } from '../src/invariants';
-import { OTHERS_DECIDE } from '../src/moments';
-import { inVirtualTime } from '../src/product-server';
-import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
-import { NEWEST_ONE_IS_THE_STATE } from '../src/surroundings';
+import { OTHERS_DECIDE } from '../src/rights-invariants';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
-import { ask, type Commands, openCommands, signInAll } from './command-script';
+import {
+  ask,
+  type Commands,
+  openCommands,
+  prepareFor,
+  signInAll,
+} from './command-script';
 
 const REPOSITORY = join(import.meta.dir, '../../../..');
 const RECIPES = 40;
@@ -36,13 +57,12 @@ const ALWAYS_REFUSED: ReadonlyMap<string, string> = new Map([
   ['applyEnsuredUsername', 'USERNAME_CHANGE_DISABLED'],
   ['toggleActivityReaction', 'REACTIONS_DISABLED'],
 ]);
-const ACCEPTED_IN_MATCH_TESTS: ReadonlyMap<string, string> = new Map([
-  ['claimMultiplayerWin', 'CHESS_OPPONENT_MAY_RETURN'],
+const ACCEPTED_IN_MATCH_SCENARIOS: ReadonlyMap<string, string> = new Map([
   ['takeMultiplayerSeatBack', 'CHESS_SEAT_NOT_TAKEN'],
 ]);
 const REFUSED_HERE: ReadonlyMap<string, string> = new Map([
   ...ALWAYS_REFUSED,
-  ...ACCEPTED_IN_MATCH_TESTS,
+  ...ACCEPTED_IN_MATCH_SCENARIOS,
 ]);
 const OPEN_TO_ALL = {
   accountPrivate: false,
@@ -120,6 +140,7 @@ async function askOnce(
       point.devices.filter((one) => hasRight(one, name))
     )
   );
+  await prepareFor(script, name, device);
   const earlier = COMES_AFTER.get(name);
   if (earlier !== undefined)
     await answerTo(script, device, {
@@ -174,8 +195,78 @@ test('somebody with the right can still be refused by the person concerned', asy
   );
 });
 
+test('appearance changes require the relevant grant except when restoring defaults', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  for (const device of ['ada', 'ada-tablet', 'guest', 'ben']) {
+    const expected =
+      device === 'ben'
+        ? 'applied'
+        : device === 'guest'
+          ? 'requires_account'
+          : 'not_granted';
+    expect(await change(device, { showBadge: true })).toBe(expected);
+    expect(
+      await change(device, {
+        pet: {
+          look: dinosaurOptions.parse(FIRST_PET.look),
+          shared: true,
+          name: 'Mochi',
+        },
+      })
+    ).toBe(expected);
+    expect(await change(device, { showBadge: false })).toBe('applied');
+    expect(await change(device, { pet: null })).toBe('applied');
+  }
+});
+
+test('a published badge grant applies across devices without granting pets', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  const expiresAtMs = START_MS + 60_000;
+  const publish = (accountId: string | null, value: boolean) =>
+    answerTo(script, 'moderator', {
+      name: 'publishAccessRules',
+      recipe: {
+        accountId,
+        expectedRevision: 0,
+        reason: 'Temporary access',
+        change: {
+          rules: { [PERMISSION.profileShowBadge]: { value, expiresAtMs } },
+        },
+      },
+    });
+  const badge = { showBadge: true };
+  expect(await change('ada', badge)).toBe('not_granted');
+  expect(await publish(null, true)).toBe('applied');
+  expect(await change('ada-tablet', badge)).toBe('applied');
+  expect(
+    await change('ada', {
+      pet: {
+        look: dinosaurOptions.parse(FIRST_PET.look),
+        shared: true,
+        name: 'Mochi',
+      },
+    })
+  ).toBe('not_granted');
+  const { member } = await script.read((world) => deviceNamed(world, 'ada'));
+  expect(await publish(member, false)).toBe('applied');
+  expect(await change('ada', badge)).toBe('not_granted');
+  expect(await change('cleo', badge)).toBe('applied');
+  expect(await change('guest', badge)).toBe('requires_account');
+  await script.advanceTime(60_000);
+  expect(await change('cleo', badge)).toBe('not_granted');
+  expect(await change('cleo', { showBadge: false })).toBe('applied');
+});
+
 const RETURN_URL = 'https://app.example.test/';
+const A_MINUTE_MS = 60_000;
 const TWO_HOURS_MS = 2 * 60 * 60_000;
+const A_DAY_MS = 24 * 60 * 60_000;
 const STOPS_DURING_THE_WORK = [15, 10, 20, 25] as const;
 const FINISHED_GAME_OF_SOMEBODY_GONE = 3;
 
@@ -184,14 +275,13 @@ const gameNumber = (index: number): JsonValue => ({
 });
 
 const housekeepingIn = ({ moments }: World): readonly string[] =>
-  moments
-    .flatMap(({ changes }) => changes)
-    .flatMap((change) =>
+  moments.flatMap((moment) =>
+    moment.changes.flatMap((change) =>
       HOUSEKEEPING.filter(
-        ({ table, isIt }) => table === change.table && isIt(change)
-      )
+        ({ table, isIt }) => table === change.table && isIt(change, moment)
+      ).map(({ reason }) => reason)
     )
-    .map(({ reason }) => reason);
+  );
 
 type RoomWithAGame = {
   readonly state: readonly unknown[];
@@ -212,7 +302,51 @@ function roomsWithAGame({ stage }: World): readonly RoomWithAGame[] {
   );
 }
 
+const ON_ONES_OWN = {
+  requestId: { '#fresh': 0 },
+  spaceId: { '#known hosted_space_id': 0 },
+};
+
+async function looksForAnOpponent(
+  script: Commands,
+  player: string
+): Promise<void> {
+  const searches = await answerTo(script, player, {
+    name: 'findChessOpponent',
+    recipe: { ...ON_ONES_OWN, timeControl: '3d' },
+  });
+  expect(searches).toBe('applied');
+}
+
+async function bothSearchAgain(
+  script: Commands,
+  opponents: readonly [string, string]
+): Promise<void> {
+  const [quitter] = opponents;
+  const aborted = await answerTo(script, quitter, {
+    name: 'abortMultiplayer',
+    recipe: { ...ON_ONES_OWN, gameId: gameNumber(0) },
+  });
+  expect(aborted).toBe('applied');
+  for (const player of opponents) await looksForAnOpponent(script, player);
+}
+
+async function oneGivesUp(
+  script: Commands,
+  searchers: readonly [string, string]
+): Promise<void> {
+  for (const player of searchers) {
+    await looksForAnOpponent(script, player);
+    await script.advanceTime(A_MINUTE_MS);
+  }
+}
+
 async function letTimeRunOut(script: Commands, at: number): Promise<void> {
+  const uploaded = await answerTo(script, 'moderator', {
+    name: 'uploadCatalogueSource',
+    recipe: { key: 'lichess', filename: 'puzzles.csv', file: { '#file': 0 } },
+  });
+  expect(uploaded).toBe('applied');
   await answerTo(script, 'ben', {
     name: 'openBillingPortal',
     recipe: { returnUrl: RETURN_URL },
@@ -226,11 +360,13 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
       returnUrl: RETURN_URL,
     },
   });
-  await script.advanceTime(TWO_HOURS_MS);
-  await answerTo(script, 'moderator', {
-    name: 'observatory.watchLiveSession',
-    recipe: { sessionId: { '#known live_session_id': 0 } },
-  });
+  for (const waitMs of [TWO_HOURS_MS, A_DAY_MS]) {
+    await script.advanceTime(waitMs);
+    await answerTo(script, 'moderator', {
+      name: 'observatory.watchLiveSession',
+      recipe: { sessionId: { '#known live_session_id': 0 } },
+    });
+  }
   await answerTo(script, 'visitor', {
     name: 'synchronizeLiveMatch',
     recipe: {
@@ -238,6 +374,8 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
       requestId: { '#fresh': 0 },
     },
   });
+  await bothSearchAgain(script, ['guest', 'visitor']);
+  await oneGivesUp(script, ['cleo', 'moderator']);
 }
 
 test('the server still tidies up in every way that HOUSEKEEPING names: if not, take that way out of cases.ts', async () => {
@@ -308,7 +446,7 @@ test('the short way to the database refuses a row with the same names as the way
     code: '23505',
     constraint: 'friends_blocks_pkey',
   });
-  expect(await refusalOf(connectionTo(place.database).client, id)).toEqual(
+  expect(await refusalOf(connectionTo(place.database), id)).toEqual(
     overTheWire
   );
 });
@@ -336,6 +474,7 @@ test('a batched role check drops only the role refusal when another command in t
   requests.set(requestId, { ...target, status: 'declined' });
   declined.set('friends_requests', requests);
   const base = {
+    nowMs: START_MS,
     before: pending,
     device: ada,
     command: 'acceptFriendRequest',

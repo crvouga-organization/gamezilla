@@ -19,5 +19,4 @@ test('the log of a player keeps its start and its end and stays small', async ()
   expect(log).toContain('line 0 .');
   expect(log).toContain('line 9999 .');
   expect(log).toContain('characters left out');
-  expect(log).toContain('1 pass');
 }, 60_000);

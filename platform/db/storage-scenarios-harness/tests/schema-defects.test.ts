@@ -6,11 +6,11 @@ import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scena
 import { knownDefectSuite } from '@platform/exploratory-testing-shared/exploratory-suite';
 import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
 import { SCHEMA_TARGET } from '../src/schema-target';
-import { RECONCILE_DEFECTS } from './reconcile-defects';
+import { RETRY_DEFECTS } from './reconcile-defects';
 import { SCHEMA_DEFECTS } from './schema-defects';
 import { sweep, trace } from './store-faults';
 
-knownDefectSuite([...SCHEMA_DEFECTS, ...RECONCILE_DEFECTS], {
+knownDefectSuite(SCHEMA_DEFECTS, {
   ...DEFECT_SEARCH,
   minimizingReplays: 12,
 });
@@ -34,7 +34,7 @@ test.each(['postgres', 'sqlite'])(
       { action: 'read', args: [0] }
     );
     const messages = [];
-    for (const { faulty, breaks } of RECONCILE_DEFECTS) {
+    for (const { faulty, breaks } of RETRY_DEFECTS) {
       const broken = await replayScenario(
         faulty,
         { ...scenario, target: faulty.id },

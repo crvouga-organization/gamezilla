@@ -28,10 +28,8 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, onSettled } from 'solid-js';
 import type { AppTabSpec } from './app-tabs';
 
-export {
-  deferredModule,
-  setDeferredRetryPause,
-} from '@platform/async-shared/deferred';
+export { deferredModule } from '@platform/async-shared/deferred';
+export { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
@@ -236,16 +234,21 @@ function ColdSpacesBody(
         if (href !== '/') props.onIntent({ kind: 'tab', href, target: testID });
       }}
       account={
-        <ColdAccountButton
-          onOpen={() => props.onIntent({ kind: 'account-menu' })}
-        />
-      }
-      wrapBody={(renderBody) => (
         <OpeningStep>
-          <OpeningContent>{renderBody()}</OpeningContent>
+          <ColdAccountButton
+            onOpen={() => props.onIntent({ kind: 'account-menu' })}
+          />
+        </OpeningStep>
+      }
+      drawPart={(part, render) => (
+        <OpeningStep>
+          {part === 'body' ? (
+            <OpeningContent>{render()}</OpeningContent>
+          ) : (
+            render()
+          )}
         </OpeningStep>
       )}
-      wrapNavigation={(renderNav) => <OpeningStep>{renderNav()}</OpeningStep>}
     />
   );
 }

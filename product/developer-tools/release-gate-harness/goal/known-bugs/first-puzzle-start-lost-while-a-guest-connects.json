@@ -1,0 +1,4 @@
+{
+  "summary": "A guest's device first contacts the server when it needs to, for example when the guest starts a space. At that moment the new space was treated as if it might hold news from elsewhere, so the buttons that start a puzzle or a match switched off for about a second and on again. A tap that landed in that second was lost. A space started on this device now counts as up to date until it first meets the server, because nobody else can have changed it.",
+  "regressionTest": "product/spaces/spaces-client/tests/started-space-stays-playable.test.tsx"
+}

@@ -10,9 +10,12 @@ import {
   restoreRoomConnection,
 } from '@product/spaces-harness/space-unreachable';
 import {
+  fallAsleep,
+  leaveApp,
   partition,
   restoreActorConnection,
   restoreNetwork,
+  returnToApp,
 } from '@product/test-world-harness/actions';
 import {
   type ProductHarness,
@@ -63,6 +66,41 @@ const OUTAGES: readonly OutageSpec[] = [
     },
     lift: async (s, device) => {
       await perform(restoreActorConnection, s, device);
+    },
+  },
+  {
+    name: 'putAppAway',
+    kind: 'put away',
+    fault: 'lifecycle-race',
+    boundary: 'person and app',
+    level: 'ordinary',
+    contract:
+      'A person looks at another app or another tab for a while. The page behind it draws nothing and its timers run once a second, as browsers do it.',
+    begin: async (s, device) => {
+      worldOf(s).model.devices[device].app = 'away';
+      await perform(leaveApp, s, device);
+    },
+    lift: async (s, device) => {
+      await perform(returnToApp, s, device);
+      worldOf(s).model.devices[device].app = 'open';
+    },
+  },
+  {
+    name: 'phoneFallsAsleep',
+    kind: 'asleep',
+    fault: 'lifecycle-race',
+    boundary: 'phone and app',
+    level: 'ordinary',
+    contract:
+      'A phone in a pocket stops the app and drops its connections. When it wakes up, everything the app was waiting for is overdue at once.',
+    begin: async (s, device) => {
+      worldOf(s).model.devices[device].app = 'away';
+      await perform(fallAsleep, s, device);
+    },
+    lift: async (s, device) => {
+      await perform(returnToApp, s, device);
+      await perform(restoreActorConnection, s, device);
+      worldOf(s).model.devices[device].app = 'open';
     },
   },
   {
@@ -194,7 +232,7 @@ function outageCommand({
 }: OutageSpec): JourneyCommand {
   return defineCommand<[Device]>({
     name,
-    leadsTo: ['connectionRecovers'],
+    leadsTo: [AWAY.has(kind) ? 'personReturns' : 'connectionRecovers'],
     options: outageOptions,
     act: async (s, world, device) => {
       world.outages.set(`${kind} on ${device}`, {
@@ -228,13 +266,58 @@ function slowPhoneCommand({
   });
 }
 
-async function liftOutages(world: JourneyWorld, device: Device): Promise<void> {
+export const filesGetLost = defineCommand<[]>({
+  name: 'filesGetLost',
+  leadsTo: ['connectionRecovers'],
+  options: ({ files, outages }) =>
+    files.delivery === null || outages.has('files get lost') ? [] : [[]],
+  act: (_, { files, outages }) => {
+    const delivery = present(
+      files.delivery,
+      'the files of the app on their way'
+    );
+    delivery.loseFiles();
+    outages.set('files get lost', {
+      device: 'everyone',
+      kind: 'files get lost',
+      lift: () => {
+        delivery.bringFiles();
+        return Promise.resolve();
+      },
+    });
+    return Promise.resolve();
+  },
+});
+
+async function liftOutages(
+  world: JourneyWorld,
+  device: Device,
+  isMeant: (kind: OutageKind) => boolean = () => true
+): Promise<void> {
+  const felt = new Set(outagesOf(world, device));
   for (const [name, outage] of [...world.outages]) {
-    if (outage.device !== device) continue;
+    if (!felt.has(outage) || !isMeant(outage.kind)) continue;
     await outage.lift();
     world.outages.delete(name);
   }
 }
+
+const AWAY: ReadonlySet<OutageKind> = new Set<OutageKind>([
+  'put away',
+  'asleep',
+]);
+
+const personReturns = defineCommand<[Device]>({
+  name: 'personReturns',
+  weight: 4,
+  whileAway: true,
+  options: (world) =>
+    DEVICES.filter((device) => world.model.devices[device].app === 'away').map(
+      (device): [Device] => [device]
+    ),
+  act: (_, world, device) =>
+    liftOutages(world, device, (kind) => AWAY.has(kind)),
+});
 
 const connectionRecovers = defineCommand<[Device]>({
   name: 'connectionRecovers',
@@ -264,6 +347,7 @@ export const OUTAGE_COMMANDS = [
   ...OUTAGES.map(outageCommand),
   ...SLOW_PHONES.map(slowPhoneCommand),
   connectionRecovers,
+  personReturns,
   loseServer,
 ];
 
@@ -276,6 +360,13 @@ export const APP_FAULTS: Readonly<Record<string, FaultSpec>> = {
       ]
     )
   ),
+  filesGetLost: {
+    fault: 'failed-request',
+    boundary: 'device and the files of the app',
+    level: 'ordinary',
+    contract:
+      'While a phone changes networks, files of the app that a screen needs are lost on their way. The app asks for them again until they arrive.',
+  },
   loseServer: {
     fault: 'process-restart',
     boundary: 'API server',
@@ -294,7 +385,15 @@ function connectionFaults(s: ProductHarness) {
     servers.every((server) => s.harness.net.isPartitioned(server, device));
   const cut = (device: Device) =>
     s.harness.net.isPartitioned(HARNESS_ROOM_HOST_ID, device);
+  const away = {
+    choices: simulated ? choices : [],
+    evidence: DEVICES.filter(
+      (device) => worldOf(s).model.devices[device].app === 'away'
+    ).join(','),
+  };
   return {
+    putAppAway: away,
+    phoneFallsAsleep: away,
     loseConnection: {
       choices: choices.filter(([device]) => !offline(device)),
       evidence: DEVICES.filter(offline).join(','),
@@ -344,6 +443,7 @@ function watchPhones(s: ProductHarness, world: JourneyWorld) {
 export function watchOutages(names: readonly string[]) {
   const deferred = names.filter(
     (name) =>
+      name === filesGetLost.name ||
       SLOW_PHONES.some((phone) => phone.name === name) ||
       OUTAGES.some(
         (outage) => outage.name === name && HOLDS_UP_REQUESTS.has(outage.kind)

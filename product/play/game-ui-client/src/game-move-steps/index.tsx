@@ -3,6 +3,7 @@ import {
   useOptionalTimers,
   useOptionalVisibilityPort,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import {
@@ -21,14 +22,7 @@ import { useKeyMapShortcuts } from '@platform/ui-client/use-document-shortcuts';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { GameActionBar } from '../game-action-bar/index';
 
 type GameMoveStep = 'first' | 'back' | 'forward' | 'last';
@@ -243,9 +237,10 @@ function usePlaybackKey(enabled: Accessor<boolean>, toggle: () => void) {
 function useSeek(props: ReviewNavigation, playback: Playback) {
   const status = useSpaceSessionStatus();
   const cue = useUiCue();
+  const led = () => props.source === 'replay' && status?.readOnly === true;
   const seek = (ply: number) => {
     const next = Math.min(props.total, Math.max(0, ply));
-    if (status?.readOnly) return false;
+    if (led()) return false;
     playback.pause();
     if (next === props.ply) return false;
     props.onSeek(next);
@@ -264,7 +259,7 @@ function useSeek(props: ReviewNavigation, playback: Playback) {
     return true;
   };
   useReplayNavigationKeys(
-    () => props.total > 0 && !status?.readOnly && !playback.covered(),
+    () => props.total > 0 && !led() && !playback.covered(),
     (key) => {
       if (key === replayKeys.back) seekKey(props.ply - 1, 'page-back');
       if (key === replayKeys.forward) seekKey(props.ply + 1, 'page-forward');
@@ -334,7 +329,7 @@ function useReplayPlayback(props: PlaybackProps) {
     if (playing()) pause();
     else show(props.ply >= props.total ? 0 : props.ply);
   };
-  createEffect(
+  createSteadyEffect(
     () =>
       playing() && props.ply < props.total
         ? {

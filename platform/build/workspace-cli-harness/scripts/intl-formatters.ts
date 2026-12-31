@@ -1,5 +1,5 @@
 import ts from 'typescript';
-import { unwindBounded, walkSyntax } from './bounded-walk';
+import { walkSyntax } from './bounded-walk';
 import { unwrap } from './determinism-path-resolver';
 
 export const INTL_FORMATTER_HELPER =
@@ -60,24 +60,7 @@ function formatterName(
   return FORMATTERS.has(callee.name.text) ? callee.name.text : undefined;
 }
 
-function runsPerCall(node: ts.Node): boolean {
-  if (ts.isFunctionLike(node)) return true;
-  return (
-    ts.isPropertyDeclaration(node) &&
-    !node.modifiers?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword)
-  );
-}
-
-function insideFunction(node: ts.Node): boolean {
-  const outermost = unwindBounded(node, (current) =>
-    current.parent === undefined || runsPerCall(current.parent)
-      ? undefined
-      : current.parent
-  );
-  return outermost.parent !== undefined;
-}
-
-function constructionsInFunctions(
+function constructions(
   path: string,
   text: string
 ): readonly { readonly line: number; readonly name: string }[] {
@@ -86,7 +69,7 @@ function constructionsInFunctions(
   walkSyntax(source, (node) => {
     if (!ts.isNewExpression(node) && !ts.isCallExpression(node)) return;
     const name = formatterName(node);
-    if (name !== undefined && insideFunction(node))
+    if (name !== undefined)
       found.push({
         line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,
         name,
@@ -96,7 +79,7 @@ function constructionsInFunctions(
 }
 
 function message(path: string, line: number, name: string): string {
-  return `${path}:${line}: constructs Intl.${name} inside a function — each call builds a new formatter (locale data, then garbage), and per render or per row that stalls the main thread. Use the cached helpers in @platform/intl-format-client/intl-format (dateTimeFormat, numberFormat, pluralRules, collator, relativeTimeFormat, listFormat), which reuse one formatter per locale and options, or hoist a fixed-locale formatter to module scope`;
+  return `${path}:${line}: constructs Intl.${name} — building a formatter loads locale data and takes milliseconds: inside a function every call pays for it, at the top of a file every start of the app does. Use the cached helpers in @platform/intl-format-client/intl-format (dateTimeFormat, numberFormat, pluralRules, collator, relativeTimeFormat, listFormat, segmenter), which build one formatter per locale and options at its first use`;
 }
 
 export function intlFormatterViolations(
@@ -107,11 +90,11 @@ export function intlFormatterViolations(
   for (const file of files) {
     if (file.path === INTL_FORMATTER_HELPER || !file.text.includes('Intl'))
       continue;
-    const found = constructionsInFunctions(file.path, file.text);
+    const found = constructions(file.path, file.text);
     const excepted = exceptions.some((entry) => entry.path === file.path);
     if (excepted && found.length === 0)
       out.push(
-        `${file.path}: stale Intl formatter exception — the file no longer constructs a formatter in a function; remove it from INTL_FORMATTER_EXCEPTIONS in platform/build/workspace-cli-harness/scripts/intl-formatters.ts`
+        `${file.path}: stale Intl formatter exception — the file no longer constructs a formatter; remove it from INTL_FORMATTER_EXCEPTIONS in platform/build/workspace-cli-harness/scripts/intl-formatters.ts`
       );
     if (excepted) continue;
     for (const { line, name } of found)

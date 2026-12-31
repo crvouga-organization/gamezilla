@@ -15,7 +15,11 @@ import {
 } from '@platform/regression-testing-harness/scenario-catalog';
 import { OVERDRAWN, tillTarget } from './till-fixture';
 
-const TILL = tillTarget('sound');
+const SOUND = tillTarget('sound');
+const TILL = {
+  ...SOUND,
+  invariants: SOUND.invariants.filter(({ id }) => id.startsWith('till.')),
+};
 
 function overdraft(changes: Partial<RegressionCase> = {}): RegressionCase {
   return {

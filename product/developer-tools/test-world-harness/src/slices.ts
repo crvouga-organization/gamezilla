@@ -7,6 +7,7 @@ import type {
   CatalogAction,
   CatalogProperty,
 } from '@platform/test-runtime-shared/effect';
+import { clientConfig } from '@product/app-config-shared/client-config-query';
 import { CLIENT_CONFIG_SUB } from '@product/app-config-shared/sub';
 import type { SubClient } from '@product/app-module-client/client';
 import { composeSubs } from '@product/app-module-shared/compose';
@@ -14,6 +15,8 @@ import type { SubManifest } from '@product/app-module-shared/manifest';
 import type { SubServer } from '@product/app-module-shared/server';
 import type { EnvTime } from '@product/app-module-shared/sync';
 import { AUTH_SUB } from '@product/auth-shared/sub';
+import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
+import { accessRulePreviewRunner } from '@product/permissions-server/access-rule-preview';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
 import { withHome } from './bare-home-client';
 import type {
@@ -85,6 +88,11 @@ const CLIENT_CONFIG_HARNESS_SLICE: HarnessSlice = {
 const PERMISSIONS_HARNESS_SLICE: HarnessSlice = {
   name: 'permissions',
   sub: PERMISSIONS_SUB,
+  client: PERMISSIONS_CLIENT,
+  server: () => ({
+    name: 'permissions',
+    queryRunners: [accessRulePreviewRunner],
+  }),
 };
 
 export const PLATFORM_HARNESS_SLICES: readonly HarnessSlice[] = [
@@ -154,6 +162,7 @@ export function composeHarnessSlices(
   return {
     name,
     app,
+    release: { questions: [{ name: clientConfig.name, params: {} }] },
     clients: withHome(
       ordered.flatMap((s) => (s.client === undefined ? [] : [s.client]))
     ),

@@ -15,31 +15,21 @@ import {
 } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION_POLICY_VERSION } from '@product/permissions-shared/permission-policy';
 
-const DAY_MS = 86_400_000;
-
 export function checkPlanPolicy(raw: unknown, nowMs: number): void {
   const parsed = validatePermissionPolicy(raw);
   if (!parsed.ok) throw new Error(parsed.issues.join(', '));
   const policy = policyAt(parsed.policy, nowMs);
   expect(policy.version).toBe(PERMISSION_POLICY_VERSION);
 
-  for (const plan of ['guest', 'free', 'plus'] as const) {
+  for (const plan of ['guest', 'free', 'paid'] as const) {
     const guest = plan === 'guest';
     const facts = {
       auth: guest ? 'anonymous' : 'verified',
-      membership: plan === 'plus' ? 'active' : 'none',
-      subscription: plan === 'plus' ? 'live' : 'none',
+      entitlement: plan === 'paid' ? 'active' : 'none',
+      subscription: plan === 'paid' ? 'live' : 'none',
     };
     const subject = resolveSubject(policy, { ...facts, billing: 'on' });
-    checkDaily(policy, subject, plan, nowMs);
-    expect(
-      decideLimit(policy, subject, LIMIT.hostedSpaces, 0).allowed,
-      plan
-    ).toBe(true);
-    expect(
-      decideLimit(policy, subject, LIMIT.hostedSpaces, 1).allowed,
-      plan
-    ).toBe(plan === 'plus');
+    checkFreePlay(policy, subject, plan, nowMs);
     expect(
       decideLimit(policy, subject, LIMIT.unfinishedMultiplayerGames, 0).allowed,
       plan
@@ -69,35 +59,30 @@ export function checkPlanPolicy(raw: unknown, nowMs: number): void {
   }
 }
 
-function checkDaily(
+function checkFreePlay(
   policy: ReturnType<typeof policyAt>,
   subject: ReturnType<typeof resolveSubject>,
   plan: string,
   nowMs: number
 ) {
-  const startMs = Math.floor(nowMs / DAY_MS) * DAY_MS;
-  const guest = plan === 'guest';
-  for (const [action, cap] of [
-    [ACTION.puzzleRatedSolve, 20],
-    [ACTION.matchedGameStart, guest ? 10 : 15],
-  ] as const) {
-    const limited =
-      guest || (plan === 'free' && action === ACTION.matchedGameStart);
+  const hosting = decideLimit(policy, subject, LIMIT.hostedSpaces, 1);
+  expect(hosting.allowed, plan).toBe(true);
+  expect(hosting.limit, plan).toBeUndefined();
+  for (const action of [
+    ACTION.puzzleRatedSolve,
+    ACTION.puzzlePlayStart,
+    ACTION.puzzleHintUse,
+    ACTION.onlineGameStart,
+    ACTION.matchedGameStart,
+  ]) {
     const label = plan + ' ' + action;
     expect(
-      decideQuota(policy, subject, action, { used: cap - 1, nowMs }).allowed,
+      decideQuota(policy, subject, action, { used: 20, nowMs }).allowed,
       label
     ).toBe(true);
     expect(
-      decideQuota(policy, subject, action, { used: cap, nowMs }).allowed,
+      quotaWindowOf(policy, subject, action, { nowMs }),
       label
-    ).toBe(!limited);
-    expect(
-      quotaWindowOf(policy, subject, action, {
-        nowMs,
-        timeZone: 'Asia/Tokyo',
-      }),
-      label
-    ).toEqual(limited ? { startMs, resetsAtMs: startMs + DAY_MS } : undefined);
+    ).toBeUndefined();
   }
 }

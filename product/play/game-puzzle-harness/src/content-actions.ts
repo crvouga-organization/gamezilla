@@ -49,6 +49,7 @@ export async function sendContentMutation(
   const result = await client.mutate(definition, args);
   recordContentResult(s, clientId, { name, args }, result);
   if (!result.ok || s.offline.has(clientId)) return result.ok;
+  await client.engine.shareWaitingChanges?.();
   const outcome = client.outcome(result.mutationId);
   await waitUntil(
     {

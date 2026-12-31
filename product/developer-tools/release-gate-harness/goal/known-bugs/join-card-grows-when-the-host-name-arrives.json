@@ -1,0 +1,4 @@
+{
+  "summary": "The card for joining a space was shown before the name of its host was known and grew by a line when the name arrived.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-invitation-stays.test.tsx"
+}

@@ -38,17 +38,17 @@ import type { MultiplayerControlsModel } from './use-multiplayer-controls';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { useOpponentAway } from './use-opponent-away';
 import type { OwnBoard } from './use-own-board';
-import { useShownName } from './use-shown-name';
+import { shownProfileId, useShownName } from './use-shown-name';
 import { useUnavailableOpponent } from './use-unavailable-opponent';
 
 function useGameRecord(
   game: Accessor<MultiplayerGame | null>
 ): Accessor<MultiplayerRecordView | null> {
   const rules = useTurnGames();
-  const white = useShownName(() => game()?.white_id ?? '');
-  const black = useShownName(() => game()?.black_id ?? '');
-  const red = useShownName(() => game()?.red_id ?? '');
-  const blue = useShownName(() => game()?.blue_id ?? '');
+  const white = useShownName(() => shownProfileId(game(), 'white'));
+  const black = useShownName(() => shownProfileId(game(), 'black'));
+  const red = useShownName(() => shownProfileId(game(), 'red'));
+  const blue = useShownName(() => shownProfileId(game(), 'blue'));
   return createMemo(() => {
     const current = game();
     if (current === null) return null;

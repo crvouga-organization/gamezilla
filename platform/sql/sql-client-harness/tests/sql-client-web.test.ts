@@ -2,19 +2,21 @@ import { describe, expect, test } from 'bun:test';
 import { replayScenario } from '@platform/deterministic-scenario-shared/replay';
 import { exploreWithinBounds } from '@platform/exploratory-testing-shared/bounded-exploration';
 import {
+  get,
+  ownerId,
+  ownerRows,
+  tabIdList,
+  wipeCount,
+} from '@platform/sql-client-harness/client-state';
+import {
   bumpEpoch,
   connect,
   corruptStore,
   fillPool,
   freePool,
-  get,
   killTabAction,
-  ownerId,
-  ownerRows,
   put,
   SQL_CLIENT_WEB_TARGET,
-  tabIdList,
-  wipeCount,
 } from '@platform/sql-client-harness/system';
 import { requireStore } from '@platform/sql-client-harness/types';
 

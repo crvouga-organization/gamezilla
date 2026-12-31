@@ -19,8 +19,9 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createHarnessAdapters } from '@platform/uuid-shared/harness-adapters';
 import { startCheckout } from '@product/billing-shared/billing-operations';
+import { SUBSCRIPTION_DELIVERY } from '@product/billing-shared/durable-billing-ids';
 import { registerBillingPrivacyConsumers } from '../src/account-privacy-consumers';
-import { applyMembershipChange } from '../src/apply-membership-change';
+import { applySubscriptionChange } from '../src/apply-subscription-change';
 import { confirmPaidCheckout } from '../src/confirm-paid-checkout';
 import { dbScope, offerBilling } from './billing-db';
 import { engineScope } from './billing-engine';
@@ -109,12 +110,12 @@ test('startCheckout rejects an invalid priceKey without calling the provider', a
   const { engine, inputs } = await openCapturingCheckoutEngine();
   const result = await engine.run(startCheckout, {
     ...RETURN,
-    priceKey: 'nonexistent_plan',
+    priceKey: 'nonexistent_price',
   });
   expect(result.outcome).toEqual({
     phase: 'rejected',
     code: 'invalid_price_key',
-    message: 'Requested billing plan is not available.',
+    message: 'Requested billing interval is not available.',
   });
   expect(inputs).toEqual([]);
 });
@@ -148,7 +149,7 @@ test('repeat-trial guard sets trialEligible false for a returning user with prio
   expect(inputs[0]?.trialEligible).toBe(false);
 });
 
-test('applyMembershipChange persists and preserves price and dispute columns', async () => {
+test('applySubscriptionChange persists and preserves price and dispute columns', async () => {
   const db = await dbs.open();
   await offerBilling(db, true);
   const time = createHarnessClock({ startMs: NOW });
@@ -163,14 +164,14 @@ test('applyMembershipChange persists and preserves price and dispute columns', a
     priceVersion: '2026-12',
     providerPriceId: 'price_eur_yearly_v1',
     disputedAtMs,
-    membership: {
+    subscription: {
       status: 'active',
       periodEndMs: NOW + 86_400_000,
       endsAtPeriodEnd: false,
     },
   };
   expect(
-    await applyMembershipChange({
+    await applySubscriptionChange({
       sql: db,
       clock: time.clock,
       accountId: 'acc_1',
@@ -188,7 +189,7 @@ test('applyMembershipChange persists and preserves price and dispute columns', a
   };
   expect(await readStoredPriceAndDispute(db, 'stub:sub_1')).toEqual(expected);
 
-  await applyMembershipChange({
+  await applySubscriptionChange({
     sql: db,
     clock: time.clock,
     accountId: 'acc_1',
@@ -197,7 +198,7 @@ test('applyMembershipChange persists and preserves price and dispute columns', a
       customerId: 'cus_1',
       subscriptionId: 'sub_1',
       offerPriceKey: 'subscription_yearly',
-      membership: {
+      subscription: {
         status: 'active',
         periodEndMs: NOW + 172_800_000,
         endsAtPeriodEnd: false,
@@ -218,7 +219,7 @@ test('a dispute settled for the shop clears the open dispute', async () => {
     customerId: 'cus_1',
     subscriptionId: 'sub_1',
     offerPriceKey: 'subscription_yearly',
-    membership: {
+    subscription: {
       status: 'active',
       periodEndMs: NOW + 86_400_000,
       endsAtPeriodEnd: false,
@@ -228,7 +229,7 @@ test('a dispute settled for the shop clears the open dispute', async () => {
     patch: Pick<SubscriptionChange, 'disputedAtMs'>,
     readAtMs: number
   ) => {
-    await applyMembershipChange({
+    await applySubscriptionChange({
       sql: db,
       clock: time.clock,
       accountId: 'acc_1',
@@ -243,10 +244,10 @@ test('a dispute settled for the shop clears the open dispute', async () => {
   expect(await disputedAfter({ disputedAtMs: null }, NOW + 2000)).toBeNull();
 });
 
-test('applyMembershipChange defaults new columns to null when omitted', async () => {
+test('applySubscriptionChange defaults new columns to null when omitted', async () => {
   const db = await dbs.open();
   const time = createHarnessClock({ startMs: NOW });
-  await applyMembershipChange({
+  await applySubscriptionChange({
     sql: db,
     clock: time.clock,
     accountId: 'acc_1',
@@ -255,7 +256,7 @@ test('applyMembershipChange defaults new columns to null when omitted', async ()
       customerId: 'cus_2',
       subscriptionId: 'sub_2',
       offerPriceKey: 'subscription_monthly',
-      membership: {
+      subscription: {
         status: 'active',
         periodEndMs: NOW + 86_400_000,
         endsAtPeriodEnd: false,
@@ -279,7 +280,7 @@ async function runLifecycleMetricScenario() {
     customerId: 'cus_m',
     subscriptionId: 'sub_m',
     offerPriceKey: 'subscription_monthly',
-    membership: {
+    subscription: {
       status: 'active',
       periodEndMs: NOW + 86_400_000,
       endsAtPeriodEnd: false,
@@ -317,10 +318,10 @@ async function runLifecycleMetricScenario() {
   const disputed: SubscriptionChange = {
     ...live,
     disputedAtMs: NOW + 5000,
-    membership: { ...live.membership, status: 'delinquent' },
+    subscription: { ...live.subscription, status: 'delinquent' },
   };
   for (const offset of [5000, 6000]) {
-    await applyMembershipChange({
+    await applySubscriptionChange({
       sql: engine.db,
       clock: ports.clock,
       accountId: 'acc_1',
@@ -399,7 +400,7 @@ test('account deletion logs structured warning for apple and google while comple
     }),
     logger
   );
-  const close = registry.get('billing-close-deleted-membership');
+  const close = registry.get(SUBSCRIPTION_DELIVERY.close);
   for (const [provider, subId, cusId] of [
     ['apple', 'sub_apple_1', 'cus_apple_1'],
     ['google', 'sub_google_1', 'cus_google_1'],

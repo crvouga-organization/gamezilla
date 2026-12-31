@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
@@ -8,7 +9,7 @@ import {
   observeElementRect,
 } from '@tanstack/virtual-core';
 import {
-  createEffect,
+  type Accessor,
   createMemo,
   createSignal,
   Show,
@@ -27,7 +28,7 @@ export type InlineVirtualListProps<ItemT> = {
   readonly items: readonly ItemT[];
   /** Stable key per item (row identity + measurement cache). */
   readonly keyExtractor: (item: ItemT, index: number) => string;
-  readonly renderItem: (item: ItemT, index: number) => JSX.Element;
+  readonly renderItem: (item: ItemT, index: Accessor<number>) => JSX.Element;
   /** Estimated row height in px. Defaults to 56. */
   readonly estimateSize?: number | ((index: number) => number) | undefined;
   /** Rows rendered outside the viewport on each side. Defaults to 6. */
@@ -143,7 +144,7 @@ function createInlineVirtualizer<ItemT>(
 function createScrollMargin(host: Host): () => number {
   const active = useScreenActive();
   const [layout, setLayout] = createSignal(0);
-  createEffect(active, (visible) => {
+  createSteadyEffect(active, (visible) => {
     if (!visible) return;
     const scroller = resolveScroller(host);
     setLayout((n) => n + 1);

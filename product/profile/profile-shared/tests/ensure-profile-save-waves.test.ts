@@ -84,11 +84,13 @@ test('ensureProfile creates a new profile in 2 waves and skips auth_users lookup
     const [row] = await db.query(
       sql<{
         id: string;
+        avatar_config: string | null;
         username: string;
         username_norm: string;
-      }>`SELECT id, username, username_norm FROM profile WHERE id = ${'alice'}`
+      }>`SELECT id, username, username_norm, avatar_config FROM profile WHERE id = ${'alice'}`
     );
     expect(row?.id).toBe('alice');
+    expect(row?.avatar_config).toBeNull();
     expect(row?.username.length).toBeGreaterThan(0);
     expect(row?.username_norm).toBe(row?.username.toLowerCase());
   } finally {
@@ -143,55 +145,41 @@ test('ensureProfile applies a preferred username on creation in 2 waves', async 
   }
 });
 
+async function claimWithinTwoWaves(db: SqlTx, username: string, at: string) {
+  const env = {
+    actorId: 'alice',
+    accountId: 'alice',
+    deviceId: 'dev-1',
+    isAnon: false,
+    now: () => new Date(at),
+    createId: () => 'id-1',
+    contentRules: MODERATION,
+  };
+  const tracked = waveTrackingTx(db);
+  let astLoaded = false;
+  const wrapped = wrapMutationDbWithFallback(tracked.tx, env, () => {
+    astLoaded = true;
+    return Promise.reject(new Error('unexpected AST fallback'));
+  });
+  await claimUsernameMutation.run({ tx: wrapped.tx, env }, { username });
+  expect(tracked.waveCount()).toBeLessThanOrEqual(2);
+  expect(astLoaded).toBe(false);
+}
+
 test('claimUsername completes in at most 2 waves for both existing and new profiles without AST fallback', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
   try {
     await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
-    const aliceEnv = {
-      actorId: 'alice',
-      accountId: 'alice',
-      deviceId: 'dev-1',
-      isAnon: false,
-      now: () => new Date('2026-12-18T00:00:00.000Z'),
-      createId: () => 'id-1',
-      contentRules: MODERATION,
-    };
-
-    const first = waveTrackingTx(db);
-    let firstAst = false;
-    const wrappedFirst = wrapMutationDbWithFallback(first.tx, aliceEnv, () => {
-      firstAst = true;
-      return Promise.reject(new Error('unexpected AST fallback'));
-    });
-    await claimUsernameMutation.run(
-      { tx: wrappedFirst.tx, env: aliceEnv },
-      { username: 'AliceFirst' }
+    await claimWithinTwoWaves(db, 'AliceFirst', '2026-12-18T00:00:00.000Z');
+    const [created] = await db.query(
+      sql<{
+        avatar_config: string | null;
+      }>`SELECT avatar_config FROM profile WHERE id = ${'alice'}`
     );
-    expect(first.waveCount()).toBeLessThanOrEqual(2);
-    expect(firstAst).toBe(false);
+    expect(created?.avatar_config).toBeNull();
 
-    const laterEnv = {
-      ...aliceEnv,
-      now: () => new Date('2027-02-01T00:00:00.000Z'),
-    };
-    const second = waveTrackingTx(db);
-    let secondAst = false;
-    const wrappedSecond = wrapMutationDbWithFallback(
-      second.tx,
-      laterEnv,
-      () => {
-        secondAst = true;
-        return Promise.reject(new Error('unexpected AST fallback'));
-      }
-    );
-    await claimUsernameMutation.run(
-      { tx: wrappedSecond.tx, env: laterEnv },
-      { username: 'AliceNext' }
-    );
-    expect(second.waveCount()).toBeLessThanOrEqual(2);
-    expect(secondAst).toBe(false);
-
+    await claimWithinTwoWaves(db, 'AliceNext', '2027-02-01T00:00:00.000Z');
     const [row] = await db.query(
       sql<{
         username: string;

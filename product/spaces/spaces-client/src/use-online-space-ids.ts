@@ -1,20 +1,16 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import {
   type QueryRegion,
   queryRegion,
-} from '@platform/sync-engine-client/query-region';
-import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+} from '@platform/sync-engine-snapshots-client/query-region';
 import {
   ONLINE_SPACE_HOSTS_LIMIT,
   type OnlineSpaceHostsResult,
   onlineSpaceHosts,
-} from '@product/spaces-shared/queries';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+} from '@product/spaces-shared/open-space-sessions-query';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 export type OnlineSpaceIdsRead = {
   readonly onlineIds: Accessor<ReadonlySet<string>>;
@@ -25,6 +21,12 @@ const EMPTY_SET: ReadonlySet<string> = new Set();
 
 function sameList(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+export function spacesToAskAbout(candidates: readonly string[]): string[] {
+  return [...new Set(candidates.filter((id) => id.length > 0))]
+    .slice(0, ONLINE_SPACE_HOSTS_LIMIT)
+    .sort();
 }
 
 function isRegionPending(
@@ -62,13 +64,9 @@ export function useOnlineSpaceIds(
   sourcesLoading: Accessor<boolean>
 ): OnlineSpaceIdsRead {
   const engine = useSyncEngine();
-  const normalizedIds = createMemo(
-    () =>
-      [...new Set(candidateIds().filter((id) => id.length > 0))]
-        .sort()
-        .slice(0, ONLINE_SPACE_HOSTS_LIMIT),
-    { equals: sameList }
-  );
+  const normalizedIds = createMemo(() => spacesToAskAbout(candidateIds()), {
+    equals: sameList,
+  });
   const hasCandidates = createMemo(() => normalizedIds().length > 0);
   const queryAccessor = createMemo(() =>
     hasCandidates()
@@ -84,7 +82,7 @@ export function useOnlineSpaceIds(
   const [lastKnown, setLastKnown] =
     createSignal<ReadonlySet<string>>(EMPTY_SET);
 
-  createEffect(
+  createSteadyEffect(
     () => ({
       current: region(),
       pending: pendingNow(),

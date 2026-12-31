@@ -1,4 +1,8 @@
 import { useTimers } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLogger } from '@platform/logger-client/solid';
 import type {
@@ -7,16 +11,14 @@ import type {
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';
 import type { SignInCapabilities } from './sign-in-capabilities-context';
-import { useSignInCapabilities } from './sign-in-capabilities-context';
+import {
+  useServerSignInMethods,
+  useSignInCapabilities,
+} from './sign-in-capabilities-context';
 import type { SignInMethodsView } from './sign-in-methods-section';
 import { useFirstSyncFailed } from './use-first-sync-failed';
 import { useIdentityRefresh } from './use-identity-refresh';
@@ -46,11 +48,8 @@ function signInProviderOptions(
 
 function useOverdue(waiting: Accessor<boolean>): Accessor<boolean> {
   const timers = useTimers();
-  const [overdue, setOverdue] = createSignal(() => {
-    waiting();
-    return false;
-  });
-  createEffect(waiting, (isWaiting) => {
+  const [overdue, setOverdue] = createSteadySignal(waiting, () => false);
+  createSteadyEffect(waiting, (isWaiting) => {
     if (!isWaiting) return;
     const timer = timers.setTimeout(() => setOverdue(true), ACCOUNT_WAIT_MS);
     return () => timers.clearTimeout(timer);
@@ -91,6 +90,7 @@ export type SignInMethods = {
 export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const { i18n } = useLingui();
   const capabilities = useSignInCapabilities();
+  useServerSignInMethods(() => true);
   const port = useAuthClientPort();
   const linked = useLinkedIdentities();
   const { arriving, syncFailed } = useMethodsArrival(signedIn, linked);
@@ -100,7 +100,7 @@ export function useSignInMethods(signedIn: Accessor<boolean>): SignInMethods {
   const providers = createMemo<readonly OauthProviderId[]>(() =>
     signInProviderOptions(capabilities, linked.identities())
   );
-  createEffect(
+  createSteadyEffect(
     () => signedIn(),
     (isSignedIn) => {
       if (isSignedIn) void port.prepareLink().catch(() => undefined);

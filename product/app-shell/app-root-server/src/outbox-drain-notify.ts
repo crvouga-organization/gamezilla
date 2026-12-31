@@ -2,18 +2,19 @@ import type { Clock } from '@platform/clock-shared/types';
 import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import type { DrainOutboxDeps } from '@platform/outbox-shared/drain';
 import type { PubSub } from '@platform/pubsub-shared/interface';
-import {
-  isPostgresTransactionBatched,
-  withPostgresTransactionBatching,
-} from '@platform/sql-client-postgres-server/batch-postgres-tx';
-import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
+import type { Topic } from '@platform/pubsub-shared/topic';
+import { withPostgresTransactionBatching } from '@platform/sql-client-postgres-server/batch-postgres-tx';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
+import { publishPushMessages } from '@platform/sync-engine-server/notify-channels';
+import type { RaisedNumbers } from '@platform/sync-engine-server/numbered-transaction';
 import {
   type TopicMap,
   topicMapCtxFromEnv,
 } from '@platform/sync-engine-shared/topic-map';
+import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-capture';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
@@ -49,9 +50,14 @@ export function optionalDrainBounds(
   };
 }
 
+export type CapturedTransaction = Pick<
+  ReturnType<typeof wrapMutationDb>,
+  'getCapture'
+> & { readonly transaction: SqlTx };
+
 export function wrapConsumerTxWith(
   args: { readonly clock: Clock; readonly createId: CreateId },
-  onWrap: (wrapped: ReturnType<typeof wrapMutationDb>) => void
+  onWrap: (captured: CapturedTransaction) => void
 ): NonNullable<DrainOutboxDeps['wrapConsumerTx']> {
   return (tx, consumer) => {
     const batched = withPostgresTransactionBatching(tx, {
@@ -60,7 +66,7 @@ export function wrapConsumerTxWith(
     const wrapped = wrapMutationDb(batched, accountMutationEnv('', args), {
       hardDeletable: new Set(consumer.erases ?? []),
     });
-    onWrap(wrapped);
+    onWrap({ getCapture: wrapped.getCapture, transaction: batched });
     return wrapped.tx;
   };
 }
@@ -99,7 +105,6 @@ export function orderedPublishes(): PublishQueue {
 }
 
 type NotifyArgs = {
-  readonly db: SqlClient;
   readonly clock: Clock;
   readonly createId: CreateId;
   readonly pubsub?: PubSub | null;
@@ -107,54 +112,78 @@ type NotifyArgs = {
   readonly nextCheckpoint?: () => string;
 };
 
-function resolveDrainPubSub(args: Pick<NotifyArgs, 'pubsub'>): PubSub | null {
+export function drainPubSub(args: Pick<NotifyArgs, 'pubsub'>): PubSub | null {
   if (args.pubsub !== undefined) return args.pubsub;
   const store = apiRequestAsyncLocalStorage.getStore();
   if (store?.pubsub !== undefined) return store.pubsub;
   return store === undefined ? null : (serverPubSub() ?? null);
 }
 
-export async function notifyCommittedPass(
-  args: NotifyArgs,
+export type RaisedChanges = {
+  readonly numbers: RaisedNumbers;
+  readonly tables: readonly string[];
+  readonly rowsByTopic?: ReadonlyMap<
+    Topic,
+    Readonly<Record<string, readonly QueryRow[]>>
+  >;
+};
+
+export async function raiseDeliveredChanges(
+  args: Pick<NotifyArgs, 'clock' | 'createId' | 'topicMap'>,
   consumers: OutboxConsumerRegistry,
-  captures: readonly ReturnType<typeof wrapMutationDb>[],
-  {
-    notifyUserIds,
-    publishLater,
-  }: {
+  delivery: {
+    readonly transaction: SqlTx;
+    readonly capture: WriteCaptureSnapshot;
     readonly notifyUserIds: readonly string[];
-    readonly publishLater: PublishQueue['later'];
   }
-): Promise<void> {
+): Promise<RaisedChanges> {
+  const { transaction, capture, notifyUserIds } = delivery;
   const plan = await outboxNotificationPlan({
     topicMap: args.topicMap ?? topicMapForRegistry(consumers),
-    captures: captures.map((capture) => capture.getCapture()),
+    captures: [capture],
     notifyUserIds,
-    db: isPostgresTransactionBatched(args.db)
-      ? args.db
-      : withPostgresReadBatching(args.db, { lanes: 1 }),
+    db: transaction,
     ctx: topicMapCtxFromEnv(
       accountMutationEnv(notifyUserIds[0] ?? 'system', args)
     ),
   });
-  if (plan.topics.length === 0) return;
-  const pubsub = resolveDrainPubSub(args);
-  if (pubsub === null) return;
-  await notifyChannels({
-    pubsub,
-    sql: args.db,
-    topics: plan.topics,
-    ...(plan.rowsByTopic === undefined || args.nextCheckpoint === undefined
+  return {
+    numbers: await allocateTopicPushSeqs(
+      transaction,
+      plan.changes,
+      args.clock.now
+    ),
+    tables: capture.tables,
+    ...(plan.rowsByTopic === undefined
       ? {}
       : { rowsByTopic: plan.rowsByTopic }),
-    ...(args.nextCheckpoint === undefined
+  };
+}
+
+export function publishRaisedChanges(
+  args: Pick<NotifyArgs, 'pubsub' | 'nextCheckpoint'>,
+  raised: RaisedChanges,
+  publishLater: PublishQueue['later']
+): void {
+  const pubsub = drainPubSub(args);
+  if (pubsub === null || raised.numbers.size === 0) return;
+  const { nextCheckpoint } = args;
+  const fresh =
+    nextCheckpoint === undefined
       ? {}
-      : { checkpoint: args.nextCheckpoint() }),
-    tables: [
-      ...new Set(captures.flatMap((capture) => capture.getCapture().tables)),
-    ].sort(),
-    label: 'outbox-drain',
-    now: args.clock.now,
-    publishLater,
-  });
+      : {
+          checkpoint: nextCheckpoint(),
+          ...(raised.rowsByTopic === undefined
+            ? {}
+            : { rowsByTopic: raised.rowsByTopic }),
+        };
+  publishLater(() =>
+    publishPushMessages({
+      pubsub,
+      pushSeqs: raised.numbers,
+      tables: raised.tables,
+      ...fresh,
+      label: 'outbox-drain',
+    })
+  );
 }

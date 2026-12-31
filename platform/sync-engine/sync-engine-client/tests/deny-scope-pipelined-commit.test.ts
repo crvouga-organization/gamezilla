@@ -6,16 +6,16 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { attachPipelinedCommit } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { ensureFrameworkSchema } from '@platform/sync-engine-client/local-schema';
 import { denyScope } from '@platform/sync-engine-client/merge';
 import { registerMergeProgram } from '@platform/sync-engine-client/merge-preparation';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
 import { applySweepResponses } from '@platform/sync-engine-client/subscription-runtime-sweep';
-import { createTableChangeBus } from '@platform/sync-engine-client/table-change-bus';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { ensureFrameworkSchema } from '@platform/sync-engine-snapshots-client/local-schema';
 import { readSnapshotRow } from '@platform/sync-engine-snapshots-client/query-snapshots';
 import { DEFAULT_RETENTION_LIMITS } from '@platform/sync-engine-snapshots-client/result-retention';
 import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scope-activity';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { programDb } from './merge-program.fixture';
 
 function emptyObjectSchema() {
@@ -218,6 +218,7 @@ function sweepQueries() {
     retention: 'essential',
   });
   const spaceByLink = defineQuery({
+    hydrates: ['spaces'],
     name: 'spaceByLink',
     params: spaceIdParamsSchema(),
     sampleParams: { spaceId: 's1' },

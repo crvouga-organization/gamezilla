@@ -30,6 +30,13 @@ function serving(
   };
 }
 
+function replicated(mutations: MatchServices['mutations'], name: string) {
+  const mutation = present(mutations[name], `the command ${name}`);
+  if (mutation.execution === 'server')
+    throw new Error(`No replicated implementation for ${name}`);
+  return mutation;
+}
+
 export function running(
   names: readonly string[],
   change: (run: Run) => Run
@@ -39,7 +46,7 @@ export function running(
       ...mutations,
       ...Object.fromEntries(
         names.map((name) => {
-          const mutation = present(mutations[name], `the command ${name}`);
+          const mutation = replicated(mutations, name);
           const run: Run = async (ctx, args) => mutation.run(ctx, args);
           return [name, { ...mutation, run: change(run) }];
         })
@@ -113,7 +120,7 @@ export function withoutTakingOverResults(deadline: string): MatchParts {
       mutations: {
         ...mutations,
         synchronizeLiveMatch: {
-          ...present(mutations['synchronizeLiveMatch'], 'taking over a result'),
+          ...replicated(mutations, 'synchronizeLiveMatch'),
           run: async () => undefined,
         },
       },
@@ -209,13 +216,13 @@ export function roomsKeepingAlarms(): MatchParts {
   });
 }
 
-export function roomsWithoutAnswer(
-  isUnanswered: (command: RoomCommand, game: MatchRoomGame) => boolean
+export function roomsTrippingOver(
+  isTooMuch: (command: RoomCommand, game: MatchRoomGame) => boolean
 ): MatchParts {
   return inRooms(({ decide }) => (state, command, identity) => {
     const game = matchRoomGame(state);
-    return game !== null && isUnanswered(command, game)
-      ? { ok: true, events: [] }
-      : decide(state, command, identity);
+    if (game !== null && isTooMuch(command, game))
+      throw new TypeError('the room trips over what it was sent');
+    return decide(state, command, identity);
   });
 }

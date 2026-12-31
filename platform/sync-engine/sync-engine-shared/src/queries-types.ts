@@ -1,6 +1,7 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { Sql } from '@platform/sql-shared/sql';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
+import type { Bookmark, QueryBookmark } from './bookmark';
 import type { ResultQueryDef } from './result-query';
 import type { QueryRow } from './v2';
 
@@ -22,6 +23,7 @@ export type QueryCtx = {
     readonly now: () => Date;
     readonly authenticatedAtMs?: number;
   };
+  readonly bookmark?: Bookmark;
 };
 
 type QueryAuthorize<P> = {
@@ -60,6 +62,14 @@ type QueryRead<P, Row extends Record<string, unknown>> = {
   bivarianceHack(params: P): Sql<Row>;
 }['bivarianceHack'];
 
+export type QueryHeldCtx = Pick<QueryCtx, 'db'> & {
+  readonly env: Pick<QueryCtx['env'], 'actorId'>;
+};
+
+type QueryHeldByNewOwner<P> = {
+  bivarianceHack(ctx: QueryHeldCtx, params: P): Promise<boolean>;
+}['bivarianceHack'];
+
 export type QueryDef<
   P = unknown,
   Row extends Record<string, unknown> = Record<string, unknown>,
@@ -77,7 +87,15 @@ export type QueryDef<
   readonly authorize?: QueryAuthorize<P>;
   readonly allowAnon?: boolean;
   readonly entryChannel?: QueryEntryChannel<P> | false;
-  readonly changesWith?: 'owner';
+  readonly changesWith?: 'owner' | 'followed';
+  readonly changesAlsoWith?: readonly Topic[];
+  readonly trustedForMs?: number;
+  readonly noticesLater?: readonly string[];
+  readonly bringsOthers?: Readonly<
+    Record<string, (row: QueryRow, ctx: QueryChannelsCtx) => boolean>
+  >;
+  readonly heldByNewOwner?: true | QueryHeldByNewOwner<P>;
+  readonly bookmark?: QueryBookmark;
   readonly sharedCacheTopic?: Topic;
   readonly sharedCacheTopicFor?: QuerySharedCacheTopic<P>;
   readonly hydrates: readonly string[];
@@ -89,9 +107,16 @@ export type QueryDefInput<
   Row extends Record<string, unknown> = Record<string, unknown>,
 > = Omit<
   QueryDef<P, Row>,
-  'hydrates' | 'limitIsDefault' | 'storage' | 'authority'
+  | 'limitIsDefault'
+  | 'storage'
+  | 'authority'
+  | 'sharedCacheTopic'
+  | 'sharedCacheTopicFor'
+  | 'hydrates'
 > & {
-  readonly run: QueryRun<P>;
+  readonly sharedCacheTopic?: never;
+  readonly sharedCacheTopicFor?: never;
+  readonly hydrates?: readonly string[];
 };
 
 export type ReadableQueryDef<

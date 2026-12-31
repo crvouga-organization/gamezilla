@@ -1,15 +1,17 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Avatar } from '@platform/ui-client/avatar';
+import { SdkButton } from '@platform/ui-client/button-parts';
+import { observeElementResize } from '@platform/ui-client/observe-element-resize';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
+import { Text } from '@platform/ui-client/text';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
   children,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -91,6 +93,7 @@ function SeatList(
   return (
     <div
       class={styles['playerRail']}
+      data-player-rail
       role="list"
       aria-label={props['aria-label']}
       data-has-trailing={props.hasTrailing ? 'true' : undefined}
@@ -143,6 +146,34 @@ export type GamePlayerChipProps = {
   dataSet?: ComponentDataSet | undefined;
 };
 
+/**
+ * A player's name with their rating, for a chip's `nameContent`. A name that
+ * does not fit is cut short, the rating never.
+ */
+export function GamePlayerRatedName(props: {
+  readonly name: string;
+  readonly rating: string;
+  readonly testId?: string | undefined;
+}): JSX.Element {
+  const name = createMemo(() => props.name);
+  const rating = createMemo(() => props.rating);
+  const shown = createMemo(() => ({ name: name(), rating: rating() }));
+  return (
+    <span class={styles['ratedName']} data-testid={props.testId}>
+      <Show keyed when={shown()}>
+        {(player) => (
+          <>
+            <span>{player.name}</span>{' '}
+            <Text variant="inherit" tone="secondary" numeral>
+              ({player.rating})
+            </Text>
+          </>
+        )}
+      </Show>
+    </span>
+  );
+}
+
 function ChipAvatar(props: { avatar: JSX.Element; out: boolean }): JSX.Element {
   return (
     <span
@@ -150,6 +181,7 @@ function ChipAvatar(props: { avatar: JSX.Element; out: boolean }): JSX.Element {
         `box shrink-0 ${styles['chipAvatar']}`,
         { 'opacity-disabled': props.out },
       ]}
+      data-chip-avatar
       aria-hidden="true"
     >
       <Show
@@ -214,11 +246,43 @@ function ChipNameLine(props: {
           { 'text-on-primary-soft': props.chip.active === true },
         ]}
         title={props.chip.name === '' ? undefined : props.chip.name}
+        data-chip-name=""
       >
         {props.chip.nameContent ?? props.chip.name}
       </span>
       {props.slots.nameTag.content()}
     </span>
+  );
+}
+
+function createLabelFit() {
+  const [label, ref] = createSignal<HTMLElement>();
+  const [fits, setFits] = createSignal(true);
+  createSteadyEffect(label, (element) => {
+    if (element === undefined) return undefined;
+    const read = () => setFits(element.scrollWidth <= element.clientWidth + 1);
+    read();
+    return observeElementResize(element, read);
+  });
+  return { ref, fits };
+}
+
+function ChipStat(props: { readonly chip: GamePlayerChipProps }): JSX.Element {
+  const label = createLabelFit();
+  return (
+    <Show when={props.chip.stat}>
+      {(stat) => (
+        <>
+          {' '}
+          <GameSeatStatInline
+            stat={stat()}
+            active={props.chip.active === true}
+            labelRef={label.ref}
+            labelHidden={!label.fits()}
+          />
+        </>
+      )}
+    </Show>
   );
 }
 
@@ -246,17 +310,7 @@ function ChipFace(props: {
               : undefined
           }
         >
-          <Show when={props.chip.stat}>
-            {(stat) => (
-              <>
-                {' '}
-                <GameSeatStatInline
-                  stat={stat()}
-                  active={props.chip.active === true}
-                />
-              </>
-            )}
-          </Show>
+          <ChipStat chip={props.chip} />
           <Show when={props.chip.state}>
             {(state) => <GamePlayerStateBadge state={state()} />}
           </Show>
@@ -312,7 +366,7 @@ function ChipFaceSlot(props: {
 export function GamePlayerChip(props: GamePlayerChipProps): JSX.Element {
   const slots = createChipSlots(props);
   const addTrailing = useContext(TrailingSeats);
-  createEffect(
+  createSteadyEffect(
     () => slots.trailing.present(),
     (present) => (present ? addTrailing() : undefined)
   );

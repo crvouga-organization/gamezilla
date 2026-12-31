@@ -1,9 +1,15 @@
-import { DeferredFallback } from '@platform/async-client/deferred-component';
-import { deferredModule } from '@platform/async-shared/deferred';
+import {
+  DeferredFallback,
+  deferredComponent,
+  setMissingNotice,
+} from '@platform/async-client/deferred-component';
+import { deferredModule, expectSoon } from '@platform/async-shared/deferred';
+import { setDeferredReachable } from '@platform/async-shared/retry-pause';
+import type { Timers } from '@platform/clock-shared/types';
 import { AppPreferences } from '@platform/design-system-client/application-host';
 import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
-import { ScreenQueryOpening } from '@platform/sync-engine-client/screen-query-opening';
+import { ScreenQueryOpening } from '@platform/sync-engine-snapshots-client/screen-query-opening';
 import {
   normalizePath,
   usePathname,
@@ -41,7 +47,7 @@ import {
   BillingAccessLiveBridge,
   BillingAccessRoot,
 } from './billing-access-context';
-import { BootLoadingShell } from './boot-loading-shell';
+import { BootLoadingShell, ScreenOnItsWay } from './boot-loading-shell';
 import { ConnectionNotice } from './connection-notice';
 import {
   type AppHostCapabilities,
@@ -70,6 +76,12 @@ export type ProductAppProps = {
 
 const POST_REVEAL_PREFETCH_IDLE_MS = 60_000;
 
+const UnopenedDialog = deferredComponent(
+  () => import('@product/app-env-client/refused-change-notice'),
+  'UnopenedDialog',
+  { fallback: () => null, whenMissing: 'arrive-later' }
+);
+
 const DEV_PERF_GUARDS = deferredModule(() => import('./long-frame-assertion'));
 
 const CREATE_MUTATION_CLIENT = deferredModule(
@@ -85,10 +97,20 @@ function AppStatus(): JSX.Element {
   );
 }
 
+type Prewarm = {
+  readonly signal: AbortSignal;
+  readonly yieldTurn: () => Promise<void>;
+};
+
+const prewarmUntil = (signal: AbortSignal, timers: Timers): Prewarm => ({
+  signal,
+  yieldTurn: () => yieldForPrewarm(signal, timers),
+});
+
 function createTabWarmer(
   subs: ReturnType<typeof useAppSubs>,
   enabled: () => boolean,
-  signal: AbortSignal
+  prewarm: Prewarm
 ): () => Promise<void> {
   let warming: Promise<void> | undefined;
   return () => {
@@ -97,8 +119,8 @@ function createTabWarmer(
       subs.routes.flatMap((route) =>
         route.tab && route.component.preload ? [route.component.preload] : []
       ),
-      () => signal.aborted || !enabled(),
-      () => yieldForPrewarm(signal)
+      () => prewarm.signal.aborted || !enabled(),
+      prewarm.yieldTurn
     ).finally(() => {
       if (!enabled()) warming = undefined;
     }));
@@ -109,7 +131,7 @@ function prefetchInStages(
   warmTabs: () => Promise<void>,
   pool: ReturnType<typeof useSyncEnginePool>,
   subs: ReturnType<typeof useAppSubs>,
-  signal: AbortSignal
+  prewarm: Prewarm
 ): Promise<void> {
   return stageTabImports(
     [
@@ -119,8 +141,8 @@ function prefetchInStages(
         CREATE_MUTATION_CLIENT.load().then((m) => m.prefetchMutationCapture()),
       () => subs.prefetch(),
     ],
-    () => signal.aborted,
-    () => yieldForPrewarm(signal)
+    () => prewarm.signal.aborted,
+    prewarm.yieldTurn
   );
 }
 
@@ -149,38 +171,39 @@ function PrefetchAfterOpening(props: {
   const env = useClientEnv();
   const pathname = usePathname();
   const lifetime = new AbortController();
-  let disposed = false;
+  const { signal } = lifetime;
+  const prewarm = prewarmUntil(signal, env.timers);
   let disposeGuards: (() => void) | undefined;
   onCleanup(() => {
-    disposed = true;
     lifetime.abort();
     disposeGuards?.();
   });
   const installGuards = (): void => {
     void DEV_PERF_GUARDS.load().then((guards) => {
-      if (!disposed) disposeGuards ??= guards.installDevPerfGuards(env.timers);
+      if (signal.aborted) return;
+      disposeGuards ??= guards.installDevPerfGuards(env.timers);
     });
   };
   const warmTabs = createTabWarmer(
     subs,
     () => props.prewarmTabs && isTabRoutePath(subs.routes, pathname()),
-    lifetime.signal
+    prewarm
   );
   const runPrefetch = (): void => {
-    if (disposed) return;
-    void prefetchInStages(warmTabs, pool, subs, lifetime.signal).then(() => {
-      if (disposed) return;
+    if (signal.aborted) return;
+    void prefetchInStages(warmTabs, pool, subs, prewarm).then(() => {
+      if (signal.aborted) return;
       reportAppPrefetched();
       props.onPrefetched();
-      void warmModeration({ rules: env.moderation, signal: lifetime.signal });
+      void warmModeration({ rules: env.moderation, ...prewarm });
     });
   };
   onSettled(() => {
     const start = (): void => {
       props.onOpened();
       if (isTabRoutePath(subs.routes, pathname())) void warmTabs();
-      void DeferredSettings.preload();
-      void DeferredAccount.preload();
+      expectSoon(DeferredSettings.preload);
+      expectSoon(DeferredAccount.preload);
       if (props.installPerfAssertions) installGuards();
       reportAppUsable();
     };
@@ -217,7 +240,12 @@ function useOriginAvailabilityLifecycle(
 ): void {
   onSettled(() => {
     availability.start();
-    return () => availability.stop();
+    setMissingNotice(UnopenedDialog);
+    setDeferredReachable((signal) => availability.waitUntilAvailable(signal));
+    return () => {
+      setDeferredReachable(undefined);
+      availability.stop();
+    };
   });
 }
 
@@ -237,49 +265,51 @@ function ProductAppBody(props: {
       <Show when={props.host.persistHref}>
         <EmbeddedHrefPersistence />
       </Show>
-      <SyncStatusRoot>
-        <GlobalMenuIdentityRoot>
-          <BillingAccessRoot>
-            <subs.Chrome>
-              <Application
-                status={<AppStatus />}
-                account={<AppHeaderGlobalMenu />}
-                notifications={<SpaceBarDestinations />}
-                navigation={<AppBarHost />}
-              >
-                <StagedMount>
-                  <AppProvidersSession>
-                    <Loading fallback={<BootLoadingShell />}>
-                      <OpeningContent>
-                        <BillingAccessLiveBridge />
-                        <PrefetchAfterOpening
-                          installPerfAssertions={
-                            props.host.installPerfAssertions
-                          }
-                          onOpened={props.onOpened}
-                          prewarmTabs={props.host.prewarmTabs}
-                          onPrefetched={() => setPrefetched(true)}
-                        />
-                        <DeferredFallback value={() => <BootLoadingShell />}>
-                          <StagedMount>
-                            <PersistentTabDeck
-                              prewarmReady={() =>
-                                prefetched() && props.host.prewarmTabs
-                              }
-                            >
-                              {props.children}
-                            </PersistentTabDeck>
-                          </StagedMount>
-                        </DeferredFallback>
-                      </OpeningContent>
-                    </Loading>
-                  </AppProvidersSession>
-                </StagedMount>
-              </Application>
-            </subs.Chrome>
-          </BillingAccessRoot>
-        </GlobalMenuIdentityRoot>
-      </SyncStatusRoot>
+      <StagedMount>
+        <SyncStatusRoot>
+          <GlobalMenuIdentityRoot>
+            <BillingAccessRoot>
+              <subs.Chrome>
+                <Application
+                  status={<AppStatus />}
+                  account={<AppHeaderGlobalMenu />}
+                  notifications={<SpaceBarDestinations />}
+                  navigation={<AppBarHost />}
+                >
+                  <StagedMount>
+                    <AppProvidersSession>
+                      <Loading fallback={<BootLoadingShell />}>
+                        <OpeningContent>
+                          <BillingAccessLiveBridge />
+                          <PrefetchAfterOpening
+                            installPerfAssertions={
+                              props.host.installPerfAssertions
+                            }
+                            onOpened={props.onOpened}
+                            prewarmTabs={props.host.prewarmTabs}
+                            onPrefetched={() => setPrefetched(true)}
+                          />
+                          <DeferredFallback value={() => <ScreenOnItsWay />}>
+                            <StagedMount>
+                              <PersistentTabDeck
+                                prewarmReady={() =>
+                                  prefetched() && props.host.prewarmTabs
+                                }
+                              >
+                                {props.children}
+                              </PersistentTabDeck>
+                            </StagedMount>
+                          </DeferredFallback>
+                        </OpeningContent>
+                      </Loading>
+                    </AppProvidersSession>
+                  </StagedMount>
+                </Application>
+              </subs.Chrome>
+            </BillingAccessRoot>
+          </GlobalMenuIdentityRoot>
+        </SyncStatusRoot>
+      </StagedMount>
     </AppProvidersOuter>
   );
 }

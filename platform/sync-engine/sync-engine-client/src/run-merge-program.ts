@@ -8,6 +8,7 @@ import type {
   MutationRegistry,
 } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
+import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import {
   type EntityTables,
   isPackedTables,
@@ -31,13 +32,12 @@ import type {
   MergeProgramInput,
   MergeTablesPrepareInput,
 } from './merge-preparation';
-import { invalidateTableColumnsCache } from './merge-upsert';
+import { invalidateTableShapes } from './merge-upsert';
 import {
   invalidateOptimisticPeerCache,
   isOptimisticPeerCacheKnownEmpty,
 } from './optimistic-peer-rows';
 import { applyResultSnapshotTx, SNAPSHOT_TABLES } from './result-merge';
-import { createTableChangeBus } from './table-change-bus';
 
 type ReplayContext = {
   readonly registry: MutationRegistry;
@@ -319,7 +319,7 @@ export async function runLocalSchemaProgram(
   if (work.action === 'clear') await clearLocalCache(db, schema);
   const needsReplay =
     work.action === 'clear' || (await migrateLocalSchema(db, schema));
-  invalidateTableColumnsCache(tx);
+  invalidateTableShapes(tx);
   invalidateOptimisticPeerCache(tx);
   const result = needsReplay
     ? await replay(tx, { ...input, work: { kind: 'wipe', replay: 'marked' } })

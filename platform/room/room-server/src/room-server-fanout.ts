@@ -1,4 +1,7 @@
-import { MAX_WELCOME_ENTRIES_PER_FRAME } from '@platform/room-shared/bounds';
+import {
+  MAX_COMMANDS_PER_FRAME,
+  MAX_WELCOME_ENTRIES_PER_FRAME,
+} from '@platform/room-shared/bounds';
 import {
   entriesFor,
   privateEntryView,
@@ -18,8 +21,10 @@ import type {
   RoomEvent,
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import type { Unsaved } from '@platform/room-shared/unsaved';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { hasAuthority, readsHistory } from './room-server-connections';
+import { unsavedIn } from './room-server-unsaved';
 
 type Sender = (payload: unknown) => void;
 
@@ -35,19 +40,34 @@ export function viewOf<E extends RoomEvent>(
 export function sendCommitted<E extends RoomEvent>(args: {
   readonly connections: Map<string, RoomConnection>;
   readonly module: RoomAudience<E>;
-  readonly commandId: string;
-  readonly entries: readonly LogEntry<E>[];
+  readonly commits: readonly {
+    readonly commandId: string;
+    readonly entries: readonly LogEntry<E>[];
+  }[];
   readonly reads: (connection: RoomConnection) => boolean;
+  readonly waiting: { readonly unsaved?: Unsaved };
 }): void {
+  const [only] = args.commits;
+  const about =
+    args.commits.length === 1 && only !== undefined
+      ? { commandId: only.commandId }
+      : {
+          commands: args.commits.map(({ commandId, entries }) => ({
+            id: commandId,
+            events: entries.length,
+          })),
+        };
+  const committed = args.commits.flatMap(({ entries }) => entries);
   const frame = (entries: readonly LogEntry[]) => ({
     v: WIRE_VERSION,
     kind: ROOM_WIRE_KIND.committed,
-    commandId: args.commandId,
+    ...about,
+    ...args.waiting,
     entries,
   });
-  const view = privateEntryView(args.module, args.entries);
+  const view = privateEntryView(args.module, committed);
   if (view === null) {
-    broadcastToConnections(args.connections, frame(args.entries), args.reads);
+    broadcastToConnections(args.connections, frame(committed), args.reads);
     return;
   }
   sendToEachConnection(
@@ -113,12 +133,16 @@ async function sendWelcomeFrame(args: {
       args.fromSeq,
       MAX_WELCOME_ENTRIES_PER_FRAME
     );
+    const lastSeq = await args.tip();
+    const isComplete = (entries.at(-1)?.seq ?? args.fromSeq) === lastSeq;
     args.send({
       v: WIRE_VERSION,
       kind: ROOM_WIRE_KIND.welcome,
       fromSeq: args.fromSeq,
-      lastSeq: await args.tip(),
+      lastSeq,
       entries: args.view(entries),
+      commandsPerFrame: MAX_COMMANDS_PER_FRAME,
+      ...(isComplete ? await unsavedIn(args.storage.unsaved, args.topic) : {}),
     });
     args.send({
       v: WIRE_VERSION,

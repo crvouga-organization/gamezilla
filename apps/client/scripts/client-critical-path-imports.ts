@@ -106,7 +106,12 @@ export function loadPathAliases(tsconfigAbs: string): PathAlias[] {
   return aliases.sort((a, b) => b.pattern.length - a.pattern.length);
 }
 
-const EAGER_AVATAR_ART = '@dicebear/collection';
+const EAGER_AVATAR_ART: ReadonlySet<string> = new Set([
+  '@dicebear/collection',
+  '@platform/dinosaur-pet-client/solid',
+  '@platform/dinosaur-pet-client/renderer',
+]);
+const SCHEMA_LIBRARY = 'zod';
 
 const SEEDED_CATALOG_MODULES: ReadonlySet<string> = new Set([
   'game-puzzle-packs',
@@ -132,18 +137,20 @@ export function isDeniedSpecifier(specifier: string): boolean {
     specifier.startsWith(
       '@product/test-console-client/product-harness-screen'
     ) ||
-    specifier === EAGER_AVATAR_ART ||
+    EAGER_AVATAR_ART.has(specifier) ||
+    specifier.split('/')[0] === SCHEMA_LIBRARY ||
     isSeededCatalogSpecifier(specifier)
   );
 }
 
+const DENIED_MODULES = [
+  '/product/developer-tools/test-console-client/src/product-harness-screen.',
+  '/product/app-shell/ui-shell-client/src/context-menu.',
+] as const;
+
 export function isDeniedResolvedPath(absPath: string): boolean {
-  return absPath
-    .split('\\')
-    .join('/')
-    .includes(
-      '/product/developer-tools/test-console-client/src/product-harness-screen.'
-    );
+  const path = slashPath(absPath);
+  return DENIED_MODULES.some((module) => path.includes(module));
 }
 
 function stripComments(source: string): string {

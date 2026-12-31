@@ -443,9 +443,6 @@ test('reviewed source exceptions expire and cannot be duplicated or moved', () =
   expected.push(
     'platform/testing/bun-test-solid-client/src/jest-dom.d.ts /* oxlint-disable typescript/consistent-type-definitions, typescript/no-empty-object-type */'
   );
-  expected.push(
-    'platform/sql/sql-client-postgres-shared/src/pg-types.ts // biome-ignore lint/suspicious/noExplicitAny'
-  );
   const actual = files
     .filter((path) => /\.[cm]?[jt]sx?$/.test(path))
     .flatMap((path) => {

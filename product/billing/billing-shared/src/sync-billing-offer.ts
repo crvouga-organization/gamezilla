@@ -4,9 +4,9 @@ import type {
   SubscriptionProviderFetch,
   SubscriptionProviderModule,
 } from '@platform/payments-shared/provider-module';
-import { PLUS_MEMBERSHIP_OFFER } from './plus-membership-offer';
 import { readOfferCallbackUrl } from './read-offer-callback-url';
-import { validatePlusMembershipOffer } from './validate-offer';
+import { SUBSCRIPTION_OFFER } from './subscription-offer';
+import { validateSubscriptionOffer } from './validate-offer';
 
 export type SyncBillingOfferOptions = {
   readonly production: boolean;
@@ -24,7 +24,7 @@ export async function syncBillingOffer(
 ): Promise<void> {
   const { log } = options;
   if (!options.production) {
-    const problems = validatePlusMembershipOffer(PLUS_MEMBERSHIP_OFFER);
+    const problems = validateSubscriptionOffer(SUBSCRIPTION_OFFER);
     if (problems.length > 0) throw new Error(problems.join('\n'));
     log.info(
       '[billing sync] dry-run (not a production environment) — offer validated'
@@ -34,7 +34,7 @@ export async function syncBillingOffer(
   const readSecret = await options.createSecretReader();
   const env = {
     readSecret,
-    offer: PLUS_MEMBERSHIP_OFFER,
+    offer: SUBSCRIPTION_OFFER,
     now: options.now,
     fetch: options.fetch,
   };

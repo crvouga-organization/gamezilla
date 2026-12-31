@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { segmenter } from '@platform/intl-format-client/intl-format';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -58,13 +59,16 @@ export function monogramPaint(seed: string): MonogramPaint {
   );
 }
 
-const GRAPHEMES = new Intl.Segmenter('en', { granularity: 'grapheme' });
+const LATIN = /^[\u0020-\u024f]*$/;
+
+function charactersOf(text: string): readonly string[] {
+  if (LATIN.test(text)) return Array.from(text);
+  const graphemes = segmenter('en', { granularity: 'grapheme' });
+  return Array.from(graphemes.segment(text), (part) => part.segment);
+}
 
 export function monogramOf(name: string): string {
-  const characters = Array.from(
-    GRAPHEMES.segment(name.trim()),
-    (part) => part.segment
-  );
+  const characters = charactersOf(name.trim());
   const letter = characters.find((c) => /^[\p{L}\p{N}]/u.test(c));
   return (letter ?? characters[0] ?? '?').toLocaleUpperCase('en');
 }

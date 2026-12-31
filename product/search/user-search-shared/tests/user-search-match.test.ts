@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { normalizeSearchQuery } from '@product/user-search-shared/search-query-text';
 import {
   damerauLevenshtein,
-  normalizeSearchQuery,
   type SearchableUserFields,
   scoreUserSearchMatch,
   typoAnchorChunks,

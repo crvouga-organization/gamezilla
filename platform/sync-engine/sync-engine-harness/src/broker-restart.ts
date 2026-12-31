@@ -1,15 +1,18 @@
+import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import { createHarnessPubSubBroker } from './pubsub-bridge';
 import { BROKER, SERVER_PUB } from './traffic';
 import type { BootedHarnessKernel } from './types';
 
 function createBroker(k: BootedHarnessKernel) {
-  return createHarnessPubSubBroker({
+  const broker = createHarnessPubSubBroker({
     network: k.network,
     brokerId: BROKER,
     faults: k.faults,
     rng: k.rng.fork('broker-restart'),
     liveResendOnReconnect: k.clientOpts.liveResendOnReconnect === true,
   });
+  broker.placeFrom((topics) => readTopicPositions(k.server.db, topics));
+  return broker;
 }
 
 export function crashBrokerImpl(k: BootedHarnessKernel): void {

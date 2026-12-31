@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   attemptActiveMs,
+  attemptActiveMsOverSteps,
   formatPuzzleClock,
   isPuzzleClockRunning,
   puzzleElapsedMs,
@@ -124,5 +125,18 @@ describe('time spent on a saved attempt', () => {
     expect(
       attemptActiveMs({ active_ms: 7000, updated_at: 'soon' }, 1_004_000)
     ).toBe(7000);
+  });
+
+  test('several steps saved at once count each pause between them', () => {
+    const over = (active_ms: number | null, pauses: readonly number[]) =>
+      attemptActiveMsOverSteps(
+        { active_ms, updated_at: saved },
+        1_010_000,
+        pauses
+      );
+    expect(over(7000, [])).toBe(17_000);
+    expect(over(7000, [4000, 2000])).toBe(17_000);
+    expect(over(7000, [-4000])).toBe(21_000);
+    expect(over(null, [4000])).toBeNull();
   });
 });

@@ -20,7 +20,9 @@ async function reportsAfter(failure: Error): Promise<readonly string[]> {
     },
   };
   const transport: WebSqlTransport = {
+    pageReleased: false,
     connect: () => Promise.resolve({ role: 'proxy' }),
+    handOver: () => Promise.resolve(),
     disconnect: () => Promise.resolve(),
     leaveOnUnload: () => undefined,
     request: (op) =>
@@ -33,7 +35,6 @@ async function reportsAfter(failure: Error): Promise<readonly string[]> {
   const { timers } = createHarnessClock();
   const gate = createConnectionGate({
     transport,
-    prepared: new Map(),
     logger,
     timers,
     onReturned: () => undefined,
@@ -44,7 +45,7 @@ async function reportsAfter(failure: Error): Promise<readonly string[]> {
     logger,
     fn: (tx) => tx.query(sql<Record<string, unknown>>`SELECT 1`),
     letGo: new AbortController().signal,
-    letNextStart: () => undefined,
+    letNextStart: () => () => true,
     awaitNextOwner: () => Promise.resolve(),
   });
   await expect(lost).rejects.toBe(failure);

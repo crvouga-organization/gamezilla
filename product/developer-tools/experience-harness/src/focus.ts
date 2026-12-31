@@ -11,7 +11,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
   'billing/unreachable-payment-provider': point(
     'provider-outage',
     'day-8',
-    'A paid local membership crosses the seven-day grace deadline during real simulator 503 responses. Check again restores the existing membership after recovery.'
+    'A paid local subscription crosses the seven-day grace deadline during real simulator 503 responses. Check again restores the existing subscription after recovery.'
   ),
   'matchmaking/changing-ranges': point(
     'change-range',
@@ -98,10 +98,10 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'flag',
     'On a 3+2 table White retains the queen and runs out of time against a bare king. Reversing which player flags is separate.'
   ),
-  'billing/plus-credit': point(
-    'plus-credit',
+  'billing/subscription-credit': point(
+    'subscription-credit',
     'credit',
-    'Switch a paid term to annual and back to monthly. Check the remaining Plus credit. Renewal against a declining card is separate.'
+    'Switch a paid term to annual and back to monthly. Check the remaining subscription credit. Renewal against a declining card is separate.'
   ),
   'billing/deleted-account-payments': point(
     'subscription-deletion',
@@ -116,7 +116,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
   'billing/billing-offline-grace': point(
     'payment-grace',
     'grace',
-    'The member retains paid access while disconnected immediately after a failed renewal.'
+    'The member retains the subscription entitlement while disconnected immediately after a failed renewal.'
   ),
   'billing/payment-failures': point(
     'payment-grace',
@@ -128,7 +128,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'refund',
     'The simulator refunds the paid intent and cancels the subscription. The UI returns to Free and offers resubscription.'
   ),
-  'billing/membership-renewal': point(
+  'billing/subscription-renewal': point(
     'trial-refund',
     'renew',
     'The local trial ends with a successful first payment. Further monthly renewals are separate.'
@@ -161,7 +161,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
   'play/daily-matched-game-limit': point(
     'guest-searches',
     'restart-10',
-    'Ten canceled searches still permit a guest to wait again. The cap after ten played matches and its sign-in invitation remain separate.'
+    'A guest can queue without a countdown after ten canceled searches. This covers cancellations only.'
   ),
   'play/puzzle-matched-play': point(
     'separate-ratings',
@@ -213,8 +213,8 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'stopped',
     'The guest loses the active board and sees the space stop after host deletion. New account history is separate.'
   ),
-  'billing/membership-interval-switch': point(
-    'switch-plan',
+  'billing/subscription-interval-switch': point(
+    'change-billing-interval',
     'confirm',
     'Interval selection in the trial portal. Post-trial dates require billing clock control.'
   ),
@@ -269,7 +269,7 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'Recover a local four-seat table with three bots.'
   ),
   'play/puzzle-exhaust': point(
-    'guest-limit',
+    'guest-puzzles',
     'skip-3',
     'Distinct rated puzzle identifiers at the beginning of the guest feed.'
   ),
@@ -278,25 +278,20 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'history',
     'One offline result in the log after a guest reconnects.'
   ),
-  'play/puzzle-limit-upgrade': point(
-    'guest-limit',
-    'limit',
-    'Sign-in invitation after twenty rated attempts.'
+  'play/puzzle-guest-play': point(
+    'guest-resume',
+    'reopen',
+    'A guest reloads the same rated puzzle without a daily countdown.'
   ),
   'play/puzzle-limits-by-kind': point(
-    'guest-allowance',
-    'started',
-    'Guest allowance for one rated chess attempt.'
+    'guest-puzzles',
+    'continue',
+    'After twenty rated puzzles a guest can play another puzzle without signing in or paying.'
   ),
   'play/puzzle-load-controls': point(
     'catalogue-stop',
     'stop',
     'Team confirmation and the stopped import state.'
-  ),
-  'play/puzzle-quota': point(
-    'guest-allowance',
-    'reopen',
-    'A reloaded attempt consumes no additional rated allowance.'
   ),
   'play/puzzle-rating': point(
     'solved-log',
@@ -348,10 +343,15 @@ export const additionalPoints: Readonly<Record<string, Point>> = {
     'inbox',
     'Web Audio during a new friendship exchange. Replay suppression is not measured.'
   ),
-  'app-shell/membership-return': point(
-    'plus-spaces',
+  'spaces/space-host-limit': point(
+    'guest-spaces',
     'both',
-    'Trial started from the one-space limit. Both spaces remain available.'
+    'A guest can host two spaces at once and see both in the lobby.'
+  ),
+  'app-shell/subscription-return': point(
+    'subscription-spaces',
+    'retained',
+    'Both free spaces remain available after the host starts an optional trial through Settings.'
   ),
   'app-shell/offline-open': point(
     'offline-open',

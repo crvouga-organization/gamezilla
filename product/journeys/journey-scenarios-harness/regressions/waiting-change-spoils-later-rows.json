@@ -1,0 +1,70 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "waiting-change-spoils-later-rows",
+  "summary": "journeys/app breaks friends.both-sides-agree: The sides are \"asked\" and \"may ask\" and \"was asked\". Two people, on every device, are shown t…",
+  "invariant": "friends.both-sides-agree",
+  "issue": 4242,
+  "failedAt": "40dc009c39530a03d0f6ea56c3fe58d1950bb048",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2a4befc5c09e8fb0",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 2076245124,
+      "input": {
+        "game": 1,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "signIn",
+          "args": ["tablet", "alice"]
+        },
+        {
+          "action": "answersGetLost",
+          "args": ["tablet"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "unblockPerson",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "unblockPerson",
+          "args": ["tablet", "bob"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["bob", "alice"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["bob"]
+        },
+        {
+          "action": "askToPlay",
+          "args": ["tablet", "bob"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

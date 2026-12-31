@@ -11,6 +11,11 @@ import type {
   SystemInvariant,
 } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import {
+  createFaultController,
+  type Fault,
+  faultyClient,
+} from '@platform/sql-client-shared/fault-injecting-sql-client';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
@@ -19,17 +24,13 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
-import {
-  createFaultController,
-  type Fault,
-  faultyClient,
-} from './fault-client';
 import { insertRow, selectColumns } from './probe-statements';
 import { isOlderBuildDrift } from './reconcile-older-build-drift';
 import { recoveryInvariant } from './reconcile-recovery';
 import type {
   ColumnFacts,
   EngineName,
+  Reconcile,
   World,
   WorldArgs,
 } from './reconcile-world-model';
@@ -89,7 +90,10 @@ async function openDatabase(engine: EngineName, latest: ChainVersion) {
   };
 }
 
-export async function openWorld(args: WorldArgs): Promise<World> {
+export async function openWorld(
+  args: WorldArgs,
+  reconcile: Reconcile = reconcileOnce
+): Promise<World> {
   const chain = buildChain(args.mutations);
   const controller = createFaultController();
   const db = await openDatabase(
@@ -98,6 +102,7 @@ export async function openWorld(args: WorldArgs): Promise<World> {
   );
   return {
     engine: args.engine,
+    reconcile,
     chain,
     controller,
     client: faultyClient(db.client, controller),
@@ -152,7 +157,7 @@ export async function attemptReconcile(
   s.controller.arm(fault);
   let failed = false;
   try {
-    await reconcileOnce(s, version);
+    await s.reconcile(s, version);
   } catch (error) {
     if (
       !s.controller.isInjected(error) &&
@@ -175,7 +180,7 @@ export async function attemptReconcile(
   if (!failed) {
     s.reconciled.add(version);
     s.controller.arm({ kind: 'none' });
-    await reconcileOnce(s, version);
+    await s.reconcile(s, version);
     s.secondRunStatements = [...s.controller.statements];
     s.controller.disarm();
   }
@@ -219,6 +224,18 @@ const lostCommit = defineAction<World, [number, number?]>({
     attemptReconcile(s, version, { kind: 'ambiguous-commit', at }),
 });
 
+export function deployVersion(
+  world: Pick<World, 'reconciled' | 'deployed' | 'outcome'>,
+  version: number
+): boolean {
+  if (!world.reconciled.has(version) || world.deployed.has(version)) {
+    return false;
+  }
+  world.deployed.add(version);
+  world.outcome = null;
+  return true;
+}
+
 const deploy = defineAction({
   name: 'deploy',
   weight: 2,
@@ -228,8 +245,7 @@ const deploy = defineAction({
     return present(open[Math.floor(rng.next() * open.length)], 'open version');
   },
   act: (s: World, version: number) => {
-    s.deployed.add(version);
-    s.outcome = null;
+    deployVersion(s, version);
   },
 });
 
@@ -319,42 +335,48 @@ const SAFETY_RULES = [
   ],
 ] as const;
 
-export const reconcileWorld = defineSystem({
-  name: 'db-schema-reconcile',
-  args: { engine: 'postgres', mutations: [] },
-  sample: () =>
-    gen(
-      fc.record({
-        engine: fc.constantFrom<EngineName>(...SIMULATED_ENGINES),
-        mutations: fc.array(mutationArb(), { minLength: 2, maxLength: 6 }),
-      })
-    ),
-  async create(session, args: WorldArgs) {
-    const world = await openWorld(args);
-    session.onDispose(world.dispose);
-    return world;
-  },
-  runtimes: [
-    defineRuntime({
-      default: true,
-      name: 'virtual',
-      create: () => virtualTimeRuntime(),
-    }),
-  ],
-  actions: [
-    reconcile,
-    deploy,
-    rollback,
-    write,
-    read,
-    interrupted('failReconcileStatement', 'fail'),
-    interrupted('dropReconcileConnection', 'lose-connection'),
-    lostCommit,
-  ],
-  properties: SAFETY_RULES.map(([property]) => property),
-});
+const worldThatReconcilesWith = (bringUpToDate: Reconcile) =>
+  defineSystem({
+    name: 'db-schema-reconcile',
+    args: { engine: 'postgres', mutations: [] },
+    sample: () =>
+      gen(
+        fc.record({
+          engine: fc.constantFrom<EngineName>(...SIMULATED_ENGINES),
+          mutations: fc.array(mutationArb(), { minLength: 2, maxLength: 6 }),
+        })
+      ),
+    async create(session, args: WorldArgs) {
+      const world = await openWorld(args, bringUpToDate);
+      session.onDispose(world.dispose);
+      return world;
+    },
+    runtimes: [
+      defineRuntime({
+        default: true,
+        name: 'virtual',
+        create: () => virtualTimeRuntime(),
+      }),
+    ],
+    actions: [
+      reconcile,
+      deploy,
+      rollback,
+      write,
+      read,
+      interrupted('failReconcileStatement', 'fail'),
+      interrupted('dropReconcileConnection', 'lose-connection'),
+      lostCommit,
+    ],
+    properties: SAFETY_RULES.map(([property]) => property),
+  });
 
-const DEFINITION: Omit<SystemDefinition<World>, 'id' | 'invariants'> = {
+export const reconcileWorld = worldThatReconcilesWith(reconcileOnce);
+
+const DEFINITION: Omit<
+  SystemDefinition<World>,
+  'id' | 'invariants' | 'system'
+> = {
   title: 'Deploy and roll back versions against the same schema',
   domain: 'persistence',
   sources: [
@@ -365,7 +387,6 @@ const DEFINITION: Omit<SystemDefinition<World>, 'id' | 'invariants'> = {
   mechanisms: ['model-based', 'invariant', 'fault-injection'],
   simulation:
     'The production reconcilers run sequentially on in-memory SQLite or emulated PostgreSQL with statement failures, lost connections and ambiguous commits.',
-  system: reconcileWorld,
   watchFaults: (world) => {
     const previous = world.outcome;
     return () => {
@@ -445,18 +466,24 @@ const STEP_INVARIANTS: readonly SystemInvariant<World>[] = SAFETY_RULES.map(
   })
 );
 
-export function reconcileTarget(id: string, retry: typeof reconcileOnce) {
+type ReconcileParts = {
+  readonly reconcile?: Reconcile;
+  readonly retry?: Reconcile;
+};
+
+export function reconcileTarget(
+  id: string,
+  { reconcile = reconcileOnce, retry = reconcileOnce }: ReconcileParts = {}
+) {
   return systemTarget<World>({
     ...DEFINITION,
     id,
+    system: worldThatReconcilesWith(reconcile),
     invariants: [...STEP_INVARIANTS, recoveryInvariant(retry)],
   });
 }
 
-export const RECONCILE_TARGET = reconcileTarget(
-  'storage/reconcile',
-  reconcileOnce
-);
+export const RECONCILE_TARGET = reconcileTarget('storage/reconcile');
 
 function mutationArb(): fc.Arbitrary<Mutation> {
   return fc.oneof(

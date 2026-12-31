@@ -1,0 +1,4 @@
+{
+  "summary": "A live row that missed a column and brought an unknown one was merged into the row a device already held, so the changed text got lost without anybody noticing.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/merge-validation-performance.test.ts"
+}

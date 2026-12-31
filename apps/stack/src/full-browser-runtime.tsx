@@ -11,12 +11,16 @@ import {
   createClient,
   deferredModule,
 } from '@product/app-root-client/create-client';
-import { stageFullRuntime } from '@product/app-root-client/turn-gap';
+import {
+  stageFullRuntime,
+  yieldMacrotask,
+} from '@product/app-root-client/turn-gap';
 import { wallClientEnv } from '@product/app-root-client/wall-client-env';
 import { wallOfflineNetworkController } from '@product/app-root-client/wall-offline-network';
 import { prepareOfflinePlay } from '@product/app-root-client/wall-offline-play';
 import {
   APP_SUB_CLIENTS,
+  appReleasedAnswers,
   onAppGamePluginsLoaded,
   preloadNavigation,
 } from '@product/app-shell-client/app-sub-clients';
@@ -24,7 +28,6 @@ import { technicalKey } from '@product/product-identity-shared/technical-names';
 import { wallSpaceRoomTransport } from '@product/spaces-client/wall-room-transport';
 import {
   AfterReveal,
-  ApplicationRewards,
   useBrowserOpening,
 } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
@@ -52,8 +55,9 @@ const appSubs = deferredModule(() =>
   })
 );
 
-export function loadAppAhead(): Promise<void> {
-  return appSubs.load().then(() => undefined);
+export async function loadAppAhead(): Promise<void> {
+  await appSubs.load();
+  await yieldMacrotask();
 }
 
 onAppGamePluginsLoaded(() => {
@@ -124,6 +128,7 @@ async function startRuntime(
         const client = createClient(env, {
           subs: APP_SUB_CLIENTS,
           loadApp: () => appSubs.load().then((loaded) => loaded.APP),
+          releasedAnswers: appReleasedAnswers,
           poolGlobalKey: `__${technicalKey('sync_engine_pool', '_')}__`,
           offlineController: offline,
         });
@@ -200,9 +205,7 @@ export function FullBrowserApp(props: FullBrowserAppProps): JSX.Element {
           />
         )}
       </Show>
-      <ApplicationRewards platform={undefined}>
-        <client.App />
-      </ApplicationRewards>
+      <client.App />
     </>
   );
 }

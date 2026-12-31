@@ -33,12 +33,12 @@ afterEach(() => {
 });
 
 const RENEWED: CallbackResult = {
-  kind: 'membership',
+  kind: 'subscription',
   provider: 'stub',
   customerId: 'cus_alice',
   subscriptionId: 'sub_alice',
   offerPriceKey: 'subscription_monthly',
-  membership: {
+  subscription: {
     status: 'active',
     periodEndMs: NOW + 30 * 86_400_000,
     endsAtPeriodEnd: false,
@@ -92,7 +92,7 @@ function telemetry() {
   return { runtime, points };
 }
 
-test('a webhook that changes the membership is first; repeating it after the change is late', async () => {
+test('a webhook that changes the subscription is first; repeating it after the change is late', async () => {
   const { runtime, points } = telemetry();
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();

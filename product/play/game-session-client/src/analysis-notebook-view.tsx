@@ -1,17 +1,12 @@
 import { plural } from '@lingui/core/macro';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  Show,
-} from 'solid-js';
+import { createMemo, createSignal, createUniqueId, Show } from 'solid-js';
 import type { SavedVariation } from './analysis-notebook';
 import {
   type AnalysisLine,
@@ -259,7 +254,7 @@ function SavedLines(props: {
       Number.isFinite(next) ? Math.min(next, now + 86_400_000) : null
   );
   const count = () => reviews().due.length;
-  createEffect(count, (remaining) => {
+  createSteadyEffect(count, (remaining) => {
     if (!remaining) change((current) => (current === 'due' ? 'all' : current));
   });
   const entries = () =>

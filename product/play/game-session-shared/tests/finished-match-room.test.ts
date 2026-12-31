@@ -1,0 +1,220 @@
+import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
+import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
+import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import {
+  replayEndedLiveMatchCommand,
+  runLiveMatchCommand,
+} from '@product/game-matchmaking-shared/live-match-command';
+import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
+import {
+  type MatchRoomGame,
+  MultiplayerGameChanged,
+  matchRoomGame,
+  SubmitMatchMove,
+} from '@product/game-matchmaking-shared/match-room';
+import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import {
+  createAuthoritativeFixture,
+  MINI_CHESS,
+} from './authoritative-turn-match-fixture';
+
+const GAME_ID = 'chess-over-1';
+const FOOLS_MATE = ['f2f3', 'e7e5', 'g2g4', 'd8h4'];
+
+type Fixture = Awaited<ReturnType<typeof createAuthoritativeFixture>>;
+type Player = Awaited<ReturnType<Fixture['connect']>>;
+
+const publish = (
+  f: Fixture,
+  id: string,
+  game: MatchRoomGame | MultiplayerGame,
+  isLast: boolean
+) =>
+  f.server().injectServiceCommand({
+    id,
+    identity: ROOM_SERVICE_IDENTITY,
+    payload: MultiplayerGameChanged(game),
+    isLast,
+  });
+
+const savedEntries = (f: Fixture) =>
+  f.storage.exportTopic(f.topic)?.entries ?? [];
+
+const shownTo = ({ client }: Player) => matchRoomGame(client.confirmed.read());
+
+async function playToTheEnd(f: Fixture): Promise<readonly [Player, Player]> {
+  const alice = await f.connect('alice');
+  const bob = await f.connect('bob');
+  for (const [revision, uci] of FOOLS_MATE.entries()) {
+    const { client } = revision % 2 === 0 ? alice : bob;
+    const sent = await client
+      .command(SubmitMatchMove({ gameId: GAME_ID, revision, uci }))
+      .wait();
+    expect(sent.kind).toBe('committed');
+    await alice.transport.flush();
+    await bob.transport.flush();
+  }
+  return [alice, bob];
+}
+
+test('a player who is there before the match is known as soon as the match arrives', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    f.storage.clearTopic(f.topic);
+    await f.coldRestart();
+    await f.connect('alice');
+    await f.server().readCommittedState();
+    expect(savedEntries(f)).toEqual([]);
+    await publish(f, 'arrives', f.seeded, false);
+    await f.server().readCommittedState();
+    expect(matchPresence(f.server().getCommittedState())).toEqual({
+      alice: { here: true, since: f.time.clock.now() },
+    });
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('the room of a match tells everybody the saved result and is empty, and no visit fills it again', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    const players = await playToTheEnd(f);
+    const over = present(
+      matchRoomGame(f.server().getCommittedState()),
+      'the match in its room'
+    );
+    expect(savedEntries(f).length).toBeGreaterThan(FOOLS_MATE.length);
+    const saved = { ...over, black_rating_diff: 8 };
+    expect((await publish(f, 'result', saved, true)).ok).toBe(true);
+    for (const player of players) {
+      await player.transport.flush();
+      expect(shownTo(player)).toMatchObject({
+        outcome: 'black',
+        reason: 'checkmate',
+        black_rating_diff: 8,
+      });
+    }
+    expect(savedEntries(f)).toEqual([]);
+
+    const carol = await f.connect('carol');
+    await carol.transport.flush();
+    expect(shownTo(carol)).toBeNull();
+    const offered = { ...saved, rematch_offer_by: 'alice' };
+    expect((await publish(f, 'rematch-offer', offered, true)).ok).toBe(true);
+    await f.coldRestart();
+    await f.server().readCommittedState();
+    expect(savedEntries(f)).toEqual([]);
+  } finally {
+    await f.dispose();
+  }
+});
+
+async function finishedAndEmptied(f: Fixture) {
+  await playToTheEnd(f);
+  await f.db.transaction((tx) =>
+    synchronizeLiveMatchMutation.run(
+      { tx: wrapMutationDb(tx, f.env).tx, env: f.env },
+      { gameId: GAME_ID, requestId: 'the-end' }
+    )
+  );
+  const games = new MultiplayerGameRepository(f.db);
+  const saved = present(await games.byId(GAME_ID), 'the saved match');
+  expect(saved.outcome).toBe('black');
+  await publish(f, 'result', saved, true);
+  expect(savedEntries(f)).toEqual([]);
+  const rooms = present(f.env.rooms, 'the room service');
+  return { saved, at: { rooms, games } };
+}
+
+const aborting = { kind: 'abort', actorId: 'alice' } as const;
+
+const answerTo = (command: Promise<unknown>) =>
+  command.catch((refusal: unknown) => refusal);
+
+test('a command that still took the match for unfinished is not decided in its emptied room, and leaves nothing there', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    const { at } = await finishedAndEmptied(f);
+    expect(
+      await answerTo(runLiveMatchCommand(at, f.seeded, aborting, 'too-late'))
+    ).toBeNull();
+    expect(savedEntries(f)).toEqual([]);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('a command whose match ends while it starts the room leaves nothing there', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    const { at, saved } = await finishedAndEmptied(f);
+    const readings: MultiplayerGame[] = [f.seeded, saved];
+    const games = { byId: async () => readings.shift() ?? saved };
+    expect(
+      await answerTo(
+        runLiveMatchCommand({ ...at, games }, f.seeded, aborting, 'just')
+      )
+    ).toBeNull();
+    expect(savedEntries(f)).toEqual([]);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('a command that finds the room emptied between its two calls is not decided there either', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    const { rooms, games } = {
+      rooms: present(f.env.rooms, 'the room service'),
+      games: new MultiplayerGameRepository(f.db),
+    };
+    const emptiedAfterTheFirst: typeof rooms = {
+      ...rooms,
+      send: async (...message) => {
+        const receipt = await rooms.send(...message);
+        await f.storage.forget(f.topic);
+        await f.server().reload();
+        return receipt;
+      },
+    };
+    expect(
+      await answerTo(
+        runLiveMatchCommand(
+          { rooms: emptiedAfterTheFirst, games },
+          f.seeded,
+          aborting,
+          'in-between'
+        )
+      )
+    ).toBeNull();
+    expect(savedEntries(f)).toEqual([]);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test.each([
+  ['still shows it running', {}],
+  ['shows another end', { outcome: 'black', reason: 'resignation' }],
+] as const)(
+  'a command on a match that is over empties a room that %s',
+  async (_name, shown) => {
+    const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+    try {
+      const { at, saved } = await finishedAndEmptied(f);
+      await publish(f, 'old-news', { ...f.seeded, ...shown }, false);
+      expect(savedEntries(f)).toHaveLength(1);
+      expect(
+        await answerTo(
+          replayEndedLiveMatchCommand(at, saved, aborting, 'again')
+        )
+      ).toBeNull();
+      expect(savedEntries(f)).toEqual([]);
+    } finally {
+      await f.dispose();
+    }
+  }
+);

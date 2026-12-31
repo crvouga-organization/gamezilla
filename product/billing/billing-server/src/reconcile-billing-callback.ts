@@ -20,7 +20,10 @@ import type { VerifiedReconciliation } from './reconcile-verified-change';
 export type BillingCallbackHint = {
   readonly provider: SubscriptionBilling;
   readonly callback: ReadCallbackInput;
-  readonly change: Extract<CallbackResult, { kind: 'membership' | 'payments' }>;
+  readonly change: Extract<
+    CallbackResult,
+    { kind: 'subscription' | 'payments' }
+  >;
   readonly readAtMs: number;
 };
 

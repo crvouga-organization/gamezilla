@@ -2,7 +2,7 @@ import { expect, spyOn, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createNotificationGate } from '@platform/test-runtime-shared/notification-policy';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { openHarnessBillingProviders } from '@product/test-world-harness/billing';
 
 const NOW = Date.parse('2026-06-01T00:00:00Z');
@@ -14,7 +14,7 @@ test('an emulated payment provider tells the server in memory and nobody else', 
   const notifications = createNotificationGate({ timers });
   const providers = present(
     await openHarnessBillingProviders({
-      offer: PLUS_MEMBERSHIP_OFFER,
+      offer: SUBSCRIPTION_OFFER,
       clock,
       timers,
       toApi: () => (input, init) => {

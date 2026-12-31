@@ -1,6 +1,7 @@
 import { plural, t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -266,10 +267,7 @@ function createTrialExample(
 ) {
   const available = () => props.showGuide && !props.complete && !props.readOnly;
   const attempt = () => [props.position, props.syncKey, available()];
-  const [step, seek] = createSignal((): number | null => {
-    attempt();
-    return null;
-  });
+  const [step, seek] = createSteadySignal(attempt, (): number | null => null);
   let frames: readonly Quoridor[] | undefined;
   const line = () => (frames ??= trialExample(start, trial));
   const frame = () => (step() === null ? null : line()[step() ?? 0]);

@@ -7,8 +7,7 @@ import {
   schedulePipelinedCommit,
 } from '@platform/sql-client-shared/interface';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
-import type { Sql } from '@platform/sql-shared/sql';
-import { retypeSql } from '@platform/sql-shared/sql';
+import { Sql } from '@platform/sql-shared/sql';
 import { isCoalescableRead } from './coalesce-postgres-reads';
 import { createTxChunkScheduler } from './dispatch-postgres-tx-chunks';
 import { partitionTxWave } from './partition-postgres-tx-wave';
@@ -125,7 +124,7 @@ function createQueuedTxRead<T extends Record<string, unknown>>(
 ): QueuedTxRead {
   return {
     kind: 'read',
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     readTables: collectReadTables(query.sql),
     sqlWeight: readSqlWeight(query.sql),
     parseCell: (cell, tsCols) => {
@@ -145,7 +144,7 @@ function createQueuedTxWriteQuery<T extends Record<string, unknown>>(
 ): QueuedTxWrite {
   return {
     kind: 'write',
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     writeTable: parsed.writeTable,
     readTables: parsed.readTables,
     allTables: parsed.allTables,
@@ -168,7 +167,7 @@ function createQueuedTxWriteRun(
 ): QueuedTxWrite {
   return {
     kind: 'write',
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     writeTable: parsed.writeTable,
     readTables: parsed.readTables,
     allTables: parsed.allTables,

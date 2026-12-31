@@ -1,0 +1,4 @@
+{
+  "summary": "When the cards were passed and play began in Hearts, the table changed its size and the hand jumped by up to 18 px, just as people were about to tap a card.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

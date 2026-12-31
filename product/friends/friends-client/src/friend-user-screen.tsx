@@ -1,12 +1,11 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { queryRegion } from '@platform/sync-engine-client/query-region';
+import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { useLocalSearchParams } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
-import { useModeration } from '@product/moderation-client/moderation-context';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -35,11 +34,11 @@ import { useBlockUser } from './use-block-user';
 import { useFriendActionMutations } from './use-friend-action-mutations';
 import { useFriendRequestFeedback } from './use-friend-request-feedback';
 import {
-  friendUserBreadcrumbName,
   readRouteParam,
   useFriendUserProfile,
 } from './use-friend-user-profile';
 import { useFriendshipRelation } from './use-friendship-status';
+import { usePersonLabel } from './use-person-label';
 import { useRemoveFriend } from './use-remove-friend';
 
 function useFriendUserPresence(
@@ -102,9 +101,8 @@ function FriendUserPlay(props: {
   readonly profile: FriendProfile;
   readonly mayInvite: boolean | undefined;
 }): JSX.Element {
-  const moderation = useModeration();
-  const name = () =>
-    friendUserBreadcrumbName(moderation(), props.profile, props.profile.userId);
+  const label = usePersonLabel();
+  const name = () => label(props.profile);
   const held = () => (
     <Show when={props.mayInvite !== false}>
       <PlayWithFriendView name={name()} play={null} />
@@ -169,8 +167,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       profile={userProfile.profile()}
       status={relation.status() ?? 'none'}
       requestOutcome={requestOutcome()}
-      actions={actions.mutations}
-      addFailureCode={actions.addFailureCode()}
+      actions={actions}
       confirming={danger.confirming()}
       notice={<FriendsRefusedChangeNotice />}
       profileView={profileView()}
@@ -181,7 +178,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
           mayInvite={profileView()?.canInviteToSpace}
         />
       }
-      onSelectTab={setActiveTab}
+      tabs={{ active: activeTab(), choose: setActiveTab }}
       onShareProfile={shareProfile}
       headToHead={(name) => slots.headToHead?.(userId(), name)}
       tabsContent={
@@ -193,7 +190,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
         />
       }
       onRetry={userProfile.refreshProfile}
-      onChanged={userProfile.refreshProfile}
+      onChanged={() => void userProfile.refreshProfile()}
       onRequestRemove={() => danger.setConfirming('remove')}
       onRequestBlock={() => danger.setConfirming('block')}
       onRequestReport={() => danger.setConfirming('report')}
@@ -233,10 +230,9 @@ export function FriendUserScreen(): JSX.Element {
           status="none"
           requestOutcome={null}
           actions={NO_MUTATIONS}
-          addFailureCode={null}
           confirming={null}
           denial={denial}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           onChanged={() => undefined}
           onRequestRemove={() => undefined}
           onRequestBlock={() => undefined}

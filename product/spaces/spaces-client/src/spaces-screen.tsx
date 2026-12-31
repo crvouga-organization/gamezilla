@@ -16,6 +16,7 @@ import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
+import { usePromoteSoloSpace } from './local-solo-spaces';
 import { openSpaceDetail } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
@@ -59,6 +60,7 @@ function spaceShareUrl(origin: string | undefined, spaceId: string): string {
 
 function useSpacesCardActions() {
   const env = useOptionalClientEnv();
+  const promote = usePromoteSoloSpace();
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
   const [renamingSpaceId, setRenamingSpaceId] = createSignal<string | null>(
@@ -73,6 +75,7 @@ function useSpacesCardActions() {
       setRenamingSpaceId(spaceId);
     },
     onCopyLink: async (spaceId) => {
+      void promote(spaceId, 'copy-link').catch(() => undefined);
       await env?.clipboard.writeText(spaceShareUrl(env.origin(), spaceId));
     },
   };

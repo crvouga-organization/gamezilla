@@ -1,5 +1,12 @@
 import type { ActorRuntime } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  beatAfter,
+  type DisplayBeat,
+  nearestBeat,
+  pictureEveryMs,
+} from '@platform/clock-shared/display-beat';
+import type { Timers } from '@platform/clock-shared/types';
 import { isPlainRecord } from '@platform/message-shared/message';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import type { SimulationSnapshotPayload } from './simulation-messages';
@@ -10,6 +17,11 @@ const FRAMES = 64;
 const STALE_MS = 1000;
 const SAFETY_MS = 12;
 const MAX_JITTER_MS = 400;
+const FARTHEST_PICTURES_AHEAD = 6;
+const TRAVEL_MS = 2;
+const AFTER_A_BEAT_MS = 1;
+const RETRY_MS = 4;
+const LONGEST_WITHOUT_NEWS_MS = 1000;
 
 type Frame = { readonly tick: number; readonly state: unknown };
 
@@ -131,6 +143,7 @@ export type SimulationPosition = {
   readonly position: string;
   readonly input?: number;
   readonly through?: number;
+  readonly seenAt?: number;
 };
 
 export function simulationPosition(
@@ -143,7 +156,9 @@ export function simulationPosition(
     Number.isFinite(value['tick']) &&
     typeof value['position'] === 'string' &&
     (value['input'] === undefined || Number.isSafeInteger(value['input'])) &&
-    (value['through'] === undefined || Number.isFinite(value['through']))
+    [value['through'], value['seenAt']].every(
+      (moment) => moment === undefined || Number.isFinite(moment)
+    )
   );
 }
 
@@ -152,7 +167,54 @@ type Anchor = {
   readonly at: number;
   readonly start: number;
   readonly limit: number;
+  readonly beat: DisplayBeat | undefined;
 };
+
+function wasClockSetBack(beat: DisplayBeat, last: number, now: number) {
+  return last > now + FARTHEST_PICTURES_AHEAD * pictureEveryMs(beat);
+}
+
+function nextSeenAt(beat: DisplayBeat, last: number, now: number): number {
+  assert.number(now, 'the present must be finite');
+  const following = nearestBeat(beat, last + pictureEveryMs(beat));
+  const isNext = following > now && !wasClockSetBack(beat, last, now);
+  return isNext ? following : beatAfter(beat, now + TRAVEL_MS);
+}
+
+function momentFor(
+  beat: DisplayBeat | undefined,
+  seenAt: number,
+  now: number
+): number {
+  if (beat === undefined) return now;
+  const isStillToBeSeen =
+    seenAt > now + TRAVEL_MS && !wasClockSetBack(beat, seenAt, now);
+  return isStillToBeSeen ? seenAt : nextSeenAt(beat, seenAt, now);
+}
+
+function samplingIntervalMs(tickRate: number): number {
+  const rate = Math.min(120, Math.max(60, tickRate));
+  assert.positive(rate, 'simulation sampling rate must be positive');
+  return 1000 / rate;
+}
+
+function alarm(timers: Timers, ring: () => void) {
+  let timer: unknown;
+  return {
+    isSet: () => timer !== undefined,
+    clear() {
+      timers.clearTimeout(timer);
+      timer = undefined;
+    },
+    setIn(delayMs: number) {
+      timers.clearTimeout(timer);
+      timer = timers.setTimeout(() => {
+        timer = undefined;
+        ring();
+      }, delayMs);
+    },
+  };
+}
 
 type Sample = (
   snapshot: SimulationSnapshotPayload,
@@ -165,38 +227,60 @@ export function positionStream(
   sample: Sample
 ) {
   const { timers, clock, signal, publish } = runtime;
-  const rate = Math.min(120, Math.max(60, simulation.timing.tickRate));
-  assert.positive(rate, 'simulation sampling rate must be positive');
-  const interval = 1000 / rate;
-  let timer: unknown;
+  const intervalMs = samplingIntervalMs(simulation.timing.tickRate);
+  const turn = { advance: () => {} };
+  const wake = alarm(timers, () => turn.advance());
   let anchor: Anchor | null = null;
+  let seenAt = Number.NEGATIVE_INFINITY;
 
   const stop = () => {
-    timers.clearInterval(timer);
-    timer = undefined;
+    wake.clear();
     anchor = null;
+    seenAt = Number.NEGATIVE_INFINITY;
   };
   signal.addEventListener('abort', stop, { once: true });
-  function advance() {
-    if (!anchor || signal.aborted) return;
-    const { snapshot, at, start, limit } = anchor;
-    const elapsed = Math.max(0, clock.now() - start);
-    if (elapsed > 1000) return stop();
-    const next = sample(snapshot, at + elapsed);
-    if (!next || (publish(next) && (next.through ?? next.tick) >= limit))
-      return stop();
+
+  function sampleFor({ snapshot, beat }: Anchor, moment: number) {
+    const frame = sample(snapshot, moment);
+    return frame && beat ? { ...frame, seenAt: moment } : frame;
   }
+
+  function wakeAfterTheNext(now: number) {
+    const afterBeatMs = seenAt + AFTER_A_BEAT_MS - now;
+    const isBeatKnown = Number.isFinite(seenAt);
+    wake.setIn(
+      isBeatKnown ? Math.max(AFTER_A_BEAT_MS, afterBeatMs) : intervalMs
+    );
+  }
+
+  turn.advance = () => {
+    if (!anchor || signal.aborted) return;
+    const { at, start, limit, beat } = anchor;
+    const elapsed = Math.max(0, clock.now() - start);
+    if (elapsed > LONGEST_WITHOUT_NEWS_MS) return stop();
+    const now = at + elapsed;
+    const next = sampleFor(anchor, beat ? nextSeenAt(beat, seenAt, now) : now);
+    if (!next) return stop();
+    if (!publish(next)) return wake.setIn(RETRY_MS);
+    if ((next.through ?? next.tick) >= limit) return stop();
+    seenAt = next.seenAt ?? seenAt;
+    wakeAfterTheNext(now);
+  };
+
   function start(
     snapshot: SimulationSnapshotPayload,
     at: number,
-    limit: number
+    limit: number,
+    beat?: DisplayBeat
   ) {
     assert.number(at, 'stream origin must be finite');
-    const frame = sample(snapshot, at);
+    const next: Anchor = { snapshot, at, start: clock.now(), limit, beat };
+    const frame = sampleFor(next, momentFor(beat, seenAt, at));
     if (!frame || (frame.through ?? frame.tick) >= limit) stop();
     else {
-      anchor = { snapshot, at, start: clock.now(), limit };
-      if (timer === undefined) timer = timers.setInterval(advance, interval);
+      anchor = next;
+      seenAt = frame.seenAt ?? Number.NEGATIVE_INFINITY;
+      if (!wake.isSet() || beat) wakeAfterTheNext(at);
     }
     return frame;
   }

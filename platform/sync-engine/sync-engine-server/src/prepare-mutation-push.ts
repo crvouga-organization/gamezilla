@@ -1,8 +1,10 @@
 import { present } from '@platform/assert-shared/present';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { BEHIND_BOOKMARKS } from '@platform/sync-engine-shared/bookmark';
 import { warnPush } from '@platform/sync-engine-shared/is-pubsub-closed-error';
 import {
+  ownerTopic,
   type TopicChanges,
   unannouncedChanges,
 } from '@platform/sync-engine-shared/owner-changes';
@@ -147,6 +149,7 @@ function recordRowTopics(args: {
   readonly rowTopics: readonly Topic[];
   readonly recordTopics: boolean;
   readonly recordFanout: boolean;
+  readonly isBehindBookmarks: boolean;
   readonly changes: Map<Topic, Set<string>>;
   readonly partitioned: Map<Topic, Record<string, QueryRow[]>>;
 }): void {
@@ -155,6 +158,8 @@ function recordRowTopics(args: {
     if (seen.has(topic)) continue;
     seen.add(topic);
     if (args.recordTopics) recordChange(args.changes, topic, args.table);
+    if (args.isBehindBookmarks)
+      recordChange(args.changes, topic, BEHIND_BOOKMARKS);
     if (args.recordFanout) {
       appendTopicRow(args.partitioned, topic, args.table, args.row);
     }
@@ -184,6 +189,7 @@ function collectTopicsAndFanout(args: {
         rowTopics: present(perRow[rowIndex], 'resolved row topics'),
         recordTopics,
         recordFanout,
+        isBehindBookmarks: entry.reachesBehindBookmarks?.(row) === true,
         changes,
         partitioned,
       });
@@ -273,6 +279,7 @@ export type PreparedMutationPush = {
   readonly unannounced?: TopicChanges;
   readonly rows?: Readonly<Record<string, readonly QueryRow[]>>;
   readonly rowsByTopic?: ReadonlyMap<Topic, Record<string, QueryRow[]>>;
+  readonly tablesByTopic?: TopicChanges;
 };
 
 export async function prepareMutationPush(args: {
@@ -317,12 +324,56 @@ export async function prepareMutationPush(args: {
       : unannouncedChanges(changes, staged.changes);
   return {
     tables: capture.tables,
+    tablesByTopic: changes,
     pushSeqs,
     ...(unannounced === undefined || unannounced.size === 0
       ? {}
       : { unannounced }),
     ...(rowsByTopic === undefined ? {} : { rowsByTopic }),
   };
+}
+
+const MOST_NAMES = 8;
+const NAMES_A_ROW = /^[\w:.-]{8,160}$/;
+
+function namesIn(args: string): readonly string[] {
+  const names: string[] = [];
+  JSON.parse(args, (_key, value: unknown) => {
+    if (typeof value === 'string' && NAMES_A_ROW.test(value)) names.push(value);
+    return value;
+  });
+  return names;
+}
+
+export async function topicsOfRepeatedSaves(args: {
+  readonly db: SqlClient;
+  readonly auth: TopicMapCtx;
+  readonly saves: readonly { readonly args: string }[];
+  readonly topicMap: TopicMap;
+}): Promise<readonly Topic[]> {
+  const { db, auth, saves, topicMap } = args;
+  const ctx = topicMapCtxFromEnv(auth);
+  const named = new Set(saves.flatMap((save) => namesIn(save.args)));
+  const names = [ctx.actorId, ...named].slice(0, MOST_NAMES);
+  const ids = [
+    ...names,
+    ...names.flatMap((one) => names.map((other) => `${one}:${other}`)),
+  ];
+  const tables = Object.keys(topicMap);
+  const images =
+    (await fanoutRowsForCapture(db, {
+      tables,
+      ids: Object.fromEntries(tables.map((table) => [table, ids])),
+      images: {},
+    })) ?? {};
+  const { changes } = await resolveTopicsAndFanout({
+    db,
+    capture: { tables: Object.keys(images), ids: {}, images },
+    topicMap,
+    ctx,
+    rowImageFanout: false,
+  });
+  return [...new Set([ownerTopic(ctx.actorId), ...changes.keys()])];
 }
 
 export async function settledPushSeqs(

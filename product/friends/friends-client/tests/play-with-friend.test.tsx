@@ -7,7 +7,7 @@ import { SecureStorageStore } from '@platform/secure-storage-shared/secure-stora
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
@@ -19,6 +19,7 @@ import {
   PlayWithFriend,
   PlayWithFriendView,
 } from '@product/friends-client/play-with-friend';
+import '@product/spaces-client/local-solo-space-actions';
 import '@product/spaces-shared/start-space-mutation';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { type ComponentProps, createSignal, flush } from 'solid-js';

@@ -2,6 +2,7 @@ import type { Topic } from '@platform/pubsub-shared/topic';
 import sql from '@platform/sql-shared/sql';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import { defineTopicMap } from '@platform/sync-engine-shared/topic-map';
+import { isAmendedErrand } from './errands';
 import { NOTES_ALL_TOPIC, roomTopic, userTopic } from './topics';
 
 async function ownerFriendTopics(
@@ -50,6 +51,7 @@ export const exampleTopicMap = defineTopicMap({
           : [];
       return [NOTES_ALL_TOPIC, userTopic(ctx.actorId), ...room];
     },
+    reachesBehindBookmarks: isAmendedErrand,
   },
   folders: {
     topics(_row, ctx) {

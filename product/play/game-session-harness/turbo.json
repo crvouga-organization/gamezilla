@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@platform/a11y-shared#src",
+        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/clock-shared#src",
         "@platform/deterministic-scenario-shared#src",
@@ -17,6 +18,7 @@
         "@platform/property-shared#src",
         "@platform/room-adapter-web-shared#src",
         "@platform/room-harness#src",
+        "@platform/room-server#src",
         "@platform/room-shared#src",
         "@platform/sounds-shared#src",
         "@platform/sql-client-shared#src",
@@ -28,6 +30,7 @@
         "@platform/ui-testing-shared#src",
         "@platform/uuid-shared#src",
         "@product/account-privacy-harness#src",
+        "@product/app-config-shared#src",
         "@product/app-root-server#src",
         "@product/auth-shared#src",
         "@product/billing-harness#src",
@@ -51,6 +54,7 @@
         "@product/puzzle-catalogue-server#src",
         "@product/puzzle-import-shared#src",
         "@product/search-harness#src",
+        "@product/space-server-harness#src",
         "@product/spaces-harness#src",
         "@product/spaces-shared#src",
         "@product/test-ids-shared#src",

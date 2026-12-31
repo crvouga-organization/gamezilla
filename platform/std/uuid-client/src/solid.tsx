@@ -29,3 +29,7 @@ export function useCreateId(): CreateId {
 export function useRandom(): Random {
   return IdContext.use().random;
 }
+
+export function useOptionalRandom(): Random | undefined {
+  return IdContext.useOptional()?.random;
+}

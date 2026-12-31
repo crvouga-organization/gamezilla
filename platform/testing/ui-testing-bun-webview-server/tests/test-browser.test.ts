@@ -89,3 +89,7 @@ test('POSIX hosts ask the browser for its version', () => {
   });
   expect(version).toBe('Chromium 140.0.7339.80');
 });
+
+test('a browser that disappeared after discovery has no version', () => {
+  expect(chromeVersion('/missing/chromium', 'linux')).toBeNull();
+});

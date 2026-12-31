@@ -2,16 +2,16 @@
 EXTENDS Naturals, FiniteSets, TLC
 
 CONSTANTS
-  BaseLimit, MaxAdRewards, MaxQuota, Currencies,
-  AllowRepeatTrial, OverwriteContractedPrice, AllowAdsForPaid, InterruptActiveGame
+  BaseLimit, LimitEnabled, ExemptEntitledAccounts, Currencies,
+  AllowRepeatTrial, OverwriteContractedPrice, ShowAdOnEntry, InterruptActiveGame
 
 ASSUME BaseLimit \in Nat \ {0}
-ASSUME MaxAdRewards \in Nat
-ASSUME MaxQuota = BaseLimit + MaxAdRewards
+ASSUME LimitEnabled \in BOOLEAN
+ASSUME ExemptEntitledAccounts \in BOOLEAN
 ASSUME Currencies \subseteq {"usd", "eur", "jpy"} /\ Currencies # {}
 ASSUME AllowRepeatTrial \in BOOLEAN
 ASSUME OverwriteContractedPrice \in BOOLEAN
-ASSUME AllowAdsForPaid \in BOOLEAN
+ASSUME ShowAdOnEntry \in BOOLEAN
 ASSUME InterruptActiveGame \in BOOLEAN
 
 VARIABLES
@@ -20,7 +20,7 @@ VARIABLES
   contractedVer, contractedCurrency,
   checkoutPending, checkoutVer, checkoutCurrency,
   disputed, inGrace, inActiveGame, modalInterrupt,
-  used, adRewards, adShown, postDeleteChargePendingRefund,
+  used, adShown, postDeleteChargePendingRefund,
   secondTrialGranted, priceCorrupted
 
 vars == <<
@@ -29,7 +29,7 @@ vars == <<
   contractedVer, contractedCurrency,
   checkoutPending, checkoutVer, checkoutCurrency,
   disputed, inGrace, inActiveGame, modalInterrupt,
-  used, adRewards, adShown, postDeleteChargePendingRefund,
+  used, adShown, postDeleteChargePendingRefund,
   secondTrialGranted, priceCorrupted
 >>
 
@@ -105,7 +105,6 @@ Init ==
   /\ inActiveGame = FALSE
   /\ modalInterrupt = FALSE
   /\ used = 0
-  /\ adRewards = 0
   /\ adShown = FALSE
   /\ postDeleteChargePendingRefund = FALSE
   /\ secondTrialGranted = FALSE
@@ -120,7 +119,7 @@ FinishLoading ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -133,7 +132,7 @@ ToggleOnline ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -146,7 +145,7 @@ ToggleProvider ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -159,7 +158,7 @@ ToggleBillingEnabled ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -172,13 +171,12 @@ StartCheckout(cur) ==
   /\ checkoutCurrency' = cur
   /\ subStatus' = "incomplete"
   /\ inGrace' = FALSE
-  /\ adShown' = FALSE
   /\ UNCHANGED <<
        catalogVer, billingEnabled, online, providerUp, loading,
        deleted, everBilled, liveCount,
        contractedVer, contractedCurrency,
        disputed, inActiveGame, modalInterrupt,
-       used, adRewards, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -192,7 +190,6 @@ CompleteCheckout ==
   /\ contractedCurrency' = checkoutCurrency
   /\ liveCount' = 1
   /\ inGrace' = FALSE
-  /\ adShown' = FALSE
   /\ IF ~everBilled
        THEN /\ subStatus' = "trialing"
             /\ UNCHANGED secondTrialGranted
@@ -204,7 +201,7 @@ CompleteCheckout ==
   /\ UNCHANGED <<
        catalogVer, billingEnabled, online, providerUp, loading,
        deleted, disputed, inActiveGame, modalInterrupt,
-       used, adRewards, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        priceCorrupted
      >>
 
@@ -219,7 +216,7 @@ AbandonCheckout ==
        deleted, everBilled, liveCount,
        contractedVer, contractedCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -232,7 +229,7 @@ TrialConverts ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -249,21 +246,20 @@ PaymentFails ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
 PaymentRecovers ==
   /\ subStatus = "delinquent" /\ ~deleted /\ ~disputed
   /\ subStatus' = "active"
-  /\ adShown' = FALSE
   /\ UNCHANGED <<
        catalogVer, billingEnabled, online, providerUp, loading,
        deleted, everBilled, liveCount,
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -276,7 +272,7 @@ CancelAtPeriodEnd ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -289,7 +285,7 @@ Reactivate ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -299,14 +295,13 @@ Expire ==
   /\ liveCount' = 0
   /\ disputed' = FALSE
   /\ inGrace' \in BOOLEAN
-  /\ adShown' = IF inGrace' THEN FALSE ELSE adShown
   /\ modalInterrupt' = IF inActiveGame THEN FALSE ELSE modalInterrupt
   /\ UNCHANGED <<
        catalogVer, billingEnabled, online, providerUp, loading,
        deleted, everBilled,
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
-       inActiveGame, used, adRewards,
+       inActiveGame, used, adShown,
        postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
      >>
 
@@ -319,7 +314,7 @@ EndGrace ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -332,7 +327,7 @@ DisputeOpened ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -345,7 +340,7 @@ DisputeWon ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -361,7 +356,7 @@ DisputeLost ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -378,7 +373,7 @@ BumpCatalogPrice ==
        contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted
      >>
 
@@ -386,13 +381,13 @@ EnterGame ==
   /\ ~inActiveGame /\ ~deleted /\ ~loading
   /\ inActiveGame' = TRUE
   /\ modalInterrupt' = FALSE
-  /\ adShown' = FALSE
+  /\ adShown' = ShowAdOnEntry /\ ~Entitled
   /\ UNCHANGED <<
        catalogVer, billingEnabled, online, providerUp, loading,
        deleted, everBilled, subStatus, liveCount,
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
-       disputed, inGrace, used, adRewards,
+       disputed, inGrace, used,
        postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
      >>
 
@@ -400,55 +395,39 @@ LeaveGame ==
   /\ inActiveGame
   /\ inActiveGame' = FALSE
   /\ modalInterrupt' = FALSE
-  /\ UNCHANGED <<
-       catalogVer, billingEnabled, online, providerUp, loading,
-       deleted, everBilled, subStatus, liveCount,
-       contractedVer, contractedCurrency,
-       checkoutPending, checkoutVer, checkoutCurrency,
-       disputed, inGrace, used, adRewards, adShown,
-       postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
-     >>
-
-ConsumeQuota ==
-  /\ ~deleted /\ ~loading
-  /\ (Entitled \/ used < BaseLimit + adRewards)
-  /\ used' = IF Entitled THEN used ELSE used + 1
-  /\ modalInterrupt' = IF inActiveGame THEN FALSE ELSE modalInterrupt
-  /\ UNCHANGED <<
-       catalogVer, billingEnabled, online, providerUp, loading,
-       deleted, everBilled, subStatus, liveCount,
-       contractedVer, contractedCurrency,
-       checkoutPending, checkoutVer, checkoutCurrency,
-       disputed, inGrace, inActiveGame, adRewards, adShown,
-       postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
-     >>
-
-WatchRewardedAd ==
-  /\ ~deleted /\ ~loading /\ ~inActiveGame /\ adRewards < MaxAdRewards
-  /\ (~Entitled \/ AllowAdsForPaid)
-  /\ adShown' = TRUE
-  /\ adRewards' = IF ~Entitled THEN adRewards + 1 ELSE adRewards
-  /\ UNCHANGED <<
-       catalogVer, billingEnabled, online, providerUp, loading,
-       deleted, everBilled, subStatus, liveCount,
-       contractedVer, contractedCurrency,
-       checkoutPending, checkoutVer, checkoutCurrency,
-       disputed, inGrace, inActiveGame, modalInterrupt,
-       used, postDeleteChargePendingRefund,
-       secondTrialGranted, priceCorrupted
-     >>
-
-ResetQuotaWindow ==
-  /\ ~deleted /\ (used > 0 \/ adRewards > 0 \/ adShown)
-  /\ used' = 0
-  /\ adRewards' = 0
   /\ adShown' = FALSE
   /\ UNCHANGED <<
        catalogVer, billingEnabled, online, providerUp, loading,
        deleted, everBilled, subStatus, liveCount,
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
-       disputed, inGrace, inActiveGame, modalInterrupt,
+       disputed, inGrace, used,
+       postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
+     >>
+
+ConsumeQuota ==
+  /\ ~deleted /\ ~loading
+  /\ (~LimitEnabled \/ used < BaseLimit \/ (ExemptEntitledAccounts /\ Entitled))
+  /\ used' = IF LimitEnabled THEN used + 1 ELSE used
+  /\ modalInterrupt' = IF inActiveGame THEN FALSE ELSE modalInterrupt
+  /\ UNCHANGED <<
+       catalogVer, billingEnabled, online, providerUp, loading,
+       deleted, everBilled, subStatus, liveCount,
+       contractedVer, contractedCurrency,
+       checkoutPending, checkoutVer, checkoutCurrency,
+       disputed, inGrace, inActiveGame, adShown,
+       postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
+     >>
+
+ResetQuotaWindow ==
+  /\ ~deleted /\ used > 0
+  /\ used' = 0
+  /\ UNCHANGED <<
+       catalogVer, billingEnabled, online, providerUp, loading,
+       deleted, everBilled, subStatus, liveCount,
+       contractedVer, contractedCurrency,
+       checkoutPending, checkoutVer, checkoutCurrency,
+       disputed, inGrace, inActiveGame, modalInterrupt, adShown,
        postDeleteChargePendingRefund, secondTrialGranted, priceCorrupted
      >>
 
@@ -468,7 +447,6 @@ DeleteAccount ==
   /\ inActiveGame' = FALSE
   /\ modalInterrupt' = FALSE
   /\ used' = 0
-  /\ adRewards' = 0
   /\ adShown' = FALSE
   /\ postDeleteChargePendingRefund' \in
        IF subStatus \in LiveStatuses \/ checkoutPending THEN BOOLEAN ELSE {FALSE}
@@ -487,7 +465,7 @@ RefundPostDeleteCharge ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame, modalInterrupt,
-       used, adRewards, adShown,
+       used, adShown,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -500,7 +478,7 @@ TriggerExpiryOrCollapse ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -513,7 +491,7 @@ DismissModal ==
        contractedVer, contractedCurrency,
        checkoutPending, checkoutVer, checkoutCurrency,
        disputed, inGrace, inActiveGame,
-       used, adRewards, adShown, postDeleteChargePendingRefund,
+       used, adShown, postDeleteChargePendingRefund,
        secondTrialGranted, priceCorrupted
      >>
 
@@ -540,7 +518,6 @@ Next ==
   \/ EnterGame
   \/ LeaveGame
   \/ ConsumeQuota
-  \/ WatchRewardedAd
   \/ ResetQuotaWindow
   \/ DeleteAccount
   \/ RefundPostDeleteCharge
@@ -573,8 +550,7 @@ TypeOK ==
   /\ inGrace \in BOOLEAN
   /\ inActiveGame \in BOOLEAN
   /\ modalInterrupt \in BOOLEAN
-  /\ used \in 0..MaxQuota
-  /\ adRewards \in 0..MaxAdRewards
+  /\ used \in 0..(BaseLimit + 1)
   /\ adShown \in BOOLEAN
   /\ postDeleteChargePendingRefund \in BOOLEAN
   /\ secondTrialGranted \in BOOLEAN
@@ -589,11 +565,11 @@ PriceVersionImmutability ==
   /\ (subStatus \in LiveStatuses =>
         contractedVer \in {1, 2} /\ contractedCurrency # "none")
 
-AdFreeGuarantee == Entitled => ~adShown
+AdFreeGuarantee == ~adShown
 
 ActiveGameNonInterruption == inActiveGame => ~modalInterrupt
 
-QuotaBoundInvariant == ~Entitled => used <= BaseLimit + adRewards
+QuotaBoundInvariant == IF LimitEnabled THEN used <= BaseLimit ELSE used = 0
 
 DeletedAccountCannotRenew ==
   deleted => ~checkoutPending /\ subStatus \notin {"trialing", "active"}

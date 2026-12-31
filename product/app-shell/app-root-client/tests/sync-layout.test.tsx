@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-client/sync-status';
+import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { SyncScreenView } from '@product/app-root-client/sync-screen-view';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
@@ -12,7 +12,12 @@ test.each([390, 1440])(
   (width) => {
     const [status, setStatus] = createSignal(INITIAL_SYNC_STATUS);
     renderChrome(
-      () => <SyncScreenView status={status()} onRetry={() => undefined} />,
+      () => (
+        <SyncScreenView
+          status={status()}
+          onRetry={() => Promise.resolve(INITIAL_SYNC_STATUS)}
+        />
+      ),
       { width, height: 844 }
     );
     const columns = () => [
@@ -59,7 +64,7 @@ test('a successful sync describes the connection without promising that every ed
         connection: 'connected',
         hasSynced: true,
       }}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve(INITIAL_SYNC_STATUS)}
     />
   ));
   const summary = screen.getByTestId('sync-summary');
@@ -75,7 +80,10 @@ test('a successful sync describes the connection without promising that every ed
 test('an error arriving later does not push the retry button down', () => {
   const [status, setStatus] = createSignal(INITIAL_SYNC_STATUS);
   renderChrome(() => (
-    <SyncScreenView status={status()} onRetry={() => undefined} />
+    <SyncScreenView
+      status={status()}
+      onRetry={() => Promise.resolve(INITIAL_SYNC_STATUS)}
+    />
   ));
   const retry = screen.getByTestId('sync-retry');
 
@@ -105,7 +113,7 @@ test('recovering from a sync error leaves the refused edit visible', () => {
         lastError: error(),
       }}
       refusedCount={1}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve(INITIAL_SYNC_STATUS)}
     />
   ));
   const summary = screen.getByTestId('sync-summary');

@@ -26,7 +26,6 @@ import {
 } from '@product/puzzle-publication-client/content-chips';
 import { Catalogue, Publication } from '@product/ui-records-client/library';
 import { Continuation } from '@product/ui-records-client/listing';
-
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { PuzzlePackPracticeChoices } from './puzzle-pack-practice-choices';
@@ -51,13 +50,22 @@ function isComplete(progress: PuzzlePacksLibraryProgress | undefined): boolean {
   );
 }
 
+function isStarted(progress: PuzzlePacksLibraryProgress | undefined): boolean {
+  return (
+    progress !== undefined &&
+    (progress.completed > 0 || progress.started === true)
+  );
+}
+
+function standingOf(edition: PuzzlePacksLibraryEdition) {
+  return isStarted(edition.progress) ? 'started' : 'waiting';
+}
+
 function PackSolved(props: {
   progress: PuzzlePacksLibraryProgress;
   scope: 'item' | 'sequence';
 }): JSX.Element {
-  const started = () =>
-    props.progress.completed > 0 ||
-    props.progress.segments?.includes('current') === true;
+  const started = () => isStarted(props.progress);
   const label = () =>
     started()
       ? packSolvedLine(props.progress.completed, props.progress.total)
@@ -190,7 +198,7 @@ function EditionSection(props: {
   return (
     <Section purpose="collection" testId={props.testid}>
       <Heading purpose="section">{props.title}</Heading>
-      <Catalogue items={props.editions}>
+      <Catalogue items={props.editions} standing={standingOf}>
         {(editions) => (
           <Related relationship="catalog">
             <For each={editions()} keyed={(edition) => edition.id}>

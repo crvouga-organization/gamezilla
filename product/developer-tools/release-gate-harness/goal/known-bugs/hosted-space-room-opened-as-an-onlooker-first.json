@@ -1,0 +1,4 @@
+{
+  "summary": "While a phone was still reading its own data, it treated the host of a space as somebody who only looks on. It opened the space's room as an onlooker, closed it, and opened it again, three times in all. The screen jumped back to the list of games in between and lost the link that had been opened. The room now opens once, when the phone knows who the person is.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-room-opens-once.test.tsx"
+}

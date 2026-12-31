@@ -10,10 +10,11 @@ import type {
   FriendProfile,
   FriendshipStatus,
 } from '@product/friends-shared/friends-types';
-import { useModeration } from '@product/moderation-client/moderation-context';
 import { storedText } from '@product/moderation-shared/user-written';
-import { ProfileBioMetaView } from '@product/profile-client/profile-bio-meta-view';
-import type { ProfileTabKey } from '@product/profile-client/social-profile-tabs-view';
+import {
+  ProfileBioMetaView,
+  type ProfileTabChoice,
+} from '@product/profile-client/profile-bio-meta-view';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
@@ -31,7 +32,7 @@ import {
   FriendUserPlaceholder,
 } from './friend-user-screen-content';
 import { useFriendOptions } from './use-friend-options';
-import { friendUserBreadcrumbName } from './use-friend-user-profile';
+import { usePersonLabel } from './use-person-label';
 
 export type FriendUserConfirming = 'remove' | 'block' | 'report' | null;
 
@@ -44,8 +45,6 @@ export type FriendUserScreenViewProps = {
   readonly requestOutcome: FriendRequestOutcome | null;
   /** The friend pills' mutations, bound to this person. */
   readonly actions: FriendActionMutations;
-  /** Why the last Add was refused, so the pill can say so. */
-  readonly addFailureCode: string | null;
   readonly confirming: FriendUserConfirming;
   /** Set when the person may not use friends; replaces the whole profile. */
   readonly denial?: DenialView | undefined;
@@ -61,9 +60,9 @@ export type FriendUserScreenViewProps = {
     | ((name: () => string) => JSX.Element | undefined)
     | undefined;
   readonly tabsContent?: JSX.Element | undefined;
-  readonly onSelectTab?: ((tab: ProfileTabKey) => void) | undefined;
+  readonly tabs?: ProfileTabChoice | undefined;
   readonly onShareProfile?: (() => void) | undefined;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
   /** A pill's mutation succeeded: refresh what the profile shows. */
   readonly onChanged: () => void;
   readonly onRequestRemove: () => void;
@@ -98,13 +97,8 @@ function isBlocked(status: FriendshipStatus): boolean {
 function useShownName(props: {
   readonly relationship: FriendUserScreenViewProps;
 }): () => string {
-  const moderation = useModeration();
-  return () =>
-    friendUserBreadcrumbName(
-      moderation(),
-      props.relationship.profile,
-      props.relationship.profile.userId
-    );
+  const label = usePersonLabel();
+  return () => label(props.relationship.profile);
 }
 
 function FriendUserBlockedState(props: {
@@ -130,7 +124,6 @@ function FriendUserActionsRow(props: {
     | 'liveAction'
     | 'profile'
     | 'actions'
-    | 'addFailureCode'
     | 'onChanged'
   >;
 }): JSX.Element {
@@ -146,7 +139,6 @@ function FriendUserActionsRow(props: {
             status={props.relationship.status}
             delivery={props.relationship.requestOutcome?.status}
             mutations={props.relationship.actions}
-            addFailureCode={props.relationship.addFailureCode}
             onChanged={() => props.relationship.onChanged()}
           />
         </Section>
@@ -162,7 +154,6 @@ function FriendUserWords(props: {
     | 'profileView'
     | 'status'
     | 'actions'
-    | 'addFailureCode'
     | 'onChanged'
     | 'liveStatus'
   >;
@@ -182,7 +173,6 @@ function FriendUserWords(props: {
               profile={props.relationship.profile}
               status={props.relationship.status}
               mutations={props.relationship.actions}
-              addFailureCode={props.relationship.addFailureCode}
               onChanged={() => props.relationship.onChanged()}
             />
           </Show>
@@ -198,17 +188,13 @@ function FriendUserWords(props: {
 function useFriendUserBreadcrumbs(props: {
   readonly relationship: FriendUserScreenViewProps;
 }) {
-  const moderation = useModeration();
+  const name = useShownName(props);
   const heading = () => {
     if (props.relationship.presence === 'deleted')
       return <Trans>Account deleted</Trans>;
     if (props.relationship.presence === 'unavailable')
       return <Trans>Profile unavailable</Trans>;
-    return friendUserBreadcrumbName(
-      moderation(),
-      props.relationship.profile,
-      props.relationship.profile.userId
-    );
+    return name();
   };
   return createMemo(() => [
     { name: <Trans>Profile</Trans>, href: '/profile' },
@@ -266,7 +252,7 @@ function FriendUserShownView(props: {
         <ProfileBioMetaView
           reserveStats={props.relationship.tabsContent !== undefined}
           view={props.relationship.profileView ?? null}
-          onSelectTab={(tab) => props.relationship.onSelectTab?.(tab)}
+          tabs={props.relationship.tabs}
         />
         {props.relationship.headToHead?.(name)}
         {props.relationship.tabsContent}

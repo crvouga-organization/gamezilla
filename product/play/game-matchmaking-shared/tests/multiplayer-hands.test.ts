@@ -85,7 +85,7 @@ const TABLE: MultiplayerGame = {
 test('a move writes only the hands it changed, so nobody else is sent a private row', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   const rules = createTurnGames([{ rules: heldCards, capabilities: {} }]);
-  const env = mutationEnvFor('free account', CASE_NOW_MS);
+  const env = mutationEnvFor('account without a subscription', CASE_NOW_MS);
   const save = async (hidden: string) => {
     const wrapped = wrapMutationDb(db, env);
     await saveMultiplayerHands(wrapped.tx, TABLE, {

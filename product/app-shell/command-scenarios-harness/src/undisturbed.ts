@@ -1,16 +1,42 @@
 import { createHash } from 'node:crypto';
 import { present } from '@platform/assert-shared/present';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/scheduled-outbox-round';
-import type { Change, Contents, Table, Trace } from './database';
-import { changesBetween, NO_TROUBLE, plain, write } from './database';
+import { PRUNE_EVERY_MINUTES } from '@product/app-root-server/history-pruning';
+import {
+  NO_TROUBLE,
+  write,
+} from '@product/command-contents-harness/connection';
+import type {
+  Change,
+  Contents,
+  Table,
+  Trace,
+} from '@product/command-contents-harness/database';
+import {
+  changesBetween,
+  plain,
+} from '@product/command-contents-harness/database';
+import type {
+  Verdict,
+  Verdicts,
+} from '@product/product-server-harness/product-server';
+import { verdictsIn } from '@product/product-server-harness/product-server';
+import { tableOfRooms } from '@product/product-server-harness/rooms';
+import type {
+  PlaceImage,
+  Snapshot,
+  Stage,
+} from '@product/product-server-harness/stage';
+import {
+  elsewhere,
+  nowOn,
+  onStage,
+  snapshotOf,
+} from '@product/product-server-harness/stage';
+import { tableOfFiles } from '@product/product-server-harness/surroundings';
+import type { FollowUps } from './follow-ups';
+import { FOLLOW_UPS, withFollowUps } from './follow-ups';
 import type { Reaction } from './moments';
-import type { Verdict, Verdicts } from './product-server';
-import { verdictsIn } from './product-server';
-import type { PlaceImage, Setting, Snapshot, Stage } from './stage';
-import { elsewhere, nowOn, onStage, snapshotOf } from './stage';
-import { tableOfFiles, tableOfRooms } from './surroundings';
 import type { Delivery, World } from './world';
 import { requestFor } from './world';
 
@@ -373,52 +399,6 @@ export const afterCatchingUp = (
 ): Promise<readonly Line[]> =>
   linesAfter(world, start, image, (stage) => catchUp(world, stage));
 
-const CLAIMS_DELIVERIES = /^\s*UPDATE outbox_deliveries\s+SET claimed_until/;
-
-type FollowUps = {
-  readonly withheld: RegExp | null;
-  readonly needsARound: boolean;
-  readonly isTried: (saves: number) => boolean;
-};
-
-const FOLLOW_UPS: Readonly<Record<string, FollowUps>> = {
-  'after each one': { withheld: null, needsARound: false, isTried: () => true },
-  'after the last one': {
-    withheld: CLAIMS_DELIVERIES,
-    needsARound: true,
-    isTried: (saves) => saves !== 1,
-  },
-};
-
-const claimingNone = (inner: SqlClient, claims: RegExp): SqlClient => ({
-  connect: () => inner.connect(),
-  disconnect: () => inner.disconnect(),
-  prepare: (query) => inner.prepare(query),
-  run: (query) => inner.run(query),
-  query: (query) =>
-    claims.test(query.strings.join('?'))
-      ? Promise.resolve([])
-      : inner.query(query),
-  transaction: (work, mode) => inner.transaction(work, mode),
-});
-
-const withoutFollowUps = (client: SqlClient, claims: RegExp): SqlClient => ({
-  ...claimingNone(client, claims),
-  transaction: (work, mode) =>
-    client.transaction((tx) => work(claimingNone(tx, claims)), mode),
-});
-
-function withholding({ point, parts }: Setting, claims: RegExp): Setting {
-  return {
-    point,
-    parts: {
-      ...parts,
-      connection: (client) =>
-        withoutFollowUps(parts.connection(client), claims),
-    },
-  };
-}
-
 function runInTurn(
   world: World,
   { image, before, startMs, known }: Start,
@@ -436,8 +416,7 @@ function runInTurn(
     readonly gapMs: number;
   }
 ): Promise<Ran> {
-  const { withheld, needsARound } = followUps;
-  const setting = withheld === null ? world : withholding(world, withheld);
+  const setting = withFollowUps(world, followUps);
   return elsewhere(world, { image, startMs }, async (stage) => {
     const verdicts: Verdicts[] = [];
     for (const delivery of deliveries) {
@@ -449,7 +428,7 @@ function runInTurn(
       verdicts.push(verdictsIn(present(value, 'an answer')));
       await stage.session.advanceTime(gapMs);
     }
-    if (needsARound) await runTheNextRound(world, stage, roundAtMs);
+    if (followUps.needsARound) await runTheNextRound(world, stage, roundAtMs);
     if (catchesUp) await catchUp(world, stage);
     const after = snapshotOf(stage.place, before.contents);
     return {

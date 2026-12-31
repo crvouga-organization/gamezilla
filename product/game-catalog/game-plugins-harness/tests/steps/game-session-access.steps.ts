@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
 import {
-  observeMembership,
+  observeSubscription,
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
-import { membershipShown } from '@product/billing-harness/billing-reads';
+import { subscriptionShown } from '@product/billing-harness/billing-reads';
 import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import {
   attemptGameSessionBoundary,
@@ -14,7 +14,7 @@ import { joinGameSessionsAsGuest } from '@product/game-session-harness/game-sess
 import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
 import { readGameSessionRefusal } from '@product/game-session-harness/game-session-screen';
 import { openSpaceLink } from '@product/spaces-harness/space-actions';
-import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
+import { shownSpaceLink } from '@product/spaces-harness/take-space-link';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -23,7 +23,7 @@ import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { inSpace, toldOf } from './game-session-set-up-world';
 import { backToGameSessions, gameOf, hostOf, spaceLinkOf } from './game-world';
 
-const MEMBERSHIP_MS = 20_000;
+const SUBSCRIPTION_MS = 20_000;
 
 export async function tryToWatch(
   w: HarnessWorld,
@@ -54,25 +54,28 @@ Given("{actor} is a guest in Alice's space", async (w, person: string) => {
     person
   );
 });
-Given("{actor} is a Plus member in Alice's space", async (w, person: Actor) => {
+Given("{actor} is a subscriber in Alice's space", async (w, person: Actor) => {
   await w.s.apply(signInWithGoogle, person);
   await w.s.apply(openBilling, person);
-  await w.s.apply(subscribeToPlus, person);
+  await w.s.apply(subscribeToOffer, person);
   await inSpace(w, person);
 });
-Given("{actor}'s paid access has ended", async (w, person: Actor) => {
-  const settingUp = w.memo.get('game-session-before') !== undefined;
-  const ownSpace = settingUp ? null : await w.s.read(readSpaceLink, person);
-  await w.s.apply(openBilling, person);
-  await w.s.apply(subscribeToPlus, person);
-  await w.s.apply(observeMembership, person, 'cancel_now');
-  await w.s.until((s) => membershipShown(s, person), {
-    pred: (shown) => shown?.state === 'ended',
-    maxMs: MEMBERSHIP_MS,
-  });
-  if (ownSpace === null) await backToGameSessions(w, person);
-  else await w.s.apply(openSpaceLink, person, ownSpace);
-});
+Given(
+  "{actor}'s subscription entitlement has ended",
+  async (w, person: Actor) => {
+    const settingUp = w.memo.get('game-session-before') !== undefined;
+    const ownSpace = settingUp ? null : await w.s.read(shownSpaceLink, person);
+    await w.s.apply(openBilling, person);
+    await w.s.apply(subscribeToOffer, person);
+    await w.s.apply(observeSubscription, person, 'cancel_now');
+    await w.s.until((s) => subscriptionShown(s, person), {
+      pred: (shown) => shown?.state === 'ended',
+      maxMs: SUBSCRIPTION_MS,
+    });
+    if (ownSpace === null) await backToGameSessions(w, person);
+    else await w.s.apply(openSpaceLink, person, ownSpace);
+  }
+);
 
 When('{actor} watches the game session', async (w, actor: string) => {
   await w.s.apply(openGameSessions, actor, gameOf(w).shared.id);

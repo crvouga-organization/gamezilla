@@ -41,7 +41,12 @@
     :has(.chipFacts[data-has-facts="true"])
   )
   .chipNameLine {
-  grid-row: 1 / 3;
+  transform: translateY(calc(var(--ui-space-xl) / 2));
+}
+@media not (prefers-reduced-motion: reduce) {
+  .playerRail .chipNameLine {
+    transition: transform var(--ui-duration-fast) var(--ui-easing-standard);
+  }
 }
 .chipName,
 .chipName > * {
@@ -74,6 +79,14 @@
     }
   }
 }
+.ratedName {
+  display: flex;
+  gap: var(--ui-space-1);
+  & > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 .chipNameLine {
   position: relative;
   flex-wrap: nowrap;
@@ -91,9 +104,16 @@
   overflow-y: hidden;
   scrollbar-width: none;
 }
-.chipFacts > [data-component="GameSeatStat"] > span {
-  display: inline-block;
-  vertical-align: middle;
+.chipFacts > [data-component="GameSeatStat"] {
+  flex: 0 1 auto;
+  min-width: min-content;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: center;
+  column-gap: 0.26em;
+  & > :first-child {
+    overflow: hidden;
+  }
 }
 .chipAction {
   position: absolute;
@@ -102,12 +122,6 @@
 }
 .chipFacts[tabindex="0"] {
   z-index: 2;
-}
-.chipLines {
-  min-width: 0;
-}
-.chipFacts:empty {
-  display: none;
 }
 .playerRail .chipFacts:empty {
   display: flex;
@@ -179,12 +193,6 @@
   & [data-component="GameClockValue"] {
     font-size: var(--ui-font-size-xl);
     font-weight: var(--ui-font-weight-bold);
-    line-height: 1;
-  }
-}
-@container game-column (width < 550px) and (height < 36rem) {
-  .playerRail[data-has-trailing][role="list"] {
-    padding-block: 0;
   }
 }
 @container game-column (width < 550px) {
@@ -200,14 +208,11 @@
   }
 }
 @container game-column (width < 360px) or (
-  (550px <= width < 880px) and (height < 440px)
+  (width >= 550px) and (height < 440px)
 ) {
   .playerRail[data-paired="true"][data-has-trailing] {
     & [data-profile-id] .chipName {
       font-size: var(--ui-font-size-xs);
-      & [data-component="Text"] {
-        font-size: inherit;
-      }
     }
     & .chipTrailing [data-component="GameClock"] {
       padding-inline: var(--ui-space-1);
@@ -221,11 +226,11 @@
   .playerRail[data-seats-3plus="true"] .chipAvatar {
     display: none;
   }
-  .playerRail[data-has-trailing] .chipAvatar {
-    display: none;
-  }
   .playerRail[data-has-trailing] .chipName {
     font-size: var(--ui-text-caption-size);
+  }
+  .playerRail[data-has-trailing] .chipFacts > [data-component="Badge"] {
+    padding-inline: var(--ui-space-1);
   }
 }
 @container game-column (max-width: 879.98px) {
@@ -252,8 +257,7 @@
         .chipNameLine
         > :is(span, div):not(.chipName, [data-component="GameSeatSwatch"]) {
         grid-area: 2 / 5 / 3 / 6;
-        align-self: center;
-        justify-self: end;
+        place-self: center end;
         margin-inline-start: var(--ui-space-1);
       }
       & > .chipTrailing {
@@ -285,12 +289,12 @@
   }
 }
 
-@container game-column (min-width: 880px) {
+@container game-column (width >= 880px) and (height >= 440px) {
   .playerRail {
     flex-flow: column;
-  }
-  .playerRail > * {
-    flex: none;
+    & > * {
+      flex: none;
+    }
   }
 }
 @container game-column (width >= 480px) and (height < 440px) {
@@ -301,7 +305,7 @@
     }
   }
 }
-@container game-column (550px <= width < 880px) and (height < 440px) {
+@container game-column (width >= 550px) and (height < 440px) {
   .playerRail[data-paired="true"] [data-profile-id] .chipName > span {
     display: block;
     align-content: center;
@@ -331,7 +335,7 @@
 
 @container game-column ((width < 880px) and (aspect-ratio > 0.58)) or (
   (width < 550px) and (height < 720px)
-) {
+) or (height < 440px) {
   .playerRail .chipFrame {
     min-height: var(--ui-control-size-md);
     padding-block: 0;
@@ -361,7 +365,15 @@
     transform-origin: center;
   }
 }
+@container game-column (width < 550px) and (height < 440px) {
+  .playerRail:has(.chipFacts > [data-component="Badge"]) .chipAvatar {
+    display: none;
+  }
+}
 @container game-column (width < 550px) and (height < 36rem) {
+  .playerRail[data-has-trailing][role="list"] {
+    padding-block: 0;
+  }
   .playerRail[data-seats-3plus="true"] .chipFrame {
     & .chipNameLine,
     & .chipFacts {
@@ -411,20 +423,17 @@
       .chipNameLine
       > :is(span, div):not(.chipName, [data-component="GameSeatSwatch"]) {
       grid-area: 1 / 4 / 2 / 5;
-      align-self: center;
-      justify-self: end;
+      place-self: center end;
       margin-inline-start: var(--ui-space-1);
     }
     & .chipFacts {
       grid-area: 1 / 5 / 2 / 6;
-      align-self: center;
-      justify-self: end;
+      place-self: center end;
       margin-inline-start: var(--ui-space-1);
     }
     & > .chipTrailing {
       grid-area: 1 / 6 / 2 / 7;
-      margin-inline-start: var(--ui-space-2);
-      margin-inline-end: 0;
+      margin-inline: var(--ui-space-2) 0;
     }
     & .chipFacts:empty {
       display: none;
@@ -446,8 +455,6 @@
     & .chipFrame {
       min-block-size: var(--ui-control-size-md);
       display: flex;
-      flex-direction: row;
-      align-items: center;
       padding: var(--ui-space-1) var(--ui-space-2);
       border-radius: var(--ui-radius-sm);
       background: transparent;
@@ -457,23 +464,11 @@
       background: var(--ui-color-tint-subtle);
       border-color: var(--ui-color-primary-strong);
     }
-    & .chipAvatar {
-      display: flex;
-    }
     & .chipLines {
       display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    & .chipNameLine {
-      display: flex;
-      align-items: center;
     }
     & .chipName {
-      position: static;
       width: auto;
-      height: auto;
-      clip-path: none;
       font-size: var(--ui-font-size-sm);
     }
     & .chipFacts:empty {

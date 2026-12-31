@@ -18,6 +18,7 @@ import { openScript } from './system-script';
 import type { SystemSession } from './system-session';
 import { proposeStep, takeStep } from './system-session';
 import type { ScenarioSession, ScenarioTarget } from './target';
+import { ANY_START } from './target';
 import type { Fidelity } from './taxonomy';
 import { FIDELITIES } from './taxonomy';
 
@@ -59,8 +60,19 @@ function acceptance<S>({
   };
 }
 
+function awaits<S>({ timeline }: SystemSession<S>, fault: string): boolean {
+  const injected = timeline.findLastIndex(({ action }) => action === fault);
+  if (injected === -1) return false;
+  const since = timeline.slice(injected).flatMap(({ sites }) => {
+    const met = sites?.[fault];
+    return met === undefined ? [] : [met];
+  });
+  return since.length > 0 && !since.flat().some(({ fired }) => fired);
+}
+
 function controls<S>(session: SystemSession<S>): ScenarioSession {
   return {
+    awaits: (fault) => awaits(session, fault),
     resumeSampling: () => session.handle.internal.session.resumeSampling?.(),
     propose: (names, rng) => proposeStep(session, names, rng),
     perform: (step, options) => {
@@ -101,7 +113,7 @@ export function systemTarget<S>(
     gaps: definition.gaps ?? {},
     simulated: true,
     simulation: definition.simulation,
-    invariants: definition.invariants.map(
+    invariants: catalog.definition.invariants.map(
       ({ property: _property, match: _match, check: _check, ...spec }) => spec
     ),
     actions: [...catalog.specs.values()].filter(
@@ -111,6 +123,7 @@ export function systemTarget<S>(
     accepts: acceptance(catalog),
     networks: definition.networks ?? {},
     elapse: definition.elapse ?? null,
+    starts: definition.starts ?? ANY_START,
     maxSteps: definition.maxSteps,
     open: async (setup) => {
       requireSupport(target, { ...setup, steps: [] });

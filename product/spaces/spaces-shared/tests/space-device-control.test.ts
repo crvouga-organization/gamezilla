@@ -1,10 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { Message } from '@platform/message-shared/message';
-import {
-  ROOM_PRESENCE_IDENTITY,
-  ROOM_SCHEDULER_IDENTITY,
-} from '@platform/room-shared/builtin';
-import type { LiveRoomPorts } from '@platform/room-shared/runtime';
+import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   assertRoomModuleName,
@@ -34,6 +30,7 @@ import {
   ApplySpaceMembership,
   ObserveSpacePresence,
 } from '../src/space-service-command';
+import { room, runtimePorts } from './device-room';
 
 const a = { id: 'alice', clientId: 'first' };
 const b = { id: 'alice', clientId: 'second' };
@@ -56,44 +53,6 @@ test('a single control lookup respects the same entry rules and sees replacement
   expect(spaceDeviceControlFor({}, 'alice')).toBeUndefined();
 });
 
-function room() {
-  const module = createSpaceModule(assertRoomModuleName('space'), [], {
-    now: () => 100,
-    random: () => 0.5,
-    authority: true,
-  });
-  let state = module.initial();
-  let seq = 0;
-  function post(payload: Message, identity = 'alice', clientId?: string) {
-    const command: RoomCommand = {
-      id: `cmd-${++seq}`,
-      ts: 100,
-      payload,
-      ...(clientId === undefined ? {} : { clientId }),
-    };
-    const result = module.decide(state, command, identity);
-    if (result.ok)
-      for (const event of result.events) state = module.reduce(state, event);
-    return result;
-  }
-  function presence(roster: readonly RoomActor[]) {
-    const payload = module.connections.presenceCommand?.(
-      state,
-      [...new Set(roster.map((x) => x.id))],
-      roster
-    );
-    if (payload) expect(post(payload, ROOM_PRESENCE_IDENTITY).ok).toBe(true);
-  }
-  return {
-    post,
-    presence,
-    module,
-    get state() {
-      return state;
-    },
-    control: (id = 'alice') => SpaceDeviceControlAttr.controls.from(state)[id],
-  };
-}
 function wrapped(
   clientId: string,
   token: string,
@@ -236,7 +195,12 @@ test('device-only presence updates do not mark membership away', () => {
   r.presence([a, b]);
   r.presence([b]);
   expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({});
-  r.presence([]);
+  r.post(
+    ApplySpaceMembership({ memberId: 'bob', change: 'joined' }),
+    ROOM_SERVICE_IDENTITY
+  );
+  r.presence([b, c]);
+  r.presence([c]);
   expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({ alice: 100 });
   expect(r.control()?.clientId).toBe('first');
   expect(
@@ -246,6 +210,51 @@ test('device-only presence updates do not mark membership away', () => {
       'second'
     ).ok
   ).toBe(false);
+});
+
+const joins = (memberId: string, revision: number) =>
+  ApplySpaceMembership({ memberId, change: 'joined', revision });
+
+test('the only member of a space comes and goes without a trace', () => {
+  const r = room();
+  r.post(joins('alice', 1), ROOM_SERVICE_IDENTITY);
+  r.presence([a]);
+  const before = r.state;
+  r.presence([]);
+  r.presence([a]);
+  expect(r.state).toBe(before);
+  r.presence([]);
+  r.presence([b]);
+  expect(SpaceDeviceControlAttr.roster.from(r.state)).toEqual([b]);
+  r.presence([]);
+  r.post(joins('bob', 1), ROOM_SERVICE_IDENTITY);
+  r.presence([c]);
+  expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({ alice: 100 });
+  r.presence([]);
+  expect(SpaceMembersRoomAttr.away.from(r.state)).toEqual({
+    alice: 100,
+    bob: 100,
+  });
+});
+
+test('a member who is known with this revision joins once', () => {
+  const r = room();
+  const join = (revision: number) => {
+    const joined = r.post(joins('alice', revision), ROOM_SERVICE_IDENTITY);
+    return joined.ok ? joined.events.length : 'refused';
+  };
+  expect([join(1), join(1), join(3), join(1), join(3)]).toEqual([
+    1,
+    0,
+    1,
+    'refused',
+    0,
+  ]);
+  r.post(
+    ApplySpaceMembership({ memberId: 'alice', change: 'left', revision: 3 }),
+    ROOM_SERVICE_IDENTITY
+  );
+  expect(join(3)).toBe(1);
 });
 
 test('device envelope cannot bypass host, membership, game, or service permission checks', async () => {
@@ -396,25 +405,6 @@ test('puzzle path previews are sent only by the controlling device and only to i
   expect(send(a)).toBeNull();
   expect(published).toEqual([{ payload: preview, audience: ['alice'] }]);
 });
-
-function runtimePorts(): LiveRoomPorts {
-  return {
-    clock: { now: () => 0 },
-    timers: {
-      setTimeout: () => 0,
-      clearTimeout: () => {},
-      setInterval: () => 0,
-      clearInterval: () => {},
-    },
-    saveLiveState: async () => false,
-    broadcast: () => {},
-    commitCommand: async () => {},
-    enqueue: (work) => work(),
-    onError: (error) => {
-      throw error;
-    },
-  };
-}
 
 test('uninitialized offline local rooms accept stamped commands without weakening the server', () => {
   const module = createSpaceModule(assertRoomModuleName('space'), [], {
