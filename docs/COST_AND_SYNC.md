@@ -64,7 +64,7 @@ A release leaves busy rooms and hubs on the old code for up to a day. Installed 
 | What | Kept |
 | --- | --- |
 | Matches, finished puzzles, spaces | For good. Deleting an account removes the person from them. |
-| Full receipts of saved changes | 7 days, then a fingerprint for 13 months |
+| Full receipts of saved changes | 7 days, then a fingerprint for 13 months. If the clock of the device was ahead, the 7 days start at the date the device gave. |
 | Delivered internal messages, earlier opponent searches | 7 days |
 | Used daily allowances | 100 days |
 | Room of a finished match | Until its result is saved |

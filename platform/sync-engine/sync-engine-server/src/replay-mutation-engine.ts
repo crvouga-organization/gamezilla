@@ -25,7 +25,11 @@ import {
   acceptServerMutation,
   conflictsWithAcceptedOperation,
 } from './accept-server-mutation';
-import { isSettledMutation, mayOutliveItsReceipt } from './known-mutations';
+import {
+  isSettledMutation,
+  mayOutliveItsReceipt,
+  receiptKeptFrom,
+} from './known-mutations';
 import { mapConstraintError } from './map-constraint-error';
 import type {
   MutationRow,
@@ -97,6 +101,7 @@ async function claimAppliedInTxn(args: {
     args.deps.now,
     mutationAppliedId(args.m.id)
   );
+  const keptFrom = receiptKeptFrom(args.m.createdAt, nowMs);
   const status = args.status ?? 'applied';
   const claimed = await args.txc.query(sql<{ id: string }>`
     INSERT INTO sync_engine_mutations_applied (
@@ -106,7 +111,7 @@ async function claimAppliedInTxn(args: {
     VALUES (
       ${applied.id}, ${args.m.id}, ${args.m.clientId},
       ${args.m.queueId ?? null}, ${args.m.seq},
-      ${status}, ${applied.created_at}, ${applied.updated_at}, ${null}
+      ${status}, ${applied.created_at}, ${keptFrom}, ${null}
     )
     ON CONFLICT (id) DO NOTHING
     RETURNING id
