@@ -1,0 +1,4 @@
+{
+  "summary": "The page of somebody one neither knows nor plays with kept their old name and picture for up to a week, even when it was opened again, because nobody announces such a change and the device trusted that nothing had happened",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/asks-only-what-changed.test.ts"
+}

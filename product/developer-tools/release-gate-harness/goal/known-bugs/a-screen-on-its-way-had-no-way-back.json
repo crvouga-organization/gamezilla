@@ -1,0 +1,4 @@
+{
+  "summary": "While the code of a screen was still on its way, the page showed only a spinner: no account menu and no way back. On a slow or lost connection people were stuck there. Every screen now brings its header with the way back while it loads.",
+  "regressionTest": "product/app-shell/app-root-client/tests/screen-on-its-way.test.tsx"
+}

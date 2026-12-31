@@ -88,10 +88,9 @@ async function rebasePending(
   activeSpan()?.setAttribute(ATTR.APP_SYNC_BATCH_SIZE, pending.length);
   if (pending.length === 0) return false;
   for (const row of pending) {
-    assert.ok(row.id.length > 0, 'sync_engine_mutations id must be non-empty');
     assert.ok(
-      row.name.length > 0,
-      'sync_engine_mutations name must be non-empty'
+      row.id.length > 0 && row.name.length > 0,
+      'sync_engine_mutations id and name must be non-empty'
     );
   }
   await replayPendingMutations({ tx, deps, pending, changed, replay });

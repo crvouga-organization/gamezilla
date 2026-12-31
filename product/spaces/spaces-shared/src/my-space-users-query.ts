@@ -41,6 +41,7 @@ function mySpaceIdsSql(actor: string, bookmark: Bookmark | undefined) {
 }
 
 export const mySpaceUsers = defineQuery({
+  hydrates: ['spaces_users'],
   name: 'mySpaceUsers',
   changesWith: 'followed',
   bringsOthers: {

@@ -91,6 +91,7 @@ async function openPages(databases?: readonly string[]) {
 
 const opsOf = ({ asked }: Page): readonly string[] => asked.map(({ op }) => op);
 
+// regression: a-leaving-tab-failed-requests-it-never-began
 test('requests that a leaving owner never touched go to the next one in their order', async () => {
   const { owner, next, third } = await openPages();
   third.ask('run', 'first');
@@ -138,6 +139,7 @@ test.each(['an older version', 'nobody any more'] as const)(
   }
 );
 
+// regression: a-cut-off-goodbye-failed-waiting-saves
 test('the first letter of an owner that leaves amid its own work is a whole goodbye', async () => {
   const { broker, owner, next, third } = await openPages();
   third.ask('run');
@@ -152,6 +154,7 @@ test('the first letter of an owner that leaves amid its own work is a whole good
   expect(third.heard).toEqual(['db-changed']);
 });
 
+// regression: the-goodbye-came-after-the-news-that-the-page-was-gone
 test('a goodbye that arrives after the page itself is gone still counts', async () => {
   const { owner, next, third, vanish, later } = await openPages();
   third.ask('run', 'before');
@@ -215,6 +218,7 @@ test('the requests of a transaction end with the owner that ran it', async () =>
     expect(third.answers.get(op)).toEqual(LOST_UNTOUCHED);
 });
 
+// regression: a-tab-kept-showing-old-data-after-two-others-closed
 test('everybody looks again after a change that was begun for a page that is gone', async () => {
   const { broker, owner, next, third } = await openPages();
   third.ask('commitTx');
@@ -230,6 +234,7 @@ test('nobody looks again when an owner leaves with nothing begun', async () => {
   expect([next.heard, third.heard]).toEqual([[], []]);
 });
 
+// regression: a-late-answer-left-the-transaction-of-a-closed-tab-open
 test('a late answer of a former owner hides no transaction that nobody will end', async () => {
   const { broker, owner, next, third } = await openPages();
   third.ask('beginTx');

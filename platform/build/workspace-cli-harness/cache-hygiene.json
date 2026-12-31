@@ -204,7 +204,7 @@
       },
       "@product/game-puzzle-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",
-        "files": 109
+        "files": 110
       },
       "@product/game-session-shared": {
         "reason": "predates the cache-hygiene gate; `bun run cache:explain` lists the files that reach few packages, which are the split",

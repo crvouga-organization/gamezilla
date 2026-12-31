@@ -263,6 +263,7 @@ test('readPersonScope caches within a request scope and skips friendship/block s
   expect(calls).toHaveLength(3);
 });
 
+// regression: unreadable-privacy-settings-counted-as-open
 test('privacy settings that cannot be read are never taken for open ones', async () => {
   const db: AccessReader = {
     query: () =>

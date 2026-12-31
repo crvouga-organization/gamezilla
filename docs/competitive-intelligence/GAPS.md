@@ -31,7 +31,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
-| Short path to the first move | incomplete | [partial 3/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
+| Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | Graded computer difficulty | incomplete | [partial 2/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |

@@ -53,6 +53,10 @@ export type FriendUserScreenViewProps = {
   readonly profileView?: UserProfileViewResult | null | undefined;
   /** What they are doing in a live space now, under their name. */
   readonly liveStatus?: JSX.Element | undefined;
+  /** True while the reads that size the words beside their picture are still out. */
+  readonly identityHeld?: boolean | undefined;
+  /** True while the profile view is still out, so its sections arrive whole. */
+  readonly sectionsHeld?: boolean | undefined;
   /** Join (or Open) their live space, or Play with them, among their actions. */
   readonly liveAction?: JSX.Element | undefined;
   /** What the viewer and this person have played together. */
@@ -156,11 +160,13 @@ function FriendUserWords(props: {
     | 'actions'
     | 'onChanged'
     | 'liveStatus'
+    | 'identityHeld'
   >;
 }): JSX.Element {
   return (
     <FriendProfileHeader
       profile={props.relationship.profile}
+      held={props.relationship.identityHeld}
       joinedAt={
         isBlocked(props.relationship.status)
           ? null
@@ -219,6 +225,29 @@ function useProfileShare(props: {
   );
 }
 
+function FriendUserSections(props: {
+  readonly relationship: FriendUserScreenViewProps;
+  readonly name: () => string;
+}): JSX.Element {
+  return (
+    <Show
+      when={
+        !isBlocked(props.relationship.status) &&
+        props.relationship.sectionsHeld !== true
+      }
+    >
+      <FriendRequestFeedbackView outcome={props.relationship.requestOutcome} />
+      <ProfileBioMetaView
+        reserveStats={props.relationship.tabsContent !== undefined}
+        view={props.relationship.profileView ?? null}
+        tabs={props.relationship.tabs}
+      />
+      {props.relationship.headToHead?.(props.name)}
+      {props.relationship.tabsContent}
+    </Show>
+  );
+}
+
 function FriendUserShownView(props: {
   readonly relationship: FriendUserScreenViewProps;
 }): JSX.Element {
@@ -245,18 +274,7 @@ function FriendUserShownView(props: {
       identity={<FriendUserWords relationship={props.relationship} />}
       actions={<FriendUserActionsRow relationship={props.relationship} />}
     >
-      <Show when={!isBlocked(props.relationship.status)}>
-        <FriendRequestFeedbackView
-          outcome={props.relationship.requestOutcome}
-        />
-        <ProfileBioMetaView
-          reserveStats={props.relationship.tabsContent !== undefined}
-          view={props.relationship.profileView ?? null}
-          tabs={props.relationship.tabs}
-        />
-        {props.relationship.headToHead?.(name)}
-        {props.relationship.tabsContent}
-      </Show>
+      <FriendUserSections relationship={props.relationship} name={name} />
       <FriendUserBlockedState relationship={props.relationship} name={name()} />
       {props.relationship.notice}
       <FriendUserDangerModals

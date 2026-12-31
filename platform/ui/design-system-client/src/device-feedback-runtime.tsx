@@ -5,10 +5,8 @@ import {
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalHaptics } from '@platform/device-client/solid';
 import type { HapticsPort } from '@platform/device-shared/haptics';
-import {
-  SoundEngineProvider,
-  useOptionalSoundEngine,
-} from '@platform/sounds-client/solid';
+import { useOptionalSoundEngine } from '@platform/sounds-client/contexts';
+import { SoundEngineProvider } from '@platform/sounds-client/solid';
 import type { SoundEngine } from '@platform/sounds-shared/sound-engine';
 import {
   type UiCuePort,

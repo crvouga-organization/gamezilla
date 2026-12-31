@@ -12,6 +12,7 @@ function notesQuery(
   traits: Pick<Parameters<typeof defineQuery>[0], 'bookmark'> = {}
 ) {
   return defineQuery({
+    hydrates: ['notes'],
     name: 'notes',
     limit: 1,
     ...traits,

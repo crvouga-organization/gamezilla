@@ -199,6 +199,7 @@ async function settle(): Promise<void> {
 function grantFixture() {
   const reading = (name: string, table: string, statement: Sql<QueryRow>) =>
     defineQuery({
+      hydrates: [table],
       name,
       entryChannel: () => ['user:actor'],
       run: async (ctx) => ({ [table]: await ctx.db.query(statement) }),

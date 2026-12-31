@@ -21,6 +21,7 @@ const titledRunner = implementQuery(gameTitled, {
   },
 });
 
+// regression: a-zero-character-broke-every-question-asked-with-it
 test('a question whose text the database cannot hold is turned away before anything is read', async () => {
   const db = await openGamesDb();
   const { post } = openResultApp({

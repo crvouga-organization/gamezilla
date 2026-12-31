@@ -117,6 +117,7 @@ test('passing a Word Tiles turn paints the closed menu and disabled controls bef
   expect(board.actions).toEqual(['pass']);
 });
 
+// regression: a-turn-was-lost-when-news-came-before-its-frame
 test('news that changes nothing on the board does not lose a turn that waits for its frame', () => {
   const board = mountBoard();
   fireEvent.click(board.view.getByTestId('wt-more'));

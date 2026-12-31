@@ -145,6 +145,8 @@ describe('user text reaches the app only through content moderation', () => {
   test.each(moderated.map((slot) => [slot.name, slot.path, slot] as const))(
     '%s refuses a disallowed %s before its handler runs',
     async (_name, path, slot) => {
+      if (slot.mutation.execution === 'server')
+        throw new Error(`No local moderation handler for ${slot.name}`);
       const refusing: ContentRules = {
         checkWrite: () => ({ allowed: false }),
       };
@@ -157,6 +159,8 @@ describe('user text reaches the app only through content moderation', () => {
   test.each(moderated.map((slot) => [slot.name, slot.path, slot] as const))(
     '%s will not take %s on a host with no content rules',
     async (_name, path, slot) => {
+      if (slot.mutation.execution === 'server')
+        throw new Error(`No local moderation handler for ${slot.name}`);
       await expect(
         slot.mutation.run(host(undefined), argsWith(path, 'word'))
       ).rejects.toThrow('no content rules');

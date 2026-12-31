@@ -92,6 +92,7 @@ async function loadFriendSpaces(
 }
 
 export const spaceMembershipQuery = defineQuery({
+  hydrates: ['notes', 'spaces', 'spaces_users'],
   name: 'spaceMembership',
   limit: 500,
   async run({ db, env }) {
@@ -122,6 +123,7 @@ export const SPACE_MEMBERSHIP_SESSION = {
 } as const;
 
 export const openSpaceSessionsQuery = defineQuery({
+  hydrates: ['spaces_open_sessions'],
   name: 'openSpaceSessions',
   limit: 20,
   async run({ db, env }) {

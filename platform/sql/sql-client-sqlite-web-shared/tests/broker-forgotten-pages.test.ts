@@ -57,6 +57,7 @@ test('a page that the broker forgot is back with its next heartbeat', async () =
   ]);
 });
 
+// regression: a-closed-tab-was-chosen-to-run-the-database
 test('a page that closed before its first letter was read never runs the database', async () => {
   const { broker, second, third } = await openPages();
   const late = await openPage(broker, 'late', () => broker.detachPort('late'));

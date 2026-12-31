@@ -251,7 +251,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
   {
     id: 'live-games/a-restart-drops-the-saved-race',
     kind: 'broken recovery',
-    file: 'platform/room/room-server/src/room-server-recovery.ts',
+    file: 'platform/room/room-server/src/room-server-hydrate.ts',
     find: 'saved.atSeq > args.lastSeq',
     replace: 'saved.atSeq < args.lastSeq',
     breaks:

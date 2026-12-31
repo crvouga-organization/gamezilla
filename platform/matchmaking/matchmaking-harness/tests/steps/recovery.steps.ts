@@ -14,6 +14,8 @@ import {
 import {
   lastBegin,
   lastOffline,
+} from '@platform/matchmaking-harness/matchmaking-requests';
+import {
   participantIds,
   privateStatus,
 } from '@platform/matchmaking-harness/observations';

@@ -7,8 +7,8 @@ import {
 import {
   lastLeave,
   lastUpdate,
-  statusById,
-} from '@platform/matchmaking-harness/observations';
+} from '@platform/matchmaking-harness/matchmaking-requests';
+import { statusById } from '@platform/matchmaking-harness/observations';
 import {
   expectLeave,
   expectUpdate,

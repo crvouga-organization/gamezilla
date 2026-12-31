@@ -27,6 +27,11 @@ export interface DurableObjectKvStorage extends DurableObjectKvTransaction {
   deleteAlarm?(): Promise<void>;
 }
 
+export type HibernatableWebSocket = WebSocket & {
+  serializeAttachment(value: unknown): void;
+  deserializeAttachment(): unknown;
+};
+
 export interface DurableObjectInstanceState {
   acceptWebSocket(ws: WebSocket, tags?: string[]): void;
   getWebSockets(tag?: string): WebSocket[];

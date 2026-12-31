@@ -2,18 +2,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FORMAL_DIR } from './formal-tools';
-import {
-  anyOf,
-  type Guard,
-  list,
-  literal,
-  oneOf,
-  optional,
-  parseWith,
-  shape,
-  text,
-} from './json-guard';
+import { type Guard, parseWith, shape } from './json-guard';
 import { required } from './required';
+import { anyOf, list, literal, oneOf, optional, text } from './value-guards';
 
 export const CLASSIFICATIONS = [
   'machine-checked-proof',

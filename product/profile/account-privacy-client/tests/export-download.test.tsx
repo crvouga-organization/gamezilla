@@ -129,6 +129,7 @@ test('small exports stay inline and the worker rejects oversized parts', () => {
   expect(exportPart.output(new Blob([]))).toBe(false);
 });
 
+// regression: the-request-button-moved-when-the-downloads-arrived
 test('the links have their place before their files are there, so that nothing moves', () => {
   const update = mount({ kind: 'arriving' });
   const block = screen.getByTestId('privacy-export-arriving');
