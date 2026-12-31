@@ -56,7 +56,7 @@ The phone pages lead to the stores; the only browser game stops at a human check
 
 #### plato.guest-play
 
-partial · claim, conflicting · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · claim, conflicting · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The home page says Ocho is playable in the browser, but Play now led to a Cloudflare human check before any game, and the full catalog needs the installed app.
 
@@ -66,7 +66,7 @@ Evidence: [plato.web-play.home](../rivals/PLATO.md#platoweb-playhome), [plato.we
 
 #### plato.native-app
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-06-26
 
 Store badges on each game page; the FAQ says install on iOS, Android or macOS for the full catalog.
 
@@ -74,7 +74,7 @@ Evidence: [plato.games.battle](../rivals/PLATO.md#platogamesbattle), [plato.doc-
 
 #### plato.game-catalog
 
-available · fact, documented · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, documented · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 The app catalog is a picture grid with All, New, Cards and Board chips and a heart on every tile for favourites. The public games page shows similar cards with short descriptions, and company news counts 57 games.
 
@@ -84,7 +84,7 @@ Evidence: [plato.store.1054747306.screen-1](../rivals/PLATO.md#platostore1054747
 
 #### plato.rules-teaching
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The 4 in a Row and chess pages captured have tabbed, illustrated rules, such as basics, gameplay and settings or tips.
 
@@ -94,7 +94,7 @@ Evidence: [plato.games.four](../rivals/PLATO.md#platogamesfour), [plato.owner.ch
 
 #### plato.leaderboards
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 A leaderboard page and the game pages captured list top winners publicly without sign-in.
 
@@ -202,7 +202,7 @@ Evidence: [plato.doc-game-faq](../rivals/PLATO.md#platodoc-game-faq), [plato.own
 
 #### plato.board-appearance
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 4 in a Row pictures show many themed board skins.
 
@@ -210,7 +210,7 @@ Evidence: [plato.games.four](../rivals/PLATO.md#platogamesfour)
 
 #### plato.language-support
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-06-26
 
 A globe control in the header switches the site language.
 
@@ -218,7 +218,7 @@ Evidence: [plato.games.catalog](../rivals/PLATO.md#platogamescatalog)
 
 #### plato.phone-layout
 
-available · fact, verified · 3/5 · observed 2026-12-21 · review by 2027-02-04
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 Public pages reflow to a single column on phones, though a cookie bar covers a large part of the first screen.
 
@@ -534,7 +534,7 @@ Evidence: [plato.doc.about](../rivals/PLATO.md#platodocabout), [plato.doc.store]
 
 #### plato.error-clarity
 
-partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 2/5 · observed 2026-12-28 · review by 2027-03-28
 
 A wrong address shows a broken dice and one sentence without a way on. The browser game stopped at a human check without an explanation; release notes mention a fix for invitations that were lost when accepted offline.
 
@@ -546,7 +546,7 @@ Earlier (2026-12-22, partial): The browser game stopped at a human check without
 
 #### plato.wide-layout
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 On a wide screen the public pages use two and three column card layouts and the chess guide puts its picture beside the text. The game apps on tablets and computers were not seen.
 
@@ -714,7 +714,7 @@ The listing shows version 7.11.1, a 4.75 rating from about 290,000 people, twent
 
 **Sea battle page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:42:00Z · [source](https://platoapp.com/en/games/sea-battle)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:18:28Z · [source](https://platoapp.com/en/games/sea-battle)
 
 Sea Battle page: store badges, two in-app screenshots with a turn banner and fleet tracker, rules including ship placement, and a winners list.
 
@@ -724,7 +724,7 @@ Sea Battle page: store badges, two in-app screenshots with a turn banner and fle
 
 **Games list**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:36Z · [source](https://platoapp.com/en/games)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:18:05Z · [source](https://platoapp.com/en/games)
 
 Games page: claim of 50 or more titles, category chips (arcade, board, card, social, sports, word) and large cards each with a one-line pitch.
 
@@ -734,7 +734,7 @@ Games page: claim of 50 or more titles, category chips (arcade, board, card, soc
 
 **More games**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:39Z · [source](https://platoapp.com/en/games)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:18:09Z · [source](https://platoapp.com/en/games)
 
 Further down the catalog: cards for bubble shooter, poker, monster matching, bowling, tank arena and Ludo.
 
@@ -744,7 +744,7 @@ Further down the catalog: cards for bubble shooter, poker, monster matching, bow
 
 **Four in a row page**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:53Z · [source](https://platoapp.com/en/games/4-in-a-row)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:18:22Z · [source](https://platoapp.com/en/games/4-in-a-row)
 
 4 in a Row page: store badges, pictures of the in-app board with numbered highlights and cosmetic skins, rule tabs including Settings, and a winners list.
 
@@ -754,7 +754,7 @@ web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-1
 
 **Leaderboard**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:41:47Z · [source](https://platoapp.com/en/leaderboard)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:18:15Z · [source](https://platoapp.com/en/leaderboard)
 
 Leaderboard page with one top list per game and a claim of real-time rankings across 50 or more games; player entries are public.
 
@@ -804,7 +804,7 @@ Phone home page: a carousel hero offering to play the Ocho card game in the brow
 
 **Phone four in a row page**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:33Z · [source](https://platoapp.com/en/games/4-in-a-row)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-28T22:18:49Z · [source](https://platoapp.com/en/games/4-in-a-row)
 
 The phone page of 4 in a row leads with two store badges, pictures of the app board and tabs for basics, gameplay and settings above the rules. It has no button to play in the browser.
 
@@ -814,7 +814,7 @@ The phone page of 4 in a row leads with two store badges, pictures of the app bo
 
 **Phone games list**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:26Z · [source](https://platoapp.com/en/games)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-28T22:18:43Z · [source](https://platoapp.com/en/games)
 
 The phone games list has category chips in two rows under a short pitch and one large picture card per game in a single column.
 
@@ -824,7 +824,7 @@ The phone games list has category chips in two rows under a short pitch and one 
 
 **Phone home**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:20Z · [source](https://platoapp.com/en)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-28T22:18:37Z · [source](https://platoapp.com/en)
 
 The phone home gives the first screen to one browser card game with a large Play now button in a small carousel, then a card for a word game. The menu is folded behind one button.
 
@@ -834,7 +834,7 @@ The phone home gives the first screen to one browser card game with a large Play
 
 **Unknown address on a phone**
 
-web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-22T07:23:39Z · [source](https://platoapp.com/en/no-such-page)
+web-mobile · 390×844 · anonymous · visitor · browser-automation · 2026-12-28T22:18:55Z · [source](https://platoapp.com/en/no-such-page)
 
 An unknown address shows a broken dice drawing and one sentence under the normal header; there is no link or suggestion besides the logo and the menu.
 
@@ -904,7 +904,7 @@ A shedding card game with four players around a table: online dots, direction ar
 
 **After Play now**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:57:37Z · [source](https://platoapp.com/en/login)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:19:13Z · [source](https://platoapp.com/en/login)
 
 Pressing Play now leads to a blank page holding a Cloudflare human verification widget; nothing was interacted with and no game was reached.
 
@@ -914,7 +914,7 @@ Pressing Play now leads to a blank page holding a Cloudflare human verification 
 
 **Home**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T03:57:25Z · [source](https://platoapp.com/en)
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:19:03Z · [source](https://platoapp.com/en)
 
 Desktop home: Ocho hero with a Play now button, an editorial card for a word game and a list of top ranked winners.
 
