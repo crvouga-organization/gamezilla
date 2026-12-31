@@ -35,8 +35,8 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | --- | --- |
 | unknown | 40 |
 | unrated | 40 |
-| incomplete | 39 |
-| level | 37 |
+| incomplete | 38 |
+| level | 38 |
 | behind | 34 |
 | missing | 14 |
 | ahead | 9 |
@@ -50,19 +50,19 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 28 | 5 | 5 | 12 | 99 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 31 | 11 | 12 | 33 | 31 |
-| [Chess.com](rivals/CHESS_COM.md) | 42 | 8 | 10 | 3 | 27 |
+| [Chess.com](rivals/CHESS_COM.md) | 41 | 9 | 10 | 3 | 27 |
 | [Flow Free](rivals/FLOW_FREE.md) | 11 | 1 | 1 | 3 | 49 |
-| [Lichess](rivals/LICHESS.md) | 34 | 1 | 0 | 6 | 49 |
+| [Lichess](rivals/LICHESS.md) | 33 | 1 | 0 | 6 | 50 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 2 | 0 | 0 | 59 | 26 |
 | [Scrabble GO](rivals/SCRABBLE_GO.md) | 24 | 17 | 4 | 13 | 29 |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 10 | 0 | 0 | 11 | 63 |
 | [Words With Friends](rivals/WORDS_WITH_FRIENDS.md) | 21 | 3 | 1 | 19 | 43 |
-| [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 13 | 0 | 1 | 11 | 65 |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 12 | 0 | 1 | 11 | 66 |
 | [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | 0 | 0 | 0 | 23 | 42 |
 | [Plato](rivals/PLATO.md) | 22 | 3 | 5 | 7 | 92 |
 | [PlayOK](rivals/PLAYOK.md) | 17 | 7 | 19 | 34 | 28 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 5 | 0 | 0 | 16 | 93 |
-| [CrazyGames](rivals/CRAZYGAMES.md) | 17 | 7 | 18 | 22 | 61 |
+| [CrazyGames](rivals/CRAZYGAMES.md) | 16 | 7 | 18 | 22 | 62 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 10 | 4 | 6 | 2 | 28 |
 | [NYT Games](rivals/NYT_GAMES.md) | 7 | 0 | 0 | 18 | 25 |
 | [Poki](rivals/POKI.md) | 28 | 14 | 13 | 24 | 46 |

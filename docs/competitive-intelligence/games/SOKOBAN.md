@@ -38,7 +38,7 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [unblock-me.friends-list](../rivals/UNBLOCK_ME.md#unblock-mefriends-list) | 1 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unknown | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
+| Friend activity | unknown | [present 4/5](../OURS.md#oursactivity-feed) |  | 0 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |

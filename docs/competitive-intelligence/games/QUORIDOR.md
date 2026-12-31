@@ -57,7 +57,7 @@
 | Friends list | unknown | [present 4/5](../OURS.md#oursfriends-list) |  | 0 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 1 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 1 |
+| Friend activity | unmatched | [present 4/5](../OURS.md#oursactivity-feed) |  | 1 |
 | Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [board-game-arena.safety-controls](../rivals/BOARD_GAME_ARENA.md#board-game-arenasafety-controls) | 1 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unrated | [present 4/5](../OURS.md#oursroom-presence) | [board-game-arena.room-presence](../rivals/BOARD_GAME_ARENA.md#board-game-arenaroom-presence) | 1 |

@@ -57,7 +57,7 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [scrabble-go.friends-list](../rivals/SCRABBLE_GO.md#scrabble-gofriends-list) | 5 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [scrabble-go.player-profile](../rivals/SCRABBLE_GO.md#scrabble-goplayer-profile) | 5 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [words-with-friends.clubs-or-groups](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsclubs-or-groups) | 5 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 5 |
+| Friend activity | unmatched | [present 4/5](../OURS.md#oursactivity-feed) |  | 5 |
 | Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [scrabble-go.safety-controls](../rivals/SCRABBLE_GO.md#scrabble-gosafety-controls) | 5 |
 | Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [words-with-friends.shared-room](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsshared-room) | 5 |
 | Presence | unrated | [present 4/5](../OURS.md#oursroom-presence) | [scrabble-go.room-presence](../rivals/SCRABBLE_GO.md#scrabble-goroom-presence) | 5 |

@@ -60,7 +60,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Screen reader play | incomplete | [partial 3/5](OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 25 |
 | Dictionary choice (word-tiles) | incomplete | [partial 2/5](OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
-| Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
 | Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 22 |
 | Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 15 |

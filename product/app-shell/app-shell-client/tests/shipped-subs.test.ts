@@ -114,6 +114,7 @@ const QUERY_NAMES = [
   'deletionReceipts',
   'downloadPersonalDataExport',
   'finishedGameSessions',
+  'friendActivity',
   'friendRequests',
   'friendships',
   'gameSessionSeats',

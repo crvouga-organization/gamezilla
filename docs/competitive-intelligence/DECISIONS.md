@@ -63,7 +63,6 @@ Being built, or next to be built.
 | Streaks | behind | [present 3/5](OURS.md#oursstreaks) | The daily puzzle has no memory of yesterday. Days in a row will be counted without punishing a missed day. |  |  |
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | Once a board is filled there is nothing to improve. Moves, time, personal best and the least possible count will be shown. |  |  |
 | Timed and streak modes (chess) | behind | [present 2/5](OURS.md#ourspuzzle-modeschess) | Sprint and survival exist, but scores stay on one device. A table among friends is what makes people return. |  |  |
-| Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | News about friends has to be collected by opening profiles one by one. One list of all friends replaces that. |  |  |
 | Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | Three identical opponents called Bot give nobody a reason to come back. Each step on the ladder gets a name, a style and a stated strength. |  |  |
 | Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | Game names and puzzle searches work. Finding an individual puzzle, a space or a past match still requires a separate route. |  |  |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | The result of a tournament game hides the points and gives no way back to the standings. That is repaired first; larger fields come later. |  |  |

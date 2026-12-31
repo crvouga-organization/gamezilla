@@ -45,6 +45,7 @@ const NO_ACCESS_CONFIG_MUTATIONS: ReadonlySet<string> = new Set([
 const ACCESS_QUERIES: ReadonlySet<string> = new Set([
   'billingSummary',
   'chessMultiplayerSpace',
+  'friendActivity',
   'matchActivity',
   'matchRecord',
   'mySubscription',
