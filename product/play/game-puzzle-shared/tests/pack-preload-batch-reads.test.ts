@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { MANAGED_IMPLICIT_COLUMN_NAMES } from '@platform/db-schema-shared/types';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
-import sql, { bulk, retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { bulk, Sql } from '@platform/sql-shared/sql';
 import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
@@ -270,7 +270,7 @@ test('puzzleContentEditions chunks oversized Postgres IN batches in parallel wit
     );
     const queryDb = {
       query: (statement: Sql<unknown>) =>
-        fixture.db.query(retypeSql<Record<string, unknown>>(statement)),
+        fixture.db.query(Sql.retype<Record<string, unknown>>(statement)),
     };
     const singleRun = await puzzleContentEditions.runMany?.(
       { db: queryDb, env: fixture.env },

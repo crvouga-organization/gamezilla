@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
@@ -61,31 +62,27 @@ const implementations = await loadImplementations();
 type Session = {
   readonly open: () => Promise<void>;
   readonly close: () => Promise<void>;
-  readonly usable: () => SqlClient | undefined;
+  readonly usable: () => SqlClient;
 };
 
 function createSession(createClient: ClientFactory): Session {
   let client: SqlClient | undefined;
   return {
     open: async () => {
-      try {
-        client = await createClient();
-      } catch {
-        client = undefined;
-      }
+      client = await createClient();
     },
     close: async () => {
       if (client === undefined) return;
       await disconnectQuietly(client, 'interface contract session');
+      client = undefined;
     },
-    usable: () => client,
+    usable: () => present(client, 'an open contract session'),
   };
 }
 
 function registerLifecycleTests(session: Session): void {
   test('connect and disconnect', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await client.disconnect();
   });
@@ -94,7 +91,6 @@ function registerLifecycleTests(session: Session): void {
 function registerRunTests(session: Session): void {
   test('run creates table and returns RunResult', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({ domain: 'test', name: 'test', columns: { name: 'text' } }),
@@ -109,7 +105,6 @@ function registerRunTests(session: Session): void {
 
   test('run insert returns changes and lastInsertRowid', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({
@@ -128,7 +123,6 @@ function registerRunTests(session: Session): void {
 
   test('run update returns changes count', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({
@@ -151,7 +145,6 @@ function registerRunTests(session: Session): void {
 function registerQueryTests(session: Session): void {
   test('query returns rows with positional params', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({
@@ -180,7 +173,6 @@ function registerQueryTests(session: Session): void {
 
   test('query returns empty array when no rows', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({ domain: 'empty', name: 'empty', columns: {} }),
@@ -196,7 +188,6 @@ function registerQueryTests(session: Session): void {
 function registerTransactionTests(session: Session): void {
   test('transaction commits on success', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({
@@ -224,7 +215,6 @@ function registerTransactionTests(session: Session): void {
 
   test('transaction rolls back on error', async () => {
     const client = session.usable();
-    if (client === undefined) return;
     await client.connect();
     await applyTables(client, [
       defineTable({
