@@ -184,8 +184,12 @@ async function validate(
 async function download(ports: ImportPorts, signal: AbortSignal) {
   if ((await ports.cooldown()) > ports.now()) return 'limited';
   if (signal.aborted) return 'stopped';
-  const response = await ports.request(signal).catch(() => null);
-  if (!response) return signal.aborted ? 'stopped' : 'interrupted';
+  let response: Response;
+  try {
+    response = await ports.request(signal);
+  } catch {
+    return signal.aborted ? 'stopped' : 'interrupted';
+  }
   if (response.ok) return response.body ?? 'interrupted';
   await response.body?.cancel();
   if (response.status !== 429) return unavailable(response.status);
