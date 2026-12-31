@@ -160,7 +160,9 @@ function createCompositeScaler(
     const isTooTall = box.scrollHeight > height;
     const isTooWide = box.scrollWidth > width;
     if (!isTooTall && !isTooWide) {
+      const fitting = scale;
       zoom(relaxations.roomierScale(width, height, scale));
+      if (scale > fitting && box.scrollWidth > width) zoom(fitting);
       return;
     }
     relaxations.overflowed();
