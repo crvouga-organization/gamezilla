@@ -101,10 +101,7 @@ async function inspection(db: AccessReader, actorId: string, nowMs: number) {
           actorId,
           facts,
           key,
-          scope:
-            key === PERMISSION.spacesApplyTheme
-              ? { spacePresence: 'host' }
-              : { person: { relation: 'self' } },
+          scope: { person: { relation: 'self' } },
         }).allowed
     )
   );
@@ -198,10 +195,7 @@ export async function inspectAccess(
         key,
         policy: ctx.policy,
         facts: ctx.facts,
-        scope:
-          key === PERMISSION.spacesApplyTheme
-            ? { spacePresence: 'host', spaceInControl: true }
-            : { person: { relation: 'self' } },
+        scope: { person: { relation: 'self' } },
       })
     )
   );

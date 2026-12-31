@@ -193,7 +193,12 @@ function issueRestMethods(
 function reporter(owner = 'owner') {
   const issues: Entry[] = [];
   const comments: { issue_number: number; body: string }[] = [];
-  const jobRuns = [
+  const jobRuns: {
+    name: string;
+    conclusion: string;
+    html_url: string;
+    steps?: unknown[];
+  }[] = [
     {
       name: 'Foundation',
       conclusion: 'failure',
@@ -340,6 +345,40 @@ test('cancelled runs open issues unless superseded by a newer run', async () => 
   report.recentRuns.length = 0;
   await report.run();
   expect(report.issues).toHaveLength(1);
+});
+
+// regression: release-issue-tracks-a-job-that-never-ran
+test('a cancelled run tracks only jobs that ran, so the issue closes once they pass', async () => {
+  const report = reporter();
+  const run = report.context.payload.workflow_run;
+  const jobs = (promote: string, migrate: string) =>
+    report.jobRuns.splice(
+      0,
+      report.jobRuns.length,
+      { name: 'Promote', conclusion: promote, html_url: 'j1', steps: [{}] },
+      { name: 'Migrate', conclusion: migrate, html_url: 'j2', steps: [] }
+    );
+  run.conclusion = 'cancelled';
+  jobs('cancelled', 'cancelled');
+  await report.run();
+  const issue = present(report.issues[0], 'report.issues[0]');
+  expect(issue.body).toContain('<!-- ci-failure:jobs=["Promote"] -->');
+  run.conclusion = 'success';
+  jobs('success', 'skipped');
+  await report.run();
+  expect(issue.state).toBe('closed');
+});
+
+test('a job that could not start is still a failure', async () => {
+  const report = reporter();
+  report.jobRuns[0] = {
+    name: 'Foundation',
+    conclusion: 'startup_failure',
+    html_url: 'j',
+    steps: [],
+  };
+  await report.run();
+  expect(report.issues[0]?.body).toContain('jobs=["Foundation"]');
 });
 
 test('success auto-closes only when every tracked failed job succeeded on a non-diagnostic run', async () => {

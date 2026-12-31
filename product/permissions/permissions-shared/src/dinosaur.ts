@@ -1,0 +1,112 @@
+import * as z from 'zod';
+
+const pigment = z.enum([
+  'stone',
+  'pearl',
+  'ink',
+  'ocean',
+  'mint',
+  'sky',
+  'berry',
+  'peach',
+  'lilac',
+  'honey',
+  'forest',
+  'ember',
+]);
+const adjustment = z.number().int().min(-4).max(4).optional();
+const features = z.strictObject({
+  eyeSize: adjustment,
+  eyeGap: adjustment,
+  eyeHeight: adjustment,
+  eyeTilt: adjustment,
+  browAngle: adjustment,
+  browHeight: adjustment,
+  snoutWidth: adjustment,
+  snoutHeight: adjustment,
+  snoutLength: adjustment,
+  hornSize: adjustment,
+  crestSize: adjustment,
+  tailLength: adjustment,
+  headSize: adjustment,
+  build: adjustment,
+});
+export const dinosaurOptions = z.strictObject({
+  personality: z.enum([
+    'easygoing',
+    'bouncy',
+    'proud',
+    'sleepy',
+    'curious',
+    'shy',
+  ]),
+  style: z.enum(['soft', 'classic', 'bold']),
+  species: z.enum([
+    'rex',
+    'triceratops',
+    'stegosaurus',
+    'brontosaurus',
+    'raptor',
+    'dragon',
+  ]),
+  body: pigment,
+  accent: pigment,
+  eyes: z.enum(['umber', 'hazel', 'jade', 'ice', 'violet', 'ruby']),
+  markings: z.enum([
+    'plain',
+    'dots',
+    'stripes',
+    'heartPatch',
+    'stars',
+    'scars',
+  ]),
+  expression: z.enum([
+    'calm',
+    'happy',
+    'wink',
+    'sleepy',
+    'excited',
+    'curious',
+    'fierce',
+  ]),
+  hat: z.enum([
+    'none',
+    'sprout',
+    'crown',
+    'party',
+    'flower',
+    'cap',
+    'beanie',
+    'horns',
+  ]),
+  neck: z.enum(['none', 'scarf', 'bow', 'bell', 'bandana', 'armor']),
+  toy: z.enum(['none', 'balloon', 'star', 'leaf', 'heart', 'die']),
+  backdrop: z.enum([
+    'mist',
+    'dawn',
+    'dusk',
+    'lagoon',
+    'orchid',
+    'lava',
+    'night',
+  ]),
+});
+export const dinosaurLook = dinosaurOptions.extend({
+  features: features.optional(),
+});
+export type DinosaurLook = z.infer<typeof dinosaurLook>;
+export const NEUTRAL_DINOSAUR: DinosaurLook = {
+  personality: 'easygoing',
+  style: 'classic',
+  species: 'rex',
+  body: 'stone',
+  accent: 'stone',
+  eyes: 'umber',
+  markings: 'plain',
+  expression: 'calm',
+  hat: 'none',
+  neck: 'none',
+  toy: 'none',
+  backdrop: 'mist',
+};
+export const FIRST_PET = { name: 'Pip', look: NEUTRAL_DINOSAUR, shared: false };

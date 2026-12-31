@@ -33,12 +33,6 @@ export const P10_EXCEPTIONS: readonly P10Exception[] = [
     'the fixture worker loads the hook under test from the path its parent passes in workerData'
   ),
   exception(
-    'P10-7-ANY',
-    'platform/sql/sql-client-postgres-shared/src/pg-types.ts',
-    2,
-    'mirrors the overloaded node-postgres query signatures, which the isomorphic package cannot import and no single signature expresses'
-  ),
-  exception(
     'P10-8-PROTOTYPE-MUTATION',
     'product/play/game-puzzle-client/tests/puzzle-move-strip-scroll.test.tsx',
     2,

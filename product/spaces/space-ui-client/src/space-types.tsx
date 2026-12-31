@@ -1,5 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { AvatarSeatColor } from '@platform/ui-client/avatar';
+import type { DinosaurParts } from '@platform/ui-semantic-client/semantic-portrait';
 import type { GameOptionFieldProps } from '@product/game-ui-client/game-option-field';
 import type { GameSeatLook } from '@product/game-ui-client/game-seat-swatch';
 import type { JSX } from '@solidjs/web';
@@ -46,6 +47,7 @@ export type SpacePerson = {
   status?: SpacePersonStatus | undefined;
   muted?: boolean | undefined;
   uri?: string | undefined;
+  dinosaur?: DinosaurParts | undefined;
   svg?: string | undefined;
   testId?: string | undefined;
 };

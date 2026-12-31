@@ -9,7 +9,7 @@ import {
 
 export const REMOVE_ATTEMPTS = LOCK_ATTEMPTS;
 
-export type RemoveTreePorts = {
+type RemoveTreePorts = {
   readonly remove: (path: string) => void;
   readonly sleep: (ms: number) => void;
   readonly warn: (message: string) => void;

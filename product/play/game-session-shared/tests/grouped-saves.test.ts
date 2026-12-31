@@ -30,13 +30,13 @@ function started(clock?: { readonly minutes: number }) {
   return { room, start, play };
 }
 
-describe('a space saves every move of a game at once', () => {
+describe('a space saves the moves of a game in groups', () => {
   test('while a game without a clock goes on', () => {
     const { room, play } = started();
     const { mayWait } = room.groupedSaves;
     for (let move = 1; move <= 4; move += 1) {
       const { events, effects } = play();
-      expect(events.map(mayWait)).toEqual([false]);
+      expect(events.map(mayWait)).toEqual([true]);
       expect(effects.every((effect) => CancelScheduleEffect.is(effect))).toBe(
         true
       );
@@ -44,7 +44,7 @@ describe('a space saves every move of a game at once', () => {
     expect(room.current().status).toBe('active');
   });
 
-  test('and so are the start and the move that ends it', () => {
+  test('but saves the start and the move that ends it at once', () => {
     const { room, start, play } = started();
     const { mayWait } = room.groupedSaves;
     expect(start.events.map(mayWait)).toEqual([false]);

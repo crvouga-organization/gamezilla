@@ -111,6 +111,7 @@ function jobsAnswerFor(
     name: 'Promote release',
     conclusion: 'failure',
     url: 'https://github.com/o/r/actions/runs/4242/job/1',
+    steps: 5,
   });
 }
 
@@ -166,6 +167,7 @@ function apiAnswer(
       name: 'Promote release',
       conclusion: options.jobConclusion,
       url: 'https://github.com/o/r/actions/runs/4242/job/1',
+      steps: 5,
     });
   const jobsAnswer = jobsAnswerFor(path, options.annotation);
   if (jobsAnswer !== undefined) return jobsAnswer;

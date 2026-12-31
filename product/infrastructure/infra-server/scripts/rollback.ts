@@ -18,6 +18,9 @@ import {
   checkManifestResponse,
   createProbeContext,
   MANIFEST_PATH,
+  type ManifestProbeVerdict,
+  nextProbeAttemptState,
+  type ProbeAttemptState,
   type ProbeContext,
   type ProbeHeaders,
   productTargets,
@@ -330,15 +333,19 @@ const READY_PATH = '/api/health/ready';
 export type ProbeIo = {
   readonly now?: () => number;
   readonly sleep?: (ms: number) => Promise<void>;
-  readonly send: (url: string, init: RequestInit) => Promise<Response>;
-  readonly report: (line: string) => void;
+  readonly send?: (url: string, init: RequestInit) => Promise<Response>;
+  readonly report?: (line: string) => void;
+  readonly confirmations?: number;
 };
+
+const defaultSend = (url: string, init: RequestInit): Promise<Response> =>
+  fetch(url, init);
 
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 const PROBE_IO: ProbeIo = {
-  send: (url, init) => fetch(url, init),
+  send: defaultSend,
   report: writeLine,
 };
 
@@ -366,20 +373,27 @@ async function checkReadinessResponse(
   return false;
 }
 
+const resolveProbeIo = (io: ProbeIo): Required<ProbeIo> => ({
+  send: io.send ?? defaultSend,
+  report: io.report ?? writeLine,
+  now: io.now ?? Date.now,
+  sleep: io.sleep ?? defaultSleep,
+  confirmations: io.confirmations ?? 1,
+});
+
 async function runProbeAttempt(
   ctx: ProbeContext,
-  attempt: number,
-  io: {
-    readonly send: ProbeIo['send'];
-    readonly report: ProbeIo['report'];
-    readonly now: () => number;
-  },
+  state: ProbeAttemptState,
+  io: Required<ProbeIo>,
   onStatus: (status: number) => void
-): Promise<'pass' | 'fail' | number> {
+): Promise<ManifestProbeVerdict> {
   const startedAtMs = io.now();
   const remainingMs =
-    attempt === 0 ? ctx.timeoutMs : ctx.deadlineMs - startedAtMs;
-  if (attempt > 0 && (!Number.isFinite(remainingMs) || remainingMs <= 0)) {
+    state.attempt === 0 ? ctx.timeoutMs : ctx.deadlineMs - startedAtMs;
+  if (
+    state.attempt > 0 &&
+    (!Number.isFinite(remainingMs) || remainingMs <= 0)
+  ) {
     io.report('Probe failed (transport, status 0)');
     return 'fail';
   }
@@ -401,7 +415,9 @@ async function runProbeAttempt(
     return checkManifestResponse(
       response,
       {
-        attempt,
+        staleAttempt: state.staleAttempt,
+        matches: state.matches,
+        confirmations: ctx.confirmations,
         expected: ctx.expected,
         retryable: ctx.retryable,
         remainingMs: () => ctx.deadlineMs - io.now(),
@@ -426,31 +442,29 @@ export async function healthy(
   url: string,
   timeoutMs: number,
   headers: ProbeHeaders = {},
-  {
-    send,
-    report,
-    now = () => Date.now(),
-    sleep = defaultSleep,
-  }: ProbeIo = PROBE_IO
+  io: ProbeIo = PROBE_IO
 ): Promise<boolean> {
+  const resolved = resolveProbeIo(io);
   let status = 0;
   try {
-    const ctx = createProbeContext(url, timeoutMs, headers, now());
+    const ctx = createProbeContext(url, timeoutMs, headers, {
+      nowMs: resolved.now(),
+      confirmations: resolved.confirmations,
+    });
+    let progress = { staleAttempt: 0, matches: 0 };
     for (let attempt = 0; attempt < ctx.maxAttempts; attempt += 1) {
-      const verdict = await runProbeAttempt(
-        ctx,
-        attempt,
-        { send, report, now },
-        (next) => {
-          status = next;
-        }
-      );
-      if (typeof verdict !== 'number') return verdict === 'pass';
-      await sleep(verdict);
+      const state = { attempt, ...progress };
+      const verdict = await runProbeAttempt(ctx, state, resolved, (next) => {
+        status = next;
+      });
+      if (verdict === 'pass') return true;
+      if (verdict === 'fail') return false;
+      progress = nextProbeAttemptState(state, verdict);
+      await resolved.sleep(verdict.delayMs);
     }
     return false;
   } catch {
-    report(
+    resolved.report(
       status === 0
         ? 'Probe failed (transport, status 0)'
         : 'Probe failed (response, status 200)'

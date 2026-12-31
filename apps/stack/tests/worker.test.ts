@@ -164,6 +164,42 @@ test('robots.txt is a crawler policy, not the application document', async () =>
   expect(await response.text()).toBe('User-agent: *\nAllow: /\n');
 });
 
+test('artifact-provenance.json is served from the asset binding without falling back to the SPA', async () => {
+  const body = JSON.stringify({ schemaVersion: 1, scope: 'release' });
+  const assetResponse = new Response(body, {
+    headers: {
+      'content-type': 'application/json',
+      'cache-control': 'no-store',
+    },
+  });
+  const requested: string[] = [];
+  const env: AppWorkerEnv = {
+    ASSETS: {
+      fetch: async (request) => {
+        requested.push(new URL(request.url).pathname);
+        return assetResponse;
+      },
+    },
+  };
+  const response = await worker.fetch(
+    new Request(`${APP_ORIGIN}/artifact-provenance.json`),
+    env,
+    context
+  );
+  expect(requested).toEqual(['/artifact-provenance.json']);
+  expect(response).toBe(assetResponse);
+  expect(response.headers.get('cache-control')).toBe('no-store');
+  expect(await response.text()).toBe(body);
+
+  const missing = requestWithMissingAsset('/artifact-provenance.json', {
+    Accept: '*/*',
+  });
+  const missingResponse = await missing.response;
+  expect(missingResponse.status).toBe(404);
+  expect(missingResponse.headers.get('cache-control')).toBe('no-store');
+  expect(missing.requested).toEqual(['/artifact-provenance.json']);
+});
+
 // regression: missing-asset-served-as-immutable-html
 describe('when the asset binding has no such file', () => {
   test('a missing script is a 404 that is never HTML and never cached', async () => {

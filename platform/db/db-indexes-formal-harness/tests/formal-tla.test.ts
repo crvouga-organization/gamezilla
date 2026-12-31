@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import { field, texts } from '@platform/db-indexes-formal-harness/formal-json';
 import { TLA_DIR } from '@platform/db-indexes-formal-harness/paths';
 import {
   TLA_CHECKS,
   TLA_MANIFEST,
 } from '@platform/db-indexes-formal-harness/tla-checks';
+import { field, texts } from '@platform/formal-tools-server/formal-json';
 import { runModelChecks } from './model-checks';
 
 const manifestJson = TLA_MANIFEST;

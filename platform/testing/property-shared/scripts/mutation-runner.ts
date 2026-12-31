@@ -22,6 +22,8 @@ type Campaign = {
   readonly flags?: readonly string[];
 };
 
+export type ScriptedCampaign = Campaign & { readonly poolId: string };
+
 export type SourceEdit = Pick<Mutant, 'id' | 'file' | 'find' | 'replace'>;
 
 export function installSourceEdit(

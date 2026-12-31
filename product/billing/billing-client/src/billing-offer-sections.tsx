@@ -1,3 +1,4 @@
+import { dinosaurPreset } from '@platform/dinosaur-pet-client/catalog';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -8,14 +9,20 @@ import {
   Narrative,
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
+import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Status } from '@platform/ui-semantic-client/semantic-status';
-import { useAccessContent } from '@product/permissions-client/access-content';
+import {
+  DinosaurDesigner,
+  useAccessContent,
+} from '@product/permissions-client/access-content';
 import type { OfferBenefit } from '@product/permissions-shared/decide-for-actor';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import { For, Match, Show, Switch } from 'solid-js';
+import { createSignal, For, Match, Show, Switch } from 'solid-js';
 import type { PriceSummary } from './billing-view-model';
 import { formatMinorUnits } from './billing-view-model';
 
@@ -295,10 +302,46 @@ export function BillingPricing(props: BillingPricingProps): JSX.Element {
   );
 }
 
+function PetPreview(): JSX.Element {
+  const [look, choose] = createSignal(dinosaurPreset('classic'));
+  return (
+    <Section purpose="preference">
+      <DinosaurDesigner name={FIRST_PET.name} look={look()} change={choose} />
+      <Narrative purpose="annotation">
+        <Trans>
+          Try a look here. Once subscribed, save it in the dinosaur studio.
+        </Trans>
+      </Narrative>
+    </Section>
+  );
+}
+
+function EditProfileAppearance(props: { dinosaur: boolean }): JSX.Element {
+  const router = useOptionalRouter();
+  if (!router) return null;
+  return (
+    <Entry
+      behavior="visit"
+      title={
+        props.dinosaur ? (
+          <Trans>Open dinosaur studio</Trans>
+        ) : (
+          <Trans>Edit profile appearance</Trans>
+        )
+      }
+      href={props.dinosaur ? '/profile/avatar' : '/profile/edit'}
+      navigate={router.push}
+      topic="appearanceSettings"
+    />
+  );
+}
+
 export function BillingBenefits(props: {
   readonly benefits: readonly OfferBenefit[];
+  readonly active: boolean;
 }): JSX.Element {
   const copy = useAccessContent();
+  const profile = () => props.benefits.includes(PERMISSION.profileCustomizePet);
   return (
     <Show
       when={props.benefits.length > 0}
@@ -320,7 +363,18 @@ export function BillingBenefits(props: {
             />
           )}
         </For>
+        <Show
+          when={
+            props.active &&
+            (profile() || props.benefits.includes(PERMISSION.profileShowBadge))
+          }
+        >
+          <EditProfileAppearance dinosaur={profile()} />
+        </Show>
       </Collection>
+      <Show when={profile() && !props.active}>
+        <PetPreview />
+      </Show>
     </Show>
   );
 }

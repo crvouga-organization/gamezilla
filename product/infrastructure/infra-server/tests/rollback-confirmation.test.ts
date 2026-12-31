@@ -5,6 +5,7 @@ import {
 } from '@product/infra-server/canary';
 import { sha256 } from '@product/infra-server/cloudflare-wire';
 import { promote } from '@product/infra-server/promote';
+import { createProbeContext } from '@product/infra-server/release-health';
 import {
   type CloudflareCall,
   healthy,
@@ -322,5 +323,113 @@ test('time spent reading a manifest body counts against the probe deadline', asy
     });
     expect(delays).toEqual([]);
     expect(ok).toBe(false);
+  }
+});
+
+test('manifest confirmations reset on a stale manifest and succeed after four consecutive matches', async () => {
+  let clock = 0;
+  let calls = 0;
+  const delays: number[] = [];
+  const connections: (string | null)[] = [];
+  const responses = [
+    CANDIDATE_MANIFEST,
+    CANDIDATE_MANIFEST,
+    PRIOR_MANIFEST,
+    CANDIDATE_MANIFEST,
+    CANDIDATE_MANIFEST,
+    CANDIDATE_MANIFEST,
+    CANDIDATE_MANIFEST,
+  ];
+  const ok = await healthy(CANDIDATE_MANIFEST_URL, 10_000, CANDIDATE_OVERRIDE, {
+    confirmations: 4,
+    now: () => clock,
+    sleep: async (ms) => {
+      delays.push(ms);
+      clock += ms;
+    },
+    send: async (_url, init) => {
+      connections.push(new Headers(init.headers).get('connection'));
+      clock += 50;
+      return new Response(responses[calls++] ?? CANDIDATE_MANIFEST);
+    },
+    report: () => undefined,
+  });
+  expect(ok).toBe(true);
+  expect(calls).toBe(7);
+  expect(delays).toEqual([500, 500, 400, 500, 500, 500]);
+  expect(connections).toEqual(Array(7).fill('close'));
+});
+
+test('manifest confirmation fails immediately on HTTP 500 or non-manifest HTML', async () => {
+  for (const second of [
+    new Response('error', { status: 500 }),
+    new Response('<html>bad</html>'),
+  ]) {
+    let calls = 0;
+    const delays: number[] = [];
+    const ok = await healthy(
+      CANDIDATE_MANIFEST_URL,
+      10_000,
+      CANDIDATE_OVERRIDE,
+      {
+        confirmations: 4,
+        sleep: async (ms) => {
+          delays.push(ms);
+        },
+        send: async () =>
+          calls++ === 0 ? new Response(CANDIDATE_MANIFEST) : second,
+        report: () => undefined,
+      }
+    );
+    expect(ok).toBe(false);
+    expect(calls).toBe(2);
+    expect(delays).toEqual([500]);
+  }
+});
+
+test('manifest confirmation stops cleanly without sleeping past its deadline', async () => {
+  let clock = 0;
+  let calls = 0;
+  const delays: number[] = [];
+  const lines: string[] = [];
+  const ok = await healthy(CANDIDATE_MANIFEST_URL, 700, CANDIDATE_OVERRIDE, {
+    confirmations: 4,
+    now: () => clock,
+    sleep: async (ms) => {
+      delays.push(ms);
+      clock += ms;
+    },
+    send: async () => {
+      calls += 1;
+      clock += 50;
+      return new Response(CANDIDATE_MANIFEST);
+    },
+    report: (line) => lines.push(line),
+  });
+  expect(ok).toBe(false);
+  expect(calls).toBe(1);
+  expect(delays).toEqual([]);
+  expect(lines).toEqual(['Probe failed (manifest deadline exceeded)']);
+});
+
+test('invalid probe confirmation counts are rejected', async () => {
+  for (const confirmations of [0, -1, 11, 1.5]) {
+    expect(() =>
+      createProbeContext(CANDIDATE_MANIFEST_URL, 5000, CANDIDATE_OVERRIDE, {
+        nowMs: 0,
+        confirmations,
+      })
+    ).toThrow('Invalid probe confirmation count');
+    let calls = 0;
+    const ok = await healthy(CANDIDATE_MANIFEST_URL, 5000, CANDIDATE_OVERRIDE, {
+      confirmations,
+      send: async () => {
+        calls += 1;
+        return new Response(CANDIDATE_MANIFEST);
+      },
+      report: () => undefined,
+    });
+    expect(ok).toBe(false);
+    expect(calls).toBe(0);
   }
 });

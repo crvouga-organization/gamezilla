@@ -10,7 +10,6 @@ import { removeSpaceUserMutation } from './remove-space-user-mutation';
 import {
   renameSpaceMutation,
   setSpaceDiscoverableMutation,
-  setSpaceThemeMutation,
 } from './space-settings-mutations';
 import {
   createSpaceMutation,
@@ -27,7 +26,6 @@ export const SPACE_MUTATIONS = [
   endSpaceMutation,
   renameSpaceMutation,
   setSpaceDiscoverableMutation,
-  setSpaceThemeMutation,
   addSpaceUserMutation,
   removeSpaceUserMutation,
   markSpaceJoinAnnouncedMutation,

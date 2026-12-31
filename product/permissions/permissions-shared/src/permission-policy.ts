@@ -300,8 +300,7 @@ function profileGrants(
   const includes = (target = 'entitled') =>
     target === 'account' || (target === 'entitled' && audience === 'entitled');
   if (includes(access.grants?.badge)) grants.push(PERMISSION.profileShowBadge);
-  if (includes(access.grants?.profileTheme))
-    grants.push(PERMISSION.profileApplyTheme);
+  if (includes(access.grants?.pet)) grants.push(PERMISSION.profileCustomizePet);
   return grants;
 }
 
@@ -309,7 +308,6 @@ function buildAccountRoles(
   limits: UsageLimitsConfig,
   access: AccessConfiguration
 ): Readonly<Record<string, Role>> {
-  const host = access.grants?.spaceTheme ?? 'entitled';
   const permissions =
     access.checkout === false
       ? ACCOUNT_PERMISSIONS
@@ -341,17 +339,6 @@ function buildAccountRoles(
       when: { auth: 'verified', [ENTITLEMENT]: 'none' },
       permissions: [...permissions, ...profileGrants(access, 'account')],
       ...accountUsage,
-    },
-    [ROLE.customHost]: {
-      when: {
-        auth: 'verified',
-        controlsSpace: true,
-        ...(host === 'account' ? {} : { [ENTITLEMENT]: 'active' }),
-      },
-      permissions:
-        host === 'account' || host === 'entitled'
-          ? [PERMISSION.spacesApplyTheme]
-          : [],
     },
     [ROLE.entitled]: {
       when: { auth: 'verified', [ENTITLEMENT]: 'active' },

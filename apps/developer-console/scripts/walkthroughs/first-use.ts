@@ -22,12 +22,14 @@ async function profile(p: Player) {
 }
 async function avatar(p: Player) {
   await p.see('profile-change-avatar');
-  await p.verify('The profile image is loaded', async () => {
-    const img = p.loc('profile-change-avatar').locator('img');
-    await expect
-      .poll(() => img.evaluate((node: HTMLImageElement) => node.naturalWidth))
-      .toBeGreaterThan(0);
-    return 'Loaded avatar';
+  await p.verify('The dinosaur portrait is visible', async () => {
+    const portrait = p
+      .loc('profile-change-avatar')
+      .locator('[data-portrait="true"]');
+    await expect(
+      portrait.locator('canvas:visible, svg[data-dinosaur]:visible')
+    ).toBeVisible();
+    return 'Visible dinosaur portrait';
   });
 }
 async function defaults(d: Director) {

@@ -472,7 +472,7 @@
     "SRP-PKG-FILES": 1
   },
   "platform/spec-languages/alloy-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/std/assert-shared": {
     "SRP-FN-BOOL-FLAG": 1
@@ -505,7 +505,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/testing/bun-test-solid-client": {
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/games/chess/chess-board-core-shared": {
@@ -536,13 +536,13 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/spec-languages/conformance-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/spec-languages/conformance-shared": {
     "SRP-PKG-COHESION": 1
   },
   "platform/db/db-schema-harness": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/db/db-schema-shared": {
@@ -550,7 +550,7 @@
   },
   "platform/build/dev-owner-server": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 8
+    "SRP-MOD-IO-CAPS": 1
   },
   "platform/device/device-shared": {
     "SRP-PKG-COHESION": 1
@@ -587,13 +587,13 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/testing/test-runtime-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/std/keyword-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/matchmaking/matchmaking-harness": {
     "SRP-MOD-EXPORTS": 2
@@ -631,13 +631,13 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/system/os-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/outbox/outbox-shared": {
     "SRP-PKG-COHESION": 1
   },
   "platform/spec-languages/quint-server": {
-    "SRP-MOD-IO-CAPS": 3,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -681,14 +681,14 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/sql/sql-client-harness": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/sql/sql-client-shared": {
     "SRP-PKG-COHESION": 1
   },
   "platform/sql/sql-client-sqlite-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/sql/sql-client-sqlite-web-client": {
     "SRP-PKG-COHESION": 1
@@ -700,7 +700,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/sql/sql-shared": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/sync-engine/sync-engine-client": {
@@ -775,12 +775,12 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/testing/ui-testing-bun-webview-server": {
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/testing/ui-testing-bun-webview-shared": {
-    "SRP-MOD-IO-CAPS": 2
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/testing/ui-testing-shared": {
     "SRP-PKG-COHESION": 1

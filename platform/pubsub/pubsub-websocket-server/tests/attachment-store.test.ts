@@ -80,6 +80,7 @@ describe('what a sleeping hub remembers of a connection', () => {
     });
   });
 
+  // regression: too-many-open-spaces-cost-live-updates
   test('fits however many spaces somebody has open', () => {
     for (const grants of [
       grantsOf(0),
