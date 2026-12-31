@@ -84,13 +84,18 @@ function stubGame(id: string): RegisteredTurnGame {
 }
 
 function makeFakeTransport(onDestroy: () => void): ClientTransport {
+  let destroyed = false;
   return {
     isConnected: false,
     connect: () => undefined,
     sendJson: () => undefined,
     subscribe: () => () => undefined,
     onHandlers: () => () => undefined,
-    destroy: onDestroy,
+    destroy: () => {
+      if (destroyed) return;
+      destroyed = true;
+      onDestroy();
+    },
   };
 }
 
@@ -129,10 +134,13 @@ function stubMatchRoomPorts(onDestroy: () => void) {
   ];
 }
 
-async function flushAsync(): Promise<void> {
-  for (let i = 0; i < 8; i += 1) {
-    await Promise.resolve();
+async function drainOpens(pendingOpens: Promise<unknown>[]): Promise<void> {
+  for (let pass = 0; pass < 4 && pendingOpens.length > 0; pass += 1) {
+    const batch = pendingOpens.splice(0);
+    await Promise.all(batch);
   }
+  await Promise.resolve();
+  await Promise.resolve();
 }
 
 function mountMatchRoom(initialRules: TurnGames, gameId: string) {
@@ -162,10 +170,37 @@ function mountMatchRoom(initialRules: TurnGames, gameId: string) {
   };
 }
 
+function trackRoomOpen(
+  realOpen: typeof RoomClient.open,
+  stateActors: (RoomStateActor | undefined)[],
+  onClose: () => void,
+  gate: Promise<void> | undefined
+) {
+  return async <
+    S2 extends RoomState,
+    C2 extends RoomCommandPayload,
+    E2 extends RoomEvent,
+    I2,
+  >(
+    config: RoomClientConfig<S2, C2, E2, I2>
+  ): Promise<RoomClient<S2, C2, E2, I2>> => {
+    stateActors.push(config.stateActor);
+    const room = await realOpen(config);
+    const realClose = room.close.bind(room);
+    spyOn(room, 'close').mockImplementation(() => {
+      onClose();
+      realClose();
+    });
+    if (gate !== undefined) await gate;
+    return room;
+  };
+}
+
 function captureRealRoomOpens(gate?: Promise<void>) {
   const realOpen: typeof RoomClient.open = RoomClient.open.bind(RoomClient);
   const realCreate = matchInput.createMatchRoomModule;
   const stateActors: (RoomStateActor | undefined)[] = [];
+  const pendingOpens: Promise<unknown>[] = [];
   const modules: ReturnType<typeof matchInput.createMatchRoomModule>[] = [];
   const passedRules: (TurnGames | undefined)[] = [];
   let closedRooms = 0;
@@ -179,8 +214,16 @@ function captureRealRoomOpens(gate?: Promise<void>) {
     modules.push(mod);
     return mod;
   });
+  const openRoom = trackRoomOpen(
+    realOpen,
+    stateActors,
+    () => {
+      closedRooms += 1;
+    },
+    gate
+  );
   const openSpy = spyOn(RoomClient, 'open').mockImplementation(
-    async <
+    <
       S2 extends RoomState,
       C2 extends RoomCommandPayload,
       E2 extends RoomEvent,
@@ -188,15 +231,9 @@ function captureRealRoomOpens(gate?: Promise<void>) {
     >(
       config: RoomClientConfig<S2, C2, E2, I2>
     ): Promise<RoomClient<S2, C2, E2, I2>> => {
-      stateActors.push(config.stateActor);
-      const room = await realOpen(config);
-      const realClose = room.close.bind(room);
-      spyOn(room, 'close').mockImplementation(() => {
-        closedRooms += 1;
-        realClose();
-      });
-      if (gate !== undefined) await gate;
-      return room;
+      const promise = openRoom(config);
+      pendingOpens.push(promise);
+      return promise;
     }
   );
   const stubs = stubMatchRoomPorts(() => {
@@ -208,6 +245,7 @@ function captureRealRoomOpens(gate?: Promise<void>) {
     passedRules,
     closedRooms: () => closedRooms,
     destroyedTransports: () => destroyedTransports,
+    waitForOpens: () => drainOpens(pendingOpens),
     restore: () => {
       cleanup();
       openSpy.mockRestore();
@@ -245,13 +283,13 @@ test('useMatchRoom waits for non-empty rules, passes matching stateActor and rul
   const harness = captureRealRoomOpens();
   try {
     const view = mountMatchRoom(createTurnGames([]), 'match-1');
-    await flushAsync();
+    await harness.waitForOpens();
     expect(harness.stateActors).toHaveLength(0);
     expect(view.opening()).toBe(false);
 
     const firstRules = createTurnGames([stubGame('stub-match')]);
     view.setRules(firstRules);
-    await flushAsync();
+    await harness.waitForOpens();
     expect(harness.stateActors).toHaveLength(1);
     expect(harness.passedRules[0]).toBe(firstRules);
 
@@ -267,14 +305,14 @@ test('useMatchRoom waits for non-empty rules, passes matching stateActor and rul
     expectCompactReduction(harness.modules[0], firstRules);
 
     view.setRules(createTurnGames([stubGame('stub-match')]));
-    await flushAsync();
+    await harness.waitForOpens();
     expect(harness.stateActors).toHaveLength(1);
     expect(harness.closedRooms()).toBe(0);
 
     view.setRules(
       createTurnGames([stubGame('stub-match'), stubGame('second-match')])
     );
-    await flushAsync();
+    await harness.waitForOpens();
     expect(harness.stateActors).toHaveLength(2);
     expect(harness.closedRooms()).toBe(1);
     expect(harness.destroyedTransports()).toBe(1);
@@ -300,7 +338,7 @@ test('useMatchRoom closes a late-resolving room if disposed before open resolves
     cleanup();
     expect(harness.destroyedTransports()).toBe(1);
     gate.resolve();
-    await flushAsync();
+    await harness.waitForOpens();
     expect(harness.closedRooms()).toBe(1);
   } finally {
     harness.restore();
