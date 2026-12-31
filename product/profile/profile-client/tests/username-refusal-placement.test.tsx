@@ -360,6 +360,7 @@ test('username form acknowledges a refusal that arrives after the user already e
   });
 });
 
+// regression: saving-a-refused-name-again-answered-nothing
 test('every press of Save on a name that is refused is answered', async () => {
   const { mount } = createHarness([], true, {
     rule: 'username',

@@ -11,7 +11,6 @@ import {
   productServerApp,
 } from '@product/app-shell-server/app-sub-servers-core';
 import { createDeferredGameServers } from '@product/app-shell-server/deferred-game-servers';
-import { APP as BOOT_APP } from '@product/app-shell-shared/app-subs-boot';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 
 function pushDelivery(env: ServerEnv): AppSubServerDeps['push'] {
@@ -30,7 +29,7 @@ function pushDelivery(env: ServerEnv): AppSubServerDeps['push'] {
   };
 }
 
-export function mountProductApp(
+export async function mountProductApp(
   deps: Omit<AppSubServerDeps, 'push'> & { readonly serverEnv: ServerEnv }
 ) {
   const core = appSubServerCore({
@@ -55,6 +54,9 @@ export function mountProductApp(
     );
   });
   setOutboxDrainPreparation(deferred.prepare);
+  const { APP: BOOT_APP } = await import(
+    '@product/app-shell-shared/app-subs-boot'
+  );
   return {
     app: productServerApp(BOOT_APP),
     servers: deferred.wrap(composed),

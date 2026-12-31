@@ -10,7 +10,7 @@
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](../rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 7 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 10 |
 | Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 6 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 7 |
@@ -26,7 +26,7 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 10 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 6 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 7 |
 | Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 6 |

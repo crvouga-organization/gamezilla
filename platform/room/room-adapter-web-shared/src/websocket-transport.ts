@@ -242,6 +242,10 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   private openSocket(): void {
     if (this.destroyed) return;
+    crash.nonNegativeInteger(
+      this.openGeneration,
+      'Invalid socket generation before opening'
+    );
     const generation = ++this.openGeneration;
     void (async () => {
       let resolved: string;

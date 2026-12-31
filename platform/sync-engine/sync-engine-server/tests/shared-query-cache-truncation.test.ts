@@ -53,6 +53,7 @@ test('explicit-limit sharedCacheTopic queries cache clipped snapshots and preser
   const f = await openTruncatedCacheFixture();
   let executions = 0;
   const clippedQuery = defineQuery({
+    hydrates: ['items'],
     name: 'clippedShared',
     limit: 2,
     sharedCacheTopic: TOPIC,
@@ -108,6 +109,7 @@ test('default-limit sharedCacheTopic queries that truncate are not cached', asyn
   const f = await openTruncatedCacheFixture();
   let executions = 0;
   const defaultLimitClipped = defineQuery({
+    hydrates: ['items'],
     name: 'defaultLimitClipped',
     sharedCacheTopic: TOPIC,
     async run() {

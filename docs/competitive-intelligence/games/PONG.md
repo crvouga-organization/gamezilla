@@ -11,7 +11,7 @@
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [crazygames.language-support](../rivals/CRAZYGAMES.md#crazygameslanguage-support) | 4 |
 | More than two players | missing | [absent](../OURS.md#oursplayer-countspong) | [crazygames.player-counts](../rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [crazygames.turn-notifications](../rivals/CRAZYGAMES.md#crazygamesturn-notifications) | 2 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 4 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 4 |
@@ -26,7 +26,7 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | level | [present 4/5](../OURS.md#oursguest-play) | [poki.guest-play](../rivals/POKI.md#pokiguest-play) 4/5 | 4 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [crazygames.sign-in-methods](../rivals/CRAZYGAMES.md#crazygamessign-in-methods) 4/5 | 3 |
 | Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |

@@ -4,6 +4,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 export const PUZZLE_FEED_RATING_EVENT_LIMIT = 5000;
 
 export const puzzleFeedRatingEventsQuery = defineQuery({
+  hydrates: ['chess_puzzle_rating_events'],
   name: 'chessPuzzleRatingEvents',
   changesWith: 'owner',
   limit: PUZZLE_FEED_RATING_EVENT_LIMIT,

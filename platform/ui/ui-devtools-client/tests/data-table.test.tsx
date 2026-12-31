@@ -5,9 +5,9 @@ import {
   resolveColumnLayout,
 } from '@platform/ui-devtools-shared/data-table-metrics';
 import {
+  deselectKeys,
   pageSelectionState,
-  setPageKeysSelected,
-  toggleSelectedKey,
+  selectKeys,
 } from '@platform/ui-devtools-shared/data-table-selection';
 import type {
   DataTableColumn,
@@ -242,10 +242,10 @@ describe('data-table pure helpers', () => {
 
   test('pageCacheKey and selection helpers', () => {
     expect(pageCacheKey(null, 'asc', 0, 50)).toBe(':asc:0:50');
-    expect(setPageKeysSelected(['a'], ['b', 'a'], true)).toEqual(['a', 'b']);
-    expect(setPageKeysSelected(['a', 'c'], ['a'], false)).toEqual(['c']);
-    expect(toggleSelectedKey(['a'], 'a', true)).toEqual(['a']);
-    expect(toggleSelectedKey(['a'], 'a', false)).toEqual([]);
+    expect(selectKeys(['a'], ['b', 'a'])).toEqual(['a', 'b']);
+    expect(deselectKeys(['a', 'c'], ['a'])).toEqual(['c']);
+    expect(selectKeys(['a'], ['a'])).toEqual(['a']);
+    expect(deselectKeys(['a'], ['a'])).toEqual([]);
     expect(pageSelectionState(['a', 'b'], ['a'])).toEqual({
       all: false,
       some: true,

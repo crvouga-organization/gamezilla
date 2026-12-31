@@ -15,7 +15,7 @@ import {
 } from './hub-seat';
 
 export const HUB_RING_PATH = '/ring';
-export const HUB_CROWDED_AT = 10_000;
+const HUB_CROWDED_AT = 10_000;
 const ASKS_FOR_ROOM_EVERY = 100;
 const COUNT_KEY = 'hub-ring-count';
 

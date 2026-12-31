@@ -30,6 +30,7 @@ async function play(displayHz: number): Promise<readonly PongFrameEvidence[]> {
   return games;
 }
 
+// regression: the-ball-stood-still-in-every-tenth-refresh
 test.each(DISPLAYS_HZ)(
   'the court moves by even steps at %p refreshes per second',
   async (displayHz) => {

@@ -72,6 +72,7 @@ describe('createInhouseAuthClient / oauth', () => {
 });
 
 describe('createInhouseAuthClient / oauth', () => {
+  // regression: a-cancelled-connection-gave-no-reason
   test('cancel maps to cancelled', async () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,

@@ -1,0 +1,4 @@
+{
+  "summary": "On a slow connection each game in a person's activity list first showed two whole match sections with spinners where its small picture belongs, and the list jumped when the picture arrived. The picture now holds its own square from the start.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/profile-match-slots-hold-place.test.tsx"
+}

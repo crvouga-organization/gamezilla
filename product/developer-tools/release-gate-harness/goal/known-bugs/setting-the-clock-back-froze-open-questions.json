@@ -1,0 +1,4 @@
+{
+  "summary": "After the clock of a device was set back, open questions were not asked again until the old time had been reached, which could take days.",
+  "regressionTest": "platform/sync-engine/sync-engine-snapshots-client/tests/query-observer.test.ts"
+}

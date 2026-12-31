@@ -96,64 +96,78 @@ function statusWith(blocked: boolean, requestId: string | null) {
   return requestId ? 'pending_outgoing' : 'none';
 }
 
+function OutgoingProfile(props: {
+  readonly requestId: () => string | null;
+  readonly blocked: () => boolean;
+  readonly held: () => boolean;
+  readonly cancelRequest: () => Promise<void>;
+}) {
+  const done = () => Promise.resolve();
+  const noop = () => undefined;
+  const outcome = useFriendRequestFeedback({
+    userId: () => MORGAN,
+    outgoingRequestId: props.requestId,
+  });
+  return (
+    <FriendUserScreenView
+      presence="shown"
+      profile={{
+        userId: MORGAN,
+        username: markWritten('username', 'morgan'),
+        avatarConfig: null,
+      }}
+      requestOutcome={outcome()}
+      status={statusWith(props.blocked(), props.requestId())}
+      identityHeld={props.held()}
+      sectionsHeld={props.held()}
+      headToHead={(name) => (
+        <Narrative purpose="summary">Played with {name()}</Narrative>
+      )}
+      actions={{
+        addFriend: done,
+        confirmRequest: done,
+        deleteRequest: done,
+        cancelRequest: props.cancelRequest,
+        unblock: done,
+      }}
+      confirming={null}
+      onChanged={noop}
+      onRetry={done}
+      onRequestRemove={noop}
+      onRequestBlock={noop}
+      onRequestReport={noop}
+      onCancelConfirm={noop}
+      onRemove={done}
+      onBlock={done}
+      onReport={done}
+    />
+  );
+}
+
 function renderOutgoingRequest() {
   const harness = createHarnessClock();
   const fixture = requestEngine();
   const [requestId, setRequestId] = createSignal<string | null>('current');
   const [blocked, setBlocked] = createSignal(false);
-  const done = () => Promise.resolve();
-  const cancelRequest = mock(done);
-  const noop = () => undefined;
-  function Profile() {
-    const outcome = useFriendRequestFeedback({
-      userId: () => MORGAN,
-      outgoingRequestId: requestId,
-    });
-    return (
-      <FriendUserScreenView
-        presence="shown"
-        profile={{
-          userId: MORGAN,
-          username: markWritten('username', 'morgan'),
-          avatarConfig: null,
-        }}
-        requestOutcome={outcome()}
-        status={statusWith(blocked(), requestId())}
-        headToHead={(name) => (
-          <Narrative purpose="summary">Played with {name()}</Narrative>
-        )}
-        actions={{
-          addFriend: done,
-          confirmRequest: done,
-          deleteRequest: done,
-          cancelRequest,
-          unblock: done,
-        }}
-        confirming={null}
-        onChanged={noop}
-        onRetry={done}
-        onRequestRemove={noop}
-        onRequestBlock={noop}
-        onRequestReport={noop}
-        onCancelConfirm={noop}
-        onRemove={done}
-        onBlock={done}
-        onReport={done}
-      />
-    );
-  }
+  const [held, setHeld] = createSignal(false);
+  const cancelRequest = mock(() => Promise.resolve());
   renderWithI18n(() => (
     <ClockProvider clock={harness.clock} timers={harness.timers}>
       <TaskContext viewport={{ width: 390, height: 844 }} destination={router}>
         <ModerationProvider rules={shippedModerationRules()}>
           <SyncEngineProvider value={fixture.engine}>
-            <Profile />
+            <OutgoingProfile
+              requestId={requestId}
+              blocked={blocked}
+              held={held}
+              cancelRequest={cancelRequest}
+            />
           </SyncEngineProvider>
         </ModerationProvider>
       </TaskContext>
     </ClockProvider>
   ));
-  return { ...fixture, setRequestId, setBlocked, cancelRequest };
+  return { ...fixture, setRequestId, setBlocked, setHeld, cancelRequest };
 }
 
 test('a profile keeps Cancel available and only says Request sent after sharing', () => {
@@ -231,25 +245,6 @@ test('a new outgoing request does not inherit an older confirmation or refusal',
   expect(screen.queryByText('Request sent')).toBeNull();
 });
 
-test('someone whose name is not known is called a player, never a piece of their id', () => {
-  const nobody = {
-    userId: MORGAN,
-    username: markWritten('username', ''),
-    avatarConfig: null,
-  };
-  renderWithI18n(() => (
-    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
-      <ModerationProvider rules={shippedModerationRules()}>
-        <FriendProfileHeader profile={nobody} joinedAt={null} />
-        <FriendUserRow profile={nobody} onPress={() => undefined} />
-      </ModerationProvider>
-    </TaskContext>
-  ));
-  expect(screen.getByRole('heading', { name: 'Player' })).toBeVisible();
-  expect(screen.getAllByText('Player')).toHaveLength(2);
-  expect(document.body).not.toHaveTextContent(MORGAN.slice(0, 8));
-});
-
 test('the primary profile identity exposes the complete valid 32-character username', () => {
   // regression: friend-profile-valid-username-clipped
   const username = 'wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww';
@@ -302,4 +297,38 @@ test('the line for the joining date is there before the date is', () => {
   setJoinedAt(null);
   flush();
   expect(lines()).toEqual([]);
+});
+
+test('a profile holds the words beside the picture and its sections until their reads land', () => {
+  const { setHeld } = renderOutgoingRequest();
+  setHeld(true);
+  flush();
+  expect(screen.queryByRole('heading', { level: 2 })).toBeNull();
+  expect(screen.queryByText('Played with @morgan')).toBeNull();
+  setHeld(false);
+  flush();
+  expect(
+    screen.getByRole('heading', { level: 2, name: '@morgan' })
+  ).toBeVisible();
+  expect(screen.getByText('Played with @morgan')).toBeVisible();
+});
+
+test('someone whose name is not known is called a player, never a piece of their id', () => {
+  // regression: a-person-was-named-by-a-piece-of-their-id
+  const nobody = {
+    userId: MORGAN,
+    username: markWritten('username', ''),
+    avatarConfig: null,
+  };
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <FriendProfileHeader profile={nobody} joinedAt={null} />
+        <FriendUserRow profile={nobody} onPress={() => undefined} />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  expect(screen.getByRole('heading', { name: 'Player' })).toBeVisible();
+  expect(screen.getAllByText('Player')).toHaveLength(2);
+  expect(document.body).not.toHaveTextContent(MORGAN.slice(0, 8));
 });

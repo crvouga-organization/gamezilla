@@ -11,6 +11,7 @@ const NOW = Date.UTC(2026, 11, 1);
 const now = () => new Date(NOW);
 
 const catalogue = defineQuery({
+  hydrates: ['items'],
   name: 'catalogue',
   limit: 3,
   params: z.object({ size: z.number().int().default(2) }).strict(),
@@ -25,6 +26,7 @@ const catalogue = defineQuery({
 });
 
 const mine = defineQuery({
+  hydrates: ['items'],
   name: 'mine',
   params: z.object({}).strict(),
   async run({ env }) {
@@ -33,6 +35,7 @@ const mine = defineQuery({
 });
 
 const thisDevice = defineQuery({
+  hydrates: ['items'],
   name: 'thisDevice',
   params: z.object({}).strict(),
   async run({ env }) {

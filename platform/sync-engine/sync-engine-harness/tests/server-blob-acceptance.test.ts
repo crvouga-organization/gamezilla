@@ -6,10 +6,8 @@ import {
 } from '@platform/sync-engine-results-shared/blob-bytes';
 import type { BlobRef } from '@platform/sync-engine-results-shared/blob-ref';
 import type { BlobTransport } from '@platform/sync-engine-results-shared/blob-wire';
-import {
-  BLOB_CHUNK_BYTES,
-  MAX_ACTOR_BLOBS,
-} from '@platform/sync-engine-results-shared/blob-wire';
+import { BLOB_CHUNK_BYTES } from '@platform/sync-engine-results-shared/blob-wire';
+import { MAX_ACTOR_BLOBS } from '@platform/sync-engine-results-shared/storage-limits';
 import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import { createWorldTracker } from './operation-world-fixture';
 

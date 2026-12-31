@@ -59,6 +59,7 @@ test('a wall runtime refuses another date or time zone', async () => {
 });
 
 test('virtual time is told in whole milliseconds, as a device tells it, while timers keep their exact moment', async () => {
+  // regression: rooms-and-apps-read-fractions-of-a-millisecond
   const frameMs = 1000 / 60;
   const session = await virtualTimeRuntime().open(1);
   try {

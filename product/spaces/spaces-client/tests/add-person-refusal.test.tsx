@@ -63,6 +63,7 @@ async function toldTheHost(code: string) {
   };
 }
 
+// regression: a-refused-invitation-showed-words-of-the-server
 test.each([
   ['not_granted', 'They may limit who can invite them to spaces.'],
   ['restricted', 'They may limit who can invite them to spaces.'],

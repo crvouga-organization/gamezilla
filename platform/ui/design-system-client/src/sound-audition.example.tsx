@@ -1,5 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
-import { useOptionalSoundEngine } from '@platform/sounds-client/solid';
+import { useOptionalSoundEngine } from '@platform/sounds-client/contexts';
 import type { FeedbackDecision } from '@platform/sounds-shared/feedback-decision';
 import {
   type FeedbackEventId,

@@ -14,7 +14,7 @@ Being built, or next to be built.
 | --- | --- | --- | --- | --- | --- |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | The rival evidence is a daily card deal and not a naval puzzle, but one hidden fleet for everybody, sunk in the fewest shots, suits this game well. It follows once the common daily format exists. |  |  |
 | Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release. |  |  |
-| Short path to the first move | incomplete | [partial 3/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
+| Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | One deal for everybody against the same computer players lets friends compare points. It follows once the common daily format exists. |  |  |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | A position to win in a set number of moves can be generated and proven by the solver we already have. |  |  |
 | Graded computer difficulty | incomplete | [partial 2/5](OURS.md#ourscomputer-difficulty) | Three steps leave large gaps, so a player who beats medium and loses to hard has nowhere to go. |  |  |

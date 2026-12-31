@@ -16,7 +16,7 @@ function requestUrl(input: RequestInfo | URL, base: string): URL | null {
 }
 
 function aborted(input: RequestInfo | URL, init: RequestInit | undefined) {
-  if (init?.signal?.aborted === true) return true;
+  if (init?.signal !== undefined) return init.signal?.aborted === true;
   return typeof Request !== 'undefined' && input instanceof Request
     ? input.signal.aborted
     : false;
@@ -38,17 +38,15 @@ export function measureApiRequests(
       const response = await inner(input, init);
       recordExperience(
         'device-request',
-        requestOutcome({ kind: 'response', status: response.status }, true)
+        requestOutcome({ kind: 'response', status: response.status })
       );
       return response;
     } catch (error) {
-      const outcome = requestOutcome(
-        {
-          kind: 'failed',
-          aborted: isHttpAbortError(error) || aborted(input, init),
-        },
-        args.online()
-      );
+      const outcome = requestOutcome({
+        kind: 'failed',
+        aborted: isHttpAbortError(error) || aborted(input, init),
+        online: args.online(),
+      });
       if (outcome !== null) recordExperience('device-request', outcome);
       throw error;
     }

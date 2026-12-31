@@ -60,9 +60,11 @@ Evidence: [lichess.src.setup-controller](../rivals/LICHESS.md#lichesssrcsetup-co
 
 #### lichess.time-to-first-move
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-02-04
+available · fact, verified · 5/5 · observed 2026-12-21 · review by 2027-02-04
 
 One click on a quick pairing tile starts the search: signed in it joins that pool, signed out it silently posts a casual lobby seek with the same clock and random colour. No setup dialog is involved.
+
+**Why.** One press on a time control is the only decision, though a guest then waits for somebody to accept and a computer game takes two or three presses through a dialog.
 
 **Limits.** Read from source; behaviour was not performed in the running product.
 

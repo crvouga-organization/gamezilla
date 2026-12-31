@@ -26,7 +26,7 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | ahead | [present 4/5](../OURS.md#oursguest-play) | [board-game-arena.guest-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenaguest-play) 2/5 | 1 |
-| Short path to the first move | ahead | [partial 3/5](../OURS.md#ourstime-to-first-move) | [board-game-arena.time-to-first-move](../rivals/BOARD_GAME_ARENA.md#board-game-arenatime-to-first-move) 2/5 | 1 |
+| Short path to the first move | ahead | [partial 4/5](../OURS.md#ourstime-to-first-move) | [board-game-arena.time-to-first-move](../rivals/BOARD_GAME_ARENA.md#board-game-arenatime-to-first-move) 2/5 | 1 |
 | First-run guidance | level | [partial 3/5](../OURS.md#oursonboarding-guidance) | [board-game-arena.onboarding-guidance](../rivals/BOARD_GAME_ARENA.md#board-game-arenaonboarding-guidance) 3/5 | 1 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 1 |
 | Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |

@@ -4,7 +4,7 @@ import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import { isMutationError } from '@platform/sync-engine-shared/failures';
 import type {
   MutationEnv,
-  MutationRegistry,
+  ReplicatedMutationInput,
 } from '@platform/sync-engine-shared/mutations-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import {
@@ -96,7 +96,7 @@ type RebaseDeps = {
 
 type RunnablePending = {
   readonly id: string;
-  readonly mutation: MutationRegistry[string];
+  readonly mutation: ReplicatedMutationInput<unknown>;
   readonly value: unknown;
   readonly env: MutationEnv;
 };
@@ -170,7 +170,7 @@ async function collectRunnablePending(
     const mutation = Object.hasOwn(registry, row.name)
       ? registry[row.name]
       : undefined;
-    if (mutation === undefined) continue;
+    if (mutation === undefined || mutation.execution === 'server') continue;
     let rawArgs: unknown;
     try {
       rawArgs = JSON.parse(row.args);

@@ -65,6 +65,7 @@ function lineThatFails(times: number, canBatch: boolean) {
   return { heard, pubsub };
 }
 
+// regression: a-notice-that-found-no-hub-was-lost
 test.each([
   [true, ['user:alice', 'user:bob']],
   [false, ['user:alice']],

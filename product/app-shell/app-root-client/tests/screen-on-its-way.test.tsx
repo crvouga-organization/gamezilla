@@ -95,6 +95,7 @@ function openAt(path: string, late: Component) {
   ));
 }
 
+// regression: a-screen-on-its-way-had-no-way-back
 test('a screen whose code has not arrived offers the way back to its tab', async () => {
   const late = lateScreen(() => <Observation>Avatar editor</Observation>);
   openAt('/profile/avatar', late.Screen);

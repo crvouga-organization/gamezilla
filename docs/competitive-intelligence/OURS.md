@@ -2862,15 +2862,15 @@ Proof: [source](../../product/play/game-board-ui-client/src/word-tile-workbench/
 
 #### ours.time-to-first-move
 
-partial · 3/5
+partial · 4/5
 
-The home screen lists spaces, not games. A newcomer presses New space and the shortcut for a game against bots, then moves a piece: four presses to a first chess move, or six through the tile of the game. When alone, a new space limits quick actions to puzzle packs and games against bots.
+A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. The home screen lists spaces, not games: from there a newcomer presses New space and the shortcut for a game against bots, so a chess board is two presses away. A game that was left is one press from home.
 
-**Why.** Two presses open a chess board without any setting, but the home screen shows no game, so a newcomer has to create a space before knowing why; single-game rivals open directly on a board.
+**Why.** A link or the app icon needs no decision at all and home needs two presses without any setting, but the home screen still asks a newcomer to create a space before they see a game.
 
-**Limits.** Presses were counted in one live run and not measured with real people. Shortcuts exist only for four of the ten games.
+**Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. Shortcuts exist only for four of the ten games.
 
-Proof: [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [test](../../product/spaces/spaces-client/tests/space-home-actions.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup), [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board)
+Proof: [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-home-actions.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts), [source](../../product/app-shell/app-shell-client/src/play-link-screen.tsx), [test](../../product/app-shell/app-shell-harness/tests/first-move-presses.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup), [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board)
 
 #### ours.trick-visibility.hearts
 

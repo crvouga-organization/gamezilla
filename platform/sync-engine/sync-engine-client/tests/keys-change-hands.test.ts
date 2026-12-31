@@ -136,6 +136,7 @@ async function blockIdsOn({ db }: Phone): Promise<readonly string[]> {
   return rows.map(({ id }) => id);
 }
 
+// regression: a-row-under-another-id-stops-the-sync
 test('the row everybody else knows replaces the one this app made up', async () => {
   const phone = await openPhone();
   await phone.db.run(sql`

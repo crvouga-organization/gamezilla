@@ -160,9 +160,16 @@ async function sendClosureMessages(
   }
 }
 
-export const BILLING_PRIVACY: AccountPrivacyContribution = {
+export const BILLING_PRIVACY = {
   name: 'payments and subscription',
-  snapshot: async ({ tx, env }) => ({
+  tables: [
+    'billing_cancellation_feedback',
+    'billing_subscriptions',
+    'billing_account_closures',
+    'billing_payment_evidence',
+    'billing_reconciliation_progress',
+  ],
+  snapshot: async ({ tx, env }, _rooms) => ({
     cancellationFeedback: await tx.query(
       sql<
         Record<string, unknown>
@@ -189,7 +196,7 @@ export const BILLING_PRIVACY: AccountPrivacyContribution = {
     await closeCheckoutsStillPayable(ctx, confirmedAt);
     await endSubscriptions(ctx);
   },
-  erase: async ({ tx, env }) => {
+  erase: async ({ tx, env }, _rooms) => {
     await tx.run(
       sql`UPDATE billing_cancellation_feedback SET account_id = ${null}, subscription_id = ${null}, reason = ${null}, comment = ${null} WHERE account_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
@@ -205,4 +212,4 @@ export const BILLING_PRIVACY: AccountPrivacyContribution = {
     );
     return pending.length > 0 ? 'pending' : 'complete';
   },
-};
+} satisfies AccountPrivacyContribution;

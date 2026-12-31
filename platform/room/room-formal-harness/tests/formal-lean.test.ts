@@ -1,18 +1,13 @@
 import { expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ALLOWED_LEAN_AXIOMS } from '@platform/formal-tools-server/lean';
 import {
-  ALLOWED_LEAN_AXIOMS,
   checkLean,
   forbiddenLeanConstructs,
 } from '@platform/room-formal-harness/formal-tools';
-import {
-  list,
-  oneOf,
-  parseWith,
-  shape,
-  text,
-} from '@platform/room-formal-harness/json-guard';
+import { parseWith, shape } from '@platform/room-formal-harness/json-guard';
+import { list, oneOf, text } from '@platform/room-formal-harness/value-guards';
 
 const LEAN_DIR = join(import.meta.dirname, '../formal/lean');
 const SOURCE_DIR = join(LEAN_DIR, 'roomproofs');
