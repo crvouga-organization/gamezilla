@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -87,6 +88,7 @@ async function seedMultiplayerSessionDb() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...SPACES_TABLES,
+    ...FRIENDS_TABLES,
   ]);
   await db.run(sql`
     INSERT INTO profile (id, username, username_norm, created_at, updated_at)
@@ -265,3 +267,43 @@ test('chessMultiplayerSession bookmark keeps only the newest settled game and op
     await db.disconnect();
   }
 });
+
+test.each([
+  ['watcher', 'alice'],
+  ['alice', 'watcher'],
+  ['bob', 'watcher'],
+  ['watcher', 'bob'],
+])(
+  'a space snapshot hides live games after %s blocks %s',
+  async (one, other) => {
+    const db = await seedMultiplayerSessionDb();
+    try {
+      await db.run(
+        sql`INSERT INTO spaces(id,host_id,host_member_id) VALUES ('first','alice','alice')`
+      );
+      const ctx: QueryCtx = {
+        env: {
+          ...createWaveCountingCtx().ctx.env,
+          actorId: 'watcher',
+          accountId: 'watcher',
+        },
+        db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
+      };
+      await db.run(sql`UPDATE chess_opponent_searches SET space_id='first'`);
+      const snapshot = () =>
+        multiplayerSpaceQuery.run(ctx, { spaceId: 'first' });
+      expect((await snapshot())['chess_multiplayer_games']).toHaveLength(1);
+      expect((await snapshot())['chess_opponent_searches']).toHaveLength(1);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      const hidden = await snapshot();
+      expect(hidden['chess_multiplayer_games']).toEqual([]);
+      expect(hidden['chess_multiplayer_players']).toEqual([]);
+      expect(hidden['profile']).toEqual([]);
+      expect(hidden['chess_opponent_searches']).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

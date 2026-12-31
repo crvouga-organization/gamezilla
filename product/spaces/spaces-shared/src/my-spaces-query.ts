@@ -2,6 +2,7 @@ import sql, { join } from '@platform/sql-shared/sql';
 import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { actorVisibleSpaceIdsSql } from './actor-visible-spaces-sql';
+import { hostBlockJoinSql } from './host-block-sql';
 import { spaceDetailsSql } from './space-queries';
 
 export const LIVE_SPACES_KNOWN = 'live-spaces-known';
@@ -21,7 +22,7 @@ function visibleSpacesSql(
   return sql`
       WITH visible AS (${actorVisibleSpaceIdsSql(actor, bookmark)})
       ${idsOnly ? sql`SELECT s.id FROM spaces AS s` : spaceDetailsSql()}
-      JOIN visible ON s.id = visible.id
+      JOIN visible ON s.id = visible.id ${hostBlockJoinSql(actor)} WHERE host_block.blocker_id IS NULL
       ORDER BY CASE WHEN (s.stopped_at IS NULL AND s.ended_at IS NULL) THEN 0
         ${named.length === 0 ? sql`` : sql`WHEN s.id IN (${join([...named])}) THEN 1`}
         WHEN s.host_member_id IS NULL AND s.host_account_id IS NULL THEN 2 ELSE 3 END,

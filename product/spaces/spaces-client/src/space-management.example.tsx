@@ -130,6 +130,7 @@ export function PeopleExample(props: PeopleExampleProps): JSX.Element {
       people={
         <SpaceMemberRosterView
           onInvited={props.presenceOnly ? undefined : props.onClose}
+          onSafety={props.onSafety}
           participants={props.participants}
           members={props.members}
           onRemove={

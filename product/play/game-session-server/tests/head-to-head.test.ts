@@ -6,6 +6,7 @@ import {
   type GameRules,
   type RegisteredGame,
 } from '@platform/turn-game-shared/game-rules';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { headToHead } from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
@@ -49,7 +50,11 @@ type Ending = {
 };
 
 async function withDb(run: (db: SqlClient) => Promise<void>): Promise<void> {
-  const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...MULTIPLAYER_TABLES,
+    finishedSessions,
+  ]);
   try {
     await run(db);
   } finally {
@@ -274,4 +279,23 @@ test('a server still loading the games names them from the clock choice, and loa
       value: { games: [{ gameId: 'race', played: 2 }, { gameId: 'tiles' }] },
     });
     expect(loads).toBe(1);
+  }));
+
+test('a saved opponent id cannot retrieve head-to-head results across a block', () =>
+  withDb(async (db) => {
+    await matched(db, 'old', {
+      at: '2026-12-01',
+      seats: ['ada', 'ben'],
+      outcome: 'white',
+    });
+    await db.run(
+      sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','ada','ben')`
+    );
+    for (const [one, other] of [
+      ['ada', 'ben'],
+      ['ben', 'ada'],
+    ] as const)
+      expect(await between(db, one, other)).toMatchObject({
+        value: { games: [] },
+      });
   }));

@@ -145,8 +145,18 @@ function classifiedCte(
   )`;
 }
 
+export function hiddenPlayersSql(owner: string, viewer: string) {
+  return sql`SELECT blocked_id AS person FROM friends_blocks WHERE blocker_id IN (${owner},${viewer}) AND deleted_at IS NULL
+    UNION SELECT blocker_id AS person FROM friends_blocks WHERE blocked_id IN (${owner},${viewer}) AND deleted_at IS NULL`;
+}
+
+function visibleSeats(owner: string, viewer: string) {
+  return sql`hidden AS (${hiddenPlayersSql(owner, viewer)}),
+  seats AS (SELECT * FROM all_seats WHERE NOT EXISTS (SELECT 1 FROM hidden WHERE hidden.person = all_seats.person))`;
+}
+
 function seatsCte(): Sql<unknown> {
-  return sql`seats AS (
+  return sql`all_seats AS (
     SELECT white_id AS person, CASE WHEN ${sideWonSql('white')} THEN 1 ELSE 0 END AS won, game_key, fallback_fen
     FROM classified WHERE white_id IS NOT NULL AND white_id <> '' AND white_id NOT LIKE 'deleted:%'
     UNION ALL
@@ -204,11 +214,12 @@ function gameCtes(): Sql<unknown> {
 
 export function finishedSummarySql(
   userId: string,
+  viewer: string,
   controls: readonly OfferedMatchControl[]
 ): Sql<unknown> {
   return sql`WITH ${userFinishedGamesCte(userId)},
     ${classifiedCte(userId, controls)},
-    ${seatsCte()},
+    ${seatsCte()}, ${visibleSeats(userId, viewer)},
     ${overallCtes()},
     ${gameCtes()}
     SELECT CAST(id AS TEXT) AS id, CAST(created_at AS TEXT) AS ts, CAST(time_control AS TEXT) AS tc,
@@ -254,6 +265,7 @@ export function finishedSummarySql(
 
 export function filteredBoardSql(
   userId: string,
+  viewer: string,
   matchingControls: readonly string[]
 ): Sql<unknown> {
   const controlFilter = sql`time_control IN (${join(matchingControls)}) AND ${FINISHED}`;
@@ -266,7 +278,7 @@ export function filteredBoardSql(
       UNION
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${userId} AND ${controlFilter}
     ),
-    seats AS (
+    all_seats AS (
       SELECT white_id AS person, CASE WHEN ${sideWonSql('white')} THEN 1 ELSE 0 END AS won FROM user_games WHERE white_id IS NOT NULL AND white_id <> '' AND white_id NOT LIKE 'deleted:%'
       UNION ALL
       SELECT black_id AS person, CASE WHEN ${sideWonSql('black')} THEN 1 ELSE 0 END AS won FROM user_games WHERE black_id IS NOT NULL AND black_id <> '' AND black_id NOT LIKE 'deleted:%'
@@ -275,7 +287,7 @@ export function filteredBoardSql(
       UNION ALL
       SELECT blue_id AS person, CASE WHEN ${sideWonSql('blue')} THEN 1 ELSE 0 END AS won FROM user_games WHERE blue_id IS NOT NULL AND blue_id <> '' AND blue_id NOT LIKE 'deleted:%'
     ),
-    counts AS (
+    ${visibleSeats(userId, viewer)}, counts AS (
       SELECT person, COUNT(*) AS games, SUM(won) AS wins FROM seats GROUP BY person
     ),
     total_rows AS (
@@ -331,8 +343,11 @@ function fromEachSeat(
 }
 
 export function gamesTogetherSql(one: string, other: string): Sql<unknown> {
+  const visible = sql`NOT EXISTS (SELECT 1 FROM friends_blocks WHERE deleted_at IS NULL AND (
+    (blocker_id=${one} AND blocked_id=${other}) OR
+    (blocker_id=${other} AND blocked_id=${one})))`;
   const together = (seat: Sql<unknown>) =>
-    sql`${seat} = ${one} AND ${other} IN (white_id, black_id, red_id, blue_id)`;
+    sql`${visible} AND ${seat} = ${one} AND ${other} IN (white_id, black_id, red_id, blue_id)`;
   const inSpaces = fromEachSeat(
     (seat) => sql`SELECT game_id, ended_at,
         '' AS fen, NULL AS time_control, NULL AS stand_ins,

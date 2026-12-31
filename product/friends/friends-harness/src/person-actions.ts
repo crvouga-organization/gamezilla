@@ -7,6 +7,7 @@ import {
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
+import { accountIdOf } from '@product/test-world-harness/identity';
 import { actorUsername } from '@product/test-world-harness/run-scope';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
 import { USER_SEARCH_DEBOUNCE_MS } from '@product/user-search-shared/user-search-types';
@@ -162,6 +163,21 @@ export const followFindFriends = scenarioAction({
   },
 });
 
+export const reportPerson = scenarioAction({
+  name: 'reportPerson',
+  act: async (s, actor: string, other: string, reason: ReportReason) => {
+    const id = await accountIdOf(s, other);
+    const ui = await actorUi(s, actor);
+    await ui.get(`player-safety-${id}`).tap({ timeoutMs: WAIT_MS });
+    await ui
+      .get(Handles.friendReportReason(reason))
+      .tap({ timeoutMs: WAIT_MS });
+    await ui.get('player-safety-submit').tap({ timeoutMs: WAIT_MS });
+    await ui.get('player-safety-done').tap({ timeoutMs: WAIT_MS });
+    await Promise.resolve(backToTabs.act(s, actor));
+  },
+});
+
 export const blockPerson = scenarioAction({
   name: 'blockPerson',
   act: async (s, actorId: string, username: string, report?: ReportReason) => {
@@ -224,5 +240,6 @@ export const PERSON_HARNESS_ACTIONS = [
   followSearchSignIn,
   followFindFriends,
   blockPerson,
+  reportPerson,
   keepFriend,
 ];

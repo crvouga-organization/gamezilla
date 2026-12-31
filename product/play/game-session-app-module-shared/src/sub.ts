@@ -44,7 +44,7 @@ const GAME_SESSION_PARTS = {
     finishedSessions,
     lessonCompletions,
   ],
-  readsForeign: ['profile', 'spaces'],
+  readsForeign: ['profile', 'spaces', 'friends_blocks'],
   topicMap: {
     ...MULTIPLAYER_TOPIC_MAP,
     ...GAME_SESSION_SEATS_TOPIC_MAP,

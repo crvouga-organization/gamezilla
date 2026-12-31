@@ -63,8 +63,8 @@ export function ReportContent(props: {
         title={<Trans>Report this content and block its creator?</Trans>}
         message={
           <Trans>
-            We automatically check the reported item. Blocking ends any
-            friendship and prevents new friend requests.
+            Only the review team sees the report. Blocking ends any friendship
+            and prevents new friend requests.
           </Trans>
         }
         submitDataSet={{ testid: 'report-content-submit' }}

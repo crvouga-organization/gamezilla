@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
 import { sendFriendRequestMutation } from '@product/friends-shared/send-friend-request-mutation';
+import { claimUsernameMutation } from '@product/profile-shared/claim-username-mutation';
 import { applyMutation, openFriendsDb } from './friendship-harness';
 
 async function setup() {
@@ -71,7 +72,7 @@ test('cancelled requests still consume the daily allowance', async () => {
   expect(await send(ctx.nowMs + 86400001)).toBe('ok');
 });
 
-test('contact limits require three established reporters and lift automatically', async () => {
+test('even three established reporters cannot limit another player without review', async () => {
   const ctx = await setup();
   const { db } = ctx;
   for (const id of ['r1', 'r2', 'r3']) {
@@ -89,8 +90,7 @@ test('contact limits require three established reporters and lift automatically'
       mutation: sendFriendRequestMutation,
       input: { requestId: 'new', toUserId: 'bob' },
     });
-  expect(await send(ctx.nowMs)).toBe('FRIENDS_REQUESTS_DISABLED');
-  expect(await send(ctx.nowMs + 7 * 86400000)).toBe('ok');
+  expect(await send(ctx.nowMs)).toBe('ok');
 });
 
 test('the reporting quota never disables a standalone block', async () => {
@@ -108,6 +108,13 @@ test('the reporting quota never disables a standalone block', async () => {
       mutation: blockUserMutation,
       input: { userId: 'bob', blockId: 'new-block', report },
     });
+  expect(
+    await applyMutation({
+      ...ctx,
+      mutation: blockUserMutation,
+      input: { userId: 'bob', report: 'spam', reportOnly: true },
+    })
+  ).toBe('REPORT_LIMIT');
   expect(await block('spam')).toBe('REPORT_LIMIT');
   expect(await block()).toBe('ok');
   expect(
@@ -117,4 +124,76 @@ test('the reporting quota never disables a standalone block', async () => {
       }>`SELECT blocked_id FROM friends_blocks WHERE deleted_at IS NULL`
     )
   ).toEqual([{ blocked_id: 'bob' }]);
+});
+
+test('a private cheating report has no social effect or public event', async () => {
+  const ctx = await setup();
+  await ctx.db.run(
+    sql`INSERT INTO friends_requests(id,from_user_id,to_user_id,status) VALUES ('r','bob','alice','pending')`
+  );
+  const send = () =>
+    applyMutation({
+      ...ctx,
+      mutation: blockUserMutation,
+      input: {
+        userId: 'bob',
+        report: 'cheating',
+        reportOnly: true,
+      },
+    });
+  expect(await send()).toBe('ok');
+  expect(await send()).toBe('ok');
+  expect(
+    await ctx.db.query(
+      sql<Record<string, unknown>>`SELECT reason,decision FROM friends_reports`
+    )
+  ).toEqual([{ reason: 'cheating', decision: null }]);
+  expect(
+    await ctx.db.query(
+      sql<Record<string, unknown>>`SELECT status FROM friends_requests`
+    )
+  ).toEqual([{ status: 'pending' }]);
+  expect(
+    await ctx.db.query(
+      sql<Record<string, unknown>>`SELECT id FROM friends_blocks`
+    )
+  ).toEqual([]);
+  expect(
+    await ctx.db.query(
+      sql<Record<string, unknown>>`SELECT id FROM outbox_events`
+    )
+  ).toEqual([]);
+  expect(
+    await ctx.db.query(
+      sql<Record<string, unknown>>`SELECT id FROM matchmaking_owners`
+    )
+  ).toEqual([]);
+});
+
+test('the server refuses look-alike handles and disguised profanity before writing a profile', async () => {
+  const ctx = await setup();
+  const claim = (username: string) =>
+    applyMutation({
+      ...ctx,
+      mutation: claimUsernameMutation,
+      input: { username },
+    });
+  for (const handle of [
+    '4d_m1n',
+    's_u_p_p_0_r_t',
+    'm0derator7',
+    'sh1thead_99',
+    'f_u_c_k',
+  ]) {
+    expect(await claim(handle)).toBe('USERNAME_BLOCKED');
+  }
+  expect(await claim('аdmin')).toBe('USERNAME_INVALID_FORMAT');
+  expect(await claim('ｍoderator')).toBe('USERNAME_BLOCKED');
+  expect(
+    await ctx.db.query(
+      sql<
+        Record<string, unknown>
+      >`SELECT username FROM profile WHERE id='alice'`
+    )
+  ).toEqual([{ username: null }]);
 });

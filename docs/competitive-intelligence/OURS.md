@@ -2554,11 +2554,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 present · 3/5
 
-A person can block, or report and block, with reasons content, harassment or spam. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review.
+Players can block or privately report someone from a profile, match seat or space roster. Reasons cover offensive content, harassment, spam and suspected cheating. Blocks exclude opponents from pairing, space invitations and standings. Moderators decide what action to take.
 
-**Why.** The essentials are complete and tested; nothing in source shows how fast reports are handled, and cheating is not a reason to choose.
+**Why.** The same controls work across games. Tests cover report privacy, delayed invitations, space access and standings. Time to human review is unmeasured.
 
-Proof: [source](../../product/friends/friends-client/src/friend-user-danger-modals.tsx), [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-client/tests/friend-user-danger-modals.test.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature)
+Proof: [source](../../product/friends/friends-client/src/friend-user-danger-modals.tsx), [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-client/tests/friend-user-danger-modals.test.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature), [source](../../product/spaces/spaces-client/src/player-safety.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-seat.tsx), [test](../../product/spaces/spaces-harness/tests/space-room-rights-one-read.test.ts), [test](../../product/play/game-session-server/tests/profile-match-runners.test.ts)
 
 #### ours.scheduled-tournaments
 

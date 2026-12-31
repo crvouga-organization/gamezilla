@@ -49,7 +49,7 @@ Being built, or next to be built.
 | Two people on one device | incomplete | [partial 3/5](OURS.md#ourspass-and-play) | Battleship and Word Tiles are popular around one table and only need a screen that hides the hand between turns. |  |  |
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs. |  |  |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | Three variants are built and can only be tried alone. They belong in games with friends and the computer. |  |  |
-| Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Cheating is not a reason to choose when reporting, and reactions need a mute that lasts. |  |  |
+| Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Players can now report suspected cheating. Reactions still need a mute that lasts. |  |  |
 | Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
 | Casual or rated choice | incomplete | [partial 2/5](OURS.md#oursunrated-choice) | Trying a game against a stranger always costs rating. A casual choice goes beside the start button, without splitting the queue. |  |  |
 | Waiting for an opponent | behind | [present 4/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |

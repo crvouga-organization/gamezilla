@@ -8,6 +8,7 @@ import {
   isToldEverything,
   onlyLiveSql,
 } from './actor-visible-spaces-sql';
+import { visibleHostSql } from './host-block-sql';
 import { LIVE_SPACES_KNOWN } from './my-spaces-query';
 
 const everyOwnSpaceSql = (actor: string) => sql`
@@ -56,12 +57,16 @@ export const mySpaceUsers = defineQuery({
       SELECT s.id
       FROM mine
       JOIN spaces AS s ON s.id = mine.space_id
-      WHERE s.stopped_at IS NULL AND s.ended_at IS NULL
+      WHERE s.stopped_at IS NULL AND s.ended_at IS NULL AND ${visibleHostSql(env.actorId)}
       ORDER BY s.id`);
       return live.map((space) => String(space['id']));
     },
   },
   async run({ db, env, bookmark }) {
+    const visibleMember = sql`${visibleHostSql(env.actorId)}
+          AND NOT EXISTS (SELECT 1 FROM friends_blocks b WHERE b.deleted_at IS NULL AND (
+            (b.blocker_id = ${env.actorId} AND b.blocked_id = su.user_id)
+            OR (b.blocked_id = ${env.actorId} AND b.blocker_id = su.user_id)))`;
     const rows = await db.query(sql`
       WITH mine AS (${mySpaceIdsSql(env.actorId, bookmark)}),
       friends AS (${friendIdsForMemberSql(env.actorId)}),
@@ -77,6 +82,8 @@ export const mySpaceUsers = defineQuery({
           su.deleted_at
         FROM mine
         JOIN spaces_users AS su ON su.space_id = mine.space_id
+        JOIN spaces AS s ON s.id = mine.space_id
+        WHERE ${visibleMember}
         UNION
         SELECT
           su.id,
@@ -91,7 +98,7 @@ export const mySpaceUsers = defineQuery({
         JOIN spaces AS s ON s.id = su.space_id
         WHERE su.user_id IN (SELECT friend_id FROM friends)
           AND s.stopped_at IS NULL AND s.ended_at IS NULL AND s.deleted_at IS NULL
-          AND ${cameIntoSpaceSql()}
+          AND ${visibleMember} AND ${cameIntoSpaceSql()}
       )
       SELECT * FROM members
       ORDER BY ${bookmark?.changedBehind === true ? sql`CASE WHEN user_id IS NULL THEN 0 ELSE 1 END,` : sql``}

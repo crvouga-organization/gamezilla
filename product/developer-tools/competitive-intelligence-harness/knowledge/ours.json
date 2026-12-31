@@ -8027,10 +8027,10 @@
       "feature": "safety-controls",
       "game": null,
       "status": "present",
-      "statement": "A person can block, or report and block, with reasons content, harassment or spam. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review.",
+      "statement": "Players can block or privately report someone from a profile, match seat or space roster. Reasons cover offensive content, harassment, spam and suspected cheating. Blocks exclude opponents from pairing, space invitations and standings. Moderators decide what action to take.",
       "quality": {
         "rating": 3,
-        "reason": "The essentials are complete and tested; nothing in source shows how fast reports are handled, and cheating is not a reason to choose."
+        "reason": "The same controls work across games. Tests cover report privacy, delayed invitations, space access and standings. Time to human review is unmeasured."
       },
       "proof": [
         {
@@ -8060,6 +8060,22 @@
         {
           "kind": "spec",
           "path": "product/play/specs/matched-game-blocking.feature"
+        },
+        {
+          "kind": "source",
+          "path": "product/spaces/spaces-client/src/player-safety.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-matchmaking-client/src/multiplayer-seat.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/spaces/spaces-harness/tests/space-room-rights-one-read.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-server/tests/profile-match-runners.test.ts"
         }
       ],
       "limitations": []

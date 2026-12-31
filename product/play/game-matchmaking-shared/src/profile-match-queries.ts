@@ -41,7 +41,7 @@ const own = {
 export const matchRecord = defineQuery({
   name: 'matchRecord',
   ...own,
-  sources: PLAYED_GAMES,
+  sources: [...PLAYED_GAMES, 'friends_blocks'],
   result: z.object({ finished: count, won: count, drawn: count }),
 });
 
@@ -55,7 +55,7 @@ const activityEntry = z.object({
 export const matchActivity = defineQuery({
   name: 'matchActivity',
   ...own,
-  sources: PLAYED_GAMES,
+  sources: [...PLAYED_GAMES, 'friends_blocks'],
   result: z.object({
     recent: z.array(activityEntry).max(PROFILE_ACTIVITY_LIMIT),
   }),
@@ -80,7 +80,7 @@ export const headToHead = defineQuery({
   name: 'headToHead',
   params: ownParams,
   sampleParams: { userId: 'player-sample' },
-  sources: PLAYED_GAMES,
+  sources: [...PLAYED_GAMES, 'friends_blocks'],
   entryChannel: (_params, ctx) => [`user:${ctx.actorId}`],
   staleAfterMs: HEAD_TO_HEAD_STALE_MS,
   result: headToHeadResult,
@@ -111,7 +111,10 @@ export const matchLeaderboard = defineQuery<
 >({
   name: 'matchLeaderboard',
   ...own,
-  sources: [MATCHED_GAMES],
+  sources: [MATCHED_GAMES, 'friends_blocks'],
+  entryChannel: ({ userId }, ctx) => [
+    ...new Set([`user:${userId}`, `user:${ctx.actorId}`]),
+  ],
   params: leaderboardParams,
   result: leaderboardResult,
 });

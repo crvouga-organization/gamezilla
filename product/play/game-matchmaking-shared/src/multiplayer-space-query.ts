@@ -8,6 +8,7 @@ import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-ac
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
 import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
+import { visibleHostSql } from '@product/spaces-shared/host-block-sql';
 import * as z from 'zod';
 
 function isRecordRow<T extends Record<string, unknown>>(
@@ -27,6 +28,21 @@ async function queryRecordRows<T extends Record<string, unknown>>(
   return rows;
 }
 
+function visibleMatchHost(spaceId: string, actor: string) {
+  const seats = sql`(game.white_id,game.black_id,game.red_id,game.blue_id)`;
+  return sql`INNER JOIN spaces AS s ON s.id = ${spaceId} AND p.owner_id = s.host_member_id
+      AND ${visibleHostSql(actor)}
+      AND NOT EXISTS (
+        SELECT 1 FROM chess_multiplayer_players AS host
+        JOIN chess_multiplayer_games AS game ON game.id=host.game_id
+        JOIN friends_blocks AS b ON b.deleted_at IS NULL AND (
+          (b.blocker_id=${actor} AND b.blocked_id IN ${seats})
+          OR (b.blocked_id=${actor} AND b.blocker_id IN ${seats}))
+        WHERE host.owner_id=s.host_member_id
+          AND COALESCE(${actor} IN ${seats}, FALSE) = FALSE
+      )`;
+}
+
 export const multiplayerSpaceQuery = defineQuery({
   hydrates: [
     'chess_multiplayer_games',
@@ -38,7 +54,10 @@ export const multiplayerSpaceQuery = defineQuery({
   changesWith: 'followed',
   heldByNewOwner: isOwnSpaceHere,
   params: z.object({ spaceId: z.string().min(1) }),
-  entryChannel: (params) => [`room:${params.spaceId}`],
+  entryChannel: (params, ctx) => [
+    `room:${params.spaceId}`,
+    `user:${ctx.actorId}`,
+  ],
   sampleParams: { spaceId: 'friday-chess' },
   async authorize(ctx, params) {
     const db = propagateRequestMeta(ctx.db, {
@@ -62,7 +81,7 @@ export const multiplayerSpaceQuery = defineQuery({
     return decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed;
   },
   async run(ctx, params) {
-    const hostJoin = sql`INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id`;
+    const hostJoin = visibleMatchHost(params.spaceId, ctx.env.actorId);
     const [players, games, searches, profiles] = await Promise.all([
       ctx.db.query(sql`
 SELECT p.* FROM chess_multiplayer_players AS p
