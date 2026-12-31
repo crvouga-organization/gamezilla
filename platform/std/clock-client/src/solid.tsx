@@ -267,22 +267,27 @@ export function createTimedValue<T>(
   const [tick, setTick] = createSignal(0);
   const reading = createMemo(() => {
     const turn = tick();
-    const clock = ctx.clock;
+    const { clock, timers, visibility } = ctx;
     const nowMs = clock.now();
     const value = compute(nowMs);
-    return { turn, value, at: changesAt(value, nowMs) };
+    return {
+      turn,
+      value,
+      at: changesAt(value, nowMs),
+      clock,
+      timers,
+      visibility,
+    };
   });
-  createSteadyEffect(reading, ({ at }) => {
+  createSteadyEffect(reading, ({ at, clock, timers, visibility }) => {
     if (at === null) return;
-    const clock = ctx.clock;
-    const timers = ctx.timers;
     const waitForChange = () =>
       timers.setTimeout(
         () => setTick((n) => n + 1),
         Math.max(0, at - clock.now())
       );
     let handle = waitForChange();
-    const stopWatching = ctx.visibility?.subscribe(() => {
+    const stopWatching = visibility?.subscribe(() => {
       timers.clearTimeout(handle);
       handle = waitForChange();
     });
