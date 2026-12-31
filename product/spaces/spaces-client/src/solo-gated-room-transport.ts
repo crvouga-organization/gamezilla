@@ -69,6 +69,7 @@ export function createSoloGatedRoomTransport(
     },
     connect,
     sendJson: (payload) => state.inner?.sendJson(payload),
+    sendWaiting: () => state.inner?.sendWaiting?.(),
     subscribe: (handler) => listen(state, (inner) => inner.subscribe(handler)),
     onHandlers: (handlers) =>
       listen(state, (inner) => inner.onHandlers(handlers)),
