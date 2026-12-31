@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -10,7 +11,7 @@ import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 
 type DangerProps = {
   /** The stored username, for the dialogs' handles. */
@@ -151,7 +152,7 @@ function ReportUserDialog(
   >
 ) {
   const [reason, setReason] = createSignal<ReportReason | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => props.reportOpen,
     (open) => {
       if (!open) setReason(null);

@@ -396,7 +396,9 @@ export function GameListEmpty(props: {
   title: JSX.Element;
   body: JSX.Element;
   pending?: boolean;
-  failure?: { title: string; retry: () => void; offline?: boolean } | undefined;
+  failure?:
+    | { title: string; retry: () => Promise<unknown>; offline?: boolean }
+    | undefined;
   action?: { label: JSX.Element; onClick: () => void } | undefined;
   testId?: string;
 }): JSX.Element {

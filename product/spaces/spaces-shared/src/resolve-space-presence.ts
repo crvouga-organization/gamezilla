@@ -1,4 +1,7 @@
-import { isSpaceStopped, spaceStoppedAt } from './space-participation-policy';
+import {
+  isSpaceStopped,
+  spaceStoppedAt,
+} from '@product/space-membership-shared/space-participation-policy';
 
 export type SpacePresence =
   | { readonly status: 'loading' }

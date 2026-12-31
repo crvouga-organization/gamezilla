@@ -10,12 +10,14 @@ import type {
 import { bootRoomHarness } from '@platform/room-harness/boot';
 import { NEARBY } from '@platform/room-harness/connection-faults';
 import type { RoomHarness } from '@platform/room-harness/harness';
+import { KvDeviceStorage } from '@platform/room-harness/kv-device-storage';
 import { canonicalRoomJson } from '@platform/room-shared/hash-room-state';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { RoomModule, RoomState } from '@platform/room-shared/types';
 import { assertRoomModuleName } from '@platform/room-shared/types';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { SpaceRoomFactory } from '@product/spaces-client/create-space-room';
+import { createSpaceRoomStorage } from '@product/spaces-client/space-room-storage';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
@@ -24,13 +26,13 @@ import type { SpaceAudit } from './space-audit';
 import { createSpaceAudit } from './space-audit';
 import type { DeviceConnections } from './space-device-connection';
 import { createDeviceConnections } from './space-device-connection';
-import { SpaceDeviceStorage } from './space-device-storage';
 import type { DeviceTimers } from './space-device-timers';
 import { createDeviceTimers } from './space-device-timers';
 import { spaceGame } from './space-game';
 import type { MembershipChange, SpaceMembership } from './space-membership';
 import { createSpaceMembership } from './space-membership';
 import { devicesOf, grantsOf, HOST, SPACE_DEVICES } from './space-people';
+import { spacePuzzle } from './space-puzzle';
 import type { SpaceSessions } from './space-sessions';
 import { createSpaceSessions } from './space-sessions';
 import type { SpaceTraffic } from './space-traffic';
@@ -79,6 +81,7 @@ const SPACE_ID = 'the-space';
 const TOPIC = `space:${SPACE_ID}`;
 const REDELIVERY_MS = 5_000;
 const FLOOD = 50;
+const GAMES = [spaceGame, spacePuzzle];
 
 export function spaceStateShown(state: RoomState): string {
   const seated = Object.keys(SpaceMembersRoomAttr.seats.from(state)).sort();
@@ -92,7 +95,7 @@ export function spaceStateShown(state: RoomState): string {
 
 function spaceModule(authority: boolean, clock: Clock) {
   return {
-    ...createSpaceModule(assertRoomModuleName('space'), [spaceGame], {
+    ...createSpaceModule(assertRoomModuleName('space'), GAMES, {
       now: clock.now,
       random: () => 0.5,
       authority,
@@ -103,7 +106,7 @@ function spaceModule(authority: boolean, clock: Clock) {
 
 export function productionSpaceParts(clock: Clock): SpaceParts {
   return {
-    authorize: createSpaceRoomAuthorizer([spaceGame]),
+    authorize: createSpaceRoomAuthorizer(GAMES),
     serverModule: spaceModule(true, clock),
     clientModule: (deviceClock) => spaceModule(false, deviceClock),
     grantsOf,
@@ -135,7 +138,7 @@ function clientOpener(
     timers,
     createId,
   }: HarnessRoomClientPorts) => {
-    assert.instanceOf(storage, SpaceDeviceStorage, 'a device keeps its rooms');
+    assert.instanceOf(storage, KvDeviceStorage, 'a device keeps its rooms');
     const device = actor.clientId;
     const clock = clockOf(device);
     const watched = deviceTimers.watched(device, timers);
@@ -256,7 +259,9 @@ async function bootSpaceRoom(
         return until === null ? place : [...place, parts.sessionGrant(until)];
       },
       openClientStorage: ({ clientId }) =>
-        new SpaceDeviceStorage(SPACE_ID, clientId),
+        new KvDeviceStorage((kv) =>
+          createSpaceRoomStorage(kv, SPACE_ID, clientId)
+        ),
       openClient: clientOpener(parts, books, (device) => {
         parts.openAfresh(() => opened.room?.kit.node(device).closeFromServer());
       }),

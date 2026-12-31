@@ -1,0 +1,4 @@
+{
+  "summary": "The waiting screen keeps a search for an opponent alive every ten seconds, but other news started those ten seconds over. A person who waited while their app was busy was dropped from the search after half a minute and never found anybody.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/kept-search.test.tsx"
+}

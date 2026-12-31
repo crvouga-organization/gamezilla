@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { PuzzlePacks } from '@platform/turn-game-shared/game-puzzle-packs';
 import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
@@ -40,7 +41,6 @@ import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -416,7 +416,7 @@ function useRoomVisit(
   subject: Accessor<ContentSubject>
 ) {
   const [visiting, setVisiting] = createSignal<boolean | undefined>(undefined);
-  createEffect(
+  createSteadyEffect(
     () => room()?.occupied ?? false,
     (occupied) => {
       if (!occupied) setVisiting(undefined);

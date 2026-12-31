@@ -71,6 +71,47 @@ export type ProcessMutationsBatchDeps = {
   readonly singleMutationOuterTx?: boolean;
 };
 
+export function singleResult(
+  registry: MutationRegistry,
+  { id: mutationId, seq: ackSeq, name }: MutationRow,
+  outcome: ReplayOutcome
+): ProcessMutationsBatchResult {
+  if (outcome.status === 'rejected') {
+    const { code, message, meta } = outcome;
+    const refusal = {
+      mutationId,
+      status: 'rejected',
+      code,
+      message,
+      ...(meta === undefined ? {} : { meta }),
+    } as const;
+    const counts = { ackSeq, accepted: 0, repeated: false };
+    return { ok: true, verdicts: [refusal], applied: [], ...counts };
+  }
+  return {
+    ok: true,
+    verdicts: [{ mutationId, status: 'applied' }],
+    applied: [],
+    ackSeq,
+    accepted: isLeftToWorker(registry, { name }) ? 1 : 0,
+    repeated: outcome.status === 'duplicate',
+  };
+}
+
+export function repeatedAmong(
+  saves: readonly MutationRow[],
+  { repeated, applied, verdicts }: ProcessMutationsBatchResult
+): readonly MutationRow[] {
+  if (!repeated) return [];
+  const appliedNow = new Set(applied.map(({ mutationId }) => mutationId));
+  const saved = new Set(
+    verdicts
+      .filter(({ status }) => status === 'applied')
+      .map(({ mutationId }) => mutationId)
+  );
+  return saves.filter(({ id }) => saved.has(id) && !appliedNow.has(id));
+}
+
 type AlongsideLastRecord<T> = (
   result: ProcessMutationsBatchResult
 ) => Promise<T>;

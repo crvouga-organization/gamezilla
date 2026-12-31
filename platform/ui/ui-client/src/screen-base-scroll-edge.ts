@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 import { cancelFrameBatch, scheduleFrameBatch } from './measure';
 import { bodyScrolledPastTop } from './screen-base-logic';
 
@@ -9,7 +10,7 @@ export function useBodyScrolled(
   const active = useScreenActive();
   const [scrolled, setScrolled] = createSignal(false);
   let current = false;
-  createEffect(
+  createSteadyEffect(
     () => (active() ? root() : undefined),
     (host) => {
       if (host === undefined) return undefined;

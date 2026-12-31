@@ -1,0 +1,4 @@
+{
+  "summary": "A person whose profile this device may not read, or has not received yet, was shown by the first characters of their account id. They are now called Player.",
+  "regressionTest": "product/friends/friends-client/tests/friend-profile-identity.test.tsx"
+}

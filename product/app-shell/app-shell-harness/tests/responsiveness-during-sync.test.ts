@@ -31,7 +31,8 @@ import { openHarness } from './open-app-harness';
 const actor = 'alice';
 const QUERY_PATH = '/api/query';
 const REQUESTS = 500;
-const FRAME_MS = Math.ceil(1000 / 60);
+const REFRESH_MS = 1000 / 60;
+const FRAME_MS = Math.ceil(REFRESH_MS);
 
 async function incomingRequests(s: OpenHarness) {
   const harness = await s.read((world) => world.harness);
@@ -105,7 +106,7 @@ async function steer(s: OpenHarness, ui: Driver, direction: -1 | 1) {
     .input(direction < 0 ? '100' : '900');
   const travel: number[] = [];
   for (let frame = 0; frame < 4; frame++) {
-    await s.advanceTime(FRAME_MS);
+    await s.advanceTime(REFRESH_MS);
     if (frame === 0) {
       expect(((await paddleY()) - y) * direction).toBeGreaterThan(0);
       expect(clock.now() - pressed).toBeLessThanOrEqual(FRAME_MS);
@@ -186,7 +187,7 @@ test('search opens and shows each edit while reconnecting and merging friend req
 
   const session = await s.read((world) => world.session);
   const nextFrame = async (since: number) => {
-    await session.advanceTime(FRAME_MS);
+    await session.advanceTime(REFRESH_MS);
     expect(batch.harness.clock.now() - since).toBeLessThanOrEqual(FRAME_MS);
   };
   const opened = batch.harness.clock.now();

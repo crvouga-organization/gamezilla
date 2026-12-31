@@ -1,4 +1,8 @@
 import { t } from '@lingui/core/macro';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import {
@@ -30,7 +34,7 @@ import {
 } from '@product/hearts-shared/hearts-tricks';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 import {
   cardName,
   passActionTo,
@@ -237,26 +241,23 @@ function usePassSelection(props: GameBoardProps, confirmPlay: () => boolean) {
   const position = createMemo(() => props.position);
   const commitment = createMemo(() => props.commitment);
   const syncKey = createMemo(() => props.syncKey);
-  const [selected, setSelected] = createSignal<readonly Card[]>(() => {
-    position();
-    commitment();
-    return [];
-  });
-  const [sending, setSending] = createSignal(() => {
-    position();
-    commitment();
-    syncKey();
-    return false;
-  });
+  const [selected, setSelected] = createSteadySignal(
+    () => [position(), commitment()],
+    (): readonly Card[] => []
+  );
+  const [sending, setSending] = createSteadySignal(
+    () => [position(), commitment(), syncKey()],
+    () => false
+  );
   const commitAction = useDeferredHeartsAction({
     reset: () => [position(), commitment(), syncKey()] as const,
     onSending: () => setSending(true),
     deliver: (action) => props.onAction(action),
   });
-  const [picked, setPicked] = createSignal<Card | null>(() => {
-    position();
-    return null;
-  });
+  const [picked, setPicked] = createSteadySignal(
+    position,
+    (): Card | null => null
+  );
   const held = createMemo(() => parseCards(props.hand ?? '') ?? []);
   const chosen = createMemo(() =>
     selected().filter((card) => held().includes(card))
@@ -355,7 +356,7 @@ function useForcedPlay(props: GameBoardProps, enabled: () => boolean) {
     );
     return legal.length === 1 ? legal[0] : null;
   });
-  createEffect(forced, (card) => {
+  createSteadyEffect(forced, (card) => {
     if (card) untrack(() => props.onAction(card));
   });
 }

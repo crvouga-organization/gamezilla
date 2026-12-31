@@ -1,4 +1,8 @@
 import { t } from '@lingui/core/macro';
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -26,13 +30,7 @@ import {
 import { replayRelay } from '@product/word-tiles-shared/word-tiles-relay';
 import type { ScoringPlay } from '@product/word-tiles-shared/word-tiles-review';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, Show } from 'solid-js';
 import type { LexiconState } from './use-word-tiles-lexicon';
 import {
   assignBlank,
@@ -126,7 +124,7 @@ function usePuzzleBoardCues(
 ) {
   const cues = useGameCuePort();
   useWordRejectedCue(candidate, preview, cues);
-  createEffect(candidate, (next, previous) => {
+  createSteadyEffect(candidate, (next, previous) => {
     if (previous !== undefined)
       notifyDraftPlacementChange(previous, next, cues);
   });
@@ -497,9 +495,13 @@ function createPuzzleDraft(props: PuzzleBoardProps) {
   const { relay, current } = createPuzzleFrame(props);
   const ids = createMemo(() => rackTileIds(current().rack));
   const position = createMemo(() => framePosition(current()));
-  const [candidate, setCandidate] = createSignal<Candidate>(() => {
-    void props.state;
-    return newCandidate(encodePosition(position()), ids().join(','));
-  });
+  const [candidate, setCandidate] = createSteadySignal(
+    () => ({
+      state: props.state,
+      position: encodePosition(position()),
+      rack: ids().join(','),
+    }),
+    ({ position, rack }): Candidate => newCandidate(position, rack)
+  );
   return { relay, position, ids, candidate, setCandidate };
 }

@@ -91,14 +91,17 @@ await mock.module('@product/app-root-server/create-server', () => ({
   },
 }));
 const archive = new ObjectStoreImplInMemory();
+const archived = spyOn(archive, 'put');
 await mock.module('@product/app-root-server/telemetry-archive-store', () => ({
   missingTelemetryArchiveSettings: () => [],
   telemetryArchiveStore: () => archive,
 }));
 async function archivedMetrics(): Promise<unknown[]> {
-  const keys = await archive.listKeys('telemetry/prd/metrics/');
+  const inOrder = archived.mock.calls
+    .map(([key]) => key)
+    .filter((key) => key.startsWith('telemetry/prd/metrics/'));
   return Promise.all(
-    keys.map(async (key) => JSON.parse((await readUtf8(archive, key)) ?? ''))
+    inOrder.map(async (key) => JSON.parse((await readUtf8(archive, key)) ?? ''))
   );
 }
 async function unexpectedFetch(

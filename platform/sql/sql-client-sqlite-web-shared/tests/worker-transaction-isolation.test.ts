@@ -77,3 +77,62 @@ test('the worker client keeps concurrent reads outside an unfinished transaction
     await client.disconnect();
   }
 });
+
+function oneAtATime(host: SqliteWorkerHost): SqliteWorkerHost {
+  let tail: Promise<unknown> = Promise.resolve();
+  return {
+    handle: (request) => {
+      const answer = tail.then(() => host.handle(request));
+      tail = answer;
+      return answer;
+    },
+    dispose: () => host.dispose(),
+  };
+}
+
+// regression: a-full-disk-saved-half-a-transaction
+test('nothing more of a transaction is carried out after SQLite ended it on its own', async () => {
+  const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
+  let refusesNext = false;
+  const host = createSqliteWorkerHost({
+    open: async () => ({
+      db: Object.assign(Object.create(db), {
+        run: async (query: Parameters<typeof db.run>[0]) => {
+          if (!refusesNext || query.sql === 'BEGIN') return db.run(query);
+          refusesNext = false;
+          await db.run(raw('ROLLBACK'));
+          throw new Error('disk I/O error');
+        },
+      }),
+      persistent: false,
+      vfs: 'memory',
+    }),
+    wipe: async () => {},
+  });
+  const rpc = rpcOverHost(oneAtATime(host));
+  await rpc.request('open', { dbName: 'refusal-example' });
+  const client = createSqliteWorkerSqlClient({
+    rpc,
+    onDisconnect: () => host.dispose(),
+  });
+  try {
+    await client.run(raw('CREATE TABLE refusals (id INTEGER PRIMARY KEY)'));
+    refusesNext = true;
+    const saving = client.transaction((tx) =>
+      Promise.all(
+        [1, 2, 3].map((id) =>
+          tx.run(sql`INSERT INTO refusals (id) VALUES (${id})`)
+        )
+      )
+    );
+    await expect(saving).rejects.toThrow('disk I/O error');
+    const rows = sql<{ id: number }>`SELECT id FROM refusals`;
+    expect(await client.query(rows)).toEqual([]);
+    await client.transaction((tx) =>
+      tx.run(sql`INSERT INTO refusals (id) VALUES (${4})`)
+    );
+    expect(await client.query(rows)).toEqual([{ id: 4 }]);
+  } finally {
+    await client.disconnect();
+  }
+});

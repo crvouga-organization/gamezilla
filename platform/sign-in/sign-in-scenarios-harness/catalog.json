@@ -73,6 +73,7 @@
         "wrongClock"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "sign-in.accounts-are-whole",
         "sign-in.answers-follow-the-rules",
         "sign-in.confirming-lapses-after-ten-minutes",
@@ -102,6 +103,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "sign-in.accounts-are-whole": {
       "contract": "Every sign-in and every method belongs to an account that exists, also after a request was cut short or an account was deleted while somebody signed in or connected a method.",
       "domain": "persistence",

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   createPlayFromStartHandles,
   useAudioPlaybackPort,
@@ -24,7 +25,6 @@ import {
 } from '@product/turn-game-client/game-cue-port';
 import {
   type Accessor,
-  createEffect,
   getOwner,
   onCleanup,
   runWithOwner,
@@ -267,10 +267,10 @@ export function createChessBoardSounds(
     }
     return bank;
   };
-  createEffect(useStageReady('after-board'), (ready) => {
+  createSteadyEffect(useStageReady('after-board'), (ready) => {
     if (ready) loadBank();
   });
-  createEffect(effectiveEnabled, (on) => {
+  createSteadyEffect(effectiveEnabled, (on) => {
     if (!on) cancel();
   });
   onCleanup(() => {

@@ -17,10 +17,10 @@ import {
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import {
-  applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   PUZZLE_SCORE_PERMILLE,
 } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 import { PUZZLE_QUERIES } from '@product/game-puzzle-shared/sub';
 import { uniqueTables } from '@product/permissions-shared/world';
 import { rowQuery } from './query-rows';

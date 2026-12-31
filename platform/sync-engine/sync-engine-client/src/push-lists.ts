@@ -1,6 +1,7 @@
 import type { Topic } from '@platform/pubsub-shared/topic';
 import {
   isResultQuery,
+  type QueryChannelsCtx,
   type QueryContract,
   type QueryDef,
 } from '@platform/sync-engine-shared/queries-types';
@@ -14,7 +15,9 @@ import type { PushSubscriptions } from './push-subscriptions';
 
 type Rows = RowsByTable<QueryRow>;
 
-function pushedTables(payload: PushMessage): readonly string[] | null {
+type Pushed = Pick<PushMessage, 'tables' | 'rows'>;
+
+function pushedTables(payload: Pushed): readonly string[] | null {
   const tables = new Set([
     ...(payload.tables ?? []),
     ...Object.keys(payload.rows ?? {}),
@@ -70,6 +73,33 @@ function getsEveryRow(
   });
 }
 
+function showsMoreThan(
+  { bringsOthers: decides = {} }: QueryDef,
+  rows: Rows,
+  ctx: QueryChannelsCtx
+): boolean {
+  return Object.entries(decides).some(([table, isDecisive]) =>
+    (rows[table] ?? []).some((row) => isDecisive(row, ctx))
+  );
+}
+
+export type Reach = 'untouched' | 'later' | 'fed' | 'lacking';
+
+export function reachOf(
+  query: QueryDef,
+  payload: Pushed,
+  ctx: QueryChannelsCtx
+): Reach {
+  const pushed = pushedTables(payload);
+  if (!isRead(query, pushed, null)) return 'untouched';
+  const tables = askedAtOnceFor(query, pushed);
+  if (!isRead(query, tables, null)) return 'later';
+  const rows = payload.rows ?? {};
+  return getsEveryRow(query, tables, rows) && !showsMoreThan(query, rows, ctx)
+    ? 'fed'
+    : 'lacking';
+}
+
 export type ReachedLists = {
   readonly fed: readonly string[];
   readonly lacking: readonly string[];
@@ -80,18 +110,17 @@ export function listsReached(
   topicScopes: ReadonlySet<string>,
   payload: PushMessage
 ): ReachedLists {
-  const { runtime, queryRegistry } = bag.options;
-  const pushed = pushedTables(payload);
+  const { runtime, queryRegistry, getChannelsCtx } = bag.options;
+  const ctx = getChannelsCtx();
   const fed: string[] = [];
   const lacking: string[] = [];
   for (const { scope, name } of runtime.listActive()) {
     const query = queryRegistry[name];
     if (query === undefined || !topicScopes.has(scope)) continue;
     if (isResultQuery(query)) continue;
-    const tables = askedAtOnceFor(query, pushed);
-    if (!isRead(query, tables, null)) continue;
-    const isFed = getsEveryRow(query, tables, payload.rows ?? {});
-    (isFed ? fed : lacking).push(scope);
+    const reach = reachOf(query, payload, ctx);
+    if (reach === 'fed') fed.push(scope);
+    if (reach === 'lacking') lacking.push(scope);
   }
   return { fed, lacking };
 }

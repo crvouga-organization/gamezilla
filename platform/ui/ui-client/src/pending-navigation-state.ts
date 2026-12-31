@@ -1,10 +1,5 @@
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 
 export type PendingOperation = {
   pending: Accessor<boolean>;
@@ -48,7 +43,7 @@ export function createPendingNavigation() {
   );
   const cleared = (): Departure | null =>
     clearedDeparture(destination(), blocked);
-  createEffect(cleared, (departure) => {
+  createSteadyEffect(cleared, (departure) => {
     if (departure === null) return;
     setDestination(null);
     departure.proceed();

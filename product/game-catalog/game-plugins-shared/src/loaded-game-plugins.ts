@@ -1,3 +1,4 @@
+import { bringPart } from '@platform/async-shared/deferred';
 import {
   createTurnGames,
   type TurnGames,
@@ -19,44 +20,60 @@ function definitionOf(game: AnyGameRegistration): GameDefinition {
 }
 
 async function loadChess(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/chess-game-shared/chess-game');
+  const shared = await bringPart(
+    () => import('@product/chess-game-shared/chess-game')
+  );
   return shared.chessGameShared;
 }
 
 async function loadConnectFour(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/connect-four-shared/connect-four-game');
+  const shared = await bringPart(
+    () => import('@product/connect-four-shared/connect-four-game')
+  );
   return shared.connectFourGameShared;
 }
 
 async function loadBattleship(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/battleship-shared/battleship-game');
+  const shared = await bringPart(
+    () => import('@product/battleship-shared/battleship-game')
+  );
   return shared.battleshipGameShared;
 }
 
 async function loadNumberlink(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/numberlink-shared/numberlink-game');
+  const shared = await bringPart(
+    () => import('@product/numberlink-shared/numberlink-game')
+  );
   return shared.numberlinkGameShared;
 }
 
 async function loadSokoban(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/sokoban-shared/sokoban-game');
+  const shared = await bringPart(
+    () => import('@product/sokoban-shared/sokoban-game')
+  );
   return shared.sokobanGameShared;
 }
 
 async function loadHearts(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/hearts-shared/hearts-game');
+  const shared = await bringPart(
+    () => import('@product/hearts-shared/hearts-game')
+  );
   return shared.heartsGameShared;
 }
 
 async function loadPong(): Promise<AnyGameRegistration> {
-  const shared = await import('@product/pong-shared/pong-game');
+  const shared = await bringPart(
+    () => import('@product/pong-shared/pong-game')
+  );
   return shared.pongGameShared;
 }
 
 async function loadQuoridor(): Promise<
   readonly [AnyGameRegistration, AnyGameRegistration, AnyGameRegistration]
 > {
-  const shared = await import('@product/quoridor-shared/quoridor-game');
+  const shared = await bringPart(
+    () => import('@product/quoridor-shared/quoridor-game')
+  );
   return [
     shared.quoridorGameShared,
     shared.quoridorFourGameShared,
@@ -67,7 +84,9 @@ async function loadQuoridor(): Promise<
 async function loadWordTiles(): Promise<
   readonly [AnyGameRegistration, AnyGameRegistration, AnyGameRegistration]
 > {
-  const shared = await import('@product/word-tiles-shared/word-tiles-game');
+  const shared = await bringPart(
+    () => import('@product/word-tiles-shared/word-tiles-game')
+  );
   return [
     shared.wordTilesGameShared,
     shared.wordTiles3GameShared,
@@ -78,12 +97,21 @@ async function loadWordTiles(): Promise<
 async function loadLightCycles(): Promise<
   readonly [AnyGameRegistration, AnyGameRegistration, AnyGameRegistration]
 > {
-  const shared = await import('@product/light-cycles-shared/light-cycles-game');
+  const shared = await bringPart(
+    () => import('@product/light-cycles-shared/light-cycles-game')
+  );
   return [
     shared.lightCyclesDuelShared,
     shared.lightCyclesTrioShared,
     shared.lightCyclesQuadShared,
   ];
+}
+
+export function bringGame<Rules, Client>(
+  rules: () => Promise<Rules>,
+  client: () => Promise<Client>
+): Promise<[Rules, Client]> {
+  return Promise.all([rules(), bringPart(client)]);
 }
 
 export const loadSharedGame = {

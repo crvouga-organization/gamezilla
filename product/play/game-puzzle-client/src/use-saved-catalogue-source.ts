@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { PuzzleCatalogueSource } from '@platform/turn-game-shared/game-puzzle-feed';
 import { catalogueSource } from '@product/puzzle-import-shared/catalogue-source-contracts';
-import { createEffect, createMemo, untrack } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 
 type SavedFile = Pick<PuzzleCatalogueSource, 'key' | 'name'>;
 
@@ -43,7 +44,7 @@ function checkFailure(current: SavedState, name: string): Error | null {
 export function useSavedCatalogueSource(file: SavedFile) {
   const connection = useSyncEngine();
   const state = savedCatalogueQuery(file);
-  createEffect(
+  createSteadyEffect(
     () => {
       untrack(state);
     },

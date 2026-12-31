@@ -9,6 +9,8 @@ export type SignOutIntent = {
   readonly cancel: () => void;
   readonly countUnshared: () => Promise<number>;
   readonly forgetUnshared: () => Promise<void>;
+  readonly becomeGuest: () => Promise<void>;
+  readonly introduceGuest: () => void;
 };
 
 const NO_BRIDGE: SignOutIntent = {
@@ -16,6 +18,8 @@ const NO_BRIDGE: SignOutIntent = {
   cancel: () => undefined,
   countUnshared: async () => 0,
   forgetUnshared: async () => undefined,
+  becomeGuest: async () => undefined,
+  introduceGuest: () => undefined,
 };
 
 export const SignOutIntentContext = createContext<SignOutIntent>(NO_BRIDGE);
@@ -36,6 +40,10 @@ export function signOutIntentOf(
     },
     countUnshared: () => new AuthBridgeRefresh(deps()).countUnshared(),
     forgetUnshared: () => new AuthBridgeRefresh(deps()).forgetUnshared(),
+    becomeGuest: () => new AuthBridgeRefresh(deps()).becomeGuest(),
+    introduceGuest: () => {
+      void new AuthBridgeRefresh(deps()).introduceGuest();
+    },
   };
 }
 

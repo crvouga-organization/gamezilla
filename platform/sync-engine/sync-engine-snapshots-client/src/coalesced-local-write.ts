@@ -4,7 +4,7 @@ import type {
   SqlClient,
 } from '@platform/sql-client-shared/interface';
 import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
-import type { Sql } from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import {
   createPredictedWriteSlot,
   LocalWriteReplay,
@@ -27,8 +27,14 @@ type QueryEntry = {
 
 type BufferedEntry = RunEntry | QueryEntry;
 
-type CoalescedLocalWrite = SqlClient & {
+export type CoalescedLocalWrite = SqlClient & {
   finish(): Promise<void>;
+  undo(): Promise<void>;
+};
+
+type Trial = {
+  isMarked: boolean;
+  isOver: boolean;
 };
 
 export class ReobservedPendingChoice extends Error {
@@ -141,26 +147,50 @@ function flushThen<T>(
   return Promise.all(pending).then(read);
 }
 
+function postUndoably(
+  raw: SqlClient,
+  trial: Trial,
+  entries: readonly BufferedEntry[]
+): Promise<unknown>[] {
+  if (trial.isOver) return [Promise.reject(new LocalWriteReplay())];
+  if (trial.isMarked) return postEntries(raw, entries);
+  trial.isMarked = true;
+  return [
+    raw.run(sql`SAVEPOINT sync_engine_first_try`),
+    ...postEntries(raw, entries),
+  ];
+}
+
 function flushBufferedWithGate(
   raw: SqlClient,
+  trial: Trial,
   buffer: BufferedEntry[],
   gate: PendingChoiceGate | undefined
 ): Promise<unknown>[] {
   if (buffer.length === 0) return [];
   const entries = buffer.splice(0, buffer.length);
-  if (gate === undefined) return postEntries(raw, entries);
+  if (gate === undefined) return postUndoably(raw, trial, entries);
   if (gate.settled) {
     if (gate.existing !== null) {
       return [Promise.reject(new ReobservedPendingChoice(gate.existing))];
     }
-    return postEntries(raw, entries);
+    return postUndoably(raw, trial, entries);
   }
   return [
     gate.promise.then((existing) => {
       if (existing !== null) throw new ReobservedPendingChoice(existing);
-      return Promise.all(postEntries(raw, entries));
+      return Promise.all(postUndoably(raw, trial, entries));
     }),
   ];
+}
+
+async function undoTrial(raw: SqlClient, trial: Trial): Promise<void> {
+  trial.isOver = true;
+  if (!trial.isMarked) return;
+  await Promise.all([
+    raw.run(sql`ROLLBACK TO SAVEPOINT sync_engine_first_try`),
+    raw.run(sql`RELEASE SAVEPOINT sync_engine_first_try`),
+  ]);
 }
 
 async function finishBufferedWithGate(
@@ -183,6 +213,7 @@ export function createCoalescedLocalWrite(
   gate?: PendingChoiceGate
 ): CoalescedLocalWrite {
   const buffer: BufferedEntry[] = [];
+  const trial: Trial = { isMarked: false, isOver: false };
   let finished = false;
   const client: CoalescedLocalWrite = {
     connect: () => raw.connect(),
@@ -190,19 +221,21 @@ export function createCoalescedLocalWrite(
     prepare: (query) => raw.prepare(query),
     transaction: (fn) => fn(client),
     query: <T extends QueryRow>(query: Sql<T>) => {
+      if (trial.isOver) return Promise.reject(new LocalWriteReplay());
       if (finished) return raw.query(query);
       if (isWriteSql(query.sql)) {
         const slot = createPredictedWriteSlot();
         buffer.push({ kind: 'query', statement: query, slot });
         return Promise.resolve(predictedWriteRows<T>(slot));
       }
-      const pending = flushBufferedWithGate(raw, buffer, gate);
+      const pending = flushBufferedWithGate(raw, trial, buffer, gate);
       return flushThen(pending, () => raw.query(query));
     },
     run: (query) => {
+      if (trial.isOver) return Promise.reject(new LocalWriteReplay());
       if (finished) return raw.run(query);
       if (!isWriteSql(query.sql)) {
-        const pending = flushBufferedWithGate(raw, buffer, gate);
+        const pending = flushBufferedWithGate(raw, trial, buffer, gate);
         return flushThen(pending, () => raw.run(query));
       }
       const entry: RunEntry = { kind: 'run', statement: query, real: null };
@@ -213,6 +246,10 @@ export function createCoalescedLocalWrite(
       if (finished) return;
       finished = true;
       await finishBufferedWithGate(raw, client, buffer, gate);
+    },
+    undo: () => {
+      assert.ok(!finished, 'a finished write stays');
+      return undoTrial(raw, trial);
     },
   };
   return client;

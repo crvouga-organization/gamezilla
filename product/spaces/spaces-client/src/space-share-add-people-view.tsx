@@ -15,7 +15,11 @@ export type SpaceAddCandidate = SpacePerson & {
 
 export type SpaceAddOutcome =
   | { readonly kind: 'added'; readonly name: string }
-  | { readonly kind: 'failed'; readonly name: string; readonly reason: string };
+  | {
+      readonly kind: 'failed';
+      readonly name: string;
+      readonly failure: Error;
+    };
 
 export type SpaceShareAddPeopleViewProps = {
   readonly query: string;
@@ -43,9 +47,12 @@ function AdditionFailed(props: {
   return (
     <Section purpose="heading" testId={Handles.spaceAddFailed}>
       <Section purpose="body">
-        <Narrative purpose="annotation" meaning="failure">
-          <Trans>Couldn't add {props.outcome.name}.</Trans>{' '}
-          {props.outcome.reason}
+        <Narrative
+          purpose="annotation"
+          meaning="failure"
+          failure={props.outcome.failure}
+        >
+          <Trans>Couldn't add {props.outcome.name}.</Trans>
         </Narrative>
       </Section>
       <Action

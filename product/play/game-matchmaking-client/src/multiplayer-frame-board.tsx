@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -9,7 +10,6 @@ import {
 import { TurnActions } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
 import {
-  createEffect,
   createMemo,
   dynamicComponent,
   onCleanup,
@@ -48,7 +48,7 @@ export function MultiplayerFrameBoard(props: {
   const tell = (value: string | null): void => {
     untrack(() => props.onLine)?.(value);
   };
-  createEffect(line, tell);
+  createSteadyEffect(line, tell);
   onCleanup(() => tell(null));
   const Board = dynamicComponent(() => session().Board);
   const Controls = dynamicComponent(() => session().controls);

@@ -1,4 +1,4 @@
-import { SPACE_ID } from '@product/spaces-harness/space-decision-world';
+import { SPACE_ID } from '@product/space-server-harness/space-tables';
 import { spaceRoomTopic } from '@product/spaces-shared/space-room-topic';
 
 export { SPACE_ID };

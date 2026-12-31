@@ -29,6 +29,8 @@ async function openDialog(dialog: () => JSX.Element, unshared: number) {
             expect: ignore,
             cancel: ignore,
             forgetUnshared: ignoreAsync,
+            becomeGuest: ignoreAsync,
+            introduceGuest: ignore,
             countUnshared: async () => {
               counted.resolve();
               return unshared;

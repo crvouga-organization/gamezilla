@@ -251,19 +251,21 @@ function createWallPubSub(
   serverUrl: string
 ): PubSub | null {
   if (options.url.length === 0) return null;
-  return createLazyWebSocketPubSub(() =>
-    Promise.all([
-      CLIENT_PUBSUB.load(),
-      WEBSOCKET_PUBSUB.load(),
-      WEBSOCKET_SOCKET.load(),
-    ]).then(([clientPubSub, wsPubSub, wsSocket]) =>
-      wsPubSub.createWebSocketPubSub({
-        ...options,
-        url: clientPubSub.pubsubSocketUrl(options.url, serverUrl),
-        openSocket: (url, handlers) =>
-          wsSocket.platformSocket(WebSocket)(url, handlers),
-      })
-    )
+  return createLazyWebSocketPubSub(
+    () =>
+      Promise.all([
+        CLIENT_PUBSUB.load(),
+        WEBSOCKET_PUBSUB.load(),
+        WEBSOCKET_SOCKET.load(),
+      ]).then(([clientPubSub, wsPubSub, wsSocket]) =>
+        wsPubSub.createWebSocketPubSub({
+          ...options,
+          url: clientPubSub.pubsubSocketUrl(options.url, serverUrl),
+          openSocket: (url, handlers) =>
+            wsSocket.platformSocket(WebSocket)(url, handlers),
+        })
+      ),
+    options
   );
 }
 
@@ -280,7 +282,8 @@ function provingReach(
 function wallOpenAuthSession(args: WallClientEnvArgs) {
   return (authorizationUrl: string, callbackUrl: string) => {
     if (args.offline.isOffline()) return Promise.reject(offlineNetworkError());
-    const open = args.platform?.openAuthSession ?? createWallOpenAuthSession();
+    const open =
+      args.platform?.openAuthSession ?? createWallOpenAuthSession(wallTimers);
     return open(authorizationUrl, callbackUrl);
   };
 }

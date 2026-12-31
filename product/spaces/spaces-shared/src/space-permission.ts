@@ -14,10 +14,10 @@ import type {
   AppPermission,
   SpacePresenceRole,
 } from '@product/permissions-shared/permission-catalog';
-import { spaceUserEntityId } from './participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
+import { isSpaceHostActor } from '@product/space-membership-shared/space-participation-policy';
+import type { SpaceActor } from '@product/space-membership-shared/stored-space-presence';
 import { memberId } from './space-mutation-helpers';
-import { isSpaceHostActor } from './space-participation-policy';
-import type { SpaceActor } from './stored-space-presence';
 
 type SpacePermissionRow = {
   readonly host_id: string | null;

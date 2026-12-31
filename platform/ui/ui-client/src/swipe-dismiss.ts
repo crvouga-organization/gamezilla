@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   moveSwipe,
   type SwipeDismissConfig,
@@ -13,13 +14,7 @@ import {
   swipeTransformCss,
 } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  type Setter,
-} from 'solid-js';
+import { type Accessor, createSignal, onCleanup, type Setter } from 'solid-js';
 
 const MAX_ANCESTOR_DEPTH = 32;
 const SETTLE_DURATION_MS = 150;
@@ -473,10 +468,10 @@ export function useSwipeDismiss(
     timers,
   };
 
-  createEffect(host, (hostEl) =>
+  createSteadyEffect(host, (hostEl) =>
     hostEl === undefined ? undefined : bindSwipeHost(rt, hostEl)
   );
-  createEffect(
+  createSteadyEffect(
     () => options.enabled?.() !== false,
     (isEnabled) => {
       if (!isEnabled) resetSwipeOnDisable(rt);

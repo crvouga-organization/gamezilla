@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import type {
   GameRecordMetadata,
@@ -36,7 +37,7 @@ import {
 } from '@product/game-session-shared/game-session-times';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createEffect, createMemo, untrack } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
 import { sameEntries, sameItems } from './history-identity';
 import {
@@ -258,7 +259,7 @@ function sortedRecords(
 
 export function useDeviceGameRecords(gameId: () => string) {
   const local = useRecords(gameId, true);
-  createEffect(
+  createSteadyEffect(
     () => !local.isLoading() && local.hasMore(),
     (more) => {
       if (more) untrack(local.loadMore);

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import {
-  applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   formatPuzzleRating,
   isProvisionalPuzzleRating,
@@ -17,6 +16,7 @@ import {
   puzzleScorePermille,
   readPuzzleRatingState,
 } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 import { puzzleRatingEventId } from '@product/game-puzzle-shared/rating-event';
 import fc from 'fast-check';
 

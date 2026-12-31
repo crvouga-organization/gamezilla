@@ -99,6 +99,7 @@ test('extending a lost acknowledgement with a restart exposes a duplicate write'
   const target = {
     ...tallyTarget('forgets-receipts-on-restart'),
     elapse: null,
+    starts: null,
   };
   const loss = { link: 'server>ann', nth: 0, deliveries: [] };
   const settlement = { ...loss, nth: 2 };
@@ -133,11 +134,12 @@ test('extending a lost acknowledgement with a restart exposes a duplicate write'
   const draw = gen(
     exploratoryScenarios(target, { ...plan, maxSteps: 1, weights }, null)
   );
+  const sound = tallyTarget(null);
   let extensions = 0;
   for (let index = 0; index < 12; index++) {
     const result = await draw(rng).execute();
     if (result.scenario.steps.length !== 2) continue;
-    extensions++;
+    extensions += 1;
     expect(result.scenario.steps.map(({ action }) => action)).toEqual([
       'add',
       'restartServer',
@@ -146,12 +148,8 @@ test('extending a lost acknowledgement with a restart exposes a duplicate write'
     expect(result.failure?.invariant).toBe('tally.counts-once');
     const replay = await replayScenario(target, result.scenario, null);
     expect(replay.failure?.fingerprint).toBe(result.failure?.fingerprint);
-    const sound = await replayScenario(
-      tallyTarget(null),
-      result.scenario,
-      null
-    );
-    expect(sound.failure).toBeNull();
+    const without = await replayScenario(sound, result.scenario, null);
+    expect(without.failure).toBeNull();
   }
   expect(extensions).toBeGreaterThan(0);
 });
