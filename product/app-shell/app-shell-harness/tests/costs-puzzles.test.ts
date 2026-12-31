@@ -45,7 +45,8 @@ test('solving puzzles costs what the cost model plans, also after a year of them
       (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_interactions WHERE owner_id = ${player}) AS puzzles,
       (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_rating_events WHERE owner_id = ${player}) AS ratings
   `);
-  expect(history).toEqual({ puzzles: 241, ratings: 241 });
+  // The live solve and one earlier solve for each of the 365 seeded days.
+  expect(history).toEqual({ puzzles: 366, ratings: 366 });
   await s.apply(moveOnToNextPuzzle, 'bob');
   await s.apply(playUntilSolved, 'bob');
   await pass(6 * MINUTE);
