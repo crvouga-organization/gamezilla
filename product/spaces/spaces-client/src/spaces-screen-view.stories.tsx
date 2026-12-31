@@ -306,6 +306,7 @@ export const CreatingSpace: Story = {
         cardActions={args.cardActions}
         onStartSpace={() => request.promise}
         onOpenSpace={() => request.resolve()}
+        onPlayNow={args.onPlayNow}
       />
     );
   },
