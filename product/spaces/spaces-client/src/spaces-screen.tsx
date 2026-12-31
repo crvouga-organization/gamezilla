@@ -9,19 +9,18 @@ import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-ref
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Creation } from '@platform/ui-semantic-client/semantic-page';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
-import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { SpaceCardQuickActions } from '@product/collab-ui-client/space-directory';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
 import { useRequestLeaveSpace } from './leave-space-modal-provider';
 import { LobbyAccountAction } from './lobby-account-action';
-import { usePromoteSoloSpace } from './local-solo-spaces';
 import { openSpaceDetail } from './space-routes';
 import { preloadSpaceEntry } from './space-screen-module';
 import type { SpacesFilter } from './spaces-lobby-view';
 import { SpacesScreenView } from './spaces-screen-view';
 import { useRequestStopSpace } from './stop-space-modal-provider';
+import { useSpaceLink } from './use-space-link';
 import { useSpacesListReady } from './use-spaces-list-ready';
 import { useSpacesLobby } from './use-spaces-lobby';
 import { useStartSpace } from './use-start-space';
@@ -51,16 +50,8 @@ function useOpenNewSpace(): Creation['operation'] {
   };
 }
 
-function spaceShareUrl(origin: string | undefined, spaceId: string): string {
-  if (origin !== undefined && origin.length > 0) {
-    return `${origin}/space/${spaceId}`;
-  }
-  return `/space/${spaceId}`;
-}
-
 function useSpacesCardActions() {
-  const env = useOptionalClientEnv();
-  const promote = usePromoteSoloSpace();
+  const link = useSpaceLink();
   const requestStopSpace = useRequestStopSpace();
   const requestLeaveSpace = useRequestLeaveSpace();
   const [renamingSpaceId, setRenamingSpaceId] = createSignal<string | null>(
@@ -74,10 +65,7 @@ function useSpacesCardActions() {
       setLastRenamingSpaceId(spaceId);
       setRenamingSpaceId(spaceId);
     },
-    onCopyLink: async (spaceId) => {
-      void promote(spaceId, 'copy-link').catch(() => undefined);
-      await env?.clipboard.writeText(spaceShareUrl(env.origin(), spaceId));
-    },
+    onCopyLink: (spaceId) => link.copy(spaceId, 'copy-link'),
   };
   return {
     cardActions,

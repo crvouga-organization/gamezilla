@@ -1,12 +1,10 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
-import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useServerNeed } from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
-import { usePromoteSoloSpace } from './local-solo-spaces';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import {
   SpaceManagementView,
@@ -19,6 +17,7 @@ import { SpaceSharingPanel } from './space-sharing-panel';
 import { useSpaceCan } from './use-space-can';
 import { useSpaceDiscovery } from './use-space-discovery';
 import { useSpaceHostMembershipDisplay } from './use-space-host-membership-display';
+import { useSpaceLink } from './use-space-link';
 import { useSpacePeople } from './use-space-people';
 import { useSpaceUserEntries } from './use-space-user-entries';
 
@@ -34,39 +33,24 @@ type Props = Pick<
   | 'canManage'
 > & { readonly spaceId: string };
 
-function spaceShareUrl(origin: string | undefined, spaceId: string): string {
-  if (origin !== undefined && origin.length > 0) {
-    return `${origin}/space/${spaceId}`;
-  }
-  return `/space/${spaceId}`;
-}
-
 function SpacePeopleActions(props: {
   readonly spaceId: string;
   readonly spaceName: string;
   readonly listedIds: ReadonlySet<string>;
 }): JSX.Element {
   const { t } = useLingui();
-  const env = useOptionalClientEnv();
-  const promote = usePromoteSoloSpace();
+  const link = useSpaceLink();
   const canManageMembers = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
   const discovery = useSpaceDiscovery(() => props.spaceId);
-  const nativeShare = () => env?.shareLink !== undefined;
-  const onShare = async (): Promise<void> => {
-    void promote(props.spaceId, 'share-link').catch(() => undefined);
-    const shareLink = env?.shareLink;
-    if (shareLink !== undefined) {
-      const trimmed = props.spaceName.trim();
-      await shareLink(`/space/${props.spaceId}`, {
-        ...(trimmed.length > 0 ? { title: trimmed } : {}),
-        text: trimmed.length > 0 ? t`Join ${trimmed}` : t`Join my space`,
-      });
-      return;
-    }
-    await env?.clipboard.writeText(spaceShareUrl(env.origin(), props.spaceId));
+  const onShare = (): Promise<void> => {
+    const trimmed = props.spaceName.trim();
+    return link.share(props.spaceId, 'share-link', {
+      ...(trimmed.length > 0 ? { title: trimmed } : {}),
+      text: trimmed.length > 0 ? t`Join ${trimmed}` : t`Join my space`,
+    });
   };
 
   return (
@@ -75,7 +59,7 @@ function SpacePeopleActions(props: {
       fallback={
         <SpaceSharingPanel
           onShare={onShare}
-          shareMode={nativeShare() ? 'native' : 'copy'}
+          shareMode={link.isNative() ? 'native' : 'copy'}
           canManage={false}
           youHost={canManageMembers()}
         />
@@ -85,7 +69,7 @@ function SpacePeopleActions(props: {
         {(parts) => (
           <SpaceSharingPanel
             onShare={onShare}
-            shareMode={nativeShare() ? 'native' : 'copy'}
+            shareMode={link.isNative() ? 'native' : 'copy'}
             canManage
             addPeople={parts.trigger}
             addPeopleFeedback={parts.feedback}
