@@ -273,7 +273,7 @@ test('counts hibernationRestores once per module per wake and emits once on forg
 
 test('wraps KV storage ops, transactions, alarms, and failures while counting reads and writes', async () => {
   const { clock } = createHarnessClock({ startMs: 100 });
-  const emitted: RoomUsageSummary[] = [];
+  const emitted: (RoomUsageSummary | null)[] = [];
   const tracker = new RoomUsageTracker(clock, (s) => emitted.push(s));
   const mod = gameRoomModule.name;
 
@@ -350,7 +350,7 @@ test('wraps DO context ops and reports attached module sockets', async () => {
 
 test('accumulates overlapping awakeMs, clamps skew, and checkpoints on emit', () => {
   const { clock } = createHarnessClock({ startMs: 100 });
-  const emitted: RoomUsageSummary[] = [];
+  const emitted: (RoomUsageSummary | null)[] = [];
   const tracker = new RoomUsageTracker(clock, (s) => emitted.push(s));
   const mod = gameRoomModule.name;
 
