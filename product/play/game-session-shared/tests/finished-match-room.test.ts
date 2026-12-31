@@ -138,9 +138,20 @@ test('a command that still took the match for unfinished is not decided in its e
   const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
   try {
     const { at } = await finishedAndEmptied(f);
+    let beganRoom = false;
+    const rooms: typeof at.rooms = {
+      ...at.rooms,
+      send: (topic, id, payload, options) => {
+        if (options?.mayBegin === true) beganRoom = true;
+        return at.rooms.send(topic, id, payload, options);
+      },
+    };
     expect(
-      await answerTo(runLiveMatchCommand(at, f.seeded, aborting, 'too-late'))
+      await answerTo(
+        runLiveMatchCommand({ ...at, rooms }, f.seeded, aborting, 'too-late')
+      )
     ).toBeNull();
+    expect(beganRoom).toBe(false);
     expect(savedEntries(f)).toEqual([]);
   } finally {
     await f.dispose();
@@ -167,23 +178,27 @@ test('a command whose match ends while it starts the room leaves nothing there',
 test('a command that finds the room emptied between its two calls is not decided there either', async () => {
   const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
   try {
+    f.storage.clearTopic(f.topic);
+    await f.coldRestart();
     const { rooms, games } = {
       rooms: present(f.env.rooms, 'the room service'),
       games: new MultiplayerGameRepository(f.db),
     };
-    const emptiedAfterTheFirst: typeof rooms = {
+    const emptiedAfterSeed: typeof rooms = {
       ...rooms,
-      send: async (...message) => {
-        const receipt = await rooms.send(...message);
-        await f.storage.forget(f.topic);
-        await f.server().reload();
+      send: async (topic, id, payload, options) => {
+        const receipt = await rooms.send(topic, id, payload, options);
+        if (MultiplayerGameChanged.is(payload) && options?.mayBegin === true) {
+          await f.storage.forget(f.topic);
+          await f.server().reload();
+        }
         return receipt;
       },
     };
     expect(
       await answerTo(
         runLiveMatchCommand(
-          { rooms: emptiedAfterTheFirst, games },
+          { rooms: emptiedAfterSeed, games },
           f.seeded,
           aborting,
           'in-between'
