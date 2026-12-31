@@ -2138,15 +2138,15 @@ Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-pa
 
 #### ours.puzzle-library.chess
 
-partial · 2/5
+present · 3/5
 
-The starting catalogue loaded at release holds 2,000 puzzles from the open Lichess set, rated 415 to 2909, with 73 themes and opening tags to filter by. An operator screen can load a larger file.
+The release catalogue has 30,600 chess puzzles rated 400 to 2999, with 73 themes and opening tags. Each visit loads a daily selection near the chosen rating. Downloaded puzzles work offline.
 
-**Why.** Leading chess sites serve hundreds of thousands to millions; a keen solver filtering by theme and rating will exhaust 2,000 within weeks, and only three puzzles sit above 2800.
+**Why.** Every 200-point band offers at least 2,200 puzzles. A player can keep solving offline, but a rare theme and opening may have few matches in the current selection.
 
-**Limits.** Code cannot show whether operators loaded a larger set in production.
+**Limits.** Counts describe the supplied catalogue. Operators can change the live pool. Only part of each rating band is on the device at once.
 
-Proof: [source](../../product/games/chess/chess-puzzle-server/src/initialize-puzzle-catalog.ts), [source](../../product/games/chess/chess-puzzle-server/scripts/fixtures/chess-puzzles.load.csv), [source](../../product/games/chess/chess-puzzle-shared/src/chess-puzzle-themes.ts), [test](../../product/developer-tools/release-gate-harness/scripts/deploy-puzzle-catalog.test.ts), [test](../../product/games/chess/chess-puzzle-shared/tests/lichess-puzzle-source.test.ts)
+Proof: [source](../../product/games/chess/chess-puzzle-server/src/chess-puzzle-load-file-seeder.ts), [source](../../product/games/chess/chess-puzzle-server/src/library-selection.ts), [source](../../product/puzzles/puzzle-import-shared/src/puzzle-questions.ts), [test](../../product/games/chess/chess-puzzle-server/tests/chess-library.property.test.ts), [test](../../product/app-shell/app-shell-shared/tests/released-questions.test.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-catalogue.test.ts)
 
 #### ours.puzzle-library.numberlink
 
@@ -2598,15 +2598,15 @@ Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-liv
 
 #### ours.setup-presets
 
-partial · 3/5
+partial · 4/5
 
-Matchmaking starts at 5+0 and remembers the last clock per game on this device. Players can keep the displayed clock or open the selector for presets grouped by speed. More time controls reveals additional presets and, for live chess, a custom increment. A space home shows up to four quick actions, including up to two recent games. Friend and bot setup offer three timed presets, Untimed and a custom clock. Players cannot save a named setup.
+Each game with bots offers one-press starts and a Custom route from the game menu. Chess offers 1+0, 3+2, 5+3, 10+0, 15+10 and Untimed. Other games offer their own rules, boards or pace. The last bot preset per game syncs with the private profile. Matchmaking starts at 5+0 and remembers the last clock on this device.
 
-**Why.** Common clocks and the remembered choice work as expected; custom rule sets have to be rebuilt or found through a recent game.
+**Why.** Players can start common bot games directly and recognize their last preset on another device. Friend and matchmaking setup still take separate steps.
 
-**Limits.** The remembered clock does not follow the account to another device.
+**Limits.** Matchmaking clocks remain device-local. Custom setups cannot be saved by name.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
+Proof: [source](../../product/play/game-menu-client/src/game-menu-places.ts), [test](../../product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
 
 #### ours.setup-presets.battleship
 

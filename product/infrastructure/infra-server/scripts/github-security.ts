@@ -19,7 +19,7 @@ import {
   type SecurityChange,
 } from '../src/github-security.ts';
 import { type Guard, oneOf, parseShape } from '../src/wire-shape.ts';
-import { writeLine } from './stdout-line.ts';
+import { writeLine } from './cli-runtime.ts';
 
 const SOURCE = join(
   import.meta.dirname,

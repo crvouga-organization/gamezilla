@@ -1,10 +1,16 @@
 import { expect, test } from 'bun:test';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   buildImportGraph,
   fileReach,
   fileReachWithin,
+  readImportGraph,
 } from './cache-file-reach';
+import { readWorkspaceModel } from './workspace-model';
 
 const byName = new Map([
   ['@platform/ui-client', { dir: 'platform/db/ui-client' }],
@@ -155,4 +161,32 @@ test('font stylesheets and static artwork inherit their production consumers', (
   expect(fileReach(result, 'platform/db/ui-client/src/mark.svg').packages).toBe(
     2
   );
+});
+
+// regression: cache-check-reads-a-built-file-that-is-gone
+test('a built file or folder that another task replaces during the walk imports nothing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'cache-reach-'));
+  const app = join(root, 'apps/client');
+  const built = join(app, 'public/programs');
+  mkdirSync(built, { recursive: true });
+  writeFileSync(join(root, 'package.json'), '{"workspaces":["apps/*"]}');
+  writeFileSync(join(app, 'package.json'), '{"name":"@apps/client"}');
+  const chunks = ['a.js', 'b.js'].map((name) => join(built, name));
+  for (const chunk of chunks)
+    writeFileSync(chunk, "import '@platform/ui-client/button';");
+  try {
+    const model = readWorkspaceModel(root);
+    const dir = present(model.byDir.get('apps/client'), 'the app');
+    model.byDir.set('apps/client/public/replaced', dir);
+    let read = 0;
+    model.byName.get = () => {
+      read += 1;
+      for (const chunk of chunks) rmSync(chunk, { force: true });
+      return undefined;
+    };
+    expect([...readImportGraph(root, model).importersOf]).toEqual([]);
+    expect(read).toBe(1);
+  } finally {
+    removeTree(root, { whenLocked: 'leave' });
+  }
 });

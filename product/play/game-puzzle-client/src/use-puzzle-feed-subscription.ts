@@ -1,8 +1,10 @@
+import { useClock } from '@platform/clock-client/solid';
 import {
   createSteadyEffect,
   createSteadySignal,
 } from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
+import { utcDayOf } from '@platform/turn-game-shared/daily-puzzles';
 import type { PuzzlePoolRange } from '@product/game-puzzle-shared/pool-ratings';
 import {
   puzzleNearestRating,
@@ -22,6 +24,7 @@ export function usePuzzleFeedSubscription(
   config: Accessor<PuzzleFeedConfig>
 ): Accessor<boolean> {
   const sync = useSyncEngineInstance();
+  const day = utcDayOf(useClock().now());
   const { namespace } = usePuzzleGame();
   const { rating, isLoading } = useEffectivePuzzleRatingFor(config);
   const ranges = createMemo(() => puzzlePoolRangesForRating(rating()), {
@@ -37,7 +40,7 @@ export function usePuzzleFeedSubscription(
     (settled) => {
       if (settled === null) return;
       const handle = sync.subscribeQueries(
-        puzzlePoolQuestions(namespace, settled)
+        puzzlePoolQuestions(namespace, settled, day)
       );
       let live = true;
       void handle.ready.then((ready) => {

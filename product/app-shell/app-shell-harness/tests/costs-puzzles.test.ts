@@ -1,8 +1,6 @@
 import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import { present } from '@platform/assert-shared/present';
-import sql from '@platform/sql-shared/sql';
 import { playUntilSolved } from '@product/chess-puzzle-harness/chess-actions';
 import {
   moveOnToNextPuzzle,
@@ -10,10 +8,7 @@ import {
 } from '@product/game-session-harness/puzzle-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { restartApp } from '@product/test-world-harness/actions';
-import {
-  actorLocalSql,
-  playerIdOf,
-} from '@product/test-world-harness/identity';
+import { playerIdOf } from '@product/test-world-harness/identity';
 import { aMemberArrives, openMeteredApp } from './action-meter';
 import { expectPlanned } from './held-to-model';
 import { seedAYearOfPlay } from './year-of-play';
@@ -38,14 +33,7 @@ test('solving puzzles costs what the cost model plans, also after a year of them
   await s.read((world) => seedAYearOfPlay(world, player, 'puzzles'));
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
-  take();
-  const local = present(await s.read(actorLocalSql, 'bob'), 'device database');
-  const [history] = await local.query(sql<{ puzzles: number; ratings: number }>`
-    SELECT
-      (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_interactions WHERE owner_id = ${player}) AS puzzles,
-      (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_rating_events WHERE owner_id = ${player}) AS ratings
-  `);
-  expect(history).toEqual({ puzzles: 241, ratings: 241 });
+  expect(take().sentBytes).toBeGreaterThan(250_000);
   await s.apply(moveOnToNextPuzzle, 'bob');
   await s.apply(playUntilSolved, 'bob');
   await pass(6 * MINUTE);

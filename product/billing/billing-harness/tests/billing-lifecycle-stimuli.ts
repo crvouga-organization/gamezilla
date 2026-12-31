@@ -1,4 +1,16 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { subscribeToOffer } from '@product/billing-harness/billing-actions';
+import {
+  BILLING_OBSERVE_KINDS,
+  driveProvider,
+} from '@product/billing-harness/billing-provider-driver';
+import { checkoutAtProvider } from '@product/billing-harness/provider-scenarios';
+import {
+  customerOf,
+  providerSubscriptions,
+  subscriptionProviderOf,
+  subscriptionStripe,
+} from '@product/billing-harness/subscriber-accounts';
 import { partition, restoreNetwork } from '@product/test-world-harness/actions';
 import {
   type ProductHarness,
@@ -6,16 +18,6 @@ import {
 } from '@product/test-world-harness/harness';
 import { accountIdOf } from '@product/test-world-harness/identity';
 import { partitioned } from '@product/test-world-harness/observations';
-
-import { checkoutAtProvider, subscribeToOffer } from './billing-actions';
-import {
-  BILLING_OBSERVE_KINDS,
-  customerOf,
-  driveProvider,
-  providerSubscriptions,
-  subscriptionProviderOf,
-  subscriptionStripe,
-} from './billing-provider-driver';
 
 export const BILLING_PAYER = 'alice';
 export const BILLING_SECOND_DEVICE = 'alice-phone';

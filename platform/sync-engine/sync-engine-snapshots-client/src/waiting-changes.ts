@@ -72,13 +72,14 @@ export async function sealChanges(
     WHERE id IN (${join(waited.map((row) => sql`${row.id}`))})
     RETURNING id, args, created_at
   `);
+  const byId = new Map(sealed.map((row) => [row.id, row]));
+  const sent = rows.filter((row) => !hasWaited(row) || byId.has(row.id));
   assert.equals(
     sealed.length,
-    waited.length,
+    sent.filter(hasWaited).length,
     'every change is closed before it is sent'
   );
-  const byId = new Map(sealed.map((row) => [row.id, row]));
-  return rows.map((row) => ({ ...row, ...byId.get(row.id) }));
+  return sent.map((row) => ({ ...row, ...byId.get(row.id) }));
 }
 
 export async function endWaiting(

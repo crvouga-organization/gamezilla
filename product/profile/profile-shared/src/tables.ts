@@ -35,6 +35,7 @@ const profileDetails = defineTable({
     show_badge: 'boolean',
     profile_theme: 'text',
     profile_pet: 'text',
+    setup_presets: 'text',
   },
   uniqueIndexes: [['owner_id']],
 });
