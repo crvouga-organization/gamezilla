@@ -325,7 +325,9 @@ test('accepting a rematch opens the fresh match room and refuses blocked or non-
     await assertRematchRefusals(db, rooms, createId, rematchId);
     expect(sent).toEqual([]);
 
-    await db.run(sql`DELETE FROM friends_blocks WHERE id = ${'block-1'}`);
+    await db.run(
+      sql`DELETE FROM friends_blocks WHERE friends_blocks.id = ${'block-1'}`
+    );
     await db.transaction((tx) =>
       acceptMultiplayerRematchMutation.run(
         { tx, env: rematchEnvFor('bob', rooms, createId) },
