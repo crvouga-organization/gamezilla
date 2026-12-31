@@ -123,6 +123,20 @@
         }
       ]
     },
+    "nightly_visual": {
+      "targetSeconds": {
+        "min": 900,
+        "max": 1800
+      },
+      "ceilingSeconds": 2700,
+      "stopSeconds": 2340,
+      "cancelOnBreach": true,
+      "workflows": [
+        {
+          "file": "verify-nightly-visual.yml"
+        }
+      ]
+    },
     "health": {
       "targetSeconds": {
         "min": 300,
