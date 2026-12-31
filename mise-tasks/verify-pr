@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#MISE description="Run the pull request preflight and PR-stage verification gate locally"
+#MISE description="Check a proposed diff locally without delaying merge or release"
 set -euo pipefail
 cd "${MISE_PROJECT_ROOT:-$PWD}"
 bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts

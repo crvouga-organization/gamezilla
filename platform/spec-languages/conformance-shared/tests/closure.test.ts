@@ -157,7 +157,7 @@ describe('closureProblems: proofs', () => {
     ).toEqual([
       `environments "offline": names ${SPECS}/spaces/gone.feature, which does not exist`,
       `environments "offline": names ${SPECS}/spaces/model.qnt as live evidence, but no package runs it against a deployment`,
-      'release gates "lint": names task //#gate:lint, which the release gate does not run',
+      'release gates "lint": names task //#gate:lint, which the verification suite does not run',
     ]);
   });
 
@@ -251,7 +251,7 @@ const BREAKS: Readonly<Record<string, Break>> = {
     ...w,
     evidence: { ...w.evidence, environments: {} },
   }),
-  'a gate the release gate does not run': (w) => ({
+  'a gate the verification suite does not run': (w) => ({
     ...w,
     gatingTasks: new Set(),
   }),

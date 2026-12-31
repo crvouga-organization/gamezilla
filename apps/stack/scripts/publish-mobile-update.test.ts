@@ -59,3 +59,50 @@ test('a failed archive write leaves the current native version available', async
     await new Response((await store.get(descriptor))?.body).text()
   ).toEqual(await new Response(prior?.body).text());
 });
+
+test('a retry cannot rebind an advertised native version or overwrite its archive', async () => {
+  const store = new ObjectStoreImplInMemory();
+  await publishMobileUpdate(store, update);
+  const changed = Buffer.from('different build');
+  await expect(
+    publishMobileUpdate(store, { ...update, bytes: changed })
+  ).rejects.toThrow('bundle identity');
+  await expect(
+    publishMobileUpdate(store, {
+      commit,
+      bytes: changed,
+      checksum: createHash('sha256').update(changed).digest('hex'),
+    })
+  ).rejects.toThrow('published mobile version');
+  expect(
+    await new Response(
+      (await store.get('assets/mobile-' + checksum + '.zip'))?.body
+    ).text()
+  ).toBe('installed client');
+  expect(await store.listKeys()).toHaveLength(2);
+});
+
+test('an interrupted pointer write can be replayed without disturbing another native lane', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const legacy = 'mobile-update/0.9.0.json';
+  await store.put(legacy, Buffer.from('previous'), 'application/json');
+  await expect(
+    publishMobileUpdate(
+      {
+        get: (key) => store.get(key),
+        put: async (key, body, type) => {
+          if (key === descriptor) throw new Error('interrupted');
+          await store.put(key, body, type);
+        },
+      },
+      update
+    )
+  ).rejects.toThrow('interrupted');
+  expect(await store.head(descriptor)).toBe(false);
+  await publishMobileUpdate(store, update);
+  await publishMobileUpdate(store, update);
+  expect(await store.listKeys()).toHaveLength(3);
+  expect(await new Response((await store.get(legacy))?.body).text()).toBe(
+    'previous'
+  );
+});

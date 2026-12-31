@@ -5,7 +5,7 @@ import type {
 import type { EdgeCache } from '@product/app-root-shared/server-env';
 
 const RETAINED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
-const RETAINED_MISS_TTL_SECONDS = 300;
+const RETAINED_MISS_TTL_SECONDS = 5;
 const LOOKUP_PREFIX = '/__retained-asset-lookup/';
 const MISS_HEADER = 'X-Retained-Asset-Miss';
 
@@ -70,11 +70,11 @@ function remember(
   cache.defer(cache.edge.put(url, response).catch(() => undefined));
 }
 
-function missMarker(): Response {
+function missMarker(nowMs: number): Response {
   return new Response(null, {
     headers: {
       'Cache-Control': `public, max-age=${String(RETAINED_MISS_TTL_SECONDS)}`,
-      [MISS_HEADER]: '1',
+      [MISS_HEADER]: String(nowMs + RETAINED_MISS_TTL_SECONDS * 1000),
     },
   });
 }
@@ -116,10 +116,15 @@ export async function serveRetainedAsset(
   if (key === null) return null;
   const url = retainedLookupUrl(request, key);
   const cached = await cache?.edge.match(url);
-  if (cached !== undefined) return cachedAnswer(request, cached);
+  if (cached !== undefined) {
+    const expires = cached.headers.get(MISS_HEADER);
+    if (expires === null || Number(expires) > nowMs)
+      return cachedAnswer(request, cached);
+    await cached.body?.cancel();
+  }
   const asset = await findArchived(store, key, nowMs);
   if (asset === null) {
-    remember(cache, url, missMarker());
+    remember(cache, url, missMarker(nowMs));
     return null;
   }
   if (request.method === 'HEAD') {

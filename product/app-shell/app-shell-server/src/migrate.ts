@@ -7,6 +7,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
 import { wallClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
+import { advanceOnlineCopies } from '@platform/db-schema-postgres-shared/online-backfill';
 import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 import { reconcileKvPostgres } from '@platform/kv-postgres-shared/reconcile-postgres';
 import type { Logger } from '@platform/logger-shared/logger';
@@ -40,6 +41,7 @@ import {
 } from './migrate-retry';
 import {
   type DeclaredSchemaDeps,
+  releasedAppSchema,
   withReconcileLock,
 } from './reconcile-declared-schemas';
 import {
@@ -205,6 +207,12 @@ async function executeMigratePhase(
   if (phase === 'indexes') {
     const outcome = await reconcileWorkloadIndexesWhenDue(deps);
     deps.logger.info(`postgres workload indexes ${outcome}`);
+    const changed = await advanceOnlineCopies(
+      deps.sqlClient,
+      deps.dbScope,
+      releasedAppSchema
+    );
+    deps.logger.info('postgres online copies advanced', { changed });
     return;
   }
   if (phase === 'packs') {

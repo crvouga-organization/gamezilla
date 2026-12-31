@@ -9,6 +9,7 @@ import {
 } from '@platform/db-schema-postgres-shared/catalog';
 import { lockTimeoutSql } from '@platform/db-schema-postgres-shared/locked-table-phase';
 import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
+import { atSchemaRelease } from '@platform/db-schema-postgres-shared/schema-release';
 import { planServer } from '@platform/db-schema-shared/plan-server';
 import { reconcileEntityStorePostgres } from '@platform/entity-store-shared/reconcile-postgres';
 import { entityStoreSchema } from '@platform/entity-store-shared/tables';
@@ -23,6 +24,7 @@ import type { PostgresDbScope } from '@platform/sql-client-shared/postgres-db-sc
 import { reconcileSyncEnginePostgres } from '@platform/sync-engine-shared/reconcile-sync-engine-postgres';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { appSchema } from '@product/app-shell-shared/app-schema';
+import { release } from '../schema-snapshot.json';
 import { APP_AUTH_SCHEMA } from './app-auth-provider';
 import {
   declaredIndexClient,
@@ -30,11 +32,13 @@ import {
   remainingMigrationMs,
 } from './index-deadline';
 
+export const releasedAppSchema = atSchemaRelease(appSchema, release);
+
 export const DECLARED_SCHEMAS = [
   syncEngineServerSchema,
   outboxSchema,
   matchmakingSchema,
-  appSchema,
+  releasedAppSchema,
   entityStoreSchema,
   kvSchema,
   APP_AUTH_SCHEMA,
@@ -89,14 +93,19 @@ async function reconcileDeclaredSchemas(pass: SchemaPass): Promise<void> {
     options
   );
   pass.logger.info('reconciling domain schema');
-  await reconcilePostgresSchema(pass.sqlClient, appSchema, pass.dbScope, {
-    skipAdvisoryLock: true,
-    alreadyInTransaction: pass.alreadyInTransaction,
-    indexPhase: pass.indexPhase,
-    ...(pass.preloadedCatalog === undefined
-      ? {}
-      : { preloadedCatalog: pass.preloadedCatalog }),
-  });
+  await reconcilePostgresSchema(
+    pass.sqlClient,
+    releasedAppSchema,
+    pass.dbScope,
+    {
+      skipAdvisoryLock: true,
+      alreadyInTransaction: pass.alreadyInTransaction,
+      indexPhase: pass.indexPhase,
+      ...(pass.preloadedCatalog === undefined
+        ? {}
+        : { preloadedCatalog: pass.preloadedCatalog }),
+    }
+  );
   pass.logger.info('domain schema reconciled');
   await reconcileKvPostgres(pass.sqlClient, pass.logger, options);
   await reconcileEntityStorePostgres(pass.sqlClient, options);

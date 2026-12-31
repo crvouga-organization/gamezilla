@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { atSchemaRelease } from '@platform/db-schema-postgres-shared/schema-release';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type { Schema } from '@platform/db-schema-shared/types';
@@ -16,17 +17,21 @@ const table = {
   uniqueIndexes: ['receipt'],
 } as const;
 const columns = { receipt: 'text', verdict: 'text', score: 'integer' } as const;
-const original = registerTables([defineTable({ ...table, columns })]);
-export const upgradedSchema = registerTables([
-  defineTable({
-    ...table,
-    columns: {
-      ...columns,
-      summary: { type: 'text', backfill: { from: 'verdict' } },
-    },
-    indexes: ['score'],
-  }),
-]);
+const unversioned = registerTables([defineTable({ ...table, columns })]);
+const original = atSchemaRelease(unversioned, 1);
+export const upgradedSchema = atSchemaRelease(
+  registerTables([
+    defineTable({
+      ...table,
+      columns: {
+        ...columns,
+        summary: { type: 'text', backfill: { from: 'verdict' } },
+      },
+      indexes: ['score'],
+    }),
+  ]),
+  2
+);
 
 const data = Array.from({ length: 1025 }, (_, i) => {
   const id = String(i).padStart(4, '0');
@@ -61,10 +66,10 @@ export async function seed(replica: MigrationFixture) {
 export async function rolledUpgrade(replica: MigrationFixture) {
   await replica.reconcile(upgradedSchema);
   if (replica.dialect === 'postgres')
-    await expect(replica.reconcile(original)).rejects.toThrow(
+    await expect(replica.reconcile(unversioned)).rejects.toThrow(
       'rounds.summary: column not declared'
     );
-  else await replica.reconcile(original);
+  await replica.reconcile(original);
   const { client } = replica;
   await client.run(
     sql`INSERT INTO rounds(id, receipt, verdict, score) VALUES ('old','r1','draw',0)`

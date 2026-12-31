@@ -86,7 +86,7 @@ export function describePrSelection(
     selection.everything === null
       ? `${String(changes.length)} changed paths reach`
       : `${selection.everything}, so the diff reaches`;
-  const summary = `turbo-ci-run: pull request: ${reach} ${String(selection.tasks.length)} gate tasks it verifies`;
+  const summary = `turbo-ci-run: local diff: ${reach} ${String(selection.tasks.length)} verification tasks`;
   if (selection.deferred.length === 0) return [summary];
   const deferredLines = selection.deferred.map(
     ([taskId, reason]) => `  deferred  ${taskId} (${reason})`
@@ -94,7 +94,7 @@ export function describePrSelection(
   return [
     summary,
     ...deferredLines,
-    `::warning::PR gate deferred ${String(selection.deferred.length)} structural task(s) to the nightly stage: ${selection.deferred.map(([taskId]) => taskId).join(', ')}`,
+    `::warning::Local diff check deferred ${String(selection.deferred.length)} structural task(s) to independent verification: ${selection.deferred.map(([taskId]) => taskId).join(', ')}`,
   ];
 }
 

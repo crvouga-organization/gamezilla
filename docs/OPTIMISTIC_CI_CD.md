@@ -42,7 +42,7 @@ and let an active writer finish.
 
 **GitHub Issues is the boundary for source repair.** CI reports failures and
 updates the evidence. Anyone taking responsibility uses the ordinary GitHub
-assignee field. How they investigate, edit and merge is up to them. Reporting
+assignee field. They can work manually or use external automation. Reporting
 and publication must work even when nobody is available.
 
 Traffic recovery has a different purpose. It restores service by switching

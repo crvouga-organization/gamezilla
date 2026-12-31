@@ -30,7 +30,7 @@ process.stdout.write(
     count(specs.length, 'specs'),
     count(manifest.environments.length, 'environments'),
     count(manifest.product['public contracts'].length, 'public contracts'),
-    count(manifest['release gates'].length, 'release gates'),
+    count(manifest['release gates'].length, 'release checks'),
     count(
       manifest['production readiness'].require.length,
       'readiness requirements'

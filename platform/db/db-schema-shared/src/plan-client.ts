@@ -1,6 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import {
   backfillColumnReferences,
+  columnBackfill,
   resolveBackfill,
 } from './backfill-expression';
 import { catalogHazardDrift, ownedIndexDrift } from './catalog-hazards';
@@ -110,7 +111,10 @@ function planAdditiveColumns(
         ? { physicalSqlite: col.physicalSqlite }
         : {}),
     });
-    const expression = resolveBackfill(col);
+    const expression =
+      col.onlineFrom === undefined
+        ? resolveBackfill(col)
+        : columnBackfill(col.onlineFrom);
     if (
       expression !== null &&
       backfillColumnReferences(expression).every((ref) => knownColumns.has(ref))

@@ -86,6 +86,10 @@ function isSnapshot(value: unknown): value is Snapshot {
     isMapOf(value['physicalOverrides'], (table) =>
       isMapOf(table, isPhysicalOverride)
     ) &&
+    (value['onlineCopies'] === undefined ||
+      isMapOf(value['onlineCopies'], (columns) =>
+        isMapOf(columns, (from) => typeof from === 'string')
+      )) &&
     isArrayOf(value['retiredTables'], isNamedNote) &&
     isArrayOf(value['indexes'], isIndexDef) &&
     isArrayOf(value['uniqueIndexes'], isIndexDef)
@@ -96,7 +100,11 @@ function parseSnapshotFile(value: unknown): SchemaSnapshotFile | null {
   if (!isRecord(value)) return null;
   const release = value['release'];
   const snapshot = value['snapshot'];
-  if (typeof release !== 'number' || !Number.isSafeInteger(release)) {
+  if (
+    typeof release !== 'number' ||
+    !Number.isSafeInteger(release) ||
+    release < 1
+  ) {
     return null;
   }
   return isSnapshot(snapshot) ? { release, snapshot } : null;
@@ -119,7 +127,7 @@ export function serializeSnapshotFile(file: SchemaSnapshotFile): string {
   return `${JSON.stringify(file, null, 2)}\n`;
 }
 
-export function readBaselineSnapshot(
+function readBaselineSnapshot(
   ref = process.env['PR_BASE'] || 'origin/main'
 ): SchemaSnapshotFile | null {
   const result = Bun.spawnSync(
@@ -132,4 +140,35 @@ export function readBaselineSnapshot(
   } catch {
     return null;
   }
+}
+
+export function schemaHistory(): SchemaSnapshotFile[] {
+  const base = process.env['PR_BASE'];
+  if (!base) {
+    const local = readBaselineSnapshot();
+    return local ? [local] : [];
+  }
+  if (!/^[0-9a-f]{40}$/.test(base))
+    throw new Error('Expected a schema baseline commit');
+  const log = Bun.spawnSync(
+    [
+      'git',
+      'log',
+      '--reverse',
+      '--first-parent',
+      '--format=%H',
+      `${base}..HEAD`,
+      '--',
+      SNAPSHOT_REPO_PATH,
+    ],
+    { stdout: 'pipe', stderr: 'ignore' }
+  );
+  if (log.exitCode !== 0) throw new Error('Unable to read schema history');
+  const changes = log.stdout.toString().trim().split('\n').filter(Boolean);
+  return [base, ...changes].map((ref) => {
+    const file = readBaselineSnapshot(ref);
+    if (!file)
+      throw new Error(`Missing or unreadable schema snapshot at ${ref}`);
+    return file;
+  });
 }

@@ -19,6 +19,7 @@ export type ColumnSpecInput =
   | ColumnType
   | {
       readonly type: ColumnType;
+      readonly onlineFrom?: string;
       readonly renamedFrom?: string;
       readonly widenedFrom?: string;
       readonly backfill?: BackfillSpec;
@@ -28,6 +29,7 @@ export type ColumnSpecInput =
 
 const COLUMN_SPEC_KEYS = new Set([
   'type',
+  'onlineFrom',
   'renamedFrom',
   'widenedFrom',
   'backfill',
@@ -93,6 +95,23 @@ function assertLifecycleIdents(
   }
 }
 
+function onlineCopy(raw: Record<string, unknown>, path: string) {
+  const source = raw['onlineFrom'];
+  if (source === undefined) return {};
+  if (typeof source !== 'string')
+    throw new Error(`${path}.onlineFrom must name a live column`);
+  assertSnakeCaseIdent(source, `${path}.onlineFrom`);
+  if (
+    ['renamedFrom', 'widenedFrom', 'backfill'].some(
+      (key) => raw[key] !== undefined
+    )
+  )
+    throw new Error(
+      `${path}.onlineFrom cannot be combined with one-shot migrations`
+    );
+  return { onlineFrom: source };
+}
+
 function buildObjectColumn(
   raw: Record<string, unknown>,
   path: string,
@@ -100,6 +119,7 @@ function buildObjectColumn(
 ): DeclaredColumn {
   return {
     type,
+    ...onlineCopy(raw, path),
     ...(typeof raw['renamedFrom'] === 'string'
       ? { renamedFrom: raw['renamedFrom'] }
       : {}),
@@ -315,6 +335,28 @@ function parseColumnSpec(
   return buildObjectColumn(raw, path, type);
 }
 
+function validateOnlineCopies(
+  columns: Record<string, DeclaredColumn>,
+  table: string
+) {
+  for (const [name, target] of Object.entries(columns)) {
+    const from = target.onlineFrom;
+    if (from === undefined) continue;
+    const source = columns[from];
+    if (
+      from === name ||
+      source?.type !== target.type ||
+      source.physicalPostgres !== target.physicalPostgres ||
+      source.physicalSqlite !== target.physicalSqlite ||
+      source.onlineFrom !== undefined
+    ) {
+      throw new Error(
+        `${table}.${name}.onlineFrom requires a distinct live source of the same type, not another online copy`
+      );
+    }
+  }
+}
+
 export function parseTableColumnMap(
   tableName: string,
   cols: unknown
@@ -326,5 +368,6 @@ export function parseTableColumnMap(
   for (const [colName, raw] of Object.entries(cols)) {
     tableCols[colName] = parseColumnSpec(tableName, colName, raw);
   }
+  validateOnlineCopies(tableCols, tableName);
   return tableCols;
 }

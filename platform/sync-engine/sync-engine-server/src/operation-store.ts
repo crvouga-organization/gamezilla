@@ -124,8 +124,14 @@ export async function claimDueOperations(
     readonly token: string;
     readonly leaseMs: number;
     readonly limit: number;
+    readonly names?: readonly string[];
   }
 ): Promise<readonly OperationRow[]> {
+  if (claim.names?.length === 0) return [];
+  const supported =
+    claim.names === undefined
+      ? sql`1 = 1`
+      : sql`o.name IN (${join(claim.names.map((name) => sql`${name}`))})`;
   const nowIso = iso(claim.nowMs);
   return db.query(sql<OperationRow>`
     UPDATE sync_engine_operations
@@ -137,6 +143,7 @@ export async function claimDueOperations(
         SELECT o.id, o.serial_key, o.accepted_at
         FROM sync_engine_operations o
         WHERE o.deleted_at IS NULL
+          AND ${supported}
           AND ${eligible(nowIso)}
       )
       SELECT o.id FROM due o
