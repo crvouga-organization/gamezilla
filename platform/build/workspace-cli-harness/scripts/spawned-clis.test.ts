@@ -39,3 +39,32 @@ describe('spawnedCliViolations', () => {
     ).toEqual([]);
   });
 });
+
+describe('CLI detection in source text', () => {
+  test('an undeclared command in a script is detected even when formatted across lines or behind a comment', () => {
+    for (const text of [
+      "spawn( /* deploy */ 'wrangler', args)",
+      "const args=[\n `wrangler`, 'dev'];",
+      "Bun.spawn({cmd:['wrangler', 'dev']});",
+    ]) {
+      expect(
+        spawnedCliViolations({
+          manifest: {},
+          sources: [{ path: 'deploy.ts', text }],
+        })
+      ).toHaveLength(1);
+    }
+  });
+
+  test('examples in comments and strings do not require the CLI', () => {
+    const text = `// spawn('wrangler', args)
+const fixture = "await runAsync('wrangler', args)";
+const note = "['wrangler', 'dev']";`;
+    expect(
+      spawnedCliViolations({
+        manifest: {},
+        sources: [{ path: 'docs.ts', text }],
+      })
+    ).toEqual([]);
+  });
+});

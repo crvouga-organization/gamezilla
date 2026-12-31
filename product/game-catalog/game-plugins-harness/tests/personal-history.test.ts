@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
-import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
-import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
+import {
+  GAME_DEFINITIONS,
+  PLAYABLE_GAME_DEFINITIONS,
+} from '@product/game-plugins-shared/game-plugins';
 import {
   createPersonalIndex,
   findGames,
@@ -8,7 +10,7 @@ import {
 } from '@product/game-session-client/personal-history';
 
 test('one friendship spans the whole catalog, including games without a clock', () => {
-  const shared = new Set<string>(HARNESS_GAMES.map((g) => g.shared.id));
+  const shared = new Set<string>(PLAYABLE_GAME_DEFINITIONS.map((g) => g.id));
   const games = GAME_DEFINITIONS.map(
     ({ id }, i): PersonalGame => ({
       id,

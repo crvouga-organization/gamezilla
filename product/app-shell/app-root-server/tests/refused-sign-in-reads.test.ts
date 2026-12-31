@@ -101,6 +101,7 @@ test('when the database is gone the request fails once and leaves no failure tha
 
 test.each([
   ['matchmakingStats', false],
+  ['userAchievements', true],
   ['userProfileView', true],
 ])(
   'subscription is read while signing in only for a query that uses it: %s',

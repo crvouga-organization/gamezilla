@@ -89,6 +89,7 @@
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
     "@product/app-config-shared": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@product/infra-cost-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

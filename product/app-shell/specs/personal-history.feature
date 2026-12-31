@@ -1,4 +1,4 @@
-@domain:friends
+@domain:app-shell
 Feature: Finding my games on this device
   Alice wants to compare her results with a friend across games, even offline.
 

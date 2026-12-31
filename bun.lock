@@ -464,6 +464,7 @@
         "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
+        "@platform/clock-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
         "@platform/factory-adapter-agent-shared": "workspace:*",
@@ -5084,6 +5085,7 @@
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@product/app-config-shared": "workspace:*",
+        "@product/game-session-client": "workspace:*",
         "@product/infra-cost-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
@@ -6583,7 +6585,6 @@
         "@product/game-matchmaking-shared": "workspace:*",
         "@product/game-puzzle-shared": "workspace:*",
         "@product/game-session-app-module-shared": "workspace:*",
-        "@product/game-session-client": "workspace:*",
         "@product/game-session-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
         "@product/notifications-server": "workspace:*",

@@ -17,7 +17,7 @@ import {
 const MAXIMUM_JOBS = 256;
 const REVISION_JOB = /^verify-nightly:pr-load \(([0-9a-f]{40})\)$/;
 
-export type Job = {
+type Job = {
   readonly name: string;
   readonly conclusion: string | null;
   readonly created_at: string;
@@ -32,7 +32,7 @@ export type Job = {
   }[];
 };
 
-export type Metrics = {
+type Metrics = {
   readonly revision: string;
   readonly exitCode: number;
   readonly tasks?: number;
@@ -43,7 +43,7 @@ export type Metrics = {
   readonly maxProcessRssKiB: number;
 };
 
-export type Run = {
+type Run = {
   readonly html_url: string;
   readonly run_attempt: number;
   readonly status: string;
@@ -210,7 +210,7 @@ function workerMinutesPerPass(
   return workerSeconds / (60 * passedCount);
 }
 
-export function summarize(
+function summarize(
   run: Run & { readonly created_at: string },
   jobs: readonly Job[],
   metrics: ReadonlyMap<string, Metrics>

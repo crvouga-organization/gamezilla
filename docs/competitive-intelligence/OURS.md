@@ -10,15 +10,15 @@ Each record comes from source code, tests or live captures of the deployed produ
 
 #### ours.achievements
 
-absent · 1/5
+present · 4/5
 
-There are no badges, trophies, levels or experience points. The only marks of progress are completed lessons, solved puzzles in a pack and ratings.
+The Badges tab on a profile shows twelve achievements for scored games. Players can see their next goal and browse every badge. Friends who can view the profile, matches and stats see earned badges only.
 
-**Why.** After the first few sessions nothing celebrates a milestone or suggests a next goal outside the rating.
+**Why.** A first game counts even in defeat. The next goal encourages playing together and trying different games. The collection takes a visit to the profile to discover.
 
-**Limits.** Searched for achievement, badge, trophy, xp, level up and medal; matches were count badges and lesson completion.
+**Limits.** Only scored multiplayer results count. The collection has no solo badges, levels or award dates.
 
-Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/lesson-complete-dialog.tsx)
+Proof: [source](../../product/profile/profile-client/src/profile-achievements.tsx), [source](../../product/friends/friends-server/src/user-achievements-runner.ts), [test](../../product/profile/profile-client/tests/profile-achievements.test.tsx), [test](../../product/friends/friends-server/tests/user-achievements.test.ts), [spec](../../product/play/specs/game-history.feature)
 
 #### ours.activity-feed
 
@@ -934,7 +934,7 @@ Search finds games to start and people by public profile details. My games and s
 
 **Limits.** Single puzzles and spaces have their own screens. Only records and names already on this device are searchable.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/friends/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
 
 #### ours.guest-play
 
@@ -1720,7 +1720,7 @@ My games and stats shows wins, draws, losses and losses on time by game, friend,
 
 **Limits.** Totals cover the history on the device. Relative strength uses the highest rated opponent when all starting ratings are known.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/friends/specs/personal-history.feature), [source](../../product/play/game-session-client/src/history-performance.tsx), [source](../../product/play/game-session-client/src/history-ratings.tsx), [source](../../product/play/game-session-client/src/history-explorer.tsx), [test](../../product/play/game-session-client/tests/history-performance.test.tsx), [test](../../product/play/game-session-client/tests/history-ratings.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-stats-places-layout.test.tsx), [spec](../../product/play/specs/puzzle-stats.feature)
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/play/game-session-client/src/history-performance.tsx), [source](../../product/play/game-session-client/src/history-ratings.tsx), [source](../../product/play/game-session-client/src/history-explorer.tsx), [test](../../product/play/game-session-client/tests/history-performance.test.tsx), [test](../../product/play/game-session-client/tests/history-ratings.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-stats-places-layout.test.tsx), [spec](../../product/play/specs/puzzle-stats.feature)
 
 #### ours.phone-layout
 

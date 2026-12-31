@@ -216,3 +216,11 @@ export async function friendsEmptyShown(
 ): Promise<boolean> {
   return await handleVisible(s, actorId, Handles.friendsEmpty);
 }
+
+export async function togetherBadgeText(
+  s: ProductHarness,
+  viewer: string
+): Promise<string | null> {
+  const badge = (await actorUi(s, viewer)).get('achievement-together');
+  return (await badge.isVisible()) ? badge.text() : null;
+}

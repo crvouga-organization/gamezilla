@@ -18,6 +18,7 @@ import {
   type StoryFeed,
   type StoryFriendsTab,
   StorySocialTabs,
+  visitBadges,
 } from './profile-social-story.example';
 import {
   STORY_FRIEND_COUNT,
@@ -514,6 +515,13 @@ export const SocialStatsTab: Story = {
     await expect(await tabs.findByText('Standings')).toBeVisible();
     await expect(tabs.queryByText('Win rate')).toBeNull();
   },
+};
+
+export const Achievements: Story = { ...Social, play: visitBadges('owner') };
+
+export const AchievementGoals: Story = {
+  ...SocialFirstRun,
+  play: visitBadges('new'),
 };
 
 /** A profile composed without standings shows the totals in the Stats tab instead. */

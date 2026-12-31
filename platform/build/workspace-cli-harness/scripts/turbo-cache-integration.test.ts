@@ -20,8 +20,8 @@ import {
   parseJson,
   recordOf,
 } from './json-narrow';
-import { resolveCacheFlag } from './turbo-ci-run';
-import { wallArtifactQuery } from './turbo-preflight';
+import { resolveCacheFlag } from './turbo-ci-threads';
+import { wallArtifactQuery } from './verify-remote-cache';
 
 const turbo = join(
   findWorkspaceRoot(import.meta.dirname),
