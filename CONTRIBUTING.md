@@ -25,8 +25,8 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 ## Verification
 
-Pull requests run no checks and local checks are optional. Every merge to `main` releases.
-Scheduled checks open an issue when they fail, and agents fix it.
+Pull requests run no checks. Local checks are optional. Every merge to `main` releases.
+Failed scheduled checks open an issue. Agents fix it.
 
 Entry points in `apps`. No `product` imports in `platform`. Check manifests and tests.
 Run `bun install --frozen-lockfile` then `mise run` with `check -- @scope/package`,
