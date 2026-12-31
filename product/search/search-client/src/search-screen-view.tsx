@@ -3,6 +3,7 @@ import {
   expectSoon,
 } from '@platform/async-client/deferred-component';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Heading,
   Narrative,
@@ -43,6 +44,7 @@ type PeopleSearchState = {
 };
 
 export type SearchScreenViewProps = {
+  readonly onHistory?: (() => void) | undefined;
   /** The text in the search field, as typed. */
   readonly query: string;
   /** Completed searches, newest first; shown while the field is empty. */
@@ -425,16 +427,37 @@ function SearchIdle(
   );
 }
 
-/**
- * `/search`, presentational: the search field, recent searches or the idle
- * invitation while it is empty, and for a typed query the games it names,
- * one press from playing, then people: its searching, results, nobody-found,
- * offline, failed and denied states.
- * On a desktop a column beside the results explains how to find people
- * and holds pending friend requests below. A phone has the same requests
- * as an entry under the field.
- * `SearchScreen` wires the debounced search, history and permission.
- */
+function SearchTools(
+  props: Pick<SearchScreenViewProps, 'query' | 'onHistory' | 'onQueryChange'>
+) {
+  const { t } = useLingui();
+  return (
+    <>
+      <Field
+        meaning="search"
+        name="people-search"
+        value={props.query}
+        onEdit={(query) => props.onQueryChange(query)}
+        placeholder={t`Game title or username`}
+        accessibleName={t`Search games and people`}
+        initial
+        dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
+      />
+      <Show when={props.onHistory}>
+        {(open) => (
+          <Action
+            scope="task"
+            purpose="support"
+            label={t`My games and stats`}
+            run={() => open()()}
+            dataSet={{ testid: 'open-personal-history' }}
+          />
+        )}
+      </Show>
+    </>
+  );
+}
+
 export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
   expectSoon(SearchResultsList.preload);
@@ -448,18 +471,11 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
       trail={[{ name: t`Search` }]}
       context={<SearchAside extra={props.aside} />}
       tools={
-        <>
-          <Field
-            meaning="search"
-            name="people-search"
-            value={props.query}
-            onEdit={(query) => props.onQueryChange(query)}
-            placeholder={t`Game title or username`}
-            accessibleName={t`Search games and people`}
-            initial
-            dataSet={{ testid: Handles.searchInput, sensitive: 'true' }}
-          />
-        </>
+        <SearchTools
+          query={props.query}
+          onHistory={props.onHistory}
+          onQueryChange={props.onQueryChange}
+        />
       }
       pendingRequests={props.requests}
     >

@@ -46,6 +46,18 @@ test('a limitation cannot conceal a recording or point at an obsolete file', () 
   }
 });
 
+test('personal history follows the result of the two hosts’ match', () => {
+  const history = specifications.find(
+    (item) => item.source === 'product/app-shell/specs/personal-history.feature'
+  );
+  expect(history?.focus).toMatchObject({
+    scenario: 'connect',
+    step: 'find-win',
+  });
+  const screen = plans.find((plan) => plan.spec.id === 'connect');
+  expect(screen?.spec.routes).toContain('/search');
+});
+
 test('watcher recovery and local review have distinct checkpoints across two spaces', () => {
   for (const [file, step] of [
     ['matched-game-watchers', 'caught-up'],

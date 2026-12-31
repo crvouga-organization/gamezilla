@@ -816,15 +816,15 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 #### ours.game-history
 
-partial · 3/5
+present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. Chess History also opens device copies of public Lichess games for replay and analysis.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Chess History separately opens device copies of public Lichess games for replay and analysis.
 
-**Why.** A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games.
+**Why.** One list across games can be searched offline. Replay still starts in the individual game’s history.
 
 **Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -926,15 +926,15 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.global-search
 
-partial · 3/5
+present · 4/5
 
-The Search page finds games by title or by words such as puzzle, and people by username, user number or public profile details such as location. Guests may search too. It keeps the last 20 searches, and too many searches make the person wait a minute. Single puzzles, spaces and finished matches are not found.
+Search finds games to start and people by public profile details. My games and stats searches finished games on this device by player, game, result, local date, clock and named opening. Combine terms offline without sending them to people search or saving them in recent searches.
 
-**Why.** Typing the name of a game or a friend leads somewhere useful, which is what most people try first; puzzles and past games still need their own screens.
+**Why.** One place covers starting a game, finding a friend and looking up past results. A separate field keeps private history searches local.
 
-**Limits.** Puzzle libraries and game history have separate search fields inside their own screens.
+**Limits.** Single puzzles and spaces have their own screens. Only records and names already on this device are searchable.
 
-Proof: [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
 
 #### ours.guest-play
 
@@ -1714,11 +1714,13 @@ Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.
 
 present · 4/5
 
-History shows rating trends, the latest 10 games compared with the 10 before, results by side, opponent, clock and hour, runs, longest turns and openings from the own games. Puzzles have accuracy, best streak and themes.
+My games and stats shows wins, draws, losses and losses on time by game, friend, colour, named opening, clock and relative opponent rating. A friend’s record breaks down by game. Each rating pool has its own trend and net change. Individual histories also compare recent form, time use and runs.
 
-**Why.** The breakdowns are unusually deep and free of charge, though dense and available mainly for matched games.
+**Why.** A player can compare results across games with a friend and narrow the list to a specific result or opening without a connection.
 
-Proof: [source](../../product/play/game-session-client/src/history-performance.tsx), [source](../../product/play/game-session-client/src/history-ratings.tsx), [source](../../product/play/game-session-client/src/history-explorer.tsx), [test](../../product/play/game-session-client/tests/history-performance.test.tsx), [test](../../product/play/game-session-client/tests/history-ratings.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-stats-places-layout.test.tsx), [spec](../../product/play/specs/puzzle-stats.feature)
+**Limits.** Totals cover the history on the device. Relative strength uses the highest rated opponent when all starting ratings are known.
+
+Proof: [source](../../product/play/game-session-client/src/personal-games-view.tsx), [source](../../product/play/game-session-client/src/personal-records.ts), [test](../../product/play/game-session-client/tests/personal-history.property.test.ts), [spec](../../product/app-shell/specs/personal-history.feature), [source](../../product/play/game-session-client/src/history-performance.tsx), [source](../../product/play/game-session-client/src/history-ratings.tsx), [source](../../product/play/game-session-client/src/history-explorer.tsx), [test](../../product/play/game-session-client/tests/history-performance.test.tsx), [test](../../product/play/game-session-client/tests/history-ratings.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-stats-places-layout.test.tsx), [spec](../../product/play/specs/puzzle-stats.feature)
 
 #### ours.phone-layout
 
