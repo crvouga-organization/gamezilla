@@ -1,3 +1,12 @@
+import {
+  BranchesRight,
+  CodeMerge,
+  CodePullRequest,
+  ListCheck,
+  Plus,
+  Tray,
+  Xmark,
+} from '@gravity-ui/icons';
 import { Kanban } from '@heroui-pro/react/kanban';
 import type {
   Overview,
@@ -14,22 +23,13 @@ import {
   oldestFirst,
   workItemFacts,
 } from '@platform/factory-console-shared/work-items';
-import {
-  GitBranch,
-  GitMerge,
-  GitPullRequest,
-  Inbox,
-  ListPlus,
-  ListTodo,
-  ListX,
-  type LucideIcon,
-} from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import {
   ActionButton,
   type Choice,
   Choices,
   Empty,
+  type IconType,
   ItemButton,
   SearchField,
   Toolbar,
@@ -74,14 +74,14 @@ function WorkItemCard({
   const footer =
     list === 'triage' ? (
       <ActionButton
-        icon={ListPlus}
+        icon={Plus}
         label="Add to queue"
         isDisabled={actions.busy}
         onPress={() => actions.addToQueue(item)}
       />
     ) : (
       <ActionButton
-        icon={ListX}
+        icon={Xmark}
         label="Remove"
         tone="ghost"
         isDisabled={actions.busy}
@@ -112,7 +112,7 @@ function PullRequestCard({ request }: { readonly request: PullRequest }) {
     <CardFrame
       footer={
         <ActionButton
-          icon={GitMerge}
+          icon={CodeMerge}
           label={request.autoMerge ? 'Disable auto-merge' : 'Enable auto-merge'}
           tone={request.autoMerge ? 'ghost' : 'secondary'}
           isDisabled={actions.busy}
@@ -130,7 +130,12 @@ function PullRequestCard({ request }: { readonly request: PullRequest }) {
       <div className="flex min-w-0 items-center gap-2">
         <AuthorChip request={request} />
         <span className="flex min-w-0 items-center gap-1.5 font-mono text-xs text-muted">
-          <GitBranch size={12} aria-hidden="true" className="shrink-0" />
+          <BranchesRight
+            width={12}
+            height={12}
+            aria-hidden="true"
+            className="shrink-0"
+          />
           <span className="truncate">{request.branch}</span>
         </span>
       </div>
@@ -149,7 +154,7 @@ function Column({
   readonly title: string;
   readonly count: number;
   readonly dot: string;
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly empty: string;
   readonly children: ReactNode;
 }) {
@@ -195,7 +200,7 @@ function WorkItemColumn({
       title={triage ? 'Triage' : 'Queue'}
       count={items.length}
       dot={triage ? 'bg-muted' : 'bg-accent'}
-      icon={triage ? Inbox : ListTodo}
+      icon={triage ? Tray : ListCheck}
       empty={
         triage
           ? 'New work items wait here until someone adds them to the queue.'
@@ -228,7 +233,7 @@ function PullRequestColumn({
       title={on ? 'Auto-merge' : 'In review'}
       count={requests.length}
       dot={on ? 'bg-success' : 'bg-warning'}
-      icon={on ? GitMerge : GitPullRequest}
+      icon={on ? CodeMerge : CodePullRequest}
       empty={
         on
           ? 'Pull requests with auto-merge on merge when their checks pass.'

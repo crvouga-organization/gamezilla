@@ -1,3 +1,4 @@
+import { ArrowUpRightFromSquare, Magnifier } from '@gravity-ui/icons';
 import { Button, CloseButton, InputGroup, Tooltip } from '@heroui/react';
 import { EmptyState } from '@heroui-pro/react/empty-state';
 import { Segment } from '@heroui-pro/react/segment';
@@ -6,8 +7,9 @@ import {
   relativeTime,
   utcTime,
 } from '@platform/factory-console-shared/time-text';
-import { ArrowUpRight, type LucideIcon, Search } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ReactNode, SVGProps } from 'react';
+
+export type IconType = (props: SVGProps<SVGSVGElement>) => ReactNode;
 
 export function Panel({
   title,
@@ -46,7 +48,7 @@ export function Empty({
   description,
   action,
 }: {
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly title: string;
   readonly description: string;
   readonly action?: ReactNode;
@@ -56,7 +58,7 @@ export function Empty({
       <EmptyState size="sm">
         <EmptyState.Header>
           <EmptyState.Media variant="icon">
-            <Icon size={20} aria-hidden="true" />
+            <Icon width={20} height={20} aria-hidden="true" />
           </EmptyState.Media>
           <EmptyState.Title>{title}</EmptyState.Title>
           <EmptyState.Description>{description}</EmptyState.Description>
@@ -119,7 +121,12 @@ export function SearchField({
   return (
     <InputGroup fullWidth className="xl:max-w-sm">
       <InputGroup.Prefix>
-        <Search size={14} aria-hidden="true" className="text-muted" />
+        <Magnifier
+          width={14}
+          height={14}
+          aria-hidden="true"
+          className="text-muted"
+        />
       </InputGroup.Prefix>
       <InputGroup.Input
         aria-label={label}
@@ -227,7 +234,12 @@ export function OpenLink({
           className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-sm text-muted transition-colors hover:bg-default hover:text-foreground"
         >
           {text}
-          <ArrowUpRight size={14} aria-hidden="true" className="shrink-0" />
+          <ArrowUpRightFromSquare
+            width={14}
+            height={14}
+            aria-hidden="true"
+            className="shrink-0"
+          />
         </a>
       </Tooltip.Trigger>
       <Tooltip.Content>{label}</Tooltip.Content>
@@ -242,7 +254,7 @@ export function ActionButton({
   isDisabled = false,
   onPress,
 }: {
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly label: string;
   readonly tone?: 'primary' | 'secondary' | 'ghost' | 'danger-soft' | 'danger';
   readonly isDisabled?: boolean;
@@ -251,7 +263,7 @@ export function ActionButton({
   return (
     <Button size="sm" variant={tone} isDisabled={isDisabled} onPress={onPress}>
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-        <Icon size={14} aria-hidden="true" className="shrink-0" />
+        <Icon width={14} height={14} aria-hidden="true" className="shrink-0" />
         {label}
       </span>
     </Button>

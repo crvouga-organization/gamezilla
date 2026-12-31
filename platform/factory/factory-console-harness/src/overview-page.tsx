@@ -1,3 +1,10 @@
+import {
+  ArrowRight,
+  CircleCheck,
+  CirclePause,
+  Clock,
+  CodePullRequest,
+} from '@gravity-ui/icons';
 import { Skeleton } from '@heroui/react';
 import { Timeline } from '@heroui-pro/react/timeline';
 import type { Overview, Run } from '@platform/factory-console-shared/overview';
@@ -13,13 +20,6 @@ import {
   relativeTime,
   utcTime,
 } from '@platform/factory-console-shared/time-text';
-import {
-  ArrowRight,
-  CircleCheck,
-  CirclePause,
-  Clock,
-  GitPullRequest,
-} from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   ActionButton,
@@ -114,7 +114,8 @@ function AttentionPanel({ overview }: { readonly overview: Overview }) {
           {pauses.map((pause) => (
             <Row key={pause.id}>
               <CirclePause
-                size={16}
+                width={16}
+                height={16}
                 aria-hidden="true"
                 className="shrink-0 text-danger"
               />
@@ -213,7 +214,7 @@ function PullRequestsPanel({ overview }: { readonly overview: Overview }) {
     >
       {requests.length === 0 ? (
         <Empty
-          icon={GitPullRequest}
+          icon={CodePullRequest}
           title="No open pull requests"
           description="Pull requests appear here when the factory or a person opens one."
         />

@@ -1,3 +1,16 @@
+import {
+  ArrowsRotateRight,
+  Circle,
+  CircleCheck,
+  CircleMinus,
+  CirclePause,
+  CircleXmark,
+  Clock,
+  CodeMerge,
+  FaceRobot,
+  Person,
+  Power,
+} from '@gravity-ui/icons';
 import { Chip } from '@heroui/react';
 import type { FactoryHealth } from '@platform/factory-console-shared/health';
 import type {
@@ -5,21 +18,8 @@ import type {
   Run,
 } from '@platform/factory-console-shared/overview';
 import { type RunState, runState } from '@platform/factory-console-shared/runs';
-import {
-  Bot,
-  CircleCheck,
-  CircleDot,
-  CircleMinus,
-  CirclePause,
-  CircleX,
-  Clock,
-  GitMerge,
-  LoaderCircle,
-  type LucideIcon,
-  PowerOff,
-  User,
-} from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { IconType } from './layout-parts';
 
 export type Tone = 'default' | 'accent' | 'success' | 'warning' | 'danger';
 
@@ -32,7 +32,7 @@ export function Tag({
 }: {
   readonly tone?: Tone;
   readonly variant?: 'soft' | 'secondary';
-  readonly icon?: LucideIcon;
+  readonly icon?: IconType;
   readonly spin?: boolean;
   readonly children: ReactNode;
 }) {
@@ -41,7 +41,8 @@ export function Tag({
       <span className="inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums">
         {Icon && (
           <Icon
-            size={12}
+            width={12}
+            height={12}
             aria-hidden="true"
             className={spin ? 'shrink-0 animate-spin' : 'shrink-0'}
           />
@@ -55,7 +56,7 @@ export function Tag({
 type Look = {
   readonly label: string;
   readonly tone: Tone;
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly spin?: boolean;
 };
 
@@ -63,20 +64,30 @@ const HEALTH: Readonly<Record<FactoryHealth, Look>> = {
   loading: {
     label: 'Connecting',
     tone: 'default',
-    icon: LoaderCircle,
+    icon: ArrowsRotateRight,
     spin: true,
   },
   paused: { label: 'Paused', tone: 'danger', icon: CirclePause },
-  off: { label: 'Off', tone: 'warning', icon: PowerOff },
-  running: { label: 'Running', tone: 'accent', icon: LoaderCircle, spin: true },
+  off: { label: 'Off', tone: 'warning', icon: Power },
+  running: {
+    label: 'Running',
+    tone: 'accent',
+    icon: ArrowsRotateRight,
+    spin: true,
+  },
   idle: { label: 'Ready', tone: 'success', icon: CircleCheck },
 };
 
 const RUN: Readonly<Record<RunState, Look>> = {
   waiting: { label: 'Queued', tone: 'warning', icon: Clock },
-  running: { label: 'Running', tone: 'accent', icon: LoaderCircle, spin: true },
+  running: {
+    label: 'Running',
+    tone: 'accent',
+    icon: ArrowsRotateRight,
+    spin: true,
+  },
   passed: { label: 'Passed', tone: 'success', icon: CircleCheck },
-  failed: { label: 'Failed', tone: 'danger', icon: CircleX },
+  failed: { label: 'Failed', tone: 'danger', icon: CircleXmark },
   other: { label: 'Skipped', tone: 'default', icon: CircleMinus },
 };
 
@@ -123,11 +134,11 @@ export function RunChip({ run }: { readonly run: Run }) {
 
 export function AutoMergeChip({ request }: { readonly request: PullRequest }) {
   return request.autoMerge ? (
-    <Tag tone="success" icon={GitMerge}>
+    <Tag tone="success" icon={CodeMerge}>
       Auto-merge on
     </Tag>
   ) : (
-    <Tag tone="default" icon={CircleDot}>
+    <Tag tone="default" icon={Circle}>
       Auto-merge off
     </Tag>
   );
@@ -135,11 +146,11 @@ export function AutoMergeChip({ request }: { readonly request: PullRequest }) {
 
 export function AuthorChip({ request }: { readonly request: PullRequest }) {
   return request.author === 'factory' ? (
-    <Tag tone="accent" icon={Bot}>
+    <Tag tone="accent" icon={FaceRobot}>
       Factory
     </Tag>
   ) : (
-    <Tag variant="secondary" icon={User}>
+    <Tag variant="secondary" icon={Person}>
       Person
     </Tag>
   );

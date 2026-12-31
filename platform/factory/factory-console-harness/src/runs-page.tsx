@@ -1,3 +1,4 @@
+import { Pulse } from '@gravity-ui/icons';
 import { Card, Table } from '@heroui/react';
 import type { Overview, Run } from '@platform/factory-console-shared/overview';
 import {
@@ -7,7 +8,6 @@ import {
   runTitle,
   triggerText,
 } from '@platform/factory-console-shared/runs';
-import { Activity } from 'lucide-react';
 import { useState } from 'react';
 import {
   type Choice,
@@ -138,7 +138,7 @@ export function RunsPage({ overview }: { readonly overview: Overview }) {
       <Card className="overflow-hidden border border-separator p-0">
         {rows.length === 0 ? (
           <Empty
-            icon={Activity}
+            icon={Pulse}
             title="No runs match"
             description="Clear the search or choose another status."
           />

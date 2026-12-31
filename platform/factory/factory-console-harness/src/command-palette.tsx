@@ -1,3 +1,12 @@
+import {
+  ArrowRotateLeft,
+  ArrowsRotateRight,
+  CodePullRequest,
+  ListCheck,
+  Magnifier,
+  Pause,
+  Play,
+} from '@gravity-ui/icons';
 import { Kbd } from '@heroui/react';
 import { Command } from '@heroui-pro/react/command';
 import type { Overview } from '@platform/factory-console-shared/overview';
@@ -5,16 +14,7 @@ import {
   type Inspected,
   PAGES,
 } from '@platform/factory-console-shared/view-state';
-import {
-  GitPullRequest,
-  ListTodo,
-  type LucideIcon,
-  Pause,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  Search,
-} from 'lucide-react';
+import type { IconType } from './layout-parts';
 import { PAGE_INFO } from './shell';
 import { useConsole } from './use-console';
 
@@ -30,7 +30,7 @@ function Entry({
   onAction,
 }: {
   readonly id: string;
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly label: string;
   readonly number?: string;
   readonly onAction: () => void;
@@ -42,7 +42,12 @@ function Entry({
       onAction={onAction}
     >
       <span className="flex min-w-0 items-center gap-3">
-        <Icon size={15} aria-hidden="true" className="shrink-0 text-muted" />
+        <Icon
+          width={15}
+          height={15}
+          aria-hidden="true"
+          className="shrink-0 text-muted"
+        />
         {number && (
           <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
             {number}
@@ -67,7 +72,7 @@ function ActionEntries({ pick }: { readonly pick: Pick }) {
       {data.overview?.status?.paused ? (
         <Entry
           id="resume"
-          icon={RotateCcw}
+          icon={ArrowRotateLeft}
           label="Resume the factory"
           onAction={() => pick(actions.resume)}
         />
@@ -81,7 +86,7 @@ function ActionEntries({ pick }: { readonly pick: Pick }) {
       )}
       <Entry
         id="refresh"
-        icon={RefreshCw}
+        icon={ArrowsRotateRight}
         label="Refresh"
         onAction={() => pick(data.refresh)}
       />
@@ -137,7 +142,7 @@ function ItemEntries({ pick }: { readonly pick: Pick }) {
           <Entry
             key={`${entry.kind}-${entry.item.id}`}
             id={`${entry.kind}-${entry.item.id}`}
-            icon={entry.kind === 'pull-request' ? GitPullRequest : ListTodo}
+            icon={entry.kind === 'pull-request' ? CodePullRequest : ListCheck}
             number={`#${entry.item.id}`}
             label={entry.item.title}
             onAction={() => pick(() => inspect(entry))}
@@ -173,7 +178,12 @@ export function CommandPalette({
             <Command.Header>
               <Command.InputGroup>
                 <Command.InputGroup.Prefix>
-                  <Search size={16} aria-hidden="true" className="text-muted" />
+                  <Magnifier
+                    width={16}
+                    height={16}
+                    aria-hidden="true"
+                    className="text-muted"
+                  />
                 </Command.InputGroup.Prefix>
                 <Command.InputGroup.Input placeholder="Search pages, pull requests, work items and actions…" />
                 <Command.InputGroup.ClearButton />

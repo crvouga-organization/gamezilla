@@ -1,4 +1,11 @@
 import {
+  CircleCheck,
+  CircleXmark,
+  ClockArrowRotateLeft,
+  Pause,
+  TrashBin,
+} from '@gravity-ui/icons';
+import {
   AlertDialog,
   Button,
   Description,
@@ -10,7 +17,6 @@ import {
   TextField,
 } from '@heroui/react';
 import type { ActivityEntry } from '@platform/factory-console-shared/view-state';
-import { CircleCheck, CircleX, History, Pause, Trash2 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { ActionButton, Empty } from './layout-parts';
 import { Tag } from './status-chips';
@@ -238,13 +244,14 @@ export function TokenDialog({ isOpen, onClose }: Sheet) {
 }
 
 function ActivityRow({ entry }: { readonly entry: ActivityEntry }) {
-  const Icon = entry.ok ? CircleCheck : CircleX;
+  const Icon = entry.ok ? CircleCheck : CircleXmark;
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-separator bg-surface p-3">
       <div className="flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-2">
           <Icon
-            size={14}
+            width={14}
+            height={14}
             aria-hidden="true"
             className={
               entry.ok ? 'shrink-0 text-success' : 'shrink-0 text-danger'
@@ -289,7 +296,7 @@ export function ActivityDrawer({ isOpen, onClose }: Sheet) {
             <Drawer.Body className="py-4">
               {entries.length === 0 ? (
                 <Empty
-                  icon={History}
+                  icon={ClockArrowRotateLeft}
                   title="No activity yet"
                   description="Actions you take here are listed in this panel."
                 />
@@ -304,7 +311,7 @@ export function ActivityDrawer({ isOpen, onClose }: Sheet) {
             {entries.length > 0 && (
               <Drawer.Footer className="border-t border-separator pt-3">
                 <ActionButton
-                  icon={Trash2}
+                  icon={TrashBin}
                   label="Clear activity"
                   tone="ghost"
                   onPress={actions.clearActivity}
