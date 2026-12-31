@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem environment process
 import { createHash } from 'node:crypto';
 import {
+  appendFileSync,
   chmodSync,
   mkdirSync,
   mkdtempSync,
@@ -10,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { installedLane } from '@apps/client/native-lane';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   findWorkspaceRoot,
@@ -23,6 +25,7 @@ import {
 import { runAsync, runCapture } from '@product/infra-secrets-server/subprocess';
 
 export type PreparedMobileUpdate = {
+  readonly lane: string;
   readonly commit: string;
   readonly checksum: string;
   readonly bytes: Buffer;
@@ -78,13 +81,20 @@ export async function prepareMobileUpdate(
   bundle: string,
   commit: string
 ): Promise<PreparedMobileUpdate> {
+  const lane = installedLane();
+  if (
+    !readFileSync(join(bundle, 'index.html'), 'utf8').endsWith(
+      mobileStamp(commit, lane)
+    )
+  )
+    throw new Error('Mobile build belongs to another commit or native lane');
   const outDir = mkdtempSync(join(tmpdir(), 'mobile-update-archive-'));
   try {
     const archive = join(outDir, 'bundle.zip');
     await zipBundle(bundle, commit, archive);
     const bytes = readFileSync(archive);
     const checksum = createHash('sha256').update(bytes).digest('hex');
-    return { commit, checksum, bytes };
+    return { lane, commit, checksum, bytes };
   } finally {
     removeTree(outDir);
   }
@@ -114,5 +124,14 @@ export async function buildMobileBundle(
       ).trim(),
     },
   });
-  return join(cwd, 'dist-mobile');
+  const bundle = join(cwd, 'dist-mobile');
+  appendFileSync(
+    join(bundle, 'index.html'),
+    mobileStamp(commit, installedLane())
+  );
+  return bundle;
+}
+
+export function mobileStamp(commit: string, lane: string) {
+  return '\n<!-- mobile:' + lane + '+' + commit + ' -->\n';
 }

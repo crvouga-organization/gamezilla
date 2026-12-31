@@ -7,6 +7,7 @@ import {
 import { androidApplicationId } from '@product/product-identity-shared/mobile-identity';
 import { PRODUCT as identity } from '@product/product-identity-shared/product-identity';
 import { version } from './package.json';
+import { installedLane } from './scripts/native-lane';
 
 const commit = process.env['VITE_COMMIT_HASH'];
 const config: CapacitorConfig = {
@@ -19,7 +20,7 @@ const config: CapacitorConfig = {
     CapacitorUpdater: {
       version: commit ? version + '+' + commit : version,
       autoUpdate: process.env['VITE_API_URL'] === brandOrigin('api'),
-      updateUrl: webOrigin() + '/api/mobile-update/' + version,
+      updateUrl: webOrigin() + '/api/mobile-update/' + installedLane(),
       statsUrl: '',
       channelUrl: '',
       appReadyTimeout: 30000,

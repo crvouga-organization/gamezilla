@@ -33,6 +33,10 @@ import {
   ROLLBACK_READ_TIMEOUT_MS,
   ROLLBACK_SWITCH_TIMEOUT_MS,
 } from '../src/release-health.ts';
+import {
+  protectRollback,
+  readRollbackLedger,
+} from '../src/rollback-readers.ts';
 import { fieldOf } from '../src/wire-shape.ts';
 import { releaseTime, writeLine } from './cli-runtime.ts';
 
@@ -299,7 +303,7 @@ export function cloudflare(
   token: string,
   send: ProbeIo['send'] = sendReleaseRequest
 ): CloudflareCall {
-  return async (method, path, body) => {
+  const call: CloudflareCall = async (method, path, body) => {
     const timeout =
       method === 'GET' ? ROLLBACK_READ_TIMEOUT_MS : ROLLBACK_SWITCH_TIMEOUT_MS;
     const response = await send(`${API}${path}`, {
@@ -327,6 +331,13 @@ export function cloudflare(
     }
     return fieldOf(json, 'result');
   };
+  return protectRollback(call, (commit) =>
+    readRollbackLedger(
+      commit,
+      required('GITHUB_REPOSITORY'),
+      required('GH_TOKEN')
+    )
+  );
 }
 
 export type ProbeIo = {

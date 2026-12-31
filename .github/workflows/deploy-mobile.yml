@@ -6,6 +6,7 @@ on:
       - 'apps/client/android/**'
       - 'apps/client/ios/**'
       - 'apps/client/capacitor.config.ts'
+      - 'apps/client/scripts/native-lane.ts'
       - 'apps/client/package.json'
       - 'product/developer-tools/release-gate-harness/scripts/prepare-mobile-assets.ts'
       - 'product/developer-tools/release-gate-harness/scripts/mobile-artwork.ts'

@@ -492,3 +492,29 @@ test('an old tab recovers after late archival across promotion, rollback and red
     await edge.settled();
   }
 });
+
+test('the supported copy survives expiry of every rolling archive and later publications', async () => {
+  const rolling = new ObjectStoreImplInMemory();
+  const supported = new ObjectStoreImplInMemory();
+  const name = 'board-12345678.js';
+  await retainReleaseAssets(
+    await release({ [name]: 'old' }),
+    rolling,
+    NOW,
+    supported
+  );
+  await rolling.deleteMany(await rolling.listKeys());
+  const later = NOW + 90 * DAY_MS;
+  await retainReleaseAssets(
+    await release({ [name]: 'collision' }),
+    rolling,
+    later,
+    supported
+  );
+  const response = await serveRetainedAsset(
+    oldTabRequest('/assets/' + name),
+    { get: (key) => rolling.get(key), supported },
+    later
+  );
+  expect(await response?.text()).toBe('old');
+});

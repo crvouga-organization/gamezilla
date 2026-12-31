@@ -13,7 +13,8 @@ export const RELEASE_STORE_ATTEMPTS = 5;
 export async function retainReleaseAssets(
   dist: string,
   store: Pick<ObjectStore, 'head' | 'put'>,
-  nowMs: number
+  nowMs: number,
+  supported?: Pick<ObjectStore, 'put' | 'head'>
 ): Promise<void> {
   const directory = join(dist, 'assets');
   const files = await readdir(directory, { withFileTypes: true });
@@ -30,13 +31,16 @@ export async function retainReleaseAssets(
       for (const key of pending) {
         if (failed) return;
         const copy = archiveKey(key, nowMs);
-        if (await store.head(copy)) continue;
+        const [archived, pinned] = await Promise.all([
+          store.head(copy),
+          supported?.head(key),
+        ]);
+        if (archived && (!supported || pinned)) continue;
         const file = Bun.file(join(directory, key));
-        await store.put(
-          copy,
-          new Uint8Array(await file.arrayBuffer()),
-          file.type
-        );
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (supported && !pinned)
+          await supported.put(key, bytes, file.type, null);
+        if (!archived) await store.put(copy, bytes, file.type, null);
       }
     } catch (error) {
       failed = true;
@@ -59,7 +63,14 @@ if (import.meta.main) {
     createGlobalHttpClient(),
     RELEASE_STORE_ATTEMPTS
   );
-  if (!store) throw new Error('Release asset storage requires S3 credentials');
+  const supported = await retainedAssetStore(
+    process.env,
+    createGlobalHttpClient(),
+    RELEASE_STORE_ATTEMPTS,
+    'supported-assets'
+  );
+  if (!store || !supported)
+    throw new Error('Release asset storage requires S3 credentials');
   const { wallClock } = await import('@platform/clock-shared/wall');
-  await retainReleaseAssets(dist, store, wallClock.now());
+  await retainReleaseAssets(dist, store, wallClock.now(), supported);
 }

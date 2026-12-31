@@ -25,7 +25,7 @@ export default {
     const path = new URL(request.url).pathname;
     if (
       request.method === 'POST' &&
-      /^\/api\/mobile-update\/\d+\.\d+\.\d+$/.test(path)
+      /^\/api\/mobile-update\/\d+\.\d+\.\d+(?:-[a-f0-9]{64})?$/.test(path)
     ) {
       const descriptor = path.slice(5) + '.json';
       const url = new URL('/' + descriptor, request.url);
@@ -97,13 +97,22 @@ async function serveRetainedFallback(
       import('./retained-assets'),
       import('@apps/api/worker-edge-cache'),
     ]);
-  const store = await retainedAssetStore(env, createGlobalHttpClient());
-  return store === null
+  const http = createGlobalHttpClient();
+  const [store, supported] = await Promise.all([
+    retainedAssetStore(env, http),
+    retainedAssetStore(env, http, 1, 'supported-assets'),
+  ]);
+  return store === null || supported === null
     ? null
-    : serveRetainedAsset(request, store, wallClock.now(), {
-        edge: workerEdgeCache(),
-        defer: (task) => ctx.waitUntil(task),
-      });
+    : serveRetainedAsset(
+        request,
+        { get: (key) => store.get(key), supported },
+        wallClock.now(),
+        {
+          edge: workerEdgeCache(),
+          defer: (task) => ctx.waitUntil(task),
+        }
+      );
 }
 
 async function mobileUpdate(

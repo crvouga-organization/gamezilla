@@ -1,4 +1,5 @@
 export interface StoredObject {
+  readonly etag?: string;
   readonly body: ReadableStream<Uint8Array>;
   readonly contentType: string;
   readonly size: number;
@@ -9,7 +10,12 @@ export interface ObjectStore {
 
   size?(key: string): Promise<number | null>;
 
-  put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
+  put(
+    key: string,
+    bytes: Uint8Array,
+    contentType: string,
+    expected?: string | null
+  ): Promise<void>;
 
   head(key: string): Promise<boolean>;
 

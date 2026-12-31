@@ -322,3 +322,67 @@ test('rerunning an implicit rollback cannot cascade after losing both submission
     to: A,
   });
 });
+
+import { protectRollback } from '@product/infra-server/rollback-readers';
+
+const original = { mutations: ['save'], queries: ['load'] };
+const published = {
+  ...original,
+  protocol: 4,
+  fingerprints: { 'mutations:save': 'one', 'queries:load': 'two' },
+  editions: [],
+};
+
+async function attemptRestore(source: unknown, target: unknown) {
+  const latest = 'b'.repeat(40);
+  const provider = cloudflare([
+    deployed(A, 'a'.repeat(40)),
+    deployed(B, latest),
+  ]);
+  const call = protectRollback(provider.call, async (commit) =>
+    commit === latest ? source : target
+  );
+  const result = rollback({
+    call,
+    accountId: 'acct',
+    workerName: 'w',
+    versionId: A,
+  });
+  return { result, posts: provider.posts };
+}
+
+test('a full deployment cannot be restored without every required contract and rules reader', async () => {
+  for (const target of [
+    { ...published, queries: ['unrelated'] },
+    {
+      ...published,
+      fingerprints: { ...published.fingerprints, 'queries:load': 'changed' },
+    },
+    { ...published, protocol: 3 },
+    undefined,
+  ]) {
+    const { result, posts } = await attemptRestore(published, target);
+    await expect(result).rejects.toThrow();
+    expect(posts).toHaveLength(0);
+  }
+  const { result, posts } = await attemptRestore(
+    { ...published, editions: ['counter@2'] },
+    published
+  );
+  await expect(result).rejects.toThrow();
+  expect(posts).toHaveLength(0);
+});
+
+test('released legacy readers coexist until a new persisted contract is required', async () => {
+  for (const target of [original, published]) {
+    const { result, posts } = await attemptRestore(published, target);
+    await expect(result).resolves.toEqual({ from: B, to: A });
+    expect(posts).toHaveLength(1);
+  }
+  const { result, posts } = await attemptRestore(
+    { ...published, mutations: ['save@2'] },
+    original
+  );
+  await expect(result).rejects.toThrow();
+  expect(posts).toHaveLength(0);
+});

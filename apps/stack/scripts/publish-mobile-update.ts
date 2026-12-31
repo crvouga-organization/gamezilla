@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { version } from '@apps/client/package.json';
+import { installedLane } from '@apps/client/native-lane';
 import { COMMIT_HASH_HEX_REGEX } from '@platform/git-shared/git';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
@@ -18,11 +18,14 @@ import {
   prepareMobileUpdate,
 } from './mobile-update';
 
+const version = installedLane();
+
 export async function publishMobileUpdate(
   store: Pick<ObjectStore, 'put' | 'get'>,
   update: PreparedMobileUpdate
 ): Promise<void> {
   if (
+    update.lane !== version ||
     !COMMIT_HASH_HEX_REGEX.test(update.commit) ||
     createHash('sha256').update(update.bytes).digest('hex') !== update.checksum
   )
@@ -41,7 +44,8 @@ export async function publishMobileUpdate(
   await store.put(
     descriptor,
     new TextEncoder().encode(description),
-    'application/json'
+    'application/json',
+    previous?.etag ?? null
   );
 }
 
@@ -87,7 +91,7 @@ if (import.meta.main) {
       process.env,
       createGlobalHttpClient(),
       5,
-      'mobile-updates'
+      { lane: version }
     );
     if (!store) throw new Error('Mobile updates require S3 credentials');
     const update = await prepareMobileUpdate(

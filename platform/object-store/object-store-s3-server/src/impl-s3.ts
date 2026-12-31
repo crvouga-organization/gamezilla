@@ -124,6 +124,7 @@ function bytesStream(bytes: Uint8Array): ReadableStream<Uint8Array> {
 }
 
 class ObjectStoreImplS3 implements ObjectStore {
+  private readonly pointers: ReadonlySet<string> | undefined;
   private readonly client: S3Client;
   private readonly namespace: string;
 
@@ -135,6 +136,9 @@ class ObjectStoreImplS3 implements ObjectStore {
     assert.defined(config.http, 's3 object store requires http client');
     installS3DomParser();
     this.namespace = normalizeObjectStoreRootPrefix(config.rootPrefix);
+    this.pointers =
+      config.publication &&
+      new Set(config.publication.pointers.map((key) => this.namespace + key));
     this.client = new S3Client({
       requestHandler: createFetchRequestHandler(config.http),
       maxAttempts: config.maxAttempts ?? 1,
@@ -172,6 +176,7 @@ class ObjectStoreImplS3 implements ObjectStore {
           ? response.ContentLength
           : bytes.byteLength;
       return {
+        ...(response.ETag ? { etag: response.ETag } : {}),
         body: bytesStream(bytes),
         contentType,
         size,
@@ -185,17 +190,52 @@ class ObjectStoreImplS3 implements ObjectStore {
   async put(
     key: string,
     bytes: Uint8Array,
-    contentType: string
+    contentType: string,
+    expected?: string | null
   ): Promise<void> {
     this.guardKey(key);
-    await this.client.send(
-      new PutObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-        Body: bytes,
-        ContentType: contentType,
-      })
-    );
+    const condition = this.writeCondition(key, expected);
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Body: bytes,
+          ContentType: contentType,
+          ...condition,
+        })
+      );
+    } catch (error) {
+      if (s3HttpStatus(error) !== 412) throw error;
+      const stored = await this.get(key);
+      if (!stored) throw error;
+      const current = await new Response(stored.body).bytes();
+      if (
+        stored.contentType !== contentType ||
+        current.length !== bytes.length ||
+        !current.every((byte, index) => byte === bytes[index])
+      )
+        throw new Error('Object changed before publication');
+    }
+  }
+
+  private writeCondition(key: string, expected: string | null | undefined) {
+    if (expected !== undefined && expected !== null) {
+      if (
+        !expected ||
+        expected === '*' ||
+        (this.pointers && !this.pointers.has(key))
+      )
+        throw new Error('Cannot replace immutable object');
+      return { IfMatch: expected };
+    }
+    return expected === null || this.pointers ? { IfNoneMatch: '*' } : {};
+  }
+
+  private requireDeletable(key: string) {
+    this.guardKey(key);
+    if (this.pointers)
+      throw new Error('Publication store cannot delete objects');
   }
 
   async head(key: string): Promise<boolean> {
@@ -212,7 +252,7 @@ class ObjectStoreImplS3 implements ObjectStore {
   }
 
   async delete(key: string): Promise<void> {
-    this.guardKey(key);
+    this.requireDeletable(key);
     try {
       await this.client.send(
         new DeleteObjectCommand({ Bucket: this.bucket, Key: key })
@@ -233,7 +273,7 @@ class ObjectStoreImplS3 implements ObjectStore {
   }
 
   async deleteMany(keys: readonly string[]): Promise<void> {
-    for (const key of keys) this.guardKey(key);
+    for (const key of keys) this.requireDeletable(key);
     for (let offset = 0; offset < keys.length; offset += 8_000) {
       const batches = Array.from(
         { length: Math.min(8, Math.ceil((keys.length - offset) / 1_000)) },

@@ -2,9 +2,9 @@
 
 ## Delivery
 
-Claim by assignment. Merge immediately. Verification closes issues. Preserve compatibility through rollback.
+Claim by assignment. Merge immediately. Verification closes issues.
 
-[Evolutionary Architecture](EVOLUTIONARY_ARCHITECTURE.md) · [Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
+[Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
 
 ## Setup
 
