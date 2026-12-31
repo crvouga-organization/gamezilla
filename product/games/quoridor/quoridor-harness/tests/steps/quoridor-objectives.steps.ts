@@ -132,7 +132,7 @@ Then(
 );
 Then(
   'the Quoridor wall preview explains that it crosses another wall',
-  async (w) => expect((await viewQuoridor(w)).wallStatus).toContain('crosses')
+  async (w) => expect((await viewQuoridor(w)).wallStatus).toContain('Crosses')
 );
 Then('{actor} is told she is not a Quoridor player', async (w, actor: string) =>
   expect((await viewQuoridor(w, actor)).error).toBe('not a Quoridor player')

@@ -32,7 +32,10 @@ export async function expectPuzzlePlacementContext(canvasElement: HTMLElement) {
   const rack = canvas
     .getByTestId('word-tiles-puzzle-rack')
     .getBoundingClientRect();
-  await expect(rack.top).toBeGreaterThanOrEqual(bounds.bottom);
+  const beside = window.innerWidth >= 550 && window.innerHeight < 440;
+  await expect(beside ? rack.left : rack.top).toBeGreaterThanOrEqual(
+    beside ? bounds.right : bounds.bottom
+  );
   await expect(bounds.bottom).toBeLessThanOrEqual(
     window.innerHeight + SUBPIXEL_PX
   );

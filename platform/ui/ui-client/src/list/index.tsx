@@ -62,6 +62,8 @@ export type ListItemProps = {
   leading?: JSX.Element | undefined;
   /** Rendered at the end (right). */
   trailing?: JSX.Element | undefined;
+  /** Put the trailing part below the title where both do not fit side by side. */
+  trailingWraps?: boolean | undefined;
   /** Render with a `tintSubtle` background to indicate current selection. */
   selected?: boolean | undefined;
   onClick?: (() => void) | undefined;
@@ -74,6 +76,7 @@ function ListItemContent(props: {
   subtitle: JSX.Element | undefined;
   leading: JSX.Element | undefined;
   trailing: JSX.Element | undefined;
+  trailingWraps: boolean;
 }): JSX.Element {
   return (
     <div class="box flex-row items-stretch pl-4 min-h-13">
@@ -82,8 +85,12 @@ function ListItemContent(props: {
           {props.leading}
         </div>
       </Show>
-      <div class="panelRule box flex-1 min-w-0 flex-row items-center gap-3 py-3 pr-4">
-        <div class="box flex-1 min-w-0 items-start">
+      <div
+        class={`panelRule box flex-1 min-w-0 flex-row items-center gap-3 py-3 pr-4 ${props.trailingWraps ? 'flex-wrap' : ''}`}
+      >
+        <div
+          class={`box flex-1 items-start ${props.trailingWraps ? 'min-w-32' : 'min-w-0'}`}
+        >
           <p class="text textBody textRowTitle controlLabel max-w-full">
             {props.title}
           </p>
@@ -93,7 +100,9 @@ function ListItemContent(props: {
             </p>
           </Show>
         </div>
-        {props.trailing}
+        <Show when={props.trailingWraps} fallback={props.trailing}>
+          <div class="box ml-auto">{props.trailing}</div>
+        </Show>
       </div>
     </div>
   );
@@ -111,6 +120,7 @@ export function ListItem(props: ListItemProps): JSX.Element {
       subtitle={props.subtitle}
       leading={props.leading}
       trailing={props.trailing}
+      trailingWraps={props.trailingWraps === true}
     />
   );
   return (

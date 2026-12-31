@@ -171,7 +171,7 @@ export async function playQuoridorWallRefusal(canvasElement: HTMLElement) {
   await tapQuoridorSquare(canvasElement, { cell: 'e5', x: 0.95, y: 0.2 });
   await expectWallDecision(canvasElement);
   await expect(canvas.getByTestId(`${BOARD}-wall-commit`)).toBeDisabled();
-  await expectBoardNotice(canvasElement, 'crosses another wall');
+  await expectBoardNotice(canvasElement, 'Crosses another wall');
 }
 
 export async function playQuoridorPawnRefusal(canvasElement: HTMLElement) {

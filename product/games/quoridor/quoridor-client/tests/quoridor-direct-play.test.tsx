@@ -88,7 +88,7 @@ for (const mode of ['classic', 'hill'] as const) {
       tap(160, 212);
       tap(160, 212);
       expect(view.getByTestId('direct-wall-status').textContent).toContain(
-        'crosses'
+        'Crosses'
       );
       expect(game().actions).toEqual(['d4h']);
       fireEvent.pointerDown(board, contact(160, 212));

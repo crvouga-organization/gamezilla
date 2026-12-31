@@ -83,7 +83,7 @@ function wallMessage(
   const names = blockedQuoridorPlayers(game, action)
     .map((seat) => quoridorPlayerName(game, seat))
     .join(', ');
-  return t`This wall would close the last path to the goal for ${names}. Choose another gap.`;
+  return t`Closes the last path for ${names}.`;
 }
 
 function previewMessage(
