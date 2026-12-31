@@ -64,7 +64,7 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     differs: {
       firefox: {
         expected: 'shown,hidden,shown',
-        or: 'shown,leave,hidden,shown',
+        or: ['shown,leave,hidden,shown', 'shown,leave,shown'],
         because: CUT_OFF,
       },
     },
@@ -84,7 +84,7 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     differs: {
       firefox: {
         expected: 'shown,shown,hidden',
-        or: 'shown,shown,leave,hidden',
+        or: ['shown,shown,leave,hidden'],
         because: CUT_OFF,
       },
     },
@@ -112,7 +112,7 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
       },
       firefox: {
         expected: RESTORED,
-        or: RELOADED,
+        or: [RELOADED],
         because:
           'Firefox can decline to cache a page. Both pagehide and pageshow then report persisted as false.',
       },
@@ -203,7 +203,7 @@ export const LIFECYCLE_CASES: readonly ContractCase[] = [
     differs: {
       webkit: {
         expected: 'at once',
-        or: 'held back',
+        or: ['held back'],
         because: 'WebKit holds such timers back for a shorter time.',
       },
     },

@@ -23,8 +23,13 @@ import {
   GameHubDeck,
   GameSubject,
 } from '@product/game-ui-client/game-subject';
+import { LessonPlayContext } from '@product/how-to-play-client/tour';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { QuickStartContext } from '@product/quick-play-client/quick-start-context';
+import {
+  type QuickStart,
+  QuickStartContext,
+  useLessonQuickStart,
+} from '@product/quick-play-client/quick-start-context';
 import { SpaceOffer } from '@product/spaces-client/space-offer-context';
 import {
   SPACE_GAME_PARAM,
@@ -406,6 +411,30 @@ function GameMenuDeck(props: {
   );
 }
 
+function useLessonStart(
+  game: () => GameClient,
+  navigation: VisitedGameScreen,
+  quick: QuickStart
+) {
+  const { start, requestEasy } = useLessonQuickStart(quick);
+  const offer = () => {
+    const bots = game().shared.registration?.capabilities['vs-bot']?.bots;
+    if (
+      !bots?.difficulties.includes('easy') ||
+      !game().lesson?.some((step) => step.suggest)
+    )
+      return null;
+    return {
+      resume: false,
+      play: () => {
+        requestEasy();
+        navigation.showOwn(SHARED_GAME_SCREEN.vsBot);
+      },
+    };
+  };
+  return { start, offer };
+}
+
 function useGameMenuNavigation(game: () => GameClient) {
   const navigation = useVisitedGameScreen();
   useNeedForPlacedPieces(() => game().shared.id);
@@ -468,6 +497,11 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     onChoose,
     activeScreen,
   } = useGameMenuNavigation(() => props.menu.game);
+  const practice = useLessonStart(
+    () => props.menu.game,
+    navigation,
+    presets.quick
+  );
   const params = useLocalSearchParams<{ puzzle?: string | undefined }>();
   const hasLinkedPuzzle = () => Boolean(params()[LINKED_PUZZLE_PARAM_KEY]);
   return (
@@ -476,21 +510,23 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
       <Section purpose="stage">
         <SpaceOffer />
         <GameChoicesName name={props.menu.game.title}>
-          <QuickStartContext value={presets.quick}>
-            <LessonBesidePlay game={props.menu.game}>
-              <GameMenuDeck
-                presets={presets.choices}
-                game={props.menu.game}
-                offers={offers}
-                navigation={navigation}
-                activeScreen={activeScreen}
-                onChoose={onChoose}
-                openAfterShowing={openAfterShowing}
-                opening={opening()}
-                hasLinkedPuzzle={hasLinkedPuzzle}
-                onBackToGames={props.menu.onBackToGames}
-              />
-            </LessonBesidePlay>
+          <QuickStartContext value={practice.start}>
+            <LessonPlayContext value={practice.offer()}>
+              <LessonBesidePlay game={props.menu.game}>
+                <GameMenuDeck
+                  presets={presets.choices}
+                  game={props.menu.game}
+                  offers={offers}
+                  navigation={navigation}
+                  activeScreen={activeScreen}
+                  onChoose={onChoose}
+                  openAfterShowing={openAfterShowing}
+                  opening={opening()}
+                  hasLinkedPuzzle={hasLinkedPuzzle}
+                  onBackToGames={props.menu.onBackToGames}
+                />
+              </LessonBesidePlay>
+            </LessonPlayContext>
           </QuickStartContext>
         </GameChoicesName>
       </Section>

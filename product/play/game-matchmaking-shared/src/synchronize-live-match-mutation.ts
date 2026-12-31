@@ -5,16 +5,15 @@ import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 
-function hasRoomProgress(
+export function hasForwardRoomProgress(
   stored: MultiplayerGame,
   accepted: MultiplayerGame
 ): boolean {
-  return (
-    accepted.revision > stored.revision ||
-    accepted.outcome !== stored.outcome ||
-    accepted.fen !== stored.fen ||
-    accepted.pgn !== stored.pgn
-  );
+  if (accepted.id !== stored.id) return false;
+  if (accepted.outcome !== stored.outcome) return true;
+  if (accepted.revision > stored.revision) return true;
+  if (accepted.revision < stored.revision) return false;
+  return accepted.fen !== stored.fen || accepted.pgn !== stored.pgn;
 }
 
 export async function synchronizeLockedLiveMatch(
@@ -34,7 +33,8 @@ export async function synchronizeLockedLiveMatch(
     { actorId: env.actorId, kind: 'sync' },
     requestId
   );
-  if (accepted === null || !hasRoomProgress(stored, accepted)) return stored;
+  if (accepted === null || !hasForwardRoomProgress(stored, accepted))
+    return stored;
   return repository.save(stored, accepted, nowMs, {
     server: true,
     decidedInRoom: true,
@@ -56,9 +56,7 @@ export const synchronizeLiveMatchMutation = defineMutation({
         'match projection requires the injected server room service'
       );
     const repository = new MultiplayerGameRepository(ctx.tx);
-    const found = await repository.byId(args.gameId);
-    if (found === null) return;
-    const stored = await repository.owned(found.id, found.white_id, nowMs);
+    const stored = await repository.owned(args.gameId, ctx.env.actorId, nowMs);
     await synchronizeLockedLiveMatch(repository, stored, ctx.env, {
       nowMs,
       requestId: args.requestId,

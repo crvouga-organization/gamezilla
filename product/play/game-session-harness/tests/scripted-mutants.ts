@@ -12,6 +12,7 @@ const restart = /\(fail\) authority restart preserves committed gameplay/;
 const load = /\(fail\) concurrent live games isolate seats/;
 const matches = 'product/play/game-matchmaking-shared/src';
 const finished = '../game-session-shared/tests/finished-match-room.test.ts';
+const restarted = '../game-session-shared/tests/restarted-match-room.test.ts';
 const mutants: readonly Mutant[] = [
   {
     id: 'accept-previous-epoch-controls',
@@ -72,6 +73,14 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) a command whose match ends while it starts the room/,
   },
   {
+    id: 'a-room-brought-up-to-date-repeats-its-refusal',
+    file: `${matches}/live-match-command.ts`,
+    find: '`${requestId}:caught-up`',
+    replace: 'requestId',
+    test: restarted,
+    evidence: /\(fail\) a player who resigns in a room that restarted behind/,
+  },
+  {
     id: 'an-emptied-room-refuses-the-command',
     file: `${matches}/live-match-command.ts`,
     find: 'if (code === MATCH_NOT_IN_ROOM) return null;',
@@ -97,12 +106,13 @@ const mutants: readonly Mutant[] = [
       /\(fail\) a command on a match that is over empties a room that shows another end/,
   },
   {
-    id: 'players-who-came-early-are-forgotten',
-    file: 'platform/room/room-server/src/room-server.ts',
-    find: 'this.presence.noteIfOwed();',
-    replace: '',
+    id: 'early-visitor-departure-recorded-away',
+    file: 'platform/room/room-server/src/room-server-presence.ts',
+    find: 'if (this.isOwed) {\n      this.pendingDeparted.clear();\n      return;\n    }',
+    replace: 'if (this.isOwed) {\n      return;\n    }',
     test: finished,
-    evidence: /\(fail\) a player who is there before the match is known/,
+    evidence:
+      /\(fail\) a visitor who leaves before the match arrives is not recorded away/,
   },
 ];
 

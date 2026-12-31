@@ -58,13 +58,14 @@ test('departures preserve started and archived rosters even at game index zero',
     expected: tournamentRevision(entry),
   });
   expect(started.first).toBe(0);
-  expect(depart('bob')).toEqual([]);
+  const withdrawn = { ...started, withdrawals: [{ person: 'bob', first: 0 }] };
+  expect(depart('bob')).toEqual([withdrawn]);
   const archived = change('alice', {
     operation: 'close',
     id: entry.id,
-    expected: tournamentRevision(started),
+    expected: tournamentRevision(withdrawn),
   });
-  expect(archived).toEqual({ ...started, limit: 0 });
+  expect(archived).toEqual({ ...withdrawn, limit: 0 });
   expect(depart('carol')).toEqual([]);
 });
 
@@ -162,4 +163,66 @@ test('a spectator host cannot award points by removal, and removing a spectator 
 test('voluntary departure and casual game removals keep the existing result', () => {
   for (const options of [{}, { by: 'bob' }, { by: 'alice', casual: true }])
     expect(departure(options).outcome).toBe('white wins by resignation');
+});
+
+test('an invited player leaving the space releases the setup so the host can continue', () => {
+  const { room, entry, change, depart } = registeredRoom();
+  const started = change('alice', {
+    operation: 'start',
+    id: entry.id,
+    expected: tournamentRevision(entry),
+  });
+  expect(
+    room.deliver(
+      'alice',
+      ChangeTournament({
+        operation: 'pair',
+        id: entry.id,
+        players: entry.players,
+        previous: null,
+      })
+    ).ok
+  ).toBe(true);
+  expect(
+    room.deliver(
+      'bob',
+      ChangeTournament({
+        operation: 'withdraw',
+        id: entry.id,
+        expected: tournamentRevision(started),
+      })
+    ).ok
+  ).toBe(false);
+  const withdrawn = { ...started, withdrawals: [{ person: 'bob', first: 1 }] };
+  expect(depart('bob')).toEqual([withdrawn]);
+  expect(room.current().status).toBe('cancelled');
+  expect(
+    change('alice', {
+      operation: 'close',
+      id: entry.id,
+      expected: tournamentRevision(withdrawn),
+    }).limit
+  ).toBe(1);
+});
+
+test('an entrant can withdraw once and keep watching without freeing a place for a substitute', () => {
+  const { room, entry, change } = registeredRoom();
+  const started = change('alice', {
+    operation: 'start',
+    id: entry.id,
+    expected: tournamentRevision(entry),
+  });
+  const bare = { operation: 'withdraw', id: entry.id } as const;
+  expect(room.deliver('bob', ChangeTournament(bare)).ok).toBe(false);
+  const stale = { ...bare, expected: tournamentRevision(entry) };
+  expect(room.deliver('bob', ChangeTournament(stale)).ok).toBe(false);
+  const request = { ...bare, expected: tournamentRevision(started) };
+  const left = change('bob', request);
+  expect(left.withdrawals).toEqual([{ person: 'bob', first: 0 }]);
+  expect(left.players).toEqual(entry.players);
+  expect(room.deliver('bob', ChangeTournament(request)).ok).toBe(false);
+  expect(
+    room.deliver('bob', ChangeTournament({ operation: 'join', id: entry.id }))
+      .ok
+  ).toBe(false);
 });

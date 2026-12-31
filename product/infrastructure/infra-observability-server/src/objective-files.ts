@@ -1,5 +1,7 @@
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
-import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import {
+  isLiveObjectiveSource,
+  parseOpenSlo,
+} from '@platform/openslo-shared/parse';
 import type { ObjectiveFile } from './slo-checks';
 
 export type ObjectiveText = {

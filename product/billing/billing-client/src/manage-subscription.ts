@@ -1,4 +1,4 @@
-import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
+import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import type { WhilePersonDecides } from '@platform/ui-semantic-client/semantic-action';
 
 export type ManageSubscriptionDeps = {
