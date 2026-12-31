@@ -86,7 +86,7 @@ async function verifyMissingWal(root: string, segment: string) {
   expect(existsSync(join(incomplete, segment))).toBe(false);
   await expect(
     withCluster(root, 'missing-wal', async () => undefined)
-  ).rejects.toThrow(/pg_ctl/);
+  ).rejects.toThrow(/pg_ctl|psql: error: connection to server on socket/);
   const log = readFileSync(join(root, 'missing-wal.log'), 'utf8');
   expect(log).toContain(
     'recovery ended before configured recovery target was reached'

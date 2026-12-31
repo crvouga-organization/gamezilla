@@ -72,7 +72,6 @@ async function verify(root: string | undefined) {
     deliverTables(tx, appPostgresDbScope())
   );
   await immutableEvents(runtime.db, delivery.db);
-  // Simulate the previous provisioner's broad grants before upgrading.
   await owner.db.run(
     sql`GRANT UPDATE, DELETE ON sync_engine_external_events TO r_9370fe`
   );
@@ -104,7 +103,7 @@ if (import.meta.main) await verify(process.argv[2]);
 async function immutableEvents(runtime: SqlClient, delivery: SqlClient) {
   const receipt = sql`INSERT INTO sync_engine_external_events
     (id,source,event_id,order_key,payload,status,attempts,next_attempt_at,created_at,updated_at,deleted_at)
-    VALUES ('receipt','provider','event','order','original','received',0,now(),now(),now(),NULL)
+    VALUES ('receipt','provider','event','order','original','received',0,'2026-01-01T00:00:00Z','2026-01-01T00:00:00Z','2026-01-01T00:00:00Z',NULL)
     ON CONFLICT (source,event_id) DO NOTHING`;
   await runtime.run(receipt);
   await expect(delivery.run(receipt)).rejects.toThrow('permission denied');
@@ -116,7 +115,7 @@ async function immutableEvents(runtime: SqlClient, delivery: SqlClient) {
       sql`UPDATE sync_engine_external_events SET event_id='other'`,
       sql`UPDATE sync_engine_external_events SET order_key=NULL`,
       sql`UPDATE sync_engine_external_events SET created_at=NULL`,
-      sql`UPDATE sync_engine_external_events SET deleted_at=now()`,
+      sql`UPDATE sync_engine_external_events SET deleted_at='2026-01-01T00:00:00Z'`,
       sql`DELETE FROM sync_engine_external_events`,
     ])
       await expect(db.run(op)).rejects.toThrow('permission denied');
@@ -125,9 +124,9 @@ async function immutableEvents(runtime: SqlClient, delivery: SqlClient) {
     delivery.run(sql`UPDATE sync_engine_external_events SET status='abandoned'`)
   ).rejects.toThrow('permission denied');
   await runtime.run(sql`UPDATE sync_engine_external_events
-    SET attempts=attempts+1,lease_until=now(),next_attempt_at=now(),last_error=NULL,updated_at=now()`);
+    SET attempts=attempts+1,lease_until='2026-01-01T00:00:00Z',next_attempt_at='2026-01-01T00:00:00Z',last_error=NULL,updated_at='2026-01-01T00:00:00Z'`);
   await runtime.run(sql`UPDATE sync_engine_external_events
-    SET status='processed',processed_at=now(),lease_until=NULL,updated_at=now()`);
+    SET status='processed',processed_at='2026-01-01T00:00:00Z',lease_until=NULL,updated_at='2026-01-01T00:00:00Z'`);
   expect(
     await delivery.query(
       sql<{

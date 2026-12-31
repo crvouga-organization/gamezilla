@@ -58,8 +58,8 @@ function sqlStatement(node: ts.Node): string | undefined {
     : undefined;
 }
 
-const privacyTrigger = `CREATE OR REPLACE TRIGGER delivery_redact BEFORE UPDATE ON public.%I
-    FOR EACH ROW EXECUTE FUNCTION delivery_api.redact_history()`;
+const privacyTrigger =
+  /\bCREATE OR REPLACE TRIGGER delivery_redact BEFORE UPDATE ON public\.%I\s+FOR EACH ROW EXECUTE FUNCTION delivery_api\.redact_history\(\)/;
 
 function violationAt(
   source: ts.SourceFile,
