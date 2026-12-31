@@ -47,7 +47,6 @@ export async function multiplayerRoomGrants(
         sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p
         JOIN chess_multiplayer_games AS g ON g.id = p.game_id
         WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL AND g.deleted_at IS NULL
-          AND g.outcome = 'ongoing'
           AND ${ctx.actor.memberId} IN (g.white_id, g.black_id, g.red_id, g.blue_id))`
       )
     ),

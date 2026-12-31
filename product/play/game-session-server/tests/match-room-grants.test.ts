@@ -68,43 +68,56 @@ test('multiplayerRoomGrants ignores non-match topics', async () => {
   }
 });
 
-test('multiplayerRoomGrants keeps joined watchers and outsiders off the player socket', async () => {
-  const db = await openConformanceDb([
-    ...SPACES_TABLES,
-    ...MULTIPLAYER_TABLES,
-    ...FRIENDS_TABLES,
-    ...BILLING_TABLES,
-  ]);
-  try {
-    await seedActiveSpaceMatch(db);
-    const topic = matchRoomTopic('game-1');
-    const grantsFor = (memberId: string, accountId: string | null = memberId) =>
-      multiplayerRoomGrants({
-        db,
-        topic,
-        actor: { memberId, deviceId: memberId, accountId },
-        nowMs: NOW_MS,
-      });
+test.each(['ongoing', 'black'] as const)(
+  'only seated players can reach the player socket for moves arriving with outcome %s',
+  async (outcome) => {
+    const db = await openConformanceDb([
+      ...SPACES_TABLES,
+      ...MULTIPLAYER_TABLES,
+      ...FRIENDS_TABLES,
+      ...BILLING_TABLES,
+    ]);
+    try {
+      await seedActiveSpaceMatch(db);
+      await db.run(sql`UPDATE chess_multiplayer_games
+      SET outcome = ${outcome} WHERE id = 'game-1'`);
+      const topic = matchRoomTopic('game-1');
+      const grantsFor = (
+        memberId: string,
+        accountId: string | null = memberId
+      ) =>
+        multiplayerRoomGrants({
+          db,
+          topic,
+          actor: { memberId, deviceId: memberId, accountId },
+          nowMs: NOW_MS,
+        });
 
-    const expectPlayerGrants = async (memberId: string) => {
-      const grants = await grantsFor(memberId);
-      expect(grants).toContain(PERMISSION.gameMultiplayerWatch);
-      expect(grants).toContain(PERMISSION.gameMultiplayerPlay);
-      expect(grants).toContain(PERMISSION.gameMultiplayerResign);
-    };
+      const expectPlayerGrants = async (memberId: string) => {
+        const grants = await grantsFor(memberId);
+        expect(grants).toContain(PERMISSION.gameMultiplayerWatch);
+        expect(grants).toContain(PERMISSION.gameMultiplayerPlay);
+        expect(grants).toContain(PERMISSION.gameMultiplayerResign);
+      };
 
-    await expectPlayerGrants('host-1');
-    expect(await grantsFor('host-1', null)).toEqual([]);
-    expect(await grantsFor('guest-1')).toEqual([]);
-    expect(await grantsFor('outsider-1')).toEqual([]);
+      await expectPlayerGrants('host-1');
+      expect(await grantsFor('host-1', null)).toEqual([]);
+      expect(await grantsFor('guest-1')).toEqual([]);
+      expect(await grantsFor('outsider-1')).toEqual([]);
 
-    await db.run(sql`UPDATE chess_multiplayer_games
+      await db.run(sql`UPDATE chess_multiplayer_games
       SET black_id = 'guest-1' WHERE id = 'game-1'`);
-    await expectPlayerGrants('guest-1');
-  } finally {
-    await db.disconnect();
+      await expectPlayerGrants('guest-1');
+
+      await db.run(
+        sql`UPDATE chess_multiplayer_players SET deleted_at = ${NOW_ISO}`
+      );
+      expect(await grantsFor('host-1')).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
   }
-});
+);
 
 test('multiplayerRoomGrants denies guests blocked in either direction by a seated player', async () => {
   const db = await openConformanceDb([
