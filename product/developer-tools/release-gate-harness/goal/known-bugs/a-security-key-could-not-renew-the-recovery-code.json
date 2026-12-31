@@ -1,0 +1,4 @@
+{
+  "summary": "Asking for a new recovery code was refused when the device answered without saying whose passkey it is, which security keys may do when the site names the passkey.",
+  "regressionTest": "platform/sign-in/sign-in-inhouse-server/tests/passkey-recovery.test.ts"
+}

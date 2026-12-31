@@ -182,8 +182,13 @@ export async function handleRegister(
   return answerWithSession(c, deps, outcome, { recoveryCode });
 }
 
-function belongsTo(assertion: PasskeyAssertion, passkey: Passkey): boolean {
-  return assertion.userHandle === userHandleFor(passkey.userId);
+function belongsTo(
+  { userHandle }: PasskeyAssertion,
+  { userId }: Passkey,
+  asked: AskedPasskey
+): boolean {
+  if (userHandle === null) return asked.userId === userId;
+  return userHandle === userHandleFor(userId);
 }
 
 async function prove(
@@ -212,7 +217,7 @@ async function prove(
     assertion,
     passkey,
   });
-  if (proven === null || !belongsTo(assertion, passkey)) return refused;
+  if (proven === null || !belongsTo(assertion, passkey, asked)) return refused;
   return { passkey, signCount: proven.signCount, asked };
 }
 
