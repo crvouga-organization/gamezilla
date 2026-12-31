@@ -1,7 +1,10 @@
 // @io-wall-ok environment
-import { activeSecretsEnv } from '@product/infra-secrets-shared/secret';
 import { SECRETS } from './registry';
-import { exportSecretsMapLive, fetchSecret } from './secrets-io';
+import {
+  activeSecretsEnv,
+  exportSecretsMapLive,
+  fetchSecret,
+} from './secrets-io';
 
 export async function loadSecretsIntoEnv(): Promise<
   Array<{

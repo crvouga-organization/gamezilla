@@ -1,4 +1,4 @@
-// @io-wall-ok clock timers random network
+// @io-wall-ok network
 import { describe, expect, test } from 'bun:test';
 import { turboChildEnv } from '@platform/workspace-cli-harness/turbo-ci-run';
 import {
