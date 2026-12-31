@@ -251,7 +251,7 @@
     align-items: stretch;
     padding: var(--ui-space-2) var(--ui-space-3);
     border-block-start: 1px solid var(--ui-color-border);
-    max-height: 42cqb;
+    max-height: max(42cqb, 7rem);
     overflow: auto;
     scrollbar-width: thin;
     & [data-component="GameCommandBar"] {

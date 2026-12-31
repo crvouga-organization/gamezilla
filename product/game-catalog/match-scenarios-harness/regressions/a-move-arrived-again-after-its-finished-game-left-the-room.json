@@ -1,0 +1,68 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-move-arrived-again-after-its-finished-game-left-the-room",
+  "summary": "A move that arrived twice was called answered differently, because its finished game had left the room in between.",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 4222,
+  "failedAt": "3ae82714e928eb1a52646434490b0e67b723246b",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "18d1971daff23624",
+    "scenario": {
+      "target": "matches/pairs",
+      "fidelity": "in-process",
+      "seed": 910239675,
+      "input": {
+        "begins": "paired",
+        "choices": ["connect-four/5+3"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRequestArrivesAgain",
+          "args": ["bob-phone", 1001]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "4", 0]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["ann-laptop"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["ann-phone", "1", 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 2,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

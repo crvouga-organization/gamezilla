@@ -127,16 +127,25 @@ const drawToAnswer = (props: StageProps): boolean =>
   Boolean(props.game.draw_offer_by) &&
   props.game.draw_offer_by !== props.myId;
 
-function useStageBoardProps(
-  props: StageProps,
-  nearSide: () => MultiplayerSide
-): GameFrameBoardProps {
+function useBoardSeats(props: StageProps) {
   const names = new Map(
     MULTIPLAYER_SIDES.map((side) => [
       side,
       useShownName(() => shownProfileId(props.game, side)),
     ])
   );
+  return () =>
+    multiplayerSides(props.game).map((side) => ({
+      side,
+      name: names.get(side)?.() || undefined,
+    }));
+}
+
+function useStageBoardProps(
+  props: StageProps,
+  nearSide: () => MultiplayerSide
+): GameFrameBoardProps {
+  const seats = useBoardSeats(props);
   return {
     get position() {
       return boardPosition(props);
@@ -171,14 +180,14 @@ function useStageBoardProps(
     get drawToAnswer() {
       return drawToAnswer(props);
     },
+    get finalPosition() {
+      return props.game.outcome === 'ongoing' ? undefined : props.game.fen;
+    },
     get viewer() {
       return multiplayerSideOf(props.game, props.myId);
     },
     get seats() {
-      return multiplayerSides(props.game).map((side) => ({
-        side,
-        name: names.get(side)?.() || undefined,
-      }));
+      return seats();
     },
     onAction: (action) => {
       void props.onMove(action);

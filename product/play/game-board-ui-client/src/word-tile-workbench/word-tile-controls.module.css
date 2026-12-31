@@ -111,6 +111,9 @@
     & > div:has(.workbench) {
       position: relative;
     }
+    & :is(.commands > *, [data-panel-id="word-moves"]) {
+      position: static;
+    }
     & .workbench {
       position: static;
     }
@@ -156,4 +159,98 @@
   :global(.controlLabel) {
   white-space: nowrap;
   overflow-wrap: normal;
+}
+
+@container game-column (550px <= width < 800px) and (height < 440px) {
+  [data-game-column]:has(
+      [data-game-board]
+        [data-word-tile-workspace][data-fill="true"][data-has-rack="true"]
+    )
+    > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
+    --game-side-width: 16rem;
+  }
+}
+
+@container game-column (width >= 550px) and (height < 440px) {
+  [data-word-tile-workspace][data-fill="true"][data-layout="stacked"]:is(
+    [data-letters="beside"],
+    [data-has-notice="true"]
+  ) {
+    --beside-width: 9rem;
+    display: grid;
+    grid-template:
+      "board notice" fit-content(100%)
+      "board tray" minmax(0, 1fr) / minmax(0, 1fr) var(--beside-width);
+    column-gap: var(--ui-space-1);
+    @container arena-room (width >= 28rem) {
+      --beside-width: 11.75rem;
+    }
+    &:not([data-has-rack="true"], [data-has-notice="true"]) {
+      grid-template-columns: minmax(0, 1fr) fit-content(var(--beside-width));
+    }
+    & .board {
+      grid-area: board;
+      margin-inline: 0;
+    }
+    & .board > * {
+      --word-tile-fitted-size: min(100cqi, 100cqb - var(--ui-space-5));
+      --word-tile-detail-gap: 0px;
+      --word-tile-cell-size: clamp(
+        1.6rem,
+        (100cqi - var(--ui-space-6) - 8 * var(--ui-space-hairline)) /
+        7,
+        var(--ui-control-size-md)
+      );
+    }
+    & .notice {
+      grid-area: notice;
+      overflow-y: auto;
+    }
+    & .tray {
+      grid-area: tray;
+      position: relative;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: none;
+      justify-content: safe center;
+      gap: var(--ui-space-1);
+    }
+    & .tray > * {
+      flex: none;
+    }
+    & .tray .rack {
+      margin-inline: 0;
+    }
+    & :is(.words, .actions) > * {
+      padding-inline: 0;
+    }
+    & .words p {
+      font-size: var(--ui-text-caption-size);
+      line-height: var(--ui-space-5);
+    }
+    & [data-panel-id="word-moves"] {
+      padding-block: 0;
+      & > * {
+        gap: var(--ui-space-1);
+      }
+    }
+    & :is([data-action="submit"], [data-action="exchange-confirm"]) {
+      min-height: var(--ui-control-size-md);
+      padding-inline: var(--ui-space-1);
+    }
+    & [data-action="exchange-confirm"] {
+      font-size: var(--ui-font-size-sm);
+    }
+    & [data-panel-id="word-moves-exchange-row"] > :global(.flex-1) {
+      flex-basis: 60%;
+    }
+    & :is(.actions > *, .actions > * > *, [data-panel-id="word-moves"]) {
+      position: static;
+    }
+    & [data-panel-id="more"] {
+      inset: 0 0 auto;
+      max-height: 100cqb;
+      padding: var(--ui-space-2);
+    }
+  }
 }

@@ -14,13 +14,13 @@ import { useSpaceMiniplayerReading } from './use-space-miniplayer-visible-space-
 const ReturnToSpace = deferredComponent(
   () => import('./return-to-space'),
   'ReturnToSpace',
-  { fallback: () => null, optional: true }
+  { fallback: () => null }
 );
 
 const ActiveSpaces = deferredComponent(
   () => import('./active-spaces'),
   'ActiveSpaces',
-  { fallback: () => null, optional: true }
+  { fallback: () => null }
 );
 
 export function SpaceMiniplayer(): JSX.Element {

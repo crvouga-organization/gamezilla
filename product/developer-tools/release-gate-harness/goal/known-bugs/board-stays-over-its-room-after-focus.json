@@ -1,0 +1,4 @@
+{
+  "summary": "A board could stay taller than its room, with its last row cut off, when the room shrank in the very frame after the board was fitted, for example when \"Focus board\" was switched off right after it was switched on: the watcher pauses for that frame and ignored the first size it saw afterwards.",
+  "regressionTest": "product/play/game-ui-client/tests/game-board-stage-fit-on-move.test.tsx"
+}

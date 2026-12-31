@@ -3,7 +3,6 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { SessionOptions } from '@platform/ui-semantic-client/semantic-surface';
 import {
   CommandSpace,
-  CommandStageHeight,
   useCommandSpace,
 } from '@product/game-ui-client/game-action-bar';
 import type { JSX } from '@solidjs/web';
@@ -33,16 +32,8 @@ const NOTHING_TO_CLOSE = (): void => undefined;
 
 const SHORT_RAIL_SLOTS = 4;
 
-function useShortRail() {
-  const width = useContext(CommandSpace);
-  const height = useContext(CommandStageHeight);
-  return () => width() >= 550 && height() > 0 && height() < 440;
-}
-
 export function useSeparatePuzzleMoves() {
-  const space = useCommandSpace();
-  const shortRail = useShortRail();
-  return () => space.separated() && !shortRail();
+  return useCommandSpace().separated;
 }
 
 /**
@@ -58,11 +49,11 @@ export function FittedRow(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const width = useContext(CommandSpace);
-  const shortRail = useShortRail();
+  const space = useCommandSpace();
   const fit = createMemo(() =>
     fitBarCommands(
       props.ids,
-      shortRail()
+      space.flat()
         ? SHORT_RAIL_SLOTS
         : props.primary
           ? rowSlotsBesidePrimary(width())

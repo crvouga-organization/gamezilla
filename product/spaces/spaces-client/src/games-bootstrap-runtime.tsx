@@ -1,4 +1,4 @@
-import { createArrival } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { useClock } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';

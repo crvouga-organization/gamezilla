@@ -4,4 +4,5 @@ import { AccountLoading } from './account-route-loading';
 
 export const DeferredAccount = deferredComponent(() => import('./account'), {
   fallback: () => createComponent(AccountLoading, {}),
+  whenMissing: 'reach-the-boundary',
 });

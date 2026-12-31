@@ -1,7 +1,5 @@
-import {
-  createArrival,
-  deferredModule,
-} from '@platform/async-client/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {

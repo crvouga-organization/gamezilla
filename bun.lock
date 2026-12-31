@@ -3265,6 +3265,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/async-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
@@ -3425,7 +3426,6 @@
         "@platform/actor-shared": "workspace:*",
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",

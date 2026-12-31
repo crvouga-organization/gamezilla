@@ -269,8 +269,14 @@ export async function runGameCommand(
   requirePlayableSeat(stored, args.kind, ctx.env.actorId);
   const rules = requireTurnGames(ctx.env);
   const decision =
-    (await resolvePreparedDecision({ prepared, ctx, stored, nowMs, decide })) ??
-    (await decideCommand(ctx, args, stored, { nowMs, rules, decide }));
+    (await resolvePreparedDecision({
+      prepared,
+      kind: args.kind,
+      ctx,
+      stored,
+      nowMs,
+      decide,
+    })) ?? (await decideCommand(ctx, args, stored, { nowMs, rules, decide }));
   await persistGameCommand({
     ctx,
     command: args,

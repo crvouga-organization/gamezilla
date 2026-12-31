@@ -4,14 +4,21 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { JSX } from '@solidjs/web';
-import { createMemo, mapArray } from 'solid-js';
-import { memberDevices } from './space-member-devices';
+import { type Accessor, createMemo, mapArray } from 'solid-js';
+import {
+  type MemberConnection,
+  memberConnection,
+  memberDevices,
+} from './space-member-devices';
 import type { SpaceMemberRow } from './space-member-roster-view';
 import { SpaceMemberRosterView } from './space-member-roster-view';
 import type { SpacePerson } from './space-person-view';
 import { useSpaceRoomClientId } from './space-room-context';
 import { useMemberRole } from './use-member-role';
-import { useOpenSpacePresence } from './use-open-space-presence';
+import {
+  type OpenSpacePresence,
+  useOpenSpacePresence,
+} from './use-open-space-presence';
 import { useSpaceCan } from './use-space-can';
 import { useClearSpaceQuiet } from './use-space-device-quiet';
 import { useSpacePerson } from './use-space-people';
@@ -23,7 +30,7 @@ import {
 export type SpaceMemberRosterProps = {
   spaceId: string;
   visible: boolean;
-  /** People with access to this space; those not currently present appear as offline. */
+  /** People with access to this space; those not present appear as offline, or as unknown while this device cannot tell. */
   accessPeople?: readonly SpacePerson[] | undefined;
   /** Host profile id, used to mark offline hosts in the unified list. */
   hostId?: string | null | undefined;
@@ -38,8 +45,15 @@ export type SpaceMemberRosterProps = {
   onRemove?: ((person: SpacePerson) => void) | undefined;
 };
 
+type ConnectionOf = (member: {
+  readonly id: string;
+  readonly here: boolean;
+  readonly isHost: boolean;
+}) => MemberConnection;
+
 function mergeAccessPeople(args: {
   readonly present: readonly SpaceMemberRow[];
+  readonly connection: ConnectionOf;
   readonly accessPeople?: readonly SpacePerson[] | undefined;
   readonly hostId?: string | null | undefined;
   readonly myId: string;
@@ -47,26 +61,52 @@ function mergeAccessPeople(args: {
 }): readonly SpaceMemberRow[] {
   if (args.presenceOnly || !args.accessPeople?.length) return args.present;
   const seen = new Set(args.present.map((member) => member.actor.id));
-  const offline: SpaceMemberRow[] = [];
+  const absent: SpaceMemberRow[] = [];
   for (const person of args.accessPeople) {
     if (seen.has(person.id)) continue;
     seen.add(person.id);
-    offline.push({
+    const isHost = person.id === args.hostId;
+    absent.push({
       actor: { id: person.id, clientId: person.id },
       person,
       isYou: person.id === args.myId,
-      devices: null,
+      devices: args.connection({ id: person.id, here: false, isHost }),
       idle: false,
-      isHost: person.id === args.hostId,
+      isHost,
     });
   }
-  return [...args.present, ...offline];
+  return [...args.present, ...absent];
+}
+
+function usePresentMembers(args: {
+  readonly spaceId: Accessor<string>;
+  readonly presence: OpenSpacePresence;
+  readonly connection: ConnectionOf;
+}): Accessor<readonly SpaceMemberRow[]> {
+  const myId = useMyId();
+  const members = mapArray(args.presence.people, (person) => {
+    const role = useMemberRole(args.spaceId, person.id);
+    const shown = useSpacePerson(() => person.id);
+    return createMemo((): SpaceMemberRow => {
+      const isHost = role() === 'host';
+      return {
+        actor: { id: person.id, clientId: person.clientId },
+        person: shown(),
+        isYou: person.id === myId(),
+        devices: args.connection({ id: person.id, here: true, isHost }),
+        idle: args.presence.idle().has(person.id),
+        isHost,
+      };
+    });
+  });
+  return () => members().map((member) => member());
 }
 
 /**
  * Wires {@link SpaceMemberRosterView} to the room this device holds and to the
  * space's access list: who is connected, who is idle, who has access offline,
- * and who hosts. Opening it clears the quiet marker.
+ * and who hosts. Nobody is called offline while this device has no connection
+ * itself. Opening it clears the quiet marker.
  */
 export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
   const myId = useMyId();
@@ -89,24 +129,25 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
     }
   );
 
-  const presentMembers = mapArray(presence.people, (person) => {
-    const role = useMemberRole(() => props.spaceId, person.id);
-    const shown = useSpacePerson(() => person.id);
-    return createMemo(
-      (): SpaceMemberRow => ({
-        actor: { id: person.id, clientId: person.clientId },
-        person: shown(),
-        isYou: person.id === myId(),
-        devices: presence.live() ? devices()(person.id) : null,
-        idle: presence.idle().has(person.id),
-        isHost: role() === 'host',
-      })
+  const connection: ConnectionOf = ({ id, here, isHost }) =>
+    memberConnection(
+      { here, isHost, isYou: id === myId(), devices: devices()(id) },
+      {
+        live: presence.live(),
+        online: presence.online(),
+        hostHere: presence.people().length > 0,
+        clientId: selfClientId(),
+      }
     );
+  const presentMembers = usePresentMembers({
+    spaceId: () => props.spaceId,
+    presence,
+    connection,
   });
-
   const combinedMembers = createMemo(() =>
     mergeAccessPeople({
-      present: presentMembers().map((member) => member()),
+      present: presentMembers(),
+      connection,
       accessPeople: props.accessPeople,
       hostId: props.hostId,
       myId: myId(),

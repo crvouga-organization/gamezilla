@@ -31,11 +31,13 @@ export {
   createBoardRoomFitter,
 } from '../board-fit/index';
 
+function pixels(length: string): number {
+  return Number.parseFloat(length) || 0;
+}
+
 function smallestIn(style: CSSStyleDeclaration): number | undefined {
-  const set = Number.parseFloat(
-    style.getPropertyValue('--game-board-smallest')
-  );
-  return Number.isFinite(set) && set > 0 ? set : undefined;
+  const set = pixels(style.getPropertyValue('--game-board-smallest'));
+  return set > 0 ? set : undefined;
 }
 
 const PRE_PAINT_FIT_TRIES = 2;
@@ -46,12 +48,27 @@ function cellHeight(element: HTMLElement): number {
   return exact > 0 ? Math.min(client, Math.floor(exact)) : client;
 }
 
+function exactHeight(part: HTMLElement, zoom: string): number {
+  const exact = zoom === '' && part.getBoundingClientRect().height;
+  return exact || part.offsetHeight;
+}
+
 function boardContentHeight(surface: HTMLElement): number {
-  const offset = surface.offsetHeight;
-  const scroll = surface.scrollHeight;
-  if (scroll > offset) return scroll;
-  if (surface.style.zoom !== '') return offset;
-  return surface.getBoundingClientRect().height || offset;
+  if (surface.scrollHeight > surface.offsetHeight) return surface.scrollHeight;
+  return exactHeight(surface, surface.style.zoom);
+}
+
+function boardDrawing(surface: HTMLElement): HTMLElement | undefined {
+  const board =
+    surface.querySelector('[data-board-drawing]') ??
+    (surface.childElementCount === 1 ? surface.firstElementChild : null);
+  return board instanceof HTMLElement ? board : undefined;
+}
+
+function heightAroundDrawing(surface: HTMLElement, whole: number): number {
+  const drawing = boardDrawing(surface);
+  const drawn = drawing ? exactHeight(drawing, surface.style.zoom) : 0;
+  return Math.max(0, whole - (drawn || whole));
 }
 
 function createRoomProbe(
@@ -74,6 +91,7 @@ function createRoomProbe(
       }
       return lastHeight;
     },
+    aroundDrawing: (): number => heightAroundDrawing(surface, lastHeight),
     lastHeight: (): number | undefined =>
       applied === undefined ? undefined : lastHeight,
     finish(limit: number | undefined): void {
@@ -97,14 +115,8 @@ function roomFitMutationAffectsStage(
   )
     return false;
   if (record.type === 'childList') return true;
-  if (
-    record.type === 'attributes' &&
-    record.attributeName === 'data-board-fits'
-  )
-    return true;
-  if (surface.querySelector('[data-board-fits="itself"]') !== null)
-    return false;
-  return true;
+  if (record.attributeName === 'data-board-fits') return true;
+  return surface.querySelector('[data-board-fits="itself"]') === null;
 }
 
 export type StageRoomFitCallbacks =
@@ -150,6 +162,7 @@ export function createStageRoomFit(
       const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
       const observer = createFitObserver(view, read.measure, {
         passes: 1,
+        roomChanged: read.roomChanged,
         mutationsFilter: (record) => {
           const affects = roomFitMutationAffectsStage(stage, surface, record);
           if (affects) read.invalidate();
@@ -184,18 +197,8 @@ type RoomFitParts = {
 };
 
 function drawnBoardWidth(surface: HTMLElement): number {
-  const board =
-    surface.querySelector('[data-board-drawing]') ??
-    (surface.childElementCount === 1 ? surface.firstElementChild : null);
-  if (board instanceof HTMLElement) {
-    const width = board.offsetWidth;
-    if (width > 0) return Math.min(width, surface.offsetWidth);
-  }
-  return surface.offsetWidth;
-}
-
-function pixels(length: string): number {
-  return Number.parseFloat(length) || 0;
+  const width = boardDrawing(surface)?.offsetWidth ?? 0;
+  return width > 0 ? Math.min(width, surface.offsetWidth) : surface.offsetWidth;
 }
 
 function stageChrome(stage: HTMLElement, box: HTMLElement): number {
@@ -255,6 +258,7 @@ function probeRoomFit(args: RoomProbe): BoardRoomStepResult {
       allowWrappedChrome: args.allowWrappedChrome,
       chrome: args.chrome,
       heightAt: probe.heightAt,
+      aroundDrawing: probe.aroundDrawing,
     },
     args.maxTries,
     args.resume
@@ -273,10 +277,13 @@ function probeRoomFit(args: RoomProbe): BoardRoomStepResult {
   return fitted;
 }
 
+type MeasuredRoom = Pick<PendingRoomSearch, 'sample' | 'fixedCell'>;
+
 type RoomFitContext = {
   readonly parts: RoomFitParts;
   readonly fit: ReturnType<typeof createBoardRoomFitter>;
   readonly proportional: ProportionalState;
+  measured?: MeasuredRoom | undefined;
 };
 
 function afterBoardPaint(parts: RoomFitParts, run: () => void): () => void {
@@ -348,21 +355,21 @@ function measureManagedRoom(
   style: CSSStyleDeclaration,
   maxTries: number
 ): ManagedRoomOutcome {
-  const { parts, fit, proportional } = ctx;
+  const { parts, proportional } = ctx;
   const fixedCell = parts.stage.closest('[data-game-fixed]') !== null;
   const sample = readRoomSample(parts, cell, style, fixedCell);
+  ctx.measured = { sample, fixedCell };
   const shortcut = fastManagedRoom(proportional, sample, fixedCell);
   if (shortcut !== undefined) return shortcut;
-  const chrome = fixedCell ? 0 : stageChrome(parts.stage, parts.box);
-  const allowWrappedChrome = parts.stage.dataset['viewportFit'] === 'square';
-  const fitted = probeRoomFit({
-    parts,
-    fit,
-    proportional,
+  const search = {
     sample,
     fixedCell,
-    chrome,
-    allowWrappedChrome,
+    chrome: fixedCell ? 0 : stageChrome(parts.stage, parts.box),
+    allowWrappedChrome: parts.stage.dataset['viewportFit'] === 'square',
+  };
+  const fitted = probeRoomFit({
+    ...ctx,
+    ...search,
     maxTries,
     commitUnsettled: false,
   });
@@ -374,27 +381,17 @@ function measureManagedRoom(
       width: sample.width,
     };
   }
-  return {
-    kind: 'pending',
-    pending: {
-      sample,
-      fixedCell,
-      chrome,
-      allowWrappedChrome,
-      step: fitted.state,
-    },
-  };
+  return { kind: 'pending', pending: { ...search, step: fitted.state } };
 }
 
 function roomBoxMatches(
   parts: RoomFitParts,
   cell: HTMLElement,
-  pending: PendingRoomSearch
+  room: MeasuredRoom
 ): boolean {
-  const height = pending.fixedCell ? parts.box.clientHeight : cellHeight(cell);
+  const height = room.fixedCell ? parts.box.clientHeight : cellHeight(cell);
   return (
-    parts.box.clientWidth === pending.sample.width &&
-    height === pending.sample.height
+    parts.box.clientWidth === room.sample.width && height === room.sample.height
   );
 }
 
@@ -416,6 +413,7 @@ function runFreshRoomFit(session: RoomFitSession): number | undefined {
   const { ctx } = session;
   const state = readRoomCellState(ctx.parts);
   if (state.kind !== 'managed') {
+    ctx.measured = undefined;
     session.remainingTries = 0;
     resetProportional(ctx.proportional);
     session.commit(undefined);
@@ -511,6 +509,11 @@ function createRoomFitRead(
   return {
     invalidate: () => {
       proportional.refusedHeight = undefined;
+    },
+    roomChanged: (): boolean => {
+      const { measured } = session.ctx;
+      const cell = parts.stage.parentElement;
+      return !!measured && !!cell && !roomBoxMatches(parts, cell, measured);
     },
     measure: () => {
       clearDeferred();

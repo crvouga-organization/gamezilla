@@ -20,6 +20,10 @@ const result = {
   test: 'tests/shared-match-win.test.ts',
   evidence: /\(fail\) a rated game some players tie for first/,
 };
+const finished = {
+  file: 'product/play/game-matchmaking-shared/src/prepare-game-command.ts',
+  test: 'tests/game-command-prepare.test.ts',
+};
 const mutants: readonly Mutant[] = [
   {
     ...clock,
@@ -160,6 +164,27 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\).*but not abort, by a game that ended in another way/,
     find: 'game.outcome === asked.outcome &&\n    game.reason === asked.reason',
     replace: 'game.outcome === asked.outcome',
+  },
+  {
+    ...finished,
+    id: 'confirm-a-move-the-game-went-on-without',
+    evidence: /\(fail\) a finished game refuses a move in whose place another/,
+    find: "encodePgnDelta(decided.pgn, ended.pgn).pgnMode !== 'replace'",
+    replace: 'true',
+  },
+  {
+    ...finished,
+    id: 'confirm-an-offer-after-the-end',
+    evidence: /\(fail\) a finished game refuses the offer of a draw/,
+    find: 'return decided.outcome === ended.outcome && decided.reason === ended.reason;',
+    replace: 'return true;',
+  },
+  {
+    ...finished,
+    id: 'pass-on-the-refusal-of-a-room-without-the-end',
+    evidence: /\(fail\) a finished game refuses the answer to an offer/,
+    find: "if (input.stored.outcome !== 'ongoing') return undefined;",
+    replace: '',
   },
 ];
 export const matchmakingCampaign = { entry: import.meta, mutants };

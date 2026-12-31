@@ -1,0 +1,4 @@
+{
+  "summary": "Billing ended in \"Something went wrong\" on a device that still held the subscription answer from before the field was renamed.",
+  "regressionTest": "product/billing/billing-harness/tests/billing-after-an-update.test.ts"
+}

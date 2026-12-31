@@ -7,7 +7,7 @@ import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 const ConnectedStopSpaceConfirmModal = deferredComponent(
   () => import('./stop-space-confirm-modal'),
   'ConnectedStopSpaceConfirmModal',
-  { fallback: () => <Signal event="opening" /> }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
 export function prefetchStopSpaceConfirmModal(): Promise<unknown> {

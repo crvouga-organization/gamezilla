@@ -218,7 +218,7 @@ export const COURSE_DEFECTS: readonly KnownDefect[] = [
     name: 'copying the details of everybody',
     breaks: 'commands.bystanders-keep-their-data',
     parts: withTampering({
-      on: 'show_badge, profile_theme FROM profile_details WHERE owner_id = ?',
+      on: 'show_badge, profile_theme, profile_pet FROM profile_details WHERE owner_id = ?',
       instead: <T>() => sql<T>`SELECT city FROM profile_details ORDER BY id`,
     }),
     among: ['updateProfileDetails'],
@@ -227,7 +227,7 @@ export const COURSE_DEFECTS: readonly KnownDefect[] = [
     name: 'leaving the details out of the copy',
     breaks: 'commands.export-holds-what-was-written',
     parts: withTampering({
-      on: 'show_badge, profile_theme FROM profile_details WHERE owner_id = ?',
+      on: 'show_badge, profile_theme, profile_pet FROM profile_details WHERE owner_id = ?',
       instead: <T>() =>
         sql<T>`SELECT city FROM profile_details WHERE id = ${NOBODY_IN_PARTICULAR}`,
     }),

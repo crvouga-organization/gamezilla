@@ -1,7 +1,5 @@
-import {
-  createArrival,
-  deferredModule,
-} from '@platform/async-client/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import type {
   GameTileMotif,
   GameTileSize,

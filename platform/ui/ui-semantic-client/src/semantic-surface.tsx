@@ -1,4 +1,4 @@
-import { createArrival } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { deferredModule } from '@platform/async-shared/deferred';
 import {
   type ClockContextValue,

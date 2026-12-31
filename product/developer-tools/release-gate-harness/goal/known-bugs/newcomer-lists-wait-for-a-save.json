@@ -1,0 +1,4 @@
+{
+  "summary": "The app introduces a new guest and asks for the lists at the same moment. When the server failed once or the introduction took longer, the server did not know the guest yet and refused the lists. Nothing asked again until a refused save was repeated, so an opened invitation appeared after twelve seconds instead of three (#4053).",
+  "regressionTest": "product/spaces/spaces-harness/tests/first-visit-after-trouble.test.ts"
+}

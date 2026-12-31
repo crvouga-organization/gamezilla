@@ -260,7 +260,6 @@ function watchDeadline(args: {
 function startSyncMeasurement(args: {
   readonly stage: SyncPerformanceStage;
   readonly cohort: SyncCohort;
-  readonly currentCohort?: (() => SyncCohort) | undefined;
   readonly now: () => number;
   readonly timers?: MeasurementTimers;
   readonly target: RecordMetric;
@@ -276,12 +275,6 @@ function startSyncMeasurement(args: {
   const recordTargets = (success: boolean, elapsed: number) => {
     if (settled) return;
     settled = true;
-    if (
-      args.cohort === 'foreground' &&
-      args.currentCohort?.() === 'background'
-    ) {
-      return;
-    }
     emitSyncTargetOutcomes({
       targets,
       cohort: args.cohort,
@@ -390,7 +383,6 @@ function createRecorder(now: () => number, options: MeasurementOptions) {
     const complete = startSyncMeasurement({
       stage,
       cohort,
-      currentCohort: options.cohort,
       elapsedBeforeStartMs,
       now,
       target,

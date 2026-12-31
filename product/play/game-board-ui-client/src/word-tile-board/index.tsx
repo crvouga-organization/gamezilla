@@ -11,13 +11,23 @@ import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import paint from '@product/game-ui-client/game-tile/game-tile.module.css';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show, untrack } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  createSignal,
+  Show,
+  untrack,
+  useContext,
+} from 'solid-js';
 import { cellGridStep } from '../cell-grid-board/index';
 import styles from './word-tile-board.module.css';
 import { BoardRows } from './word-tile-cell';
 import { startTileMove } from './word-tile-drag';
 import { bindWordPointers } from './word-tile-navigation';
 import { WordTileSquareDetails } from './word-tile-square-details';
+
+export const LettersBeside = createContext<Accessor<boolean>>(() => false);
 
 export type WordTileSquare = 'DL' | 'TL' | 'DW' | 'TW' | 'start';
 type WordTileCellState = 'empty' | 'committed' | 'tentative' | 'recent';
@@ -382,7 +392,8 @@ function createBoardMoves(
 function createBoardView(props: WordTileBoardProps) {
   const { selectedIndex, focusIndex, setFocusIndex } = createFocusState(props);
   const compact = createMediaQuery('(max-width: 639px)');
-  const enlarged = createMemo(() => compact() && !props.readOnly);
+  const beside = useContext(LettersBeside);
+  const enlarged = createMemo(() => (compact() || beside()) && !props.readOnly);
   const cells = createStableCells(() => props.cells);
   let element: HTMLDivElement | undefined;
   const root = (): HTMLDivElement | undefined => element;

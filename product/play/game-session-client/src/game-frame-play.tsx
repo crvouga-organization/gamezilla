@@ -14,7 +14,10 @@ import {
   useSpaceSessionStatus,
 } from '@platform/ui-semantic-client/semantic-session';
 import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
-import { gameSessionPlayingSide } from '@product/game-session-shared/game-session-state';
+import {
+  gameSessionPlayingSide,
+  gameSessionTerminal,
+} from '@product/game-session-shared/game-session-state';
 import type { TurnOperation } from '@product/game-ui-client/game-command';
 import { usePerspective } from '@product/space-ui-client/visit';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
@@ -41,8 +44,17 @@ import type {
 
 export const BOARD_TEST_ID = 'game-session-board';
 
+type FrameBoardModel = GameSessionFrameModel &
+  Pick<GameSessionScreenModel, 'ownHand' | 'ownCommitment' | 'choose'> & {
+    readonly privateSetup: Pick<GameSessionScreenModel['privateSetup'], 'own'>;
+    readonly simulation: Pick<
+      GameSessionScreenModel['simulation'],
+      'active' | 'controls' | 'position'
+    >;
+  };
+
 function gestureChoice(
-  model: GameSessionScreenModel,
+  model: FrameBoardModel,
   action: string
 ): GameSessionInput {
   const game = model.current();
@@ -83,7 +95,7 @@ type BoardState = {
 };
 
 function frameBoardSimulationProps(
-  model: GameSessionScreenModel,
+  model: FrameBoardModel,
   review: GameSessionReview
 ) {
   const simulation = model.simulation;
@@ -104,10 +116,7 @@ function frameBoardSimulationProps(
   };
 }
 
-function frameBoardOwnProps(
-  model: GameSessionScreenModel,
-  review: GameSessionReview
-) {
+function frameBoardOwnProps(model: FrameBoardModel, review: GameSessionReview) {
   const live = (): boolean => review.live();
   return {
     get setup() {
@@ -128,6 +137,10 @@ function frameBoardOwnProps(
     get livePlayer() {
       return model.simulation.active() ? null : livePlayerSide(model, review);
     },
+    get finalPosition() {
+      const game = review.game();
+      return game !== null && gameSessionTerminal(game) ? game.fen : undefined;
+    },
     get viewer() {
       const side = model.mySide();
       if (side === null) return null;
@@ -138,7 +151,7 @@ function frameBoardOwnProps(
 }
 
 function frameBoardSeats(
-  model: GameSessionScreenModel,
+  model: FrameBoardModel,
   names: ReturnType<typeof useSeatNames>
 ) {
   const game = model.current();
@@ -238,7 +251,7 @@ function deviceBoardProps(
 }
 
 function useFrameBoardProps(
-  model: GameSessionScreenModel,
+  model: FrameBoardModel,
   review: GameSessionReview,
   state: BoardState
 ): GameFrameBoardProps {
@@ -272,7 +285,7 @@ function reviewNavigation(
 }
 
 export function useFrameBoard(
-  model: GameSessionScreenModel,
+  model: FrameBoardModel,
   review: GameSessionReview,
   arrival: Accessor<GameArrival | null>,
   suggested: Accessor<string | null>

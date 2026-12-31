@@ -1,4 +1,4 @@
-import { createArrival } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { deferredModule } from '@platform/async-shared/deferred';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';

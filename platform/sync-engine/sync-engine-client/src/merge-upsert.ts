@@ -318,11 +318,15 @@ function validRowIdOf(row: QueryRow): string[] {
   return isValidRowId(id) ? [id] : [];
 }
 
+function hasOnly(row: QueryRow, columns: readonly string[]): boolean {
+  return Object.keys(row).every((column) => columns.includes(column));
+}
+
 export class IncompleteRowImageError extends Error {
   override readonly name = 'IncompleteRowImageError';
 }
 
-export async function assertCompleteNewRowImages(
+export async function assertUsableRowImages(
   tx: SqlClient,
   table: string,
   rows: readonly QueryRow[]
@@ -346,13 +350,11 @@ export async function assertCompleteNewRowImages(
   const held = new Set(found.map((row) => row.id));
   for (const row of partial) {
     const id = row['id'];
-    if (!isValidRowId(id) || held.has(id)) continue;
+    if (!isValidRowId(id) || (held.has(id) && hasOnly(row, columns))) continue;
     const missing = required.filter((c) => !Object.hasOwn(row, c));
-    if (missing.length > 0) {
-      throw new IncompleteRowImageError(
-        `${table} ${id}: new row image lacks ${missing.join(', ')}`
-      );
-    }
+    throw new IncompleteRowImageError(
+      `${table} ${id}: ${held.has(id) ? 'row' : 'new row'} image lacks ${missing.join(', ')}`
+    );
   }
 }
 

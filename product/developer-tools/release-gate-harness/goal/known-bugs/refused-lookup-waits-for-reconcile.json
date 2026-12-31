@@ -1,0 +1,4 @@
+{
+  "summary": "A device asked again for a refused list only after a lost connection or a known server error. After any other refusal, such as a sign-in the server did not know yet, a Wi-Fi sign-in page, too many requests or a damaged answer, a list that had never arrived stayed empty until the next routine check, up to ten minutes later while the live connection was open (#4053). Every refused load is now asked for again after a second, doubling up to thirty seconds, unless the server ended the sign-in or the app version is too old.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/refused-first-load.test.ts"
+}

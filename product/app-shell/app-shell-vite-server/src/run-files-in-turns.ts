@@ -2,6 +2,8 @@ import type { Plugin } from 'vite';
 
 const DOWNLOAD_HELPER = '\0vite/preload-helper.js';
 const RUN_THE_SCREEN = 'return baseModule()';
+const PRELOAD_EVERYTHING = 'allSettled(deps.map(';
+const PRELOAD_THE_STYLES = 'allSettled(stylesOf(deps).map(';
 
 const IN_TURNS = `const ran = new Set();
 const nextTurn = (done) => {
@@ -13,10 +15,34 @@ const nextTurn = (done) => {
   port2.postMessage(null);
 };
 const rest = () => globalThis.scheduler?.yield?.() ?? new Promise(nextTurn);
+const isScript = (file) => file.endsWith('.js');
+const stylesOf = (files) => files.filter((file) => !isScript(file));
+const arrivals = new Map();
+const download = async (href) => {
+  try {
+    const address = import.meta.resolve?.(href) ?? href;
+    const answer = await fetch(address, { credentials: 'same-origin' });
+    await answer.arrayBuffer();
+    if (answer.ok) return;
+  } catch {}
+  arrivals.delete(href);
+  throw new Error('Failed to fetch dynamically imported module: ' + href);
+};
+const arrival = (href) => {
+  const known = arrivals.get(href) ?? download(href);
+  arrivals.set(href, known);
+  return known;
+};
 async function runInTurns(files, importerUrl) {
-  for (const file of files ?? []) {
-    const { href } = new URL(assetsURL(file, importerUrl), import.meta.url);
-    if (ran.has(href) || !href.endsWith('.js')) continue;
+  const awaited = (files ?? [])
+    .filter(isScript)
+    .map((file) => new URL(assetsURL(file, importerUrl), import.meta.url).href)
+    .filter((href) => !ran.has(href))
+    .map((href) => ({ href, arrived: arrival(href) }));
+  for (const { arrived } of awaited) arrived.catch(() => undefined);
+  for (const { href, arrived } of awaited) {
+    if (ran.has(href)) continue;
+    await arrived;
     await import(/* @vite-ignore */ href);
     ran.add(href);
     await rest();
@@ -46,9 +72,14 @@ export function runFilesInTurns(): Plugin {
         const around = code.split(RUN_THE_SCREEN);
         if (around.length !== 2)
           throw new Error('The download helper no longer runs a screen once');
+        if (code.split(PRELOAD_EVERYTHING).length !== 2)
+          throw new Error('The download helper no longer preloads files once');
         const inTurns =
           'return runInTurns(deps, importerUrl).then(() => baseModule())';
-        return { code: `${IN_TURNS}\n${around.join(inTurns)}`, map: null };
+        const helper = around
+          .join(inTurns)
+          .replace(PRELOAD_EVERYTHING, PRELOAD_THE_STYLES);
+        return { code: `${IN_TURNS}\n${helper}`, map: null };
       },
     },
   };

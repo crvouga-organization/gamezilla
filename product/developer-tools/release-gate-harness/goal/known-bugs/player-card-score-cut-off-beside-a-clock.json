@@ -1,0 +1,4 @@
+{
+  "summary": "In a game with a clock a phone's player card holds the clock, the word for the score and the score itself on one line. The line was longer than the card and lost its end, so a score of 245 read 24 at 390px and 2 at 360px. The browser regression opens a late timed Word Tiles game on five phone sizes and requires every digit of both scores to be inside its card.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/player-card-numbers/integration.checks.ts"
+}

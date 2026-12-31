@@ -824,6 +824,12 @@
       "replays": "339ed906429233ea",
       "minimumSteps": 12
     },
+    "late-change-made-for-the-next-guest": {
+      "target": "journeys/app",
+      "invariant": "accounts.guests-see-nothing-private",
+      "replays": "da73e226792e5713",
+      "minimumSteps": 17
+    },
     "open-space-is-called-missing-on-a-slow-phone": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",
@@ -889,6 +895,12 @@
       "invariant": "app.offered-actions-finish",
       "replays": "4a92c1851ae8cf34",
       "minimumSteps": 49
+    },
+    "waiting-change-spoils-later-rows": {
+      "target": "journeys/app",
+      "invariant": "friends.both-sides-agree",
+      "replays": "f7f54c4c4008ebe6",
+      "minimumSteps": 8
     }
   }
 }

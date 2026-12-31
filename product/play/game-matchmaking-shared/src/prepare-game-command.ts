@@ -16,6 +16,7 @@ import {
   runLiveMatchCommand,
 } from './live-match-command';
 import {
+  encodePgnDelta,
   isDoAuthoritativeTurnGame,
   isMatchIntentKind,
   type MatchDecision,
@@ -403,14 +404,30 @@ export async function decideLiveRoomCommand(
   return null;
 }
 
+function isPartOfEndedGame(
+  decided: MultiplayerGame,
+  ended: MultiplayerGame,
+  kind: GameCommandInput['kind']
+): boolean {
+  if (kind !== 'move')
+    return decided.outcome === ended.outcome && decided.reason === ended.reason;
+  return (
+    decided.revision <= ended.revision &&
+    encodePgnDelta(decided.pgn, ended.pgn).pgnMode !== 'replace'
+  );
+}
+
 function resolveDecidedRoom(
   decision: CommandDecision,
-  stored: MultiplayerGame
+  stored: MultiplayerGame,
+  kind: GameCommandInput['kind']
 ): CommandDecision | undefined {
-  if (stored.outcome !== 'ongoing') {
-    return { game: stored, decidedInRoom: true };
-  }
   const decided = decision.game;
+  if (stored.outcome !== 'ongoing') {
+    return isPartOfEndedGame(decided, stored, kind)
+      ? { game: stored, decidedInRoom: true }
+      : undefined;
+  }
   const forward =
     decided.outcome !== 'ongoing' || decided.revision >= stored.revision;
   return decided.id === stored.id && forward ? decision : undefined;
@@ -462,6 +479,7 @@ async function resolveAuthoritativeRoom(input: {
 
 export async function resolvePreparedDecision(input: {
   readonly prepared: PreparedGameCommand | undefined;
+  readonly kind: GameCommandInput['kind'];
   readonly ctx: MutationCtx;
   readonly stored: MultiplayerGame;
   readonly nowMs: number;
@@ -469,9 +487,16 @@ export async function resolvePreparedDecision(input: {
 }): Promise<CommandDecision | undefined> {
   const roomDecision = input.prepared?.roomDecision;
   if (roomDecision === undefined) return undefined;
-  if (roomDecision.kind === 'error') throw roomDecision.error;
+  if (roomDecision.kind === 'error') {
+    if (input.stored.outcome !== 'ongoing') return undefined;
+    throw roomDecision.error;
+  }
   if (roomDecision.kind === 'decided') {
-    const decided = resolveDecidedRoom(roomDecision.decision, input.stored);
+    const decided = resolveDecidedRoom(
+      roomDecision.decision,
+      input.stored,
+      input.kind
+    );
     return decided === undefined
       ? undefined
       : followRoom(decided, input.ctx, input.stored);

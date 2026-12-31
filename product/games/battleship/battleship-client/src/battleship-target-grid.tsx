@@ -374,6 +374,13 @@ export function createRoundSelection(
   return { round, powers, setSelected };
 }
 
+export function battleshipOver(
+  props: Pick<GameBoardProps, 'finalPosition'>,
+  battle: Pick<BattleshipPosition, 'winner'>
+): boolean {
+  return props.finalPosition !== undefined || battle.winner !== null;
+}
+
 export function createShotQueue(
   props: GameBoardProps,
   battle: () => BattleshipPosition,
@@ -386,7 +393,7 @@ export function createShotQueue(
       props.setup !== null &&
       !isSalvo(battle().mode) &&
       !interactive() &&
-      battle().winner === null &&
+      !battleshipOver(props, battle()) &&
       battle().turn !== requireTwoPlayerSide(props.orientation)
   );
   const [queued, setQueued] = createSignal<string | null>(null);
@@ -395,7 +402,7 @@ export function createShotQueue(
       (shot) => shot.cell === cell
     );
   createSteadyEffect(
-    () => ({ live: interactive(), over: battle().winner !== null }),
+    () => ({ live: interactive(), over: battleshipOver(props, battle()) }),
     ({ live, over }) =>
       untrack(() => {
         const next = queued();

@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import {
-  createArrival,
-  deferredModule,
-} from '@platform/async-client/deferred-component';
+import { deferredModule } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';

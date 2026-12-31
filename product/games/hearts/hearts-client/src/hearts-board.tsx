@@ -97,6 +97,7 @@ function passShown(
   table: ReturnType<typeof useTable>
 ): Passing | undefined {
   if (
+    props.finalPosition !== undefined ||
     table.review.reviewing() ||
     !isPassing(props.position) ||
     props.hand === null
@@ -193,6 +194,7 @@ function handInstruction(
   props: GameBoardProps,
   confirming: boolean
 ): string | undefined {
+  if (props.finalPosition !== undefined) return undefined;
   if (isPassing(props.position))
     return props.commitment === null ? undefined : passWaiting();
   if (!props.interactive || props.hand === null) return undefined;
@@ -393,6 +395,7 @@ function useTable(props: GameBoardProps) {
         committed: props.committed,
         testId: props.testId,
         hand: props.hand,
+        ended: !review.reviewing() && props.finalPosition === props.position,
       },
       players?.content,
       view.table()

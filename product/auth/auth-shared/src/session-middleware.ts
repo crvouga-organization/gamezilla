@@ -99,8 +99,10 @@ export class SessionAuth {
       if (decoded !== null) await this.admit?.(sql, decoded);
       return ctx;
     }
-    if (await isAccountDeletedRequest(sql, request, session.deviceId)) {
-      return { accountDeleted: true };
+    if (isSaveRequest(request)) {
+      return (await isAccountDeleted(sql, session.deviceId))
+        ? { accountDeleted: true }
+        : UNAUTH_CLIENT_CONTEXT;
     }
     return this.resolveAnonymousContext(sql, session.deviceId);
   }
@@ -119,18 +121,17 @@ function isAuthoritativeAuthRequest(request: Request): boolean {
   );
 }
 
-async function isAccountDeletedRequest(
+function isSaveRequest(request: Request): boolean {
+  return (
+    request.method === 'POST' &&
+    new URL(request.url).pathname.endsWith('/mutations')
+  );
+}
+
+async function isAccountDeleted(
   sql: SqlClient,
-  request: Request,
   deviceId: string
 ): Promise<boolean> {
-  if (
-    request.method !== 'POST' ||
-    !new URL(request.url).pathname.endsWith('/mutations')
-  ) {
-    return false;
-  }
-  if (!isUuid(deviceId)) return false;
   const deleted = await sql.query(
     querySql<{
       id: string;

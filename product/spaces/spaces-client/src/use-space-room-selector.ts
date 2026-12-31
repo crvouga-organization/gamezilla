@@ -12,6 +12,7 @@ import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-statu
 import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import { type Accessor, createMemo, untrack } from 'solid-js';
 import { useSpaceStartedHere } from './space-admissions-in-flight';
+import { useHeldGameOf } from './space-module-context';
 import {
   useSpaceOpenRoomEntry,
   useSpaceOpenRooms,
@@ -46,6 +47,17 @@ export function useSpaceRoomSendWaiting(): () => void {
   return () => {
     const id = untrack(spaceId);
     if (id !== null) openRooms.getEntry(id)?.room.sendWaiting();
+  };
+}
+
+export function useGameUnderWay(): () => string | null {
+  const heldGameOf = useHeldGameOf();
+  const spaceId = useSpaceRoomSessionId();
+  const openRooms = useSpaceOpenRooms();
+  return () => {
+    const id = untrack(spaceId);
+    const entry = id === null ? null : openRooms.getEntry(id);
+    return entry ? (heldGameOf(entry.room.state.read())?.game ?? null) : null;
   };
 }
 

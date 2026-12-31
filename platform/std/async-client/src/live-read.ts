@@ -1,3 +1,6 @@
+import type { Deferred } from '@platform/async-shared/deferred';
+import { untilItWorks } from '@platform/async-shared/until-it-works';
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import {
   createSteadyEffect,
   createSteadyMemo,
@@ -59,4 +62,55 @@ export function createLiveRead<S, T>(
       return ended;
     },
   };
+}
+
+type Part<T> = Pick<Deferred<T>, 'load' | 'peek'>;
+type Arrived<T> = { readonly value: T };
+
+function alreadyHere<T>(part: Part<T>): Arrived<T> | null {
+  const value = part.peek();
+  return value === undefined ? null : { value };
+}
+
+function askOnce<T>(part: Part<T>, done: (value: T) => void): () => void {
+  let wanted = true;
+  void part.load().then(
+    (value) => {
+      if (wanted) done(value);
+    },
+    () => undefined
+  );
+  return () => {
+    wanted = false;
+  };
+}
+
+export function createArrival<T>(
+  part: Part<T>,
+  options: {
+    readonly wanted?: Accessor<boolean> | undefined;
+    readonly hurry?: Accessor<unknown> | undefined;
+  } = {}
+): Accessor<T | undefined> {
+  const timers = useOptionalTimers();
+  const [arrived, setArrived] = createSignal(alreadyHere(part));
+  createSteadyEffect(
+    () => ({
+      missing: arrived() === null && (options.wanted?.() ?? true),
+      hurry: options.hurry?.(),
+    }),
+    ({ missing }) => {
+      if (!missing) return;
+      const here = alreadyHere(part);
+      if (here !== null) {
+        setArrived(here);
+        return;
+      }
+      const done = (value: T): void => void setArrived({ value });
+      return timers === undefined
+        ? askOnce(part, done)
+        : untilItWorks({ timers, work: part.load, done });
+    }
+  );
+  return () => arrived()?.value;
 }

@@ -1,4 +1,4 @@
-import { createArrival } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import { deferredModule } from '@product/app-root-client/cold-spaces-shell';

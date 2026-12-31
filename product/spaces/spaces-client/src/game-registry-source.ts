@@ -1,4 +1,4 @@
-import { createArrival } from '@platform/async-client/deferred-component';
+import { createArrival } from '@platform/async-client/live-read';
 import { unlistedModule } from '@platform/async-shared/deferred';
 import { perStart } from '@platform/cache-shared/fresh-start';
 import type {

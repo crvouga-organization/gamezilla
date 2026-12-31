@@ -27,7 +27,7 @@ import type {
   MergeFullInput,
 } from './merge-upsert';
 import {
-  assertCompleteNewRowImages,
+  assertUsableRowImages,
   bindTxToDb,
   filterRowImageTables,
   pendingForegroundWrites,
@@ -259,22 +259,20 @@ async function writeRowImagesWave(args: {
   const { tx, deps, filtered, shapes, hasPending, push, target, changed } =
     args;
   const nowIso = deps.env.now().toISOString();
-  const baseWrites: Promise<unknown>[] = [
-    ...startMergeTables({
-      tx,
-      env: deps.env,
-      tables: filtered,
-      changed,
-      skipInvalidIds: true,
-      shapes,
-    }),
+  const baseWrites = startMergeTables({
+    tx,
+    env: deps.env,
+    tables: filtered,
+    changed,
+    skipInvalidIds: true,
+    shapes,
+  });
+  const lastWrites = (): readonly Promise<unknown>[] => [
     clearOptimisticPeerRows(tx, filtered, nowIso),
+    ...startOutdateAnswersBefore(tx, push, target, nowIso),
   ];
   if (!hasPending) {
-    const wave = Promise.all([
-      ...baseWrites,
-      ...startOutdateAnswersBefore(tx, push, target, nowIso),
-    ]);
+    const wave = Promise.all([...baseWrites, ...lastWrites()]);
     schedulePipelinedCommit(tx);
     await wave;
     await observeSync('rebase', () => rebasePending(tx, deps, changed));
@@ -282,7 +280,7 @@ async function writeRowImagesWave(args: {
   }
   await Promise.all(baseWrites);
   await observeSync('rebase', () => rebasePending(tx, deps, changed));
-  const tail = Promise.all(startOutdateAnswersBefore(tx, push, target, nowIso));
+  const tail = Promise.all(lastWrites());
   schedulePipelinedCommit(tx);
   await tail;
 }
@@ -294,11 +292,9 @@ async function validateRowImages(
   const checks: Promise<unknown>[] = [];
   for (const [table, rows] of nonEmptyEntries) {
     checks.push(
-      observeSync(
-        'validate',
-        () => assertCompleteNewRowImages(tx, table, rows),
-        { [ATTR.APP_SYNC_BATCH_SIZE]: rows.length }
-      )
+      observeSync('validate', () => assertUsableRowImages(tx, table, rows), {
+        [ATTR.APP_SYNC_BATCH_SIZE]: rows.length,
+      })
     );
   }
   await Promise.all(checks);

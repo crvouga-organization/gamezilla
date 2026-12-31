@@ -1,4 +1,5 @@
 import { installAfresh, perInstall } from '@platform/cache-shared/fresh-start';
+import { currentRetryPause, type RetryPause } from './retry-pause';
 
 export type Deferred<T> = {
   readonly load: () => Promise<T>;
@@ -44,13 +45,6 @@ export function isDeferredDownloadError(error: unknown): boolean {
   );
 }
 
-type RetryPause = (ms: number) => Promise<void>;
-const retryPause: { current: RetryPause | undefined } = { current: undefined };
-
-export function setDeferredRetryPause(pause: RetryPause | undefined): void {
-  retryPause.current = pause;
-}
-
 const RETRY_PAUSES_MS = [250, 1_000] as const;
 const givenUp = new WeakSet<object>();
 
@@ -82,7 +76,7 @@ async function downloadPersistently<T>(
 }
 
 function downloadDeferred<T>(load: () => Promise<T>): Promise<T> {
-  const pause = retryPause.current;
+  const pause = currentRetryPause();
   return pause === undefined ? load() : downloadPersistently(load, pause);
 }
 

@@ -38,7 +38,7 @@ const DISMISSED_CODEC = jsonKvCodec<Dismissed>(
 const DenialModal = deferredComponent(
   () => import('@product/permissions-client/denial-modal'),
   'DenialModal',
-  { fallback: () => <Signal event="opening" /> }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 
 const HostedSpacesProbe = deferredComponent(

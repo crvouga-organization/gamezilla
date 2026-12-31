@@ -1,4 +1,3 @@
-import type { Deferred } from '@platform/async-shared/deferred';
 import {
   bringPart,
   deferredModule,
@@ -6,21 +5,20 @@ import {
   isDeferredDownloadError,
   registerDeferred,
 } from '@platform/async-shared/deferred';
-import { untilItWorks } from '@platform/async-shared/until-it-works';
+import { askAgainLater } from '@platform/async-shared/retry-pause';
 import { perInstall } from '@platform/cache-shared/fresh-start';
-import { useOptionalTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 
 export { deferredModule, expectSoon, isDeferredDownloadError };
 
 import type { JSX } from '@solidjs/web';
 import {
-  type Accessor,
   type Component,
   createComponent,
   createContext,
   createSignal,
   lazy,
+  merge,
   Show,
   useContext,
 } from 'solid-js';
@@ -49,6 +47,19 @@ export function setDeferredMountYield(
   mountYield.current = yieldTurn;
 }
 
+type MissingNotice = Component<{
+  readonly visible?: boolean | undefined;
+  readonly onClose: () => void;
+  readonly onRetry: () => void;
+}>;
+const missingNotice: { current: MissingNotice | undefined } = {
+  current: undefined,
+};
+
+export function setMissingNotice(notice: MissingNotice | undefined): void {
+  missingNotice.current = notice;
+}
+
 type AnyComponent = Component<Record<string, unknown>>;
 type Preload = {
   readonly preload: () => Promise<unknown>;
@@ -58,6 +69,7 @@ type Preload = {
 type LoadState =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly component: AnyComponent }
+  | { readonly kind: 'missing' }
   | { readonly kind: 'error'; readonly error: unknown };
 
 function isComponent(value: unknown): value is AnyComponent {
@@ -113,11 +125,43 @@ function createModuleCache(
   };
 }
 
+type AnyProps = Record<string, unknown>;
+
+type WhenMissing<Props> =
+  | 'arrive-later'
+  | 'reach-the-boundary'
+  | 'say-so'
+  | Component<Props & { readonly onRetry: () => void }>;
+
+function closes(props: AnyProps): () => void {
+  const close = props['onClose'] ?? props['onDismiss'];
+  return typeof close === 'function' ? () => close() : () => undefined;
+}
+
+function renderMissing(
+  props: AnyProps,
+  whenMissing: WhenMissing<AnyProps>,
+  onRetry: () => void
+): (() => JSX.Element) | undefined {
+  if (typeof whenMissing === 'function')
+    return () => createComponent(whenMissing, merge(props, { onRetry }));
+  const notice = missingNotice.current;
+  if (whenMissing !== 'say-so' || notice === undefined) return undefined;
+  return () =>
+    createComponent(notice, {
+      get visible() {
+        return props['visible'] !== false;
+      },
+      onClose: () => closes(props)(),
+      onRetry,
+    });
+}
+
 function renderNonBlocking(
   cache: ModuleCache,
-  props: Record<string, unknown>,
+  props: AnyProps,
   fallback: () => JSX.Element,
-  optional: boolean
+  whenMissing: WhenMissing<AnyProps>
 ): JSX.Element {
   const initial = cache.getResolved();
   const [state, setState] = createSignal<LoadState>(
@@ -125,8 +169,8 @@ function renderNonBlocking(
       ? { kind: 'ready', component: initial }
       : { kind: 'loading' }
   );
-  if (initial === undefined) {
-    void cache.ensureLoaded().then(
+  const load = (): Promise<void> =>
+    cache.ensureLoaded().then(
       () => {
         const component = cache.getResolved();
         if (component !== undefined) {
@@ -134,37 +178,55 @@ function renderNonBlocking(
         }
       },
       (error: unknown) => {
-        setState({ kind: 'error', error });
+        setState(
+          whenMissing !== 'reach-the-boundary' && isDeferredDownloadError(error)
+            ? { kind: 'missing' }
+            : { kind: 'error', error }
+        );
       }
     );
-  }
+  const retry = (): void => {
+    setState({ kind: 'loading' });
+    void load();
+  };
+  if (initial === undefined) void load();
+  createSteadyEffect(
+    () => whenMissing === 'arrive-later' && state().kind === 'missing',
+    (missing) => (missing ? askAgainLater(load) : undefined)
+  );
   return Show<AnyComponent, (component: AnyComponent) => JSX.Element>({
     keyed: true,
     get when() {
       const current = state();
-      if (
-        current.kind === 'error' &&
-        !(optional && isDeferredDownloadError(current.error))
-      ) {
-        throw current.error;
-      }
+      if (current.kind === 'error') throw current.error;
       return current.kind === 'ready' ? current.component : undefined;
     },
     get fallback() {
-      return fallback();
+      const missing =
+        state().kind === 'missing'
+          ? renderMissing(props, whenMissing, retry)
+          : undefined;
+      return (missing ?? fallback)();
     },
     children: (component) => createComponent(component, props),
   });
 }
 
-export type DeferredComponentOptions = {
-  readonly fallback?: (() => JSX.Element) | undefined;
-  readonly optional?: boolean | undefined;
-};
+type PropsOf<T> = T extends (props: infer Props) => unknown ? Props : never;
+
+type Dismissible =
+  | { readonly onClose: () => void }
+  | { readonly onDismiss: () => void };
+
+export type DeferredComponentOptions<Props = AnyProps> = {
+  readonly fallback: () => JSX.Element;
+} & (Props extends Dismissible
+  ? { readonly whenMissing: WhenMissing<Props> }
+  : { readonly whenMissing?: WhenMissing<Props> | undefined });
 
 export function deferredComponent<T extends Component<never>>(
   load: () => Promise<{ readonly default: T }>,
-  options?: DeferredComponentOptions
+  options?: DeferredComponentOptions<PropsOf<T>>
 ): T & Preload;
 export function deferredComponent<
   M extends Record<string, unknown>,
@@ -172,7 +234,7 @@ export function deferredComponent<
 >(
   load: () => Promise<M>,
   exportName: K,
-  options?: DeferredComponentOptions
+  options?: DeferredComponentOptions<PropsOf<M[K]>>
 ): M[K] & Preload;
 export function deferredComponent(
   load: () => Promise<Record<string, unknown>>,
@@ -187,76 +249,27 @@ export function deferredComponent(
       : exportNameOrOptions;
   const part = perInstall(() => createModuleCache(load, exportName));
   registerDeferred(() => part().lazyComponent.preload());
-  const render = (props: Record<string, unknown>): JSX.Element => {
+  const render = (props: AnyProps): JSX.Element => {
     const cache = part();
     const resolved = cache.getResolved();
     if (resolved !== undefined) {
       return createComponent(resolved, props);
     }
-    const fallback = options?.fallback ?? useContext(DeferredFallback);
-    if (fallback === null) {
-      return createComponent(cache.lazyComponent, props);
+    if (options !== undefined) {
+      return renderNonBlocking(
+        cache,
+        props,
+        options.fallback,
+        options.whenMissing ?? 'arrive-later'
+      );
     }
-    return renderNonBlocking(
-      cache,
-      props,
-      fallback,
-      options?.optional === true
-    );
+    const fallback = useContext(DeferredFallback);
+    return fallback === null
+      ? createComponent(cache.lazyComponent, props)
+      : renderNonBlocking(cache, props, fallback, 'reach-the-boundary');
   };
   return Object.assign(render, {
     preload: () => part().ensureLoaded(),
     isLoaded: () => part().getResolved() !== undefined,
   });
-}
-
-type Part<T> = Pick<Deferred<T>, 'load' | 'peek'>;
-type Arrived<T> = { readonly value: T };
-
-function alreadyHere<T>(part: Part<T>): Arrived<T> | null {
-  const value = part.peek();
-  return value === undefined ? null : { value };
-}
-
-function askOnce<T>(part: Part<T>, done: (value: T) => void): () => void {
-  let wanted = true;
-  void part.load().then(
-    (value) => {
-      if (wanted) done(value);
-    },
-    () => undefined
-  );
-  return () => {
-    wanted = false;
-  };
-}
-
-export function createArrival<T>(
-  part: Part<T>,
-  options: {
-    readonly wanted?: Accessor<boolean> | undefined;
-    readonly hurry?: Accessor<unknown> | undefined;
-  } = {}
-): Accessor<T | undefined> {
-  const timers = useOptionalTimers();
-  const [arrived, setArrived] = createSignal(alreadyHere(part));
-  createSteadyEffect(
-    () => ({
-      missing: arrived() === null && (options.wanted?.() ?? true),
-      hurry: options.hurry?.(),
-    }),
-    ({ missing }) => {
-      if (!missing) return;
-      const here = alreadyHere(part);
-      if (here !== null) {
-        setArrived(here);
-        return;
-      }
-      const done = (value: T): void => void setArrived({ value });
-      return timers === undefined
-        ? askOnce(part, done)
-        : untilItWorks({ timers, work: part.load, done });
-    }
-  );
-  return () => arrived()?.value;
 }

@@ -9,6 +9,8 @@ import type {
   QueryRow,
 } from '@platform/sync-engine-shared/v2';
 import {
+  closeCards,
+  closeNotes,
   isListName,
   LISTS,
   type ListName,
@@ -49,10 +51,16 @@ export function createOffice(now: () => string) {
         rows: { [table]: [row] },
       };
     },
+    idsOf: (name: ListName, body: string): readonly string[] =>
+      [...(rows.get(LISTS[name].table)?.values() ?? [])]
+        .filter((row) => row['body'] === body)
+        .map((row) => String(row['id'])),
     answer({ name, lastHash }: QueryRequestItem): QueryResponse {
       if (!isListName(name)) return { status: 'denied' };
-      const { table } = LISTS[name];
-      const held = [...(rows.get(table)?.values() ?? [])];
+      const { table, only } = LISTS[name];
+      const held = [...(rows.get(table)?.values() ?? [])].filter(
+        (row) => only === undefined || row['id'] === only
+      );
       const tables = { [table]: held };
       const hash = hashQueryTables(tables);
       if (lastHash === hash) return { status: 'not_modified' };
@@ -76,10 +84,24 @@ function createGate() {
   };
 }
 
-function writtenBy({ name, id }: MutationRequestItem, office: Office): Echo {
+const CLOSES: Readonly<Record<string, ListName>> = {
+  [closeNotes.name]: 'notes',
+  [closeCards.name]: 'cards',
+};
+
+function writtenBy(
+  { name, id }: MutationRequestItem,
+  office: Office
+): readonly Echo[] {
+  const closed = CLOSES[name];
+  if (closed !== undefined)
+    return office.idsOf(closed, 'open').map((open) => ({
+      topic: LISTS[closed].topic,
+      message: office.write(closed, open, 'closed'),
+    }));
   const [row, body] =
     name === saveNote.name ? ['mine', 'mine'] : [id, 'from a colleague'];
-  return { topic: MINE, message: office.write('notes', row, body) };
+  return [{ topic: MINE, message: office.write('notes', row, body) }];
 }
 
 export function createServer(office: Office) {
@@ -87,7 +109,11 @@ export function createServer(office: Office) {
   const echoes: Echo[] = [];
   const answers = createGate();
   const saves = createGate();
+  let refuses = false;
   return {
+    refuseSaves: () => {
+      refuses = true;
+    },
     asked,
     echoes,
     holdAnswers: answers.hold,
@@ -103,17 +129,31 @@ export function createServer(office: Office) {
     async postMutations(
       sent: readonly MutationRequestItem[]
     ): Promise<MutationBatchResponse> {
-      echoes.push(...sent.map((item) => writtenBy(item, office)));
-      const topicPushSeqs = { [MINE]: office.numberOf(MINE) };
+      const written = refuses
+        ? []
+        : sent.flatMap((item) => writtenBy(item, office));
+      echoes.push(...written);
+      const topics = refuses
+        ? []
+        : [MINE, ...written.map(({ topic }) => topic)];
+      const topicPushSeqs = Object.fromEntries(
+        topics.map((topic) => [topic, office.numberOf(topic)])
+      );
       await saves.pass();
       return {
         ok: true,
         serverTimeMs: 0,
         ackSeq: sent.at(-1)?.seq ?? 0,
-        verdicts: sent.map(({ id }) => ({
-          mutationId: id,
-          status: 'applied' as const,
-        })),
+        verdicts: sent.map(({ id: mutationId }) =>
+          refuses
+            ? {
+                mutationId,
+                status: 'rejected' as const,
+                code: 'REFUSED',
+                message: 'Not today.',
+              }
+            : { mutationId, status: 'applied' as const }
+        ),
         topicPushSeqs,
       };
     },
