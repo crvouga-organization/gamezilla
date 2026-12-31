@@ -86,7 +86,7 @@ test('a player who resigns in a room that restarted behind the saved match ends 
       saved,
       { kind: 'resign', actorId: 'bob' },
       'gives-up'
-    );
+    ).catch((refusal: unknown) => refusal);
     expect(ended).toMatchObject({
       outcome: 'white',
       pgn: saved.pgn,
