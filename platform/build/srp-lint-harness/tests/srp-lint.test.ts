@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { evaluatePackageSrp, measurePackageSrpFindings } from '../src/evaluate';
+import { WORKSPACE_SRP_RATCHET } from '../src/ratchet';
 import type { SrpPackageInput } from '../src/rules';
 
 function makePackage(
@@ -255,7 +256,7 @@ test('rejects wildcard re-exports as unbounded value export surfaces', () => {
   expect(findings.map((entry) => entry.rule)).toContain('SRP-MOD-EXPORTS');
 });
 
-test('package lint reports every finding with the target and the repair', () => {
+test('enforces exact ratchet: blocks regressions and requires tightening when debt shrinks', () => {
   const target = makePackage({
     modules: [
       {
@@ -270,7 +271,7 @@ test('package lint reports every finding with the target and the repair', () => 
   });
   const findings = measurePackageSrpFindings(target);
   expect(findings).toHaveLength(2);
-  const violations = evaluatePackageSrp(target);
+  const violations = evaluatePackageSrp({ target, ratchet: {} });
   expect(violations).toHaveLength(2);
   for (const [index, finding] of findings.entries()) {
     expect(violations[index]).toContain(finding.rule);
@@ -278,13 +279,30 @@ test('package lint reports every finding with the target and the repair', () => 
     expect(violations[index]).toContain(finding.message);
     expect(violations[index]).toContain(finding.remedy);
   }
-  expect(evaluatePackageSrp(makePackage())).toEqual([]);
+  expect(
+    evaluatePackageSrp({
+      target,
+      ratchet: { 'product/billing/billing-shared': { 'SRP-MOD-IO-CAPS': 2 } },
+    })
+  ).toEqual([]);
+  expect(
+    evaluatePackageSrp({
+      target: makePackage(),
+      ratchet: { 'product/billing/billing-shared': { 'SRP-MOD-IO-CAPS': 1 } },
+    })[0]
+  ).toContain('improved from ratcheted 1 to 0');
+});
+
+test('srp-lint package carries zero ratchet debt', () => {
+  expect(
+    WORKSPACE_SRP_RATCHET['platform/build/srp-lint-harness']
+  ).toBeUndefined();
 });
 
 test('a module at the export limit passes and the next export fails', () => {
   const check = (count: number) =>
-    evaluatePackageSrp(
-      makePackage({
+    evaluatePackageSrp({
+      target: makePackage({
         modules: [
           {
             path: 'src/api.ts',
@@ -294,8 +312,9 @@ test('a module at the export limit passes and the next export fails', () => {
             ).join('\n'),
           },
         ],
-      })
-    );
+      }),
+      ratchet: {},
+    });
   expect(check(10)).toEqual([]);
   expect(check(11)[0]).toContain('SRP-MOD-EXPORTS');
 });
@@ -304,7 +323,10 @@ test('runtime export limits apply to all supported source extensions and export 
   const names = Array.from({ length: 10 }, (_, i) => 'v' + String(i));
   const ten = names.map((name) => 'export const ' + name + ' = 1;').join('\n');
   const violations = (path: string, text: string) =>
-    evaluatePackageSrp(makePackage({ modules: [{ path, text }] }));
+    evaluatePackageSrp({
+      target: makePackage({ modules: [{ path, text }] }),
+      ratchet: {},
+    });
   for (const path of ['src/m.mts', 'src/m.cts', 'src/m.js', 'scripts/m.mjs']) {
     expect(violations(path, ten + '\nexport default 1;')[0], path).toContain(
       'SRP-MOD-EXPORTS'
@@ -333,9 +355,12 @@ test('only the implementation contributes a runtime export for overloaded functi
   );
   source.push('export function pick(value: number) { return value; }');
   expect(
-    evaluatePackageSrp(
-      makePackage({ modules: [{ path: 'src/m.ts', text: source.join('\n') }] })
-    )
+    evaluatePackageSrp({
+      target: makePackage({
+        modules: [{ path: 'src/m.ts', text: source.join('\n') }],
+      }),
+      ratchet: {},
+    })
   ).toEqual([]);
 });
 
