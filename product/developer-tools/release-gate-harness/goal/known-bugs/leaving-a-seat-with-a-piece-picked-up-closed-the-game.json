@@ -1,4 +1,0 @@
-{
-  "summary": "A chess game fell to the error screen of a development build when the person's seat ended, or a prepared move was played, while a piece was picked up: the effects of the board read the seat behind a condition of the screen around it, and reading it there creates a computation nobody owns. The board now works out beforehand what its effects read. The whole-app walk found it within eight scenarios.",
-  "regressionTest": "product/games/chess/chess-board-client/tests/seat-behind-a-condition.test.tsx"
-}

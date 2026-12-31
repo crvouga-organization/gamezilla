@@ -1,4 +1,0 @@
-{
-  "summary": "A host who added somebody that limits invitations read a technical text of the server, \"Permission denied: spaces:invite-user\", instead of a reason they can understand",
-  "regressionTest": "product/spaces/spaces-client/tests/add-person-refusal.test.tsx"
-}

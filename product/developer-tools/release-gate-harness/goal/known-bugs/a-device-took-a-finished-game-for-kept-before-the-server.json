@@ -1,4 +1,0 @@
-{
-  "summary": "A device that noted a finished game believed at once that everything was kept. When the server had left older games for a later note, or had freed other seats instead, that device never sent the rest and kept a seat that existed nowhere else.",
-  "regressionTest": "product/play/game-session-server/tests/game-session-seats.test.ts"
-}

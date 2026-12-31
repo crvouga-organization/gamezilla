@@ -1,4 +1,0 @@
-{
-  "summary": "When the server was in trouble while a guest opened the app or signed out, the app asked for the guest account once and never again, so nothing was saved and every page kept loading until the next start.",
-  "regressionTest": "product/auth/auth-client/tests/identity-asked-again.test.ts"
-}

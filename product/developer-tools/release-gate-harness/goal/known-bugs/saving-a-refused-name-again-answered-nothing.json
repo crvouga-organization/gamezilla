@@ -1,4 +1,0 @@
-{
-  "summary": "Pressing Save again on a username that was already marked as refused changed nothing on the screen, so the button looked dead. Every such press now says again why the name is refused.",
-  "regressionTest": "product/profile/profile-client/tests/username-refusal-placement.test.tsx"
-}

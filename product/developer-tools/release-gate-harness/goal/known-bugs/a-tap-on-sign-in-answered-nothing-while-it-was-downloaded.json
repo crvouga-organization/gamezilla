@@ -1,4 +1,0 @@
-{
-  "summary": "The sign-in dialog and most other dialogs are downloaded when they are first opened. Until the download arrived nothing at all changed, so on a slow or lost connection the tap looked dead. Once the wait can be felt the app now says that the dialog is opening.",
-  "regressionTest": "product/app-shell/app-root-client/tests/dialog-on-its-way.test.tsx"
-}

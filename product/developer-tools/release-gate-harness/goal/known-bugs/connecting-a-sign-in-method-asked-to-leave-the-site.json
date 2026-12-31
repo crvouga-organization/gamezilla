@@ -1,4 +1,0 @@
-{
-  "summary": "Connecting Apple or Google leaves the page for the provider, and the warning about unfinished work made the browser ask whether to leave the site. Connecting now releases its own guard, as checkout already did.",
-  "regressionTest": "product/auth/auth-client/tests/connecting-takes-its-time.test.tsx"
-}

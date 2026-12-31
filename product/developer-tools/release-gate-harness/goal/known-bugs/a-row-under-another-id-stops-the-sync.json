@@ -1,4 +1,0 @@
-{
-  "summary": "Two devices can create the same thing, such as a seat in a space, before they hear of each other. The answer of the server then carried the row under another id, which broke the unique key of the local database, and nothing was synced any more. The row that everybody else knows now replaces the local one.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/keys-change-hands.test.ts"
-}

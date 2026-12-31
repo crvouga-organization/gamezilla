@@ -1,4 +1,0 @@
-{
-  "summary": "Check again on the connection screen gave no answer when the result was the same as before, so it looked broken.",
-  "regressionTest": "product/app-shell/app-root-client/tests/connection-answers.test.tsx"
-}

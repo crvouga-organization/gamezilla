@@ -1,4 +1,0 @@
-{
-  "summary": "A tab that owned the shared database and closed told the others which requests it might have carried out. It also named saves that still waited for the change of somebody else, so they failed with \"Database owner disconnected\" although nothing had happened. Now only what really reached the database counts as begun, and the next tab carries out the rest.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/guest-requests.test.ts"
-}

@@ -1,4 +1,0 @@
-{
-  "summary": "When one file of a screen was lost on its way, for example while a phone changed networks, the screen could not be opened again until the whole app was reloaded, even though the connection had long recovered. A file lost while the app got parts ready in the background had the same effect later.",
-  "regressionTest": "platform/std/async-shared/tests/arriving-files.test.ts"
-}

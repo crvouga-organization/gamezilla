@@ -1,4 +1,0 @@
-{
-  "summary": "With more spaces than one question may name, the app chose them by their ids instead of taking the newest, so spaces that are live now could be left out and were not shown as live.",
-  "regressionTest": "product/spaces/spaces-client/tests/spaces-to-ask-about.test.ts"
-}

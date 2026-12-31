@@ -1,4 +1,0 @@
-{
-  "summary": "A save of the background that was interrupted again and again by what a person does failed after the eighth time. It is now interrupted three times at most.",
-  "regressionTest": "platform/sql/sql-client-sqlite-shared/tests/preemption.test.ts"
-}

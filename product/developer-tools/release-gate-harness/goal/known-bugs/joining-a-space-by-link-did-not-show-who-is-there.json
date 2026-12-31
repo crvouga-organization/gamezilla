@@ -1,4 +1,0 @@
-{
-  "summary": "Somebody opened the link to a space and joined it. The message about their own seat counted as the whole change, although this seat is what makes the seats of everybody else visible. As long as the app stayed open, the list of people showed only the newcomer for up to ten minutes.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/what-decides-an-answer.test.ts"
-}

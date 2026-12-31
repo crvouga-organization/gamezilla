@@ -1,4 +1,0 @@
-{
-  "summary": "After a display frame the virtual clock of the test runtime told fractions of a millisecond, which the clock of a real device never does. Rooms stored times under test that production cannot store, so tests failed on code that works and could pass on code that does not. Rooms and apps now read whole milliseconds everywhere.",
-  "regressionTest": "platform/testing/test-runtime-shared/tests/wall-clock.contract.test.ts"
-}

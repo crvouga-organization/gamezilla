@@ -1,4 +1,0 @@
-{
-  "summary": "A moderator published access rules. From then on, profile pages, suggested friends and match records could be refused, because the server read the rules once more while it already put the answer together and took that second read for a mistake.",
-  "regressionTest": "product/permissions/permissions-shared/tests/first-reader-loads-access.test.ts"
-}

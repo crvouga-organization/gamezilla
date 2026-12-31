@@ -1,4 +1,0 @@
-{
-  "summary": "Sync now gave no answer when nothing else on the screen changed, so it looked broken.",
-  "regressionTest": "product/app-shell/app-root-client/tests/connection-answers.test.tsx"
-}

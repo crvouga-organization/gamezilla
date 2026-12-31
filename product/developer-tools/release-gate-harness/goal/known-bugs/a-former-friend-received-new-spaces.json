@@ -1,4 +1,0 @@
-{
-  "summary": "After a friendship ended, the former friend still received the spaces that the other person came into.",
-  "regressionTest": "product/spaces/spaces-harness/tests/friends-in-spaces.test.ts"
-}

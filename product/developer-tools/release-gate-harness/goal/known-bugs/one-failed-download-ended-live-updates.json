@@ -1,4 +1,0 @@
-{
-  "summary": "The part of the app that listens for live updates is downloaded when it is needed. One failed download was remembered for ever, so the app heard nothing new until it was opened again. The download is now tried again, ever more patiently.",
-  "regressionTest": "platform/pubsub/pubsub-websocket-harness/tests/on-demand-connection.test.ts"
-}

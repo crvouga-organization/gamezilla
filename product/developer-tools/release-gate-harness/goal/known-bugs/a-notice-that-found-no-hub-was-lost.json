@@ -1,4 +1,0 @@
-{
-  "summary": "The server told the hub about a change exactly once. When the hub could not be reached at that moment, for example while a new version started, nobody else heard of the change. Friend requests, blocks and other lists stayed outdated on open devices for up to an hour.",
-  "regressionTest": "platform/sync-engine/sync-engine-server/tests/push-lifetime.test.ts"
-}

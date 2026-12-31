@@ -1,4 +1,0 @@
-{
-  "summary": "When one statement of a transaction failed and the code around it looked away, the local databases of the web app and the phone saved the rest of the transaction and reported success. As on the server, a failed statement now undoes the whole transaction.",
-  "regressionTest": "platform/sql/sql-client-contract-harness/tests/failed-statement.test.ts"
-}

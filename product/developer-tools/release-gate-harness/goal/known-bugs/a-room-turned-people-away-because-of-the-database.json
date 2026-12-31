@@ -1,4 +1,0 @@
-{
-  "summary": "When the database gave up while the room gateway looked up who somebody is, a guest was told they are not in the space and an account that its session is not recognised, so the space was shown as unreachable instead of being asked again",
-  "regressionTest": "product/app-shell/app-root-server/tests/room-gateway-undecided.test.ts"
-}

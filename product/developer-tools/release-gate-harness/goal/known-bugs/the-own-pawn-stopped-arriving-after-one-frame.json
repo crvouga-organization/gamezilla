@@ -1,4 +1,0 @@
-{
-  "summary": "In Quoridor your own pawn stopped gliding after one frame and jumped to its square: when the move was confirmed the board received the same position as a new object, took it for a change without a move and ended the running animation.",
-  "regressionTest": "product/games/quoridor/quoridor-client/tests/move-shown-before-committing.test.tsx"
-}

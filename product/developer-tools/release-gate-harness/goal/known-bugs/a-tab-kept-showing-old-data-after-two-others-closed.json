@@ -1,4 +1,0 @@
-{
-  "summary": "In browsers with shared workers, a tab went on showing old data when the tab that had just changed something and the tab that kept the database closed at the same moment. The change was saved, but nobody was left to announce it.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/broker-next-owner.test.ts"
-}

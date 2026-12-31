@@ -1,4 +1,0 @@
-{
-  "summary": "When a city, region or country was refused, the profile form only said that it could not save. Nothing told the person which text to change.",
-  "regressionTest": "product/profile/profile-client/tests/profile-details-screen.test.tsx"
-}

@@ -1,4 +1,0 @@
-{
-  "summary": "In a browser that announces closed message ports, a tab that closed while the shared database was still starting could be chosen to run it, so the remaining tabs waited 20 seconds for an answer.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/broker-forgotten-pages.test.ts"
-}

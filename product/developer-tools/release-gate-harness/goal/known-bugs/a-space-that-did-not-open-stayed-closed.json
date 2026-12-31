@@ -1,4 +1,0 @@
-{
-  "summary": "When the saved state of a space could not be opened once, the space kept loading for ever, and Try again did nothing.",
-  "regressionTest": "product/spaces/spaces-client/tests/space-room-session.test.ts"
-}

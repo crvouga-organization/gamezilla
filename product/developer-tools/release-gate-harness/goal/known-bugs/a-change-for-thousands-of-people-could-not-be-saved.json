@@ -1,4 +1,0 @@
-{
-  "summary": "A change that thousands of people hear about needed more values in one statement than the database allows, so it could not be saved at all. The numbers for its messages are now taken in portions.",
-  "regressionTest": "platform/sync-engine/sync-engine-server/tests/change-numbers.test.ts"
-}

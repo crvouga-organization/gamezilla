@@ -1,4 +1,0 @@
-{
-  "summary": "SQLite ends a transaction on its own when the disk fails. The web app went on with the remaining statements, which were then saved one by one, so half a transaction could stay behind.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/worker-transaction-isolation.test.ts"
-}

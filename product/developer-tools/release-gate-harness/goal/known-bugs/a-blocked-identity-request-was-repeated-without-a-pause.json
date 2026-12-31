@@ -1,4 +1,0 @@
-{
-  "summary": "When only the request about the session found no way to the server, the app repeated it without a pause for as long as it was open.",
-  "regressionTest": "product/auth/auth-client/tests/identity-asked-again.test.ts"
-}

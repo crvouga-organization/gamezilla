@@ -1,4 +1,0 @@
-{
-  "summary": "When the privacy settings of a person could not be read, the permission check took them for open ones. It now takes them for closed ones.",
-  "regressionTest": "product/permissions/permissions-shared/tests/server-grant-batch.test.ts"
-}

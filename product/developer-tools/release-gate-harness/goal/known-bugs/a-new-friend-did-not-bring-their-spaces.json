@@ -1,4 +1,0 @@
-{
-  "summary": "What a question may show can depend on tables that are not part of its answer, such as friendships. News about such a table did not make the app ask again when the message brought the changed row along, so the spaces of a new friend did not appear.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/what-decides-an-answer.test.ts"
-}

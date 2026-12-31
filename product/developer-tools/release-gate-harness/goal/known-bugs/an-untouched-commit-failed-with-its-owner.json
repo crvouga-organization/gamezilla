@@ -1,4 +1,0 @@
-{
-  "summary": "A tab that owned the shared database let go of it while another tab was about to complete a change. The change was lost with an error although its last step had certainly never been carried out. It now runs again with the next owner, unless something later has already started.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/transactions-outlive-their-owner.test.ts"
-}

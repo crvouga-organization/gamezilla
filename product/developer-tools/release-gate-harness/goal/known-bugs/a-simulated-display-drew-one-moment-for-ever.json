@@ -1,4 +1,0 @@
-{
-  "summary": "The simulated display computed its next frame from a clock of whole milliseconds. At some moments, the first after 1,050 ms, the next frame was due at once, again and again, so time stood still for tens of thousands of frames and the tests of the live rooms took up to a hundred times as long.",
-  "regressionTest": "platform/std/clock-shared/tests/harness-frames.test.ts"
-}

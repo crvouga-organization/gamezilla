@@ -1,4 +1,0 @@
-{
-  "summary": "Closing the provider's window while connecting a second way to sign in only said that it could not connect. Nothing told the person that the window had been closed before it finished.",
-  "regressionTest": "platform/sign-in/sign-in-inhouse-client/tests/create-inhouse-auth-client.test.ts"
-}

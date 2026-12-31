@@ -1,4 +1,0 @@
-{
-  "summary": "Someone who joined a space was told only once that the host decides: the first refused tap showed a line that pushed the screen down, and every later tap on a screen or on the way back to the games did nothing at all",
-  "regressionTest": "product/spaces/spaces-client/tests/host-decides.test.tsx"
-}

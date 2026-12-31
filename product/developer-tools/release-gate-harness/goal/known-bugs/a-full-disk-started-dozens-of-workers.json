@@ -1,4 +1,0 @@
-{
-  "summary": "On a full disk every request that waited for the browser database heard \"the owner is gone\" and was asked again up to eight times, so three tabs started more than twenty database workers within a second and nobody was told the reason",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/database-that-cannot-be-opened.test.ts"
-}

@@ -1,4 +1,0 @@
-{
-  "summary": "The numbers at the head of a profile (Friends, Matches, Win rate) open the tab they count. Pressing one whose tab was already open did nothing, and nothing said that it was open. The number of the open tab is now marked as the chosen one.",
-  "regressionTest": "product/profile/profile-client/tests/profile-identity-facts.test.tsx"
-}

@@ -1,4 +1,0 @@
-{
-  "summary": "When something could not be loaded, pressing “Try again” while the connection or the server was still away changed nothing on the screen: the button looked dead. A retry that fails again is now told every time, on every screen, because the one shared component of failed reads answers for itself.",
-  "regressionTest": "platform/ui/ui-client/tests/read-again.test.tsx"
-}

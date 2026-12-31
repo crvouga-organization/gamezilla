@@ -1,4 +1,0 @@
-{
-  "summary": "When an answer left out when a row was created or changed, the app replaced the times it already held with the time of its own clock. Every such answer also counted as a change of all its rows, so everything on the screen that reads them was read again for nothing.",
-  "regressionTest": "platform/sync-engine/sync-engine-client/tests/merge-unchanged-rows.test.ts"
-}

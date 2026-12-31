@@ -1,4 +1,0 @@
-{
-  "summary": "Connecting a sign-in method, sharing a space from a phone and buying or restoring in a store raised the red \"Not confirmed yet\" after 15 seconds although the person was still deciding in the other window. The clock now stands still while a person decides and only the servers have to answer in time.",
-  "regressionTest": "platform/ui/ui-client/tests/mutation-observation-regression.test.tsx"
-}

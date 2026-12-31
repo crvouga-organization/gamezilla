@@ -1,4 +1,0 @@
-{
-  "summary": "The button of the component library kept every error of a press to itself in production. A broken button did nothing, and nobody heard about it.",
-  "regressionTest": "platform/ui/ui-client/tests/failing-press-is-heard.test.tsx"
-}

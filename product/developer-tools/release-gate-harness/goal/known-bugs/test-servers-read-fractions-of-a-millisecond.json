@@ -1,4 +1,0 @@
-{
-  "summary": "The servers of the test world read the time of the virtual clock with fractions of a millisecond after a display frame, unlike any server in production. They now read whole milliseconds as production does.",
-  "regressionTest": "product/developer-tools/test-world-harness/tests/server-clock.test.ts"
-}

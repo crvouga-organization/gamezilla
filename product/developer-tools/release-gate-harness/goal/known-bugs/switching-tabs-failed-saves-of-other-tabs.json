@@ -1,4 +1,0 @@
-{
-  "summary": "One tab of the web app keeps the database for all others. When it was closed or put in the background, saves and reads that other tabs had already sent to it failed, even those it had not begun. They now go to the next tab, once and in their order.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/handing-over.test.ts"
-}

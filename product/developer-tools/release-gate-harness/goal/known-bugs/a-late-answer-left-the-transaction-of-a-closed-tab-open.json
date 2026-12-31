@@ -1,4 +1,0 @@
-{
-  "summary": "In browsers with shared workers, all tabs waited ten seconds for the database when a tab died just after it had asked for a transaction and the tab that kept the database closed too: the late answer of the former keeper was taken for that of the next one, which then never heard that nobody was waiting any more.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/broker-next-owner.test.ts"
-}

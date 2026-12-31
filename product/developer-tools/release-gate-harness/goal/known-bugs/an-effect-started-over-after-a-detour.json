@@ -1,4 +1,0 @@
-{
-  "summary": "When a part of a screen was still on its way, what stood beside it waited behind the placeholder. If a value changed and changed back in the meantime, its effect started over when the screen came back although nothing had changed: timers began again, sounds repeated and what a person had just done was undone. A steady effect now compares with the value it last acted on.",
-  "regressionTest": "platform/std/clock-client/tests/steady.test.tsx"
-}

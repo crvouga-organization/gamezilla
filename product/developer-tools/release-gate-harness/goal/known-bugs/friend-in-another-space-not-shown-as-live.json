@@ -1,4 +1,0 @@
-{
-  "summary": "A friend who had come into the space of somebody else was not shown as live, because neither the seat nor the space was told to their friends.",
-  "regressionTest": "product/friends/specs/friends-live-space.feature"
-}

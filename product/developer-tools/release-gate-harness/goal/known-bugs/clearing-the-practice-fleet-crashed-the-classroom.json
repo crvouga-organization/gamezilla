@@ -1,4 +1,0 @@
-{
-  "summary": "In the Battleship lesson of a space, the Clear fleet button crashed instead of saying that one ship has to stay on the board.",
-  "regressionTest": "product/spaces/spaces-shared/tests/classroom.test.ts"
-}

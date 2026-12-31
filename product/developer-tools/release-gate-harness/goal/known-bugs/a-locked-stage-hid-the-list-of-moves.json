@@ -1,4 +1,0 @@
-{
-  "summary": "In a game against the computer or between two people of the same space, a device that only watched, and a guest whose host went offline, could open the list of moves but neither step through them nor return to the game: that review sat on the stage locked for them. An open review now keeps the stage usable.",
-  "regressionTest": "product/play/game-session-client/tests/moves-beside-locked-stage.test.tsx"
-}

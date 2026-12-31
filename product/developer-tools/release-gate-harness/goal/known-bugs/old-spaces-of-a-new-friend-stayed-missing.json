@@ -1,4 +1,0 @@
-{
-  "summary": "After two people became friends, a device that had already listed its spaces never learned of the friend's finished ones: only live spaces were told again, so the friend's earlier spaces stayed missing until the app was installed anew.",
-  "regressionTest": "product/friends/friends-shared/tests/profile-foreign-topics.test.ts"
-}

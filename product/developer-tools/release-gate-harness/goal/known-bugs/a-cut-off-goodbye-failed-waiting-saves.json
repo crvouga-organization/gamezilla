@@ -1,4 +1,0 @@
-{
-  "summary": "Firefox delivers only the first message of a tab that is closing. A tab that left in the middle of its own change first announced new data and then said goodbye, so the goodbye got lost and the waiting saves of the other tabs failed. The first message is now the whole goodbye.",
-  "regressionTest": "platform/sql/sql-client-sqlite-web-shared/tests/broker-next-owner.test.ts"
-}

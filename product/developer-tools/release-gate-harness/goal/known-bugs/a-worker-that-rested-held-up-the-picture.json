@@ -1,4 +1,0 @@
-{
-  "summary": "In Pong and Light Cycles the picture stood still for one or two refreshes whenever the browser let the worker that calculates the game rest, in Firefox about every five seconds.",
-  "regressionTest": "product/play/game-simulation-shared/tests/simulation-dispatch.test.ts"
-}

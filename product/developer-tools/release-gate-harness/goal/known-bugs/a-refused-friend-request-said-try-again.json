@@ -1,4 +1,0 @@
-{
-  "summary": "Somebody who may not ask a person to be friends was told to try again, although that never helps",
-  "regressionTest": "product/friends/friends-client/tests/friend-request-refusal.test.tsx"
-}

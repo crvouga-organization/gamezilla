@@ -1,4 +1,0 @@
-{
-  "summary": "The reads of the app’s start fit into four statements only by luck: placed by their expected work, one statement had a single character left. A few more characters in any of the queries opened a fifth statement although there was room for all. The reads are now levelled by length when the first way does not fit.",
-  "regressionTest": "platform/sql/sql-client-postgres-server/tests/read-wave-chunking.test.ts"
-}
