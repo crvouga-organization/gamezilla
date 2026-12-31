@@ -182,4 +182,4 @@ Then(
 );
 
 import type { PrivacySetupWorld } from '@product/account-privacy-harness/privacy.steps';
-import { runPrivacyJobs } from '@product/account-privacy-harness/privacy-actions';
+import { runPrivacyJobs } from '@product/account-privacy-harness/retention-jobs';

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { present } from '@product/billing-harness/present-value';
+import { present } from '@platform/assert-shared/present';
 import {
   RECONCILIATION_TLA_DIR,
   runModuleTlcPool,
   type TlcResult,
-} from '@product/billing-harness/reconciliation-tlc';
+} from '../scripts/reconciliation-tlc';
 
 const MONETIZATION_MODULE = 'monetization.tla';
 
@@ -113,9 +113,7 @@ function assertCheckResult(check: MonetizationCheck, result: TlcResult): void {
 test('monetization lifecycle TLC suite passes safety and liveness and catches all five mutants', async () => {
   const results = await runModuleTlcPool(
     MONETIZATION_MODULE,
-    MONETIZATION_CHECKS.map((check) => check.config),
-    undefined,
-    'monetization'
+    MONETIZATION_CHECKS.map((check) => check.config)
   );
   for (const [index, check] of MONETIZATION_CHECKS.entries()) {
     const result = present(results[index], `results[${String(index)}]`);

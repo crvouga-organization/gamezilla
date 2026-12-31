@@ -1,3 +1,5 @@
+// @io-wall-ok filesystem
+import { readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { specKeyPath } from '@platform/conformance-server/spec-locations';
 import { slashPath } from '@platform/os-shared/slash-path';
@@ -27,22 +29,29 @@ export function releaseSpecs(): readonly string[] {
 export function parseReleasePart(
   argv: readonly string[]
 ): { readonly part: number; readonly parts: number } | null {
-  for (const arg of argv) {
-    const match = /^--part=(\d+)\/(\d+)$/.exec(arg);
-    if (match === null) continue;
-    const part = Number(match[1]);
-    const parts = Number(match[2]);
-    if (parts < 1 || part >= parts)
-      throw new Error(`${arg} is not a part of a split into ${parts}`);
-    return { part, parts };
-  }
-  return null;
+  const options = argv.filter(
+    (arg) => arg === '--part' || arg.startsWith('--part=')
+  );
+  if (options.length === 0) return null;
+  if (options.length > 1) throw new Error('Supply --part only once');
+  const arg = options[0] ?? '';
+  const match = /^--part=(\d+)\/(\d+)$/.exec(arg);
+  if (!match) throw new Error('Expected --part=<index>/<count>');
+  const part = Number(match[1]);
+  const parts = Number(match[2]);
+  if (!Number.isSafeInteger(parts) || parts < 1 || part >= parts)
+    throw new Error(`${arg} is not a part of a split into ${parts}`);
+  return { part, parts };
+}
+
+function scenarioCount(spec: string): number {
+  return (readFileSync(spec, 'utf8').match(/^\s*Scenario/gm) ?? []).length;
 }
 
 export function splitReleaseSpecs(
   specs: readonly string[],
   parts: number,
-  weigh: (spec: string) => number
+  weigh: (spec: string) => number = scenarioCount
 ): string[][] {
   const shares = Array.from(
     { length: parts },

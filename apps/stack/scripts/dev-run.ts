@@ -1,7 +1,9 @@
-// @io-wall-ok clock timers filesystem process environment
+// @io-wall-ok filesystem process environment
 
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { enterDevOwner } from '@platform/dev-owner-server/dev-owner-entry';
 import { superviseDev } from '@platform/dev-owner-server/dev-owner-supervisor';
 import {
@@ -30,7 +32,7 @@ function envMs(name: string): number | null {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
 }
 
-const launchStartMs = envMs('WORKSPACE_LAUNCH_START_MS') ?? Date.now();
+const launchStartMs = envMs('WORKSPACE_LAUNCH_START_MS') ?? wallClock.now();
 const installMs = envMs('WORKSPACE_INSTALL_MS');
 const prepMs = envMs('WORKSPACE_PREP_MS');
 const stopMs = envMs('WORKSPACE_STOP_MS');
@@ -143,7 +145,7 @@ function readPlanServiceTimings(): Readonly<Record<string, number>> {
 }
 
 function buildProductTiming(): string {
-  const totalMs = Date.now() - launchStartMs;
+  const totalMs = wallClock.now() - launchStartMs;
   const serviceTimings = readPlanServiceTimings();
   const phases: BootPhase[] = [
     ...optionalPhase('install', installMs),
@@ -158,7 +160,7 @@ function buildProductTiming(): string {
 
 function buildStorybookTiming(summary: StorybookSummary | null): string {
   return formatBootTiming(
-    Date.now() - launchStartMs,
+    wallClock.now() - launchStartMs,
     optionalPhase('storybook', summary?.durationMs)
   );
 }
@@ -281,7 +283,7 @@ async function run(): Promise<number> {
   const options = parseStackOptions(args);
   await enterDevOwner(repoRoot, import.meta.filename, args);
   const launch: LaunchState = {
-    sinceMs: Date.now(),
+    sinceMs: wallClock.now(),
     reused: false,
     ready: false,
     links: { product: null, storybook: null },
@@ -290,7 +292,7 @@ async function run(): Promise<number> {
   };
   linkPrinter.show(launch);
   const tools = startDevTools();
-  const poll = setInterval(
+  const poll = wallTimers.setInterval(
     () => announce(launch, options.withWeb),
     LINK_POLL_MS
   );
@@ -301,7 +303,7 @@ async function run(): Promise<number> {
       announce(launch, options.withWeb);
     });
   } finally {
-    clearInterval(poll);
+    wallTimers.clearInterval(poll);
     if (launch.reused) await tools?.exited;
     else tools?.kill();
   }

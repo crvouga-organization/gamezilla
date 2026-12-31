@@ -1,11 +1,6 @@
 import { expect } from 'bun:test';
 import { assert } from '@platform/assert-shared/singleton';
-import {
-  observeSubscription,
-  openBilling,
-  providerEvent,
-  switchSubscriptionInterval,
-} from '@product/billing-harness/billing-actions';
+import { openBilling } from '@product/billing-harness/billing-actions';
 import {
   backOnBilling,
   dismissOfferWelcome,
@@ -22,6 +17,11 @@ import {
   subscriptionShown,
 } from '@product/billing-harness/billing-reads';
 import { returnFromPortal } from '@product/billing-harness/checkout-actions';
+import { switchSubscriptionInterval } from '@product/billing-harness/portal-actions';
+import {
+  observeSubscription,
+  providerEvent,
+} from '@product/billing-harness/provider-scenarios';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { closeSpaceScreen } from '@product/spaces-harness/space-actions';
 import { Handles as H } from '@product/test-ids-shared/handles';

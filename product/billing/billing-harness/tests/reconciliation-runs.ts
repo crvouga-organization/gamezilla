@@ -1,9 +1,6 @@
-import { present } from '@product/billing-harness/present-value';
-import { readReconciliationManifest } from '@product/billing-harness/reconciliation-manifest';
-import {
-  runTlcPool,
-  type TlcResult,
-} from '@product/billing-harness/reconciliation-tlc';
+import { present } from '@platform/assert-shared/present';
+import { readReconciliationManifest } from '../scripts/reconciliation-manifest';
+import { runTlcPool, type TlcResult } from '../scripts/reconciliation-tlc';
 
 export const manifest = readReconciliationManifest();
 
