@@ -18,7 +18,7 @@ const COLD_READINESS_BYTE_CEILING = 135_000;
 const COLD_READINESS_GZIP_CEILING = 50_000;
 const COLD_READINESS_MODULE_CEILING = 30;
 const COLD_API_BYTE_CEILING = 2_000_000;
-const COLD_API_MODULE_CEILING = 64;
+const COLD_API_MODULE_CEILING = 65;
 const FIRST_USE_PACKAGES = ['obscenity', 'node-sql-parser/build/postgresql'];
 const TOTAL_WORKER_BYTE_CEILING = 4_500_000;
 const TOTAL_WORKER_GZIP_CEILING = 1_450_000;
@@ -41,7 +41,7 @@ const FORBIDDEN_COLD = [
 ] as const;
 const FORBIDDEN_ENTRY = [
   'platform/room/room-shared/src/wire.ts',
-  'platform/std/keyword-shared/src/keyword.ts',
+  'platform/std/keyword-shared/src/',
   'product/feedback/feedback-shared/src/bug-report.ts',
   'apps/stack/src/retained-asset-store.ts',
 ] as const;

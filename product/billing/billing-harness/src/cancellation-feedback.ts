@@ -7,11 +7,8 @@ import {
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
-import {
-  cancelSubscription,
-  openBilling,
-  subscribeToOffer,
-} from './billing-actions';
+import { openBilling, subscribeToOffer } from './billing-actions';
+import { cancelSubscription } from './portal-actions';
 
 const REASON_LABELS: Readonly<Record<string, string>> = {
   '': 'Prefer not to say',

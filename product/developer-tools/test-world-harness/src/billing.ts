@@ -1,5 +1,5 @@
 import type { Clock, Timers } from '@platform/clock-shared/types';
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import type { SubscriptionProviders } from '@platform/payments-shared/providers';
@@ -17,9 +17,9 @@ import type { NotificationGate } from '@platform/test-runtime-shared/notificatio
 import {
   HARNESS_BILLING_SECRET_KEY,
   HARNESS_FIRST_BILLING_PROVIDER,
-  HARNESS_SERVER_URL,
   harnessBillingOrigin,
-} from '@product/app-module-shared/harness-constants';
+} from '@product/app-module-shared/billing-fixtures';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import type { ServerHttp } from '@product/app-module-shared/sync';
 import {
   createRuntime,

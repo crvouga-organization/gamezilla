@@ -1,4 +1,6 @@
-// @io-wall-ok clock timers random
+// @io-wall-ok random
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { Device, LiveTarget } from './live-browser';
 import { openDevice } from './live-browser';
@@ -61,11 +63,11 @@ export async function navigateLiveDevice(
     .catch(() => undefined);
   if (url === undefined) await device.driver.launch();
   else await device.view.navigate(url);
-  const deadline = Date.now() + DOCUMENT_COMMIT_MS;
+  const deadline = monotonicClock.now() + DOCUMENT_COMMIT_MS;
   for (let poll = 0; poll < DOCUMENT_POLL_LIMIT; poll++) {
     if (await replacedDocument(device, mark)) return;
-    if (Date.now() > deadline) break;
-    await Bun.sleep(DOCUMENT_POLL_MS);
+    if (monotonicClock.now() > deadline) break;
+    await wallSleep(DOCUMENT_POLL_MS);
   }
   throw new Error('the reopened app never replaced the previous page');
 }
@@ -92,8 +94,17 @@ export async function runLiveCleanups(
   report: (key: string, error: unknown) => void | Promise<void>
 ): Promise<unknown> {
   const host = devices.host;
-  if (host === null) return null;
+  if (host === null || cleanups.size === 0) return null;
   let failure: unknown = null;
+  for (const device of [host, devices.guest]) {
+    if (!device) continue;
+    try {
+      await device.beginFailureCleanup();
+    } catch (error) {
+      failure ??= error;
+      await report('begin failure cleanup', error);
+    }
+  }
   for (const [key, cleanup] of cleanups) {
     try {
       await actOnLiveDevice(devices, host, cleanup);

@@ -171,7 +171,7 @@ function isNativeHostSegment(path: string): boolean {
   return (
     segment === 'androidTest' ||
     segment === 'main/AndroidManifest.xml' ||
-    /^(?:main|androidTest)\/java\/(?:[a-z]+\/)+[A-Z][A-Za-z0-9]*\.java$/.test(
+    /^(?:main|androidTest|test)\/java\/(?:[a-z]+\/)+[A-Z][A-Za-z0-9]*\.java$/.test(
       segment
     ) ||
     /^main\/res\/[a-z0-9-]+\/[a-z][a-z0-9_]*\.xml$/.test(segment)

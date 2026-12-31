@@ -8,6 +8,17 @@ import {
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { BROWSER_STARTUP_STAGES } from '@product/app-env-client/browser-identity';
 
+import * as z from 'zod';
+
+const summarySchema = z.object({
+  text: z.string(),
+  waiting: z.string().optional(),
+});
+
+function parseSummary(html: string) {
+  return summarySchema.parse(JSON.parse(browserFailureSummary(html)));
+}
+
 const ACCOUNT = 'a63ba7ed-145a-4b8c-8161-eed141a55334';
 const DEVICE = 'd0228b57-28c8-4971-93cd-a3e70f62ab83';
 const STARTUP = { read: () => '', stages: BROWSER_STARTUP_STAGES };
@@ -191,30 +202,24 @@ test('browserFailureSummary strips malformed and nested script or style markup w
   ];
 
   for (const html of samples) {
-    const summary = JSON.parse(browserFailureSummary(html));
+    const summary = parseSummary(html);
     expect(summary.text.toLowerCase()).not.toContain('<script');
     expect(summary.text.toLowerCase()).not.toContain('<style');
   }
 
   expect(
-    JSON.parse(
-      browserFailureSummary(
-        '<div><script>alert(1)</script >Visible<style>.x{}</style >Tail</div>'
-      )
+    parseSummary(
+      '<div><script>alert(1)</script >Visible<style>.x{}</style >Tail</div>'
     ).text
   ).toBe('Visible Tail');
 
-  const waitingWithScript = JSON.parse(
-    browserFailureSummary(
-      '<p data-testid="multiplayer-waiting">Waiting <script>secret()</script><span>now</span></p>'
-    )
+  const waitingWithScript = parseSummary(
+    '<p data-testid="multiplayer-waiting">Waiting <script>secret()</script><span>now</span></p>'
   );
   expect(waitingWithScript.waiting).toBe('Waiting now');
   expect(waitingWithScript.text).toBe('Waiting now');
 
-  const longText = JSON.parse(
-    browserFailureSummary(`<div>${'a'.repeat(2500)}END</div>`)
-  ).text;
+  const longText = parseSummary(`<div>${'a'.repeat(2500)}END</div>`).text;
   expect(longText.length).toBe(2000);
   expect(longText.endsWith('END')).toBe(true);
 });
