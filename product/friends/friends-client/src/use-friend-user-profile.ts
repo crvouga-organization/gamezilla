@@ -78,10 +78,13 @@ export function useFriendUserProfile(userId: Accessor<string>): {
   const router = useRouter();
   const myProfileId = useMyProfileId();
   const engine = useSyncEngine();
-  const answered = useSyncedProfiles(() => {
-    const id = userId();
-    return id ? [id] : [];
-  });
+  const answered = useSyncedProfiles(
+    () => {
+      const id = userId();
+      return id ? [id] : [];
+    },
+    { asksAgain: true }
+  );
   const local = useStoredProfile(userId, answered);
   const profile = createMemo<FriendProfile>(() => ({
     userId: userId(),

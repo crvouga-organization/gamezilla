@@ -20,8 +20,8 @@ import type {
 } from './batch-puzzle-rating';
 import type { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import type { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
-import type { applyPuzzleAttemptRating } from './rated-attempt';
 import type { PuzzleRatingState, readPuzzleRatingState } from './rating';
+import type { applyPuzzleAttemptRating } from './rating-change';
 import type { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import type {
   RecordedMoveRow,

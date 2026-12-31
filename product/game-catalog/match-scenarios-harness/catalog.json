@@ -967,6 +967,12 @@
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
     },
+    "late-opening-does-not-reopen-room": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b57d854a990aa607",
+      "minimumSteps": 19
+    },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",
       "invariant": "matched-command.answer-says-what-happened",

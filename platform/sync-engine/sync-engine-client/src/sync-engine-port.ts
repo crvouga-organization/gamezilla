@@ -96,6 +96,7 @@ export type SyncEngine = {
     queryName: string,
     parameters: Readonly<Record<string, unknown>>,
     options?: {
+      readonly asksAgain?: boolean;
       readonly onQueryNotice?: (notice: QueryRetryNotice | null) => void;
     }
   ) => QuerySubscription;

@@ -33,7 +33,7 @@ import {
 import { createSweepWaiters } from '@platform/sync-engine-snapshots-client/sweep-waiters';
 import * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
-import { leaveUnasked, settleAsCurrent } from './current-lists';
+import { isUnasked, leaveUnasked, settleAsCurrent } from './current-lists';
 import { answerFromDevice } from './device-answers';
 import { ListChecks } from './list-checks';
 import { detachScope } from './merge';
@@ -338,9 +338,9 @@ export class SubscriptionRuntime {
     entry.refs += 1;
     entry.stopped = false;
     const stopWatching = watch(entry, spec, this.demand);
-    const isUnasked = !entry.firstDone || entry.leftUnasked;
     this.checks.somethingHappened();
-    if (this.running && isUnasked) this.checks.check([entry.scope]);
+    if (spec.asksAgain === true) this.enqueue([entry.scope]);
+    else if (this.running && isUnasked(entry)) this.checks.check([entry.scope]);
     this.changes.emit();
     const stopNotice =
       spec.onQueryNotice === undefined

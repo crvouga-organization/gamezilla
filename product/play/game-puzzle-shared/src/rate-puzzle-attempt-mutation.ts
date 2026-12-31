@@ -26,10 +26,10 @@ import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
-import { applyPuzzleAttemptRating } from './rated-attempt';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
 import { readPuzzleRatingState } from './rating';
+import { applyPuzzleAttemptRating } from './rating-change';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import {
   type RecordedPlay,

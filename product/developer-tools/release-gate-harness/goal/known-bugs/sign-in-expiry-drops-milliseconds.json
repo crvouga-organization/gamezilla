@@ -1,0 +1,4 @@
+{
+  "summary": "Postgres gives a timestamp back as a Date, and the sign-in server read it with Date.parse, which drops the milliseconds. A question about linking a sign-in method asked at 131 ms past a second was refused as expired 131 ms before its ten minutes ended. Expiry times are now read without losing milliseconds.",
+  "regressionTest": "platform/sign-in/sign-in-inhouse-server/tests/expiry-milliseconds.test.ts"
+}
