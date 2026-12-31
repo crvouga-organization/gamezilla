@@ -43,6 +43,10 @@ import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
 import type { CoverageSummary, ReportMeta } from './report';
 import { formatDuration, renderReport, summarize } from './report';
 
+function elapsedMs(startedAt: number): number {
+  return Math.round(monotonicClock.now() - startedAt);
+}
+
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const ARTIFACT_DIR = join(REPO_ROOT, '.cache', 'coverage');
 const ARTIFACT_LABEL = '.cache/coverage';
@@ -261,7 +265,7 @@ async function runSpec(
     coverageDir,
     cwd,
     exitCode: missing.length ? 1 : exitCode,
-    durationMs: monotonicClock.now() - startedAt,
+    durationMs: elapsedMs(startedAt),
     output:
       `${stdout}${stderr}` +
       (missing.length ? 'Missing tests for ' + missing.join(', ') : ''),
@@ -507,7 +511,7 @@ async function main(): Promise<void> {
     failed: failed.map(
       (result) => `${result.label} (exit ${String(result.exitCode)})`
     ),
-    durationMs: monotonicClock.now() - startedAt,
+    durationMs: elapsedMs(startedAt),
     artifactDir: ARTIFACT_LABEL,
   };
   const belowFloor = [
