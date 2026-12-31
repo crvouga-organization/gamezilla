@@ -776,6 +776,12 @@
       "replays": "d911a0ba8d2dfb13",
       "minimumSteps": 3
     },
+    "create-right-after-a-cancel": {
+      "target": "journeys/spaces",
+      "invariant": "app.offered-actions-finish",
+      "replays": "b8c7f964f7cdf009",
+      "minimumSteps": 2
+    },
     "decline-request-on-a-slow-phone-after-leaving-a-space": {
       "target": "journeys/app",
       "invariant": "app.offered-actions-finish",

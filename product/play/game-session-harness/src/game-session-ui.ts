@@ -14,10 +14,32 @@ import {
   partitioned,
 } from '@product/test-world-harness/observations';
 import { finishThisInstant } from '@product/test-world-harness/same-instant';
+import type { GameSessionProbe } from './game-session-probe';
 import { readGameSessionProbe } from './game-session-probe';
 import { harnessGameAt, knownSetupAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';
 import { dealKnownHandsOnStart } from './room-draws';
+
+const AFTER_CANCELLED: readonly GameSessionInput['operation'][] = [
+  'create',
+  'rematch',
+  'start',
+];
+
+export function referencedGame(
+  probe: Pick<GameSessionProbe, 'current' | 'cancelled'>,
+  operation?: GameSessionInput['operation']
+) {
+  const game =
+    probe.current ??
+    (operation !== undefined && AFTER_CANCELLED.includes(operation)
+      ? probe.cancelled
+      : null);
+  return {
+    gameId: game?.id ?? null,
+    revision: game?.revision ?? 0,
+  };
+}
 
 export async function gameSessionReference(
   s: ProductHarness,
@@ -26,13 +48,7 @@ export async function gameSessionReference(
 ) {
   const probe = await readGameSessionProbe(s, actor);
   if (probe === null) throw new Error(`${actor} sees no Game Session screen`);
-  const game =
-    probe.current ??
-    (operation === 'rematch' || operation === 'start' ? probe.cancelled : null);
-  return {
-    gameId: game?.id ?? null,
-    revision: game?.revision ?? 0,
-  };
+  return referencedGame(probe, operation);
 }
 
 const SYNC_WAIT_MS = 2000;

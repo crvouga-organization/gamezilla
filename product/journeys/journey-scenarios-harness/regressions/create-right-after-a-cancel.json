@@ -1,0 +1,37 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "create-right-after-a-cancel",
+  "summary": "journeys/spaces breaks app.offered-actions-finish: what startGame offered could not be finished: the game did not start: cancelled: alice w…",
+  "invariant": "app.offered-actions-finish",
+  "issue": 4426,
+  "failedAt": "36546d6f44bea57a923eee14776e43e8ac325435",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "8e41eacde3c56816",
+    "scenario": {
+      "target": "journeys/spaces",
+      "fidelity": "localhost",
+      "seed": 20,
+      "input": {
+        "game": 1,
+        "state": 4
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "cancelGame",
+          "args": ["alice"]
+        },
+        {
+          "action": "startGame",
+          "args": ["alice", "bob", 1]
+        }
+      ],
+      "decisions": null
+    }
+  }
+}
