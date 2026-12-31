@@ -83,6 +83,7 @@ export function spyTransport(): SpyTransport {
       },
       sendWaiting: () => {
         flushes += 1;
+        releases += 1;
       },
       subscribe: (handler) => {
         listeners.add(handler);
@@ -95,9 +96,6 @@ export function spyTransport(): SpyTransport {
       },
       probeLiveness: () => {
         probes += 1;
-      },
-      sendWaiting: () => {
-        releases += 1;
       },
       reconnect: () => {
         reconnects += 1;
