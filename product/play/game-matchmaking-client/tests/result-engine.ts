@@ -11,6 +11,11 @@ import type {
   QueryResponse,
 } from '@platform/sync-engine-shared/v2';
 import {
+  matchKeptActivity,
+  matchKeptRecord,
+  PROFILE_KEPT_QUERIES,
+} from '@product/game-matchmaking-shared/profile-kept-games';
+import {
   matchActivity,
   matchLeaderboard,
   matchRecord,
@@ -21,7 +26,10 @@ import { flush } from 'solid-js';
 export type Db = ReturnType<typeof SqlClientImplBunSqlite.openMemory>;
 
 export const ME = 'me';
-const REGISTRY = queryRegistry(PROFILE_MATCH_QUERIES);
+const REGISTRY = queryRegistry([
+  ...PROFILE_MATCH_QUERIES,
+  ...PROFILE_KEPT_QUERIES,
+]);
 
 export function okResponse(value: unknown, checkpoint: string): QueryResponse {
   const result = {
@@ -37,6 +45,12 @@ const PROFILE_SESSION_QUERIES = [
   sessionQuery(matchRecord, { userId: ME }),
   sessionQuery(matchActivity, { userId: ME }),
   sessionQuery(matchLeaderboard, { userId: ME }),
+];
+
+export const PROFILE_OPENED_QUERIES = [
+  ...PROFILE_SESSION_QUERIES,
+  sessionQuery(matchKeptRecord, { userId: ME }),
+  sessionQuery(matchKeptActivity, { userId: ME }),
 ];
 
 export async function openEngine(

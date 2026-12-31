@@ -216,6 +216,31 @@ test('startup POST /api/query coalesces Postgres reads into two database waves w
   expect(metrics.statements.length).toBeLessThanOrEqual(6);
 });
 
+test('kept games are read after startup, by one statement in one database wave', async () => {
+  const metrics = createMetrics();
+  const server = await bootServer(metrics);
+  await postQuery(server, [{ name: 'ownUser', params: {} }]);
+
+  resetMetrics(metrics);
+  await postQuery(server, STARTUP_QUERIES);
+  expect(
+    metrics.statements.some((stmt) => stmt.includes('game_finished_sessions'))
+  ).toBe(false);
+
+  resetMetrics(metrics);
+  const kept = await postQuery(server, [
+    { name: 'matchKeptRecord', params: { userId: ACTOR_ID } },
+    { name: 'matchKeptActivity', params: { userId: ACTOR_ID } },
+  ]);
+  expect(kept.responses.map((entry) => entry['status'])).toEqual(['ok', 'ok']);
+  expect(metrics.waves).toBe(1);
+  expect(
+    metrics.statements.filter((stmt) =>
+      stmt.includes('FROM game_finished_sessions')
+    )
+  ).toHaveLength(1);
+});
+
 async function measureSignedInBatch(
   server: Awaited<ReturnType<typeof bootServer>>,
   metrics: QueryMetrics,

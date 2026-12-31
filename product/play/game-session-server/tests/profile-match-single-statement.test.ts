@@ -8,7 +8,7 @@ import { profileMatchRunners } from '@product/game-session-server/profile-match-
 
 test('profile match runners declare singleStatement to avoid per-query snapshot transactions', () => {
   const runners = profileMatchRunners(createTurnGames([]));
-  expect(runners.length).toBe(5);
+  expect(runners.length).toBe(7);
   for (const runner of runners) {
     expect('singleStatement' in runner && runner.singleStatement).toBe(true);
   }
