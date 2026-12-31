@@ -82,7 +82,6 @@ function confirmDeletion(
         serverNow: now,
         createId,
         turnGames: app.turnGames,
-        rooms: ROOMS,
       },
     })
   );
