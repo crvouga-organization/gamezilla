@@ -19,7 +19,10 @@ function readmissionDelayMs(
     READMISSION_BASE_MS * 2 ** Math.min(attempt, 6)
   );
   if (random === undefined) return cap;
-  return Math.max(READMISSION_BASE_MS, Math.floor(cap * (0.5 + 0.5 * random())));
+  return Math.max(
+    READMISSION_BASE_MS,
+    Math.floor(cap * (0.5 + 0.5 * random()))
+  );
 }
 
 export function createReadmission(args: {
