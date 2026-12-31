@@ -119,17 +119,69 @@ async function settlePreparedAndTrack(
   return { notified, statements };
 }
 
+async function readLatestDeadlineMs(fixture: Fixture): Promise<number> {
+  const [due] = await fixture.db.query(
+    sql<{ available_at: string }>`
+      SELECT available_at FROM outbox_events
+      WHERE type = ${MultiplayerDeadline.type}
+      ORDER BY available_at DESC, id DESC LIMIT 1`
+  );
+  return Date.parse(present(due, 'a scheduled deadline').available_at);
+}
+
+async function readGameChangedIds(fixture: Fixture): Promise<string[]> {
+  const rows = await fixture.db.query(
+    sql<{ id: string }>`
+      SELECT id FROM outbox_events
+      WHERE type = ${MultiplayerGameChanged.type} ORDER BY id`
+  );
+  return rows.map((row) => row.id);
+}
+
+async function assertRescheduledWithoutWrite(
+  fixture: Fixture,
+  nowMs: number,
+  prepared: Extract<
+    Awaited<ReturnType<typeof prepareSettleDueGame>>,
+    { readonly kind: 'reschedule' }
+  >
+): Promise<void> {
+  const expectedDeadline = present(
+    multiplayerDeadlineMs(prepared.game),
+    'rescheduled deadline'
+  );
+  expect(expectedDeadline).toBeGreaterThan(nowMs);
+  const changedBefore = await readGameChangedIds(fixture);
+  const { notified, statements } = await settlePreparedAndTrack(
+    fixture,
+    nowMs,
+    prepared
+  );
+  expect(notified).toEqual([]);
+  expect(
+    statements.filter(
+      (s) =>
+        s.includes('chess_multiplayer_games') ||
+        s.includes('matchmaking_owners')
+    )
+  ).toEqual([]);
+  expect(
+    await new MultiplayerGameRepository(fixture.db).byId(GAME_ID)
+  ).toMatchObject({
+    outcome: 'ongoing',
+    reason: null,
+    revision: 0,
+    turn: 'alice',
+  });
+  expect(await readGameChangedIds(fixture)).toEqual(changedBefore);
+  expect(await readLatestDeadlineMs(fixture)).toBe(expectedDeadline);
+}
+
 // regression: live-game-cancelled-while-played
 test('a game whose moves are only in the match room is rescheduled without a mid-game write or echo at the first-move deadline', async () => {
   await withLiveMatch(async ({ fixture, play }) => {
     for (let move = 0; move < 3; move += 1) await play(4_000);
-    const [due] = await fixture.db.query(
-      sql<{ available_at: string }>`
-        SELECT available_at FROM outbox_events
-        WHERE type = ${MultiplayerDeadline.type}
-        ORDER BY available_at DESC, id DESC LIMIT 1`
-    );
-    const nowMs = Date.parse(present(due, 'a scheduled deadline').available_at);
+    const nowMs = await readLatestDeadlineMs(fixture);
     fixture.time.clock.set(nowMs);
     const prepared = await prepareSettleDueGame(
       fixture.db,
@@ -139,51 +191,7 @@ test('a game whose moves are only in the match room is rescheduled without a mid
     );
     expect(prepared.kind).toBe('reschedule');
     if (prepared.kind !== 'reschedule') return;
-    const expectedDeadline = present(
-      multiplayerDeadlineMs(prepared.game),
-      'rescheduled deadline'
-    );
-    expect(expectedDeadline).toBeGreaterThan(nowMs);
-    const changedBefore = await fixture.db.query(
-      sql<{ id: string }>`
-        SELECT id FROM outbox_events
-        WHERE type = ${MultiplayerGameChanged.type} ORDER BY id`
-    );
-    const { notified, statements } = await settlePreparedAndTrack(
-      fixture,
-      nowMs,
-      prepared
-    );
-    expect(notified).toEqual([]);
-    expect(
-      statements.filter(
-        (s) =>
-          s.includes('chess_multiplayer_games') ||
-          s.includes('matchmaking_owners')
-      )
-    ).toEqual([]);
-    expect(
-      await new MultiplayerGameRepository(fixture.db).byId(GAME_ID)
-    ).toMatchObject({
-      outcome: 'ongoing',
-      reason: null,
-      revision: 0,
-      turn: 'alice',
-    });
-    const outbox = await fixture.db.query(
-      sql<{ id: string; type: string; available_at: string }>`
-        SELECT id, type, available_at FROM outbox_events ORDER BY available_at DESC, id DESC`
-    );
-    expect(
-      outbox
-        .filter((row) => row.type === MultiplayerGameChanged.type)
-        .map((row) => row.id)
-        .sort()
-    ).toEqual(changedBefore.map((row) => row.id));
-    const latest = outbox.find((row) => row.type === MultiplayerDeadline.type);
-    expect(Date.parse(present(latest, 'latest deadline').available_at)).toBe(
-      expectedDeadline
-    );
+    await assertRescheduledWithoutWrite(fixture, nowMs, prepared);
   });
 });
 
