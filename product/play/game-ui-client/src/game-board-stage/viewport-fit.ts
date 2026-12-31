@@ -81,6 +81,16 @@ function needsReflow(
   );
 }
 
+function roomDiffers(
+  box: HTMLElement,
+  content: HTMLElement,
+  previous: CompositeRoom | undefined
+): boolean {
+  const room = compositeRoom(box, content);
+  if (!room || !previous) return false;
+  return room.width !== previous.width || room.height !== previous.height;
+}
+
 function createTurnGuard() {
   let state: 'none' | 'unchanged' | 'changed' = 'none';
   let queued = false;
@@ -129,6 +139,7 @@ function fitContents(
       }
       return scaler.scale() === before;
     },
+    roomChanged: scaler.roomChanged,
     clear: scaler.clear,
   };
 }
@@ -176,9 +187,7 @@ function createCompositeScaler(
     const reflow = reset || needsReflow(previousRoom, room);
     previousRoom = room;
     if (reflow) {
-      relaxations.forget();
-      tallLimit.forget();
-      wideLimit.forget();
+      for (const memory of [relaxations, tallLimit, wideLimit]) memory.forget();
       if (scale !== 1) {
         zoom(1);
         return undefined;
@@ -191,7 +200,8 @@ function createCompositeScaler(
       fit(room);
     return scale;
   };
-  return { read, scale: () => scale, clear: () => zoom(1) };
+  const roomChanged = (): boolean => roomDiffers(box, content, previousRoom);
+  return { read, roomChanged, scale: () => scale, clear: () => zoom(1) };
 }
 
 const CHILDREN: MutationObserverInit = { childList: true };
@@ -299,13 +309,17 @@ export function createCompositeFit(
       if (!view || !content || !box.closest('[data-game-fixed]'))
         return undefined;
       let scheduleFollowUp = (): void => undefined;
-      const { read, step, clear } = fitContents(box, content, roomLimit, () =>
-        scheduleFollowUp()
+      const { read, step, clear, roomChanged } = fitContents(
+        box,
+        content,
+        roomLimit,
+        () => scheduleFollowUp()
       );
       const stop = settleBeforePaint(view, read, { passes: 1, after: true });
       const observer = createFitObserver(view, read, {
         passes: 1,
         after: true,
+        roomChanged,
       });
       for (const element of [box, content])
         observer?.observe(element, { mutations: false });

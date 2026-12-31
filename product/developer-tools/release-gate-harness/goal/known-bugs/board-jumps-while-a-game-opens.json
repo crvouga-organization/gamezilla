@@ -1,0 +1,4 @@
+{
+  "summary": "On many phones a board was first drawn at a stopgap size and then jumped to its real one while a game opened: only two sizes are tried before the first picture, and the second guess ignored the board's fixed edges.",
+  "regressionTest": "product/play/game-ui-client/tests/game-board-room-fit.test.ts"
+}
