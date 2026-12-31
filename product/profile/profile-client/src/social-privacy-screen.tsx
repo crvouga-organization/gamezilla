@@ -130,7 +130,7 @@ function PlayRecordVisibility(props: VisibilityGroupProps): JSX.Element {
       />
       <VisibilityRow
         title={t`Live spaces & online status`}
-        description={t`Who sees when you are hosting or playing in a space`}
+        description={t`Who can see you online and watch your live matches. Choose Nobody to turn off watching.`}
         value={s().presenceVisibility}
         change={set('presenceVisibility')}
       />

@@ -206,6 +206,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'mirror',
     'Same search appears on both signed-in devices'
   ),
+  'play/matched-game-report': point(
+    'report-opponent',
+    'report',
+    'One player reports the other after a resignation. The other screen keeps the same result.'
+  ),
   'play/puzzle-accessibility': point(
     'puzzle-mistake',
     'error',

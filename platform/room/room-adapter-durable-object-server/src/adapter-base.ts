@@ -84,6 +84,7 @@ type AcceptUpgradeArgs<S extends RoomState> = {
   moduleName: RoomModuleName;
   schemaVersion: string | undefined;
   topic: string;
+  connectedAt: number;
 };
 
 export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
@@ -238,6 +239,7 @@ export class RoomDurableObjectAdapterBase<S extends RoomState, Env>
         grants,
         moduleName,
         topic,
+        connectedAt: this.config.clock.now(),
       });
       await this.authority.upgraded(moduleName, topic, grants);
       this.ctx.waitUntil(this.ensureReady().catch(() => undefined));

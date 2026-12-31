@@ -7,17 +7,11 @@ import {
   matchmakingWaiting,
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
-import type { RoomServicePort } from '@platform/room-shared/room-service';
-import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { ReplicatedMutationInput } from '@platform/sync-engine-shared/mutations-types';
 import { authUsers } from '@product/auth-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
-import {
-  DecideMultiplayerGame,
-  MATCH_NOT_IN_ROOM,
-} from '@product/game-matchmaking-shared/match-intent';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
 import {
@@ -30,6 +24,7 @@ import {
   SpaceDeviceControlAttr,
 } from '@product/spaces-shared/space-device-control';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import { emptyMatchRooms } from './empty-match-rooms';
 import { MULTISEAT_GAMES, multiseatGame } from './multiseat-fixture';
 import { seedMultiplayerGame } from './seed-multiplayer-game';
 
@@ -59,18 +54,6 @@ async function readGame(db: SqlClient) {
   return rows[0];
 }
 
-const sendEmptyRoom: RoomServicePort['send'] = async (_topic, _id, payload) =>
-  DecideMultiplayerGame.is(payload)
-    ? {
-        ok: false,
-        error: {
-          type: ROOM_ERROR_TYPE.conflict,
-          code: MATCH_NOT_IN_ROOM,
-          reason: 'this game is unavailable',
-        },
-      }
-    : { ok: true, state: {} };
-
 export async function deviceControlFixture() {
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
@@ -91,18 +74,10 @@ export async function deviceControlFixture() {
   );
   let control: SpaceDeviceControl = OLD_CONTROL;
   const reads: string[] = [];
-  const rooms: RoomServicePort = {
-    read: async (topic) => {
-      reads.push(topic);
-      return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
-    },
-    send: sendEmptyRoom,
-    hasAuthority: async () => false,
-    setAvailability: async () => {},
-    disconnect: async () => {},
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => {},
-  };
+  const rooms = emptyMatchRooms(async (topic) => {
+    reads.push(topic);
+    return SpaceDeviceControlAttr.controls({ [identity.actorId]: control });
+  });
   const env = { ...identity, turnGames: MULTISEAT_GAMES, rooms };
   await reconcileOutbox(db);
   await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)

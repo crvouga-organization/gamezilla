@@ -106,12 +106,13 @@ const mutants: readonly Mutant[] = [
       /\(fail\) a command on a match that is over empties a room that shows another end/,
   },
   {
-    id: 'players-who-came-early-are-forgotten',
-    file: 'platform/room/room-server/src/room-server.ts',
-    find: 'this.presence.noteIfOwed();',
-    replace: '',
+    id: 'early-visitor-departure-recorded-away',
+    file: 'platform/room/room-server/src/room-server-presence.ts',
+    find: 'if (this.isOwed) {\n      this.pendingDeparted.clear();\n      return;\n    }',
+    replace: 'if (this.isOwed) {\n      return;\n    }',
     test: finished,
-    evidence: /\(fail\) a player who is there before the match is known/,
+    evidence:
+      /\(fail\) a visitor who leaves before the match arrives is not recorded away/,
   },
 ];
 

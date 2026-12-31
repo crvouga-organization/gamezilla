@@ -46,6 +46,7 @@ export const CHESS_PLAYABLE: PlayableGame<
     firstSideVictoryLabels: ['e4', 'e5', 'Bc4', 'Nc6', 'Qh5', 'Nf6', 'Qxf7#'],
     refusedOpenings: ['e2e5', 'g1g3', 'e7e5', 'e2'],
     secondSideCannotWin: GAME_SESSION_MATERIAL.slice(0, 53),
+    publicFinalPosition: true,
     drawByRules: [
       'g1f3',
       'g8f6',

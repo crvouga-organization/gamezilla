@@ -12,13 +12,13 @@ import {
 import { join, relative, resolve } from 'node:path';
 import { wallClock } from '@platform/clock-shared/wall';
 import { specKey } from '@platform/conformance-shared/spec-paths';
-import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+import { stubFileName, stubSource } from '@platform/gherkin-shared/extract';
 import { specParallelism } from '@platform/os-server/test-concurrency';
 import { slashPath } from '@platform/os-shared/slash-path';
 import {
   modelStubFileName,
   modelStubSource,
-} from '@platform/quint-shared/stubs';
+} from '@platform/quint-shared/replay';
 import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';
 import { testFailureSpans } from '@product/test-world-harness/test-failure-spans';

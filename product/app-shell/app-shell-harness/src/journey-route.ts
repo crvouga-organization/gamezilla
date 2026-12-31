@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { observeCase } from '@platform/gherkin-shared/observed-cases';
+import { observeCase } from '@platform/gherkin-shared/failure';
 import type { JourneyWorld } from '@product/app-shell-harness/journey-types';
 import {
   type DrivenRoute,

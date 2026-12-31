@@ -1,9 +1,7 @@
 // @io-wall-ok random environment
-import { DEFAULT_REPLAY_TRACES } from './replay-budget';
+import { DEFAULT_REPLAY_TRACES, MAX_TIMER_MS } from './replay-budget';
 
 const DEFAULT_SEED = 424_242;
-
-const MAX_TIMER_MS = 2_147_483_647;
 
 export function quintSeed(): string {
   if (process.env['PBT_RANDOM'] === '1') {

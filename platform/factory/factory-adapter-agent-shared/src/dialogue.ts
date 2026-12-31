@@ -5,6 +5,10 @@ const DROPPED = 'Dropped to save room. Ask again if you need it.';
 
 export class Mistake extends Error {}
 
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function parseAnswer(answer: string): Readonly<Record<string, unknown>> {
   if (!answer.trim())
     throw new Mistake('Your answer was empty. Think less and send one action.');
@@ -13,13 +17,17 @@ export function parseAnswer(answer: string): Readonly<Record<string, unknown>> {
   const end = text.lastIndexOf('}');
   if (start < 0 || end < start)
     throw new Mistake('Reply with one JSON object and nothing else.');
+  let parsed: unknown;
   try {
-    return JSON.parse(text.slice(start, end + 1));
+    parsed = JSON.parse(text.slice(start, end + 1));
   } catch {
     throw new Mistake(
       'That is not one valid JSON object. Escape quotes and newlines inside strings, and shorten long edits.'
     );
   }
+  if (!isRecord(parsed))
+    throw new Mistake('Reply with one JSON object and nothing else.');
+  return parsed;
 }
 
 export function recent(

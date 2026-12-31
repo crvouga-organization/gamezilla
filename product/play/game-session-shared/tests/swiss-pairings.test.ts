@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
-import { type SwissRound, swissPairings } from '../src/swiss-pairings';
+import {
+  remainingSwissPairings,
+  type SwissRound,
+  swissPairings,
+} from '../src/swiss-pairings';
 
 const roster = [...'ABCDEFGH'];
 
@@ -108,4 +112,28 @@ test('invalid rosters are rejected before enumerating possible tables', () => {
     [...roster, 'I'],
   ])
     expect(() => swissPairings(players, 2, [], new Map())).toThrow();
+});
+
+test('a Swiss tournament must start with two tables but can continue with one after a departure', () => {
+  const players = ['A', 'B', 'C'];
+  const rounds = [
+    {
+      groups: [
+        ['A', 'B'],
+        ['C', 'D'],
+      ],
+      byes: [],
+    },
+  ];
+  const points = new Map([
+    ['A', 3],
+    ['B', 0],
+    ['C', 3],
+  ]);
+  expect(() => swissPairings(players, 2, [], points)).toThrow(RangeError);
+  const next = remainingSwissPairings(players, 2, rounds, points);
+  expect(next?.groups.map((group) => group.toSorted())).toEqual([['A', 'C']]);
+  expect(next?.byes).toEqual(['B']);
+  expect(remainingSwissPairings(['A', 'B'], 2, rounds, points)).toBeNull();
+  expect(remainingSwissPairings(['A'], 2, rounds, points)).toBeNull();
 });
