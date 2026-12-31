@@ -2,7 +2,7 @@ import {
   getRequestReadScope,
   requestReadSharing,
 } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
+import sql, { idents } from '@platform/sql-shared/sql';
 import {
   DEFAULT_QUERY_LIMIT,
   type QueryCtx,
@@ -17,9 +17,6 @@ const PROFILE_BUNDLE_QUERIES = [
 ] as const;
 
 const BUNDLE_VERSION_KEY = 'profile_bundle';
-const PROFILE_VERSION_KEY = 'profile';
-const PROFILE_DETAILS_VERSION_KEY = 'profile_details';
-const PRIVACY_VERSION_KEY = 'access';
 
 function shouldBundleOwnProfile(db: object): boolean {
   const names = requestReadSharing.getBatchQueryNames(db);
@@ -31,27 +28,71 @@ function shouldBundleOwnProfile(db: object): boolean {
   return present >= 2;
 }
 
+const PROFILE_FIELDS = [
+  'id',
+  'created_at',
+  'username',
+  'username_norm',
+  'avatar_config',
+  'username_changed_at',
+  'account_kind',
+  'deleted_at',
+] as const;
+const DETAILS_FIELDS = [
+  'id',
+  'owner_id',
+  'city',
+  'region',
+  'country',
+  'timezone',
+  'latitude_micros',
+  'longitude_micros',
+  'play_style',
+  'move_confirmation',
+  'show_badge',
+  'profile_pet',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+] as const;
+const PRIVACY_FIELDS = [
+  'id',
+  'owner_id',
+  'account_private',
+  'profile_visibility',
+  'location_visibility',
+  'activity_visibility',
+  'friends_visibility',
+  'matches_visibility',
+  'stats_visibility',
+  'presence_visibility',
+  'friend_requests_policy',
+  'space_invites_policy',
+  'discoverable_in_search',
+  'discoverable_in_recommendations',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+] as const;
+
+const PROFILE_COLUMNS = idents(PROFILE_FIELDS);
+const DETAILS_COLUMNS = idents(DETAILS_FIELDS);
+const PRIVACY_COLUMNS = idents(PRIVACY_FIELDS);
+
 function ownProfileBundleSql(actor: string) {
   return sql<Row>`
     WITH p AS (
-      SELECT id, created_at, username, username_norm, avatar_config,
-        username_changed_at, account_kind, deleted_at
+      SELECT ${PROFILE_COLUMNS}
       FROM profile
       WHERE id = ${actor}
     ),
     d AS (
-      SELECT id, owner_id, city, region, country, timezone, latitude_micros,
-        longitude_micros, play_style, move_confirmation, show_badge, profile_pet,
-        created_at, updated_at, deleted_at
+      SELECT ${DETAILS_COLUMNS}
       FROM profile_details
       WHERE owner_id = ${actor}
     ),
     ps AS (
-      SELECT id, owner_id, account_private, profile_visibility, location_visibility,
-        activity_visibility, friends_visibility, matches_visibility,
-        stats_visibility, presence_visibility, friend_requests_policy,
-        space_invites_policy, discoverable_in_search,
-        discoverable_in_recommendations, created_at, updated_at, deleted_at
+      SELECT ${PRIVACY_COLUMNS}
       FROM profile_privacy_settings
       WHERE owner_id = ${actor}
     ),
@@ -84,87 +125,45 @@ function ownProfileBundleSql(actor: string) {
   `;
 }
 
-function projectProfileRows(rows: readonly Row[]): Row[] {
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (row['row_kind'] !== 'profile') continue;
-    out.push({
-      id: row['id'],
-      created_at: row['created_at'],
-      username: row['username'],
-      username_norm: row['username_norm'],
-      avatar_config: row['avatar_config'],
-      username_changed_at: row['username_changed_at'],
-      account_kind: row['account_kind'],
-      deleted_at: row['deleted_at'],
-    });
+function profileSlot(
+  kind: string,
+  version: string,
+  prefix: string,
+  columns: readonly string[]
+) {
+  function project(rows: readonly Row[]): Row[] {
+    const result: Row[] = [];
+    for (const row of rows) {
+      if (row['row_kind'] !== kind) continue;
+      const record: Row = {};
+      for (const column of columns) record[column] = row[column];
+      result.push(record);
+    }
+    return result;
   }
-  return out;
+  return { version, prefix, project };
 }
 
-function projectDetailsRows(rows: readonly Row[]): Row[] {
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (row['row_kind'] !== 'details') continue;
-    out.push({
-      id: row['id'],
-      owner_id: row['owner_id'],
-      city: row['city'],
-      region: row['region'],
-      country: row['country'],
-      timezone: row['timezone'],
-      latitude_micros: row['latitude_micros'],
-      longitude_micros: row['longitude_micros'],
-      play_style: row['play_style'],
-      move_confirmation: row['move_confirmation'],
-      show_badge: row['show_badge'],
-      profile_pet: row['profile_pet'],
-      created_at: row['created_at'],
-      updated_at: row['updated_at'],
-      deleted_at: row['deleted_at'],
-    });
-  }
-  return out;
-}
+const profile = profileSlot(
+  'profile',
+  'profile',
+  'own_profile',
+  PROFILE_FIELDS
+);
+const details = profileSlot(
+  'details',
+  'profile_details',
+  'own_profile_details',
+  DETAILS_FIELDS
+);
+const privacy = profileSlot(
+  'privacy',
+  'access',
+  'own_privacy_settings',
+  PRIVACY_FIELDS
+);
 
-function projectPrivacyRows(rows: readonly Row[]): Row[] {
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (row['row_kind'] !== 'privacy') continue;
-    out.push({
-      id: row['id'],
-      owner_id: row['owner_id'],
-      account_private: row['account_private'],
-      profile_visibility: row['profile_visibility'],
-      location_visibility: row['location_visibility'],
-      activity_visibility: row['activity_visibility'],
-      friends_visibility: row['friends_visibility'],
-      matches_visibility: row['matches_visibility'],
-      stats_visibility: row['stats_visibility'],
-      presence_visibility: row['presence_visibility'],
-      friend_requests_policy: row['friend_requests_policy'],
-      space_invites_policy: row['space_invites_policy'],
-      discoverable_in_search: row['discoverable_in_search'],
-      discoverable_in_recommendations: row['discoverable_in_recommendations'],
-      created_at: row['created_at'],
-      updated_at: row['updated_at'],
-      deleted_at: row['deleted_at'],
-    });
-  }
-  return out;
-}
-
-function readOwnProfileBundle(
-  db: QueryCtx['db'],
-  actor: string
-): Promise<readonly Row[]> {
-  return requestReadSharing.shareRows(
-    db,
-    BUNDLE_VERSION_KEY,
-    `${BUNDLE_VERSION_KEY}:${actor}`,
-    () => db.query(ownProfileBundleSql(actor))
-  );
-}
+const slots = [profile, details, privacy];
 
 function publishBundleSlots(
   db: QueryCtx['db'],
@@ -172,81 +171,46 @@ function publishBundleSlots(
   bundle: Promise<readonly Row[]>
 ): void {
   if (getRequestReadScope(db) === undefined) return;
-  const register = (
-    versionKey: string,
-    slotPrefix: string,
-    project: (rows: readonly Row[]) => Row[]
-  ): void => {
+  for (const { version, prefix, project } of slots) {
     void requestReadSharing
-      .shareRows(db, versionKey, `${slotPrefix}:${actor}`, () =>
+      .shareRows(db, version, `${prefix}:${actor}`, () =>
         bundle.then((rows) =>
           rows.length > DEFAULT_QUERY_LIMIT ? rows : project(rows)
         )
       )
       .catch(() => undefined);
+  }
+}
+
+function reader(slot: ReturnType<typeof profileSlot>) {
+  return async (
+    ctx: QueryCtx,
+    standalone: () => Promise<Row[]>
+  ): Promise<readonly Row[]> => {
+    const {
+      db,
+      env: { actorId: actor },
+    } = ctx;
+    if (shouldBundleOwnProfile(db)) {
+      const bundle = requestReadSharing.shareRows(
+        db,
+        BUNDLE_VERSION_KEY,
+        `${BUNDLE_VERSION_KEY}:${actor}`,
+        () => db.query(ownProfileBundleSql(actor))
+      );
+      publishBundleSlots(db, actor, bundle);
+      const rows = await bundle;
+      if (rows.length <= DEFAULT_QUERY_LIMIT) return slot.project(rows);
+    }
+    return requestReadSharing.shareRows(
+      db,
+      slot.version,
+      `${slot.prefix}:${actor}`,
+      standalone
+    );
   };
-  register(PROFILE_VERSION_KEY, 'own_profile', projectProfileRows);
-  register(
-    PROFILE_DETAILS_VERSION_KEY,
-    'own_profile_details',
-    projectDetailsRows
-  );
-  register(PRIVACY_VERSION_KEY, 'own_privacy_settings', projectPrivacyRows);
 }
 
-export async function readOwnProfileRows(
-  ctx: QueryCtx,
-  standalone: () => Promise<Row[]>
-): Promise<readonly Row[]> {
-  const actor = ctx.env.actorId;
-  if (shouldBundleOwnProfile(ctx.db)) {
-    const bundle = readOwnProfileBundle(ctx.db, actor);
-    publishBundleSlots(ctx.db, actor, bundle);
-    const rows = await bundle;
-    if (rows.length <= DEFAULT_QUERY_LIMIT) return projectProfileRows(rows);
-  }
-  return requestReadSharing.shareRows(
-    ctx.db,
-    PROFILE_VERSION_KEY,
-    `own_profile:${actor}`,
-    standalone
-  );
-}
-
-export async function readOwnProfileDetailsRows(
-  ctx: QueryCtx,
-  standalone: () => Promise<Row[]>
-): Promise<readonly Row[]> {
-  const actor = ctx.env.actorId;
-  if (shouldBundleOwnProfile(ctx.db)) {
-    const bundle = readOwnProfileBundle(ctx.db, actor);
-    publishBundleSlots(ctx.db, actor, bundle);
-    const rows = await bundle;
-    if (rows.length <= DEFAULT_QUERY_LIMIT) return projectDetailsRows(rows);
-  }
-  return requestReadSharing.shareRows(
-    ctx.db,
-    PROFILE_DETAILS_VERSION_KEY,
-    `own_profile_details:${actor}`,
-    standalone
-  );
-}
-
-export async function readOwnPrivacySettingsRows(
-  ctx: QueryCtx,
-  standalone: () => Promise<Row[]>
-): Promise<readonly Row[]> {
-  const actor = ctx.env.actorId;
-  if (shouldBundleOwnProfile(ctx.db)) {
-    const bundle = readOwnProfileBundle(ctx.db, actor);
-    publishBundleSlots(ctx.db, actor, bundle);
-    const rows = await bundle;
-    if (rows.length <= DEFAULT_QUERY_LIMIT) return projectPrivacyRows(rows);
-  }
-  return requestReadSharing.shareRows(
-    ctx.db,
-    PRIVACY_VERSION_KEY,
-    `own_privacy_settings:${actor}`,
-    standalone
-  );
-}
+export const readOwnProfileRows = reader(profile);
+export const readOwnProfileDetailsRows = reader(details);
+export const readOwnPrivacySettingsRows = reader(privacy);

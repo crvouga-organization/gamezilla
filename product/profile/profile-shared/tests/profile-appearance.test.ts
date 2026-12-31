@@ -11,7 +11,9 @@ import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { FIRST_PET } from '@product/permissions-shared/dinosaur';
+import { ownPrivacySettings } from '@product/profile-shared/own-privacy-settings-query';
 import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { ownProfile } from '@product/profile-shared/own-profile-query';
 import {
   DEFAULT_PROFILE_APPEARANCE,
   dinosaurFromAvatar,
@@ -61,6 +63,48 @@ test('a confirmation change cannot replace profile fields or write another owner
   }
 });
 
+async function checkBatchedProfile(
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>,
+  env: QueryCtx['env']
+) {
+  let reads = 0;
+  const ctx: QueryCtx = {
+    db: attachRequestReadScope({
+      query: (q) => {
+        reads++;
+        return db.query(sql<Record<string, unknown>>`${q}`);
+      },
+    }),
+    env,
+  };
+  await db.run(
+    sql`INSERT INTO profile (id, username) VALUES ('alice', 'Alice')`
+  );
+  await db.run(
+    sql`INSERT INTO profile_privacy_settings (id, owner_id, account_private) VALUES ('alice', 'alice', TRUE)`
+  );
+  const single: QueryCtx = { env: ctx.env, db: { query: ctx.db.query } };
+  const standalone = await ownProfileDetails.run(single, {});
+  const profile = await ownProfile.run(single, {});
+  const privacy = await ownPrivacySettings.run(single, {});
+  expect(reads).toBe(3);
+  reads = 0;
+  requestReadSharing.setBatchQueryNames(
+    ctx.db,
+    new Set(['ownProfile', 'ownProfileDetails', 'ownPrivacySettings'])
+  );
+  const [batched, batchedProfile, batchedPrivacy] = await Promise.all([
+    ownProfileDetails.run(ctx, {}),
+    ownProfile.run(ctx, {}),
+    ownPrivacySettings.run(ctx, {}),
+  ]);
+  expect(reads).toBe(1);
+  expect(batched).toEqual(standalone);
+  expect(batchedProfile).toEqual(profile);
+  expect(batchedPrivacy).toEqual(privacy);
+  return { batched, ctx };
+}
+
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -70,36 +114,25 @@ test('only the owner syncs saved preferences, including when the profile reads a
       INSERT INTO profile_details (id, owner_id, city, profile_pet, show_badge)
       VALUES ('alice', 'alice', 'Paris', ${JSON.stringify({ ...FIRST_PET, shared: true, name: 'Mochi' })}, TRUE)
     `);
-    const ctx: QueryCtx = {
-      db: attachRequestReadScope({
-        query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
-      }),
-      env: {
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-        now: () => new Date('2026-12-01T12:00:00.000Z'),
-      },
+    const env = {
+      actorId: 'alice',
+      deviceId: 'phone',
+      accountId: 'alice',
+      isAnon: false,
+      now: () => new Date('2026-12-01T12:00:00.000Z'),
     };
     const mutation = {
       tx: db,
       env: {
-        ...ctx.env,
-        contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
+        ...env,
+        contentRules: shippedModerationRules().at(env.now().getTime()),
         createId: () => 'unused',
       },
     };
     await updateProfileDetailsMutation.run(mutation, {
       moveConfirmation: 'always',
     });
-    const standalone = await ownProfileDetails.run(ctx, {});
-    requestReadSharing.setBatchQueryNames(
-      ctx.db,
-      new Set(['ownProfile', 'ownProfileDetails'])
-    );
-    const batched = await ownProfileDetails.run(ctx, {});
-    expect(batched).toEqual(standalone);
+    const { batched, ctx } = await checkBatchedProfile(db, env);
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
       expect(row).toMatchObject({ move_confirmation: 'always', city: 'Paris' });
