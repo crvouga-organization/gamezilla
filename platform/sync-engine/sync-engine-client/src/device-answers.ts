@@ -45,7 +45,7 @@ export async function answerFromDevice(
     if (entry.stopped || entry.generation !== generation) continue;
     if (!held && entry.watchers > 0) continue;
     if (held) ctx.activity.succeeded(entry.scope);
-    else entry.leftUnasked ||= !entry.firstDone;
+    else entry.leftUnasked = true;
     markSweepFirst(entry);
     ctx.onScopeSettled?.(entry.scope);
   }

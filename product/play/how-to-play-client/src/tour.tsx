@@ -41,6 +41,8 @@ import { lessonPrompt, namedMistake } from './lesson-prompt';
 import { nextIncompleteStep } from './navigation';
 import { Syllabus } from './syllabus';
 
+export { LessonPlayContext } from './lesson-complete-dialog';
+
 type PracticeProps = {
   title: string;
   lesson: GameLesson;
@@ -110,17 +112,14 @@ function usePractice(props: PracticeProps) {
   };
 }
 
-function LessonControls(
-  props: {
-    readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'attempt'>;
-  } & {
-    courseComplete: boolean;
-    reveal: boolean;
-    complete: boolean;
-    resultAvailable: boolean;
-    dialog: LessonResult;
-  }
-): JSX.Element {
+function LessonControls(props: {
+  readonly lesson: Pick<PracticeProps, 'room' | 'step' | 'attempt'>;
+  courseComplete: boolean;
+  reveal: boolean;
+  complete: boolean;
+  resultAvailable: boolean;
+  dialog: LessonResult;
+}): JSX.Element {
   const { t } = useLingui();
   const retryLabel = useRetryLabel(() => props.lesson);
   return (

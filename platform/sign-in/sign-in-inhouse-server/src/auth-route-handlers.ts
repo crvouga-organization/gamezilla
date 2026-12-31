@@ -1,5 +1,9 @@
 import type { Context } from 'hono';
-import type { AuthAppCtx, CreateAuthAppDeps } from './create-auth-app-types';
+import type {
+  AuthAppCtx,
+  CreateAuthAppDeps,
+  SignOutCallback,
+} from './create-auth-app-types';
 import { endSessions } from './end-sessions';
 import { IdentityRepository } from './identity-repository';
 import { IdpRepository } from './idp-repository';
@@ -82,23 +86,35 @@ export async function handleGetSession(
 
 export async function handleSignOut(
   c: Context,
-  ctx: AuthAppCtx
+  ctx: AuthAppCtx,
+  onSignedOut?: SignOutCallback
 ): Promise<Response> {
   const token = readBearer(c.req.header('authorization'));
   if (token !== null) {
-    await repo(ctx.deps).deleteSessionByToken(token);
+    const userId = await repo(ctx.deps).deleteSessionByTokenReturningUserId(
+      token
+    );
+    const callback = onSignedOut ?? ctx.deps.onSignedOut;
+    await callback?.({ scope: 'session', userId, token });
   }
   return c.json({ ok: true }, 200);
 }
 
 export async function handleSignOutAll(
   c: Context,
-  ctx: AuthAppCtx
+  ctx: AuthAppCtx,
+  onSignedOut?: SignOutCallback
 ): Promise<Response> {
-  const userId = await bearerUserId(c, ctx.deps);
-  if (userId === null) {
+  const token = readBearer(c.req.header('authorization'));
+  if (token === null) {
     return c.json({ error: 'unauthorized' }, 401);
   }
-  await endSessions(ctx.deps, userId);
+  const found = await repo(ctx.deps).findSessionByToken(token);
+  if (found === null) {
+    return c.json({ error: 'unauthorized' }, 401);
+  }
+  await endSessions(ctx.deps, found.user.id);
+  const callback = onSignedOut ?? ctx.deps.onSignedOut;
+  await callback?.({ scope: 'all', userId: found.user.id, token });
   return c.json({ ok: true }, 200);
 }

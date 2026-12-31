@@ -14,7 +14,7 @@ import { productSpecFile } from '@platform/conformance-server/spec-locations';
 import { renameReplacing } from '@platform/fs-server/rename-replacing';
 import { readWorkspaces } from '@platform/fs-server/workspaces';
 import { slashPath } from '@platform/os-shared/slash-path';
-import { quintImportPaths } from '@platform/quint-shared/imports';
+import { quintImportPaths } from '@platform/quint-shared/names';
 import { isJsonRecord } from '../src/json-shapes';
 import {
   offlineWorkerSource,

@@ -6,20 +6,13 @@ import type { ReleasedAnswers } from '@platform/sync-engine-results-shared/relea
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
+import { emptyObjectSchema } from '@platform/sync-engine-shared/standard-schema';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
 import { emptySql, mergeDepsDouble } from './engine-doubles';
 
 const db = emptySql();
 const run = async () => ({ rows: [] });
-
-const anyTally = {
-  '~standard': {
-    version: 1 as const,
-    vendor: 'test',
-    validate: (value: unknown) => ({ value }),
-  },
-};
 
 const queryRegistry: QueryRegistry = {
   myNotes: defineQuery({
@@ -44,12 +37,8 @@ const queryRegistry: QueryRegistry = {
     run,
   }),
   news: defineQuery({ hydrates: ['rows'], name: 'news', run }),
+  ranking: defineQuery({ name: 'ranking', result: emptyObjectSchema }),
   rules: defineQuery({ hydrates: ['rows'], name: 'rules', run }),
-  tally: defineQuery({
-    name: 'tally',
-    result: anyTally,
-    entryChannel: () => ['tally'],
-  }),
 };
 
 function releaseWith(names: readonly string[]) {
@@ -185,18 +174,37 @@ test('opening something only the server knows asks for it first and for everythi
   await app.runtime.stopAndDrain();
 });
 
-test('a result fetched ahead before the server was needed is asked for when a screen shows it', async () => {
+test('a result skipped at startup is fetched when first shown after another query connects', async () => {
   const app = newOwner();
-  const ahead = app.always('tally');
+  const ranking = app.always('ranking');
   app.runtime.start();
-  expect(await app.answered(ahead)).toBe(true);
+  expect(await app.answered(ranking)).toBe(true);
+  expect(app.asked).toEqual([]);
+
+  app.opens('news');
+  await settle();
+  expect(app.asked).toEqual([['news']]);
+
+  app.opens('ranking');
+  await settle();
+  expect(app.asked[1]).toEqual(['ranking']);
+  expect(app.errors).toEqual([]);
+  await app.runtime.stopAndDrain();
+});
+
+test('a result skipped at startup is fetched when first shown after sign-in needed the server', async () => {
+  const app = newOwner();
+  const ranking = app.always('ranking');
+  app.runtime.start();
+  expect(await app.answered(ranking)).toBe(true);
   app.demand.need('sign-in');
   await settle();
   expect(app.asked).toEqual([]);
 
-  app.opens('tally');
+  app.opens('ranking');
   await settle();
-  expect(app.asked.flat()).toContain('tally');
+  expect(app.asked.flat()).toContain('ranking');
+  expect(app.errors).toEqual([]);
   await app.runtime.stopAndDrain();
 });
 

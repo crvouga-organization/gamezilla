@@ -10,10 +10,21 @@ import {
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { traverse } from './agent-graph';
 import { options, render, run } from './agent-output';
 import { query } from './agent-query';
-import { compareKnip } from './verify-knip';
+import {
+  arrayOf,
+  checked,
+  isString,
+  objectOf,
+  optional,
+  recordOf,
+} from './checked-shape';
+import { compareKnip, knipFindings } from './verify-knip';
+
+isolateGitFixtures();
 
 test('bounded UTF8 pages preserve rows and expose the next offset', () => {
   const rows = ['🌍'.repeat(20), 'a'.repeat(150), 'b'];
@@ -195,6 +206,43 @@ test('sessions are opt-in and omit queries, content and arguments', () => {
   }
 }, 15000);
 
+test('Knip reports every finding, including duplicates and relocated exports', () => {
+  const issue = {
+    file: 'a.ts',
+    exports: [{ name: 'x', line: 4 }],
+    files: [],
+    types: [],
+    cycles: [],
+  };
+  expect(knipFindings({ issues: [] })).toEqual([]);
+  expect(knipFindings({ issues: [issue] })).toEqual(['a.ts exports x']);
+  expect(
+    knipFindings({
+      issues: [
+        { ...issue, file: 'dir\\b.ts' },
+        { ...issue, exports: [{ name: 'x', line: 42 }] },
+        issue,
+        { ...issue, exports: [{ name: 'y' }] },
+        { ...issue, exports: [], files: [{ name: 'a.ts' }] },
+        {
+          ...issue,
+          exports: [],
+          types: [{ name: 'T' }],
+          cycles: [{ name: 'b.ts' }],
+        },
+      ],
+    })
+  ).toEqual([
+    'a.ts cycles b.ts',
+    'a.ts exports x',
+    'a.ts exports x',
+    'a.ts exports y',
+    'a.ts files',
+    'a.ts types T',
+    'dir/b.ts exports x',
+  ]);
+});
+
 test('Knip rejects replacement, relocation and duplicates at unchanged totals', () => {
   const issue = {
     file: 'a.ts',
@@ -222,12 +270,36 @@ test('Knip rejects replacement, relocation and duplicates at unchanged totals', 
   expect(() => compareKnip({}, before)).toThrow();
 });
 
+test('malformed Knip results cannot pass the unused-code gate', () => {
+  const issue = { file: 'a.ts', exports: [], files: [], types: [], cycles: [] };
+  for (const report of [
+    {},
+    { issues: [issue] },
+    { issues: [null] },
+    { issues: [{ ...issue, files: null }] },
+    { issues: [{ ...issue, types: [{}] }] },
+  ]) {
+    expect(() => knipFindings(report)).toThrow();
+  }
+});
+
+function knipSettings() {
+  const value = JSON.parse(
+    readFileSync(join(import.meta.dir, '../../../../package.json'), 'utf8')
+  );
+  return checked(
+    objectOf({
+      knip: objectOf({
+        workspaces: recordOf(objectOf({ entry: optional(arrayOf(isString)) })),
+      }),
+    }),
+    value,
+    'workspace KNIP configuration'
+  ).knip;
+}
+
 test('knip config skips executing review-harness vite config when HeroUI Pro is absent', () => {
-  expect(
-    JSON.parse(
-      readFileSync(join(import.meta.dir, '../../../../package.json'), 'utf8')
-    ).knip
-  ).toMatchObject({
+  expect(knipSettings()).toMatchObject({
     workspaces: {
       'apps/review-console': {
         vite: false,
@@ -239,17 +311,15 @@ test('knip config skips executing review-harness vite config when HeroUI Pro is 
 
 test('knip config registers standalone drill, preload, fixture and step entries that exist on disk', () => {
   const root = join(import.meta.dir, '../../../..');
-  const config: {
-    readonly workspaces: Readonly<
-      Record<string, { readonly entry?: readonly string[] }>
-    >;
-  } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).knip;
+  const config = knipSettings();
   expect(config.workspaces).toMatchObject({
     'apps/api': {
       entry: [
         'tests/cold-options-fast-path.fixture.ts',
         'tests/cold-pubsub-game-plugins.fixture.ts',
         'tests/cold-readiness-fast-path.fixture.ts',
+        'tests/cold-save-game-plugins.fixture.ts',
+        'tests/worker-cron-bootstrap.fixture.ts',
       ],
     },
     'apps/stack': {
@@ -263,6 +333,7 @@ test('knip config registers standalone drill, preload, fixture and step entries 
         'tests/dmn/*.binding.ts',
         'tests/steps/index.ts',
         'tests/steps/*.steps.ts',
+        'tests/dmn/index.ts',
       ],
     },
     'product/play/game-puzzle-shared': {
@@ -272,6 +343,8 @@ test('knip config registers standalone drill, preload, fixture and step entries 
       entry: [
         'scripts/critical-preload.ts',
         'scripts/factory-coverage-inventory.ts',
+        'scripts/model-replays.ts',
+        'scripts/prepare-spec.ts',
       ],
     },
     'product/app-shell/app-shell-server': {
@@ -284,7 +357,10 @@ test('knip config registers standalone drill, preload, fixture and step entries 
   for (const [workspace, settings] of Object.entries(config.workspaces)) {
     for (const entry of settings.entry ?? []) {
       const pattern = new Bun.Glob(`${workspace}/${entry}`);
-      expect(pattern.scanSync({ cwd: root }).next().done).toBe(false);
+      expect(
+        pattern.scanSync({ cwd: root }).next().done,
+        `${workspace}/${entry}`
+      ).toBe(false);
     }
   }
 });

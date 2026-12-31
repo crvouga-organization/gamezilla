@@ -28,7 +28,7 @@ test('one fixed anonymous download, no account headers, scoring logic or game pr
         Accept: 'application/x-ndjson',
         'User-Agent': PRODUCT_NAME,
       });
-      expect(init?.redirect).toBe('error');
+      expect(init?.redirect).toBe('manual');
       return source;
     }
   );
@@ -71,4 +71,18 @@ test('the device can read the upstream pause without exposing upstream headers o
   );
   expect(result.headers.get('Set-Cookie')).toBeNull();
   expect(result.body).toBeNull();
+});
+
+test('a redirect from the export is a failed download, never followed', async () => {
+  let calls = 0;
+  const result = await lichessExport(request('River'), env, async () => {
+    calls++;
+    return new Response(null, {
+      status: 302,
+      headers: { Location: 'https://elsewhere.example' },
+    });
+  });
+  expect(result.status).toBe(502);
+  expect(result.headers.get('Location')).toBeNull();
+  expect(calls).toBe(1);
 });

@@ -1,3 +1,4 @@
+// @io-wall-ok clock
 import { expect, test } from 'bun:test';
 import { traceBrowserStartup } from '@product/app-env-client/browser-boundaries';
 import { installBrowserObsHelper } from '@product/app-env-client/browser-identity';
@@ -64,4 +65,19 @@ test('a synchronous startup failure clears its pending stage', async () => {
     })
   ).rejects.toThrow('invalid registry');
   expect(startup()).not.toContain('client.boot.registry');
+});
+
+test('a successful database open has a local duration, a failure is not a sample', async () => {
+  const entries = () => performance.getEntriesByName('db.connect', 'measure');
+  const before = entries().length;
+  await expect(
+    traceBrowserStartup('db.connect', async () => {
+      throw new Error('unavailable');
+    })
+  ).rejects.toThrow('unavailable');
+  expect(entries()).toHaveLength(before);
+  expect(await traceBrowserStartup('db.connect', async () => 'connected')).toBe(
+    'connected'
+  );
+  expect(entries()).toHaveLength(before + 1);
 });

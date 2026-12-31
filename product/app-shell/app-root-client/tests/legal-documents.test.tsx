@@ -19,6 +19,9 @@ test('privacy policy explains retention and links to the actual account controls
     />
   ));
   expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeTruthy();
+  expect(screen.getByText('What we keep and why')).toBeTruthy();
+  expect(screen.getByText(/Social privacy/)).toBeTruthy();
+  expect(screen.getByText(/no separate switch/)).toBeTruthy();
   expect(
     screen.getByText(/within 30 days of confirmed account deletion/)
   ).toBeTruthy();
@@ -89,8 +92,9 @@ test('public documents work without scripts, sign-in or browser storage', () => 
     expect(doc.querySelector('a[href="/more/account"]')).toBeTruthy();
     expect(doc.querySelector('a[href="/delete-account"]')).toBeTruthy();
   }
+  expect(docs['privacy.html']).toContain('What we keep and why');
   expect(docs['privacy.html']).toContain('Authorized staff can see');
-  expect(docs['privacy.html']).toContain('Effective December 29, 2026');
+  expect(docs['privacy.html']).toContain('Effective December 30, 2026');
   expect(docs['privacy.html']).not.toMatch(/AdMob|AdSense|Ad privacy choices/i);
   expect(docs['terms.html']).toContain('Paid subscription and cancellation');
   expect(docs['delete-account.html']).toContain('Confirm permanent deletion');

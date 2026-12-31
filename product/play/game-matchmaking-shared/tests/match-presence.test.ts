@@ -1,8 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import type { RoomState } from '@platform/room-shared/types';
+import {
+  ROOM_ERROR_TYPE,
+  type RoomPresenceDetails,
+  type RoomState,
+} from '@platform/room-shared/types';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   awayClaimAtMs,
@@ -10,6 +15,7 @@ import {
   MATCH_AWAY_CLAIM_MS,
   type MatchPresence,
   matchPresence,
+  notedPresence,
   opponentAwaySince,
 } from '@product/game-matchmaking-shared/match-presence';
 import {
@@ -144,17 +150,22 @@ async function connectedNow(
   state: RoomState,
   people: readonly string[],
   ts: number,
-  identity: string = ROOM_PRESENCE_IDENTITY
+  details?: RoomPresenceDetails
 ): Promise<RoomState> {
   const payload = matchRoomModule.connections.presenceCommand?.(
     state,
     people,
     [],
-    []
+    [],
+    details
   );
   return payload === null || payload === undefined
     ? state
-    : accept(state, { id: `presence-${ts}`, ts, payload }, identity);
+    : accept(
+        state,
+        { id: `presence-${ts}`, ts, payload },
+        ROOM_PRESENCE_IDENTITY
+      );
 }
 
 const holding = (game: MatchRoomGame): Promise<RoomState> =>
@@ -167,30 +178,60 @@ const holding = (game: MatchRoomGame): Promise<RoomState> =>
 describe('who a match room says is there', () => {
   test('keeps when each player came and went, and forgets who only watches', async () => {
     let state = await holding(ROOM_GAME);
-    state = await connectedNow(state, ['alice', 'bob', 'carol'], 1_000);
-    state = await connectedNow(state, ['alice', 'carol'], 2_000);
-    state = await connectedNow(state, ['alice'], 3_000);
+    const joined = await connectedNow(state, ['alice', 'bob', 'carol'], 1_000, {
+      departed: [],
+      connectedAt: { alice: 1_000, bob: 1_000 },
+    });
+    expect(joined).toBe(state);
+    expect(matchPresence(joined)).toEqual({});
+    state = await connectedNow(joined, ['alice', 'carol'], 2_000, {
+      departed: ['bob'],
+      connectedAt: { alice: 1_000 },
+    });
+    state = await connectedNow(state, ['alice'], 3_000, {
+      departed: [],
+      connectedAt: { alice: 1_000 },
+    });
     expect(matchPresence(state)).toEqual({
       alice: { here: true, since: 1_000 },
       bob: { here: false, since: 2_000 },
     });
-    state = await connectedNow(state, ['alice', 'bob'], 4_000);
+    state = await connectedNow(state, ['alice', 'bob'], 4_000, {
+      departed: [],
+      connectedAt: { alice: 1_000, bob: 4_000 },
+    });
     expect(matchPresence(state)['bob']).toEqual({ here: true, since: 4_000 });
   });
 
   test('knows its people only once it knows its game, and notes nobody before', async () => {
     const { knowsItsPeople, presenceCommand } = matchRoomModule.connections;
     expect(knowsItsPeople?.({})).toBe(false);
-    expect(presenceCommand?.({}, ['alice'], [], [])).toBeNull();
+    expect(
+      presenceCommand?.({}, ['alice'], [], [], {
+        departed: ['bob'],
+        connectedAt: { alice: 1_000 },
+      })
+    ).toBeNull();
     const state = await holding(ROOM_GAME);
     expect(knowsItsPeople?.(state)).toBe(true);
-    expect(presenceCommand?.(state, ['alice'], [], [])).not.toBeNull();
+    expect(presenceCommand?.(state, ['alice'], [], [])).toBeNull();
+    expect(
+      presenceCommand?.(state, ['alice'], [], [], {
+        departed: ['bob'],
+        connectedAt: { alice: 1_000 },
+      })
+    ).not.toBeNull();
   });
+});
 
+describe('who a match room trusts and ignores', () => {
   test('takes nobody’s word for it but its own', async () => {
     const state = await holding(ROOM_GAME);
     const forged = present(
-      matchRoomModule.connections.presenceCommand?.(state, ['alice'], [], []),
+      matchRoomModule.connections.presenceCommand?.(state, ['alice'], [], [], {
+        departed: ['bob'],
+        connectedAt: { alice: 1_000 },
+      }),
       'a presence command'
     );
     const result = await matchRoomModule.decide(
@@ -198,7 +239,13 @@ describe('who a match room says is there', () => {
       { id: 'forged', ts: 1_000, payload: forged },
       'alice'
     );
-    expect(result.ok).toBe(false);
+    expect(result).toEqual({
+      ok: false,
+      error: {
+        type: ROOM_ERROR_TYPE.invalidCommand,
+        reason: 'only accepted multiplayer mutations change the match',
+      },
+    });
   });
 
   test.each([
@@ -206,7 +253,12 @@ describe('who a match room says is there', () => {
     ['a finished game', { ...ROOM_GAME, outcome: 'white' as const }],
   ])('writes nothing down for %s', async (_name, game) => {
     const state = await holding(game);
-    expect(await connectedNow(state, ['alice'], 1_000)).toBe(state);
+    expect(
+      await connectedNow(state, ['alice'], 1_000, {
+        departed: ['bob'],
+        connectedAt: { alice: 1_000 },
+      })
+    ).toBe(state);
   });
 });
 
@@ -215,19 +267,155 @@ describe('a match room somebody only watches', () => {
   test('has nothing to write down when they come or go', async () => {
     const watched = ['alice', 'bob', 'carol'];
     const fresh = await holding(ROOM_GAME);
-    const playing = await connectedNow(fresh, ['alice', 'bob'], 1_000);
+    const away = await connectedNow(fresh, ['alice', 'carol'], 1_000, {
+      departed: ['bob'],
+      connectedAt: { alice: 1_000 },
+    });
+    const playing = await connectedNow(away, ['alice', 'bob'], 2_000, {
+      departed: [],
+      connectedAt: { alice: 1_000, bob: 2_000 },
+    });
     const { presenceCommand } = matchRoomModule.connections;
     expect(presenceCommand?.(playing, watched, [], [])).toBeNull();
+    expect(presenceCommand?.(fresh, watched, [], [])).toBeNull();
     const payload = present(
-      presenceCommand?.(fresh, watched, [], []),
+      presenceCommand?.(away, watched, [], [], {
+        departed: [],
+        connectedAt: { alice: 1_000, bob: 2_000 },
+      }),
       'a presence command'
     );
     expect(
       await matchRoomModule.decide(
         playing,
-        { id: 'late', ts: 2_000, payload },
+        { id: 'late', ts: 3_000, payload },
         ROOM_PRESENCE_IDENTITY
       )
     ).toEqual({ ok: true, events: [] });
+  });
+});
+
+test('enforces exact awayClaimAtMs after pre-hibernation join and post-hibernation disconnect', () => {
+  const t1 = 10_000;
+  const t3 = 80_000;
+  const presence = present(
+    notedPresence(
+      {},
+      {
+        present: ['alice'],
+        people: ['alice', 'bob'],
+        nowMs: t3,
+        departed: ['bob'],
+        connectedAt: { alice: t1 },
+      }
+    ),
+    'departure presence'
+  );
+  expect(presence).toEqual({
+    alice: { here: true, since: t1 },
+    bob: { here: false, since: t3 },
+  });
+  expect(awayClaimAtMs(GAME, 'alice', presence)).toBe(t3 + MATCH_AWAY_CLAIM_MS);
+  expect(() =>
+    claimWin(GAME, 'alice', { presence, nowMs: t3 + MATCH_AWAY_CLAIM_MS - 1 })
+  ).toThrow('Your opponent may still return.');
+  expect(
+    claimWin(GAME, 'alice', { presence, nowMs: t3 + MATCH_AWAY_CLAIM_MS })
+  ).toMatchObject({ outcome: 'white', reason: 'opponent stayed away' });
+});
+
+test('prevents late-join snipe after last-socket disconnect', () => {
+  const t2 = 100_000;
+  const afterLeave = present(
+    notedPresence(
+      {},
+      {
+        present: [],
+        people: ['alice', 'bob'],
+        nowMs: t2,
+        departed: ['bob'],
+        connectedAt: {},
+      }
+    ),
+    'last socket leave'
+  );
+  expect(afterLeave).toEqual({ bob: { here: false, since: t2 } });
+
+  const joinAt = t2 + 70_000;
+  const afterJoin = present(
+    notedPresence(afterLeave, {
+      present: ['alice'],
+      people: ['alice', 'bob'],
+      nowMs: joinAt,
+      departed: [],
+      connectedAt: { alice: joinAt },
+    }),
+    'late join'
+  );
+  expect(afterJoin).toEqual({
+    bob: { here: false, since: t2 },
+    alice: { here: true, since: joinAt },
+  });
+  expect(awayClaimAtMs(GAME, 'alice', afterJoin)).toBe(t2 + 130_000);
+  expect(() =>
+    claimWin(GAME, 'alice', { presence: afterJoin, nowMs: t2 + 129_999 })
+  ).toThrow('Your opponent may still return.');
+});
+
+describe('ephemeral join presence hostile inputs', () => {
+  test.each<[string, Readonly<Record<string, number>>]>([
+    ['missing', {}],
+    ['negative', { alice: -1 }],
+    ['float', { alice: 1.5 }],
+    ['NaN', { alice: Number.NaN }],
+    ['infinity', { alice: Number.POSITIVE_INFINITY }],
+  ])('falls back to nowMs on %s connectedAt', (_label, bad) => {
+    const next = notedPresence(
+      {},
+      {
+        present: ['alice'],
+        people: ['alice', 'bob'],
+        nowMs: 50_000,
+        departed: ['bob'],
+        connectedAt: bad,
+      }
+    );
+    expect(next).toEqual({
+      alice: { here: true, since: 50_000 },
+      bob: { here: false, since: 50_000 },
+    });
+  });
+
+  test('rejects forged connectedAt/departed commands from players and malformed payloads', async () => {
+    const state = await holding(ROOM_GAME);
+    const forged = {
+      type: asKeyword('chess-match/people-connected'),
+      payload: {
+        present: ['alice'],
+        departed: ['bob'],
+        connectedAt: { alice: 1 },
+      },
+    };
+    const fromPlayer = await matchRoomModule.decide(
+      state,
+      { id: 'forged', ts: 90_000, payload: forged },
+      'alice'
+    );
+    expect(fromPlayer.ok).toBe(false);
+
+    const malformed = {
+      type: asKeyword('chess-match/people-connected'),
+      payload: {
+        present: ['alice'],
+        departed: ['bob'],
+        connectedAt: { alice: -1 },
+      },
+    };
+    const fromPresence = await matchRoomModule.decide(
+      state,
+      { id: 'bad', ts: 90_000, payload: malformed },
+      ROOM_PRESENCE_IDENTITY
+    );
+    expect(fromPresence.ok).toBe(false);
   });
 });

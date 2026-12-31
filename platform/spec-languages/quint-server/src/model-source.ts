@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { slashPath } from '@platform/os-shared/slash-path';
-import { quintImportPaths } from '@platform/quint-shared/imports';
+import { quintImportPaths } from '@platform/quint-shared/names';
 
 export function quintModuleName(specPath: string): string {
   return basename(specPath, '.qnt').replaceAll('-', '_');

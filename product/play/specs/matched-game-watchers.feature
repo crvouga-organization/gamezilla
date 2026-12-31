@@ -27,7 +27,8 @@ Feature: A matched game is played and watched within spaces
       And Alice is not waiting for an opponent
 
   Rule: Guests in either space watch the same matched game
-    No counter-example: every guest in either space can watch its host's matched game.
+    The first eight eligible guests across the players' spaces can watch. Rated games require a friendship with the host. Every player's live visibility applies. A block either way with any player prevents watching.
+    Guests watching a rated game in these examples are friends of the host.
 
     @regression:chess-matchmaking-space-watchers
     Scenario: Guests in different spaces see the accepted move
@@ -37,6 +38,20 @@ Feature: A matched game is played and watched within spaces
       When Alice makes her first move
       Then Carol and Dave see Alice's first move on the board
       And Carol and Dave cannot make a move
+
+    Scenario: A space link alone cannot reveal a rated game
+      Given Alice and Bob have a matched game in different spaces
+      And Carol is a guest
+      When Carol joins Alice's space without being friends
+      Then Carol is told no matched game is available to her
+
+    Scenario: A friend can catch up after watching an earlier move
+      Given Alice has the first side against Bob in a 5+0 matched game after their first moves
+      And Carol is a guest watching Alice's matched game
+      And Carol was reviewing the earlier position after the first move when Alice's next move was accepted
+      When Carol returns to the current position
+      Then Carol's board shows the current position with Alice's next move
+      And Carol cannot make a move
 
     Scenario: A guest arriving after a move sees the current board
       Given Alice has made her first move in a new matched game against Bob
