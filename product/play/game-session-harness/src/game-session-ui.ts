@@ -15,6 +15,10 @@ import {
 } from '@product/test-world-harness/observations';
 import { finishThisInstant } from '@product/test-world-harness/same-instant';
 import { readGameSessionProbe } from './game-session-probe';
+import { gameSessionReferenceFor } from './game-session-reference';
+
+export { gameSessionReferenceFor } from './game-session-reference';
+
 import { harnessGameAt, knownSetupAt } from './harness-game-of';
 import { keepsOwnPrivateSetup } from './own-private-setups';
 import { dealKnownHandsOnStart } from './room-draws';
@@ -26,13 +30,7 @@ export async function gameSessionReference(
 ) {
   const probe = await readGameSessionProbe(s, actor);
   if (probe === null) throw new Error(`${actor} sees no Game Session screen`);
-  const game =
-    probe.current ??
-    (operation === 'rematch' || operation === 'start' ? probe.cancelled : null);
-  return {
-    gameId: game?.id ?? null,
-    revision: game?.revision ?? 0,
-  };
+  return gameSessionReferenceFor(probe, operation);
 }
 
 const SYNC_WAIT_MS = 2000;
