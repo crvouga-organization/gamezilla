@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
@@ -25,7 +24,7 @@ test('a browser court keeps an arrow pressed between driver calls', async () => 
       screenshot: async () => new Uint8Array(),
       close: () => undefined,
     },
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
   try {
     const board = driver.get('multiplayer-board');

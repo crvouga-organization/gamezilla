@@ -5,7 +5,7 @@ import {
   createHarnessPage,
   type HarnessPage,
   type PageState,
-} from '@platform/clock-shared/harness-page';
+} from '@platform/clock-shared/simulated-page';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   createInMemoryNetworkStatePort,

@@ -26,8 +26,8 @@ import {
 } from './infra-cost-model';
 
 export const FORECAST_MAU_TIERS = [
-  1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000,
-  1_000_000_000,
+  1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 4_000_000, 10_000_000,
+  100_000_000, 1_000_000_000,
 ] as const;
 
 export const FORECAST_PAGE_REPORTS_PER_MINUTE = 120;
@@ -87,9 +87,10 @@ export type ForecastRow = {
 
 function soloCounts(values: AssumptionValues): ActionCounts {
   const puzzleVisits = values.puzzles / PUZZLES_PER_VISIT;
+  const openAfterPuzzles = Math.min(values.opens, puzzleVisits);
   return {
-    openAfterGame: Math.max(values.botGames, values.opens - puzzleVisits),
-    openAfterPuzzles: puzzleVisits,
+    openAfterGame: Math.max(0, values.opens - openAfterPuzzles),
+    openAfterPuzzles,
     openSpace: values.spaces,
     stopSpace: values.spaces,
     botGame: values.botGames,
@@ -98,23 +99,35 @@ function soloCounts(values: AssumptionValues): ActionCounts {
   };
 }
 
-function knownCounts(values: AssumptionValues): ActionCounts {
-  const { opens, onlineMatches, friendGames, botGames } = values;
-  const solo = soloCounts(values);
+function allocateOpens(values: AssumptionValues) {
   const puzzleVisits = values.puzzles / PUZZLES_PER_VISIT;
+  let remaining = values.opens;
+  const take = (wanted: number): number => {
+    const taken = Math.min(remaining, wanted);
+    remaining -= taken;
+    return taken;
+  };
+  const openAfterFriend = take(values.friendGames);
+  const openAfterPlay = take(values.onlineMatches);
+  const openAfterPuzzles = take(puzzleVisits);
+  const openAfterGame = take(values.botGames);
   return {
-    ...solo,
-    openAfterGame: botGames,
-    openAfterPlay: onlineMatches,
-    openAfterFriend: friendGames,
-    openAgain: Math.max(
-      0,
-      opens - botGames - puzzleVisits - onlineMatches - friendGames
-    ),
+    openAfterFriend,
+    openAfterPlay,
+    openAfterPuzzles,
+    openAfterGame,
+    openAgain: remaining,
+  };
+}
+
+function knownCounts(values: AssumptionValues): ActionCounts {
+  return {
+    ...soloCounts(values),
+    ...allocateOpens(values),
     signIn: values.signIns,
-    onlineMatch: onlineMatches,
-    joinFriend: friendGames / 2,
-    friendGame: friendGames,
+    onlineMatch: values.onlineMatches,
+    joinFriend: values.friendGames / 2,
+    friendGame: values.friendGames,
   };
 }
 

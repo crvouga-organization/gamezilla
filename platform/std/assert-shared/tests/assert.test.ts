@@ -3,7 +3,7 @@ import { Assert, type AssertErrorMode } from '@platform/assert-shared/assert';
 import { AssertCrashError } from '@platform/assert-shared/assert-crash-error';
 import { getCrashCount } from '@platform/assert-shared/crash';
 import { observeCrashes } from '@platform/assert-shared/crash-observer';
-import { assert } from '@platform/assert-shared/singleton';
+import { assert, validation } from '@platform/assert-shared/singleton';
 import { ValidationError } from '@platform/assert-shared/validation-error';
 
 test('enforces ok, fail, and never fail-closed across modes', () => {
@@ -274,7 +274,9 @@ test('guards against re-entrant crashes without infinite recursion', () => {
 });
 
 test('an enabled assert throws through never', () => {
-  const kind: 'a' | 'b' = JSON.parse('"z"');
+  const payload: { kind: 'a' | 'b' } = { kind: 'a' };
+  Reflect.set(payload, 'kind', 'z');
+  const { kind } = payload;
   switch (kind) {
     case 'a':
       break;
@@ -291,7 +293,9 @@ test('a disabled assert reports nothing through fail, never, or ok', () => {
   expect(disabled.isEnabled()).toBe(false);
   expect(() => disabled.fail('x')).not.toThrow();
   expect(() => disabled.ok(false, 'x')).not.toThrow();
-  const kind: 'a' | 'b' = JSON.parse('"z"');
+  const payload: { kind: 'a' | 'b' } = { kind: 'a' };
+  Reflect.set(payload, 'kind', 'z');
+  const { kind } = payload;
   switch (kind) {
     case 'a':
       break;
@@ -300,4 +304,19 @@ test('a disabled assert reports nothing through fail, never, or ok', () => {
     default:
       expect(() => disabled.never(kind, 'x')).not.toThrow();
   }
+});
+
+test('rejected input keeps its message and context without counting as a crash', () => {
+  const before = getCrashCount();
+  validation.ok(true, 'valid');
+  const failure = () =>
+    validation.ok(false, 'operation unavailable', { step: 3 });
+  expect(failure).toThrow(ValidationError);
+  expect(failure).toThrow('operation unavailable');
+  try {
+    failure();
+  } catch (error) {
+    expect(error).toMatchObject({ context: { step: 3 } });
+  }
+  expect(getCrashCount()).toBe(before);
 });

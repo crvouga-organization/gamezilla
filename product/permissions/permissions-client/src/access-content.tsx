@@ -1,11 +1,17 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import type { AppearanceTheme } from '@product/permissions-shared/appearance-themes';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
+import { DinosaurDesigner as PetDesigner } from '@platform/ui-semantic-client/semantic-portrait';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import { useOptionalRandom } from '@platform/uuid-client/solid';
 import {
   type OfferBenefit,
   offerBenefits,
 } from '@product/permissions-shared/decide-for-actor';
+import type { DinosaurLook } from '@product/permissions-shared/dinosaur';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { ACCESS_CONTENT } from '@product/product-identity-shared/product-identity';
+import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo } from 'solid-js';
 import { usePermissionInputs } from './use-permission-subject';
 
@@ -19,27 +25,19 @@ export function useOfferBenefits(): Accessor<readonly OfferBenefit[]> {
 function useFeatureCopy() {
   const { t } = useLingui();
   const { text } = ACCESS_CONTENT;
-  const themes = {
-    default: () => text('defaultTheme', t`Default`),
-    twilight: () => text('twilightTheme', t`Twilight`),
-    aurora: () => text('auroraTheme', t`Aurora`),
-  };
   const benefits = {
     [PERMISSION.profileShowBadge]: () =>
       text(
         'badgeBenefit',
         t`An optional profile badge, hidden until you turn it on`
       ),
-    [PERMISSION.profileApplyTheme]: () =>
-      text('profileThemeBenefit', t`Exclusive themes for your profile`),
-    [PERMISSION.spacesApplyTheme]: () =>
+    [PERMISSION.profileCustomizePet]: () =>
       text(
-        'spaceThemeBenefit',
-        t`Exclusive themes everyone can see in spaces you host`
+        'petBenefit',
+        t`Make your dinosaur avatar your own. Choose its features, colors and accessories.`
       ),
   };
   return {
-    theme: (key: AppearanceTheme) => themes[key](),
     benefit: (key: OfferBenefit) => benefits[key](),
   };
 }
@@ -78,7 +76,7 @@ export function useAccessContent() {
     summary: () =>
       text(
         'summary',
-        t`Everyone can play and host games for free without ads.`
+        t({ id: 'offer.summary', message: `${ACCESS_CONTENT.description}` })
       ),
     welcomeTitle: () => text('welcomeTitle', t`Welcome, ${name()}!`),
     welcomeBody: () =>
@@ -98,4 +96,58 @@ export function useAccessContent() {
     monthly: () => text('monthly', t`Monthly`),
     yearly: () => text('yearly', t`Yearly`),
   };
+}
+
+type DesignerProps = {
+  name: string;
+  look: DinosaurLook;
+  change: (look: DinosaurLook) => void;
+  disabled?: boolean;
+  tools?: JSX.Element;
+};
+
+export function DinosaurDesigner(props: DesignerProps): JSX.Element {
+  const { t } = useLingui();
+  const random = useOptionalRandom();
+  return (
+    <PetDesigner
+      look={props.look}
+      change={props.change}
+      disabled={props.disabled}
+      accessibleName={t`Pet ${props.name}`}
+      random={random}
+      actions={({ next, shuffle }) => (
+        <Section purpose="preference">
+          <Section purpose="identity">
+            <Action
+              purpose="support"
+              label={t`Next preset`}
+              disabled={props.disabled}
+              run={next}
+              dataSet={{ testid: 'pet-next-look' }}
+            />
+            <Action
+              purpose="support"
+              task="shuffle"
+              label={t`Shuffle`}
+              disabled={props.disabled}
+              run={shuffle}
+              dataSet={{ testid: 'pet-shuffle' }}
+            />
+          </Section>
+          {props.tools}
+        </Section>
+      )}
+      parts={({ options, value, change }) => (
+        <Choice
+          purpose="preference"
+          accessibleName={t`Customize`}
+          options={options()}
+          value={value()}
+          change={change}
+          disabled={props.disabled}
+        />
+      )}
+    />
+  );
 }

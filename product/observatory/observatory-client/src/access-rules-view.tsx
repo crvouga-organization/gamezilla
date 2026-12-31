@@ -69,10 +69,7 @@ function RuleDetails(props: { current: Preview }): JSX.Element {
       <Show when={props.current.decisions.length > 0}>
         <Details purpose="help" title={t`Current access`}>
           <Narrative purpose="body">
-            <Trans>
-              Remaining counts are shown before the next action. Space themes
-              assume the account controls the space as host.
-            </Trans>
+            <Trans>Remaining counts are shown before the next action.</Trans>
           </Narrative>
           <Diagnostic context="details">
             {JSON.stringify(props.current.decisions, null, 2)}

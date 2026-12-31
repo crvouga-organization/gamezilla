@@ -35,7 +35,7 @@ import {
 } from '@product/game-puzzle-shared/content-topic-map';
 import { puzzleCatalogueTopic } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { PUZZLE_TELEMETRY } from '@product/game-puzzle-shared/telemetry';
-import { keepFinishedSessionsConsumer } from '@product/game-session-server/finished-sessions-consumer';
+import { keepFinishedSessionsConsumer } from '@product/game-session-server/kept-sessions-consumer';
 import {
   createMatchControlCatalog,
   type LazyMatchRulesSource,
@@ -144,6 +144,7 @@ function deferredOutboxConsumer<P>(
     readonly id: string;
     readonly on: OutboxConsumerDef<P>['on'];
     readonly delivery?: OutboxConsumerDef['delivery'];
+    readonly erases?: OutboxConsumerDef['erases'];
     readonly prepared?: true;
   }
 ): OutboxConsumerDef<P> {
@@ -151,6 +152,7 @@ function deferredOutboxConsumer<P>(
     id: spec.id,
     on: spec.on,
     ...(spec.delivery === undefined ? {} : { delivery: spec.delivery }),
+    ...(spec.erases === undefined ? {} : { erases: spec.erases }),
     handler: async (ctx, payload) => {
       const consumer = await loadGameConsumer(state, spec.id);
       return consumer.handler(ctx, payload);
@@ -198,6 +200,11 @@ function registerLazyGameOutboxConsumers(
     deferredOutboxConsumer(state, {
       id: 'chess.form-opponent-match',
       on: OpponentRequested,
+      erases: [
+        'matchmaking_requests',
+        'matchmaking_waiting',
+        'matchmaking_matched',
+      ],
     })
   );
   registry.register(
@@ -273,7 +280,8 @@ function registerDeferredOutboxConsumers(
   const consumers = new Map<string, OutboxConsumerDef>();
   for (const consumer of staged.all()) {
     consumers.set(consumer.id, consumer);
-    if (!eagerConsumerIds.has(consumer.id)) registry.register(consumer);
+    if (eagerConsumerIds.has(consumer.id)) registry.replace(consumer);
+    else registry.register(consumer);
   }
   return consumers;
 }

@@ -1,0 +1,46 @@
+{
+  "name": "@platform/dinosaur-pet-client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "src"
+  ],
+  "exports": {
+    "./catalog": "./src/catalog.ts",
+    "./renderer": "./src/renderer.ts",
+    "./solid": "./src/solid.tsx"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts && bun lint --no-script --config=oxlint.config.mts --type-aware --max-warnings=0 --tsconfig=tsconfig.tc.json src tests",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "catalog:",
+    "solid-js": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    }
+  },
+  "category": "client",
+  "language": "typescript",
+  "dependencies": {
+    "@platform/clock-client": "workspace:*"
+  }
+}

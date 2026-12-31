@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type { PageState } from '@platform/clock-shared/harness-page';
+import type { PageState } from '@platform/clock-shared/simulated-page';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { createInMemoryBus } from '@platform/pubsub-shared/in-memory';

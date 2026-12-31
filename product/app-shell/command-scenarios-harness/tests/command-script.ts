@@ -22,7 +22,7 @@ export async function signInAll(script: Commands) {
 
 const A_WHILE_MS = 61_000;
 
-const { entersRoom, leavesRoom, meetsForALiveMatch } = COMMAND_STEPS.rooms;
+const { leavesRoom, meetsForALiveMatch } = COMMAND_STEPS.rooms;
 
 async function ifPossible<Args extends unknown[]>(
   script: Commands,
@@ -32,16 +32,6 @@ async function ifPossible<Args extends unknown[]>(
   const { enabled = () => true } = step;
   if (await script.read(enabled)) await script.apply(step, ...args);
 }
-
-const entersTheOwnSpace = (script: Commands, device: string) =>
-  ifPossible(
-    script,
-    entersRoom,
-    device,
-    'space',
-    { '#known hosted_space_id': 0 },
-    'viewing'
-  );
 
 async function isLeftAloneInAMatch(
   script: Commands,
@@ -56,10 +46,7 @@ async function isLeftAloneInAMatch(
 const FIRST: ReadonlyMap<
   string,
   (script: Commands, device: string) => Promise<unknown>
-> = new Map([
-  ['setSpaceTheme', entersTheOwnSpace],
-  ['claimMultiplayerWin', isLeftAloneInAMatch],
-]);
+> = new Map([['claimMultiplayerWin', isLeftAloneInAMatch]]);
 
 export async function prepareFor(
   script: Commands,

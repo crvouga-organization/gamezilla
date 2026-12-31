@@ -3,7 +3,7 @@ import { createEmulatesPostgresTestClient } from '@platform/db-schema-postgres-s
 import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import type {
   QueryCtx,
@@ -127,7 +127,7 @@ async function openWorld(openDatabase: () => Promise<SqlClient>) {
       {
         db: {
           query: (statement: Sql<unknown>) =>
-            db.query(retypeSql<Record<string, unknown>>(statement)),
+            db.query(Sql.retype<Record<string, unknown>>(statement)),
         },
         env: { ...envFor(viewer), accountId: viewer },
       },

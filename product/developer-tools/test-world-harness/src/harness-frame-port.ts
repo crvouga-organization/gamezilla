@@ -2,7 +2,7 @@ import {
   createHarnessFrames,
   type HarnessFrames,
 } from '@platform/clock-shared/harness-frames';
-import type { HarnessPage } from '@platform/clock-shared/harness-page';
+import type { HarnessPage } from '@platform/clock-shared/simulated-page';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { ClientEnv } from '@product/app-env-client/client-env';

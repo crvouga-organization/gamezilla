@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { sqlite } from '@platform/db-schema-sqlite-shared/driver';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
-import { MAX_BOUND_VALUES } from '@platform/sql-shared/sql';
+import { MAX_BOUND_VALUES } from '@platform/sql-shared/sql-limits';
 import { allocateTopicPushSeqs } from '@platform/sync-engine-server/allocate-topic-push-seq';
 import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';

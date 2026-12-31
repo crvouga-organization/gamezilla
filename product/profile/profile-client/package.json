@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "@lingui/core": "catalog:",
-    "@platform/actor-shared": "workspace:*",
+    "@platform/dinosaur-pet-client": "workspace:*",
+    "@platform/i18n-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
     "@platform/async-shared": "workspace:*",
@@ -30,7 +31,6 @@
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/sync-engine-snapshots-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
-    "@platform/uuid-client": "workspace:*",
     "@product/app-env-client": "workspace:*",
     "@product/app-module-client": "workspace:*",
     "@product/auth-client": "workspace:*",
@@ -49,7 +49,6 @@
   "devDependencies": {
     "@platform/a11y-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
-    "@platform/clock-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@platform/ui-evidence-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",

@@ -166,7 +166,9 @@ export const serverSpaceByLink: typeof spaceByLink = {
     const actor = ctx.env.actorId;
     const rows = await ctx.db.query(sql`
       WITH people AS (${personAndFriendsSql(actor)})
-      ${spaceDetailsSql(actor)}
+      ${spaceDetailsSql()}
+      LEFT JOIN spaces_users AS viewer
+        ON viewer.space_id = s.id AND viewer.user_id = ${actor}
       WHERE s.id = ${spaceId}
         AND (
           s.visibility = 'public'

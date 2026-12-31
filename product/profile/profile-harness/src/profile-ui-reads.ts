@@ -121,9 +121,8 @@ export async function readProfileUsernameShown(
 }
 
 export type SavedAvatar = {
-  readonly seed: string | null;
-  readonly styleLabel: string | null;
-  readonly traitShown: boolean;
+  readonly species: string | null;
+  readonly body: string | null;
 };
 
 export async function readSavedAvatar(
@@ -132,15 +131,14 @@ export async function readSavedAvatar(
 ): Promise<SavedAvatar | null> {
   try {
     const ui = await actorUi(s, actorId);
-    if (!(await ui.get(Handles.profileAvatarSeed).isVisible())) {
+    if (!(await ui.get('pet-preview').isVisible())) {
       await backToProfileTab(ui);
       await ui.get(Handles.profileEdit).tap({ timeoutMs: NAV_WAIT_MS });
       await ui.get(Handles.profileEditAvatar).tap({ timeoutMs: NAV_WAIT_MS });
     }
     const avatar = {
-      seed: await ui.get(Handles.profileAvatarSeed).text(),
-      styleLabel: await ui.get(Handles.profileAvatarStyle).text(),
-      traitShown: await ui.get(Handles.profileAvatarTrait).isVisible(),
+      species: await ui.get('pet-preview').attribute('data-species'),
+      body: await ui.get('pet-preview').attribute('data-body'),
     };
     await ui.get(Handles.profileAvatarCancel).tap({ timeoutMs: NAV_WAIT_MS });
     await backToProfileTab(ui);

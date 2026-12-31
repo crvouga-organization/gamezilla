@@ -102,6 +102,7 @@ function NoFriendsShown(props: {
   return (
     <Empty
       scope="section"
+      besideMainAction={props.tab.isOwnProfile}
       read={{
         pending: props.tab.reading,
         failure:

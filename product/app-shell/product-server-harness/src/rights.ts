@@ -374,8 +374,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
     refusal: 'not_granted',
     basis: 'product/profile/specs/profile-appearance.dmn',
     belongs: ({ before, device, args, nowMs }) => {
-      if (args['showBadge'] === false || args['profileTheme'] === 'default')
-        return 'theirs';
+      if (args['showBadge'] === false || args['pet'] === null) return 'theirs';
       const accountId = device.hasAccount ? device.member : null;
       const decision = decideGrant({
         ...accessFromSnapshot(before, accountId, nowMs),
@@ -383,7 +382,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
         key:
           args['showBadge'] === true
             ? PERMISSION.profileShowBadge
-            : PERMISSION.profileApplyTheme,
+            : PERMISSION.profileCustomizePet,
       });
       return decision.allowed ? 'theirs' : 'not theirs';
     },

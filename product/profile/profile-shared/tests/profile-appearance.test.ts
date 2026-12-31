@@ -9,9 +9,12 @@ import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/
 import sql from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
 import {
   DEFAULT_PROFILE_APPEARANCE,
+  dinosaurFromAvatar,
   savedProfileAppearance,
 } from '@product/profile-shared/profile-appearance';
 import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
@@ -21,10 +24,14 @@ import { updateProfileAppearanceMutation } from '@product/profile-shared/update-
 test('only one approved choice may be changed and callers cannot supply an owner', async () => {
   for (const change of [
     {},
-    { profileTheme: 'custom' },
+    { pet: { ...FIRST_PET, name: ' ' } },
+    { pet: { ...FIRST_PET, shared: 'true' } },
+    { pet: { ...FIRST_PET, look: { ...FIRST_PET.look, hat: 'custom' } } },
+    { pet: { ...FIRST_PET, name: 'Alice<script>' } },
+    { pet: { ...FIRST_PET, ownerId: 'bob' } },
     { showBadge: '1' },
-    { profileTheme: 'default', showBadge: true },
-    { ownerId: 'bob', profileTheme: 'aurora' },
+    { pet: null, showBadge: true },
+    { ownerId: 'bob', pet: { ...FIRST_PET, shared: true, name: 'Mochi' } },
     { actorId: 'bob', showBadge: false },
   ]) {
     expect(
@@ -36,7 +43,7 @@ test('only one approved choice may be changed and callers cannot supply an owner
   expect(
     savedProfileAppearance({
       show_badge: 'true',
-      profile_theme: 'unknown',
+      profile_pet: 'unknown',
     })
   ).toEqual(DEFAULT_PROFILE_APPEARANCE);
 });
@@ -47,8 +54,8 @@ test('only the owner syncs saved preferences, including when the profile reads a
   try {
     await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
     await db.run(sql`
-      INSERT INTO profile_details (id, owner_id, city, profile_theme, show_badge)
-      VALUES ('alice', 'alice', 'Paris', 'aurora', TRUE)
+      INSERT INTO profile_details (id, owner_id, city, profile_pet, show_badge)
+      VALUES ('alice', 'alice', 'Paris', ${JSON.stringify({ ...FIRST_PET, shared: true, name: 'Mochi' })}, TRUE)
     `);
     const ctx: QueryCtx = {
       db: attachRequestReadScope({
@@ -73,7 +80,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     for (const row of [batched['profile_details']?.[0], local]) {
       expect(savedProfileAppearance(row)).toEqual({
         showBadge: true,
-        profileTheme: 'aurora',
+        pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
       });
     }
     const other = await ownProfileDetails.run(
@@ -82,13 +89,34 @@ test('only the owner syncs saved preferences, including when the profile reads a
     );
     expect(other['profile_details']).toEqual([]);
     await updateProfileAppearanceMutation.run(
-      { tx: db, env: { ...ctx.env, createId: () => 'unused' } },
-      { profileTheme: 'default' }
+      {
+        tx: db,
+        env: {
+          ...ctx.env,
+          contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
+          createId: () => 'unused',
+        },
+      },
+      { pet: null }
     );
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
-      { city: 'Paris', show_badge: 1, profile_theme: 'default' },
+      { city: 'Paris', show_badge: 1, profile_pet: null },
     ]);
   } finally {
     await db.disconnect();
+  }
+});
+
+test('missing, old and malformed looks resolve to the same neutral dinosaur', () => {
+  for (const avatar of [
+    null,
+    { style: 'funEmoji', seed: 'old', options: {} },
+    {
+      style: 'dinosaur',
+      seed: '',
+      options: { ...FIRST_PET.look, style: 'untrusted' },
+    },
+  ]) {
+    expect(dinosaurFromAvatar(avatar)).toEqual(FIRST_PET.look);
   }
 });

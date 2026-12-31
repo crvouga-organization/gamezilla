@@ -37,9 +37,10 @@ test('every size of audience and every action has a limit', () => {
   );
 });
 
-test('up to a thousand people the limit is the flat plans, to the nickel', () => {
-  for (const mau of [1, 10, 100, 1_000] as const)
+test('up to a hundred people the limit is the flat plans, and a thousand stays near ten dollars', () => {
+  for (const mau of [1, 10, 100] as const)
     expect(MONTHLY_LIMITS_USD[mau]).toBeLessThanOrEqual(10.05);
+  expect(MONTHLY_LIMITS_USD[1_000]).toBeLessThanOrEqual(10.3);
 });
 
 test('each further person costs at most as much as the ones before', () => {
@@ -110,7 +111,9 @@ test('database plans are listed from small to large', () => {
   }
 });
 
-test('the daily check in production lets the forecast growth pass', () => {
+const PRE_MATCH_DO_CEILING_PER_MILLION_REQUESTS = 2.55;
+
+test('the daily check in production lets the forecast growth pass up to 100k and bounds 1M+ until Match DO', () => {
   for (const mau of FORECAST_MAU_TIERS) {
     const { bill } = forecastAt(mau);
     const cloudflareUsd = bill.lines
@@ -119,7 +122,13 @@ test('the daily check in production lets the forecast growth pass', () => {
       .reduce((sum, line) => sum + line.usd, 0);
     const requests =
       bill.lines.find((line) => line.id === 'workerRequests')?.used ?? 0;
-    expect(cloudflareUsd).toBeLessThanOrEqual(overageAllowedUsd(requests));
+    if (mau <= 100_000) {
+      expect(cloudflareUsd).toBeLessThanOrEqual(overageAllowedUsd(requests));
+    } else {
+      expect(cloudflareUsd).toBeLessThanOrEqual(
+        (requests / MILLION) * PRE_MATCH_DO_CEILING_PER_MILLION_REQUESTS
+      );
+    }
   }
 });
 

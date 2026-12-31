@@ -14,6 +14,10 @@ import type { Rng } from '@platform/test-runtime-shared/rng';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { connectionTo } from '@product/command-contents-harness/connection';
+import {
+  dinosaurOptions,
+  FIRST_PET,
+} from '@product/permissions-shared/dinosaur';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { oneOf, recipeFor } from '@product/product-server-harness/arguments';
 import type { Command } from '@product/product-server-harness/commands';
@@ -204,13 +208,21 @@ test('appearance changes require the relevant grant except when restoring defaul
           ? 'requires_account'
           : 'not_granted';
     expect(await change(device, { showBadge: true })).toBe(expected);
-    expect(await change(device, { profileTheme: 'aurora' })).toBe(expected);
+    expect(
+      await change(device, {
+        pet: {
+          look: dinosaurOptions.parse(FIRST_PET.look),
+          shared: true,
+          name: 'Mochi',
+        },
+      })
+    ).toBe(expected);
     expect(await change(device, { showBadge: false })).toBe('applied');
-    expect(await change(device, { profileTheme: 'default' })).toBe('applied');
+    expect(await change(device, { pet: null })).toBe('applied');
   }
 });
 
-test('a published badge grant applies across devices without granting themes', async () => {
+test('a published badge grant applies across devices without granting pets', async () => {
   await using script = await openCommands();
   await signInAll(script);
   const change = (device: string, recipe: JsonValue) =>
@@ -232,7 +244,15 @@ test('a published badge grant applies across devices without granting themes', a
   expect(await change('ada', badge)).toBe('not_granted');
   expect(await publish(null, true)).toBe('applied');
   expect(await change('ada-tablet', badge)).toBe('applied');
-  expect(await change('ada', { profileTheme: 'aurora' })).toBe('not_granted');
+  expect(
+    await change('ada', {
+      pet: {
+        look: dinosaurOptions.parse(FIRST_PET.look),
+        shared: true,
+        name: 'Mochi',
+      },
+    })
+  ).toBe('not_granted');
   const { member } = await script.read((world) => deviceNamed(world, 'ada'));
   expect(await publish(member, false)).toBe('applied');
   expect(await change('ada', badge)).toBe('not_granted');
@@ -255,15 +275,13 @@ const gameNumber = (index: number): JsonValue => ({
 });
 
 const housekeepingIn = ({ moments }: World): readonly string[] =>
-  moments
-    .flatMap((moment) =>
-      moment.changes.flatMap((change) =>
-        HOUSEKEEPING.filter(
-          ({ table, isIt }) => table === change.table && isIt(change, moment)
-        )
-      )
+  moments.flatMap((moment) =>
+    moment.changes.flatMap((change) =>
+      HOUSEKEEPING.filter(
+        ({ table, isIt }) => table === change.table && isIt(change, moment)
+      ).map(({ reason }) => reason)
     )
-    .map(({ reason }) => reason);
+  );
 
 type RoomWithAGame = {
   readonly state: readonly unknown[];

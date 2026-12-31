@@ -9,7 +9,7 @@ import workerUrl from './actor-worker-boot?worker&url';
 import { prioritizeSimulation } from './simulation-priority';
 
 const POOLED_ACTORS = new Set(
-  'attempt-summary avatar-svg battleship-analysis chess-computation connect-four-analysis feedback-media game-replay history-index numberlink-path-check personal-data-export profile-ranking quoridor-analysis sokoban-relay sokoban-solver study-pgn'.split(
+  'attempt-summary battleship-analysis chess-computation connect-four-analysis feedback-media game-replay history-index numberlink-path-check personal-data-export profile-ranking quoridor-analysis sokoban-relay sokoban-solver study-pgn'.split(
     ' '
   )
 );

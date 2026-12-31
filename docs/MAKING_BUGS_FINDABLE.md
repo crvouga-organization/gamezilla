@@ -36,7 +36,7 @@ A bug reaches a person when exploration cannot reach it, meets it too rarely or 
 | Waits | `elapse`. Sweeps try deadlines ±1 ms |
 | Speed of messages, locks, storage and starts | [pace](../platform/system/browser-model-harness/src/pace.ts). `uneven` varies each one and keeps the order of a channel |
 | Display rate, phase and late frames | [realtimeDevice](../product/play/game-session-harness/src/simulation-room-presentation.ts), [harness-frames](../platform/std/clock-shared/src/harness-frames.ts) |
-| App in the background, phone asleep | `putAppAway`, `phoneFallsAsleep` of every journey, [harness-page](../platform/std/clock-shared/src/harness-page.ts) |
+| App in the background, phone asleep | `putAppAway`, `phoneFallsAsleep` of every journey, [page](../platform/std/clock-shared/src/simulated-page.ts) |
 | Lost, slow or missing parts of the app | [app-parts](../product/developer-tools/test-world-harness/src/app-parts.ts), input `files`, fault `filesGetLost` |
 | Rooms | [room-module-changes](../product/play/game-session-harness/src/room-module-changes.ts) |
 | Content | [starting-content](../product/app-shell/product-server-harness/src/starting-content.ts) fills the tables commands and questions read |

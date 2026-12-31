@@ -57,6 +57,7 @@ test('a later open without a live connection asks for everything after 3 seconds
   await desk.close();
 });
 
+// regression: one-lost-connection-reloads-everything
 test('a connection that was lost and is back asks for nothing when nothing changed', async () => {
   const desk = await openWithLink();
   const before = desk.asked.length;
@@ -117,6 +118,7 @@ test('any other list that reads what changed is asked for at once', async () => 
   await desk.close();
 });
 
+// regression: the-first-lost-message-of-a-topic-goes-unnoticed
 test('a message that never arrived is made up for when the next one does', async () => {
   const desk = await openWithLink(DECLARED);
   const before = desk.asked.length;

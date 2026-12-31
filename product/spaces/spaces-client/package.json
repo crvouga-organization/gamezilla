@@ -25,6 +25,7 @@
     "@platform/design-system-client": "workspace:*",
     "@platform/device-client": "workspace:*",
     "@platform/device-shared": "workspace:*",
+    "@platform/dinosaur-pet-client": "workspace:*",
     "@platform/http-context-client": "workspace:*",
     "@platform/intl-format-client": "workspace:*",
     "@platform/kv-client": "workspace:*",

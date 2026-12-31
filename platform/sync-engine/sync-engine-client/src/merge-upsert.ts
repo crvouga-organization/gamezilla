@@ -2,14 +2,7 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import type { Sql } from '@platform/sql-shared/sql';
-import sql, {
-  bulk,
-  ident,
-  join,
-  rebindSql,
-  unsafe,
-} from '@platform/sql-shared/sql';
+import sql, { bulk, ident, join, Sql, unsafe } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
@@ -97,7 +90,7 @@ function giveWayOverOneKey(
     const values = coming.flat();
     previous =
       previous[0]?.values.length === values.length
-        ? previous.map((statement) => rebindSql(statement, values))
+        ? previous.map((statement) => Sql.rebind(statement, values))
         : giveWayFor(table, key, coming);
     return previous;
   };
@@ -281,7 +274,7 @@ async function executeGroups(args: {
         pending.push(tx.run(statement));
       const statement =
         template?.values.length === bindings.length
-          ? rebindSql(template, bindings)
+          ? Sql.rebind(template, bindings)
           : statementForGroup(table, group, bindings, keepHeldRows);
       template = statement;
       pending.push(tx.run(statement));

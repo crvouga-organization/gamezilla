@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { reportQueueRunner } from '@product/friends-server/report-queue-runner';
 import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
@@ -50,7 +50,7 @@ async function setup() {
   const nowMs = 1800000000000;
   await seedReports(db);
   const context = (actorId: string): QueryCtx => ({
-    db: { query: (q) => db.query(retypeSql<Record<string, unknown>>(q)) },
+    db: { query: (q) => db.query(Sql.retype<Record<string, unknown>>(q)) },
     env: {
       actorId,
       accountId: actorId,

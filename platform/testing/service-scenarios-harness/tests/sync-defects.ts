@@ -15,11 +15,9 @@ import {
   syncDefinition,
 } from '@platform/sync-engine-harness/system';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
-import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 
-type Append =
-  typeof appendNote extends Mutation<infer Args> ? Mutation<Args> : never;
+type Append = typeof appendNote;
 
 const { pack } = exampleApp;
 

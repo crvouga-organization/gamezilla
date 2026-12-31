@@ -140,7 +140,6 @@
         "sendFriendRequest",
         "serverWorksInBackground",
         "setSpaceDiscoverable",
-        "setSpaceTheme",
         "settleMultiplayerClock",
         "shareCancellationFeedback",
         "startCheckout",

@@ -96,7 +96,6 @@ const GAMES_BETWEEN_PEOPLE = [
 const ASKED_BY_A_HOST = [
   ...PLAYED_FROM_A_SPACE,
   'findChessOpponent',
-  'setSpaceTheme',
   'stopFindingChessOpponent',
 ];
 const RARELY_GIVEN = /\.packRevisionId$/;

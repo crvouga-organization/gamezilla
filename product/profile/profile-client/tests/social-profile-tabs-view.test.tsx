@@ -169,7 +169,9 @@ test('shows offline or failed Failure with Try again calling refreshQueries with
   });
   expect(screen.queryByText('No friends yet')).toBeNull();
   expect(screen.getByTestId('profile-friends-unavailable')).toBeDefined();
-  screen.getByRole('button', { name: 'Try again' }).click();
+  const friendsRetry = screen.getByRole('button', { name: 'Try again' });
+  expect(friendsRetry).toHaveAttribute('data-variant', 'outline');
+  friendsRetry.click();
   expect(refreshFriends).toHaveBeenCalledTimes(1);
   cleanup();
 
@@ -181,7 +183,9 @@ test('shows offline or failed Failure with Try again calling refreshQueries with
   });
   expect(screen.queryByText('No activity yet')).toBeNull();
   expect(screen.getByTestId('profile-activity-unavailable')).toBeDefined();
-  screen.getByRole('button', { name: 'Try again' }).click();
+  const activityRetry = screen.getByRole('button', { name: 'Try again' });
+  expect(activityRetry).toHaveAttribute('data-variant', 'outline');
+  activityRetry.click();
   expect(refreshActivity).toHaveBeenCalledTimes(1);
 });
 

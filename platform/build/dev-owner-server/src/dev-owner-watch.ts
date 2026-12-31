@@ -1,13 +1,12 @@
 // @io-wall-ok timers environment
 import { gcDevOwner } from './dev-owner-gc';
+import { ownerLog } from './dev-owner-log';
 import {
   bootAttended,
   type OwnedProcess,
-  ownerBootRecords,
-  ownerLog,
   processSnapshot,
-  recordOwned,
-} from './dev-owner-state';
+} from './dev-owner-process';
+import { ownerBootRecords, recordOwned } from './dev-owner-state';
 
 const WATCH_INTERVAL_MS = 2000;
 

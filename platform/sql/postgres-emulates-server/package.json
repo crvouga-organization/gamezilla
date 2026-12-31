@@ -15,7 +15,6 @@
     "test": "bun test tests"
   },
   "dependencies": {
-    "@platform/dev-owner-server": "workspace:*",
     "@platform/object-store-node-fs-server": "workspace:*",
     "@platform/object-store-shared": "workspace:*",
     "@platform/postgres-local-shared": "workspace:*",

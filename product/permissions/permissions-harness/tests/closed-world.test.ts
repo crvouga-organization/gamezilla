@@ -118,11 +118,8 @@ describe('closed world: offer benefits', () => {
     expect(grantKeyOf('show their profile badge')).toBe(
       PERMISSION.profileShowBadge
     );
-    expect(grantKeyOf('apply an exclusive profile theme')).toBe(
-      PERMISSION.profileApplyTheme
-    );
-    expect(grantKeyOf('apply an exclusive space theme')).toBe(
-      PERMISSION.spacesApplyTheme
+    expect(grantKeyOf('customize their dinosaur')).toBe(
+      PERMISSION.profileCustomizePet
     );
   });
 });
@@ -158,18 +155,7 @@ describe('closed world: benefit lifecycle', () => {
           scope,
         }).allowed;
       expect(can('show their profile badge')).toBe(paid);
-      expect(can('apply an exclusive profile theme')).toBe(paid);
-      const spaceTheme = 'apply an exclusive space theme';
-      expect(
-        can(spaceTheme, { spacePresence: 'host', spaceInControl: true })
-      ).toBe(paid);
-      expect(
-        can(spaceTheme, { spacePresence: 'host', spaceInControl: false })
-      ).toBe(false);
-      expect(
-        can(spaceTheme, { spacePresence: 'guest', spaceInControl: true })
-      ).toBe(false);
-      expect(can(spaceTheme)).toBe(false);
+      expect(can('customize their dinosaur')).toBe(paid);
     }
   });
 });

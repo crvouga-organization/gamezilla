@@ -108,6 +108,9 @@
       "@platform/exploratory-testing-shared/*": [
         "./platform/testing/exploratory-testing-shared/src/*"
       ],
+      "@platform/formal-tools-server/*": [
+        "./platform/spec-languages/formal-tools-server/src/*"
+      ],
       "@platform/fs-server/*": ["./platform/system/fs-server/src/*"],
       "@platform/gherkin-server/*": [
         "./platform/spec-languages/gherkin-server/src/*"

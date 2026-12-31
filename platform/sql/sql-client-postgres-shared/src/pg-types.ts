@@ -6,9 +6,6 @@ export type QueryResult<R extends QueryResultRow = QueryResultRow> = {
   rowCount: number | null;
 };
 
-// biome-ignore lint/suspicious/noExplicitAny: mirrors node-postgres query overloads
-export type PgQueryFn = (...args: any[]) => any;
-
 export type PgTextQuery = (
   text: string,
   values?: unknown[]
@@ -41,5 +38,3 @@ export type Pool = {
   end: () => Promise<void>;
   totalCount?: number;
 };
-
-export type ClientBase = Client;

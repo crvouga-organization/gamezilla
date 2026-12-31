@@ -20,7 +20,7 @@ function visibleSpacesSql(
   const named = bookmark?.open ?? [];
   return sql`
       WITH visible AS (${actorVisibleSpaceIdsSql(actor, bookmark)})
-      ${idsOnly ? sql`SELECT s.id FROM spaces AS s` : spaceDetailsSql(actor)}
+      ${idsOnly ? sql`SELECT s.id FROM spaces AS s` : spaceDetailsSql()}
       JOIN visible ON s.id = visible.id
       ORDER BY CASE WHEN (s.stopped_at IS NULL AND s.ended_at IS NULL) THEN 0
         ${named.length === 0 ? sql`` : sql`WHEN s.id IN (${join([...named])}) THEN 1`}

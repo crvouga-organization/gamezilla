@@ -1,4 +1,4 @@
-import type { PageState } from '@platform/clock-shared/harness-page';
+import type { PageState } from '@platform/clock-shared/simulated-page';
 import { createLogger } from '@platform/logger-shared/logger';
 import type { ClientEnv } from '@product/app-env-client/client-env';
 import type { Client } from '@product/app-root-client/create-client';

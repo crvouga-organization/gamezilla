@@ -20,7 +20,7 @@ import { gcDevOwner } from '@platform/dev-owner-server/dev-owner-gc';
 import {
   ownerProcess,
   processSnapshot,
-} from '@platform/dev-owner-server/dev-owner-state';
+} from '@platform/dev-owner-server/dev-owner-process';
 import { removeTree } from '@platform/fs-server/remove-tree';
 
 const launcherFixture = join(

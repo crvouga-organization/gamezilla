@@ -340,6 +340,7 @@ async function loadStopSpace(): Promise<void> {
   await settle();
 }
 
+// regression: offline-space-ends-the-other-device-space
 test('a space started here without a connection ends no other space before the server has accepted it', async () => {
   const mounted = mountWithUnprovenSpace();
   await loadStopSpace();

@@ -1,8 +1,7 @@
-// @io-wall-ok filesystem process environment build dynamic
+// @io-wall-ok filesystem build dynamic
 
 import { readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
-import { threadId } from 'node:worker_threads';
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
 import { plugin } from 'bun';
 import { compileCssModule } from '../src/css-module';
@@ -10,12 +9,9 @@ import { rememberNativeEvent } from '../src/native-event';
 import { tsxCompiler } from './compile-tsx';
 import { manifestField, WORKSPACE_ROOT } from './workspace-root';
 
-process.env.NODE_ENV = process.env.NODE_ENV ?? 'test';
+process.env.NODE_ENV ??= 'test';
 
-const compileTsx = tsxCompiler({
-  settings: [process.env.NODE_ENV ?? '', process.env['VITE_TEST_HOOKS'] ?? ''],
-  writer: `${process.pid}.${threadId}`,
-});
+const compileTsx = tsxCompiler(process.env.NODE_ENV);
 
 const WORKSPACE_TSX_FILTER = /^(?!.*[\\/]node_modules[\\/]).*\.tsx$/;
 const CSS_FILTER = /\.css$/;

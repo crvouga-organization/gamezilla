@@ -220,6 +220,7 @@ test('a changed answer or a saved change brings a query without live updates bac
   }
 });
 
+// regression: every-save-checks-every-list-again
 test('a saved change asks nothing more of a query that live updates cover', async () => {
   const app = await openApp();
   try {

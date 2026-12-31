@@ -360,10 +360,10 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
   {
     id: 'games/a-finished-game-is-lost-with-its-space',
     kind: 'lost acknowledged operation',
-    file: 'product/play/game-session-server/src/finished-sessions-consumer.ts',
+    file: 'product/play/game-session-server/src/kept-sessions-consumer.ts',
     find: "if (change !== 'stopped' && change !== 'ended') return null;",
     replace: 'if (change) return null;',
     breaks:
-      'product/play/game-session-server/tests/finished-sessions-consumer.test.ts: a game that ended just before its space stopped is kept with the room still there',
+      'product/play/game-session-server/tests/kept-sessions-consumer.test.ts: a game that ended just before its space stopped is kept with the room still there',
   },
 ];

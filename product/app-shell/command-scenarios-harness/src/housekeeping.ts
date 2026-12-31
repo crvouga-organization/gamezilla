@@ -3,20 +3,20 @@ import type {
   Contents,
   Row,
 } from '@product/command-contents-harness/database';
+import { APPLIED } from '@product/product-server-harness/product-server';
 import type { Moment } from './moments';
 
 const OWN_NOTES_OF_THE_SERVER =
   /^(sync_engine_(mutations_applied|write_rejections|observability_events|topic_seq)|client_config)$/;
 
-type Happened = Pick<Moment, 'changes' | 'untilMs' | 'after'>;
+type Then = Pick<Moment, 'untilMs' | 'after'> &
+  Partial<Pick<Moment, 'before' | 'reactions'>>;
+type Happened = Then & Pick<Moment, 'changes'>;
 
 type Housekeeping = {
   readonly table: string;
   readonly reason: string;
-  readonly isIt: (
-    change: Change,
-    then: Pick<Happened, 'untilMs' | 'after'>
-  ) => boolean;
+  readonly isIt: (change: Change, then: Then) => boolean;
 };
 
 const isOver = (end: unknown, now: unknown): boolean =>
@@ -35,12 +35,33 @@ function isStillIn(search: Row | null, stored: Contents): boolean {
   return player?.['current_id'] === id;
 }
 
+function searchedAgain({ reactions = [] }: Then): ReadonlySet<string> {
+  return new Set(
+    reactions.flatMap(({ delivery, verdicts }) =>
+      [...verdicts.values()].some(({ status }) => status === APPLIED)
+        ? [delivery.device.member]
+        : []
+    )
+  );
+}
+
+function isForgottenMatch({ before, after }: Change, then: Then): boolean {
+  if (before === null || after !== null || isStillIn(before, then.after))
+    return false;
+  if (then.reactions === undefined) return true;
+  const members = [
+    ...(then.before?.get('matchmaking_matched')?.values() ?? []),
+  ].filter((row) => row['match_id'] === before['match_id']);
+  const senders = searchedAgain(then);
+  return (
+    members.some((row) => senders.has(String(row['owner_id']))) &&
+    members.every((row) => !isStillIn(row, then.after))
+  );
+}
+
 const IS_OVER = ['stopped_at', 'ended_at', 'deleted_at'] as const;
 
-function isGivenUp(
-  search: Row,
-  { untilMs, after }: Pick<Happened, 'untilMs' | 'after'>
-): boolean {
+function isGivenUp(search: Row, { untilMs, after }: Then): boolean {
   const space = after.get('spaces')?.get(String(search['space_id']));
   const isOpen =
     space !== undefined && IS_OVER.every((column) => space[column] === null);
@@ -93,8 +114,7 @@ export const HOUSEKEEPING: readonly Housekeeping[] = [
     table: 'matchmaking_matched',
     reason:
       'Whoever is the last to leave an earlier pairing for a new search also removes what is left of it for the others.',
-    isIt: ({ before, after }, { after: stored }) =>
-      after === null && !isStillIn(before, stored),
+    isIt: isForgottenMatch,
   },
   {
     table: 'chess_opponent_searches',
@@ -121,10 +141,7 @@ export const HOUSEKEEPING: readonly Housekeeping[] = [
   },
 ];
 
-export const isOwnNote = (
-  change: Change,
-  then: Pick<Happened, 'untilMs' | 'after'>
-): boolean =>
+export const isOwnNote = (change: Change, then: Then): boolean =>
   OWN_NOTES_OF_THE_SERVER.test(change.table) ||
   HOUSEKEEPING.some(
     ({ table, isIt }) => table === change.table && isIt(change, then)

@@ -24,6 +24,7 @@ import {
 export type ErrorStateRetry = {
   agentConfirm?: string | undefined;
   busy?: boolean | undefined;
+  besideMainAction?: boolean | undefined;
   cue?: 'none' | undefined;
   dataSet?: ComponentDataSet | undefined;
   label?: JSX.Element | undefined;
@@ -158,27 +159,24 @@ function ErrorActionRow(props: {
   );
 }
 
-function PrimaryRecovery(props: {
-  agentConfirm?: string | undefined;
-  busy?: boolean | undefined;
-  cue?: 'none' | undefined;
-  dataSet?: ComponentDataSet | undefined;
+function RetryButton(props: {
+  action: ErrorStateRetry;
   label: JSX.Element;
-  onClick: () => void;
   size: ButtonSize;
 }): JSX.Element {
   const { t } = useLingui();
   return (
     <Button
-      dataSet={props.dataSet}
-      agentConfirm={props.agentConfirm}
-      loading={props.busy}
+      dataSet={props.action.dataSet}
+      agentConfirm={props.action.agentConfirm}
+      loading={props.action.busy}
       loadingLabel={t`Trying again…`}
       title={props.label}
-      cue={props.cue ?? 'retry'}
-      intent="primary"
+      cue={props.action.cue ?? 'retry'}
+      intent={props.action.besideMainAction ? 'neutral' : 'primary'}
+      variant={props.action.besideMainAction ? 'outline' : 'solid'}
       size={props.size}
-      onClick={() => props.onClick()}
+      onClick={() => props.action.onClick()}
     />
   );
 }
@@ -225,13 +223,9 @@ function ErrorActions(props: ErrorActionProps): JSX.Element {
         </Show>
         <Show when={props.retry}>
           {(retry) => (
-            <PrimaryRecovery
-              dataSet={retry().dataSet}
-              agentConfirm={retry().agentConfirm}
-              busy={retry().busy}
-              cue={retry().cue}
+            <RetryButton
+              action={retry()}
               label={retry().label ?? t`Retry`}
-              onClick={() => retry().onClick()}
               size={props.size}
             />
           )}
@@ -436,6 +430,7 @@ export type ReadErrorProps = Pick<
   'title' | 'variant' | 'anchored' | 'dataSet'
 > & {
   readonly retry: ReadAgain;
+  readonly besideMainAction?: boolean | undefined;
   /** No connection caused it. */
   readonly offline?: boolean | undefined;
 };
@@ -452,7 +447,12 @@ export function ReadError(props: ReadErrorProps): JSX.Element {
       icon={props.offline ? WifiOffIcon : undefined}
       title={props.title}
       body={advice()}
-      retry={{ label: t`Try again`, busy: isSlow(), onClick: readAgain }}
+      retry={{
+        label: t`Try again`,
+        busy: isSlow(),
+        onClick: readAgain,
+        besideMainAction: props.besideMainAction,
+      }}
       dataSet={{ 'failed-read': 'absent', ...props.dataSet }}
     />
   );

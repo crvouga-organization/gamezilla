@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { afterPaint, type FramePort } from '@platform/clock-client/solid';
-import { createHarnessPage } from '@platform/clock-shared/harness-page';
+import { createHarnessPage } from '@platform/clock-shared/simulated-page';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import {
   harnessFramePort,

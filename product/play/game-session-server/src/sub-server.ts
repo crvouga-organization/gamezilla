@@ -27,7 +27,7 @@ import {
 import { GAME_SESSION_GRANT_KEYS } from '@product/game-session-shared/game-session-permissions';
 import { decideGrantsOnServer } from '@product/permissions-server/decide-on-server';
 import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
-import { keepFinishedSessionsConsumer } from './finished-sessions-consumer';
+import { keepFinishedSessionsConsumer } from './kept-sessions-consumer';
 import { matchmakingStatsRunner } from './matchmaking-stats-runner';
 import { createMultiplayerAvailabilityConsumer } from './multiplayer-availability-consumer';
 import {

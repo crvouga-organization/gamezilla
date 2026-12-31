@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { BunWebviewDriver } from '@platform/ui-testing-bun-webview-shared/bun-webview-driver';
@@ -68,7 +67,7 @@ function createBreakoutHarness(ids: {
   };
   const driver = new BunWebviewDriver({
     view,
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
   return { driver, fileInput, scripts, window };
 }

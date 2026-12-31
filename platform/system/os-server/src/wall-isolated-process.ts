@@ -1,6 +1,8 @@
 // @io-wall-ok process
+
 import { type ChildProcess, fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { hostRuntime } from './host';
 import type { IsolatedWorker } from './wall-isolated-worker';
 
 type Serializable = Parameters<ChildProcess['send']>[0];
@@ -27,7 +29,7 @@ function assertSerializable(value: unknown): Serializable {
 }
 export function createIsolatedProcess(moduleUrl: URL): IsolatedWorker {
   const child = fork(fileURLToPath(moduleUrl), [], {
-    execPath: process.execPath,
+    execPath: hostRuntime.execPath,
     execArgv: [],
     stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
   });

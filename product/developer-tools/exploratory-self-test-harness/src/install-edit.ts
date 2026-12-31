@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process
+// @io-wall-ok filesystem
 
 import { installSourceEdit } from '@platform/property-shared/mutation-runner';
 import { requestedPath } from '@product/scenario-player-harness/plain-environment';
@@ -16,9 +16,6 @@ if (edit.file.endsWith('.tsx')) {
   );
   installSourceEdit(edit, loaded, (source, path) => ({
     loader: 'js',
-    contents: tsxCompiler({
-      settings: ['edited'],
-      writer: `edit.${process.pid}`,
-    })(path, source),
+    contents: tsxCompiler('edited')(path, source),
   }));
 } else installSourceEdit(edit, loaded);

@@ -70,12 +70,13 @@
     },
     "src": {
       "dependsOn": [
-        "@platform/actor-shared#src",
         "@platform/assert-shared#src",
         "@platform/async-client#src",
         "@platform/async-shared#src",
         "@platform/cache-shared#src",
         "@platform/clock-client#src",
+        "@platform/dinosaur-pet-client#src",
+        "@platform/i18n-shared#src",
         "@platform/intl-format-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/secure-storage-client#src",
@@ -84,7 +85,6 @@
         "@platform/sync-engine-shared#src",
         "@platform/sync-engine-snapshots-client#src",
         "@platform/ui-semantic-client#src",
-        "@platform/uuid-client#src",
         "@product/app-env-client#src",
         "@product/app-module-client#src",
         "@product/auth-client#src",

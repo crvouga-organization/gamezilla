@@ -8,8 +8,7 @@ import {
 } from '@platform/sql-client-shared/interface';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
 import { isTransientConflict } from '@platform/sql-client-shared/transient-conflict';
-import type { Sql } from '@platform/sql-shared/sql';
-import sql, { join, raw, retypeSql } from '@platform/sql-shared/sql';
+import sql, { join, raw, Sql } from '@platform/sql-shared/sql';
 import { chunkReadWave } from './read-wave-chunking';
 
 const DEFAULT_READ_LANES = 5;
@@ -294,7 +293,7 @@ function createQueuedRead<T extends Record<string, unknown>>(
   reject: (error: unknown) => void
 ): QueuedRead {
   return {
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     parseCell: (cell, _companionCell, tsCols) => {
       const rows = parseRowsCell<T>(cell, tsCols);
       return () => resolve(rows);
@@ -329,10 +328,10 @@ function createQueuedCompanionRead<
   reject: (error: unknown) => void
 ): QueuedRead {
   return {
-    query: retypeSql<Record<string, unknown>>(query),
+    query: Sql.retype<Record<string, unknown>>(query),
     companion: {
       key: companionKey(companion),
-      query: retypeSql<Record<string, unknown>>(companion),
+      query: Sql.retype<Record<string, unknown>>(companion),
     },
     parseCell: (cell, companionCell, tsCols) => {
       const rows = parseRowsCell<T>(cell, tsCols);

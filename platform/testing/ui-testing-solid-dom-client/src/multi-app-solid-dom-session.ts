@@ -50,7 +50,7 @@ export type MultiAppSolidDomSessionOptions = {
   readonly layoutProvider?: LayoutProvider | undefined;
 };
 
-export type FocusedRenderedApp = SolidDomRenderedApp;
+type FocusedRenderedApp = SolidDomRenderedApp;
 
 export type MultiAppSolidDomSession = {
   mountActor(actorId: string, component: () => JSX.Element): FocusedRenderedApp;

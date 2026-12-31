@@ -1,0 +1,4 @@
+{
+  "summary": "A save set the periodic checks of every list back to their fastest pace, instead of only those of lists that no live update covers.",
+  "regressionTest": "platform/sync-engine/sync-engine-snapshots-client/tests/reconcile-tick.test.ts"
+}

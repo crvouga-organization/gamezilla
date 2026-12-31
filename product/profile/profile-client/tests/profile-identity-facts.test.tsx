@@ -192,7 +192,7 @@ test('profile quick actions open the avatar editor and omit space browsing', () 
   mountProfile(true, changeAvatar);
   expect(screen.queryByRole('button', { name: 'Browse spaces' })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Quick actions' })).toBeNull();
-  screen.getByRole('button', { name: 'Change avatar' }).click();
+  screen.getByRole('button', { name: 'Customize your dinosaur' }).click();
   expect(changeAvatar).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('link', { name: /^Settings/ })).toHaveAttribute(
     'href',
@@ -214,7 +214,7 @@ test('Edit profile destinations expose the same URLs to the browser and the rout
   ));
   for (const [name, href] of [
     [/^Username/, '/profile/handle'],
-    [/^Avatar/, '/profile/avatar'],
+    [/^Dinosaur studio/, '/profile/avatar'],
     [/^Location & play style/, '/profile/details'],
     [/^Social privacy/, '/profile/social-privacy'],
     [/^Account privacy/, '/profile/privacy'],
@@ -399,7 +399,7 @@ test('on a phone the picture stands over the banner, beside the name', () => {
     '[data-component="ProfileIdentity"] [data-component="Avatar"]'
   );
   expect(avatar).not.toBeNull();
-  expect(avatar?.style.width).toBe('96px');
+  expect(avatar?.style.width).toBe('160px');
 });
 
 test('on a desktop the picture is large, overlapping the identity banner', () => {
@@ -407,7 +407,7 @@ test('on a desktop the picture is large, overlapping the identity banner', () =>
   const avatar = container.querySelector<HTMLElement>(
     '[data-component="ProfileIdentity"] [data-component="Avatar"]'
   );
-  expect(avatar?.style.width).toBe('96px');
+  expect(avatar?.style.width).toBe('160px');
 });
 
 // regression: profile-joined-date-outweighs-name
@@ -420,12 +420,14 @@ test('the joined date is a quiet caption, not a stat beside the friends count', 
 });
 
 // regression: profile-change-avatar-button-cut-off
-test('the picture itself is the change-avatar control, with no separate button to clip', () => {
+test('the profile portrait itself opens the studio and stays free of text', () => {
   mountProfile(true);
-  const changes = screen.getAllByRole('button', { name: 'Change avatar' });
+  const changes = screen.getAllByRole('button', {
+    name: 'Customize your dinosaur',
+  });
   expect(changes).toHaveLength(1);
   expect(changes[0]?.querySelector('[data-component="Avatar"]')).not.toBeNull();
-  expect(changes[0]?.textContent).toBe('');
+  expect(changes[0]?.textContent?.trim()).toBe('');
 });
 
 test('the mobile profile action row fills its available width and wraps', () => {
@@ -439,12 +441,15 @@ test('the mobile profile action row fills its available width and wraps', () => 
   ).toBe(true);
 });
 
-test('the identity offers Edit profile and Share, and leaves privacy to the edit menu', () => {
+test('the identity offers Dinosaur studio, Edit profile and Share, and leaves privacy to the edit menu', () => {
   mountProfile(true, undefined, PHONE, {});
   const row = screen
     .getByRole('button', { name: 'Edit profile' })
     .closest('[data-component="StackHorizontal"]');
-  expect(row?.querySelectorAll('button')).toHaveLength(2);
+  expect(row?.querySelectorAll('button')).toHaveLength(3);
+  expect(row).toContainElement(
+    screen.getByRole('button', { name: 'Dinosaur studio' })
+  );
   expect(screen.queryByRole('button', { name: 'Privacy' })).toBeNull();
 });
 

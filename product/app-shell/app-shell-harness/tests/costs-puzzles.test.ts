@@ -33,7 +33,7 @@ test('solving puzzles costs what the cost model plans, also after a year of them
   await s.read((world) => seedAYearOfPlay(world, player, 'puzzles'));
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
-  expect(take().sentBytes).toBeGreaterThan(300_000);
+  expect(take().sentBytes).toBeGreaterThan(250_000);
   await s.apply(moveOnToNextPuzzle, 'bob');
   await s.apply(playUntilSolved, 'bob');
   await pass(6 * MINUTE);

@@ -30,8 +30,7 @@
     "@platform/sql-client-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-harness": "workspace:*",
-    "@platform/test-runtime-shared": "workspace:*",
-    "fast-check": "catalog:"
+    "@platform/test-runtime-shared": "workspace:*"
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",

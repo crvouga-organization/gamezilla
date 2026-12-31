@@ -1,4 +1,0 @@
-{
-  "summary": "When the code that draws avatars, or a style, could not be downloaded once, the app remembered it as unavailable and showed placeholders until it was reloaded.",
-  "regressionTest": "product/profile/profile-client/tests/avatar-returns.test.tsx"
-}

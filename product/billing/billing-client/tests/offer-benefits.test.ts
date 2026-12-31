@@ -7,11 +7,10 @@ import { offerBenefits } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permission-policy';
 
-test('entitlement adds the opt-in badge, personal themes and themes for hosted spaces', () => {
+test('entitlement adds a customizable dinosaur and the opt-in badge', () => {
   expect(offerBenefits(DEFAULT_PERMISSION_POLICY)).toEqual([
+    PERMISSION.profileCustomizePet,
     PERMISSION.profileShowBadge,
-    PERMISSION.profileApplyTheme,
-    PERMISSION.spacesApplyTheme,
   ]);
 });
 
@@ -39,9 +38,9 @@ test('the offer omits a blocked perk and one the account already receives for fr
     ...DEFAULT_PERMISSION_POLICY,
     roles: {
       ...DEFAULT_PERMISSION_POLICY.roles,
-      personalThemes: {
+      petDesigner: {
         when: { accountId: 'alice' },
-        permissions: [PERMISSION.profileApplyTheme],
+        permissions: [PERMISSION.profileCustomizePet],
       },
     },
     restrictions: {
@@ -52,9 +51,7 @@ test('the offer omits a blocked perk and one the account already receives for fr
       },
     },
   };
-  expect(offerBenefits(policy, { accountId: 'alice' })).toEqual([
-    PERMISSION.spacesApplyTheme,
-  ]);
+  expect(offerBenefits(policy, { accountId: 'alice' })).toEqual([]);
   expect(offerBenefits(policy, { accountId: 'bob' })).toEqual(
     offerBenefits(DEFAULT_PERMISSION_POLICY)
   );

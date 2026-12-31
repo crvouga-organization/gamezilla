@@ -90,6 +90,7 @@ test('a person hears that their own device entered and left a space', async () =
   }
 });
 
+// regression: a-stopped-space-names-the-devices-of-its-guests
 test('a host who stops a space learns nothing about the devices of the people in it', async () => {
   const db = await openConformanceDb([...SPACES_TABLES, ...OUTBOX_TABLES]);
   try {

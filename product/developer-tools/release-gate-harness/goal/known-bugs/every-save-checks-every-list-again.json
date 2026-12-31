@@ -1,0 +1,4 @@
+{
+  "summary": "Every saved change made the device check all of its lists again, even those that live updates keep current.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/reconcile-backoff.test.ts"
+}

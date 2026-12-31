@@ -1,5 +1,4 @@
 import { expect, test } from 'bun:test';
-import { isAppearanceTheme } from '@product/permissions-shared/appearance-themes';
 import { permissionRulesQuery } from '@product/permissions-shared/permission-rules-query';
 import { PERMISSIONS_TOPIC_MAP } from '@product/permissions-shared/queries';
 import { PERMISSIONS_SUB } from '@product/permissions-shared/sub';
@@ -25,13 +24,4 @@ test('rule updates invalidate the right session without publishing settings or a
   expect(settings.rowImage.publish()).toBe(false);
   expect(history.topics()).toEqual([]);
   expect(history.rowImage.publish()).toBe(false);
-});
-
-test('only published theme identifiers can be restored from a saved preference', () => {
-  for (const name of ['default', 'twilight', 'aurora']) {
-    expect(isAppearanceTheme(name)).toBe(true);
-  }
-  for (const unknown of [null, 'Aurora', 'custom', {}, 0]) {
-    expect(isAppearanceTheme(unknown)).toBe(false);
-  }
 });

@@ -276,6 +276,25 @@ test('only the orphan for the requested lookup is archived and a disabled subscr
   expect(client.writes[1]?.data.get('disabled')).toBe('false');
 });
 
+test('only the keeper for a lookup key stays active: a duplicate on the canonical product is archived', async () => {
+  const client = provider({
+    extraPrices: [
+      {
+        id: 'price_duplicate',
+        product: { id: product.id },
+        lookup_key: spec.catalogPriceId,
+        active: true,
+      },
+    ],
+  });
+  const result = await client.reconcile();
+  expect(result.prices).toEqual([{ key: 'monthly', priceId: price.id }]);
+  expect(client.writes.map((entry) => entry.path)).toEqual([
+    '/v1/prices/price_duplicate',
+  ]);
+  expect(client.writes[0]?.data.get('active')).toBe('false');
+});
+
 test('Stripe subscription transitions distinguish failed renewal from terminal states', () => {
   for (const [state, status] of Object.entries({
     active: 'active',

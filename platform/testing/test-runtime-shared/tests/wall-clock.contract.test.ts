@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { realTimeRuntime } from '@platform/test-runtime-shared/real-time-runtime';
 import { CapabilityError } from '@platform/test-runtime-shared/runtime-types';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';

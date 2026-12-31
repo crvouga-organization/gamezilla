@@ -14,7 +14,7 @@ export type SpaceManagementPage =
   | { readonly area: 'people'; readonly tab: 'people' }
   | {
       readonly area: 'settings';
-      readonly tab: 'general' | 'sound' | 'people' | 'theme';
+      readonly tab: 'general' | 'sound' | 'people';
     };
 
 export const SPACE_SETTINGS_HOME: Readonly<

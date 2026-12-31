@@ -6,6 +6,7 @@ import type {
 type SpaceScreenFace = {
   readonly id: string;
   readonly name: string | null;
+  readonly dinosaur?: SpaceShellPerson['dinosaur'];
   readonly svg: string | undefined;
 };
 
@@ -54,6 +55,7 @@ export function spaceScreenPeople(
       host: face.id === input.hostId,
       status: input.idle.has(face.id) ? 'away' : undefined,
       svg: face.svg,
+      dinosaur: face.dinosaur,
     };
   });
   return [

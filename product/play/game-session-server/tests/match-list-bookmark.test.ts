@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { changesBehindReader } from '@platform/sync-engine-server/bookmarked-query';
 import {
   type RunQueryDeps,
@@ -126,7 +126,7 @@ test('the phone names every match it still believes to be running', async () => 
   const running = () =>
     multiplayerSessionQuery.bookmark?.open(
       {
-        db: { query: (statement) => db.query(retypeSql<QueryRow>(statement)) },
+        db: { query: (statement) => db.query(Sql.retype<QueryRow>(statement)) },
         env: ALICE,
       },
       {}
@@ -170,10 +170,30 @@ test('matches finished long ago stay behind the bookmark', async () => {
     db,
     await bookmarkNaming(db, DAILY)
   );
-  const told = [DAILY, ...LATER.slice(1)].sort();
+  const told = [DAILY, ...LATER.slice(3)].sort();
   expect([...games.keys()].sort()).toEqual(told);
   expect([...setups].sort()).toEqual(told);
   expect([...hands].sort()).toEqual(told);
+});
+
+test('a finished match behind the bookmark with an active rematch offer stays open', async () => {
+  await using db = await openHistory();
+  await db.run(sql`UPDATE chess_multiplayer_games
+    SET rematch_offer_by = 'bob'
+    WHERE id = ${LONG_FINISHED}`);
+  const open = await multiplayerSessionQuery.bookmark?.open(
+    {
+      db: { query: (statement) => db.query(Sql.retype<QueryRow>(statement)) },
+      env: ALICE,
+    },
+    {}
+  );
+  expect(open).toEqual([DAILY, LONG_FINISHED]);
+  const held = await bookmarkNaming(db, ...(open ?? []));
+  const { games, hands, setups } = await ask(db, held);
+  expect(games.get(LONG_FINISHED)).toBe('black');
+  expect(setups).toContain(LONG_FINISHED);
+  expect(hands).toContain(LONG_FINISHED);
 });
 
 test('a match that starts later is told', async () => {

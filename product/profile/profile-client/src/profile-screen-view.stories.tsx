@@ -1,11 +1,10 @@
-import { Alerts } from '@platform/ui-semantic-client/semantic-state';
-import { RefusedChangeCard } from '@product/app-env-client/refused-change-card';
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
 import { moderationAlias } from '@product/moderation-shared/alias';
 import {
   markWritten,
   writtenText,
 } from '@product/moderation-shared/user-written';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import type { ComponentProps } from '@solidjs/web';
 import { createSignal, merge } from 'solid-js';
@@ -27,6 +26,7 @@ import {
   StoryFriendsCount,
   StoryFriendsPlaying,
   StoryFriendsStats,
+  StoryRefusedAvatar,
   StoryStandings,
 } from './profile-story.example';
 import type { ProfileTabKey } from './social-profile-tabs-view';
@@ -40,15 +40,7 @@ const meta = {
   parameters: {
     appRouter: true,
     controls: {
-      exclude: [
-        'identity',
-        'usernameChange',
-        'notice',
-        'friendsStats',
-        'friendsCount',
-        'friendsActions',
-        'friendsPlaying',
-      ],
+      exclude: ['identity', 'usernameChange', 'notice', 'friendsStats'],
     },
   },
   args: {
@@ -75,14 +67,19 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/**
- * The person's own profile: avatar, name, Edit profile, the rooms friends
- * are playing in now (each by its tile, who is there, and one Join), the
- * friends row with their faces, and the way to Settings. On a wide screen
- * the identity is a band across the top, the rooms the main column, and
- * Friends and Settings the rail beside it.
- */
 export const Ready: Story = {};
+
+export const PrivateDinosaur: Story = {
+  args: {
+    preferences: { showBadge: false, pet: { ...FIRST_PET, name: 'Blueberry' } },
+  },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const pet = await page.findByText('Blueberry');
+    await expect(pet).toBeVisible();
+    await expect(page.queryByTestId('profile-badge')).toBeNull();
+  },
+};
 
 export const NoFriends: Story = {
   render: (args) => (
@@ -167,20 +164,7 @@ export const RefusedAvatarChange: Story = {
   render: (args) => (
     <ProfileExample
       account={args}
-      notice={
-        <Alerts scope="page" lifetime="event">
-          <RefusedChangeCard
-            refusal={{
-              mutationId: '3b9f0c2e-0000-4000-8000-000000000001',
-              mutationName: 'patchAvatar',
-              code: 'FORBIDDEN',
-              message: 'Forbidden',
-              meta: null,
-            }}
-            onDismiss={() => undefined}
-          />
-        </Alerts>
-      }
+      notice={<StoryRefusedAvatar />}
       friendsPlaying={<StoryFriendsPlaying />}
       friendsStats={<StoryFriendsStats count={STORY_FRIEND_COUNT} />}
       friendsCount={<StoryFriendsCount count={STORY_FRIEND_COUNT} />}
@@ -216,7 +200,9 @@ export const QuickActions: Story = {
     await expect(
       page.queryByRole('button', { name: 'Browse spaces' })
     ).not.toBeInTheDocument();
-    await userEvent.click(page.getByRole('button', { name: 'Change avatar' }));
+    await userEvent.click(
+      page.getByRole('button', { name: 'Customize your dinosaur' })
+    );
     await expect(args.onChangeAvatar).toHaveBeenCalledOnce();
   },
 };
@@ -248,6 +234,7 @@ function ProfileExample(input: { account: ProfileArgs } & ProfileContext) {
     <ProfileScreenView
       status={profile.status}
       identity={profile.identity}
+      preferences={profile.preferences}
       standInName={profile.standInName}
       usernameChange={profile.usernameChange}
       notice={profile.notice}
@@ -319,14 +306,6 @@ const SOCIAL_ARGS = {
   onShareProfile: fn(),
 };
 
-/**
- * `/profile` as a signed-in person sees it: the identity band with their
- * name, friends count and join date, Edit profile and Share; their place and
- * play style and the Matches / Wins / Win rate counts; then the Activity
- * tab's day-grouped timeline of matches, new friends, spaces and puzzles. On
- * a desktop the place, play style and counts head a second column beside the
- * tabs.
- */
 export const Social: Story = {
   args: SOCIAL_ARGS,
   render: (args) => <SocialProfile args={args} view={STORY_PROFILE_VIEW} />,
@@ -357,11 +336,6 @@ export const SocialTabScroll: Story = {
   },
 };
 
-/**
- * A brand-new account: nothing filled in, no friends, an empty activity
- * feed, and a record that says it starts with the first match rather than
- * counting zeros.
- */
 export const SocialFirstRun: Story = {
   args: SOCIAL_ARGS,
   render: (args) => (

@@ -1,3 +1,4 @@
+import { assert } from '@platform/assert-shared/singleton';
 import { assertSecureStorageKey, assertSecureStorageValue } from './contract';
 import type { SecureStorage } from './interface';
 
@@ -79,6 +80,10 @@ export class SecureStorageStore {
     this.values.set(key, value);
     this.hydrated.add(key);
     const epoch = ++this.epochClock;
+    assert.ok(
+      Number.isSafeInteger(epoch) && epoch > (this.epochs.get(key) ?? 0),
+      'Storage epochs must advance for each staged write'
+    );
     this.epochs.set(key, epoch);
     return epoch;
   }

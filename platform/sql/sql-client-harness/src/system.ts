@@ -16,18 +16,25 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
+import {
+  openOwnerCount,
+  ownerId,
+  ownerRows,
+  tabIdList,
+  wipeCount,
+} from './client-state';
 import { startStore, startTab } from './nodes';
 import { persistImage } from './owners';
+import { connectTab, disconnectTab, killTab } from './ownership';
+import { writeToyRow } from './toy-kv';
 import {
-  connectTab,
-  disconnectTab,
-  ensureOwnerClient,
-  killTab,
-  ownerTabId,
-} from './ownership';
-import { readToyRow, readToyRows, writeToyRow } from './toy-kv';
-import type { SqlClientWebBackend, SqlClientWebSurface } from './types';
-import { boardOf, HARNESS_DB_NAME, requireBroker, requireStore } from './types';
+  boardOf,
+  HARNESS_DB_NAME,
+  requireBroker,
+  requireStore,
+  type SqlClientWebBackend,
+  type SqlClientWebSurface,
+} from './types';
 import { recoverCache, WEB_RECOVERY } from './web-recovery';
 
 function range(n: number): number[] {
@@ -67,41 +74,6 @@ const arbSqlClientWebArgs = (): fc.Arbitrary<SqlClientWebArgs> =>
       'emulates-sqlite'
     ),
   });
-
-export function tabIdList(s: SqlClientWebSurface): string[] {
-  return [...s.tabIds];
-}
-
-export function ownerId(s: SqlClientWebSurface): string | null {
-  return ownerTabId(boardOf(s));
-}
-
-export async function ownerRows(
-  s: SqlClientWebSurface
-): Promise<Record<string, string>> {
-  const client = await ensureOwnerClient(boardOf(s));
-  if (client === null) return {};
-  return Object.fromEntries(await readToyRows(client));
-}
-
-function openOwnerCount(s: SqlClientWebSurface): number {
-  return [...boardOf(s).tabs.values()].filter((t) => t.open).length;
-}
-
-export async function get(
-  s: SqlClientWebSurface,
-  tabId: string,
-  key: string
-): Promise<string | null> {
-  const state = boardOf(s);
-  const tab = state.tabs.get(tabId);
-  if (tab?.open) {
-    return readToyRow(tab.runtime.getClient(), key);
-  }
-  const client = await ensureOwnerClient(state);
-  if (client === null) return null;
-  return readToyRow(client, key);
-}
 
 export const connect = defineAction({
   name: 'connect',
@@ -175,10 +147,6 @@ export const freePool = defineAction({
   name: 'freePool',
   act: releasePool,
 });
-
-export function wipeCount(s: SqlClientWebSurface): number {
-  return boardOf(s).wipes;
-}
 
 export const corruptStore = defineAction({
   name: 'corruptStore',

@@ -3,7 +3,7 @@ import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -85,7 +85,7 @@ async function recommended(
     {
       db: {
         query: (statement) =>
-          db.query(retypeSql<Record<string, unknown>>(statement)),
+          db.query(Sql.retype<Record<string, unknown>>(statement)),
       },
       env: {
         actorId: VIEWER,
@@ -247,7 +247,7 @@ function queryCtx(db: SqlClient, nowMs = Date.parse(NOW)) {
   return {
     db: {
       query: (statement: Sql<unknown>) =>
-        db.query(retypeSql<Record<string, unknown>>(statement)),
+        db.query(Sql.retype<Record<string, unknown>>(statement)),
     },
     env: {
       actorId: VIEWER,

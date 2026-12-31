@@ -12,8 +12,7 @@ export const PERMISSION = defineCatalog({
   profileExportData: 'profile:export-data',
   profileEdit: 'profile:edit',
   profileShowBadge: 'profile:show-badge',
-  profileApplyTheme: 'profile:apply-theme',
-  spacesApplyTheme: 'spaces:apply-theme',
+  profileCustomizePet: 'profile:customize-pet',
   profileReact: 'profile:react',
   profileView: 'profile:view',
   profileViewActivity: 'profile:view-activity',
@@ -74,9 +73,8 @@ export const PERMISSION = defineCatalog({
 export type AppPermission = (typeof PERMISSION)[keyof typeof PERMISSION];
 
 export const OFFER_BENEFITS = [
+  PERMISSION.profileCustomizePet,
   PERMISSION.profileShowBadge,
-  PERMISSION.profileApplyTheme,
-  PERMISSION.spacesApplyTheme,
 ] as const;
 
 export const LIMIT = defineCatalog({
@@ -127,7 +125,6 @@ export const ROLE = defineCatalog({
   guest: 'identity:guest',
   account: 'identity:account',
   entitled: 'identity:entitled',
-  customHost: 'appearance:host',
   puzzleAuthor: 'puzzle:author',
   puzzlePlayer: 'puzzle:player',
   spaceMember: 'space:member',
@@ -263,11 +260,7 @@ const STATIC_POLICY_UNLOCK_REFS: NonNullable<
     ...SIGN_UP_UNLOCK,
     ...notGranted('appearance'),
   },
-  [PERMISSION.profileApplyTheme]: {
-    ...SIGN_UP_UNLOCK,
-    ...notGranted('appearance'),
-  },
-  [PERMISSION.spacesApplyTheme]: {
+  [PERMISSION.profileCustomizePet]: {
     ...SIGN_UP_UNLOCK,
     ...notGranted('appearance'),
   },
