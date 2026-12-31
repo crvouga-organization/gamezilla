@@ -9,7 +9,11 @@ import {
   readCloudflareUsage,
   readCloudflareUsageReport,
 } from './cloudflare-usage';
-import { costReport, projectionReport } from './cost-efficiency';
+import {
+  costReport,
+  dailyCostOutput,
+  projectionReport,
+} from './cost-efficiency';
 
 const window = lastCompleteDays(Date.UTC(2026, 11, 21, 6, 41));
 const days = [14, 15, 16, 17, 18, 19, 20].map((day) => `2026-12-${day}`);
@@ -220,4 +224,11 @@ test('per-namespace Durable Object usage breaks down requests, duration, active 
   expect(table).toContain('| ns-hub | 900 | 400.25 | 86 | 10 | 200 | 512 |');
   expect(table).toContain('| ns-room | 100 | 12.5 | 3 | 50 | 5 | 2048 |');
   expect(namespaceUsageReport([])).toBe('');
+
+  const cost = judgeMeasuredCost(report.usage);
+  const output = dailyCostOutput(window, report, cost);
+  expect(output).toContain(costReport(cost));
+  expect(output).toContain(table);
+  expect(output).toContain(projectionReport(report.usage));
+  expect(output).toContain(`${window.from} to ${window.to}: `);
 });
