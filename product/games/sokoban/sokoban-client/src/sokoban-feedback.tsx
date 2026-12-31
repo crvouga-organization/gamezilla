@@ -227,7 +227,9 @@ function WalkDetails(props: { walk: Walk }) {
   return (
     <Section purpose="sequence">
       <Narrative purpose="instruction">
-        {t`Save ${props.walk.difference} steps before push ${props.walk.number}`}
+        {props.walk.difference === 1
+          ? t`Save 1 step before push ${props.walk.number}`
+          : t`Save ${props.walk.difference} steps before push ${props.walk.number}`}
       </Narrative>
       <Narrative purpose="body">
         {props.walk.length === props.walk.saved.length

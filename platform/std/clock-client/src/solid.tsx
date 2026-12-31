@@ -265,20 +265,30 @@ export function createTimedValue<T>(
 ): Accessor<T> {
   const clock = useClock();
   const timers = useTimers();
+  const visibility = useOptionalVisibilityPort();
   const [tick, setTick] = createSignal(0);
   const reading = createMemo(() => {
     tick();
     const nowMs = clock.now();
     const value = compute(nowMs);
-    return { value, nowMs, at: changesAt(value, nowMs) };
+    return { value, at: changesAt(value, nowMs) };
   });
-  createEffect(reading, ({ at, nowMs }) => {
+  createEffect(reading, ({ at }) => {
     if (at === null) return;
-    const handle = timers.setTimeout(
-      () => setTick((n) => n + 1),
-      Math.max(0, at - nowMs)
-    );
-    return () => timers.clearTimeout(handle);
+    const waitForChange = () =>
+      timers.setTimeout(
+        () => setTick((n) => n + 1),
+        Math.max(0, at - clock.now())
+      );
+    let handle = waitForChange();
+    const stopWatching = visibility?.subscribe(() => {
+      timers.clearTimeout(handle);
+      handle = waitForChange();
+    });
+    return () => {
+      stopWatching?.();
+      timers.clearTimeout(handle);
+    };
   });
   return () => reading().value;
 }

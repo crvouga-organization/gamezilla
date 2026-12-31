@@ -3,6 +3,7 @@ import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
   GameFrameOptions,
+  type GameTableStory,
 } from '@product/game-session-client/game-frame-table.example';
 import { heartsBots } from '@product/hearts-shared/hearts-bot';
 import {
@@ -373,5 +374,16 @@ export const MatchedDeal: Story = {
       },
       context
     );
+  },
+};
+
+/** Resigned against three bots: how it ended stands whole above the table on a phone. */
+export const LostToBots: Story = {
+  args: { interactive: false },
+  parameters: {
+    table: {
+      mode: 'vs-bot',
+      ending: { winner: 'black', reason: 'resignation' },
+    } satisfies GameTableStory,
   },
 };

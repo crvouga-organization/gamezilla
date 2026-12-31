@@ -58,7 +58,7 @@
         & > :is(p, svg) {
           flex: 0 0 100%;
         }
-        & > [data-component="StackHorizontal"] {
+        & > div.box.flex-row {
           width: auto;
         }
       }
@@ -133,7 +133,7 @@
         & > :is(p, svg) {
           flex: 0 0 100%;
         }
-        & > [data-component="StackHorizontal"] {
+        & > div.box.flex-row {
           width: auto;
         }
       }

@@ -111,7 +111,7 @@ function BagLetterGrid(props: {
             aria-label={
               entry.symbol === '?'
                 ? t`Blank, ${entry.remaining} of ${entry.total} unseen`
-                : t`${entry.symbol}, ${entry.points} points, ${entry.remaining} of ${entry.total} unseen`
+                : t`${entry.symbol}, ${pointsText(entry.points)}, ${entry.remaining} of ${entry.total} unseen`
             }
           >
             <span class={styles['bag-tile-face']} aria-hidden="true">
@@ -128,6 +128,10 @@ function BagLetterGrid(props: {
       </For>
     </div>
   );
+}
+
+function pointsText(points: number): string {
+  return points === 1 ? t`1 point` : t`${points} points`;
 }
 
 function WordDetails(props: { entry: TileBagWord }) {
@@ -149,7 +153,7 @@ function WordDetails(props: { entry: TileBagWord }) {
         {t`${word().length} letters`}
         <Show when={props.entry.points !== undefined}>
           {' '}
-          · {t`${props.entry.points} points`}
+          · {pointsText(props.entry.points ?? 0)}
         </Show>
       </p>
       <a

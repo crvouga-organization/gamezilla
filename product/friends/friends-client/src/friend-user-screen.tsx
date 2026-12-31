@@ -6,7 +6,6 @@ import { useOptionalClientEnv } from '@product/app-env-client/client-env-context
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
-import { useModeration } from '@product/moderation-client/moderation-context';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -35,11 +34,11 @@ import { useBlockUser } from './use-block-user';
 import { useFriendActionMutations } from './use-friend-action-mutations';
 import { useFriendRequestFeedback } from './use-friend-request-feedback';
 import {
-  friendUserBreadcrumbName,
   readRouteParam,
   useFriendUserProfile,
 } from './use-friend-user-profile';
 import { useFriendshipRelation } from './use-friendship-status';
+import { usePersonLabel } from './use-person-label';
 import { useRemoveFriend } from './use-remove-friend';
 
 function useFriendUserPresence(
@@ -102,9 +101,8 @@ function FriendUserPlay(props: {
   readonly profile: FriendProfile;
   readonly mayInvite: boolean | undefined;
 }): JSX.Element {
-  const moderation = useModeration();
-  const name = () =>
-    friendUserBreadcrumbName(moderation(), props.profile, props.profile.userId);
+  const label = usePersonLabel();
+  const name = () => label(props.profile);
   const held = () => (
     <Show when={props.mayInvite !== false}>
       <PlayWithFriendView name={name()} play={null} />

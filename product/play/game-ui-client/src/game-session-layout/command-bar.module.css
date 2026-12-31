@@ -39,12 +39,9 @@
   }
   &
     :global([data-component="GameActions"])
-    :is(
-      :global([data-component="StackVertical"]),
-      :global([data-component="StackHorizontal"])
-    ):not([role]):not(:global([data-component="GameActionBar"] *)):has(
-      :global(.btn)
-    ),
+    :global(div.box):not([role]):not(
+      :global([data-component="GameActionBar"] *)
+    ):has(:global(.btn)),
   & :global([data-component="GameActions"]) > div:has(> :global(.btn)),
   & > div:has(> :global(.btn)) {
     display: contents;
@@ -261,9 +258,6 @@
 
 [data-command-part="row"]
   [data-component="GameActionBar"]
-  > [data-component="StackVertical"],
-[data-command-part="row"]
-  [data-component="GameActionBar"]
   > :global(div.box:not(.flex-row)),
 [data-command-part="row"]
   [data-component="GameActionBar"]
@@ -314,7 +308,8 @@
 
 @container game-column (width >= 550px) and (height < 21rem) {
   [data-game-column]:has(
-      > [data-game-fixed] > .compact [data-component="CompanionLine"]
+      > [data-game-fixed] > .compact [data-component="CompanionLine"],
+      > [data-game-fixed][data-bot-result]
     ):not(:has([data-move-steps]))
     > :is([data-game-fixed], [data-game-heading], [data-screen-intro]) {
     --game-side-width: min(20rem, 100% - 15rem);
