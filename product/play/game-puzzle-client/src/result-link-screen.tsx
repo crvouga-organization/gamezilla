@@ -94,6 +94,11 @@ export function ResultLinkScreen() {
   );
 }
 
+/**
+ * Show a validated shared position as a read-only board with a way to start
+ * a new game. Without a position, show loading while games are pending and
+ * offer a return home once the link is known to be unavailable.
+ */
 export function ResultLinkScreenView(props: {
   target: ResultBoard | null;
   pending: boolean;
