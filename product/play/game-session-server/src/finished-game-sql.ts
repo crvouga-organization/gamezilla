@@ -5,6 +5,7 @@ import {
   PROFILE_BOARD_LIMIT,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
+import { blockBetweenSql } from '@product/spaces-shared/host-block-sql';
 import type { OfferedMatchControl } from './match-control-catalog';
 
 export const KEPT_GAMES = 'game_finished_sessions';
@@ -343,9 +344,7 @@ function fromEachSeat(
 }
 
 export function gamesTogetherSql(one: string, other: string): Sql<unknown> {
-  const visible = sql`NOT EXISTS (SELECT 1 FROM friends_blocks WHERE deleted_at IS NULL AND (
-    (blocker_id=${one} AND blocked_id=${other}) OR
-    (blocker_id=${other} AND blocked_id=${one})))`;
+  const visible = sql`NOT ${blockBetweenSql(one, sql`(${other})`)}`;
   const together = (seat: Sql<unknown>) =>
     sql`${visible} AND ${seat} = ${one} AND ${other} IN (white_id, black_id, red_id, blue_id)`;
   const inSpaces = fromEachSeat(

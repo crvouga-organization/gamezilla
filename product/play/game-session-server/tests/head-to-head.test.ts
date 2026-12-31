@@ -283,11 +283,13 @@ test('a server still loading the games names them from the clock choice, and loa
 
 test('a saved opponent id cannot retrieve head-to-head results across a block', () =>
   withDb(async (db) => {
-    await matched(db, 'old', {
+    const played: Ending = {
       at: '2026-12-01',
       seats: ['ada', 'ben'],
       outcome: 'white',
-    });
+    };
+    await matched(db, 'old', played);
+    await kept(db, 'kept', 'tiles', played);
     await db.run(
       sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','ada','ben')`
     );
@@ -298,4 +300,10 @@ test('a saved opponent id cannot retrieve head-to-head results across a block', 
       expect(await between(db, one, other)).toMatchObject({
         value: { games: [] },
       });
+    await db.run(
+      sql`UPDATE friends_blocks SET deleted_at='2026-12-02' WHERE id='block'`
+    );
+    expect(await between(db, 'ada', 'ben')).toMatchObject({
+      value: { games: [{ gameId: 'race' }, { gameId: 'tiles' }] },
+    });
   }));
