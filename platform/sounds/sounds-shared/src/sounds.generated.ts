@@ -5,11 +5,6 @@ import {
   type SoundThemeId,
 } from './sound-presets';
 
-export const SOUNDS_GENERATED_META = {
-  command: 'bun run sounds:warm',
-  catalog: 'platform/sounds/sounds-shared/sounds.yaml',
-} as const;
-
 const ASSET_URLS = [
   new URL('../assets/ambience-ocean/1.mp3', import.meta.url).href,
   new URL('../assets/motif-check/1.mp3', import.meta.url).href,

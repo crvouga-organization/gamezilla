@@ -3,8 +3,8 @@ import {
   GAME_SIDES,
   type GameSide,
   type GameWinner,
-  plainWinner,
 } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import type { MultiplayerGame } from './game-state';
 
 export type MatchEnding = {

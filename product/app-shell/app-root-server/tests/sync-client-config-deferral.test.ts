@@ -89,6 +89,10 @@ function createSyncConfigApp(
     .post('/api/room/ticket', (c) => {
       onRoute([...statements]);
       return c.json({ ok: true });
+    })
+    .get('/api/pubsub', (c) => {
+      onRoute([...statements]);
+      return c.body(null, 200);
     });
 }
 
@@ -220,6 +224,29 @@ test('cold /api/room and /api/room/ticket defer client_config materialization to
     await Promise.all(ticketRun.background);
     expect(
       ticketRun.statements.some((stmt) => stmt.includes('client_config'))
+    ).toBe(true);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('cold /api/pubsub defers client_config materialization to waitUntil', async () => {
+  const db = SqlClientImplBunSqlite.open(':memory:');
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(CLIENT_CONFIG_TABLES));
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
+    const pubsubRun = await runColdRequest({
+      db,
+      path: '/api/pubsub',
+      init: { method: 'GET' },
+    });
+    expect(pubsubRun.response.status).toBe(200);
+    expect(pubsubRun.beforeHandler).toEqual([]);
+    expect(pubsubRun.background).toHaveLength(1);
+    await Promise.all(pubsubRun.background);
+    expect(
+      pubsubRun.statements.some((stmt) => stmt.includes('client_config'))
     ).toBe(true);
   } finally {
     await db.disconnect();

@@ -7,6 +7,7 @@ import { actionPrices } from '@product/infra-cost-shared/infra-cost-prices';
 import {
   costSensitivity,
   projectCosts,
+  TARGET_USD_PER_MILLION_MATCHES,
 } from '@product/infra-cost-shared/infra-cost-projection';
 import { costLimits } from '@product/infra-cost-shared/infra-cost-slos';
 
@@ -20,6 +21,7 @@ export function costReportData(): string {
   const report = {
     version: COST_MODEL_VERSION,
     plannedPeople: PLANNED_PEOPLE,
+    targetUsdPerMillionMatches: TARGET_USD_PER_MILLION_MATCHES,
     ranges: projectCosts().map(({ likeliest, ...range }) => ({
       ...range,
       plannedUsd: likeliest.bill.totalUsd,

@@ -10,7 +10,7 @@ import {
 } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
 import { timeControlOf } from '@product/game-matchmaking-shared/time-control';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { Then } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { present } from '../present-value';

@@ -154,6 +154,7 @@ function openNetworkRoom(
       )
     ),
     topic: 'space:pong-network',
+    delivery: 'socket',
     carryOnAfterMs: SLOWEST_DELIVERY_MS,
   });
 }
@@ -298,6 +299,7 @@ export const challengePongInput = defineAction({
 });
 
 async function settlePongDelivery(s: PongNetwork) {
+  await s.kit.recoverAll();
   for (let frame = 0; frame < 20; frame++) {
     guidePlayers(s);
     await s.kit.runFor(20);

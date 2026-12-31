@@ -10,7 +10,7 @@ import {
   playedRulesOf,
   publicPosition,
 } from '@product/game-session-harness/played-rules';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { bringToFront } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import {

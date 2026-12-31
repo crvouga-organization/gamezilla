@@ -7,8 +7,10 @@ import { shippedModerationRules } from '@product/moderation-shared/moderation-ru
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { useMultiplayerHand } from '../src/use-multiplayer-hand';
-import { useMultiplayerPrivateSetup } from '../src/use-multiplayer-private-setup';
+import {
+  useMultiplayerHand,
+  useMultiplayerPrivateSetup,
+} from '../src/use-multiplayer-private-data';
 import { useShownName } from '../src/use-shown-name';
 import { MATCH } from './multiplayer-presentation-fixture';
 import { slowLocalEngine } from './slow-local-engine';

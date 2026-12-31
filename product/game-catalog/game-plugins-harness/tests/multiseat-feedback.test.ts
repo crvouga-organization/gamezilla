@@ -8,7 +8,7 @@ import {
   opponentSearchView,
 } from '@product/game-matchmaking-harness/opponent-seeking';
 import { isTurnHarnessGame } from '@product/game-session-harness/harness-game';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { Handles } from '@product/test-ids-shared/handles';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { actorHtml } from '@product/test-world-harness/observations';

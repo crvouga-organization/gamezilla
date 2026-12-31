@@ -18,7 +18,7 @@ import type { ReadGameRecord } from '@product/game-session-harness/harness-game'
 import {
   nameEveryoneSeesOf,
   standInNameOf,
-} from '@product/profile-harness/profile-ui-reads';
+} from '@product/profile-harness/identity-reads';
 import { controlHere } from '@product/spaces-harness/space-device-control-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { otherDevice } from '@product/test-world-harness/platform';

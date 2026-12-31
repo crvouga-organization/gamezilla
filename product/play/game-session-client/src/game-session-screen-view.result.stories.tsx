@@ -33,7 +33,7 @@ import {
 } from './game-frame-story.example';
 import type { FrameNext, FrameTable } from './game-frame-view-types';
 import { expectReviewControls } from './game-session-geometry.example';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 
 const DRAWN_MOVES = '000000111111222222433333344444555555666666'
   .split('')
