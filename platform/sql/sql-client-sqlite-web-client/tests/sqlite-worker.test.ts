@@ -66,11 +66,9 @@ test('the first batch error stops all later statements and rolls back earlier ba
       try {
         await runSqlStatements(tx, statements);
       } catch (error) {
-        expect(
-          await tx.query(
-            sql<{ n: number }>`SELECT COUNT(*) AS n FROM batch_rows`
-          )
-        ).toEqual([{ n: 34 }]);
+        await expect(
+          tx.query(sql<{ n: number }>`SELECT COUNT(*) AS n FROM batch_rows`)
+        ).rejects.toThrow(/unique/i);
         throw error;
       }
     })

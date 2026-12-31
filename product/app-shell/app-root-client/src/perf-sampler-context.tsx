@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import type { PerfSampler, PerfSnapshot } from '@product/app-root-shared/types';
 import {
@@ -5,7 +6,7 @@ import {
   EMPTY_PERF_SNAPSHOT,
 } from '@product/app-root-shared/types';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 
 const PerfSamplerContext = defineContext<PerfSampler>('PerfSampler');
 
@@ -20,7 +21,7 @@ export function PerfSamplerProvider(
   props: PerfSamplerProviderProps
 ): JSX.Element {
   const sampler = untrack(() => props.sampler);
-  createEffect(
+  createSteadyEffect(
     () => props.active(),
     (active) => {
       if (!active) {
@@ -48,7 +49,7 @@ export function createPerfSnapshot(
   const sampler = usePerfSampler();
   const [snapshot, setSnapshot] =
     createSignal<PerfSnapshot>(EMPTY_PERF_SNAPSHOT);
-  createEffect(
+  createSteadyEffect(
     () => enabled(),
     (on) => {
       if (!on) return;

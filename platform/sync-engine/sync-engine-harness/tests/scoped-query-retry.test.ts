@@ -40,6 +40,7 @@ type FixtureCounters = { attempts: number; siblingAttempts: number };
 
 function defineFixtureQueries(counters: FixtureCounters) {
   const lookup = defineQuery({
+    hydrates: ['notes'],
     name: 'lookup',
     params: z.object({}),
     sampleParams: {},
@@ -51,6 +52,7 @@ function defineFixtureQueries(counters: FixtureCounters) {
     },
   });
   const notes = defineQuery({
+    hydrates: ['notes'],
     name: 'notes',
     params: z.object({}),
     sampleParams: {},

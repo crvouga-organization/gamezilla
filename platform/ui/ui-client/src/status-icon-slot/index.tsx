@@ -1,14 +1,9 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import { type IconComponent, WifiOffIcon } from '../create-icon/index';
 import { type UiCue, useOptionalBreakpoint, useUiCue } from '../theme-context';
 
@@ -103,7 +98,7 @@ export function createSettledConnectionCause(
   const timers = useTimers();
   const transient = createMemo(() => isTransient(cause()));
   const [lasted, setLasted] = createSignal(false);
-  createEffect(transient, (isMissing) => {
+  createSteadyEffect(transient, (isMissing) => {
     if (!isMissing) {
       setLasted(false);
       return;
@@ -166,7 +161,7 @@ export function useConnectionCues(
 ): void {
   const cue = useUiCue();
   let heard: HeardConnection = 'unknown';
-  createEffect(
+  createSteadyEffect(
     () => ({ raw: raw(), settled: settled() }),
     (now) => {
       const hearing = hearConnection(heard, now.raw, now.settled);

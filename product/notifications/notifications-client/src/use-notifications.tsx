@@ -1,6 +1,7 @@
 // @io-wall-ok locale
 
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { createMappedQuery } from '@platform/sync-engine-client/create-query';
 import type {
@@ -14,7 +15,7 @@ import {
   NEEDS_YOU_SECTION_KEY,
 } from '@product/notifications-shared/notifications-sections';
 import { clientRowToInteraction } from '@product/notifications-shared/row-mapper';
-import { type Accessor, createMemo, createSignal } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { useNotificationsShell } from './notifications-provider-registry';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -45,8 +46,10 @@ export function useNotifications(options?: {
     if (key === 'this_week') return t`This week`;
     return t`Earlier`;
   };
-  const [filter, setFilter] = createSignal<NotificationFilter>(
-    (chosen) => options?.filter ?? chosen ?? 'all'
+  const [filter, setFilter] = createSteadySignal(
+    () => options?.filter,
+    (asked, chosen: NotificationFilter | undefined): NotificationFilter =>
+      asked ?? chosen ?? 'all'
   );
   const { rows: interactions, isLoading } = createMappedQuery(
     () => inboxListSql(shell.userId, filter()),

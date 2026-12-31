@@ -9,7 +9,7 @@ import {
   ScreenRefreshProvider,
   useScreenRefresh,
 } from '@platform/ui-client/pull-to-refresh';
-import { ScreenBase } from '@platform/ui-client/screen-base';
+import { ScreenBase, useInsideScreen } from '@platform/ui-client/screen-base';
 import { useScreenBasePrimaryAction } from '@platform/ui-client/screen-base-primary-action';
 import type {
   ScreenBaseAction,
@@ -25,8 +25,10 @@ import {
   type Accessor,
   createContext,
   createMemo,
+  Match,
   onSettled,
   Show,
+  Switch,
   useContext,
 } from 'solid-js';
 import { Section } from './semantic-section';
@@ -89,65 +91,73 @@ type PageProps = {
     }
 );
 
-/** A routed task. Its trail supplies the page title and ancestor destinations. */
-export function Page(props: PageProps): JSX.Element {
-  const actions = usePageActions(props);
+function usePageRefresh(props: PageProps) {
   const screenRefresh = useScreenRefresh();
-  const plan = () => pagePlan(props.purpose);
-  const refresh = (): ScreenRefreshHandler | undefined => {
+  return (): ScreenRefreshHandler | undefined => {
     if (props.onRefresh === false) return undefined;
     if (props.onRefresh !== undefined) return props.onRefresh;
     const action = props.actions?.find((entry) => entry.task === 'refresh');
     if (action !== undefined) return () => action.run();
-    return plan().refreshable ? screenRefresh() : undefined;
+    return pagePlan(props.purpose).refreshable ? screenRefresh() : undefined;
   };
+}
+
+/**
+ * A routed task. Its trail supplies the page title and ancestor destinations.
+ * An `arriving` page inside a page that already stands is only its content.
+ */
+export function Page(props: PageProps): JSX.Element {
+  const inside = useInsideScreen();
+  const actions = usePageActions(props);
+  const refresh = usePageRefresh(props);
+  const plan = () => pagePlan(props.purpose);
   return (
-    <Show
-      when={'independent' in plan()}
+    <Switch
       fallback={
-        <Show
-          when={plan().groups}
-          fallback={
-            <ContentScreen
-              screenId={props.route}
-              breadcrumbs={props.trail}
-              actions={actions()}
-              dataSet={
-                props.purpose === 'document'
-                  ? { ...props.dataSet, document: 'true' }
-                  : props.dataSet
-              }
-              width={plan().measure}
-              titlePlacement={plan().title}
-              footer={props.decision}
-              onRefresh={refresh()}
-            >
-              {props.children}
-            </ContentScreen>
+        <ContentScreen
+          screenId={props.route}
+          breadcrumbs={props.trail}
+          actions={actions()}
+          dataSet={
+            props.purpose === 'document'
+              ? { ...props.dataSet, document: 'true' }
+              : props.dataSet
           }
+          width={plan().measure}
+          titlePlacement={plan().title}
+          footer={props.decision}
+          onRefresh={refresh()}
         >
-          <MenuScreen
-            screenId={props.route}
-            breadcrumbs={props.trail}
-            actions={actions()}
-            dataSet={props.dataSet}
-            footer={props.decision}
-            onRefresh={refresh()}
-          >
-            {props.children}
-          </MenuScreen>
-        </Show>
+          {props.children}
+        </ContentScreen>
       }
     >
-      <ScreenBase
-        screenId={props.route}
-        breadcrumbs={props.trail}
-        titlePlacement={plan().title}
-        actions={actions()}
-        dataSet={props.dataSet}
-        content={() => props.children}
-      />
-    </Show>
+      <Match when={inside && props.purpose === 'arriving'}>
+        {props.children}
+      </Match>
+      <Match when={'independent' in plan()}>
+        <ScreenBase
+          screenId={props.route}
+          breadcrumbs={props.trail}
+          titlePlacement={plan().title}
+          actions={actions()}
+          dataSet={props.dataSet}
+          content={() => props.children}
+        />
+      </Match>
+      <Match when={plan().groups}>
+        <MenuScreen
+          screenId={props.route}
+          breadcrumbs={props.trail}
+          actions={actions()}
+          dataSet={props.dataSet}
+          footer={props.decision}
+          onRefresh={refresh()}
+        >
+          {props.children}
+        </MenuScreen>
+      </Match>
+    </Switch>
   );
 }
 

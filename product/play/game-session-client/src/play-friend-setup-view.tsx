@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -23,14 +24,7 @@ import {
 import { SetupDecision } from '@product/game-ui-client/game-subject';
 import { Side } from '@product/game-ui-client/participants';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  For,
-  Match,
-  Show,
-  Switch,
-} from 'solid-js';
+import { type Accessor, For, Match, Show, Switch } from 'solid-js';
 import {
   FrameHolderAvatar,
   FrameHolderName,
@@ -412,7 +406,7 @@ function FriendSeatsSection(props: {
     const seat = props.session.setup.seats.find((each) => each.side === side);
     return seat && seatOpens(seat) ? seat : null;
   };
-  createEffect(
+  createSteadyEffect(
     () => openSide() !== null && openSeat() === null,
     (stale) => {
       if (stale) setOpenSide(null);

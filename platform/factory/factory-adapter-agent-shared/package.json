@@ -1,0 +1,27 @@
+{
+  "name": "@platform/factory-adapter-agent-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./agent": "./src/agent.ts",
+    "./agent-config": "./src/agent-config.ts",
+    "./dialogue": "./src/dialogue.ts",
+    "./inference-model": "./src/inference-model.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/factory-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

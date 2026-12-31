@@ -7,11 +7,7 @@ import {
 import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
-import {
-  backInGame,
-  confirmClosingSetup,
-  showGameSessions,
-} from './game-navigation';
+import { closeSetup, showGameSessions } from './game-navigation';
 import {
   closeGameSessionSheets,
   openGameSessionPlace,
@@ -250,10 +246,8 @@ async function tapAndSettle(
   const ui = await actorUi(s, actor);
   const cancellingSetup =
     input.operation === 'cancel' && probe.current?.status === 'configuring';
-  if (cancellingSetup) {
-    await backInGame(s, actor);
-    await confirmClosingSetup(ui);
-  } else {
+  if (cancellingSetup) await closeSetup(s, actor);
+  else {
     await ui.get(target).tap();
     if (isCancelOrResign(input)) await ui.get(`${target}-confirm`).tap();
   }

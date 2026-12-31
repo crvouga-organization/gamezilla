@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-
 import {
-  DEFAULT_PUZZLE_FEED_CONFIG,
   PUZZLE_FEED_BAND_SPREAD,
   PUZZLE_POOL_RATING_CEILING,
   PUZZLE_RATING_BAND_SIZE,
-  puzzleFeedHasNarrowingFilters,
+  puzzleNearestRating,
   puzzlePoolRangeForBand,
   puzzlePoolRangesForRating,
   puzzleSyncRatingBands,
+} from '@product/game-puzzle-shared/pool-ratings';
+import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
+import {
+  puzzleFeedHasNarrowingFilters,
   widenPuzzleFeedConfig,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+} from '@product/game-puzzle-shared/puzzle-feed-selection';
 
 describe('puzzleSyncRatingBands', () => {
   test('centers on the rating band and spreads one band each side', () => {
@@ -84,4 +86,33 @@ describe('widenPuzzleFeedConfig', () => {
     expect(widened.customRating).toBe(1750);
     expect(puzzleFeedHasNarrowingFilters(widened)).toBe(false);
   });
+});
+
+test('nearest uses the target band even when there is no band below it', () => {
+  expect(puzzleNearestRating(-1)).toBe(200);
+  expect(puzzleNearestRating(0)).toBe(200);
+  expect(puzzleNearestRating(399)).toBe(200);
+  expect(puzzleNearestRating(400)).toBe(600);
+  expect(puzzleNearestRating(PUZZLE_POOL_RATING_CEILING)).toBe(4000);
+});
+
+test('invalid ratings fall back to the default feed band', () => {
+  const fallback = DEFAULT_PUZZLE_FEED_CONFIG.customRating;
+  expect(puzzleSyncRatingBands(Number.NaN)).toEqual(
+    puzzleSyncRatingBands(fallback)
+  );
+  expect(puzzleNearestRating(Number.NaN)).toBe(puzzleNearestRating(fallback));
+});
+
+test('synchronization stays within the pool even at numeric extremes', () => {
+  const top = puzzleSyncRatingBands(PUZZLE_POOL_RATING_CEILING);
+  expect(puzzleSyncRatingBands(Number.MAX_VALUE)).toEqual(top);
+  expect(puzzleNearestRating(Number.MAX_VALUE)).toBe(
+    PUZZLE_POOL_RATING_CEILING
+  );
+  for (const rating of [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+    expect(puzzleSyncRatingBands(rating)).toEqual(
+      puzzleSyncRatingBands(DEFAULT_PUZZLE_FEED_CONFIG.customRating)
+    );
+  }
 });

@@ -2,7 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { postgresTransactionClause } from '@platform/sql-client-postgres-shared/impl-pg-shared';
 import {
   bigintToJsonSafe,
-  normalizePgInt8Rows,
+  normalizePgRows,
 } from '@platform/sql-client-postgres-shared/normalize-pg-int8';
 import { sqlBundledWithSearchPath } from '@platform/sql-client-postgres-shared/session-schema';
 import type {
@@ -64,7 +64,7 @@ async function bunQueryRows<T extends Record<string, unknown>>(
     result,
     'Postgres query must return array of rows; driver contract violation'
   );
-  return normalizePgInt8Rows(result);
+  return normalizePgRows(result);
 }
 
 async function bunRunStatement(

@@ -16,6 +16,7 @@ import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
+  PUZZLE_POOL_BAND_ROW_LIMIT,
   puzzleFeedNearestQuery,
   puzzleFeedPoolQuery,
 } from '@product/game-puzzle-shared/pool-query';
@@ -25,8 +26,7 @@ import {
   insertNewCatalogueRows,
   upsertCatalogueRows,
 } from '@product/game-puzzle-shared/puzzle-catalogue';
-import { PUZZLE_POOL_BAND_ROW_LIMIT } from '@product/game-puzzle-shared/puzzle-feed-config';
-import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-selection';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-sql';
 import {
   isPuzzleNamespace,
   puzzleNamespaceOf,

@@ -51,7 +51,6 @@ export function FriendUserScenario(input: {
       profile={input.person.profile}
       requestOutcome={input.person.requestOutcome}
       actions={input.person.actions}
-      addFailureCode={input.person.addFailureCode}
       denial={input.person.denial}
       notice={input.person.notice}
       profileView={input.person.profileView}
@@ -59,7 +58,7 @@ export function FriendUserScenario(input: {
       liveAction={input.person.liveAction}
       headToHead={input.person.headToHead}
       tabsContent={input.person.tabsContent}
-      onSelectTab={input.person.onSelectTab}
+      tabs={input.person.tabs}
       onShareProfile={input.person.onShareProfile}
       onRetry={input.person.onRetry}
       onChanged={input.person.onChanged}

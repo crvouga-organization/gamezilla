@@ -23,6 +23,7 @@ test('only direct table reads are projected, respecting bindings, table order an
   const db = SqlClientImplEmulatesSqlite.open();
   try {
     const query = defineQuery({
+      hydrates: ['a', 'z'],
       name: 'direct',
       limit: 1,
       run: async (ctx) => ({
@@ -52,6 +53,7 @@ test('only direct table reads are projected, respecting bindings, table order an
     expect(await computeLocalScopeHash(args)).toBe(expected);
     expect(await computeLocalScopeHash(args)).toBe(expected);
     const dynamic = defineQuery({
+      hydrates: ['a'],
       name: 'derived',
       run: async (ctx) => {
         const rows = await ctx.db.query(sql`SELECT 3 AS id`);

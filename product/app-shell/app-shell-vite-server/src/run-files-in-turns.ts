@@ -49,6 +49,18 @@ async function runInTurns(files, importerUrl) {
   }
 }`;
 
+const EXPORTED_HELPER = 'export const __vitePreload =';
+
+const FILES_FIRST = `;
+const partOf = (part) => /import\\(["'\`]([^"'\`]+)["'\`]\\)/.exec(part)?.[1];
+export const __vitePreload = async (part, files = [], from) => {
+  const own = partOf(String(part));
+  const wanted = files.map((file) => assetsURL(file, from));
+  if (own !== undefined) wanted.push(new URL(own, import.meta.url).pathname);
+  await Promise.all(wanted.map(fileArrives));
+  return bring(part, files, from);
+};`;
+
 export function runFilesInTurns(): Plugin {
   return {
     name: 'run-files-in-turns',
@@ -68,6 +80,29 @@ export function runFilesInTurns(): Plugin {
           .join(inTurns)
           .replace(PRELOAD_EVERYTHING, PRELOAD_THE_STYLES);
         return { code: `${IN_TURNS}\n${helper}`, map: null };
+      },
+    },
+  };
+}
+
+export function filesArriveFirst(): Plugin {
+  return {
+    name: 'files-arrive-first',
+    apply: 'build',
+    transform: {
+      order: 'pre',
+      handler(code, id) {
+        if (id !== DOWNLOAD_HELPER) return null;
+        if (!code.includes(EXPORTED_HELPER))
+          return this.error('The preload helper of Vite has changed');
+        return {
+          code: [
+            `import { fileArrives } from '@platform/ui-recovery-client/wall-arriving-files';`,
+            code.replace(EXPORTED_HELPER, 'const bring ='),
+            FILES_FIRST,
+          ].join('\n'),
+          map: null,
+        };
       },
     },
   };

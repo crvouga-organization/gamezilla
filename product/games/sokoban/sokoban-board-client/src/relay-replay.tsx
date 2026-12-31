@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Action, Command } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -8,7 +9,7 @@ import {
   readDepot,
   type solveRelay,
 } from '@product/sokoban-shared/relay-rules';
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import { RelayFloor } from './depot';
 import { requestRelaySolution } from './relay-solver';
 
@@ -19,7 +20,7 @@ function useRelayReplay(props: { rows: string[] }) {
     ReturnType<typeof solveRelay> | 'failed' | null
   >(null);
   const [index, setIndex] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => props.rows,
     (rows) => {
       setIndex(0);

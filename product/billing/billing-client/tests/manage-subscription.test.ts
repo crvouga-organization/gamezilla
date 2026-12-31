@@ -2,10 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import type {
   StoreBillingPort,
   StoreBillingProvider,
+  StorePurchaseProof,
 } from '@platform/payments-shared/store-billing-port';
 import {
   billingReturnOrigin,
+  buyInStore,
   manageSubscription,
+  restoreFromStore,
 } from '@product/billing-client/manage-subscription';
 import { openBillingPortal } from '@product/billing-shared/billing-operations';
 
@@ -87,5 +90,71 @@ describe('managing a subscription', () => {
       returnUrl: `${origin}/more/billing`,
     });
     expect(checked.issues).toBeUndefined();
+  });
+});
+
+const PROOF: StorePurchaseProof = {
+  provider: 'apple',
+  token: 'receipt-1',
+  productId: 'monthly',
+};
+
+function visitStore(proof: StorePurchaseProof | null) {
+  const steps: string[] = [];
+  const note = (step: string) => {
+    steps.push(step);
+    return Promise.resolve();
+  };
+  const visit = {
+    storeBilling: {
+      provider: 'apple',
+      purchase: () => note('the store asks').then(() => proof),
+      restore: () =>
+        note('the store asks').then(() => (proof === null ? [] : [proof])),
+      finishTransaction: () => note('the store is told'),
+    },
+    confirm: (token: string) =>
+      note(`the server checks ${token}`).then(() => true),
+    refresh: () => void steps.push('asks again'),
+    whilePersonDecides: async <T>(decision: Promise<T>) => {
+      const answer = await decision;
+      steps.push('the person has decided');
+      return answer;
+    },
+  } as const;
+  return { steps, visit };
+}
+
+const PURCHASE = { accountId: 'ada', priceKey: 'subscription_monthly' };
+
+describe('a visit to the store', () => {
+  test('a purchase waits for the person as long as they take, and only for them', async () => {
+    const { steps, visit } = visitStore(PROOF);
+    await buyInStore({ ...visit, ...PURCHASE });
+    expect(steps).toEqual([
+      'the store asks',
+      'the person has decided',
+      'the server checks receipt-1',
+      'the store is told',
+      'asks again',
+    ]);
+  });
+
+  test('somebody who closes the store has bought nothing', async () => {
+    const { steps, visit } = visitStore(null);
+    await buyInStore({ ...visit, ...PURCHASE });
+    expect(steps).toEqual(['the store asks', 'the person has decided']);
+  });
+
+  test('restoring waits for the person who may have to sign in to the store', async () => {
+    const { steps, visit } = visitStore(PROOF);
+    await restoreFromStore(visit);
+    expect(steps).toEqual([
+      'the store asks',
+      'the person has decided',
+      'the server checks receipt-1',
+      'the store is told',
+      'asks again',
+    ]);
   });
 });

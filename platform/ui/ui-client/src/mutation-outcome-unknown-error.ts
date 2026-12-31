@@ -1,3 +1,5 @@
+import type { ComponentDataSet } from '@platform/ui-shared/component-id';
+
 export class MutationOutcomeUnknownError extends Error {
   override readonly name = 'MutationOutcomeUnknownError';
   constructor() {
@@ -15,4 +17,8 @@ export function explainedError(reason: string): Error {
 
 export function explanationOf(error: Error | null): string | undefined {
   return error?.name === EXPLAINED ? error.message : undefined;
+}
+
+export function failureMark(error: Error | null): ComponentDataSet {
+  return explanationOf(error) === undefined ? { unexplained: 'true' } : {};
 }

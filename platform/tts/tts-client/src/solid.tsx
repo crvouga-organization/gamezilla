@@ -1,5 +1,6 @@
 import { deferredModule } from '@platform/async-shared/deferred';
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   mayAnswer,
@@ -27,7 +28,6 @@ import { DEFAULT_TTS_VOICE } from '@platform/tts-shared/tts-voice';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -313,13 +313,13 @@ function wireTtsEffects(args: {
   readonly snapshot: Accessor<TtsPlayerSnapshot>;
   readonly soundEngine: ReturnType<typeof useOptionalSoundEngine>;
 }): void {
-  createEffect(args.speechVolume, (vol) => {
+  createSteadyEffect(args.speechVolume, (vol) => {
     untrack(() => {
       if (vol <= 0) args.controller.stop();
       args.controller.syncVolume();
     });
   });
-  createEffect(
+  createSteadyEffect(
     () => args.snapshot().isPlaying,
     (speaking) => {
       untrack(() => args.soundEngine?.().setSpeechActive(speaking));
@@ -456,7 +456,7 @@ export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
   const [durationMs, setDurationMs] = createSignal<number | null>(null);
   let lastSpoken: string | null = null;
 
-  createEffect(
+  createSteadyEffect(
     () => [text(), enabled(), contextKey()] as const,
     ([value, speaks, key]) => {
       if (!speaks || value.trim().length === 0) {
@@ -483,7 +483,7 @@ export function createSpeak(args: Accessor<SpeakArgs>): SpeakResult {
     () => tts.current()?.text === text() && tts.isPlaying()
   );
 
-  createEffect(
+  createSteadyEffect(
     () =>
       isSpeaking() && isLoading() ? { durationMs: tts.durationMs() } : null,
     (leadingEdge) => {

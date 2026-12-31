@@ -25,7 +25,7 @@ export function keptSessionId(spaceId: string, game: GameSession): string {
   return `${spaceId}:${game.id}`;
 }
 
-function sessionsWorthKeeping({ current, history }: GameSessions) {
+export function sessionsWorthKeeping({ current, history }: GameSessions) {
   const sessions = current === null ? history : [...history, current];
   return sessions
     .filter(
@@ -64,8 +64,13 @@ export function sessionResult(game: GameSession, rules: GamePositionRules) {
   };
 }
 
+type KeepingCtx = {
+  readonly tx: MutationCtx['tx'];
+  readonly env: Pick<MutationCtx['env'], 'now' | 'turnGames'>;
+};
+
 export async function keepFinishedSessions(
-  ctx: MutationCtx,
+  ctx: KeepingCtx,
   spaceId: string,
   games: GameSessions
 ): Promise<{ readonly all: boolean }> {

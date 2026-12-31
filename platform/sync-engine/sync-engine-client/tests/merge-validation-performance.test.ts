@@ -15,6 +15,7 @@ function fixture(held: readonly string[] = []) {
         return ['id', 'body', 'deleted_at', 'created_at', 'updated_at'].map(
           (name) => ({ name })
         );
+      if (statement.text.includes('pragma_index_list')) return [];
       reads.push(statement);
       return held.map((id) => ({ id }));
     },

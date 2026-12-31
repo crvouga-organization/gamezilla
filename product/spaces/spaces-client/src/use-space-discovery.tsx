@@ -5,6 +5,7 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { setSpaceDiscoverableMutation } from '@product/spaces-shared/space-settings-mutations';
 import { type Accessor, createMemo } from 'solid-js';
+import { usePromoteSoloSpace } from './local-solo-spaces';
 
 type DiscoverableRow = { readonly discoverable: boolean | number | null };
 
@@ -24,6 +25,7 @@ export function useSpaceDiscovery(
   const { t } = useLingui();
   const report = useOutcome();
   const mutationClient = useMutationClient();
+  const promote = usePromoteSoloSpace();
   const query = createQuery(
     () => sql<DiscoverableRow>`
       SELECT discoverable FROM spaces WHERE id = ${spaceId()}
@@ -33,8 +35,10 @@ export function useSpaceDiscovery(
     query.isLoading() ? undefined : listed(query.rows()[0])
   );
   const save = async (discoverable: boolean): Promise<void> => {
+    const id = spaceId();
+    await promote(id, 'discoverable');
     const result = await mutationClient.mutate(setSpaceDiscoverableMutation, {
-      spaceId: spaceId(),
+      spaceId: id,
       discoverable,
     });
     if (!result.ok) throw new Error(result.failures[0]?.message);

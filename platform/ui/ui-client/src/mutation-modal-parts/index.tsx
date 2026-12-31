@@ -9,6 +9,7 @@ import { LoadingState } from '../loading-state/index';
 import { ModalBody, ModalButton, ModalFooter } from '../modal-parts/index';
 import {
   explanationOf,
+  failureMark,
   MutationOutcomeUnknownError,
 } from '../mutation-outcome-unknown-error';
 import { StateBlock, StateBlockIcon } from '../state-block/index';
@@ -183,7 +184,7 @@ function MutationErrorBody(props: {
     <>
       <StateArea>
         <MutationErrorMessage
-          dataSet={props.ids.errorDataSet}
+          dataSet={{ ...failureMark(props.error), ...props.ids.errorDataSet }}
           title={
             unknown()
               ? t`Not confirmed yet`

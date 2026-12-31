@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { createScrollStop } from '@platform/ui-client/scroll-frame';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, For, onCleanup, Show } from 'solid-js';
+import { For, onCleanup, Show } from 'solid-js';
 import { type Participant, Side } from '../game-seat-swatch/index';
 import { type MoveGrade, MoveGradeMark } from '../move-strip';
 import styles from './game-move-list.module.css';
@@ -295,7 +296,7 @@ function watchMoveList(
     sync.cancel();
     scroll.cancel();
   });
-  createEffect(
+  createSteadyEffect(
     () => [props.layout, props.current, record.turns()] as const,
     ([layout, current]) => {
       if (layout !== 'table' || record.restore()) return;

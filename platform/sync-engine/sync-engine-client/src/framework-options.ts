@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
+import { onceItWorked } from '@platform/async-shared/until-it-works';
 import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
@@ -8,12 +9,23 @@ import {
 } from '@platform/sync-engine-snapshots-client/server-demand';
 import type { CreateLocalSyncEngineOptions } from './sync-engine-port';
 
+export const QUEUED_MUTATION = deferredModule(
+  () => import('./apply-queued-mutation')
+);
 export const LOCAL_WRITE_CAPTURE = deferredModule(
   () => import('@platform/sync-engine-shared/write-capture')
 );
 export const AST_MUTATION_SQL = deferredModule(
   () => import('@platform/sync-engine-shared/wrap-mutation-db')
 );
+
+export function loadMutationModules() {
+  return [
+    LOCAL_WRITE_CAPTURE.load(),
+    AST_MUTATION_SQL.load(),
+    QUEUED_MUTATION.load(),
+  ] as const;
+}
 
 export type MutationRegistrySource =
   | MutationRegistry
@@ -57,17 +69,13 @@ export function withFrameworkOptions(
   const queryRegistry = withFrameworkQueries(
     options.queryRegistry ?? options.push?.queryRegistry ?? {}
   );
-  let cached: Promise<MutationRegistry> | null = null;
   const loadMutationRegistry = options.loadMutationRegistry;
   const mutationRegistry: MutationRegistrySource =
     options.mutationRegistry !== undefined
       ? withFrameworkMutations(options.mutationRegistry)
-      : () => {
-          cached ??= (
-            loadMutationRegistry?.() ?? Promise.resolve<MutationRegistry>({})
-          ).then(withFrameworkMutations);
-          return cached;
-        };
+      : onceItWorked(async () =>
+          withFrameworkMutations((await loadMutationRegistry?.()) ?? {})
+        );
   return {
     ...options,
     mutationRegistry,

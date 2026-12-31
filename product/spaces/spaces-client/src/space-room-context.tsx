@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { AnyRoomClient } from '@platform/room-client/room-clients-context';
 import { RoomClientsProvider } from '@platform/room-client/room-clients-context';
 import { createRoomSnapshot } from '@platform/room-client/room-signals';
@@ -6,13 +7,7 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import { spaceDeviceCanControl } from '@product/spaces-device-shared/space-device-in-control';
 import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createEffect,
-  createMemo,
-  useContext,
-} from 'solid-js';
+import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
 import {
   useSpaceOpenRoomEntry,
   useSpaceOpenRooms,
@@ -67,7 +62,7 @@ export function SpaceRoomProvider(props: SpaceRoomProviderProps): JSX.Element {
   const spaceId = createMemo(() => resolveId(props.spaceId));
   const entry = useSpaceOpenRoomEntry(spaceId);
   const rooms = useSpaceOpenRooms();
-  createEffect(spaceId, (id) => rooms.view(id));
+  createSteadyEffect(spaceId, (id) => rooms.view(id));
   const roomMap = createMemo((): ReadonlyMap<string, AnyRoomClient> | null => {
     const current = entry();
     if (current === null) return null;

@@ -7,6 +7,10 @@ import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-cli
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { postQueryBatch } from '@platform/sync-engine-wire-client/post-query-batch';
+import {
+  validateClientQueryBatch,
+  validateWireQueryBatch,
+} from '@platform/sync-engine-wire-client/query-wire-response';
 import entry from '@platform/sync-engine-wire-client/sync-wire.actor';
 import { queryChunks } from '@platform/sync-engine-wire-client/sync-wire-client';
 import { applied, drain, queueWith } from './mutation-upload-fixture';
@@ -152,4 +156,57 @@ test('a reconnect during worker sizing cancels the stale batch and immediately r
     uninstall();
     await db.disconnect();
   }
+});
+
+const snapshot = {
+  status: 'ok' as const,
+  checkpoint: 'checkpoint',
+  hash: 'hash',
+};
+const result = {
+  value: null,
+  sources: ['notes'],
+  sourceAsOf: null,
+  period: null,
+};
+for (const [label, invalid] of Object.entries({
+  'retry without code or delay': { status: 'retry_later' },
+  'negative delay': { status: 'retry_later', code: 'busy', retryAfterMs: -1 },
+  'unsupported without version': { status: 'unsupported' },
+  'invalid stamp': { status: 'not_modified', stamp: 23 },
+  'null row': { ...snapshot, tables: { notes: [null] } },
+  'array row': { ...snapshot, tables: { notes: [[]] } },
+  'null result': { ...snapshot, result: null },
+  'missing result value': {
+    ...snapshot,
+    result: { sources: [], sourceAsOf: null, period: null },
+  },
+  'invalid result sources': {
+    ...snapshot,
+    result: { ...result, sources: [2] },
+  },
+  'invalid result period': {
+    ...snapshot,
+    result: { ...result, period: false },
+  },
+  'packed snapshot stamp': {
+    ...snapshot,
+    stamp: 0,
+    tables: { bytes: new Blob(), rowCount: 0, tableCount: 0 },
+  },
+})) {
+  test('both response paths reject ' + label, () => {
+    expect(() => validateWireQueryBatch([invalid], 1)).toThrow();
+    expect(() => validateClientQueryBatch([invalid], 1)).toThrow();
+  });
+}
+
+test('valid result values, rows and refusals pass the wire boundary', () => {
+  const batch = [
+    { ...snapshot, result },
+    { ...snapshot, tables: { notes: [{ id: 'n' }] } },
+    { status: 'retry_later', code: 'busy', retryAfterMs: 10 },
+    { status: 'unsupported', supportedVersion: 4 },
+  ] as const;
+  expect(validateWireQueryBatch(batch, batch.length)).toBe(batch);
 });

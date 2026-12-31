@@ -3,10 +3,8 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { PuzzlePickState } from '@product/game-puzzle-shared/pick-state';
 import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
-import {
-  puzzleFeedSelectionKey,
-  widenPuzzleFeedConfig,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+import { puzzleFeedSelectionKey } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { widenPuzzleFeedConfig } from '@product/game-puzzle-shared/puzzle-feed-selection';
 import { usePlayNavigation } from '@product/spaces-client/game-stage-back';
 import { useVisitedGameScreen } from '@product/spaces-client/use-game-screen';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
@@ -144,7 +142,7 @@ export function usePuzzleFeedPlayScreenState(
     useRoomAttempt(mode);
   const driver = useDriverPlacement(myId, poolReady, inMode);
   const { canPick, gate, placement, clearRoomPuzzle } = driver;
-  useLinkedPuzzles({ canPick, placement, denial: gate.denial });
+  useLinkedPuzzles({ canPick, placement });
 
   const pickState = createPickState({
     canPick,

@@ -77,7 +77,7 @@ export function SyncedMatchLeaderboard(props: {
       ownerId={props.userId}
       readSpeed={(filter) => speedRanking(() => props.userId, filter)}
       name={(person) => <Opponent person={person} />}
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
       onFindMatch={props.onFindMatch}
     />
   );

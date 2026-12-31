@@ -126,16 +126,19 @@ function ActivePlaySession(
   );
 }
 
+/** The moves are there for everyone who sees the board. What leads away from the game is for the device in play. */
 export function SessionMoveMenu(props: {
   session: FramePlayProps;
   active: boolean;
 }): JSX.Element {
+  const history = () =>
+    props.active && props.session.record?.history
+      ? props.session.onOpenHistory
+      : undefined;
   return (
     <Show
       when={
-        !props.session.playSetup &&
-        (props.session.record?.turns || props.session.record?.history) &&
-        props.active
+        !props.session.playSetup && (props.session.record?.turns || history())
       }
     >
       <GameInformation
@@ -143,11 +146,7 @@ export function SessionMoveMenu(props: {
         count={props.session.record?.moves.length ?? 0}
         latest={props.session.record?.moves.at(-1)}
         review={allMovesOf(props.session)}
-        history={
-          props.session.record?.history
-            ? props.session.onOpenHistory
-            : undefined
-        }
+        history={history()}
         testId={
           props.session.mode === 'vs-human'
             ? 'game-session-all-moves'

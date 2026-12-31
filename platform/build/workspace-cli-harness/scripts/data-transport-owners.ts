@@ -360,4 +360,10 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     category: 'BINARY_TRANSFER',
     reason: AUDIO,
   },
+  {
+    path: 'platform/ui/ui-recovery-client/src/wall-arriving-files.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'downloads the files of the app itself before the module loader asks for them, because a module that was lost once stays lost',
+  },
 ];

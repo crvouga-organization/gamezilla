@@ -1,9 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  GLICKO2_DEFAULT_RATING,
+  GLICKO2_DEFAULT_RD,
+  GLICKO2_DEFAULT_TAU,
+  GLICKO2_DEFAULT_VOLATILITY,
+} from './glicko2-defaults';
 
-export const GLICKO2_DEFAULT_RATING = 1500;
-export const GLICKO2_DEFAULT_RD = 350;
-export const GLICKO2_DEFAULT_VOLATILITY = 0.06;
-export const GLICKO2_DEFAULT_TAU = 0.5;
 const GLICKO2_DEFAULT_EPSILON = 0.000001;
 const GLICKO2_SCALE = 173.7178;
 

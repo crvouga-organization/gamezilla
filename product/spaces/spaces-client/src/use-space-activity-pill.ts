@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { SpaceUpdate } from '@product/space-ui-client/visit';
@@ -6,13 +7,7 @@ import {
   type SpaceFeedItem,
   spaceFeedImportant,
 } from '@product/spaces-shared/space-feed';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 import { useSpaceFeedWords } from './use-space-feed-words';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
 
@@ -92,7 +87,7 @@ export function useSpaceActivity(
     ending = [];
   };
   onCleanup(stopWaiting);
-  createEffect(
+  createSteadyEffect(
     () => ({ items: items(), synced: synced(), me: myId() }),
     (reading) => {
       const next = watch(reading);

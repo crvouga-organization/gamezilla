@@ -48,6 +48,7 @@ function compareRecencyThenId(a: Row, b: Row): number {
 }
 
 export const mySubscription = defineQuery({
+  hydrates: ['billing_subscriptions'],
   name: 'mySubscription',
   changesWith: 'owner',
   heldByNewOwner: true,

@@ -165,8 +165,8 @@ function TabsPanelItem<V extends string>(props: {
       keepMounted
       value={props.value}
       class={[
-        'box [&[hidden]]:hidden focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2',
-        { 'flex-1 min-h-0': props.fill },
+        'box focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-2',
+        { 'flex-1 min-h-0': props.fill, hidden: !isSelected() },
       ]}
       data-component={componentId('TabPanel')}
       tabindex={0}

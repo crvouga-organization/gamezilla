@@ -1,5 +1,9 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { deferredModule } from '@platform/async-shared/deferred';
+import {
+  deferredModule,
+  registerDeferred,
+} from '@platform/async-shared/deferred';
+import { perInstall } from '@platform/cache-shared/fresh-start';
 
 import {
   indexWords,
@@ -168,10 +172,13 @@ function cache() {
     loading: new Map<string, Promise<Lexicon>>(),
   };
 }
-const localCache = cache();
+const localCache = perInstall(cache);
+
 export function loadLocalLexicon(key: string): Promise<Lexicon> {
-  return load(key, localCache);
+  return load(key, localCache());
 }
+
+registerDeferred(() => loadLocalLexicon(SHORT_LEXICON.key));
 
 export async function verifiedLookup(): Promise<WordLookup> {
   await loadLocalLexicon(DEFAULT_LEXICON_KEY);

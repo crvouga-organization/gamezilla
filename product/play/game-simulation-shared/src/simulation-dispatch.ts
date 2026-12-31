@@ -1,5 +1,9 @@
 import { type ActorRef, openRemoteActor } from '@platform/actor-shared/actor';
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  type DisplayBeat,
+  isPictureLate,
+} from '@platform/clock-shared/display-beat';
 import type { Message } from '@platform/message-shared/message';
 import {
   type PreparedSimulation,
@@ -29,12 +33,16 @@ type Remote = ActorRef<
   SimulationPosition
 >;
 
+const MOST_COMING = 8;
+
 export class SimulationDispatch {
   private actor: Remote | null = null;
   private readonly pending = new Set<SimulationWork>();
   private framePending = false;
   private disabled = false;
   private latest: SimulationPosition | null = null;
+  private coming: readonly SimulationPosition[] = [];
+  private beat: DisplayBeat | undefined;
   private playerStream = false;
   private encoded: unknown = null;
   private position: string | null = null;
@@ -50,16 +58,21 @@ export class SimulationDispatch {
     if (this.actor) this.post(null, 0);
   }
 
-  samplePosition(): string | null {
+  samplePosition(
+    seenAt = this.options.clock.now(),
+    beat?: DisplayBeat
+  ): string | null {
     assert.ok(
       this.latest === null || this.actor !== null,
       'streamed position requires a live actor'
     );
+    this.beat = beat;
     if (!this.visible) return this.position;
     if (this.actor && this.replica.isPaused())
       return this.replica.confirmedPosition() ?? this.position;
-    if (!this.streamed()) {
-      const state = this.replica.sample();
+    this.turnTo(seenAt);
+    if (!this.streamed(seenAt)) {
+      const state = this.replica.sample(seenAt);
       if (state !== null && state !== this.encoded) {
         this.encoded = state;
         this.position = this.options.simulation.codec.encode(state);
@@ -68,21 +81,39 @@ export class SimulationDispatch {
     return this.position;
   }
 
-  private streamed(): boolean {
+  private turnTo(seenAt: number): void {
+    assert.number(seenAt, 'a frame is seen at a finite time');
+    const [first] = this.coming;
+    if (first === undefined) return;
+    const soon = seenAt + (this.beat?.everyMs ?? 0) / 2;
+    const due = this.coming.filter((frame) => (frame.seenAt ?? 0) <= soon);
+    this.latest = due.at(-1) ?? this.latest ?? first;
+    this.coming = this.coming.slice(due.length);
+  }
+
+  private streamed(seenAt: number): boolean {
     assert.ok(this.visible, 'streaming requires a visible presentation');
     const frame = this.latest;
     if (!frame) return this.playerStream;
     if (frame.epoch !== this.options.generation()) return true;
     if ((frame.input === undefined) !== this.options.watching()) return false;
     if (frame.input !== undefined) {
-      if (this.replica.needsFeedback(frame.input, frame.through ?? frame.tick))
-        return false;
+      const tick = frame.through ?? frame.tick;
+      if (this.replica.needsFeedback(frame.input, tick, seenAt)) return false;
+      if (this.isLate(frame, seenAt)) return false;
       if (frame.tick < (this.replica.sampledTick() ?? 0)) return true;
     }
-    this.replica.display(frame);
+    this.replica.display(frame, seenAt);
     this.encoded = null;
     this.position = frame.position;
     return true;
+  }
+
+  private isLate({ seenAt: madeFor }: SimulationPosition, seenAt: number) {
+    assert.number(seenAt, 'a frame is seen at a finite time');
+    const { beat } = this;
+    if (beat === undefined || madeFor === undefined) return false;
+    return isPictureLate(beat, madeFor, seenAt);
   }
 
   constructor(
@@ -96,6 +127,7 @@ export class SimulationDispatch {
       'pending work requires an actor'
     );
     this.latest = null;
+    this.coming = [];
     this.playerStream = false;
     this.encoded = null;
     this.position = null;
@@ -150,13 +182,14 @@ export class SimulationDispatch {
       actor.subscribe((frame) => {
         if (this.actor !== actor || !this.visible || !this.options.isReady())
           return;
+        const newest = this.coming.at(-1) ?? this.latest;
         if (
           frame.epoch === this.options.generation() &&
-          frame.revision === this.latest?.revision &&
-          frame.input === this.latest.input &&
-          frame.tick >= this.latest.tick
+          frame.revision === newest?.revision &&
+          frame.input === newest.input &&
+          frame.tick >= newest.tick
         ) {
-          this.latest = frame;
+          this.expect(frame);
           this.options.wake?.();
         }
       });
@@ -166,6 +199,15 @@ export class SimulationDispatch {
     } catch {
       this.disabled = true;
     }
+  }
+
+  private expect(frame: SimulationPosition): void {
+    assert.ok(this.actor !== null, 'streamed positions require a live actor');
+    const seenAt = frame.seenAt ?? Number.NEGATIVE_INFINITY;
+    const earlier = this.coming.filter(
+      (other) => (other.seenAt ?? seenAt) < seenAt
+    );
+    this.coming = [...earlier, frame].slice(-MOST_COMING);
   }
 
   receive(message: Message): void {
@@ -216,6 +258,7 @@ export class SimulationDispatch {
           },
         }),
       stream: this.visible,
+      ...(this.beat && { beat: this.beat }),
       origin: snapshot
         ? (this.options.origin?.() ?? UNKNOWN_SIMULATION_ORIGIN)
         : UNKNOWN_SIMULATION_ORIGIN,
@@ -242,7 +285,11 @@ export class SimulationDispatch {
     if (!this.replica.current(epoch, frame)) return;
     assert.ok(this.actor !== null, 'prepared frames require a live actor');
     this.playerStream = frame.playerErrors !== undefined;
-    this.latest = this.visible ? (frame.position ?? null) : null;
+    if (this.visible && frame.position) this.expect(frame.position);
+    else {
+      this.latest = null;
+      this.coming = [];
+    }
     this.replica.prepare(frame);
   }
 

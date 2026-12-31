@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { createSqliteWorkerSlot } from '@platform/sql-client-sqlite-web-client/sqlite-worker-slot';
+import { createSqliteWorkerSlot } from '@platform/sql-client-sqlite-web-client/spawn-sqlite-worker';
 import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
 import {
   isSqliteWorkerRequest,

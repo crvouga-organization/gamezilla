@@ -1,0 +1,4 @@
+{
+  "summary": "When a device showed a place in a puzzle pack that was open already, the room of the space had no answer. The device kept the command and applied it again after every later change, so the screen jumped back to that place.",
+  "regressionTest": "product/play/game-puzzle-shared/tests/content-trail-devices.test.ts"
+}

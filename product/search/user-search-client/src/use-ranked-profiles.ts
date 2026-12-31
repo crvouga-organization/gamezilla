@@ -3,6 +3,10 @@ import {
   useOptionalTimers,
 } from '@platform/clock-client/solid';
 import {
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
+import {
   completeOrder,
   profilesAt,
   type SearchHitRow,
@@ -10,12 +14,7 @@ import {
 import { loadProfileOrder } from '@product/local-profiles-client/profile-ranking';
 import type { AppModeration } from '@product/moderation-shared/policy';
 import type { UserSearchResult } from '@product/user-search-shared/user-search-types';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 function rankedMatches(rows: readonly SearchHitRow[], order: Uint32Array) {
   let all: readonly UserSearchResult[] | undefined;
@@ -37,7 +36,7 @@ export function useRankedProfiles(
 ) {
   const timers = useOptionalTimers();
   const now = useOptionalFramePort()?.monotonicNow;
-  const job = createMemo(() => ({
+  const job = createSteadyMemo(() => ({
     rows: rows(),
     query: query(),
     policy: policy(),
@@ -48,7 +47,7 @@ export function useRankedProfiles(
     job: ReturnType<typeof job>;
     order: Uint32Array;
   }>();
-  createEffect(large, (current) => {
+  createSteadyEffect(large, (current) => {
     if (!current) {
       setLast(undefined);
       return;

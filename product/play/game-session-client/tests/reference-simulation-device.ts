@@ -1,3 +1,4 @@
+import { createHarnessFrames } from '@platform/clock-shared/harness-frames';
 import { readable } from '@platform/room-client/room-client';
 import type { RoomLiveState } from '@platform/room-shared/live-state';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -7,7 +8,6 @@ import { GameSessionsAttr } from '@product/game-session-shared/game-session-stat
 import { CheckpointLocalSimulation } from '@product/game-session-shared/simulation-session-state';
 import { SpaceDeviceControlAttr } from '@product/spaces-shared/space-device-control';
 import { raceGame } from './reference-race-game';
-import { virtualFrames } from './virtual-frames';
 
 type Options = Parameters<typeof connectRoomSimulation>[0];
 type Message = Parameters<Options['room']['live']['send']>[0];
@@ -101,7 +101,7 @@ export class SimulationDevice {
       clientId: this.clientId,
       rules,
       ...rig.time,
-      frames: virtualFrames(rig.time),
+      frames: createHarnessFrames(rig.time),
       visibility: { isVisible: () => true, subscribe: () => () => {} },
       createId: rig.nextId,
       changed: (next) => {

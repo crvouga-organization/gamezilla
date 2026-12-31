@@ -57,6 +57,22 @@ export function addCellAfter(args: {
   return { ...doc, cells };
 }
 
+export function writeInLastCell(args: {
+  readonly doc: SqlNotebookDoc;
+  readonly text: string;
+  readonly newId: string;
+}): SqlNotebookDoc {
+  const { doc, text, newId } = args;
+  const last = doc.cells.at(-1);
+  return last === undefined
+    ? addCellAfter({
+        doc,
+        afterId: null,
+        cell: { id: newId, sql: text, live: false },
+      })
+    : setCellSql(doc, last.id, `${last.sql} ${text}`.trimStart());
+}
+
 export function removeCell(
   doc: SqlNotebookDoc,
   cellId: string

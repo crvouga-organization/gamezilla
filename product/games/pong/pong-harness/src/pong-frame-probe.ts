@@ -5,10 +5,9 @@ import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import { simulationRoomFixture } from '@product/game-session-harness/simulation-room-fixture';
 import {
-  browserTimers,
   connectSimulationRoomFixture,
-  displayFrames,
   type RealtimeDeviceProfile,
+  realtimeDevice,
   slowLiveStorage,
 } from '@product/game-session-harness/simulation-room-presentation';
 import { FixedStepSimulation } from '@product/game-simulation-shared/simulation-engine';
@@ -62,12 +61,10 @@ type ShownView = {
 
 type FrameRoom = Parameters<typeof connectSimulationRoomFixture>[1]['room'];
 
-type FrameDeviceArgs = {
+type FrameDeviceArgs = ReturnType<typeof realtimeDevice> & {
   readonly session: Session;
   readonly profile: PongFrameProfile;
   readonly room: FrameRoom;
-  readonly timers: ReturnType<typeof browserTimers>;
-  readonly display: ReturnType<typeof displayFrames>;
   readonly now: () => number;
   readonly errors: unknown[];
   readonly device: Device;
@@ -114,21 +111,8 @@ function connectFrameDevice(args: FrameDeviceArgs) {
   });
 }
 
-function frameClocks(session: Session, profile: PongFrameProfile) {
-  const now = () => session.ports.clock.now();
-  const timers = browserTimers(
-    session.ports.timers,
-    () => session.ports.random(),
-    profile.timerLateMs
-  );
-  const display = displayFrames(session.ports.timers, now, profile.displayHz);
-  session.onDispose(display.stop);
-  return { now, timers, display };
-}
-
-async function createFramePong(session: Session, profile: PongFrameProfile) {
+async function openFrameRoom(session: Session, profile: PongFrameProfile) {
   const id = session.ports.createId();
-  const people = framePeople(profile);
   const kit = await createRoomHarnessRuntime({
     session,
     module: simulationRoomFixture(
@@ -145,7 +129,14 @@ async function createFramePong(session: Session, profile: PongFrameProfile) {
     topic: 'space:pong-frames',
   });
   Object.assign(session, { waitForIdle: kit.drain });
-  const { now, timers, display } = frameClocks(session, profile);
+  return kit;
+}
+
+async function createFramePong(session: Session, profile: PongFrameProfile) {
+  const people = framePeople(profile);
+  const kit = await openFrameRoom(session, profile);
+  const now = () => session.scheduler.clock.now();
+  const { timers, display } = realtimeDevice(session, profile, simulation);
   const devices: Device[] = [];
   const connections = new Map<
     Device['id'],
@@ -190,6 +181,7 @@ async function createFramePong(session: Session, profile: PongFrameProfile) {
 type PongFrames = Awaited<ReturnType<typeof createFramePong>>;
 
 const REACTION_MS = 100;
+const LAST_ANSWERS_MS = 100;
 const PADDLE_REACH = 800 / 2 - 72 - 1;
 const PADDLE_CENTER = 400;
 const DEAD_ZONE = 30;
@@ -232,10 +224,10 @@ function steer(
   if (held.get(device.id) === direction) return null;
   held.set(device.id, direction);
   changedAt.set(device.id, s.now());
-  present(
-    s.connections.get(device.id),
-    's.connections .get(device.id)'
-  ).replica.control(device.side, { kind: 'direction', direction });
+  const connection = present(s.connections.get(device.id), 'frame connection');
+  s.display.beforeTheNext(() =>
+    connection.replica.control(device.side, { kind: 'direction', direction })
+  );
   if (direction === 0 || isBlocked(paddle.y, direction)) return null;
   return { direction, y: paddle.y };
 }
@@ -248,6 +240,7 @@ type People = {
     { direction: -1 | 1; y: number; frame: number }
   >;
   readonly responses: { atMs: number; value: number }[];
+  isSteering: boolean;
 };
 
 function watchDevice(
@@ -283,6 +276,7 @@ function watchDevice(
     own,
     held: people.held.get(device.id) ?? 0,
   });
+  if (!people.isSteering) return;
   const next = steer(s, device, people.held, people.changedAt);
   if (next !== null && !people.pressed.has(device.id))
     people.pressed.set(device.id, {
@@ -301,6 +295,7 @@ export async function measurePongFrames(
     changedAt: new Map(),
     pressed: new Map(),
     responses: [],
+    isSteering: true,
   };
   let frame = 0;
   s.display.onVsync((at) => {
@@ -309,6 +304,8 @@ export async function measurePongFrames(
       watchDevice(s, people, device, { frame, at });
   });
   await s.kit.runFor(s.profile.seconds * 1000);
+  people.isSteering = false;
+  await s.kit.runFor(LAST_ANSWERS_MS);
   if (people.pressed.size)
     throw new Error(
       'Paddle movement was still unobserved at the end of the run'

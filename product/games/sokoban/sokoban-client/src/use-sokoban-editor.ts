@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
 import {
   eraseSokobanSquare,
@@ -18,7 +19,7 @@ import {
   type SokobanBoard,
   type Validation,
 } from '@product/sokoban-shared/sokoban-types';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 
 export const SOKOBAN_TOOLS = [
   'wall',
@@ -66,7 +67,7 @@ export function useSokobanEditor(props: PuzzleEditorProps) {
     emitted = encoded;
     props.onChange(encoded);
   };
-  createEffect(
+  createSteadyEffect(
     () => props.definition,
     (definition) => {
       if (definition !== emitted) {
