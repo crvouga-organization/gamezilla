@@ -150,15 +150,9 @@ function assertNoEmbeddedPlayerIds(root: unknown): void {
   const stack: Array<{ readonly value: unknown; readonly path: string }> = [
     { value: root, path: 'payload' },
   ];
-  let visited = 0;
-  while (stack.length > 0) {
-    visited += 1;
-    assert.ok(
-      visited <= MAX_WALK_NODES,
-      'payload exceeds maximum nesting node count'
-    );
+  for (let visited = 0; visited < MAX_WALK_NODES; visited += 1) {
     const current = stack.pop();
-    if (current === undefined) break;
+    if (current === undefined) return;
     const { value, path } = current;
     if (typeof value !== 'object' || value === null) continue;
     if (Array.isArray(value)) {
@@ -175,6 +169,7 @@ function assertNoEmbeddedPlayerIds(root: unknown): void {
       stack.push({ value: entry, path: `${path}.${key}` });
     }
   }
+  assert.ok(stack.length === 0, 'payload exceeds max walk nodes');
 }
 
 export function encodeGenericHistoryPayload(
