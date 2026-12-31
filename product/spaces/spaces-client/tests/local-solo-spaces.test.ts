@@ -184,17 +184,21 @@ test('gates room transport until promote succeeds and replays queued rename', as
     expect(inner.sends()).toBe(0);
     expect(inner.probes()).toBe(0);
 
+    const promotedEvents: string[] = [];
     await Promise.all([
       store.promote('space-solo', 'share-link', {
         mutationClient: client,
         admissions,
+        onPromoting: () => promotedEvents.push('promoting'),
       }),
       store.promote('space-solo', 'copy-link', {
         mutationClient: client,
         admissions,
+        onPromoting: () => promotedEvents.push('promoting-dup'),
       }),
     ]);
     await connecting;
+    expect(promotedEvents).toEqual(['promoting']);
 
     expect(calls).toEqual([
       { name: 'startSpace', args: { spaceId: 'space-solo' } },
@@ -294,10 +298,13 @@ test('markStopped keeps isLocal true, disables isActiveLocal, blocks promote, an
     expect(store.isLocal('space-mark-stop')).toBe(true);
     expect(store.isActiveLocal('space-mark-stop')).toBe(false);
     expect(await store.waitUntilPromoted('space-mark-stop')).toBe('removed');
+    const stoppedEvents: string[] = [];
     await store.promote('space-mark-stop', 'share-link', {
       mutationClient: client,
       admissions: null,
+      onPromoting: () => stoppedEvents.push('unexpected'),
     });
+    expect(stoppedEvents).toEqual([]);
     expect(calls).toEqual([]);
     expect(opens()).toBe(0);
     expect(gated.isConnected).toBe(false);

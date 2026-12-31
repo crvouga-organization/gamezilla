@@ -9,6 +9,7 @@ import type {
 } from '@platform/room-shared/transport';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
 import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 import type { JSX } from '@solidjs/web';
@@ -42,6 +43,7 @@ export type LocalSoloPromotionOutcome = 'promoted' | 'removed';
 export type PromoteSoloSpaceDeps = {
   readonly mutationClient: MutationClient;
   readonly admissions: SpaceAdmissionsInFlight | null;
+  readonly onPromoting?: (() => void) | undefined;
   readonly onLimited?:
     | ((decision: ReturnType<typeof decisionOf>) => void)
     | undefined;
@@ -201,6 +203,7 @@ async function promoteSoloEntry(
   const entry = state.currentEntries.get(spaceId);
   if (entry === undefined || entry.stopped === true) return;
   if (!ownedByAccount(entry, state.accountId())) return;
+  deps.onPromoting?.();
   const { startSpaceMutation } = await START_SPACE_MUTATION.load();
   const result = await deps.mutationClient.mutate(startSpaceMutation, {
     spaceId,
@@ -440,6 +443,7 @@ export function usePromoteSoloSpace(): (
   reason: string
 ) => Promise<void> {
   const soloSpaces = useOptionalLocalSoloSpaces();
+  const env = useOptionalClientEnv();
   const mutationClient = useMutationClient();
   const admissions = useSpaceAdmissionsInFlight();
   const invite = useHostingInvite();
@@ -448,6 +452,7 @@ export function usePromoteSoloSpace(): (
     await soloSpaces.promote(spaceId, reason, {
       mutationClient,
       admissions,
+      onPromoting: () => env?.serverDemand?.need(reason),
       onLimited: (decision) => {
         if (decision !== null) invite.offer(decision);
       },

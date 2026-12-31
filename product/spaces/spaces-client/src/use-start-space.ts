@@ -9,8 +9,11 @@ import {
   useMyAccountId,
   useMyDeviceId,
 } from '@product/auth-client/use-current-user';
-import { useLimitDecision } from '@product/permissions-client/use-can';
-import { LIMIT } from '@product/permissions-shared/permission-catalog';
+import { useCan, useLimitDecision } from '@product/permissions-client/use-can';
+import {
+  LIMIT,
+  PERMISSION,
+} from '@product/permissions-shared/permission-catalog';
 import {
   resolveSpaceMemberId,
   spaceOpenSessionEntityId,
@@ -100,6 +103,7 @@ export function useStartSpace(): () => Promise<StartSpaceResult> {
   const engine = useSyncEngine();
   const clock = useClock();
   const createId = useCreateId();
+  const hasAccount = useCan(PERMISSION.friendsUse);
   const accountId = useMyAccountId();
   const deviceId = useMyDeviceId();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
@@ -119,6 +123,7 @@ export function useStartSpace(): () => Promise<StartSpaceResult> {
     const localDevice = untrack(deviceId);
     if (
       localSoloSpaces !== null &&
+      untrack(hasAccount) &&
       signedInAccount !== null &&
       localDevice.length > 0
     ) {

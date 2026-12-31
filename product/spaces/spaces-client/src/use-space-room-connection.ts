@@ -209,7 +209,8 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
       const needsGate =
         localSoloSpaces !== null &&
         untrack(
-          () => !localSoloSpaces.ready() || localSoloSpaces.isLocal(session.spaceId)
+          () =>
+            !localSoloSpaces.ready() || localSoloSpaces.isLocal(session.spaceId)
         );
       return needsGate
         ? createSoloGatedRoomTransport(
