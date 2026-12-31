@@ -36,7 +36,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
 | One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
@@ -61,7 +60,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
 | Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 22 |
-| Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 15 |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | [colonist.public-open-games](rivals/COLONIST.md#colonistpublic-open-games) 4/5 | 19 |
 | Sign-in methods | incomplete | [partial 2/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
@@ -121,6 +119,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Trick and score visibility (hearts) | ahead | [present 4/5](OURS.md#ourstrick-visibilityhearts) | [cardgames-io.trick-visibility.hearts](rivals/CARDGAMES_IO.md#cardgames-iotrick-visibilityhearts) 3/5 | 5 |
 | Slip prevention (battleship) | ahead | [present 4/5](OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
 | Rule variants (pong) | ahead | [present 4/5](OURS.md#oursrule-variantspong) | [poki.rule-variants.pong](rivals/POKI.md#pokirule-variantspong) 3/5 | 3 |
+| Search | ahead | [present 4/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 
 ## Seen only in ours
 

@@ -68,6 +68,7 @@
     "@product/game-matchmaking-shared": "workspace:*",
     "@product/game-puzzle-shared": "workspace:*",
     "@product/game-session-app-module-shared": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@product/game-session-shared": "workspace:*",
     "@product/moderation-shared": "workspace:*",
     "@product/notifications-server": "workspace:*",

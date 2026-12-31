@@ -2525,24 +2525,24 @@
     {
       "feature": "game-history",
       "game": null,
-      "status": "partial",
-      "statement": "Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in.",
+      "status": "present",
+      "statement": "Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings the finished games available on this device together across games.",
       "quality": {
-        "rating": 3,
-        "reason": "A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games."
+        "rating": 4,
+        "reason": "One list across games can be searched offline. Replay still starts in the individual game’s history."
       },
       "proof": [
         {
           "kind": "source",
+          "path": "product/play/game-session-client/src/personal-games.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/game-catalog/game-plugins-harness/tests/personal-history.test.ts"
+        },
+        {
+          "kind": "source",
           "path": "product/play/game-session-client/src/game-history.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/use-game-records.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/use-kept-sessions.ts"
         },
         {
           "kind": "source",
@@ -2880,13 +2880,29 @@
     {
       "feature": "global-search",
       "game": null,
-      "status": "partial",
-      "statement": "The Search page finds games by title or by words such as puzzle, and people by username, user number or public profile details such as location. Guests may search too. It keeps the last 20 searches, and too many searches make the person wait a minute. Single puzzles, spaces and finished matches are not found.",
+      "status": "present",
+      "statement": "Search finds games to start and people by public profile details. My games and stats searches finished games on this device by player, game, result, local date, clock and named opening. Combine terms offline without sending them to people search or saving them in recent searches.",
       "quality": {
-        "rating": 3,
-        "reason": "Typing the name of a game or a friend leads somewhere useful, which is what most people try first; puzzles and past games still need their own screens."
+        "rating": 4,
+        "reason": "One place covers starting a game, finding a friend and looking up past results. A separate field keeps private history searches local."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-games-view.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-records.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-client/tests/personal-history.property.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/friends/specs/personal-history.feature"
+        },
         {
           "kind": "source",
           "path": "product/search/search-client/src/search-screen-view.tsx"
@@ -2921,7 +2937,7 @@
         }
       ],
       "limitations": [
-        "Puzzle libraries and game history have separate search fields inside their own screens."
+        "Single puzzles and spaces have their own screens. Only records and names already on this device are searchable."
       ]
     },
     {
@@ -5512,12 +5528,28 @@
       "feature": "personal-statistics",
       "game": null,
       "status": "present",
-      "statement": "History shows rating trends, the latest 10 games compared with the 10 before, results by side, opponent, clock and hour, runs, longest turns and openings from the own games. Puzzles have accuracy, best streak and themes.",
+      "statement": "My games and stats shows wins, draws, losses and losses on time by game, friend, colour, named opening, clock and relative opponent rating. A friend’s record breaks down by game. Each rating pool has its own trend and net change. Individual histories also compare recent form, time use and runs.",
       "quality": {
         "rating": 4,
-        "reason": "The breakdowns are unusually deep and free of charge, though dense and available mainly for matched games."
+        "reason": "A player can compare results across games with a friend and narrow the list to a specific result or opening without a connection."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-games-view.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-records.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-client/tests/personal-history.property.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/friends/specs/personal-history.feature"
+        },
         {
           "kind": "source",
           "path": "product/play/game-session-client/src/history-performance.tsx"
@@ -5547,7 +5579,9 @@
           "path": "product/play/specs/puzzle-stats.feature"
         }
       ],
-      "limitations": []
+      "limitations": [
+        "Totals cover the history on the device. Relative strength uses the highest rated opponent when all starting ratings are known."
+      ]
     },
     {
       "feature": "phone-layout",
