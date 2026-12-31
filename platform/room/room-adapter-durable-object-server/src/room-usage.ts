@@ -25,6 +25,7 @@ type ModuleUsageEntry = {
   activeCount: number;
   activeSince: number | null;
   dirty: boolean;
+  forgotten: boolean;
 };
 
 function emptyEntry(): ModuleUsageEntry {
@@ -38,6 +39,7 @@ function emptyEntry(): ModuleUsageEntry {
     activeCount: 0,
     activeSince: null,
     dirty: false,
+    forgotten: false,
   };
 }
 
@@ -203,6 +205,7 @@ export class RoomUsageTracker {
 
   recordConnectionOpened(moduleName: RoomModuleName): void {
     const entry = this.entryFor(moduleName);
+    entry.forgotten = false;
     entry.connectionsOpened += 1;
     entry.dirty = true;
   }
@@ -263,7 +266,13 @@ export class RoomUsageTracker {
     trigger: RoomUsageTrigger
   ): RoomUsageSummary | null {
     const entry = this.entries.get(moduleName);
-    if (entry === undefined || !entry.dirty) return null;
+    if (
+      entry === undefined ||
+      !entry.dirty ||
+      (entry.forgotten && trigger === 'last_detach')
+    ) {
+      return null;
+    }
     if (entry.activeSince !== null) {
       const now = this.clock.now();
       const elapsed = now - entry.activeSince;
@@ -288,6 +297,7 @@ export class RoomUsageTracker {
     entry.awakeMs = 0;
     entry.hibernationRestores = 0;
     entry.dirty = false;
+    if (trigger === 'forgotten') entry.forgotten = true;
     emitRoomUsageSummary(summary, this.sink);
     return summary;
   }
