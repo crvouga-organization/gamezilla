@@ -410,24 +410,29 @@ function sessionResult(props: FixedGameSessionProps, present: () => boolean) {
   });
 }
 
-function SessionStage(props: StageInformationProps): JSX.Element {
-  const activity = untrack(() => props.source.activity);
-  const ready = useStageReady(
-    !untrack(() => props.source.preparing) &&
+function useSessionStageReady(source: FixedGameSessionProps) {
+  const activity = untrack(() => source.activity);
+  return useStageReady(
+    !untrack(() => source.preparing) &&
       (activity === 'play' ||
         activity === 'match' ||
         activity === 'puzzle' ||
-        untrack(() => props.source.deferStage) === true)
+        untrack(() => source.deferStage) === true)
       ? 'after-controls'
       : 'immediate'
   );
+}
+
+function SessionStage(
+  props: StageInformationProps & { readonly ready: boolean }
+): JSX.Element {
   return (
     <div
       class={styles['stage']}
       data-game-slot="stage"
-      aria-busy={ready() ? undefined : 'true'}
+      aria-busy={props.ready ? undefined : 'true'}
     >
-      <Show when={ready()}>
+      <Show when={props.ready}>
         {props.source.children(
           <StageInformation
             source={props.source}
@@ -438,6 +443,16 @@ function SessionStage(props: StageInformationProps): JSX.Element {
       </Show>
     </div>
   );
+}
+
+function useSessionTurns(props: FixedGameSessionProps) {
+  const ready = useSessionStageReady(props);
+  const companion = () =>
+    props.activity !== 'puzzle' || ready() ? props.companion : undefined;
+  const companionTurn = useStageReady(
+    untrack(() => props.activity) === 'play' ? 'after-board' : 'immediate'
+  );
+  return { ready, companion, companionTurn };
 }
 
 function SessionContent(content: {
@@ -451,9 +466,7 @@ function SessionContent(content: {
   const alerts = children(() => props.notices);
   const covered = (): boolean =>
     dialog.open() || props.controlsCovered === true;
-  const companionTurn = useStageReady(
-    untrack(() => props.activity) === 'play' ? 'after-board' : 'immediate'
-  );
+  const { ready, companion, companionTurn } = useSessionTurns(props);
   return (
     <div
       class={`${styles['fixed']} ${layoutStyles['compactFixed']} ${railStyles['railed']} ${layoutStyles['stage']}`}
@@ -468,9 +481,14 @@ function SessionContent(content: {
       {...dataAttrs({ component: 'GameSessionLayout', ...props.dataSet })}
     >
       <CompanionTurn value={companionTurn}>
-        <StageCompanion>{props.companion}</StageCompanion>
+        <StageCompanion>{companion()}</StageCompanion>
       </CompanionTurn>
-      <SessionStage source={props} outcome={outcome} dialog={dialog} />
+      <SessionStage
+        source={props}
+        outcome={outcome}
+        dialog={dialog}
+        ready={ready()}
+      />
       <StageControls
         source={props}
         covered={covered()}

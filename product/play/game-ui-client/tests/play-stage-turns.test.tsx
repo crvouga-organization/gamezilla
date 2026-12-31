@@ -125,6 +125,27 @@ test('starting a game draws its controls first and its companion in a paint afte
   expect(screen.getByTestId('board')).toBe(board);
 });
 
+// regression: companion-shrinks-when-the-puzzle-board-arrives
+test('a puzzle shows its companion together with the board and the history that share its room', () => {
+  const stage = paintedStage(() => (
+    <GameBoardTemplate
+      activity="puzzle"
+      companion={<Companion />}
+      history={<span data-testid="history" />}
+      actions={<button type="button" data-testid="resign" />}
+    >
+      <Playfield source="puzzle" rules={null}>
+        <div data-testid="board" />
+      </Playfield>
+    </GameBoardTemplate>
+  ));
+  expect(drawn()).toEqual(['resign']);
+  expect(slot('companion')).toBeNull();
+  stage.paint();
+  expect(drawn()).toEqual(['board', 'resign', 'portrait']);
+  expect(screen.getByTestId('history')).toBeInTheDocument();
+});
+
 // regression: chess-study-mounts-in-one-frame
 test('a study paints its controls before it mounts the board, a lesson mounts both', () => {
   const guided = (task: 'study' | 'lesson') => () => (
