@@ -16,9 +16,10 @@ import {
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import type { MultiplayerBoardSlot } from './matchmaking-screen-view';
-import type {
-  MultiplayerGameCommands,
-  MultiplayerGameView,
+import {
+  type MultiplayerGameCommands,
+  type MultiplayerGameView,
+  mayClaim,
 } from './multiplayer-game-view';
 import { MatchMoveMenu } from './multiplayer-move-list';
 import {
@@ -181,7 +182,7 @@ function ClaimWinAction(props: {
   return (
     <Show
       when={
-        props.match.game.opponent === 'claimable' &&
+        mayClaim(props.match.game) === 'either' &&
         props.match.game.draw !== 'answer'
       }
     >
@@ -189,8 +190,32 @@ function ClaimWinAction(props: {
         intent="claim-win"
         run={props.match.commands.claimWin}
         disabled={!props.match.canCommand}
-        label={<Trans>Claim</Trans>}
+        label={<Trans>Claim win</Trans>}
         dataSet={{ testid: 'multiplayer-claim-win' }}
+      />
+    </Show>
+  );
+}
+
+function ClaimDrawAction(props: {
+  readonly match: Pick<PlayProps, 'game' | 'commands' | 'canCommand'>;
+}): JSX.Element {
+  return (
+    <Show
+      when={
+        mayClaim(props.match.game) !== null &&
+        props.match.game.draw !== 'answer'
+      }
+    >
+      <Action
+        purpose={
+          mayClaim(props.match.game) === 'draw' ? 'primary' : 'alternative'
+        }
+        label={<Trans>Claim draw</Trans>}
+        task="draw"
+        disabled={!props.match.canCommand}
+        run={() => props.match.commands.ask('claim-draw')}
+        dataSet={{ testid: 'multiplayer-claim-draw' }}
       />
     </Show>
   );
@@ -241,8 +266,16 @@ function OfferDrawAction(props: {
 function QuickCommands(props: QuickProps): JSX.Element {
   return (
     <>
-      <OfferDrawAction match={props.match} more={props.response.more} />
-      <DrawOfferedAction match={props.match} />
+      <Show
+        when={
+          mayClaim(props.match.game) === null ||
+          props.match.game.draw === 'answer'
+        }
+        fallback={<ClaimDrawAction match={props.match} />}
+      >
+        <OfferDrawAction match={props.match} more={props.response.more} />
+        <DrawOfferedAction match={props.match} />
+      </Show>
       <Show when={props.response.leave}>
         {(leave) => (
           <Action
@@ -285,6 +318,9 @@ function QuickCommands(props: QuickProps): JSX.Element {
   );
 }
 
+const drawPlace = (game: MultiplayerGameView): MultiplayerGameView['draw'] =>
+  game.draw !== 'answer' && mayClaim(game) !== null ? 'offer' : game.draw;
+
 function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
   return (
     <TurnActions
@@ -298,7 +334,8 @@ function MatchCommandBar(props: { readonly match: PlayProps }): JSX.Element {
       <DrawDeclineAction match={props.match} />
       <MatchDecisions
         facts={{
-          draw: props.match.game.draw,
+          draw: drawPlace(props.match.game),
+          claiming: mayClaim(props.match.game) === 'either',
           leave: props.match.game.leave,
           canFlip: !!props.match.game.flip,
           recorded: false,

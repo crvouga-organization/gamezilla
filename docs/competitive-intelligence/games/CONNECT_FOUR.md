@@ -14,12 +14,12 @@
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [papergames.time-to-first-move](../rivals/PAPERGAMES.md#papergamestime-to-first-move) 4/5 | 5 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [papergames.disconnect-handling.connect-four](../rivals/PAPERGAMES.md#papergamesdisconnect-handlingconnect-four) 2/5 | 5 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 7 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [papergames.guest-play](../rivals/PAPERGAMES.md#papergamesguest-play) 5/5 | 7 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 7 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 7 |
+| Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 7 |
 
 ## Every feature
 
@@ -49,7 +49,7 @@
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
 | Rematch | level | [present 4/5](../OURS.md#oursrematch) | [papergames.rematch.connect-four](../rivals/PAPERGAMES.md#papergamesrematchconnect-four) 4/5 | 2 |
 | Ending early | ahead | [present 4/5](../OURS.md#oursdraw-resign-abort) | [papergames.draw-resign-abort.connect-four](../rivals/PAPERGAMES.md#papergamesdraw-resign-abortconnect-four) 3/5 | 3 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [papergames.disconnect-handling.connect-four](../rivals/PAPERGAMES.md#papergamesdisconnect-handlingconnect-four) 2/5 | 5 |
+| Absent opponent handling | ahead | [present 4/5](../OURS.md#oursdisconnect-handling) | [papergames.disconnect-handling.connect-four](../rivals/PAPERGAMES.md#papergamesdisconnect-handlingconnect-four) 2/5 | 5 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 5 |
 | Pairing by skill | unrated | [present 4/5](../OURS.md#oursskill-based-pairing) | [board-game-arena.skill-based-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-based-pairing) | 3 |
 | Waiting for an opponent | ahead | [present 3/5](../OURS.md#ourswaiting-experience) | [board-game-arena.waiting-experience](../rivals/BOARD_GAME_ARENA.md#board-game-arenawaiting-experience) 2/5 | 3 |

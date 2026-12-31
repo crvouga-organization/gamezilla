@@ -47,6 +47,8 @@ on:
 env:
   TURBO_UI: stream
 
+# Every job checks out the newest main, so a run never needs to be started again
+# because main moved. Runs take turns, so an older revision never lands last.
 concurrency:
   group: infra-main
   cancel-in-progress: false
@@ -126,6 +128,7 @@ jobs:
             }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
@@ -162,17 +165,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
-      - &current-main
-        name: Refuse stale infrastructure changes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          main=$(timeout 15 gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          [[ -n "$main" && "$main" == "$GITHUB_SHA" ]] || { echo "::error::Cannot establish current main before apply"; exit 1; }
       - name: Apply reviewed repository configuration
         run: bunx turbo run @product/infra-server#apply:repository-policy
-      - *current-main
       - name: Apply reviewed GitHub security settings
         run: bunx turbo run @product/infra-server#apply:github-security
 
@@ -203,6 +197,7 @@ jobs:
       - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
@@ -210,7 +205,6 @@ jobs:
           tofu-providers: 'true'
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
-      - *current-main
       - name: Apply the fleet stack
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:fleet
 
@@ -245,6 +239,7 @@ jobs:
       - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
@@ -262,10 +257,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
-      - *current-main
       - name: Apply the foundation stack
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:foundation
-      - *current-main
       - name: Apply the edge stack
         run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bunx turbo run @product/infra-server#apply:edge
 
@@ -294,6 +287,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
@@ -336,6 +330,7 @@ jobs:
       - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
@@ -343,7 +338,6 @@ jobs:
           tofu-providers: 'true'
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           product-identity-mode: configured
-      - *current-main
       - name: Restore the newest production backup into its own branch
         id: restore
         env:
@@ -387,10 +381,10 @@ jobs:
       - *factory-admission
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
       - name: Refuse bucket retirement while the factory is paused
         env:
           GH_TOKEN: ${{ github.token }}
         run: *infra-pause-guard
-      - *current-main
       - run: bash product/infrastructure/infra-server/scripts/retire-ci-bucket.sh

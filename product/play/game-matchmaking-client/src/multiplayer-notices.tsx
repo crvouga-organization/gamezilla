@@ -2,10 +2,13 @@ import { Trans } from '@platform/lingui-solid-client/macro';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import { TurnUpdate } from '@product/game-ui-client/game-command';
+import { AbsenceWait } from '@product/game-ui-client/return-to-game';
 
 import type { JSX } from '@solidjs/web';
 import { Match, Show, Switch } from 'solid-js';
+import type { MatchAbsence } from './multiplayer-game-view';
 
 function RefusalNotice(props: {
   readonly error: string;
@@ -103,6 +106,7 @@ export function MultiplayerNotices(props: {
 export function MultiplayerOfflineLine(props: {
   readonly finished: boolean;
   readonly answering: boolean;
+  readonly absence?: MatchAbsence | null | undefined;
 }): JSX.Element {
   const wording = () =>
     props.finished ? 'finished' : props.answering ? 'answering' : 'playing';
@@ -112,6 +116,15 @@ export function MultiplayerOfflineLine(props: {
       warning
       testId="multiplayer-offline"
       wording={wording()}
+      deadline={
+        props.absence?.who === 'viewer' ? (
+          <Show when={props.absence}>
+            {(absence) => (
+              <AbsenceWait absence={absence()} deadline={absence().deadline} />
+            )}
+          </Show>
+        ) : undefined
+      }
       title={
         <Switch
           fallback={<Trans>Offline. Reconnect to continue playing.</Trans>}
@@ -121,6 +134,11 @@ export function MultiplayerOfflineLine(props: {
           </Match>
           <Match when={props.answering}>
             <Trans>Offline. Reconnect to answer the draw offer.</Trans>
+          </Match>
+          <Match when={props.absence?.who === 'viewer'}>
+            <Supplement purpose="description">
+              <Trans>Offline. Reconnect to continue playing.</Trans>
+            </Supplement>
           </Match>
         </Switch>
       }

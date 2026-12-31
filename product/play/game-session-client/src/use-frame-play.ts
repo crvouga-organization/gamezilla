@@ -36,7 +36,7 @@ import type {
 } from './game-frame-view-types';
 import { useRefusalText } from './game-session-error';
 import { frameViewerHeld, usePersonName } from './game-session-status';
-import { createServerTimedValue } from './server-time';
+import { createServerTimedValue, useServerAheadMs } from './server-time';
 import { inTournament } from './tournament-award';
 import type { GameSessionReview } from './use-game-session-review';
 import type {
@@ -91,7 +91,8 @@ function drawFacts(
   };
 }
 
-function useCanClaimWin(model: GameSessionFrameModel): Accessor<boolean> {
+function useWinClaim(model: GameSessionFrameModel) {
+  const ahead = useServerAheadMs();
   const deadline = createMemo(() => {
     const game = model.current();
     const side = model.mySide();
@@ -104,13 +105,45 @@ function useCanClaimWin(model: GameSessionFrameModel): Accessor<boolean> {
       return null;
     return gameSessionAwayClaimAt(game, side, model.awaySince);
   });
-  return createServerTimedValue(
+  const ready = createServerTimedValue(
     (now) => {
       const at = deadline();
       return at !== null && now >= at;
     },
-    (ready) => (ready ? null : deadline())
+    (due) => (due ? null : deadline())
   );
+  return {
+    ready,
+    claimAt: (): number | null => {
+      const at = deadline();
+      return at === null ? null : at - ahead();
+    },
+  };
+}
+
+function useAwayFacts(
+  model: GameSessionFrameModel
+): Accessor<Pick<FramePlay, 'away' | 'canClaimWin'>> {
+  const person = createMemo(() =>
+    model.sharedAvailable() ? awayOpponent(model) : null
+  );
+  const plainName = usePersonName(() => person() ?? '');
+  const claim = useWinClaim(model);
+  return () => {
+    const away = person();
+    return {
+      canClaimWin: claim.ready(),
+      away:
+        away === null
+          ? null
+          : {
+              person: away,
+              plainName: plainName(),
+              twoSided: model.current()?.sides.length === 2,
+              claimAt: claim.claimAt(),
+            },
+    };
+  };
 }
 
 export function useFramePlay(
@@ -129,11 +162,7 @@ export function useFramePlay(
       return undefined;
     return takebackVote(game, model.myId(), rules);
   });
-  const away = createMemo(() =>
-    model.sharedAvailable() ? awayOpponent(model) : null
-  );
-  const awayName = usePersonName(() => away() ?? '');
-  const canClaimWin = useCanClaimWin(model);
+  const away = useAwayFacts(model);
   const offerer = createMemo(() => {
     const by = model.current()?.drawOfferedBy ?? '';
     return by === '' || by === model.myId() ? null : by;
@@ -144,9 +173,7 @@ export function useFramePlay(
     const game = model.current();
     const actions = framePlayActions(board);
     if (game === null) return { ...FRAME_NO_PLAY, ...actions };
-    const person = away();
     const by = offerer();
-    const twoSided = game.sides.length === 2;
     const resign = frameResignFacts(model, game);
     return {
       ...drawFacts(
@@ -156,9 +183,7 @@ export function useFramePlay(
       ),
       drawOfferer:
         by === null ? null : { person: by, plainName: offererName() },
-      away:
-        person === null ? null : { person, plainName: awayName(), twoSided },
-      canClaimWin: canClaimWin(),
+      ...away(),
       ...resign,
       undo: vote(),
       botTakeback: game.mode === 'vs-bot',

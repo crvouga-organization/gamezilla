@@ -7,7 +7,7 @@
   "issue": 4259,
   "failedAt": "365bce6e1cb340747f186610cd2e434d8f24c73e",
   "minimumSteps": 14,
-  "supersededBy": null,
+  "supersededBy": "matched-room-emptied-after-failed-call",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

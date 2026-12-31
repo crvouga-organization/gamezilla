@@ -33,6 +33,7 @@ import {
   MatchmakingSetupView,
 } from './matchmaking-screen-view';
 import { MultiplayerBoard, MultiplayerGameStatus } from './multiplayer-board';
+import { mayConfirm } from './multiplayer-game-view';
 import { multiplayerResultShown } from './multiplayer-outcome';
 import {
   MultiplayerSetupActions,
@@ -213,12 +214,7 @@ export function useMultiplayerScreen(props: ScreenProps) {
     view: props.view,
     simulation: simulated[0],
   });
-  const sync = useSyncEngine();
-  const gameView = useMultiplayerGameView(
-    props.data,
-    props.view,
-    () => sync.status().online
-  );
+  const gameView = useMultiplayerGameView(props.data, props.view);
   return {
     denial,
     arrival,
@@ -230,11 +226,10 @@ export function useMultiplayerScreen(props: ScreenProps) {
         ? undefined
         : multiplayerResultShown(game, props.data.myId());
     },
-    confirm: useMultiplayerConfirm(
-      props.data,
-      props.controls,
-      () => gameView()?.leave ?? null
-    ),
+    confirm: useMultiplayerConfirm(props.data, props.controls, (kind) => {
+      const game = gameView();
+      return game !== null && mayConfirm(game, kind);
+    }),
     search: useMultiplayerSearch(
       props.data.search,
       props.data.ratings,
@@ -264,7 +259,7 @@ function MatchStatus(
           game={game()}
           myId={props.data.myId()}
           boardLine={props.screen.boardLine[0]()}
-          opponent={props.screen.game()?.opponent ?? 'here'}
+          absence={props.screen.game()?.absence ?? null}
         />
       )}
     </Show>

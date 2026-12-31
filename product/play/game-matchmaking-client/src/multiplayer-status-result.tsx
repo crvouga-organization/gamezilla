@@ -7,6 +7,7 @@ import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-stat
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
 import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import {
+  DRAWN_BY_ABSENCE,
   EVERYONE_LEFT,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
@@ -39,7 +40,7 @@ function AbsenceReason(props: ResultProps): JSX.Element {
   return (
     <Switch>
       <Match when={props.game.reason === STAYED_AWAY && lostByViewer(props)}>
-        <Trans>You were away for more than a minute.</Trans>
+        <Trans>You were away too long.</Trans>
       </Match>
       <Match when={props.game.reason === STAYED_AWAY}>
         <Trans>The other player stayed away.</Trans>
@@ -74,6 +75,9 @@ export function MultiplayerResultReason(props: ResultProps): JSX.Element {
         when={[EVERYONE_LEFT, STAYED_AWAY].includes(props.game.reason ?? '')}
       >
         <AbsenceReason game={props.game} viewer={props.viewer} />
+      </Match>
+      <Match when={props.game.reason === DRAWN_BY_ABSENCE}>
+        <Trans>Drawn because a player stayed away.</Trans>
       </Match>
       <Match when={props.game.reason === 'resignation'}>
         <Trans>By resignation.</Trans>

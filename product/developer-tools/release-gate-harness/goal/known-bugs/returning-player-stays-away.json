@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone, coming back to a matched game after the app had been in the background could leave the player shown as away for up to half a minute, because the game's own connection was not checked on return. The opponent's wait to claim the game ran on meanwhile. The game now checks its connection as soon as the app is back.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/use-match-room.test.tsx"
+}

@@ -1,28 +1,22 @@
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { RoomState } from '@platform/room-shared/types';
-import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
-import type { MultiplayerGame } from './game-state';
-import {
-  endMultiplayerGame,
-  matchPhase,
-  otherPerson,
-  requireUnfinished,
-} from './game-state';
+import { type MultiplayerGame, matchPhase, otherPerson } from './game-state';
 import { multiplayerSideOf, multiplayerSides } from './multiplayer-roster';
 import { isDailyTimeControl } from './time-control';
 
 export const EVERYONE_LEFT = 'everyone else left';
 export const STAYED_AWAY = 'opponent stayed away';
+export const DRAWN_BY_ABSENCE = 'drawn while a player stayed away';
 
 export const MATCH_PRESENCE_KEY = asKeyword('chess-match/presence');
-
-export const MATCH_AWAY_CLAIM_MS = 60_000;
 
 const connectionSchema = z.object({
   here: z.boolean(),
   since: z.number().int().nonnegative(),
+  waitedMs: z.number().int().nonnegative().optional(),
 });
+type MatchConnection = z.infer<typeof connectionSchema>;
 export const matchPresenceSchema = z.record(z.string(), connectionSchema);
 
 export type MatchPresence = z.infer<typeof matchPresenceSchema>;
@@ -30,6 +24,29 @@ export type MatchPresence = z.infer<typeof matchPresenceSchema>;
 export function matchPresence(state: RoomState): MatchPresence {
   const parsed = matchPresenceSchema.safeParse(state[MATCH_PRESENCE_KEY]);
   return parsed.success ? parsed.data : {};
+}
+
+type PresenceUpdate = {
+  readonly present: readonly string[];
+  readonly people: readonly string[];
+  readonly nowMs: number;
+  readonly counted: boolean;
+  readonly departed?: readonly string[];
+  readonly connectedAt?: Readonly<Record<string, number>>;
+};
+
+function waitedFor(
+  before: MatchPresence,
+  person: string,
+  { people, nowMs, counted }: PresenceUpdate
+): number {
+  const was = before[person];
+  const waited = was?.waitedMs ?? 0;
+  if (!counted) return waited;
+  const other = people.find((one) => one !== person);
+  const waiting = other === undefined ? undefined : before[other];
+  if (was === undefined || was.here || waiting?.here !== true) return waited;
+  return waited + Math.max(0, nowMs - Math.max(was.since, waiting.since));
 }
 
 function validConnectedAt(value: unknown, fallback: number): number {
@@ -72,15 +89,9 @@ function stepPersonPresence(
   };
 }
 
-export function notedPresence(
+function changedConnections(
   before: MatchPresence,
-  now: {
-    readonly present: readonly string[];
-    readonly people: readonly string[];
-    readonly nowMs: number;
-    readonly departed?: readonly string[];
-    readonly connectedAt?: Readonly<Record<string, number>>;
-  }
+  now: PresenceUpdate
 ): MatchPresence | null {
   const after: MatchPresence = {};
   const departedSet = new Set(now.departed);
@@ -113,6 +124,44 @@ export function notedPresence(
   return changed ? after : null;
 }
 
+export function notedPresence(
+  before: MatchPresence,
+  now: PresenceUpdate
+): MatchPresence | null {
+  const after = changedConnections(before, now);
+  if (after === null) return null;
+  for (const [person, entry] of Object.entries(after)) {
+    const waitedMs = waitedFor(before, person, now);
+    if (waitedMs > 0) after[person] = { ...entry, waitedMs };
+  }
+  return after;
+}
+
+export function restartedAbsences(
+  before: MatchPresence,
+  nowMs: number
+): MatchPresence | null {
+  const away = Object.entries(before).filter(([, was]) => !was.here);
+  if (away.length === 0) return null;
+  return {
+    ...before,
+    ...Object.fromEntries(
+      away.map(([person, was]) => [person, { ...was, since: nowMs }])
+    ),
+  };
+}
+
+export const MATCH_AWAY_MS = {
+  grace: 60_000,
+  allowance: 120_000,
+  minimum: 15_000,
+} as const;
+
+function awayGraceMs(connection: MatchConnection | undefined): number {
+  const left = MATCH_AWAY_MS.allowance - (connection?.waitedMs ?? 0);
+  return Math.min(MATCH_AWAY_MS.grace, Math.max(MATCH_AWAY_MS.minimum, left));
+}
+
 function heldUpByAbsence(game: MultiplayerGame): boolean {
   return (
     multiplayerSides(game).length === 2 &&
@@ -122,7 +171,7 @@ function heldUpByAbsence(game: MultiplayerGame): boolean {
   );
 }
 
-export function opponentAwaySince(
+function opponentAwaySince(
   game: MultiplayerGame,
   person: string,
   presence: MatchPresence
@@ -146,23 +195,6 @@ export function awayClaimAtMs(
   const opponentMoved = game.turn === person ? (game.clock_at_ms ?? 0) : 0;
   return (
     Math.max(since, presence[person]?.since ?? since, opponentMoved) +
-    MATCH_AWAY_CLAIM_MS
+    awayGraceMs(presence[otherPerson(game, person)])
   );
-}
-
-export function claimWin(
-  game: MultiplayerGame,
-  person: string,
-  at: { readonly presence: MatchPresence; readonly nowMs: number }
-): MultiplayerGame {
-  requireUnfinished(game);
-  const claimAt = awayClaimAtMs(game, person, at.presence);
-  if (claimAt === null || at.nowMs < claimAt)
-    throw new MutationError(
-      'CHESS_OPPONENT_MAY_RETURN',
-      'Your opponent may still return.'
-    );
-  const side = multiplayerSideOf(game, person);
-  if (side === null) return game;
-  return endMultiplayerGame(game, side, STAYED_AWAY);
 }

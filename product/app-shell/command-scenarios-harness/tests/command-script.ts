@@ -46,7 +46,10 @@ async function isLeftAloneInAMatch(
 const FIRST: ReadonlyMap<
   string,
   (script: Commands, device: string) => Promise<unknown>
-> = new Map([['claimMultiplayerWin', isLeftAloneInAMatch]]);
+> = new Map([
+  ['claimMultiplayerDraw', isLeftAloneInAMatch],
+  ['claimMultiplayerWin', isLeftAloneInAMatch],
+]);
 
 export async function prepareFor(
   script: Commands,
