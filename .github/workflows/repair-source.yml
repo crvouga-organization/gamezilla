@@ -17,9 +17,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 42
-    environment:
-      name: factory
-      deployment: false
+    environment: factory
     permissions:
       contents: read
       issues: read # inspect the leased issue
@@ -57,9 +55,7 @@ jobs:
     needs: propose
     runs-on: ubuntu-24.04
     timeout-minutes: 8
-    environment:
-      name: factory
-      deployment: false
+    environment: factory
     permissions:
       contents: read
       pull-requests: read # recheck concurrent fixes

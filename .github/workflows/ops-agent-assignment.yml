@@ -16,6 +16,7 @@ permissions:
 jobs:
   assign:
     name: Assign
+    environment: factory
     permissions:
       contents: read
       pull-requests: read # avoid concurrent fixes
@@ -34,6 +35,15 @@ jobs:
     outputs:
       issues: ${{ steps.assign.outputs.issues }}
     steps:
+      - name: Check factory credentials before claiming issues
+        env:
+          HAS_INFERENCE: ${{ secrets.INFERENCE_TOKEN != '' }}
+          HAS_PUBLISHER: ${{ (vars.AGENT_APP_ID != '' && secrets.AGENT_APP_PRIVATE_KEY != '') || (vars.AGENT_APP_ID == '' && secrets.FACTORY_GITHUB_TOKEN != '') }}
+        run: |
+          if [[ "$HAS_INFERENCE" != true || "$HAS_PUBLISHER" != true ]]; then
+            echo "::error::Missing factory credentials (inference=$HAS_INFERENCE, publisher=$HAS_PUBLISHER)"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
