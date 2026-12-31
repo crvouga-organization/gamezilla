@@ -413,6 +413,9 @@ terms:
   - term: run into trouble
     from: app-shell
 
+  - term: passkey
+    from: auth
+
   - term: space
     from: spaces
   - term: host
