@@ -18,7 +18,7 @@ import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Summary } from '@product/ui-records-client/summary';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-import { dailyStreakText } from './daily-result-text';
+import { dailyStreakText, dayRun } from './daily-result-text';
 
 export type DailyPuzzleGameToday = {
   readonly id: string;
@@ -26,7 +26,7 @@ export type DailyPuzzleGameToday = {
   readonly number: number;
   readonly status: string;
   readonly solved: boolean;
-  readonly run: string | null;
+  readonly run: number | null;
 };
 
 export type DailyPuzzlesScreenViewProps = {
@@ -106,7 +106,7 @@ function TodayRows(props: GameRows): JSX.Element {
               </>
             }
             valueKind="progress"
-            value={game.run ?? undefined}
+            value={game.run === null ? undefined : dayRun(game.run)}
             href={dailyPuzzlePath(game.id, game.number)}
             navigate={props.navigate}
             dataSet={{ testid: `daily-puzzle-today-${game.id}` }}

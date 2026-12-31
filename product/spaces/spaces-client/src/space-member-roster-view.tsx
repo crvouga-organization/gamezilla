@@ -64,7 +64,26 @@ export type SpaceMemberRosterViewProps = {
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 };
 
-function SpaceMemberBadges(props: {
+function InviteMember(props: {
+  readonly name: string;
+  readonly disabled: boolean | undefined;
+  readonly onInvite: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Action
+      scope="item"
+      purpose="alternative"
+      label={<Trans>Invite</Trans>}
+      name={t`Invite ${props.name} to play`}
+      disabled={props.disabled}
+      run={props.onInvite}
+      dataSet={{ testid: 'play-friend-challenge' }}
+    />
+  );
+}
+
+function RemoveMember(props: {
   readonly member: SpaceMemberRow;
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 }): JSX.Element {
@@ -82,25 +101,20 @@ function SpaceMemberBadges(props: {
   const removeTestId = (): string =>
     Handles.spaceRemovePerson(removable()?.id ?? props.member.actor.id);
   return (
-    <Section purpose="attribute">
-      <Show when={props.member.isHost}>
-        <SessionStatus state="host" />
-      </Show>
-      <Show when={removable() !== null}>
-        <Action
-          scope="item"
-          purpose="support"
-          label={<Trans>Remove</Trans>}
-          name={removeName()}
-          opens="dialog"
-          run={() => {
-            const person = removable();
-            if (person !== null) props.onRemove?.(person);
-          }}
-          dataSet={{ testid: removeTestId() }}
-        />
-      </Show>
-    </Section>
+    <Show when={removable() !== null}>
+      <Action
+        scope="item"
+        purpose="support"
+        label={<Trans>Remove</Trans>}
+        name={removeName()}
+        opens="dialog"
+        run={() => {
+          const person = removable();
+          if (person !== null) props.onRemove?.(person);
+        }}
+        dataSet={{ testid: removeTestId() }}
+      />
+    </Show>
   );
 }
 
@@ -312,7 +326,6 @@ function rosterRow({
   onRemove,
   invites,
 }: RosterRowArgs): PresenceEntry {
-  const { t } = useLingui();
   return {
     get client() {
       return member().actor;
@@ -320,33 +333,24 @@ function rosterRow({
     title: (
       <Section purpose="summary">
         <Section purpose="attributes">
-          <Show when={!member().isYou} fallback={you()}>
-            <Show when={member().person} fallback={unnamed()}>
-              {(person) => (
-                <SpacePersonName
-                  person={person()}
-                  testId={Handles.spaceMemberName(id)}
-                  purpose="participant"
-                />
-              )}
+          <Section purpose="name">
+            <Show when={!member().isYou} fallback={you()}>
+              <Show when={member().person} fallback={unnamed()}>
+                {(person) => (
+                  <SpacePersonName
+                    person={person()}
+                    testId={Handles.spaceMemberName(id)}
+                    purpose="participant"
+                  />
+                )}
+              </Show>
             </Show>
-          </Show>
-          <Section purpose="acknowledgement">
-            <Show when={!member().isYou && invites.players().has(id)}>
-              <Action
-                scope="item"
-                purpose="alternative"
-                label={<Trans>Invite</Trans>}
-                name={t`Invite ${member().person?.name || unnamed()} to play`}
-                disabled={
-                  invites.disabled() || invites.players().get(id)?.disabled
-                }
-                run={() => invites.invite(id)}
-                dataSet={{ testid: 'play-friend-challenge' }}
-              />
-            </Show>
-            <SpaceMemberBadges member={member()} onRemove={onRemove()} />
           </Section>
+          <Show when={member().isHost}>
+            <Section purpose="attribute">
+              <SessionStatus state="host" />
+            </Section>
+          </Show>
         </Section>
         <MemberPresence member={member()} />
       </Section>
@@ -357,6 +361,18 @@ function rosterRow({
       if (devices === null) return 'absent';
       return idle ? 'idle' : 'present';
     },
+    details: (
+      <Section purpose="sequence">
+        <Show when={!member().isYou && invites.players().has(id)}>
+          <InviteMember
+            name={member().person?.name || unnamed()}
+            disabled={invites.disabled() || invites.players().get(id)?.disabled}
+            onInvite={() => invites.invite(id)}
+          />
+        </Show>
+        <RemoveMember member={member()} onRemove={onRemove()} />
+      </Section>
+    ),
     testId: Handles.spaceMemberRow(id),
   };
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "A name given while a space was being shared stayed on this device. Everybody else saw the old name.",
+  "regressionTest": "product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts"
+}

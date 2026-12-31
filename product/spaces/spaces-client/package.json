@@ -62,6 +62,7 @@
     "@product/profile-client": "workspace:*",
     "@product/profile-shared": "workspace:*",
     "@product/quick-play-client": "workspace:*",
+    "@product/solo-spaces-client": "workspace:*",
     "@product/space-doorbell-client": "workspace:*",
     "@product/space-membership-shared": "workspace:*",
     "@product/space-ui-client": "workspace:*",

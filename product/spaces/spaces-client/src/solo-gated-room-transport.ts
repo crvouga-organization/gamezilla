@@ -1,28 +1,30 @@
-import type {
-  ClientTransport,
-  ClientTransportHandlers,
-} from '@platform/room-shared/transport';
+import type { ClientTransport } from '@platform/room-shared/transport';
 import type { LocalSoloSpaces } from './local-solo-spaces';
+
+type Listener = {
+  readonly attach: (inner: ClientTransport) => () => void;
+  detach: (() => void) | null;
+};
 
 type GatedTransportState = {
   inner: ClientTransport | null;
   connecting: Promise<void> | null;
   destroyed: boolean;
-  readonly messageListeners: Set<(raw: unknown) => void>;
-  readonly handlerListeners: Set<ClientTransportHandlers>;
-  readonly cleanups: (() => void)[];
+  readonly listeners: Set<Listener>;
 };
 
-function attachInnerListeners(
+function listen(
   state: GatedTransportState,
-  created: ClientTransport
-): void {
-  for (const listener of state.messageListeners) {
-    state.cleanups.push(created.subscribe(listener));
-  }
-  for (const handler of state.handlerListeners) {
-    state.cleanups.push(created.onHandlers(handler));
-  }
+  attach: (inner: ClientTransport) => () => void
+): () => void {
+  const listener: Listener = { attach, detach: null };
+  if (state.inner !== null) listener.detach = attach(state.inner);
+  state.listeners.add(listener);
+  return () => {
+    state.listeners.delete(listener);
+    listener.detach?.();
+    listener.detach = null;
+  };
 }
 
 function connectGated(
@@ -39,7 +41,8 @@ function connectGated(
       if (state.destroyed || outcome === 'removed') return;
       const created = openInner();
       state.inner = created;
-      attachInnerListeners(state, created);
+      for (const listener of state.listeners)
+        listener.detach = listener.attach(created);
       return created.connect();
     })
     .finally(() => {
@@ -57,9 +60,7 @@ export function createSoloGatedRoomTransport(
     inner: null,
     connecting: null,
     destroyed: false,
-    messageListeners: new Set(),
-    handlerListeners: new Set(),
-    cleanups: [],
+    listeners: new Set(),
   };
   const connect = () => connectGated(state, openInner, soloSpaces, spaceId);
   return {
@@ -68,25 +69,13 @@ export function createSoloGatedRoomTransport(
     },
     connect,
     sendJson: (payload) => state.inner?.sendJson(payload),
-    subscribe: (handler) => {
-      if (state.inner !== null) return state.inner.subscribe(handler);
-      state.messageListeners.add(handler);
-      return () => {
-        state.messageListeners.delete(handler);
-      };
-    },
-    onHandlers: (handlers) => {
-      if (state.inner !== null) return state.inner.onHandlers(handlers);
-      state.handlerListeners.add(handlers);
-      return () => {
-        state.handlerListeners.delete(handlers);
-      };
-    },
+    subscribe: (handler) => listen(state, (inner) => inner.subscribe(handler)),
+    onHandlers: (handlers) =>
+      listen(state, (inner) => inner.onHandlers(handlers)),
     destroy: () => {
       state.destroyed = true;
-      for (const stop of state.cleanups.splice(0)) stop();
-      state.messageListeners.clear();
-      state.handlerListeners.clear();
+      for (const listener of state.listeners) listener.detach?.();
+      state.listeners.clear();
       state.inner?.destroy();
     },
     probeLiveness: () => {
