@@ -2,7 +2,10 @@ import { composeSubClients } from '@product/app-module-client/compose-client';
 import { buildRouteTable } from '@product/app-root-client/route-table';
 import { APP_SUB_CLIENTS } from '@product/app-shell-client/app-sub-clients';
 
-const SIGN_IN_RETURN_PATH = '/sso-callback';
+const LEADS_ELSEWHERE: ReadonlySet<string> = new Set([
+  '/sso-callback',
+  '/play',
+]);
 const SAMPLE_VALUE = 'sample';
 const PARAMETER = /:[A-Za-z0-9_]+/g;
 
@@ -14,7 +17,7 @@ export function appScreenPaths(): readonly string[] {
   const table = buildRouteTable(composeSubClients(APP_SUB_CLIENTS).routes);
   const paths = table
     .map((route) => route.path)
-    .filter((path) => path !== SIGN_IN_RETURN_PATH)
+    .filter((path) => !LEADS_ELSEWHERE.has(path))
     .map(concrete);
   return [...new Set(paths)].sort();
 }

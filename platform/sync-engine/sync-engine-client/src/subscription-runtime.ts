@@ -77,7 +77,6 @@ export {
   type QuerySubscription,
   type QuerySubscriptionSpec,
   type SubscriptionRuntimeOptions,
-  scopeOfSpec,
 };
 
 export const QUERY_RECONCILE_INTERVAL_MS = 30_000;
@@ -227,7 +226,7 @@ export class SubscriptionRuntime {
   }
 
   start(): void {
-    assert.defined(this.lifecycle, 'subscription runtime requires lifecycle');
+    assert.defined(this.lifecycle, 'requires lifecycle');
     if (this.running) return;
     this.running = true;
     this.requestAbort = new AbortController();

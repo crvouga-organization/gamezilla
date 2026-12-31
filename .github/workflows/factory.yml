@@ -45,7 +45,7 @@ jobs:
       - name: Start the next sweep and overdue monitors
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun platform/build/workspace-cli-harness/scripts/factory-clock.ts "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+        run: bun platform/build/workspace-cli-harness/scripts/factory/entry/scheduler.ts
 
   factory-merge:
     name: factory:merge
@@ -69,7 +69,7 @@ jobs:
       - name: Merge one ready pull request and update the next
         env:
           GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
-        run: bun platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts "$GITHUB_REPOSITORY" >> "$GITHUB_STEP_SUMMARY"
+        run: bun platform/build/workspace-cli-harness/scripts/factory/entry/merge-queue.ts >> "$GITHUB_STEP_SUMMARY"
 
   factory-work:
     name: factory:work
@@ -96,7 +96,7 @@ jobs:
         id: peek
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun platform/build/workspace-cli-harness/scripts/factory-work-cli.ts peek "$RUNNER_TEMP/factory-result.json" | tee /dev/stderr | grep '^work=' >> "$GITHUB_OUTPUT"
+        run: bun platform/build/workspace-cli-harness/scripts/factory/entry/work.ts peek "$RUNNER_TEMP/factory-result.json" | tee /dev/stderr | grep '^work=' >> "$GITHUB_OUTPUT"
       - name: Install the repository
         if: steps.peek.outputs.work == 'true'
         uses: ./.github/actions/setup
@@ -112,7 +112,7 @@ jobs:
           INFERENCE_ENDPOINT: ${{ vars.INFERENCE_ENDPOINT || 'https://llm.chrisvouga.dev/v1/chat/completions' }}
           INFERENCE_MODEL: ${{ vars.INFERENCE_MODEL || 'muse-glimmer' }}
           INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}
-        run: FACTORY_TOOLS="$HOME/.local/share/mise/installs" bun platform/build/workspace-cli-harness/scripts/factory-work-cli.ts work "$RUNNER_TEMP/factory-result.json"
+        run: FACTORY_TOOLS="$HOME/.local/share/mise/installs" bun platform/build/workspace-cli-harness/scripts/factory/entry/work.ts work "$RUNNER_TEMP/factory-result.json"
       - name: Hand the result to the publishing job
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -146,4 +146,4 @@ jobs:
       - name: Check the result again and open the pull request
         env:
           GH_TOKEN: ${{ secrets.FACTORY_GITHUB_TOKEN }}
-        run: bun platform/build/workspace-cli-harness/scripts/factory-publish-cli.ts "$RUNNER_TEMP/factory-result/factory-result.json"
+        run: bun platform/build/workspace-cli-harness/scripts/factory/entry/publish.ts "$RUNNER_TEMP/factory-result/factory-result.json"

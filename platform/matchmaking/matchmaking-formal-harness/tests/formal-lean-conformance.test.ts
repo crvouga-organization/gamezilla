@@ -3,7 +3,7 @@ import {
   field,
   items,
   naturals,
-} from '@platform/matchmaking-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
 import {
   buildLean,
   leanVectors,

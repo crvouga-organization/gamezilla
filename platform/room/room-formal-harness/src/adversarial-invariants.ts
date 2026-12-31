@@ -8,7 +8,8 @@ import {
   type Person,
   TOPIC,
 } from './adversarial-world';
-import { fieldOf, isRecord, shape, text } from './json-guard';
+import { fieldOf, isRecord, shape } from './json-guard';
+import { text } from './value-guards';
 
 export type Violation = { readonly invariant: string; readonly detail: string };
 

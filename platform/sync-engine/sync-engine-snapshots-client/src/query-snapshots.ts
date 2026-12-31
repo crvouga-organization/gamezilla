@@ -79,6 +79,29 @@ export async function upsertSnapshot(
   `);
 }
 
+function baseSnapshotWrite(args: {
+  readonly scope: string;
+  readonly queryName: string;
+  readonly kind: SnapshotKind;
+  readonly state: SnapshotState;
+}): SnapshotWrite {
+  return {
+    scope_hash: args.scope,
+    query_name: args.queryName,
+    kind: args.kind,
+    state: args.state,
+    value: null,
+    hash: null,
+    checkpoint: null,
+    sources: null,
+    period: null,
+    bytes: 0,
+    retention: null,
+    validated_at: null,
+    source_as_of: null,
+  };
+}
+
 export function entitySnapshotWrite(args: {
   readonly scope: string;
   readonly queryName: string;
@@ -87,19 +110,15 @@ export function entitySnapshotWrite(args: {
   readonly validatedAt: string;
 }): SnapshotWrite {
   return {
-    scope_hash: args.scope,
-    query_name: args.queryName,
-    kind: 'entities',
-    state: 'present',
-    value: null,
+    ...baseSnapshotWrite({
+      scope: args.scope,
+      queryName: args.queryName,
+      kind: 'entities',
+      state: 'present',
+    }),
     hash: args.hash,
     checkpoint: args.checkpoint,
-    sources: null,
-    period: null,
-    bytes: 0,
-    retention: null,
     validated_at: args.validatedAt,
-    source_as_of: null,
   };
 }
 
@@ -114,10 +133,12 @@ export function resultSnapshotWrite(args: {
 }): SnapshotWrite {
   const value = canonicalJson(args.result.value);
   return {
-    scope_hash: args.scope,
-    query_name: args.queryName,
-    kind: 'result',
-    state: 'present',
+    ...baseSnapshotWrite({
+      scope: args.scope,
+      queryName: args.queryName,
+      kind: 'result',
+      state: 'present',
+    }),
     value,
     hash: args.hash,
     checkpoint: args.checkpoint,
@@ -135,21 +156,12 @@ export function deniedSnapshotWrite(args: {
   readonly queryName: string;
   readonly kind: SnapshotKind;
 }): SnapshotWrite {
-  return {
-    scope_hash: args.scope,
-    query_name: args.queryName,
+  return baseSnapshotWrite({
+    scope: args.scope,
+    queryName: args.queryName,
     kind: args.kind,
     state: 'denied',
-    value: null,
-    hash: null,
-    checkpoint: null,
-    sources: null,
-    period: null,
-    bytes: 0,
-    retention: null,
-    validated_at: null,
-    source_as_of: null,
-  };
+  });
 }
 
 export function parseStoredSources(stored: string | null): readonly string[] {

@@ -40,6 +40,7 @@ describe('generated brand artifacts', () => {
       short_name: identity.brand.shortName,
       background_color: COLOR_PALETTE.background,
       theme_color: COLOR_PALETTE.background,
+      shortcuts: [{ name: 'Play now', url: '/play' }],
     });
   });
 

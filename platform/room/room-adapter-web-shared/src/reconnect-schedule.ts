@@ -52,6 +52,10 @@ export class ReconnectSchedule {
 
   private nextDelayMs(): number {
     const { baseMs, maxMs, jitterMs, random } = this.options;
+    assert.nonNegativeInteger(
+      this.attempt,
+      'Reconnect backoff requires a valid attempt count'
+    );
     const attempt = this.attempt++;
     const cap = Math.min(
       maxMs,

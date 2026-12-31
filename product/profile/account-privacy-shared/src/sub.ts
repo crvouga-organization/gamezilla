@@ -9,6 +9,11 @@ import { ACCOUNT_PRIVACY_TOPIC_MAP } from './topic-map';
 
 export const ACCOUNT_PRIVACY_SUB = defineSub({
   name: 'account-privacy',
+  privacyExclusions: {
+    profile_account_privacy: 'privacy-administration',
+    profile_deletion_receipts: 'privacy-administration',
+    profile_legal_preservations: 'privacy-administration',
+  },
   tables: ACCOUNT_PRIVACY_TABLES,
   topicMap: ACCOUNT_PRIVACY_TOPIC_MAP,
   accountPrivacyGuard,

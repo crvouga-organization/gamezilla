@@ -4,7 +4,7 @@ import type { BlobStore } from '@platform/sync-engine-results-shared/blob-ref';
 import {
   PRUNE_BLOB_BATCH,
   SETTLED_BLOB_RETENTION_MS,
-} from '@platform/sync-engine-results-shared/blob-wire';
+} from '@platform/sync-engine-results-shared/storage-limits';
 import { deleteBlobRecords, isoOf } from './blob-records';
 
 export type PruneBlobsDeps = {

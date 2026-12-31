@@ -5,11 +5,26 @@ import { deleteNote, setNote } from '@platform/sync-engine-harness/mutations';
 import { liveNote } from '@platform/sync-engine-harness/reads';
 import {
   addClient,
-  connect,
-  disconnect,
   mutate,
 } from '@platform/sync-engine-harness/regression-actions';
+import { requireClient } from '@platform/sync-engine-harness/regression-support';
+import type { SyncHarness } from '@platform/sync-engine-harness/scenario-system';
 import { untilExample } from '@platform/sync-engine-harness/until';
+
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+
+const connect = defineAction({
+  name: 'connect',
+  act: async (s: SyncHarness, clientId: string) => {
+    await requireClient(s, clientId).connect();
+  },
+});
+
+const disconnect = defineAction({
+  name: 'disconnect',
+  act: (s: SyncHarness, clientId: string) =>
+    requireClient(s, clientId).disconnect(),
+});
 
 describe('framework invariant check sees only committed verdicts', () => {
   // regression: invariant-dirty-read

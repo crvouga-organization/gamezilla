@@ -1,0 +1,42 @@
+{
+  "name": "@platform/factory-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./agent-ports": "./src/agent-ports.ts",
+    "./checked-shape": "./src/checked-shape.ts",
+    "./console": "./src/console.ts",
+    "./control": "./src/control.ts",
+    "./edit-policy": "./src/edit-policy.ts",
+    "./host-ports": "./src/host-ports.ts",
+    "./invalid-proposal": "./src/invalid-proposal.ts",
+    "./merge-plan": "./src/merge-plan.ts",
+    "./merge-queue-run": "./src/merge-queue-run.ts",
+    "./operations-ports": "./src/operations-ports.ts",
+    "./paused": "./src/paused.ts",
+    "./provider": "./src/provider.ts",
+    "./retry": "./src/retry.ts",
+    "./schedule": "./src/schedule.ts",
+    "./scheduler": "./src/scheduler.ts",
+    "./text": "./src/text.ts",
+    "./unavailable": "./src/unavailable.ts",
+    "./work": "./src/work.ts",
+    "./work-ports": "./src/work-ports.ts",
+    "./work-run": "./src/work-run.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

@@ -1,4 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import type { QuickPlayKind } from '@product/quick-play-client/quick-play-kind';
 import type { GameShortcut } from '@product/space-ui-client/visit';
 import type {
   GameClientAction,
@@ -198,4 +199,53 @@ export function spaceQuickActions(
   pick(recent, MAX_RECENT_PICKS);
   pick(defaultCandidates(primaries), MAX_QUICK_ACTIONS);
   return [...picked.values()];
+}
+
+export type GameToStart = {
+  readonly id: string;
+  readonly name: string;
+  readonly kind: QuickPlayKind;
+};
+
+const PLAYED_ALONE = [
+  ['vs-bot', 'computer'],
+  ['puzzle-packs', 'puzzle'],
+] as const;
+
+function startWith(
+  game: SpaceActionGame,
+  actions: readonly GameClientAction[]
+): GameToStart | undefined {
+  const [, kind] =
+    PLAYED_ALONE.find(([offered]) =>
+      actions.some((action) => action.kind === offered)
+    ) ?? [];
+  return kind && { id: game.id, name: game.title, kind };
+}
+
+export function startAlone(game: SpaceActionGame): GameToStart | undefined {
+  return startWith(game, game.actions ?? []);
+}
+
+function startAloneOffline(game: SpaceActionGame): GameToStart | undefined {
+  const offline = (game.actions ?? []).filter(
+    (action) => !action.requiresConnection
+  );
+  return startWith(game, offline);
+}
+
+export function gameToStart(
+  games: readonly SpaceActionGame[],
+  historyKeys: readonly string[]
+): GameToStart | undefined {
+  const byId = new Map(games.map((game) => [game.id, game]));
+  const opened = historyKeys.flatMap((raw) => {
+    const game = byId.get(decodeSpaceActionKey(raw)?.gameId ?? '');
+    return game === undefined ? [] : [game];
+  });
+  for (const game of [...opened, ...games]) {
+    const start = startAloneOffline(game);
+    if (start !== undefined) return start;
+  }
+  return undefined;
 }
