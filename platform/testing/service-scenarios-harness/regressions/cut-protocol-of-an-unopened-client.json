@@ -7,7 +7,7 @@
   "issue": 4202,
   "failedAt": "5bd7c5080390483290b23985b871528541ae2019",
   "minimumSteps": 1,
-  "supersededBy": null,
+  "supersededBy": "sync-unknown-client",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

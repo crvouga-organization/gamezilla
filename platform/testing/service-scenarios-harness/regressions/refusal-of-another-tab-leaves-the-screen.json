@@ -7,7 +7,7 @@
   "issue": 4053,
   "failedAt": "2f810fa61901c44f75dd1b55d7d9573cc2178441",
   "minimumSteps": 4,
-  "supersededBy": null,
+  "supersededBy": "outdated-tab-clears-the-shared-database",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,
