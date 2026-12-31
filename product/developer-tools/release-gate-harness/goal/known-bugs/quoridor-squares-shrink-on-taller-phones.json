@@ -1,0 +1,4 @@
+{
+  "summary": "Quoridor squares got smaller on taller phones: above 497px of height the player list, status and controls grew back and took the room from the board.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

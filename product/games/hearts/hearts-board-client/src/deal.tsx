@@ -66,6 +66,7 @@ type Deal = Pick<
   readonly scoresLabel: string;
   readonly announcement: string;
   readonly awaitingHand: boolean;
+  readonly watching: boolean;
   readonly playingTricks: boolean;
   readonly removeLabel: (name: string) => string;
   readonly pass: Passing | undefined;
@@ -132,6 +133,14 @@ function MoonChoiceCard(props: {
   );
 }
 
+function dealData(
+  deal: Pick<Deal, 'revision' | 'watching'>
+): Record<string, string> {
+  return deal.watching
+    ? { position: deal.revision, watching: '' }
+    : { position: deal.revision };
+}
+
 /** Presents a deal from the viewer's seat, including passing, trick review and play confirmation. */
 export function HeartsDeal(props: Deal) {
   const input = createHeartsInput();
@@ -183,7 +192,7 @@ export function HeartsDeal(props: Deal) {
         cardTestId={(id) => props.testId + '-card-' + id}
         onCard={props.onCard}
         action={props.action}
-        dataSet={{ position: props.revision }}
+        dataSet={dealData(props)}
       />
       <Guide guide={props.guide} />
       <Show when={props.moonChoice}>

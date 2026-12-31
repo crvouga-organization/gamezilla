@@ -31,7 +31,7 @@ test('storybook integration: Hearts 320px thirteen-card hand keeps full touch ta
   await expect(page.locator('[aria-pressed="true"]')).toHaveCount(3);
   await cards.nth(3).tap();
   await expect(
-    page.getByText('3 of 3 chosen. Unselect a card to choose another.')
+    page.getByText('3 of 3 chosen. Unselect one to swap.')
   ).toBeVisible();
   await cards.nth(2).tap();
   await cards.nth(3).tap();

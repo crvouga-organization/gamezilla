@@ -37,3 +37,23 @@ test('devices that stayed connected hold a bookmark once enough is settled', asy
   expect(violations).toEqual([]);
   expect(bookmarks).not.toContain(null);
 });
+
+// regression: refused-write-kept-after-a-row-image-merged-while-pending
+test('a refused change made after a restart is undone once the network heals', async () => {
+  const steps: readonly ErrandStep[] = [
+    { kind: 'run', device: 0, count: 3 },
+    { kind: 'start', device: 0, errand: 0 },
+    { kind: 'start', device: 0, errand: 0 },
+    { kind: 'amend', device: 2, errand: 0 },
+    { kind: 'restart', device: 1, errand: 0 },
+    { kind: 'refused', device: 1, errand: 0 },
+    { kind: 'offline', device: 0, errand: 0 },
+    { kind: 'wait', ms: 22_969 },
+  ];
+  const { violations } = await runErrands({
+    profile: 'offline',
+    seed: 991_695,
+    steps,
+  });
+  expect(violations).toEqual([]);
+});

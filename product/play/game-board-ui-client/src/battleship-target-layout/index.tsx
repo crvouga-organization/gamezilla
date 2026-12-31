@@ -359,6 +359,26 @@ function boardContentHeight(
   return height;
 }
 
+function reviewFirstRowHeight(
+  whole: HTMLElement,
+  content: HTMLElement,
+  layout: PanelLayout
+): number | undefined {
+  if (layout.arrangement !== 'stacked' || whole.dataset['finished'] !== 'true')
+    return undefined;
+  const actions = layout.panels[0]?.parentElement?.querySelector<HTMLElement>(
+    ':scope > :not([data-panel])'
+  );
+  for (const button of actions?.querySelectorAll('button') ?? []) {
+    const row = button.getBoundingClientRect();
+    if (row.height > 0)
+      return (
+        row.bottom - content.getBoundingClientRect().top + content.scrollTop
+      );
+  }
+  return undefined;
+}
+
 function fitInput(
   whole: HTMLElement,
   room: StageRoom,
@@ -370,7 +390,9 @@ function fitInput(
       layout.arrangement === 'stacked'
         ? stackedBoardWidth(layout.panels, width)
         : width,
-    contentHeight: boardContentHeight(whole, room.content, layout.arrangement),
+    contentHeight:
+      reviewFirstRowHeight(whole, room.content, layout) ??
+      boardContentHeight(whole, room.content, layout.arrangement),
     roomHeight: Math.min(
       room.region.clientHeight,
       room.region.getBoundingClientRect().height

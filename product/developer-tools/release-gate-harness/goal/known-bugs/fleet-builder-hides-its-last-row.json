@@ -1,0 +1,4 @@
+{
+  "summary": "While placing ships on a short phone the last row of the Battleship grid lay under the buttons, and a hidden status line took room from the board.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}
