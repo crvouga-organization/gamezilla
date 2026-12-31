@@ -67,11 +67,6 @@ export const PLATFORM_EXCEPTIONS: readonly PlatformException[] = [
     reason: WALL_ADAPTER,
   },
   {
-    rule: 'frame-loop',
-    path: 'product/app-shell/app-root-client/src/wall-client-env.ts',
-    reason: WALL_ADAPTER,
-  },
-  {
     rule: 'history-manipulation',
     path: 'product/app-shell/app-root-client/src/wall-open-auth-session.ts',
     reason: 'redirecting to the identity provider leaves the app by design',
