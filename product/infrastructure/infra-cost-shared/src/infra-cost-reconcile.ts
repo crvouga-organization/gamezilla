@@ -213,15 +213,13 @@ function playFromCounts(
   const moves =
     ((counts.onlineMatch ?? 0) + (counts.friendGame ?? 0)) *
     Math.max(0, values.movesPerMatch - FORECAST_INTERNALS.movesWhenMeasured);
+  const movesPerRow = FORECAST_INTERNALS.movesPerSavedRow;
+  assert.positive(movesPerRow, 'moves per saved row must be positive');
   return {
     ...used,
     known,
     roomMessages: used.roomMessages + moves,
-    roomRows:
-      used.roomRows +
-      (side === 'before'
-        ? moves
-        : moves / FORECAST_INTERNALS.movesPerSavedRow),
+    roomRows: used.roomRows + (side === 'before' ? moves : moves / movesPerRow),
   };
 }
 
