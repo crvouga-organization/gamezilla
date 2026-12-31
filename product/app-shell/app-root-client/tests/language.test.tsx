@@ -1,9 +1,13 @@
 import { afterEach, expect, test } from 'bun:test';
+import { deferredComponent } from '@platform/async-client/deferred-component';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Application } from '@platform/ui-semantic-client/semantic-page';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
-import { LanguagePreferenceSlot } from '@product/app-module-client/client';
+import {
+  LanguagePreferenceSlot,
+  type LanguageSource,
+} from '@product/app-module-client/client';
 import type { LanguageChoice } from '@product/app-module-shared/language';
 import { LanguageHost } from '@product/app-root-client/app-shell-provider';
 import { useLastSyncedLabel } from '@product/app-root-client/connection-copy';
@@ -19,7 +23,7 @@ import { SettingsScreenView } from '@product/app-root-client/settings-screen-vie
 import { isolateName } from '@product/app-root-shared/i18n-boot';
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
-import { createSignal, flush, Show } from 'solid-js';
+import { createSignal, flush, Loading, Show } from 'solid-js';
 import { renderChrome } from './render-chrome';
 
 afterEach(cleanup);
@@ -137,6 +141,64 @@ test('the retained Settings page restores Polish after leaving Connection and En
   visit('outside');
   flush();
   await screen.findByText(/can be reached/);
+});
+
+// regression: settings-waited-for-the-saved-language
+test('Settings is there at once and takes the saved language when it arrives', async () => {
+  const saved: LanguageChoice[] = [];
+  const [choice, setChoice] = createSignal<LanguageChoice>('pl');
+  const download = Promise.withResolvers<void>();
+  const LateLanguage = deferredComponent(async () => {
+    await download.promise;
+    const Late: LanguageSource = (props) => (
+      <>
+        {props.children({
+          choice,
+          save: async (next) => {
+            saved.push(next);
+            setChoice(next);
+            return true;
+          },
+        })}
+      </>
+    );
+    return { default: Late };
+  });
+  renderChrome(() => (
+    <LanguagePreferenceSlot value={LateLanguage}>
+      <LanguageHost>
+        <Application scope="administration">
+          <Loading fallback={<p>Opening</p>}>
+            <LanguageScope>
+              <SettingsScreenView
+                connectivity="online"
+                offlinePlay="ready"
+                install="share"
+                offline={false}
+                canViewBilling={false}
+                version="1.0"
+                bugReportsWaiting={0}
+                onReportBug={() => undefined}
+                onOfflineChange={() => undefined}
+                onNavigate={() => undefined}
+              />
+            </LanguageScope>
+          </Loading>
+        </Application>
+      </LanguageHost>
+    </LanguagePreferenceSlot>
+  ));
+  flush();
+  expect(screen.queryByText('Opening')).toBeNull();
+  expect(screen.getByText('Connection status')).toBeTruthy();
+  const polish = screen.getByTestId('language-pl');
+  download.resolve();
+  await screen.findByText('Stan połączenia');
+  expect(screen.getByTestId('language-pl')).toBe(polish);
+  fireEvent.click(screen.getByTestId('language-device'));
+  flush();
+  await screen.findByText('Connection status');
+  expect(saved).toEqual(['device']);
 });
 
 test.each<[LanguageChoice, string, string]>([

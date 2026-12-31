@@ -15,6 +15,7 @@ import {
   createContext,
   createMemo,
   createSignal,
+  Loading,
   untrack,
   useContext,
 } from 'solid-js';
@@ -55,11 +56,43 @@ type LanguageScopeProps = {
   readonly children: JSX.Element;
 };
 
+function SavedLanguage(props: {
+  readonly preference: LanguagePreference;
+  readonly arrived: (preference: LanguagePreference) => void;
+}): JSX.Element {
+  createSteadyEffect(
+    () => props.preference,
+    (preference) => {
+      props.arrived(preference);
+    }
+  );
+  return null;
+}
+
 /** Limit the locale and direction to translated pages during migration. */
 export function LanguageScope(props: LanguageScopeProps): JSX.Element {
   const Source = useContext(LanguagePreferenceSlot);
+  const [saved, setSaved] = createSignal<LanguagePreference | null>(null);
   if (!Source) return activateLanguage(props);
-  return <Source>{(preference) => activateLanguage(props, preference)}</Source>;
+  const preference: LanguagePreference = {
+    choice: () => saved()?.choice(),
+    save: async (choice) => (await saved()?.save(choice)) ?? false,
+  };
+  return (
+    <>
+      {activateLanguage(props, preference)}
+      <Loading fallback={null}>
+        <Source>
+          {(found) => (
+            <SavedLanguage
+              preference={found}
+              arrived={(next) => setSaved(() => next)}
+            />
+          )}
+        </Source>
+      </Loading>
+    </>
+  );
 }
 
 function activateLanguage(

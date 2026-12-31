@@ -13,6 +13,7 @@ export const Handles = {
   signedOutNotice: 'signed-out-notice',
   signedOutNoticeSignIn: 'signed-out-notice-sign-in',
 
+  settingsAccount: 'settings-account',
   settingsSound: 'settings-sound',
   settingsWorkOffline: 'settings-work-offline',
   settingsWorkOfflineSwitch: 'settings-work-offline-switch',
