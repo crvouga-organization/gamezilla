@@ -1,0 +1,79 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "silent-connection-waits-twice-as-long",
+  "summary": "services/space-rooms breaks spaces.silent-connection-is-replaced: a device keeps waiting on a silent connection: carol-phone: 11001 ms",
+  "invariant": "spaces.silent-connection-is-replaced",
+  "issue": 4458,
+  "failedAt": "5230ce0f45c59a50d16864a23a6470e3e1a9d246",
+  "minimumSteps": 8,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "7a235bcfe02777e1",
+    "scenario": {
+      "target": "services/space-rooms",
+      "fidelity": "in-process",
+      "seed": 31,
+      "input": {
+        "aheadMs": {
+          "alice-laptop": 0,
+          "alice-phone": 0,
+          "alice-tablet": 0,
+          "bob-phone": 0,
+          "bob-tablet": 0,
+          "carol-phone": 0
+        },
+        "devices": 3,
+        "guests": [],
+        "sessionMs": null
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "down",
+          "args": ["carol-phone"]
+        },
+        {
+          "action": "takeOver",
+          "args": ["carol-phone"]
+        },
+        {
+          "action": "elapse",
+          "args": [9980]
+        },
+        {
+          "action": "connect",
+          "args": ["carol-phone"]
+        },
+        {
+          "action": "elapse",
+          "args": [9980]
+        },
+        {
+          "action": "connect",
+          "args": ["carol-phone"]
+        },
+        {
+          "action": "elapse",
+          "args": [457]
+        },
+        {
+          "action": "elapse",
+          "args": [10524]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

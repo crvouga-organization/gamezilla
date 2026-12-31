@@ -5505,7 +5505,7 @@
       "feature": "perceived-load-speed",
       "game": null,
       "status": "present",
-      "statement": "On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths.",
+      "statement": "On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.",
       "quality": {
         "rating": 3,
         "reason": "New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds."
@@ -5546,9 +5546,22 @@
         {
           "kind": "source",
           "path": "product/app-shell/app-shell-vite-server/src/fresh-landing.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-shell-harness/tests/measure-player-speed.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-shell-harness/tests/player-speed.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/offline-play-status.test.ts"
         }
       ],
       "limitations": [
+        "Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load.",
         "Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms.",
         "After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target."
       ]

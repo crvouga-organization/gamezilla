@@ -109,3 +109,26 @@ describe('window bounds', () => {
     ).toThrow('not supported');
   });
 });
+
+describe('window bounds reject bad input', () => {
+  const now = Date.UTC(2026, 8, 28, 12);
+
+  test('a duration that does not parse is refused', () => {
+    expect(() =>
+      timeWindowBounds({ duration: '28', isRolling: true, calendar: null }, now)
+    ).toThrow('bad window duration');
+  });
+
+  test('a calendar start time that does not parse is refused', () => {
+    expect(() =>
+      timeWindowBounds(
+        {
+          duration: '1w',
+          isRolling: false,
+          calendar: { startTime: '2026-02-30 00:00:00', timeZone: 'UTC' },
+        },
+        now
+      )
+    ).toThrow('bad calendar startTime');
+  });
+});

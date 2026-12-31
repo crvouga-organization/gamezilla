@@ -8,6 +8,7 @@ import { createRoomConnectionKey } from '@platform/room-client/room-connection-k
 import { createRoomSnapshot } from '@platform/room-client/room-signals';
 import { KeyValueClientRoomStorage } from '@platform/room-client/storage';
 import type { RoomState } from '@platform/room-shared/types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useCreateId, useRandom } from '@platform/uuid-client/solid';
 import { useConfigService } from '@product/auth-client/config-service-context';
@@ -17,10 +18,10 @@ import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
 import {
   MATCH_ROOM_MODULE,
   matchRoomGame,
-  matchRoomModule,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import {
+  createMatchRoomModule,
   ReactToMatch,
   SubmitMatchSimulationInput,
 } from '@product/game-session-shared/simulation-match-input';
@@ -35,7 +36,8 @@ import {
 } from '@product/spaces-client/space-room-context';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
-import { type Accessor, createSignal } from 'solid-js';
+import { useTurnRules } from '@product/turn-game-client/turn-games-context';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 
 export type MatchRoomClient = RoomClient<RoomState, Message, Message, string>;
 
@@ -51,14 +53,20 @@ type MatchRoomPorts = {
   readonly setRoom: (room: MatchRoomClient | null) => void;
 };
 
+function matchRoomRegistry(rules: TurnGames): string {
+  return JSON.stringify(rules.games.map((game) => game.rules.id));
+}
+
 function openMatchRoom(
-  [topic, identity, installId, apiUrl, clientId]: readonly [
+  [topic, identity, installId, apiUrl, clientId, registry]: readonly [
+    string,
     string,
     string,
     string,
     string,
     string,
   ],
+  rules: TurnGames,
   ports: MatchRoomPorts
 ): () => void {
   const transport = ports.createTransport({
@@ -79,8 +87,12 @@ function openMatchRoom(
   ports.setRoom(null);
   void RoomClient.open({
     topic,
-    module: matchRoomModule,
-    stateActor: 'match-room',
+    module: createMatchRoomModule(rules),
+    stateActor: {
+      name: 'match-room',
+      registry,
+      seat: () => ({ host: false, clientId: null }),
+    },
     transport,
     identity,
     storage: new KeyValueClientRoomStorage(
@@ -111,12 +123,14 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
   const sourceClientId = useSpaceRoomClientId();
   const fallbackClientId = useCreateId()();
   const deviceId = useMyDeviceId();
+  const rules = useTurnRules();
   const [room, setRoom] = createSignal<MatchRoomClient | null>(null);
   const connectionKey = createRoomConnectionKey(() => {
     const id = gameId();
     const identity = myId();
     const installId = deviceId();
-    return !id || !identity || !installId
+    const currentRules = rules();
+    return !id || !identity || !installId || currentRules.games.length === 0
       ? null
       : ([
           matchRoomTopic(id),
@@ -124,6 +138,7 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
           installId,
           config.getApiUrl(),
           sourceClientId() ?? fallbackClientId,
+          matchRoomRegistry(currentRules),
         ] as const);
   });
   const ports: MatchRoomPorts = {
@@ -138,7 +153,7 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
     setRoom,
   };
   createSteadyEffect(connectionKey, (key) =>
-    key === null ? undefined : openMatchRoom(key, ports)
+    key === null ? undefined : openMatchRoom(key, untrack(rules), ports)
   );
   const state = createRoomSnapshot(room);
   return {

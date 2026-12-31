@@ -3,11 +3,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import {
-  flattenVerifyAggregators,
   MAIN_VERIFY_TASKS,
   RELEASE_JOURNEY_PARTS,
   RELEASE_JOURNEY_TASKS,
-} from '@platform/workspace-cli-harness/turbo-ci-run';
+} from '@platform/workspace-cli-harness/turbo-ci-catalog';
+import { flattenVerifyAggregators } from '@platform/workspace-cli-harness/turbo-ci-run';
 import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
 import {
   CI_RUN_DEADLINE_SECONDS,

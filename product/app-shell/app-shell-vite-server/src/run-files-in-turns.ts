@@ -2,6 +2,7 @@ import type { Plugin } from 'vite';
 
 const DOWNLOAD_HELPER = '\0vite/preload-helper.js';
 const RUN_THE_SCREEN = 'return baseModule()';
+const WAIT_FOR_STYLES = 'return promise.then(';
 const PRELOAD_EVERYTHING = 'allSettled(deps.map(';
 const PRELOAD_THE_STYLES = 'allSettled(stylesOf(deps).map(';
 
@@ -21,6 +22,7 @@ const arrivals = new Map();
 const download = async (href) => {
   try {
     const address = import.meta.resolve?.(href) ?? href;
+    if (document.getElementById('downloaded-' + address)?.href === address) return;
     const answer = await fetch(address, { credentials: 'same-origin' });
     await answer.arrayBuffer();
     if (answer.ok) return;
@@ -33,13 +35,16 @@ const arrival = (href) => {
   arrivals.set(href, known);
   return known;
 };
-async function runInTurns(files, importerUrl) {
+function downloadScripts(files, importerUrl) {
   const awaited = (files ?? [])
     .filter(isScript)
     .map((file) => new URL(assetsURL(file, importerUrl), import.meta.url).href)
     .filter((href) => !ran.has(href))
     .map((href) => ({ href, arrived: arrival(href) }));
   for (const { arrived } of awaited) arrived.catch(() => undefined);
+  return awaited;
+}
+async function runInTurns(awaited) {
   for (const { href, arrived } of awaited) {
     if (ran.has(href)) continue;
     await arrived;
@@ -86,10 +91,17 @@ export function runFilesInTurns(): Plugin {
           throw new Error('The download helper no longer runs a screen once');
         if (code.split(PRELOAD_EVERYTHING).length !== 2)
           throw new Error('The download helper no longer preloads files once');
-        const inTurns =
-          'return runInTurns(deps, importerUrl).then(() => baseModule())';
+        if (code.split(WAIT_FOR_STYLES).length !== 2)
+          throw new Error(
+            'The download helper no longer waits for styles once'
+          );
+        const inTurns = 'return runInTurns(scripts).then(() => baseModule())';
         const helper = around
           .join(inTurns)
+          .replace(
+            WAIT_FOR_STYLES,
+            `const scripts = downloadScripts(deps, importerUrl);\n${WAIT_FOR_STYLES}`
+          )
           .replace(PRELOAD_EVERYTHING, PRELOAD_THE_STYLES);
         return { code: `${IN_TURNS}\n${helper}`, map: null };
       },
