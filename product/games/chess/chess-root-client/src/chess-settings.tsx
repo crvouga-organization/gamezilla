@@ -17,6 +17,12 @@ import type { GameSettings } from '@product/game-menu-client/game-settings';
 
 export const chessSettings: GameSettings = {
   caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,
+  subtitle: () => (
+    <Trans>
+      Board theme and piece style follow your account when signed in. Other
+      settings stay on this device.
+    </Trans>
+  ),
   rows: [
     {
       key: 'board',

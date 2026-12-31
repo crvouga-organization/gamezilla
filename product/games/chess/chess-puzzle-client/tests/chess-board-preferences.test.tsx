@@ -97,7 +97,10 @@ describe('the props a chess board takes from the preferences', () => {
     expect(
       chessBoardLookProps(looking({ boardTheme: () => 'emerald' }), STAGED)
         .theme
-    ).toMatchObject({ lightSquare: '#eeeed2', darkSquare: '#769656' });
+    ).toMatchObject({
+      lightSquare: 'var(--ui-color-board-card-face)',
+      darkSquare: 'var(--ui-color-move-good)',
+    });
     expect(
       chessBoardLookProps(looking({ pieceSet: () => 'neo' }), STAGED)
     ).toEqual({ ...base, pieceSet: 'neo' });
