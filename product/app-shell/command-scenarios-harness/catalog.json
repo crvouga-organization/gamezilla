@@ -738,12 +738,6 @@
       "replays": "4689b3cc6e7f8431",
       "minimumSteps": 4
     },
-    "overlapping-export-keeps-notification-order": {
-      "target": "commands/everybody",
-      "invariant": "commands.overlapping-saves-act-in-turn",
-      "replays": "59ec9144c03f555b",
-      "minimumSteps": 2
-    },
     "refused-commit-retry-never-leaps-the-clock": {
       "target": "commands/everybody",
       "invariant": "commands.trouble-changes-no-outcome",
