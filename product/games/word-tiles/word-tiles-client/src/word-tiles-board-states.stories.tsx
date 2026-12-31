@@ -90,6 +90,55 @@ export const LastPlayAtTheEdge: Story = {
 };
 
 /**
+ * Late in a game both scores have three digits. The other player's card still
+ * says how many tiles they hold, on a small phone and on its side too.
+ */
+export const LateInTheGame: Story = {
+  args: {
+    position: table({ board: CAT_AND_TOE, scores: [245, 238], bag: 12 }),
+  },
+  parameters: {
+    table: { turn: 'white', moves: CAT_AND_TOE_MOVES } satisfies GameTableStory,
+  },
+};
+
+/** The same with a clock, which stands beside the score on a phone. */
+export const LateInATimedGame: Story = {
+  ...LateInTheGame,
+  parameters: {
+    table: {
+      turn: 'white',
+      moves: CAT_AND_TOE_MOVES,
+      timed: {
+        minutes: 10,
+        increment: 5,
+        clocks: { white: '4:12', black: '3:58' },
+      },
+    } satisfies GameTableStory,
+  },
+};
+
+/**
+ * The same against a bot. On a short phone the companion leaves the two cards
+ * a narrow column beside the board.
+ */
+export const LateAgainstABot: Story = {
+  ...LateInTheGame,
+  parameters: {
+    table: {
+      turn: 'white',
+      mode: 'vs-bot',
+      moves: CAT_AND_TOE_MOVES,
+      companion: {
+        line: { message: 'Keep a vowel for your last word.', mood: 'calm' },
+        canHint: true,
+        onHint: fn(),
+      },
+    } satisfies GameTableStory,
+  },
+};
+
+/**
  * Three scoreless turns in a row: the turn line now warns how many more end
  * the game. Before that it stays quiet.
  */

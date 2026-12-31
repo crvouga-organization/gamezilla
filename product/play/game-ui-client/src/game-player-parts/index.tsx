@@ -76,6 +76,9 @@ export function GameSeatStatInline(props: {
   stat: GameSeatStat;
   /** Ink of the soft tint when the seat is the active one. */
   active: boolean;
+  labelRef?: ((label: HTMLElement) => void) | undefined;
+  /** There is no room for the whole label: only screen readers get it. */
+  labelHidden?: boolean | undefined;
 }): JSX.Element {
   return (
     <span
@@ -85,7 +88,12 @@ export function GameSeatStatInline(props: {
       ]}
       {...dataAttrs({ component: 'GameSeatStat', value: props.stat.value })}
     >
-      {props.stat.label}{' '}
+      <span
+        ref={(label) => props.labelRef?.(label)}
+        class={{ 'opacity-0': props.labelHidden === true }}
+      >
+        {props.stat.label}
+      </span>{' '}
       <span
         class={[
           'textNumeral',

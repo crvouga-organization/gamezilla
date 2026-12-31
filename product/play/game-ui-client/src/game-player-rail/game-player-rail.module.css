@@ -99,9 +99,16 @@
   overflow-y: hidden;
   scrollbar-width: none;
 }
-.chipFacts > [data-component="GameSeatStat"] > span {
-  display: inline-block;
-  vertical-align: middle;
+.chipFacts > [data-component="GameSeatStat"] {
+  flex: 0 1 auto;
+  min-width: min-content;
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: center;
+  column-gap: 0.26em;
+  & > :first-child {
+    overflow: hidden;
+  }
 }
 .chipAction {
   position: absolute;
@@ -190,11 +197,6 @@
     line-height: 1;
   }
 }
-@container game-column (width < 550px) and (height < 36rem) {
-  .playerRail[data-has-trailing][role="list"] {
-    padding-block: 0;
-  }
-}
 @container game-column (width < 550px) {
   .playerRail[data-seats-3plus]:not([data-has-trailing])
     .chipName:not(:last-child) {
@@ -229,11 +231,11 @@
   .playerRail[data-seats-3plus="true"] .chipAvatar {
     display: none;
   }
-  .playerRail[data-has-trailing] .chipAvatar {
-    display: none;
-  }
   .playerRail[data-has-trailing] .chipName {
     font-size: var(--ui-text-caption-size);
+  }
+  .playerRail[data-has-trailing] .chipFacts > [data-component="Badge"] {
+    padding-inline: var(--ui-space-1);
   }
 }
 @container game-column (max-width: 879.98px) {
@@ -369,7 +371,15 @@
     transform-origin: center;
   }
 }
+@container game-column (width < 550px) and (height < 440px) {
+  .playerRail:has(.chipFacts > [data-component="Badge"]) .chipAvatar {
+    display: none;
+  }
+}
 @container game-column (width < 550px) and (height < 36rem) {
+  .playerRail[data-has-trailing][role="list"] {
+    padding-block: 0;
+  }
   .playerRail[data-seats-3plus="true"] .chipFrame {
     & .chipNameLine,
     & .chipFacts {
