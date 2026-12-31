@@ -12,6 +12,7 @@ const restart = /\(fail\) authority restart preserves committed gameplay/;
 const load = /\(fail\) concurrent live games isolate seats/;
 const matches = 'product/play/game-matchmaking-shared/src';
 const finished = '../game-session-shared/tests/finished-match-room.test.ts';
+const restarted = '../game-session-shared/tests/restarted-match-room.test.ts';
 const mutants: readonly Mutant[] = [
   {
     id: 'accept-previous-epoch-controls',
@@ -70,6 +71,14 @@ const mutants: readonly Mutant[] = [
     replace: 'return isSeeded;',
     test: finished,
     evidence: /\(fail\) a command whose match ends while it starts the room/,
+  },
+  {
+    id: 'a-room-brought-up-to-date-repeats-its-refusal',
+    file: `${matches}/live-match-command.ts`,
+    find: '`${requestId}:caught-up`',
+    replace: 'requestId',
+    test: restarted,
+    evidence: /\(fail\) a player who resigns in a room that restarted behind/,
   },
   {
     id: 'an-emptied-room-refuses-the-command',
