@@ -105,6 +105,18 @@ export function useCan(
   return createMemo(() => decision().allowed);
 }
 
+export function useProfilePreferenceOwner(): Accessor<string | null> {
+  const { policy, subject } = usePermissionInputs();
+  return createMemo(() => {
+    const current = subject();
+    const id = current.facts?.['accountId'];
+    return typeof id === 'string' &&
+      decide(policy(), current, PERMISSION.profileEdit).allowed
+      ? id
+      : null;
+  });
+}
+
 export function useOffered(
   key: AppGrantKey,
   scope?: AccessScopeAccessor

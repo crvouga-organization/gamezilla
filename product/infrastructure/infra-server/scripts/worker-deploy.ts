@@ -1,4 +1,4 @@
-// @io-wall-ok timers network filesystem process environment platform
+// @io-wall-ok filesystem process environment
 
 import {
   lstatSync,
@@ -13,7 +13,12 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { wallClock } from '@platform/clock-shared/wall';
+import {
+  wallSleep,
+  wallTimeoutSignal,
+} from '@platform/clock-shared/wall-timers';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
+import { hostRuntime } from '@platform/os-server/host';
 import type { EnvFile } from '@product/infra-shared/env-file';
 import { envFile } from '@product/infra-shared/envs';
 import type {
@@ -31,6 +36,11 @@ import {
   verifiedUpload,
   versionAnnotation,
 } from '../src/cloudflare-wire';
+import {
+  acceptProbeStatus,
+  readTimedProbe,
+  sendReleaseRequest,
+} from '../src/release-context';
 import {
   fieldOf,
   type Guard,
@@ -52,7 +62,7 @@ import {
   type Upload,
   uploadVersion,
 } from '../src/worker-release';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 import { runWrangler } from './wrangler-cli';
 
 const ROOT = findWorkspaceRoot(import.meta.dir);
@@ -217,7 +227,7 @@ export function buildEvidence(root: string) {
       wrangler: sha256(read('apps/stack/wrangler.toml')),
       sbom: sha256(sbom),
       bun: Bun.version,
-      platform: `${process.platform}-${process.arch}`,
+      platform: `${hostRuntime.platform}-${hostRuntime.arch}`,
     },
   };
 }
@@ -264,7 +274,7 @@ async function writeRenderedWranglerConfig(
   );
   if (!isRecord(build) || build['command'] !== 'bun scripts/split-worker.ts')
     throw new Error('Unsupported Worker build command');
-  const builder = Bun.spawn([process.execPath, 'scripts/split-worker.ts'], {
+  const builder = Bun.spawn([hostRuntime.execPath, 'scripts/split-worker.ts'], {
     cwd: appDir,
     env: { PATH: process.env['PATH'], NODE_ENV: 'production' },
     stdout: 'inherit',
@@ -296,26 +306,25 @@ function releasePorts(accountId: string): ReleasePorts {
     probe: async (url, timeoutMs) => {
       try {
         const startedAtMs = wallClock.now();
-        const response = await fetch(url, {
-          redirect: 'error',
+        const response = await sendReleaseRequest(url, {
           cache: 'no-store',
-          signal: AbortSignal.timeout(timeoutMs),
+          signal: wallTimeoutSignal(timeoutMs),
         });
-        if (response.status !== 200) return false;
-        const body: unknown = await response.json();
+        if (!(await acceptProbeStatus(response))) return false;
+        const { body, timing } = await readTimedProbe(response, {
+          startedAtMs,
+          now: wallClock.now,
+          timeoutMs,
+        });
         return (
           new URL(url).pathname === '/api/health/ready' &&
-          isReadinessBodyForProduction(body, response.headers, {
-            startedAtMs,
-            finishedAtMs: wallClock.now(),
-            timeoutMs,
-          })
+          isReadinessBodyForProduction(body, response.headers, timing)
         );
       } catch {
         return false;
       }
     },
-    sleep: (ms) => Bun.sleep(ms),
+    sleep: wallSleep,
     log: (line) => writeLine(line),
   };
 }

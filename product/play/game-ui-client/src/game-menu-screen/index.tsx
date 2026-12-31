@@ -46,6 +46,15 @@ export type GameMenuChoice = Pick<
   'key' | 'title' | 'caption' | 'dataSet'
 > & {
   destination: keyof typeof destinations;
+  presets?:
+    | readonly {
+        readonly key: string;
+        readonly label: string;
+        readonly action: string;
+        readonly last: boolean;
+        readonly start: () => void;
+      }[]
+    | undefined;
   status?: JSX.Element | undefined;
   onClick: () => void;
 };
@@ -114,10 +123,59 @@ function ChoiceTile(props: {
           </Show>
         </span>
       </span>
+      <Show when={props.choice()?.presets?.length}>
+        <span class="text textLabel">
+          <Trans>Custom</Trans>
+        </span>
+      </Show>
       <span class={styles['chevron']} aria-hidden="true">
         <ChevronRightIcon size="md" />
       </span>
     </SdkButton>
+  );
+}
+
+function PresetButtons(props: {
+  presets: NonNullable<GameMenuChoice['presets']>;
+  opening: boolean;
+}) {
+  const confirmNavigation = useConfirmNavigation();
+  const cue = useUiCue();
+  const { t } = useLingui();
+  return (
+    <div
+      class={styles['presets']}
+      role="group"
+      aria-label={t`Start a game against bots`}
+    >
+      <For keyed={false} each={props.presets}>
+        {(item) => (
+          <SdkButton
+            type="button"
+            class={`${styles['preset']} clickable clickableTint`}
+            data-testid={`bot-preset-${item().key}`}
+            data-last={String(item().last)}
+            aria-label={
+              item().last
+                ? t`${item().label} Last played · ${item().action}`
+                : t`${item().label} · ${item().action}`
+            }
+            disabled={props.opening}
+            onClick={() => {
+              cue('forward');
+              confirmNavigation(item().start);
+            }}
+          >
+            <span class="text textLabel">{item().label}</span>
+            <Show when={item().last}>
+              <span class="text textCaption">
+                <Trans>Last played</Trans>
+              </span>
+            </Show>
+          </SdkButton>
+        )}
+      </For>
+    </div>
   );
 }
 
@@ -159,6 +217,14 @@ function GameMenuChoices(props: {
               )}
             >
               <ChoiceTile choice={choice} opening={props.opening === key} />
+              <Show when={choice()?.presets}>
+                {(presets) => (
+                  <PresetButtons
+                    presets={presets()}
+                    opening={props.opening === key}
+                  />
+                )}
+              </Show>
             </li>
           );
         }}

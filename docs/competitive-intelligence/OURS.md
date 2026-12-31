@@ -124,23 +124,23 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-board.
 
 partial · 2/5
 
-Only chess has a choice of looks. The other games offer switches such as coordinates, last-move marks or animation, and Hearts has one alternative card look called Diamond deck. No game has backgrounds, and looks are saved per device.
+Games can opt into account-based board and piece choices. Chess previews and syncs both. Hearts offers a local Diamond deck. Other games still have fixed art and device settings.
 
-**Why.** Nine of ten games look the same for everyone, while themes are a standard and well-loved feature at rivals.
+**Why.** Only chess uses the account preference and shows a live sample. Most games have no choice of board colors.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-appearance.chess
 
 present · 3/5
 
-Chess offers 4 board themes, paper, tournament green, walnut and ocean, and 4 piece sets, carved, neo, classic and high contrast, plus coordinates, highlights and animation speed.
+Chess previews Maple, Orchard, Biscuit and Harbor with four piece styles. The two choices follow the signed-in player. Guests keep them on this device. Coordinates, highlights and animation remain local.
 
-**Why.** The set is tasteful and includes high contrast, but it is small beside rivals with dozens of boards and pieces.
+**Why.** The preview shows both sides and all six pieces before play, with a high contrast option. The library is small and has no custom backgrounds.
 
-**Limits.** A fifth theme, slate, is defined in source but is not offered in settings. Choices are listed as text without a picture of the board.
+**Limits.** Only four flat board palettes are offered. No uploaded backgrounds or 3D pieces.
 
-Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-preferences.test.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-board-client/tests/appearance-contrast.test.ts), [source](../../product/games/chess/chess-board-client/src/chess-board/appearance-preview.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-direct-manipulation.battleship
 
@@ -2598,15 +2598,15 @@ Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-liv
 
 #### ours.setup-presets
 
-partial · 3/5
+partial · 4/5
 
-Matchmaking starts at 5+0 and remembers the last clock per game on this device. Players can keep the displayed clock or open the selector for presets grouped by speed. More time controls reveals additional presets and, for live chess, a custom increment. A space home shows up to four quick actions, including up to two recent games. Friend and bot setup offer three timed presets, Untimed and a custom clock. Players cannot save a named setup.
+Each game with bots offers one-press starts and a Custom route from the game menu. Chess offers 1+0, 3+2, 5+3, 10+0, 15+10 and Untimed. Other games offer their own rules, boards or pace. The last bot preset per game syncs with the private profile. Matchmaking starts at 5+0 and remembers the last clock on this device.
 
-**Why.** Common clocks and the remembered choice work as expected; custom rule sets have to be rebuilt or found through a recent game.
+**Why.** Players can start common bot games directly and recognize their last preset on another device. Friend and matchmaking setup still take separate steps.
 
-**Limits.** The remembered clock does not follow the account to another device.
+**Limits.** Matchmaking clocks remain device-local. Custom setups cannot be saved by name.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
+Proof: [source](../../product/play/game-menu-client/src/game-menu-places.ts), [test](../../product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
 
 #### ours.setup-presets.battleship
 

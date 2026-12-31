@@ -48,7 +48,7 @@ export function decidePromotion(
   }
 }
 
-export function commitOf(
+function commitOf(
   ...messages: readonly (string | undefined)[]
 ): string | undefined {
   return messages.find((message) => message && COMMIT_SHA.test(message));
@@ -131,8 +131,8 @@ export function sameCrons(
   );
 }
 
-export const READ_ATTEMPTS = 3;
-export const READ_RETRY_WAIT_MS = 500;
+const READ_ATTEMPTS = 3;
+const READ_RETRY_WAIT_MS = 500;
 
 type ReadRetryBudget = {
   readonly remainingMs?: (() => number) | undefined;
