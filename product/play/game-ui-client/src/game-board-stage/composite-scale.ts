@@ -16,10 +16,27 @@ export function compositeScale(
 
 const SMALLEST_RELAXATION = 0.01;
 
+const MAX_DRAWN_PARTS = 256;
+
+export function drawnParts(added: Iterable<Node>) {
+  const open = [...added];
+  const boxes: Element[] = [];
+  const wrappers: Element[] = [];
+  for (let at = 0; at < open.length && at < MAX_DRAWN_PARTS; at++) {
+    const part = open[at];
+    if (!(part instanceof Element)) continue;
+    if (getComputedStyle(part).display === 'contents') {
+      wrappers.push(part);
+      open.push(...part.children);
+    } else boxes.push(part);
+  }
+  return { boxes, wrappers };
+}
+
 function drawnHeight(content: HTMLElement): number {
   let top = Number.POSITIVE_INFINITY;
   let bottom = 0;
-  for (const child of content.children) {
+  for (const child of drawnParts(content.children).boxes) {
     if (!(child instanceof HTMLElement)) continue;
     const height = child.offsetHeight;
     if (height === 0) continue;
