@@ -351,7 +351,46 @@ function countFinishedMatches(
   return { matchesCount, winsCount };
 }
 
+function sharedKeptSlot(db: QueryDb, userId: string) {
+  const raw = requestReadSharing.getRows(
+    db,
+    'game_finished_sessions',
+    `game_finished_sessions:${userId}`
+  );
+  if (raw !== undefined) return { isRaw: true, slot: raw };
+  return {
+    isRaw: false,
+    slot: requestReadSharing.getRows(
+      db,
+      'game_finished_sessions',
+      `game_finished_sessions_summary:${userId}`
+    ),
+  };
+}
+
+function combinedMatchCounts(
+  matched: readonly Record<string, unknown>[],
+  kept: readonly Record<string, unknown>[],
+  isRaw: boolean,
+  userId: string
+) {
+  const base = countFinishedMatches(matched, userId);
+  if (isRaw) {
+    const extra = countFinishedMatches(kept, userId);
+    return {
+      matchesCount: base.matchesCount + extra.matchesCount,
+      winsCount: base.winsCount + extra.winsCount,
+    };
+  }
+  const summary = kept.find((row) => row['k'] === 's');
+  return {
+    matchesCount: base.matchesCount + Number(summary?.['n'] ?? 0),
+    winsCount: base.winsCount + Number(summary?.['w'] ?? 0),
+  };
+}
+
 async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
+  const keptEntry = sharedKeptSlot(db, userId);
   const slots = [
     requestReadSharing.getRows(db, 'profile', `own_profile:${userId}`),
     requestReadSharing.getRows(
@@ -370,11 +409,7 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
       'chess_multiplayer_games',
       `chess_multiplayer_games:${userId}`
     ),
-    requestReadSharing.getRows(
-      db,
-      'game_finished_sessions',
-      `game_finished_sessions:${userId}`
-    ),
+    keptEntry.slot,
   ] as const;
   if (slots.some((slot) => slot === undefined)) return undefined;
   const resolved = await Promise.all(
@@ -394,8 +429,10 @@ async function loadSharedSelfProfileViewRow(db: QueryDb, userId: string) {
       privacy: (privacies ?? []).find(isActiveRow),
       friendsCount,
     }),
-    matchCounts: countFinishedMatches(
-      [...(matched ?? []), ...(kept ?? [])],
+    matchCounts: combinedMatchCounts(
+      matched ?? [],
+      kept ?? [],
+      keptEntry.isRaw,
       userId
     ),
   };

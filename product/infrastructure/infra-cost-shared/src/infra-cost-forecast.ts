@@ -87,9 +87,10 @@ export type ForecastRow = {
 
 function soloCounts(values: AssumptionValues): ActionCounts {
   const puzzleVisits = values.puzzles / PUZZLES_PER_VISIT;
+  const openAfterPuzzles = Math.min(values.opens, puzzleVisits);
   return {
-    openAfterGame: Math.max(values.botGames, values.opens - puzzleVisits),
-    openAfterPuzzles: puzzleVisits,
+    openAfterGame: Math.max(0, values.opens - openAfterPuzzles),
+    openAfterPuzzles,
     openSpace: values.spaces,
     stopSpace: values.spaces,
     botGame: values.botGames,
@@ -102,14 +103,15 @@ function knownCounts(values: AssumptionValues): ActionCounts {
   const { opens, onlineMatches, friendGames, botGames } = values;
   const solo = soloCounts(values);
   const puzzleVisits = values.puzzles / PUZZLES_PER_VISIT;
+  const openAfterPlay = Math.min(opens, onlineMatches);
   return {
     ...solo,
     openAfterGame: botGames,
-    openAfterPlay: onlineMatches,
+    openAfterPlay,
     openAfterFriend: friendGames,
     openAgain: Math.max(
       0,
-      opens - botGames - puzzleVisits - onlineMatches - friendGames
+      opens - botGames - puzzleVisits - openAfterPlay - friendGames
     ),
     signIn: values.signIns,
     onlineMatch: onlineMatches,
