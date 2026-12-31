@@ -138,25 +138,27 @@ export function createLocalSoloSpaces(
     },
     register: (spaceId, ownerAccountId) =>
       SOLO_SPACE_ACTIONS.load().then((m) =>
-        m.registerSoloEntry(state, spaceId, ownerAccountId)
+        m.soloSpaceActions.register(state, spaceId, ownerAccountId)
       ),
     setTitle: (spaceId, title) =>
       SOLO_SPACE_ACTIONS.load().then((m) =>
-        m.setSoloEntryTitle(state, spaceId, title)
+        m.soloSpaceActions.setTitle(state, spaceId, title)
       ),
     markStopped: (spaceId) =>
       SOLO_SPACE_ACTIONS.load().then((m) =>
-        m.markSoloEntryStopped(state, spaceId)
+        m.soloSpaceActions.markStopped(state, spaceId)
       ),
     remove: (spaceId) =>
-      SOLO_SPACE_ACTIONS.load().then((m) => m.removeSoloEntry(state, spaceId)),
+      SOLO_SPACE_ACTIONS.load().then((m) =>
+        m.soloSpaceActions.remove(state, spaceId)
+      ),
     waitUntilPromoted: (spaceId) =>
       SOLO_SPACE_ACTIONS.load().then((m) =>
-        m.waitForSoloPromotion(state, spaceId)
+        m.soloSpaceActions.waitUntilPromoted(state, spaceId)
       ),
     promote: (spaceId, _reason, deps) =>
       SOLO_SPACE_ACTIONS.load().then((m) =>
-        m.promoteSoloOnce(state, spaceId, deps)
+        m.soloSpaceActions.promote(state, spaceId, deps)
       ),
   };
 }

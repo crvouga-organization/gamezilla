@@ -69,7 +69,7 @@ export function parseLocalSoloEntries(
   return parsed;
 }
 
-export function serializeLocalSoloEntries(
+function serializeLocalSoloEntries(
   entries: ReadonlyMap<string, LocalSoloSpaceEntry>
 ): KvRecord {
   const plain: Record<string, LocalSoloSpaceEntry> = {};
@@ -242,7 +242,7 @@ export async function stopLocalSoloSpace(args: {
   }
 }
 
-export async function promoteLocalSoloEntry(
+async function promoteLocalSoloEntry(
   spaceId: string,
   title: string | null,
   deps: PromoteSoloSpaceDeps
@@ -328,7 +328,7 @@ async function promoteSoloEntry(
   settleWaiters(state.waiters, spaceId, 'promoted');
 }
 
-export async function registerSoloEntry(
+async function registerSoloEntry(
   state: SoloSpacesState,
   spaceId: string,
   ownerAccountId: string
@@ -339,7 +339,7 @@ export async function registerSoloEntry(
   await commitSoloEntries(state, next);
 }
 
-export function setSoloEntryTitle(
+function setSoloEntryTitle(
   state: SoloSpacesState,
   spaceId: string,
   title: string | null
@@ -350,7 +350,7 @@ export function setSoloEntryTitle(
   }));
 }
 
-export async function markSoloEntryStopped(
+async function markSoloEntryStopped(
   state: SoloSpacesState,
   spaceId: string
 ): Promise<void> {
@@ -361,7 +361,7 @@ export async function markSoloEntryStopped(
   settleWaiters(state.waiters, spaceId, 'removed');
 }
 
-export async function removeSoloEntry(
+async function removeSoloEntry(
   state: SoloSpacesState,
   spaceId: string
 ): Promise<void> {
@@ -372,7 +372,7 @@ export async function removeSoloEntry(
   settleWaiters(state.waiters, spaceId, 'removed');
 }
 
-export async function waitForSoloPromotion(
+async function waitForSoloPromotion(
   state: SoloSpacesState,
   spaceId: string
 ): Promise<LocalSoloPromotionOutcome> {
@@ -389,7 +389,7 @@ export async function waitForSoloPromotion(
   });
 }
 
-export function promoteSoloOnce(
+function promoteSoloOnce(
   state: SoloSpacesState,
   spaceId: string,
   deps: PromoteSoloSpaceDeps
@@ -402,3 +402,12 @@ export function promoteSoloOnce(
   state.inFlight.set(spaceId, task);
   return task;
 }
+
+export const soloSpaceActions = {
+  register: registerSoloEntry,
+  setTitle: setSoloEntryTitle,
+  markStopped: markSoloEntryStopped,
+  remove: removeSoloEntry,
+  waitUntilPromoted: waitForSoloPromotion,
+  promote: promoteSoloOnce,
+} as const;
