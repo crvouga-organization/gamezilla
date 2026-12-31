@@ -317,7 +317,11 @@ test('read-first guard: live commits and flushes write only legacy e.<seq> keys 
   await storage.commitCommand(TOPIC, 'm3', [plainMove(3)]);
 
   expect(kv.values.has(ns.singleLog)).toBe(false);
-  expect(legacyEventKeys(kv)).toEqual([eventKey(ns, 2), eventKey(ns, 3)]);
+  expect(legacyEventKeys(kv)).toEqual([
+    eventKey(ns, 1),
+    eventKey(ns, 2),
+    eventKey(ns, 3),
+  ]);
   expect(await storage.loadEventsAfter(TOPIC, 0)).toEqual([
     plainMove(1),
     plainMove(2),
