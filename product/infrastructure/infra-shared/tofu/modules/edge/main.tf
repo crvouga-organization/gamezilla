@@ -29,3 +29,28 @@ resource "cloudflare_workers_custom_domain" "this" {
     ignore_changes = [service]
   }
 }
+
+resource "cloudflare_ruleset" "api_rate_limit" {
+  zone_id     = var.zone_id
+  name        = "api-edge-rate-limit"
+  description = "Free-plan edge rate limit for /api requests per IP and colo"
+  kind        = "zone"
+  phase       = "http_ratelimit"
+
+  rules = [
+    {
+      ref         = "api_ip_rate_limit"
+      description = "Block excessive /api bursts per IP (300 req / 10 s)"
+      expression  = "(http.request.uri.path eq \"/api\" or starts_with(http.request.uri.path, \"/api/\"))"
+      action      = "block"
+      enabled     = true
+
+      ratelimit = {
+        characteristics     = ["cf.colo.id", "ip.src"]
+        period              = 10
+        requests_per_period = 300
+        mitigation_timeout  = 10
+      }
+    }
+  ]
+}
