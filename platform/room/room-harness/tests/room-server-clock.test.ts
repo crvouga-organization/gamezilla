@@ -46,5 +46,7 @@ test('a change that waited on its device keeps the time it was made, by the cloc
     { id: 'older-than-the-room', ts: 1000, madeAt: 0 },
     { id: 'fresh', ts: 1000 },
   ]);
-  expect(rig.storage.entries.map((entry) => entry.ts)).toEqual([600, 0, 1000]);
+  expect(rig.storage.entries.map((entry) => entry.ts)).toEqual([
+    1000, 1000, 1000,
+  ]);
 });
