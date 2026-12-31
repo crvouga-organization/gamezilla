@@ -260,3 +260,22 @@ export type BotSearch = (
   },
   done: (move: string | null) => void
 ) => (() => void) | null;
+
+export type PracticeLadder<Key extends string> = readonly {
+  readonly key: Key;
+  readonly rating: number;
+}[];
+
+export function practiceGap(wins: number, draws: number, losses: number) {
+  assert.nonNegativeInteger(wins, 'wins must count games');
+  assert.nonNegativeInteger(draws, 'draws must count games');
+  assert.nonNegativeInteger(losses, 'losses must count games');
+  assert.positiveInteger(
+    wins + draws + losses,
+    'play the adjacent levels first'
+  );
+  const higher = 2 * wins + draws + 1;
+  const lower = 2 * losses + draws + 1;
+  assert.positiveInteger(lower, 'the extra draw guarantees a half point');
+  return Math.round(40 * Math.log10(higher / lower)) * 10;
+}
