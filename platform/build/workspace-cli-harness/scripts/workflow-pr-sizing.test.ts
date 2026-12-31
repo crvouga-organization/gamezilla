@@ -112,7 +112,7 @@ const PR_SIZING_CASES = [
   [
     1,
     { filename: 'product/games/quoridor/quoridor-shared/src/quoridor.ts' },
-    6,
+    8,
   ],
   [
     1,
@@ -147,9 +147,9 @@ const PR_SIZING_CASES = [
     {
       filename: 'product/play/game-puzzle-client/src/puzzle-interaction-db.ts',
     },
-    6,
+    8,
   ],
-  [1, { filename: 'product/play/how-to-play-client/src/tour.tsx' }, 6],
+  [1, { filename: 'product/play/how-to-play-client/src/tour.tsx' }, 8],
   [
     1,
     { filename: 'product/spaces/space-ui-client/src/space-shell/index.tsx' },
