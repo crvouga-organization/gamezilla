@@ -163,6 +163,7 @@ test('when the device cannot save, closing the tab still warns after the notice 
   const leave = () =>
     window.dispatchEvent(new WindowEvent('beforeunload', { cancelable: true }));
   mount(async () => undefined, 'temporary');
+  expect(leave()).toBe(false);
   await screen.findByText('This device can’t save your progress');
   expect(screen.getByText(/Keep this tab open/)).toBeTruthy();
   await click('Dismiss');
