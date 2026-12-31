@@ -96,6 +96,7 @@ test('live friendship fanout attaches each peer profile row to the other friend 
   }
 });
 
+// regression: old-spaces-of-a-new-friend-stayed-missing
 test('a friendship that begins or ends changes which old spaces both may see', () => {
   const { reachesBehindBookmarks, topics } =
     FRIENDS_TOPIC_MAP.friends_friendships;

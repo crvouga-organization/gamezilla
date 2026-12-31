@@ -1,0 +1,4 @@
+{
+  "summary": "A browser that keeps the page while the person is at Apple or Google and then goes Back restored it with an answer that never came, so the sign-in window or the Connect button hung for good. The restored page now counts the visit as called off.",
+  "regressionTest": "product/app-shell/app-root-client/tests/wall-open-auth-session.test.ts"
+}

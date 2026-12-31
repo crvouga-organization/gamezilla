@@ -29,6 +29,7 @@ const DECIDED_BY_THE_HOST = [
   },
 ] as const;
 
+// regression: a-guest-was-told-only-once-that-the-host-leads
 test.each(DECIDED_BY_THE_HOST)(
   'every tap on $control by a guest is answered',
   async ({ control, answer, words }) => {

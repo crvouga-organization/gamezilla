@@ -116,6 +116,7 @@ test('keyboard submission reports a failed save inline and retries with the same
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
+// regression: a-refused-place-name-gave-no-reason
 test('a place name that is refused says so', async () => {
   const { client } = await mountDetailsScreen(blank);
   spyOn(client, 'mutate').mockResolvedValueOnce({
