@@ -1,3 +1,9 @@
+import {
+  ArrowRotateLeft,
+  BranchesRight,
+  CodeMerge,
+  CodePullRequest,
+} from '@gravity-ui/icons';
 import { Card, Table } from '@heroui/react';
 import type {
   Overview,
@@ -8,7 +14,6 @@ import {
   filterPullRequests,
   type PullRequestFilter,
 } from '@platform/factory-console-shared/pull-requests';
-import { GitBranch, GitMerge, GitPullRequest, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import {
   ActionButton,
@@ -54,7 +59,12 @@ function TitleCell({ request }: { readonly request: PullRequest }) {
         title={request.title}
         detail={
           <>
-            <GitBranch size={12} aria-hidden="true" className="shrink-0" />
+            <BranchesRight
+              width={12}
+              height={12}
+              aria-hidden="true"
+              className="shrink-0"
+            />
             <span className="truncate font-mono">{request.branch}</span>
           </>
         }
@@ -83,7 +93,7 @@ function RequestRow({ request }: { readonly request: PullRequest }) {
       <Table.Cell>
         <div className="flex items-center justify-end gap-2 whitespace-nowrap">
           <ActionButton
-            icon={GitMerge}
+            icon={CodeMerge}
             label={request.autoMerge ? 'Disable' : 'Enable'}
             tone={request.autoMerge ? 'danger-soft' : 'secondary'}
             isDisabled={actions.busy}
@@ -153,11 +163,15 @@ export function PullRequestsPage({
       <Card className="overflow-hidden border border-separator p-0">
         {rows.length === 0 ? (
           <Empty
-            icon={GitPullRequest}
+            icon={CodePullRequest}
             title="No pull requests match"
             description="Clear the search or choose another filter."
             action={
-              <ActionButton icon={RotateCcw} label="Reset" onPress={reset} />
+              <ActionButton
+                icon={ArrowRotateLeft}
+                label="Reset"
+                onPress={reset}
+              />
             }
           />
         ) : (

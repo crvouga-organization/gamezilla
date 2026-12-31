@@ -1,3 +1,12 @@
+import {
+  ArrowUpRightFromSquare,
+  CodeMerge,
+  Copy,
+  ListCheck,
+  Plus,
+  Tray,
+  Xmark,
+} from '@gravity-ui/icons';
 import { Drawer } from '@heroui/react';
 import type {
   PullRequest,
@@ -15,15 +24,6 @@ import {
 } from '@platform/factory-console-shared/time-text';
 import type { Inspected } from '@platform/factory-console-shared/view-state';
 import { workItemFacts } from '@platform/factory-console-shared/work-items';
-import {
-  ArrowUpRight,
-  Copy,
-  GitMerge,
-  Inbox,
-  ListPlus,
-  ListTodo,
-  ListX,
-} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ActionButton } from './layout-parts';
 import {
@@ -105,7 +105,7 @@ function Foot({
         className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-accent transition-colors hover:bg-default"
       >
         Open
-        <ArrowUpRight size={14} aria-hidden="true" />
+        <ArrowUpRightFromSquare width={14} height={14} aria-hidden="true" />
       </a>
     </Drawer.Footer>
   );
@@ -143,7 +143,7 @@ function QueueFoot({
     <Foot url={item.url}>
       {list === 'triage' ? (
         <ActionButton
-          icon={ListPlus}
+          icon={Plus}
           label="Add to queue"
           tone="primary"
           isDisabled={actions.busy}
@@ -151,7 +151,7 @@ function QueueFoot({
         />
       ) : (
         <ActionButton
-          icon={ListX}
+          icon={Xmark}
           label="Remove from queue"
           tone="danger-soft"
           isDisabled={actions.busy}
@@ -177,11 +177,11 @@ function WorkItemDetail({
         chips={
           <>
             {list === 'queue' ? (
-              <Tag tone="accent" icon={ListTodo}>
+              <Tag tone="accent" icon={ListCheck}>
                 Queue
               </Tag>
             ) : (
-              <Tag icon={Inbox}>Triage</Tag>
+              <Tag icon={Tray}>Triage</Tag>
             )}
             {facts.priority && <PriorityChip priority={facts.priority} />}
           </>
@@ -237,7 +237,7 @@ function PullRequestDetail({ request }: { readonly request: PullRequest }) {
       </Drawer.Body>
       <Foot url={request.url}>
         <ActionButton
-          icon={GitMerge}
+          icon={CodeMerge}
           label={request.autoMerge ? 'Disable auto-merge' : 'Enable auto-merge'}
           tone={request.autoMerge ? 'danger-soft' : 'primary'}
           isDisabled={actions.busy}

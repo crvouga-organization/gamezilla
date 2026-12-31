@@ -1,3 +1,4 @@
+import { ArrowRightFromSquare, Copy, Key, Sliders } from '@gravity-ui/icons';
 import { Switch, Table } from '@heroui/react';
 import {
   enabledSetting,
@@ -8,7 +9,6 @@ import {
   REFRESH_CHOICES,
   type RefreshMs,
 } from '@platform/factory-console-shared/view-state';
-import { Copy, KeyRound, LogOut, SlidersHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
 import {
   ActionButton,
@@ -124,7 +124,7 @@ function ValuesPanel({
     >
       {settings.length === 0 ? (
         <Empty
-          icon={SlidersHorizontal}
+          icon={Sliders}
           title="No settings to show"
           description="The factory runs with its defaults."
         />
@@ -221,13 +221,13 @@ function ConsolePanel() {
           }
         >
           <ActionButton
-            icon={KeyRound}
+            icon={Key}
             label={data.hasToken ? 'Change token' : 'Set token'}
             onPress={() => open('token')}
           />
           {data.hasToken && (
             <ActionButton
-              icon={LogOut}
+              icon={ArrowRightFromSquare}
               label="Remove"
               tone="danger-soft"
               onPress={data.clearToken}

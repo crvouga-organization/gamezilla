@@ -1,3 +1,4 @@
+import { ArrowsRotateRight, Key } from '@gravity-ui/icons';
 import { Alert, Toast } from '@heroui/react';
 import { consoleApi } from '@platform/factory-console-shared/console-api';
 import type { ConsoleHost } from '@platform/factory-console-shared/console-ports';
@@ -7,7 +8,6 @@ import type {
   Inspected,
   RefreshMs,
 } from '@platform/factory-console-shared/view-state';
-import { KeyRound, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardPage } from './board-page';
 import { CommandPalette } from './command-palette';
@@ -56,12 +56,12 @@ function Notices() {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <ActionButton
-                icon={KeyRound}
+                icon={Key}
                 label="Set token"
                 onPress={() => open('token')}
               />
               <ActionButton
-                icon={RefreshCw}
+                icon={ArrowsRotateRight}
                 label="Retry"
                 tone="primary"
                 onPress={data.refresh}

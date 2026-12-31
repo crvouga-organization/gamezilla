@@ -1,3 +1,4 @@
+import { Plus, Tray, Xmark } from '@gravity-ui/icons';
 import { Card, Table } from '@heroui/react';
 import type {
   Overview,
@@ -8,7 +9,6 @@ import {
   oldestFirst,
   workItemFacts,
 } from '@platform/factory-console-shared/work-items';
-import { Inbox, ListPlus, ListX } from 'lucide-react';
 import { useState } from 'react';
 import {
   ActionButton,
@@ -56,14 +56,14 @@ function QueueAction({
   const { actions } = useConsole();
   return list === 'triage' ? (
     <ActionButton
-      icon={ListPlus}
+      icon={Plus}
       label="Add to queue"
       isDisabled={actions.busy}
       onPress={() => actions.addToQueue(item)}
     />
   ) : (
     <ActionButton
-      icon={ListX}
+      icon={Xmark}
       label="Remove"
       tone="danger-soft"
       isDisabled={actions.busy}
@@ -167,7 +167,7 @@ export function WorkItemsPage({ overview }: { readonly overview: Overview }) {
       <Card className="overflow-hidden border border-separator p-0">
         {rows.length === 0 ? (
           <Empty
-            icon={Inbox}
+            icon={Tray}
             title="No work items here"
             description={
               list === 'queue'

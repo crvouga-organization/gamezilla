@@ -1,3 +1,19 @@
+import {
+  ArrowRotateLeft,
+  ArrowsRotateRight,
+  ArrowUpRightFromSquare,
+  ClockArrowRotateLeft,
+  CodePullRequest,
+  Factory,
+  Gear,
+  LayoutCellsLarge,
+  LayoutColumns3,
+  ListCheck,
+  Magnifier,
+  Pause,
+  Play,
+  Pulse,
+} from '@gravity-ui/icons';
 import { Button, Kbd, Separator, Tooltip } from '@heroui/react';
 import { Sidebar } from '@heroui-pro/react/sidebar';
 import type { Overview } from '@platform/factory-console-shared/overview';
@@ -7,37 +23,20 @@ import {
   utcTime,
 } from '@platform/factory-console-shared/time-text';
 import type { PageId } from '@platform/factory-console-shared/view-state';
-import {
-  Activity,
-  ArrowUpRight,
-  Columns3,
-  Factory,
-  GitPullRequest,
-  History,
-  LayoutDashboard,
-  ListTodo,
-  type LucideIcon,
-  Pause,
-  Play,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  Settings,
-} from 'lucide-react';
 import type { ReactNode } from 'react';
-import { ActionButton } from './layout-parts';
+import { ActionButton, type IconType } from './layout-parts';
 import { HealthChip, Tag, type Tone } from './status-chips';
 import { useConsole } from './use-console';
 
 export const PAGE_INFO: Readonly<
-  Record<PageId, { readonly title: string; readonly icon: LucideIcon }>
+  Record<PageId, { readonly title: string; readonly icon: IconType }>
 > = {
-  overview: { title: 'Overview', icon: LayoutDashboard },
-  board: { title: 'Board', icon: Columns3 },
-  'pull-requests': { title: 'Pull requests', icon: GitPullRequest },
-  'work-items': { title: 'Work items', icon: ListTodo },
-  runs: { title: 'Runs', icon: Activity },
-  settings: { title: 'Settings', icon: Settings },
+  overview: { title: 'Overview', icon: LayoutCellsLarge },
+  board: { title: 'Board', icon: LayoutColumns3 },
+  'pull-requests': { title: 'Pull requests', icon: CodePullRequest },
+  'work-items': { title: 'Work items', icon: ListCheck },
+  runs: { title: 'Runs', icon: Pulse },
+  settings: { title: 'Settings', icon: Gear },
 };
 
 const MAIN_PAGES: readonly PageId[] = [
@@ -83,7 +82,7 @@ function NavItem({
       onAction={() => view.navigate(page)}
     >
       <Sidebar.MenuIcon>
-        <Icon size={16} aria-hidden="true" />
+        <Icon width={16} height={16} aria-hidden="true" />
       </Sidebar.MenuIcon>
       <Sidebar.MenuLabel>{title}</Sidebar.MenuLabel>
       {badge && (
@@ -101,7 +100,7 @@ function Brand() {
     <Sidebar.Header className="px-3 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-accent/25 bg-accent/15 text-accent">
-          <Factory size={16} aria-hidden="true" />
+          <Factory width={16} height={16} aria-hidden="true" />
         </div>
         <div
           data-sidebar="label"
@@ -137,7 +136,12 @@ function HomeLink() {
             className="flex max-w-full min-w-0 items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
           >
             <span className="truncate">{data.overview?.name}</span>
-            <ArrowUpRight size={12} aria-hidden="true" className="shrink-0" />
+            <ArrowUpRightFromSquare
+              width={12}
+              height={12}
+              aria-hidden="true"
+              className="shrink-0"
+            />
           </a>
         )}
       </div>
@@ -178,7 +182,7 @@ function IconAction({
   isDisabled = false,
   onPress,
 }: {
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly label: string;
   readonly spin?: boolean;
   readonly isDisabled?: boolean;
@@ -196,7 +200,8 @@ function IconAction({
           onPress={onPress}
         >
           <Icon
-            size={15}
+            width={15}
+            height={15}
             aria-hidden="true"
             className={spin ? 'animate-spin' : ''}
           />
@@ -219,7 +224,7 @@ function SearchButton() {
         onPress={() => open('palette')}
       >
         <span className="inline-flex items-center gap-2 text-muted">
-          <Search size={14} aria-hidden="true" />
+          <Magnifier width={14} height={14} aria-hidden="true" />
           <span className="text-xs">Search</span>
           <Kbd className="gap-1">
             <Kbd.Abbr keyValue="command" />
@@ -229,7 +234,7 @@ function SearchButton() {
       </Button>
       <span className="lg:hidden">
         <IconAction
-          icon={Search}
+          icon={Magnifier}
           label="Search"
           onPress={() => open('palette')}
         />
@@ -245,7 +250,7 @@ function FactoryControls() {
     <div className="flex shrink-0 items-center gap-2">
       {data.overview?.status?.paused ? (
         <ActionButton
-          icon={RotateCcw}
+          icon={ArrowRotateLeft}
           label="Resume"
           isDisabled={blocked}
           onPress={actions.resume}
@@ -290,12 +295,12 @@ function TopBar() {
       <div className="flex shrink-0 items-center gap-2">
         <SearchButton />
         <IconAction
-          icon={History}
+          icon={ClockArrowRotateLeft}
           label={`Activity (${actions.activity.length})`}
           onPress={() => open('activity')}
         />
         <IconAction
-          icon={RefreshCw}
+          icon={ArrowsRotateRight}
           label={updated}
           spin={data.refreshing}
           isDisabled={data.refreshing}

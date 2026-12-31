@@ -1,3 +1,12 @@
+import {
+  CircleCheck,
+  CirclePause,
+  CircleXmark,
+  CodeMerge,
+  ListCheck,
+  Pulse,
+  ShieldCheck,
+} from '@gravity-ui/icons';
 import { Card } from '@heroui/react';
 import {
   factoryHealth,
@@ -5,17 +14,7 @@ import {
 } from '@platform/factory-console-shared/health';
 import type { Overview } from '@platform/factory-console-shared/overview';
 import { countRuns, reliability } from '@platform/factory-console-shared/runs';
-import {
-  Activity,
-  CircleCheck,
-  CirclePause,
-  CircleX,
-  GitMerge,
-  ListTodo,
-  type LucideIcon,
-  ShieldCheck,
-} from 'lucide-react';
-import { ActionButton } from './layout-parts';
+import { ActionButton, type IconType } from './layout-parts';
 import { HEALTH_TONE, RunChip, type Tone } from './status-chips';
 import { useConsole } from './use-console';
 
@@ -31,7 +30,7 @@ type StatProps = {
   readonly label: string;
   readonly value: string;
   readonly detail: string;
-  readonly icon: LucideIcon;
+  readonly icon: IconType;
   readonly tone: Tone;
   readonly onPress: () => void;
 };
@@ -48,7 +47,7 @@ function Stat({ label, value, detail, icon: Icon, tone, onPress }: StatProps) {
         <span
           className={`flex size-7 shrink-0 items-center justify-center rounded-lg ${TINT[tone]}`}
         >
-          <Icon size={14} aria-hidden="true" />
+          <Icon width={14} height={14} aria-hidden="true" />
         </span>
       </span>
       <span className="text-2xl font-semibold leading-none text-foreground tabular-nums">
@@ -73,14 +72,14 @@ function workStats(overview: Overview): readonly Omit<StatProps, 'onPress'>[] {
       label: 'Queue',
       value: String(queued),
       detail: triage > 0 ? `${triage} in triage` : 'Triage is empty',
-      icon: ListTodo,
+      icon: ListCheck,
       tone: queued > 0 ? 'accent' : 'default',
     },
     {
       label: 'Auto-merge',
       value: String(merging),
       detail: `of ${plural(requests.length, 'open pull request', 'open pull requests')}`,
-      icon: GitMerge,
+      icon: CodeMerge,
       tone: merging > 0 ? 'success' : 'default',
     },
   ];
@@ -109,7 +108,7 @@ function runStats(overview: Overview): readonly Omit<StatProps, 'onPress'>[] {
       label: 'Failed runs',
       value: String(counts.failed),
       detail: `${counts.running} running · ${counts.waiting} queued`,
-      icon: counts.failed > 0 ? CircleX : CircleCheck,
+      icon: counts.failed > 0 ? CircleXmark : CircleCheck,
       tone: counts.failed > 0 ? 'danger' : 'success',
     },
   ];
@@ -136,7 +135,7 @@ export function StatusCard({ overview }: { readonly overview: Overview }) {
   const health = factoryHealth(overview);
   const summary = statusSummary(overview, now);
   const latest = overview.factoryRuns?.[0];
-  const Icon = health === 'paused' ? CirclePause : Activity;
+  const Icon = health === 'paused' ? CirclePause : Pulse;
   return (
     <Card className="border border-separator">
       <Card.Content className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -144,7 +143,7 @@ export function StatusCard({ overview }: { readonly overview: Overview }) {
           <div
             className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${TINT[HEALTH_TONE[health]]}`}
           >
-            <Icon size={18} aria-hidden="true" />
+            <Icon width={18} height={18} aria-hidden="true" />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -161,7 +160,7 @@ export function StatusCard({ overview }: { readonly overview: Overview }) {
         {latest && (
           <div className="shrink-0">
             <ActionButton
-              icon={Activity}
+              icon={Pulse}
               label="View latest run"
               onPress={() => inspect({ kind: 'run', item: latest })}
             />
