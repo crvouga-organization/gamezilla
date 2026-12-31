@@ -47,7 +47,7 @@ test('dual-read session query returns legacy and compact rows only', async () =>
   try {
     const onlineMeta = MATCH_HISTORY_META.pack({
       codecVersion: 1,
-      gameKind: 'quoridor',
+      gameKind: 'custom',
       timeControlId: META_CODES.timeControl('5+0'),
       outcome: 'white',
       reasonCode: META_CODES.reason('completed'),
@@ -55,7 +55,7 @@ test('dual-read session query returns legacy and compact rows only', async () =>
     });
     const friendMeta = MATCH_HISTORY_META.pack({
       codecVersion: 1,
-      gameKind: 'quoridor',
+      gameKind: 'custom',
       timeControlId: 0,
       outcome: 'black',
       reasonCode: META_CODES.reason('completed'),
@@ -63,7 +63,7 @@ test('dual-read session query returns legacy and compact rows only', async () =>
     });
     const payload = encodeGenericHistoryPayload({
       v: 1,
-      g: 'quoridor',
+      g: 'custom',
       m: ['e2e3'],
     });
     await db.run(sql`INSERT INTO chess_multiplayer_games
