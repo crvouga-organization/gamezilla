@@ -2,8 +2,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';
-import { TOAST } from './avatar-actions';
-import { backToProfileTab, NAV_WAIT_MS } from './profile-actions';
+import { backToProfileTab, NAV_WAIT_MS, TOAST } from './profile-actions';
 
 export async function readUsernameRules(
   s: ProductHarness,
