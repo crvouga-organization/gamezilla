@@ -10,7 +10,10 @@ const everything = sql<{ id: number }>`SELECT id FROM notes ORDER BY id`;
 
 const opened: MatrixBackend[] = [];
 afterEach(async () => {
-  for (const backend of opened.splice(0)) await backend.close();
+  for (const backend of opened.splice(0)) {
+    await backend.cleanup(['notes']);
+    await backend.close();
+  }
 });
 
 async function reasonsOf(
