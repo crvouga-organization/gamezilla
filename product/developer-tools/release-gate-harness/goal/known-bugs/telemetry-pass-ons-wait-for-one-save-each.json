@@ -1,0 +1,4 @@
+{
+  "summary": "Each telemetry pass-on waited about one second for the telemetry archive's next spaced save, and the drain ran pass-ons for different events one after another, so a scheduled round delivered about one telemetry record a second, queued work behind them waited past a minute, and later sweeps started late.",
+  "regressionTest": "platform/outbox/outbox-harness/tests/unordered-pass-ons.test.ts"
+}
