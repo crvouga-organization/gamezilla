@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { browserCallDiagnostics } from '@platform/ui-testing-bun-webview-server/browser-call-diagnostics';
@@ -75,7 +74,7 @@ test.each(['click', 'acknowledgement'])(
       },
       'opener'
     );
-    const driver = new BunWebviewDriver({ view, timers: time.timers });
+    const driver = new BunWebviewDriver({ view, ...time });
     const tap = runNodeCall(
       {
         view,
@@ -128,7 +127,7 @@ test.each(['popup sync', 'visibility'])(
       },
       'opener'
     );
-    const driver = new BunWebviewDriver({ view, timers: time.timers });
+    const driver = new BunWebviewDriver({ view, ...time });
     const read = runNodeCall(
       {
         view,

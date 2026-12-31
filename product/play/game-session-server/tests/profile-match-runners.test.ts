@@ -4,7 +4,7 @@ import {
   bumpRequestReadVersion,
   withScopedRequestCache,
 } from '@platform/sql-client-shared/statement-cache';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
@@ -59,7 +59,7 @@ function plain<R>(output: R | ComputedResult<R>): R {
 }
 
 function rowStatement(statement: Sql<unknown>): Sql<Record<string, unknown>> {
-  return retypeSql<Record<string, unknown>>(statement);
+  return Sql.retype<Record<string, unknown>>(statement);
 }
 
 function ctxFor(db: SqlClient, actorId: string): QueryCtx {

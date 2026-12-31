@@ -144,6 +144,7 @@ export type AvatarProps = {
   tintKey?: string | undefined;
   /** Icon glyph for a plate that is not a person (a game, a device). */
   icon?: IconComponent | undefined;
+  artwork?: JSX.Element;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
@@ -421,20 +422,22 @@ export function Avatar(props: AvatarProps): JSX.Element {
       }}
     >
       <Show when={kind() !== 'emptySeat'}>
-        <AvatarFace
-          bot={kind() === 'bot'}
-          size={size()}
-          svg={nonEmptyOrUndefined(props.svg)}
-          uri={nonEmptyOrUndefined(props.uri)}
-          initials={nonEmptyOrUndefined(props.initials)}
-          icon={props.icon}
-          color={foreground()}
-          placeholderFill={
-            paint().ink === undefined && !paint().defaultPlate
-              ? undefined
-              : foreground()
-          }
-        />
+        {props.artwork ?? (
+          <AvatarFace
+            bot={kind() === 'bot'}
+            size={size()}
+            svg={nonEmptyOrUndefined(props.svg)}
+            uri={nonEmptyOrUndefined(props.uri)}
+            initials={nonEmptyOrUndefined(props.initials)}
+            icon={props.icon}
+            color={foreground()}
+            placeholderFill={
+              paint().ink === undefined && !paint().defaultPlate
+                ? undefined
+                : foreground()
+            }
+          />
+        )}
       </Show>
       <Show when={kind() === 'guest'}>
         <GuestMark size={size()} />

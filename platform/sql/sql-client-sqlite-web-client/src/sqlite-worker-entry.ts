@@ -5,7 +5,7 @@ import type {
   TransactionProgram,
 } from '@platform/sql-client-shared/interface';
 import { isOpfsSahPoolSupported } from '@platform/sql-client-sqlite-web-client/opfs-sah-pool-backend';
-import { wallOpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/wall';
+import { wallOpfsSahPoolBackend } from '@platform/sql-client-sqlite-web-client/wall-io';
 import type { Sqlite3Static } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import type { SqliteWorkerPort } from '@platform/sql-client-sqlite-web-shared/protocol';
 import type { LoadWatchProgram } from '@platform/sql-client-sqlite-web-shared/query-projection';

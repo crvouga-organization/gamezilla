@@ -1,8 +1,6 @@
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
-import { onSettled } from 'solid-js';
-import { prefetchAvatarStyles } from './avatar-style';
 import { ProfileEditScreenView } from './profile-edit-screen-view';
 import { useOwnProfile } from './use-own-profile';
 import {
@@ -17,9 +15,6 @@ export function ProfileEditScreen(): JSX.Element {
   const engine = useSyncEngine();
   const appearance = useOwnProfileAppearance();
   const save = useSaveProfileAppearance();
-  onSettled(() => {
-    void prefetchAvatarStyles();
-  });
   return (
     <ProfileEditScreenView
       status={profile.status()}
@@ -30,7 +25,7 @@ export function ProfileEditScreen(): JSX.Element {
           : {
               saved: appearance.saved(),
               canShowBadge: appearance.canShowBadge(),
-              canApplyTheme: appearance.canApplyTheme(),
+              canCustomizePet: appearance.canCustomizePet(),
               save,
             }
       }

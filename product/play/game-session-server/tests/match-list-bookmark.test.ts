@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { changesBehindReader } from '@platform/sync-engine-server/bookmarked-query';
 import {
   type RunQueryDeps,
@@ -126,7 +126,7 @@ test('the phone names every match it still believes to be running', async () => 
   const running = () =>
     multiplayerSessionQuery.bookmark?.open(
       {
-        db: { query: (statement) => db.query(retypeSql<QueryRow>(statement)) },
+        db: { query: (statement) => db.query(Sql.retype<QueryRow>(statement)) },
         env: ALICE,
       },
       {}

@@ -1,6 +1,8 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import { assertNoSqlStatementBoundary } from './assert-sql-fragment';
 import { assertSqlIdentifier } from './assert-sql-identifier';
+import { MAX_BOUND_VALUES } from './sql-limits';
 
 export type Value =
   | Record<string, unknown>
@@ -27,40 +29,19 @@ const BULK_ROW_OPEN = '(';
 
 const BULK_ROW_CLOSE = ')';
 
-export const MAX_BOUND_VALUES = 32766;
-
-assert.ok(
-  MAX_BOUND_VALUES >= 1,
-  'MAX_BOUND_VALUES must allow at least one bound value'
-);
-
 type FlattenedSql = {
   readonly strings: string[];
   readonly values: Value[];
 };
-
-function assertNoSqlStatementBoundary(text: string, label: string): void {
-  assert.ok(
-    !text.includes(';'),
-    `Sql: ${label} forbids semicolons (statement boundary)`,
-    { text }
-  );
-  assert.ok(!text.includes('--'), `Sql: ${label} forbids line comments`, {
-    text,
-  });
-  assert.ok(!text.includes('/*'), `Sql: ${label} forbids block comments`, {
-    text,
-  });
-}
 
 function assertSafeGlue(
   separator: string,
   prefix: string,
   suffix: string
 ): void {
-  assertNoSqlStatementBoundary(separator, 'join/bulk separator');
-  assertNoSqlStatementBoundary(prefix, 'join/bulk prefix');
-  assertNoSqlStatementBoundary(suffix, 'join/bulk suffix');
+  assertNoSqlStatementBoundary(separator, 'Sql: join/bulk separator');
+  assertNoSqlStatementBoundary(prefix, 'Sql: join/bulk prefix');
+  assertNoSqlStatementBoundary(suffix, 'Sql: join/bulk suffix');
 }
 
 function assertIndexInBounds(
@@ -266,6 +247,19 @@ export class Sql<out T = void> {
     this.strings = Object.freeze(flattened.strings);
   }
 
+  static rebind<Row>(statement: Sql<Row>, values: readonly Value[]): Sql<Row> {
+    assert.equals(
+      values.length,
+      statement.values.length,
+      'rebinding must preserve SQL arity'
+    );
+    return new Sql<Row>(statement.strings, values);
+  }
+
+  static retype<Row>(statement: Sql<unknown>): Sql<Row> {
+    return new Sql<Row>(statement.strings, statement.values);
+  }
+
   get sql() {
     return joinPlaceholders(this.strings, () => '?');
   }
@@ -370,7 +364,7 @@ function atRawRow(
 
 export function raw<T = void>(value: string): Sql<T> {
   assert.string(value, 'Sql: raw() expects a string', { value });
-  assertNoSqlStatementBoundary(value, 'raw()');
+  assertNoSqlStatementBoundary(value, 'Sql: raw()');
   return new Sql<T>([value], []);
 }
 
@@ -423,22 +417,6 @@ assert.equals(empty.strings.length, 1, 'empty must be a single string', {
 assert.equals(empty.strings[0], '', 'empty string must be ""', {
   strings: empty.strings,
 });
-
-export function rebindSql<T>(
-  statement: Sql<T>,
-  values: readonly Value[]
-): Sql<T> {
-  assert.equals(
-    values.length,
-    statement.values.length,
-    'rebinding must preserve SQL arity'
-  );
-  return new Sql<T>(statement.strings, values);
-}
-
-export function retypeSql<T>(statement: Sql<unknown>): Sql<T> {
-  return new Sql<T>(statement.strings, statement.values);
-}
 
 export default function sql<T>(
   strings: readonly string[],

@@ -8,7 +8,7 @@ import { freePostgresPort } from '@platform/postgres-emulates-server/free-port';
 import { startEmulatesPostgres } from '@platform/postgres-emulates-server/start';
 import { openPgClient } from '@platform/sql-client-postgres-server/connect';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   packProgressBundleSql,
@@ -268,7 +268,7 @@ async function assertPackProgressOnPostgres(
   await seedPackProgressFixture(db, now);
   const queryDb = {
     query: (statement: Sql<unknown>) =>
-      db.query(retypeSql<Record<string, unknown>>(statement)),
+      db.query(Sql.retype<Record<string, unknown>>(statement)),
   };
   const bundleRows = await queryDb.query(
     packProgressBundleSql({

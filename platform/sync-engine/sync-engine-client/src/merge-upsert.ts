@@ -2,13 +2,7 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, {
-  bulk,
-  ident,
-  join,
-  rebindSql,
-  unsafe,
-} from '@platform/sql-shared/sql';
+import sql, { bulk, ident, join, Sql, unsafe } from '@platform/sql-shared/sql';
 import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
@@ -184,7 +178,7 @@ async function executeGroups(
     for (const bindings of chunks) {
       const statement =
         template?.values.length === bindings.length
-          ? rebindSql(template, bindings)
+          ? Sql.rebind(template, bindings)
           : statementForGroup(table, cols, bindings, keepHeldRows);
       template = statement;
       pending.push(tx.run(statement));

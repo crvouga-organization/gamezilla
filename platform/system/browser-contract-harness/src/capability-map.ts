@@ -68,7 +68,7 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
   {
     name: 'Timers and the order of tasks',
     port: 'platform/std/clock-shared/src/types.ts',
-    adapters: ['platform/std/clock-shared/src/wall.ts'],
+    adapters: ['platform/std/clock-shared/src/wall-timers.ts'],
     model: `${MODEL}/browser-thread.ts`,
     proves: ['lifecycle/'],
     gap: 'Sleep of the device and jumps of its clock are not compared with a real browser.',

@@ -3,15 +3,15 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { verifyDeadlineMs, wallStopwatch } from '@platform/quint-shared/wall';
+import { verifyDeadlineMs } from '@platform/quint-shared/options';
+import { wallStopwatch } from '@platform/quint-shared/wall';
 import {
   APALACHE_VERSION,
   privateQuintHome,
   resolveApalache,
   verifyEnv,
 } from './apalache';
-import { cachedVerifyInput } from './cached-verify-input';
-import { instantiatedModelInput } from './model-input';
+import { cachedVerifyInput, instantiatedModelInput } from './model-input';
 import { modelParameterCases, modelParameterId } from './model-parameters';
 import { quintModuleName } from './model-source';
 import { runQuint } from './run-quint';

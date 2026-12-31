@@ -216,7 +216,10 @@ export function BillingScreenBody(props: BillingScreenViewProps): JSX.Element {
           <SubscriptionPanel billing={props} offer={offer} />
           <Section purpose="document">
             <Show when={props.view.showPricing}>
-              <BillingBenefits benefits={props.benefits} />
+              <BillingBenefits
+                benefits={props.benefits}
+                active={props.view.entitlement === 'active'}
+              />
               <PaymentsNote />
             </Show>
             {props.cancellationFeedback}

@@ -117,7 +117,8 @@ jobs:
             if (await isDeployOrInfraPaused()) return;
             const marker = `<!-- ci-failure-report:${run.id}:${run.run_attempt} -->`;
             if (existing?.body?.includes(marker)) return;
-            const failed = jobs.filter(job => redConclusions.includes(job.conclusion));
+            const neverRan = job => job.conclusion === 'cancelled' && (job.steps || []).length === 0;
+            const failed = jobs.filter(job => redConclusions.includes(job.conclusion) && !neverRan(job));
             const nextTracked = [...new Set([
               ...trackedJobs.filter(name => !succeededNames.has(name)),
               ...failed.map(job => job.name)

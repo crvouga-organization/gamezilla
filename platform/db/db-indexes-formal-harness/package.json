@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@platform/db-indexes-shared": "workspace:*",
-    "@platform/fs-server": "workspace:*"
+    "@platform/formal-tools-server": "workspace:*"
   },
   "devDependencies": {
     "@types/bun": "catalog:",

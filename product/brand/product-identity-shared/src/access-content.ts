@@ -18,7 +18,9 @@ export function accessContentOf(identity: ProductIdentity) {
     name,
     badge,
     description: format(
-      copy.description ?? 'Support {product}. Play is free without ads.'
+      copy.description ??
+        copy.summary ??
+        'Everyone can play and host the same games for free without ads. Your support helps keep {product} that way.'
     ),
     portalHeadline: format(copy.portalHeadline ?? '{product} {name}'),
     callbackDescription: format(

@@ -76,10 +76,3 @@ export class CombinedSecretStore implements SecretStore {
     return this.primary.setSecret(name, value, init);
   }
 }
-
-export function createCombinedSecretStore(
-  primary: SecretStore,
-  fallback: SecretStore
-): SecretStore {
-  return new CombinedSecretStore(primary, fallback);
-}

@@ -3,7 +3,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import { withPostgresReadBatching } from '@platform/sql-client-postgres-server/coalesce-postgres-reads';
 import { SqlClientImplEmulatesPostgres } from '@platform/sql-client-postgres-server/impl-emulates-postgres';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import {
   MOST_KEPT_CONFIG_VALUES,
   readStoredClientConfig,
@@ -56,7 +56,7 @@ function plain(value: unknown): unknown {
 function parsing(db: SqlClient): SqlClient {
   return Object.assign(Object.create(db), {
     query: async (query: Parameters<SqlClient['query']>[0]) =>
-      (await db.query(retypeSql<Record<string, unknown>>(query))).map(
+      (await db.query(Sql.retype<Record<string, unknown>>(query))).map(
         (row) => ({ ...row, value: plain(row['value']) })
       ),
   });

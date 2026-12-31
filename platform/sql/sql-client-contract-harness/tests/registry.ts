@@ -69,7 +69,7 @@ export const BUN_SQLITE_FACTORY: BackendFactory = {
   },
 };
 
-export const EMULATES_POSTGRES_FACTORY: BackendFactory = {
+const EMULATES_POSTGRES_FACTORY: BackendFactory = {
   kind: 'emulates-postgres',
   name: 'emulates-postgres',
   dialect: 'postgres',

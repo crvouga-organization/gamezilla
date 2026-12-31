@@ -1,16 +1,15 @@
-// @io-wall-ok filesystem process environment
-import { realpathSync } from 'node:fs';
+// @io-wall-ok process environment
+import { inheritedOwnerBoot, ownerRoot } from './dev-owner-paths';
+import { ownerParents, ownerProcess } from './dev-owner-process';
 import { spawnOwned } from './dev-owner-spawn';
-import { ownerParents, ownerProcess } from './dev-owner-state';
 
 export async function enterDevOwner(
   rootPath: string,
   script: string,
   args: readonly string[]
 ): Promise<void> {
-  const root = realpathSync(rootPath);
-  if (process.env['DEV_OWNER_ROOT'] === root && process.env['DEV_OWNER_BOOT'])
-    return;
+  const root = ownerRoot(rootPath);
+  if (inheritedOwnerBoot(root)) return;
   const parent = ownerProcess(process.pid);
   const boot = `launcher-${process.pid}-${parent?.identity.replace(/[^a-zA-Z0-9]/g, '')}`;
   const child = spawnOwned(process.execPath, [script, ...args], {

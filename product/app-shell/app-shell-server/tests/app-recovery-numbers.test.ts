@@ -4,6 +4,7 @@ import { readTopicPositions } from '@platform/sync-engine-server/topic-positions
 import { changesTo } from '@platform/sync-engine-shared/owner-changes';
 import { fixture, stamp } from './app-recovery-fixture';
 
+// regression: a-restored-copy-stays-hidden-from-open-apps
 test('a restore raises every number, so an app that knew the replaced rows asks again', async () => {
   await using f = await fixture();
   await f.recovery.save('checkpoint');

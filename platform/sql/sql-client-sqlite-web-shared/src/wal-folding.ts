@@ -4,7 +4,7 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { unsafe } from '@platform/sql-shared/sql';
 
 export const WAL_QUIET_MS = 2_000;
-export const WAL_KEPT_FRAMES = 32;
+const WAL_KEPT_FRAMES = 32;
 
 type CheckpointRow = {
   readonly busy: number;

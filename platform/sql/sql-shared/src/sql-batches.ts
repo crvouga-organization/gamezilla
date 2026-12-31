@@ -1,6 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { sqlChunkCount } from './sql-limits';
 
-const MIN_SQL_CHUNK_SIZE = 2;
 const MAX_RETRY_ATTEMPTS = 1_000_000;
 
 export async function runSqlChunks<Item>(
@@ -8,15 +8,7 @@ export async function runSqlChunks<Item>(
   chunkSize: number,
   runChunk: (chunk: readonly Item[]) => Promise<void>
 ): Promise<void> {
-  assert.positiveInteger(
-    chunkSize,
-    `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
-  );
-  assert.ok(
-    chunkSize >= MIN_SQL_CHUNK_SIZE,
-    `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
-  );
-  const chunkCount = Math.ceil(items.length / chunkSize);
+  const chunkCount = sqlChunkCount(items.length, chunkSize);
   for (let index = 0; index < chunkCount; index += 1) {
     const start = index * chunkSize;
     await runChunk(items.slice(start, start + chunkSize));
@@ -28,16 +20,8 @@ export async function querySqlChunks<Item, Row>(
   chunkSize: number,
   queryChunk: (chunk: readonly Item[]) => Promise<readonly Row[]>
 ): Promise<Row[]> {
-  assert.positiveInteger(
-    chunkSize,
-    `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
-  );
-  assert.ok(
-    chunkSize >= MIN_SQL_CHUNK_SIZE,
-    `SQL chunkSize must be an integer >= ${String(MIN_SQL_CHUNK_SIZE)}`
-  );
+  const chunkCount = sqlChunkCount(items.length, chunkSize);
   const out: Row[] = [];
-  const chunkCount = Math.ceil(items.length / chunkSize);
   for (let index = 0; index < chunkCount; index += 1) {
     const start = index * chunkSize;
     out.push(...(await queryChunk(items.slice(start, start + chunkSize))));

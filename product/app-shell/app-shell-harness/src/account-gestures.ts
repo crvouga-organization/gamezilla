@@ -42,28 +42,22 @@ export async function expectSignInOffered(ui: Driver): Promise<void> {
   await expectVisible(ui, Handles.accountSignIn);
 }
 
-export function saveAvatar(seed: string): (ui: Driver) => Promise<void> {
+export function tryDinosaur(): (ui: Driver) => Promise<void> {
   return async (ui) => {
     await openTab(ui, Handles.tabProfile);
     await tap(ui, Handles.profileEdit);
     await tap(ui, Handles.profileEditAvatar);
-    const seedField = ui.get(Handles.profileAvatarSeed);
-    await seedField.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
-    await seedField.clear();
-    await seedField.input(seed);
-    await tap(ui, Handles.profileAvatarSave);
-    await ui.get('toast').expect.text('Saved', { timeoutMs: JOURNEY_WAIT_MS });
+    await tap(ui, 'pet-next-look');
     await tap(ui, Handles.profileAvatarCancel);
+    await tap(ui, Handles.profileAvatarDiscardConfirm);
   };
 }
-
-export function expectAvatarSeed(seed: string): (ui: Driver) => Promise<void> {
+export function expectDefaultDinosaur(): (ui: Driver) => Promise<void> {
   return async (ui) => {
     await tap(ui, Handles.profileEditAvatar);
-    await ui.get(Handles.profileAvatarSeed).expect.text(seed, {
-      exact: true,
-      timeoutMs: JOURNEY_WAIT_MS,
-    });
+    await ui.get('pet-preview').expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
+    if ((await ui.get('pet-preview').attribute('data-body')) !== 'stone')
+      throw new Error('Expected the neutral dinosaur');
   };
 }
 

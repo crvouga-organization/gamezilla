@@ -1,30 +1,24 @@
-// @io-wall-ok timers filesystem process environment
+// @io-wall-ok timers process
 import { Database } from 'bun:sqlite';
 import type { ChildProcess } from 'node:child_process';
-import {
-  appendFileSync,
-  closeSync,
-  mkdirSync,
-  openSync,
-  realpathSync,
-  writeFileSync,
-} from 'node:fs';
 import { join } from 'node:path';
+import { beginSupervisedBoot } from './dev-owner-boot';
 import { gcDevOwner } from './dev-owner-gc';
-import { spawnOwned } from './dev-owner-spawn';
+import {
+  bootReporter,
+  ownerLog,
+  type Report,
+  resetBootLog,
+  withBootLog,
+} from './dev-owner-log';
+import { ownerDir, prepareOwnerRoot } from './dev-owner-paths';
 import {
   bootAttended,
-  isOwnedProcess,
-  type OwnedProcess,
-  ownerBootRecords,
-  ownerDir,
-  ownerLog,
-  ownerProcess,
   processSnapshot,
-  type Report,
   sameProcess,
-  writeOwnerRecord,
-} from './dev-owner-state';
+} from './dev-owner-process';
+import { spawnOwned } from './dev-owner-spawn';
+import { ownerBootRecords } from './dev-owner-state';
 
 const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
 const ORPHAN_POLL_MS = 1000;
@@ -73,39 +67,6 @@ export type SuperviseOptions = {
   readonly onReuse?: () => void;
 };
 
-function bootIdentity(supervisor: OwnedProcess): string {
-  return (
-    process.env['DEV_OWNER_BOOT'] ??
-    `${process.pid}-${supervisor.identity.replace(/[^a-zA-Z0-9]/g, '')}`
-  );
-}
-
-function parseLauncher(text: string | undefined): OwnedProcess | null {
-  if (!text) return null;
-  const value: unknown = JSON.parse(text);
-  if (value === null || isOwnedProcess(value)) return value;
-  throw new Error('DEV_OWNER_LAUNCHER is not an owned process stamp');
-}
-
-function parseLaunchers(text: string | undefined): OwnedProcess[] {
-  const value: unknown = JSON.parse(text ?? '[]');
-  if (Array.isArray(value) && value.every(isOwnedProcess)) return value;
-  throw new Error('DEV_OWNER_LAUNCHERS is not a list of owned process stamps');
-}
-
-function bootEnvironment(
-  root: string,
-  boot: string,
-  extraEnv: NodeJS.ProcessEnv
-): NodeJS.ProcessEnv {
-  return {
-    ...process.env,
-    ...extraEnv,
-    DEV_OWNER_ROOT: root,
-    DEV_OWNER_BOOT: boot,
-  };
-}
-
 function startChild(
   command: string,
   args: readonly string[],
@@ -115,12 +76,9 @@ function startChild(
   const cwd = process.cwd();
   if (logPath === undefined)
     return spawnOwned(command, args, { cwd, env, stdio: 'inherit' });
-  const log = openSync(logPath, 'a');
-  try {
-    return spawnOwned(command, args, { cwd, env, stdio: ['ignore', log, log] });
-  } finally {
-    closeSync(log);
-  }
+  return withBootLog(logPath, (log) =>
+    spawnOwned(command, args, { cwd, env, stdio: ['ignore', log, log] })
+  );
 }
 
 function awaitExit(child: ChildProcess): Promise<number> {
@@ -164,25 +122,7 @@ async function runBoot(
   args: readonly string[],
   { env: extraEnv = {}, logPath }: SuperviseOptions
 ): Promise<number> {
-  const supervisor = ownerProcess(process.pid);
-  if (!supervisor) throw new Error('Cannot identify supervisor');
-  const boot = bootIdentity(supervisor);
-  const launcher = parseLauncher(process.env['DEV_OWNER_LAUNCHER']);
-  writeOwnerRecord(root, `boot-${boot}.json`, {
-    id: boot,
-    root,
-    supervisor,
-    launcher,
-    launchers: parseLaunchers(process.env['DEV_OWNER_LAUNCHERS']),
-  });
-  const env = bootEnvironment(root, boot, extraEnv);
-  const watchdog = spawnOwned(
-    process.execPath,
-    [join(import.meta.dirname, 'dev-owner-watch.ts')],
-    { cwd: root, env, stdio: 'inherit' }
-  );
-  const child = startChild(command, args, env, logPath);
-  const done = awaitExit(child);
+  const { boot, launcher, env, watchdog } = beginSupervisedBoot(root, extraEnv);
   const stopper = createBootStop(root, boot);
   for (const signal of STOP_SIGNALS) process.on(signal, stopper.stop);
   const parent = process.ppid;
@@ -191,13 +131,16 @@ async function runBoot(
       ? watchLauncherParent(parent, stopper.stop)
       : undefined;
   try {
-    const code = await done;
+    const code = await awaitExit(startChild(command, args, env, logPath));
     return stopper.requested() ? 0 : code;
   } finally {
     launcherWatch?.();
-    await stopper.settle();
-    watchdog.kill('SIGTERM');
-    for (const signal of STOP_SIGNALS) process.off(signal, stopper.stop);
+    try {
+      await stopper.settle();
+    } finally {
+      watchdog.kill('SIGTERM');
+      for (const signal of STOP_SIGNALS) process.off(signal, stopper.stop);
+    }
   }
 }
 
@@ -207,13 +150,9 @@ export async function superviseDev(
   args: readonly string[],
   options: SuperviseOptions = {}
 ): Promise<number> {
-  const root = realpathSync(checkout);
-  mkdirSync(ownerDir(root), { recursive: true });
+  const root = prepareOwnerRoot(checkout);
   const { logPath } = options;
-  const report: Report = (line) => {
-    if (logPath) appendFileSync(logPath, line);
-    else process.stdout.write(line);
-  };
+  const report = bootReporter(logPath);
   const lease = await admit(root, report);
   if (!lease) {
     report('[dev] This checkout already has a live boot; reusing it.\n');
@@ -221,7 +160,7 @@ export async function superviseDev(
     return 0;
   }
   try {
-    if (logPath && !options.appendLog) writeFileSync(logPath, '');
+    if (logPath && !options.appendLog) resetBootLog(logPath);
     await gcDevOwner(root, false, { report });
     return await runBoot(root, command, args, options);
   } finally {

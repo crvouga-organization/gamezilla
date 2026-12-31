@@ -13,8 +13,7 @@ const access = z.strictObject({
   grants: z
     .strictObject({
       badge: audience.optional(),
-      profileTheme: audience.optional(),
-      spaceTheme: audience.optional(),
+      pet: audience.optional(),
     })
     .optional(),
   copy: z
@@ -32,11 +31,7 @@ const access = z.strictObject({
       monthly: label.optional(),
       yearly: label.optional(),
       badgeBenefit: label.optional(),
-      profileThemeBenefit: label.optional(),
-      spaceThemeBenefit: label.optional(),
-      defaultTheme: label.optional(),
-      twilightTheme: label.optional(),
-      auroraTheme: label.optional(),
+      petBenefit: label.optional(),
       noEntitlementLabel: label.optional(),
       noSubscriptionTitle: label.optional(),
       trialAction: label.optional(),

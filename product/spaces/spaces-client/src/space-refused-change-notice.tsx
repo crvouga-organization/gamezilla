@@ -9,7 +9,6 @@ import { removeSpaceUserMutation } from '@product/spaces-shared/remove-space-use
 import {
   renameSpaceMutation,
   setSpaceDiscoverableMutation,
-  setSpaceThemeMutation,
 } from '@product/spaces-shared/space-settings-mutations';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
@@ -19,7 +18,6 @@ import { Show } from 'solid-js';
 const IN_SPACE_CHANGES: readonly string[] = [
   renameSpaceMutation.name,
   setSpaceDiscoverableMutation.name,
-  setSpaceThemeMutation.name,
   stopSpaceMutation.name,
   leaveSpaceMutation.name,
   addSpaceUserMutation.name,
