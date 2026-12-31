@@ -1,7 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { wallClock as cliClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createLogger } from '@platform/logger-shared/logger';
-import { cliClock, cliTimers } from '@product/infra-secrets-shared/cli-io';
-import { fmtElapsed } from './fmt';
+import { fmtMs as fmtElapsed } from './fmt';
 import type { HealthResult } from './http-probe';
 import { httpProbe } from './http-probe';
 
@@ -28,7 +29,7 @@ type WaitPlan = {
 };
 
 function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => cliTimers.setTimeout(resolve, ms));
+  return new Promise((resolve) => wallTimers.setTimeout(resolve, ms));
 }
 
 function isProbeHealthy(result: HealthResult): boolean {
