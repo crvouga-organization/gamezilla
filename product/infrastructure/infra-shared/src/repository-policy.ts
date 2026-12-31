@@ -3,7 +3,7 @@ import type { PlanOptions, Stack, TofuPaths } from './tofu-command';
 import { planArgs, tofuCredentialEnvironment } from './tofu-command';
 
 const TARGET = { stack: 'bootstrap' as const, env: null };
-export const REPOSITORY_POLICY_TARGETS = [
+const REPOSITORY_POLICY_TARGETS = [
   'module.repository.github_repository.this',
   'module.repository.github_branch_default.main',
   'module.repository.github_repository_ruleset.main',
