@@ -2,7 +2,6 @@ import { expect, test } from 'bun:test';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql from '@platform/sql-shared/sql';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
-import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
@@ -13,7 +12,10 @@ import {
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { multiplayerTopicsForGameId } from '@product/game-matchmaking-shared/multiplayer-topics';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
-import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import {
+  abortMultiplayerMutation,
+  resignMultiplayerMutation,
+} from '@product/game-matchmaking-shared/quit-match-mutations';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';
