@@ -79,6 +79,7 @@ function expectRetriedAdmission(
   env: StageEnv,
   dir: string
 ): void {
+  writeFileSync(env.GITHUB_ENV, '');
   writeFileSync(
     join(dir, 'gh'),
     '#!/bin/sh\nif mkdir "$RUNNER_TEMP/first" 2>/dev/null; then exit 124; fi\necho "$CREATED"\n'
@@ -153,6 +154,46 @@ test('every stage spends one deadline across queues and sequential jobs', () => 
   }
 });
 
+test('a job admitted too late still has its default shell for the steps that always run', () => {
+  // regression: nightly-gate-default-shell-missing-after-late-admission
+  for (const file of [
+    'health.yml',
+    'ui-quality.yml',
+    'verify-nightly.yml',
+    'verify-nightly-visual.yml',
+  ]) {
+    const dir = mkdtempSync(join(tmpdir(), 'ci-budget-late-'));
+    try {
+      writeFileSync(join(dir, 'gh'), '#!/bin/sh\necho "$CREATED"\n', {
+        mode: 0o755,
+      });
+      const env = {
+        ...stageEnv(dir),
+        SHARED_CREATED_AT: '2000-01-01T00:00:00Z',
+      };
+      expect(runBudget(budgetCommand(file), env)).toBe(1);
+      expect(readFileSync(env.GITHUB_PATH, 'utf8')).toBe(
+        `${join(dir, 'ci-budget')}\n`
+      );
+      const deadline = readFileSync(env.GITHUB_ENV, 'utf8').match(
+        /^CI_STAGE_DEADLINE=(\d+)\n$/
+      )?.[1];
+      expect(['946684860', '946684980']).toContain(deadline ?? '');
+      const body = join(dir, 'body');
+      writeFileSync(body, 'exit 0');
+      const later = spawnSync(join(dir, 'ci-budget/ci-budget-shell'), [body], {
+        env: { ...env, CI_STAGE_DEADLINE: deadline },
+      });
+      expect(later.status).toBe(124);
+      expect(later.stdout.toString()).toContain(
+        'The workflow deadline expired.'
+      );
+    } finally {
+      removeTree(dir);
+    }
+  }
+});
+
 test('a rerun gets a fresh budget from its own attempt start', () => {
   // regression: ci-budget-rerun-charged-for-earlier-attempts
   const dir = mkdtempSync(join(tmpdir(), 'ci-budget-rerun-'));
@@ -216,6 +257,9 @@ test('nightly admission reserves cancellation time after a stalled gate shard', 
       ...process.env,
       PATH: dir + ':' + process.env['PATH'],
       SHARED_CREATED_AT: created,
+      RUNNER_TEMP: dir,
+      GITHUB_ENV: join(dir, 'env'),
+      GITHUB_PATH: join(dir, 'path'),
       GITHUB_STEP_SUMMARY: join(dir, 'summary'),
     };
     writeFileSync(

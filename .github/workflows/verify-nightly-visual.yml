@@ -77,15 +77,7 @@ jobs:
           created_epoch=$(date -d "$created" +%s)
           deadline=$(( created_epoch + STAGE_SECONDS ))
           remaining=$(( deadline - $(date +%s) ))
-          if (( remaining <= 0 )); then
-            message="Verification incomplete at job admission: $(( STAGE_SECONDS - remaining ))s elapsed since this attempt started (budget: ${STAGE_SECONDS}s)."
-            echo "::error::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
           echo "CI_STAGE_DEADLINE=$deadline" >> "$GITHUB_ENV"
-          echo "utc_day=$(( created_epoch / 86400 ))" >> "$GITHUB_OUTPUT"
-          echo "minutes=$(( (remaining + 59) / 60 ))" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/ci-budget"
           cat > "$RUNNER_TEMP/ci-budget/ci-budget-shell" <<'SH'
           #!/usr/bin/env bash
@@ -99,6 +91,14 @@ jobs:
           SH
           chmod +x "$RUNNER_TEMP/ci-budget/ci-budget-shell"
           echo "$RUNNER_TEMP/ci-budget" >> "$GITHUB_PATH"
+          if (( remaining <= 0 )); then
+            message="Verification incomplete at job admission: $(( STAGE_SECONDS - remaining ))s elapsed since this attempt started (budget: ${STAGE_SECONDS}s)."
+            echo "::error::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "utc_day=$(( created_epoch / 86400 ))" >> "$GITHUB_OUTPUT"
+          echo "minutes=$(( (remaining + 59) / 60 ))" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
