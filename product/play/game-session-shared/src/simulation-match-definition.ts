@@ -54,6 +54,7 @@ import {
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
+import { isStaleRoomRevision } from './room-move-revision';
 import {
   checkpointMatchSimulation,
   expireMatchSimulation,
@@ -144,6 +145,11 @@ function submitDoTurnMove(
     return refuseMatchSimulation(
       'Multiplayer game is temporarily unavailable.',
       'CHESS_PLAY_UNAVAILABLE'
+    );
+  if (isStaleRoomRevision(current.revision, revision))
+    return refuseMatchSimulation(
+      'The board has changed since you last saw it.',
+      'CHESS_BOARD_CHANGED'
     );
   if (!isDoAuthoritativeTurnGame(current, rules))
     return refuseMatchSimulation('this game cannot run moves in the room');
