@@ -77,6 +77,51 @@ type GameCommandArgs = {
 
 type Refusals = ReturnType<typeof createMultiplayerRefusals>;
 
+const SEARCH_LEASE_INTERVAL_MS = SEARCH_LEASE_MS / 3;
+const SEARCH_LEASE_MAX_BACKOFF_MS = 120_000;
+const MAX_SEARCH_LEASE_FAILURES = 6;
+const MAX_SEARCH_LEASE_TURNS = 1_000_000;
+
+function startSearchLeaseLoop(
+  timers: ReturnType<typeof useTimers>,
+  renew: () => Promise<void>
+): () => void {
+  let active = true;
+  let timer: unknown | null = null;
+  const waitTurn = (delayMs: number) =>
+    new Promise<boolean>((resolve) => {
+      if (!active) return resolve(false);
+      timer = timers.setTimeout(() => {
+        timer = null;
+        resolve(active);
+      }, delayMs);
+    });
+  const run = async () => {
+    let failures = 0;
+    let delayMs = SEARCH_LEASE_INTERVAL_MS;
+    for (let turn = 0; turn < MAX_SEARCH_LEASE_TURNS; turn += 1) {
+      if (!(await waitTurn(delayMs))) return;
+      try {
+        await renew();
+        failures = 0;
+        delayMs = SEARCH_LEASE_INTERVAL_MS;
+      } catch {
+        failures += 1;
+        if (failures >= MAX_SEARCH_LEASE_FAILURES) return;
+        delayMs = Math.min(
+          SEARCH_LEASE_MAX_BACKOFF_MS,
+          SEARCH_LEASE_INTERVAL_MS * 2 ** (failures - 1)
+        );
+      }
+    }
+  };
+  void run();
+  return () => {
+    active = false;
+    if (timer !== null) timers.clearTimeout(timer);
+  };
+}
+
 function useSearchLease(data: MultiplayerData) {
   const timers = useTimers();
   const client = useMutationClient();
@@ -101,24 +146,14 @@ function useSearchLease(data: MultiplayerData) {
     const spaceId = key.slice(0, separator);
     const searchId = key.slice(separator + 1);
     let active = true;
-    const renew = async () => {
+    const stop = startSearchLeaseLoop(timers, async () => {
       const args = await capture({ spaceId, searchId }, true);
       if (active && current() === key)
         await client.mutate(renewOpponentSearchMutation, args);
-    };
-    let pending = false;
-    const timer = timers.setInterval(() => {
-      if (pending) return;
-      pending = true;
-      void renew()
-        .catch(() => undefined)
-        .finally(() => {
-          pending = false;
-        });
-    }, SEARCH_LEASE_MS / 3);
+    });
     return () => {
       active = false;
-      timers.clearInterval(timer);
+      stop();
     };
   });
 }

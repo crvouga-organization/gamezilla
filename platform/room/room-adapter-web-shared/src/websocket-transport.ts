@@ -158,32 +158,37 @@ export class WebSocketRoomTransport implements ClientTransport {
 
   reconnectNow(): void {
     if (this.destroyed) return;
+    this.reconnectSchedule.reset();
+    this.reopenSocket('reconnect now');
+  }
+
+  reconnect(): void {
+    if (this.destroyed) return;
+    this.reopenSocket('reconnect');
+  }
+
+  private reopenSocket(reason: string): void {
     crash.nonNegativeInteger(
       this.openGeneration,
       'WebSocketRoomTransport: openGeneration must be non-negative'
     );
     this.reconnectSchedule.cancel();
-    this.reconnectSchedule.reset();
     this.openGeneration += 1;
     this.clearConnectTimeout();
     clearHeartbeat(this.heartbeat, this.timers);
-    this.releaseSocket('reconnect now');
+    this.releaseSocket(reason);
     this.openSocket();
-  }
-
-  reconnect(): void {
-    this.reconnectNow();
   }
 
   probeLiveness(): void {
     if (this.destroyed) return;
     if (!this.isConnected) {
-      this.reconnectNow();
+      this.scheduleReconnect();
       return;
     }
     const s = this.socket;
     if (s === null) {
-      this.reconnectNow();
+      this.scheduleReconnect();
       return;
     }
     probeHeartbeat({
@@ -192,7 +197,7 @@ export class WebSocketRoomTransport implements ClientTransport {
       timers: this.timers,
       getSocket: () => this.socket,
       heartbeatTimeoutMs: this.heartbeatTimeoutMs,
-      onMissed: () => this.reconnectNow(),
+      onMissed: () => this.reconnect(),
     });
   }
 
@@ -289,7 +294,6 @@ export class WebSocketRoomTransport implements ClientTransport {
     for (const h of this.handlerSets) {
       h.onClose?.();
     }
-    this.reconnectSchedule.reset();
     this.scheduleReconnect();
   }
 

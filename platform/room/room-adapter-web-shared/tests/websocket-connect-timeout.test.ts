@@ -117,3 +117,45 @@ test('closing during handshake clears the connect timer and schedules reconnect'
     rig.dispose();
   }
 });
+
+test('reconnect uses full-scale equal jitter and keeps backoff across disconnected probes', async () => {
+  const original = globalThis.WebSocket;
+  const globals: { WebSocket: unknown } = globalThis;
+  globals.WebSocket = Socket;
+  Socket.instances = [];
+  const time = createHarnessClock();
+  const transport = new WebSocketRoomTransport({
+    url: 'ws://room.example/api/room?topic=space%3A1',
+    reconnectBaseMs: 1_000,
+    reconnectMaxMs: 30_000,
+    reconnectJitterMs: 250,
+    timers: time.timers,
+    clock: time.clock,
+    onRoundTrip: () => {},
+    random: () => 0,
+  });
+  try {
+    transport.connect();
+    await Promise.resolve();
+    const first = present(Socket.instances[0], 'Socket.instances[0]');
+    first.onclose?.();
+    time.clock.advance(499);
+    expect(Socket.instances).toHaveLength(1);
+    time.clock.advance(1);
+    await Promise.resolve();
+    expect(Socket.instances).toHaveLength(2);
+
+    const second = present(Socket.instances[1], 'Socket.instances[1]');
+    second.onclose?.();
+    transport.probeLiveness();
+    expect(Socket.instances).toHaveLength(2);
+    time.clock.advance(999);
+    expect(Socket.instances).toHaveLength(2);
+    time.clock.advance(1);
+    await Promise.resolve();
+    expect(Socket.instances).toHaveLength(3);
+  } finally {
+    transport.destroy();
+    globalThis.WebSocket = original;
+  }
+});

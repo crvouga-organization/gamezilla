@@ -21,6 +21,7 @@ import {
   readHubPublish,
   readHubPublishBatch,
 } from './hub-http';
+import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-listen-only';
 import { type HubSeat, hubIndexOf } from './hub-seat';
 import { HUB_RING_PATH, type HubRingConfig, RingSeat } from './ring-seat';
 import type { PositionsSource } from './shared-reading';
@@ -134,6 +135,9 @@ async function acceptUpgrade(
     return new Response('Expected WebSocket upgrade', { status: 426 });
   }
   const wanted = decodeHubGrants(request.headers.get(HUB_GRANTS_HEADER));
+  const listenOnly = decodeHubListenOnly(
+    request.headers.get(HUB_LISTEN_ONLY_HEADER)
+  );
   const Pair = webSocketPairCtor();
   if (wanted === undefined || Pair === undefined) {
     return new Response(null, { status: 400 });
@@ -145,9 +149,14 @@ async function acceptUpgrade(
   }
   const [client, server] = new Pair();
   const connId = config.createId();
-  noteSocket(server, { connId, grants, topics: [] });
+  noteSocket(server, {
+    connId,
+    grants,
+    topics: [],
+    ...(listenOnly ? { listenOnly: true } : {}),
+  });
   ctx.acceptWebSocket(server, [connId]);
-  await hub.open(connId, grants);
+  await hub.open(connId, grants, listenOnly ? { listenOnly: true } : undefined);
   const upgrade: UpgradeResponseInit = { status: 101, webSocket: client };
   return new Response(null, upgrade);
 }

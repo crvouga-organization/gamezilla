@@ -4,8 +4,10 @@ import { MEASURED_PRODUCTION_WEEK } from '@product/infra-cost-shared/infra-cost-
 import { judgeMeasuredCost } from '@product/infra-cost-shared/infra-cost-usage';
 import {
   lastCompleteDays,
+  namespaceUsageReport,
   r2OperationClass,
   readCloudflareUsage,
+  readCloudflareUsageReport,
 } from './cloudflare-usage';
 import { costReport, projectionReport } from './cost-efficiency';
 
@@ -133,4 +135,89 @@ test('a refused or unavailable reading never becomes a pass', async () => {
   ).rejects.toThrow('not authorized');
   await expect(read([{}], 403).usage).rejects.toThrow('HTTP 403');
   await expect(read([account({})]).usage).rejects.toThrow();
+});
+
+function namespaceUsageAnswers() {
+  return [
+    account({
+      objects: [
+        { sum: { requests: 100 }, dimensions: { namespaceId: 'ns-room' } },
+        { sum: { requests: 900 }, dimensions: { namespaceId: 'ns-hub' } },
+      ],
+    }),
+    account({
+      worker: days.map((date) => ({
+        sum: { requests: 1_000, cpuTimeUs: 1_000_000 },
+        dimensions: { date },
+      })),
+      ...lastDayCpu,
+      duration: [
+        {
+          sum: {
+            duration: 12.5,
+            activeTime: 3_000_000,
+            rowsRead: 50,
+            rowsWritten: 5,
+          },
+          dimensions: { namespaceId: 'ns-room' },
+        },
+        {
+          sum: {
+            duration: 400.25,
+            activeTime: 86_000_000,
+            rowsRead: 10,
+            rowsWritten: 200,
+          },
+          dimensions: { namespaceId: 'ns-hub' },
+        },
+      ],
+      busiest: [
+        {
+          sum: { activeTime: 86_000_000 },
+          dimensions: { objectId: 'obj-1', namespaceId: 'ns-hub' },
+        },
+      ],
+      database: [{ sum: { queryLatency: 100 } }],
+      objectStorage: [
+        { max: { storedBytes: 2_048 }, dimensions: { namespaceId: 'ns-room' } },
+        { max: { storedBytes: 512 }, dimensions: { namespaceId: 'ns-hub' } },
+      ],
+      r2: [],
+      r2Storage: [],
+    }),
+  ];
+}
+
+test('per-namespace Durable Object usage breaks down requests, duration, active time, rows, and storage', async () => {
+  const sent: string[] = [];
+  const answers = namespaceUsageAnswers();
+  const report = await readCloudflareUsageReport({
+    accountId: 'account',
+    token: 'token',
+    script: 'app-production',
+    bucket: 'app-production',
+    database: 'database',
+    window,
+    fetch: async (_url, init) => {
+      sent.push(String(init?.body));
+      return Response.json(answers.shift());
+    },
+  });
+  expect(sent[1]).toContain('dimensions{namespaceId}');
+  expect(sent[1]).toContain('dimensions{objectId namespaceId}');
+  expect(report.busiestNamespaceId).toBe('ns-hub');
+  expect(report.namespaces.map((ns) => ns.namespaceId)).toEqual([
+    'ns-hub',
+    'ns-room',
+  ]);
+  expect(report.usage.objectRequests).toBe(1_000);
+  expect(report.usage.objectGbSeconds).toBe(412.75);
+  expect(report.usage.objectStoredBytes).toBe(2_560);
+  expect(judgeMeasuredCost(report.usage).checks.length).toBeGreaterThan(0);
+
+  const table = namespaceUsageReport(report.namespaces);
+  expect(table).toContain('### Durable Object usage by namespace');
+  expect(table).toContain('| ns-hub | 900 | 400.25 | 86 | 10 | 200 | 512 |');
+  expect(table).toContain('| ns-room | 100 | 12.5 | 3 | 50 | 5 | 2048 |');
+  expect(namespaceUsageReport([])).toBe('');
 });
