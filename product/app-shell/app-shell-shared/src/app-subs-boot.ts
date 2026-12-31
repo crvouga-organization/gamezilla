@@ -1,3 +1,4 @@
+import type { TableDef } from '@platform/db-schema-shared/define-table';
 import { ownAccountPrivacy } from '@product/account-privacy-shared/account-privacy-query';
 import { deletionReceipts } from '@product/account-privacy-shared/deletion-receipts-query';
 import { downloadPersonalDataExport } from '@product/account-privacy-shared/download-personal-data-export-query';
@@ -129,17 +130,18 @@ export const GAME_SERVER_MUTATIONS_BEFORE_ACCEPT: ReadonlySet<string> = new Set(
   ['findChessOpponent', 'performNotificationAction']
 );
 
-type BootSubSpec = Omit<
-  SubManifest,
-  'name' | 'tables' | 'topicMap' | 'mutations'
->;
-
-const bootSub = (
-  name: string,
-  tables: SubManifest['tables'],
-  topicMap: SubManifest['topicMap'],
-  spec: BootSubSpec
-): SubManifest =>
+const bootSub = <
+  const Name extends string,
+  const Tables extends readonly TableDef[],
+>(
+  name: Name,
+  tables: Tables,
+  topicMap: SubManifest<Name, Tables>['topicMap'],
+  spec: Omit<
+    SubManifest<Name, Tables>,
+    'name' | 'tables' | 'topicMap' | 'mutations'
+  >
+): SubManifest<Name, Tables> =>
   defineSub({
     name,
     tables,
