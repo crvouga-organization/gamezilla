@@ -92,7 +92,7 @@ function sprite(
   const fill = white ? palette.whiteFill : palette.blackFill;
   const edge = white ? palette.whiteStroke : palette.blackStroke;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${figureViewBox}" stroke="${edge}" stroke-width="${String(palette.strokeWidth)}" stroke-linejoin="round" stroke-linecap="round"><path fill="${fill}" d="${shape.body}"/><path fill="none" d="${shape.cuts}"/></svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 function buildSet(palette: PiecePalette): Record<PieceCode, string> {
@@ -112,18 +112,28 @@ function buildSet(palette: PiecePalette): Record<PieceCode, string> {
   };
 }
 
-const BACKGROUNDS_BY_SET: Readonly<
-  Record<PieceSetId, Record<PieceCode, string>>
-> = {
-  carved: buildSet(PIECE_PALETTES.carved),
-  neo: buildSet(PIECE_PALETTES.neo),
-  classic: buildSet(PIECE_PALETTES.classic),
-  'high-contrast': buildSet(PIECE_PALETTES['high-contrast']),
-};
+const FIGURES_BY_SET: Readonly<Record<PieceSetId, Record<PieceCode, string>>> =
+  {
+    carved: buildSet(PIECE_PALETTES.carved),
+    neo: buildSet(PIECE_PALETTES.neo),
+    classic: buildSet(PIECE_PALETTES.classic),
+    'high-contrast': buildSet(PIECE_PALETTES['high-contrast']),
+  };
 
 export function figureBackground(
   code: PieceCode,
   pieceSet: PieceSetId = 'carved'
 ): string {
-  return BACKGROUNDS_BY_SET[pieceSet][code];
+  return `url("${FIGURES_BY_SET[pieceSet][code]}")`;
+}
+
+const openedFigures: HTMLImageElement[] = [];
+
+export function openFigures(): void {
+  if (openedFigures.length > 0) return;
+  for (const address of Object.values(FIGURES_BY_SET.carved)) {
+    const picture = new Image();
+    picture.src = address;
+    openedFigures.push(picture);
+  }
 }

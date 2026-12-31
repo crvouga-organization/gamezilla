@@ -7,8 +7,10 @@ export const MatchPosition = deferredComponent(
   'ChessPosition'
 );
 
-export function preloadMatchPosition() {
-  return MatchPosition.preload();
+export async function preloadMatchPosition(): Promise<void> {
+  await MatchPosition.preload();
+  const { openFigures } = await import('./position');
+  openFigures();
 }
 
 export const ChessAppearancePreview = deferredComponent(

@@ -1,0 +1,4 @@
+{
+  "summary": "The first pet on a screen compiled its drawing program and built its shape in the same moment, which froze the page while the screen was opening.",
+  "regressionTest": "platform/ui/dinosaur-pet-client/tests/dinosaur-pet.test.ts"
+}

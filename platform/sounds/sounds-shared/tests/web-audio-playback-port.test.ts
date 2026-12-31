@@ -511,6 +511,46 @@ test('lazy web audio port awaits afterLoad before attaching queued players so Au
     'loadPort',
     'afterLoad:start',
     'afterLoad:done',
+    'afterLoad:start',
+    'afterLoad:done',
     'attachPlayer',
   ]);
+});
+
+// regression: sound-player-freezes-opening-screen
+test('the audio context opens in a turn of its own before the waiting players attach', async () => {
+  const events: string[] = [];
+  const turns: (() => void)[] = [];
+  const fake = fakeEngine();
+  const lazyPort = createLazyWebAudioPlaybackPort({
+    canPlayCues: () => true,
+    afterLoad: () => new Promise<void>((resolve) => turns.push(resolve)),
+    loadPort: async () => {
+      const inner = createWebAudioPlaybackPort(fake.options);
+      return {
+        ...inner,
+        prepareContext() {
+          events.push('context');
+          inner.prepareContext();
+        },
+        createPlayer(source, kind) {
+          events.push('attachPlayer');
+          return inner.createPlayer(source, kind);
+        },
+      };
+    },
+  });
+  const nextTurn = async () => {
+    turns.shift()?.();
+    await settle();
+  };
+
+  lazyPort.createPlayer('/sounds/tap.mp3', 'effect');
+  lazyPort.createPlayer('/sounds/move.mp3', 'effect');
+  await settle();
+  expect(events).toEqual([]);
+  await nextTurn();
+  expect(events).toEqual(['context']);
+  await nextTurn();
+  expect(events).toEqual(['context', 'attachPlayer', 'attachPlayer']);
 });

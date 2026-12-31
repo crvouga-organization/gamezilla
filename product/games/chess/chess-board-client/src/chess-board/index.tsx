@@ -4,6 +4,7 @@ import {
   createSteadySignal,
 } from '@platform/clock-client/steady';
 import { getLayoutMode } from '@platform/ui-client/layout-props';
+import { useStageReady } from '@platform/ui-client/screen-slot';
 import { useOptionalBreakpoint } from '@platform/ui-client/theme-context';
 import { CSS_VAR_COLORS } from '@platform/ui-shared/css-vars';
 import { isWaitingForTurn } from '@product/chess-board-core-shared/position';
@@ -78,12 +79,13 @@ function useChessBoard(input: BoardInput) {
 export function ChessBoard(input: BoardInput): JSX.Element {
   const [message, announce] = createSignal('');
   const { props, ctrl } = useChessBoard(input);
+  const boardPainted = useStageReady('after-controls');
   return (
     <ChessBoardLayout
       fitSquare={props.fitSquare}
       guidancePlacement={props.guidancePlacement}
       guidance={
-        <Show when={props.showGuidance}>
+        <Show when={props.showGuidance && boardPainted()}>
           <Show when={props.matchInput !== undefined}>
             <MatchCommands
               ctrl={ctrl}

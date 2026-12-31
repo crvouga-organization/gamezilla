@@ -1,6 +1,6 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
-import { createContext, createSignal, useContext } from 'solid-js';
+import { createContext, createSignal, untrack, useContext } from 'solid-js';
 import type { QuickPlayKind } from './quick-play-kind';
 
 export type QuickStart = {
@@ -15,7 +15,7 @@ export function useLessonQuickStart(quick: QuickStart) {
     easy,
     wants: (kind) => (kind === 'computer' && easy()) || quick.wants(kind),
     settle: () => {
-      if (easy()) setEasy(false);
+      if (untrack(easy)) setEasy(false);
       else quick.settle();
     },
   };

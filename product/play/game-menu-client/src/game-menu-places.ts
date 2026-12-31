@@ -24,6 +24,7 @@ import {
   createSignal,
   isPending,
   latest,
+  untrack,
 } from 'solid-js';
 import type { GameClient } from './game-client';
 import { presetChanges } from './game-frame-contract';
@@ -165,16 +166,16 @@ function usePresetLaunch(args: PresetOptions) {
       (kind === 'computer' && bots() && requested() !== null) ||
       args.linked.wants(kind),
     settle: () => {
-      const preset = requested();
+      const preset = untrack(requested);
       if (!preset) {
         args.linked.settle();
         return;
       }
       request(null);
-      const game = current();
+      const game = untrack(current);
       if (
         game?.mode === 'vs-bot' &&
-        game.creator === actor() &&
+        game.creator === untrack(actor) &&
         game.status === 'active'
       )
         preference.save(preset);
