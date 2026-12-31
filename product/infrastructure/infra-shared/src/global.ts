@@ -34,6 +34,12 @@ export const globalFileSchema = z
             allow_forking: z.boolean(),
           })
           .strict(),
+        merge_queue: z
+          .object({
+            enabled: z.boolean(),
+            max_entries_to_build: z.number().int().min(1).max(100),
+          })
+          .strict(),
         environments: z.array(id),
       })
       .strict(),

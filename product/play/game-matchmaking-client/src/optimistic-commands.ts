@@ -248,6 +248,18 @@ async function submitMutationMove(
   }
 }
 
+export function isMoveAnswered(
+  sent: MultiplayerGame,
+  now: MultiplayerGame | null
+): boolean {
+  return (
+    now !== null &&
+    now.id === sent.id &&
+    now.turn === sent.turn &&
+    now.revision >= sent.revision + 2
+  );
+}
+
 export async function runOptimisticMove(
   reads: OptimisticReadPort,
   commands: OptimisticCommandPort,

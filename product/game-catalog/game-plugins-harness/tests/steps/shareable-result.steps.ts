@@ -160,25 +160,44 @@ When('{actor} views the result', async (w, actor: Actor) => {
     pred: ({ shown }) => shown,
   });
 });
-for (const step of [
-  "{actor} opens Alice's game result link",
-  "{actor} opens Alice's puzzle result link",
-  '{actor} opens the result link',
-])
-  When(step, async (w, actor: Actor) =>
-    w.s.apply(openResultLink, actor, remembered(w, 'result-path'))
-  );
-
-for (const target of ['the final position', 'the same puzzle']) {
-  Then(
-    `the share sheet contains {string} and a link to ${target}`,
-    async (w, summary: string) => expectShared(w, 'sheet', summary)
-  );
-  Then(
-    `the clipboard contains {string} and a link to ${target}`,
-    async (w, summary: string) => expectShared(w, 'copy', summary)
-  );
+async function openRemembered(w: HarnessWorld, actor: Actor): Promise<void> {
+  await w.s.apply(openResultLink, actor, remembered(w, 'result-path'));
 }
+
+When("{actor} opens Alice's game result link", openRemembered);
+When("{actor} opens Alice's puzzle result link", openRemembered);
+When('{actor} opens the result link', openRemembered);
+
+const SUMMARIES: Readonly<Record<string, string>> = {
+  won: 'I won',
+  lost: 'I lost',
+  drew: 'Draw',
+  solved: 'Puzzle solved',
+};
+
+function summaryOf(outcome: string): string {
+  const summary = SUMMARIES[outcome];
+  if (summary === undefined)
+    throw new Error(`no share summary for the outcome ${outcome}`);
+  return summary;
+}
+
+Then(
+  'the share sheet contains the {string} summary and a link to the final position',
+  async (w, outcome: string) => expectShared(w, 'sheet', summaryOf(outcome))
+);
+Then(
+  'the share sheet contains the {string} summary and a link to the same puzzle',
+  async (w, outcome: string) => expectShared(w, 'sheet', summaryOf(outcome))
+);
+Then(
+  'the clipboard contains the {string} summary and a link to the final position',
+  async (w, outcome: string) => expectShared(w, 'copy', summaryOf(outcome))
+);
+Then(
+  'the clipboard contains the {string} summary and a link to the same puzzle',
+  async (w, outcome: string) => expectShared(w, 'copy', summaryOf(outcome))
+);
 Then(
   "the message omits both players' names, account IDs, ratings and space",
   async (w) => {
@@ -193,20 +212,17 @@ Then('the link has no tracking parameters', async (w) => {
   expect(link).not.toMatch(/[?#&]/);
   expect(link).not.toContain('/space/');
 });
-Then(
-  "{actor} has no action to share Alice's win as his own",
-  async (w, actor: Actor) => {
-    expect(await w.s.read(readResultDialog, actor)).toEqual({
-      shown: true,
-      offersShare: false,
-    });
-    await w.s.apply(focusActor, 'alice');
-    await w.s.until((s) => readResultDialog(s, 'alice'), {
-      maxMs: SETTLE_MS,
-      pred: ({ offersShare }) => offersShare,
-    });
-  }
-);
+Then("{actor} cannot share Alice's win as his own", async (w, actor: Actor) => {
+  expect(await w.s.read(readResultDialog, actor)).toEqual({
+    shown: true,
+    offersShare: false,
+  });
+  await w.s.apply(focusActor, 'alice');
+  await w.s.until((s) => readResultDialog(s, 'alice'), {
+    maxMs: SETTLE_MS,
+    pred: ({ offersShare }) => offersShare,
+  });
+});
 Then(
   '{actor} sees the final board and can start a game of his own',
   async (w, actor: Actor) => {

@@ -1,6 +1,7 @@
 import { runClient } from '@platform/sign-in-inhouse-harness/actor';
 import { sessionUserOf } from '@platform/sign-in-inhouse-harness/checks';
 import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import { signInWithPasskeyKept } from '@platform/sign-in-inhouse-harness/passkey-flows';
 import { grantOf } from '@platform/sign-in-inhouse-harness/provider-grants';
 import {
   accountAt,
@@ -8,6 +9,7 @@ import {
 } from '@platform/sign-in-inhouse-harness/providers';
 import type { ActorState } from '@platform/sign-in-inhouse-harness/types';
 import { setFaultsFlow } from '@platform/sign-in-inhouse-harness/world-flows';
+import { createPasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
 import { createInMemoryAuthClientStorage } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { OAUTH_PROVIDER_IDS } from '@platform/sign-in-shared/sign-in-method';
@@ -22,6 +24,9 @@ const SIGN_OUTS_ARRIVE_MS = 11 * 60_000;
 function newDevice(world: SignInWorld): ActorState {
   return world.start('a-new-device', {
     storage: createInMemoryAuthClientStorage(),
+    keychain: createPasskeyKeychainEmulator(
+      world.session.fork('a-new-keychain').ports.createId
+    ),
     link: createLinkTrouble({
       turnstile: world.turnstile,
       device: 'a-new-device',
@@ -61,6 +66,12 @@ async function signInWith(
     await runClient(device, () => device.port.signIn(provider));
     return true;
   }
+  if (method.provider === 'passkey')
+    return await signInWithPasskeyKept(
+      device,
+      [...world.clients.values()],
+      method.key.slice('passkey|'.length)
+    );
   if (method.email === null) return false;
   const { email } = method;
   await runClient(device, () => device.port.requestEmailLink(email));

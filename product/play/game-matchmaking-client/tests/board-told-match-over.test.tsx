@@ -32,6 +32,7 @@ function ownView(): OwnBoard {
 
 function mountMatch(myId = 'alice') {
   const [game, setGame] = createSignal<MultiplayerGame>(MATCH);
+  const [moving, setMoving] = createSignal(false);
   const { clock, timers } = createHarnessClock();
   const boards: GameFrameBoardProps[] = [];
   const frame = frameFixture({
@@ -51,7 +52,7 @@ function mountMatch(myId = 'alice') {
             room={null}
             myId={myId}
             connected
-            moving={false}
+            moving={moving()}
             syncKey={0}
             arrival={null}
             view={view}
@@ -64,7 +65,7 @@ function mountMatch(myId = 'alice') {
     },
     { alice: 'alice', bob: 'bob' }
   );
-  return { boards, setGame };
+  return { boards, setGame, setMoving };
 }
 
 test('an online match tells its board that the game is over when the rival resigns', () => {
@@ -83,6 +84,15 @@ test('a waiting seat can plan without submitting until the clock runs out', () =
   setGame({ ...MATCH, outcome: 'black', reason: 'timeout', turn: '' });
   flush();
   expect(boards.at(-1)?.livePlayer).toBeNull();
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a seat keeps planning, without playing, while its own move is being sent', () => {
+  const { boards, setMoving } = mountMatch();
+  expect(boards.at(-1)?.interactive).toBe(true);
+  setMoving(true);
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBe('white');
   expect(boards.at(-1)?.interactive).toBe(false);
 });
 

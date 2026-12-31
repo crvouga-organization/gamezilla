@@ -89,7 +89,7 @@ test('provider selection defaults to GitHub and rejects anything it does not kno
     );
 });
 
-test('the whole factory runs without GitHub: work, review, auto-merge and merge on the local provider', async () => {
+test('the whole factory runs without GitHub and without a person: work, pull request and merge on the local provider', async () => {
   const { capabilities, calls, saved } = host('all=local', { items: [item] });
   await work(capabilities);
   const opened = saved();
@@ -98,11 +98,6 @@ test('the whole factory runs without GitHub: work, review, auto-merge and merge 
     { item: '12', author: 'factory', autoMerge: false, open: true },
   ]);
   expect(Object.values(opened.saved)).toEqual([[change]]);
-  const wiring = wire(capabilities);
-  expect((await runMergeQueue(wiring)).needsAttention).toMatchObject([
-    { state: 'auto-merge-off' },
-  ]);
-  await wiring.requests.enableAutoMerge(opened.requests[0]?.id ?? '');
   expect((await runMergeQueue(wire(capabilities))).merged).toBe('1');
   expect(saved().requests[0]).toMatchObject({ open: false, merged: true });
   expect(calls).toEqual([]);

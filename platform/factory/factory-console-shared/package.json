@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
+    "./confirmations": "./src/confirmations.ts",
     "./console-api": "./src/console-api.ts",
     "./console-ports": "./src/console-ports.ts",
     "./health": "./src/health.ts",
@@ -11,6 +12,7 @@
     "./runs": "./src/runs.ts",
     "./search": "./src/search.ts",
     "./time-text": "./src/time-text.ts",
+    "./view-state": "./src/view-state.ts",
     "./work-items": "./src/work-items.ts"
   },
   "scripts": {

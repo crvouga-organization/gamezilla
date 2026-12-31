@@ -9,14 +9,14 @@ Feature: Recent play in the friends list
       Given Alice and Bob are friends
       And Bob has completed a lesson
 
-    Scenario: A lesson leads to an invitation
+    Scenario: A lesson leads to a game together
       When Alice opens their friends list
       Then Alice sees Bob's completed lesson in recent activity
       When Alice asks Bob to play from recent activity
       Then Alice is in the space
       And Bob's inbox shows that Alice asked them to play within 15 seconds
 
-    Scenario: A friend can share activity without taking invitations
+    Scenario: A friend can share activity without being asked to play
       Given Bob lets nobody ask them to play
       When Alice opens their friends list
       Then Alice sees Bob's completed lesson in recent activity

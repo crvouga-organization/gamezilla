@@ -9,6 +9,7 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { useCreateId } from '@platform/uuid-client/solid';
 import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   defaultMatchChoice,
   type PlayStakes,
@@ -51,6 +52,7 @@ import { useTurnGames } from '@product/turn-game-client/turn-games-context';
 import { createSignal } from 'solid-js';
 import { createMultiplayerRefusals } from './multiplayer-refusals';
 import {
+  isMoveAnswered,
   type OptimisticCommandPort,
   runOptimisticBegin,
   runOptimisticMatchDecision,
@@ -203,16 +205,21 @@ function useMoves(data: MultiplayerData, commands: OptimisticCommandPort) {
   const cues = useGameCuePort();
   const rules = useTurnGames();
   const [boardSync, setBoardSync] = createSignal(0);
-  const [moving, setMoving] = createSignal(false);
+  const [sent, setSent] = createSignal<MultiplayerGame | null>(null);
+  const moving = () => {
+    const from = sent();
+    return from !== null && !isMoveAnswered(from, data.rawGame());
+  };
   const play = async (uci: string) => {
-    if (session?.readOnly || data.rawGame() === null || moving()) return;
-    setMoving(true);
+    const from = data.rawGame();
+    if (session?.readOnly || from === null || moving()) return;
+    setSent(from);
     try {
       const outcome = await runOptimisticMove(data, commands, rules, uci);
       if (!outcome.ok) cues.play('refused');
       if (!outcome.ok || !outcome.optimisticApplied) setBoardSync((n) => n + 1);
     } finally {
-      setMoving(false);
+      setSent((latest) => (latest === from ? null : latest));
     }
   };
   return { play, boardSync, moving };

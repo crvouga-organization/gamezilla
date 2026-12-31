@@ -1,6 +1,16 @@
 import { requestReadSharing } from '@platform/sql-client-shared/statement-cache';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
+type FriendshipRows = typeof import('./friendship-rows')['friendshipRows'];
+
+const loaded: { friendshipRows?: FriendshipRows } = {};
+
+export async function preloadFriendshipRows(): Promise<FriendshipRows> {
+  const { friendshipRows } = await import('./friendship-rows');
+  loaded.friendshipRows = friendshipRows;
+  return friendshipRows;
+}
+
 export const friendships = defineQuery({
   hydrates: ['friends_friendships', 'profile'],
   name: 'friendships',
@@ -12,7 +22,8 @@ export const friendships = defineQuery({
       'friends_friendships',
       `friendships_bundle:${actor}`,
       async () => {
-        const { friendshipRows } = await import('./friendship-rows');
+        const friendshipRows =
+          loaded.friendshipRows ?? (await preloadFriendshipRows());
         return ctx.db.query(friendshipRows(actor));
       }
     );

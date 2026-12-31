@@ -39,6 +39,8 @@ export type SubTab = {
 
 export type SubProvider = Component<{ readonly children: JSX.Element }>;
 
+export type NameReader = (playerId: Accessor<string>) => Accessor<string>;
+
 export type SubClient = {
   readonly name: string;
   readonly subs?: readonly SubClient[];
@@ -48,6 +50,7 @@ export type SubClient = {
   readonly session?: SubProvider;
   readonly tabsDock?: Component;
   readonly tabsDockPlace?: Component;
+  readonly ownName?: NameReader;
   readonly prefetch?: () => Promise<unknown>;
 };
 

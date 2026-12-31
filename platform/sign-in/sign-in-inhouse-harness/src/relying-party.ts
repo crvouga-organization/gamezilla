@@ -1,5 +1,3 @@
-// @io-wall-ok random
-
 import type { HttpClient } from '@platform/http-client-shared/types';
 import type { AppleProviderConfig } from '@platform/sign-in-inhouse-server/apple-oauth';
 import { createAuthApp } from '@platform/sign-in-inhouse-server/create-auth-app';
@@ -11,6 +9,7 @@ import {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { Ports } from '@platform/test-runtime-shared/runtime-types';
 import { Hono } from 'hono';
+import { sharedAppleKeys } from './apple-client-keys';
 import {
   APPLE_CLIENT_ID,
   APPLE_KEY_ID,
@@ -27,10 +26,11 @@ export const AUTH_SYSTEM_BASE_URL = 'http://auth.test';
 export const AUTH_SYSTEM_PATH_PREFIX = '/api';
 export const AUTH_SYSTEM_SECRET = 'auth-system-secret-0123456789abcdef';
 export const AUTH_SYSTEM_CALLBACK_URL = 'myapp://sso-callback';
+export const AUTH_SYSTEM_WEB_ORIGIN = 'http://localhost:5173';
 const AUTH_SYSTEM_TRUSTED_ORIGINS: readonly string[] = [
   AUTH_SYSTEM_BASE_URL,
   'myapp://',
-  'http://localhost:5173',
+  AUTH_SYSTEM_WEB_ORIGIN,
   'http://callback.test',
 ];
 export const EXAMPLE_APP_API = `${AUTH_SYSTEM_BASE_URL}${AUTH_SYSTEM_PATH_PREFIX}`;
@@ -39,32 +39,6 @@ export const UNSERVED_EMAIL_DOMAIN = 'unserved.test';
 
 export function exampleAppServes(email: string): boolean {
   return !email.endsWith(`@${UNSERVED_EMAIL_DOMAIN}`);
-}
-
-export type AppleClientKeys = {
-  readonly privateJwk: JsonWebKey;
-  readonly publicJwk: JsonWebKey;
-};
-
-async function createAppleClientKeys(): Promise<AppleClientKeys> {
-  const pair = await crypto.subtle.generateKey(
-    { name: 'ECDSA', namedCurve: 'P-256' },
-    true,
-    ['sign', 'verify']
-  );
-  const {
-    key_ops: _ops,
-    ext: _ext,
-    ...privateJwk
-  } = await crypto.subtle.exportKey('jwk', pair.privateKey);
-  const { d: _d, ...publicJwk } = privateJwk;
-  return { privateJwk, publicJwk };
-}
-
-const APPLE_CLIENT_KEYS: Promise<AppleClientKeys> = createAppleClientKeys();
-
-export function sharedAppleKeys(): Promise<AppleClientKeys> {
-  return APPLE_CLIENT_KEYS;
 }
 
 async function appleRelyingPartyConfig(): Promise<AppleProviderConfig> {
@@ -101,6 +75,11 @@ export async function buildExampleApp(
         endpoints: googleEndpointsFor(GOOGLE_ORIGIN),
       },
       apple: await appleRelyingPartyConfig(),
+    },
+    passkeys: {
+      rpId: new URL(AUTH_SYSTEM_WEB_ORIGIN).hostname,
+      rpName: EXAMPLE_APP_NAME,
+      origin: AUTH_SYSTEM_WEB_ORIGIN,
     },
     ...(emailLinks === null ? {} : { emailLinks }),
   });

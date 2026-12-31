@@ -4,6 +4,7 @@ import type {
   OpenAuthSession,
   OpenAuthSessionResult,
 } from './open-auth-session';
+import type { PasskeyClient } from './passkey-client';
 import type { OauthProviderId, SignInMethodId } from './sign-in-method';
 
 export type { OpenAuthSession, OpenAuthSessionResult };
@@ -19,6 +20,7 @@ export type SignInOptions = {
 export interface AuthClientPort {
   readonly provider: string;
   readonly session: AuthSessionStore;
+  readonly passkeys?: PasskeyClient | undefined;
   signIn(provider: OauthProviderId, options?: SignInOptions): Promise<void>;
   requestEmailLink(email: string, options?: SignInOptions): Promise<void>;
   signInWithEmailLink(link: string): Promise<void>;

@@ -5,7 +5,7 @@ import {
 } from '@platform/ui-client/copy-to-clipboard-field';
 import { createFocusTarget } from '@platform/ui-client/focus';
 import { FormField } from '@platform/ui-client/form-field';
-import { MailIcon, SearchIcon } from '@platform/ui-client/icons';
+import { KeyRoundIcon, MailIcon, SearchIcon } from '@platform/ui-client/icons';
 import { useScreenActive } from '@platform/ui-client/screen-focus';
 import { Text } from '@platform/ui-client/text';
 import { TextInput } from '@platform/ui-client/text-input';
@@ -317,6 +317,7 @@ type Methods = {
       purpose: 'authenticate';
       checking: boolean;
       unavailableReason: string | null;
+      passkey?: (() => JSX.Element) | undefined;
       /** What signing in gains, said in place of "Choose a sign-in method". */
       benefit?: JSX.Element | undefined;
     }
@@ -362,10 +363,9 @@ function SignInLead(props: {
   );
 }
 
-export function SignInMethods(props: Methods): JSX.Element {
+function EmailChoice(props: Pick<Methods, 'email'>): JSX.Element {
   const { t } = useLingui();
-  const checking = () => props.purpose === 'authenticate' && props.checking;
-  const email = () => (
+  return (
     <Show when={props.email}>
       {(method) => (
         <Action
@@ -378,8 +378,18 @@ export function SignInMethods(props: Methods): JSX.Element {
       )}
     </Show>
   );
+}
+
+export function SignInMethods(props: Methods): JSX.Element {
+  const checking = () => props.purpose === 'authenticate' && props.checking;
+  const email = () => <EmailChoice email={props.email} />;
+  const passkey = () =>
+    props.purpose === 'authenticate' ? props.passkey : undefined;
   const available = () =>
-    checking() || props.email !== undefined || props.providers.length > 0;
+    checking() ||
+    passkey() !== undefined ||
+    props.email !== undefined ||
+    props.providers.length > 0;
   const reason = () =>
     props.purpose === 'authenticate' ? props.unavailableReason : null;
   const benefit = () =>
@@ -400,6 +410,7 @@ export function SignInMethods(props: Methods): JSX.Element {
           available={available()}
           reason={reason()}
         />
+        {passkey()?.()}
         {email()}
         <SocialSignInRoom waiting={checking()}>
           <Show
@@ -425,7 +436,7 @@ type CredentialAction =
   | { state: 'required'; testId: string };
 
 type CredentialProps = {
-  method: SignInProvider | 'email';
+  method: SignInProvider | 'email' | 'passkey';
   name: string;
   testId: string;
   address?: JSX.Element;
@@ -500,6 +511,12 @@ function CredentialControl(props: { change: CredentialAction; name: string }) {
   );
 }
 
+function brandOf(
+  method: CredentialProps['method']
+): SignInProvider | undefined {
+  return method === 'email' || method === 'passkey' ? undefined : method;
+}
+
 export function Credential(props: CredentialProps): JSX.Element {
   return (
     <Entry
@@ -507,8 +524,15 @@ export function Credential(props: CredentialProps): JSX.Element {
       title={props.name}
       identity={
         <Show
-          when={props.method === 'email' ? undefined : props.method}
-          fallback={<MailIcon size="md" color="icon" />}
+          when={brandOf(props.method)}
+          fallback={
+            <Show
+              when={props.method === 'passkey'}
+              fallback={<MailIcon size="md" color="icon" />}
+            >
+              <KeyRoundIcon size="md" color="icon" />
+            </Show>
+          }
           keyed
         >
           {(provider) => <BrandIcon name={provider} size="md" />}

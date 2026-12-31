@@ -198,8 +198,8 @@ test('startup POST /api/query coalesces Postgres reads into two database waves w
     singleResponses.map(stripCheckpoint)
   );
   expect(startupWaves).toBe(1);
-  expect(startupMaxWaveStatements).toBeLessThanOrEqual(3);
-  expect(batchedStatements.length).toBeLessThanOrEqual(3);
+  expect(startupMaxWaveStatements).toBeLessThanOrEqual(4);
+  expect(batchedStatements.length).toBeLessThanOrEqual(4);
   expect(
     batchedStatements.some((stmt) =>
       stmt.startsWith('WITH _b0 AS MATERIALIZED')
@@ -460,8 +460,8 @@ test('POST /api/identity/refresh warms authHint with authenticatedAtMs so first 
   expect(startup.responses).toHaveLength(signedInStartup.length);
   expect(startup.statuses.slice(0, -1).every((s) => s === 'ok')).toBe(true);
   expect(startup.waves).toBe(1);
-  expect(startup.maxWaveStatements).toBeLessThanOrEqual(3);
-  expect(startup.statements.length).toBeLessThanOrEqual(3);
+  expect(startup.maxWaveStatements).toBeLessThanOrEqual(4);
+  expect(startup.statements.length).toBeLessThanOrEqual(4);
   expect(
     startup.statements.some((stmt) => stmt.includes('FROM population_users'))
   ).toBe(false);

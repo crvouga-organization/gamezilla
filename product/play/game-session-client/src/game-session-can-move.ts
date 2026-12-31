@@ -5,11 +5,7 @@ import {
 import type { GameSessionFrameModel } from './use-game-session-screen';
 
 function canPlayLive(model: GameSessionFrameModel): boolean {
-  return (
-    model.canPlay() &&
-    !model.submitting() &&
-    (model.canSubmit() || model.movesWait())
-  );
+  return model.canPlay() && (model.canSubmit() || model.movesWait());
 }
 
 export function livePlayerSide(
@@ -41,6 +37,7 @@ export function gameSessionCanMove(
   return (
     game != null &&
     side !== null &&
+    !model.submitting() &&
     (game.awaiting.length > 0
       ? game.awaiting.includes(side)
       : side === game.turn)

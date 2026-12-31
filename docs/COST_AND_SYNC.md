@@ -8,7 +8,7 @@ The app must cost its flat plans up to 100 Lichess-like people a month (1,000 at
 
 ## Funding free play
 
-The [monetization strategy](../product/billing/specs/monetization-strategy.yaml) pairs one optional subscription with equal play, hosting and history for everyone. Everybody starts with a neutral dinosaur and can try the 3D studio. Supporters can save a custom look and opt into using it as their public avatar. The last shared portrait stays until reset, even after a subscription ends. A group can keep playing together even if its last subscriber cancels.
+The [monetization strategy](MONETIZATION_STRATEGY.md) pairs one optional subscription with equal play, hosting and history for everyone. Everybody starts with a neutral dinosaur and can try the 3D studio. Supporters can save a custom look and opt into using it as their public avatar. The last shared portrait stays until reset, even after a subscription ends. A group can keep playing together even if its last subscriber cancels.
 
 Budget for people as well as infrastructure. At the current US web prices, a hypothetical even mix of monthly and yearly subscribers yields $6 per month on average. Allowing 15% for fees and losses leaves $5.10. At 100,000 monthly Lichess-like players the model projects $124.89 of infrastructure. Twenty-five subscriptions would cover that alone. Funding another $5,000 of work would take 1,005 subscriptions. Replace these assumptions with actual costs and net settlements before committing to recurring work.
 

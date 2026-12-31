@@ -15,6 +15,22 @@ Feature: Sign in and out
     Then Alice's profile shows @alice_guest
     And Alice has the default dinosaur
 
+  Scenario: A guest keeps their profile when creating an account with a passkey
+    Given Alice is a guest
+    And Alice's username is @alice_guest
+    And Alice has the default dinosaur
+    When Alice creates an account with a passkey
+    Then Alice has a signed-in account
+    And Alice's profile shows @alice_guest
+    And Alice has the default dinosaur
+
+  Scenario: A passkey brings back the account's profile
+    Given Alice has created an account with a passkey
+    And Alice's username is @alice_account
+    And Alice has signed out
+    When Alice signs in with their passkey
+    Then Alice's profile shows @alice_account
+
   Scenario: Signing out signs this device out
     Given Alice is signed in with Google
     When Alice signs out

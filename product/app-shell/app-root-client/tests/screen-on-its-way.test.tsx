@@ -48,6 +48,7 @@ const CLIENTS: ComposedSubClients = {
   Session: Passthrough,
   tabsDocks: [],
   tabsDockPlaces: [],
+  useOwnName: () => () => '',
   prefetch: () => Promise.resolve(),
 };
 

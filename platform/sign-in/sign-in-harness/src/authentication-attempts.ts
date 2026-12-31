@@ -27,7 +27,7 @@ type EmailLinkArgs = { readonly clientId: string; readonly email: string };
 export const signIn = onDevice<ProviderStepArgs>('signIn', clientOf, {
   perform: (world, { provider, answers }, actor) =>
     signInFlow(world, actor, provider, answers),
-  weight: 9,
+  weight: 11,
   sample: (world) => atProvider(world, anyDevice(world)),
   describe: async (world, args) => ({
     kind: 'prove',
@@ -60,7 +60,7 @@ export const declinePendingLink = onDevice<string>(
     enabled: (world) => asked(world).length > 0,
     sample: (world) =>
       fc.constantFrom(...asked(world).map((actor) => actor.id)),
-    weight: 7,
+    weight: 9,
     describe: (world, _id, actor) => ({
       kind: 'separate',
       ...parkedOn(world, actor.pendingLink?.token ?? null),
