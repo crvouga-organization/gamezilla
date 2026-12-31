@@ -10,14 +10,13 @@ import { productExtra } from './harness';
 import type { HarnessHttpListener } from './localhost-http';
 import { listenHarnessHttpServer } from './localhost-http';
 import type { OpenHarnessOptions } from './mode';
-import { harnessHost, resolveHarnessMode } from './mode';
+import { harnessHost, harnessSeed, resolveHarnessMode } from './mode';
 import {
   clearNodeLocalStoragePolyfill,
   ensureNodeLocalStoragePolyfill,
 } from './node-local-storage-polyfill';
 import { readHarnessSystemSnapshot } from './snapshot-fixture';
 import type { HarnessSql } from './sql-types';
-import { stackRunSeed } from './stack-manifest';
 import type { SystemSnapshotCtx } from './system-snapshot';
 import { restoreSystemSnapshot } from './system-snapshot';
 import { wireProductRuntime } from './wire-product-runtime';
@@ -59,7 +58,7 @@ async function runSystemInMode(
 ): Promise<Run<ProductHarness>> {
   const mode = resolveHarnessMode(options);
   return system.run({
-    seed: options?.seed ?? (mode === 'stack' ? stackRunSeed() : 1),
+    seed: harnessSeed(mode, options?.seed),
     runtime: harnessHost(mode),
   });
 }

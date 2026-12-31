@@ -1,4 +1,5 @@
 import {
+  isFirstPlayer,
   observeGameJourney,
   playGameJourney,
 } from '@product/app-shell-harness/game-journey';
@@ -15,8 +16,7 @@ Then(
   'two people can find each other and complete Connect Four with the same result',
   async (w) => {
     const first = w.memo.get('connect-four-first');
-    if (typeof first !== 'boolean')
-      throw new Error('Connect Four did not start');
+    if (!isFirstPlayer(first)) throw new Error('Connect Four did not start');
     await observeGameJourney(w.journey, CONNECT_FOUR_PLAYABLE, first);
   }
 );

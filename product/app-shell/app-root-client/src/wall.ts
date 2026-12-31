@@ -1,8 +1,10 @@
-// @io-wall-ok clock timers dynamic
+// @io-wall-ok clock
 
 import { assert } from '@platform/assert-shared/singleton';
 import type { VisibilityPort } from '@platform/clock-client/solid';
+import { readFrameScheduler } from '@platform/clock-client/wall';
 import { frameCadence } from '@platform/clock-shared/frame-cadence';
+import type { FrameScheduler } from '@platform/clock-shared/frame-scheduler';
 import type { Timers } from '@platform/clock-shared/types';
 import { wallClock } from '@platform/clock-shared/wall';
 import { createLogger, type Logger } from '@platform/logger-shared/logger';
@@ -33,25 +35,6 @@ type FrameBucket = {
   lastTs: number | null;
   missed: (gap: number) => number;
 };
-
-type FrameScheduler = {
-  readonly requestAnimationFrame: (cb: (ts: number) => void) => number;
-  readonly cancelAnimationFrame: (id: number) => void;
-};
-
-function readFrameScheduler(): FrameScheduler | null {
-  const g = globalThis;
-  if (
-    typeof g.requestAnimationFrame !== 'function' ||
-    typeof g.cancelAnimationFrame !== 'function'
-  ) {
-    return null;
-  }
-  return {
-    requestAnimationFrame: g.requestAnimationFrame.bind(globalThis),
-    cancelAnimationFrame: g.cancelAnimationFrame.bind(globalThis),
-  };
-}
 
 function readHeapMb(): number | null {
   const memory: unknown = Reflect.get(globalThis.performance, 'memory');

@@ -11,7 +11,7 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { actorLocalSql } from '@product/test-world-harness/identity';
-import type { DeviceMutations } from '@product/test-world-harness/webview-mutations';
+import { sendDeviceMutation } from '@product/test-world-harness/webview-mutations';
 import { describeCommandWait } from './multiplayer-command-wait';
 import { multiplayerDeviceControl } from './multiplayer-device-control';
 import { multiplayerSpaceId } from './multiplayer-spaces';
@@ -25,23 +25,6 @@ const results = new WeakMap<
   ProductHarness,
   Map<string, { command: MultiplayerCommand; result: MutateResult }>
 >();
-
-type Verdict = () => Promise<MutateResult | null>;
-type CommandArgs = () => Promise<Record<string, unknown>>;
-
-async function sendFromDevice(
-  mutations: DeviceMutations,
-  name: string,
-  commandArgs: CommandArgs
-): Promise<Verdict> {
-  const ticket = await mutations.send(name, await commandArgs());
-  return async () => {
-    const verdict = await mutations.verdict(ticket);
-    if (verdict === null) return null;
-    if ('error' in verdict) throw new Error(verdict.error);
-    return verdict.result;
-  };
-}
 
 export const sendMultiplayerCommand = scenarioAction({
   name: 'sendMultiplayerCommand',
@@ -59,7 +42,11 @@ export const sendMultiplayerCommand = scenarioAction({
     const device = s.actors.get(actor)?.mutations;
     if (device === undefined)
       throw new Error(`${actor} has no launched device for ${command.name}`);
-    const verdict = await sendFromDevice(device, command.name, commandArgs);
+    const verdict = await sendDeviceMutation(
+      device,
+      command.name,
+      await commandArgs()
+    );
     const result = await pollUntil(s, verdict, {
       maxMs: 5000,
       stepMs: 1,

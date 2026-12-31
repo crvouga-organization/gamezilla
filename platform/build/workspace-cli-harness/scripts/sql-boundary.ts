@@ -60,7 +60,6 @@ const ENGINE_PREFIXES = [
   'product/app-shell/app-shell-server/src/grant-obs-read.ts',
   'product/app-shell/app-shell-server/src/app-recovery.ts',
   'product/app-shell/app-shell-server/scripts/wipe-dev-db.ts',
-  'product/developer-tools/test-world-harness/src/seed-rebuild-lock.ts',
   'product/developer-tools/test-world-harness/src/stack-lock.ts',
   'platform/build/dev-owner-server/src/dev-owner-supervisor.ts',
   'product/infrastructure/observability-cli-server/src/production-diagnostics-io.ts',
@@ -69,7 +68,6 @@ const ENGINE_PREFIXES = [
   'platform/build/workspace-cli-harness/scripts/local-verify-lease.ts',
   'product/developer-tools/release-gate-harness/scripts/mobile-setup/progress.ts',
   'product/billing/billing-harness/tests/billing-convergence-system.ts',
-  'product/billing/billing-server/tests/external-account-sql.ts',
   'product/play/game-matchmaking-client/tests/multiplayer-presentation-fixture.tsx',
   'product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-choice-hydration.test.tsx',
   'product/play/game-puzzle-client/tests/slow-local-engine.tsx',
@@ -111,5 +109,3 @@ export function isFixtureSqlPath(path: string): boolean {
   if (/\.(test|stories|example)\.[cm]?[jt]sx?$/.test(normalized)) return true;
   return sourceOwner(normalized)?.layer === 'harness';
 }
-
-export const SQL_ENGINE_PREFIXES: readonly string[] = ENGINE_PREFIXES;

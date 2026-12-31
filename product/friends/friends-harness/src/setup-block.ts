@@ -1,4 +1,3 @@
-import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { blockUserMutation } from '@product/friends-shared/block-user-mutation';
 import {
   ensureActor,
@@ -8,24 +7,13 @@ import {
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { accountIdOf } from '@product/test-world-harness/identity';
 import { runScopedCreateId } from '@product/test-world-harness/run-scope';
-import type { DeviceMutations } from '@product/test-world-harness/webview-mutations';
+import {
+  type DeviceMutationResult,
+  type DeviceMutations,
+  sendDeviceMutation,
+} from '@product/test-world-harness/webview-mutations';
 
 const VERDICT_MS = 5_000;
-
-type ReadVerdict = () => Promise<MutateResult | null>;
-
-async function sendDeviceBlock(
-  device: DeviceMutations,
-  args: { userId: string; blockId: string }
-): Promise<ReadVerdict> {
-  const ticket = await device.send(blockUserMutation.name, args);
-  return async () => {
-    const verdict = await device.verdict(ticket);
-    if (verdict === null) return null;
-    if ('error' in verdict) throw new Error(verdict.error);
-    return verdict.result;
-  };
-}
 
 export type BlockSteps = {
   readonly accountOf: (actor: string) => Promise<string | null>;
@@ -33,9 +21,9 @@ export type BlockSteps = {
   readonly deviceOf: (actor: string) => DeviceMutations | undefined;
   readonly newBlockId: () => string;
   readonly pollVerdict: (
-    probe: ReadVerdict,
+    probe: () => Promise<DeviceMutationResult | null>,
     description: string
-  ) => Promise<MutateResult>;
+  ) => Promise<DeviceMutationResult>;
 };
 
 function productBlockSteps(s: ProductHarness): BlockSteps {
@@ -60,7 +48,7 @@ export async function runBlock(
   const device = steps.deviceOf(blocker);
   if (device === undefined)
     throw new Error(`${blocker} has no launched device to block from`);
-  const readVerdict = await sendDeviceBlock(device, {
+  const readVerdict = await sendDeviceMutation(device, blockUserMutation.name, {
     userId,
     blockId: steps.newBlockId(),
   });

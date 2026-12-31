@@ -307,6 +307,16 @@ test('storybook integration: puzzle status takes keyboard focus only when it ove
   await page.setViewportSize({ width: 320, height: 568 });
   await open(page, 'screens-puzzle-challenges--survival-retry');
   const info = page.locator('[data-component="PuzzleInfo"]');
+  await expect(info).not.toHaveAttribute('tabindex', '0');
+  await info
+    .locator(':scope > *')
+    .first()
+    .evaluate((status) => {
+      status.style.minInlineSize = '20rem';
+    });
+  await expect
+    .poll(() => info.evaluate((node) => node.scrollWidth - node.clientWidth))
+    .toBeGreaterThan(0);
   await expect(info).toHaveAttribute('tabindex', '0');
   await info.focus();
   await page.keyboard.press('ArrowRight');
@@ -317,6 +327,9 @@ test('storybook integration: puzzle status takes keyboard focus only when it ove
   await expect(info).not.toBeFocused();
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(info).toBeVisible();
+  await expect
+    .poll(() => info.evaluate((node) => node.scrollWidth - node.clientWidth))
+    .toBe(0);
   await expect(info).not.toHaveAttribute('tabindex', '0');
 });
 

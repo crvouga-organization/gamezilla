@@ -4,6 +4,8 @@ export type ReleaseKvKey = Parameters<KvImplPostgres['get']>[0];
 
 const REGISTERED_RELEASE_KEYS: ReadonlySet<string> = new Set([
   'release/data-sequence',
+  'release/failed-export-cleanup',
+  'release/failed-export-cleanup-queued',
   'release/sequence',
   'release/index-reconcile',
   'release/index-fingerprint',

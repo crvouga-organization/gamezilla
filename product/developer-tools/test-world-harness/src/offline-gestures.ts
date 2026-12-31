@@ -7,11 +7,12 @@ const WAIT_MS = 15_000;
 export async function chooseOfflineCommand(
   s: ActorHarness,
   actorId: string,
-  offline: boolean
+  mode: 'online' | 'offline'
 ): Promise<void> {
   const ui = await actorUi(s, actorId);
-  if ((await ui.get(Handles.statusWorkOffline).isVisible()) === offline) return;
   await expectShellShown(ui, WAIT_MS);
+  const offline = mode === 'offline';
+  if ((await ui.get(Handles.statusWorkOffline).isVisible()) === offline) return;
   const account = ui.get(Handles.statusCurrentUser);
   const chrome = (await account.isVisible())
     ? account

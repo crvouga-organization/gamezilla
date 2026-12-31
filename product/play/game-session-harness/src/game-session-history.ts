@@ -1,5 +1,5 @@
 import { present } from '@platform/assert-shared/present';
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import {
   DEVICE_ID_KEY,
   SESSION_TOKEN_KEY,

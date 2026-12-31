@@ -132,7 +132,7 @@ function* templateValue(
   return out;
 }
 
-export function getAttr(target: Value, name: string): Value {
+function getAttr(target: Value, name: string): Value {
   if (isUnknown(target)) return UNKNOWN;
   if (isObject(target)) {
     const found = target[name];

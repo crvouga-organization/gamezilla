@@ -1,4 +1,4 @@
-// @io-wall-ok environment
+// @io-wall-ok environment random
 import type { ProductHostName } from './ports';
 
 export type HarnessMode = 'fast' | 'real' | 'stack';
@@ -33,10 +33,46 @@ export function resolveHarnessMode(
   return 'fast';
 }
 
+export function harnessSeed(mode: HarnessMode, seed?: number): number {
+  if (seed !== undefined) return seed;
+  if (mode !== 'stack') return 1;
+  const [value = 1] = crypto.getRandomValues(new Uint32Array(1));
+  return value >>> 1;
+}
+
 export function harnessHost(mode: HarnessMode): ProductHostName {
   return isLiveBrowserMode(mode) ? 'bun-webview' : 'in-process';
 }
 
 export function isLiveBrowserMode(mode: HarnessMode): boolean {
   return mode === 'real' || mode === 'stack';
+}
+
+export function webviewOrigins(env: NodeJS.ProcessEnv = process.env) {
+  return {
+    webOrigin: env['HARNESS_WEB_ORIGIN'] ?? 'http://127.0.0.1:8081',
+    apiOrigin: env['VITE_API_URL'] ?? 'http://127.0.0.1:8787',
+  };
+}
+
+type ApiOrigin = { readonly url: string; previous: string | undefined };
+const activeOrigins: ApiOrigin[] = [];
+
+export function installHarnessApiOrigin(url: string): () => void {
+  const origin = { url, previous: process.env['VITE_API_URL'] };
+  activeOrigins.push(origin);
+  process.env['VITE_API_URL'] = url;
+  return () => {
+    const index = activeOrigins.indexOf(origin);
+    if (index < 0) return;
+    activeOrigins.splice(index, 1);
+    const successor = activeOrigins[index];
+    if (successor) {
+      if (successor.previous === url) successor.previous = origin.previous;
+      return;
+    }
+    if (process.env['VITE_API_URL'] !== url) return;
+    if (origin.previous === undefined) delete process.env['VITE_API_URL'];
+    else process.env['VITE_API_URL'] = origin.previous;
+  };
 }

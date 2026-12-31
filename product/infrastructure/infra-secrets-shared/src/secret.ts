@@ -1,11 +1,5 @@
-// @io-wall-ok environment
-
 import { assert } from '@platform/assert-shared/singleton';
-import {
-  LOCAL_SECRETS_ENV,
-  type SecretsEnv,
-  secretsEnv,
-} from '@product/infra-shared/envs';
+import type { SecretsEnv } from '@product/infra-shared/envs';
 
 export type SecretInput = {
   readonly env: SecretsEnv;
@@ -83,8 +77,4 @@ export function requireHttpsUrl(value: string, label?: string): void {
       label !== undefined ? `${label} must use https://` : 'Must use https://'
     );
   }
-}
-
-export function activeSecretsEnv(): SecretsEnv {
-  return secretsEnv((process.env['SECRETS_ENV'] ?? LOCAL_SECRETS_ENV).trim());
 }

@@ -109,12 +109,21 @@ export function useMultiplayerHost() {
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
+  const spaces = useMatchHost(spaceId);
+  useSpaceSubscription(spaceId, sync);
+  return () =>
+    !spaces.isLoading() && spaces.rows()[0]?.host_member_id === myId();
+}
+
+function useSpaceSubscription(
+  spaceId: Accessor<string | null | undefined>,
+  sync: ReturnType<typeof useSyncEngineInstance>
+): void {
   const localSoloSpaces = useOptionalLocalSoloSpaces();
   const canWatch = useSpaceCan(
     () => spaceId() ?? '',
     PERMISSION.gameMultiplayerWatch
   );
-  const spaces = useMatchHost(spaceId);
   createSteadyEffect(
     () => {
       const id = spaceId();
@@ -135,22 +144,6 @@ export function useMultiplayerHost() {
       return () => held.unsubscribe();
     }
   );
-  return () =>
-    !spaces.isLoading() && spaces.rows()[0]?.host_member_id === myId();
-}
-
-function useSpaceSubscription(
-  spaceId: Accessor<string | null | undefined>,
-  sync: ReturnType<typeof useSyncEngineInstance>
-): void {
-  createSteadyEffect(spaceId, (id) => {
-    if (!id) return;
-    const held = sync.subscribeQueries([
-      { name: 'chessMultiplayerSpace', params: { spaceId: id } },
-    ]);
-    void sync.refreshQueries('changed');
-    return () => held.unsubscribe();
-  });
 }
 
 function useOwnGame(

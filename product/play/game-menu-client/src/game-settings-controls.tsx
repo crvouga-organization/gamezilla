@@ -1,3 +1,4 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Entry,
   PreferenceToggle,
@@ -49,11 +50,17 @@ function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
 }
 
 function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
-  const [value, setValue] = rowState(props);
+  const [value, setValue, failed] = rowState(props);
+  const read = (name: string): string => {
+    for (const [preference, state] of props.states ?? [])
+      if (preference.name === name) return String(state[0]());
+    return '';
+  };
   const segments = createMemo(() =>
     props.preference.options.map((option) => ({
       key: option.key,
       label: option.label(),
+      testid: `${props.testId}-control-${option.key}`,
     }))
   );
   return (
@@ -76,6 +83,14 @@ function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
             change={setValue}
             dataSet={{ testid: `${props.testId}-control` }}
           />
+          <Show when={props.preference.preview} keyed>
+            {(preview) => preview(read)}
+          </Show>
+          <Show when={failed?.()}>
+            <Narrative purpose="annotation">
+              <Trans>Could not save this choice. Try again.</Trans>
+            </Narrative>
+          </Show>
         </Section>
       }
       dataSet={{ testid: props.testId }}

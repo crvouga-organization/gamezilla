@@ -24,10 +24,10 @@ import {
   type AnnotationInk,
   type AnnotationTool,
 } from '@product/feedback-shared/annotation';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
   BugReportAnnotation,
   BugReportSubject,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import type { JSX } from '@solidjs/web';
 import {
