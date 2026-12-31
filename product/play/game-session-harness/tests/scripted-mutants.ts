@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const authority =
@@ -105,7 +106,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const sessionCampaign = {
+export const campaign = {
+  poolId: 'game-session-harness-ts',
+
   entry: import.meta,
   flags: [
     '--tsconfig-override',
@@ -116,7 +119,5 @@ export const sessionCampaign = {
     '@platform/bun-test-solid-client/preload',
   ],
   mutants,
-};
-runMutations(sessionCampaign);
-
-export const poolId = 'game-session-harness-ts';
+} satisfies ScriptedCampaign;
+runMutations(campaign);

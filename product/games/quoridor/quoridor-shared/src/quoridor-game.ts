@@ -14,7 +14,7 @@ import {
   quoridorRules,
 } from './quoridor-rules';
 
-export function quoridorSideLabel(side: GameSide, fourPlayer = false): string {
+function quoridorSideLabel(side: GameSide, fourPlayer = false): string {
   if (side === 'white') return 'South circle';
   if (side === 'black') return fourPlayer ? 'West diamond' : 'North diamond';
   return side === 'red' ? 'North triangle' : 'East square';

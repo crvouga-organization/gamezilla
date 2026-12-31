@@ -1,13 +1,15 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type { Move, Square } from './types';
 
 export type QueuedPremove = {
-  from: Square;
-  to: Square;
-  promotion?: NonNullable<Move['promotion']>;
+  readonly from: Square;
+  readonly to: Square;
+  readonly promotion?: NonNullable<Move['promotion']>;
 };
 
 export type PremoveQueue = {
   list(): readonly QueuedPremove[];
+  shift(): QueuedPremove | null;
   enqueue(m: QueuedPremove): boolean;
   clear(): void;
   cancelLast(): void;
@@ -17,9 +19,17 @@ export type PremoveQueue = {
 
 const DEFAULT_MAX = 5;
 
+function queueCapacity(max: number): number {
+  assert.nonNegativeInteger(
+    max,
+    'premove limit must be a non-negative integer'
+  );
+  return Math.max(1, max);
+}
+
 export function createPremoveQueue(max: number = DEFAULT_MAX): PremoveQueue {
   let items: QueuedPremove[] = [];
-  let maxN = Math.max(1, Math.floor(max));
+  let capacity = queueCapacity(max);
   const listeners = new Set<() => void>();
 
   const notify = (): void => {
@@ -28,9 +38,16 @@ export function createPremoveQueue(max: number = DEFAULT_MAX): PremoveQueue {
 
   return {
     list: () => items,
+    shift() {
+      const first = items[0];
+      if (first === undefined) return null;
+      items = items.slice(1);
+      notify();
+      return first;
+    },
     enqueue(m) {
       if (
-        items.length >= maxN ||
+        items.length >= capacity ||
         items.some(
           (queued) =>
             queued.from === m.from &&
@@ -54,13 +71,10 @@ export function createPremoveQueue(max: number = DEFAULT_MAX): PremoveQueue {
       notify();
     },
     setMax(n) {
-      const next = Math.max(1, Math.floor(n));
-      if (next === maxN && items.length <= next) {
-        maxN = next;
-        return;
-      }
-      maxN = next;
-      if (items.length > maxN) items = items.slice(0, maxN);
+      const next = queueCapacity(n);
+      if (next === capacity) return;
+      capacity = next;
+      if (items.length > capacity) items = items.slice(0, capacity);
       notify();
     },
     subscribe(fn) {

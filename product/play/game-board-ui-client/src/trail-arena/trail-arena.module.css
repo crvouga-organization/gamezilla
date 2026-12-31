@@ -7,7 +7,10 @@
   overflow-y: auto;
 }
 .arena {
-  --arena-size: min(100%, calc(100cqh * var(--arena-fit, 1)));
+  --arena-size: min(
+    100%,
+    calc(max(50cqh, 100cqh - var(--arena-footer, 0px)) * var(--arena-fit, 1))
+  );
   position: relative;
   width: var(--arena-size);
   margin-inline: auto;

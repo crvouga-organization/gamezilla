@@ -61,19 +61,6 @@ export function readServerPuzzles(
   return selectPuzzles(s.harness.serverSql.sqlClient);
 }
 
-export const editChessPuzzleRating = scenarioAction({
-  name: 'editChessPuzzleRating',
-  act: async (s, puzzleId: string, rating: number) => {
-    await writeServerFixture(s, GAME_PUZZLE_SUB.topicMap, async (db) => {
-      await db.run(sql`
-      UPDATE chess_puzzles
-      SET rating = ${rating}
-      WHERE id = ${puzzleId}
-      `);
-    });
-  },
-});
-
 export type LocalPuzzleRow = {
   readonly fen: string;
   readonly moves: string;

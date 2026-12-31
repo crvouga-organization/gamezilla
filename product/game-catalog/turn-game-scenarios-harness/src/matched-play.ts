@@ -5,7 +5,8 @@ import type {
   GameSide,
   TurnGames,
 } from '@platform/turn-game-shared/game-rules';
-import { gameSides, winningSides } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { winningSides } from '@platform/turn-game-shared/game-winner';
 import {
   type MultiplayerMove,
   playMultiplayerMove,

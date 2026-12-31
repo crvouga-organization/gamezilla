@@ -231,3 +231,36 @@ for (const story of [
     }
   });
 }
+
+// regression: buttons-cover-the-board-of-a-watcher
+test('storybook integration: the buttons of a watcher leave the board of a sideways phone free', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(
+    '/iframe.html?id=screens-games-chess-board--spectator-view&viewMode=story'
+  );
+  await expect(page.locator('#storybook-root')).toHaveAttribute(
+    'data-story-ready',
+    'true'
+  );
+  const actions = page.locator('[data-view-actions]');
+  const board = page.locator('[data-component="ChessBoard"]');
+  for (const [width, height] of [
+    [480, 320],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [932, 430],
+    [600, 500],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const size = `${width}x${height}`;
+    await expect(actions, size).toBeInViewport({ ratio: 1 });
+    const buttons = await actions.boundingBox();
+    const squares = await board.boundingBox();
+    if (buttons === null || squares === null) throw new Error(size);
+    expect(squares.y + squares.height, size).toBeLessThanOrEqual(buttons.y + 1);
+    expect(squares.height, size).toBeGreaterThan(100);
+  }
+});

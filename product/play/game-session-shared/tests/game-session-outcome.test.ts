@@ -8,6 +8,20 @@ import {
 const FOUR = ['white', 'black', 'red', 'blue'] as const;
 const TWO = ['white', 'black'] as const;
 
+test('a session cannot record a win for an undeclared seat', () => {
+  expect(() => gameSessionOutcome('red', 'finish', TWO)).toThrow('only seats');
+});
+
+test.each([
+  'red wins by finish',
+  'white and blue win by finish',
+  'white and white win by finish',
+])('a malformed stored result awards no partial win for %s', (outcome) => {
+  expect(
+    gameSessionWinners({ status: 'completed', outcome, sides: [...TWO] })
+  ).toEqual([]);
+});
+
 test('a single winner keeps the outcome every two-seat game already stores', () => {
   expect(gameSessionOutcome('black', 'checkmate', TWO)).toBe(
     'black wins by checkmate'

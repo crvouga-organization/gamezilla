@@ -216,3 +216,22 @@ test('a clean database is installed once and never replaces populated tables on 
     db.close();
   }
 });
+
+test('a trigger on an owned table is read by name and refused', async () => {
+  const { db, client } = openSqlite();
+  try {
+    await reconcileSqliteSchema(client, notesSlice);
+    db.run('CREATE TRIGGER audit AFTER INSERT ON notes BEGIN SELECT 1; END');
+    db.run('CREATE TABLE elsewhere (id TEXT PRIMARY KEY)');
+    db.run('CREATE TRIGGER far AFTER INSERT ON elsewhere BEGIN SELECT 1; END');
+    const catalog = await readSqliteCatalog(client, new Set(['notes']));
+    expect(catalog.tables.get('notes')?.hazards).toEqual([
+      { kind: 'trigger', name: 'audit' },
+    ]);
+    await expect(reconcileSqliteSchema(client, notesSlice)).rejects.toThrow(
+      /notes\.audit: a trigger/
+    );
+  } finally {
+    db.close();
+  }
+});

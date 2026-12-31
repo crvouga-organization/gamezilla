@@ -16,11 +16,11 @@ import {
   QuoridorPosition,
   QuoridorTurn,
 } from '@product/quoridor-board-client/position';
+import { quoridorMustPass } from '@product/quoridor-shared/quoridor';
 import {
   type Quoridor,
   quoridorCellName,
-  quoridorMustPass,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import { collectReview } from '@product/quoridor-shared/quoridor-review';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 

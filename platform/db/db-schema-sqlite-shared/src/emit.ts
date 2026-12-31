@@ -57,3 +57,26 @@ export function emitClientOperation(op: ClientOperation): Sql<unknown> {
     }
   }
 }
+
+const NAME = '[A-Za-z_][A-Za-z0-9_]*';
+const COLUMN = `${NAME} (?:TEXT|INTEGER|REAL|BLOB)`;
+const NAMES = `${NAME}(?:, ${NAME})*`;
+const BACKFILL = `(?:'(?:[^'\\n]|'')*'|[A-Za-z0-9_"(), |])+`;
+const PERMITTED_CLIENT_SQL: readonly RegExp[] = [
+  new RegExp(
+    `^CREATE TABLE ${NAME} \\(${COLUMN} PRIMARY KEY(?:, ${COLUMN})*\\) STRICT$`
+  ),
+  new RegExp(`^ALTER TABLE ${NAME} ADD COLUMN ${COLUMN}$`),
+  new RegExp(`^UPDATE ${NAME} SET (${NAME}) = ${BACKFILL} WHERE \\1 IS NULL$`),
+  new RegExp(`^CREATE UNIQUE INDEX ${NAME} ON ${NAME} \\(${NAMES}\\)$`),
+  new RegExp(
+    `^CREATE INDEX ${NAME} ON ${NAME} \\(${NAMES}\\)(?: WHERE ${NAME} IS NULL(?: AND ${NAME} IS NULL)*)?$`
+  ),
+];
+
+export function assertClientSqlAllowed(statementSql: string): void {
+  if (PERMITTED_CLIENT_SQL.some((shape) => shape.test(statementSql))) return;
+  throw new Error(
+    `db-schema sqlite refused SQL outside the reconcile statement shapes: ${statementSql}`
+  );
+}

@@ -38,3 +38,10 @@ test('a sound spec too long for one line puts every element on its own line', as
     });
   }
 });
+
+test('the committed sound catalogue is exactly the generator output', async () => {
+  const checkedIn = await Bun.file(
+    path.join(SHARED, 'src/sounds.generated.ts')
+  ).text();
+  expect(checkedIn === (await generated())).toBe(true);
+});

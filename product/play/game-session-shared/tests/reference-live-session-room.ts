@@ -118,6 +118,7 @@ function liveMatchState(
       outcome: 'ongoing' as const,
       reason: null,
       paused_at_ms: null,
+      stakes: 'rated',
     },
   };
 }

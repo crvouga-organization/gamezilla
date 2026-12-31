@@ -6,9 +6,9 @@ import {
   items,
   text,
   texts,
-} from '@product/game-session-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
+import { ALLOWED_LEAN_AXIOMS } from '@platform/formal-tools-server/lean';
 import {
-  ALLOWED_LEAN_AXIOMS,
   buildLean,
   leanAxioms,
 } from '@product/game-session-formal-harness/lean';

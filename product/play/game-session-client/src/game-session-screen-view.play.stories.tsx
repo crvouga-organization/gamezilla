@@ -33,7 +33,7 @@ import {
 import type { FrameCompanion } from './game-frame-view-types';
 import { expectLatestMoveWhole } from './game-session-geometry.example';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { PlayFriendScreenView } from './play-friend-screen-view';
+import { PlayFriendScreenView } from './session-screen-view';
 
 const meta = {
   id: 'screens-game-sessions-stage',

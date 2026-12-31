@@ -14,6 +14,7 @@ import { findOpponentMutation } from '@product/game-matchmaking-shared/find-oppo
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   agreedStakes,
+  askedStakes,
   OPPONENT_STAKES_KEY,
   type PlayStakes,
   stakesOf,
@@ -107,11 +108,27 @@ test('the searches decide what a new game is played for', async () => {
   expect(await pairedFor(['casual', 'casual'])).toBe('casual');
 });
 
-test('apps from before the choice still get the rated games they expect', async () => {
+test('legacy omitted/null stakes stay rated while unexpected or tampered values fail closed to casual', async () => {
   expect(await pairedFor([undefined, undefined])).toBe('rated');
+  expect(await pairedFor([undefined, 'rated'])).toBe('rated');
   expect(await pairedFor([undefined, 'casual'])).toBe('casual');
+  expect(stakesOf(null)).toBe('rated');
+  expect(stakesOf(undefined)).toBe('rated');
   expect(stakesOf({})).toBe('rated');
   expect(stakesOf({ stakes: null })).toBe('rated');
+  expect(stakesOf({ stakes: '' })).toBe('casual');
+  expect(stakesOf({ stakes: 'RATED' })).toBe('casual');
+  expect(stakesOf({ stakes: 'CASUAL' })).toBe('casual');
+  expect(stakesOf({ stakes: 'unexpected' })).toBe('casual');
+  expect(stakesOf({ stakes: 'rated' })).toBe('rated');
+  expect(askedStakes(undefined)).toBe('rated');
+  expect(askedStakes(null)).toBe('casual');
+  expect(askedStakes(1)).toBe('casual');
+  expect(askedStakes(true)).toBe('casual');
+  expect(askedStakes({})).toBe('casual');
+  expect(askedStakes(['rated'])).toBe('casual');
+  expect(askedStakes('RATED')).toBe('casual');
+  expect(askedStakes('rated')).toBe('rated');
 });
 
 test('a device can ask for a casual or a rated game and nothing else', async () => {
@@ -181,7 +198,11 @@ test('a casual result changes no rating and is counted for each person', async (
       { owner_id: 'alice', rating: 1640, games: 12, casual_games: 2 },
       { owner_id: 'bob', rating: 1500, games: 0, casual_games: 2 },
     ]);
-    const rated = await rateFinishedGame(db, FINISHED, NOW_MS);
+    const rated = await rateFinishedGame(
+      db,
+      { ...FINISHED, stakes: 'rated' },
+      NOW_MS
+    );
     expect(rated.white_rating_diff).toBeGreaterThan(0);
     expect(
       await db.query(sql<CountRow>`SELECT owner_id, games, casual_games

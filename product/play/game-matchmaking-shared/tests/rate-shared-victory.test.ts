@@ -85,7 +85,12 @@ test.each(RATED)(
   async ({ outcome, winners, scores }) => {
     const db = await openConformanceDb(MULTIPLAYER_TABLES);
     try {
-      const game = multiseatGame({ outcome, winners, turn: '' });
+      const game = multiseatGame({
+        outcome,
+        winners,
+        turn: '',
+        stakes: 'rated',
+      });
       const pool = present(
         matchChoiceOf(game.time_control),
         'a rated clock'

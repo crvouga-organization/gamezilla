@@ -17,15 +17,10 @@ import {
   advanceBattleshipPosition,
   availablePowers,
   availableRound,
-  BATTLESHIP_REASON,
   type BattleshipPosition,
   encodeBattleshipPosition,
-  otherSide,
-  parseRound,
   readBattleshipPosition,
-  roundLabel,
   type Shot,
-  shotAction,
   untargetedCells,
 } from './battleship-position';
 import { resolveDropOutcome, revealOnVictory } from './battleship-reveal';
@@ -45,6 +40,13 @@ import {
 import { hasDrops, salvoProposal, salvoShotCount } from './battleship-salvo';
 import { isNoTouch, radarContacts } from './battleship-spacing';
 import { blockedTargetCells, clearedHaloForShots } from './position-helpers';
+import {
+  BATTLESHIP_REASON,
+  otherSide,
+  parseRound,
+  roundLabel,
+  shotAction,
+} from './shot-codec';
 
 const BATTLESHIP_ID = 'battleship';
 

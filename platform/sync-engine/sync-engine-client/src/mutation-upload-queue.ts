@@ -50,6 +50,7 @@ const BATCH_LIMIT = Math.min(MAX_SENT_TOGETHER, MAX_MUTATIONS_BATCH);
 const IDLE_DELAY_MS = 1_000;
 const BACKGROUND_IDLE_DELAY_MS = 10_000;
 const QUEUE_LOOP_TURNS = Number.MAX_SAFE_INTEGER;
+const MAX_TRACKED_ERROR_ATTEMPTS = 100;
 
 export type MutationUploadRow = MutationRequestItem;
 
@@ -477,7 +478,10 @@ export class MutationUploadQueue {
       this.options.waitUntilAvailable !== undefined
     )
       return this.waitForOriginRecovery();
-    this.errorAttempts += 1;
+    this.errorAttempts = Math.min(
+      this.errorAttempts + 1,
+      MAX_TRACKED_ERROR_ATTEMPTS
+    );
     await this.wait(uploadRetryMs(error, this.errorAttempts, this.random));
     return this.running;
   }

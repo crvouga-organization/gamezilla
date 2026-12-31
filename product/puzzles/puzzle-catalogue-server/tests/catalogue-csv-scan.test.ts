@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 import {
   CatalogueSourceError,
+  createCsvHeaderReader,
   MAX_RECORD_BYTES,
-  readCsvHeader,
   scanCsvRecords,
 } from '@product/puzzle-import-shared/catalogue-csv-scan';
 
@@ -73,18 +73,38 @@ test('an unterminated quote at the end of the file and an oversized record are r
   ).toThrow('oversized record');
 });
 
-test('the header is read from the first line and waits for a newline while more may come', () => {
-  expect(readCsvHeader(bytes('Id,Position'), false)).toEqual({ state: 'more' });
-  expect(readCsvHeader(bytes('Id,Position'), true)).toEqual({
-    state: 'ready',
+test('a header without a line break is complete only at end of input', () => {
+  const read = createCsvHeaderReader();
+  expect(read(bytes('Id,Position'))).toBeUndefined();
+  expect(read(undefined)).toEqual({
     record: 'Id,Position',
+    bytes: bytes('Id,Position'),
   });
-  expect(readCsvHeader(bytes('Id,Position\r\nrow\n'), false)).toEqual({
-    state: 'ready',
-    record: 'Id,Position',
+  expect(createCsvHeaderReader()(bytes('\n'))?.record).toBeUndefined();
+});
+
+test('a fragmented header preserves split UTF-8, CRLF and the first data row', () => {
+  const input = bytes('Id,Posición\r\n1,open\n');
+  const newline = input.indexOf(10);
+  const read = createCsvHeaderReader();
+  for (let i = 0; i < newline; i += 1) {
+    expect(read(input.subarray(i, i + 1))).toBeUndefined();
+  }
+  expect(read(input.subarray(newline))).toEqual({
+    record: 'Id,Posición',
+    bytes: input,
   });
-  expect(readCsvHeader(bytes('\n'), true)).toEqual({
-    state: 'ready',
-    record: undefined,
-  });
+});
+
+test('the byte limit includes only the header, including across chunks', () => {
+  const full = bytes('x'.repeat(MAX_RECORD_BYTES));
+  const read = createCsvHeaderReader();
+  expect(read(full)).toBeUndefined();
+  expect(read(bytes('\nrow'))?.record?.length).toBe(MAX_RECORD_BYTES);
+  const oversized = createCsvHeaderReader();
+  expect(oversized(full)).toBeUndefined();
+  expect(() => oversized(bytes('x\n'))).toThrow('oversized record');
+  expect(() =>
+    createCsvHeaderReader()(bytes('x'.repeat(MAX_RECORD_BYTES + 1)))
+  ).toThrow('oversized record');
 });

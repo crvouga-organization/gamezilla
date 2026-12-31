@@ -1,6 +1,6 @@
 import { mock } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { ClockProvider } from '@platform/clock-client/solid';
+import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
@@ -188,6 +188,7 @@ export function mountScreen(options: {
   readonly stage: MultiplayerStage;
   readonly width?: number;
   readonly props?: Overrides;
+  readonly frame?: FramePort;
 }) {
   const time = createHarnessClock();
   const [stage, setStage] = createSignal(options.stage);
@@ -195,7 +196,11 @@ export function mountScreen(options: {
   const [chosen, setChosen] = createSignal<string | null>(null);
   const [stakes, setStakes] = createSignal<PlayStakes | null>(null);
   const view = renderWithI18n(() => (
-    <ClockProvider clock={time.clock} timers={time.timers}>
+    <ClockProvider
+      clock={time.clock}
+      timers={time.timers}
+      frame={options.frame}
+    >
       <TaskContext viewport={{ width: options.width ?? 390, height: 900 }}>
         <Screen
           screen={props()}
