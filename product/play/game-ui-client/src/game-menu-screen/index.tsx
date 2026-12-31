@@ -18,7 +18,7 @@ import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
 
-export { FinalPosition, ResultAction } from '../game-result/share';
+export { FinalPosition, ResultAction } from '../game-result/index';
 
 const destinations = {
   puzzles: { subject: 'puzzle', activity: 'play' },

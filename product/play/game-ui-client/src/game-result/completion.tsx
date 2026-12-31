@@ -21,15 +21,14 @@ import {
   GameResultPlayers,
   type GameStandingRow,
   GameStandings,
+  ShareAction,
 } from './index';
-
-import { ShareAction } from './share';
 
 export {
   KeepBoardInView,
   useLessonResult,
 } from '../game-session-layout/game-result-dialog';
-export type { ResultVerdict } from './share';
+export type { ResultVerdict } from './index';
 
 export type Competitor = GameResultPlayer;
 export type LessonResult = GameResultDialogState;

@@ -3,7 +3,7 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
-import { ResultScope } from './game-result/share';
+import { ResultScope } from './game-result/index';
 import {
   BoardHelp,
   BoardMoves,
