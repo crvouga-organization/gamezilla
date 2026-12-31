@@ -56,6 +56,11 @@ function connectControls(device: SoundsPreference) {
   return { value, connect, device };
 }
 
+/**
+ * Apply mute and volume changes on the device immediately. When account sync
+ * connects, forward the latest pending value for each control, then every edit.
+ * Without a sound provider, render the children without starting sync.
+ */
 export function MasterSoundSettings(
   props: ParentProps<{
     readonly sync: (props: SoundSyncProps) => JSX.Element;
