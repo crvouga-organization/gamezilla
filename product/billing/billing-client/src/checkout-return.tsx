@@ -3,15 +3,7 @@ import { asKeyword } from '@platform/keyword-shared/keyword';
 import { createKvState } from '@platform/kv-client/solid';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
-import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createMemo,
-  createSignal,
-  untrack,
-  useContext,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { jsonField } from './json-field';
 
 export type CheckoutReturn = {
@@ -69,19 +61,6 @@ function createCheckoutReturn(): CheckoutReturn {
   };
 }
 
-const CheckoutReturnContext = createContext<CheckoutReturn | null>(null);
-
-/** Billing's session provider: one checkout return per signed-in session. */
-export function CheckoutReturnProvider(props: {
-  readonly children: JSX.Element;
-}): JSX.Element {
-  return (
-    <CheckoutReturnContext value={createCheckoutReturn()}>
-      {props.children}
-    </CheckoutReturnContext>
-  );
-}
-
 export function useCheckoutReturn(): CheckoutReturn {
-  return useContext(CheckoutReturnContext) ?? createCheckoutReturn();
+  return createCheckoutReturn();
 }
