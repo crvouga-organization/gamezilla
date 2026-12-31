@@ -43,6 +43,7 @@ import {
 import { lazyMatchmakingStatsRunner } from '@product/game-session-server/matchmaking-stats-runner';
 import { registerMatchRoomConsumers } from '@product/game-session-server/multiplayer-room-server';
 import { lazyProfileMatchRunners } from '@product/game-session-server/profile-match-runners';
+import { matchWatchServer } from '@product/game-session-server/watch-match';
 import { CatalogueLoadRequested } from '@product/puzzle-import-shared/catalogue-load';
 import {
   catalogueSource,
@@ -240,6 +241,7 @@ function deferredResultServer(
 ): SubServer {
   return defineSubServer({
     name: 'deferred-game-results',
+    subs: [matchWatchServer(state.deps.rooms)],
     telemetryEvents: [...MULTIPLAYER_TELEMETRY, ...PUZZLE_TELEMETRY],
     pubsubTopics: async () => [
       puzzleCatalogueTopic(),

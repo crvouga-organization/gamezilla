@@ -56,9 +56,7 @@ export const synchronizeLiveMatchMutation = defineMutation({
         'match projection requires the injected server room service'
       );
     const repository = new MultiplayerGameRepository(ctx.tx);
-    const found = await repository.byId(args.gameId);
-    if (found === null) return;
-    const stored = await repository.owned(found.id, found.white_id, nowMs);
+    const stored = await repository.owned(args.gameId, ctx.env.actorId, nowMs);
     await synchronizeLockedLiveMatch(repository, stored, ctx.env, {
       nowMs,
       requestId: args.requestId,
