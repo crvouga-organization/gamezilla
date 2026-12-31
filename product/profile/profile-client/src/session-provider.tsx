@@ -13,7 +13,8 @@ const SyncedGameSound = deferredComponent(
 );
 
 const LanguagePreference = deferredComponent(
-  () => import('./profile-language')
+  () => import('./profile-language'),
+  { fallback: () => null }
 );
 
 const GlobalMenuIdentityLiveBridge = deferredComponent(

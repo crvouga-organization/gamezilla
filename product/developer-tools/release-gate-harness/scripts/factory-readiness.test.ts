@@ -2,8 +2,10 @@
 
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { PR_TASKS } from '@platform/workspace-cli-harness/ci-stage';
 import {
   GOVERNANCE_FILE_CAP,
@@ -298,6 +300,44 @@ test('feedback uses its own credential and data publication requires a verdict',
       ['applied', 'superseded'].includes(status) ? 0 : 1
     );
 });
+
+// regression: a-newer-merge-failed-the-release-before-it
+test.each([
+  ['identical', 0, 'data=applied\n'],
+  ['ahead', 0, 'data=superseded\n'],
+  ['diverged', 1, ''],
+  ['', 1, ''],
+])(
+  'when main is "%s" the data step ends with %d and says "%s"',
+  (order, status, said) => {
+    const root = mkdtempSync(join(tmpdir(), 'release-order-'));
+    try {
+      const tool = (name: string, body: string) =>
+        writeFileSync(join(root, name), `#!/bin/sh\n${body}\n`, {
+          mode: 0o755,
+        });
+      tool('gh', `echo "${order}"`);
+      tool('bun', 'echo "data=applied" >> "$GITHUB_OUTPUT"');
+      const output = join(root, 'output');
+      writeFileSync(output, '');
+      const publish = command('deploy', 'release-data', 'deploy:local data');
+      expect(
+        shell(publish, {
+          PATH: `${root}:${process.env['PATH']}`,
+          GITHUB_REPOSITORY: 'owner/app',
+          GITHUB_SHA: HEAD,
+          GITHUB_OUTPUT: output,
+          GITHUB_STEP_SUMMARY: join(root, 'summary'),
+          RELEASE_DEADLINE: '99999999999',
+          RELEASE_MINIMUM_BEFORE_PRODUCTION: '40',
+        })
+      ).toBe(status);
+      expect(readFileSync(output, 'utf8')).toBe(said);
+    } finally {
+      removeTree(root, { whenLocked: 'leave' });
+    }
+  }
+);
 
 test('hardening ledger covers every requirement with local evidence and explicit limits', () => {
   const ledger: unknown = JSON.parse(

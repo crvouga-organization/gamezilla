@@ -1,0 +1,4 @@
+{
+  "summary": "Copying the link to a space kept on this device said the link was copied even when the hosting limit refused to share the space, so the link opened nothing for anybody else.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-link-of-a-refused-share.test.ts"
+}
