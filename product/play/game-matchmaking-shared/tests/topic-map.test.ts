@@ -284,7 +284,11 @@ test('chess_multiplayer_device_control invalidates only owner user topic and nev
     ['user:bob']
   );
   expect(await entry.topics({}, CTX)).toEqual(['user:alice']);
+  const entries: TopicMap = MULTIPLAYER_TOPIC_MAP;
   expect(
-    entry.rowImage.publish({ owner_id: 'bob', token: 'secret' }, CTX)
+    entries['chess_multiplayer_device_control']?.rowImage?.publish?.(
+      { owner_id: 'bob', token: 'secret' },
+      CTX
+    )
   ).toBe(false);
 });

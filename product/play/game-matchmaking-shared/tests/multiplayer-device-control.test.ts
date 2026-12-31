@@ -315,12 +315,19 @@ test('hashControlToken returns deterministic lowercase 64-char SHA-256 hex', asy
   await expect(hashControlToken('')).rejects.toThrow();
 });
 
+function withoutServerNow(
+  env: Awaited<ReturnType<typeof deviceControlFixture>>['env']
+) {
+  const { serverNow: _serverNow, ...clientEnv } = env;
+  return clientEnv;
+}
+
 test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mismatches or deleted rows', async () => {
   const f = await deviceControlFixture();
   try {
     await f.db.transaction((tx) =>
       claimOrVerifyStandaloneDeviceControl(
-        { tx, env: { ...f.env, serverNow: undefined } },
+        { tx, env: withoutServerNow(f.env) },
         OLD_CONTROL
       )
     );
@@ -376,15 +383,17 @@ test('takeMultiplayerDeviceControl rotates control with monotonic CAS and reject
     { clientId: 'c1', token: '' },
     { clientId: 'c1', token: 't1', expectedToken: '' },
   ]) {
-    expect(
-      takeMultiplayerDeviceControlMutation.args.safeParse(bad).success
-    ).toBe(false);
+    const parsed =
+      await takeMultiplayerDeviceControlMutation.args['~standard'].validate(
+        bad
+      );
+    expect('issues' in parsed).toBe(true);
   }
   const f = await deviceControlFixture();
   try {
     await f.db.transaction((tx) =>
       takeMultiplayerDeviceControlMutation.run(
-        { tx, env: { ...f.env, serverNow: undefined } },
+        { tx, env: withoutServerNow(f.env) },
         OLD_CONTROL
       )
     );
