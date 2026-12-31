@@ -16,7 +16,11 @@ const original = defineTable({
 const expanded = defineTable({
   domain: 'notes',
   name: 'notes',
-  columns: { body: 'text', caption: { type: 'text', onlineFrom: 'body' } },
+  columns: {
+    body: 'text',
+    extra: 'text',
+    caption: { type: 'text', onlineFrom: 'body' },
+  },
 });
 const old = atSchemaRelease(registerTables([original]), 1);
 const next = atSchemaRelease(registerTables([expanded]), 2);

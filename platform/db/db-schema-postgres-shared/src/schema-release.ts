@@ -18,16 +18,13 @@ function assertLiveSources(declared: ReadonlyDeclaredSchema) {
     for (const [name, column] of Object.entries(columns)) {
       const expression = resolveBackfill(column);
       if (!expression) continue;
-      for (const source of backfillColumnReferences(expression)) {
-        if (declared.retiredColumns.has(table + '.' + source))
-          throw new Error(
-            table +
-              '.' +
-              name +
-              ' requires a live source during expansion: ' +
-              source
-          );
-      }
+      const retired = backfillColumnReferences(expression).find((source) =>
+        declared.retiredColumns.has(table + '.' + source)
+      );
+      if (retired)
+        throw new Error(
+          `${table}.${name} requires a live source during expansion: ${retired}`
+        );
     }
   }
 }
@@ -116,13 +113,13 @@ export function expansionComments(
     }
     if (op.kind !== 'create_table') continue;
     for (const col of op.columns) {
-      const source = declared.tables[op.table]?.[col.name]?.onlineFrom;
-      if (source)
+      const column = declared.tables[op.table]?.[col.name];
+      if (column)
         comments.push(
           expansionComment(
             { ...col, table: op.table, column: col.name },
             release,
-            source
+            column.onlineFrom
           )
         );
     }
