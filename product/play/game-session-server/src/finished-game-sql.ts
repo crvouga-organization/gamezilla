@@ -362,11 +362,13 @@ export async function keptSummarySql(userId: string): Promise<Sql<unknown>> {
       SELECT id, space_id, game_id, started_at, outcome, winners, white_id, black_id, red_id, blue_id
       FROM game_finished_sessions WHERE blue_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
       UNION ALL
-      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${userId} AND ${mhFriend} AND ${mhDone}
-      UNION ALL
-      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${userId} AND ${mhFriend} AND ${mhDone}
-      UNION ALL
-      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${userId} AND ${mhFriend} AND ${mhDone}
+      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+      FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+      WHERE ${mhFriend} AND ${mhDone} AND mh.id IN (
+        SELECT match_history.id FROM match_history WHERE match_history.white_id = ${userId}
+        UNION ALL SELECT match_history.id FROM match_history WHERE match_history.black_id = ${userId}
+        UNION ALL SELECT es.match_id FROM match_history_extra_seats AS es WHERE es.owner_id = ${userId}
+      )
     ),
     kept AS (
       SELECT id, space_id, game_id, started_at, ${viewerKeptResultSql(userId)} AS res FROM raw_kept

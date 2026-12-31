@@ -137,7 +137,12 @@ test('offline installation bounds background work and continues past an unavaila
       return new Response('game');
     }
   );
-  sandbox.release.paths.push(...styles, ...games);
+  sandbox.release.paths.push(
+    ...styles,
+    ...games,
+    '/assets/language-catalogue-ar-12345678.js',
+    '/assets/language-catalogue-pl-12345678.js'
+  );
   runInNewContext(source, sandbox);
   let installing: Promise<void> | undefined;
   listeners.get('install')?.({

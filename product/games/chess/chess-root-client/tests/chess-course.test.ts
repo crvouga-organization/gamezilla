@@ -69,7 +69,16 @@ function checkPlan(script: TurnLessonPlan, step: LessonStep): string | null {
     expect(expected).toBe(position);
     expect(step.reachedGoal?.(position, index + 1)).toBe(last);
   }
+  expect(winsAtOnce(position, history), `${script.id} loses`).toEqual([]);
   return reason;
+}
+
+function winsAtOnce(position: string, history: string) {
+  return rules
+    .legal(position)
+    .filter(
+      (move) => rules.play(position, move, history, [])?.reason === 'checkmate'
+    );
 }
 
 test('every chess lesson has a unique, synced key and one checked script', () => {
@@ -79,6 +88,7 @@ test('every chess lesson has a unique, synced key and one checked script', () =>
   expect(chessLesson).toHaveLength(chessCourse.length);
 });
 
+// regression: fork-lesson-ended-one-move-from-losing
 for (const [index, script] of chessCourse.entries()) {
   test(`legal setup, replies, feedback and solution for ${script.id}`, () => {
     const result = checkPlan(script, present(chessLesson[index], script.id));

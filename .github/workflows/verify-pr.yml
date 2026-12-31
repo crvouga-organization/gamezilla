@@ -304,7 +304,7 @@ jobs:
             if (reach > 64) return 10;
             if (lockChanged) return 8;
             if (reach > 48 || harnesses >= 30) return 8;
-            if (reach > 12 && scenarioHarnesses >= 6) return 8;
+            if (reach > 12 && scenarioHarnesses >= 6) return 16;
             if (reach > 32 || harnesses >= 20) return 6;
             if (reach > 12) return 4;
             return reach > 5 || harnesses >= 4 || files.length > 6 ? 2 : 1;
