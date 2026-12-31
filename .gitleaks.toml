@@ -90,3 +90,19 @@ condition = "AND"
 paths = ['''^pkgs/billing-providers-server-ts/tests/provider-modules\.test\.ts$''']
 regexes = ['''-----BEGIN PRIVATE KEY-----\\ntest\\n-----END PRIVATE KEY-----''']
 regexTarget = "match"
+
+[[allowlists]]
+description = "Checksums of the published request shapes in the contract manifest"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^apps/api/contract-manifest\.json$''']
+regexes = ['''^\s*"(?:mutations|queries):[A-Za-z0-9.]+":\s*"[0-9a-f]{64}",?$''']
+regexTarget = "line"
+
+[[allowlists]]
+description = "Fixed in-memory signing fixtures of the sign-in route tests"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^platform/sign-in/sign-in-inhouse-server/tests/(?:notification-routes|oauth-cross-origin-handoff)\.test\.ts$''']
+regexes = ['''^(?:notification-routes-secret-0123456789|handoff-test-secret-0123456789abcdef)$''']
+regexTarget = "secret"

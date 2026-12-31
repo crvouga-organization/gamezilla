@@ -37,6 +37,7 @@ const RESTRICTED_PATHS: readonly string[] = [
   '.github/actions/',
   '.gitguardian.yaml',
   '.gitleaks.toml',
+  '.gitleaksignore',
   'bun.lock',
   'biome.json',
   'biome.shared.json',
