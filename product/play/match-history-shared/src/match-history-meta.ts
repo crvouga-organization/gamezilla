@@ -1,10 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import {
-  hasErasedMatchHistorySeat,
-  MATCH_HISTORY_GAME_KINDS,
-  matchHistoryGameKindCode,
-} from './match-history-tables';
+import { hasErasedMatchHistorySeat } from './match-history-tables';
 
 export const MATCH_HISTORY_META_VERSION = 1;
 export const DELETED_ACCOUNT_LABEL = 'Deleted account';
@@ -56,6 +52,25 @@ const MATCH_HISTORY_OUTCOMES = [
 ] as const;
 
 export type MatchHistoryOutcome = (typeof MATCH_HISTORY_OUTCOMES)[number];
+
+const MATCH_HISTORY_GAME_KINDS = [
+  'unknown',
+  'chess',
+  'chess960',
+  'king-of-the-hill',
+  'three-check',
+  'quoridor',
+  'quoridor-four',
+  'hearts',
+  'battleship',
+  'connect-four',
+  'word-tiles',
+  'pong',
+  'light-cycles',
+  'numberlink',
+  'sokoban',
+  'custom',
+] as const;
 
 export type MatchHistoryGameKind = (typeof MATCH_HISTORY_GAME_KINDS)[number];
 
@@ -177,6 +192,11 @@ function toSafeNumber(value: bigint, label: string): number {
   return Number(value);
 }
 
+function gameKindCodeOf(gameId: string | null | undefined): number {
+  const index = MATCH_HISTORY_GAME_KINDS.findIndex((kind) => kind === gameId);
+  return index >= 0 ? index : 0;
+}
+
 function gameIdOfKindCode(code: number): MatchHistoryGameKind {
   return MATCH_HISTORY_GAME_KINDS[code] ?? 'unknown';
 }
@@ -252,7 +272,7 @@ function packMatchHistoryMeta(meta: MatchHistoryMeta): number {
   assert.inRange(meta.timeControlId, 0, 1023, 'timeControlId must fit 10 bits');
   assert.inRange(meta.reasonCode, 0, 31, 'reasonCode must fit in 5 bits');
   assert.inRange(meta.flags, 0, 0x1fffff, 'flags must fit in 21 bits');
-  const gameKind = BigInt(matchHistoryGameKindCode(meta.gameKind));
+  const gameKind = BigInt(gameKindCodeOf(meta.gameKind));
   const outcome = BigInt(outcomeCodeOf(meta.outcome));
   const packed =
     BigInt(meta.codecVersion) |
@@ -325,7 +345,7 @@ function seatLabelOrDeleted(
 }
 
 export const META_CODES = {
-  gameKind: matchHistoryGameKindCode,
+  gameKind: gameKindCodeOf,
   reason: reasonCodeOf,
   reasonLabel: reasonLabelOf,
   timeControl: timeControlCodeOf,

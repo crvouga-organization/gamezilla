@@ -5,25 +5,6 @@ import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 
 export const MATCH_HISTORY_DOMAIN = 'match_history';
 
-export const MATCH_HISTORY_GAME_KINDS = [
-  'unknown',
-  'chess',
-  'chess960',
-  'king-of-the-hill',
-  'three-check',
-  'quoridor',
-  'quoridor-four',
-  'hearts',
-  'battleship',
-  'connect-four',
-  'word-tiles',
-  'pong',
-  'light-cycles',
-  'numberlink',
-  'sokoban',
-  'custom',
-] as const;
-
 const META_ERASED_MASK = 0x3c0000000n;
 
 function toNonNegativeBigInt(raw: unknown): bigint | null {
@@ -38,13 +19,6 @@ function toNonNegativeBigInt(raw: unknown): bigint | null {
 export function hasErasedMatchHistorySeat(raw: unknown): boolean {
   const packed = toNonNegativeBigInt(raw);
   return packed !== null && (packed & META_ERASED_MASK) !== 0n;
-}
-
-export function matchHistoryGameKindCode(
-  gameId: string | null | undefined
-): number {
-  const index = MATCH_HISTORY_GAME_KINDS.findIndex((kind) => kind === gameId);
-  return index >= 0 ? index : 0;
 }
 
 export const matchHistory = defineTable({
