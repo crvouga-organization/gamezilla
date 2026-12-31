@@ -12,7 +12,7 @@ test('the short fleet layout overrides the shared player-only grid before moving
   );
   const short = css.replace(/\s+/g, ' ').split('(height < 480px)')[1];
   expect(short).toMatch(
-    /\[data-game-column\] > \[data-game-fixed\]:has\(\s*\[data-game-board-stage\] \[data-paired-panels\] \.whole\s*\) \{\s*grid-template-rows: max-content minmax\(370px, 1fr\)/
+    /\[data-game-column\] > \[data-game-fixed\]:where\(:not\(\[data-bot-result\], \[data-game-replay\]\)\):has\(\s*\[data-game-board-stage\] \[data-paired-panels\] \.whole\s*\) \{\s*grid-template-rows: max-content minmax\(370px, 1fr\)/
   );
 });
 

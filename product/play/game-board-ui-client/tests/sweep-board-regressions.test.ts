@@ -38,7 +38,7 @@ test('compact battleship radar keeps cells at least 25px and scrolls within shor
     join(src, 'battleship-target-layout/battleship-target-layout.module.css')
   ).text();
   expect(css).toMatch(
-    /@container arena-room \(width < 48rem\) or \(height < 490px\)[\s\S]*?:has\(\[data-paired-panels\] \.whole\)\s*\{\s*max-block-size: 100cqb;\s*overflow-y: auto;/
+    /@container arena-room \(width < 48rem\) or \(height < 490px\)[\s\S]*?:has\(> \[data-paired-panels\] \.whole\)\s*\{\s*max-block-size: 100cqb;\s*overflow-y: auto;/
   );
   expect(css).toMatch(
     /@container arena-room \(height < 430px\)[\s\S]*?& \.whole \{[\s\S]*?var\(--whole-board-fit, 100%\)/

@@ -138,7 +138,7 @@
   (width >= 550px) and (height < 440px)
 ) {
   .row
-    :is([data-action-group="steps"], [data-component="ArrowKeyGroup"])
+    :is([data-action-group="steps"], [data-arrow-key-group])
     [data-button-label] {
     position: absolute;
     width: 1px;

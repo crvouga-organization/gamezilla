@@ -1,0 +1,4 @@
+{
+  "summary": "The activity on a shared friend's profile named and linked somebody who had blocked the reader.",
+  "regressionTest": "product/friends/friends-server/tests/comprehensive-activity-feed.test.ts"
+}

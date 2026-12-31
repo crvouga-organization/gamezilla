@@ -461,3 +461,14 @@ export const MatchedDeal: Story = {
     );
   },
 };
+
+/** Resigned against three bots: how it ended stands whole above the table on a phone. */
+export const LostToBots: Story = {
+  args: { interactive: false },
+  parameters: {
+    table: {
+      mode: 'vs-bot',
+      ending: { winner: 'black', reason: 'resignation' },
+    } satisfies GameTableStory,
+  },
+};
