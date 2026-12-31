@@ -95,22 +95,16 @@ test('the iOS offline startup suite gets a second attempt when a starved simulat
 // regression: github-spec-workers-ignore-concurrency
 // regression: github-model-phase-concurrency-starvation
 test('test and formal model runners limit concurrency independently', () => {
-  for (const [file, job] of [
-    ['verify-behavioral-tests', 'behavior'],
-    ['verify-fast-unit-tests', 'unit-tests'],
-    ['verify-contracts', 'contracts'],
-  ] as const) {
-    const workflow = readYamlFixture(
-      join(ROOT, '.github/workflows', file + '.yml')
-    );
-    for (const key of [
-      'VERIFY_TEST_CONCURRENCY',
-      'MODEL_VERIFY_CONCURRENCY',
-      'VERIFY_SOLVER_SLOTS',
-    ]) {
-      expect(valueAt(workflow, 'jobs', job, 'env', key), file + ' ' + key).toBe(
-        '1'
-      );
-    }
+  const behavior = readYamlFixture(
+    join(ROOT, '.github/workflows/verify-behavioral-tests.yml')
+  );
+  const source = readFileSync(join(ROOT, 'mise-tasks/verify-source'), 'utf8');
+  for (const key of [
+    'VERIFY_TEST_CONCURRENCY',
+    'MODEL_VERIFY_CONCURRENCY',
+    'VERIFY_SOLVER_SLOTS',
+  ]) {
+    expect(valueAt(behavior, 'jobs', 'behavior', 'env', key), key).toBe('1');
+    expect(source).toContain(key + '=1');
   }
 });

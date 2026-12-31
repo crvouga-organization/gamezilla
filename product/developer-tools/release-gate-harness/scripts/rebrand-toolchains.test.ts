@@ -15,10 +15,10 @@ test('the generated files workflow installs every CLI the suites it re-runs need
     .map((match) => match[1] ?? '')
     .filter((dir) => repositoryWorkspace().byDir.has(dir));
   expect(suites).toContain('product/infrastructure/infra-server');
-  const setup = workflow('verify-generated-files.yml').jobs[
-    'generated'
-  ]?.steps?.find((step) => step.uses === './.github/actions/setup');
-  const rebrand = new Set(setup?.with?.['tools']?.split(' '));
+  const setup = workflow('verify-source.yml').jobs[
+    'source'
+  ]?.strategy?.matrix?.include?.find((entry) => entry.scope === 'Generated');
+  const rebrand = new Set(setup?.tools?.split(' '));
   for (const dir of suites) {
     const manifest: unknown = JSON.parse(
       readFileSync(join(root, dir, 'package.json'), 'utf8')

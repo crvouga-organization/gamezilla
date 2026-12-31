@@ -61,7 +61,7 @@ test('a range without a commit to scan is refused instead of passing', () => {
     );
 });
 
-test('scheduled scanning advances only from a successful main scan', () => {
+test('push scanning advances only from a successful main scan', () => {
   const workflow = readFileSync(
     join(
       import.meta.dirname,
@@ -72,9 +72,10 @@ test('scheduled scanning advances only from a successful main scan', () => {
   const start = workflow.indexOf('  secrets:');
   const scan = workflow.indexOf('verify-secrets.ts', start);
   expect(start).toBeGreaterThan(0);
-  expect(workflow).toContain("cron: '*/5 * * * *'");
-  expect(workflow).not.toContain('  push:');
-  expect(workflow).toContain('branch=main&event=schedule&status=success');
+  expect(Bun.YAML.parse(workflow)).toMatchObject({
+    on: { push: { branches: ['main'] } },
+  });
+  expect(workflow).toContain('branch=main&status=success');
   expect(workflow).toContain(
     "SCAN_BASE: ${{ steps.previous.outputs.sha || 'full' }}"
   );
@@ -126,29 +127,18 @@ test('an addition deleted before the next schedule remains in the scanned commit
   }
 });
 
-test('the first scheduled scans carry forward only successful main checkpoints across renames', () => {
-  for (const [previous, current] of [
-    ['secret-scanning', 'verify-secret-scanning'],
-    ['schema', 'verify-schema-evolution'],
-  ]) {
-    const workflow = readFileSync(
-      join(
-        import.meta.dirname,
-        '../../../../.github/workflows/' + current + '.yml'
-      ),
+test('push and recovery scans can both resume at the last successful checkpoint', () => {
+  for (const name of ['secret-scanning', 'schema-evolution']) {
+    const file = 'verify-' + name + '.yml';
+    const source = readFileSync(
+      join(import.meta.dirname, '../../../../.github/workflows/', file),
       'utf8'
     );
-    expect(workflow).toContain(
+    expect(source).toContain(
       'actions/workflows/' +
-        current +
-        '.yml/runs?branch=main&event=schedule&status=success'
+        file +
+        '/runs?branch=main&status=success&per_page=1'
     );
-    expect(workflow).toContain('if [[ -z "$base" ]]; then');
-    expect(workflow).toContain(
-      'actions/runs?branch=main&event=schedule&status=success'
-    );
-    expect(workflow).toContain(
-      'select(.path == ".github/workflows/' + previous + '.yml")'
-    );
+    expect(source).not.toContain('event=schedule');
   }
 });

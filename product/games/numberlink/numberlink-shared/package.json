@@ -13,7 +13,8 @@
     "import:tsunagi": "bun run scripts/import-tsunagi.ts",
     "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test tests"
+    "test": "bun test tests",
+    "verify:generated": "bun run scripts/import-tsunagi.ts --check"
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",

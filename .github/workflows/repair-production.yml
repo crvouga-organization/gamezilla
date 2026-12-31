@@ -1,5 +1,5 @@
 name: Repair Production
-run-name: "Repair Production · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
+run-name: "Repair Production · attempt ${{ github.event.workflow_run.run_attempt }} · source run ${{ github.event.workflow_run.id }} · ${{ github.event.workflow_run.head_sha }}"
 on:
   workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [Verify Production Smoke]

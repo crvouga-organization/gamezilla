@@ -8,6 +8,7 @@ import {
   objectOf,
   optional,
 } from './checked-shape';
+import { sourceAttempt } from './failure-workflow-history';
 import { nullable } from './json-narrow';
 export const runShape = objectOf({
   id: isSafeInteger,
@@ -47,13 +48,18 @@ export function workflowSource(path: string) {
 }
 
 export function stalled(run: Run, source: string, now: number) {
-  const minutes = [...source.matchAll(/timeout-minutes:\s*(\d+)/g)].reduce(
-    (sum, m) => sum + Number(m[1]),
-    0
-  );
+  const budgets = [
+    ...source.matchAll(/(?:timeout-minutes|minutes):\s*(\d+)/g),
+  ].map((match) => Number(match[1]));
+  const minutes = budgets.reduce((sum, value) => sum + value, 0);
+  const longest = Math.max(0, ...budgets);
+  const parallel = Number(source.match(/max-parallel:\s*(\d+)/)?.[1] ?? 1);
+  const budget = /matrix\.minutes/.test(source)
+    ? longest + Math.ceil((minutes - longest) / parallel)
+    : minutes;
   return (
     !run.conclusion &&
-    now - Date.parse(run.created_at) > grace + (minutes || 60) * 60000
+    now - Date.parse(run.created_at) > grace + (budget || 60) * 60000
   );
 }
 
@@ -107,13 +113,20 @@ export function missingObservers(
   from: number,
   now: number
 ) {
-  const seen = new Set(runs.map((r) => r.path + '@' + origin(r)?.[1]));
+  const seen = new Set<string>();
+  for (const observer of runs) {
+    const source = origin(observer);
+    if (source)
+      seen.add(
+        [observer.path, source[1], sourceAttempt(observer), source[2]].join('@')
+      );
+  }
   const missing: Run[] = [];
   for (const r of runs) {
     const at = Date.parse(r.updated_at) + grace;
     if (at < from || at > now) continue;
     for (const path of expectedObservers(r, expected)) {
-      if (!seen.has(path + '@' + r.id))
+      if (!seen.has([path, r.id, r.run_attempt, r.head_sha].join('@')))
         missing.push({
           ...r,
           path,
@@ -140,7 +153,9 @@ export const jobShape = objectOf({
 export type Job = GuardedType<typeof jobShape>;
 export function superseded(run: Run, jobs: Job[], runs: Run[]) {
   return (
-    run.event === 'schedule' &&
+    (run.event === 'schedule' ||
+      (run.event === 'push' &&
+        run.path.startsWith('.github/workflows/verify-'))) &&
     run.conclusion === 'cancelled' &&
     !jobs.some((j) => j.steps?.length) &&
     runs.some(

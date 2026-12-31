@@ -5,6 +5,7 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { LoggerProvider } from '@platform/logger-client/solid';
 import { createNoopLogger } from '@platform/logger-shared/logger';
 import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
+import { RPC_ERROR_TIMEOUT } from '@platform/sql-client-sqlite-web-shared/rpc';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { LocalDatabaseBootErrorScreen } from '@product/app-root-client/boot-error-screen';
 import { LocalDatabaseBootErrorScreenView } from '@product/app-root-client/boot-error-screen-view';
@@ -176,6 +177,32 @@ test('startup recovery keeps reload and the last resort in one keyboard-scrollab
   expect(recovery?.contains(lastResort)).toBe(true);
 });
 
+function mountFailure(error: Error): void {
+  const time = createHarnessClock();
+  renderWithI18n(() => (
+    <ClockProvider clock={time.clock} timers={time.timers}>
+      <LoggerProvider value={createNoopLogger()}>
+        <TaskContext scope="workspace" viewport={{ width: 390, height: 844 }}>
+          <LocalDatabaseBootErrorScreen error={error} />
+        </TaskContext>
+      </LoggerProvider>
+    </ClockProvider>
+  ));
+}
+
+test('a transaction timeout suggests closing other tabs without offering to erase progress', () => {
+  mountFailure(
+    Object.assign(new Error('RPC timed out for op "beginTx"'), {
+      code: RPC_ERROR_TIMEOUT,
+    })
+  );
+  expect(screen.getByText(/Close any other tabs/)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Reload app' })).toBeTruthy();
+  expect(
+    screen.queryByRole('button', { name: 'Reloading didn’t help?' })
+  ).toBeNull();
+});
+
 test.each([
   STORAGE_FAULTS.full(),
   STORAGE_FAULTS.quota(),
@@ -183,16 +210,7 @@ test.each([
 ])(
   'a full device explains how to make room without offering to erase progress (%s)',
   (error) => {
-    const time = createHarnessClock();
-    renderWithI18n(() => (
-      <ClockProvider clock={time.clock} timers={time.timers}>
-        <LoggerProvider value={createNoopLogger()}>
-          <TaskContext scope="workspace" viewport={{ width: 390, height: 844 }}>
-            <LocalDatabaseBootErrorScreen error={error} />
-          </TaskContext>
-        </LoggerProvider>
-      </ClockProvider>
-    ));
+    mountFailure(error);
     expect(
       screen.getByRole('heading', {
         name: 'Not enough space to open your saved data',

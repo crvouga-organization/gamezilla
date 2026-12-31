@@ -1,0 +1,53 @@
+name: Verify Source
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: ${{ matrix.scope }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { scope: Typecheck, minutes: 45, tools: bun node }
+          - { scope: Lint, minutes: 45, tools: bun node ast-grep }
+          - { scope: Fast unit tests, minutes: 30, tools: bun node }
+          - { scope: Workflow security, minutes: 45, tools: bun node actionlint zizmor }
+          - { scope: Architecture, minutes: 45, tools: bun node ast-grep }
+          - { scope: Specifications, minutes: 45, tools: bun node ast-grep }
+          - { scope: Generated, minutes: 45, tools: bun node opentofu conftest }
+          - { scope: Worker bundle, minutes: 45, tools: bun node, renderer: true }
+          - { scope: Game Tests, minutes: 30, renderer: true }
+          - { scope: Other unit tests, minutes: 120, renderer: true }
+          - { scope: Contracts, minutes: 150, renderer: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          tools: ${{ matrix.tools || 'bun node gh java http:alloy http:apalache http:lean opentofu conftest ast-grep actionlint zizmor gitleaks' }}
+      - uses: ./.github/actions/visual-renderer
+        if: matrix.renderer
+        timeout-minutes: 2
+      - uses: ./.github/actions/verification-inputs
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          scope: ${{ matrix.scope }}
+      - name: Run the task graph
+        shell: bash
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: ./mise-tasks/verify-source "$SCOPE"

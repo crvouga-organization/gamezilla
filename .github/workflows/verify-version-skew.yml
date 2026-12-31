@@ -1,0 +1,40 @@
+name: Verify Version Skew
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  replay:
+    name: Upgrade, rollback and replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+      - name: Replay historical API, billing, storage and release failures
+        run: |
+          bun test \
+            apps/api/tests/contract-manifest.test.ts \
+            platform/sync-engine/sync-engine-server/tests/operation-version-skew.test.ts \
+            platform/sync-engine/sync-engine-server/tests/external-events.test.ts \
+            platform/sync-engine/sync-engine-client/tests/sync-wire.test.ts \
+            platform/room/room-adapter-durable-object-harness/tests/storage-coalesce.test.ts \
+            platform/room/room-formal-harness/tests/persisted-state-compatibility.test.ts \
+            product/billing/billing-server/tests/billing-event-drain.test.ts \
+            product/infrastructure/infra-server/tests/release-recovery.test.ts \
+            product/infrastructure/infra-server/tests/rollback-confirmation.test.ts
+      - name: Check older clients preserve newer data
+        run: bun run --cwd platform/sync-engine/sync-engine-harness test:spec ../specs/notes-across-app-updates.feature

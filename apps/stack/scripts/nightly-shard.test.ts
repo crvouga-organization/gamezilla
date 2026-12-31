@@ -6,6 +6,7 @@ import {
   shareOf,
   WHOLE_SUITE,
 } from './nightly-shard';
+import { replaySeed } from './seed-record';
 
 test('no shard is the whole suite, and a named one is its 1-based place', () => {
   expect(nightlyShard({})).toEqual(WHOLE_SUITE);
@@ -32,4 +33,13 @@ test('the shards of a suite run every file exactly once, neighbours apart', () =
     for (const file of share)
       expect(share).not.toContain(files[files.indexOf(file) + 1]);
   expect(shareOf(files, WHOLE_SUITE)).toEqual(files);
+});
+
+test('randomized replay accepts zero and signed seeds, leaving blank schedules random', () => {
+  expect(replaySeed('')).toBeUndefined();
+  expect(replaySeed(undefined)).toBeUndefined();
+  for (const seed of [-2147483648, 0, 2147483647])
+    expect(replaySeed(String(seed))).toBe(seed);
+  for (const value of [' ', '1e2', '1.5', '2147483648', '-2147483649'])
+    expect(() => replaySeed(value)).toThrow();
 });

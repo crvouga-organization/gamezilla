@@ -8,7 +8,12 @@
     "teamSlug": "crvougas-projects"
   },
   "globalDependencies": ["tsconfig.base.json", "mise.toml"],
-  "globalEnv": ["VERIFY_TIME_LIMITS"],
+  "globalEnv": [
+    "VERIFY_TIME_LIMITS",
+    "VERIFICATION_IMAGE",
+    "QUINT_REPLAY_TRACES",
+    "HARNESS_FUZZ_SEEDS"
+  ],
   "globalPassThroughEnv": [
     "GITHUB_*",
     "GH_TOKEN",

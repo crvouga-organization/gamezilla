@@ -74,11 +74,7 @@ test('ordinary test scripts leave browser integration to explicit live suites', 
 
 test('CI never selects a live host across an entire verification lane', () => {
   for (const file of [
-    'verify-fast-unit-tests.yml',
-    'verify-game-tests.yml',
-    'verify-full-unit-tests.yml',
-    'verify-full-contracts.yml',
-    'verify-contracts.yml',
+    'verify-source.yml',
     'verify-behavioral-tests.yml',
     'deploy-web.yml',
   ]) {

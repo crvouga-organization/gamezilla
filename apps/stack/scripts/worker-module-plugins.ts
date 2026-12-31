@@ -71,7 +71,7 @@ type OnResolveResult = {
   readonly namespace?: string;
 };
 
-type OnLoadArgs = { readonly path: string };
+type OnLoadArgs = { readonly path: string; readonly suffix: string };
 
 type OnLoadResult = {
   readonly contents: string;
@@ -473,8 +473,43 @@ export function zodWithoutJsonSchemasPlugin(
   return {
     name: 'worker-zod-without-json-schemas',
     setup(build) {
+      build.onLoad(
+        {
+          filter: /\/zod\/v4\/(core\/index|classic\/external)\.js$/,
+          namespace: 'file',
+        },
+        (args) => ({
+          contents: read(args.path).replace(
+            /^export .* from ".*\/(to-json-schema|json-schema-processors|json-schema-generator)\.js";$/gm,
+            ''
+          ),
+          loader: 'js',
+        })
+      );
+      build.onLoad(
+        {
+          filter: /\/zod\/v4\/core\/json-schema-processors\.js$/,
+          namespace: 'file',
+        },
+        ({ path, suffix }) => {
+          const source = read(path);
+          return {
+            contents:
+              suffix === '?checks'
+                ? source.replace(
+                    /^import .* from "\.\/to-json-schema\.js";$/m,
+                    ''
+                  )
+                : source,
+            loader: 'js',
+          };
+        }
+      );
       build.onLoad({ filter: ZOD_SCHEMAS, namespace: 'file' }, (args) => ({
-        contents: withoutJsonSchemas(read(args.path)),
+        contents: withoutJsonSchemas(read(args.path)).replace(
+          '../core/json-schema-processors.js',
+          '../core/json-schema-processors.js?checks'
+        ),
         loader: 'js',
       }));
     },

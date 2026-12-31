@@ -2,20 +2,24 @@
 
 Read the [architecture](OPTIMISTIC_CI_CD.md) for the principles behind these procedures.
 
-Merge completed work immediately. Squash merge into main.
-There are no PR checks, required approvals, required status checks or merge queues.
-All CI execution runs on GitHub-hosted runners.
+Authorized writers can push a linear commit directly with
+`git push --atomic origin HEAD:refs/heads/main`. If main advances, fetch it,
+rebase the local branch and resolve conflicts before pushing again. Separate
+worktrees keep concurrent changes isolated. Pull requests remain available
+for collaboration. GitHub Actions runs on hosted runners.
 
 ## Release
 
-[Deploy Web](../.github/workflows/deploy-web.yml) starts on every push to main.
-Builds overlap. Under the shared production lock, yield to a newer ready build,
-apply schema and permissions, then switch traffic. The release claim guards against
-late writes. A failure affects that attempt alone.
+[Deploy Web](../.github/workflows/deploy-web.yml) builds the application once
+for a relevant main push. It uploads the Worker and retains hashed public
+assets. One writer applies additive schema changes and switches traffic.
+The writer checks Git and the provider before changing production.
 
-Deploy Mobile OTA, Deploy Voice Recordings and Deploy Public Answers update their own storage.
-Publish files first, then replace the descriptor or index. Dispatch on main to refresh.
-The Worker serves the same public URLs. Asset retention runs after release.
+Mobile binaries, native updates and content have separate distribution targets.
+[Delivery reconciliation](../.github/workflows/ops-delivery-reconciliation.yml)
+compares main with deployed versions, resumes missed web or mobile updates
+and repairs schedules for the live Worker. A rollback keeps the failed version
+out of rotation. The run summary shows live and desired revisions.
 
 [Verify Release Integrity](../.github/workflows/verify-release-integrity.yml) checks the specific
 artifact, SBOM, provenance and web bundle. [Verify Production Smoke](../.github/workflows/verify-production-smoke.yml)
@@ -48,21 +52,13 @@ native updates independently. Repair a broken publisher in its own workflow.
 A web switch cannot recall an installed mobile bundle. Redeploy a corrected
 commit and let matching verification close the issue.
 
-## Adding a check
+## Verification
 
-Give the check an executable command. Return a nonzero exit code and useful
-diagnostics on failure. Add a workflow under [.github/workflows](../.github/workflows)
-with its own trigger, hosted runner, timeout, permissions and concurrency group.
-Keep a stable, descriptive job name. Shards should name their partition.
-Only depend on a job when consuming its output. Never add a dependency to Deploy Web.
-Use the same command locally and in Actions.
-
-Schedule source checks against latest main. Only Deploy Web runs on every push.
-Deploy Infrastructure and mobile publishers react to their own paths. Keep one active check and
-the newest pending run. Cache successful deterministic tasks by input. Always
-resample live or random inputs. Verify Secret Scanning covers all intervening commits
-since its last scheduled success, including deleted content. Deployment observers
-identify the source run and revision in their run names.
+[Verify Source](../.github/workflows/verify-source.yml) runs independent
+Turbo tasks on main. Run a scope locally with `mise run verify-source -- 'Contracts'`.
+[Resume Verification](../.github/workflows/ops-resume-verification.yml) recovers
+missed source runs. Secret scanning covers intervening commits. Live probes
+and randomized discovery keep sampling even when source is unchanged.
 
 ## Failure reporting
 

@@ -2,6 +2,7 @@
 // regression: split-worker-bundles-dicebear-art-and-cjs-zod-locales
 // regression: cold-readiness-loads-pg-pool-otel-and-cjs-sdk
 import { expect, test } from 'bun:test';
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -357,6 +358,34 @@ function assertWholeWorkerHygiene(
   expect(allModules.length).toBeLessThan(1000);
 }
 
+async function assertBundledContracts(
+  outputs: ReadonlyMap<string, WorkerModuleOutput>
+) {
+  const api = namedDynamic(outputs, 'worker.js', 'product-server');
+  const mount = namedDynamic(outputs, api, 'product-server-mount');
+  const { mountProductApp } = await import(join(OUT_DIR, mount));
+  const { app } = await mountProductApp({
+    serverEnv: { featureFlags: { push_notifications: false } },
+    rooms: {},
+    billing: null,
+  });
+  const manifest = JSON.parse(
+    readFileSync(join(PACKAGE_DIR, '../api/contract-manifest.json'), 'utf8')
+  );
+  expect(manifest).toMatchObject({
+    queries: Object.keys(app.queries).sort(),
+    mutations: Object.keys(await app.mutations()).sort(),
+  });
+  const dictionary = [...outputs.keys()].find((name) =>
+    name.startsWith('word-tiles-lexicon-enable-data-')
+  );
+  if (!dictionary) throw new Error('Missing ENABLE dictionary');
+  const { ENABLE_WORDS } = await import(join(OUT_DIR, dictionary));
+  expect(createHash('sha256').update(ENABLE_WORDS).digest('hex')).toBe(
+    'e64649d011abd1978702257604695466e6676ee46223120e9b2c7713b5f510f6'
+  );
+}
+
 test('a cold readiness module graph leaves the product, lexicon, parsers, DiceBear art, and non-English zod locales unloaded', async () => {
   const wrangler = readFileSync(join(PACKAGE_DIR, 'wrangler.toml'), 'utf8');
   expect(wrangler).toContain('main = ".cache/worker-modules/worker.js"');
@@ -375,4 +404,5 @@ test('a cold readiness module graph leaves the product, lexicon, parsers, DiceBe
   assertDatabaseModules(outputs);
   assertColdApiGraph(outputs);
   assertWholeWorkerHygiene(outputs, cold);
+  await assertBundledContracts(outputs);
 }, 60_000);

@@ -25,7 +25,6 @@ import { postgresRejectsStartupSearchPathOption } from '@platform/sql-client-pos
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { runWithSqlSavepoint } from '@platform/sql-client-shared/statements';
 import sql from '@platform/sql-shared/sql';
-import { prepareTurnGames } from '@platform/turn-game-shared/game-rules';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import { seedStarterContent } from '@product/game-puzzle-shared/starter-content';
@@ -203,6 +202,28 @@ type MigratePhaseDeps = {
   readonly createId: () => string;
 };
 
+async function publishStarters(deps: MigratePhaseDeps) {
+  const now = deps.clock.now();
+  const results = await Promise.allSettled(
+    GAME_DEFINITIONS.map(async (game) => {
+      if (!('puzzlePacks' in game) || !game.puzzlePacks?.starter) return;
+      const rules = TURN_GAMES.games.find(
+        (entry) => entry.rules.id === game.id
+      )?.rules;
+      if (rules)
+        await TURN_GAMES.turnsForPosition(rules.initial())?.prepare?.();
+      await deps.sqlClient.transaction((tx) =>
+        seedStarterContent(tx, [game], now)
+      );
+    })
+  );
+  const failed = results.flatMap((result) =>
+    result.status === 'rejected' ? [result.reason] : []
+  );
+  if (failed.length)
+    throw new AggregateError(failed, 'Starter publication failed');
+}
+
 async function executeMigratePhase(
   phase: MigratePhase,
   deps: MigratePhaseDeps
@@ -220,6 +241,7 @@ async function executeMigratePhase(
     return;
   }
   if (phase === 'packs') {
+    await publishStarters(deps);
     await seedBuiltInPacks({
       sqlClient: deps.sqlClient,
       logger: deps.logger,
@@ -235,10 +257,7 @@ async function executeMigratePhase(
       skipIndexReconcile: phase === 'schema',
     });
   }
-  await prepareTurnGames(TURN_GAMES);
-  await deps.sqlClient.transaction((tx) =>
-    seedStarterContent(tx, GAME_DEFINITIONS, deps.clock.now())
-  );
+  if (phase === 'all') await publishStarters(deps);
   const done =
     phase === 'schema'
       ? 'schema + kv + IdP; autoidx runs as its own phase'

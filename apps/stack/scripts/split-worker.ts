@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { brotliCompressSync } from 'node:zlib';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   firstUsePackagePlugin,
@@ -9,6 +10,7 @@ import {
   nativeBigIntegerPlugin,
   packageResolvePlugin,
   passkeysWithoutCertificatesPlugin,
+  type WorkerModulePlugin,
   zodWithoutJsonSchemasPlugin,
 } from './worker-module-plugins';
 
@@ -123,6 +125,31 @@ function loadEsbuild(): Esbuild {
   return loaded;
 }
 
+function packedLexicon(): WorkerModulePlugin {
+  return {
+    name: 'packed-lexicon',
+    setup(build) {
+      build.onLoad(
+        { filter: /\/word-tiles-lexicon-enable-data\.ts$/, namespace: 'file' },
+        ({ path }) => {
+          const words =
+            /^export const ENABLE_WORDS =\s*'([a-zA-Z]+)';\s*$/.exec(
+              readFileSync(path, 'utf8')
+            )?.[1];
+          if (!words) throw new Error('Unexpected ENABLE dictionary format');
+          const packed = brotliCompressSync(words).toString('base64');
+          return {
+            contents: `import { brotliDecompressSync } from 'node:zlib';
+              import { Buffer } from 'node:buffer';
+              export const ENABLE_WORDS = brotliDecompressSync(Buffer.from('${packed}', 'base64')).toString();`,
+            loader: 'js',
+          };
+        }
+      );
+    },
+  };
+}
+
 function buildOptions(
   options: SplitWorkerModules
 ): Readonly<Record<string, unknown>> {
@@ -145,6 +172,7 @@ function buildOptions(
     plugins: [
       firstUsePackagePlugin(),
       nativeBigIntegerPlugin(),
+      packedLexicon(),
       zodWithoutJsonSchemasPlugin((path) => readFileSync(path, 'utf8')),
       passkeysWithoutCertificatesPlugin((path) => readFileSync(path, 'utf8')),
       hybridNodePlugin(),
