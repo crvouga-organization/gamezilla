@@ -32,22 +32,24 @@ import {
   StudyLoadFailure,
   StudySaveWarning,
 } from './study-annotation';
-import {
-  ComputerPractice,
-  ComputerStart,
-  StudyBoard,
-  StudyStatus,
-} from './study-board';
+import { ComputerPractice, StudyBoard, StudyStatus } from './study-board';
 import { Challenge } from './study-challenge';
 import { StudyEditor } from './study-editor';
 import { StudyFen, StudyPgn } from './study-exchange';
 import { Library, type StudyProps, useLibrary } from './study-library';
 import { RehearsalResult, RehearsalStart } from './study-lines';
-import { CastleControls, StudyTools, variantName } from './study-tools';
+import {
+  CastleControls,
+  ComputerStart,
+  StudyTools,
+  variantName,
+} from './study-tools';
 
 type ActiveProps = StudyProps & { readonly state: StudyState };
 
-function DrillControls(props: ActiveProps): JSX.Element {
+function DrillControls(
+  props: ActiveProps & { start: (config: ComputerGame) => void }
+): JSX.Element {
   const s = props.state;
   const next = () => {
     if (props.deck.length === 0) return;
@@ -81,6 +83,9 @@ function DrillControls(props: ActiveProps): JSX.Element {
         >
           {(run) => <RehearsalResult run={run} state={s} open={props.open} />}
         </Show>
+      </Show>
+      <Show when={!s.rehearsal}>
+        <ComputerStart start={props.start} />
       </Show>
       <Action
         purpose="alternative"
@@ -297,6 +302,7 @@ function Workspace(
     >
       {(config) => (
         <ComputerPractice
+          start={start}
           config={config}
           back={() => start(undefined)}
           analyze={(actions) =>
@@ -315,17 +321,19 @@ type WorkspaceProps = ActiveProps & {
   onExit: () => void;
   start: (config: ComputerGame) => void;
 };
+function studyTitle(s: StudyState) {
+  return s.variant
+    ? variantName(s.variant)
+    : (s.branch()?.lineName ?? s.line.title);
+}
+
 function StudyWorkspace(props: WorkspaceProps) {
   const s = props.state;
   const [leaving, setLeaving] = createSignal(false);
   return (
     <GameActivity
       activity="study"
-      name={
-        s.variant
-          ? variantName(s.variant)
-          : (s.branch()?.lineName ?? s.line.title)
-      }
+      name={studyTitle(s)}
       finish={() => props.book.finish(props.onExit, () => setLeaving(true))}
     >
       <GuidedPlay
@@ -352,6 +360,7 @@ function StudyWorkspace(props: WorkspaceProps) {
             }
           >
             <DrillControls
+              start={props.start}
               open={props.open}
               book={props.book}
               deck={props.deck}
