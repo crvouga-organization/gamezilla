@@ -40,7 +40,7 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [dot-knot.friends-list](../rivals/DOT_KNOT.md#dot-knotfriends-list) | 2 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [dot-knot.player-profile](../rivals/DOT_KNOT.md#dot-knotplayer-profile) | 1 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 1 |
+| Friend activity | unmatched | [present 4/5](../OURS.md#oursactivity-feed) |  | 1 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |

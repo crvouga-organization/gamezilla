@@ -8,6 +8,11 @@ import {
   prepareOldDevice,
   tryDeletedDeviceJoin,
 } from './deleted-device';
+import {
+  askFromActivity,
+  completeLesson,
+  hideActivity,
+} from './friend-activity';
 import { FRIENDS_HARNESS_ACTIONS } from './friends-actions';
 import { PERSON_HARNESS_ACTIONS } from './person-actions';
 import { acceptShownRequest, keepShownRequest } from './privacy-actions';
@@ -27,6 +32,9 @@ export const FRIENDS_HARNESS_SLICE: HarnessSlice = {
     openDeletedProfile,
     ...PERSON_HARNESS_ACTIONS,
     askToPlay,
+    askFromActivity,
+    completeLesson,
+    hideActivity,
     openAskToPlay,
     letNobodyAskToPlay,
     setupBlock,

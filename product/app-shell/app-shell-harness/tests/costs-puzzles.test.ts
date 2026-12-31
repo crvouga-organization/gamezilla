@@ -16,7 +16,7 @@ import {
 } from '@product/test-world-harness/identity';
 import { aMemberArrives, openMeteredApp } from './action-meter';
 import { expectPlanned } from './held-to-model';
-import { PUZZLES_IN_A_YEAR, seedAYearOfPlay } from './year-of-play';
+import { seedAYearOfPlay } from './year-of-play';
 
 const MINUTE = 60_000;
 
@@ -45,8 +45,7 @@ test('solving puzzles costs what the cost model plans, also after a year of them
       (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_interactions WHERE owner_id = ${player}) AS puzzles,
       (SELECT COUNT(DISTINCT puzzle_id) FROM chess_puzzle_rating_events WHERE owner_id = ${player}) AS ratings
   `);
-  const expectedSolves = PUZZLES_IN_A_YEAR + 1;
-  expect(history).toEqual({ puzzles: expectedSolves, ratings: expectedSolves });
+  expect(history).toEqual({ puzzles: 366, ratings: 366 });
   await s.apply(moveOnToNextPuzzle, 'bob');
   await s.apply(playUntilSolved, 'bob');
   await pass(6 * MINUTE);

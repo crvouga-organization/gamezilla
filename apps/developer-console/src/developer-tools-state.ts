@@ -1,7 +1,7 @@
 import type {
   ReleaseEvidence,
   ReleaseVerdict,
-} from '@platform/conformance-shared/release-check';
+} from '@platform/conformance-shared/evidence';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import type { ProductHarnessSnapshotInfo } from '@platform/test-console-shared/ports';
 import type { SqlNotebookDoc } from '@product/test-console-client/notebook-doc';
