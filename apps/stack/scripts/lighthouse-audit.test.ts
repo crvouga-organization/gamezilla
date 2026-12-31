@@ -4,6 +4,11 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  decodePublicAnswer,
+  publicAnswerPath,
+} from '@platform/sync-engine-results-shared/public-answers';
+import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
+import {
   categoryScores,
   consoleErrorFailures,
   lighthouseFailures,
@@ -407,4 +412,19 @@ test('browser console errors fail Lighthouse audits and route checks fail on war
     'browser console [warn] [STRICT_READ_UNTRACKED] reactive read',
     'browser console [error] uncaught failure',
   ]);
+});
+
+test('the audit server answers every question the app asks before sign-in', async () => {
+  const dist = mkdtempSync(join(tmpdir(), 'lighthouse-dist-'));
+  writeFileSync(join(dist, 'index.html'), '<!doctype html><title>Game</title>');
+  const site = await startDistServer(dist);
+  try {
+    for (const question of PUBLIC_QUESTIONS) {
+      const answer = await fetch(new URL(publicAnswerPath(question), site.url));
+      expect(answer.status).toBe(200);
+      expect(decodePublicAnswer(await answer.text()).tables).toEqual({});
+    }
+  } finally {
+    await site.close();
+  }
 });
