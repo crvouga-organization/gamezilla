@@ -11,7 +11,9 @@ import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { FIRST_PET } from '@product/permissions-shared/dinosaur';
+import { ownPrivacySettings } from '@product/profile-shared/own-privacy-settings-query';
 import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { ownProfile } from '@product/profile-shared/own-profile-query';
 import {
   DEFAULT_PROFILE_APPEARANCE,
   dinosaurFromAvatar,
@@ -97,6 +99,23 @@ async function savePresets(
   }
 }
 
+async function checkBatch(ctx: QueryCtx) {
+  const queries = [ownProfile, ownProfileDetails, ownPrivacySettings];
+  const read = async () => ({
+    profile: await ownProfile.run(ctx, {}),
+    details: await ownProfileDetails.run(ctx, {}),
+    privacy: await ownPrivacySettings.run(ctx, {}),
+  });
+  const standalone = await read();
+  requestReadSharing.setBatchQueryNames(
+    ctx.db,
+    new Set(queries.map((query) => query.name))
+  );
+  const together = await read();
+  expect(together).toEqual(standalone);
+  return together.details;
+}
+
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -117,13 +136,13 @@ test('only the owner syncs saved preferences, including when the profile reads a
     };
     await saveBoardChoices(mutation);
     await savePresets(mutation);
-    const standalone = await ownProfileDetails.run(ctx, {});
-    requestReadSharing.setBatchQueryNames(
-      ctx.db,
-      new Set(['ownProfile', 'ownProfileDetails'])
+    await db.run(
+      sql`INSERT INTO profile (id, username) VALUES ('alice', 'Alice')`
     );
-    const batched = await ownProfileDetails.run(ctx, {});
-    expect(batched).toEqual(standalone);
+    await db.run(
+      sql`INSERT INTO profile_privacy_settings (id, owner_id, account_private) VALUES ('alice', 'alice', TRUE)`
+    );
+    const batched = await checkBatch(ctx);
     expect(batched['profile_details']?.[0]?.['setup_presets']).toBe(
       JSON.stringify({ race: 'chill', tiles: '5+3' })
     );

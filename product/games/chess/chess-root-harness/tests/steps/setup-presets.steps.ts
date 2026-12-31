@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
 import {
   answerGameBack,
-  goBackFromBoard,
+  goBackInGame,
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
@@ -42,7 +42,7 @@ Then(
   }
 );
 When('{actor} leaves that practice board', async (w, actor: Actor) => {
-  await w.s.apply(goBackFromBoard, actor);
+  await w.s.apply(goBackInGame, actor);
   await w.s.apply(answerGameBack, actor, 'confirm');
 });
 Then(
