@@ -85,7 +85,7 @@ export const recipes = {
     justify: 'center',
     gap: 'sm',
   },
-  value: { direction: 'horizontal', gap: 'xs', align: 'baseline' },
+  value: { direction: 'horizontal', gap: 'xs', align: 'baseline', grow: true },
   unit: unitPlan,
   telemetry: {
     direction: 'vertical',
