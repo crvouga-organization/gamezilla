@@ -1,6 +1,3 @@
-// @io-wall-ok timers
-
-import type { Timers } from '@platform/clock-shared/types';
 import type { HttpClient, HttpFetch } from '@platform/http-client-shared/types';
 import { warmWebSqlClient } from '@platform/sql-client-sqlite-web-client/warm-web-sql-client';
 import {
@@ -16,35 +13,16 @@ import { personalApiPath } from './personal-request';
 import { refreshStartupModulesFromOrigin } from './refresh-startup-modules';
 import { wallStartupProgress } from './startup-progress';
 import { type StartupStallWatch, watchStartupStall } from './startup-stall';
+import { browserRuntime } from './wall-io';
 
-export { wallCreateId } from './wall-create-id';
-
-type BrowserTimerHandle = ReturnType<typeof setTimeout>;
-
-function isBrowserTimerHandle(handle: unknown): handle is BrowserTimerHandle {
-  return (
-    typeof handle === 'number' ||
-    (typeof handle === 'object' && handle !== null)
-  );
-}
-
-const startupTimers: Timers = {
-  setTimeout: (fn, ms) => setTimeout(fn, ms),
-  clearTimeout: (handle) => {
-    if (isBrowserTimerHandle(handle)) clearTimeout(handle);
-  },
-  setInterval: (fn, ms) => setInterval(fn, ms),
-  clearInterval: (handle) => {
-    if (isBrowserTimerHandle(handle)) clearInterval(handle);
-  },
-};
+export { wallCreateId } from './wall-io';
 
 export function watchStartupStallOnWall(
   watch: Omit<StartupStallWatch, 'timers' | 'progress'>
 ): void {
   watchStartupStall({
     ...watch,
-    timers: startupTimers,
+    timers: browserRuntime.timers,
     progress: wallStartupProgress,
   });
 }
@@ -52,8 +30,8 @@ export function watchStartupStallOnWall(
 export function evaluateOpeningStagesOnWall(document: Document): Promise<void> {
   const scheduler = globalThis.scheduler;
   if (typeof scheduler === 'undefined' || typeof scheduler.yield !== 'function')
-    return evaluateOpeningStages(document, startupTimers);
-  return evaluateOpeningStages(document, startupTimers, undefined, {
+    return evaluateOpeningStages(document, browserRuntime.timers);
+  return evaluateOpeningStages(document, browserRuntime.timers, undefined, {
     yieldTask: () => scheduler.yield(),
   });
 }
@@ -63,13 +41,13 @@ export function preloadStagedModulesOnWall(name: string): void {
 }
 
 export function evaluateStagedModulesOnWall(name: string): Promise<void> {
-  return evaluateOpeningStages(document, startupTimers, undefined, {
+  return evaluateOpeningStages(document, browserRuntime.timers, undefined, {
     name: `staged:${name}`,
   }).catch(() => undefined);
 }
 
 export function refreshStartupModulesOnWall(document: Document): Promise<void> {
-  return refreshStartupModulesFromOrigin(document, startupTimers);
+  return refreshStartupModulesFromOrigin(document, browserRuntime.timers);
 }
 
 function wallFetch(

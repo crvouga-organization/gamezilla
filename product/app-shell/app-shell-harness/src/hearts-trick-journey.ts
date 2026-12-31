@@ -1,9 +1,10 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { type Card, DECK } from '@product/hearts-shared/hearts-cards';
 import { selectAndPassHeartsCards } from '@product/hearts-shared/hearts-pass-controls';
 import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import { observeBotGameJourney, startBotGameJourney } from './bot-game-journey';
-import { check, JOURNEY_WAIT_MS } from './journey-gestures';
+import { JOURNEY_WAIT_MS } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 
 const BOARD = 'game-session-board';
@@ -27,7 +28,10 @@ async function awaitPersonToPlay(ui: Driver): Promise<void> {
 
 export async function passThreeHeartsCards(ui: Driver): Promise<void> {
   const hand = await handShown(ui);
-  check(hand.length === 13, `Hearts dealt ${hand.length} cards, not 13`);
+  validation.ok(
+    hand.length === 13,
+    `Hearts dealt ${hand.length} cards, not 13`
+  );
   await selectAndPassHeartsCards(ui, BOARD, hand.slice(0, 3), {
     timeoutMs: JOURNEY_WAIT_MS,
   });
@@ -37,7 +41,10 @@ export async function passThreeHeartsCards(ui: Driver): Promise<void> {
 async function playFirstAllowed(ui: Driver): Promise<void> {
   await awaitPersonToPlay(ui);
   const hand = await handShown(ui);
-  check(hand.length === 13, `Alice holds ${hand.length} cards before playing`);
+  validation.ok(
+    hand.length === 13,
+    `Alice holds ${hand.length} cards before playing`
+  );
   for (const card of hand) {
     const control = ui.get(`${BOARD}-card-${card}`);
     if ((await control.attribute('aria-disabled')) !== 'false') continue;
@@ -60,8 +67,11 @@ async function awaitFirstTrickTaken(ui: Driver): Promise<void> {
   const position = decodeHearts(
     (await ui.get(BOARD).attribute('data-position')) ?? ''
   );
-  check(position !== null, 'The Hearts board did not expose a valid position');
-  check(
+  validation.ok(
+    position !== null,
+    'The Hearts board did not expose a valid position'
+  );
+  validation.ok(
     position.plays.length >= 4 && position.plays.length < 8,
     'Expected exactly one completed trick'
   );
@@ -73,6 +83,9 @@ export async function observeHeartsFirstTrick(
   await host.act('observeHeartsFirstTrick', async (ui) => {
     await awaitFirstTrickTaken(ui);
     const hand = await handShown(ui);
-    check(hand.length === 12, `Alice holds ${hand.length} cards, not 12`);
+    validation.ok(
+      hand.length === 12,
+      `Alice holds ${hand.length} cards, not 12`
+    );
   });
 }

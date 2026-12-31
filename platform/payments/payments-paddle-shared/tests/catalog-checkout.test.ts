@@ -6,8 +6,8 @@ import {
   reconcilePaddleOffer,
 } from '@platform/payments-paddle-shared/offer-reconcile';
 import { PaddleApi } from '@platform/payments-paddle-shared/paddle-api';
-import { isRecord } from '@platform/payments-paddle-shared/paddle-guards';
 import { PaddleSubscriptionBilling } from '@platform/payments-paddle-shared/paddle-subscription';
+import { isRecord } from '@platform/payments-paddle-shared/value-guards';
 import {
   CONTRACT_NOW_MS,
   CONTRACT_OFFER,
@@ -229,6 +229,7 @@ const input = {
 };
 const ready = {
   id: 'txn_1',
+  items: [{ price, quantity: 1 }],
   status: 'ready',
   customer_id: customer.id,
   checkout: { url: 'https://pay.test/txn_1' },
@@ -380,6 +381,39 @@ test('ready checkout replay reuses one transaction and cancels only redundant tr
   expect(f.writes).toEqual([
     { route: 'PATCH /transactions/txn_2', body: { status: 'canceled' } },
   ]);
+});
+
+test('checkout rejects unreadable or ambiguous charges before reusing or canceling any transaction', async () => {
+  for (const items of [
+    undefined,
+    [],
+    [{ quantity: 1 }],
+    [{ quantity: 2, price }],
+    [...ready.items, ...ready.items],
+    [{ quantity: 1, price: { ...price, custom_data: null } }],
+  ]) {
+    const unverified = { ...ready, id: 'txn_2', items };
+    const f = checkout({ ready: [ready, unverified] });
+    await expect(f.billing.startCheckout(input)).rejects.toThrow('paddle:');
+    expect(f.writes).toEqual([]);
+    const fresh = checkout({ created: unverified });
+    await expect(fresh.billing.startCheckout(input)).rejects.toThrow('paddle:');
+    expect(fresh.writes.map(({ route }) => route)).toEqual([
+      'POST /transactions',
+    ]);
+  }
+});
+
+test('a newly created transaction cannot substitute another plan', async () => {
+  const wrongPrice = {
+    ...price,
+    custom_data: { catalog_price_id: 'another_plan' },
+  };
+  const f = checkout({
+    created: { ...ready, items: [{ quantity: 1, price: wrongPrice }] },
+  });
+  await expect(f.billing.startCheckout(input)).rejects.toThrow('paddle:');
+  expect(f.writes.map(({ route }) => route)).toEqual(['POST /transactions']);
 });
 
 test('substituted, repeated and completed transactions cannot be reused or canceled as ready', async () => {

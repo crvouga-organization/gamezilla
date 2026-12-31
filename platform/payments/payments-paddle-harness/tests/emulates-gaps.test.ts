@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { PaddleApi } from '@platform/payments-paddle-shared/paddle-api';
 import {
-  arrayOf,
   isPaddleCustomer,
   isPaddleNotificationSetting,
   isPaddlePortalSession,
 } from '@platform/payments-paddle-shared/paddle-guards';
+import { arrayOf } from '@platform/payments-paddle-shared/value-guards';
 import { createRuntime } from 'emulates/paddle';
 
 function open() {

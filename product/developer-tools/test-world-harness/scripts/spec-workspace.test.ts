@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -68,6 +69,35 @@ test('whole parts keep stable report paths and competing publishers fail before 
     first.close();
     expect(() => specWorkspace(root, part)).toThrow('Cannot reserve');
     next.close();
+  } finally {
+    removeTree(root);
+  }
+});
+
+test('a second publisher can reserve the same part after a publisher exits without closing', () => {
+  const root = mkdtempSync(join(tmpdir(), 'spec-interrupted-'));
+  const cli = { ...whole, part: { index: 1 } };
+  try {
+    const child = spawnSync(
+      'bun',
+      [
+        '--eval',
+        `import { specWorkspace } from './spec-workspace';
+        const held = specWorkspace(process.argv[1], ${JSON.stringify(cli)});
+        process.stdout.write(held.report);
+        process.exit(17);`,
+        root,
+      ],
+      { cwd: import.meta.dir, encoding: 'utf8', timeout: 10_000 }
+    );
+    expect(child.status, child.stderr).toBe(17);
+    const second = specWorkspace(root, cli);
+    try {
+      expect(second.report).toBe(child.stdout);
+      expect(() => specWorkspace(root, cli)).toThrow('Cannot reserve');
+    } finally {
+      second.close();
+    }
   } finally {
     removeTree(root);
   }

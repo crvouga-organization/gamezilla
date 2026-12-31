@@ -68,3 +68,11 @@ test('missing storage is recognised on the page and is not waited for', () => {
   expect(isLikelyOpfsLockError(onThePage)).toBe(false);
   expect(isNoStorageError(REFUSED.locked)).toBe(false);
 });
+
+test('a full device is not treated as a private window when even the file check fails', async () => {
+  const full = new DOMException(
+    'The quota has been exceeded.',
+    'QuotaExceededError'
+  );
+  expect(await errorOf(explainPoolFailure(full, async () => false))).toBe(full);
+});

@@ -2,6 +2,7 @@ import { useTimers } from '@platform/clock-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import { runWebOpfsRecoveryAndReload } from '@platform/sql-client-sqlite-web-client/recover-in-process';
 import { isLeaderLostError } from '@platform/sql-client-sqlite-web-shared/rpc';
+import { isFullStorageError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import {
   LOCAL_DATABASE,
   recordLocalDatabaseOpen,
@@ -34,6 +35,7 @@ function isMultiTabOwnerLostError(error: Error): boolean {
 }
 
 function bootErrorKind(error: Error): LocalDatabaseBootErrorKind {
+  if (isFullStorageError(error)) return 'full';
   if (isMultiTabOwnerLostError(error)) return 'otherTab';
   if (isBootStuckError(error)) return 'stuck';
   return 'failed';

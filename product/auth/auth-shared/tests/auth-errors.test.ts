@@ -177,3 +177,26 @@ test('accountSyncActor and localSyncActor derive signed-in and anonymous actors'
     isAnon: false,
   });
 });
+
+test('local writes retain an offline owner without treating a missing credential or owner as signed in', () => {
+  const device = { deviceId: 'device', userId: 'local' };
+  const actor = (accountId: string | null, sessionToken: string | null) =>
+    localSyncActor({ ...device, accountId, sessionToken });
+  const signedIn = accountSyncActor({
+    deviceId: device.deviceId,
+    accountId: 'owner',
+  });
+  expect(actor('owner', 'valid')).toEqual(signedIn);
+  expect(actor('owner', null)).toEqual({ ...signedIn, isAnon: true });
+  expect(actor('owner', '')).toEqual({ ...signedIn, isAnon: true });
+  expect(actor('owner', 'restored')).toEqual(signedIn);
+  const signedOut = {
+    actorId: device.userId,
+    accountId: null,
+    deviceId: device.deviceId,
+    isAnon: true,
+  };
+  expect(actor(null, null)).toEqual(signedOut);
+  expect(actor(null, 'stale')).toEqual(signedOut);
+  expect(actor('', 'stale')).toEqual(signedOut);
+});

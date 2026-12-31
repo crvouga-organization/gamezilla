@@ -10,7 +10,7 @@ import {
   configureGameSessionChoice,
 } from '@product/game-session-harness/game-session-ui';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { bringToFront } from '@product/test-world-harness/observations';
 import type { OpenHarness } from '@product/test-world-harness/open-harness';
 import { openConformanceHarness } from './conformance-world';
