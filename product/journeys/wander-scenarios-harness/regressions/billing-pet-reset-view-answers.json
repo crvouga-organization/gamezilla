@@ -1,0 +1,51 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "billing-pet-reset-view-answers",
+  "summary": "On billing, tapping Reset view of the dinosaur pet after Not now did nothing",
+  "invariant": "app.taps-are-answered",
+  "issue": 4457,
+  "failedAt": "5230ce0f45c59a50d16864a23a6470e3e1a9d246",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "2d0500ad6a36cea3",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 1774366762,
+      "input": {
+        "files": 0,
+        "game": 0,
+        "state": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "openPage",
+          "args": ["alice", "/more/billing"]
+        },
+        {
+          "action": "tap",
+          "args": ["alice", "button Not now"]
+        },
+        {
+          "action": "tap",
+          "args": ["alice", "pet-reset-view"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

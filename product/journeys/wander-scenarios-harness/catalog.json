@@ -298,6 +298,18 @@
       "replays": "ab1d4a9321e6e57f",
       "minimumSteps": 4
     },
+    "avatar-editor-pet-reset-view-answers": {
+      "target": "journeys/anywhere",
+      "invariant": "app.taps-are-answered",
+      "replays": "febffd93d0aab4cf",
+      "minimumSteps": 2
+    },
+    "billing-pet-reset-view-answers": {
+      "target": "journeys/anywhere",
+      "invariant": "app.taps-are-answered",
+      "replays": "28f53448543d76e8",
+      "minimumSteps": 3
+    },
     "connecting-asked-whether-to-leave": {
       "target": "journeys/anywhere",
       "invariant": "app.leaves-without-being-asked",

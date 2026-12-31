@@ -1,0 +1,47 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "avatar-editor-pet-reset-view-answers",
+  "summary": "In the avatar editor, tapping Reset view of the dinosaur pet did nothing",
+  "invariant": "app.taps-are-answered",
+  "issue": 4456,
+  "failedAt": "5230ce0f45c59a50d16864a23a6470e3e1a9d246",
+  "minimumSteps": 2,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "3a22d61ae38c75cd",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 1774366762,
+      "input": {
+        "files": 0,
+        "game": 1,
+        "state": 1
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "tap",
+          "args": ["bob", "profile-dinosaur-studio"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "pet-reset-view"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
