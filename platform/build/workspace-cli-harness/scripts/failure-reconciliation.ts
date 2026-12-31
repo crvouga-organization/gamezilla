@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem environment network
-import { readdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
 import {
   arrayOf,
   checked,
@@ -80,7 +80,7 @@ function alreadyReported(run: Run, prior: Issue | undefined) {
 }
 
 function addResult(
-  changes: Change[],
+  changes: Map<string, Change>,
   run: Run,
   known: ReadonlyMap<string, Issue>,
   { job, pass, reason }: { job: string; pass: boolean; reason: string }
@@ -88,7 +88,7 @@ function addResult(
   const key = scope(run) + '.' + encodeURIComponent(job).replaceAll('-', '%2D');
   const prior = known.get(key);
   if (alreadyReported(run, prior)) return;
-  if (pass && (!prior || prior.state === 'closed')) return;
+  if (pass && (!prior || prior.state === 'closed' || changes.has(key))) return;
   const file = run.path.split('/').at(-1) ?? run.path;
   const title = ('[CI] ' + file + ' · ' + job).slice(0, 220);
   const body = [
@@ -101,7 +101,7 @@ function addResult(
     '<!-- ci-failure:sha=' + run.head_sha + ' -->',
     '<!-- ci-result:' + key + ' ' + run.id + ' ' + run.run_attempt + ' -->',
   ].join('\n\n');
-  changes.push({
+  changes.set(key, {
     key,
     ...(prior ? { number: prior.number } : {}),
     title,
@@ -118,7 +118,7 @@ export function reconcile(
   jobs: readonly Job[],
   known: ReadonlyMap<string, Issue>
 ): Change[] {
-  const changes: Change[] = [];
+  const changes = new Map<string, Change>();
   const record = (job: string, pass: boolean, reason: string) =>
     addResult(changes, run, known, { job, pass, reason });
   if (scheduledSkip(run))
@@ -145,7 +145,7 @@ export function reconcile(
     jobs.some((j) => j.conclusion === 'success')
   )
     record('workflow execution', true, 'passed');
-  return changes;
+  return [...changes.values()];
 }
 
 function retiredShards(
@@ -233,6 +233,7 @@ export async function sweep() {
       new Date(now - 3600000).toISOString()
   );
   const known = await readIssues(from);
+  const opened = new Set<string>();
   async function apply(changes: Change[]) {
     for (const { key, number, title, body, state } of changes) {
       const result = number
@@ -242,11 +243,18 @@ export async function sweep() {
             body,
             labels: ['ci-failure'],
           });
+      if (state === 'closed') opened.delete(key);
+      else if (
+        known.get(key)?.state !== 'open' &&
+        !/^\[CI\] (agents|repair|failure-reconciliation)\.yml\b/.test(title)
+      )
+        opened.add(key);
       known.set(key, result);
     }
   }
   await results(from, now, known, apply);
   await schedules(from, now, apply, known);
+  return opened.size > 0;
 }
 
 async function readIssues(from: number) {
@@ -282,6 +290,7 @@ function observable(original: Run, from: number, known: Map<string, Issue>) {
   if (!run.conclusion || run.conclusion === 'neutral') return undefined;
   if (
     !red(run.conclusion) &&
+    !scheduledSkip(run) &&
     ![...known.keys()].some((k) => k.startsWith(scope(run) + '.'))
   )
     return undefined;
@@ -497,4 +506,8 @@ async function schedules(
     );
   }
 }
-if (import.meta.main) await sweep();
+if (import.meta.main) {
+  const work = await sweep();
+  const output = process.env['GITHUB_OUTPUT'];
+  if (output) appendFileSync(output, `work=${work}\n`);
+}

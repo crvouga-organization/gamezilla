@@ -1,4 +1,5 @@
-// @io-wall-ok filesystem process environment network
+// @io-wall-ok filesystem process environment
+import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { version } from '@apps/client/package.json';
 import { COMMIT_HASH_HEX_REGEX } from '@platform/git-shared/git';
@@ -36,7 +37,6 @@ export async function publishMobileUpdate(
     const prior = current.version.slice(version.length + 1);
     if (!COMMIT_HASH_HEX_REGEX.test(prior))
       throw new Error('Invalid previous mobile commit');
-    // An older rerun must never overwrite a newer published version.
     if (prior !== update.commit)
       runCapture('git', ['merge-base', '--is-ancestor', prior, update.commit]);
   }
@@ -66,7 +66,7 @@ if (import.meta.main) {
   const root = join(import.meta.dirname, '..');
   if (process.argv[2] === 'build') {
     await buildMobileBundle(root, commit, 'https://' + apiHost());
-  } else if (process.argv[2] === 'publish') {
+  } else if (process.argv[2] === 'upload') {
     const store = await retainedAssetStore(
       process.env,
       createGlobalHttpClient(),
@@ -79,7 +79,9 @@ if (import.meta.main) {
       commit
     );
     await publishMobileUpdate(store, update);
+    const output = process.env['GITHUB_OUTPUT'];
+    if (output) appendFileSync(output, 'checksum=' + update.checksum + '\n');
   } else {
-    throw new Error('Expected build or publish');
+    throw new Error('Expected build or upload');
   }
 }

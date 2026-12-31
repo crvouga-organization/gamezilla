@@ -17,7 +17,7 @@ export type AppWorkerEnv = ApiWorkerEnv & {
 };
 
 export default {
-  fetch(
+  async fetch(
     request: Request,
     env: AppWorkerEnv,
     ctx: ExecutionContext
@@ -27,12 +27,33 @@ export default {
       request.method === 'POST' &&
       /^\/api\/mobile-update\/\d+\.\d+\.\d+$/.test(path)
     ) {
-      return env.ASSETS.fetch(
-        new Request(new URL(path.slice(4) + '.json', request.url))
+      const descriptor = path.slice(5) + '.json';
+      return (
+        (await mobileUpdate(descriptor, env)) ??
+        env.ASSETS.fetch(new Request(new URL('/' + descriptor, request.url)))
       );
     }
     if (path === '/api' || path.startsWith('/api/')) {
       return api.fetch(request, env, ctx);
+    }
+    if (path.startsWith('/answers/') || path.startsWith('/voice/')) {
+      const [{ publicContent }, { retainedAssetStore }, { workerEdgeCache }] =
+        await Promise.all([
+          import('./public-content'),
+          import('./retained-asset-store'),
+          import('@apps/api/worker-edge-cache'),
+        ]);
+      return publicContent(
+        request,
+        () =>
+          retainedAssetStore(
+            env,
+            createGlobalHttpClient(),
+            1,
+            'public-content'
+          ),
+        { edge: workerEdgeCache(), defer: (task) => ctx.waitUntil(task) }
+      );
     }
     if (path === '/robots.txt') {
       return Promise.resolve(
@@ -56,6 +77,15 @@ async function serveRetainedFallback(
   env: AppWorkerEnv,
   ctx: ExecutionContext
 ): Promise<Response | null> {
+  const path = new URL(request.url).pathname;
+  if (/^\/assets\/mobile-[a-f0-9]{64}\.zip$/.test(path)) {
+    const archive = await mobileUpdate(
+      path.slice(1),
+      env,
+      request.method === 'HEAD'
+    );
+    if (archive) return archive;
+  }
   const [{ retainedAssetStore }, { serveRetainedAsset }, { workerEdgeCache }] =
     await Promise.all([
       import('./retained-asset-store'),
@@ -69,4 +99,38 @@ async function serveRetainedFallback(
         edge: workerEdgeCache(),
         defer: (task) => ctx.waitUntil(task),
       });
+}
+
+async function mobileUpdate(
+  key: string,
+  env: ApiWorkerEnv,
+  head = false
+): Promise<Response | null> {
+  try {
+    const { retainedAssetStore } = await import('./retained-asset-store');
+    const store = await retainedAssetStore(
+      env,
+      createGlobalHttpClient(),
+      1,
+      'mobile-updates'
+    );
+    const object = await store?.get(key);
+    if (!object) return null;
+    if (head) await object.body.cancel();
+    return new Response(head ? null : object.body, {
+      headers: {
+        'Content-Type': object.contentType,
+        'Content-Length': String(object.size),
+        'X-Content-Type-Options': 'nosniff',
+        'Cache-Control': key.endsWith('.zip')
+          ? 'public, max-age=31536000, immutable'
+          : 'no-store',
+      },
+    });
+  } catch {
+    return new Response('Update temporarily unavailable', {
+      status: 503,
+      headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' },
+    });
+  }
 }

@@ -66,7 +66,8 @@ describe('turbo verify/deploy graph invariants', () => {
     const release = readText('.github/workflows/deploy.yml');
     expect(release).toContain('needs: release-build');
     expect(release).toContain("steps.data.outputs.data == 'applied'");
-    expect(release.indexOf('release.ts data')).toBeLessThan(
+    expect(release).toContain('release.js data');
+    expect(release.indexOf('release.js data')).toBeLessThan(
       release.indexOf('scripts/promote.ts')
     );
     expect(tasks['@apps/stack#deploy']).toBeUndefined();

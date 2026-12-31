@@ -27,6 +27,7 @@ jobs:
     timeout-minutes: 2
     outputs:
       artifact: ${{ steps.candidate.outputs.artifact }}
+      web: ${{ steps.candidate.outputs.web }}
     steps:
       - name: Find the candidate even after an interrupted deployment
         id: candidate
@@ -37,13 +38,15 @@ jobs:
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
           set -euo pipefail
-          id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100" |
+          record=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts?per_page=100" |
             jq -sr --argjson attempt "$ATTEMPT" '
               [.[].artifacts[] | select(.name | test("^release-version(-[0-9]+)?$")) |
                .attempt = (if .name == "release-version" then 1 else (.name | split("-") | last | tonumber) end) |
-               select(.attempt <= $attempt)] | max_by(.attempt).id // empty')
+               select(.attempt <= $attempt)] | max_by(.attempt) | select(. != null) | [.id,.attempt] | @tsv')
+          read -r id attempt <<< "$record"
           if [[ "$id" =~ ^[0-9]+$ ]]; then
             echo "artifact=$id" >> "$GITHUB_OUTPUT"
+            echo "web=release-web-$attempt" >> "$GITHUB_OUTPUT"
           elif [[ "$CONCLUSION" == success ]]; then
             echo 'Missing release handoff' >&2
             exit 1
@@ -66,11 +69,13 @@ jobs:
     env:
       RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha }}
-      - name: Install runtime tools (mise.toml)
+      - &tools
+        name: Install runtime tools (mise.toml)
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         env:
           MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
@@ -79,16 +84,20 @@ jobs:
           install_args: bun node
           cache_key_prefix: mise-production-v1
           cache_save_post: true
-      - name: Install frozen workspace dependencies
+      - &dependencies
+        name: Install frozen workspace dependencies
         run: bun install --frozen-lockfile --ignore-scripts
-      - name: Inject public build identity
+      - &identity
+        name: Inject public build identity
         env:
           REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
           PRODUCT_IDENTITY_MODE: configured
         run: bun run product/infrastructure/infra-secrets-server/scripts/export-product-identity.ts
-      - name: Materialize configured product identity
+      - &materialize
+        name: Materialize configured product identity
         run: bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts
-      - name: Fetch the release record from the triggering run
+      - &record
+        name: Fetch the release record from the triggering run
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           run-id: ${{ github.event.workflow_run.id }}
@@ -127,35 +136,19 @@ jobs:
       name: production
       deployment: false
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ github.event.workflow_run.head_sha }}
-      - name: Install runtime tools (mise.toml)
-        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
-        env:
-          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-        with:
-          version: 2026.9.13
-          install_args: bun node
-          cache_key_prefix: mise-production-v1
-          cache_save_post: true
-      - name: Install frozen workspace dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
-      - name: Inject public build identity
-        env:
-          REPOSITORY_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
-          PRODUCT_IDENTITY_MODE: configured
-        run: bun run product/infrastructure/infra-secrets-server/scripts/export-product-identity.ts
-      - name: Materialize configured product identity
-        run: bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts
-      - name: Fetch the release record from the triggering run
+      - *checkout
+      - *tools
+      - *dependencies
+      - *identity
+      - *materialize
+      - *record
+      - &web
+        name: Fetch the public assets for this exact build attempt
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
-          artifact-ids: ${{ needs.candidate.outputs.artifact }}
-          merge-multiple: true
+          name: ${{ needs.candidate.outputs.web }}
           path: ${{ runner.temp }}/release-version
       - name: Check the published web bundle
         working-directory: apps/stack
@@ -167,3 +160,38 @@ jobs:
           bun run scripts/verify-release-web.ts
           bun run verify:bundle-budget -- --release
           bun run verify:live-dist
+
+  retain-assets:
+    name: Retain versioned public assets
+    needs: candidate
+    if: needs.candidate.outputs.artifact != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      deployment: false
+    steps:
+      - *checkout
+      - name: Install runtime tools (mise.toml)
+        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        env:
+          MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+        with:
+          version: 2026.9.13
+          install_args: bun
+          cache_key_prefix: mise-retention-v1
+          cache_save_post: true
+      - *dependencies
+      - *identity
+      - *materialize
+      - *web
+      - name: Extract public assets
+        run: tar --zstd -xf "$RUNNER_TEMP/release-version/web.tar.zst" -C "$RUNNER_TEMP"
+      - name: Store immutable assets for existing clients
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+        run: bun apps/stack/scripts/retain-release-assets.ts "$RUNNER_TEMP/dist"

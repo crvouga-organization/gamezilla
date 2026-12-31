@@ -9,16 +9,19 @@ All execution runs on GitHub-hosted runners. Homelab serves inference only.
 ## Release
 
 [Release](../.github/workflows/deploy.yml) starts on every push to main.
-It builds and uploads once, applies the runtime schema and permission data, then switches traffic.
-Builds for different commits can overlap. Production writes share a lock with rollback
-and recovery. The release claim and version ordering prevent a late build from replacing
-a newer version. A failed build or write affects that attempt only.
+Builds overlap. Under the shared production lock, yield to a newer ready build,
+apply schema and permissions, then switch traffic. The release claim guards against
+late writes. A failure affects that attempt alone.
+
+Mobile OTA, Voice Publication and Answer Publication update their own storage.
+Publish files first, then replace the descriptor or index. Dispatch on main to refresh.
+The Worker serves the same public URLs. Asset retention runs after release.
 
 [Release Integrity](../.github/workflows/release-integrity.yml) checks the specific
 artifact, SBOM, provenance and web bundle. [Production Smoke](../.github/workflows/production-smoke.yml)
 observes the live deployment and starts recovery only for an unhealthy candidate that
-still owns traffic. These observers start independently after Release completes.
-Production can receive bad code before a result is available.
+still owns traffic. Broken opening controls trigger recovery only on an exact HTML
+digest match. A rollback leaves source repair to the issue owner.
 
 For manual recovery, dispatch Release on main with the rollback input and optionally
 a prior Worker version ID. Provision Worker renames or new Durable Object migrations
@@ -50,7 +53,7 @@ The issue links to evidence and includes the failing revision. Only matching gre
 results can close it. Reports from the old aggregate reporter have no job fingerprint
 and require individual review during migration.
 
-[Agents](../.github/workflows/agents.yml) claims eligible issues on its own schedule.
+Reconciliation dispatches [Agents](../.github/workflows/agents.yml) once for new work.
 [Repair](../.github/workflows/repair.yml) separates investigation from publication.
 A failed inference endpoint cannot block deployment. After a GitHub outage, dispatch
 Failure Reconciliation on main if the schedule has not resumed. No external service
@@ -66,11 +69,10 @@ leave hosted capacity available. GitHub account limits still apply.
 For local verification run `mise run ci-contracts` and `bun agent check`.
 To exercise the reporting loop without writing to GitHub run
 `bun test platform/build/workspace-cli-harness/scripts/failure-reconciliation.test.ts`.
-The test uses mocked GitHub responses and checks replay after a rejected issue write.
 
 ## Agent repairs
 
-[Agents](../.github/workflows/agents.yml) runs every five minutes on GitHub Actions. Start it manually on main to request another assignment pass. Only assignment is serialized. Each issue gets a separate [repair](../.github/workflows/repair.yml) with its own proposal and publication jobs.
+The agent-ready label, manual dispatch and a five-minute fallback also wake Agents. Only assignment is serialized. Each issue gets a separate [repair](../.github/workflows/repair.yml) with its own proposal and publication jobs.
 
 ### Configuration
 

@@ -6,7 +6,6 @@ import type { SqlClient } from '@platform/sql-client-shared/interface';
 import {
   encodeReleasedAnswersIndex,
   encodeReleasedTables,
-  RELEASE_ANSWERS_DIRECTORY,
   RELEASED_ANSWERS_INDEX,
   releasedAnswerFile,
 } from '@platform/sync-engine-results-shared/released-answer-files';
@@ -16,11 +15,7 @@ import type { QueryTables } from '@platform/sync-engine-shared/queries-types';
 import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 import { RELEASED_QUESTIONS } from '@product/app-shell-shared/released-questions';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
-import {
-  installReleaseFiles,
-  type ReleaseFile,
-  textFile,
-} from './release-files';
+import { type ReleaseFile, textFile } from './release-files';
 
 const CONNECTIONS = 3;
 const CONNECT_TIMEOUT_MS = 10_000;
@@ -81,11 +76,4 @@ export function answersFromDatabase(
       await pool.end();
     }
   }, wallTimers);
-}
-
-export function installReleaseAnswers(
-  answers: readonly ReleaseFile[],
-  dist: string
-) {
-  return installReleaseFiles(dist, RELEASE_ANSWERS_DIRECTORY, answers);
 }
