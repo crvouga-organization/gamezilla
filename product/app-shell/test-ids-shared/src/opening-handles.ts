@@ -5,6 +5,7 @@ export const OpeningHandles = {
   tabNotifications: 'tab-notifications',
   tabSpaces: 'tab-spaces',
   spaceStart: 'space-start',
+  playNow: 'play-now',
   spacesHostingCount: 'spaces-hosting-count',
   spacesListReady: 'spaces-list-ready',
   spacesActiveTab: 'spaces-active-tab',

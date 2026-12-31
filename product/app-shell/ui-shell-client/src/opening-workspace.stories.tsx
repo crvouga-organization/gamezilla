@@ -1,4 +1,4 @@
-import { expect, fn, within } from 'storybook/test';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { OpeningWorkspace } from './opening';
 
@@ -46,6 +46,7 @@ const meta = {
     emptyTitle: 'No spaces yet',
     emptyBody:
       'Choose New space to pick a game. Play solo or invite friends with a link.',
+    emptyAction: { label: 'Play now', testId: 'play-now', onPress: fn() },
     listReadyTestId: 'spaces-list-ready',
     routes: sampleRoutes,
     currentRoute: (route) => route.name === 'Spaces',
@@ -58,7 +59,7 @@ type Story = StoryObj<typeof meta>;
 
 /** Cold-start opening shell displaying the empty Spaces lobby before full runtime hydration. */
 export const Default: Story = {
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
       await canvas.findByRole('heading', { name: 'Spaces' })
@@ -67,5 +68,7 @@ export const Default: Story = {
       canvas.getByRole('button', { name: 'New space' })
     ).toBeTruthy();
     await expect(canvas.getByText('No spaces yet')).toBeTruthy();
+    await userEvent.click(canvas.getByRole('button', { name: 'Play now' }));
+    await expect(args.emptyAction?.onPress).toHaveBeenCalledTimes(1);
   },
 };

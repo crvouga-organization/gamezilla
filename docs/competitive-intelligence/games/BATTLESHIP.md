@@ -9,7 +9,6 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
 | Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playbattleship) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 6 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 6 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 7 |
@@ -17,6 +16,7 @@
 | Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](../rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 7 |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 10 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 10 |
+| Short path to the first move | behind | [present 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
 | Graded computer difficulty | incomplete | [partial 3/5](../OURS.md#ourscomputer-difficulty) | [fleet-battle.computer-difficulty.battleship](../rivals/FLEET_BATTLE.md#fleet-battlecomputer-difficultybattleship) 4/5 | 5 |
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 4 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 7 |
@@ -26,7 +26,7 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 10 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
+| Short path to the first move | behind | [present 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 7 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 6 |
 | Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 7 |
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 6 |

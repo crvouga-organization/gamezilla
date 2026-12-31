@@ -35,6 +35,7 @@ export { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 
 export type ColdSpacesIntent =
   | { readonly kind: 'start-space' }
+  | { readonly kind: 'play'; readonly href: string }
   | { readonly kind: 'account-menu' }
   | { readonly kind: 'tab'; readonly href: string; readonly target: string }
   | { readonly kind: 'active' }
@@ -46,10 +47,14 @@ export const coldSpacesTab: ColdSpacesIntent = {
   target: Handles.tabSpaces,
 };
 
+export const coldPlayNow: ColdSpacesIntent = { kind: 'play', href: '/play' };
+
 export function coldActionTarget(intent: ColdSpacesIntent): string {
   switch (intent.kind) {
     case 'start-space':
       return Handles.spaceStart;
+    case 'play':
+      return Handles.playNow;
     case 'account-menu':
       return Handles.statusCurrentUser;
     case 'discover':
@@ -72,6 +77,7 @@ export function prepareColdAction(
 ): (replacement: HTMLElement) => void {
   if (
     intent?.kind === 'start-space' ||
+    intent?.kind === 'play' ||
     intent?.kind === 'account-menu' ||
     intent?.kind === 'tab'
   ) {
@@ -199,7 +205,15 @@ function useColdTopics(props: Pick<ColdSpacesShellProps, 'onIntent'>) {
         {t`Looking for spaces you can join…`}
       </Phrase>
     );
-  return { topics, topic, select, title, body };
+  const play = () =>
+    topic() === 'active'
+      ? {
+          label: t`Play now`,
+          testId: Handles.playNow,
+          onPress: () => props.onIntent(coldPlayNow),
+        }
+      : undefined;
+  return { topics, topic, select, title, body, play };
 }
 
 function ColdSpacesBody(
@@ -208,7 +222,7 @@ function ColdSpacesBody(
   const { t } = useLingui();
   const opening = useOpening();
   const tabs = useColdTabs();
-  const { topics, topic, select, title, body } = useColdTopics(props);
+  const { topics, topic, select, title, body, play } = useColdTopics(props);
   onSettled(() => {
     opening.afterReveal(() => props.onUsable());
   });
@@ -229,6 +243,7 @@ function ColdSpacesBody(
       onSelectTopic={select}
       emptyTitle={title()}
       emptyBody={body()}
+      emptyAction={play()}
       listReadyTestId={Handles.spacesListReady}
       routes={tabs()}
       currentRoute={(tab) => isAppTabActive(tab.href, '/', tab.alsoActiveUnder)}

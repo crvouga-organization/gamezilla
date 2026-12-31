@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { useWaitForPaint } from '@platform/clock-client/use-wait-for-paint';
 import type { Timers } from '@platform/clock-shared/types';
 import { useAppLifecycle } from '@platform/device-client/solid';
 import type { Kv } from '@platform/kv-shared/interface';
@@ -174,6 +175,7 @@ function buildInnerSpaceTransport(
 
 export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
   const deps = useSpaceRoomConnectionDeps();
+  const waitForPaint = useWaitForPaint();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
   const factory = new SpaceRoomFactory(deps.clock, deps.timers, deps.createId);
   return createSpaceRoomSession({
@@ -201,6 +203,9 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
           });
         },
       }),
+    beforeShowing: async () => {
+      if (deps.lifecycle.isForeground()) await waitForPaint();
+    },
     transportFor: (session, clientId) => {
       const openInner = () =>
         buildInnerSpaceTransport(args, deps, session, clientId);

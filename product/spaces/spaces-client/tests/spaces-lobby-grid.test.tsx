@@ -32,6 +32,7 @@ function mountWide(spaces: readonly SpaceCardData[], hosted: number) {
         hostedCount={hosted}
         spaces={spaces}
         onOpenSpace={() => undefined}
+        onPlayNow={() => undefined}
       />
     </TaskContext>
   )).container;
@@ -76,6 +77,7 @@ test('a live space update or a new active badge keeps existing cards mounted', (
         spaces={spaces()}
         showDiscover
         onOpenSpace={() => undefined}
+        onPlayNow={() => undefined}
       />
     </TaskContext>
   ));

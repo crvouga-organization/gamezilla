@@ -8,10 +8,12 @@ import {
   ColdSpacesShell,
   coldActionTarget,
   coldFocusTarget,
+  coldPlayNow,
   coldSpacesTab,
   prepareColdAction,
 } from '@product/app-root-client/cold-spaces-shell';
 import { FreshLandingHome } from '@product/app-shell-client/fresh-landing-home';
+import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
 import { SpacesScreenView } from '@product/spaces-client/spaces-screen-view';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -32,8 +34,15 @@ async function home(view: () => JSX.Element) {
     label: tab.textContent,
     id: tab.getAttribute('data-testid'),
   }));
+  const actions = [...ready.querySelectorAll(`${WORDS} button`)].map(
+    (button) => ({
+      label: button.textContent,
+      id: button.getAttribute('data-testid'),
+      look: button.className,
+    })
+  );
   cleanup();
-  return { words, tabs };
+  return { words, tabs, actions };
 }
 
 test.each([390, 1440])(
@@ -59,6 +68,9 @@ test.each([390, 1440])(
     expect(printed.tabs.slice(1)).toEqual([
       { label: 'Discover', id: Handles.spacesDiscoverTab },
     ]);
+    expect(printed.actions.map(({ label, id }) => ({ label, id }))).toEqual([
+      { label: 'Play now', id: Handles.playNow },
+    ]);
     expect(cold).toEqual(printed);
   }
 );
@@ -74,6 +86,7 @@ test('the latest filter selected before the lobby opens wins', async () => {
 
 test('cold actions target the same control after replacement', () => {
   expect(coldActionTarget({ kind: 'start-space' })).toBe(Handles.spaceStart);
+  expect(coldActionTarget(coldPlayNow)).toBe(Handles.playNow);
   expect(coldActionTarget({ kind: 'account-menu' })).toBe(
     Handles.statusCurrentUser
   );
@@ -166,6 +179,7 @@ function mountLobby(width = 390) {
           onFilterChange={choose}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
+          onPlayNow={() => undefined}
         />
       </TaskContext>
     </ClockProvider>
@@ -333,17 +347,18 @@ test('the first screen follows the colours of the document and leaves them to th
 });
 
 test.each([
-  ['start-space', Handles.spaceStart],
-  ['account-menu', Handles.statusCurrentUser],
+  [{ kind: 'start-space' }, Handles.spaceStart],
+  [{ kind: 'play', href: PLAY_PATH }, Handles.playNow],
+  [{ kind: 'account-menu' }, Handles.statusCurrentUser],
 ] as const)(
-  'an explicit %s press still activates the replacement once',
-  async (kind, id) => {
+  'an explicit %o press still activates the replacement once',
+  async (pressed, id) => {
     const intent = await mountCold();
     const current = screen.getByTestId(id);
     current.focus();
     fireEvent.click(current);
-    expect(intent).toHaveBeenLastCalledWith({ kind });
-    const replay = prepareColdAction({ kind }, current);
+    expect(intent).toHaveBeenLastCalledWith(pressed);
+    const replay = prepareColdAction(pressed, current);
     cleanup();
     renderWithI18n(() => (
       <FreshLandingHome viewport={{ width: 390, height: 844 }} />
@@ -364,6 +379,7 @@ test('Discover gives feedback while opening and Active supersedes the pending se
     'Looking for spaces you can join…'
   );
   expect(screen.queryByText('No spaces yet')).toBeNull();
+  expect(screen.queryByTestId(Handles.playNow)).toBeNull();
   fireEvent.click(screen.getByRole('tab', { name: /Active/ }));
   expect(intent).toHaveBeenLastCalledWith({ kind: 'active' });
   expect(screen.getByText('No spaces yet')).toBeVisible();

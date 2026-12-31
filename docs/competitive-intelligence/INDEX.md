@@ -36,8 +36,8 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | level | 43 |
 | unrated | 41 |
 | unknown | 40 |
-| behind | 37 |
-| incomplete | 30 |
+| behind | 38 |
+| incomplete | 29 |
 | ahead | 12 |
 | missing | 10 |
 | unmatched | 5 |
@@ -65,12 +65,12 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [CrazyGames](rivals/CRAZYGAMES.md) | 10 | 7 | 22 | 22 | 64 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 5 | 5 | 6 | 2 | 32 |
 | [NYT Games](rivals/NYT_GAMES.md) | 4 | 0 | 0 | 21 | 25 |
-| [Poki](rivals/POKI.md) | 23 | 16 | 13 | 25 | 48 |
+| [Poki](rivals/POKI.md) | 22 | 17 | 13 | 25 | 48 |
 | [skribbl.io](rivals/SKRIBBL.md) | 10 | 6 | 7 | 25 | 2 |
 | [Unblock Me](rivals/UNBLOCK_ME.md) | 7 | 1 | 0 | 3 | 55 |
 | [Fleet Battle](rivals/FLEET_BATTLE.md) | 19 | 13 | 10 | 17 | 25 |
 | [GamePigeon](rivals/GAME_PIGEON.md) | 4 | 0 | 0 | 23 | 87 |
-| [Classic Words](rivals/CLASSIC_WORDS.md) | 7 | 0 | 0 | 43 | 37 |
+| [Classic Words](rivals/CLASSIC_WORDS.md) | 6 | 0 | 0 | 43 | 38 |
 | [Colonist](rivals/COLONIST.md) | 10 | 5 | 5 | 9 | 21 |
 | [Dot Knot](rivals/DOT_KNOT.md) | 6 | 0 | 0 | 3 | 56 |
 | [Dot Link](rivals/DOT_LINK.md) | 3 | 0 | 0 | 5 | 57 |
@@ -81,11 +81,11 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Hearts+](rivals/HEARTS_PLUS.md) | 6 | 0 | 0 | 5 | 75 |
 | [Ping Pong Fury](rivals/PING_PONG_FURY.md) | 4 | 0 | 0 | 21 | 56 |
 | [Wordfeud](rivals/WORDFEUD.md) | 8 | 0 | 0 | 42 | 37 |
-| [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | 5 | 0 | 0 | 14 | 71 |
+| [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | 4 | 0 | 0 | 14 | 72 |
 | [Chess Universe](rivals/CHESS_UNIVERSE.md) | 8 | 0 | 0 | 6 | 76 |
 | [Real Chess 3D](rivals/REAL_CHESS_3D.md) | 5 | 0 | 0 | 10 | 75 |
 | [Connect Balls](rivals/CONNECT_BALLS.md) | 2 | 0 | 0 | 6 | 57 |
-| [papergames.io](rivals/PAPERGAMES.md) | 20 | 24 | 16 | 19 | 35 |
+| [papergames.io](rivals/PAPERGAMES.md) | 19 | 25 | 16 | 19 | 35 |
 
 ## First opportunities
 

@@ -9,7 +9,6 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [nyt-crossplay.quick-pairing.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayquick-pairingword-tiles) | 5 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [words-with-friends.phone-layout](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsphone-layout) 4/5 | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [scrabble-go.invite-by-link.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goinvite-by-linkword-tiles) 2/5 | 5 |
@@ -20,13 +19,14 @@
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [scrabble-go.low-population-fallback.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-golow-population-fallbackword-tiles) | 5 |
 | Dictionary choice | incomplete | [partial 2/5](../OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](../rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | ahead | [present 4/5](../OURS.md#oursguest-play) | [scrabble-go.guest-play](../rivals/SCRABBLE_GO.md#scrabble-goguest-play) 3/5 | 5 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
+| Short path to the first move | ahead | [present 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [classic-words.onboarding-guidance](../rivals/CLASSIC_WORDS.md#classic-wordsonboarding-guidance) | 5 |
 | Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [scrabble-go.sign-in-methods](../rivals/SCRABBLE_GO.md#scrabble-gosign-in-methods) | 5 |
 | Guest progress carries over | unrated | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [scrabble-go.guest-to-account-carryover](../rivals/SCRABBLE_GO.md#scrabble-goguest-to-account-carryover) | 5 |

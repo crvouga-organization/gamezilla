@@ -10,7 +10,6 @@
 | --- | --- | --- | --- | --- |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [poki.invite-by-link.chess](../rivals/POKI.md#pokiinvite-by-linkchess) 4/5 | 12 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](../rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 12 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [lichess.scheduled-tournaments.chess](../rivals/LICHESS.md#lichessscheduled-tournamentschess) 4/5 | 10 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](../rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 10 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 11 |
@@ -20,13 +19,14 @@
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 16 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [chess-com.phone-layout](../rivals/CHESS_COM.md#chess-comphone-layout) 5/5 | 15 |
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
+| Recovery after interruption | behind | [present 4/5](../OURS.md#oursreconnect-recovery) | [poki.reconnect-recovery.chess](../rivals/POKI.md#pokireconnect-recoverychess) 5/5 | 8 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 16 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
+| Short path to the first move | behind | [present 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 9 |
 | Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 14 |
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](../rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 10 |

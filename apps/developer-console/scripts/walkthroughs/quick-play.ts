@@ -67,16 +67,36 @@ async function findByName(d: Director) {
   );
 }
 
-async function seeLobby(d: Director) {
+async function playFromLobby(d: Director) {
   await open(d);
   const a = d.actor('A');
   await d.step(
     ['lobby', 'Home', 'A'],
     'Open the lobby as a guest',
-    'A new space is offered and no game is',
+    'A new space is offered, and one button to play at once',
     async () => {
       await a.see(H.spaceStart);
-      await a.absent('quick-play-chess');
+      await a.see(H.playNow, 'Play now');
+    }
+  );
+  await d.step(
+    ['play', 'Chess', 'A'],
+    'Press Play now',
+    'An untouched board is ready and the guest moves first',
+    async () => {
+      await a.hit(H.playNow);
+      await readyBoard(a);
+      await a.see(pawn);
+    }
+  );
+  await d.step(
+    ['return', 'Home', 'A'],
+    'Go back to the lobby',
+    'The new space is listed and Play now is gone',
+    async () => {
+      await a.hit(H.spaceClose);
+      await a.see(H.spacesHostingCount);
+      await a.absent(H.playNow);
     }
   );
 }
@@ -286,17 +306,17 @@ export const quickPlay: Plan[] = [
   },
   {
     spec: journey({
-      id: 'lobby-offers-spaces',
-      title: 'The lobby is about spaces',
+      id: 'play-from-lobby',
+      title: 'Start playing with one press',
       description:
-        'A guest opens the lobby and is offered a new space, with no game to start from there.',
-      features: ['spaces', 'navigation'],
+        'A guest opens the empty lobby, starts a game with one press and finds the space it made when they go back.',
+      features: ['games', 'spaces', 'navigation', 'chess'],
       roles: ['Guest'],
-      routes: ['/'],
-      states: ['empty lobby'],
+      routes: ['/', '/play', ...spaceRoutes],
+      states: ['empty lobby', 'ready board', 'lobby with a space'],
       sources: ['app-shell/play-from-lobby'],
     }),
-    perform: seeLobby,
+    perform: playFromLobby,
   },
   {
     spec: journey({

@@ -9,7 +9,6 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | More than two players | missing | [absent](../OURS.md#oursplayer-countspong) | [crazygames.player-counts](../rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 4 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [crazygames.language-support](../rivals/CRAZYGAMES.md#crazygameslanguage-support) | 4 |
@@ -20,13 +19,14 @@
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
 | Perceived load speed | behind | [present 3/5](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 2 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
+| Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [ping-pong-fury.board-appearance](../rivals/PING_PONG_FURY.md#ping-pong-furyboard-appearance) | 2 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | level | [present 4/5](../OURS.md#oursguest-play) | [poki.guest-play](../rivals/POKI.md#pokiguest-play) 4/5 | 4 |
-| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
+| Short path to the first move | level | [present 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
 | Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [crazygames.sign-in-methods](../rivals/CRAZYGAMES.md#crazygamessign-in-methods) 4/5 | 3 |
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |

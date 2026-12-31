@@ -157,13 +157,14 @@ export function createStageRoomFit(
           setLimit(fit);
         }
       );
-      const cancelSettle = settleBeforePaint(view, read.measure, { passes: 1 });
+      const settle = () => settleBeforePaint(view, read.measure, { passes: 1 });
+      let cancelSettle = settle();
       const observer = createFitObserver(view, read.measure, {
         passes: 1,
         roomChanged: read.roomChanged,
         mutationsFilter: (record) => {
           const affects = roomFitMutationAffectsStage(stage, surface, record);
-          if (affects) read.invalidate();
+          if (affects && read.changeBringsBoard()) cancelSettle = settle();
           return affects;
         },
       });
@@ -505,8 +506,10 @@ function createRoomFitRead(
     session.pending = undefined;
   };
   return {
-    invalidate: () => {
+    changeBringsBoard: (): boolean => {
       proportional.refusedHeight = undefined;
+      const waiting = session.ctx.measured?.sample.boardHeight === 0;
+      return waiting && boardContentHeight(parts.surface) > 0;
     },
     roomChanged: (): boolean => {
       const { measured } = session.ctx;

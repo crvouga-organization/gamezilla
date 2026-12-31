@@ -53,6 +53,7 @@ function mount(
           }
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
+          onPlayNow={() => undefined}
         />
       </TaskContext>
     </ClockProvider>

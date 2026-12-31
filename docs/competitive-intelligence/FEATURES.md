@@ -20,7 +20,7 @@ How quickly does a newcomer reach a first meaningful move?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | [cardgames-io.guest-play](rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 36 |
-| Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
+| Short path to the first move | behind | [present 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 23 |
 
 ## Account and identity

@@ -15,7 +15,6 @@ Being built, or next to be built.
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | The rival evidence is a daily card deal and not a naval puzzle, but one hidden fleet for everybody, sunk in the fewest shots, suits this game well. It follows once the common daily format exists. |  |  |
 | Invite by link | incomplete | [partial 2/5](OURS.md#oursinvite-by-link) | A link sent for this evening fails when the host is offline. A challenge link will carry the game and its settings and wait on the server. |  |  |
 | Quick pairing | incomplete | [partial 2/5](OURS.md#oursquick-pairing) | A newcomer must open a space and a game before searching. Offer a direct start and make the nearby clock option visible before the wait. |  |  |
-| Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | One deal for everybody against the same computer players lets friends compare points. It follows once the common daily format exists. |  |  |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | A position to win in a set number of moves can be generated and proven by the solver we already have. |  |  |
 | Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | Three steps leave large gaps, so a player who beats medium and loses to hard has nowhere to go. |  |  |
@@ -72,6 +71,7 @@ The code has changed. The gap stays open until the running app has been looked a
 | Feature | Verdict | Ours | Why | Pull requests | Look again |
 | --- | --- | --- | --- | --- | --- |
 | Turn and invite notices | incomplete | [partial 2/5](OURS.md#oursturn-notifications) | The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices are built and tested, and sending to real people stays off until the owner turns it on. | #4119 |  |
+| Short path to the first move | behind | [present 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. A link opens a ready board without a press, and an empty home screen has one Play now button. The home screen gets no list or row of games. | #4436, #4661 |  |
 
 ## leave
 

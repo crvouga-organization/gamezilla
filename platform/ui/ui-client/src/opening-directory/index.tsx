@@ -13,7 +13,11 @@ import { SdkButton } from '../button-parts/index';
 import edgeStyles from '../content-edge-padding/content-edge-padding.module.css';
 import { type IconComponent, iconPixels, PlusIcon } from '../create-icon/index';
 import screenStyles from '../screen-layouts.module.css';
-import { StateBlock, StateBlockIcon } from '../state-block/index';
+import {
+  StateBlock,
+  StateBlockActions,
+  StateBlockIcon,
+} from '../state-block/index';
 import { type TabItem, Tabs } from '../tabs/index';
 import { useUiCue } from '../theme-context/index';
 import { TopBar } from '../top-bar/index';
@@ -40,6 +44,12 @@ type OpeningNavItem = {
 
 export type OpeningTopic = TabItem;
 
+export type OpeningEmptyAction = {
+  readonly label: string;
+  readonly testId: string;
+  readonly onPress: () => void;
+};
+
 type OpeningPart = 'body' | 'panel' | 'action' | 'navigation';
 
 export type DrawOpeningPart = (
@@ -64,6 +74,8 @@ export type OpeningDirectoryProps = {
   readonly emptyIcon: IconComponent;
   readonly emptyTitle: JSX.Element;
   readonly emptyBody: JSX.Element;
+  /** What the empty list offers to do at once, quieter than the main action. */
+  readonly emptyAction?: OpeningEmptyAction | undefined;
   readonly listReadyTestId?: string | undefined;
   readonly navItems: readonly OpeningNavItem[];
   readonly tabItems: readonly BottomTabBarItem[];
@@ -139,12 +151,30 @@ function OpeningWideHeader(props: {
   );
 }
 
+function OpeningEmptyButton(props: {
+  readonly action: OpeningEmptyAction;
+}): JSX.Element {
+  return (
+    <StateBlockActions>
+      <Button
+        title={props.action.label}
+        intent="neutral"
+        variant="outline"
+        size="md"
+        onClick={() => props.action.onPress()}
+        dataSet={{ testid: props.action.testId }}
+      />
+    </StateBlockActions>
+  );
+}
+
 function OpeningEmptyPanel(props: {
   readonly wide: boolean;
   readonly active: boolean;
   readonly icon: IconComponent;
   readonly title: JSX.Element;
   readonly body: JSX.Element;
+  readonly action?: OpeningEmptyAction | undefined;
 }): JSX.Element {
   const scroller = (
     <div class="scroll flex-1" data-component="ScreenBodyScrollView">
@@ -167,6 +197,9 @@ function OpeningEmptyPanel(props: {
             <p class="text text-text-secondary w-full text-balance textBody text-center">
               {props.body}
             </p>
+            <Show when={props.action}>
+              {(action) => <OpeningEmptyButton action={action()} />}
+            </Show>
           </StateBlock>
         </Show>
       </div>
@@ -389,6 +422,7 @@ function useOpeningParts(props: OpeningDirectoryProps, wide: () => boolean) {
         icon={props.emptyIcon}
         title={props.emptyTitle}
         body={props.emptyBody}
+        action={props.emptyAction}
       />
     ));
   const body = (): JSX.Element =>

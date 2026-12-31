@@ -33,6 +33,7 @@ type SpaceRoomSessionOptions = {
     transport: ClientTransport,
     connectedClientId: Accessor<string>
   ) => Promise<SpaceRoom>;
+  beforeShowing: () => Promise<void>;
   timers: Timers;
   logger: Pick<Logger, 'error'>;
 };
@@ -56,6 +57,7 @@ function openUntilLeft(
         connection,
         () => connectedAs() ?? clientId
       );
+      await args.beforeShowing();
       if (left) {
         result.close();
         return;

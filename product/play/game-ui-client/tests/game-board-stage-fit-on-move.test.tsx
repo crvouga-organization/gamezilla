@@ -74,7 +74,10 @@ function reportSizesAfterFrames(view: Window) {
   };
 }
 
-function mountBoardInRoom(height: () => number) {
+function mountBoardInRoom(
+  height: () => number,
+  present: () => boolean = () => true
+) {
   const fixed = document.createElement('div');
   fixed.setAttribute('data-game-fixed', 'true');
   const cell = document.createElement('div');
@@ -89,7 +92,7 @@ function mountBoardInRoom(height: () => number) {
   document.body.append(fixed);
   const width = () =>
     Number.parseFloat(stage.style.getPropertyValue('--game-board-room')) || 390;
-  const drawn = () => width() * 0.8628;
+  const drawn = () => (present() ? width() * 0.8628 : 0);
   Object.defineProperties(box, {
     clientWidth: { value: 390 },
     clientHeight: { get: height },
@@ -110,6 +113,7 @@ function mountBoardInRoom(height: () => number) {
   }));
   return {
     limit: mounted.limit,
+    surface,
     remove: () => {
       mounted.dispose();
       fixed.remove();
@@ -135,5 +139,27 @@ test('a board is fitted again when its room shrinks right after it was fitted', 
   } finally {
     board.remove();
     sizes.restore();
+  }
+});
+
+// regression: board-arrives-wider-than-its-room
+test('a board that arrives in an empty room is fitted before the next frame', async () => {
+  let present = false;
+  const board = mountBoardInRoom(
+    () => 312,
+    () => present
+  );
+  try {
+    flush();
+    await Promise.resolve();
+    expect(board.limit()).toBeUndefined();
+
+    present = true;
+    board.surface.append(document.createElement('div'));
+    await new Promise((resolve) => queueMicrotask(() => resolve(undefined)));
+    await Promise.resolve();
+    expect(board.limit()).toBe(361);
+  } finally {
+    board.remove();
   }
 });

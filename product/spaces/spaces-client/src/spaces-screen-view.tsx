@@ -32,6 +32,8 @@ export type SpacesScreenViewProps = {
   readonly recommended?: JSX.Element | undefined;
   readonly onStartSpace: Creation['operation'];
   readonly onOpenSpace: (spaceId: string) => void;
+  /** Starts a game at once; offered only while there is no space to list. */
+  readonly onPlayNow: () => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
   readonly wrapLobby?:
@@ -71,6 +73,7 @@ export function SpacesScreenView(props: SpacesScreenViewProps): JSX.Element {
       recommended={props.recommended}
       accountAction={props.accountAction}
       onOpenSpace={props.onOpenSpace}
+      onPlayNow={props.onPlayNow}
       cardActions={props.cardActions}
     />
   );

@@ -10,6 +10,7 @@ import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Creation } from '@platform/ui-semantic-client/semantic-page';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type { SpaceCardQuickActions } from '@product/collab-ui-client/space-directory';
+import { PLAY_PATH } from '@product/quick-play-client/quick-play-kind';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { RenameSpaceModal } from './deferred-space-overlays';
@@ -117,6 +118,10 @@ export function SpacesScreen(): JSX.Element {
     void preloadSpaceEntry();
     openSpaceDetail(router, spaceId);
   };
+  const playNow = (): void => {
+    void preloadSpaceEntry();
+    router.push(PLAY_PATH);
+  };
   return (
     <>
       <SpacesScreenView
@@ -143,6 +148,7 @@ export function SpacesScreen(): JSX.Element {
         }
         onStartSpace={startSpace}
         onOpenSpace={openSpace}
+        onPlayNow={playNow}
         cardActions={cardActions}
         wrapLobby={(renderLobby) => (
           <DeferredLobby>{renderLobby}</DeferredLobby>

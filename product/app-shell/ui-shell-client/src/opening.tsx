@@ -11,6 +11,7 @@ import {
 import {
   type DrawOpeningPart,
   OpeningDirectory,
+  type OpeningEmptyAction,
   type OpeningTopic,
 } from '@platform/ui-client/opening-directory';
 import {
@@ -359,6 +360,7 @@ export type OpeningWorkspaceProps<T extends OpeningRoute = OpeningRoute> = {
   readonly onSelectTopic: (value: string) => void;
   readonly emptyTitle: JSX.Element;
   readonly emptyBody: JSX.Element;
+  readonly emptyAction?: OpeningEmptyAction | undefined;
   readonly listReadyTestId?: string | undefined;
   readonly routes: readonly T[];
   readonly currentRoute: (route: T) => boolean;
@@ -451,6 +453,7 @@ export function OpeningWorkspace<T extends OpeningRoute>(
       emptyIcon={GameTableArt}
       emptyTitle={props.emptyTitle}
       emptyBody={props.emptyBody}
+      emptyAction={props.emptyAction}
       listReadyTestId={props.listReadyTestId}
       navItems={navItems()}
       tabItems={tabItems()}

@@ -53,6 +53,7 @@ function Lobby() {
       hostedCount={lobby.hostedCount()}
       spaces={lobby.spaces()}
       onOpenSpace={() => undefined}
+      onPlayNow={() => undefined}
     />
   );
 }

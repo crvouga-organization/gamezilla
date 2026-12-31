@@ -2876,11 +2876,11 @@ Proof: [source](../../product/play/game-board-ui-client/src/word-tile-workbench/
 
 #### ours.time-to-first-move
 
-partial · 4/5
+present · 4/5
 
-A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. The home screen lists spaces, not games: from there a newcomer presses New space and the shortcut for a game against bots, so a chess board is two presses away. A game that was left is one press from home.
+A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. A newcomer has no spaces yet, and their home screen has a Play now button that opens a chess board against the computer in one press. Once there is a space, home lists only spaces: a game that was left is one press away and a new one is two.
 
-**Why.** A link or the app icon needs no decision at all and home needs two presses without any setting, but the home screen still asks a newcomer to create a space before they see a game.
+**Why.** A link or the app icon needs no decision at all and a newcomer needs one press from home without any setting, but somebody who has a space and no game under way still needs two.
 
 **Limits.** Presses are counted by a test in the simulated app and were not measured with real people. Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not. Shortcuts exist only for four of the ten games.
 
