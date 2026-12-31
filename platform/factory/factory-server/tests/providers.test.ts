@@ -132,7 +132,7 @@ test('a factory pull request that fails is closed and tried again, and the third
   await runMergeQueue(wire(capabilities));
   expect(saved().items[0]).toMatchObject({ ready: false, attempt: 3 });
   expect(saved().triaged).toEqual([
-    { id: '12', reason: '3 pull requests failed their checks' },
+    { id: '12', reason: '3 pull requests failed' },
   ]);
   expect(saved().requests.filter((request) => request.open)).toEqual([]);
 });

@@ -124,6 +124,8 @@ async function autoMergeBehind(
 }
 
 function failureNote(id: string, checks: readonly string[]): string {
+  if (checks.length === 0)
+    return `Pull request #${id} conflicts with the trunk.`;
   const named = checks.slice(0, NAMED_CHECKS).join(', ');
   const more = checks.length - NAMED_CHECKS;
   return `Pull request #${id} failed its checks: ${named}${more > 0 ? ` and ${more} more` : ''}.`;
@@ -136,11 +138,7 @@ async function tryAgain(
 ): Promise<void> {
   const attempts = await ports.queue.failed(item, note);
   if (attempts < MAX_ATTEMPTS) await ports.backlog.enqueue(item);
-  else
-    await ports.queue.triage(
-      item,
-      `${attempts} pull requests failed their checks`
-    );
+  else await ports.queue.triage(item, `${attempts} pull requests failed`);
 }
 
 async function closeFailed(

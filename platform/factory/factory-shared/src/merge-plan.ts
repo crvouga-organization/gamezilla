@@ -128,8 +128,9 @@ export function failedAttempt(
   request: PullRequest,
   state: MergeState | undefined
 ): { readonly item: string; readonly checks: readonly string[] } | null {
-  if (state !== 'failed' || request.author !== 'factory') return null;
-  if (request.item === undefined || hasCheck(request, 'running')) return null;
+  if (request.author !== 'factory' || request.item === undefined) return null;
+  if (state === 'conflict') return { item: request.item, checks: [] };
+  if (state !== 'failed' || hasCheck(request, 'running')) return null;
   return {
     item: request.item,
     checks: latestChecks(request)
@@ -215,7 +216,7 @@ export function mergeSummary(report: MergeOutcome): string {
     '',
     `- Merged: ${list(report.merged === null ? [] : [report.merged])}`,
     `- Updated: ${list(report.updated === null ? [] : [report.updated])}`,
-    `- Closed after failed checks: ${list(report.retried)}`,
+    `- Closed to try again: ${list(report.retried)}`,
     `- Running: ${list(report.inFlight)}`,
     `- Held: ${list(report.held)}`,
     ...report.needsAttention.map(

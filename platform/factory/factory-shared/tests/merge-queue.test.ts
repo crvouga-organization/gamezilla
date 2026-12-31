@@ -339,7 +339,7 @@ test('a factory pull request whose checks failed is closed and its work item is 
   ]);
   expect(report.retried).toEqual(['1']);
   expect(report.needsAttention).toEqual([]);
-  expect(mergeSummary(report)).toContain('- Closed after failed checks: #1');
+  expect(mergeSummary(report)).toContain('- Closed to try again: #1');
 });
 
 test('the third failed pull request sends the work item to triage instead of the queue', async () => {
@@ -384,4 +384,23 @@ test('a head that moved since the read keeps its pull request open', async () =>
   const report = await runMergeQueue(ports);
   expect(actions).toEqual([]);
   expect(report.errors).toEqual(['#1: eligibility changed']);
+});
+
+test('a factory pull request that conflicts with the trunk is closed and tried again, and a person keeps theirs', async () => {
+  const stuck: Partial<PullRequest> = {
+    author: 'factory',
+    item: '7',
+    integration: 'conflict',
+  };
+  const { ports, actions } = world([[request(1, stuck)]]);
+  expect((await runMergeQueue(ports)).retried).toEqual(['1']);
+  expect(actions).toEqual(['failed 7', 'enqueue 7', 'close 1 head-1']);
+  for (const change of [
+    { ...stuck, held: true },
+    { ...stuck, author: 'person' as const },
+  ]) {
+    const kept = world([[request(1, change)]]);
+    expect((await runMergeQueue(kept.ports)).retried).toEqual([]);
+    expect(kept.actions).toEqual([]);
+  }
 });
