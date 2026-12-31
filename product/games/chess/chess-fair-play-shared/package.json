@@ -1,0 +1,35 @@
+{
+  "name": "@product/chess-fair-play-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./*": [
+      "./src/*.ts",
+      "./src/*.tsx",
+      "./src/*.d.ts"
+    ]
+  },
+  "scripts": {
+    "lint": "bun run ../../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
+    "measure:agreement": "bun run scripts/measure-agreement.ts",
+    "score:agreement": "bun run scripts/score-agreement.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@product/chess-companion-shared": "workspace:*",
+    "@product/game-analysis-shared": "workspace:*",
+    "chess.js": "catalog:"
+  },
+  "devDependencies": {
+    "@product/chess-match-shared": "workspace:*",
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  },
+  "category": "shared",
+  "game": "chess",
+  "language": "typescript"
+}

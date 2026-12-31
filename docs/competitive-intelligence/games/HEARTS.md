@@ -32,7 +32,7 @@
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [plato.guest-to-account-carryover](../rivals/PLATO.md#platoguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](../rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 7 |
-| Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 3 |
+| Search | unrated | [present 4/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 3 |
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 6 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 4 |
 | Configurable game setup | ahead | [present 4/5](../OURS.md#oursgame-setup-optionshearts) | [cardgames-io.game-setup-options.hearts](../rivals/CARDGAMES_IO.md#cardgames-iogame-setup-optionshearts) 3/5 | 6 |
@@ -70,7 +70,7 @@
 | Casual or rated choice | ahead | [present 4/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 4 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 3 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [playok.game-history](../rivals/PLAYOK.md#playokgame-history) | 2 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [playok.game-history](../rivals/PLAYOK.md#playokgame-history) | 2 |
 | Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 7 |
 | Teaching the rules | level | [present 3/5](../OURS.md#oursrules-teachinghearts) | [cardgames-io.rules-teaching](../rivals/CARDGAMES_IO.md#cardgames-iorules-teaching) 3/5 | 6 |
 | Lessons | level | [present 4/5](../OURS.md#oursstructured-lessonshearts) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 5 |

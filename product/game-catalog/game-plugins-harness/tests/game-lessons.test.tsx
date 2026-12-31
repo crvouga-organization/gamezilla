@@ -4,6 +4,7 @@ import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { GameCue } from '@platform/turn-game-shared/game-cue';
 import type { SpeakingAvatarSpeaker } from '@platform/ui-client/speaking-avatar';
+import { chessLessonControl } from '@product/chess-root-harness/chess-lesson-actions';
 import type { GameClientRegistration } from '@product/game-menu-client/game-client';
 import { GAME_CLIENT_DEFINITIONS } from '@product/game-plugins-client/game-plugins.client';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
@@ -129,7 +130,7 @@ async function playGuidedKnight(ui: LessonUi, speech: SpokenLine) {
 }
 
 async function playKnightFork(ui: LessonUi, speech: SpokenLine) {
-  await ui.get('practice-lesson-12').tap();
+  await ui.get(chessLessonControl('fork-two-pieces')).tap();
   expect(await ui.get('practice-hint').isVisible()).toBe(true);
   expect(speech().text).toContain('attacks Black’s queen and rook');
   await ui.get('practice-hint').tap();
@@ -161,7 +162,9 @@ async function expectRememberedLessons(
       await reopened.get('practice-lesson-3').attribute('data-state')
     ).toBe('done');
     expect(
-      await reopened.get('practice-lesson-12').attribute('data-state')
+      await reopened
+        .get(chessLessonControl('fork-two-pieces'))
+        .attribute('data-state')
     ).toBe('done');
     expect(
       await reopened.get('practice-lesson-1').attribute('data-state')

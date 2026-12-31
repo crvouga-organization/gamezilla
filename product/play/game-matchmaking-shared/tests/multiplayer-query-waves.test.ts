@@ -2,7 +2,10 @@ import { expect, test } from 'bun:test';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import {
+  multiplayerSessionQuery,
+  readSharedUserMultiplayerGames,
+} from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
@@ -49,6 +52,22 @@ test('chessMultiplayerSession runs all statements including participant profiles
   await multiplayerSessionQuery.run(tracker.ctx, {});
   expect(tracker.getStatementCount()).toBe(3);
   expect(tracker.getWaves()).toBe(1);
+});
+
+test('readSharedUserMultiplayerGames loads via fallback and shares the promise per user', async () => {
+  let gameQueries = 0;
+  const tracker = createWaveCountingCtx({
+    onQuery: (_db, q) => {
+      if (q.sql.includes('chess_multiplayer_games')) gameQueries += 1;
+    },
+  });
+  await multiplayerSessionQuery.authorize?.(tracker.ctx, {});
+  const first = readSharedUserMultiplayerGames(tracker.ctx.db, 'alice');
+  const second = readSharedUserMultiplayerGames(tracker.ctx.db, 'alice');
+  expect(first).toBeDefined();
+  expect(second).toBe(first);
+  expect(await first).toEqual([]);
+  expect(gameQueries).toBe(1);
 });
 
 test('chessMultiplayerSpace runs all statements in a single wave', async () => {

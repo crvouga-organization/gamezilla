@@ -16,7 +16,7 @@ test('live room controls, restart safety, delivery budgets and finished matches 
       'an-emptied-room-refuses-the-command',
       'a-room-goes-on-after-the-end-of-its-match',
       'another-end-is-taken-for-the-saved-one',
-      'players-who-came-early-are-forgotten',
+      'early-visitor-departure-recorded-away',
     ])
   );
 }, 60_000);

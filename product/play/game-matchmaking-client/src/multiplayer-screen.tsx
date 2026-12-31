@@ -75,8 +75,8 @@ import {
   useMultiplayerFind,
   useMultiplayerStage,
 } from './use-multiplayer-stage';
-import type { OwnBoard } from './use-own-board';
-import { useOwnBoard } from './use-own-board';
+import { type OwnBoard, useOwnBoard } from './use-own-board';
+import { useReportOpponent } from './use-report-opponent';
 import { SLOW_SEARCH_SECONDS } from './waiting-help-view';
 
 export type ScreenProps = {
@@ -394,7 +394,8 @@ function useMatchContent(props: ScreenProps) {
   const commands = useMultiplayerGameCommands(
     controls,
     props.view,
-    screen.confirm.open
+    screen.confirm.open,
+    useReportOpponent(() => data.game()?.id)
   );
   const navigation = useMatchNavigation(props, screen);
 

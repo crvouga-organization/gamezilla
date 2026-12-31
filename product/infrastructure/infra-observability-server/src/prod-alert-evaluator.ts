@@ -3,9 +3,11 @@ import { alertedObjective } from '@platform/openslo-shared/alert-policy';
 import { checkObjectiveSpec } from '@platform/openslo-shared/check';
 import { measureAlerts } from '@platform/openslo-shared/check-alerts';
 import type { ObjectiveFailure } from '@platform/openslo-shared/failure';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
 import type { OpenSloDoc, Slo } from '@platform/openslo-shared/model';
-import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import {
+  isLiveObjectiveSource,
+  parseOpenSlo,
+} from '@platform/openslo-shared/parse';
 import type { ObjectivesBinding } from '@platform/openslo-shared/registry';
 import type { AlertRule, Firing } from './alert-rule';
 import { onlyReportsOwnVerdict, sampleSummary } from './alert-samples';

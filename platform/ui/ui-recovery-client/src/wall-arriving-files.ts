@@ -16,6 +16,7 @@ function compileEarly(url: string): void {
   link.rel = 'modulepreload';
   link.crossOrigin = '';
   link.href = url;
+  link.id = 'downloaded-' + link.href;
   document.head.append(link);
 }
 

@@ -19,6 +19,7 @@ import {
   OPPONENT_TIME_CONTROL_KEY,
   opponentPool,
 } from '@product/game-matchmaking-search-shared/search-config';
+import { ledgerTimeMs } from '@product/permissions-shared/ledger-time';
 import { requireMatchedGameLimitsInMutation } from '@product/permissions-shared/matched-game-allowance';
 import {
   type MutationPermissionSnapshot,
@@ -35,6 +36,7 @@ import {
   type PlayStakes,
   stakesOf,
 } from './match-choice';
+import { computerPlays } from './match-turn-limit';
 import {
   type MultiplayerControlArgs,
   requireMultiplayerDeviceControl,
@@ -46,12 +48,16 @@ import {
 } from './multiplayer-space-access';
 import { OpponentRequested } from './opponent-requested';
 import { publishMatchGame } from './publish-match-game';
-import { readOngoingGames, reconcileLiveGames } from './reconcile-live-games';
+import { searchRating } from './rating-repository';
+import {
+  readSearchGateGames,
+  reconcileLiveGames,
+  type SearchGateGame,
+} from './reconcile-live-games';
 import {
   projectOpponentSearch,
   writeStartedOpponentSearchProjection,
 } from './search-projection';
-import { searchRating } from './search-rating';
 
 type SearchInput = MultiplayerControlArgs & {
   readonly requestId: string;
@@ -125,12 +131,45 @@ function searchData(
   );
 }
 
+type PrefetchedSearchGames = {
+  readonly sinceMs: number;
+  readonly rows: readonly SearchGateGame[];
+};
+
+function utcDayStartMs(nowMs: number): number {
+  const date = new Date(nowMs);
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
+}
+
+function searchLimitsFromRows(
+  rows: readonly SearchGateGame[],
+  ownerId: string,
+  sinceMs: number
+) {
+  const included = rows.filter((row) => {
+    if (row.outcome === 'ongoing') return true;
+    const at = ledgerTimeMs(row.created_at);
+    return !Number.isFinite(at) || at >= sinceMs;
+  });
+  return {
+    unfinished: included.filter(
+      (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
+    ).length,
+    startedAt: included.map((row) => row.created_at),
+  };
+}
+
 async function requireSearchLimits(
   ctx: MutationCtx,
-  games: MultiplayerGameRepository
+  games: MultiplayerGameRepository,
+  prefetchedGames?: PrefetchedSearchGames
 ): Promise<void> {
   return requireMatchedGameLimitsInMutation(ctx, (sinceMs) =>
-    games.searchLimits(ctx.env.actorId, sinceMs)
+    prefetchedGames !== undefined && sinceMs >= prefetchedGames.sinceMs
+      ? Promise.resolve(
+          searchLimitsFromRows(prefetchedGames.rows, ctx.env.actorId, sinceMs)
+        )
+      : games.searchLimits(ctx.env.actorId, sinceMs)
   );
 }
 
@@ -141,9 +180,10 @@ async function queueSearch(
     readonly control: MatchChoice;
     readonly now: () => number;
     readonly prefetchedRating?: Promise<number> | undefined;
+    readonly prefetchedGames?: PrefetchedSearchGames | undefined;
   }
 ): Promise<string | null> {
-  const { input, control, now, prefetchedRating } = args;
+  const { input, control, now, prefetchedRating, prefetchedGames } = args;
   const rules = requireTurnGames(ctx.env);
   const games = new MultiplayerGameRepository(ctx.tx);
   const searchedRating =
@@ -153,7 +193,7 @@ async function queueSearch(
   const result = await new SearchCommands(ctx.tx, {
     now,
     schema: OPPONENT_SEARCH_SCHEMA,
-    authorizeBegin: () => requireSearchLimits(ctx, games),
+    authorizeBegin: () => requireSearchLimits(ctx, games, prefetchedGames),
   }).begin({
     ownerId: ctx.env.actorId,
     requestId: input.requestId,
@@ -207,15 +247,21 @@ export function readSearchGates(
     readonly checkDeviceControl?: boolean;
   }
 ) {
+  const prefetchedSinceMs =
+    ctx.env.serverNow === undefined
+      ? undefined
+      : utcDayStartMs(ctx.env.serverNow().getTime());
   const gates = {
     permissions: readMutationPermissionSnapshot(ctx),
     replayed: replayOpponentSearchReceipt(ctx, input.requestId, 'begin'),
     looking: isAlreadyLooking(ctx),
     space: multiplayerSpaceScope(ctx, input.spaceId),
-    ongoing:
-      ctx.env.serverNow === undefined
+    gateGames:
+      prefetchedSinceMs === undefined
         ? Promise.resolve(undefined)
-        : readOngoingGames(ctx),
+        : readSearchGateGames(ctx.tx, ctx.env.actorId, prefetchedSinceMs).then(
+            (rows) => ({ sinceMs: prefetchedSinceMs, rows })
+          ),
     deviceControl:
       prefetch?.checkDeviceControl === true
         ? requireMultiplayerDeviceControl(ctx, input)
@@ -244,45 +290,22 @@ function candidateMatchChoice(
   );
 }
 
-export async function beginOpponentSearch(
+function ongoingFrom(
+  prefetched: PrefetchedSearchGames | undefined
+): readonly SearchGateGame[] | undefined {
+  return prefetched?.rows.filter((row) => row.outcome === 'ongoing');
+}
+
+async function publishStartedSearch(
   ctx: MutationCtx,
-  input: SearchInput,
-  preloadedGates?: SearchGates
+  args: {
+    readonly input: SearchInput;
+    readonly control: MatchChoice;
+    readonly participantId: string | null;
+    readonly startedAtMs: number;
+  }
 ): Promise<void> {
-  const rules = ctx.env.turnGames;
-  const candidateControl = candidateMatchChoice(rules, input.timeControl);
-  const gates =
-    preloadedGates ??
-    (await readSearchGates(ctx, input, {
-      control: candidateControl,
-      rules,
-      checkDeviceControl: true,
-    }));
-  const permissions = await gates.permissions;
-  requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
-  if (await gates.replayed) return;
-  if (await gates.looking) throw alreadyLooking();
-  requireSearchScope(permissions, await gates.space);
-  if (gates.deviceControl !== undefined) await gates.deviceControl;
-  else await requireMultiplayerDeviceControl(ctx, input);
-  const control =
-    candidateControl ??
-    requireOfferedMatchChoice(input.timeControl, requireTurnGames(ctx.env));
-  const reconciled = await reconcileLiveGames(
-    ctx,
-    input.requestId,
-    await gates.ongoing
-  );
-  const serverNow = ctx.env.serverNow;
-  if (serverNow === undefined) return;
-  const now = () => serverNow().getTime();
-  const participantId = await queueSearch(ctx, {
-    input,
-    control,
-    now,
-    prefetchedRating: reconciled ? undefined : gates.rating,
-  });
-  const startedAtMs = now();
+  const { input, control, participantId, startedAtMs } = args;
   await Promise.all([
     endRematchOffer(ctx, new Date(startedAtMs).toISOString()),
     participantId === null
@@ -302,4 +325,68 @@ export async function beginOpponentSearch(
       message: OpponentRequested({ ownerId: ctx.env.actorId }),
     }),
   ]);
+}
+
+async function resolveReadyControl(
+  ctx: MutationCtx,
+  input: SearchInput,
+  gates: SearchGates,
+  candidateControl: MatchChoice | null
+): Promise<MatchChoice | null> {
+  const permissions = await gates.permissions;
+  requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
+  if (await gates.replayed) return null;
+  if (await gates.looking) throw alreadyLooking();
+  requireSearchScope(permissions, await gates.space);
+  if (gates.deviceControl !== undefined) await gates.deviceControl;
+  else await requireMultiplayerDeviceControl(ctx, input);
+  return (
+    candidateControl ??
+    requireOfferedMatchChoice(input.timeControl, requireTurnGames(ctx.env))
+  );
+}
+
+export async function beginOpponentSearch(
+  ctx: MutationCtx,
+  input: SearchInput,
+  preloadedGates?: SearchGates
+): Promise<void> {
+  const rules = ctx.env.turnGames;
+  const candidateControl = candidateMatchChoice(rules, input.timeControl);
+  const gates =
+    preloadedGates ??
+    (await readSearchGates(ctx, input, {
+      control: candidateControl,
+      rules,
+      checkDeviceControl: true,
+    }));
+  const control = await resolveReadyControl(
+    ctx,
+    input,
+    gates,
+    candidateControl
+  );
+  if (control === null) return;
+  const prefetchedGames = await gates.gateGames;
+  const reconciled = await reconcileLiveGames(
+    ctx,
+    input.requestId,
+    ongoingFrom(prefetchedGames)
+  );
+  const serverNow = ctx.env.serverNow;
+  if (serverNow === undefined) return;
+  const now = () => serverNow().getTime();
+  const participantId = await queueSearch(ctx, {
+    input,
+    control,
+    now,
+    prefetchedRating: reconciled ? undefined : gates.rating,
+    prefetchedGames: reconciled ? undefined : prefetchedGames,
+  });
+  await publishStartedSearch(ctx, {
+    input,
+    control,
+    participantId,
+    startedAtMs: now(),
+  });
 }

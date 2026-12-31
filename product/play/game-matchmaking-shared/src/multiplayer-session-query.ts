@@ -82,13 +82,20 @@ export function readSharedUserMultiplayerGames(
 
 function queryUserGames(
   db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
-  actor: string
+  actor: string,
+  loadedSql?: Awaited<ReturnType<typeof loadSessionSql>>
 ): Promise<readonly Row[]> {
   const scope = getRequestReadScope(db);
-  const load = async () => {
-    const { decodeSessionGameRows, ownGamesSql } = await loadSessionSql();
-    return db.query(ownGamesSql(actor)).then(decodeSessionGameRows);
-  };
+  const load =
+    loadedSql === undefined
+      ? async () => {
+          const { decodeSessionGameRows, ownGamesSql } = await loadSessionSql();
+          return db.query(ownGamesSql(actor)).then(decodeSessionGameRows);
+        }
+      : () =>
+          db
+            .query(loadedSql.ownGamesSql(actor))
+            .then(loadedSql.decodeSessionGameRows);
   if (scope === undefined) return load();
   const byUser = userGamesBucketFor(
     scope,
@@ -251,9 +258,11 @@ export const multiplayerSessionQuery = defineQuery({
   },
   async run({ db, env, bookmark }) {
     const actor = env.actorId;
-    const sharedGames =
-      bookmark === undefined ? queryUserGames(db, actor) : undefined;
     const sessionSql = await loadSessionSql();
+    const sharedGames =
+      bookmark === undefined
+        ? queryUserGames(db, actor, sessionSql)
+        : undefined;
     const [owned, games, profiles] = await Promise.all([
       db.query(sessionSql.ownedSessionTablesSql(actor, bookmark)),
       sharedGames ??

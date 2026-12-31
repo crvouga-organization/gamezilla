@@ -1,6 +1,7 @@
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { ClassroomProgress } from '@product/how-to-play-client/classroom';
-import { expect, userEvent, within } from 'storybook/test';
+import { LessonPlayContext } from '@product/how-to-play-client/tour';
+import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { GameHomeScreenView } from './game-home-screen-view';
 import {
@@ -203,5 +204,33 @@ export const DefenseSeries: Story = {
     );
     await expect(page.getByTestId('series-previous')).toBeDisabled();
     await expect(page.getByTestId('series-next')).toBeEnabled();
+  },
+};
+
+/** The companion explains a short pawn push. Finishing offers a game straight away. */
+export const FirstChessGame: Story = {
+  render: (_args, context) => (
+    <LessonPlayContext value={{ resume: false, play: fn() }}>
+      {openLesson(context, games.chess, 'advance-a-pawn')}
+    </LessonPlayContext>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const select = async (square: string) => {
+      (await canvas.findByTestId('practice-board-square-' + square)).focus();
+      await userEvent.keyboard('{Enter}');
+    };
+    await select('e2');
+    await select('e3');
+    await expect(canvas.getByTestId('practice-prompt')).toHaveTextContent(
+      'One step works too'
+    );
+    await expect(canvas.queryByTestId('practice-play')).toBeNull();
+    await select('e2');
+    await select('e4');
+    await expect(await canvas.findByTestId('practice-play')).toHaveTextContent(
+      'Easy'
+    );
+    await expect(canvas.getByTestId('practice-next')).toBeVisible();
   },
 };

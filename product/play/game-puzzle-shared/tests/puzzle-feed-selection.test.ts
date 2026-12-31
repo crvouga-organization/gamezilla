@@ -5,6 +5,10 @@ import {
   PUZZLE_MIN_POPULARITY,
 } from '@product/game-puzzle-shared/pool-ratings';
 import {
+  DEFAULT_PUZZLE_FEED_CONFIG,
+  resolveEffectivePuzzleRating,
+} from '@product/game-puzzle-shared/puzzle-feed-config';
+import {
   capPuzzleCandidateOffset,
   pickNextPuzzle,
   pickPuzzleIdFromPool,
@@ -13,8 +17,32 @@ import {
 import {
   buildPuzzleCandidatesSql,
   buildPuzzleMatchedCountSql,
+  buildPuzzlePoolArrivalReadSql,
+  buildPuzzleTotalCountSql,
 } from '@product/game-puzzle-shared/puzzle-feed-sql';
+import {
+  DEFAULT_PUZZLE_RATING_STATE,
+  PUZZLE_RATING_LIMITS,
+} from '@product/game-puzzle-shared/rating';
 import { sqliteBindings } from './query-rows';
+
+test('feed ratings use a bounded offset in automatic mode and ignore it in custom mode', () => {
+  const config = { ...DEFAULT_PUZZLE_FEED_CONFIG, autoOffset: 500 };
+  expect(resolveEffectivePuzzleRating({ config, profileRating: 1500 })).toBe(
+    1900
+  );
+  expect(resolveEffectivePuzzleRating({ config, profileRating: 2999 })).toBe(
+    PUZZLE_RATING_LIMITS.max
+  );
+  const customRating = (rating: number) =>
+    resolveEffectivePuzzleRating({
+      config: { ...config, mode: 'custom', customRating: rating },
+      profileRating: 1500,
+    });
+  expect(customRating(1250.7)).toBe(1251);
+  expect(customRating(-1)).toBe(PUZZLE_RATING_LIMITS.min);
+  expect(customRating(Number.NaN)).toBe(DEFAULT_PUZZLE_RATING_STATE.rating);
+});
 
 describe('buildPuzzleCandidatesSql', () => {
   test('rating band bounds are present in SQL', () => {
@@ -86,6 +114,35 @@ const failedPuzzleCatalog = `
     ('10', 'alice', 'failed-then-solved-by-time', 'started', 0, '2025-12-31'),
     ('11', 'bob', 'failed-then-solved', 'solved', 0, '2026-01-01');
 `;
+
+test('pool counts and arrival reads exclude deleted puzzles and other namespaces', () => {
+  using db = new Database(':memory:');
+  db.run(failedPuzzleCatalog);
+  db.run(
+    `INSERT INTO chess_puzzles (id, deleted_at) VALUES ('pile/live', NULL), ('gone/deleted', '2026-01-01')`
+  );
+  const read = (query: ReturnType<typeof buildPuzzleTotalCountSql>) =>
+    db
+      .query<{ value: number }, (string | number | null)[]>(query.sql)
+      .get(...sqliteBindings(query.values))?.value;
+  expect(read(buildPuzzleTotalCountSql('pile/'))).toBe(1);
+  expect(read(buildPuzzleTotalCountSql('gone/'))).toBe(0);
+  expect(
+    read(
+      buildPuzzlePoolArrivalReadSql({ namespace: 'gone/', poolArrived: true })
+    )
+  ).toBeUndefined();
+  expect(
+    read(
+      buildPuzzlePoolArrivalReadSql({ namespace: 'pile/', poolArrived: false })
+    )
+  ).toBe(0);
+  expect(
+    read(
+      buildPuzzlePoolArrivalReadSql({ namespace: 'pile/', poolArrived: true })
+    )
+  ).toBe(1);
+});
 
 describe('buildPuzzleCandidatesSql history filters', () => {
   test('seen requires prior interaction', () => {

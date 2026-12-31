@@ -93,7 +93,9 @@ test('my games preserves all ranks and uses the played seat for a swapped round 
     );
     fireEvent.click(row);
   }
-  expect(paired).toEqual(mine.map((f) => f.people));
+  expect(paired).toEqual(
+    mine.filter((f) => f.round === table().round).map((f) => f.people)
+  );
   click('all-games');
   expect(rows('fixture')).toHaveLength(2);
   expect(rows('pairing')).toHaveLength(8);
@@ -171,7 +173,9 @@ test('a four-seat shared win shows the awarded points and retains the full pairi
   for (const row of rows('pairing')) fireEvent.click(row);
   expect(paired).toEqual(
     table()
-      .fixtures.filter((f) => !f.game && f.people.includes('cat'))
+      .fixtures.filter(
+        (f) => !f.game && f.round === table().round && f.people.includes('cat')
+      )
       .map((f) => f.people)
   );
 });
@@ -245,4 +249,25 @@ test('returning from a result keeps the route’s My games selection', () => {
   expect(summary()).toContain('1 played');
   click('all-games');
   expect(rows('fixture')).toHaveLength(2);
+});
+
+test('round robin shows a zero-point bye and makes later games read-only even under My games', () => {
+  const event = { ...cup, players: cup.players.slice(0, 3) };
+  const { paired, update } = mount(event, 'cat');
+  expect(screen.getByTestId('tournament-round')).toHaveTextContent(
+    'Round 1 of 3 · Bye (0)'
+  );
+  click('my-games');
+  expect(summary()).toContain('0 points · 0 played · Bye this round (0)');
+  for (const row of rows('pairing')) fireEvent.click(row);
+  expect(paired).toEqual([]);
+  expect(rows('pairing')[0]).toHaveTextContent('Round 2');
+  update(scores(event, [play('first', ['alice', 'bob'])]));
+  flush();
+  expect(screen.getByTestId('tournament-round')).toHaveTextContent(
+    'Round 2 of 3'
+  );
+  for (const row of rows('pairing')) fireEvent.click(row);
+  expect(paired).toHaveLength(1);
+  expect(paired[0]?.toSorted()).toEqual(['alice', 'cat']);
 });

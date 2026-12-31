@@ -39,7 +39,10 @@ import { UnauthorizedError } from '@product/auth-shared/unauthorized-error';
 import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { buildAuthApiRoutes } from './auth-api-routes';
+import {
+  buildAuthApiRoutes,
+  createAuthRouteRevocationHandler,
+} from './auth-api-routes';
 import { mountBrowserTelemetryIngress } from './browser-telemetry-ingress';
 import { createBugReporterTrustApp } from './bug-reporter-trust-route';
 import { changedAuthUserOutbox } from './changed-auth-user-outbox';
@@ -220,11 +223,24 @@ function createSyncAppMount(params: {
 
 function mountAuthHandler(
   shell: Hono<ApiHonoEnv<AuthContext>>,
-  auth: AuthProvider
+  args: {
+    readonly auth: AuthProvider;
+    readonly env: Pick<ServerEnv, 'clock' | 'events'>;
+    readonly authHintCache: SaveAuthHintCache;
+  }
 ): void {
+  const { auth, env, authHintCache } = args;
   const handler = auth.handler;
   if (handler === undefined) return;
-  shell.all(`${handler.pathPrefix}/*`, (c) => handler.fetch(c.req.raw));
+  shell.all(
+    `${handler.pathPrefix}/*`,
+    createAuthRouteRevocationHandler({
+      handler,
+      pathPrefix: handler.pathPrefix,
+      env,
+      authHintCache,
+    })
+  );
 }
 
 function mountSubRouters(
@@ -262,7 +278,7 @@ function mountFeatureRouters(
 ): void {
   const { env, auth, servers, sync, nextCheckpoint, authHintCache } = args;
   mountBrowserTelemetryIngress(shell, { ...env, now: env.clock.now });
-  mountAuthHandler(shell, auth);
+  mountAuthHandler(shell, { auth, env, authHintCache });
   shell
     .route('/', buildAuthApiRoutes(env, nextCheckpoint, authHintCache))
     .route('/', sync)
