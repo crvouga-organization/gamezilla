@@ -11,6 +11,7 @@ import { Application } from '@platform/ui-semantic-client/semantic-page';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { ClaimSpaceShell } from '@product/space-ui-client/testing';
+import type { SpaceUpdate } from '@product/space-ui-client/visit';
 import {
   type SpaceDetailStatus,
   type SpaceScreenChromeValue,
@@ -62,7 +63,7 @@ function chrome(status: SpaceDetailStatus): SpaceScreenChromeValue {
 function renderFrame(
   status: SpaceDetailStatus | (() => SpaceDetailStatus),
   screen: () => JSX.Element,
-  people: () => SpaceScreenChromeValue['people'] = () => chrome('ready').people,
+  activity: () => SpaceUpdate | null = () => null,
   time: ReturnType<typeof createHarnessClock> & {
     readonly frame?: FramePort;
   } = createHarnessClock()
@@ -73,11 +74,8 @@ function renderFrame(
         <SpaceScreenChromeValueProvider
           value={{
             ...chrome('ready'),
-            get presentPeople() {
-              return people().map((person) => ({
-                ...person,
-                active: person.status !== 'away',
-              }));
+            get activity() {
+              return activity();
             },
             get status() {
               return typeof status === 'string' ? status : status();
@@ -320,57 +318,54 @@ test('the same spinner and space bar stay visible until a game with its own shel
   expect(view.container.querySelector('[data-space-row="stage"]')).toBeNull();
 });
 
+function calloutsShown(): (string | null)[] {
+  return [
+    ...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])'),
+  ].map((callout) => callout.textContent);
+}
+
 // regression: joined-callout-keeps-placeholder-name
-test('an arrival is announced by name once the name is known, then goes away', () => {
+test('an arrival is shown by name once the name is known, then goes away', () => {
   const time = createHarnessClock();
-  const me = chrome('ready').people;
-  const jordan = { id: 'j', kind: 'person' as const, name: '' };
-  const [people, setPeople] = createSignal([...me]);
-  const view = renderFrame('ready', () => null, people, time);
-  const shown = () =>
-    [...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])')].map(
-      (el) => el.textContent
-    );
+  const [activity, setActivity] = createSignal<SpaceUpdate | null>(null);
+  const view = renderFrame('ready', () => null, activity, time);
   flush();
-  setPeople([...me, jordan]);
+  setActivity({ id: '7:0', text: 'Someone joined', event: 'arrived' });
   flush();
-  setPeople([...me, { ...jordan, name: 'Jordan' }]);
+  const named = { id: '7:0', text: 'Jordan joined', event: 'arrived' } as const;
+  setActivity(named);
   flush();
-  expect(shown()).toEqual(['Jordan joined']);
+  expect(calloutsShown()).toEqual(['Jordan joined']);
   time.clock.advance(2000);
-  setPeople([...me, { ...jordan, name: 'Jordan' }]);
+  setActivity(named);
   flush();
   time.clock.advance(2000);
   flush();
-  expect(shown()).toEqual([]);
+  expect(calloutsShown()).toEqual([]);
   view.unmount();
 });
 
-test('People announces actual arrivals and departures once without stealing focus', () => {
+test('People shows arrivals and departures without stealing focus, and nothing for a return', () => {
   const time = createHarnessClock();
-  const me = chrome('ready').people;
-  const jordan = { id: 'j', kind: 'person' as const, name: 'Jordan' };
-  const [people, setPeople] = createSignal([...me, jordan]);
-  const view = renderFrame('ready', () => null, people, time);
-  const shown = () =>
-    [...document.querySelectorAll('[role="tooltip"]:not([aria-hidden])')].map(
-      (el) => el.textContent
-    );
+  const [activity, setActivity] = createSignal<SpaceUpdate | null>(null);
+  const view = renderFrame('ready', () => null, activity, time);
   flush();
-  expect(shown()).toEqual([]);
-  setPeople([...me, { ...jordan, name: 'Jo', status: 'away' }]);
-  flush();
-  expect(shown()).toEqual([]);
   const focus = document.activeElement;
-  setPeople([...me]);
+  setActivity({ id: '7:0', text: 'Jo is back', event: 'back' });
   flush();
-  expect(shown()).toEqual(['Jo left']);
-  setPeople([...me, jordan]);
+  expect(calloutsShown()).toEqual([]);
+  setActivity({ id: '8:0', text: 'Jo left', event: 'left' });
   flush();
-  expect(shown()).toEqual(['Jordan joined']);
+  expect(calloutsShown()).toEqual(['Jo left']);
+  setActivity({ id: '9:0', text: 'Jordan joined', event: 'arrived' });
+  flush();
+  expect(calloutsShown()).toEqual(['Jordan joined']);
+  setActivity({ id: '10:0', text: 'The game started', event: 'started' });
+  flush();
+  expect(calloutsShown()).toEqual(['Jordan joined']);
   expect(document.activeElement).toBe(focus);
   time.clock.advance(4000);
   flush();
-  expect(shown()).toEqual([]);
+  expect(calloutsShown()).toEqual([]);
   view.unmount();
 });
