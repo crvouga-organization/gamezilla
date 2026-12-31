@@ -22,6 +22,7 @@ test('Release keeps its running check when another release starts', async () => 
   expect(concurrentReleaseCheck(await readReleasePolicy())).toBe('kept');
 });
 
+// regression: release-policy-reads-retired-release-check
 test('Release ships only main', async () => {
   expect(await releaseShipsOnlyMain()).toBe(true);
 });
