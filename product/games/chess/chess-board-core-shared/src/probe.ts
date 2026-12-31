@@ -1,8 +1,7 @@
-import { standardFen } from '@product/chess-rules-shared/chess960-position';
-import { Chess, DEFAULT_POSITION } from 'chess.js';
+import { type Chess, DEFAULT_POSITION } from 'chess.js';
 
 import { squareCenter, squareFromIndex } from './geometry';
-import { pieceCode, positionFromChess } from './position';
+import { boardOf, pieceCode, positionFromChess } from './position';
 import type {
   BoardOrientation,
   Move,
@@ -176,7 +175,7 @@ type ProbeLayout = {
 export function probeForBoardPosition(args: ProbeLayout) {
   const fen =
     args.fen !== undefined && args.fen.length > 0 ? args.fen : DEFAULT_POSITION;
-  const chess = new Chess(standardFen(fen));
+  const chess = boardOf(fen);
   const position = {
     size: args.size,
     orientation: args.orientation,

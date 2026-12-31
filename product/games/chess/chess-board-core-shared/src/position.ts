@@ -1,5 +1,6 @@
+import { standardFen } from '@product/chess-rules-shared/chess960-position';
 import { parseFen } from '@product/chess-rules-shared/fen';
-import type { Chess } from 'chess.js';
+import { Chess } from 'chess.js';
 import { indexFromSquare, squareFromCoordinates } from './geometry';
 import type { Piece, PieceCode, PieceColor, Position } from './types';
 
@@ -21,11 +22,15 @@ export function isWaitingForTurn(
   fen: string,
   player: 'white' | 'black'
 ): boolean {
-  const position = parseFen(fen);
+  const position = parseFen(standardFen(fen));
   return (
     position.ok &&
     position.fields.sideToMove === (player === 'white' ? 'b' : 'w')
   );
+}
+
+export function boardOf(position: string): Chess {
+  return new Chess(standardFen(position));
 }
 
 type ChessJsPiece = {

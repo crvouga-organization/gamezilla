@@ -23,7 +23,7 @@ import {
   squareFromCoordinates,
 } from './geometry';
 import { inferLastMoveFromPositionDiff } from './infer-move';
-import { positionFromChess } from './position';
+import { boardOf, positionFromChess } from './position';
 import type { Move, PieceColor, Position, Square } from './types';
 
 export type MoveInput = {
@@ -452,7 +452,7 @@ export class ChessGame {
   applyExternalFen(nextFen: string): ApplyExternalFenResult | null {
     if (nextFen === this.snapshot.fen) return null;
     if (!validPosition(nextFen)) return null;
-    const next = new Chess(standardFen(nextFen));
+    const next = boardOf(nextFen);
     if (positionWith(chess960Setup(nextFen), next.fen()) === this.snapshot.fen)
       return null;
     const position = positionFromChess(next);
