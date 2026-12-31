@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, untrack, useContext } from 'solid-js';
+import { createPlayClock, PlayClock, PlayPosition } from './game-clock/index';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -14,7 +15,6 @@ import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
 import { useOwnReview } from './game-watching/index';
-import { createPlayClock, PlayClock, PlayPosition } from './play-clock';
 
 export type { SessionPosition } from './game-board-stage/index';
 export { useResultReveal } from './game-session-layout/game-result-dialog';

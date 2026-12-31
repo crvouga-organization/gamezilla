@@ -1,11 +1,15 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
-import { GameClock } from '@product/game-ui-client/game-clock';
+import {
+  createPlayClock,
+  GameClock,
+  PlayClock,
+  usePlayClock,
+} from '@product/game-ui-client/game-clock';
 import { render, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { SessionTerms } from '../src/game-facts/index';
 import { TimeLeft } from '../src/participants';
-import { createPlayClock, PlayClock, usePlayClock } from '../src/play-clock';
 
 // regression: game-clock-name-on-generic-span
 test('a clock names its timer, and no generic element carries aria-label', () => {

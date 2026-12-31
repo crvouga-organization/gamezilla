@@ -4,8 +4,8 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
+import { PlayClock } from '../game-clock/index';
 import styles from '../game-screen/game-screen.module.css';
-import { PlayClock } from '../play-clock';
 
 function GameFacts(props: {
   children: JSX.Element;

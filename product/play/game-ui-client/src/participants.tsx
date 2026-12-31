@@ -4,10 +4,9 @@ import { Avatar } from '@platform/ui-client/avatar';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
 import { Show, useContext } from 'solid-js';
-import { GameClock } from './game-clock';
+import { GameClock, PlayClock } from './game-clock';
 import { GameCountdown } from './game-countdown';
 import { GameTableSeat } from './game-table-seat';
-import { PlayClock } from './play-clock';
 
 export {
   GameTableSeats as TableParticipants,
