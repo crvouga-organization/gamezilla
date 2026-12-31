@@ -18,6 +18,13 @@ import {
   META_FLAG,
   META_FLAGS,
 } from './match-history-meta';
+import {
+  matchHistory,
+  matchHistoryExtraSeats,
+  matchHistorySpaces,
+} from './match-history-tables';
+
+export { matchHistoryOnlinePredicate } from './match-history-sql-exprs';
 
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
@@ -83,18 +90,21 @@ async function spaceMatchTopics(
 }
 
 export const MATCH_HISTORY_TOPIC_MAP = {
-  match_history: {
+  [matchHistory.name]: {
     topics: (row) =>
-      matchHistorySeatIdsForMeta(row).map((person) => `user:${person}` as const),
-    reachesBehindBookmarks: (row) => MATCH_HISTORY_META.hasErasedSeat(row['meta']),
+      matchHistorySeatIdsForMeta(row).map(
+        (person) => `user:${person}` as const
+      ),
+    reachesBehindBookmarks: (row) =>
+      MATCH_HISTORY_META.hasErasedSeat(row['meta']),
   },
-  match_history_extra_seats: {
+  [matchHistoryExtraSeats.name]: {
     topics: (row) =>
       typeof row['owner_id'] === 'string' && row['owner_id'].length > 0
         ? [`user:${row['owner_id']}` as const]
         : [],
   },
-  match_history_spaces: {
+  [matchHistorySpaces.name]: {
     topics: (row, _ctx, db) => spaceMatchTopics(row, db),
   },
 } satisfies TopicMap;

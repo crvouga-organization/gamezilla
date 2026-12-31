@@ -1,3 +1,6 @@
+import { assert } from '@platform/assert-shared/singleton';
+
+const MAX_BASE64URL_DECODE_BYTES = 1_048_576;
 const BASE64URL_ALPHABET =
   'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE64URL_LOOKUP = new Int16Array(128).fill(-1);
@@ -17,9 +20,7 @@ function encodeTriplet(bytes: Uint8Array, offset: number): string {
       ? (BASE64URL_ALPHABET[(triplet >> 6) & 0x3f] ?? '')
       : '';
   const fourth =
-    offset + 2 < bytes.length
-      ? (BASE64URL_ALPHABET[triplet & 0x3f] ?? '')
-      : '';
+    offset + 2 < bytes.length ? (BASE64URL_ALPHABET[triplet & 0x3f] ?? '') : '';
   return first + second + third + fourth;
 }
 
@@ -55,7 +56,14 @@ function decodeQuad(text: string, offset: number): readonly number[] | null {
 export function base64UrlDecode(text: string): Uint8Array | null {
   if (text.length === 0) return new Uint8Array(0);
   if (text.length % 4 === 1) return null;
-  const out = new Uint8Array(Math.floor((text.length * 3) / 4));
+  const byteLength = Math.floor((text.length * 3) / 4);
+  assert.inRange(
+    byteLength,
+    0,
+    MAX_BASE64URL_DECODE_BYTES,
+    'base64url decoded length out of range'
+  );
+  const out = new Uint8Array(byteLength);
   let write = 0;
   for (let i = 0; i < text.length; i += 4) {
     const chunk = decodeQuad(text, i);

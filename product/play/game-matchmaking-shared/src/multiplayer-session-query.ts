@@ -218,7 +218,8 @@ function queryUserGames(
 ): Promise<readonly Row[]> {
   const statement = ownGamesSql(actor);
   const scope = getRequestReadScope(db);
-  if (scope === undefined) return db.query(statement).then(decodeSessionGameRows);
+  if (scope === undefined)
+    return db.query(statement).then(decodeSessionGameRows);
   const byUser = userGamesBucketFor(
     scope,
     requestReadVersion(scope, MULTIPLAYER_GAMES_CACHE_KEY)

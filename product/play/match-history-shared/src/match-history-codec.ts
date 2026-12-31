@@ -144,20 +144,36 @@ export type PortableMatchHistoryExport = {
   readonly decodeError?: string;
 };
 
-function assertNoEmbeddedPlayerIds(value: unknown, path = 'payload'): void {
-  if (typeof value !== 'object' || value === null) return;
-  if (Array.isArray(value)) {
-    for (const [index, entry] of value.entries()) {
-      assertNoEmbeddedPlayerIds(entry, `${path}[${String(index)}]`);
-    }
-    return;
-  }
-  for (const [key, entry] of Object.entries(value)) {
+const MAX_WALK_NODES = 10_000;
+
+function assertNoEmbeddedPlayerIds(root: unknown): void {
+  const stack: Array<{ readonly value: unknown; readonly path: string }> = [
+    { value: root, path: 'payload' },
+  ];
+  let visited = 0;
+  while (stack.length > 0) {
+    visited += 1;
     assert.ok(
-      !FORBIDDEN_PLAYER_KEYS.has(key),
-      `${path}.${key} must not embed player identifiers`
+      visited <= MAX_WALK_NODES,
+      'payload exceeds maximum nesting node count'
     );
-    assertNoEmbeddedPlayerIds(entry, `${path}.${key}`);
+    const current = stack.pop();
+    if (current === undefined) break;
+    const { value, path } = current;
+    if (typeof value !== 'object' || value === null) continue;
+    if (Array.isArray(value)) {
+      for (const [index, entry] of value.entries()) {
+        stack.push({ value: entry, path: `${path}[${String(index)}]` });
+      }
+      continue;
+    }
+    for (const [key, entry] of Object.entries(value)) {
+      assert.ok(
+        !FORBIDDEN_PLAYER_KEYS.has(key),
+        `${path}.${key} must not embed player identifiers`
+      );
+      stack.push({ value: entry, path: `${path}.${key}` });
+    }
   }
 }
 

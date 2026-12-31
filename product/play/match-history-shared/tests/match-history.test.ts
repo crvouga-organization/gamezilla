@@ -119,7 +119,7 @@ test('generic payload omits player identifiers and rejects bad versions', () => 
       v: 1,
       g: 'quoridor',
       m: [],
-      r: { white_id: 1 } as unknown as Record<string, number>,
+      r: { white_id: 1 },
     })
   ).toThrow();
   expect(decodeGenericHistoryPayload('{"v":9,"g":"x","m":[]}')).toMatchObject({

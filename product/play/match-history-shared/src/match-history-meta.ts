@@ -333,15 +333,12 @@ function packMatchHistoryRatings(
   return toSafeNumber(packed, 'match_history.ratings');
 }
 
-function unpackMatchHistoryRatings(
-  raw: unknown
-): MatchHistoryRatings | null {
+function unpackMatchHistoryRatings(raw: unknown): MatchHistoryRatings | null {
   if (raw === null || raw === undefined) return null;
   const packed = parseBigIntMeta(raw);
   if (packed === null) return null;
   const whiteBefore = Number(packed & RATING_MASK);
-  const whiteDiff =
-    Number((packed >> RATING_BITS) & DIFF_MASK) - DIFF_BIAS;
+  const whiteDiff = Number((packed >> RATING_BITS) & DIFF_MASK) - DIFF_BIAS;
   const blackBefore = Number(
     (packed >> (RATING_BITS + DIFF_BITS)) & RATING_MASK
   );

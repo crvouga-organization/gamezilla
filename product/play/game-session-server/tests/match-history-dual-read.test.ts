@@ -2,6 +2,8 @@ import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
+import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
@@ -40,6 +42,7 @@ test('dual-read session query returns legacy and compact rows only', async () =>
   const db = await openConformanceDb([
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
+    ...BILLING_TABLES,
   ]);
   try {
     const onlineMeta = MATCH_HISTORY_META.pack({
@@ -73,7 +76,7 @@ test('dual-read session query returns legacy and compact rows only', async () =>
     const answer = await runQuery(
       {
         db,
-        registry: { [multiplayerSessionQuery.name]: multiplayerSessionQuery },
+        registry: queryRegistry([multiplayerSessionQuery]),
         auth: envFor('alice'),
         nextCheckpoint: () => 'cp',
       },
