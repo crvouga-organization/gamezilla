@@ -98,8 +98,8 @@ export type AttemptOpening =
 export function newestFirst(a: ContentAttempt, b: ContentAttempt): number {
   if (a.activity_order !== b.activity_order)
     return b.activity_order - a.activity_order;
-  if (a.updated_at !== b.updated_at)
-    return a.updated_at < b.updated_at ? 1 : -1;
+  if (a.updated_at < b.updated_at) return 1;
+  if (a.updated_at > b.updated_at) return -1;
   return a.id < b.id ? 1 : a.id > b.id ? -1 : 0;
 }
 

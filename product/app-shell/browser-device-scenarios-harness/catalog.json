@@ -29,10 +29,12 @@
         "areaHasRoom",
         "areaIsEvicted",
         "areaIsFull",
+        "closeOtherTabs",
         "closeTab",
         "endBrowser",
         "freezeTab",
         "hideTab",
+        "killOtherTabs",
         "killTab",
         "leaveTab",
         "openTab",
@@ -48,6 +50,7 @@
         "areaIsFull",
         "endBrowser",
         "freezeTab",
+        "killOtherTabs",
         "killTab",
         "pageIsBusy",
         "stopTimers"
@@ -61,7 +64,8 @@
         "browser-device.every-tab-knows-who-is-signed-in",
         "browser-device.every-tab-saves-again",
         "browser-device.no-failure-is-left-alone",
-        "browser-device.the-last-sign-in-counts"
+        "browser-device.the-last-sign-in-counts",
+        "code.nothing-fails-unseen"
       ]
     }
   },
@@ -173,6 +177,18 @@
       "basis": "platform/secrets/secure-storage-web-client/tests/impl-web.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
     }
   },
   "faults": [
@@ -181,7 +197,7 @@
       "fault": "memory-loss",
       "boundary": "device area",
       "level": "extreme",
-      "contract": "Without a promise to keep it, a browser may remove the storage of a site that is not open (https://storage.spec.whatwg.org/#usage-and-quota). Safari does so after seven days without a visit."
+      "contract": "Without a promise to keep it, a browser may remove the storage of a site once all of its tabs are closed (https://storage.spec.whatwg.org/#usage-and-quota). Safari does so after seven days without a visit."
     },
     {
       "action": "areaIsFull",
@@ -203,6 +219,13 @@
       "boundary": "a browser tab in the background",
       "level": "ordinary",
       "contract": "A tab in the background can stop running (https://wicg.github.io/page-lifecycle/). Only Chrome tells the page before, and every browser first leaves it hidden for some seconds and delivers what is already on its way."
+    },
+    {
+      "action": "killOtherTabs",
+      "fault": "process-restart",
+      "boundary": "the process of several browser tabs",
+      "level": "harsh",
+      "contract": "Above its process limit Chromium runs the tabs of a site in one process, and all of them end with it at the same moment (Chromium, Process Model and Site Isolation)."
     },
     {
       "action": "killTab",

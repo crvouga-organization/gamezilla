@@ -17,6 +17,7 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/cache-shared": "workspace:*",
     "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
@@ -62,6 +63,7 @@
     "@product/profile-shared": "workspace:*",
     "@product/quick-play-client": "workspace:*",
     "@product/space-doorbell-client": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
     "@product/space-ui-client": "workspace:*",
     "@product/spaces-device-shared": "workspace:*",
     "@product/spaces-shared": "workspace:*",
@@ -77,7 +79,6 @@
   "devDependencies": {
     "@lingui/core": "catalog:",
     "@platform/actor-shared": "workspace:*",
-    "@platform/async-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/http-client-shared": "workspace:*",
     "@platform/keyword-shared": "workspace:*",

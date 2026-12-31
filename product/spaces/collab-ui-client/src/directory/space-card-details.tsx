@@ -2,6 +2,7 @@ import {
   deferredComponent,
   deferredModule,
 } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useRelativeTimeLabel } from '@platform/ui-client/relative-time';
 import {
@@ -9,13 +10,7 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createComponent,
-  createEffect,
-  createSignal,
-  Show,
-} from 'solid-js';
+import { type Accessor, createComponent, createSignal, Show } from 'solid-js';
 import {
   nonEmptyCardFact,
   type SpaceCardDetailsData,
@@ -104,7 +99,7 @@ export function useSpaceCardsComplete(
     SPACE_CARD_ACTIONS.peek() !== undefined
   );
   const needsActions = () => !complete() && enabled();
-  createEffect(needsActions, (active) => {
+  createSteadyEffect(needsActions, (active) => {
     if (!active) return;
     const settled = (): void => {
       setComplete(true);

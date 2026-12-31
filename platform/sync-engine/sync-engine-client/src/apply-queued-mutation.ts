@@ -20,9 +20,9 @@ import type {
 } from '@platform/sync-engine-shared/write-capture';
 import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
 import {
+  type CoalescedLocalWrite,
   createCoalescedLocalWrite,
   createPendingChoiceGate,
-  type PendingChoiceGate,
   ReobservedPendingChoice,
 } from '@platform/sync-engine-snapshots-client/coalesced-local-write';
 import { linkMutationBlobs } from '@platform/sync-engine-snapshots-client/mutation-blob-links';
@@ -294,9 +294,8 @@ function outcome<A>(
 
 async function writeCoalesced<A>(
   attempt: Attempt<A>,
-  gate?: PendingChoiceGate
+  coalesced: CoalescedLocalWrite
 ): Promise<QueuedMutationOutcome> {
-  const coalesced = createCoalescedLocalWrite(attempt.tx, gate);
   propagateRequestMeta(attempt.tx, coalesced);
   bindTxToDb(coalesced, attempt.tx);
   const queued = await runOnto(attempt, coalesced, {
@@ -350,8 +349,9 @@ export async function writeQueuedMutation<A>(input: {
     loadAst: input.loadAst,
     open,
   };
+  const coalesced = createCoalescedLocalWrite(input.tx, gate);
   try {
-    return await writeCoalesced(attempt, gate);
+    return await writeCoalesced(attempt, coalesced);
   } catch (error) {
     if (error instanceof ReobservedPendingChoice) {
       return reobservedOutcome(error.mutationId);
@@ -362,5 +362,7 @@ export async function writeQueuedMutation<A>(input: {
     }
     if (!(error instanceof LocalWriteReplay)) throw error;
   }
+  await coalesced.undo();
+  attachRequestReadScope(input.tx);
   return writeDirect(attempt);
 }

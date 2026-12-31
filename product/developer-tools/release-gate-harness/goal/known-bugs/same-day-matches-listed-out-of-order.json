@@ -1,0 +1,4 @@
+{
+  "summary": "A profile's recent matches compared start times as text. One list came from SQL as '2026-10-20 18:00:00+00' and the other as '2026-10-20T09:00:00.000Z', so matches of the same day were listed out of order. They are now compared by the instant both share.",
+  "regressionTest": "product/play/game-session-server/tests/finished-game-summary.test.ts"
+}

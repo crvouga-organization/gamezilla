@@ -14,6 +14,7 @@ import type {
   MutationEnv,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { followableId } from '@product/app-module-shared/followable-id';
 import * as z from 'zod';
 import { requireFriendsUseInSnapshot } from './friends-actor';
 import { FRIENDS_SELF } from './friends-mutation-codes';
@@ -152,7 +153,7 @@ async function applyBlockWrites(args: {
 export const blockUserMutation = defineMutation({
   name: 'blockUser',
   args: z.object({
-    userId: z.string().min(1),
+    userId: followableId,
     blockId: z.string().min(1),
     report: reportReason.optional(),
     target: reportTarget.optional(),

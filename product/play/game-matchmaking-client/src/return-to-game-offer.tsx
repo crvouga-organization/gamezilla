@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { LiveQueryScope } from '@platform/sync-engine-snapshots-client/screen-query-opening';
@@ -25,13 +26,7 @@ import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
 
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, Show } from 'solid-js';
 import {
   useMultiplayerHost,
   useMultiplayerSpaceWarming,
@@ -302,7 +297,7 @@ function MatchReturnController(): JSX.Element {
         screen() === SHARED_MATCHMAKING_SCREEN,
     });
   });
-  createEffect(restore, (id) => {
+  createSteadyEffect(restore, (id) => {
     if (id) open(id, SHARED_MATCHMAKING_SCREEN);
   });
   const shown = createMemo(() => {

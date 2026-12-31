@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { reportFindings } from '@platform/db-indexes-harness/index-safety-invariants';
+import type { IndexParts } from '@platform/db-indexes-harness/index-safety-system';
 import { createPostgresPort } from '@platform/db-indexes-postgres-shared/create-postgres-port';
 import { MIGRATE_RECONCILE_CONFIG } from '@platform/db-indexes-shared/config';
 import { fingerprintSql } from '@platform/db-indexes-shared/fingerprint';
@@ -33,11 +34,6 @@ const RUN_MS = 30 * 60 * 1000;
 export type IndexArgs = {
   readonly mostBuilds: number;
   readonly isBuilt: boolean;
-};
-
-export type IndexParts = {
-  readonly portOf?: (port: DbPort) => DbPort;
-  readonly reconcileWith?: typeof reconcileIndexes;
 };
 
 type IndexRule =

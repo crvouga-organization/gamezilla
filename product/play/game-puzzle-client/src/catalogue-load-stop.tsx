@@ -1,8 +1,12 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo } from 'solid-js';
 import type { CatalogueLoadJobStatus } from './catalogue-load-places';
 import type { CatalogueLoadStopKind } from './catalogue-load-view';
 
@@ -29,11 +33,11 @@ export function CatalogueLoadStop(props: CatalogueLoadStopProps): JSX.Element {
   const kind = createMemo<CatalogueLoadStopKind>(
     (last) => props.asked ?? last ?? 'loading'
   );
-  const [submitted, setSubmitted] = createSignal((): boolean => {
-    props.asked;
-    return false;
-  });
-  createEffect(
+  const [submitted, setSubmitted] = createSteadySignal(
+    () => props.asked,
+    () => false
+  );
+  createSteadyEffect(
     () => props.asked === 'saving' && !submitted() && !props.uploading,
     (endedUnconfirmed) => {
       if (endedUnconfirmed) props.onClose();

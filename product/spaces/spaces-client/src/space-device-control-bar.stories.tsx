@@ -1,8 +1,9 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { advanceStoryTime } from '@platform/ui-semantic-client/testing/examples';
 import { SPACE_STORY_VIEWPOINT_MATRIX } from '@product/space-ui-client/testing/examples/space-story-globals';
 import { spaceStoryViewpointOf } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { type SessionArgs, SessionStory } from './session-story.example';
@@ -17,7 +18,7 @@ function TransitionStory(props: {
 }) {
   const timers = useTimers();
   const [changed, setChanged] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => props.event,
     () => {
       const timer = timers.setTimeout(() => setChanged(true), 600);

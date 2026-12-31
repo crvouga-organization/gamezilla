@@ -1,7 +1,8 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
 import { useThemeLayout } from '../theme-context/index';
 import { CompactTable } from './table-compact';
 import { sortRows, type TableColumn, type TableSort } from './table-parts';
@@ -97,9 +98,7 @@ export function Table<R>(props: TableProps<R>): JSX.Element {
   const layout = useThemeLayout();
   const { i18n } = useLingui();
   const wide = (): boolean => layout.breakpoint() !== 'mobile';
-  const [sort, setSort] = createSignal<TableSort | undefined>(
-    () => props.defaultSort
-  );
+  const [sort, setSort] = createSteadySignal(() => props.defaultSort);
   const body: TableBodyProps<R> = {
     get columns() {
       return props.columns;

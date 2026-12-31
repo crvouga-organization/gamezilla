@@ -15,9 +15,11 @@
     "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
+    "@lingui/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
     "@platform/async-client": "workspace:*",
     "@platform/async-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
     "@platform/intl-format-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/sql-shared": "workspace:*",
@@ -48,7 +50,6 @@
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
-    "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/secure-storage-client": "workspace:*",
     "@platform/secure-storage-shared": "workspace:*",

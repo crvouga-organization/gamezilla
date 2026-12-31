@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   Activity,
   useSpaceSessionStatus,
@@ -11,7 +12,6 @@ import { useResultReveal } from '@product/game-ui-client/game-activity';
 import { KeepBoardInView } from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import {
-  createEffect,
   createSignal,
   Match,
   merge,
@@ -178,7 +178,7 @@ function useSessionPlace(props: ScreenProps) {
         menu: () => props.session.onBack(),
       });
   const device = useSpaceSessionStatus();
-  createEffect(
+  createSteadyEffect(
     () => device?.readOnly,
     (locked) => {
       if (locked) confirm.close();

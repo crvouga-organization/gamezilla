@@ -388,6 +388,7 @@ test('a failed BEGIN releases the lane for the next queued transaction', async (
     },
   });
   await client.connect();
+  statements.length = 0;
   const first = client.transaction(async () => 'unexpected');
   const second = client.transaction(async () => 'recovered');
   await expect(first).rejects.toThrow('database busy');

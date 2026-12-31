@@ -62,7 +62,10 @@ export const HostPicksTheGame: Story = {
       LOADED
     );
     await userEvent.click(target);
-    const shown = await canvas.findByTestId(Handles.spaceHostChoosesGame);
+    const told = within(canvasElement.ownerDocument.body);
+    const shown = await told.findByText(
+      'The host picks the game for this space.'
+    );
     await expect(shown).toBeVisible();
   },
 };
@@ -77,7 +80,8 @@ export const HostLeadsTheScreen: Story = {
       LOADED
     );
     await userEvent.click(target);
-    const shown = await canvas.findByTestId(Handles.spaceHostLeads);
+    const told = within(canvasElement.ownerDocument.body);
+    const shown = await told.findByTestId(Handles.spaceHostLeads);
     await expect(shown).toBeVisible();
   },
 };

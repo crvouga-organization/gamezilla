@@ -52,9 +52,13 @@ async function readRelease(
   open: readonly SweepEntry[],
   saves: Set<Promise<void>>
 ): Promise<void> {
-  const ctx = options.context((requests) =>
-    Promise.all(requests.map((request) => released.answer(request)))
-  );
+  const ctx = {
+    ...options.context((requests) =>
+      Promise.all(requests.map((request) => released.answer(request)))
+    ),
+    onSynced: () => undefined,
+    positions: undefined,
+  };
   const found = await Promise.all(
     open.map((entry) => released.has(baseQueryItem(entry.spec)))
   );

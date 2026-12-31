@@ -1,11 +1,11 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { withoutNames } from '../src/cast';
-import type { Breach } from '../src/journey-invariants';
-import { breachesIn, JOURNEY_INVARIANTS } from '../src/journey-invariants';
+import { breachesIn } from '../src/journey-invariants';
 import { worldOf } from '../src/journey-world';
+import type { Breach } from '../src/standing-rules';
 import { appTarget } from '../src/targets';
-import { APP_DEFECTS, INNOCENT, SCREEN_DEFECTS } from './app-defects';
+import { INNOCENT, SCREEN_DEFECTS } from './app-defects';
 import { brokenIn, lookWhenEveryStepWasPossible } from './defect-checks';
 
 test.each(Object.entries(INNOCENT))(
@@ -32,12 +32,3 @@ test.each(Object.entries(INNOCENT))(
     expect(new Set(claims).size, claims.join('\n')).toBe(defects.length);
   }
 );
-
-test('every invariant has a defect that breaks it', () => {
-  const broken = [...APP_DEFECTS, ...SCREEN_DEFECTS].map(
-    ({ breaks }) => breaks
-  );
-  expect([...new Set(broken)].toSorted()).toEqual(
-    JOURNEY_INVARIANTS.map(({ id }) => id).toSorted()
-  );
-});

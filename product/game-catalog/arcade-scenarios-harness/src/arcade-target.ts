@@ -93,7 +93,7 @@ export function arcadeTarget(
           game,
           fault,
           matchChoice(words, args),
-          laws.map(({ rule }) => rule)
+          laws.flatMap(({ rule }) => rule ?? [])
         ),
       runtimes: [
         defineRuntime({

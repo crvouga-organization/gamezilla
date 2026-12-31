@@ -1,0 +1,131 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-repeated-save-reached-no-other-device",
+  "summary": "The database had saved a purchase but its confirmation got lost. The app repeated the save, the server found it done already and told nobody, so the other device of the same person never learned of it.",
+  "invariant": "apps.show-what-is-true",
+  "issue": null,
+  "failedAt": "5bd7c5080390483290b23985b871528541ae2019",
+  "minimumSteps": 12,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "3a4c44af22e0e14a",
+    "scenario": {
+      "target": "apps/everybody",
+      "fidelity": "in-process",
+      "seed": 30,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "opensScreen",
+          "args": [
+            "ada-tablet",
+            "puzzleContentPackItems",
+            {
+              "revisionId": {
+                "#known revision_id": 3
+              }
+            }
+          ]
+        },
+        {
+          "action": "openBillingPortal",
+          "args": [
+            "ada-tablet",
+            {
+              "returnUrl": "https://app.example.test/"
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [270874]
+        },
+        {
+          "action": "opensScreen",
+          "args": [
+            "ada",
+            "profilesByIds",
+            {
+              "ids": [
+                {
+                  "#known user_id": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "action": "renameSpace",
+          "args": [
+            "ada",
+            {
+              "spaceId": {
+                "#known space_id": 2
+              },
+              "title": {
+                "#text": 2
+              }
+            }
+          ]
+        },
+        {
+          "action": "completeGameLesson",
+          "args": [
+            "ada",
+            {
+              "game": "pong",
+              "lesson": "ending"
+            }
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [303]
+        },
+        {
+          "action": "startCheckout",
+          "args": [
+            "ada",
+            {
+              "currency": "eur",
+              "priceKey": {
+                "#known price_key": 3
+              },
+              "returnUrl": "http://localhost:3000/"
+            }
+          ]
+        },
+        {
+          "action": "changesWhatIsShown",
+          "args": ["ada", "profilesByIds", 5256]
+        },
+        {
+          "action": "elapse",
+          "args": [21]
+        },
+        {
+          "action": "nextAnswerIsLost",
+          "args": []
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

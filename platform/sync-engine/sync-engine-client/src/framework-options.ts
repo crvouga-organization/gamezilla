@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
+import { onceItWorked } from '@platform/async-shared/until-it-works';
 import { withFrameworkQueries } from '@platform/sync-engine-results-shared/with-framework-queries';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import { withFrameworkMutations } from '@platform/sync-engine-shared/with-framework-mutations';
@@ -57,17 +58,13 @@ export function withFrameworkOptions(
   const queryRegistry = withFrameworkQueries(
     options.queryRegistry ?? options.push?.queryRegistry ?? {}
   );
-  let cached: Promise<MutationRegistry> | null = null;
   const loadMutationRegistry = options.loadMutationRegistry;
   const mutationRegistry: MutationRegistrySource =
     options.mutationRegistry !== undefined
       ? withFrameworkMutations(options.mutationRegistry)
-      : () => {
-          cached ??= (
-            loadMutationRegistry?.() ?? Promise.resolve<MutationRegistry>({})
-          ).then(withFrameworkMutations);
-          return cached;
-        };
+      : onceItWorked(async () =>
+          withFrameworkMutations((await loadMutationRegistry?.()) ?? {})
+        );
   return {
     ...options,
     mutationRegistry,

@@ -1,4 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { ChevronRightIcon, CopyIcon } from '@platform/ui-client/icons';
 import type {
   JsonPath,
@@ -18,7 +19,6 @@ import {
 import type { ColorTokenName } from '@platform/ui-shared/colors-types';
 import { colorVar } from '@platform/ui-shared/document-palette';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { TreeGroup, TreeItem, TreeItemLabel } from '@ui-sdk/solid/tree';
 import { createMemo, dynamicComponent, For, Show } from 'solid-js';
 import styles from '../json-view/json-view.module.css';

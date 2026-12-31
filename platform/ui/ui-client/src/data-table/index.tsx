@@ -7,6 +7,7 @@ import { ReadError } from '../error-state/index';
 import { LoadingState } from '../loading-state/index';
 import { MetricStrip, type SummaryMetric } from '../metric-strip/index';
 import { Table, type TableColumn, type TableSort } from '../table/index';
+import type { ReadAgain } from '../use-mutation-button/index';
 import {
   type DataTableAction,
   type DataTableFilter,
@@ -31,7 +32,7 @@ type DataTableFact = {
 
 type DataTableFailure = {
   readonly title: string;
-  readonly onRetry: () => void;
+  readonly onRetry: ReadAgain;
   readonly asOf?: string | undefined;
 };
 

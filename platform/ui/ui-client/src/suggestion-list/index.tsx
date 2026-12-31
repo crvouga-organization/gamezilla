@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createUniqueId, For, Show } from 'solid-js';
+import { createUniqueId, For, Show } from 'solid-js';
 import { Badge } from '../badge/index';
+import { SdkButton } from '../button-parts/index';
 import { useUiCue } from '../theme-context/index';
 
 type SuggestionItem = {
@@ -80,7 +81,7 @@ export function SuggestionList(props: SuggestionListProps): JSX.Element {
   const fallback = createUniqueId();
   const id = () => props.listId ?? fallback;
   let list: HTMLDivElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => props.highlighted,
     (active) => {
       const row = list?.children.item(active);

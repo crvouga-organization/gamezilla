@@ -2,6 +2,7 @@ import type {
   Client,
   ClientAppProps,
 } from '@product/app-root-client/create-client';
+import type { AppHostCapabilities } from '@product/app-root-client/embedded-app-context';
 import {
   ExternalJourney,
   SimulatedUser,
@@ -15,11 +16,12 @@ export function harnessActorApp(args: {
   readonly live: Client;
   readonly browser: HarnessBrowser;
   readonly environment: 'interactive' | 'simulation';
+  readonly host?: Partial<AppHostCapabilities> | undefined;
 }): Component<ClientAppProps> {
   const App = args.live.App;
   return (props) => (
     <>
-      <App embedded={props.embedded} history={props.history} />
+      <App embedded={props.embedded} host={args.host} history={props.history} />
       <ExternalJourney browser={args.browser} environment={args.environment} />
     </>
   );
@@ -31,10 +33,15 @@ export function solidActorRoot(args: {
   readonly history: MemoryHistoryAdapter;
   readonly viewport: { width: number; height: number };
   readonly shortcutsActive: () => boolean;
+  readonly host: Partial<AppHostCapabilities> | undefined;
 }): () => JSX.Element {
   const App = harnessActorApp({ ...args, environment: 'simulation' });
   return () => (
-    <SimulatedUser device={args.viewport} active={args.shortcutsActive()}>
+    <SimulatedUser
+      device={args.viewport}
+      active={args.shortcutsActive()}
+      askBeforeLeaving={args.browser.askBeforeLeaving}
+    >
       <App embedded history={args.history} />
     </SimulatedUser>
   );

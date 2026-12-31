@@ -42,6 +42,32 @@ export const restartApp = defineAction({
   },
 });
 
+export const leaveApp = defineAction({
+  name: 'leaveApp',
+  pool: false,
+  act: (s: ProductHarness, id: string) => {
+    s.harness.turnPage(id, 'hidden');
+  },
+});
+
+export const fallAsleep = defineAction({
+  name: 'fallAsleep',
+  pool: false,
+  act: async (s: ProductHarness, id: string) => {
+    s.harness.turnPage(id, 'hidden');
+    await Promise.resolve(partition.act(s, id));
+    s.harness.turnPage(id, 'asleep');
+  },
+});
+
+export const returnToApp = defineAction({
+  name: 'returnToApp',
+  pool: false,
+  act: (s: ProductHarness, id: string) => {
+    s.harness.turnPage(id, 'shown');
+  },
+});
+
 export const damageDeviceData = defineAction({
   name: 'damageDeviceData',
   pool: false,

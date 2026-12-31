@@ -89,7 +89,11 @@ export type QueryDef<
   readonly entryChannel?: QueryEntryChannel<P> | false;
   readonly changesWith?: 'owner' | 'followed';
   readonly changesAlsoWith?: readonly Topic[];
+  readonly trustedForMs?: number;
   readonly noticesLater?: readonly string[];
+  readonly bringsOthers?: Readonly<
+    Record<string, (row: QueryRow, ctx: QueryChannelsCtx) => boolean>
+  >;
   readonly heldByNewOwner?: true | QueryHeldByNewOwner<P>;
   readonly bookmark?: QueryBookmark;
   readonly sharedCacheTopic?: Topic;

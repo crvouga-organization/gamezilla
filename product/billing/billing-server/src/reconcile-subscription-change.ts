@@ -5,7 +5,7 @@ import type {
 } from '@platform/payments-shared/subscription';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import { isGuestUser } from '@product/auth-shared/anon-user-service';
+import { isGuestUser } from '@product/auth-shared/own-user-query';
 import type { BillingNotify } from '@product/billing-shared/billing-route-deps';
 import { CustomerLinks } from '@product/billing-shared/customer-links';
 import { applyCurrentSubscription } from './apply-subscription-change';

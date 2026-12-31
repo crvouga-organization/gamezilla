@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
@@ -9,6 +10,7 @@ import {
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
+  createAuthBridgeRefs,
 } from '@product/auth-client/auth-bridge-refresh';
 import {
   LAST_LOCAL_ACCOUNT_ID_KEY,
@@ -70,11 +72,7 @@ function makeDeps(
     },
     timers: syncTimers,
     createId: () => GUEST_ID,
-    lastSyncedTokenRef: { current: null },
-    inFlightRef: { current: false },
-    pendingTokenRef: { current: null },
-    signingInTokenRef: { current: null },
-    signOutIntentRef: { current: false },
+    ...createAuthBridgeRefs(createHarnessClock().timers),
     ...extra,
   };
 }

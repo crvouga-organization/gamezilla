@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import { CrownIcon } from '@platform/ui-client/icons';
@@ -10,7 +11,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   untrack,
@@ -40,7 +40,7 @@ export function createGameResultDialog(
     setDismissed(next);
     options?.onDismissChange?.(next);
   };
-  createEffect(present, (now, previous) => {
+  createSteadyEffect(present, (now, previous) => {
     if (previous !== undefined && !now) update(false);
   });
   return {
@@ -133,7 +133,7 @@ export function useResultReveal(
     if (!finished()) return 'playing';
     return skip?.() ? 'immediate' : 'pause';
   });
-  createEffect(phase, (current, previous) => {
+  createSteadyEffect(phase, (current, previous) => {
     if (current !== 'pause' || previous !== 'playing' || !timers) {
       setReady(current !== 'playing');
       return;

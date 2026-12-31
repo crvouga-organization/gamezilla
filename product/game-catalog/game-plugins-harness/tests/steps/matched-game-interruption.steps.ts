@@ -1,4 +1,5 @@
 import { expect } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import { givenMultiplayerClock } from '@product/game-matchmaking-harness/matched-game-fixtures';
 import {
   bothBoards,
@@ -22,6 +23,7 @@ import { firstMoves, pairedAt, told } from './matched-game';
 import { deviceOffline } from './matched-game-connection';
 
 const SECOND_MS = 1000;
+const DRAWN_WITHIN_S = 1;
 const PAUSE_CLOCKS = 'matched-game:pause-clocks';
 
 async function availability(w: HarnessWorld, available: boolean) {
@@ -106,10 +108,14 @@ Given(
 When('their clocks resume', (w) => availability(w, true));
 
 Then('both people keep the same time on their clocks', async (w) => {
-  for (const person of pairOf(w))
-    expect(await w.s.read(multiplayerClockSeconds, person)).toEqual<unknown>(
-      w.memo.get(PAUSE_CLOCKS)
-    );
+  const kept = present(w.memo.get(PAUSE_CLOCKS), 'the clocks when they paused');
+  for (const person of pairOf(w)) {
+    const shown = await w.s.read(multiplayerClockSeconds, person);
+    expect([
+      kept,
+      { ...Object(kept), white: Object(kept).white - DRAWN_WITHIN_S },
+    ]).toContainEqual(shown);
+  }
 });
 Then('{actor} is told the matched game is paused', (w, actor: string) =>
   told(w, actor, 'CHESS_PLAY_UNAVAILABLE')

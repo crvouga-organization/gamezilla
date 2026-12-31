@@ -11,7 +11,7 @@ import {
   SYNC_PROTOCOL_VERSION,
 } from '@platform/sync-engine-shared/v2';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { joinSpaceMutation } from '@product/spaces-shared/join-space-mutation';
 import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';

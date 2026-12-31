@@ -1,13 +1,13 @@
 import type { Awaitable } from './awaitable';
-import type { Gen } from './gen';
+import type { Rng } from './rng';
 
 export const ACTION_TAG = Symbol.for('dst.Action');
 export const PROPERTY_TAG = Symbol.for('dst.Property');
 export const SYSTEM_TAG = Symbol.for('dst.System');
 
-export type ArgsSampler<A extends unknown[]> = Gen<
-  A | (A extends [infer U] ? U : never)
->;
+export type ArgsSampler<A extends unknown[]> = (
+  rng: Rng
+) => Awaitable<A | (A extends [infer U] ? U : never)>;
 
 export type ActionDef<S, A extends unknown[] = []> = {
   readonly name: string;
@@ -51,7 +51,7 @@ export type CatalogAction<S> = {
   readonly enabled: (s: S) => Awaitable<boolean>;
   readonly weight: (s: S) => Awaitable<number>;
   readonly args: readonly unknown[] | undefined;
-  readonly sample: ((s: S) => Awaitable<Gen<unknown>>) | undefined;
+  readonly sample: ((s: S) => Awaitable<(rng: Rng) => unknown>) | undefined;
   readonly pool: boolean;
   readonly act: BivariantFn<(s: S, ...args: unknown[]) => Awaitable<void>>;
   readonly is: (action: CheckpointAction) => action is AppliedAction<unknown[]>;

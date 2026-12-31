@@ -11,11 +11,8 @@ import {
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import { admissionDb } from '@product/app-root-server/admission-db';
 import { API_PATH_PREFIX } from '@product/app-root-shared/auth-provider';
-import { appAuth } from '@product/auth-shared/auth-context';
-import {
-  ANON_ID_HEADER,
-  SessionAuth,
-} from '@product/auth-shared/session-middleware';
+import { ANON_ID_HEADER, appAuth } from '@product/auth-shared/auth-context';
+import { SessionAuth } from '@product/auth-shared/session-middleware';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import type {
   HarnessComposition,

@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useNavigationState } from '@platform/ui-semantic-client/semantic-navigation';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { SelectReviewPuzzle } from '@product/game-puzzle-shared/puzzle-review-selection';
@@ -12,7 +13,7 @@ import { useGameScreen } from '@product/spaces-client/use-game-screen';
 import { useSpaceRoomDispatch } from '@product/spaces-client/use-space-room-selector';
 import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, untrack } from 'solid-js';
+import { createMemo, untrack } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import { usePracticeQueue } from './puzzle-practice-schedule';
 import { PUZZLE_SCREEN } from './puzzle-screens';
@@ -79,7 +80,7 @@ export function PuzzleStatsScreen(props: {
     stage,
     useNavigationState('puzzle-stats-place')
   );
-  createEffect(stage, (current) => {
+  createSteadyEffect(stage, (current) => {
     if (current !== 'ready' || !returning?.place) return;
     const place = returning.place;
     returning.place = null;

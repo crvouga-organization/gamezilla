@@ -5,9 +5,9 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 
-import { resolveSpaceMemberId } from './participation-ids';
+import { resolveSpaceMemberId } from '@product/space-membership-shared/participation-ids';
+import { isSpaceRowStopped } from '@product/space-membership-shared/space-participation-policy';
 import { spaceIdArgs, stopSpace } from './space-mutation-helpers';
-import { isSpaceRowStopped } from './space-participation-policy';
 import {
   readSpacePermissionRows,
   requireSpacePermission,

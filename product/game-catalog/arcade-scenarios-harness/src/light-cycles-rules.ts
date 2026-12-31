@@ -19,11 +19,19 @@ function isLightCycles(value: unknown): value is LightCyclesState {
   return typeof value === 'object' && value !== null && 'riders' in value;
 }
 
+function ridersOf(value: unknown): LightCyclesState {
+  if (!isLightCycles(value))
+    throw new Error('a Light Cycles match keeps Light Cycles states');
+  return value;
+}
+
 function rideOf(moment: Moment): Ride {
   const { before, after } = moment;
-  if (!isLightCycles(before) || !isLightCycles(after))
-    throw new Error('a Light Cycles match keeps Light Cycles states');
-  return { ...moment, before, after };
+  return { ...moment, before: ridersOf(before), after: ridersOf(after) };
+}
+
+export function roundsStarted(state: unknown): number {
+  return ridersOf(state).round;
 }
 
 const CLAIMS = {

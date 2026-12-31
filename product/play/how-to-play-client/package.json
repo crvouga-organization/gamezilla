@@ -13,6 +13,7 @@
     "test": "bun test tests"
   },
   "dependencies": {
+    "@platform/clock-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",

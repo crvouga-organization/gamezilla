@@ -23,7 +23,7 @@ import {
 import type { denyScope, ResultMergeInput } from './merge';
 import type { MergeApplierDeps, MergeFullInput } from './merge-upsert';
 import {
-  invalidateTableColumnsCache,
+  invalidateTableShapes,
   pendingForegroundWrites,
   resolveDbCacheKey,
 } from './merge-upsert';
@@ -350,7 +350,7 @@ async function runPreparedMergeProgram(args: {
     prepareId,
   });
   if (work.kind === 'schema') {
-    invalidateTableColumnsCache(deps.db);
+    invalidateTableShapes(deps.db);
     invalidateOptimisticPeerCache(deps.db);
   } else if (result.peerEmpty) commitEmpty();
   if (result.rebased) fence?.onRebasedPending?.();

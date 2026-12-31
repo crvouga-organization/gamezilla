@@ -1,4 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { FieldName } from '@platform/ui-client/field-label';
 import type {
   DataTableColumn,
@@ -7,7 +8,6 @@ import type {
 import { Membership } from '@platform/ui-semantic-client/semantic-selection';
 import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, Show } from 'solid-js';
 import styles from '../data-table/data-table.module.css';
 

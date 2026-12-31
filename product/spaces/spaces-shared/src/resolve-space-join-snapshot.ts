@@ -1,4 +1,4 @@
-import { isSpaceStopped } from './space-participation-policy';
+import { isSpaceStopped } from '@product/space-membership-shared/space-participation-policy';
 
 type SpaceJoinSnapshotStatus =
   | 'loading'

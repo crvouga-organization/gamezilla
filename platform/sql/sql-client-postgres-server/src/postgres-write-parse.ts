@@ -174,7 +174,7 @@ function hydrateRow<T extends Record<string, unknown>>(
       const parsed = new Date(value);
       if (!Number.isNaN(parsed.getTime())) {
         overrides ??= {};
-        overrides[key] = parsed;
+        overrides[key] = parsed.toISOString();
       }
     }
   }

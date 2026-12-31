@@ -1,11 +1,17 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
-  askAgainLater,
+  type Delivery,
   deferredModule,
+  deliverPartsThrough,
+  expectSoon,
+  partsUnderWay,
   prefetchDeferred,
+} from '@platform/async-shared/deferred';
+import {
+  askAgainLater,
   setDeferredReachable,
   setDeferredRetryPause,
-} from '@platform/async-shared/deferred';
+} from '@platform/async-shared/retry-pause';
 
 describe('deferredModule', () => {
   test('loads once, then answers from what it loaded', async () => {
@@ -227,5 +233,128 @@ describe('prefetchDeferred', () => {
     await prefetchDeferred();
     await prefetchDeferred();
     expect(loads).toBe(1);
+  });
+});
+
+async function untilLoaded(): Promise<void> {
+  for (let turn = 0; turn < 64 && partsUnderWay().loading > 0; turn++)
+    await Promise.resolve();
+}
+
+describe('partsUnderWay', () => {
+  test('counts what was asked for, until it is here or cannot be loaded', async () => {
+    const parts = Promise.withResolvers<string>();
+    const slow = deferredModule(() => parts.promise);
+    const broken = deferredModule(async () => {
+      throw new Error('offline');
+    });
+    const unasked = deferredModule(async () => 'unasked');
+    expect(partsUnderWay()).toEqual({ loading: 0, onTheWay: 0 });
+    const asked = [slow.load(), broken.load().catch(() => 'failed')];
+    expect(partsUnderWay()).toEqual({ loading: 2, onTheWay: 0 });
+    for (let turn = 0; turn < 16; turn++) await Promise.resolve();
+    expect(partsUnderWay()).toEqual({ loading: 1, onTheWay: 0 });
+    parts.resolve('slow');
+    await untilLoaded();
+    expect(slow.peek()).toBe('slow');
+    expect(unasked.peek()).toBeUndefined();
+    expect(await Promise.all(asked)).toEqual(['slow', 'failed']);
+  });
+});
+
+describe('a part that will probably be needed soon', () => {
+  test('is asked for, and nobody hears that it could not be downloaded', async () => {
+    let asked = 0;
+    const words = deferredModule(async () => {
+      asked += 1;
+      if (asked === 1)
+        throw new TypeError('Failed to fetch dynamically imported module: x');
+      return 'AA';
+    });
+    expectSoon(words.load);
+    await untilLoaded();
+    expect(words.peek()).toBeUndefined();
+    expectSoon(words.load);
+    await untilLoaded();
+    expect(words.peek()).toBe('AA');
+  });
+});
+
+const direct: Delivery = { bring: (fetchPart) => fetchPart() };
+
+describe('a delivery in place of the network', () => {
+  test('starts without any part, and leaves the others as they were', async () => {
+    let loads = 0;
+    const words = deferredModule(async () => {
+      loads += 1;
+      return `edition ${String(loads)}`;
+    });
+    await words.load();
+    const back = deliverPartsThrough(direct);
+    expect(words.peek()).toBeUndefined();
+    expect(await words.load()).toBe('edition 2');
+    expect(words.peek()).toBe('edition 2');
+    back();
+    expect(words.peek()).toBe('edition 1');
+    expect(loads).toBe(2);
+  });
+
+  test('decides when a part arrives, and whether it does', async () => {
+    const words = deferredModule(async () => 'AA');
+    let works = false;
+    const back = deliverPartsThrough({
+      bring: async (fetchPart) => {
+        if (!works) throw new Error('offline');
+        return fetchPart();
+      },
+    });
+    await expect(words.load()).rejects.toThrow('offline');
+    expect(words.peek()).toBeUndefined();
+    works = true;
+    expect(await words.load()).toBe('AA');
+    back();
+  });
+});
+
+describe('the parts under way', () => {
+  test('are known, and those of an ended delivery are forgotten', async () => {
+    const inner = deferredModule(async () => 'inner');
+    const outer = deferredModule(async () => {
+      await Promise.resolve();
+      return `outer with ${await inner.load()}`;
+    });
+    const onItsWay: (() => void)[] = [];
+    const back = deliverPartsThrough({
+      bring: async (fetchPart) => {
+        await new Promise<void>((resolve) => onItsWay.push(resolve));
+        return fetchPart();
+      },
+    });
+    const both = outer.load();
+    expect(partsUnderWay()).toEqual({ loading: 0, onTheWay: 1 });
+    onItsWay.shift()?.();
+    for (let turn = 0; turn < 16; turn++) await Promise.resolve();
+    expect(partsUnderWay()).toEqual({ loading: 1, onTheWay: 1 });
+    onItsWay.shift()?.();
+    expect(await both).toBe('outer with inner');
+    expect(partsUnderWay()).toEqual({ loading: 0, onTheWay: 0 });
+    void inner.load();
+    const last = deferredModule(async () => 'never comes');
+    void last.load();
+    expect(partsUnderWay().onTheWay).toBe(1);
+    back();
+    expect(partsUnderWay()).toEqual({ loading: 0, onTheWay: 0 });
+  });
+
+  test('are not waited for once their delivery ended', async () => {
+    const stuck = deferredModule(() => new Promise<string>(() => undefined));
+    const back = deliverPartsThrough(direct);
+    void stuck.load();
+    expect(partsUnderWay()).toEqual({ loading: 1, onTheWay: 0 });
+    back();
+    expect(partsUnderWay()).toEqual({ loading: 0, onTheWay: 0 });
+    const backAgain = deliverPartsThrough(direct);
+    expect(partsUnderWay()).toEqual({ loading: 0, onTheWay: 0 });
+    backAgain();
   });
 });

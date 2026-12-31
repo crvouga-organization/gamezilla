@@ -6,6 +6,7 @@ import { useServerNeed } from '@product/app-env-client/server-need';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
+import { usePromoteSoloSpace } from './local-solo-spaces';
 import { RemoveSpacePersonModal } from './remove-space-person-modal';
 import {
   SpaceManagementView,
@@ -47,6 +48,7 @@ function SpacePeopleActions(props: {
 }): JSX.Element {
   const { t } = useLingui();
   const env = useOptionalClientEnv();
+  const promote = usePromoteSoloSpace();
   const canManageMembers = useSpaceCan(
     () => props.spaceId,
     PERMISSION.spacesManageMembers
@@ -54,6 +56,7 @@ function SpacePeopleActions(props: {
   const discovery = useSpaceDiscovery(() => props.spaceId);
   const nativeShare = () => env?.shareLink !== undefined;
   const onShare = async (): Promise<void> => {
+    void promote(props.spaceId, 'share-link').catch(() => undefined);
     const shareLink = env?.shareLink;
     if (shareLink !== undefined) {
       const trimmed = props.spaceName.trim();
