@@ -39,7 +39,7 @@
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [papergames.computer-opponent.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-opponentconnect-four) 3/5 | 7 |
 | Graded computer difficulty | ahead | [present 4/5](../OURS.md#ourscomputer-difficultyconnect-four) | [papergames.computer-difficulty.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-difficultyconnect-four) 3/5 | 3 |
-| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |
+| Computer characters | unrated | [partial 3/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 5 |
 | Hints and take-back | unrated | [present 4/5](../OURS.md#oursmove-help-in-playconnect-four) | [board-game-arena.move-help-in-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenamove-help-in-play) | 3 |
 | Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 4 |

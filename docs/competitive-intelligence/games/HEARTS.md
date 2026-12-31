@@ -39,7 +39,7 @@
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [cardgames-io.setup-presets.hearts](../rivals/CARDGAMES_IO.md#cardgames-iosetup-presetshearts) 4/5 | 3 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponenthearts) 3/5 | 6 |
 | Graded computer difficulty | unrated | [present 3/5](../OURS.md#ourscomputer-difficultyhearts) | [hearts-fiogonia.computer-difficulty.hearts](../rivals/HEARTS_FIOGONIA.md#hearts-fiogoniacomputer-difficultyhearts) | 3 |
-| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [cardgames-io.computer-personalities.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-personalitieshearts) 4/5 | 5 |
+| Computer characters | incomplete | [partial 3/5](../OURS.md#ourscomputer-personalities) | [cardgames-io.computer-personalities.hearts](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-personalitieshearts) 4/5 | 5 |
 | Two people on one device | missing | [absent 1/5](../OURS.md#ourspass-and-playhearts) | [board-game-arena.pass-and-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenapass-and-play) | 2 |
 | Hints and take-back | missing | [absent 2/5](../OURS.md#oursmove-help-in-playhearts) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) 3/5 | 5 |
 | Invite by link | unrated | [present 3/5](../OURS.md#oursinvite-by-link) | [cardgames-io.invite-by-link.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioinvite-by-linkhearts) | 3 |
