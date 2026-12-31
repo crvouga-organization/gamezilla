@@ -2,34 +2,43 @@ import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
 
 const LAST_MOVE = 'game-session-review-move-13';
 
-export function finishingGame(options: {
-  readonly resultArrives: 'before' | 'while-waiting' | 'never';
-}): { readonly ui: Driver; readonly taps: readonly string[] } {
+export type Ending = {
+  readonly at: 'before' | 'while-tapping' | 'while-waiting' | 'never';
+  readonly shows: 'dialog' | 'button';
+};
+
+export function finishingGame(ending: Ending): {
+  readonly ui: Driver;
+  readonly taps: readonly string[];
+} {
   const taps: string[] = [];
   let list = false;
-  let result = options.resultArrives === 'before';
-  let due = options.resultArrives === 'while-waiting';
+  let ended = ending.at === 'before';
+  let dialog = ended && ending.shows === 'dialog';
   const unused = (): never => {
     throw new Error('unused gesture');
   };
   const visible = (id: string): boolean => {
     if (id === 'board-moves') return true;
-    if (id === 'game-result-close') return result;
-    if (id === 'game-show-result') return !result;
-    return id === LAST_MOVE && list && !result;
+    if (id === 'game-result-close') return dialog;
+    if (id === 'game-show-result') return ended && !dialog;
+    return id === LAST_MOVE && list && !dialog;
+  };
+  const end = (): void => {
+    ended = true;
+    dialog = ending.shows === 'dialog';
+    list = false;
   };
   const wait = (ids: readonly string[]): void => {
-    if (due) {
-      due = false;
-      result = true;
-      list = false;
-    }
+    if (ending.at === 'while-waiting' && !ended) end();
     if (!ids.some(visible)) throw new Error(`Timed out waiting for ${ids[0]}`);
   };
   const tap = (id: string): void => {
+    if (ending.at === 'while-tapping' && !ended) end();
+    if (dialog && id === 'board-moves') throw new Error('covered by the scrim');
     taps.push(id);
-    if (id === 'game-result-close') result = false;
-    if (id === 'game-show-result') result = true;
+    if (id === 'game-result-close') dialog = false;
+    if (id === 'game-show-result') dialog = true;
     if (id === 'board-moves') list = !list;
   };
   const node = (id: string): DriverNode => ({
@@ -59,7 +68,7 @@ export function finishingGame(options: {
     close: unused,
     snapshotHtml: unused,
     key: async () => {
-      if (result) result = false;
+      if (dialog) dialog = false;
       else list = false;
     },
     get: node,

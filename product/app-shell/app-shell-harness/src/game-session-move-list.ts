@@ -1,4 +1,21 @@
-import type { Driver } from '@platform/ui-testing-shared/driver';
+import type { Driver, DriverNode } from '@platform/ui-testing-shared/driver';
+
+const RESULT_OPENS_WITHIN_MS = 2_000;
+
+async function openList(
+  trigger: DriverNode,
+  modal: DriverNode
+): Promise<{ readonly coveredByModal: boolean }> {
+  try {
+    await trigger.tap({ timeoutMs: RESULT_OPENS_WITHIN_MS });
+    return { coveredByModal: false };
+  } catch {
+    const coveredByModal = await modal.isVisible();
+    if (coveredByModal) await modal.tap();
+    await trigger.tap();
+    return { coveredByModal };
+  }
+}
 
 export async function withBoardMoves<T>(
   ui: Driver,
@@ -6,12 +23,15 @@ export async function withBoardMoves<T>(
 ): Promise<T> {
   const trigger = ui.get('board-moves');
   const modal = ui.get('game-result-close');
-  const hadModal = (await trigger.isVisible()) && (await modal.isVisible());
+  let hadModal = (await trigger.isVisible()) && (await modal.isVisible());
   if (hadModal) await modal.tap();
   const open =
     (await trigger.isVisible()) &&
     (await trigger.attribute('aria-expanded')) !== 'true';
-  if (open) await trigger.tap();
+  if (open) {
+    const { coveredByModal } = await openList(trigger, modal);
+    hadModal ||= coveredByModal;
+  }
   try {
     return await read();
   } finally {
@@ -28,7 +48,7 @@ export async function withBoardMoves<T>(
   }
 }
 
-const LIST_CLOSED_BY_RESULT = 2;
+const GAME_ENDS_ONCE = 2;
 
 export async function awaitBoardMove(
   ui: Driver,
@@ -36,11 +56,11 @@ export async function awaitBoardMove(
   timeoutMs: number
 ): Promise<void> {
   const move = ui.get(`game-session-review-move-${ply}`);
-  for (let turn = 0; turn < LIST_CLOSED_BY_RESULT; turn += 1) {
+  for (let opening = 0; opening < GAME_ENDS_ONCE; opening += 1) {
     const listed = await withBoardMoves(ui, async () => {
       await move.wait('visible', {
         timeoutMs,
-        visibleOr: ['game-result-close'],
+        visibleOr: ['game-result-close', 'game-show-result'],
       });
       return move.isVisible();
     });

@@ -1,4 +1,4 @@
 {
-  "summary": "The journeys of the four-player games waited 40 seconds for the last move and failed, when the result opened over the list of moves they had just opened. They now open the list again after the result.",
+  "summary": "The journeys of the four-player games opened the list of moves just as the game ended. The app rebuilds the screen then and the list closes, so they waited for the last move until the time ran out. They now open the list again.",
   "regressionTest": "product/app-shell/app-shell-harness/tests/board-move-behind-result.test.ts"
 }
