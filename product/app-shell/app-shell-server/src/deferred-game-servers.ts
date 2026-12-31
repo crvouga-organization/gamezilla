@@ -15,7 +15,7 @@ import {
   type RoomGrantsCtx,
   type SubServer,
 } from '@product/app-module-shared/server';
-import { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } from '@product/app-shell-shared/app-subs-boot';
+
 import { MultiplayerDeadline } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import {
   MultiplayerNoticesDue,
@@ -371,6 +371,9 @@ function wrapWithGameServers(
   return {
     ...core,
     authorizeMutation: async (ctx) => {
+      const { GAME_SERVER_MUTATIONS_BEFORE_ACCEPT } = await import(
+        '@product/app-shell-shared/app-subs-boot'
+      );
       const needsGame = GAME_SERVER_MUTATIONS_BEFORE_ACCEPT.has(ctx.name);
       if (needsGame) await loadGameServers(state);
       await core.authorizeMutation(ctx);

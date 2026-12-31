@@ -164,7 +164,7 @@ async function bootServer(
     skipDatabaseUrlPolicy: true,
     fetch: () => Promise.reject(new Error('no network in this test')),
   };
-  const mounted = mountProductApp({
+  const mounted = await mountProductApp({
     serverEnv: env,
     billing: null,
     rooms: noRooms,
