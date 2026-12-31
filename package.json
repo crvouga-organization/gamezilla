@@ -393,6 +393,7 @@
       "apps/developer-console": {
         "entry": [
           "tests/walkthroughs/*-smoke.ts",
+          "tests/walkthroughs/privacy-network.ts",
           "public/emulator-gateway-sw.js"
         ]
       },
