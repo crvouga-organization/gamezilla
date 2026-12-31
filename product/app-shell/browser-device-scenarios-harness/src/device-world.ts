@@ -8,8 +8,6 @@ import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { DevicePage } from './page-script';
 import { NOTES_KEY, notesIn, PERSON_KEY } from './page-script';
 
-export const TABS = 3;
-
 type Rule =
   | 'notes stay'
   | 'once'
