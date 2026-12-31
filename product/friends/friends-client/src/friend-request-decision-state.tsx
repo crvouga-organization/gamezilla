@@ -1,5 +1,6 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import { UnopenedDialog } from '@product/app-env-client/refused-change-notice';
 import type { Notification } from '@product/notifications-shared/notification';
 import type { NotificationCardActions } from '@product/notifications-shared/notification-action';
 import type { JSX } from '@solidjs/web';
@@ -8,7 +9,7 @@ import { createContext, createMemo, createSignal, useContext } from 'solid-js';
 const FriendRequestDecisionModal = deferredComponent(
   () => import('./friend-request-decision-modal'),
   'FriendRequestDecisionModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: UnopenedDialog }
 );
 
 export type FriendRequestDecision = {

@@ -1,5 +1,8 @@
 import { DeferredFallback } from '@platform/async-client/deferred-component';
-import { deferredModule } from '@platform/async-shared/deferred';
+import {
+  deferredModule,
+  setDeferredReachable,
+} from '@platform/async-shared/deferred';
 import { AppPreferences } from '@platform/design-system-client/application-host';
 import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
@@ -217,7 +220,11 @@ function useOriginAvailabilityLifecycle(
 ): void {
   onSettled(() => {
     availability.start();
-    return () => availability.stop();
+    setDeferredReachable((signal) => availability.waitUntilAvailable(signal));
+    return () => {
+      setDeferredReachable(undefined);
+      availability.stop();
+    };
   });
 }
 

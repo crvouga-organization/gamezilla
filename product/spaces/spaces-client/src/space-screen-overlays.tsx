@@ -2,6 +2,7 @@ import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useClock } from '@platform/clock-client/solid';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { DecisionSubject } from '@platform/ui-semantic-client/semantic-state';
+import { UnopenedDialog } from '@product/app-env-client/refused-change-notice';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { NoteActivity } from '@product/spaces-shared/space-activity';
 import type { SpaceFeedItem } from '@product/spaces-shared/space-feed';
@@ -27,13 +28,13 @@ import {
 const RemoveSpacePersonModal = deferredComponent(
   () => import('./remove-space-person-modal'),
   'RemoveSpacePersonModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: UnopenedDialog }
 );
 
 const SpaceManagement = deferredComponent(
   () => import('./space-management'),
   'SpaceManagement',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: UnopenedDialog }
 );
 
 export function useSpaceOverlays() {

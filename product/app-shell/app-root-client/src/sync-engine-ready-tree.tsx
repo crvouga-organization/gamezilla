@@ -7,6 +7,7 @@ import {
   useSyncEngine,
 } from '@platform/sync-engine-client/sync-engine-context';
 import { LocalDbReadyProvider } from '@product/app-env-client/local-db-ready-context';
+import { UnopenedDialog } from '@product/app-env-client/refused-change-notice';
 import { exposeMutationsForTests } from '@product/app-root-shared/test-mutations';
 import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
 import { AuthSyncBridge } from '@product/auth-client/auth-sync-bridge';
@@ -27,12 +28,12 @@ import { SyncStatusLiveBridge } from './sync-status-context';
 const DeferredSignInModal = deferredComponent(
   () => import('@product/auth-client/sign-in-modal'),
   'SignInModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: UnopenedDialog }
 );
 const DeferredSignOutConfirmationModal = deferredComponent(
   () => import('@product/auth-client/sign-out-confirmation-modal'),
   'SignOutConfirmationModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: UnopenedDialog }
 );
 const DeferredSignedOutNoticeBanner = deferredComponent(
   () => import('@product/auth-client/signed-out-notice-banner'),

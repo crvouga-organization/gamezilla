@@ -4,6 +4,7 @@ import { createKvState } from '@platform/kv-client/solid';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import type { Decision } from '@platform/policy-shared/decision';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { UnopenedDialog } from '@product/app-env-client/refused-change-notice';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import type { JSX } from '@solidjs/web';
@@ -41,7 +42,16 @@ const DISMISSED_CODEC = jsonKvCodec<Dismissed>(
 const DenialModal = deferredComponent(
   () => import('@product/permissions-client/denial-modal'),
   'DenialModal',
-  { fallback: () => null }
+  {
+    fallback: () => null,
+    whenMissing: (props) => (
+      <UnopenedDialog
+        visible={props.visible}
+        onClose={props.onDismiss}
+        onRetry={props.onRetry}
+      />
+    ),
+  }
 );
 
 const HostedSpacesProbe = deferredComponent(
