@@ -32,6 +32,7 @@ export class SqlClientImplBunPostgres implements PostgresSqlClient {
       typeof connection === 'string' || connection instanceof URL
         ? new SQL(sanitizePostgresUrlForBunSql(connection), {
             bigint: true,
+            prepare: false,
             ...startupOptions(connection, dbScope),
           })
         : connection;
