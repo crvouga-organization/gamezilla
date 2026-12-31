@@ -3,7 +3,6 @@ import {
   wireCount,
   wireInstant,
 } from '@platform/sync-engine-results-shared/result-values';
-import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import {
   type HeadToHeadGame,
   type MatchActivityEntry,
@@ -23,7 +22,6 @@ import {
   type ClockSpeed,
   MULTIPLAYER_SPEEDS,
 } from '@product/game-matchmaking-shared/time-control';
-import { hiddenPlayersSql } from './finished-game-sql';
 
 export type Row = Record<string, unknown>;
 export type ResultKind = MatchActivityEntry['result'];
@@ -204,6 +202,30 @@ export function parseFinishedSummary(
     gameRows: acc.gameRows,
     speedRows: acc.speedRows,
   };
+}
+
+export type FinishedRecord = KeptSummary;
+
+export function parseFinishedRecord(
+  rows: readonly Row[],
+  offeredControls: ReadonlySet<string>
+): FinishedRecord {
+  if (!isAggregatedRows(rows)) return { kind: 'raw', rows };
+  let counts = EMPTY_COUNTS;
+  const recent: RecentItem[] = [];
+  for (const row of rows) {
+    if (row['k'] === 's') {
+      counts = countsFromSummaryRow(row);
+      continue;
+    }
+    if (row['k'] !== 'r') continue;
+    const item = recentItemFromFinishedRow(row);
+    if (item === null) continue;
+    const offered =
+      item.timeControl !== null && offeredControls.has(item.timeControl);
+    recent.push(offered ? { ...item, fen: '' } : item);
+  }
+  return { kind: 'sql', counts, recent };
 }
 
 export function parseKeptSummary(rows: readonly Row[]): KeptSummary {
@@ -472,14 +494,4 @@ export function summarizeHeadToHead(args: {
         String(a.gameId).localeCompare(String(b.gameId), 'en')
     ),
   };
-}
-
-export async function hiddenPlayers(
-  ctx: QueryCtx,
-  owner: string,
-  rows: readonly Row[]
-) {
-  if (!rows.length) return new Set<string>();
-  const hidden = await ctx.db.query(hiddenPlayersSql(owner, ctx.env.actorId));
-  return new Set(hidden.map((row) => String(row['person'])));
 }
