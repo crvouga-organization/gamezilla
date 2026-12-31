@@ -232,7 +232,7 @@ export class SubscriptionRuntime {
   }
 
   start(): void {
-    assert.defined(this.lifecycle, 'subscription runtime requires lifecycle');
+    assert.defined(this.lifecycle, 'requires lifecycle');
     if (this.running) return;
     this.running = true;
     this.requestAbort = new AbortController();

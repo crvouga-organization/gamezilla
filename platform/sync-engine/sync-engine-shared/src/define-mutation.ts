@@ -5,7 +5,6 @@ import type {
   Mutation,
   ReplicatedMutationInput,
   ServerMutation,
-  ServerMutationAction,
   ServerMutationInput,
 } from './mutations-types';
 import { MutationError } from './mutations-types';
@@ -173,46 +172,21 @@ function isWithin(value: number, max: number): boolean {
   return Number.isInteger(value) && value > 0 && value <= max;
 }
 
-function resolveExpiry(input: AnyServerMutationInput): number {
+function toServerMutation(
+  input: AnyServerMutationInput
+): ServerMutation<string, unknown, unknown> {
   const expiresAfterMs = input.expiresAfterMs ?? DEFAULT_OPERATION_EXPIRY_MS;
   assert.ok(
     isWithin(expiresAfterMs, MAX_OPERATION_EXPIRY_MS),
     `Mutation ${input.name}: expiresAfterMs must be within 1..${String(MAX_OPERATION_EXPIRY_MS)}`
   );
-  return expiresAfterMs;
-}
-
-function resolveAction(
-  input: AnyServerMutationInput
-): { readonly action: ServerMutationAction } | Record<never, never> {
   const { action } = input;
-  if (action === undefined) return {};
-  assert.ok(
-    isWithin(action.lifetimeMs, MAX_ACTION_LIFETIME_MS),
-    `Mutation ${input.name}: action.lifetimeMs must be within 1..${String(MAX_ACTION_LIFETIME_MS)}`
-  );
-  return {
-    action: {
-      kind: action.kind,
-      lifetimeMs: action.lifetimeMs,
-      audience: action.audience ?? 'device',
-    },
-  };
-}
-
-function resolveSerializeBy(
-  input: AnyServerMutationInput
-): Pick<ServerMutation<string, unknown, unknown>, 'serializeBy'> {
-  return input.serializeBy === undefined
-    ? {}
-    : { serializeBy: input.serializeBy };
-}
-
-function toServerMutation(
-  input: AnyServerMutationInput
-): ServerMutation<string, unknown, unknown> {
-  const expiresAfterMs = resolveExpiry(input);
-  const action = resolveAction(input);
+  if (action !== undefined) {
+    assert.ok(
+      isWithin(action.lifetimeMs, MAX_ACTION_LIFETIME_MS),
+      `Mutation ${input.name}: action.lifetimeMs must be within 1..${String(MAX_ACTION_LIFETIME_MS)}`
+    );
+  }
   return {
     name: input.name,
     execution: 'server',
@@ -220,8 +194,18 @@ function toServerMutation(
     result: input.result,
     expiresAfterMs,
     requiresOnline: input.requiresOnline ?? false,
-    ...action,
-    ...resolveSerializeBy(input),
+    ...(action === undefined
+      ? {}
+      : {
+          action: {
+            kind: action.kind,
+            lifetimeMs: action.lifetimeMs,
+            audience: action.audience ?? 'device',
+          },
+        }),
+    ...(input.serializeBy === undefined
+      ? {}
+      : { serializeBy: input.serializeBy }),
   };
 }
 

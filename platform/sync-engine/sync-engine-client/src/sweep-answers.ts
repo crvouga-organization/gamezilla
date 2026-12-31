@@ -25,21 +25,14 @@ function hasWaitedLongEnough(entry: PendingEntry): boolean {
   return entry.outdatedFirstAnswers >= MOST_OUTDATED_FIRST_ANSWERS;
 }
 
-export function heldForAnswer(
-  _entry: PendingEntry,
-  held: Held | undefined
-): Held | undefined {
-  return held;
-}
-
 export function askedFor(
-  entry: PendingEntry,
+  _entry: PendingEntry,
   held: Held | undefined
 ): {
   readonly heldWhenAsked?: Held | undefined;
   readonly keepHeldRows: boolean;
 } {
-  const heldWhenAsked = heldForAnswer(entry, held);
+  const heldWhenAsked = held;
   return {
     heldWhenAsked,
     keepHeldRows: held !== undefined && heldWhenAsked === undefined,
