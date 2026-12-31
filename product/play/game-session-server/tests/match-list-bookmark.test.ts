@@ -183,7 +183,7 @@ test('a finished match behind the bookmark with an active rematch offer stays op
     WHERE id = ${LONG_FINISHED}`);
   const open = await multiplayerSessionQuery.bookmark?.open(
     {
-      db: { query: (statement) => db.query(retypeSql<QueryRow>(statement)) },
+      db: { query: (statement) => db.query(Sql.retype<QueryRow>(statement)) },
       env: ALICE,
     },
     {}
