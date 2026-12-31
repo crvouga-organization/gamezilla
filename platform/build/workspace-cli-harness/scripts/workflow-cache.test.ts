@@ -306,13 +306,16 @@ test('only Turbo decides whether a task hash is reusable across revisions', () =
   expect(action).toContain('inputs.scope');
   expect(action).not.toMatch(/github.sha|cache-hit|workflow_sha/);
   expect(readRootTurbo(root).globalDependencies).toContain('mise.toml');
+  const stack = JSON.parse(
+    readFileSync(join(root, 'apps/stack/turbo.json'), 'utf8')
+  );
+  expect(jsonField(jsonField(stack, 'tasks'), 'test:fuzz')).toMatchObject({
+    cache: false,
+    passThroughEnv: ['*'],
+  });
   const config = JSON.parse(readFileSync(join(root, 'turbo.json'), 'utf8'));
   expect(jsonField(config, 'globalEnv')).toEqual(
-    expect.arrayContaining([
-      'VERIFICATION_IMAGE',
-      'QUINT_REPLAY_TRACES',
-      'HARNESS_FUZZ_SEEDS',
-    ])
+    expect.arrayContaining(['VERIFICATION_IMAGE', 'QUINT_REPLAY_TRACES'])
   );
   expect(
     jsonField(

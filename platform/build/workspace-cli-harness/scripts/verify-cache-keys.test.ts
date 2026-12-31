@@ -134,6 +134,7 @@ test('a bounded spec verdict never satisfies an exploring run, nor one budget an
     writeFileSync(
       join(root, 'turbo.json'),
       JSON.stringify({
+        globalEnv: config.globalEnv,
         tasks: {
           'test:spec:0': {
             inputs: ['$TURBO_DEFAULT$'],
@@ -156,7 +157,9 @@ test('a bounded spec verdict never satisfies an exploring run, nor one budget an
     );
     expect(parts.length).toBeGreaterThan(0);
     for (const [id, task] of parts)
-      expect(task.env, id).toContain('QUINT_REPLAY_TRACES');
+      expect([...config.globalEnv, ...(task.env ?? [])], id).toContain(
+        'QUINT_REPLAY_TRACES'
+      );
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }

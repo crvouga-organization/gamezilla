@@ -367,5 +367,9 @@
     }
   },
   "globalDependencies": ["tsconfig.base.json", "mise.toml"],
-  "globalEnv": ["VERIFY_TIME_LIMITS"]
+  "globalEnv": [
+    "VERIFY_TIME_LIMITS",
+    "VERIFICATION_IMAGE",
+    "QUINT_REPLAY_TRACES"
+  ]
 }
