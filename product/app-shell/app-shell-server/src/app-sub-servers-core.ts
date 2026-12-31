@@ -54,8 +54,12 @@ export const APP_ACCOUNT_PRIVACY: readonly AccountPrivacyContribution[] = [
   FRIENDS_PRIVACY,
   NOTIFICATIONS_PRIVACY,
   PUZZLE_PRIVACY,
-  gameSessionPrivacy(() =>
-    loadBootGamePlugins().then((loaded) => loaded.turnGames)
+  gameSessionPrivacy(
+    () => loadBootGamePlugins().then((loaded) => loaded.turnGames),
+    {
+      loadChessCodec: () =>
+        loadBootGamePlugins().then((loaded) => loaded.chessHistoryCodec),
+    }
   ),
   BILLING_PRIVACY,
   PERMISSIONS_PRIVACY,

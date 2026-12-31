@@ -7,6 +7,12 @@ import {
 } from '@platform/sql-client-shared/statement-cache';
 import sql, { join } from '@platform/sql-shared/sql';
 import {
+  decodeUnionSessionGameRow,
+  matchHistoryOnlineErasedViewSql,
+  matchHistoryOnlineViewSql,
+  matchHistoryOutcomeSql,
+} from './match-history-sql';
+import {
   type Bookmark,
   markBefore,
 } from '@platform/sync-engine-shared/bookmark';
@@ -95,7 +101,9 @@ function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
   SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
   UNION
   SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
-  ${namedGamesSql(actor, bookmark?.open ?? [])}`;
+  ${namedGamesSql(actor, bookmark?.open ?? [])}
+  UNION
+  ${matchHistoryOnlineViewSql(actor, bookmark?.mark, bookmark?.open)}`;
 }
 
 function withDeletedPlayerSql() {
@@ -115,15 +123,66 @@ function gamesWithDeletedPlayersSql(actor: string) {
 }
 
 function ownGamesSql(actor: string, bookmark?: Bookmark) {
+  const deletedMh =
+    bookmark?.changedBehind === true
+      ? matchHistoryOnlineErasedViewSql(actor)
+      : sql``;
   return sql`
 WITH user_games AS (
-  ${gamesInViewSql(actor, bookmark)}
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
+  ${namedGamesSql(actor, bookmark?.open ?? [])}
   ${bookmark?.changedBehind === true ? gamesWithDeletedPlayersSql(actor) : sql``}
+),
+user_mh AS (
+  ${matchHistoryOnlineViewSql(actor, bookmark?.mark, bookmark?.open)}
+  ${deletedMh}
 )
-SELECT g.* FROM user_games
+SELECT g.id, g.created_at, g.updated_at, g.deleted_at, g.match_id,
+  g.white_id, g.black_id, g.red_id, g.blue_id, g.fen, g.pgn, g.turn_times,
+  g.revision, g.turn, g.outcome, g.winners, g.reason, g.time_control,
+  g.white_ms, g.black_ms, g.red_ms, g.blue_ms, g.clock_at_ms, g.paused_at_ms,
+  g.draw_offer_by, g.rematch_offer_by, g.draw_votes, g.rematch_votes,
+  g.rematch_of, g.white_rating, g.black_rating, g.red_rating, g.blue_rating,
+  g.white_rating_diff, g.black_rating_diff, g.red_rating_diff,
+  g.blue_rating_diff, g.setup_ready, g.turn_due_ms, g.turn_due_revision,
+  g.stand_ins, g.seat_changes, g.stakes,
+  NULL AS mh_m, NULL AS mh_r, NULL AS mh_p
+FROM user_games
 INNER JOIN chess_multiplayer_games AS g ON g.id = user_games.id
-ORDER BY CASE WHEN g.outcome = 'ongoing' THEN 0 ELSE 1 END,
-  g.created_at DESC NULLS LAST, g.id ASC`;
+UNION ALL
+SELECT mh.id, mh.created_at, mh.updated_at, mh.deleted_at, mh.id AS match_id,
+  mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id,
+  '' AS fen, '' AS pgn, NULL AS turn_times, 0 AS revision, '' AS turn,
+  ${matchHistoryOutcomeSql('mh')} AS outcome, NULL AS winners, '' AS reason,
+  NULL AS time_control, NULL AS white_ms, NULL AS black_ms,
+  NULL AS red_ms, NULL AS blue_ms, NULL AS clock_at_ms, NULL AS paused_at_ms,
+  '' AS draw_offer_by, '' AS rematch_offer_by,
+  NULL AS draw_votes, NULL AS rematch_votes, mh.rematch_of,
+  NULL AS white_rating, NULL AS black_rating,
+  NULL AS red_rating, NULL AS blue_rating,
+  NULL AS white_rating_diff, NULL AS black_rating_diff,
+  NULL AS red_rating_diff, NULL AS blue_rating_diff,
+  NULL AS setup_ready, NULL AS turn_due_ms, NULL AS turn_due_revision,
+  NULL AS stand_ins, NULL AS seat_changes, NULL AS stakes,
+  mh.meta AS mh_m, mh.ratings AS mh_r, mh.payload AS mh_p
+FROM user_mh
+INNER JOIN match_history AS mh ON mh.id = user_mh.id
+LEFT JOIN match_history_extra_seats AS es_r
+  ON es_r.match_id = mh.id AND es_r.seat = 2
+LEFT JOIN match_history_extra_seats AS es_b
+  ON es_b.match_id = mh.id AND es_b.seat = 3
+ORDER BY CASE WHEN outcome = 'ongoing' THEN 0 ELSE 1 END,
+  created_at DESC NULLS LAST, id ASC`;
+}
+
+function decodeSessionGameRows(rows: readonly Row[]): Row[] {
+  return rows.map(decodeUnionSessionGameRow);
 }
 
 function queryUserGames(
@@ -132,7 +191,7 @@ function queryUserGames(
 ): Promise<readonly Row[]> {
   const statement = ownGamesSql(actor);
   const scope = getRequestReadScope(db);
-  if (scope === undefined) return db.query(statement);
+  if (scope === undefined) return db.query(statement).then(decodeSessionGameRows);
   const byUser = userGamesBucketFor(
     scope,
     requestReadVersion(scope, MULTIPLAYER_GAMES_CACHE_KEY)
@@ -144,7 +203,7 @@ function queryUserGames(
       db,
       MULTIPLAYER_GAMES_CACHE_KEY,
       `${MULTIPLAYER_GAMES_CACHE_KEY}:${actor}`,
-      () => db.query(statement)
+      () => db.query(statement).then(decodeSessionGameRows)
     )
     .catch((error: unknown) => {
       if (byUser.get(actor) === pending) byUser.delete(actor);
@@ -391,7 +450,7 @@ export const multiplayerSessionQuery = defineQuery({
       db.query(ownedSessionTablesSql(actor, bookmark)),
       bookmark === undefined
         ? queryUserGames(db, actor)
-        : db.query(ownGamesSql(actor, bookmark)),
+        : db.query(ownGamesSql(actor, bookmark)).then(decodeSessionGameRows),
       db.query(participantProfilesSql(actor, bookmark)),
     ]);
     const { hands, players, ratings, searches, setups } =

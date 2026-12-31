@@ -1,4 +1,4 @@
-import sql, { ident } from '@platform/sql-shared/sql';
+import sql, { ident, join } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
@@ -6,6 +6,14 @@ import {
   eraseMultiplayer,
   withdrawMultiplayer,
 } from '@product/game-matchmaking-shared/account-privacy';
+import {
+  type ChessHistoryCodecPort,
+  exportMatchHistoryRecord,
+} from '@product/game-matchmaking-shared/match-history-codec';
+import {
+  eraseMatchHistory,
+  matchHistoryPlayerMatchIdsSql,
+} from '@product/game-matchmaking-shared/match-history-sql';
 import { eraseFinishedSessions } from './finished-sessions';
 import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';
@@ -13,6 +21,11 @@ import { snapshotGameSessions } from './game-session-export';
 const SEATED_TABLES = [
   'chess_multiplayer_games',
   'game_finished_sessions',
+] as const;
+const MATCH_HISTORY_PRIVACY_TABLES = [
+  'match_history',
+  'match_history_extra_seats',
+  'match_history_spaces',
 ] as const;
 const PERSONAL_TABLES = [
   'chess_multiplayer_players',
@@ -27,53 +40,120 @@ const PERSONAL_TABLES = [
 
 export const GAME_SESSION_PRIVACY_NAME = 'game history and preferences';
 
+type MatchHistoryExportDeps = {
+  readonly loadChessCodec?: () => Promise<ChessHistoryCodecPort>;
+};
+
+async function snapshotMatchHistory(
+  tx: Parameters<AccountPrivacyContribution['snapshot']>[0]['tx'],
+  person: string,
+  deps?: MatchHistoryExportDeps
+) {
+  const rows = await tx.query(sql<Record<string, unknown>>`
+    WITH own_ids AS (${matchHistoryPlayerMatchIdsSql(person)})
+    SELECT mh.*, es_r.owner_id AS red_id, es_b.owner_id AS blue_id,
+      sp.space_id AS space_id
+    FROM own_ids
+    INNER JOIN match_history AS mh ON mh.id = own_ids.id
+    LEFT JOIN match_history_extra_seats AS es_r
+      ON es_r.match_id = mh.id AND es_r.seat = 2
+    LEFT JOIN match_history_extra_seats AS es_b
+      ON es_b.match_id = mh.id AND es_b.seat = 3
+    LEFT JOIN match_history_spaces AS sp ON sp.match_id = mh.id
+    ORDER BY mh.created_at DESC, mh.id ASC`);
+  if (rows.length === 0) return [];
+  const codec =
+    deps?.loadChessCodec === undefined
+      ? undefined
+      : await deps.loadChessCodec();
+  const ids = rows.map((row) => String(row['id'] ?? ''));
+  const extras =
+    ids.length === 0
+      ? []
+      : await tx.query(sql<Record<string, unknown>>`
+          SELECT match_id, owner_id, seat, ended_at
+          FROM match_history_extra_seats
+          WHERE match_id IN (${join(ids)}) AND owner_id = ${person}`);
+  return rows.flatMap((row) => {
+    const exported = exportMatchHistoryRecord(row, codec);
+    if (exported === null) return [];
+    return [
+      {
+        ...exported,
+        spaceId: typeof row['space_id'] === 'string' ? row['space_id'] : null,
+        extraSeats: extras.filter((extra) => extra['match_id'] === row['id']),
+      },
+    ];
+  });
+}
+
+async function queryPersonalAndSeated(
+  ctx: Parameters<AccountPrivacyContribution['snapshot']>[0]
+) {
+  const person = ctx.env.actorId;
+  const personal = await mapSqlPerTable(
+    PERSONAL_TABLES,
+    async (table) =>
+      [
+        table,
+        await ctx.tx.query(
+          sql<
+            Record<string, unknown>
+          >`SELECT * FROM ${ident(table)} WHERE owner_id = ${person}`
+        ),
+      ] as const
+  );
+  const seated = await mapSqlPerTable(
+    SEATED_TABLES,
+    async (table) =>
+      [
+        table,
+        await ctx.tx.query(
+          sql<
+            Record<string, unknown>
+          >`SELECT * FROM ${ident(table)} WHERE ${seatedIn(person)}`
+        ),
+      ] as const
+  );
+  return Object.fromEntries([...personal, ...seated]);
+}
+
 export function gameSessionPrivacy(
-  loadTurnGames: () => Promise<TurnGames>
+  loadTurnGames: () => Promise<TurnGames>,
+  deps?: MatchHistoryExportDeps
 ): AccountPrivacyContribution {
   return {
     name: GAME_SESSION_PRIVACY_NAME,
-    tables: [...SEATED_TABLES, ...PERSONAL_TABLES, 'chess_multiplayer_hidden'],
+    tables: [
+      ...SEATED_TABLES,
+      ...MATCH_HISTORY_PRIVACY_TABLES,
+      ...PERSONAL_TABLES,
+      'chess_multiplayer_hidden',
+    ],
     withdrawalStatus: 'immediate',
     snapshot: async (ctx, rooms) => {
-      const person = ctx.env.actorId;
-      const personal = await mapSqlPerTable(
-        PERSONAL_TABLES,
-        async (table) =>
-          [
-            table,
-            await ctx.tx.query(
-              sql<
-                Record<string, unknown>
-              >`SELECT * FROM ${ident(table)} WHERE owner_id = ${person}`
-            ),
-          ] as const
-      );
-      const seated = await mapSqlPerTable(
-        SEATED_TABLES,
-        async (table) =>
-          [
-            table,
-            await ctx.tx.query(
-              sql<
-                Record<string, unknown>
-              >`SELECT * FROM ${ident(table)} WHERE ${seatedIn(person)}`
-            ),
-          ] as const
-      );
+      const [legacy, matchHistory, gameSessions] = await Promise.all([
+        queryPersonalAndSeated(ctx),
+        snapshotMatchHistory(ctx.tx, ctx.env.actorId, deps),
+        snapshotGameSessions(ctx, rooms),
+      ]);
       return {
-        ...Object.fromEntries([...personal, ...seated]),
-        gameSessions: await snapshotGameSessions(ctx, rooms),
+        ...legacy,
+        match_history: matchHistory,
+        gameSessions,
       };
     },
     withdraw: (ctx) => withdrawMultiplayer(ctx, loadTurnGames),
     erase: async (ctx) => {
+      const iso = ctx.env.now().toISOString();
       await eraseMultiplayer(ctx);
       await eraseFinishedSessions(ctx);
+      await eraseMatchHistory(ctx);
       await ctx.tx.run(
-        sql`UPDATE game_lesson_completions SET deleted_at = ${ctx.env.now().toISOString()} WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`
+        sql`UPDATE game_lesson_completions SET deleted_at = ${iso} WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`
       );
       await ctx.tx.run(sql`UPDATE chess_game_session_seats
-      SET deleted_at = ${ctx.env.now().toISOString()}
+      SET deleted_at = ${iso}
       WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`);
     },
   };

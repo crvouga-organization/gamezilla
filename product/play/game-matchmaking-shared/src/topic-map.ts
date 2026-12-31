@@ -3,6 +3,8 @@ import type {
   TopicMap,
   TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
+import { metaHasErasedSeat } from './match-history-meta';
+import { MATCH_HISTORY_TOPIC_MAP } from './match-history-sql';
 import {
   multiplayerTopics,
   multiplayerTopicsByGameId,
@@ -65,8 +67,10 @@ export const MULTIPLAYER_TOPIC_MAP = {
     topics: (row, _ctx, db) => gameTopics(row, db),
     topicsByRow: (rows, _ctx, db) => gameTopicsByRow(rows, db),
     reachesBehindBookmarks: (row) =>
-      rowOwners(row).some((id) => id.startsWith('deleted:')),
+      rowOwners(row).some((id) => id.startsWith('deleted:')) ||
+      metaHasErasedSeat(row['meta']),
   },
+  ...MATCH_HISTORY_TOPIC_MAP,
   chess_multiplayer_players: ownedRows,
   chess_opponent_searches: ownedRows,
   chess_multiplayer_ratings: { topics: ownerTopic },

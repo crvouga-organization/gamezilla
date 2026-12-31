@@ -137,6 +137,22 @@ export function keptSessionOf(row: {
   }
 }
 
+export function isCompactSessionRecord(raw: unknown): boolean {
+  if (typeof raw !== 'string') return false;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      !Array.isArray(parsed) &&
+      (parsed as Record<string, unknown>)['v'] === 1 &&
+      Array.isArray((parsed as Record<string, unknown>)['m'])
+    );
+  } catch {
+    return false;
+  }
+}
+
 export async function eraseFinishedSessions(ctx: MutationCtx): Promise<void> {
   const person = ctx.env.actorId;
   await ctx.tx.run(sql`UPDATE game_finished_sessions
