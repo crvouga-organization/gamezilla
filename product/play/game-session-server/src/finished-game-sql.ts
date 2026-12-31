@@ -1,6 +1,11 @@
 import sql, { ident, join, raw, type Sql } from '@platform/sql-shared/sql';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
-import { META_FRIEND_SPACE_BIT } from '@product/game-matchmaking-shared/match-history-meta';
+import {
+  PROFILE_ACTIVITY_LIMIT,
+  PROFILE_BOARD_LIMIT,
+} from '@product/game-matchmaking-shared/profile-match-queries';
+import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
+import { META_FRIEND_SPACE_BIT } from '@product/match-history-shared/match-history-meta';
 import {
   matchHistoryFinishedPredicate,
   matchHistoryGameKindSql,
@@ -9,12 +14,7 @@ import {
   matchHistoryStandInsSql,
   matchHistoryTimeControlSql,
   matchHistoryWinnersSql,
-} from '@product/game-matchmaking-shared/match-history-sql';
-import {
-  PROFILE_ACTIVITY_LIMIT,
-  PROFILE_BOARD_LIMIT,
-} from '@product/game-matchmaking-shared/profile-match-queries';
-import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
+} from '@product/match-history-shared/match-history-sql';
 import type { OfferedMatchControl } from './match-control-catalog';
 
 export const KEPT_GAMES = 'game_finished_sessions';

@@ -16,6 +16,7 @@
         "@product/game-session-shared#src",
         "@product/hearts-shared#src",
         "@product/light-cycles-shared#src",
+        "@product/match-history-shared#src",
         "@product/numberlink-shared#src",
         "@product/pong-shared#src",
         "@product/quoridor-shared#src",

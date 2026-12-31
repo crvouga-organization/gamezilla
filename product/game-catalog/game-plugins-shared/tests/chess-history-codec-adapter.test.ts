@@ -1,10 +1,11 @@
 import { expect, test } from 'bun:test';
+import { chessHistoryCodecAdapter } from '@product/game-plugins-shared/chess-history-codec-adapter';
 import {
   base64UrlDecode,
   decodeMatchHistoryPayload,
   encodeChessHistoryPayloadText,
   exportMatchHistoryRecord,
-} from '@product/game-matchmaking-shared/match-history-codec';
+} from '@product/match-history-shared/match-history-codec';
 import {
   DELETED_ACCOUNT_LABEL,
   erasedSeatFlag,
@@ -14,9 +15,8 @@ import {
   reasonCodeOf,
   timeControlCodeOf,
   winnersFlagMask,
-} from '@product/game-matchmaking-shared/match-history-meta';
-import { normalizeMatchHistoryRow } from '@product/game-matchmaking-shared/match-history-sql';
-import { chessHistoryCodecAdapter } from '@product/game-plugins-shared/chess-history-codec-adapter';
+} from '@product/match-history-shared/match-history-meta';
+import { normalizeMatchHistoryRow } from '@product/match-history-shared/match-history-sql';
 
 const SCHOLARS_MATE = ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6', 'h5f7'];
 const SCHOLARS_CLOCKS = [

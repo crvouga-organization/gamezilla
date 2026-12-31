@@ -6,11 +6,11 @@ import {
   gameKindCodeOf,
   META_FRIEND_SPACE_BIT,
   metaHasErasedSeat,
-} from '@product/game-matchmaking-shared/match-history-meta';
+} from '@product/match-history-shared/match-history-meta';
 import {
   matchHistoryOutcomeSql,
   matchHistoryWinnersSql,
-} from '@product/game-matchmaking-shared/match-history-sql';
+} from '@product/match-history-shared/match-history-sql';
 import * as z from 'zod';
 
 export const FINISHED_SESSIONS_PAGE = 50;

@@ -9,7 +9,6 @@ import {
   type GameRules,
   type RegisteredGame,
 } from '@platform/turn-game-shared/game-rules';
-import { MATCH_HISTORY_TABLES } from '@product/game-matchmaking-shared/match-history-tables';
 import {
   eraseFinishedSessions,
   KEPT_SESSIONS_AT_ONCE,
@@ -37,6 +36,7 @@ import {
   gameSessionUnderWay,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
+import { MATCH_HISTORY_TABLES } from '@product/match-history-shared/match-history-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
 const NOW = Date.parse('2026-12-28T12:00:00.000Z');

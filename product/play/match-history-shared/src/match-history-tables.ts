@@ -2,11 +2,6 @@ import { defineTable } from '@platform/db-schema-shared/define-table';
 
 export const MATCH_HISTORY_DOMAIN = 'match_history';
 
-// Phase 3 note: db-schema currently rejects 'id' in uniqueIndexes
-// (parse-schema-literal.ts:149-153). On this plain table, id is already the
-// primary key and created_at stores the DO-frozen ended_at timestamp so
-// bookmark.ts works unchanged and Phase 3 can add UNIQUE (id, created_at)
-// during ATTACH PARTITION after #4453 lands.
 export const matchHistory = defineTable({
   domain: MATCH_HISTORY_DOMAIN,
   name: 'match_history',
@@ -24,7 +19,6 @@ export const matchHistory = defineTable({
   ],
 });
 
-// Sparse side table: 0 rows and 0 index bytes for 2-player matches.
 export const matchHistoryExtraSeats = defineTable({
   domain: MATCH_HISTORY_DOMAIN,
   name: 'match_history_extra_seats',
@@ -38,7 +32,6 @@ export const matchHistoryExtraSeats = defineTable({
   indexes: [['owner_id', 'ended_at']],
 });
 
-// Sparse side table: 0 rows and 0 index bytes for online matches.
 export const matchHistorySpaces = defineTable({
   domain: MATCH_HISTORY_DOMAIN,
   name: 'match_history_spaces',

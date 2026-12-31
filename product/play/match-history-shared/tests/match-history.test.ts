@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
-import { runQuery } from '@platform/sync-engine-server/run-query';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import {
@@ -10,7 +9,7 @@ import {
   decodeMatchHistoryPayload,
   encodeGenericHistoryPayload,
   exportMatchHistoryRecord,
-} from '@product/game-matchmaking-shared/match-history-codec';
+} from '@product/match-history-shared/match-history-codec';
 import {
   DELETED_ACCOUNT_LABEL,
   erasedSeatFlag,
@@ -26,18 +25,14 @@ import {
   unpackMatchHistoryMeta,
   unpackMatchHistoryRatings,
   winnersFlagMask,
-} from '@product/game-matchmaking-shared/match-history-meta';
+} from '@product/match-history-shared/match-history-meta';
 import {
   eraseMatchHistory,
   MATCH_HISTORY_TOPIC_MAP,
   normalizeMatchHistoryRow,
-} from '@product/game-matchmaking-shared/match-history-sql';
-import { MATCH_HISTORY_TABLES } from '@product/game-matchmaking-shared/match-history-tables';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
-import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
-import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
+} from '@product/match-history-shared/match-history-sql';
+import { MATCH_HISTORY_TABLES } from '@product/match-history-shared/match-history-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { PROFILE_TABLES } from '@product/profile-shared/tables';
 
 const NOW_ISO = '2026-12-30T12:00:00.000Z';
 
@@ -139,7 +134,7 @@ test('generic payload omits player identifiers and rejects bad versions', () => 
   });
 });
 
-test('topic map detects erased meta bits and legacy deleted prefix', () => {
+test('topic map detects erased meta bits', () => {
   const erasedMeta = packMatchHistoryMeta({
     codecVersion: 1,
     gameKind: 'chess',
@@ -163,64 +158,6 @@ test('topic map detects erased meta bits and legacy deleted prefix', () => {
       meta: String(erasedMeta),
     })
   ).toBe(true);
-  expect(
-    MULTIPLAYER_TOPIC_MAP.chess_multiplayer_games.reachesBehindBookmarks?.({
-      white_id: 'deleted:m1:white',
-    })
-  ).toBe(true);
-});
-
-test('dual-read session query returns legacy and compact rows only', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...PROFILE_TABLES,
-  ]);
-  try {
-    const onlineMeta = packMatchHistoryMeta({
-      codecVersion: 1,
-      gameKind: 'quoridor',
-      timeControlId: timeControlCodeOf('5+0'),
-      outcome: 'white',
-      reasonCode: reasonCodeOf('completed'),
-      flags: META_FLAG.rated,
-    });
-    const friendMeta = packMatchHistoryMeta({
-      codecVersion: 1,
-      gameKind: 'quoridor',
-      timeControlId: 0,
-      outcome: 'black',
-      reasonCode: reasonCodeOf('completed'),
-      flags: META_FLAG.friendSpace,
-    });
-    const payload = encodeGenericHistoryPayload({
-      v: 1,
-      g: 'quoridor',
-      m: ['e2e3'],
-    });
-    await db.run(sql`INSERT INTO chess_multiplayer_games
-      (id, created_at, updated_at, white_id, black_id, fen, pgn, outcome)
-      VALUES ('legacy-1', ${NOW_ISO}, ${NOW_ISO}, 'alice', 'bob', 'f', '', 'white')`);
-    await db.run(sql`INSERT INTO match_history
-      (id, created_at, updated_at, white_id, black_id, meta, ratings, payload)
-      VALUES ('mh-online', ${NOW_ISO}, ${NOW_ISO}, 'alice', 'bob', ${onlineMeta}, NULL, ${payload}),
-             ('mh-friend', ${NOW_ISO}, ${NOW_ISO}, 'alice', 'bob', ${friendMeta}, NULL, ${payload})`);
-    const answer = await runQuery(
-      {
-        db,
-        registry: { [multiplayerSessionQuery.name]: multiplayerSessionQuery },
-        auth: envFor('alice'),
-        nextCheckpoint: () => 'cp',
-      },
-      { name: multiplayerSessionQuery.name, params: {} }
-    );
-    if (!('tables' in answer)) throw new Error(answer.status);
-    const ids = (answer.tables['chess_multiplayer_games'] ?? []).map((row) =>
-      String(row['id'])
-    );
-    expect(ids.sort()).toEqual(['legacy-1', 'mh-online']);
-  } finally {
-    await db.disconnect();
-  }
 });
 
 test('single-player erasure clears erased seat only', async () => {

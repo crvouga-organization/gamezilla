@@ -7,16 +7,16 @@ import {
 } from '@platform/sql-client-shared/statement-cache';
 import sql, { join } from '@platform/sql-shared/sql';
 import {
-  decodeUnionSessionGameRow,
-  matchHistoryOnlineErasedViewSql,
-  matchHistoryOnlineViewSql,
-  matchHistoryOutcomeSql,
-} from './match-history-sql';
-import {
   type Bookmark,
   markBefore,
 } from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import {
+  decodeUnionSessionGameRow,
+  matchHistoryOnlineErasedViewSql,
+  matchHistoryOnlineViewSql,
+  matchHistoryOutcomeSql,
+} from '@product/match-history-shared/match-history-sql';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 

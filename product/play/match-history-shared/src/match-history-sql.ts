@@ -11,6 +11,7 @@ import {
   erasedSeatsFromFlags,
   EXTRA_SEAT_NUMBER,
   MATCH_HISTORY_GAME_KINDS,
+  MATCH_HISTORY_PRESET_TIME_CONTROLS,
   META_ERASED_BLACK_SQL,
   META_ERASED_BLUE_SQL,
   META_ERASED_MASK_SQL,
@@ -29,7 +30,6 @@ import {
   unpackMatchHistoryRatings,
   winnersFromFlags,
 } from './match-history-meta';
-import { TIME_CONTROLS } from './time-control';
 
 export function matchHistoryOutcomeSql(alias = 'mh'): Sql<unknown> {
   const col = raw(`${alias}.meta`);
@@ -86,9 +86,9 @@ export function matchHistoryGameKindSql(alias = 'mh'): Sql<unknown> {
 
 export function matchHistoryTimeControlSql(alias = 'mh'): Sql<unknown> {
   const col = raw(`${alias}.meta`);
-  const branches = TIME_CONTROLS.map(
-    (entry, index) =>
-      sql`WHEN ${raw(String((index + 1) << 9))} THEN '${raw(entry.id)}'`
+  const branches = MATCH_HISTORY_PRESET_TIME_CONTROLS.map(
+    (id, index) =>
+      sql`WHEN ${raw(String((index + 1) << 9))} THEN '${raw(id)}'`
   );
   return sql`CASE (${col} & 523776) ${join(branches, ' ')} ELSE NULL END`;
 }
@@ -371,8 +371,6 @@ async function eraseSeatIds(
   });
 }
 
-// Single-player erasure: clears the player's seat column to NULL and sets the
-// seat's erased bit in match_history.meta. Never DELETEs (NO_HARD_DELETE).
 export async function eraseMatchHistory(ctx: MutationCtx): Promise<void> {
   const actorId = ctx.env.actorId;
   const iso = (ctx.env.serverNow ?? ctx.env.now)().toISOString();

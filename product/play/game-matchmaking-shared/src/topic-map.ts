@@ -3,8 +3,8 @@ import type {
   TopicMap,
   TopicMapEntry,
 } from '@platform/sync-engine-shared/topic-map';
-import { metaHasErasedSeat } from './match-history-meta';
-import { MATCH_HISTORY_TOPIC_MAP } from './match-history-sql';
+import { metaHasErasedSeat } from '@product/match-history-shared/match-history-meta';
+import { MATCH_HISTORY_TOPIC_MAP } from '@product/match-history-shared/match-history-sql';
 import {
   multiplayerTopics,
   multiplayerTopicsByGameId,

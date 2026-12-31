@@ -1,6 +1,6 @@
 import { defineTable } from '@platform/db-schema-shared/define-table';
+import { MATCH_HISTORY_TABLES } from '@product/match-history-shared/match-history-tables';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
-import { MATCH_HISTORY_TABLES } from './match-history-tables';
 
 export const multiplayerGames = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,

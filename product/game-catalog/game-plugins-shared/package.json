@@ -27,6 +27,7 @@
     "@product/game-session-shared": "workspace:*",
     "@product/hearts-shared": "workspace:*",
     "@product/light-cycles-shared": "workspace:*",
+    "@product/match-history-shared": "workspace:*",
     "@product/numberlink-shared": "workspace:*",
     "@product/pong-shared": "workspace:*",
     "@product/quoridor-shared": "workspace:*",

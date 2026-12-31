@@ -1,6 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { TIME_CONTROLS } from './time-control';
 
 export const MATCH_HISTORY_META_VERSION = 1;
 export const DELETED_ACCOUNT_LABEL = 'Deleted account';
@@ -125,14 +124,31 @@ export const MATCH_HISTORY_REASONS = [
 export type MatchHistoryReason = (typeof MATCH_HISTORY_REASONS)[number];
 const REASON_OTHER = 31;
 
+export const MATCH_HISTORY_PRESET_TIME_CONTROLS = [
+  '1+0',
+  '2+1',
+  '3+0',
+  '3+2',
+  '5+0',
+  '5+3',
+  '10+0',
+  '10+5',
+  '15+10',
+  '30+0',
+  '30+20',
+  '1d',
+  '3d',
+  '7d',
+] as const;
+
 const LIVE_MINUTES = [1, 2, 3, 5, 10, 15, 30] as const;
 const ADJUSTABLE_BASE = 15;
 const TIME_CONTROL_CUSTOM = 1023;
 const TIME_CONTROL_BY_ID = new Map(
-  TIME_CONTROLS.map((entry, index) => [entry.id, index + 1])
+  MATCH_HISTORY_PRESET_TIME_CONTROLS.map((id, index) => [id, index + 1])
 );
 const TIME_CONTROL_BY_CODE = new Map(
-  TIME_CONTROLS.map((entry, index) => [index + 1, entry.id])
+  MATCH_HISTORY_PRESET_TIME_CONTROLS.map((id, index) => [index + 1, id])
 );
 
 const SIDE_ERASED_FLAG: Readonly<Record<GameSide, number>> = {

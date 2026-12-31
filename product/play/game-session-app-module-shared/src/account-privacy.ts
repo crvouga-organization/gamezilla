@@ -9,11 +9,11 @@ import {
 import {
   type ChessHistoryCodecPort,
   exportMatchHistoryRecord,
-} from '@product/game-matchmaking-shared/match-history-codec';
+} from '@product/match-history-shared/match-history-codec';
 import {
   eraseMatchHistory,
   matchHistoryPlayerMatchIdsSql,
-} from '@product/game-matchmaking-shared/match-history-sql';
+} from '@product/match-history-shared/match-history-sql';
 import { eraseFinishedSessions } from './finished-sessions';
 import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';

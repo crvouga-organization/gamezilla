@@ -48,6 +48,10 @@
     "product/play/game-session-harness/src/live-network-system.ts": {
       "exploredAs": "live-counting-race-network"
     },
+    "product/play/match-history-shared": {
+      "excluded": "Stores and decodes compact finished match history records and provides single-player erasure helpers in Release 1 read-first mode before live writes switch over.",
+      "checkedBy": "product/play/match-history-shared/tests/match-history.test.ts"
+    },
     "product/developer-tools/test-world-harness/src/define-product-system.ts": {
       "exploredAs": "journeys"
     },
