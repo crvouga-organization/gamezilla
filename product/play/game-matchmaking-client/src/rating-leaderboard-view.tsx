@@ -201,6 +201,13 @@ function RatingResults(props: {
   );
 }
 
+function ratingsPending(state: QueryRegion<RatingBoard>) {
+  return (
+    state.kind === 'reading' ||
+    (state.kind === 'not_downloaded' && state.sync === 'downloading')
+  );
+}
+
 export function RatingLeaderboardView(props: {
   options: readonly { value: string; label: JSX.Element }[];
   read: (filter: Accessor<RatingFilter>) => Accessor<QueryRegion<RatingBoard>>;
@@ -246,12 +253,14 @@ export function RatingLeaderboardView(props: {
         friends={audience() === 'friends'}
         onRetry={props.onRetry}
       />
-      <Action
-        scope="item"
-        purpose="alternative"
-        label={t`Stats & leaderboards privacy`}
-        run={props.onPrivacy}
-      />
+      <Show when={!ratingsPending(state())}>
+        <Action
+          scope="item"
+          purpose="alternative"
+          label={t`Stats & leaderboards privacy`}
+          run={props.onPrivacy}
+        />
+      </Show>
     </MatchSection>
   );
 }

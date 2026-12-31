@@ -2,6 +2,7 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
+import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type MatchSpeedFilter,
@@ -98,14 +99,16 @@ export function ProfileMatchLeaderboard(props: {
         <MatchLeaderboardSectionPlaceholder />
       </Match>
       <Match when={permission.decision().allowed && targetId() !== ''}>
-        <Show when={targetId() === myId()}>
-          <RatingLeaderboard />
-        </Show>
-        <SyncedMatchLeaderboard
-          userId={targetId()}
-          viewerId={myId()}
-          onFindMatch={() => router.push('/')}
-        />
+        <Section purpose="orderedTasks">
+          <Show when={targetId() === myId()}>
+            <RatingLeaderboard />
+          </Show>
+          <SyncedMatchLeaderboard
+            userId={targetId()}
+            viewerId={myId()}
+            onFindMatch={() => router.push('/')}
+          />
+        </Section>
       </Match>
     </Switch>
   );
