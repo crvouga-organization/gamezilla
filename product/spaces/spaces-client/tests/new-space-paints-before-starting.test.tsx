@@ -1,17 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
-import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
-import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
-import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
-import {
-  LAST_LOCAL_ACCOUNT_ID_KEY,
-  SESSION_TOKEN_KEY,
-} from '@product/auth-shared/auth-storage-keys';
-import { HostingAccount } from '@product/spaces-client/hosting-invite';
-import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
-import { SpacesScreen } from '@product/spaces-client/spaces-screen';
-import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
-import '@product/spaces-client/local-solo-space-actions';
-import '@product/spaces-shared/start-space-mutation';
+import { afterEach, beforeAll, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -27,6 +14,18 @@ import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-con
 import { Journey } from '@platform/ui-semantic-client/semantic-page';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
+import { AuthClientProvider } from '@product/auth-client/auth-client-provider';
+import { AuthModalsProviderCore } from '@product/auth-client/auth-modals-context';
+import { ConfigServiceProvider } from '@product/auth-client/config-service-context';
+import {
+  LAST_LOCAL_ACCOUNT_ID_KEY,
+  SESSION_TOKEN_KEY,
+} from '@product/auth-shared/auth-storage-keys';
+import { HostingAccount } from '@product/spaces-client/hosting-invite';
+import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
+import { SpacesScreen } from '@product/spaces-client/spaces-screen';
+import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
+import { preloadStartSpaceMutation } from '@product/spaces-client/use-start-space';
 import { Handles } from '@product/test-ids-shared/handles';
 import { createRouter, memoryHistory } from '@solidjs/router';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
@@ -37,6 +36,7 @@ import {
   syncEngineDouble,
 } from './sync-engine-double';
 
+beforeAll(preloadStartSpaceMutation);
 afterEach(cleanup);
 
 const ME = '0b8f6c52-6a0b-4d9e-9c3e-2f1f5d0a7c11';
@@ -146,6 +146,8 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
                       <AuthModalsProviderCore
                         signInModal={() => null}
                         signOutModal={() => null}
+                        recoveryCodeDialog={() => null}
+                        usePasskeyLabel={() => () => ''}
                       >
                         <env.Router>
                           {(page) => (

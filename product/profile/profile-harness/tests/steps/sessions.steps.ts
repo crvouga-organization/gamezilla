@@ -1,7 +1,9 @@
 import { expect } from 'bun:test';
 import {
+  createAccountWithPasskey,
   signInWithApple,
   signInWithGoogle,
+  signInWithPasskey,
 } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
@@ -65,6 +67,22 @@ Given(
     });
   }
 );
+
+Given(
+  '{actor} has created an account with a passkey',
+  async (w, actor: Actor) => {
+    await w.s.apply(createAccountWithPasskey, actor);
+    await rememberAccount(w, actor);
+  }
+);
+
+When('{actor} creates an account with a passkey', async (w, actor: Actor) => {
+  await w.s.apply(createAccountWithPasskey, actor);
+});
+
+When('{actor} signs in with their passkey', async (w, actor: Actor) => {
+  await w.s.apply(signInWithPasskey, actor);
+});
 
 When('{actor} signs out everywhere', async (w, actor: Actor) => {
   await w.s.apply(signOutEverywhere, actor);

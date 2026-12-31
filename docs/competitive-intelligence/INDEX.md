@@ -33,11 +33,11 @@ One verdict per feature, or per feature and game where our audit went game by ga
 
 | Verdict | Features |
 | --- | --- |
-| level | 41 |
+| level | 42 |
 | unrated | 41 |
 | unknown | 40 |
 | behind | 36 |
-| incomplete | 32 |
+| incomplete | 31 |
 | missing | 12 |
 | ahead | 11 |
 | unmatched | 5 |
@@ -48,44 +48,44 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 
 | Rival | Behind | Level | Ahead | Only ours | Unproven |
 | --- | --- | --- | --- | --- | --- |
-| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 26 | 5 | 5 | 12 | 101 |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 25 | 6 | 5 | 12 | 101 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 30 | 11 | 13 | 34 | 30 |
-| [Chess.com](rivals/CHESS_COM.md) | 37 | 10 | 11 | 3 | 29 |
+| [Chess.com](rivals/CHESS_COM.md) | 36 | 10 | 11 | 3 | 30 |
 | [Flow Free](rivals/FLOW_FREE.md) | 10 | 1 | 1 | 3 | 50 |
-| [Lichess](rivals/LICHESS.md) | 26 | 2 | 1 | 6 | 55 |
+| [Lichess](rivals/LICHESS.md) | 25 | 2 | 1 | 6 | 56 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 1 | 0 | 0 | 61 | 25 |
-| [Scrabble GO](rivals/SCRABBLE_GO.md) | 21 | 16 | 5 | 13 | 32 |
+| [Scrabble GO](rivals/SCRABBLE_GO.md) | 20 | 16 | 5 | 13 | 33 |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 8 | 0 | 0 | 11 | 65 |
-| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md) | 19 | 3 | 1 | 19 | 45 |
-| [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 10 | 0 | 1 | 11 | 68 |
+| [Words With Friends](rivals/WORDS_WITH_FRIENDS.md) | 18 | 3 | 1 | 19 | 46 |
+| [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 9 | 1 | 1 | 11 | 68 |
 | [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | 0 | 0 | 0 | 23 | 42 |
 | [Plato](rivals/PLATO.md) | 20 | 3 | 6 | 7 | 93 |
-| [PlayOK](rivals/PLAYOK.md) | 14 | 7 | 20 | 35 | 29 |
+| [PlayOK](rivals/PLAYOK.md) | 13 | 7 | 21 | 35 | 29 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 4 | 0 | 0 | 16 | 94 |
-| [CrazyGames](rivals/CRAZYGAMES.md) | 13 | 6 | 22 | 22 | 62 |
-| [GeoGuessr](rivals/GEOGUESSR.md) | 7 | 4 | 6 | 2 | 31 |
+| [CrazyGames](rivals/CRAZYGAMES.md) | 12 | 7 | 22 | 22 | 62 |
+| [GeoGuessr](rivals/GEOGUESSR.md) | 6 | 5 | 6 | 2 | 31 |
 | [NYT Games](rivals/NYT_GAMES.md) | 4 | 0 | 0 | 19 | 27 |
-| [Poki](rivals/POKI.md) | 26 | 14 | 13 | 24 | 48 |
+| [Poki](rivals/POKI.md) | 25 | 15 | 13 | 24 | 48 |
 | [skribbl.io](rivals/SKRIBBL.md) | 10 | 6 | 7 | 24 | 3 |
 | [Unblock Me](rivals/UNBLOCK_ME.md) | 8 | 1 | 0 | 3 | 54 |
-| [Fleet Battle](rivals/FLEET_BATTLE.md) | 22 | 13 | 9 | 17 | 23 |
+| [Fleet Battle](rivals/FLEET_BATTLE.md) | 21 | 13 | 10 | 17 | 23 |
 | [GamePigeon](rivals/GAME_PIGEON.md) | 5 | 0 | 0 | 22 | 87 |
 | [Classic Words](rivals/CLASSIC_WORDS.md) | 7 | 0 | 0 | 41 | 39 |
-| [Colonist](rivals/COLONIST.md) | 12 | 5 | 4 | 8 | 21 |
+| [Colonist](rivals/COLONIST.md) | 11 | 5 | 5 | 8 | 21 |
 | [Dot Knot](rivals/DOT_KNOT.md) | 6 | 0 | 0 | 3 | 56 |
 | [Dot Link](rivals/DOT_LINK.md) | 3 | 0 | 0 | 5 | 57 |
 | [Learn Chess with Dr. Wolf](rivals/DR_WOLF.md) | 4 | 0 | 0 | 6 | 80 |
 | [Four In A Row - Classic Games](rivals/FOUR_IN_A_ROW_CLASSIC.md) | 7 | 0 | 0 | 9 | 66 |
 | [Hearts - Card Game Classic](rivals/HEARTS_FIOGONIA.md) | 5 | 0 | 0 | 4 | 77 |
 | [Hearts: Card Game (MobilityWare)](rivals/HEARTS_MOBILITYWARE.md) | 11 | 0 | 0 | 5 | 70 |
-| [Hearts+](rivals/HEARTS_PLUS.md) | 9 | 0 | 0 | 5 | 72 |
-| [Ping Pong Fury](rivals/PING_PONG_FURY.md) | 5 | 0 | 0 | 20 | 56 |
-| [Wordfeud](rivals/WORDFEUD.md) | 11 | 0 | 0 | 42 | 34 |
+| [Hearts+](rivals/HEARTS_PLUS.md) | 8 | 0 | 0 | 5 | 73 |
+| [Ping Pong Fury](rivals/PING_PONG_FURY.md) | 4 | 0 | 0 | 20 | 57 |
+| [Wordfeud](rivals/WORDFEUD.md) | 10 | 0 | 0 | 42 | 35 |
 | [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | 5 | 0 | 0 | 14 | 71 |
-| [Chess Universe](rivals/CHESS_UNIVERSE.md) | 11 | 0 | 0 | 6 | 73 |
+| [Chess Universe](rivals/CHESS_UNIVERSE.md) | 10 | 0 | 0 | 6 | 74 |
 | [Real Chess 3D](rivals/REAL_CHESS_3D.md) | 5 | 0 | 0 | 10 | 75 |
 | [Connect Balls](rivals/CONNECT_BALLS.md) | 2 | 0 | 0 | 6 | 57 |
-| [papergames.io](rivals/PAPERGAMES.md) | 23 | 22 | 16 | 19 | 34 |
+| [papergames.io](rivals/PAPERGAMES.md) | 22 | 23 | 16 | 19 | 34 |
 
 ## First opportunities
 

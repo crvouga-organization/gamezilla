@@ -5,6 +5,7 @@ export const AUTH_PENDING_LINK_TTL_MS = 10 * 60 * 1000;
 export const AUTH_EMAIL_LINK_TTL_MS = 10 * 60 * 1000;
 export const AUTH_EMAIL_LINK_REQUEST_LIMIT = 10;
 export const AUTH_EMAIL_LINK_WINDOW_MS = 10 * 60 * 1000;
+export const AUTH_PASSKEY_CHALLENGE_TTL_MS = 5 * 60 * 1000;
 export const AUTH_SET_TOKEN_HEADER = 'set-auth-token';
 
 export const AUTH_CALLBACK_PARAM = {

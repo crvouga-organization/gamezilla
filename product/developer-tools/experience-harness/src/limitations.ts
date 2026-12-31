@@ -14,6 +14,10 @@ export const limitations: Readonly<Record<string, Limitation>> = {
     'security',
     'Account protection belongs to the isolated authentication checks. No replay of stolen sign-ins in a recording.'
   ),
+  'auth/passkey': needs(
+    'service',
+    'The isolated stack is served from 127.0.0.1, where browsers make no passkeys. The sign-in harness plays every rule with a real signature and a real server.'
+  ),
   'billing/payment-provider-switch': needs(
     'service',
     'The isolated application starts one provider. Migration, portal routing and duplicate renewal checks require two providers in one environment.'
