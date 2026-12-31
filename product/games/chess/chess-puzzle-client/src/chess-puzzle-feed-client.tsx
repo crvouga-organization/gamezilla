@@ -85,6 +85,14 @@ export const ChessStudy = deferredComponent(
   () => import('./chess-study'),
   'ChessStudy'
 );
+export const importedHistory = {
+  label: () => t`Lichess games`,
+  Screen: deferredComponent(
+    () => import('./lichess-history'),
+    'LichessHistory'
+  ),
+};
+
 const ChessPuzzleBoard = deferredComponent(
   () => import('./chess-puzzle-board'),
   'ChessPuzzleBoard'

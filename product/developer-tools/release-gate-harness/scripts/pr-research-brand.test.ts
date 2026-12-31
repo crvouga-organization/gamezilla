@@ -10,7 +10,10 @@ import {
   jsonRecordField,
   jsonString,
 } from '@platform/workspace-cli-harness/json-fields';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { nonDocsErrors, readChangedFiles } from './verify-pr-preflight';
+
+isolateGitFixtures();
 
 const root = join(import.meta.dir, '../../../..');
 

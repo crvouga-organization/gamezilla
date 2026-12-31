@@ -110,6 +110,7 @@
         "@platform/uuid-client#src",
         "@product/chess-board-client#src",
         "@product/chess-companion-shared#src",
+        "@product/chess-history-client#src",
         "@product/chess-puzzle-shared#src",
         "@product/chess-rules-shared#src",
         "@product/chess-study-client#src",

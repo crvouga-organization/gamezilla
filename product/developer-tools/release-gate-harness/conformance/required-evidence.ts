@@ -37,12 +37,17 @@ const rated = ['chess', 'counting race', 'solo count'].map(
 
 const observersByDecision: Readonly<Record<string, readonly string[]>> = {
   'assistant-observation': ['semantic observation'],
+  'daily-bug-report-limit': [app, server],
+  'daily-online-game-limit': [app, server],
+  'daily-puzzle-hint-limit': [app, server],
+  'daily-puzzle-play-limit': [app, server],
   'daily-matched-game-limit': [app, ...matched],
   'matched-game-watch-access': [app, client, ...matched],
   'unfinished-game-limit': [app, client, ...matched],
   'daily-puzzle-limit': [app, client, server, ...rated],
   access: [app, client, server],
   'game-session-access': [app, client, server],
+  'profile-appearance': [app, client, server],
   'puzzle-management-access': [app, client, server],
   'puzzle-content-access': [app, client, server],
   'hosting-limit': [app, client, server],
@@ -54,10 +59,17 @@ const observersByDecision: Readonly<Record<string, readonly string[]>> = {
   'profile-audience': [app, server],
   'space-invite-reach': [app, server],
 };
+export function observerProblem(id: string): string | null {
+  return Object.hasOwn(observersByDecision, id) &&
+    observersByDecision[id]?.length
+    ? null
+    : `Declare required observers for decision ${id}`;
+}
+
 function observers(id: string) {
   const list = observersByDecision[id];
-  if (!Object.hasOwn(observersByDecision, id) || !list)
-    throw new Error(`Declare required observers for decision ${id}`);
+  const problem = observerProblem(id);
+  if (problem || !list) throw new Error(problem ?? id);
   return list;
 }
 
