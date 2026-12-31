@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { AttemptPosition } from '@product/game-companion-client/review';
@@ -12,7 +13,7 @@ import {
 } from '@product/spaces-client/mode-screens';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, dynamicComponent, Show } from 'solid-js';
+import { type Accessor, dynamicComponent, onCleanup, Show } from 'solid-js';
 import { PuzzleFeedDailyView } from './puzzle-feed-daily-view';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import type { PuzzleShownRatingChange } from './puzzle-feed-play-screen-model';
@@ -318,8 +319,28 @@ export function DailyPuzzlePlayScreen(): JSX.Element {
 
 type PuzzlePlayProps = { readonly mode?: PuzzlePlayMode };
 
+function useFlushWaitingOnLeave(): void {
+  const sync = useSyncEngineInstance();
+  onCleanup(() => {
+    void sync.shareWaitingChanges?.();
+  });
+}
+
+function PuzzleFeedProbe(props: {
+  readonly state: PuzzleFeedPlayScreenModel;
+  readonly timing: PuzzleReadinessTiming;
+}): JSX.Element {
+  return (
+    <>
+      <PuzzleTestLoadingStatus selection={props.state.testLoadingStatus()} />
+      <PuzzleReadinessProbe timing={props.timing} />
+    </>
+  );
+}
+
 /** Shows the board, hints and result for a Puzzle Feed or Daily Puzzle attempt. */
 export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
+  useFlushWaitingOnLeave();
   const label = usePuzzleModeLabel();
   const mode = props.mode ?? PUZZLE_SCREEN.puzzleFeed;
   const daily = mode === PUZZLE_SCREEN.daily;
@@ -330,12 +351,6 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
     if (from !== null) timing.moveOn(from);
     state.onRequestNext();
   };
-  const probe = (
-    <>
-      <PuzzleTestLoadingStatus selection={state.testLoadingStatus()} />
-      <PuzzleReadinessProbe timing={timing} />
-    </>
-  );
   return (
     <>
       <ModeScreens
@@ -350,7 +365,10 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
               onStart={state.startDaily}
             />
           ) : (
-            <PuzzleFeedSetup state={state} probe={probe} />
+            <PuzzleFeedSetup
+              state={state}
+              probe={<PuzzleFeedProbe state={state} timing={timing} />}
+            />
           )
         }
         play={() => (
@@ -362,7 +380,7 @@ export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
             readyGeneration={state.readyGeneration()}
             startNonce={state.startNonce()}
             onRequestNext={daily ? state.onRequestNext : moveOn}
-            probe={probe}
+            probe={<PuzzleFeedProbe state={state} timing={timing} />}
           />
         )}
       />

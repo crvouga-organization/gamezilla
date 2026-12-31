@@ -295,17 +295,6 @@
     }
   }
 }
-@container game-column (width >= 550px) and (width < 640px) and (
-  height < 440px
-) {
-  [data-game-column] > [data-game-fixed="true"]:has([data-quoridor-mode]) {
-    grid-template-columns: minmax(0, 1fr) 14rem;
-  }
-  [data-game-column]:has(> [data-game-fixed] [data-quoridor-mode])
-    > [data-game-heading]:first-child:not([data-game-fixed]):nth-child(n) {
-    inline-size: 14rem;
-  }
-}
 @container game-column (width < 880px) and (height >= 440px) {
   [data-game-column]
     > [data-game-fixed="true"]:has([data-quoridor-coordinates])
@@ -321,17 +310,6 @@
       [data-game-players],
       [data-stage-status]
     ):has([data-quoridor-mode]):has([data-board-workspace]) {
-    &:not([data-bot-result]) {
-      --controls-room: calc(
-        var(--ui-control-size-md) +
-        env(safe-area-inset-bottom, 0px)
-      );
-      @media (height > 560px) {
-        --controls-room: calc(3.5rem + env(safe-area-inset-bottom, 0px));
-      }
-      --status-room: var(--ui-space-6);
-      --rail-min: 5.375rem;
-    }
     & [data-quoridor-mode] {
       --tool-gap: 0px;
       --row-room: calc(var(--ui-control-size-md) + var(--tool-gap));
@@ -352,34 +330,6 @@
       }
       & > [data-quoridor-confirmation] {
         margin-block-start: 0;
-      }
-    }
-    & [data-game-players] [data-component="GamePlayerRail"] {
-      padding-block: 0;
-      &[data-seats-3plus="true"] [data-component="GamePlayerChip"] > * {
-        display: flex;
-        flex-flow: row nowrap;
-        gap: var(--ui-space-1);
-        min-height: var(--ui-space-6);
-        padding-inline: var(--ui-space-1);
-        & > [aria-hidden="true"]:has([data-component="Avatar"]) {
-          display: none;
-        }
-      }
-    }
-    @container game-column (height < 440px) {
-      &:has([data-seats-3plus="true"]) {
-        --status-room: var(--ui-space-5);
-        & [data-game-information] > [data-stage-status][data-component] {
-          min-block-size: var(--status-room);
-          padding-block: 0;
-        }
-        & [data-component="GamePlayerRail"][data-seats-3plus="true"] {
-          row-gap: var(--ui-space-hairline);
-          & [data-component="GamePlayerChip"] > * {
-            min-height: calc(var(--ui-space-6) - var(--ui-space-hairline));
-          }
-        }
       }
     }
   }

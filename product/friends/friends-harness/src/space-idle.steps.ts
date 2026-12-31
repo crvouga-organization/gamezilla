@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { profileIdOf } from '@product/profile-harness/profile-ui-reads';
+import { profileIdOf } from '@product/profile-harness/identity-reads';
 import {
   joinViaLink,
   returnToLobby,
@@ -163,7 +163,7 @@ Given(
   }
 );
 
-export function otherDevicePlacedKey(actor: Actor): string {
+function otherDevicePlacedKey(actor: Actor): string {
   return `otherDevicePlaced:${actor}`;
 }
 

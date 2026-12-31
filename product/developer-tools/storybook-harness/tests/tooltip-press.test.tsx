@@ -28,6 +28,31 @@ test('a callout leaves on time even when its owner is read again meanwhile', () 
   }
 });
 
+test('a new callout with the same text gets its own display time', () => {
+  const [callout, setCallout] = createSignal({ text: 'Jordan joined' });
+  const mounted = renderUi(() => (
+    <Tooltip label="View players" callout={callout()}>
+      <button type="button">People</button>
+    </Tooltip>
+  ));
+  try {
+    flush();
+    const label = screen.getByRole('tooltip', { hidden: true });
+    mounted.clock.advance(2000);
+    setCallout({ text: 'Jordan joined' });
+    flush();
+    mounted.clock.advance(2000);
+    flush();
+    expect(label.textContent).toBe('Jordan joined');
+    expect(label.getAttribute('aria-hidden')).toBeNull();
+    mounted.clock.advance(1600);
+    flush();
+    expect(label.getAttribute('aria-hidden')).toBe('true');
+  } finally {
+    mounted.unmount();
+  }
+});
+
 test('keyboard focus and Escape reuse the same accessible tooltip', async () => {
   const user = userEvent.setup();
   const mounted = renderUi(() => (

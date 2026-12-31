@@ -6,6 +6,7 @@ import type {
   TransactionProgram,
 } from '@platform/sql-client-shared/interface';
 import type { Value } from '@platform/sql-shared/sql';
+import { isFullStorageError } from './sql-owner';
 
 export type SqlWire = {
   readonly sql: string;
@@ -18,6 +19,7 @@ export type SerializedError = {
   readonly stack?: string;
   readonly code?: string;
   readonly wasUntouched?: boolean;
+  readonly storageFull?: true;
 };
 
 const RPC_ERROR_LEADER_LOST = 'E_LEADER_LOST';
@@ -191,6 +193,7 @@ export function serializeError(error: unknown): SerializedError {
       ...(error.stack !== undefined ? { stack: error.stack } : {}),
       ...(code !== undefined ? { code } : {}),
       ...(wasUntouched(error) ? { wasUntouched: true } : {}),
+      ...(isFullStorageError(error) ? { storageFull: true } : {}),
     };
   }
   return {
@@ -202,6 +205,7 @@ export function serializeError(error: unknown): SerializedError {
 export function rehydrateError(serialized: SerializedError): Error {
   const error = new Error(serialized.message);
   error.name = serialized.name;
+  if (serialized.storageFull) Object.assign(error, { storageFull: true });
   if (serialized.stack !== undefined) {
     error.stack = serialized.stack;
   }

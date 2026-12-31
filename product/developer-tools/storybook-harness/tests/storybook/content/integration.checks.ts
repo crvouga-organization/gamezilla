@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '../../../storybook/browser-test';
+import { openMoveMenu } from '../move-menu';
 
 // regression: account-connect-error-label-clipped
 test('storybook integration: Apple connection retry fits at 390 pixels', async ({
@@ -198,9 +199,6 @@ for (const state of ['won', 'lost', 'full-board-draw'])
     page,
   }) => {
     await open(page, `screens-games-connect-four-board--${state}`, 390);
-    await expect(page.getByText('No moves yet.', { exact: true })).toHaveCount(
-      0
-    );
     await expectFinishedRecord(page);
   });
 
@@ -209,13 +207,14 @@ test('storybook integration: literal won Connect Four retains its move record', 
   page,
 }) => {
   await open(page, 'screens-games-connect-four-board--won', 390);
-  await expect(page.getByText('No moves yet.', { exact: true })).toHaveCount(0);
   await expectFinishedRecord(page);
 });
 
 async function expectFinishedRecord(page: Page) {
-  const moves = page
-    .getByTestId('game-session-record')
+  await page.getByTestId('game-result-close').click();
+  const { record } = await openMoveMenu(page);
+  await expect(record).not.toContainText('No moves yet.');
+  const moves = record
     .getByRole('list', { name: 'Moves played' })
     .getByRole('button', { includeHidden: true });
   await expect(moves.last()).toBeVisible();

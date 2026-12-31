@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { cronText } from './infra-delivery';
 
-export type WorkerFeature = {
+type WorkerFeature = {
   readonly kind: 'assets' | 'durable-object' | 'cron' | 'telemetry';
   readonly title: string;
   readonly detail: string;

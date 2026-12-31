@@ -11,6 +11,7 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { CrashCopyButton } from './crash-copy-button';
 import { ErrorDetails, ReportBugAction } from './recovery-support';
+import type { UpdateState } from './use-game-update';
 
 export type CrashScreenViewProps = {
   readonly recovery: 'retry' | 'reload';
@@ -20,6 +21,7 @@ export type CrashScreenViewProps = {
   readonly reference?: string | undefined;
   /** The clipboard write is in flight; Copy error waits. */
   readonly copying: boolean;
+  readonly updateState?: UpdateState;
   /** Re-render the crashed screen in place. */
   readonly onTryAgain: () => void;
   /** Leave the crashed screen for Spaces. */
@@ -105,12 +107,19 @@ export function CrashScreenView(props: CrashScreenViewProps): JSX.Element {
   const { t } = useLingui();
   const title = useCrashTitle();
   const body = useCrashBody();
+  const guidance = () => {
+    if (props.updateState === 'updating')
+      return t`Checking for an update before reloading…`;
+    if (props.updateState === 'failed')
+      return t`Couldn’t reload the app. Check your connection and try again, or go to Spaces.`;
+    return body(props.recovery);
+  };
   return (
     <Failure
       scope="application"
       cause="failure"
       title={title(props.recovery)}
-      body={body(props.recovery)}
+      body={guidance()}
       retry={{
         label: props.recovery === 'reload' ? t`Reload app` : t`Try again`,
         onClick: () =>

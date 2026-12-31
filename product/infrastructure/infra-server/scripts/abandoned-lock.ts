@@ -11,7 +11,7 @@ import {
   stateLockKey,
   stateUnlockArgs,
 } from '@product/infra-shared/tofu-process-policy';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 import { fail, tofu, tofuInit } from './tofu-process';
 
 async function readLockObject(
