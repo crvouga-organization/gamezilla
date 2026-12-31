@@ -1,0 +1,4 @@
+{
+  "summary": "The sound player opened the audio device and every waiting sound in one go, which froze the page for about a tenth of a second while a game was opening.",
+  "regressionTest": "platform/sounds/sounds-shared/tests/web-audio-playback-port.test.ts"
+}

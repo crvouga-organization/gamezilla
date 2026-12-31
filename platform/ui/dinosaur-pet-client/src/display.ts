@@ -7,13 +7,20 @@ type Scene = { yaw: number; pitch: number; frame?: Frame | undefined };
 type Shape = { look: DinosaurParts; happy: boolean };
 type Stage = NonNullable<ReturnType<typeof mountStage>>;
 
+function nextTurn(host: Window): Promise<void> {
+  return new Promise((resolve) => {
+    host.requestAnimationFrame(() => host.setTimeout(resolve, 0));
+  });
+}
+
 export function presenter(
   stage: Stage,
   present: () => Promise<boolean>,
-  fail: () => void
+  fail: () => void,
+  opened?: Promise<void>
 ) {
   let active = true;
-  let busy = false;
+  let busy = opened !== undefined;
   let shape: Shape | undefined;
   let next: Scene | undefined;
   const failed = () => {
@@ -39,6 +46,10 @@ export function presenter(
       }
     },
   };
+  void opened?.then(() => {
+    busy = false;
+    void queue.paint();
+  });
   return {
     sculpt(look: DinosaurParts, happy: boolean) {
       shape = { look, happy };
@@ -101,7 +112,8 @@ export function display(
       painted();
       return true;
     },
-    lost
+    lost,
+    nextTurn(host)
   );
   return {
     ...renderer,
@@ -168,7 +180,7 @@ function createPortraits(doc: Document) {
   const gl = source.getContext('webgl2');
   if (!stage || !gl) return null;
   const cache = new Map<string, ImageData>();
-  let queue = Promise.resolve();
+  let queue = nextTurn(host);
   let failed = false;
   const stop = () => {
     failed = true;

@@ -193,7 +193,7 @@ test('a temporary GPU stall recovers but sustained delays slow and then retire 3
   expect(budget.presented(150)).toBe(false);
 });
 
-function delayedDisplay() {
+function delayedDisplay(opened?: Promise<void>) {
   const calls: (string | number)[] = [];
   const first = Promise.withResolvers<boolean>();
   const stage = {
@@ -212,7 +212,8 @@ function delayedDisplay() {
     () => first.promise,
     () => {
       calls.push('lost');
-    }
+    },
+    opened
   );
   return { calls, screen, first };
 }
@@ -230,6 +231,32 @@ test('a busy GPU coalesces slider edits, camera changes and poses to the newest 
   await first.promise;
   expect(calls).toEqual(['stone', 1, 'mint', 3]);
   screen.dispose();
+});
+
+// regression: first-pet-freezes-opening-screen
+test('the first pet is shaped in a later turn than the one that compiles its shaders', async () => {
+  const opened = Promise.withResolvers<undefined>();
+  const { calls, screen } = delayedDisplay(opened.promise);
+  screen.sculpt(base, false);
+  screen.draw(1, 0);
+  screen.sculpt({ ...base, body: 'mint' }, false);
+  screen.draw(2, 0);
+  expect(calls).toEqual([]);
+  opened.resolve(undefined);
+  await opened.promise;
+  expect(calls).toEqual(['mint', 2]);
+  screen.dispose();
+});
+
+test('a pet that leaves before its first turn is never shaped', async () => {
+  const opened = Promise.withResolvers<undefined>();
+  const { calls, screen } = delayedDisplay(opened.promise);
+  screen.sculpt(base, false);
+  screen.draw(1, 0);
+  screen.dispose();
+  opened.resolve(undefined);
+  await opened.promise;
+  expect(calls).toEqual(['dispose']);
 });
 
 test('a late frame cannot paint or report a failure after leaving the screen', async () => {

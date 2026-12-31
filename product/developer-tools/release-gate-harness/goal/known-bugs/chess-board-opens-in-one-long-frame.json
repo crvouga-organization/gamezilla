@@ -1,0 +1,4 @@
+{
+  "summary": "The Chess board drew its pieces, its typed-move box and its keyboard help together, and opened twelve piece pictures in the same frame, so the page froze when a game opened.",
+  "regressionTest": "product/games/chess/chess-board-client/tests/board-opens-in-turns.test.tsx"
+}
