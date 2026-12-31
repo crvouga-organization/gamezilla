@@ -166,6 +166,31 @@ test('with room for one command and More, the highest priority command stays vis
   expect(behindMore()).toEqual(['Resign', 'Hint', 'Undo', 'Rotate', 'Moves']);
 });
 
+function dialogRow() {
+  renderWithI18n(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 844 }}>
+      <GameCommandBar>
+        <Button title="Practice line" />
+        <Button title="Play from here" aria-haspopup="dialog" />
+        <Button title="Edit position" aria-haspopup="dialog" />
+        <Button title="My lines" aria-haspopup="dialog" />
+      </GameCommandBar>
+    </ThemeProvider>
+  ));
+}
+
+// regression: dialog-commands-all-behind-more
+test('commands that open a dialog go behind More one at a time, the last one first', async () => {
+  dialogRow();
+  phoneRow(290);
+  await screen.findByTestId('game-command-more');
+  expect(behindMore()).toEqual(['My lines']);
+  phoneRow(220);
+  await waitFor(() =>
+    expect(behindMore()).toEqual(['Edit position', 'My lines'])
+  );
+});
+
 test('coalesces burst mutations into one frame measurement and skips self-mutations for More', async () => {
   const frames: FrameRequestCallback[] = [];
   const originalRaf = window.requestAnimationFrame;

@@ -1,0 +1,4 @@
+{
+  "summary": "Hearts drew its whole table at 75 to 93 percent on phones, so cards and Pass fell below 44px: the layout kept room for a player list that Hearts does not have.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

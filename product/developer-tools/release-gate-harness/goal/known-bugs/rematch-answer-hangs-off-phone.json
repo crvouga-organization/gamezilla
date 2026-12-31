@@ -1,0 +1,4 @@
+{
+  "summary": "After a four-player game “Accept rematch (2/4)” wrapped to three lines and hung over the bottom edge of every phone.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

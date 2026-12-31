@@ -1,0 +1,4 @@
+{
+  "summary": "On phones 781 to about 930 px high the whole Hearts table was drawn smaller, down to 72 % of its size, because the compact layout was chosen by the height of the window and not by the room left for the table.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

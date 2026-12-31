@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone the Hearts table jumped 12 pixels when another player left a match: the hint under the hand (whose turn it is) vanished together with its line. The line now keeps its place.",
+  "regressionTest": "product/games/hearts/hearts-client/tests/hint-keeps-its-place.test.tsx"
+}
