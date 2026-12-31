@@ -1,4 +1,5 @@
-import type { NotificationCategory } from './notification';
+import sql from '@platform/sql-shared/sql';
+import type { NotificationCategory, TURN_NOTICE } from './notification';
 
 export type StoredNotificationRow = {
   readonly id: string;
@@ -28,3 +29,33 @@ export type StoredNotificationRow = {
   readonly created_at: string;
   readonly updated_at: string;
 };
+
+export function activeNotificationRows(
+  actorId: string,
+  turnNotice: typeof TURN_NOTICE
+) {
+  return sql<StoredNotificationRow & { readonly deleted_at: string | null }>`
+      SELECT
+        id, user_id, source_namespace, source_type, source_id,
+        category, priority, group_key, title, subtitle, body,
+        icon_key, avatar_fallback_label, avatar_config,
+        deep_link_path, deep_link_params, actions, payload,
+        expires_at, read_at, archived_at, dismissed_at,
+        active, push_muted, created_at, updated_at, deleted_at
+      FROM notifications
+      WHERE user_id = ${actorId}
+      ORDER BY
+        CASE
+          WHEN active = ${true} AND source_type = ${turnNotice}
+            AND deleted_at IS NULL THEN -1
+          WHEN active = ${true}
+            AND dismissed_at IS NULL
+            AND archived_at IS NULL
+            AND deleted_at IS NULL
+          THEN 0
+          ELSE 1
+        END,
+        created_at DESC,
+        id
+    `;
+}
