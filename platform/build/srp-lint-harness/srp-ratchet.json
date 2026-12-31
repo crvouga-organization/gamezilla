@@ -741,7 +741,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/turn-game/turn-game-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/ui/ui-devtools-client": {
     "SRP-PKG-COHESION": 1,
