@@ -198,6 +198,7 @@ function useJoinedLabel(joinedAt: () => string | null): () => string | null {
 function ProfileFriendsFact(props: {
   readonly count: JSX.Element;
   readonly onOpenFriends: (() => void) | undefined;
+  readonly waiting: boolean;
 }): JSX.Element {
   const { t } = useLingui();
   const fact = () => (
@@ -215,7 +216,8 @@ function ProfileFriendsFact(props: {
           intent="browse-friends"
           run={open()}
           name={t`All friends`}
-          testId={Handles.profileFriendsStats}
+          disabled={props.waiting}
+          testId={props.waiting ? undefined : Handles.profileFriendsStats}
         >
           {fact()}
         </Activate>
@@ -227,6 +229,7 @@ function ProfileFriendsFact(props: {
 function ProfileFacts(props: {
   readonly friendsCount: JSX.Element | undefined;
   readonly onOpenFriends: (() => void) | undefined;
+  readonly waiting: boolean;
   readonly joinedAt: string | null;
 }): JSX.Element {
   const joined = useJoinedLabel(() => props.joinedAt);
@@ -237,6 +240,7 @@ function ProfileFacts(props: {
         <ProfileFriendsFact
           count={props.friendsCount}
           onOpenFriends={props.onOpenFriends}
+          waiting={props.waiting}
         />
       </Show>
       <Narrative purpose="metadata">
@@ -295,9 +299,8 @@ function ProfileIdentityWords(
             props.friendsCount
           )
         }
-        onOpenFriends={
-          props.status === 'loading' ? undefined : props.onOpenFriends
-        }
+        onOpenFriends={props.onOpenFriends}
+        waiting={props.status === 'loading'}
         joinedAt={
           props.status === 'loading' ? null : (props.identity?.joinedAt ?? null)
         }

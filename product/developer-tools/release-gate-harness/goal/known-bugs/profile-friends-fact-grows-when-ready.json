@@ -1,0 +1,4 @@
+{
+  "summary": "On /profile the Friends fact was plain text while the profile loaded and became the All friends control once it was ready. The control is taller, so the identity card grew by 20 px and moved the name and facts (layout shift 0.0006 in the Lighthouse route check at 390x844). The control now holds its place from the start and is disabled until the profile is ready, as Share is.",
+  "regressionTest": "product/profile/profile-client/tests/profile-identity-facts.test.tsx"
+}
