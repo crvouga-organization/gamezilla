@@ -5,14 +5,11 @@ import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame'
 import { MultiplayerBoard } from '@product/game-matchmaking-client/multiplayer-board';
 import type { OwnBoard } from '@product/game-matchmaking-client/use-own-board';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { cleanup } from '@solidjs/testing-library';
 import { createMemo, createSignal, flush } from 'solid-js';
-import { fixtureTurnGames } from './fixture-turn-games';
 import {
   frameFixture,
   MATCH,
-  presentationFixture,
   renderMatchFrame,
 } from './multiplayer-presentation-fixture';
 
@@ -48,26 +45,21 @@ test('an online match tells its board that the game is over when the rival resig
     () => {
       const view = ownView();
       return (
-        <TurnGamesProvider
-          rules={fixtureTurnGames()}
-          presentations={[presentationFixture(frame)]}
-        >
-          <ClockProvider clock={clock} timers={timers}>
-            <MultiplayerBoard
-              game={game()}
-              room={null}
-              myId="alice"
-              connected
-              moving={false}
-              syncKey={0}
-              arrival={null}
-              view={view}
-              ownSetup={null}
-              ownHand={null}
-              onMove={async () => undefined}
-            />
-          </ClockProvider>
-        </TurnGamesProvider>
+        <ClockProvider clock={clock} timers={timers}>
+          <MultiplayerBoard
+            game={game()}
+            room={null}
+            myId="alice"
+            connected
+            moving={false}
+            syncKey={0}
+            arrival={null}
+            view={view}
+            ownSetup={null}
+            ownHand={null}
+            onMove={async () => undefined}
+          />
+        </ClockProvider>
       );
     },
     { alice: 'alice', bob: 'bob' }
