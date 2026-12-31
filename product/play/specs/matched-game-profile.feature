@@ -22,3 +22,27 @@ Feature: See finished games on a profile
       Then Alice sees 0 finished games, 0 wins and 0 draws on the profile
       And Alice sees no recent matched game activity
       And Alice sees no places on the matched game leaderboard
+
+  Rule: Rating leaderboards open among friends and can show everyone in the same game and rating pool
+
+    Only ratings settled by the server earn places. Players share places for equal ratings. A player needs twelve rated games in that pool, or a settled puzzle rating. Casual and imported games do not count. Private accounts and friends-only stats stay off the public board. Neither side of a block sees the other.
+
+    Scenario: A first win counts towards a rating without earning a place
+      Given Bob has resigned the matched game after their first moves
+      When Alice opens their profile after playing
+      And Alice chooses the rating board for that match
+      Then Alice sees provisional progress without a place on the friends rating leaderboard
+
+    Scenario: An aborted game earns no public place
+      Given Alice's 5+0 matched game with Bob was aborted after her first move
+      When Alice opens their profile after playing
+      And Alice chooses the rating board for that match
+      And Alice chooses everyone on the rating leaderboard
+      Then Alice sees no rated games towards a public place
+
+    Scenario: A twelfth rated game earns a place
+      Given Alice's blitz rating is one rated matched game from settling
+      And Bob has resigned the matched game after their first moves
+      When Alice opens their profile after playing
+      And Alice chooses the rating board for that match
+      Then Alice sees her first place among friends with a settled rating
