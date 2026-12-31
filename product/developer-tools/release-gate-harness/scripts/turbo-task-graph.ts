@@ -8,7 +8,7 @@ import {
   MAX_SPEC_PARTS,
   UNIT_PART_TASKS,
 } from '@platform/workspace-cli-harness/test-parts';
-import { RELEASE_JOURNEY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { RELEASE_JOURNEY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-catalog';
 import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
 import { PACKAGE_SCRIPTS } from './turbo-task-shapes';
 
@@ -46,6 +46,8 @@ export const SPEC_PART_TASKS = Array.from(
 );
 
 export const VERIFY_LEAVES = [
+  '//#task:deps:cycles',
+  '//#task:deps:unused',
   '@platform/workspace-cli-harness#verify:root-lint',
   '@platform/workspace-cli-harness#ci:syncpack',
   '@platform/workspace-cli-harness#ci:audit',
