@@ -37,8 +37,8 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | unrated | 41 |
 | unknown | 40 |
 | behind | 36 |
-| incomplete | 32 |
-| ahead | 11 |
+| incomplete | 31 |
+| ahead | 12 |
 | missing | 11 |
 | unmatched | 5 |
 
@@ -48,11 +48,11 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 
 | Rival | Behind | Level | Ahead | Only ours | Unproven |
 | --- | --- | --- | --- | --- | --- |
-| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 25 | 6 | 5 | 12 | 101 |
+| [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 25 | 5 | 6 | 12 | 101 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 29 | 11 | 13 | 34 | 31 |
-| [Chess.com](rivals/CHESS_COM.md) | 36 | 10 | 11 | 3 | 30 |
+| [Chess.com](rivals/CHESS_COM.md) | 35 | 10 | 12 | 3 | 30 |
 | [Flow Free](rivals/FLOW_FREE.md) | 10 | 1 | 1 | 3 | 50 |
-| [Lichess](rivals/LICHESS.md) | 25 | 2 | 1 | 6 | 56 |
+| [Lichess](rivals/LICHESS.md) | 24 | 2 | 1 | 6 | 57 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 1 | 0 | 0 | 62 | 24 |
 | [Scrabble GO](rivals/SCRABBLE_GO.md) | 20 | 16 | 5 | 13 | 33 |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 8 | 0 | 0 | 11 | 65 |
@@ -60,7 +60,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 9 | 1 | 1 | 11 | 68 |
 | [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | 0 | 0 | 0 | 24 | 41 |
 | [Plato](rivals/PLATO.md) | 20 | 3 | 6 | 7 | 93 |
-| [PlayOK](rivals/PLAYOK.md) | 12 | 8 | 21 | 36 | 28 |
+| [PlayOK](rivals/PLAYOK.md) | 11 | 8 | 22 | 36 | 28 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 4 | 0 | 0 | 16 | 94 |
 | [CrazyGames](rivals/CRAZYGAMES.md) | 11 | 7 | 22 | 22 | 63 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 6 | 5 | 6 | 2 | 31 |
@@ -78,7 +78,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Four In A Row - Classic Games](rivals/FOUR_IN_A_ROW_CLASSIC.md) | 7 | 0 | 0 | 9 | 66 |
 | [Hearts - Card Game Classic](rivals/HEARTS_FIOGONIA.md) | 4 | 0 | 0 | 4 | 78 |
 | [Hearts: Card Game (MobilityWare)](rivals/HEARTS_MOBILITYWARE.md) | 11 | 0 | 0 | 5 | 70 |
-| [Hearts+](rivals/HEARTS_PLUS.md) | 8 | 0 | 0 | 5 | 73 |
+| [Hearts+](rivals/HEARTS_PLUS.md) | 7 | 0 | 0 | 5 | 74 |
 | [Ping Pong Fury](rivals/PING_PONG_FURY.md) | 4 | 0 | 0 | 20 | 57 |
 | [Wordfeud](rivals/WORDFEUD.md) | 10 | 0 | 0 | 42 | 35 |
 | [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | 5 | 0 | 0 | 14 | 71 |

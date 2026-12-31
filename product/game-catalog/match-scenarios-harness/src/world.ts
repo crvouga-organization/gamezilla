@@ -79,7 +79,7 @@ export function findOpponent(
   devices.command(
     device,
     'findChessOpponent',
-    { spaceId: spaceOf(device.person), timeControl: choice },
+    { spaceId: spaceOf(device.person), timeControl: choice, stakes: 'rated' },
     { kind: 'find', choice }
   );
 }

@@ -34,6 +34,7 @@ import {
   OPPONENT_STAKES_KEY,
   offeredMatchChoices,
   type PlayStakes,
+  stakesOf,
 } from './match-choice';
 import { computerPlays } from './match-turn-limit';
 import {
@@ -201,7 +202,7 @@ async function queueSearch(
         ctx.env.synthetic === true &&
         (await isMonitorAccount(ctx.tx, ctx.env.actorId)),
       rating: searchedRating,
-      stakes: input.stakes ?? 'rated',
+      stakes: stakesOf(input),
     }),
     formulas: OPPONENT_SEARCH_FORMULAS,
     groupSize: gameSides(rules.forControl(control.id)).length,
@@ -317,7 +318,7 @@ async function publishStartedSearch(
           observedAtMs: startedAtMs,
           formulas: OPPONENT_SEARCH_FORMULAS,
           timeControl: control.id,
-          stakes: input.stakes ?? 'rated',
+          stakes: stakesOf(input),
         }),
     new Outbox(ctx).send({
       id: `chess.opponent-requested:${JSON.stringify([ctx.env.actorId, input.requestId])}`,

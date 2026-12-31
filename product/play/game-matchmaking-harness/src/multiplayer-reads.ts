@@ -31,6 +31,7 @@ export type MultiplayerSearchView = {
   readonly standing: string;
   readonly match_id: string | null;
   readonly time_control: string | null;
+  readonly stakes: string | null;
   readonly joined_at_ms: number | null;
 };
 
@@ -145,7 +146,7 @@ export async function multiplayerView(
     WHERE p.owner_id = ${owner} AND p.deleted_at IS NULL AND g.deleted_at IS NULL
       AND (g.white_id = ${owner} OR g.black_id = ${owner} OR g.red_id = ${owner} OR g.blue_id = ${owner})`);
   const searches = await db.query(sql<MultiplayerSearchView>`
-    SELECT search_id, standing, match_id, time_control, joined_at_ms FROM chess_opponent_searches
+    SELECT search_id, standing, match_id, time_control, stakes, joined_at_ms FROM chess_opponent_searches
     WHERE owner_id = ${owner} AND deleted_at IS NULL`);
   const ratings = await db.query(sql<MultiplayerRatingView>`
     SELECT speed, rating, games FROM chess_multiplayer_ratings
@@ -199,7 +200,6 @@ export async function multiplayerText(
 }
 
 const SETUP_HELP = new Set([
-  'multiplayer-stakes-note',
   'multiplayer-clock-budget',
   'multiplayer-find-space',
   'multiplayer-find-players',

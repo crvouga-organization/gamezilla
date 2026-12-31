@@ -59,6 +59,7 @@ async function seed(db: SqlClient) {
     ('active', '2026-10-28', ${hill}, 'quoridor-hill/3+2', 'me', 'h', 'a', 'b', 'ongoing', NULL),
     ('watched', '2026-10-28', ${hill}, 'quoridor-hill/3+2', 'a', 'b', 'c', 'd', 'red', NULL),
     ('removed', '2026-10-28', ${hill}, 'quoridor-hill/3+2', 'me', 'i', 'a', 'b', 'white', '2026-10-29')`);
+  await db.run(sql`UPDATE chess_multiplayer_games SET stakes='rated'`);
 }
 
 const tables = [

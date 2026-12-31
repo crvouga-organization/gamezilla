@@ -282,7 +282,7 @@ jobs:
               git -C "$workspace" config --local http.https://github.com/.extraheader "$auth"
             fi
             timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS" \
-              git -C "$workspace" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin "$GITHUB_SHA" || return 1
+              git -C "$workspace" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin "$GITHUB_SHA" || return 1
             timeout --kill-after=5 "$CHECKOUT_TIMEOUT_SECONDS" \
               git -C "$workspace" checkout --progress -B main FETCH_HEAD || return 1
             if git -C "$workspace" config --local --get http.https://github.com/.extraheader >/dev/null; then

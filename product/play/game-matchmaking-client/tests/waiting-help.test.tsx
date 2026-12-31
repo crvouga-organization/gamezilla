@@ -60,7 +60,7 @@ test('half a minute into a search the same line says why it is slow', () => {
   expect(said()).toContain('as soon as an opponent is found');
   view.set({ search: { ...SEARCH, seconds: SLOW_SEARCH_SECONDS } });
   expect(said()).toBe(
-    'Nobody else is looking for this game right now. The search goes on until you stop it.'
+    'Nobody else is looking for this game with your settings. The search goes on until you stop it.'
   );
   expect(screen.getByTestId('multiplayer-waiting-outlook')).toBe(line);
   const slowSpan = line.querySelector('span');
@@ -69,7 +69,9 @@ test('half a minute into a search the same line says why it is slow', () => {
   view.set({ search: { ...SEARCH, seconds: SLOW_SEARCH_SECONDS + 1 } });
   expect(line.querySelector('span')).toBe(slowSpan);
   view.set({ waitingCrowd: { others: 2, here: 0 } });
-  expect(said()).toContain('Nobody else is looking at this clock right now.');
+  expect(said()).toContain(
+    'Nobody else is looking at this clock with your settings.'
+  );
   const clockSpan = line.querySelector('span');
   expect(clockSpan).toBeTruthy();
   expect(clockSpan).not.toBe(slowSpan);
@@ -157,3 +159,39 @@ test('a search with nothing to offer has no extra actions', () => {
   expect(screen.queryByTestId('multiplayer-while-waiting')).toBeNull();
   expect(screen.queryByTestId('multiplayer-stop')).toBeNull();
 });
+
+test.each(['casual', 'rated'] as const)(
+  'changing a %s search requires a second, informed choice',
+  (stakes) => {
+    const choose = mock(() => Promise.resolve());
+    const target = stakes === 'rated' ? 'casual' : 'rated';
+    const view = mountScreen({
+      stage: 'searching',
+      props: {
+        search: { ...SEARCH, stakes },
+        waitingHelp: { otherStakes: { stakes: target, searching: 1, choose } },
+      },
+    });
+    expect(screen.getByTestId('multiplayer-stakes-shown')).toHaveTextContent(
+      new RegExp(stakes, 'i')
+    );
+    const open = () => {
+      screen.getByTestId('multiplayer-while-waiting').click();
+      flush();
+    };
+    open();
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      target === 'rated' ? 'counts toward your rating' : 'rating stays the same'
+    );
+    expect(screen.getByRole('dialog')).toHaveTextContent('1 player is looking');
+    screen.getByTestId('multiplayer-while-waiting-close').click();
+    flush();
+    expect(choose).not.toHaveBeenCalled();
+    open();
+    screen.getByTestId('multiplayer-other-stakes').click();
+    flush();
+    expect(choose).toHaveBeenCalledTimes(1);
+    view.set({ search: { ...SEARCH, watching: true } });
+    expect(screen.queryByTestId('multiplayer-while-waiting')).toBeNull();
+  }
+);

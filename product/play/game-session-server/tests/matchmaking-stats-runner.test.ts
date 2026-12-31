@@ -299,3 +299,31 @@ test('matchmakingStats resolves games by FEN fallback and ignores unknown contro
     await db.disconnect();
   }
 });
+
+test('search guidance counts only compatible stakes and reports interest at the same clock separately', async () => {
+  const { db, ctx, runner } = await open();
+  try {
+    await seedStatsWorld(db);
+    await db.run(
+      sql`UPDATE chess_opponent_searches SET stakes='rated' WHERE id IN ('w1','m1')`
+    );
+    const params = { gameId: 'game-a', timeControl: '5+0' };
+    expect(await runner.run(ctx, { ...params, stakes: 'rated' })).toMatchObject(
+      {
+        searchingInGame: 1,
+        searchingAt: [{ timeControl: '5+0', searching: 1 }],
+        typicalWaitSeconds: 10,
+      }
+    );
+    expect(
+      await runner.run(ctx, { ...params, stakes: 'casual' })
+    ).toMatchObject({
+      searchingInGame: 1,
+      searchingAt: [{ timeControl: '3+2', searching: 1 }],
+      typicalWaitSeconds: 40,
+      otherStakesSearching: 1,
+    });
+  } finally {
+    await db.disconnect();
+  }
+});

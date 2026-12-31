@@ -49,6 +49,7 @@ async function openPlayedGames() {
     ('two', '2026-12-02', 'fen', 'white', 'black', 'red', 'blue', 'draw', 'white,red'),
     ('three', '2026-12-03', 'fen', 'white', 'black', 'red', 'blue', 'draw', 'black,red,blue'),
     ('whole table', '2026-12-04', 'fen', 'white', 'black', 'red', 'blue', 'draw', NULL)`);
+  await db.run(sql`UPDATE chess_multiplayer_games SET stakes='rated'`);
   return { db, [Symbol.asyncDispose]: () => db.disconnect() };
 }
 

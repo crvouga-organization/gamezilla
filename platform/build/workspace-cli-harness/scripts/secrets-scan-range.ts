@@ -22,6 +22,13 @@ export function secretsScanRange(
     : revisionRange(env, git, event === 'pull_request');
 }
 
+export function countScannedCommits(range: string, git: Git = wallGit): number {
+  const count = Number(git(['rev-list', '--count', range]));
+  if (!Number.isInteger(count) || count < 1)
+    throw new Error(`secrets scan: ${range} holds no commit to scan`);
+  return count;
+}
+
 function mergeGroupRange(env: NodeJS.ProcessEnv, git: Git): string {
   const base = env['PR_BASE'] ?? '';
   const head = env['PR_HEAD'] ?? '';

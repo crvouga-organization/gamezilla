@@ -1,0 +1,4 @@
+{
+  "summary": "On the own profile the Badges tab was added only after the profile numbers had been read, which moved the other tabs.",
+  "regressionTest": "product/profile/profile-client/tests/social-profile-tabs-view.test.tsx"
+}

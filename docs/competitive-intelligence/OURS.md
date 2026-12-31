@@ -2910,15 +2910,15 @@ Proof: [spec](../../product/play/specs/matched-game-turn-notices.feature), [sour
 
 #### ours.unrated-choice
 
-partial · 3/5
+present · 4/5
 
-Match setup offers Casual and Rated. The suggested choice changes from casual to rated after three games. An explicit choice is remembered per player and game on the device. Only unanimous rated choices affect ratings.
+Players choose Casual or Rated beside the search button. The first three games default to Casual unless the player has saved a choice for this game on this device. Only players who chose the same stakes can pair. Search, play and results show the stakes. Casual results stay in history without changing ratings, standings or streaks.
 
-**Why.** Choosing Casual protects the rating even against someone who chose Rated. A player asking for Rated can still get a casual match.
+**Why.** The consequence is visible before searching. When the other pool has players at the same clock, the player can review the change and restart there without losing the clock choice.
 
-**Limits.** Without a player ID the preference is not saved. Private games have no rated option.
+**Limits.** Separate pools may take longer to fill. Changing stakes starts a new search. Without a player ID the preference is not saved. Private games have no rated option.
 
-Proof: [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-shared/src/multiplayer-rating.ts), [source](../../product/play/game-session-client/src/play-friend-setup-view.tsx), [spec](../../product/play/specs/matched-game-ratings.feature), [source](../../product/play/game-matchmaking-client/src/use-preferred-stakes.ts), [source](../../product/play/game-matchmaking-shared/src/match-choice.ts), [test](../../product/play/game-matchmaking-client/tests/preferred-stakes.test.tsx), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-shared/tests/casual-stakes.test.ts)
+Proof: [spec](../../product/play/specs/matched-game-casual.feature), [source](../../product/play/game-matchmaking-client/src/matchmaking-home-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [test](../../product/play/game-matchmaking-shared/tests/casual-stakes.test.ts), [test](../../product/play/game-matchmaking-shared/tests/monitor-search.test.ts), [test](../../product/play/game-session-server/tests/finished-game-summary.test.ts), [test](../../product/play/game-matchmaking-client/tests/waiting-help.test.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-stakes.test.tsx), [ours.casual-match-desktop.change-search](OURS.md#ourscasual-match-desktopchange-search), [ours.casual-match-mobile.change-search](OURS.md#ourscasual-match-mobilechange-search), [ours.rated-match-desktop.standings](OURS.md#oursrated-match-desktopstandings), [ours.rated-match-mobile.standings](OURS.md#oursrated-match-mobilestandings)
 
 #### ours.voice-or-video
 
@@ -4092,6 +4092,54 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 The result stands in the side panel with the reason, both players and their ships, and Play again as the main button beside Done, Game settings and Review. Both grids stay in view, and the other fleet stays hidden.
 
 ![Battleship result after resigning](../../docs/competitive-intelligence/images/ours-9c14303251a15bc0.webp)
+
+#### ours.casual-match-desktop.change-search
+
+**Switching a rated search to casual on desktop**
+
+web-desktop · 1280×720 · account · player · browser-automation · 2026-12-31T09:47:59Z · `ours:/space/:id`
+
+Two players choose different stakes and wait separately at 5+0. Alice reviews a switch to Casual, plays Basil and wins by resignation. Her rating stays the same. The profile counts the win and leaves the leaderboard empty.
+
+![Switching a rated search to casual on desktop](../../docs/competitive-intelligence/images/ours-4fb40de336d4a84e.webp)
+
+**Limits.** Eight screenshots in reading order from the casual-match walkthrough with two local test accounts.
+
+#### ours.casual-match-mobile.change-search
+
+**Switching a rated search to casual on a phone**
+
+web-mobile · 390×844 · account · player · browser-automation · 2026-12-31T09:49:26Z · `ours:/space/:id`
+
+Two players choose different stakes and wait separately at 5+0. Alice switches to Casual. Basil resigns and sees the loss left his rating unchanged. His profile counts the match and leaves the leaderboard empty.
+
+![Switching a rated search to casual on a phone](../../docs/competitive-intelligence/images/ours-141df9e85ea10c93.webp)
+
+**Limits.** Eight screenshots in reading order from the casual-match-mobile walkthrough with two local test accounts.
+
+#### ours.rated-match-desktop.standings
+
+**A rated result and the leaderboard on desktop**
+
+web-desktop · 1280×720 · account · player · browser-automation · 2026-12-31T09:55:37Z · `ours:/space/:id`
+
+Both players chose Rated. Alice sees her rating rise after Basil resigns, then finds both players on the leaderboard.
+
+![A rated result and the leaderboard on desktop](../../docs/competitive-intelligence/images/ours-4b7bf15134a6aa16.webp)
+
+**Limits.** Four screenshots in reading order from the standings walkthrough with two local test accounts.
+
+#### ours.rated-match-mobile.standings
+
+**A rated result and the leaderboard on a phone**
+
+web-mobile · 390×844 · account · player · browser-automation · 2026-12-31T10:00:31Z · `ours:/space/:id`
+
+Both players chose Rated. Basil sees his rating fall after resigning, then finds both players on the leaderboard.
+
+![A rated result and the leaderboard on a phone](../../docs/competitive-intelligence/images/ours-24902835980b3c9b.webp)
+
+**Limits.** Four screenshots in reading order from the standings-mobile walkthrough with two local test accounts.
 
 #### ours.chess-computer-desktop.after-reload
 
