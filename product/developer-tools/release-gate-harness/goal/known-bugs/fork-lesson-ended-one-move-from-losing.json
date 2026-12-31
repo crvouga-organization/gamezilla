@@ -1,0 +1,4 @@
+{
+  "summary": "The chess lesson \"Fork two pieces\" let Black move the queen to f6 and then praised White for taking the rook on h8. In that position Black gives checkmate at once with the queen on f2. Black's queen now goes to e7, where the rook can be taken without losing, and a test plays every lesson to its end and looks for a checkmate by Black.",
+  "regressionTest": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
+}
