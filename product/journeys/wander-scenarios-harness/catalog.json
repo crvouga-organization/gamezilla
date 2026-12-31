@@ -309,6 +309,12 @@
       "invariant": "code.nothing-fails-unseen",
       "replays": "990702e6ea474a4a",
       "minimumSteps": 14
+    },
+    "switching-from-badges-to-stats-during-recovery": {
+      "target": "journeys/anywhere",
+      "invariant": "code.nothing-fails-unseen",
+      "replays": "7f1bc233954849f4",
+      "minimumSteps": 18
     }
   }
 }
