@@ -78,8 +78,7 @@ async function buildAndUploadExport(args: {
   readonly accountId: string;
   readonly ports: ExportPorts;
   readonly exportKey: string;
-  readonly onUploaded: () => void;
-}): Promise<void> {
+}): Promise<boolean> {
   const { ctx, accountId, ports, exportKey } = args;
   const categories: Record<string, unknown> = {};
   const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
@@ -96,9 +95,10 @@ async function buildAndUploadExport(args: {
     .map(([name, value]) => `${name}\n${JSON.stringify(value, null, 2)}`)
     .join('\n\n');
   const summary = `Personal data for your account\nPrepared ${preparedAt}\n\n${sections}`;
-  await ctx.tx.run(
-    sql`UPDATE profile_account_privacy SET export_status = ${'Ready'}, ready_at = ${preparedAt}, export_detail = ${detail}, export_summary = ${summary} WHERE owner_id = ${accountId} AND deletion_at IS NULL`
+  const ready = await ctx.tx.run(
+    sql`UPDATE profile_account_privacy SET export_status = ${'Ready'}, ready_at = ${preparedAt}, export_detail = ${detail}, export_summary = ${summary} WHERE owner_id = ${accountId} AND deletion_at IS NULL AND export_status = ${'Preparing'}`
   );
+  if (ready.changes === 0) return false;
   await new Outbox(accountContext(ctx, accountId)).send({
     id: ctx.createId(),
     message: expireExport({ accountId }),
@@ -109,7 +109,7 @@ async function buildAndUploadExport(args: {
     new TextEncoder().encode(detail),
     'application/json'
   );
-  args.onUploaded();
+  return true;
 }
 
 async function generateExport(
@@ -132,27 +132,29 @@ async function generateExport(
     tx: ctx.tx,
     name: 'export_work',
     shouldRethrow: isTransientConflict,
-    run: () =>
-      buildAndUploadExport({
+    run: async () => {
+      uploaded = await buildAndUploadExport({
         ctx,
         accountId,
         ports,
         exportKey,
-        onUploaded: () => {
-          uploaded = true;
-        },
-      }),
+      });
+    },
     onRollback: async () => {
-      if (uploaded && ctx.objectStore !== undefined) {
-        await ctx.objectStore.delete(exportKey).catch(() => undefined);
-      }
-      await ctx.tx.run(
-        sql`UPDATE profile_account_privacy SET export_status = ${'ExportFailed'}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId} AND deletion_at IS NULL`
+      const failed = await ctx.tx.run(
+        sql`UPDATE profile_account_privacy SET export_status = ${'ExportFailed'}, export_detail = ${null}, export_summary = ${null} WHERE owner_id = ${accountId} AND deletion_at IS NULL AND export_status = ${'Preparing'}`
       );
+      if (failed.changes === 0) return;
+      await ctx.objectStore?.delete(exportKey);
       ports.judged(false);
     },
   });
-  if (succeeded && deadline !== null && ctx.clock.now() <= deadline) {
+  if (
+    succeeded &&
+    uploaded &&
+    deadline !== null &&
+    ctx.clock.now() <= deadline
+  ) {
     ports.judged(true);
   }
 }

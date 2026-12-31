@@ -86,5 +86,8 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
     await tx.run(
       sql`UPDATE spaces_users SET user_id = ${null}, created_by_account_id = ${null} WHERE user_id = ${env.actorId}`
     );
+    await tx.run(
+      sql`UPDATE spaces_users SET created_by_account_id = ${null} WHERE created_by_account_id = ${env.actorId}`
+    );
   },
 };

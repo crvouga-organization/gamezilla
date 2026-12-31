@@ -4,7 +4,7 @@ import type { AccountPrivacyContribution } from '@product/app-module-shared/acco
 export const PROFILE_PRIVACY: AccountPrivacyContribution = {
   name: 'profile',
   snapshot: async ({ tx, env }) => {
-    const [profiles, details, privacy, posts] = await Promise.all([
+    const [profiles, details, privacy, posts, reactions] = await Promise.all([
       tx.query(
         sql<
           Record<string, unknown>
@@ -25,8 +25,13 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
           Record<string, unknown>
         >`SELECT id, body, kind, game_id, visibility, created_at FROM profile_activity_posts WHERE author_id = ${env.actorId} AND deleted_at IS NULL`
       ),
+      tx.query(
+        sql<
+          Record<string, unknown>
+        >`SELECT target_key, emoji, created_at FROM profile_activity_reactions WHERE user_id = ${env.actorId} AND deleted_at IS NULL`
+      ),
     ]);
-    return [...profiles, ...details, ...privacy, ...posts];
+    return [...profiles, ...details, ...privacy, ...posts, ...reactions];
   },
   withdraw: async ({ tx, env }) => {
     const now = (env.serverNow ?? env.now)().toISOString();
@@ -54,7 +59,20 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
       sql`UPDATE profile_details SET display_name = ${null}, bio = ${null}, street_address = ${null}, city = ${null}, region = ${null}, postal_code = ${null}, country = ${null}, timezone = ${null}, latitude_micros = ${null}, longitude_micros = ${null}, languages = ${null}, favorite_games = ${null}, interests = ${null}, play_style = ${null}, show_badge = ${null}, profile_theme = ${null}, profile_pet = ${null} WHERE owner_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
     await tx.run(
-      sql`UPDATE profile_activity_posts SET body = ${''}, game_id = ${null} WHERE author_id = ${env.actorId} AND deleted_at IS NOT NULL`
+      sql`UPDATE profile_activity_posts SET body = ${''}, game_id = NULL, author_id = NULL, visibility = NULL, kind = NULL WHERE author_id = ${env.actorId} AND deleted_at IS NOT NULL`
     );
+    await tx.run(sql`
+      UPDATE profile_activity_reactions
+      SET user_id = NULL, target_owner_id = NULL, target_key = NULL, emoji = NULL
+      WHERE (user_id = ${env.actorId} OR target_owner_id = ${env.actorId}) AND deleted_at IS NOT NULL
+    `);
+    await tx.run(sql`
+      UPDATE profile_privacy_settings
+      SET account_private = NULL, profile_visibility = NULL, location_visibility = NULL,
+          activity_visibility = NULL, friends_visibility = NULL, matches_visibility = NULL,
+          stats_visibility = NULL, presence_visibility = NULL, friend_requests_policy = NULL,
+          space_invites_policy = NULL, discoverable_in_search = NULL, discoverable_in_recommendations = NULL
+      WHERE owner_id = ${env.actorId} AND deleted_at IS NOT NULL
+    `);
   },
 };
