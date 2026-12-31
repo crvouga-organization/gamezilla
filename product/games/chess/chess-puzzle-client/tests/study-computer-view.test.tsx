@@ -67,17 +67,34 @@ async function navigateGame(game: Awaited<ReturnType<typeof workspace>>) {
   expect(square('b8, Black king')).toBeVisible();
 }
 
+test('selecting Kit keeps the chosen level and changes the reply to e4', async () => {
+  const { view, click, move, advance, square, writes } = await workspace();
+  try {
+    click('Play from here');
+    click('Kit');
+    click('Play as White');
+    expect(view.getByText(/Kit · Steady/)).toBeVisible();
+    move('e2e4');
+    advance(340);
+    expect(square('c5, Black pawn')).toBeVisible();
+    expect(writes).toEqual([]);
+  } finally {
+    view.unmount();
+  }
+});
+
 test('play a custom position, undo before and after a computer reply, then analyze the game', async () => {
   const game = await workspace(rook);
   const { view, click, board, square, move, advance, kv } = game;
   try {
     click('Play from here');
-    expect(view.getByRole('radio', { name: 'Medium' })).toHaveAttribute(
+    expect(view.getByRole('radio', { name: /^Steady · ~/ })).toHaveAttribute(
       'aria-checked',
       'true'
     );
-    expect(view.getByText('Hard')).toBeVisible();
-    click('Easy');
+    expect(view.getByText(/^Summit · ~/)).toBeVisible();
+    view.getByTestId('level-first').click();
+    flush();
     click('Play as White');
     expect(board()).toHaveAccessibleName('Chess board, white facing you');
     move('b1a1');
@@ -121,7 +138,8 @@ test('playing Black from a saved move and leaving during the reply preserves the
     view.getByTestId('study-lines-close').click();
     flush();
     click('Play from here');
-    click('Hard');
+    view.getByTestId('level-summit').click();
+    flush();
     click('Play as Black');
     expect(board()).toHaveAccessibleName('Chess board, black facing you');
     move('e7e5');
@@ -173,10 +191,17 @@ test('giving mate stops play until the last decision is taken back', async () =>
     move('g6g7');
     advance(1000);
     expect(view.getByText(/White wins by checkmate/)).toBeVisible();
+    expect(view.getByText(/^Try Sharp/)).toBeVisible();
     expect(square('g7, White queen')).toHaveAttribute('aria-disabled', 'true');
     click('Take back');
     expect(square('g6, White queen')).toHaveAttribute('aria-disabled', 'false');
     expect(view.getByText('Your move')).toBeVisible();
+    expect(view.queryByText(/^Try Sharp/)).toBeNull();
+    move('g6g7');
+    view.getByText(/^Try Sharp/).click();
+    flush();
+    expect(view.getByText(/Ellis · Sharp/)).toBeVisible();
+    expect(square('g6, White queen')).toBeVisible();
   } finally {
     view.unmount();
   }
