@@ -9,6 +9,7 @@ import {
   type GameRules,
   type RegisteredGame,
 } from '@platform/turn-game-shared/game-rules';
+import { MATCH_HISTORY_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import {
   eraseFinishedSessions,
   KEPT_SESSIONS_AT_ONCE,
@@ -130,6 +131,7 @@ async function withDb(run: (db: SqlClient) => Promise<void>): Promise<void> {
   const db = await openConformanceDb([
     ...GAME_SESSION_SEATS_TABLES,
     finishedSessions,
+    ...MATCH_HISTORY_TABLES,
   ]);
   try {
     await run(db);

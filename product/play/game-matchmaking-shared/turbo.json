@@ -21,6 +21,7 @@
         "@platform/turn-game-shared#src",
         "@product/game-matchmaking-search-shared#src",
         "@product/infra-observability-shared#src",
+        "@product/match-history-shared#src",
         "@product/notifications-shared#src",
         "@product/permissions-shared#src",
         "@product/space-membership-shared#src",

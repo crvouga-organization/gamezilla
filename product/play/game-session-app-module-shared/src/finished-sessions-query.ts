@@ -2,6 +2,7 @@ import sql, { type Sql } from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
+import { hasErasedMatchHistorySeat } from '@product/match-history-shared/match-history-tables';
 import * as z from 'zod';
 
 export const FINISHED_SESSIONS_PAGE = 50;
@@ -30,6 +31,10 @@ export const FINISHED_SESSIONS_TOPIC_MAP = {
   game_finished_sessions: {
     topics: (row: Readonly<Record<string, unknown>>) =>
       seatedColumns(row).map((person) => `user:${person}`),
+    reachesBehindBookmarks: (row: Readonly<Record<string, unknown>>) =>
+      GAME_SIDES.some((side) =>
+        String(row[`${side}_id`] ?? '').startsWith('deleted:')
+      ) || hasErasedMatchHistorySeat(row['meta']),
   } satisfies TopicMapEntry,
 } as const;
 
@@ -67,19 +72,12 @@ export const finishedSessionsQuery = defineQuery({
   sampleParams: { gameId: 'game-sample', ...FINISHED_SESSIONS_START },
   limit: FINISHED_SESSIONS_PAGE,
   async run({ db, env }, { gameId, beforeAt, beforeId }) {
-    const person = env.actorId;
-    const onPage = sql`game_id = ${gameId} AND ended_at <= ${beforeAt}
-      AND (ended_at < ${beforeAt} OR (ended_at = ${beforeAt} AND id < ${beforeId}))`;
-    const rows = await db.query(sql`WITH played AS (
-        SELECT * FROM game_finished_sessions WHERE white_id = ${person} AND ${onPage}
-        UNION ALL
-        SELECT * FROM game_finished_sessions WHERE black_id = ${person} AND ${onPage}
-        UNION ALL
-        SELECT * FROM game_finished_sessions WHERE red_id = ${person} AND ${onPage}
-        UNION ALL
-        SELECT * FROM game_finished_sessions WHERE blue_id = ${person} AND ${onPage}
-      )
-      SELECT * FROM played ORDER BY ended_at DESC, id DESC`);
+    const { friendSessionsPageSql } = await import(
+      '@product/match-history-shared/match-history-query-sql'
+    );
+    const rows = await db.query(
+      friendSessionsPageSql(env.actorId, gameId, { beforeAt, beforeId })
+    );
     return { game_finished_sessions: rows.slice(0, FINISHED_SESSIONS_PAGE) };
   },
 });
