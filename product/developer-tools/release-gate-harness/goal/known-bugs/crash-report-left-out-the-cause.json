@@ -1,0 +1,4 @@
+{
+  "summary": "An automatic crash report of an error that wraps another one said only Application failure and left out the failure underneath, so a database timeout during profile start could not be told from any other fault.",
+  "regressionTest": "product/feedback/feedback-client/tests/automatic-crashes.test.ts"
+}
