@@ -6,6 +6,7 @@ import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presen
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, Show } from 'solid-js';
 import { GamesMainMenu } from './games-main-menu';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceStartedHere } from './space-admissions-in-flight';
 import {
   type SpaceOpenRoomEntry,
@@ -81,11 +82,19 @@ function useHostLocalReady(args: {
   return () => runsRoom() && readyFor() === args.spaceId();
 }
 
+function useSpaceOnline(spaceId: string): () => boolean {
+  const engine = useSyncEngine();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  return () =>
+    reachesServer(engine.status()) &&
+    !(localSoloSpaces?.isLocal(spaceId) ?? false);
+}
+
 function useSpaceStageStatus(
   props: ActiveSpaceBodyProps,
   browse: StoredBrowse
 ): () => 'loading' | 'ready' {
-  const engine = useSyncEngine();
+  const online = useSpaceOnline(props.spaceId);
   const entry = useSpaceOpenRoomEntry(() => props.spaceId);
   const hasSyncedState = useSpaceRoomStatusField('hasSyncedState');
   const isSynced = useSpaceRoomStatusField('isSynced');
@@ -116,7 +125,7 @@ function useSpaceStageStatus(
       props.live &&
       roomHydrated() &&
       browse.ready() &&
-      reachesServer(engine.status()) &&
+      online() &&
       !startedHere() &&
       (!hasSyncedState() || !roomCurrent()),
   });
@@ -125,7 +134,7 @@ function useSpaceStageStatus(
       live: props.live,
       roomHydrated: roomHydrated(),
       roomCurrent: roomCurrent(),
-      online: reachesServer(engine.status()),
+      online: online(),
       hasSyncedState: hasSyncedState(),
       startedHere: startedHere(),
       browseReady: browse.ready(),

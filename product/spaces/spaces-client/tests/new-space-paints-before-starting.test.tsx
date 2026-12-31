@@ -10,6 +10,7 @@ import { HostingAccount } from '@product/spaces-client/hosting-invite';
 import { LeaveSpaceModalProvider } from '@product/spaces-client/leave-space-modal-provider';
 import { SpacesScreen } from '@product/spaces-client/spaces-screen';
 import { StopSpaceModalProvider } from '@product/spaces-client/stop-space-modal-provider';
+import '@product/spaces-client/local-solo-space-actions';
 import '@product/spaces-shared/start-space-mutation';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider, type FramePort } from '@platform/clock-client/solid';

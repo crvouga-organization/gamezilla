@@ -1,8 +1,14 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createServerDemand } from '@platform/sync-engine-snapshots-client/server-demand';
+import { ServerNeedSinkProvider } from '@product/app-env-client/server-need';
 import { SpaceDoorbellProvider } from '@product/space-doorbell-client/space-doorbell-context';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createMemo, Show, untrack } from 'solid-js';
 import { ActiveSpace } from './active-space';
+import {
+  useOptionalLocalSoloSpaces,
+  usePromoteSoloSpace,
+} from './local-solo-spaces';
 import { useReopenLostHostSession } from './reopen-lost-host-session';
 import { SpaceDetailPhases } from './space-detail-phases';
 import { SpaceManagementProvider } from './space-management-context';
@@ -18,6 +24,44 @@ const SpaceJoinPrompt = deferredComponent(
   'SpaceJoinPrompt'
 );
 
+function SpaceDetailWithSoloPromotion(props: {
+  readonly spaceId: string;
+}): JSX.Element {
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const promote = usePromoteSoloSpace();
+  const isLocal = createMemo(
+    () => localSoloSpaces?.isLocal(props.spaceId) ?? false
+  );
+  const isActiveLocal = createMemo(
+    () => localSoloSpaces?.isActiveLocal(props.spaceId) ?? false
+  );
+  const visitorDemand = createMemo(() => {
+    if (!isActiveLocal()) return undefined;
+    const demand = createServerDemand();
+    demand.onNeeded((reason) => {
+      void promote(props.spaceId, reason).catch(() => undefined);
+    });
+    return demand;
+  });
+  return (
+    <ServerNeedSinkProvider
+      onNeed={(reason) => {
+        if (untrack(() => localSoloSpaces?.isActiveLocal(props.spaceId))) {
+          void promote(props.spaceId, reason).catch(() => undefined);
+        }
+      }}
+    >
+      <SpaceDoorbellProvider
+        spaceId={props.spaceId}
+        demand={visitorDemand()}
+        includeIdleTimeout={!isLocal()}
+      >
+        <SpaceDetailBody spaceId={props.spaceId} />
+      </SpaceDoorbellProvider>
+    </ServerNeedSinkProvider>
+  );
+}
+
 /** Route entry point — reads `id` from the route and dispatches to atoms. */
 export function SpaceDetailScreen(): JSX.Element {
   const spaceId = useSpaceRouteId();
@@ -28,9 +72,7 @@ export function SpaceDetailScreen(): JSX.Element {
         <Show when={spaceId()} keyed>
           {(id) => (
             <SpaceRoomProvider spaceId={id}>
-              <SpaceDoorbellProvider spaceId={id}>
-                <SpaceDetailBody spaceId={id} />
-              </SpaceDoorbellProvider>
+              <SpaceDetailWithSoloPromotion spaceId={id} />
             </SpaceRoomProvider>
           )}
         </Show>
