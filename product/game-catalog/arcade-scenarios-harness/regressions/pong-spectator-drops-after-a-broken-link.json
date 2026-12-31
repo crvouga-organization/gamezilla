@@ -37,6 +37,21 @@
           "rest": "reliable",
           "picks": [
             {
+              "link": "room:client:bob>room:server",
+              "nth": 4,
+              "deliveries": [63, 46]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 22,
+              "deliveries": [60, 56]
+            },
+            {
+              "link": "room:server>room:client:bob",
+              "nth": 23,
+              "deliveries": [37, 65]
+            },
+            {
               "link": "room:server>room:client:alice",
               "nth": 33,
               "deliveries": []
