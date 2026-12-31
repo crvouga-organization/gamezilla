@@ -1,0 +1,4 @@
+{
+  "summary": "While someone built a Sokoban puzzle, every change removed the note under the board and a new one appeared when the solver answered, up to two seconds later. Everything below it jumped up and down, and on a phone the building commands dropped off the screen. The note now stays, says there is nothing to correct, and only its words change.",
+  "regressionTest": "product/games/sokoban/sokoban-harness/tests/sokoban-editor-holds-room.test.tsx"
+}
