@@ -25,6 +25,7 @@ import { content } from './actions/content';
 import { continuity } from './actions/continuity';
 import { decisions } from './actions/decisions';
 import { games } from './actions/games';
+import { languagePlan } from './actions/language';
 import { local } from './actions/local';
 import { matches } from './actions/matches';
 import { matchmaking } from './actions/matchmaking';
@@ -64,6 +65,7 @@ export const plans: Plan[] = [
   chess960,
   ...access,
   ...preferences,
+  languagePlan,
   ...arcade,
   ...content,
   ...continuity,
