@@ -700,13 +700,13 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/abort-multiplayer
 
 present · 4/5
 
-The app tells apart a device without internet, a server that cannot be reached and a chosen offline mode, and says whether the person can do something. A crash screen confirms what is kept, offers Try again, Reload or Go to Spaces and gives a reference. Refusals name their reason.
+The app distinguishes a disconnected device, an unreachable server and a choice to work offline. A full device gets steps to free space without erasing saved moves. Temporary sessions warn before leaving. A failed or stalled update offers another try and keeps the current screen open.
 
-**Why.** Messages name the cause, reassure about saved work and give a next step, which rivals rarely do.
+**Why.** Players get a next step and can tell which changes are at risk. A browser can still close a temporary session without warning.
 
-**Limits.** An unknown address shows a clear page but is served with HTTP status 200 and not 404.
+**Limits.** When the browser cannot keep files, closing the tab can lose changes that have not synced. An unknown address shows a clear page but is served with HTTP status 200 and not 404.
 
-Proof: [source](../../product/app-shell/app-root-client/src/connection-copy.tsx), [source](../../product/app-shell/app-root-client/src/crash-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-refusals.tsx), [test](../../product/app-shell/app-root-client/tests/connection-notice.test.tsx), [test](../../product/app-shell/app-root-client/tests/crash-recovery.property.test.ts), [test](../../product/permissions/permissions-client/tests/denial-copy.test.ts), [spec](../../product/play/specs/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
+Proof: [test](../../product/app-shell/app-root-client/tests/boot-recovery-actions.test.tsx), [test](../../product/app-shell/app-root-client/tests/update-recovery.test.tsx), [test](../../platform/sql/sql-client-sqlite-web-client/tests/full-store-keeps-unsent-work.test.ts), [source](../../product/app-shell/app-root-client/src/connection-copy.tsx), [source](../../product/app-shell/app-root-client/src/crash-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-refusals.tsx), [test](../../product/app-shell/app-root-client/tests/connection-notice.test.tsx), [test](../../product/app-shell/app-root-client/tests/crash-recovery.property.test.ts), [test](../../product/permissions/permissions-client/tests/denial-copy.test.ts), [spec](../../product/play/specs/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
 
 #### ours.fleet-placement.battleship
 

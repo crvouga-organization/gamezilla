@@ -2,14 +2,14 @@ import {
   createSteadyEffect,
   createSteadySignal,
 } from '@platform/clock-client/steady';
-import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import type { AppSyncEngine } from '@product/app-env-client/create-local-sync-engine';
 import type { Accessor } from 'solid-js';
 
 export type ReadySyncEngine = {
   readonly turnGames: TurnGames;
-  readonly engine: SyncEngine;
+  readonly engine: AppSyncEngine;
   readonly registry?: MutationRegistry | undefined;
   readonly loadRegistry?: (() => Promise<MutationRegistry>) | undefined;
 };
