@@ -20,8 +20,12 @@ import {
   GameHubDeck,
   GameSubject,
 } from '@product/game-ui-client/game-subject';
+import { LessonPlayContext } from '@product/how-to-play-client/tour';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { QuickStartContext } from '@product/quick-play-client/quick-start-context';
+import {
+  QuickStartContext,
+  useLessonQuickStart,
+} from '@product/quick-play-client/quick-start-context';
 import { SpaceOffer } from '@product/spaces-client/space-offer-context';
 import {
   SPACE_GAME_PARAM,
@@ -335,6 +339,36 @@ function GameMenuDeck(props: {
   );
 }
 
+function useLessonStart(
+  game: () => GameClient,
+  navigation: VisitedGameScreen,
+  offers: Offers
+) {
+  const quick = useQuickStartVisit({
+    gameId: () => game().shared.id,
+    screenFor: (kind) => quickStartScreen(game(), offers, kind),
+    startsOnceShown,
+    navigation,
+  });
+  const { start, requestEasy } = useLessonQuickStart(quick);
+  const offer = () => {
+    const bots = game().shared.registration?.capabilities['vs-bot']?.bots;
+    if (
+      !bots?.difficulties.includes('easy') ||
+      !game().lesson?.some((step) => step.suggest)
+    )
+      return null;
+    return {
+      resume: false,
+      play: () => {
+        requestEasy();
+        navigation.showOwn(SHARED_GAME_SCREEN.vsBot);
+      },
+    };
+  };
+  return { start, offer };
+}
+
 function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   const navigation = useVisitedGameScreen();
   useNeedForPlacedPieces(() => props.menu.game.shared.id);
@@ -345,12 +379,7 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
     navigation,
     () => offers('matchmaking')
   );
-  const quickStart = useQuickStartVisit({
-    gameId: () => props.menu.game.shared.id,
-    screenFor: (kind) => quickStartScreen(props.menu.game, offers, kind),
-    startsOnceShown,
-    navigation,
-  });
+  const practice = useLessonStart(() => props.menu.game, navigation, offers);
   useOpenLinkedPuzzlePackDaily(() => props.menu.game, navigation);
   const { opening, openAfterShowing } = useOpeningChoice(navigation.screen);
   const onChoose = (screen: string) =>
@@ -372,19 +401,21 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
         <Section purpose="stage">
           <SpaceOffer />
           <GameChoicesName name={props.menu.game.title}>
-            <QuickStartContext value={quickStart}>
-              <LessonBesidePlay game={props.menu.game}>
-                <GameMenuDeck
-                  game={props.menu.game}
-                  offers={offers}
-                  navigation={navigation}
-                  activeScreen={activeScreen}
-                  onChoose={onChoose}
-                  openAfterShowing={openAfterShowing}
-                  opening={opening()}
-                  onBackToGames={props.menu.onBackToGames}
-                />
-              </LessonBesidePlay>
+            <QuickStartContext value={practice.start}>
+              <LessonPlayContext value={practice.offer()}>
+                <LessonBesidePlay game={props.menu.game}>
+                  <GameMenuDeck
+                    game={props.menu.game}
+                    offers={offers}
+                    navigation={navigation}
+                    activeScreen={activeScreen}
+                    onChoose={onChoose}
+                    openAfterShowing={openAfterShowing}
+                    opening={opening()}
+                    onBackToGames={props.menu.onBackToGames}
+                  />
+                </LessonBesidePlay>
+              </LessonPlayContext>
             </QuickStartContext>
           </GameChoicesName>
         </Section>

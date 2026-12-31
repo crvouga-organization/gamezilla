@@ -89,11 +89,12 @@ function useShowRunning(model: QuickStartModel): () => void {
   };
 }
 
-function startAsBefore(
+function startBots(
   model: QuickStartModel,
-  memory: BotSettingsMemory
+  memory: BotSettingsMemory,
+  easy: boolean
 ): Promise<boolean> {
-  const last = memory.last();
+  const last = easy ? undefined : memory.last();
   const easiest = model.entry().levels.includes('easy') ? 'easy' : undefined;
   return model
     .startBots(last === undefined ? easiest : undefined, last)
@@ -114,6 +115,7 @@ export function useQuickBotStart(
   let left = false;
   onCleanup(() => {
     left = true;
+    if (mode === 'vs-bot' && quick.easy?.()) quick.settle();
   });
   const wanted = () => mode === 'vs-bot' && quick.wants('computer');
   const next = useNextStep({
@@ -123,7 +125,7 @@ export function useQuickBotStart(
   });
   const start = async (): Promise<void> => {
     setStarting(true);
-    const started = await startAsBefore(model, memory);
+    const started = await startBots(model, memory, quick.easy?.() === true);
     if (left) return;
     if (started && !model.quickStart()) placePieces();
     setStarting(false);

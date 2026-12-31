@@ -4952,10 +4952,10 @@
       "feature": "onboarding-guidance",
       "game": null,
       "status": "partial",
-      "statement": "Each game has a How to play course of interactive board lessons with a prompt, a Show hint action, retries and a completion dialog. In a bot game a companion shows tips, and a Learn button stands beside Hint. Nothing asks about skill or intent on the first visit, and the course is a row in the game menu that the newcomer has to find.",
+      "statement": "A first computer game can offer Learn. In chess the first pawn lesson also offers an easy game. Learn can open a lesson on check, castling, promotion or en passant when the position calls for it, or the next unfinished lesson.",
       "quality": {
         "rating": 3,
-        "reason": "Playable lessons in all ten games are solid and one press away during a bot game, but they are never offered on arrival and never adapt to whether the person already knows the game."
+        "reason": "Players can go straight from making a move to trying a game and return to that game after a lesson."
       },
       "proof": [
         {
@@ -4971,16 +4971,8 @@
           "path": "product/play/game-menu-client/src/game-classroom-screen.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu-choices.tsx"
-        },
-        {
           "kind": "test",
           "path": "product/play/game-menu-client/tests/game-classroom.test.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "product/play/how-to-play-client/tests/navigation.test.ts"
         },
         {
           "kind": "observed",
@@ -4991,12 +4983,32 @@
           "path": "ours.first-visit-desktop.game-menu"
         },
         {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-menu.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/use-first-game.ts"
+        },
+        {
           "kind": "observed",
-          "path": "ours.chess-computer-desktop.mid-game"
+          "path": "ours.first-chess-game-desktop.easy-game"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.first-chess-game-mobile.first-game"
         }
       ],
       "limitations": [
-        "Searched for onboarding, tour, skill questions and first-run code; only the lesson tour and a profile-completion prompt were found."
+        "Position-based lesson selection is currently available in chess. The app does not ask about prior skill."
       ]
     },
     {
@@ -7760,10 +7772,10 @@
       "feature": "rules-teaching",
       "game": "chess",
       "status": "present",
-      "statement": "Fourteen short tasks on the real board teach by doing: advance a pawn, capture, develop a knight, open a diagonal, castle, activate a rook, use the queen, escape check, trap the king, avoid stalemate, promote, fork, take en passant and save a draw by repetition. A wrong move gets a named explanation and the task can be retried.",
+      "statement": "Nineteen short board lessons cover all six pieces, escaping check, mate with a rook or queen, stalemate, castling, promotion, en passant, forks, pins, skewers and repetition. The companion explains common detours and the player can try again on the same board.",
       "quality": {
         "rating": 4,
-        "reason": "A true beginner finishes with every rule that decides games, special moves and draws included; king and bishop moves have no plain step of their own."
+        "reason": "Learners move every piece, get feedback on common mistakes and can win with different mating moves. Practice still starts from set positions as White."
       },
       "proof": [
         {
@@ -7781,9 +7793,27 @@
         {
           "kind": "observed",
           "path": "ours.learn-chess-desktop.first-lesson"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.first-chess-game-desktop.short-push"
         }
       ],
-      "limitations": ["The fourteen step titles were read in full."]
+      "limitations": [
+        "The examples are from White’s side. The course teaches finishes from prepared positions."
+      ]
     },
     {
       "feature": "rules-teaching",
@@ -8621,10 +8651,10 @@
       "feature": "structured-lessons",
       "game": null,
       "status": "present",
-      "statement": "All ten games share one course screen: guided steps first, then skill checks whose hint stays hidden until asked for. It has search and filters, progress counts, retry, course reset, and a host-led classroom mode for groups in a shared space.",
+      "statement": "The games share a course with guided moves, skill checks, search, progress, review filters and a host-led classroom. Chess includes a nineteen-lesson beginner path and a shortcut into a computer game.",
       "quality": {
         "rating": 3,
-        "reason": "The shell is consistent and polished across ten games, but each course is only 4 to 14 steps, so nobody can build skill here for more than one sitting."
+        "reason": "Players can learn at their own pace and revisit missed skills across games. Course length and depth vary by game."
       },
       "proof": [
         {
@@ -8666,11 +8696,17 @@
         {
           "kind": "observed",
           "path": "ours.learn-connect-four-desktop.lesson-complete"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
         }
       ],
-      "limitations": [
-        "No levels, no recommended order across topics and no video or long-form curriculum were found."
-      ]
+      "limitations": ["There is no multi-level curriculum across games."]
     },
     {
       "feature": "structured-lessons",
@@ -8701,10 +8737,10 @@
       "feature": "structured-lessons",
       "game": "chess",
       "status": "partial",
-      "statement": "One flat course of fourteen steps, five of them skill checks. A separate study area adds saved lines with spaced review at 1, 3, 7, 14 and 30 days, but there are no taught topics beyond the fourteen steps.",
+      "statement": "The first pawn move leads to an optional easy game. Nineteen lessons progress from moving pieces through simple mates and special moves to tactics and a drawn ending. Seven skill checks start with the guide hidden.",
       "quality": {
-        "rating": 2,
-        "reason": "Fourteen steps are a taster; market leaders offer hundreds of lessons on openings, endgames and strategy, so a learner leaves for them after a quarter of an hour."
+        "rating": 4,
+        "reason": "The same board supports guided play and independent checks. A player can leave to play, ask for help that fits the position and return to the game."
       },
       "proof": [
         {
@@ -8722,10 +8758,30 @@
         {
           "kind": "source",
           "path": "product/games/chess/chess-study-client/src/study-book.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-menu.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.first-chess-game-desktop.first-move"
         }
       ],
       "limitations": [
-        "Searched lesson, course, curriculum and study in the chess libraries: no endgame, opening or strategy course."
+        "This is a beginner course. There is no long opening or strategy curriculum."
       ]
     },
     {
@@ -12622,6 +12678,108 @@
         "dhash": "6e4c4d6c4c6c4c6c"
       },
       "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-desktop.short-push",
+      "title": "The shorter pawn move",
+      "description": "The companion acknowledges that one step is legal and asks for two. The pawn is still on e2.",
+      "url": "ours:/space/57aa2b9e-d050-4925-a11a-488312870dae",
+      "capturedAt": "2026-12-31T07:30:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Advance a pawn", "Restart lesson"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-0f3642ca67b97c8f.webp",
+        "sha256": "0f3642ca67b97c8f70a7ad25ec05447d5911a6345c1043da3d137c8cff9ac811",
+        "dhash": "620e2f2d2c1c2c2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-desktop.first-move",
+      "title": "A game after the first move",
+      "description": "After e4 the learner can play an easy game or continue to the next lesson.",
+      "url": "ours:/space/57aa2b9e-d050-4925-a11a-488312870dae",
+      "capturedAt": "2026-12-31T07:30:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Lesson complete", "Easy game", "Next lesson"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-99147750003d8717.webp",
+        "sha256": "99147750003d871749ee4709b809bdd9af6cc8ccd3b434d3ff57ab7d1ce941ba",
+        "dhash": "620e2d2d1c1c192c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-desktop.easy-game",
+      "title": "The first computer game",
+      "description": "The player returned from a capture lesson to play e4 against the easy bot. Learn remains beside Hint.",
+      "url": "ours:/space/57aa2b9e-d050-4925-a11a-488312870dae",
+      "capturedAt": "2026-12-31T07:30:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Bot (easy)", "Hint", "Learn"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-ff80eeccd448e534.webp",
+        "sha256": "ff80eeccd448e534478dea1e1e1388f3e55c7bc2d2ff9f31fe75d4d7b41ea1d7",
+        "dhash": "620e2f2d1f1c1d2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-mobile.first-game",
+      "title": "From the first lesson to playing chess",
+      "description": "The phone walkthrough shows a retry, an easy game, a visit to the next lesson and a move in the game.",
+      "url": "ours:/space/86be0a1d-0a0c-439e-9eb3-2ea5447df8e9",
+      "capturedAt": "2026-12-31T07:29:03Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Advance a pawn", "Easy game", "Learn", "Back to game"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-dbf1f384dfc9d703.mp4",
+        "sha256": "dbf1f384dfc9d703e96cf99db3c182884378d03f3bd24562b21c2ddb6642e95d",
+        "dhash": null
+      },
+      "limitations": [
+        "Chromium with keyboard activation. The clip starts at the game picker and runs at 1/2.4 speed."
+      ]
     },
     {
       "id": "ours.learn-connect-four-desktop.first-lesson",

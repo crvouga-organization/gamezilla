@@ -18,7 +18,7 @@ async function stalemate(d: Director) {
     async () => {
       await a.hit(H.gameMenu('chess'), H.gameChoice('how-to-play'));
       await a.see('practice-lesson-1', 'Advance a pawn');
-      await a.see('practice-lesson-14');
+      await a.see('practice-lesson-19');
     }
   );
   await d.step(
@@ -26,7 +26,7 @@ async function stalemate(d: Director) {
     'Open Avoid stalemate',
     'White must finish with checkmate, not a draw',
     async () => {
-      await a.hit('practice-lesson-10');
+      await a.hit('practice-lesson-13');
       await a.see(prompt, 'not a draw');
       await a.see('practice-board-square-d7');
     }
@@ -52,7 +52,105 @@ async function stalemate(d: Director) {
     }
   );
 }
+async function firstLesson(d: Director) {
+  await hosting(d);
+  const a = d.actor('A');
+  const practice = (square: string) =>
+    a.loc('practice-board-square-' + square).press('Enter');
+  await d.step(
+    ['pawn', 'First move', 'A'],
+    'Open the first chess lesson',
+    'White can move the pawn on e2',
+    async () => {
+      await a.hit(
+        H.gameMenu('chess'),
+        H.gameChoice('how-to-play'),
+        'practice-continue'
+      );
+      await a.see('practice-board-square-e2');
+      await a.see('practice-prompt', 'two squares ahead');
+    }
+  );
+  await d.step(
+    ['short', 'First move', 'A'],
+    'Try one square',
+    'The companion explains the shorter move and offers a retry',
+    async () => {
+      await practice('e2');
+      await practice('e3');
+      await a.see('practice-prompt', 'One step works too');
+      await a.absent('practice-next');
+    }
+  );
+  await d.step(
+    ['complete', 'First move', 'A'],
+    'Move two squares',
+    'Play is available alongside the next lesson',
+    async () => {
+      await practice('e2');
+      await practice('e4');
+      await a.see('practice-play', 'Easy');
+      await a.see('practice-next');
+    }
+  );
+}
+
+async function firstGame(d: Director) {
+  await firstLesson(d);
+  const a = d.actor('A');
+  await d.step(
+    ['game', 'Play', 'A'],
+    'Play the computer',
+    'A fresh game opens with help close by',
+    async () => {
+      await a.hit('practice-play');
+      await a.see('game-session-board-square-e2');
+      await a.see('play-bots-learn');
+    }
+  );
+  await d.step(
+    ['learn', 'Play', 'A'],
+    'Ask for a lesson',
+    'The next unfinished lesson opens with a way back',
+    async () => {
+      await a.hit('play-bots-learn');
+      await a.see('practice-prompt', 'to d5');
+      await a.see('practice-play', 'Back to game');
+    }
+  );
+  await d.step(
+    ['return', 'Play', 'A'],
+    'Return and make the first move',
+    'The pawn lands on e4 on the game board',
+    async () => {
+      await a.hit('practice-play');
+      await a.loc('game-session-board-square-e2').press('Enter');
+      await a.loc('game-session-board-square-e4').press('Enter');
+      await a.attribute(
+        'game-session-board-square-e4',
+        'aria-label',
+        'e4, White pawn'
+      );
+    }
+  );
+}
+
 export const chessLessons: Plan[] = [
+  ...(['desktop', 'mobile'] as const).map((device) => ({
+    spec: journey({
+      id: 'first-chess-game-' + device,
+      device,
+      title: 'From one pawn move to a game of chess',
+      description:
+        'Get feedback on a short push, finish the lesson and try a game with a lesson beside it.',
+      roles: ['Learner'],
+      features: ['games', 'chess'],
+      routes: spaceRoutes,
+      states: ['retry', 'completed', 'playing'],
+      sources: ['chess/learning-chess'],
+    }),
+    perform: firstGame,
+  })),
   {
     spec: journey({
       id: 'learn-stalemate',

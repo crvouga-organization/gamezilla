@@ -1590,13 +1590,13 @@ Proof: [source](../../product/app-shell/app-root-client/src/wall-offline-play.ts
 
 partial · 3/5
 
-Each game has a How to play course of interactive board lessons with a prompt, a Show hint action, retries and a completion dialog. In a bot game a companion shows tips, and a Learn button stands beside Hint. Nothing asks about skill or intent on the first visit, and the course is a row in the game menu that the newcomer has to find.
+A first computer game can offer Learn. In chess the first pawn lesson also offers an easy game. Learn can open a lesson on check, castling, promotion or en passant when the position calls for it, or the next unfinished lesson.
 
-**Why.** Playable lessons in all ten games are solid and one press away during a bot game, but they are never offered on arrival and never adapt to whether the person already knows the game.
+**Why.** Players can go straight from making a move to trying a game and return to that game after a lesson.
 
-**Limits.** Searched for onboarding, tour, skill questions and first-run code; only the lesson tour and a profile-completion prompt were found.
+**Limits.** Position-based lesson selection is currently available in chess. The app does not ask about prior skill.
 
-Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
+Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [source](../../product/play/game-menu-client/src/game-menu.tsx), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [source](../../product/play/game-session-client/src/use-first-game.ts), [ours.first-chess-game-desktop.easy-game](OURS.md#oursfirst-chess-game-desktopeasy-game), [ours.first-chess-game-mobile.first-game](OURS.md#oursfirst-chess-game-mobilefirst-game)
 
 #### ours.paid-tier
 
@@ -2452,13 +2452,13 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 present · 4/5
 
-Fourteen short tasks on the real board teach by doing: advance a pawn, capture, develop a knight, open a diagonal, castle, activate a rook, use the queen, escape check, trap the king, avoid stalemate, promote, fork, take en passant and save a draw by repetition. A wrong move gets a named explanation and the task can be retried.
+Nineteen short board lessons cover all six pieces, escaping check, mate with a rook or queen, stalemate, castling, promotion, en passant, forks, pins, skewers and repetition. The companion explains common detours and the player can try again on the same board.
 
-**Why.** A true beginner finishes with every rule that decides games, special moves and draws included; king and bishop moves have no plain step of their own.
+**Why.** Learners move every piece, get feedback on common mistakes and can win with different mating moves. Practice still starts from set positions as White.
 
-**Limits.** The fourteen step titles were read in full.
+**Limits.** The examples are from White’s side. The course teaches finishes from prepared positions.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [ours.first-chess-game-desktop.short-push](OURS.md#oursfirst-chess-game-desktopshort-push)
 
 #### ours.rules-teaching.connect-four
 
@@ -2738,13 +2738,13 @@ Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](..
 
 present · 3/5
 
-All ten games share one course screen: guided steps first, then skill checks whose hint stays hidden until asked for. It has search and filters, progress counts, retry, course reset, and a host-led classroom mode for groups in a shared space.
+The games share a course with guided moves, skill checks, search, progress, review filters and a host-led classroom. Chess includes a nineteen-lesson beginner path and a shortcut into a computer game.
 
-**Why.** The shell is consistent and polished across ten games, but each course is only 4 to 14 steps, so nobody can build skill here for more than one sitting.
+**Why.** Players can learn at their own pace and revisit missed skills across games. Course length and depth vary by game.
 
-**Limits.** No levels, no recommended order across topics and no video or long-form curriculum were found.
+**Limits.** There is no multi-level curriculum across games.
 
-Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/navigation.ts), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [source](../../product/play/how-to-play-client/src/course-settings.tsx), [source](../../product/play/how-to-play-client/src/classroom.ts), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/lesson-completions.test.ts), [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules), [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete)
+Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/navigation.ts), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [source](../../product/play/how-to-play-client/src/course-settings.tsx), [source](../../product/play/how-to-play-client/src/classroom.ts), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/lesson-completions.test.ts), [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules), [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts)
 
 #### ours.structured-lessons.battleship
 
@@ -2758,15 +2758,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.structured-lessons.chess
 
-partial · 2/5
+partial · 4/5
 
-One flat course of fourteen steps, five of them skill checks. A separate study area adds saved lines with spaced review at 1, 3, 7, 14 and 30 days, but there are no taught topics beyond the fourteen steps.
+The first pawn move leads to an optional easy game. Nineteen lessons progress from moving pieces through simple mates and special moves to tactics and a drawn ending. Seven skill checks start with the guide hidden.
 
-**Why.** Fourteen steps are a taster; market leaders offer hundreds of lessons on openings, endgames and strategy, so a learner leaves for them after a quarter of an hour.
+**Why.** The same board supports guided play and independent checks. A player can leave to play, ask for help that fits the position and return to the game.
 
-**Limits.** Searched lesson, course, curriculum and study in the chess libraries: no endgame, opening or strategy course.
+**Limits.** This is a beginner course. There is no long opening or strategy curriculum.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/chess/chess-study-client/src/study-book.ts)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [source](../../product/games/chess/chess-study-client/src/study-book.ts), [source](../../product/games/chess/chess-root-client/src/chess-course.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-course.test.ts), [source](../../product/play/game-menu-client/src/game-menu.tsx), [test](../../product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts), [ours.first-chess-game-desktop.first-move](OURS.md#oursfirst-chess-game-desktopfirst-move)
 
 #### ours.structured-lessons.connect-four
 
@@ -4768,6 +4768,48 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 The first of fourteen lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.
 
 ![First chess lesson](../../docs/competitive-intelligence/images/ours-bcf4731e9aca2011.webp)
+
+#### ours.first-chess-game-desktop.short-push
+
+**The shorter pawn move**
+
+web-desktop · 1280×720 · anonymous · player · browser-automation · 2026-12-31T07:30:11Z · `ours:/space/57aa2b9e-d050-4925-a11a-488312870dae`
+
+The companion acknowledges that one step is legal and asks for two. The pawn is still on e2.
+
+![The shorter pawn move](../../docs/competitive-intelligence/images/ours-0f3642ca67b97c8f.webp)
+
+#### ours.first-chess-game-desktop.first-move
+
+**A game after the first move**
+
+web-desktop · 1280×720 · anonymous · player · browser-automation · 2026-12-31T07:30:11Z · `ours:/space/57aa2b9e-d050-4925-a11a-488312870dae`
+
+After e4 the learner can play an easy game or continue to the next lesson.
+
+![A game after the first move](../../docs/competitive-intelligence/images/ours-99147750003d8717.webp)
+
+#### ours.first-chess-game-desktop.easy-game
+
+**The first computer game**
+
+web-desktop · 1280×720 · anonymous · player · browser-automation · 2026-12-31T07:30:11Z · `ours:/space/57aa2b9e-d050-4925-a11a-488312870dae`
+
+The player returned from a capture lesson to play e4 against the easy bot. Learn remains beside Hint.
+
+![The first computer game](../../docs/competitive-intelligence/images/ours-ff80eeccd448e534.webp)
+
+#### ours.first-chess-game-mobile.first-game
+
+**From the first lesson to playing chess**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:29:03Z · `ours:/space/86be0a1d-0a0c-439e-9eb3-2ea5447df8e9`
+
+The phone walkthrough shows a retry, an easy game, a visit to the next lesson and a move in the game.
+
+[Video](../../docs/competitive-intelligence/images/ours-dbf1f384dfc9d703.mp4)
+
+**Limits.** Chromium with keyboard activation. The clip starts at the game picker and runs at 1/2.4 speed.
 
 #### ours.learn-connect-four-desktop.first-lesson
 

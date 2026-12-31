@@ -1,13 +1,17 @@
 import { expect } from 'bun:test';
 import {
+  movePracticePawn,
   movePracticeQueen,
   openPracticeLesson,
+  playFromLesson,
   practiceQueen,
 } from '@product/chess-root-harness/chess-lesson-actions';
 import {
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
+import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -51,5 +55,59 @@ Then(
     await ui
       .get('practice-prompt')
       .expect.text('from b7 to b8', { exact: false });
+  }
+);
+
+Given('{actor} is practising her first pawn move', async (w, actor: Actor) => {
+  await w.s.apply(startSpace, actor);
+  await w.s.apply(pickGame, actor, 'chess');
+  await w.s.apply(openGameChoice, actor, 'how-to-play');
+  await w.s.apply(openPracticeLesson, actor, 'advance-a-pawn');
+});
+When(
+  '{actor} moves the practice pawn from e2 to {word}',
+  (w, actor: Actor, square: string) =>
+    w.s.apply(movePracticePawn, actor, square)
+);
+Then(
+  '{actor} hears why a single step works and how to try two',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    await ui
+      .get('practice-prompt')
+      .expect.text('One step works too', { exact: false });
+    await ui.get('practice-prompt').expect.text('Try two', { exact: false });
+  }
+);
+Then(
+  '{actor} can still move the practice pawn from e2',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    expect(
+      await ui.get('practice-board-square-e2').attribute('aria-label')
+    ).toContain('pawn');
+    await ui.get('practice-next').expect.hidden();
+    await ui.get('practice-play').expect.hidden();
+  }
+);
+When(
+  '{actor} chooses to play the computer from the lesson',
+  (w, actor: Actor) => w.s.apply(playFromLesson, actor)
+);
+Then(
+  '{actor} has the first move in an easy chess game',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    const screen = await w.s.read(readGameSessionScreen, actor);
+    const current = screen?.current;
+    expect(current?.black.kind).toBe('bot');
+    expect(current?.status).toBe('active');
+    expect(await w.s.read(gameSessionSeatName, actor, 'black')).toBe(
+      'Bot (easy)'
+    );
+    expect(current?.turn).toBe('white');
+    await ui.get('play-bots-learn').expect.visible();
+    expect(current?.moves).toHaveLength(0);
+    expect(screen?.mySide).toBe('white');
   }
 );

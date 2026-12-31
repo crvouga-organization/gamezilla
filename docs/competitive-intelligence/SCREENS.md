@@ -920,6 +920,10 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing) Passing cards on a phone
 
+![The first computer game](../../docs/competitive-intelligence/images/ours-ff80eeccd448e534.webp)
+
+[ours.first-chess-game-desktop.easy-game](OURS.md#oursfirst-chess-game-desktopeasy-game) The first computer game
+
 ![Light Cycles later in the match](../../docs/competitive-intelligence/images/ours-e475b89861220a0f.webp)
 
 [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game) Light Cycles later in the match
@@ -2709,6 +2713,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 ![First chess lesson](../../docs/competitive-intelligence/images/ours-bcf4731e9aca2011.webp)
 
 [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) First chess lesson
+
+![The shorter pawn move](../../docs/competitive-intelligence/images/ours-0f3642ca67b97c8f.webp)
+
+[ours.first-chess-game-desktop.short-push](OURS.md#oursfirst-chess-game-desktopshort-push) The shorter pawn move
+
+![A game after the first move](../../docs/competitive-intelligence/images/ours-99147750003d8717.webp)
+
+[ours.first-chess-game-desktop.first-move](OURS.md#oursfirst-chess-game-desktopfirst-move) A game after the first move
 
 ![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-1ac165cd3325da40.webp)
 
