@@ -1,5 +1,6 @@
 import type { Clock } from './host-ports';
 import {
+  failedAttempt,
   type MergeOutcome,
   type MergePlan,
   mergeReport,
@@ -7,14 +8,24 @@ import {
   type PullRequest,
   planMerges,
 } from './merge-plan';
-import type { MergeAction, MergeQueue, Pause } from './operations-ports';
+import type {
+  Backlog,
+  MergeAction,
+  MergeQueue,
+  Pause,
+} from './operations-ports';
 import { Paused } from './paused';
+import type { WorkQueue } from './work-ports';
 
 const SETTLE_RETRIES = 5;
 const SETTLE_MS = 5000;
+const MAX_ATTEMPTS = 3;
+const NAMED_CHECKS = 5;
 
 export type MergeQueuePorts = {
   readonly mergeQueue: MergeQueue;
+  readonly queue: Pick<WorkQueue, 'failed' | 'triage'>;
+  readonly backlog: Pick<Backlog, 'enqueue'>;
   readonly pause: Pick<Pause, 'active'>;
   readonly clock: Clock;
 };
@@ -112,6 +123,44 @@ async function autoMergeBehind(
   return requests.filter(({ id }) => !refused.has(id));
 }
 
+function failureNote(id: string, checks: readonly string[]): string {
+  if (checks.length === 0)
+    return `Pull request #${id} conflicts with the trunk.`;
+  const named = checks.slice(0, NAMED_CHECKS).join(', ');
+  const more = checks.length - NAMED_CHECKS;
+  return `Pull request #${id} failed its checks: ${named}${more > 0 ? ` and ${more} more` : ''}.`;
+}
+
+async function tryAgain(
+  ports: MergeQueuePorts,
+  item: string,
+  note: string
+): Promise<void> {
+  const attempts = await ports.queue.failed(item, note);
+  if (attempts < MAX_ATTEMPTS) await ports.backlog.enqueue(item);
+  else await ports.queue.triage(item, `${attempts} pull requests failed`);
+}
+
+async function closeFailed(
+  ports: MergeQueuePorts,
+  requests: readonly PullRequest[],
+  plan: MergePlan,
+  act: Act
+): Promise<readonly string[]> {
+  const closed: string[] = [];
+  for (const request of requests) {
+    const failure = failedAttempt(request, plan.states.get(request.id));
+    if (failure === null) continue;
+    const note = failureNote(request.id, failure.checks);
+    const done = await act(request, 'close', async (found) => {
+      await tryAgain(ports, failure.item, note);
+      return ports.mergeQueue.close(found, note);
+    });
+    if (done.ok) closed.push(request.id);
+  }
+  return closed;
+}
+
 async function updateNext(
   ports: MergeQueuePorts,
   start: readonly PullRequest[],
@@ -145,17 +194,15 @@ export async function runMergeQueue(
     current = await readSettled(ports, merged);
   }
   errors.push(...current.errors);
-  const candidates = await autoMergeBehind(
-    ports,
-    current.requests,
-    current.plan,
-    act
-  );
+  const retried = await closeFailed(ports, current.requests, current.plan, act);
+  const open = current.requests.filter(({ id }) => !retried.includes(id));
+  const candidates = await autoMergeBehind(ports, open, current.plan, act);
   const updated = await updateNext(ports, candidates, act);
   return {
     merged,
     updated,
-    ...mergeReport(current.requests, current.plan.states, ports.clock.now()),
+    retried,
+    ...mergeReport(open, current.plan.states, ports.clock.now()),
     errors,
   };
 }

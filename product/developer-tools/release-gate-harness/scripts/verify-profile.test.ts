@@ -261,9 +261,9 @@ describe('Verify Nightly workflow', () => {
   test('diagnostics verify only the requested scope and cannot stand for a full night', () => {
     expect(nightlyGroupNames()).toEqual([
       'gate',
-      ...Object.keys(NIGHTLY_SUITES),
+      ...Object.keys(NIGHTLY_SUITES).filter((suite) => suite !== 'visual'),
     ]);
-    expect(nightlyGroupNames('visual')).toEqual(['visual']);
+    expect(() => nightlyGroupNames('visual')).toThrow('Unknown nightly group');
     expect(nightlyGroupNames('random')).toEqual(['random']);
     expect(() => nightlyGroupNames('unknown')).toThrow('Unknown nightly group');
     const needs = {
@@ -271,7 +271,7 @@ describe('Verify Nightly workflow', () => {
       'verify-nightly-random': { result: 'success' },
     };
     expect(failedGroups(nightlyGroups(needs, 'random'))).toEqual([]);
-    expect(failedGroups(nightlyGroups(needs))).toHaveLength(5);
+    expect(failedGroups(nightlyGroups(needs))).toHaveLength(4);
     expect(
       present(
         failedGroups(nightlyGroups({}, 'random'))[0],
@@ -378,7 +378,7 @@ describe('Verify Nightly shard spread', () => {
   // regression: nightly-visual-single-runner-timeout
   test('a suite spreads over as many shards as its profile names, each taking its share', () => {
     for (const [suite, config] of Object.entries(NIGHTLY_SUITES)) {
-      const jobs = Object.entries(nightly.jobs)
+      const jobs = Object.entries(workflow(config.workflow).jobs)
         .filter(
           ([id]) =>
             id === `verify-nightly-${suite}` ||

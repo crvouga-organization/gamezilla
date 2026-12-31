@@ -1,0 +1,99 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "matched-room-emptied-after-failed-call",
+  "summary": "The room of a matched game that was over kept its contents when a room call failed",
+  "invariant": "match-room.keeps-nothing-of-a-game-that-is-over",
+  "issue": 4259,
+  "failedAt": "365bce6e1cb340747f186610cd2e434d8f24c73e",
+  "minimumSteps": 14,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "b24bed333b2ee52d",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 459861502,
+      "input": {
+        "begins": "played",
+        "choices": ["word-tiles-3/1d"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [10001]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["ann-phone", "word-tiles-3/1d"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["cat-phone", "word-tiles-3/1d"]
+        },
+        {
+          "action": "findChessOpponent",
+          "args": ["bob-phone", "word-tiles-3/1d"]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["ann-phone", "swap:67", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["cat-phone", "pass", 0]
+        },
+        {
+          "action": "playMultiplayerMove",
+          "args": ["bob-phone", "pass", 0]
+        },
+        {
+          "action": "elapse",
+          "args": [3000]
+        },
+        {
+          "action": "timePasses",
+          "args": [1000]
+        },
+        {
+          "action": "timePasses",
+          "args": [1000]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "timePasses",
+          "args": [750]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

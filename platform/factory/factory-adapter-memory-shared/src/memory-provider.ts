@@ -30,6 +30,7 @@ type MemoryRequest = PullRequest & {
 export type MemoryState = {
   items: WorkItem[];
   triaged: { readonly id: string; readonly reason: string }[];
+  failures: { readonly id: string; readonly note: string }[];
   pauses: (PauseRecord & { readonly reason: string })[];
   notes: { readonly id: string; readonly text: string }[];
   saved: Record<string, readonly Change[]>;
@@ -45,6 +46,7 @@ export function emptyState(): MemoryState {
   return {
     items: [],
     triaged: [],
+    failures: [],
     pauses: [],
     notes: [],
     saved: {},
@@ -97,6 +99,14 @@ function tracker({ state, commit }: Context) {
     triage: async (id, reason) => {
       state.triaged.push({ id, reason });
       commit();
+    },
+    failed: async (id, note) => {
+      const attempt =
+        (state.items.find((item) => item.id === id)?.attempt ?? 0) + 1;
+      replace(state.items, id, (item) => ({ ...item, attempt }));
+      state.failures.push({ id, note });
+      commit();
+      return attempt;
     },
   };
   const waiting = () =>
@@ -238,6 +248,7 @@ function operations({ state, commit }: Context) {
     merge: async ({ id }) => change(id, { open: false, merged: true }),
     update: async ({ id }) => change(id, { integration: 'clean' }),
     enableAutoMerge: async ({ id }) => change(id, { autoMerge: true }),
+    close: async ({ id }) => change(id, { open: false }),
   };
   return { requests, mergeQueue };
 }

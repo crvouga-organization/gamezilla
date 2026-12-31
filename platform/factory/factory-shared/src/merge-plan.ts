@@ -21,6 +21,7 @@ export type PullRequest = {
   readonly branch: string;
   readonly head: string;
   readonly author: 'factory' | 'person';
+  readonly item?: string;
   readonly draft: boolean;
   readonly autoMerge: boolean;
   readonly held: boolean;
@@ -123,6 +124,21 @@ export function mergeState(request: PullRequest, now: number): MergeState {
   );
 }
 
+export function failedAttempt(
+  request: PullRequest,
+  state: MergeState | undefined
+): { readonly item: string; readonly checks: readonly string[] } | null {
+  if (request.author !== 'factory' || request.item === undefined) return null;
+  if (state === 'conflict') return { item: request.item, checks: [] };
+  if (state !== 'failed' || hasCheck(request, 'running')) return null;
+  return {
+    item: request.item,
+    checks: latestChecks(request)
+      .filter((check) => check.state === 'failed')
+      .map(({ name }) => name),
+  };
+}
+
 const byId = (a: PullRequest, b: PullRequest) =>
   Number(a.id) - Number(b.id) || Number(a.id > b.id) - Number(a.id < b.id);
 
@@ -188,6 +204,7 @@ export function mergeReport(
 export type MergeOutcome = ReturnType<typeof mergeReport> & {
   readonly merged: string | null;
   readonly updated: string | null;
+  readonly retried: readonly string[];
   readonly errors: readonly string[];
 };
 
@@ -199,6 +216,7 @@ export function mergeSummary(report: MergeOutcome): string {
     '',
     `- Merged: ${list(report.merged === null ? [] : [report.merged])}`,
     `- Updated: ${list(report.updated === null ? [] : [report.updated])}`,
+    `- Closed to try again: ${list(report.retried)}`,
     `- Running: ${list(report.inFlight)}`,
     `- Held: ${list(report.held)}`,
     ...report.needsAttention.map(

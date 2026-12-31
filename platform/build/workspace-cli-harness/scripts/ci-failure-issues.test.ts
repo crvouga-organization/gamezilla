@@ -49,6 +49,7 @@ test('Infra failure upserts issue in place, preserves red history, and comments 
 test('completion reporting covers all main workflows without running failed source', () => {
   expect(workflow.on.workflow_run.workflows).toEqual([
     'Verify Nightly',
+    'Verify Nightly Visual',
     'Release',
     'Infra',
     'Health',

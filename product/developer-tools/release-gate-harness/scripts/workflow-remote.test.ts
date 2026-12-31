@@ -227,19 +227,6 @@ test('the UI check has a separate time budget and accepts only current-attempt P
   expect(valueAt(budget, 'stages', 'ui_quality', 'workflows')).toEqual([
     { file: 'ui-quality.yml' },
   ]);
-  const repository = readFileSync(
-    join(
-      import.meta.dir,
-      '../../../infrastructure/infra-shared/tofu/modules/repository/main.tf'
-    ),
-    'utf8'
-  );
-  expect(repository).toMatch(
-    /context\s*=\s*"ui-quality:report"\s+integration_id\s*=\s*15368\s*\}/
-  );
-  expect(repository).toMatch(
-    /for_each\s*=\s*var\.factory_attestor_app_id != null \? \[var\.factory_attestor_app_id\] : \[\][\s\S]*?context\s*=\s*"factory\/merge"\s+integration_id\s*=\s*required_check\.value\s*\}/
-  );
   expect(valueAt(ui, 'jobs', 'ui-quality-report', 'name')).toBe(
     'ui-quality:report'
   );

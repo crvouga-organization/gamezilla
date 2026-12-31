@@ -17,6 +17,7 @@ export const config: GitHubConfig = {
     held: 'do-not-merge',
     generated: 'agent-generated',
     keepsOpen: 'slo-failure',
+    attempt: 'attempt-',
     blocked: ['claimed', 'do-not-merge', 'factory-paused'],
     priority: [['ci-failure'], ['bug-report', 'bug']],
   },

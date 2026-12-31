@@ -4,13 +4,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
+import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
   RELEASE_STORE_ATTEMPTS,
   retainReleaseAssets,
 } from '../scripts/retain-release-assets';
 import { serveAsset } from '../src/asset-fallback';
 import { retainedAssetStore } from '../src/retained-asset-store';
-import { archiveKey, serveRetainedAsset } from '../src/retained-assets';
+import {
+  archiveKey,
+  type RetainedAssetCache,
+  retainedLookupUrl,
+  serveRetainedAsset,
+} from '../src/retained-assets';
 
 const NOW = Date.UTC(2026, 11, 21);
 const DAY_MS = 86_400_000;
@@ -321,4 +327,140 @@ test('a slow archive lookup does not block the next available upload slot', asyn
   );
   expect(peak).toBe(32);
   expect(seen.size).toBe(files.length);
+});
+
+function edgeCacheForTest(): {
+  readonly cache: RetainedAssetCache;
+  readonly settled: () => Promise<void>;
+  readonly keys: () => readonly string[];
+} {
+  const entries = new Map<string, Response>();
+  const pending: Promise<void>[] = [];
+  return {
+    cache: {
+      edge: {
+        match: async (url) => entries.get(url)?.clone(),
+        put: async (url, response) => {
+          const body = await response.arrayBuffer();
+          entries.set(url, new Response(body, { headers: response.headers }));
+        },
+      },
+      defer: (task) => {
+        pending.push(task);
+      },
+    },
+    settled: async () => {
+      await Promise.all(pending.splice(0));
+    },
+    keys: () => [...entries.keys()],
+  };
+}
+
+function countingStore(inner: Pick<ObjectStore, 'get'>): {
+  readonly store: Pick<ObjectStore, 'get'>;
+  readonly reads: () => number;
+} {
+  let reads = 0;
+  return {
+    store: {
+      get: async (key) => {
+        reads++;
+        return inner.get(key);
+      },
+    },
+    reads: () => reads,
+  };
+}
+
+test('a repeated lookup of a missing version reads storage only once per edge', async () => {
+  const edge = edgeCacheForTest();
+  const counted = countingStore(new ObjectStoreImplInMemory());
+  const lookup = () =>
+    serveAsset(
+      oldTabRequest('/assets/missing-12345678.js'),
+      missingBinding,
+      (request) => serveRetainedAsset(request, counted.store, NOW, edge.cache)
+    );
+  const first = await lookup();
+  await edge.settled();
+  const readsAfterFirst = counted.reads();
+  const second = await lookup();
+  expect(first.status).toBe(404);
+  expect(second.status).toBe(404);
+  expect(second.headers.get('cache-control')).toBe('no-store');
+  expect(readsAfterFirst).toBe(5);
+  expect(counted.reads()).toBe(readsAfterFirst);
+});
+
+test('a repeated lookup of an archived file is answered from the edge with the same bytes', async () => {
+  const edge = edgeCacheForTest();
+  const inner = new ObjectStoreImplInMemory();
+  await retainReleaseAssets(
+    await release({ 'board-12345678.js': 'board' }),
+    inner,
+    NOW
+  );
+  const counted = countingStore(inner);
+  const lookup = (method = 'GET') =>
+    serveRetainedAsset(
+      oldTabRequest('/assets/board-12345678.js', method),
+      counted.store,
+      NOW + 14 * DAY_MS,
+      edge.cache
+    );
+  expect(await (await lookup())?.text()).toBe('board');
+  await edge.settled();
+  const readsAfterFirst = counted.reads();
+  const again = await lookup();
+  expect(await again?.text()).toBe('board');
+  expect(again?.headers.get('cache-control')).toContain('immutable');
+  const head = await lookup('HEAD');
+  expect(head?.status).toBe(200);
+  expect(head?.headers.get('content-length')).toBe('5');
+  expect(await head?.text()).toBe('');
+  expect(counted.reads()).toBe(readsAfterFirst);
+});
+
+test('edge lookups never share a key with the public asset path', async () => {
+  const edge = edgeCacheForTest();
+  await serveRetainedAsset(
+    oldTabRequest('/assets/missing-12345678.js'),
+    new ObjectStoreImplInMemory(),
+    NOW,
+    edge.cache
+  );
+  await edge.settled();
+  const request = oldTabRequest('/assets/missing-12345678.js');
+  expect(edge.keys()).toEqual([
+    retainedLookupUrl(request, 'missing-12345678.js'),
+  ]);
+  expect(edge.keys()).not.toContain(request.url);
+});
+
+test('a failed edge write never fails the asset response', async () => {
+  const inner = new ObjectStoreImplInMemory();
+  await retainReleaseAssets(
+    await release({ 'board-12345678.js': 'board' }),
+    inner,
+    NOW
+  );
+  const pending: Promise<void>[] = [];
+  const response = await serveRetainedAsset(
+    oldTabRequest('/assets/board-12345678.js'),
+    inner,
+    NOW,
+    {
+      edge: {
+        match: async () => undefined,
+        put: async () => {
+          throw new Error('edge cache unavailable');
+        },
+      },
+      defer: (task) => {
+        pending.push(task);
+      },
+    }
+  );
+  expect(await response?.text()).toBe('board');
+  await Promise.all(pending);
 });

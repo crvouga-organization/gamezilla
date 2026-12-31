@@ -59,6 +59,7 @@ const EXPECTED_WORKFLOW_FILES = [
   'prod-sql.yml',
   'regression-testing.yml',
   'ui-quality.yml',
+  'verify-nightly-visual.yml',
   'verify-nightly.yml',
   'verify-pr.yml',
   'walkthroughs.yml',

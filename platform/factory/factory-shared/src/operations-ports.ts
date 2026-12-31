@@ -56,6 +56,7 @@ export type MergeQueue = {
   readonly merge: (request: PullRequest) => Promise<MergeAction>;
   readonly update: (request: PullRequest) => Promise<MergeAction>;
   readonly enableAutoMerge: (request: PullRequest) => Promise<MergeAction>;
+  readonly close: (request: PullRequest, note: string) => Promise<MergeAction>;
 };
 
 export type Pipelines = {

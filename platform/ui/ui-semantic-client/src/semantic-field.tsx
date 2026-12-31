@@ -244,8 +244,12 @@ type EditProps = {
 };
 
 export function Edit(props: EditProps): JSX.Element {
-  const save = createMemo(() => props.save);
-  const cancel = createMemo(() => props.cancel);
+  const heldSave = createMemo<EditProps['save'] | undefined>(() => props.save);
+  const heldCancel = createMemo<EditProps['cancel'] | undefined>(
+    () => props.cancel
+  );
+  const save = (): EditProps['save'] => heldSave() ?? props.save;
+  const cancel = (): EditProps['cancel'] => heldCancel() ?? props.cancel;
   return (
     <FormScreen
       screenId={props.route}
