@@ -16,12 +16,17 @@ async function build(lines: string[]) {
   return Array.fromAsync(packOpenings([...archive.rows()].sort(), 1));
 }
 
+function repliesAt(files: readonly string[], key: string): unknown {
+  const bucket = JSON.parse(files[openingBucket(key)] ?? '');
+  if (!bucket || typeof bucket !== 'object' || Array.isArray(bucket))
+    throw new Error('Expected an opening bucket keyed by position');
+  return Reflect.get(bucket, key);
+}
+
 async function position(line: string) {
   const board = new Chess();
   if (line) board.loadPgn(line);
-  const key = positionPartOf(board.fen());
-  const bucket = (await build(games))[openingBucket(key)] ?? '';
-  return JSON.parse(bucket)[key];
+  return repliesAt(await build(games), positionPartOf(board.fen()));
 }
 
 test('deterministic across game order and independent batches', async () => {
@@ -86,11 +91,11 @@ test('the minimum applies to the merged position and retains rare replies', asyn
   const files = await Array.fromAsync(packOpenings(rows.sort()));
   const board = new Chess();
   const start = positionPartOf(board.fen());
-  expect(JSON.parse(files[openingBucket(start)] ?? '')[start]).toEqual([
+  expect(repliesAt(files, start)).toEqual([
     ['d2d4', 1, 0, 0],
     ['e2e4', 0, 0, 19],
   ]);
   board.move('e4');
   const e4 = positionPartOf(board.fen());
-  expect(JSON.parse(files[openingBucket(e4)] ?? '')[e4]).toBeUndefined();
+  expect(repliesAt(files, e4)).toBeUndefined();
 });
