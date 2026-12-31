@@ -250,7 +250,7 @@ test('populated chessPuzzlePool batches stay within 6 statements and hit sharedQ
 
   const warmFull = await measureBatch(server, metrics, FULL_MULTIPLAYER_BATCH);
   expect(warmFull.waves).toBe(1);
-  expect(warmFull.statements.length).toBeLessThanOrEqual(5);
+  expect(warmFull.statements.length).toBeLessThanOrEqual(6);
   expect(
     warmFull.statements.some((stmt) => stmt.includes('chess_puzzles'))
   ).toBe(false);

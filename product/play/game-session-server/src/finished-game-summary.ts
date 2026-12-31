@@ -3,6 +3,8 @@ import {
   wireCount,
   wireInstant,
 } from '@platform/sync-engine-results-shared/result-values';
+import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
+import { readSharedUserMultiplayerGames } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
   type HeadToHeadGame,
   type MatchActivityEntry,
@@ -22,6 +24,7 @@ import {
   type ClockSpeed,
   MULTIPLAYER_SPEEDS,
 } from '@product/game-matchmaking-shared/time-control';
+import { hiddenPlayersSql } from './finished-game-sql';
 
 export type Row = Record<string, unknown>;
 export type ResultKind = MatchActivityEntry['result'];
@@ -470,4 +473,18 @@ export function summarizeHeadToHead(args: {
         String(a.gameId).localeCompare(String(b.gameId), 'en')
     ),
   };
+}
+
+export type HiddenPlayers = () => Promise<ReadonlySet<string>>;
+
+export function hiddenPlayers(ctx: QueryCtx, owner: string): HiddenPlayers {
+  const read = async () => {
+    const hidden = await ctx.db.query(hiddenPlayersSql(owner, ctx.env.actorId));
+    return new Set(hidden.map((row) => String(row['person'])));
+  };
+  if (readSharedUserMultiplayerGames(ctx.db, owner, 'cached') === undefined)
+    return read;
+  const reading = read();
+  void reading.catch(() => undefined);
+  return () => reading;
 }

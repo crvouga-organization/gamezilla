@@ -54,6 +54,7 @@ function useReportLabels() {
     content: () => t`Inappropriate content`,
     harassment: () => t`Harassment`,
     spam: () => t`Spam`,
+    cheating: () => t`Suspected cheating`,
   };
   const removals: Record<ReportRow['target_kind'], () => string> = {
     profile: () => t`Reset username and avatar`,

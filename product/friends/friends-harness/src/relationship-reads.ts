@@ -84,6 +84,15 @@ export async function harassmentReportStored(
   actor: string,
   other: string
 ) {
+  return playerReportStored(s, actor, other, 'harassment');
+}
+
+export async function playerReportStored(
+  s: ProductHarness,
+  actor: string,
+  other: string,
+  reason: string
+) {
   const reporter = await accountIdOf(s, actor);
   const subject = await accountIdOf(s, other);
   const rows = await s.harness.serverSql.sqlClient.query(sql<{
@@ -92,7 +101,7 @@ export async function harassmentReportStored(
     SELECT reason FROM friends_reports
     WHERE reporter_id = ${reporter} AND subject_id = ${subject}
       AND target_kind = 'profile' AND target_id = ${subject}`);
-  return rows.length === 1 && rows[0]?.reason === 'harassment';
+  return rows.length === 1 && rows[0]?.reason === reason;
 }
 
 export async function noLocalReports(s: ProductHarness, actor: string) {

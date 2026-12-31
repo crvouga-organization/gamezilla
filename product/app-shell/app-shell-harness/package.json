@@ -91,6 +91,7 @@
     "@platform/test-runtime-shared": "workspace:*",
     "@playwright/test": "catalog:",
     "@product/app-config-shared": "workspace:*",
+    "@product/game-session-client": "workspace:*",
     "@product/infra-cost-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

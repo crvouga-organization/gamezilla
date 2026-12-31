@@ -18,6 +18,7 @@ import type { GameLesson } from '@product/how-to-play-client/lesson';
 import {
   ClassroomView,
   GameHowToPlayView,
+  LessonPlayContext,
 } from '@product/how-to-play-client/tour';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
@@ -288,22 +289,40 @@ function CourseBesidePlay(props: {
 }): JSX.Element {
   const progress = useMyLessonProgress(() => props.game.shared.id);
   const [place, setPlace] = createSignal<Place | null>(null);
+  const contextual = () => props.lesson.some((step) => step.suggest);
+  const unfinished = () =>
+    props.lesson.filter((step) => !progress.completed(step.id));
   const offer: LessonOffer = {
-    learned: () => props.lesson.some((step) => progress.completed(step.id)),
+    learned: () =>
+      contextual()
+        ? unfinished().length === 0
+        : props.lesson.some((step) => progress.completed(step.id)),
     ready: () => progress.ready?.() ?? true,
-    open: () => setPlace({ step: undefined }),
+    open: (position) => {
+      const pending = unfinished();
+      const match =
+        position === undefined
+          ? undefined
+          : pending.find((step) => step.suggest?.(position));
+      const next = contextual() ? pending[0] : undefined;
+      setPlace({ step: (match ?? next)?.id });
+    },
   };
   return (
     <LessonOfferContext value={offer}>
       <Show when={place()} fallback={props.children}>
         {(shown) => (
-          <LessonPlace
-            game={props.game}
-            lesson={props.lesson}
-            progress={progress}
-            place={shown()}
-            onPlace={setPlace}
-          />
+          <LessonPlayContext
+            value={{ resume: true, play: () => setPlace(null) }}
+          >
+            <LessonPlace
+              game={props.game}
+              lesson={props.lesson}
+              progress={progress}
+              place={shown()}
+              onPlace={setPlace}
+            />
+          </LessonPlayContext>
         )}
       </Show>
     </LessonOfferContext>

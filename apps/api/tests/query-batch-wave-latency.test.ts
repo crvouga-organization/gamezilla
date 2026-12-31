@@ -195,7 +195,7 @@ test('self social batches and full-sync(34..37) stay within 1 Postgres RTT', asy
     SESSION_TOKEN
   );
   expect(metrics.waves).toBe(1);
-  expect(metrics.statements.length).toBeLessThanOrEqual(4);
+  expect(metrics.statements.length).toBeLessThanOrEqual(5);
 
   resetMetrics(metrics);
   await postQuery(
@@ -211,7 +211,7 @@ test('self social batches and full-sync(34..37) stay within 1 Postgres RTT', asy
     SESSION_TOKEN
   );
   expect(metrics.waves).toBe(1);
-  expect(metrics.statements.length).toBeLessThanOrEqual(5);
+  expect(metrics.statements.length).toBeLessThanOrEqual(6);
 });
 
 test('billingSummary with mixed puzzlePacks batches finishes in 1 Postgres RTT', async () => {

@@ -17,6 +17,7 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { usePlayerSafety } from '@product/spaces-client/player-safety';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import { useSpacePermissionScope } from '@product/spaces-client/use-space-can';
@@ -77,6 +78,7 @@ import {
 } from './use-multiplayer-stage';
 import type { OwnBoard } from './use-own-board';
 import { useOwnBoard } from './use-own-board';
+import { useReportOpponent } from './use-report-opponent';
 
 export type ScreenProps = {
   readonly title: string;
@@ -164,10 +166,12 @@ function MatchBoard(
   }
 ): JSX.Element {
   const sync = useSyncEngine();
+  const safety = usePlayerSafety();
   return (
     <Show when={props.match.data.game()}>
       {(game) => (
         <MultiplayerBoard
+          onSafety={safety()}
           ownSetup={props.setup.own()}
           ownHand={props.hand.hand()}
           game={game()}
@@ -393,7 +397,8 @@ function useMatchContent(props: ScreenProps) {
   const commands = useMultiplayerGameCommands(
     controls,
     props.view,
-    screen.confirm.open
+    screen.confirm.open,
+    useReportOpponent(() => data.game()?.id)
   );
   const navigation = useMatchNavigation(props, screen);
 

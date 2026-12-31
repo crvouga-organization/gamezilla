@@ -32,28 +32,83 @@ export function matchPresence(state: RoomState): MatchPresence {
   return parsed.success ? parsed.data : {};
 }
 
+function validConnectedAt(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    ? value
+    : fallback;
+}
+
+type PresenceStep = {
+  readonly entry?: MatchPresence[string];
+  readonly changed: boolean;
+  readonly away: boolean;
+  readonly ephemeral: boolean;
+};
+
+function stepPersonPresence(
+  was: MatchPresence[string] | undefined,
+  here: boolean,
+  departed: boolean,
+  nowMs: number
+): PresenceStep {
+  if (was === undefined) {
+    if (here) return { changed: false, away: false, ephemeral: true };
+    if (!departed) return { changed: false, away: false, ephemeral: false };
+    return {
+      entry: { here: false, since: nowMs },
+      changed: true,
+      away: true,
+      ephemeral: false,
+    };
+  }
+  if (was.here === here) {
+    return { entry: was, changed: false, away: !here, ephemeral: false };
+  }
+  return {
+    entry: { here, since: nowMs },
+    changed: true,
+    away: !here,
+    ephemeral: false,
+  };
+}
+
 export function notedPresence(
   before: MatchPresence,
   now: {
     readonly present: readonly string[];
     readonly people: readonly string[];
     readonly nowMs: number;
+    readonly departed?: readonly string[];
+    readonly connectedAt?: Readonly<Record<string, number>>;
   }
 ): MatchPresence | null {
   const after: MatchPresence = {};
+  const departedSet = new Set(now.departed);
+  const ephemeralPresent: string[] = [];
   let changed = Object.keys(before).some(
     (person) => !now.people.includes(person)
   );
+  let anyAwayAfter = false;
   for (const person of now.people) {
-    const was = before[person];
-    const here = now.present.includes(person);
-    if (was === undefined && !here) continue;
-    if (was?.here === here) {
-      after[person] = was;
-      continue;
+    const step = stepPersonPresence(
+      before[person],
+      now.present.includes(person),
+      departedSet.has(person),
+      now.nowMs
+    );
+    if (step.entry !== undefined) after[person] = step.entry;
+    if (step.changed) changed = true;
+    if (step.away) anyAwayAfter = true;
+    if (step.ephemeral) ephemeralPresent.push(person);
+  }
+  if (anyAwayAfter) {
+    for (const person of ephemeralPresent) {
+      after[person] = {
+        here: true,
+        since: validConnectedAt(now.connectedAt?.[person], now.nowMs),
+      };
+      changed = true;
     }
-    after[person] = { here, since: now.nowMs };
-    changed = true;
   }
   return changed ? after : null;
 }

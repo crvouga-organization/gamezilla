@@ -172,7 +172,7 @@ public final class ProductBridgeViewController: CAPBridgeViewController {
     private func configureWebView() {
         applySplashBackground()
         guard let webView else { return }
-        webView.allowsBackForwardNavigationGestures = false
+        webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
         webView.scrollView.bounces = false
         webView.scrollView.alwaysBounceVertical = false

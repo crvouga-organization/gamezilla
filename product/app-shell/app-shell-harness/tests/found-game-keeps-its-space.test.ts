@@ -46,13 +46,19 @@ async function playingChess() {
   const s = await openHarness();
   await s.apply(signInWithGoogle, 'alice');
   await playFound(s, 'chess');
-  return Object.assign(s, { played: await boardOf(s, 'alice') });
+  const solo = await s.until((world) => readGameSessionProbe(world, 'alice'), {
+    maxMs: OPENING_MS,
+    pred: (view) => view?.current?.status === 'active',
+  });
+  const played = present(solo?.current, 'a game on this device').id;
+  const link = present(await s.read(readSpaceLink, 'alice'), 'a space link');
+  expect(await boardOf(s, 'alice')).toBe(played);
+  return Object.assign(s, { played, link });
 }
 
 test('a friend who joins a game found by name sees its board', async () => {
   await using s = await playingChess();
-  const link = present(await s.read(readSpaceLink, 'alice'), 'a space link');
-  await s.apply(joinViaLink, 'bob', link);
+  await s.apply(joinViaLink, 'bob', s.link);
   expect(await boardOf(s, 'bob')).toBe(s.played);
 }, 120_000);
 

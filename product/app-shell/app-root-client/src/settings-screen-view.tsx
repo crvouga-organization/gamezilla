@@ -28,6 +28,7 @@ import { useConnectivityStatusLabel } from './connection-copy';
 export type SettingsScreenViewProps = {
   readonly connectivity: Availability;
   readonly offlinePlay?: 'ready' | 'preparing' | 'unavailable' | undefined;
+  readonly install?: 'share' | (() => void) | undefined;
   readonly offline: boolean;
   readonly companion?: CompanionDownload | null | undefined;
   readonly repairCompanion?: (() => void) | undefined;
@@ -189,12 +190,47 @@ function ConnectionHelp(): JSX.Element {
   );
 }
 
+function InstallInvitation(
+  props: Pick<SettingsScreenViewProps, 'offlinePlay' | 'install'>
+): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Show when={props.offlinePlay === 'ready' && props.install}>
+      {(install) => (
+        <Show
+          when={install() === 'share'}
+          fallback={
+            <Entry
+              behavior="open"
+              topic="connectivity"
+              title={t`Install app`}
+              description={t`Open your saved games in their own window, even offline.`}
+              run={() => {
+                const action = install();
+                if (typeof action === 'function') action();
+              }}
+            />
+          }
+        >
+          <Entry
+            behavior="read"
+            topic="connectivity"
+            title={t`Add to Home Screen`}
+            description={t`In Safari, tap Share, then Add to Home Screen to open your games offline.`}
+          />
+        </Show>
+      )}
+    </Show>
+  );
+}
+
 function ConnectionSection(props: {
   readonly settings: Pick<
     SettingsScreenViewProps,
     | 'connectivity'
     | 'onNavigate'
     | 'offlinePlay'
+    | 'install'
     | 'offline'
     | 'onOfflineChange'
   >;
@@ -224,6 +260,10 @@ function ConnectionSection(props: {
         dataSet={{ testid: Handles.settingsConnection }}
       />
       <SavedGames offlinePlay={props.settings.offlinePlay} />
+      <InstallInvitation
+        offlinePlay={props.settings.offlinePlay}
+        install={props.settings.install}
+      />
       <PreferenceToggle
         title={t`Work offline`}
         description={

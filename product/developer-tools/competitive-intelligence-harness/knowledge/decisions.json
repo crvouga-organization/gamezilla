@@ -1,15 +1,6 @@
 {
   "decisions": [
     {
-      "feature": "activity-feed",
-      "game": null,
-      "choice": "fix",
-      "reason": "News about friends has to be collected by opening profiles one by one. One list of all friends replaces that.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "battleship-turn-rules",
       "game": "battleship",
       "choice": "fix",
@@ -217,15 +208,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "game-history",
-      "game": null,
-      "choice": "fix",
-      "reason": "A player needs to remember the game and sometimes the space to find an old result. Provide a single route to previous games across spaces and titles.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-31"
-    },
-    {
       "feature": "game-setup-options",
       "game": null,
       "choice": "leave",
@@ -233,15 +215,6 @@
       "revisit": "When people often build the same custom setup by hand.",
       "pullRequests": [],
       "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "global-search",
-      "game": null,
-      "choice": "fix",
-      "reason": "Game names and puzzle searches work. Finding an individual puzzle, a space or a past match still requires a separate route.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-31"
     },
     {
       "feature": "guest-play",
@@ -634,10 +607,10 @@
       "feature": "safety-controls",
       "game": null,
       "choice": "fix",
-      "reason": "Cheating is not a reason to choose when reporting, and reactions need a mute that lasts.",
+      "reason": "Players can report suspected cheating from safety controls or report unfair play after a matched game. Fair play decisions and appeals need a place to be recorded, and reactions need a mute that lasts.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "scheduled-tournaments",

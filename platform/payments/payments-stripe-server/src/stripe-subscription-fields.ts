@@ -1,7 +1,7 @@
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import { matchesOfferPriceHandle } from '@platform/payments-shared/regional-pricing';
 import type { Subscription } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import {
   STRIPE_CATALOG_PRICE_METADATA_KEY,
   STRIPE_PRICE_VERSION_METADATA_KEY,

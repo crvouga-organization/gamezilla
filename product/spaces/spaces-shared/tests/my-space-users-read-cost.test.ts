@@ -27,6 +27,9 @@ async function countingDatabase(): Promise<{
     },
   });
   await client.run(
+    sql`CREATE TABLE friends_blocks (blocker_id text, blocked_id text, deleted_at text)`
+  );
+  await client.run(
     sql`CREATE TABLE spaces (id text PRIMARY KEY, host_member_id text, host_account_id text, stopped_at text, ended_at text, deleted_at text)`
   );
   await client.run(

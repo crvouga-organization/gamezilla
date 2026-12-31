@@ -161,7 +161,7 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-closed-connection',
     kind: 'missing cleanup',
     file: 'platform/room/room-server/src/room-server.ts',
-    find: 'if (this.connections.delete(id)) this.broadcastRoster();',
+    find: 'if (this.presence.detach(id)) this.broadcastRoster();',
     replace: 'if (this.connections.has(id)) this.broadcastRoster();',
     breaks:
       'platform/room/specs/presence.feature: only people who are online are shown present',
@@ -198,8 +198,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-silent-connection',
     kind: 'wrong retry',
     file: 'platform/room/room-client/src/room-sync-retry.ts',
-    find: '      retries += 1;\n      args.reconnect();\n',
-    replace: '      retries += 1;\n',
+    find: 'args.reconnect();',
+    replace: '',
     breaks:
       'product/spaces/specs/space-disconnect-reconnect.feature: somebody whose connection comes back is there',
   },
