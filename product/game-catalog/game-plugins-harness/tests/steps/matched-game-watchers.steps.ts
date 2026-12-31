@@ -91,6 +91,15 @@ async function deviceWithGame(w: HarnessWorld, person: string) {
 }
 
 When(
+  "{actor} joins {actor}'s space without being friends",
+  async (w, watcher: string, host: string) => {
+    await openOn(w, host);
+    await w.s.apply(joinMultiplayerSpace, watcher, host, 'stranger');
+    await openOn(w, watcher);
+  }
+);
+
+When(
   "{actor} joins {actor}'s space",
   async (w, watcher: string, host: string) => {
     await openOn(w, host);

@@ -35,6 +35,7 @@ import {
   type OptimisticMatchmaking,
 } from './optimistic-matchmaking';
 import { useMatchRoom } from './use-match-room';
+import { useWatchedMatch } from './use-watched-match';
 
 export type MultiplayerSearchRow = {
   readonly search_id: string;
@@ -235,15 +236,35 @@ function useStoredMatch(
 ) {
   const rules = useTurnGames();
   const ownGame = useOwnGame(games, gameId);
-  const roomGame = useMatchRoom(() => matchRoomToOpen(ownGame()));
+  const myId = useMyId();
+  const watching = () => {
+    const game = ownGame();
+    return game !== null && multiplayerSideOf(game, myId()) === null;
+  };
+  const watched = useWatchedMatch(
+    () => (watching() ? matchRoomToOpen(ownGame()) : undefined),
+    useSpaceRoomSessionId()
+  );
+  const roomGame = useMatchRoom(() =>
+    watching() ? undefined : matchRoomToOpen(ownGame())
+  );
   const lastShown = createMemo<MatchRoomGame | null>((before = null) =>
     lastShownInRoom(roomGame.game(), before, ownGame()?.id)
   );
   const awaitingRoom = () =>
-    awaitsMatchRoom(ownGame(), roomGame.opening(), rules);
+    watching()
+      ? ownGame()?.outcome === 'ongoing' && watched() === undefined
+      : awaitsMatchRoom(ownGame(), roomGame.opening(), rules);
   const rawGame = () => {
     const row = ownGame();
-    return row === null || awaitingRoom() ? null : withRoom(row, lastShown());
+    if (row === null || awaitingRoom()) return null;
+    if (watching()) {
+      if (row.outcome !== 'ongoing') return row;
+      const board = watched();
+      if (!board || board.id !== row.id) return null;
+      return board.revision >= row.revision ? board : row;
+    }
+    return withRoom(row, lastShown());
   };
   return { ownGame, roomGame, awaitingRoom, rawGame };
 }

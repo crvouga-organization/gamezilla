@@ -1272,11 +1272,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-Anyone in a space can watch the running game with seats, clocks and moves, and a matched game can be watched from the space of either player. An eye with a number says how many people watch, and a watcher can make the board larger. Private hands and fleets stay hidden. There is no public list of top or live games and no link for watchers outside the space.
+Join a player’s space to watch the match, follow both clocks and review earlier moves. The title shows how far behind you are. Back to live returns to the current board. A rated match requires friendship with the host. Any player can stop viewing through live visibility, and a block in either direction prevents watching. Watchers receive public board snapshots and cannot open the player socket.
 
-**Why.** Watching with friends is smooth and keeps secrets, but a visitor cannot simply open the app and watch a strong game.
+**Why.** Friends can review moves together without affecting play. Live positions refresh every three seconds. There is no public directory or featured game feed.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-space-query.ts), [source](../../product/play/game-matchmaking-client/src/use-multiplayer-viewer.ts), [source](../../product/play/game-session-client/src/game-frame-watchers.ts), [test](../../product/play/game-session-client/tests/game-frame-watcher-chip.test.tsx), [test](../../product/play/game-session-client/tests/play-bots-spectator.test.tsx), [spec](../../product/play/specs/matched-game-watchers.feature), [spec](../../product/play/specs/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result)
+Proof: [source](../../product/play/game-session-server/src/watch-match.ts), [test](../../product/play/game-session-server/tests/match-room-grants.test.ts), [test](../../product/play/game-matchmaking-client/tests/matched-board-review.test.tsx), [source](../../product/play/game-matchmaking-shared/src/multiplayer-space-query.ts), [spec](../../product/play/specs/matched-game-watchers.feature), [spec](../../product/play/specs/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result), [ours.live-match-phone.watching](OURS.md#ourslive-match-phonewatching), [ours.live-match-phone.review](OURS.md#ourslive-match-phonereview), [ours.live-match-wide.watching](OURS.md#ourslive-match-widewatching), [ours.live-match-wide.review](OURS.md#ourslive-match-widereview)
 
 #### ours.low-population-fallback
 
@@ -4942,6 +4942,54 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 Three lost rounds end the match. The result stands in the panel and, behind Show result, in a dialog with the reason, a comment from the companion and the score. A link under the arena leads to the final score.
 
 ![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-640e6c2b4b84e895.webp)
+
+#### ours.live-match-phone.review
+
+**Reviewing move two on a phone**
+
+web-mobile · 390×844 · not-recorded · watcher · browser-automation · 2026-12-31T06:42:00Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+The board shows move two, the title reports four moves behind and Back to live returns to the sixth move. Both clocks remain visible.
+
+![Reviewing move two on a phone](../../docs/competitive-intelligence/images/ours-fc22ee452ef0c1ba.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
+
+#### ours.live-match-phone.watching
+
+**Watching a rated match on a phone**
+
+web-mobile · 390×844 · not-recorded · watcher · browser-automation · 2026-12-31T06:41:58Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+Both players and their clocks appear with a watching announcement. The spectator can flip the board and open the move list.
+
+![Watching a rated match on a phone](../../docs/competitive-intelligence/images/ours-7e17ecca28e82678.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
+
+#### ours.live-match-wide.review
+
+**Reviewing move two on a wide screen**
+
+web-desktop · 1440×900 · not-recorded · watcher · browser-automation · 2026-12-31T06:42:04Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+The board shows move two, the title reports four moves behind and Back to live returns to the sixth move. Both clocks remain visible.
+
+![Reviewing move two on a wide screen](../../docs/competitive-intelligence/images/ours-b15698c3a38f6fe6.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
+
+#### ours.live-match-wide.watching
+
+**Watching a rated match on a wide screen**
+
+web-desktop · 1440×900 · not-recorded · watcher · browser-automation · 2026-12-31T06:42:02Z · `ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story`
+
+Both players and their clocks appear with a watching announcement. The spectator can flip the board and open the move list.
+
+![Watching a rated match on a wide screen](../../docs/competitive-intelligence/images/ours-cc690dd0e6cf764c.webp)
+
+**Limits.** Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only.
 
 #### ours.numberlink-early-start-desktop.pack-list
 

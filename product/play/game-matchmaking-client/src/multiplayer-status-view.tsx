@@ -89,8 +89,8 @@ export function MultiplayerStatusView(
               title={<Trans>No game to watch here</Trans>}
               body={
                 <Trans>
-                  The host of this space isn’t in a matched game right now. One
-                  shows here as soon as they find an opponent.
+                  Only friends of the host can watch rated matches. A match can
+                  also be private or full.
                 </Trans>
               }
               action={{
