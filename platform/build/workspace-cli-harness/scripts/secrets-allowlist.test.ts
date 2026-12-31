@@ -6,28 +6,36 @@ import { TOML } from 'bun';
 const ROOT = join(import.meta.dirname, '../../../..');
 const MANIFEST = 'apps/api/contract-manifest.json';
 
-type Allowlist = {
-  readonly condition?: string;
-  readonly paths: readonly string[];
-  readonly regexes: readonly string[];
-};
-
 function read(path: string): string {
   return readFileSync(join(ROOT, path), 'utf8');
 }
 
-function allowlistsOf(path: string): readonly Allowlist[] {
-  const config = TOML.parse(read('.gitleaks.toml')) as {
-    readonly allowlists: readonly Allowlist[];
-  };
-  return config.allowlists.filter(({ paths }) =>
-    paths.some((pattern) => new RegExp(pattern).test(path))
+function field(value: unknown, name: string): unknown {
+  return typeof value === 'object' && value !== null
+    ? Reflect.get(value, name)
+    : undefined;
+}
+
+function listed(value: unknown, name: string): readonly unknown[] {
+  const list = field(value, name);
+  if (!Array.isArray(list)) throw new Error(`the scan rules lack ${name}`);
+  return list;
+}
+
+function patternsOf(allowlist: unknown, name: string): readonly RegExp[] {
+  return listed(allowlist, name).map((pattern) => new RegExp(String(pattern)));
+}
+
+function allowlistsOf(path: string): readonly unknown[] {
+  return listed(TOML.parse(read('.gitleaks.toml')), 'allowlists').filter(
+    (allowlist) =>
+      patternsOf(allowlist, 'paths').some((pattern) => pattern.test(path))
   );
 }
 
 function isAllowed(path: string, line: string): boolean {
-  return allowlistsOf(path).some(({ regexes }) =>
-    regexes.some((pattern) => new RegExp(pattern).test(line))
+  return allowlistsOf(path).some((allowlist) =>
+    patternsOf(allowlist, 'regexes').some((pattern) => pattern.test(line))
   );
 }
 
@@ -41,9 +49,9 @@ test('the secret scan accepts the checksums of the contract manifest and nothing
   const checksum = 'a1'.repeat(32);
   expect(isAllowed(MANIFEST, `    "apiKey": "${checksum}",`)).toBe(false);
   expect(isAllowed('apps/api/other.json', checksums[0] ?? '')).toBe(false);
-  expect(allowlistsOf(MANIFEST).map(({ condition }) => condition)).toEqual([
-    'AND',
-  ]);
+  expect(
+    allowlistsOf(MANIFEST).map((allowlist) => field(allowlist, 'condition'))
+  ).toEqual(['AND']);
 });
 
 test('an accepted old finding names one commit, file, rule and line', () => {
