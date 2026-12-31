@@ -38,12 +38,17 @@ const moveDecision = z.object({
     .strict()
     .nullable(),
 });
-const actor = { gameId: z.string().min(1), actorId: z.string().min(1) };
+const actor = {
+  gameId: z.string().min(1),
+  actorId: z.string().min(1),
+  savedRevision: z.number().int().nonnegative().optional(),
+};
 const intentSchema = z.discriminatedUnion('kind', [
   simpleDecision.extend(actor).strict(),
   moveDecision.extend(actor).strict(),
 ]);
 export const MATCH_NOT_IN_ROOM = 'CHESS_GAME_UNAVAILABLE';
+export const MATCH_ROOM_BEHIND = 'CHESS_ROOM_BEHIND';
 
 export type MatchDecision =
   | z.infer<typeof simpleDecision>

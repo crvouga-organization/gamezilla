@@ -284,7 +284,6 @@ function ResultSummary(props: {
 export function FrameResultPlace(
   props: { readonly session: Props } & { readonly confirming: boolean }
 ): JSX.Element {
-  const session = useSpaceSessionStatus();
   const boardFirst = () =>
     soloBotReplay(props.session) &&
     props.session.phase === 'completed' &&
@@ -292,9 +291,7 @@ export function FrameResultPlace(
   return (
     <GameActivity
       activity="result"
-      boardMenu={
-        <SessionMoveMenu session={props.session} active={!session?.readOnly} />
-      }
+      boardMenu={<SessionMoveMenu session={props.session} />}
       name={props.session.title}
       facts={<ResultFacts session={props.session} />}
     >
