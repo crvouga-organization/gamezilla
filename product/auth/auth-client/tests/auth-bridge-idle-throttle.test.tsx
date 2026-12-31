@@ -197,6 +197,9 @@ async function reopenUnread(args: {
   return { refreshPosts, sessionReads };
 }
 
+// Guardrail: mustReadSessionAtBoot forces GET /api/auth/session for the full
+// SIGN_IN_PROOF_LASTS_MS (10 min) window after sign-in/refresh. Do NOT extend
+// SIGN_IN_PROOF_LASTS_MS — doing so would increase /api/auth/session reads.
 test('a reopened app reads its session only while the sign-in is new enough to prove who someone is', async () => {
   expect(await reopenUnread({ minutesSinceCheck: 9 })).toEqual({
     refreshPosts: 0,
