@@ -7,6 +7,39 @@ export type Ending = {
   readonly shows: 'dialog' | 'button';
 };
 
+function unused(): never {
+  throw new Error('unused gesture');
+}
+
+function gameNode(seen: {
+  listOpen(): boolean;
+  visible(): boolean;
+  tap(): void;
+  wait(others: readonly string[]): void;
+}): DriverNode {
+  return {
+    get: unused,
+    tapAt: unused,
+    drag: unused,
+    layout: unused,
+    selectFile: unused,
+    input: unused,
+    clear: unused,
+    key: unused,
+    scroll: unused,
+    text: unused,
+    attribute: async () => String(seen.listOpen()),
+    isVisible: async () => seen.visible(),
+    tap: async () => seen.tap(),
+    wait: async (_state, extra) => seen.wait(extra?.visibleOr ?? []),
+    expect: {
+      visible: async () => seen.wait([]),
+      hidden: unused,
+      text: unused,
+    },
+  };
+}
+
 export function finishingGame(ending: Ending): {
   readonly ui: Driver;
   readonly taps: readonly string[];
@@ -15,9 +48,6 @@ export function finishingGame(ending: Ending): {
   let list = false;
   let ended = ending.at === 'before';
   let dialog = ended && ending.shows === 'dialog';
-  const unused = (): never => {
-    throw new Error('unused gesture');
-  };
   const visible = (id: string): boolean => {
     if (id === 'board-moves') return true;
     if (id === 'game-result-close') return dialog;
@@ -41,27 +71,6 @@ export function finishingGame(ending: Ending): {
     if (id === 'game-show-result') dialog = true;
     if (id === 'board-moves') list = !list;
   };
-  const node = (id: string): DriverNode => ({
-    get: unused,
-    tapAt: unused,
-    drag: unused,
-    layout: unused,
-    selectFile: unused,
-    input: unused,
-    clear: unused,
-    key: unused,
-    scroll: unused,
-    text: unused,
-    attribute: async () => String(list),
-    isVisible: async () => visible(id),
-    tap: async () => tap(id),
-    wait: async (_state, extra) => wait([id, ...(extra?.visibleOr ?? [])]),
-    expect: {
-      visible: async () => wait([id]),
-      hidden: unused,
-      text: unused,
-    },
-  });
   const ui: Driver = {
     kind: 'script',
     launch: unused,
@@ -71,7 +80,13 @@ export function finishingGame(ending: Ending): {
       if (dialog) dialog = false;
       else list = false;
     },
-    get: node,
+    get: (id) =>
+      gameNode({
+        listOpen: () => list,
+        visible: () => visible(id),
+        tap: () => tap(id),
+        wait: (others) => wait([id, ...others]),
+      }),
   };
   return { ui, taps };
 }
