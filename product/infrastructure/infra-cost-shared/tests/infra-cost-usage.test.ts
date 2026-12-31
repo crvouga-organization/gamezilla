@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import {
   type CpuPerInvocation,
   HOURLY_COST_LIMITS,
-  type HourlyUsage,
   HOURS_PER_MONTH,
+  type HourlyUsage,
   judgeHourlyCost,
   judgeMeasuredCost,
   MEASURED_COST_DAYS,
@@ -273,9 +273,9 @@ test('an individual hourly spike fails its own threshold', () => {
   expect(failingHourly({ ...zeroHour, objectRowsWritten: 100_001 })).toEqual([
     'Durable Object rows written in the hour',
   ]);
-  expect(
-    failingHourly({ ...zeroHour, busiestObjectAwakeShare: 0.51 })
-  ).toEqual(['share of the hour the busiest Durable Object stayed awake']);
+  expect(failingHourly({ ...zeroHour, busiestObjectAwakeShare: 0.51 })).toEqual(
+    ['share of the hour the busiest Durable Object stayed awake']
+  );
   expect(
     failingHourly({ ...zeroHour, databaseBusiestMinuteMs: 300_001 })
   ).toEqual(['share of database connections busy in the busiest minute']);
