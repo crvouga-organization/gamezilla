@@ -3,17 +3,14 @@ import { assert } from '@platform/assert-shared/singleton';
 import { base64UrlDecode, base64UrlEncode } from './base64-url';
 import {
   DELETED_ACCOUNT_LABEL,
-  erasedSeatsFromFlags,
+  MATCH_HISTORY_META,
   MATCH_HISTORY_META_VERSION,
+  MATCH_HISTORY_RATINGS,
   type MatchHistoryMeta,
   type MatchHistoryRatings,
+  META_CODES,
   META_FLAG,
-  reasonLabelOf,
-  seatLabelOrDeleted,
-  timeControlFromCode,
-  unpackMatchHistoryMeta,
-  unpackMatchHistoryRatings,
-  winnersFromFlags,
+  META_FLAGS,
 } from './match-history-meta';
 
 export { base64UrlDecode, base64UrlEncode };
@@ -193,14 +190,21 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isNumberRecord(value: unknown): value is Record<string, number> {
+  return (
+    isPlainRecord(value) &&
+    Object.values(value).every(
+      (entry) => typeof entry === 'number' && Number.isFinite(entry)
+    )
+  );
+}
+
 function readGenericExtras(obj: Record<string, unknown>) {
   return {
     ...(typeof obj['f'] === 'string' ? { startFen: obj['f'] } : {}),
     ...(typeof obj['s'] === 'string' ? { finalFen: obj['s'] } : {}),
     ...(isClockArray(obj['c']) ? { remainingClocksMs: obj['c'] } : {}),
-    ...(isPlainRecord(obj['r'])
-      ? { extraRatings: obj['r'] as Record<string, number> }
-      : {}),
+    ...(isNumberRecord(obj['r']) ? { extraRatings: obj['r'] } : {}),
   };
 }
 
@@ -260,7 +264,7 @@ export function decodeMatchHistoryPayload(
   row: Pick<MatchHistoryRowLike, 'meta' | 'payload'>,
   chessCodec?: ChessHistoryCodecPort
 ): DecodedMatchHistoryPayload {
-  const meta = unpackMatchHistoryMeta(row.meta);
+  const meta = MATCH_HISTORY_META.unpack(row.meta);
   if (meta === null) {
     return {
       kind: 'error',
@@ -356,12 +360,12 @@ function buildExportBase(
   row: MatchHistoryRowLike,
   meta: MatchHistoryMeta
 ): PortableMatchHistoryExport {
-  const erasedSeats = erasedSeatsFromFlags(meta.flags);
-  const white = seatLabelOrDeleted(
+  const erasedSeats = META_FLAGS.erasedSeats(meta.flags);
+  const white = MATCH_HISTORY_META.seatLabel(
     typeof row.white_id === 'string' ? row.white_id : null,
     erasedSeats.includes('white')
   );
-  const black = seatLabelOrDeleted(
+  const black = MATCH_HISTORY_META.seatLabel(
     typeof row.black_id === 'string' ? row.black_id : null,
     erasedSeats.includes('black')
   );
@@ -371,16 +375,16 @@ function buildExportBase(
     source: 'match_history',
     codecVersion: meta.codecVersion,
     gameKind: meta.gameKind,
-    timeControl: timeControlFromCode(meta.timeControlId),
+    timeControl: META_CODES.timeControlLabel(meta.timeControlId),
     outcome: meta.outcome,
-    winners: winnersFromFlags(meta.flags),
-    reason: reasonLabelOf(meta.reasonCode),
+    winners: META_FLAGS.winners(meta.flags),
+    reason: META_CODES.reasonLabel(meta.reasonCode),
     rated: (meta.flags & META_FLAG.rated) !== 0,
     clocksRounded: (meta.flags & META_FLAG.clocksRounded) !== 0,
     erasedSeats,
     white,
     black,
-    ratings: unpackMatchHistoryRatings(row.ratings),
+    ratings: MATCH_HISTORY_RATINGS.unpack(row.ratings),
     moves: [],
   };
 }
@@ -425,7 +429,7 @@ export function exportMatchHistoryRecord(
   row: MatchHistoryRowLike,
   chessCodec?: ChessHistoryCodecPort
 ): PortableMatchHistoryExport | null {
-  const meta = unpackMatchHistoryMeta(row.meta);
+  const meta = MATCH_HISTORY_META.unpack(row.meta);
   if (meta === null) return null;
   return attachDecodedExport(
     buildExportBase(row, meta),

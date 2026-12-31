@@ -12,19 +12,11 @@ import {
 } from '@product/match-history-shared/match-history-codec';
 import {
   DELETED_ACCOUNT_LABEL,
-  erasedSeatFlag,
-  gameKindCodeOf,
+  MATCH_HISTORY_META,
+  MATCH_HISTORY_RATINGS,
+  META_CODES,
   META_FLAG,
-  metaHasErasedSeat,
-  packMatchHistoryMeta,
-  packMatchHistoryRatings,
-  reasonCodeOf,
-  standInsFlagMask,
-  timeControlCodeOf,
-  timeControlFromCode,
-  unpackMatchHistoryMeta,
-  unpackMatchHistoryRatings,
-  winnersFlagMask,
+  META_FLAGS,
 } from '@product/match-history-shared/match-history-meta';
 import {
   eraseMatchHistory,
@@ -53,33 +45,35 @@ test('meta bit-pack round-trips within JS safe integer precision', () => {
     META_FLAG.rated |
     META_FLAG.clocksRounded |
     META_FLAG.whiteProvisional |
-    winnersFlagMask(['white', 'red']) |
-    standInsFlagMask(['blue']);
-  const packed = packMatchHistoryMeta({
+    META_FLAGS.winnersMask(['white', 'red']) |
+    META_FLAGS.standInsMask(['blue']);
+  const packed = MATCH_HISTORY_META.pack({
     codecVersion: 1,
     gameKind: 'chess',
-    timeControlId: timeControlCodeOf('5+3'),
+    timeControlId: META_CODES.timeControl('5+3'),
     outcome: 'draw',
-    reasonCode: reasonCodeOf('agreement'),
+    reasonCode: META_CODES.reason('agreement'),
     flags,
   });
   expect(Number.isSafeInteger(packed)).toBe(true);
   expect(packed).toBeLessThanOrEqual(Number.MAX_SAFE_INTEGER);
-  expect(unpackMatchHistoryMeta(String(packed))).toEqual({
+  expect(MATCH_HISTORY_META.unpack(String(packed))).toEqual({
     codecVersion: 1,
     gameKind: 'chess',
-    timeControlId: timeControlCodeOf('5+3'),
+    timeControlId: META_CODES.timeControl('5+3'),
     outcome: 'draw',
-    reasonCode: reasonCodeOf('agreement'),
+    reasonCode: META_CODES.reason('agreement'),
     flags,
   });
-  expect(timeControlFromCode(timeControlCodeOf('10+17'))).toBe('10+17');
-  expect(timeControlFromCode(timeControlCodeOf('3d'))).toBe('3d');
-  expect(timeControlFromCode(timeControlCodeOf(null))).toBeNull();
+  expect(META_CODES.timeControlLabel(META_CODES.timeControl('10+17'))).toBe(
+    '10+17'
+  );
+  expect(META_CODES.timeControlLabel(META_CODES.timeControl('3d'))).toBe('3d');
+  expect(META_CODES.timeControlLabel(META_CODES.timeControl(null))).toBeNull();
 });
 
 test('ratings bit-pack round-trips signed deltas and null casual games', () => {
-  const packed = packMatchHistoryRatings({
+  const packed = MATCH_HISTORY_RATINGS.pack({
     whiteBefore: 1520,
     whiteDiff: -18,
     blackBefore: 1495,
@@ -87,14 +81,14 @@ test('ratings bit-pack round-trips signed deltas and null casual games', () => {
   });
   expect(packed).not.toBeNull();
   expect(Number.isSafeInteger(packed)).toBe(true);
-  expect(unpackMatchHistoryRatings(String(packed))).toEqual({
+  expect(MATCH_HISTORY_RATINGS.unpack(String(packed))).toEqual({
     whiteBefore: 1520,
     whiteDiff: -18,
     blackBefore: 1495,
     blackDiff: 18,
   });
-  expect(packMatchHistoryRatings(null)).toBeNull();
-  expect(unpackMatchHistoryRatings(null)).toBeNull();
+  expect(MATCH_HISTORY_RATINGS.pack(null)).toBeNull();
+  expect(MATCH_HISTORY_RATINGS.unpack(null)).toBeNull();
 });
 
 test('base64url round-trips and rejects malformed text', () => {
@@ -135,15 +129,15 @@ test('generic payload omits player identifiers and rejects bad versions', () => 
 });
 
 test('topic map detects erased meta bits', () => {
-  const erasedMeta = packMatchHistoryMeta({
+  const erasedMeta = MATCH_HISTORY_META.pack({
     codecVersion: 1,
     gameKind: 'chess',
     timeControlId: 0,
     outcome: 'white',
     reasonCode: 0,
-    flags: erasedSeatFlag('white'),
+    flags: META_FLAGS.erasedFlag('white'),
   });
-  const liveMeta = packMatchHistoryMeta({
+  const liveMeta = MATCH_HISTORY_META.pack({
     codecVersion: 1,
     gameKind: 'chess',
     timeControlId: 0,
@@ -151,8 +145,8 @@ test('topic map detects erased meta bits', () => {
     reasonCode: 0,
     flags: 0,
   });
-  expect(metaHasErasedSeat(String(erasedMeta))).toBe(true);
-  expect(metaHasErasedSeat(String(liveMeta))).toBe(false);
+  expect(MATCH_HISTORY_META.hasErasedSeat(String(erasedMeta))).toBe(true);
+  expect(MATCH_HISTORY_META.hasErasedSeat(String(liveMeta))).toBe(false);
   expect(
     MATCH_HISTORY_TOPIC_MAP.match_history.reachesBehindBookmarks({
       meta: String(erasedMeta),
@@ -163,13 +157,13 @@ test('topic map detects erased meta bits', () => {
 test('single-player erasure clears erased seat only', async () => {
   const db = await openConformanceDb([...MATCH_HISTORY_TABLES]);
   try {
-    const meta = packMatchHistoryMeta({
+    const meta = MATCH_HISTORY_META.pack({
       codecVersion: 1,
       gameKind: 'quoridor-four',
       timeControlId: 0,
       outcome: 'red',
-      reasonCode: reasonCodeOf('completed'),
-      flags: META_FLAG.hasExtraSeats | winnersFlagMask(['red']),
+      reasonCode: META_CODES.reason('completed'),
+      flags: META_FLAG.hasExtraSeats | META_FLAGS.winnersMask(['red']),
     });
     const payload = encodeGenericHistoryPayload({
       v: 1,
@@ -203,7 +197,7 @@ test('single-player erasure clears erased seat only', async () => {
     expect(exported?.white).toBe(DELETED_ACCOUNT_LABEL);
     expect(exported?.black).toBe('bob');
     expect(exported?.erasedSeats).toEqual(['white']);
-    expect(gameKindCodeOf('quoridor-four')).toBeGreaterThan(0);
+    expect(META_CODES.gameKind('quoridor-four')).toBeGreaterThan(0);
     expect(decodeMatchHistoryPayload(row)).toMatchObject({ kind: 'generic' });
   } finally {
     await db.disconnect();

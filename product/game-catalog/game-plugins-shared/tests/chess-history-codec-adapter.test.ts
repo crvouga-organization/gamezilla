@@ -8,13 +8,11 @@ import {
 } from '@product/match-history-shared/match-history-codec';
 import {
   DELETED_ACCOUNT_LABEL,
-  erasedSeatFlag,
+  MATCH_HISTORY_META,
+  MATCH_HISTORY_RATINGS,
+  META_CODES,
   META_FLAG,
-  packMatchHistoryMeta,
-  packMatchHistoryRatings,
-  reasonCodeOf,
-  timeControlCodeOf,
-  winnersFlagMask,
+  META_FLAGS,
 } from '@product/match-history-shared/match-history-meta';
 import { normalizeMatchHistoryRow } from '@product/match-history-shared/match-history-sql';
 
@@ -24,12 +22,12 @@ const SCHOLARS_CLOCKS = [
 ];
 
 function chessMeta(extraFlags = 0, outcome: 'white' | 'draw' = 'white') {
-  return packMatchHistoryMeta({
+  return MATCH_HISTORY_META.pack({
     codecVersion: 1,
     gameKind: 'chess',
-    timeControlId: timeControlCodeOf('5+0'),
+    timeControlId: META_CODES.timeControl('5+0'),
     outcome,
-    reasonCode: reasonCodeOf('checkmate'),
+    reasonCode: META_CODES.reason('checkmate'),
     flags: META_FLAG.chessBinary | META_FLAG.rated | extraFlags,
   });
 }
@@ -41,7 +39,7 @@ test('encodes and decodes Scholar mate with rounded clocks and version', () => {
   });
   expect(encoded.ok).toBe(true);
   if (!encoded.ok) return;
-  const flags = META_FLAG.clocksRounded | winnersFlagMask(['white']);
+  const flags = META_FLAG.clocksRounded | META_FLAGS.winnersMask(['white']);
   const row = {
     id: 'mh-chess-1',
     created_at: '2026-12-30T12:00:00.000Z',
@@ -49,7 +47,7 @@ test('encodes and decodes Scholar mate with rounded clocks and version', () => {
     black_id: 'bob',
     meta: String(chessMeta(flags)),
     ratings: String(
-      packMatchHistoryRatings({
+      MATCH_HISTORY_RATINGS.pack({
         whiteBefore: 1500,
         whiteDiff: 12,
         blackBefore: 1500,
@@ -102,7 +100,9 @@ test('privacy export decodes erased chess match cleanly for opponent', () => {
     created_at: '2026-12-30T12:00:00.000Z',
     white_id: null,
     black_id: 'bob',
-    meta: String(chessMeta(META_FLAG.clocksRounded | erasedSeatFlag('white'))),
+    meta: String(
+      chessMeta(META_FLAG.clocksRounded | META_FLAGS.erasedFlag('white'))
+    ),
     ratings: null,
     payload: encoded.value,
   };
@@ -125,7 +125,7 @@ test('rejects unknown codec version, missing decoder, and corrupt bytes', () => 
   expect(
     decodeMatchHistoryPayload({ meta: chessMeta(), payload: encoded.value })
   ).toMatchObject({ kind: 'error', code: 'missing-chess-codec' });
-  const badMeta = packMatchHistoryMeta({
+  const badMeta = MATCH_HISTORY_META.pack({
     codecVersion: 2,
     gameKind: 'chess',
     timeControlId: 0,

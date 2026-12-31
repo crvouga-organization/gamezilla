@@ -7,10 +7,9 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import { MULTIPLAYER_TOPIC_MAP } from '@product/game-matchmaking-shared/topic-map';
 import { encodeGenericHistoryPayload } from '@product/match-history-shared/match-history-codec';
 import {
+  MATCH_HISTORY_META,
+  META_CODES,
   META_FLAG,
-  packMatchHistoryMeta,
-  reasonCodeOf,
-  timeControlCodeOf,
 } from '@product/match-history-shared/match-history-meta';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -43,20 +42,20 @@ test('dual-read session query returns legacy and compact rows only', async () =>
     ...PROFILE_TABLES,
   ]);
   try {
-    const onlineMeta = packMatchHistoryMeta({
+    const onlineMeta = MATCH_HISTORY_META.pack({
       codecVersion: 1,
       gameKind: 'quoridor',
-      timeControlId: timeControlCodeOf('5+0'),
+      timeControlId: META_CODES.timeControl('5+0'),
       outcome: 'white',
-      reasonCode: reasonCodeOf('completed'),
+      reasonCode: META_CODES.reason('completed'),
       flags: META_FLAG.rated,
     });
-    const friendMeta = packMatchHistoryMeta({
+    const friendMeta = MATCH_HISTORY_META.pack({
       codecVersion: 1,
       gameKind: 'quoridor',
       timeControlId: 0,
       outcome: 'black',
-      reasonCode: reasonCodeOf('completed'),
+      reasonCode: META_CODES.reason('completed'),
       flags: META_FLAG.friendSpace,
     });
     const payload = encodeGenericHistoryPayload({

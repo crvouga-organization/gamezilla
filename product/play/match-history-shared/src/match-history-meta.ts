@@ -47,20 +47,8 @@ const ERASED_FLAGS_BITS =
   META_FLAG.erasedBlue;
 
 const META_ERASED_MASK_BIGINT = BigInt(ERASED_FLAGS_BITS) << FLAGS_SHIFT;
-export const META_ERASED_WHITE_SQL = String(
-  BigInt(META_FLAG.erasedWhite) << FLAGS_SHIFT
-);
-export const META_ERASED_BLACK_SQL = String(
-  BigInt(META_FLAG.erasedBlack) << FLAGS_SHIFT
-);
-export const META_ERASED_RED_SQL = String(
-  BigInt(META_FLAG.erasedRed) << FLAGS_SHIFT
-);
-export const META_ERASED_BLUE_SQL = String(
-  BigInt(META_FLAG.erasedBlue) << FLAGS_SHIFT
-);
 
-export const MATCH_HISTORY_OUTCOMES = [
+const MATCH_HISTORY_OUTCOMES = [
   'aborted',
   'white',
   'black',
@@ -72,7 +60,7 @@ export const MATCH_HISTORY_OUTCOMES = [
 
 export type MatchHistoryOutcome = (typeof MATCH_HISTORY_OUTCOMES)[number];
 
-export const MATCH_HISTORY_GAME_KINDS = [
+const MATCH_HISTORY_GAME_KINDS = [
   'unknown',
   'chess',
   'chess960',
@@ -93,7 +81,7 @@ export const MATCH_HISTORY_GAME_KINDS = [
 
 export type MatchHistoryGameKind = (typeof MATCH_HISTORY_GAME_KINDS)[number];
 
-export const MATCH_HISTORY_REASONS = [
+const MATCH_HISTORY_REASONS = [
   'none',
   'checkmate',
   'resign',
@@ -113,7 +101,7 @@ export const MATCH_HISTORY_REASONS = [
 export type MatchHistoryReason = (typeof MATCH_HISTORY_REASONS)[number];
 const REASON_OTHER = 31;
 
-export const MATCH_HISTORY_PRESET_TIME_CONTROLS = [
+const MATCH_HISTORY_PRESET_TIME_CONTROLS = [
   '1+0',
   '2+1',
   '3+0',
@@ -133,10 +121,10 @@ export const MATCH_HISTORY_PRESET_TIME_CONTROLS = [
 const LIVE_MINUTES = [1, 2, 3, 5, 10, 15, 30] as const;
 const ADJUSTABLE_BASE = 15;
 const TIME_CONTROL_CUSTOM = 1023;
-const TIME_CONTROL_BY_ID = new Map(
+const TIME_CONTROL_BY_ID: ReadonlyMap<string, number> = new Map(
   MATCH_HISTORY_PRESET_TIME_CONTROLS.map((id, index) => [id, index + 1])
 );
-const TIME_CONTROL_BY_CODE = new Map(
+const TIME_CONTROL_BY_CODE: ReadonlyMap<number, string> = new Map(
   MATCH_HISTORY_PRESET_TIME_CONTROLS.map((id, index) => [index + 1, id])
 );
 
@@ -211,47 +199,47 @@ function toSafeNumber(value: bigint, label: string): number {
   return Number(value);
 }
 
-export function gameKindCodeOf(gameId: string | null | undefined): number {
+function gameKindCodeOf(gameId: string | null | undefined): number {
   const index = MATCH_HISTORY_GAME_KINDS.findIndex((kind) => kind === gameId);
   return index >= 0 ? index : 0;
 }
 
-export function gameIdOfKindCode(code: number): MatchHistoryGameKind {
+function gameIdOfKindCode(code: number): MatchHistoryGameKind {
   return MATCH_HISTORY_GAME_KINDS[code] ?? 'unknown';
 }
 
-export function outcomeCodeOf(outcome: string | null | undefined): number {
+function outcomeCodeOf(outcome: string | null | undefined): number {
   const index = MATCH_HISTORY_OUTCOMES.findIndex((entry) => entry === outcome);
   return index >= 0 ? index : 6;
 }
 
-export function reasonCodeOf(reason: string | null | undefined): number {
+function reasonCodeOf(reason: string | null | undefined): number {
   if (!reason) return 0;
   const index = MATCH_HISTORY_REASONS.findIndex((entry) => entry === reason);
   return index >= 0 ? index : REASON_OTHER;
 }
 
-export function reasonLabelOf(code: number): string {
+function reasonLabelOf(code: number): string {
   if (code === 0) return '';
   return MATCH_HISTORY_REASONS[code] ?? 'other';
 }
 
-export function timeControlCodeOf(control: string | null | undefined): number {
+function timeControlCodeOf(control: string | null | undefined): number {
   if (!control) return 0;
   const plain = control.split('/').at(-1) ?? control;
   const preset = TIME_CONTROL_BY_ID.get(plain);
   if (preset !== undefined) return preset;
   const match = /^(\d+)\+(\d+)$/.exec(plain);
   if (match === null) return TIME_CONTROL_CUSTOM;
-  const minutesIndex = LIVE_MINUTES.indexOf(
-    Number(match[1]) as (typeof LIVE_MINUTES)[number]
+  const minutesIndex = LIVE_MINUTES.findIndex(
+    (value) => value === Number(match[1])
   );
   const inc = Number(match[2]);
   if (minutesIndex < 0 || inc < 0 || inc > 30) return TIME_CONTROL_CUSTOM;
   return ADJUSTABLE_BASE + (minutesIndex << 5) + inc;
 }
 
-export function timeControlFromCode(code: number): string | null {
+function timeControlFromCode(code: number): string | null {
   if (code <= 0 || code >= TIME_CONTROL_CUSTOM) return null;
   const preset = TIME_CONTROL_BY_CODE.get(code);
   if (preset !== undefined) return preset;
@@ -262,31 +250,31 @@ export function timeControlFromCode(code: number): string | null {
   return `${String(minutes)}+${String(inc)}`;
 }
 
-export function winnersFlagMask(winners: readonly GameSide[]): number {
+function winnersFlagMask(winners: readonly GameSide[]): number {
   return winners.reduce((mask, side) => mask | SIDE_WINNER_FLAG[side], 0);
 }
 
-export function winnersFromFlags(flags: number): readonly GameSide[] {
+function winnersFromFlags(flags: number): readonly GameSide[] {
   return SIDE_LIST.filter((side) => (flags & SIDE_WINNER_FLAG[side]) !== 0);
 }
 
-export function standInsFlagMask(standIns: readonly GameSide[]): number {
+function standInsFlagMask(standIns: readonly GameSide[]): number {
   return standIns.reduce((mask, side) => mask | SIDE_STAND_IN_FLAG[side], 0);
 }
 
-export function standInsFromFlags(flags: number): readonly GameSide[] {
+function standInsFromFlags(flags: number): readonly GameSide[] {
   return SIDE_LIST.filter((side) => (flags & SIDE_STAND_IN_FLAG[side]) !== 0);
 }
 
-export function erasedSeatFlag(side: GameSide): number {
+function erasedSeatFlag(side: GameSide): number {
   return SIDE_ERASED_FLAG[side];
 }
 
-export function erasedSeatsFromFlags(flags: number): readonly GameSide[] {
+function erasedSeatsFromFlags(flags: number): readonly GameSide[] {
   return SIDE_LIST.filter((side) => (flags & SIDE_ERASED_FLAG[side]) !== 0);
 }
 
-export function packMatchHistoryMeta(meta: MatchHistoryMeta): number {
+function packMatchHistoryMeta(meta: MatchHistoryMeta): number {
   assert.inRange(meta.codecVersion, 1, 15, 'codecVersion must fit in 4 bits');
   assert.inRange(meta.timeControlId, 0, 1023, 'timeControlId must fit 10 bits');
   assert.inRange(meta.reasonCode, 0, 31, 'reasonCode must fit in 5 bits');
@@ -303,7 +291,7 @@ export function packMatchHistoryMeta(meta: MatchHistoryMeta): number {
   return toSafeNumber(packed, 'match_history.meta');
 }
 
-export function unpackMatchHistoryMeta(raw: unknown): MatchHistoryMeta | null {
+function unpackMatchHistoryMeta(raw: unknown): MatchHistoryMeta | null {
   const packed = parseBigIntMeta(raw);
   if (packed === null) return null;
   const codecVersion = Number(packed & CODEC_VERSION_MASK);
@@ -322,12 +310,12 @@ export function unpackMatchHistoryMeta(raw: unknown): MatchHistoryMeta | null {
   return { codecVersion, gameKind, timeControlId, outcome, reasonCode, flags };
 }
 
-export function metaHasErasedSeat(raw: unknown): boolean {
+function metaHasErasedSeat(raw: unknown): boolean {
   const packed = parseBigIntMeta(raw);
   return packed !== null && (packed & META_ERASED_MASK_BIGINT) !== 0n;
 }
 
-export function packMatchHistoryRatings(
+function packMatchHistoryRatings(
   ratings: MatchHistoryRatings | null
 ): number | null {
   if (ratings === null) return null;
@@ -345,7 +333,7 @@ export function packMatchHistoryRatings(
   return toSafeNumber(packed, 'match_history.ratings');
 }
 
-export function unpackMatchHistoryRatings(
+function unpackMatchHistoryRatings(
   raw: unknown
 ): MatchHistoryRatings | null {
   if (raw === null || raw === undefined) return null;
@@ -362,7 +350,7 @@ export function unpackMatchHistoryRatings(
   return { whiteBefore, whiteDiff, blackBefore, blackDiff };
 }
 
-export function seatLabelOrDeleted(
+function seatLabelOrDeleted(
   ownerId: string | null | undefined,
   erased: boolean
 ): string {
@@ -370,3 +358,32 @@ export function seatLabelOrDeleted(
   if (typeof ownerId !== 'string' || ownerId.length === 0) return '';
   return ownerId.startsWith('deleted:') ? DELETED_ACCOUNT_LABEL : ownerId;
 }
+
+export const META_CODES = {
+  gameKind: gameKindCodeOf,
+  reason: reasonCodeOf,
+  reasonLabel: reasonLabelOf,
+  timeControl: timeControlCodeOf,
+  timeControlLabel: timeControlFromCode,
+} as const;
+
+export const META_FLAGS = {
+  winnersMask: winnersFlagMask,
+  winners: winnersFromFlags,
+  standInsMask: standInsFlagMask,
+  standIns: standInsFromFlags,
+  erasedFlag: erasedSeatFlag,
+  erasedSeats: erasedSeatsFromFlags,
+} as const;
+
+export const MATCH_HISTORY_META = {
+  pack: packMatchHistoryMeta,
+  unpack: unpackMatchHistoryMeta,
+  hasErasedSeat: metaHasErasedSeat,
+  seatLabel: seatLabelOrDeleted,
+} as const;
+
+export const MATCH_HISTORY_RATINGS = {
+  pack: packMatchHistoryRatings,
+  unpack: unpackMatchHistoryRatings,
+} as const;

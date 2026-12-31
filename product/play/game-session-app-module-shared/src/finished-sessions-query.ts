@@ -3,14 +3,14 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
-  gameKindCodeOf,
-  metaHasErasedSeat,
+  MATCH_HISTORY_META,
+  META_CODES,
 } from '@product/match-history-shared/match-history-meta';
 import {
   matchHistoryFriendPredicate,
   matchHistoryOutcomeSql,
   matchHistoryWinnersSql,
-} from '@product/match-history-shared/match-history-sql';
+} from '@product/match-history-shared/match-history-sql-exprs';
 import * as z from 'zod';
 
 export const FINISHED_SESSIONS_PAGE = 50;
@@ -42,7 +42,7 @@ export const FINISHED_SESSIONS_TOPIC_MAP = {
     reachesBehindBookmarks: (row: Readonly<Record<string, unknown>>) =>
       GAME_SIDES.some((side) =>
         String(row[`${side}_id`] ?? '').startsWith('deleted:')
-      ) || metaHasErasedSeat(row['meta']),
+      ) || MATCH_HISTORY_META.hasErasedSeat(row['meta']),
   } satisfies TopicMapEntry,
 } as const;
 
@@ -77,7 +77,7 @@ function friendSessionsPageSql(
   gameId: string,
   cursor: FinishedSessionsCursor
 ): Sql<unknown> {
-  const code = gameKindCodeOf(gameId);
+  const code = META_CODES.gameKind(gameId);
   return sql`WITH played AS (
         SELECT id, space_id, game_id, white_id, black_id, red_id, blue_id, outcome, winners, started_at, ended_at, record, created_at, updated_at, deleted_at
         FROM game_finished_sessions WHERE white_id = ${person} AND game_id = ${gameId} AND ended_at <= ${cursor.beforeAt} AND (ended_at < ${cursor.beforeAt} OR (ended_at = ${cursor.beforeAt} AND id < ${cursor.beforeId}))

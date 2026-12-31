@@ -11,10 +11,8 @@ import {
   markBefore,
 } from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
-import {
-  decodeUnionSessionGameRow,
-  matchHistoryOutcomeSql,
-} from '@product/match-history-shared/match-history-sql';
+import { decodeUnionSessionGameRow } from '@product/match-history-shared/match-history-sql';
+import { matchHistoryOutcomeSql } from '@product/match-history-shared/match-history-sql-exprs';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
 

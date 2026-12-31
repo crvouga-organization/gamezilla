@@ -14,7 +14,7 @@ import {
   matchHistoryStandInsSql,
   matchHistoryTimeControlSql,
   matchHistoryWinnersSql,
-} from '@product/match-history-shared/match-history-sql';
+} from '@product/match-history-shared/match-history-sql-exprs';
 import type { OfferedMatchControl } from './match-control-catalog';
 
 export const KEPT_GAMES = 'game_finished_sessions';
