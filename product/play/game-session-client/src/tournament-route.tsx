@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Collection } from '@platform/ui-semantic-client/semantic-collection';
@@ -295,6 +296,9 @@ function ActiveCompetition(props: {
 }
 
 function History(props: { model: Model; route: StandingsProps }) {
+  const { i18n } = useLingui();
+  const day = (at: number) =>
+    dateTimeFormat(i18n().locale, { dateStyle: 'medium' }).format(at);
   return (
     <Show
       when={!props.route.view.tournament && props.model.history().length > 0}
@@ -318,7 +322,7 @@ function History(props: { model: Model; route: StandingsProps }) {
                   <Names players={entry().players} />
                 </>
               }
-              value={new Date(entry().createdAt).toISOString().slice(0, 10)}
+              value={day(entry().createdAt)}
               testId="tournament-archive"
               open={() => props.route.choose({ tournament: entry().id })}
             />
