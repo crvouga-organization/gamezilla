@@ -1,3 +1,5 @@
+export const CHESS_LIBRARY_FILE = 'scripts/fixtures/chess-library.csv.zst';
+
 export const CHESS_PUZZLES_LOAD_FILE_RELATIVE =
   'scripts/fixtures/chess-puzzles.load.csv';
 

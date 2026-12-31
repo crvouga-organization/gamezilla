@@ -19,7 +19,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
 | Timed and streak modes (numberlink) | missing | [absent](OURS.md#ourspuzzle-modesnumberlink) | [dot-knot.puzzle-modes.numberlink](rivals/DOT_KNOT.md#dot-knotpuzzle-modesnumberlink) | 3 |
-| Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
 | Clubs and groups | missing | [absent 1/5](OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](rivals/CHESS_COM.md#chess-comclubs-or-groups) | 20 |
 | Voice or video | missing | [absent 1/5](OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 18 |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
@@ -30,7 +29,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Invite by link | incomplete | [partial 2/5](OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 29 |
-| Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Quick pairing | incomplete | [partial 2/5](OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 26 |
 | Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
@@ -39,7 +37,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 | Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
-| One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
+| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 27 |
@@ -47,7 +45,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | [chess-com.move-help-in-play](rivals/CHESS_COM.md#chess-commove-help-in-play) 4/5 | 31 |
 | Installable or native app | incomplete | [partial 3/5](OURS.md#oursnative-app) | [chess-com.native-app](rivals/CHESS_COM.md#chess-comnative-app) 4/5 | 38 |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 23 |
@@ -55,7 +52,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | More than two players (hearts) | incomplete | [partial 3/5](OURS.md#oursplayer-countshearts) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 7 |
 | Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 | Screen reader play | incomplete | [partial 3/5](OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 25 |
 | Dictionary choice (word-tiles) | incomplete | [partial 2/5](OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
@@ -76,6 +73,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | [cardgames-io.guest-play](rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 36 |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | [skribbl.invite-without-account](rivals/SKRIBBL.md#skribblinvite-without-account) 5/5 | 20 |
 | Phone layout | behind | [present 3/5](OURS.md#oursphone-layout) | [chess-com.phone-layout](rivals/CHESS_COM.md#chess-comphone-layout) 5/5 | 39 |
+| Puzzle library (chess) | behind | [present 3/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Recovery after interruption | behind | [present 4/5](OURS.md#oursreconnect-recovery) | [poki.reconnect-recovery.chess](rivals/POKI.md#pokireconnect-recoverychess) 5/5 | 20 |
 | Puzzle library (numberlink) | behind | [present 3/5](OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Direct manipulation (hearts) | behind | [present 3/5](OURS.md#oursboard-direct-manipulationhearts) | [cardgames-io.board-direct-manipulation](rivals/CARDGAMES_IO.md#cardgames-ioboard-direct-manipulation) 4/5 | 3 |
@@ -120,6 +118,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Teaching the rules (connect-four) | ahead | [present 4/5](OURS.md#oursrules-teachingconnect-four) | [plato.rules-teaching](rivals/PLATO.md#platorules-teaching) 3/5 | 6 |
 | Trick and score visibility (hearts) | ahead | [present 4/5](OURS.md#ourstrick-visibilityhearts) | [cardgames-io.trick-visibility.hearts](rivals/CARDGAMES_IO.md#cardgames-iotrick-visibilityhearts) 3/5 | 5 |
 | Slip prevention (battleship) | ahead | [present 4/5](OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
+| Slip prevention (chess) | ahead | [present 4/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Rule variants (pong) | ahead | [present 4/5](OURS.md#oursrule-variantspong) | [poki.rule-variants.pong](rivals/POKI.md#pokirule-variantspong) 3/5 | 3 |
 
 ## Seen only in ours

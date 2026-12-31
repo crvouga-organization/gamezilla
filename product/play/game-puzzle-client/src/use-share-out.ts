@@ -1,5 +1,6 @@
 import { useClipboard } from '@platform/device-client/solid';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
+import type { ClientEnv } from '@product/app-env-client/client-env';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 
 export type ShareOut = {
@@ -14,21 +15,33 @@ function shareOrigin(origin: string | undefined): string {
   return typeof origin === 'string' && origin.startsWith('http') ? origin : '';
 }
 
+export function sendShare(
+  { path, text }: ShareOut,
+  device: {
+    origin: () => string | undefined;
+    shareLink: ClientEnv['shareLink'];
+    writeText: (text: string) => Promise<void>;
+  }
+): Promise<void> {
+  if (device.shareLink)
+    return text === undefined
+      ? device.shareLink(path)
+      : device.shareLink(path, { title: text.split('\n')[0] ?? text, text });
+  const link = `${shareOrigin(device.origin())}${path}`;
+  return device.writeText(text === undefined ? link : `${text}\n${link}`);
+}
+
 export function useShareOut(): (share: ShareOut) => void {
   const env = useOptionalClientEnv();
   const clipboard = useClipboard();
   const report = useOutcome();
   const shareLink = env?.shareLink;
-  const send = ({ path, text }: ShareOut): Promise<void> => {
-    if (shareLink)
-      return text === undefined
-        ? shareLink(path)
-        : shareLink(path, { title: text.split('\n')[0] ?? text, text });
-    const link = `${shareOrigin(env?.origin())}${path}`;
-    return clipboard.writeText(text === undefined ? link : `${text}\n${link}`);
-  };
   const attempt = (share: ShareOut, onFailure: () => void): void => {
-    void send(share).then(() => {
+    void sendShare(share, {
+      origin: () => env?.origin(),
+      shareLink,
+      writeText: (text) => clipboard.writeText(text),
+    }).then(() => {
       if (!shareLink) report({ result: 'completed', message: share.copied });
     }, onFailure);
   };

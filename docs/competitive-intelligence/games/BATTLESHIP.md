@@ -64,7 +64,7 @@
 | Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 6 |
 | Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [papergames.live-spectating](../rivals/PAPERGAMES.md#papergameslive-spectating) 3/5 | 3 |
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 3 |
-| Share a result | unrated | [partial 2/5](../OURS.md#oursshareable-result) | [cardgames-io.shareable-result](../rivals/CARDGAMES_IO.md#cardgames-ioshareable-result) | 4 |
+| Share a result | unrated | [partial 4/5](../OURS.md#oursshareable-result) | [cardgames-io.shareable-result](../rivals/CARDGAMES_IO.md#cardgames-ioshareable-result) | 4 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 6 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 8 |
 | Casual or rated choice | level | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 4 |
@@ -79,7 +79,7 @@
 | Guide during play | behind | [present 3/5](../OURS.md#oursin-game-assistantbattleship) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 3 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Streaks | behind | [present 3/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 5 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [fleet-battle.achievements](../rivals/FLEET_BATTLE.md#fleet-battleachievements) 4/5 | 8 |
+| Achievements and levels | level | [present 4/5](../OURS.md#oursachievements) | [fleet-battle.achievements](../rivals/FLEET_BATTLE.md#fleet-battleachievements) 4/5 | 8 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 7 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 8 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 8 |

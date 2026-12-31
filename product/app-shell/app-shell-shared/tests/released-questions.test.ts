@@ -75,3 +75,28 @@ test('anyone can ask for the newest published puzzles of every game with packs',
     COMMUNITY_PUZZLE_QUESTIONS.map(releasedQuestionKey).toSorted()
   ).toEqual(published.map(releasedQuestionKey).toSorted());
 });
+
+test('each daily chess selection reads four static files and cycles through the whole band', () => {
+  const rating = 1500;
+  const targets = {
+    bands: puzzlePoolRangesForRating(rating),
+    nearest: puzzleNearestRating(rating),
+  };
+  const asked = Array.from({ length: 16 }, (_, day) =>
+    puzzlePoolQuestions('', targets, day)
+  );
+  for (const params of targets.bands) {
+    expect(isReleased({ name: 'chessPuzzlePool', params })).toBe(true);
+  }
+  for (const questions of asked) {
+    expect(questions).toHaveLength(4);
+    expect(questions.every(isReleased)).toBe(true);
+  }
+  expect(new Set(asked.flat().map(releasedQuestionKey)).size).toBe(16 * 3 + 1);
+  expect(puzzlePoolQuestions('', targets, 16)).toEqual(
+    puzzlePoolQuestions('', targets, 0)
+  );
+  expect(puzzlePoolQuestions('pile/', targets, 1)).toEqual(
+    puzzlePoolQuestions('pile/', targets, 2)
+  );
+});

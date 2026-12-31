@@ -24,8 +24,10 @@ import {
 } from '@platform/conformance-shared/spec-paths';
 import { parseDmn } from '@platform/dmn-shared/model';
 import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
-import { parseOpenSlo } from '@platform/openslo-shared/parse';
+import {
+  isLiveObjectiveSource,
+  parseOpenSlo,
+} from '@platform/openslo-shared/parse';
 import {
   asRecord,
   asString,
@@ -33,7 +35,7 @@ import {
   optionalField,
 } from '@platform/workspace-cli-harness/json-checks';
 import type { JsonRecord } from '@platform/workspace-cli-harness/json-fields';
-import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-catalog';
 import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
 import { workspaceDirectories } from '@platform/workspace-cli-harness/workspace-globs';
 import { REPO_ROOT } from '../scripts/spec-constants';
@@ -43,8 +45,9 @@ import { campaignBindings } from './campaigns';
 import { EVIDENCE_MAP } from './evidence-map';
 import type { PackageScripts, TurboTasks } from './gating-tasks';
 import { reachableVerifyTasks } from './gating-tasks';
+import { observerProblem } from './required-evidence';
 
-export const MANIFEST_PATH = productSpecFile(REPO_ROOT, 'conformance.yaml');
+const MANIFEST_PATH = productSpecFile(REPO_ROOT, 'conformance.yaml');
 const LIVE_TASK = 'health';
 const CAPABILITY_INPUT = { id: 'capability', name: 'what they want to do' };
 
@@ -64,7 +67,7 @@ function kindOf(name: string): (typeof KINDS)[number] | null {
 const read = (path: string): string =>
   readFileSync(join(REPO_ROOT, path), 'utf8');
 
-export function specDirectories(): readonly string[] {
+function specDirectories(): readonly string[] {
   return specFolders(REPO_ROOT).map(({ context }) => context);
 }
 
@@ -168,7 +171,7 @@ function specFile(input: {
   };
 }
 
-export function specFiles(
+function specFiles(
   packages: readonly SpecPackage[],
   tasks: TurboTasks
 ): readonly SpecFile[] {
@@ -200,6 +203,10 @@ function decisionFacts(
         `${spec.path}: does not read as a decision table — ${parsed.issues.join('; ')}`
       );
       continue;
+    }
+    for (const { id } of parsed.definitions.decisions) {
+      const problem = observerProblem(id);
+      if (problem) problems.push(`${spec.path}: ${problem}`);
     }
     for (const decision of parsed.definitions.decisions.filter((decision) =>
       decision.outputs.some(
@@ -247,11 +254,11 @@ function objectiveFacts(
   return out;
 }
 
-export function turboTasks(): TurboTasks {
+function turboTasks(): TurboTasks {
   return readTurboTasks();
 }
 
-export function packageScripts(): PackageScripts {
+function packageScripts(): PackageScripts {
   const out = new Map<string, ReadonlySet<string>>();
   for (const dir of workspaceDirectories(REPO_ROOT)) {
     const manifest = manifestAt(dir);

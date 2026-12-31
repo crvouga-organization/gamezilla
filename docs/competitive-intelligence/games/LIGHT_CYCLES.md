@@ -23,7 +23,7 @@ _Nothing recorded._
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionslight-cycles) |  | 0 |
-| One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | unknown | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 0 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultylight-cycles) |  | 0 |
 | Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |
@@ -50,7 +50,7 @@ _Nothing recorded._
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Watch live | unknown | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
 | Replay a finished game | unknown | [partial 3/5](../OURS.md#oursreplay-viewerlight-cycles) |  | 0 |
-| Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
+| Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
 | Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
 | Casual or rated choice | unknown | [partial 3/5](../OURS.md#oursunrated-choice) |  | 0 |
@@ -63,7 +63,7 @@ _Nothing recorded._
 | Guide during play | unknown | [partial 3/5](../OURS.md#oursin-game-assistantlight-cycles) |  | 0 |
 | Daily puzzle | unknown | [absent](../OURS.md#oursdaily-puzzlelight-cycles) |  | 0 |
 | Streaks | unknown | [present 3/5](../OURS.md#oursstreaks) |  | 0 |
-| Achievements and levels | unknown | [absent 1/5](../OURS.md#oursachievements) |  | 0 |
+| Achievements and levels | unknown | [present 4/5](../OURS.md#oursachievements) |  | 0 |
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unknown | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |

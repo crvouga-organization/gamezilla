@@ -8,6 +8,7 @@ import {
   GameHomeScreenView,
   type GameHomeScreenViewProps,
   type GameMenuChoiceView,
+  usePresetAction,
 } from './game-home-screen-view';
 import { storyGame } from './game-menu-catalog.example';
 
@@ -129,6 +130,52 @@ export const WithPuzzlesAndSettings: Story = {
       await userEvent.click(button);
       await expect(args.onChoose).toHaveBeenLastCalledWith(choice.screen);
     }
+  },
+};
+
+/** The previous clock is identified in text. Keyboard activation starts the named preset. */
+export const SetupPresets: Story = {
+  parameters: WithPuzzlesAndSettings.parameters ?? {},
+  args: {
+    ...WithPuzzlesAndSettings.args,
+    choices: [...CHOICES.slice(0, 3), ...PUZZLE_MODES, ...CHOICES.slice(3)],
+  },
+  render: (args, context) => {
+    const action = usePresetAction();
+    const game = storyGame(context.loaded, { id: games.chess });
+    return (
+      <GameHomeScreenView
+        title={args.title}
+        gameId={args.gameId}
+        subtitle={args.subtitle}
+        choices={args.choices}
+        onChoose={args.onChoose}
+        onOpen={args.onOpen}
+        place={args.place}
+        presets={game.presentation?.frame.presets?.map((preset) => ({
+          key: preset.id,
+          label: preset.label(),
+          action: action(preset),
+          last: preset.id === '5+3',
+          start: () => {
+            args.onChoose(preset.id);
+          },
+        }))}
+      />
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const last = await canvas.findByRole('button', {
+      name: /Last played.*5 min.*3 sec/,
+    });
+    last.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onChoose).toHaveBeenLastCalledWith('5+3');
+    await userEvent.click(
+      canvas.getByRole('button', { name: /Play against bots.*Custom/ })
+    );
+    await expect(args.onChoose).toHaveBeenLastCalledWith('vs-bot');
   },
 };
 

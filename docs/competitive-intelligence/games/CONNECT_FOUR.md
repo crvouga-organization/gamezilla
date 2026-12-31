@@ -36,7 +36,7 @@
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 5 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 7 |
 | Configurable game setup | level | [present 4/5](../OURS.md#oursgame-setup-optionsconnect-four) | [papergames.game-setup-options](../rivals/PAPERGAMES.md#papergamesgame-setup-options) 4/5 | 5 |
-| One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
+| One-press presets | ahead | [partial 4/5](../OURS.md#ourssetup-presets) | [papergames.setup-presets](../rivals/PAPERGAMES.md#papergamessetup-presets) 3/5 | 2 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [papergames.computer-opponent.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-opponentconnect-four) 3/5 | 7 |
 | Graded computer difficulty | ahead | [present 4/5](../OURS.md#ourscomputer-difficultyconnect-four) | [papergames.computer-difficulty.connect-four](../rivals/PAPERGAMES.md#papergamescomputer-difficultyconnect-four) 3/5 | 3 |
 | Computer characters | unrated | [partial 3/5](../OURS.md#ourscomputer-personalities) | [papergames.computer-personalities](../rivals/PAPERGAMES.md#papergamescomputer-personalities) | 2 |
@@ -64,7 +64,7 @@
 | Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 5 |
 | Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [papergames.live-spectating](../rivals/PAPERGAMES.md#papergameslive-spectating) 3/5 | 3 |
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 3 |
-| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 3 |
+| Share a result | unmatched | [partial 4/5](../OURS.md#oursshareable-result) |  | 3 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 4 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 6 |
 | Casual or rated choice | level | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 3 |
@@ -79,7 +79,7 @@
 | Guide during play | unmatched | [present 4/5](../OURS.md#oursin-game-assistantconnect-four) |  | 1 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](../rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | Streaks | behind | [present 3/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 3 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 6 |
+| Achievements and levels | ahead | [present 4/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 6 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [papergames.board-appearance](../rivals/PAPERGAMES.md#papergamesboard-appearance) 3/5 | 3 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 7 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 6 |

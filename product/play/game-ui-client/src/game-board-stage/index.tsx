@@ -419,12 +419,13 @@ export function playfieldPlan(
     | 'card-table'
     | 'board-and-rack'
     | 'board-and-reserves'
+    | 'arena'
     | 'puzzle'
     | undefined
 ) {
   return {
     fit: kind === 'square-grid' ? ('square' as const) : undefined,
-    workspace: kind !== undefined && kind !== 'square-grid',
+    workspace: kind !== undefined && kind !== 'square-grid' && kind !== 'arena',
   };
 }
 

@@ -432,3 +432,35 @@ export const MaterialLead: Story = {
     await expect(await within(canvasElement).findByText('+1')).toBeVisible();
   },
 };
+
+/** A classical player can undo a slip before the opponent sees a move. */
+export const ConfirmMove: Story = {
+  parameters: {
+    table: {
+      turn: 'white',
+      timed: {
+        minutes: 30,
+        increment: 0,
+        clocks: { white: '29:54', black: '30:00' },
+      },
+    } satisfies GameTableStory,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const choose = async (file: string) => {
+      canvas.getByRole('button', { name: file + '2, White pawn' }).focus();
+      await userEvent.keyboard('{Enter}{ArrowUp}{ArrowUp}{Enter}');
+      const confirm = await canvas.findByRole('button', {
+        name: 'Confirm ' + file + '2 to ' + file + '4',
+      });
+      await expect(confirm).toBeVisible();
+      await expect(confirm).toHaveFocus();
+    };
+    await choose('e');
+    await userEvent.keyboard('{Escape}');
+    await expect(
+      await canvas.findByRole('button', { name: 'e2, White pawn' })
+    ).toBeVisible();
+    await choose('d');
+  },
+};

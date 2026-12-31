@@ -22,7 +22,7 @@ function memberFiles(root: string, path: string): string[] {
     );
 }
 
-export function archiveMembers(
+function archiveMembers(
   root: string,
   paths: readonly string[]
 ): Record<string, Uint8Array> {
@@ -33,7 +33,7 @@ export function archiveMembers(
   return members;
 }
 
-export async function packArchive(
+async function packArchive(
   archive: string,
   root: string,
   paths: readonly string[]
@@ -47,11 +47,11 @@ async function openArchive(archive: string): Promise<Map<string, File>> {
   return new Bun.Archive(await Bun.file(archive).bytes()).files();
 }
 
-export async function listArchive(archive: string): Promise<string[]> {
+async function listArchive(archive: string): Promise<string[]> {
   return [...(await openArchive(archive)).keys()];
 }
 
-export async function extractArchive(
+async function extractArchive(
   archive: string,
   root: string,
   paths: readonly string[]

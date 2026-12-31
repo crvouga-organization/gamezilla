@@ -1,8 +1,21 @@
 import type { RoomModuleName } from '@platform/room-shared/types';
 import { parseRoomModuleName } from '@platform/room-shared/types';
 import type { StoredLogEntry } from './event-rows';
+import {
+  decodeHeldEntriesV2,
+  encodeHeldEntriesV2,
+  type HeldEntriesV2,
+  isHeldEntriesV2,
+} from './held-entries-codec';
 import type { HibernatableWebSocket } from './types';
 import type { HeldEntries } from './unsaved-tail';
+
+export {
+  decodeHeldEntriesV2,
+  encodeHeldEntriesV2,
+  type HeldEntriesV2,
+  isHeldEntriesV2,
+};
 
 export type RoomSocketAttachment = {
   readonly connId: string;
@@ -77,6 +90,10 @@ function isHeldEntry(value: unknown): value is StoredLogEntry {
 }
 
 function readHeld(held: unknown): { readonly held?: HeldEntries } {
+  if (isHeldEntriesV2(held)) {
+    const decoded = decodeHeldEntriesV2(held.bytes);
+    return decoded === null ? {} : { held: decoded };
+  }
   if (!isRecord(held)) return {};
   const { after, entries } = held;
   if (typeof after !== 'number' || !Array.isArray(entries)) return {};

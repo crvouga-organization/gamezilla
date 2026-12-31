@@ -338,7 +338,13 @@ async function readPubSubUrl(db: SqlClient): Promise<string | null> {
   }
 }
 
-type OpenedEngine = { readonly engine: SyncEngine; readonly db: SqlClient };
+export type AppSyncEngine = SyncEngine & { readonly temporaryStorage?: true };
+
+type OpenedEngine = {
+  readonly engine: SyncEngine;
+  readonly db: SqlClient;
+  readonly temporaryStorage?: true;
+};
 
 function engineLifecycle(
   args: CreateAppLocalSyncEngineArgs
@@ -392,22 +398,24 @@ async function buildOnUsableDb(
     held.db = db;
     return {
       engine: await buildEngine({ args, app, db, isOwner: true, lifecycle }),
+      temporaryStorage: true,
       db,
     };
   }
 }
 
-function attachEngineTeardown(params: {
-  readonly engine: SyncEngine;
-  readonly db: SqlClient;
-  readonly databaseName: string;
-  readonly lifecycle: DisposableAppLifecycle;
-  readonly lease: Awaited<ReturnType<typeof acquireSyncLease>>;
-}): SyncEngine {
+function attachEngineTeardown(
+  params: OpenedEngine & {
+    readonly databaseName: string;
+    readonly lifecycle: DisposableAppLifecycle;
+    readonly lease: Awaited<ReturnType<typeof acquireSyncLease>>;
+  }
+): AppSyncEngine {
   const { engine, db, databaseName, lifecycle, lease } = params;
   const disconnect = engine.disconnect.bind(engine);
   return {
     ...engine,
+    ...(params.temporaryStorage ? { temporaryStorage: true } : {}),
     ensurePush: () => {
       void readPubSubUrl(db).then((url) => {
         pubsubUrlHolderFor(databaseName).url = url;
@@ -428,7 +436,7 @@ function attachEngineTeardown(params: {
 
 export async function createAppLocalSyncEngine(
   args: CreateAppLocalSyncEngineArgs
-): Promise<SyncEngine> {
+): Promise<AppSyncEngine> {
   if (args.serverDemand?.isNeeded() !== false) void warmSyncClient();
   const lifecycle = engineLifecycle(args);
   let syncLease: Awaited<ReturnType<typeof acquireSyncLease>> | undefined;
@@ -446,7 +454,7 @@ export async function createAppLocalSyncEngine(
     if (dbResult.status === 'fulfilled') held.db = dbResult.value;
     else if (!isUnusableDeviceData(dbResult.reason)) throw dbResult.reason;
     if (appResult.status === 'rejected') throw appResult.reason;
-    const { engine, db } = await buildOnUsableDb(
+    const opened = await buildOnUsableDb(
       args,
       appResult.value,
       { result: dbResult, held, lease: syncLease },
@@ -454,11 +462,10 @@ export async function createAppLocalSyncEngine(
     );
     pubsubUrlHolderFor(args.databaseName).url = await traceBrowserStartup(
       'client.boot.config',
-      () => readPubSubUrl(db)
+      () => readPubSubUrl(opened.db)
     );
     return attachEngineTeardown({
-      engine,
-      db,
+      ...opened,
       databaseName: args.databaseName,
       lifecycle,
       lease: syncLease,

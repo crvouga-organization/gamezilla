@@ -1,10 +1,12 @@
 import ts from 'typescript';
-import { SRP_THRESHOLDS, type SrpFinding, type SrpSourceFile } from './rules';
+import {
+  isOwnedProductionModule,
+  SRP_THRESHOLDS,
+  type SrpFinding,
+  type SrpSourceFile,
+} from './rules';
 
 const IO_WALL_RE = /^\s*\/\/\s*@io-wall-ok\s+(.+)$/m;
-const TEST_FILE_RE = /(?:^tests\/|\.test\.[cm]?[jt]sx?$|\.stories\.tsx?$)/;
-const CODE_DIR_RE = /^(?:src|scripts)\//;
-const TS_EXT_RE = /\.tsx?$/;
 const MAX_AST_NODES = 100_000;
 
 function hasExportModifier(node: ts.Node): boolean {
@@ -21,19 +23,35 @@ function exportDeclarationCount(stmt: ts.ExportDeclaration): number {
   if (stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
     return stmt.exportClause.elements.filter((el) => !el.isTypeOnly).length;
   }
-  return stmt.exportClause === undefined
-    ? SRP_THRESHOLDS.maxModuleValueExports + 1
-    : 0;
+  return stmt.exportClause ? 1 : SRP_THRESHOLDS.maxModuleValueExports + 1;
+}
+
+function exportedBindings(stmt: ts.VariableStatement): number {
+  const names = stmt.declarationList.declarations.map((decl) => decl.name);
+  let count = 0;
+  for (let i = 0; i < MAX_AST_NODES && names.length > 0; i++) {
+    const name = names.pop();
+    if (!name) break;
+    if (ts.isIdentifier(name)) {
+      count++;
+      continue;
+    }
+    for (const element of name.elements) {
+      if (ts.isBindingElement(element)) names.push(element.name);
+    }
+  }
+  if (names.length) throw new RangeError('Export binding visit limit exceeded');
+  return count;
 }
 
 function statementExportCount(stmt: ts.Statement): number {
   if (ts.isExportDeclaration(stmt)) return exportDeclarationCount(stmt);
+  if (ts.isExportAssignment(stmt)) return 1;
   if (!hasExportModifier(stmt)) return 0;
+  if (ts.isFunctionDeclaration(stmt) && !stmt.body) return 0;
   if (ts.isInterfaceDeclaration(stmt) || ts.isTypeAliasDeclaration(stmt))
     return 0;
-  return ts.isVariableStatement(stmt)
-    ? stmt.declarationList.declarations.length
-    : 1;
+  return ts.isVariableStatement(stmt) ? exportedBindings(stmt) : 1;
 }
 
 function countValueExports(sourceFile: ts.SourceFile): number {
@@ -69,15 +87,27 @@ function checkIoCapabilities(file: SrpSourceFile): SrpFinding[] {
 type ExportedCallable = {
   readonly name: string;
   readonly parameters: ts.NodeArray<ts.ParameterDeclaration>;
+  readonly returnType: ts.TypeNode | undefined;
   readonly body: ts.ConciseBody;
 };
 
-function booleanParameterNames(
-  parameters: ts.NodeArray<ts.ParameterDeclaration>
-): readonly string[] {
+function assertionPredicate(type: ts.TypeNode | undefined): string | undefined {
+  if (!type || !ts.isTypePredicateNode(type)) return undefined;
+  if (
+    !type.assertsModifier ||
+    type.type !== undefined ||
+    !ts.isIdentifier(type.parameterName)
+  )
+    return undefined;
+  return type.parameterName.text;
+}
+
+function booleanParameterNames(callable: ExportedCallable): readonly string[] {
   const names: string[] = [];
-  for (const param of parameters) {
+  const predicate = assertionPredicate(callable.returnType);
+  for (const param of callable.parameters) {
     if (!ts.isIdentifier(param.name)) continue;
+    if (param.name.text === predicate) continue;
     if (param.type?.kind === ts.SyntaxKind.BooleanKeyword) {
       names.push(param.name.text);
     }
@@ -93,14 +123,26 @@ function callableFromDeclaration(
   const init = decl.initializer;
   if (!ts.isArrowFunction(init) && !ts.isFunctionExpression(init))
     return undefined;
-  return { name: decl.name.text, parameters: init.parameters, body: init.body };
+  return {
+    name: decl.name.text,
+    parameters: init.parameters,
+    returnType: init.type,
+    body: init.body,
+  };
 }
 
 function exportedCallables(stmt: ts.Statement): readonly ExportedCallable[] {
   if (!hasExportModifier(stmt)) return [];
   if (ts.isFunctionDeclaration(stmt)) {
     return stmt.body !== undefined && stmt.name !== undefined
-      ? [{ name: stmt.name.text, parameters: stmt.parameters, body: stmt.body }]
+      ? [
+          {
+            name: stmt.name.text,
+            parameters: stmt.parameters,
+            returnType: stmt.type,
+            body: stmt.body,
+          },
+        ]
       : [];
   }
   if (!ts.isVariableStatement(stmt)) return [];
@@ -131,7 +173,7 @@ function bodyBranchesOn(body: ts.ConciseBody, paramName: string): boolean {
     const node = stack.pop();
     if (node === undefined) break;
     if (
-      ts.isIfStatement(node) &&
+      (ts.isIfStatement(node) || ts.isSwitchStatement(node)) &&
       expressionContainsIdentifier(node.expression, paramName)
     )
       return true;
@@ -152,7 +194,7 @@ function callableBoolFindings(
   callable: ExportedCallable
 ): SrpFinding[] {
   const findings: SrpFinding[] = [];
-  for (const paramName of booleanParameterNames(callable.parameters)) {
+  for (const paramName of booleanParameterNames(callable)) {
     if (!bodyBranchesOn(callable.body, paramName)) continue;
     findings.push({
       rule: 'SRP-FN-BOOL-FLAG',
@@ -184,23 +226,13 @@ export function moduleCohesionFindings(
 ): readonly SrpFinding[] {
   const findings: SrpFinding[] = [];
   for (const file of modules) {
-    if (
-      !CODE_DIR_RE.test(file.path) ||
-      !TS_EXT_RE.test(file.path) ||
-      TEST_FILE_RE.test(file.path) ||
-      file.path.endsWith('.d.ts')
-    )
-      continue;
+    if (!isOwnedProductionModule(file.path)) continue;
     findings.push(...checkIoCapabilities(file));
-    const scriptKind = file.path.endsWith('.tsx')
-      ? ts.ScriptKind.TSX
-      : ts.ScriptKind.TS;
     const sourceFile = ts.createSourceFile(
       file.path,
       file.text,
       ts.ScriptTarget.Latest,
-      true,
-      scriptKind
+      true
     );
     const exportsCount = countValueExports(sourceFile);
     if (exportsCount > SRP_THRESHOLDS.maxModuleValueExports) {

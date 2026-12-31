@@ -11,6 +11,17 @@ export const SRP_RULE_IDS = [
 
 export type SrpRuleId = (typeof SRP_RULE_IDS)[number];
 
+export const SOURCE_EXT_RE = /\.[cm]?[jt]sx?$/;
+
+export function isOwnedProductionModule(path: string): boolean {
+  return (
+    /^(?:src|scripts)\//.test(path) &&
+    SOURCE_EXT_RE.test(path) &&
+    !/\.(?:test|stories)\.[cm]?[jt]sx?$/.test(path) &&
+    !/\.d\.[cm]?ts$/.test(path)
+  );
+}
+
 export const SRP_THRESHOLDS = {
   maxPackageFiles: 20,
   maxPackageDependencies: 18,
@@ -41,6 +52,7 @@ export type SrpSourceFile = {
 };
 
 export type SrpManifest = {
+  readonly exports?: unknown;
   readonly name?: string;
   readonly dependencies?: Readonly<Record<string, string>>;
   readonly devDependencies?: Readonly<Record<string, string>>;

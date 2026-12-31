@@ -5,10 +5,8 @@ import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { isMainThreadFreezeError } from '@platform/ui-testing-bun-webview-server/chrome-frame-watch';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import {
-  HARNESS_SERVER_URL,
-  STACK_BILLING_TEST_KEY,
-} from '@product/app-module-shared/harness-constants';
+import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/billing-fixtures';
+import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import { Handles } from '@product/test-ids-shared/handles';
 import {
   closeApp,

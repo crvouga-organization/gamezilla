@@ -19,7 +19,7 @@
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 2 |
+| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
 
 ## Every feature
 
@@ -36,7 +36,7 @@
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 2 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionspong) |  | 0 |
-| One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
+| One-press presets | unknown | [partial 4/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [poki.computer-opponent.pong](../rivals/POKI.md#pokicomputer-opponentpong) 3/5 | 3 |
 | Graded computer difficulty | unmatched | [present 4/5](../OURS.md#ourscomputer-difficultypong) |  | 2 |
 | Computer characters | unmatched | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 1 |
@@ -63,7 +63,7 @@
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 2 |
 | Watch live | unknown | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
 | Replay a finished game | unknown | [partial 2/5](../OURS.md#oursreplay-viewerpong) |  | 0 |
-| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 1 |
+| Share a result | unmatched | [partial 4/5](../OURS.md#oursshareable-result) |  | 1 |
 | Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [ping-pong-fury.skill-rating](../rivals/PING_PONG_FURY.md#ping-pong-furyskill-rating) | 1 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
 | Casual or rated choice | unrated | [partial 3/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
@@ -76,7 +76,7 @@
 | Guide during play | unknown | [partial 3/5](../OURS.md#oursin-game-assistantpong) |  | 0 |
 | Daily puzzle | unknown | [absent](../OURS.md#oursdaily-puzzlepong) |  | 0 |
 | Streaks | ahead | [present 3/5](../OURS.md#oursstreaks) | [crazygames.streaks](../rivals/CRAZYGAMES.md#crazygamesstreaks) 2/5 | 1 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 2 |
+| Achievements and levels | ahead | [present 4/5](../OURS.md#oursachievements) | [crazygames.achievements](../rivals/CRAZYGAMES.md#crazygamesachievements) 3/5 | 2 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [ping-pong-fury.board-appearance](../rivals/PING_PONG_FURY.md#ping-pong-furyboard-appearance) | 2 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 3 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [crazygames.dark-appearance](../rivals/CRAZYGAMES.md#crazygamesdark-appearance) 3/5 | 2 |

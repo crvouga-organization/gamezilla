@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers random network environment
 import { HEX32_RE } from './cloudflare';
 import type { SecretInput } from './secret';
 import { Secret } from './secret';

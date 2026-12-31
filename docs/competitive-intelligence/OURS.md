@@ -10,15 +10,15 @@ Each record comes from source code, tests or live captures of the deployed produ
 
 #### ours.achievements
 
-absent · 1/5
+present · 4/5
 
-There are no badges, trophies, levels or experience points. The only marks of progress are completed lessons, solved puzzles in a pack and ratings.
+The Badges tab on a profile shows twelve achievements for scored games. Players can see their next goal and browse every badge. Friends who can view the profile, matches and stats see earned badges only.
 
-**Why.** After the first few sessions nothing celebrates a milestone or suggests a next goal outside the rating.
+**Why.** A first game counts even in defeat. The next goal encourages playing together and trying different games. The collection takes a visit to the profile to discover.
 
-**Limits.** Searched for achievement, badge, trophy, xp, level up and medal; matches were count badges and lesson completion.
+**Limits.** Only scored multiplayer results count. The collection has no solo badges, levels or award dates.
 
-Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/lesson-complete-dialog.tsx)
+Proof: [source](../../product/profile/profile-client/src/profile-achievements.tsx), [source](../../product/friends/friends-server/src/user-achievements-runner.ts), [test](../../product/profile/profile-client/tests/profile-achievements.test.tsx), [test](../../product/friends/friends-server/tests/user-achievements.test.ts), [spec](../../product/play/specs/game-history.feature)
 
 #### ours.activity-feed
 
@@ -124,23 +124,23 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-board.
 
 partial · 2/5
 
-Only chess has a choice of looks. The other games offer switches such as coordinates, last-move marks or animation, and Hearts has one alternative card look called Diamond deck. No game has backgrounds, and looks are saved per device.
+Games can opt into account-based board and piece choices. Chess previews and syncs both. Hearts offers a local Diamond deck. Other games still have fixed art and device settings.
 
-**Why.** Nine of ten games look the same for everyone, while themes are a standard and well-loved feature at rivals.
+**Why.** Only chess uses the account preference and shows a live sample. Most games have no choice of board colors.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-appearance.chess
 
 present · 3/5
 
-Chess offers 4 board themes, paper, tournament green, walnut and ocean, and 4 piece sets, carved, neo, classic and high contrast, plus coordinates, highlights and animation speed.
+Chess previews Maple, Orchard, Biscuit and Harbor with four piece styles. The two choices follow the signed-in player. Guests keep them on this device. Coordinates, highlights and animation remain local.
 
-**Why.** The set is tasteful and includes high contrast, but it is small beside rivals with dozens of boards and pieces.
+**Why.** The preview shows both sides and all six pieces before play, with a high contrast option. The library is small and has no custom backgrounds.
 
-**Limits.** A fifth theme, slate, is defined in source but is not offered in settings. Choices are listed as text without a picture of the board.
+**Limits.** Only four flat board palettes are offered. No uploaded backgrounds or 3D pieces.
 
-Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-preferences.test.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-board-client/tests/appearance-contrast.test.ts), [source](../../product/games/chess/chess-board-client/src/chess-board/appearance-preview.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-direct-manipulation.battleship
 
@@ -704,13 +704,13 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/abort-multiplayer
 
 present · 4/5
 
-The app tells apart a device without internet, a server that cannot be reached and a chosen offline mode, and says whether the person can do something. A crash screen confirms what is kept, offers Try again, Reload or Go to Spaces and gives a reference. Refusals name their reason.
+The app distinguishes a disconnected device, an unreachable server and a choice to work offline. A full device gets steps to free space without erasing saved moves. Temporary sessions warn before leaving. A failed or stalled update offers another try and keeps the current screen open.
 
-**Why.** Connection notices distinguish an offline device from an unreachable service. Recovery offers an action and explains what persists. The unknown-space page gives a way back.
+**Why.** Connection notices distinguish an offline device from an unreachable service. Recovery offers an action and explains what persists. The unknown-space page gives a way back. A browser can still close a temporary session without warning.
 
-**Limits.** An unknown address shows a clear page but is served with HTTP status 200 and not 404.
+**Limits.** When the browser cannot keep files, closing the tab can lose changes that have not synced. An unknown address shows a clear page but is served with HTTP status 200 and not 404.
 
-Proof: [source](../../product/app-shell/app-root-client/src/connection-copy.tsx), [source](../../product/app-shell/app-root-client/src/crash-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-refusals.tsx), [test](../../product/app-shell/app-root-client/tests/connection-notice.test.tsx), [test](../../product/app-shell/app-root-client/tests/crash-recovery.property.test.ts), [test](../../product/permissions/permissions-client/tests/denial-copy.test.ts), [spec](../../product/play/specs/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
+Proof: [test](../../product/app-shell/app-root-client/tests/boot-recovery-actions.test.tsx), [test](../../product/app-shell/app-root-client/tests/update-recovery.test.tsx), [test](../../platform/sql/sql-client-sqlite-web-client/tests/full-store-keeps-unsent-work.test.ts), [source](../../product/app-shell/app-root-client/src/connection-copy.tsx), [source](../../product/app-shell/app-root-client/src/crash-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-refusals.tsx), [test](../../product/app-shell/app-root-client/tests/connection-notice.test.tsx), [test](../../product/app-shell/app-root-client/tests/crash-recovery.property.test.ts), [test](../../product/permissions/permissions-client/tests/denial-copy.test.ts), [spec](../../product/play/specs/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
 
 #### ours.fleet-placement.battleship
 
@@ -818,13 +818,13 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 partial · 3/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. Chess History also opens device copies of public Lichess games for replay and analysis.
 
 **Why.** A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games.
 
-**Limits.** Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
+**Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-game-records.ts), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -1406,15 +1406,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.move-confirmation.chess
 
-partial · 2/5
+present · 4/5
 
-Untimed casual games against the computer or on a shared board allow free takeback; other private games need agreement. There is no confirm-move option, and matched games have no takeback. Auto-queen is off by default, so promotion asks.
+Classical and daily games preview the chosen move on the board. Cancel restores the position and Confirm sends the move. Fast clocks and untimed games play immediately. Players can choose Always or Never across devices. Tap, drag, keyboard and the promotion picker use the same decision.
 
-**Why.** Rivals offer a confirm-move button, valued in daily and slow games on phones; here a slip in a matched game cannot be prevented or undone.
+**Why.** Players can check the destination and promotion before sending, cancel with Escape and opt out for speed. The clock continues during review.
 
-**Limits.** Searched confirm in the chess board, settings and matched game libraries: no confirm-move setting.
+**Limits.** The automatic choice groups speeds. Individual time controls cannot be configured separately. Matched games still have no takeback after confirmation.
 
-Proof: [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [source](../../product/play/game-session-client/src/game-frame-undo-view.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/play/game-session-shared/tests/game-session-takeback.test.ts), [spec](../../product/games/chess/specs/board-promotion.feature)
+Proof: [source](../../product/play/turn-game-client/src/move-confirmation.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/play/game-menu-client/tests/move-confirmation.test.ts), [spec](../../product/games/chess/specs/move-confirmation.feature), [ours.chess-confirm-desktop.cancelled](OURS.md#ourschess-confirm-desktopcancelled), [ours.chess-confirm-desktop.review](OURS.md#ourschess-confirm-desktopreview), [ours.chess-confirm-phone.choice](OURS.md#ourschess-confirm-phonechoice)
 
 #### ours.move-confirmation.connect-four
 
@@ -1702,13 +1702,13 @@ Proof: [source](../../product/permissions/permissions-shared/src/permission-cata
 
 present · 3/5
 
-In six fresh Chromium visits, New space was visible and enabled after 434–983 ms. On a prepared 390 × 844 profile with 4× CPU slowdown and 400 ms document latency, median time to a usable Search tab fell from 1,013 to 762 ms.
+In six fresh Chromium visits, New space was visible and enabled after 434–983 ms and Discover worked at both widths. On a prepared 390 × 844 profile with 4× CPU slowdown and 400 ms document latency, median time to a usable Search tab fell from 1,013 to 762 ms. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.
 
 **Why.** New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds.
 
-**Limits.** Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target. The installed launch test used five fresh processes per build with a prepared profile. Two runs exceeded 1.7 seconds on the shared host. Its Search timing and the fresh-visit New space timings measure different actions under different conditions.
+**Limits.** Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load. Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target. The installed launch test used five fresh processes per build with a prepared profile. Two runs exceeded 1.7 seconds on the shared host. Its Search timing and the fresh-visit New space timings measure different actions under different conditions.
 
-Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-vite-server/src/fresh-landing.ts), [source](../../product/app-shell/app-shell-vite-server/src/offline-worker.js), [test](../../product/app-shell/app-shell-vite-server/tests/offline-play.test.ts), [source](../../product/app-shell/app-shell-harness/installed-app-audit.json)
+Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-harness/installed-app-audit.json), [test](../../product/app-shell/app-shell-harness/tests/measure-player-speed.ts), [test](../../product/app-shell/app-shell-harness/tests/player-speed.test.ts), [test](../../product/app-shell/app-root-client/tests/offline-play-status.test.ts)
 
 #### ours.personal-statistics
 
@@ -2138,15 +2138,15 @@ Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-puzzle-pa
 
 #### ours.puzzle-library.chess
 
-partial · 2/5
+present · 3/5
 
-The starting catalogue loaded at release holds 2,000 puzzles from the open Lichess set, rated 415 to 2909, with 73 themes and opening tags to filter by. An operator screen can load a larger file.
+The release catalogue has 30,600 chess puzzles rated 400 to 2999, with 73 themes and opening tags. Each visit loads a daily selection near the chosen rating. Downloaded puzzles work offline.
 
-**Why.** Leading chess sites serve hundreds of thousands to millions; a keen solver filtering by theme and rating will exhaust 2,000 within weeks, and only three puzzles sit above 2800.
+**Why.** Every 200-point band offers at least 2,200 puzzles. A player can keep solving offline, but a rare theme and opening may have few matches in the current selection.
 
-**Limits.** Code cannot show whether operators loaded a larger set in production.
+**Limits.** Counts describe the supplied catalogue. Operators can change the live pool. Only part of each rating band is on the device at once.
 
-Proof: [source](../../product/games/chess/chess-puzzle-server/src/initialize-puzzle-catalog.ts), [source](../../product/games/chess/chess-puzzle-server/scripts/fixtures/chess-puzzles.load.csv), [source](../../product/games/chess/chess-puzzle-shared/src/chess-puzzle-themes.ts), [test](../../product/developer-tools/release-gate-harness/scripts/deploy-puzzle-catalog.test.ts), [test](../../product/games/chess/chess-puzzle-shared/tests/lichess-puzzle-source.test.ts)
+Proof: [source](../../product/games/chess/chess-puzzle-server/src/chess-puzzle-load-file-seeder.ts), [source](../../product/games/chess/chess-puzzle-server/src/library-selection.ts), [source](../../product/puzzles/puzzle-import-shared/src/puzzle-questions.ts), [test](../../product/games/chess/chess-puzzle-server/tests/chess-library.property.test.ts), [test](../../product/app-shell/app-shell-shared/tests/released-questions.test.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-catalogue.test.ts)
 
 #### ours.puzzle-library.numberlink
 
@@ -2588,25 +2588,25 @@ Proof: [source](../../product/play/game-session-client/src/tournament-schedule.t
 
 partial · 3/5
 
-Board cells, cards and seats have spoken names, chess has a live region that announces moves, and Battleship announces hits, sunk ships and turns. Pong and light cycles are exposed only as a named application with status text, which is not enough to play a real-time game by ear.
+Chess players can type moves, follow named squares in a grid, hear replies and ask for the position, a rank or file, the last move and both clocks. Local games announce low time. Cards and seats have spoken names. Battleship announces hits, sunk ships and turns.
 
-**Why.** Turn games are described with care, but two live games cannot be played by listening and no blind user test is recorded.
+**Why.** Keyboard tests cover a chess game through checkmate. Pong and Light Cycles still lack enough information to play by ear, and a blind player has yet to evaluate the experience.
 
-**Limits.** Labels and specifications were read; no real screen reader was used in this audit. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
+**Limits.** The tests inspect accessible names and live messages. Speech with a real screen reader and a comparison by a blind player remain unverified. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-live-region/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
+Proof: [test](../../product/developer-tools/storybook-harness/tests/storybook/chess/integration.checks.ts), [spec](../../product/app-shell/specs/screen-reader-play.feature), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
 
 #### ours.setup-presets
 
-partial · 3/5
+partial · 4/5
 
-Matchmaking starts at 5+0 and remembers the last clock per game on this device. Players can keep the displayed clock or open the selector for presets grouped by speed. More time controls reveals additional presets and, for live chess, a custom increment. A space home shows up to four quick actions, including up to two recent games. Friend and bot setup offer three timed presets, Untimed and a custom clock. Players cannot save a named setup.
+Each game with bots offers one-press starts and a Custom route from the game menu. Chess offers 1+0, 3+2, 5+3, 10+0, 15+10 and Untimed. Other games offer their own rules, boards or pace. The last bot preset per game syncs with the private profile. Matchmaking starts at 5+0 and remembers the last clock on this device.
 
-**Why.** Common clocks and the remembered choice work as expected; custom rule sets have to be rebuilt or found through a recent game.
+**Why.** Players can start common bot games directly and recognize their last preset on another device. Friend and matchmaking setup still take separate steps.
 
-**Limits.** The remembered clock does not follow the account to another device.
+**Limits.** Matchmaking clocks remain device-local. Custom setups cannot be saved by name.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
+Proof: [source](../../product/play/game-menu-client/src/game-menu-places.ts), [test](../../product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/spaces/spaces-client/src/space-home-actions.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx), [test](../../product/spaces/spaces-client/tests/space-quick-actions.test.ts)
 
 #### ours.setup-presets.battleship
 
@@ -2622,15 +2622,15 @@ Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-
 
 #### ours.shareable-result
 
-partial · 2/5
+partial · 4/5
 
-A puzzle has a link that opens the same puzzle, and the notation of a finished game can be copied. A finished game has no public link, image, summary card or ready-made text for a chat.
+Chess and classic Connect Four players can share a win, loss or draw with a link to the final board. A guest can open it and play the computer. Puzzle feed results invite a friend to try the same puzzle without giving away the answer.
 
-**Why.** A proud winner has nothing attractive to send, so results do not bring new players the way daily-game rivals achieve.
+**Why.** The player sends a short result through the share sheet or clipboard. A friend opens the board or puzzle without needing an account or access to the player's space.
 
-**Limits.** Searched for result images, toBlob, og:image, share cards and clipboard use; only links and notation were found.
+**Limits.** Only chess and classic Connect Four share final boards. The link shows a position without a full replay, generated image or verified result.
 
-Proof: [source](../../product/play/game-puzzle-client/src/use-puzzle-share.tsx), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-share-says-so.test.tsx), [spec](../../product/play/specs/puzzle-link.feature)
+Proof: [source](../../product/play/game-puzzle-client/src/share-result.tsx), [source](../../product/play/game-puzzle-client/src/result-link-screen.tsx), [test](../../product/play/game-puzzle-client/tests/share-result.test.tsx), [test](../../product/play/game-puzzle-client/tests/result-link.test.tsx), [spec](../../product/play/specs/shareable-result.feature)
 
 #### ours.shared-room
 
@@ -4210,6 +4210,42 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 After one press the pawn is framed and its two legal squares carry dots.
 
 ![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-f1d744414021efc3.webp)
+
+#### ours.chess-confirm-desktop.cancelled
+
+**Cancelled chess move**
+
+web-desktop · 1440×900 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+After Cancel the pawn is back on d2. The buttons disappear and keyboard focus returns to the board.
+
+![Cancelled chess move](../../docs/competitive-intelligence/images/ours-caa43fbc2162bfc7.webp)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
+
+#### ours.chess-confirm-desktop.review
+
+**Check a classical move**
+
+web-desktop · 1440×900 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+The board shows the pawn on d4 with Cancel and Confirm d2 to d4 below the last rank.
+
+![Check a classical move](../../docs/competitive-intelligence/images/ours-ca8446031a1d6431.webp)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
+
+#### ours.chess-confirm-phone.choice
+
+**Correct a slip on a phone**
+
+web-mobile · 390×844 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+White taps e2 and e4, cancels, taps d2 and d4 and confirms the replacement.
+
+[Video](../../docs/competitive-intelligence/images/ours-fe3c48ba571757e2.mp4)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
 
 #### ours.chess-puzzle-desktop.after-reveal
 

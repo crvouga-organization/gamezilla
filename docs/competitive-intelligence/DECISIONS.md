@@ -14,7 +14,6 @@ Being built, or next to be built.
 | --- | --- | --- | --- | --- | --- |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | The rival evidence is a daily card deal and not a naval puzzle, but one hidden fleet for everybody, sunk in the fewest shots, suits this game well. It follows once the common daily format exists. |  |  |
 | Invite by link | incomplete | [partial 2/5](OURS.md#oursinvite-by-link) | A link sent for this evening fails when the host is offline. A challenge link will carry the game and its settings and wait on the server. |  |  |
-| Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release. |  |  |
 | Quick pairing | incomplete | [partial 2/5](OURS.md#oursquick-pairing) | A newcomer must open a space and a game before searching. Offer a direct start and make the nearby clock option visible before the wait. |  |  |
 | Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | One deal for everybody against the same computer players lets friends compare points. It follows once the common daily format exists. |  |  |
@@ -26,13 +25,13 @@ Being built, or next to be built.
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win. |  |  |
 | Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | A player needs to remember the game and sometimes the space to find an old result. Provide a single route to previous games across spaces and titles. |  |  |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | A nearby clock is offered only when someone else is waiting. Give a player with no alternative queue a way to practise while waiting. |  |  |
-| One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
+| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes. |  |  |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | A guest joins the room and accepts the game, then waits for the host. Combine these steps when the host has already chosen a game. |  |  |
 | Phone layout | behind | [present 3/5](OURS.md#oursphone-layout) | The board starts about two fifths of the way down a phone. Title, players and turn need less height. |  |  |
+| Puzzle library (chess) | behind | [present 3/5](OURS.md#ourspuzzle-librarychess) | The graded library now has 30,600 puzzles. Rival catalogues still go deeper, and a rare combination of theme and opening can exhaust a daily selection. |  |  |
 | Timed and streak modes (numberlink) | missing | [absent](OURS.md#ourspuzzle-modesnumberlink) | A timed run over many small boards gives short sessions a purpose beside the packs. |  |  |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | Matched Hearts has no clock, so one absent player holds three others in a rated game. Each play gets a time limit and a computer player takes an abandoned seat. |  |  |
-| Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | After the first sessions nothing marks progress or suggests a next goal besides the rating. |  |  |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | Nine of ten games look the same for everyone. A small set of looks for every board will follow the account. |  |  |
 | Direct manipulation (hearts) | behind | [present 3/5](OURS.md#oursboard-direct-manipulationhearts) | Whether thirteen cards are comfortable to hit on a small phone was never measured. It will be measured, then corrected. |  |  |
 | Daily puzzle (chess) | behind | [present 3/5](OURS.md#oursdaily-puzzlechess) | Two friends get different puzzles, so nobody can compare. Everybody gets the same numbered puzzle each day. |  |  |
@@ -42,7 +41,6 @@ Being built, or next to be built.
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating. |  |  |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position. |  |  |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | Someone who watches has to be told so in every game and on a phone. |  |  |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful. |  |  |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | An enabled Hint button that does nothing damages trust in every other button. Every hint must answer and mark the board. |  |  |
 | Installable or native app | incomplete | [partial 3/5](OURS.md#oursnative-app) | The web app can be installed but never offers it, and without notices an installed app has little point. Both come together. |  |  |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | Good interactive lessons exist in all ten games and are never offered. They get one quiet offer on the first game of each kind. |  |  |
@@ -52,7 +50,7 @@ Being built, or next to be built.
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs. |  |  |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | Three variants are built and can only be tried alone. They belong in games with friends and the computer. |  |  |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Cheating is not a reason to choose when reporting, and reactions need a mute that lasts. |  |  |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | A casual request already protects the rating. Make it clear before searching that a rated request can still result in a casual game. |  |  |
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |

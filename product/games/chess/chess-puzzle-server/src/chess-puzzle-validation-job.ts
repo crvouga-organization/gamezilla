@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
@@ -17,8 +16,6 @@ import {
 } from './puzzle-validation-sources';
 import { PuzzleArchiveCache } from './streaming';
 import { resolveToolingDatabaseUrl } from './tooling-database-url';
-
-const REPO_ROOT = join(import.meta.dirname, '../../../../..');
 
 export type PuzzleValidationCli = {
   readonly sources: readonly string[];
@@ -104,8 +101,6 @@ export class ChessPuzzleValidationJob {
   async #validateDatabase(report: PuzzleValidationReport): Promise<void> {
     const { databaseUrl } = await resolveToolingDatabaseUrl({
       configStore: this.#stores.configStore,
-      http: this.#ports.http,
-      repoRoot: REPO_ROOT,
       surface: 'chess:validate-puzzles',
     });
     const { sqlClient } = await openPgClient({

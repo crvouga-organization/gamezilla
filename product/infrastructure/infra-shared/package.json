@@ -24,7 +24,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@huggingface/jinja": "catalog:",
     "@platform/property-shared": "workspace:*",
     "@platform/resource-naming-shared": "workspace:*",
     "@product/product-brand-shared": "workspace:*",

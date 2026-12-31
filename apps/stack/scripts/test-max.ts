@@ -1,4 +1,5 @@
-// @io-wall-ok timers network process environment
+// @io-wall-ok process environment
+import { waitForHttp } from './free-port';
 import { runSpecSuites } from './spec-suites';
 
 process.env['HARNESS_MODE'] = 'real';
@@ -11,21 +12,6 @@ process.env['HARNESS_WITH_DOM'] = '0';
 
 const origin = process.env['HARNESS_WEB_ORIGIN'];
 const pkgRoot = `${import.meta.dir}/..`;
-const POLL_MS = 200;
-const MAX_POLLS = 300;
-
-async function isServing(url: string): Promise<boolean> {
-  const response = await fetch(url).catch(() => null);
-  return response !== null && (response.ok || response.status < 500);
-}
-
-async function waitForHttp(url: string): Promise<void> {
-  for (let poll = 0; poll < MAX_POLLS; poll += 1) {
-    if (await isServing(url)) return;
-    await Bun.sleep(POLL_MS);
-  }
-  throw new Error(`timed out waiting for ${url}`);
-}
 
 async function runMaxSuites(): Promise<number> {
   const web = Bun.spawn(['bun', './scripts/serve-max-web.ts'], {

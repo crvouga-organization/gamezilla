@@ -12,6 +12,7 @@ import {
 } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { reachPuzzleCommand } from './puzzle-screen-shared';
+import { readSharedTexts } from './shared-result';
 
 const WAIT_MS = 15_000;
 const POLL_MS = 100;
@@ -47,16 +48,15 @@ export async function readSharedPuzzleLink(
 export const sharePuzzleLink = scenarioAction({
   name: 'sharePuzzleLink',
   act: async (s, actorId: string) => {
-    const clipboard = clipboardOf(s, actorId);
-    const before = (await clipboard.clipboardWrites()).length;
+    const before = (await readSharedTexts(s, actorId)).length;
     const ui = await actorUi(s, actorId);
     const share = await reachPuzzleCommand(ui, Handles.puzzleFeedShareLink);
     await share.tap({ timeoutMs: WAIT_MS });
     await pollUntil(
       s,
       async () =>
-        (await clipboard.clipboardWrites()).length > before ? true : null,
-      { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'puzzle link copied' }
+        (await readSharedTexts(s, actorId)).length > before ? true : null,
+      { maxMs: WAIT_MS, stepMs: POLL_MS, description: 'puzzle link shared' }
     );
   },
 });

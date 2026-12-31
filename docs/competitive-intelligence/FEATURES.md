@@ -51,7 +51,7 @@ How are games found, compared and configured before play?
 | --- | --- | --- | --- | --- |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 27 |
 | Configurable game setup | behind | [present 4/5](OURS.md#oursgame-setup-options) | [fleet-battle.game-setup-options](rivals/FLEET_BATTLE.md#fleet-battlegame-setup-options) 5/5 | 26 |
-| One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
+| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 
 ## Playing alone
 
@@ -121,7 +121,7 @@ Can other people follow a game as it happens or afterwards?
 | --- | --- | --- | --- | --- |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
 | Replay a finished game | level | [present 4/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
 
 ## Ratings and rankings
 
@@ -188,7 +188,7 @@ How is solo problem solving selected, paced and rewarded?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
+| Puzzle library (chess) | behind | [present 3/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Puzzle library (numberlink) | behind | [present 3/5](OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Puzzle library (quoridor) | unknown | [absent](OURS.md#ourspuzzle-libraryquoridor) |  | 0 |
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
@@ -230,7 +230,7 @@ What brings a player back tomorrow?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Streaks | behind | [present 3/5](OURS.md#oursstreaks) | [papergames.streaks](rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 23 |
-| Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
+| Achievements and levels | level | [present 4/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
 
 ## Preferences
 
@@ -321,7 +321,7 @@ How does moving, placing or steering actually feel?
 | Legal move guidance (sokoban) | unknown | [present 4/5](OURS.md#ourslegal-move-guidancesokoban) |  | 0 |
 | Legal move guidance (word-tiles) | unrated | [present 4/5](OURS.md#ourslegal-move-guidanceword-tiles) | [classic-words.legal-move-guidance](rivals/CLASSIC_WORDS.md#classic-wordslegal-move-guidance) | 5 |
 | Slip prevention (battleship) | ahead | [present 4/5](OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
+| Slip prevention (chess) | ahead | [present 4/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Slip prevention (connect-four) | level | [present 3/5](OURS.md#oursmove-confirmationconnect-four) | [papergames.move-confirmation.connect-four](rivals/PAPERGAMES.md#papergamesmove-confirmationconnect-four) 3/5 | 4 |
 | Slip prevention (hearts) | behind | [partial 2/5](OURS.md#oursmove-confirmationhearts) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 2 |
 | Slip prevention (light-cycles) | unknown | [partial](OURS.md#oursmove-confirmationlight-cycles) |  | 0 |

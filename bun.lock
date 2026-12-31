@@ -116,7 +116,6 @@
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/device-capacitor-client": "workspace:*",
-        "@platform/device-client": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
         "@platform/polyfill-shared": "workspace:*",
         "@platform/ui-recovery-client": "workspace:*",
@@ -139,7 +138,6 @@
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
-        "@platform/logger-shared": "workspace:*",
         "@platform/object-store-node-fs-server": "workspace:*",
         "@platform/os-server": "workspace:*",
         "@platform/os-shared": "workspace:*",
@@ -149,7 +147,6 @@
         "@platform/vite-exports-server": "workspace:*",
         "@product/app-config-shared": "workspace:*",
         "@product/app-shell-vite-server": "workspace:*",
-        "@product/auth-shared": "workspace:*",
         "@product/feedback-server": "workspace:*",
         "@product/game-menu-client": "workspace:*",
         "@product/web-dev-env-server": "workspace:*",
@@ -253,7 +250,6 @@
         "react-stately": "3.52.0",
         "tailwind-merge": "3.7.3",
         "tailwind-variants": "4.1.0",
-        "tw-animate-css": "1.4.0",
       },
       "devDependencies": {
         "@tailwindcss/vite": "catalog:",
@@ -284,6 +280,7 @@
         "@platform/conformance-shared": "workspace:*",
         "@platform/db-indexes-harness": "workspace:*",
         "@platform/http-client-shared": "workspace:*",
+        "@platform/kv-shared": "workspace:*",
         "@platform/layout-stability-shared": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/matchmaking-harness": "workspace:*",
@@ -327,12 +324,13 @@
         "@product/observatory-shared": "workspace:*",
         "@product/product-brand-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
+        "@product/solo-spaces-client": "workspace:*",
+        "@product/space-doorbell-client": "workspace:*",
         "@product/spaces-client": "workspace:*",
         "@product/test-world-harness": "workspace:*",
         "@product/ui-shell-client": "workspace:*",
         "@solidjs/web": "catalog:",
         "emulates": "catalog:",
-        "hono": "catalog:",
         "solid-js": "catalog:",
       },
       "devDependencies": {
@@ -469,6 +467,7 @@
         "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
+        "@platform/clock-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
         "@platform/factory-adapter-agent-shared": "workspace:*",
@@ -5087,6 +5086,7 @@
         "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
+        "@playwright/test": "catalog:",
         "@product/app-config-shared": "workspace:*",
         "@product/infra-cost-shared": "workspace:*",
         "@types/bun": "catalog:",
@@ -5660,7 +5660,6 @@
         "@platform/payments-stripe-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@platform/sql-shared": "workspace:*",
-        "@platform/sync-engine-client": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@product/account-privacy-harness": "workspace:*",
         "@product/app-module-shared": "workspace:*",
@@ -5679,6 +5678,7 @@
         "@platform/db-schema-shared": "workspace:*",
         "@platform/db-schema-sqlite-shared": "workspace:*",
         "@platform/dmn-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/outbox-shared": "workspace:*",
         "@platform/payments-paddle-harness": "workspace:*",
@@ -7268,12 +7268,31 @@
       "dependencies": {
         "@platform/turn-game-shared": "workspace:*",
         "@product/chess-board-core-shared": "workspace:*",
+        "@product/chess-history-shared": "workspace:*",
         "@product/chess-match-shared": "workspace:*",
         "@product/chess-puzzle-shared": "workspace:*",
         "@product/game-analysis-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
       },
       "devDependencies": {
+        "@types/bun": "catalog:",
+        "@types/pg": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/games/chess/chess-history-client": {
+      "name": "@product/chess-history-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
+        "@platform/http-context-client": "workspace:*",
+        "@platform/turn-game-shared": "workspace:*",
+        "@product/auth-client": "workspace:*",
+      },
+      "devDependencies": {
+        "@platform/bun-test-solid-client": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
@@ -7287,6 +7306,7 @@
         "@platform/assert-shared": "workspace:*",
         "@product/chess-companion-shared": "workspace:*",
         "@product/chess-match-shared": "workspace:*",
+        "@product/match-history-shared": "workspace:*",
         "chess.js": "catalog:",
       },
       "devDependencies": {
@@ -7339,6 +7359,7 @@
         "@platform/uuid-client": "workspace:*",
         "@product/chess-board-client": "workspace:*",
         "@product/chess-companion-shared": "workspace:*",
+        "@product/chess-history-client": "workspace:*",
         "@product/chess-puzzle-shared": "workspace:*",
         "@product/chess-rules-shared": "workspace:*",
         "@product/chess-study-client": "workspace:*",
@@ -7521,14 +7542,19 @@
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/dmn-shared": "workspace:*",
+        "@platform/property-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",
+        "@product/chess-history-client": "workspace:*",
+        "@product/chess-history-shared": "workspace:*",
+        "@product/chess-study-client": "workspace:*",
         "@product/friends-harness": "workspace:*",
         "@product/profile-harness": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
         "chess.js": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -8175,6 +8201,7 @@
         "@solidjs/testing-library": "catalog:",
       },
       "devDependencies": {
+        "@platform/actor-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
@@ -8329,14 +8356,10 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/database-url-policy-server": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
-        "@platform/logger-shared": "workspace:*",
         "@platform/sql-client-postgres-server": "workspace:*",
-        "@platform/sql-shared": "workspace:*",
         "@product/infra-storage-shared": "workspace:*",
       },
       "devDependencies": {
-        "@platform/fs-server": "workspace:*",
         "@types/bun": "catalog:",
         "@types/node": "catalog:",
         "@types/pg": "catalog:",
@@ -8419,11 +8442,11 @@
       "dependencies": {
         "@aws-sdk/client-s3": "catalog:",
         "@platform/assert-shared": "workspace:*",
-        "@platform/database-url-policy-shared": "workspace:*",
+        "@platform/clock-shared": "workspace:*",
+        "@platform/database-url-policy-server": "workspace:*",
         "@platform/logger-shared": "workspace:*",
         "@platform/os-server": "workspace:*",
         "@platform/payments-providers-server": "workspace:*",
-        "@platform/payments-shared": "workspace:*",
         "@platform/sql-client-postgres-server": "workspace:*",
         "@product/app-root-server": "workspace:*",
         "@product/infra-observability-shared": "workspace:*",
@@ -8494,7 +8517,6 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@huggingface/jinja": "catalog:",
         "@platform/property-shared": "workspace:*",
         "@platform/resource-naming-shared": "workspace:*",
         "@product/product-brand-shared": "workspace:*",
@@ -8509,9 +8531,7 @@
       "name": "@product/infra-storage-shared",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/clock-shared": "workspace:*",
         "@platform/database-url-policy-shared": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
       },
@@ -9331,6 +9351,7 @@
         "@platform/turn-game-shared": "workspace:*",
         "@product/game-matchmaking-search-shared": "workspace:*",
         "@product/infra-observability-shared": "workspace:*",
+        "@product/match-history-shared": "workspace:*",
         "@product/notifications-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/profile-shared": "workspace:*",
@@ -9407,6 +9428,8 @@
         "@product/how-to-play-client": "workspace:*",
         "@product/permissions-client": "workspace:*",
         "@product/permissions-shared": "workspace:*",
+        "@product/profile-client": "workspace:*",
+        "@product/profile-shared": "workspace:*",
         "@product/quick-play-client": "workspace:*",
         "@product/spaces-client": "workspace:*",
         "@product/spaces-shared": "workspace:*",
@@ -9425,8 +9448,6 @@
         "@product/auth-shared": "workspace:*",
         "@product/billing-shared": "workspace:*",
         "@product/friends-shared": "workspace:*",
-        "@product/profile-client": "workspace:*",
-        "@product/profile-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -9676,6 +9697,7 @@
         "@product/app-module-shared": "workspace:*",
         "@product/game-matchmaking-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
+        "@product/match-history-shared": "workspace:*",
         "@product/spaces-shared": "workspace:*",
         "zod": "catalog:",
       },
@@ -9866,6 +9888,7 @@
         "@product/game-matchmaking-upkeep-shared": "workspace:*",
         "@product/game-session-app-module-shared": "workspace:*",
         "@product/game-session-shared": "workspace:*",
+        "@product/match-history-shared": "workspace:*",
         "@product/notifications-server": "workspace:*",
         "@product/notifications-shared": "workspace:*",
         "@product/observatory-shared": "workspace:*",
@@ -10042,6 +10065,23 @@
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "product/play/match-history-shared": {
+      "name": "@product/match-history-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/sql-shared": "workspace:*",
+        "@platform/sync-engine-shared": "workspace:*",
+        "@platform/turn-game-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@platform/db-schema-shared": "workspace:*",
+        "@product/permissions-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -11503,8 +11543,6 @@
 
     "@hono/zod-validator": ["@hono/zod-validator@0.7.6", "", { "peerDependencies": { "hono": ">=3.9.0", "zod": "^3.25.0 || ^4.0.0" } }, "sha512-Io1B6d011Gj1KknV4rXYz4le5+5EubcWEU/speUjuw9XMMIaP3n78yXLhjd2A3PXaXaUwEAluOiAyLqhBEJgsw=="],
 
-    "@huggingface/jinja": ["@huggingface/jinja@0.5.11", "", {}, "sha512-YzEzwM5oQf4r0vs7ifWQ+yuVR1YkAHrjERQ+a8WRsStHHp4NRBg+NesjiFc+X2AFUpRvvrIeHDS1xFy9jY/IjQ=="],
-
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
     "@img/sharp-darwin-arm64": ["@img/sharp-darwin-arm64@0.35.5", "", { "optionalDependencies": { "@img/sharp-libvips-darwin-arm64": "1.3.4" }, "os": "darwin", "cpu": "arm64" }, "sha512-QRUlFQ0WxvdWyqqG/WtI3iupfD5rBzmCHXSdPsY91sAtVtTo7Q4cb6zOccZ3gqEqkr0f1As1ehLqmEpDsRf+lg=="],
@@ -12389,6 +12427,8 @@
 
     "@product/chess-game-shared": ["@product/chess-game-shared@workspace:product/games/chess/chess-game-shared"],
 
+    "@product/chess-history-client": ["@product/chess-history-client@workspace:product/games/chess/chess-history-client"],
+
     "@product/chess-history-shared": ["@product/chess-history-shared@workspace:product/games/chess/chess-history-shared"],
 
     "@product/chess-match-shared": ["@product/chess-match-shared@workspace:product/games/chess/chess-match-shared"],
@@ -12562,6 +12602,8 @@
     "@product/live-game-scenarios-harness": ["@product/live-game-scenarios-harness@workspace:product/play/live-game-scenarios-harness"],
 
     "@product/local-profiles-client": ["@product/local-profiles-client@workspace:product/search/local-profiles-client"],
+
+    "@product/match-history-shared": ["@product/match-history-shared@workspace:product/play/match-history-shared"],
 
     "@product/match-scenarios-harness": ["@product/match-scenarios-harness@workspace:product/game-catalog/match-scenarios-harness"],
 

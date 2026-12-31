@@ -92,9 +92,18 @@ export type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
   | 'board-and-rack'
-  | 'board-and-reserves';
+  | 'board-and-reserves'
+  | 'arena';
+
+export type GameSetupPreset = {
+  readonly id: string;
+  readonly label: () => string;
+  readonly clock?: { readonly minutes: number; readonly increment: number };
+  readonly option?: { readonly group: string; readonly value: string };
+};
 
 export type GameFrame<View> = {
+  readonly presets?: readonly GameSetupPreset[];
   readonly players: GamePlayers;
   readonly drawOffers: boolean | ((position: string) => boolean);
   readonly playfield?: PlayfieldKind;

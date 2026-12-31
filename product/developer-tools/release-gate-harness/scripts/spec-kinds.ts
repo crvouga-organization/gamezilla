@@ -64,7 +64,7 @@ export function contextEntryProblem(
   return `${path}: a context holds only ${CONTEXT_FILES}`;
 }
 
-export function specStem(path: string, kind: BindingKind): string {
+function specStem(path: string, kind: BindingKind): string {
   return path.replace(/^.*\//, '').slice(0, -kind.suffix.length);
 }
 

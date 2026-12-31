@@ -1,15 +1,6 @@
 {
   "decisions": [
     {
-      "feature": "achievements",
-      "game": null,
-      "choice": "fix",
-      "reason": "After the first sessions nothing marks progress or suggests a next goal besides the rating.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
       "feature": "activity-feed",
       "game": null,
       "choice": "fix",
@@ -362,15 +353,6 @@
     },
     {
       "feature": "move-confirmation",
-      "game": "chess",
-      "choice": "fix",
-      "reason": "One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "move-confirmation",
       "game": "hearts",
       "choice": "fix",
       "reason": "One tap plays a card for good by default. Confirmation will be on for the first rated games on a phone.",
@@ -535,7 +517,7 @@
       "feature": "puzzle-library",
       "game": "chess",
       "choice": "fix",
-      "reason": "Two thousand puzzles last a keen solver a few weeks, and the open source we use holds millions. The starting set will grow without slowing a release.",
+      "reason": "The graded library now has 30,600 puzzles. Rival catalogues still go deeper, and a rare combination of theme and opening can exhaust a daily selection.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"
