@@ -5,23 +5,23 @@ import {
   isVideoAttachment,
   MAX_ATTACHMENT_BYTES,
   MAX_ATTACHMENTS,
-  MAX_DESCRIPTION_LENGTH,
-  MAX_IMAGE_SOURCE_BYTES,
-  MAX_SCREENSHOT_BYTES,
-  MAX_SCREENSHOTS,
   MAX_VIDEO_SOURCE_BYTES,
-  pictureType,
-  SCREENSHOT_TYPE,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/attachments';
+import { MAX_DESCRIPTION_LENGTH } from '@product/feedback-shared/bug-report';
 import type {
   ImageNormalizationPort,
   ScreenshotAnnotationMark,
   VideoCompressionPort,
 } from '@product/feedback-shared/evidence';
-import type {
-  BugReportAnnotation,
-  ScreenshotFile,
-} from '@product/feedback-shared/types';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
+import {
+  MAX_IMAGE_SOURCE_BYTES,
+  MAX_SCREENSHOT_BYTES,
+  MAX_SCREENSHOTS,
+  pictureType,
+  SCREENSHOT_TYPE,
+} from '@product/feedback-shared/screenshots';
+import type { BugReportAnnotation } from '@product/feedback-shared/types';
 import type { BugReportNotice } from './copy';
 import { readLargeAttachment } from './feedback-media';
 import { toBlobPart } from './media-bytes';

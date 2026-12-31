@@ -7,11 +7,11 @@ import type {
   ScreenshotAnnotationMark,
   ScreenshotOptions,
 } from '@product/feedback-shared/evidence';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
   BugReportAnnotation,
   BugReportFiles,
   BugReportSubmission,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import { BugReportController } from '../src/controller';
 import { BugReportStorage } from '../src/storage';

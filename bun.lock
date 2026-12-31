@@ -9033,6 +9033,7 @@
         "@platform/uuid-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/auth-shared": "workspace:*",
+        "@product/feedback-server": "workspace:*",
         "@product/permissions-client": "workspace:*",
         "@product/permissions-server": "workspace:*",
         "@product/permissions-shared": "workspace:*",
@@ -10681,7 +10682,6 @@
         "@product/game-ui-client": "workspace:*",
         "@product/space-ui-client": "workspace:*",
         "@solidjs/web": "catalog:",
-        "@ui-sdk/solid": "catalog:",
         "solid-js": "catalog:",
       },
       "devDependencies": {

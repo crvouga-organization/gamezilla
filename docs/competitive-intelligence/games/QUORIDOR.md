@@ -9,17 +9,17 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
+| Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 1 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [board-game-arena.in-game-chat](../rivals/BOARD_GAME_ARENA.md#board-game-arenain-game-chat) | 1 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 1 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 1 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 1 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 1 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 1 |
-| Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 1 |
+| Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 1 |
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [board-game-arena.achievements](../rivals/BOARD_GAME_ARENA.md#board-game-arenaachievements) | 1 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 1 |
 | Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [board-game-arena.live-spectating](../rivals/BOARD_GAME_ARENA.md#board-game-arenalive-spectating) | 1 |
-| Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [board-game-arena.pass-and-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenapass-and-play) | 1 |
 
 ## Every feature
 
@@ -29,9 +29,9 @@
 | Short path to the first move | ahead | [partial 4/5](../OURS.md#ourstime-to-first-move) | [board-game-arena.time-to-first-move](../rivals/BOARD_GAME_ARENA.md#board-game-arenatime-to-first-move) 2/5 | 1 |
 | First-run guidance | level | [partial 3/5](../OURS.md#oursonboarding-guidance) | [board-game-arena.onboarding-guidance](../rivals/BOARD_GAME_ARENA.md#board-game-arenaonboarding-guidance) 3/5 | 1 |
 | Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 1 |
-| Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
+| Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 1 |
-| Primary navigation | level | [present 3/5](../OURS.md#oursprimary-navigation) | [board-game-arena.primary-navigation](../rivals/BOARD_GAME_ARENA.md#board-game-arenaprimary-navigation) 3/5 | 1 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [board-game-arena.primary-navigation](../rivals/BOARD_GAME_ARENA.md#board-game-arenaprimary-navigation) 3/5 | 1 |
 | Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 1 |
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 1 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 1 |
@@ -42,7 +42,7 @@
 | Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [board-game-arena.pass-and-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenapass-and-play) | 1 |
 | Hints and take-back | unrated | [present 4/5](../OURS.md#oursmove-help-in-playquoridor) | [board-game-arena.move-help-in-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenamove-help-in-play) | 1 |
-| Invite by link | unknown | [present 3/5](../OURS.md#oursinvite-by-link) |  | 0 |
+| Invite by link | unknown | [partial 2/5](../OURS.md#oursinvite-by-link) |  | 0 |
 | Guests can accept an invitation | unknown | [present 3/5](../OURS.md#oursinvite-without-account) |  | 0 |
 | Private game | unmatched | [present 3/5](../OURS.md#oursprivate-game) |  | 1 |
 | Open games to join | incomplete | [partial 2/5](../OURS.md#ourspublic-open-games) | [board-game-arena.public-open-games](../rivals/BOARD_GAME_ARENA.md#board-game-arenapublic-open-games) | 1 |
@@ -50,10 +50,10 @@
 | Rematch | unknown | [present 4/5](../OURS.md#oursrematch) |  | 0 |
 | Ending early | unmatched | [present 4/5](../OURS.md#oursdraw-resign-abort) |  | 1 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 1 |
-| Quick pairing | unrated | [present 3/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 1 |
+| Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 1 |
 | Pairing by skill | unrated | [present 4/5](../OURS.md#oursskill-based-pairing) | [board-game-arena.skill-based-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-based-pairing) | 1 |
-| Waiting for an opponent | ahead | [present 4/5](../OURS.md#ourswaiting-experience) | [board-game-arena.waiting-experience](../rivals/BOARD_GAME_ARENA.md#board-game-arenawaiting-experience) 2/5 | 1 |
-| Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 1 |
+| Waiting for an opponent | ahead | [present 3/5](../OURS.md#ourswaiting-experience) | [board-game-arena.waiting-experience](../rivals/BOARD_GAME_ARENA.md#board-game-arenawaiting-experience) 2/5 | 1 |
+| Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 1 |
 | Friends list | unknown | [present 4/5](../OURS.md#oursfriends-list) |  | 0 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 1 |
@@ -67,10 +67,10 @@
 | Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 1 |
 | Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
-| Casual or rated choice | behind | [partial 2/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 1 |
+| Casual or rated choice | level | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 1 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 1 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 1 |
-| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [board-game-arena.personal-statistics](../rivals/BOARD_GAME_ARENA.md#board-game-arenapersonal-statistics) | 1 |
 | Teaching the rules | unrated | [present 4/5](../OURS.md#oursrules-teachingquoridor) | [board-game-arena.rules-teaching](../rivals/BOARD_GAME_ARENA.md#board-game-arenarules-teaching) | 1 |
 | Lessons | level | [present 4/5](../OURS.md#oursstructured-lessonsquoridor) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 1 |
@@ -96,9 +96,9 @@
 | Screen reader play | unrated | [partial 3/5](../OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 1 |
 | Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [board-game-arena.colour-independence](../rivals/BOARD_GAME_ARENA.md#board-game-arenacolour-independence) | 1 |
 | Reduced motion | unrated | [present 4/5](../OURS.md#oursreduced-motion) | [board-game-arena.reduced-motion](../rivals/BOARD_GAME_ARENA.md#board-game-arenareduced-motion) | 1 |
-| Play offline | unknown | [present 5/5](../OURS.md#oursoffline-play) |  | 0 |
+| Play offline | unknown | [present 4/5](../OURS.md#oursoffline-play) |  | 0 |
 | Recovery after interruption | unrated | [present 4/5](../OURS.md#oursreconnect-recovery) | [board-game-arena.reconnect-recovery](../rivals/BOARD_GAME_ARENA.md#board-game-arenareconnect-recovery) | 1 |
-| Perceived load speed | unrated | [present](../OURS.md#oursperceived-load-speed) | [board-game-arena.perceived-load-speed](../rivals/BOARD_GAME_ARENA.md#board-game-arenaperceived-load-speed) | 1 |
+| Perceived load speed | unrated | [present 3/5](../OURS.md#oursperceived-load-speed) | [board-game-arena.perceived-load-speed](../rivals/BOARD_GAME_ARENA.md#board-game-arenaperceived-load-speed) | 1 |
 | Clear errors | ahead | [present 4/5](../OURS.md#ourserror-clarity) | [board-game-arena.error-clarity](../rivals/BOARD_GAME_ARENA.md#board-game-arenaerror-clarity) 3/5 | 1 |
 | Phone layout | level | [present 3/5](../OURS.md#oursphone-layout) | [board-game-arena.phone-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenaphone-layout) 3/5 | 1 |
 | Desktop use of space | ahead | [present 4/5](../OURS.md#ourswide-layout) | [board-game-arena.wide-layout](../rivals/BOARD_GAME_ARENA.md#board-game-arenawide-layout) 3/5 | 1 |

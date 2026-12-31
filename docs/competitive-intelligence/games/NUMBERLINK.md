@@ -15,11 +15,11 @@
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](../rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [connect-balls.move-help-in-play](../rivals/CONNECT_BALLS.md#connect-ballsmove-help-in-play) | 5 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [connect-balls.native-app](../rivals/CONNECT_BALLS.md#connect-ballsnative-app) | 5 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Moves and best solution | incomplete | [partial 2/5](../OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](../rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
-| Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 
 ## Every feature
 
@@ -29,9 +29,9 @@
 | Short path to the first move | unmatched | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 3 |
 | First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 1 |
 | Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [dot-knot.sign-in-methods](../rivals/DOT_KNOT.md#dot-knotsign-in-methods) | 2 |
-| Guest progress carries over | unmatched | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 1 |
+| Guest progress carries over | unmatched | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 1 |
 | Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [flow-free.cross-device-sync](../rivals/FLOW_FREE.md#flow-freecross-device-sync) | 1 |
-| Primary navigation | unrated | [present 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |
 | Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [dot-link.resume-prompt](../rivals/DOT_LINK.md#dot-linkresume-prompt) | 1 |
 | Game catalog | unrated | [partial 2/5](../OURS.md#oursgame-catalog) | [dot-knot.game-catalog](../rivals/DOT_KNOT.md#dot-knotgame-catalog) | 3 |
@@ -49,7 +49,7 @@
 | Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
-| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 4/5](../OURS.md#oursrules-teachingnumberlink) | [connect-balls.rules-teaching](../rivals/CONNECT_BALLS.md#connect-ballsrules-teaching) | 3 |
 | Lessons | unknown | [present 3/5](../OURS.md#oursstructured-lessonsnumberlink) |  | 0 |
@@ -73,9 +73,9 @@
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 4 |
 | Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [connect-balls.colour-independence](../rivals/CONNECT_BALLS.md#connect-ballscolour-independence) | 4 |
 | Reduced motion | unrated | [present 4/5](../OURS.md#oursreduced-motion) | [flow-free.reduced-motion](../rivals/FLOW_FREE.md#flow-freereduced-motion) | 1 |
-| Play offline | unrated | [present 5/5](../OURS.md#oursoffline-play) | [connect-balls.offline-play](../rivals/CONNECT_BALLS.md#connect-ballsoffline-play) | 4 |
+| Play offline | unrated | [present 4/5](../OURS.md#oursoffline-play) | [connect-balls.offline-play](../rivals/CONNECT_BALLS.md#connect-ballsoffline-play) | 4 |
 | Recovery after interruption | unknown | [present 4/5](../OURS.md#oursreconnect-recovery) |  | 0 |
-| Perceived load speed | unknown | [present](../OURS.md#oursperceived-load-speed) |  | 0 |
+| Perceived load speed | unknown | [present 3/5](../OURS.md#oursperceived-load-speed) |  | 0 |
 | Clear errors | unknown | [present 4/5](../OURS.md#ourserror-clarity) |  | 0 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [flow-free.phone-layout](../rivals/FLOW_FREE.md#flow-freephone-layout) 5/5 | 5 |
 | Desktop use of space | unknown | [present 4/5](../OURS.md#ourswide-layout) |  | 0 |
