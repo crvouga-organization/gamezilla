@@ -476,12 +476,14 @@ describe('splitting chained commands', () => {
     expect(splitCommands(' bun test a ')).toEqual([' bun test a ']);
   });
 
-  test('runs in linear time on long runs of whitespace without &&', () => {
-    const script = `bun test${'\t'.repeat(200_000)}x`;
-    const started = performance.now();
-    expect(splitCommands(script)).toEqual([script]);
-    expect(performance.now() - started).toBeLessThan(1_000);
-  });
+  test(
+    'runs in linear time on long runs of whitespace without &&',
+    () => {
+      const script = `bun test${'\t'.repeat(400_000)}x`;
+      expect(splitCommands(script)).toEqual([script]);
+    },
+    { timeout: 2_000 }
+  );
 
   test('matches the whitespace-run separator on ordinary scripts', () => {
     const word = fc.constantFrom('bun', 'test', 'a', '&&', '&', 'x&&y');
