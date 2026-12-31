@@ -2,7 +2,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { present } from '@platform/assert-shared/present';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import {
   exploreFaults,
   FAULT_PHASES,

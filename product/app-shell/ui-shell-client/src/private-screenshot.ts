@@ -11,7 +11,8 @@ import type {
   ScreenshotOptions,
   ScreenshotPort,
 } from '@product/feedback-shared/evidence';
-import type { ScreenBox, ScreenshotFile } from '@product/feedback-shared/types';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
+import type { ScreenBox } from '@product/feedback-shared/types';
 import { EXCLUDED_SELECTOR, PRIVATE_REGIONS } from './private-content-host';
 
 type BrowserWindow = Window & typeof globalThis;

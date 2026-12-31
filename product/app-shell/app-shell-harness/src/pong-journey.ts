@@ -1,5 +1,6 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { check, hostSpace, tap } from './journey-gestures';
+import { hostSpace, tap } from './journey-gestures';
 import type { JourneyHost } from './journey-types';
 import {
   expectMultiplayerLoss,
@@ -32,15 +33,18 @@ async function findPong(host: JourneyHost): Promise<PongJourneyStart> {
   await host.act('readPongAssignment', async (ui) => {
     first = await pongJourneyStart(ui);
   });
-  check(first !== null, 'Alice has no Pong assignment');
+  validation.ok(first !== null, 'Alice has no Pong assignment');
   const start: PongJourneyStart = first;
   await host.actAsGuest('readPongAssignment', async (ui) => {
     const second = await pongJourneyStart(ui);
-    check(
+    validation.ok(
       second.gameId === start.gameId,
       'The people found different Pong games'
     );
-    check(second.side !== start.side, 'Both people received the same paddle');
+    validation.ok(
+      second.side !== start.side,
+      'Both people received the same paddle'
+    );
   });
   return start;
 }
@@ -89,10 +93,10 @@ export async function observePongVictory(
   await host.act('observePongVictory', async (ui) => {
     await expectMultiplayerWin(ui);
     first = await pongJourneyCourt(ui);
-    check(first.stage === 'finished', 'Pong did not finish');
+    validation.ok(first.stage === 'finished', 'Pong did not finish');
     const side = start.side === 'white' ? 'left' : 'right';
-    check(first.winner === side, 'Alice did not win Pong');
-    check(
+    validation.ok(first.winner === side, 'Alice did not win Pong');
+    validation.ok(
       first.score[side] === start.targetScore,
       'Pong ended before its target'
     );
@@ -100,11 +104,11 @@ export async function observePongVictory(
   await host.actAsGuest('observePongDefeat', async (ui) => {
     await expectMultiplayerLoss(ui);
     const second = await pongJourneyCourt(ui);
-    check(
+    validation.ok(
       second.stage === 'finished' && second.winner === first?.winner,
       'The people see different Pong winners'
     );
-    check(
+    validation.ok(
       JSON.stringify(second.score) === JSON.stringify(first?.score),
       'The people see different final Pong scores'
     );

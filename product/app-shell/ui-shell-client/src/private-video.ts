@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { attachmentType } from '@product/feedback-shared/bug-report';
+import { attachmentType } from '@product/feedback-shared/attachments';
 import type {
   CompressedVideo,
   EvidenceMediaPort,

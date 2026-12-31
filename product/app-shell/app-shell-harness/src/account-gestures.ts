@@ -1,10 +1,10 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { dismissDialogOutcome } from '@platform/ui-testing-shared/dismiss-dialog-outcome';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { Handles } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import {
   atTabShell,
-  check,
   expectVisible,
   JOURNEY_WAIT_MS,
   openTab,
@@ -18,7 +18,10 @@ export async function signOut(ui: Driver): Promise<void> {
   const previousName = (
     await ui.get(Handles.profileDisplayUsername).text()
   )?.trim();
-  check(!!previousName, 'the account has no displayed name before sign-out');
+  validation.ok(
+    !!previousName,
+    'the account has no displayed name before sign-out'
+  );
   await openGlobalMenu(ui, Handles.globalMenuAccount, JOURNEY_WAIT_MS);
   await tap(ui, Handles.globalMenuAccount);
   await tap(ui, Handles.accountSignOut);
@@ -32,7 +35,7 @@ export async function signOut(ui: Driver): Promise<void> {
   );
   await expectVisible(ui, Handles.statusCurrentUser);
   const accountControl = await ui.get(Handles.statusCurrentUser).text();
-  check(
+  validation.ok(
     accountControl !== null && !accountControl.includes(previousName),
     'sign-out still shows the previous account name in the shell'
   );

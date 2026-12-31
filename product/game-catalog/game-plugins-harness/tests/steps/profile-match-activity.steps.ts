@@ -1,5 +1,5 @@
 import { expect } from 'bun:test';
-import { expectPersonScreen } from '@product/friends-harness/person-actions';
+import { expectPersonScreen } from '@product/friends-harness/known-person-view';
 import { profileMatchActivity } from '@product/game-matchmaking-harness/profile-match-activity';
 import {
   openProfileAddress,

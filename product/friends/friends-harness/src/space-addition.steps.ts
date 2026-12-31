@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import {
   nameEveryoneSeesOf,
   profileIdOf,
-} from '@product/profile-harness/profile-ui-reads';
+} from '@product/profile-harness/identity-reads';
 import {
   joinViaLink,
   openSpaceLink,

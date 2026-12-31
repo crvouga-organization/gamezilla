@@ -8,6 +8,8 @@ import { spawnOwned } from '@platform/dev-owner-server/dev-owner-spawn';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { withSeedRebuildLock } from '@product/test-world-harness/seed-rebuild-lock';
 
+import { waitForFileLock } from '@product/test-world-harness/stack-lock';
+
 const SEED_LOCK_POLL_LIMIT = 10_000;
 
 // regression: harness-seed-lock-release-race
@@ -104,6 +106,36 @@ test('a failed builder releases its lease for the next rebuild', async () => {
       ran = true;
     });
     expect(ran).toBe(true);
+  } finally {
+    removeTree(dir, { whenLocked: 'leave' });
+  }
+});
+
+test('invalid lock delays fail before taking a lease and zero wait attempts exactly once', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'lock-timeout-'));
+  const lock = join(dir, 'file.lock.sqlite');
+  const options = { waitMs: 0, retryMs: 10, timeout: 'already in use' };
+  try {
+    for (const retryMs of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(
+        waitForFileLock(lock, { ...options, retryMs })
+      ).rejects.toThrow('lock retry interval');
+    }
+    for (const waitMs of [-1, Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(
+        waitForFileLock(lock, { ...options, waitMs })
+      ).rejects.toThrow('lock wait');
+    }
+    const release = await waitForFileLock(lock, options);
+    try {
+      await expect(waitForFileLock(lock, options)).rejects.toThrow(
+        'already in use'
+      );
+    } finally {
+      release();
+    }
+    const next = await waitForFileLock(lock, options);
+    next();
   } finally {
     removeTree(dir, { whenLocked: 'leave' });
   }
