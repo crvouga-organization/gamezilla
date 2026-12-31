@@ -391,6 +391,7 @@ export function lightCyclesFrame(
   const readPosition = positionReader();
   return {
     drawOffers: false,
+    playfield: 'arena',
     players: lightCyclesPlayers(count),
     presets: [
       { id: 'open', label: () => t`Open` },

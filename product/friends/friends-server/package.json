@@ -45,5 +45,6 @@
     "typescript": "catalog:"
   },
   "category": "server",
+  "gameNames": true,
   "language": "typescript"
 }
