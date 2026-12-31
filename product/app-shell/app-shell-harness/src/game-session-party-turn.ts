@@ -1,6 +1,6 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
-import { withBoardMoves } from './game-session-move-list';
+import { awaitBoardMove } from './game-session-move-list';
 import type { PublicGameSession } from './game-session-party-journey';
 import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
@@ -138,16 +138,15 @@ async function playOnSettledBoard(
       'The active participant has no automated legal action'
     );
     const last = attempt === MOVE_ATTEMPTS;
-    const accepted = ui.get(`game-session-review-move-${view.ply + 1}`);
     progress.attempted = { chosen: view, action };
     let performed = false;
     try {
       await performObservedMove(ui, game, view, action);
       performed = true;
-      await withBoardMoves(ui, () =>
-        accepted.expect.visible({
-          timeoutMs: last ? JOURNEY_WAIT_MS : MOVE_SETTLE_MS,
-        })
+      await awaitBoardMove(
+        ui,
+        view.ply + 1,
+        last ? JOURNEY_WAIT_MS : MOVE_SETTLE_MS
       );
       return;
     } catch (error) {
@@ -160,9 +159,7 @@ async function playOnSettledBoard(
       if (!performed) throw error;
       if (last) throw await moveFailure(ui, view, action, error);
       try {
-        await withBoardMoves(ui, () =>
-          accepted.expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
-        );
+        await awaitBoardMove(ui, view.ply + 1, JOURNEY_WAIT_MS);
       } catch (cause) {
         throw await moveFailure(ui, view, action, cause);
       }
@@ -178,12 +175,7 @@ export async function playGameSessionPartyTurn(
   progress: PartyTurnProgress
 ): Promise<number> {
   progress.attempted = null;
-  if (expected.ply > 0)
-    await withBoardMoves(ui, () =>
-      ui
-        .get(`game-session-review-move-${expected.ply}`)
-        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
-    );
+  if (expected.ply > 0) await awaitBoardMove(ui, expected.ply, JOURNEY_WAIT_MS);
   let view = await readPublicGameSession(ui);
   if (view.status === 'completed' || view.turn !== expected.turn)
     return view.ply;

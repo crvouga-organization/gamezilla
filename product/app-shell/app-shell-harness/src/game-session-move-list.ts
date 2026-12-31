@@ -27,3 +27,24 @@ export async function withBoardMoves<T>(
       await ui.get('game-show-result').tap();
   }
 }
+
+const LIST_CLOSED_BY_RESULT = 2;
+
+export async function awaitBoardMove(
+  ui: Driver,
+  ply: number,
+  timeoutMs: number
+): Promise<void> {
+  const move = ui.get(`game-session-review-move-${ply}`);
+  for (let turn = 0; turn < LIST_CLOSED_BY_RESULT; turn += 1) {
+    const listed = await withBoardMoves(ui, async () => {
+      await move.wait('visible', {
+        timeoutMs,
+        visibleOr: ['game-result-close'],
+      });
+      return move.isVisible();
+    });
+    if (listed) return;
+  }
+  await withBoardMoves(ui, () => move.expect.visible({ timeoutMs }));
+}
