@@ -19,6 +19,7 @@ import {
   META_FLAG,
   META_FLAGS,
 } from '@product/match-history-shared/match-history-meta';
+import { decodeSessionGameRows } from '@product/match-history-shared/match-history-query-sql';
 import {
   eraseMatchHistory,
   normalizeMatchHistoryRow,
@@ -276,4 +277,59 @@ test('single-player erasure clears erased seat only', async () => {
   } finally {
     await db.disconnect();
   }
+});
+
+test('a damaged or future replay never discards neighboring games or exposes raw storage', () => {
+  const meta = MATCH_HISTORY_META.pack({
+    codecVersion: 1,
+    gameKind: 'connect-four',
+    timeControlId: 0,
+    outcome: 'black',
+    reasonCode: 0,
+    flags: META_FLAG.rated,
+  });
+  const supported = {
+    id: 'before',
+    mh_m: meta,
+    mh_p: '{"v":1,"g":"connect-four","m":["4"],"s":"c4:1"}',
+  };
+  const legacy = {
+    id: 'legacy',
+    fen: 'legacy-position',
+    mh_m: null,
+    mh_p: null,
+  };
+  const list = [
+    supported,
+    { ...supported, id: 'damaged', mh_m: 0, mh_p: 'unreadable' },
+    { ...supported, id: 'future', mh_m: meta + 1 },
+    { ...supported, id: 'invalid-version', mh_p: '{"v":{"toString":"bad"}}' },
+    {
+      ...supported,
+      id: 'other-game',
+      mh_p: '{"v":1,"g":"chess","m":[],"s":"wrong"}',
+    },
+    legacy,
+    { ...supported, id: 'after' },
+  ];
+  const before = structuredClone(list);
+  const decoded = decodeSessionGameRows(list);
+  expect(decoded.map((row) => [row['id'], row['fen']])).toEqual([
+    ['before', 'c4:1'],
+    ['future', ''],
+    ['invalid-version', ''],
+    ['other-game', ''],
+    ['legacy', 'legacy-position'],
+    ['after', 'c4:1'],
+  ]);
+  expect(decoded[1]).toMatchObject({ stakes: 'casual', outcome: 'black' });
+  expect(JSON.stringify(decoded)).not.toMatch(/unreadable|wrong|mh_p|toString/);
+  expect(list).toEqual(before);
+  const exported = exportMatchHistoryRecord({
+    meta: meta + 1,
+    payload: supported.mh_p,
+    ratings: 1,
+  });
+  expect(exported).toMatchObject({ ratings: null, rated: false, moves: [] });
+  expect(exported?.decodeError).toContain('unsupported-meta-version');
 });

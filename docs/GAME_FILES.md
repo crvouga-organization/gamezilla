@@ -33,3 +33,5 @@ Design only. Keep access disabled until the existing edge can reject strangers a
 - Require short-lived client certificates issued manually. Block direct origins. Limit each developer across keys to 10 requests per minute and 1,000 per day. Cap all clients together at 100,000 per month. Recheck grants and reserve quotas atomically in existing Postgres. Fail closed on missing checks. Return 429 with Retry-After on exhaustion and revoke scrapers.
 - Bound indexed scans, query time, response size and database traffic. Require private caches to revalidate. Check consent and deletion before returning a 304 for an ETag.
 - At [Workers](https://developers.cloudflare.com/workers/platform/pricing/) overages ($0.30/M calls and $0.02/M CPU ms), 5 ms costs $0.0000004 including invocation. Add 32 KiB of database traffic at [PlanetScale US East](https://planetscale.com/pricing?region=us-east) $0.06/GB for about $0.00000237 per call or $0.24/month at the cap beyond fixed plans. Verify CPU, wire bytes, capacity and enforcement costs before launch.
+
+Keep [old replays readable](EVOLUTIONARY_ARCHITECTURE.md) when changing rules or codecs.

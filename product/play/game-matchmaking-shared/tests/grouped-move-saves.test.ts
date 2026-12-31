@@ -79,3 +79,18 @@ describe('the moves of a match are kept', () => {
     expect(keepers(matchRoomModule.initial())).toEqual([]);
   });
 });
+
+test('out-of-order, duplicate or skipped move deltas cannot rewrite the match history', () => {
+  const afterTwo = matchRoomModule.reduce(
+    showing(GAME),
+    MatchMoveApplied(MOVE)
+  );
+  for (const revision of [1, 2, 4]) {
+    const outOfOrder = MatchMoveApplied({
+      ...MOVE,
+      revision,
+      fen: 'other-position',
+    });
+    expect(matchRoomModule.reduce(afterTwo, outOfOrder)).toBe(afterTwo);
+  }
+});

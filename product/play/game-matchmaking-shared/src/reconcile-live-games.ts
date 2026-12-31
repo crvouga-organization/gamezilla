@@ -1,6 +1,7 @@
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import { requireTurnGames } from '@platform/turn-game-shared/game-rules';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { isDoAuthoritativeTurnGame } from './match-intent';
@@ -72,8 +73,9 @@ export async function reconcileLiveGames(
   const games = ongoing ?? (await readOngoingGames(ctx));
   let reconciled = false;
   for (const game of games) {
-    const simulated =
-      rules.simulation(rules.forPosition(game.fen).id) !== undefined;
+    const position = findPositionRules(rules, game.fen);
+    if (position === undefined) continue;
+    const simulated = rules.simulation(position.id) !== undefined;
     const doTurn =
       !simulated &&
       isDoAuthoritativeTurnGame(

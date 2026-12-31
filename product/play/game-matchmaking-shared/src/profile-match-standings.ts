@@ -1,4 +1,5 @@
 import { rankEntries } from '@platform/sync-engine-results-shared/result-ranking';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { offeredMatchChoices } from './match-choice';
 import { computerPlays } from './match-turn-limit';
@@ -84,7 +85,7 @@ export function matchGameIdOf(
   );
   return (match) =>
     byChoice.get(match.time_control ?? '') ??
-    rules.games.find((game) => game.rules.recognizes(match.fen))?.rules.id ??
+    findPositionRules(rules, match.fen)?.id ??
     null;
 }
 

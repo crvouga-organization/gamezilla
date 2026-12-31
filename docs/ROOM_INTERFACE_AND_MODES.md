@@ -4,6 +4,18 @@
 > Companion documents: [MATCH_TAMPERING_THREATS.md](MATCH_TAMPERING_THREATS.md) (living red-team threat matrix) and [COST_AND_SYNC.md](COST_AND_SYNC.md) (cost & local-first sync rules).
 > Enforcement policy: preserve the last valid match state, refuse tampered/invalid requests, and emit non-PII `match.tamper_refused` records. **Never auto-punish accounts.**
 
+## Compatibility during active play
+
+Follow [Evolutionary Architecture](EVOLUTIONARY_ARCHITECTURE.md). Keep each
+game on its original rules and preserve stored moves across rollback.
+A command must match the persisted log tip. Check the live checkpoint too
+when a simulation can advance without another event. Move deltas apply only
+at the next revision. Restore authoritative state on gaps. Preserve support
+for full moves while exercising compact events against historical positions.
+For a turn game with distinct position formats, register the other editions
+in `retainedRules`. Use `byId` for a new game and `turnsForPosition` for
+an existing one. Keep simulation codecs independently backward compatible.
+
 ## 1. Architectural Boundary: `platform/room` Hides Everything
 
 Callers (`product/play/*`, `product/spaces/*`, `product/app-shell/*`) **never** configure or observe WebRTC peer connections, ICE candidates, TURN credentials, handover state machines, referee placement, or nearby transports. A caller declares only:

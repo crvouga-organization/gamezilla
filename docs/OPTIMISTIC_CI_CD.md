@@ -11,6 +11,10 @@ For commands, configuration and recovery procedures, see the [delivery runbook](
 If the answer is no, find the dependency and remove it. Apply this test to the
 commands that build and deploy the software as well as the automation around them.
 
+[Evolutionary Architecture](EVOLUTIONARY_ARCHITECTURE.md) makes compatibility
+a runtime obligation. Existing clients must survive a switch in either
+direction. Preserve old reads, writes and active games while checks run.
+
 ## Why we work this way
 
 A change that fixes a broken game should reach players even while an unrelated

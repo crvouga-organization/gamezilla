@@ -2,9 +2,9 @@
 
 ## Delivery
 
-Assign yourself the GitHub issue. Fix it manually or with your chosen tools. Merge immediately and leave closure to verification.
+Claim by assignment. Merge immediately. Verification closes issues. Preserve compatibility through rollback.
 
-[Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
+[Evolutionary Architecture](EVOLUTIONARY_ARCHITECTURE.md) · [Optimistic CI/CD](OPTIMISTIC_CI_CD.md) · [Runbook](DELIVERY.md)
 
 ## Setup
 

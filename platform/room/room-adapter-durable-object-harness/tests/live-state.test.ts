@@ -140,6 +140,8 @@ for (const kind of ['memory', 'durable'] as const)
       expect(await storage.replaceLiveState(topic, 0, newer, 2)).toBe(true);
       expect(await reopen().replaceLiveState(topic, 0, older, 1)).toBe(false);
       expect(await storage.replaceLiveState(topic, 0, older, 2)).toBe(false);
+      expect(await reopen().replaceLiveState(topic, 0, older)).toBe(false);
+      expect(await reopen().replaceLiveState(topic, 0, null)).toBe(false);
       expect(await reopen().loadLiveState(topic)).toEqual({
         atSeq: 0,
         revision: 2,

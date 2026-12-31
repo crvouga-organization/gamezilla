@@ -166,7 +166,9 @@ const ephemeralModule = defineRoom({
 });
 
 async function flushMicrotasks(): Promise<void> {
-  for (let i = 0; i < 40; i += 1) await Promise.resolve();
+  await new Promise<void>((done) => {
+    setImmediate(done);
+  });
 }
 
 type TrackedSocket = {

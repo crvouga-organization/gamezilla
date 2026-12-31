@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
+  findPositionRules,
   isTurnRules,
   offeredCapabilities,
 } from '@platform/turn-game-shared/game-capabilities';
@@ -10,6 +11,7 @@ import {
   type GameRules,
   gameFamily,
   gameSides,
+  prepareTurnGames,
   type RegisteredTurnGame,
   requireTurnGames,
   requireTwoPlayerSide,
@@ -350,4 +352,67 @@ test('modes have distinct registrations and may share one declared game family',
   expect(() =>
     createTurnGames([registration({}, { ...game, family: 'not a slug' })])
   ).toThrow('family must be a lowercase slug');
+});
+
+test('saved positions select their own rules across upgrade, rollback and redeployment', async () => {
+  const prepared: string[] = [];
+  function edition(tag: string, step: number): GameRules {
+    return {
+      ...game,
+      initial: () => tag + '0',
+      recognizes: (position) => position.startsWith(tag),
+      replay: (_actions, ply) => tag + String(ply * step),
+      prepare: async () => {
+        prepared.push(tag);
+      },
+    };
+  }
+  const a = edition('counter:', 1);
+  const b = edition('counter-v2:', 2);
+  const old = createTurnGames([{ ...registration({}, a), retainedRules: [b] }]);
+  const next = createTurnGames([
+    { ...registration({}, b), retainedRules: [a] },
+  ]);
+  await prepareTurnGames(next);
+  expect(prepared.sort()).toEqual(['counter-v2:', 'counter:']);
+  let first = a.initial();
+  let second = b.initial();
+  const actions: string[] = [];
+  for (const registry of [old, next, old, next]) {
+    actions.push('step');
+    expect(registry.byId('counter')).toBe(registry === old ? a : b);
+    first = present(registry.turnsForPosition(first), 'old match').replay(
+      actions,
+      actions.length,
+      first
+    );
+    second = present(registry.turnsForPosition(second), 'new match').replay(
+      actions,
+      actions.length,
+      second
+    );
+    expect(findPositionRules(registry, first)).toBe(a);
+    expect(findPositionRules(registry, 'missing')).toBeUndefined();
+    expect(registry.forPosition(first)).toBe(a);
+    expect(registry.forPosition(second)).toBe(b);
+  }
+  expect(first).toBe('counter:4');
+  expect(second).toBe('counter-v2:8');
+});
+
+test('a retained edition cannot replace another game or ambiguously own a position', () => {
+  const register = (prior: GameRules) =>
+    createTurnGames([{ ...registration({}), retainedRules: [prior] }]);
+  expect(() => register(rulesOf('other'))).toThrow('retained');
+  expect(() => register(game)).toThrow('recognized by it alone');
+  const previous = {
+    ...game,
+    initial: () => 'old',
+    recognizes: (position: string) =>
+      position === 'old' || position === 'counter:8',
+  };
+  expect(findPositionRules(register(previous), 'counter:8')).toBeUndefined();
+  expect(() => register(previous).forPosition('counter:8')).toThrow(
+    'ambiguous'
+  );
 });
