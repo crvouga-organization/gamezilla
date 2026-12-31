@@ -54,7 +54,6 @@ async function asking(code: string): Promise<unknown> {
   return answer?.status === 'rejected' ? answer.reason : null;
 }
 
-// regression: a-refused-friend-request-said-try-again
 test.each([
   [
     FRIENDS_BLOCKED,

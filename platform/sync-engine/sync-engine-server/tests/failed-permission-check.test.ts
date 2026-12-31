@@ -135,7 +135,6 @@ async function proofIn(response: Response) {
   return { lastHash: hash, ...(stamp === undefined ? {} : { stamp }) };
 }
 
-// regression: a-failed-permission-check-was-taken-for-a-refusal
 for (const { name } of QUESTIONS)
   for (const authHint of [undefined, ALICE])
     test(`${name} stays open when the server cannot find out whether somebody may see it, ${authHint === undefined ? 'after' : 'while'} it finds out who asks`, async () => {

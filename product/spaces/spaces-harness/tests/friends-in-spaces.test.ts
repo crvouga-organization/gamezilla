@@ -213,7 +213,6 @@ describe.each(Object.entries(DATABASES))('%s', (_, openDatabase) => {
 });
 
 describe.each(Object.entries(DATABASES))('%s', (_, openDatabase) => {
-  // regression: a-former-friend-received-new-spaces
   test('a former friend learns nothing about the spaces of a person', async () => {
     const { db, toldWhen, spacesOf, seatsSeenBy, rowsFor } =
       await openWorld(openDatabase);

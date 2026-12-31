@@ -66,7 +66,6 @@ async function ask(request: Request, isDatabaseSlow: boolean) {
 }
 
 describe('room gateway: while the database cannot say who somebody is', () => {
-  // regression: a-room-turned-people-away-because-of-the-database
   test.each(ASKING)('%s is not turned away for good', async (_who, asking) => {
     const { status, forwarded } = await ask(asking(), true);
     expect(REFUSALS).not.toContain(status);

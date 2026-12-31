@@ -41,7 +41,6 @@ function tapForLateDialog() {
   };
 }
 
-// regression: a-tap-on-sign-in-answered-nothing-while-it-was-downloaded
 test('a tap whose dialog is still on its way is answered for as long as it takes', async () => {
   const dialog = tapForLateDialog();
   expect(screen.queryByText('Opening…')).toBeNull();

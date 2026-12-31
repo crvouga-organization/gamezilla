@@ -232,7 +232,6 @@ test('a new outgoing request does not inherit an older confirmation or refusal',
 });
 
 test('someone whose name is not known is called a player, never a piece of their id', () => {
-  // regression: a-person-was-named-by-a-piece-of-their-id
   const nobody = {
     userId: MORGAN,
     username: markWritten('username', ''),

@@ -43,7 +43,6 @@ describe('normalizePgValue', () => {
     });
   });
 
-  // regression: times-from-the-database-lost-their-milliseconds
   test('a time becomes its text, with every millisecond', () => {
     const when = '2020-01-01T00:00:00.123Z';
     expect(normalizePgValue(new Date(when))).toBe(when);

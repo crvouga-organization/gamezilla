@@ -113,7 +113,6 @@ test('nobody waits for a goodbye that decides nothing', async () => {
   expect(received).toEqual(['b: query']);
 });
 
-// regression: the-next-owner-overtook-the-goodbye
 test('a goodbye that the next owner overtook still tells what was never begun', async () => {
   const { clock, mail, received, ask, ownerIs } = openMail();
   ownerIs('a');

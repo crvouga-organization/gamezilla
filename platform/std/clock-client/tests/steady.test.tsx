@@ -85,7 +85,6 @@ describe('createSteadyEffect', () => {
   });
 });
 
-// regression: an-effect-started-over-after-a-detour
 test('an effect that waited behind a placeholder does not start over when its value is back', async () => {
   const [place, go] = createSignal('Games');
   const [part, need] = createSignal<string | Promise<string>>('here');

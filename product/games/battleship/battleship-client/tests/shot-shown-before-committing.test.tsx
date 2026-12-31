@@ -113,7 +113,6 @@ test('firing a Battleship shot paints the firing state before committing to the 
   expect(board.actions).toEqual(['j10']);
 });
 
-// regression: a-shot-was-lost-when-news-came-before-its-frame
 test('news that changes nothing on the board does not lose a shot that waits for its frame', () => {
   const board = mountBoard();
   fireEvent.click(board.view.getByTestId('bs-target-j10'));

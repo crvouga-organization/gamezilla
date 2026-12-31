@@ -62,7 +62,6 @@ test('the profile match sections hold their place while their code and rules dow
   expect(view.getByTestId('profile-match-leaderboard')).toBeDefined();
 });
 
-// regression: the-match-section-stood-in-for-a-game-picture
 test('a game picture in the activity list holds only its own square on the way', () => {
   const container = whileRulesDownload((slots) =>
     slots.gameArt?.('fixture-game')

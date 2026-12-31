@@ -7,7 +7,6 @@ const numbered = (count: number): readonly string[] =>
     String(count - index).padStart(4, '0')
   );
 
-// regression: old-spaces-crowded-out-the-live-ones
 test('with more spaces than one question may name, the first ones are asked about', () => {
   const newestFirst = numbered(ONLINE_SPACE_HOSTS_LIMIT + 50);
   const asked = spacesToAskAbout(newestFirst);

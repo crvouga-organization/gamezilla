@@ -105,7 +105,6 @@ function session(token: string, force = false) {
   return { token, expiresAt: null, externalUserId: null, force };
 }
 
-// regression: a-guest-was-never-asked-for-again
 describe('a guest the server could not be asked about', () => {
   test('is asked for again until the server answers', async () => {
     const app = bridge(down);
@@ -170,7 +169,6 @@ describe('a guest the server could not be asked about', () => {
   });
 });
 
-// regression: a-session-was-never-checked-again
 describe('a session the server could not be asked about', () => {
   test('stays, and is asked about again until the server answers', async () => {
     const app = bridge(down);
@@ -214,7 +212,6 @@ describe('a session the server could not be asked about', () => {
     expect(app.accountId()).toBe(NEW_GUEST);
   });
 
-  // regression: a-blocked-identity-request-was-repeated-without-a-pause
   test('is asked about with pauses when only this request finds no way', async () => {
     const app = bridge(() => {
       throw new HttpNetworkError('blocked');
@@ -228,7 +225,6 @@ describe('a session the server could not be asked about', () => {
   });
 });
 
-// regression: an-older-session-ended-the-newer-sign-in
 test('an older session that ended leaves the newer sign-in alone', async () => {
   const app = bridge((_asked, token) =>
     token === 'older'

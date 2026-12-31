@@ -1,0 +1,4 @@
+{
+  "summary": "A guest who was looking at an earlier position when the host went offline could not return to the game: the stage was locked, and with it every way back.",
+  "regressionTest": "product/play/specs/matched-game-watchers.feature"
+}

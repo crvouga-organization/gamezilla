@@ -350,7 +350,6 @@ const SETTINGS: Readonly<Record<string, string>> = {
   object: '{"a": {"b": [1, 2]}}',
 };
 
-// regression: a-recovered-database-held-other-json
 test('a recovered database holds the same JSON as the one that was saved', async () => {
   await using f = await fixture();
   await f.db.run(

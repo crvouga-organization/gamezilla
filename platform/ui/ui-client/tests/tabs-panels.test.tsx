@@ -7,7 +7,6 @@ import { ThemeProvider } from '@platform/ui-client/theme-context';
 import { fireEvent, render } from '@solidjs/testing-library';
 import { Show } from 'solid-js';
 
-// regression: a-loading-tab-pushed-the-page-down
 test('a tab that starts to load does not share the page with the tab before it', () => {
   const view = render(() => (
     <I18nProvider i18n={setupI18n({ locale: 'en', messages: { en: {} } })}>

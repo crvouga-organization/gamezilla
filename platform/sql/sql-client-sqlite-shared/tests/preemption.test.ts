@@ -19,7 +19,6 @@ describe('a transaction of the background', () => {
     expect(attempts).toEqual([true, true]);
   });
 
-  // regression: background-saves-gave-up-on-a-busy-screen
   test('is not interrupted a fourth time', async () => {
     const attempts: boolean[] = [];
     const answer = await retryWhenPreempted(async (mayBePreempted) => {

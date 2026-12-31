@@ -55,7 +55,6 @@ const PLACES = [
   ['vs-bot', 1440],
 ] as const;
 
-// regression: a-locked-stage-hid-the-list-of-moves
 test.each(PLACES)(
   'a %s watcher at %i px looks back at the moves and returns while the stage is locked',
   (mode, width) => {

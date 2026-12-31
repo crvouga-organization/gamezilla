@@ -150,7 +150,6 @@ async function visits(desk: Desk, forMs = 2 * GRACE_MS): Promise<() => void> {
   return unsubscribe;
 }
 
-// regression: a-stranger-kept-an-old-name-for-a-week
 test('a list with people nobody announces is asked for again when it opens later', async () => {
   const desk = await openWithLink(DECLARED);
   const leave = await visits(desk);

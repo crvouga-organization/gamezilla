@@ -17,7 +17,6 @@ async function openWithLink(options: DeskOptions): Promise<Desk> {
   return desk;
 }
 
-// regression: a-lost-notice-was-forgotten-with-the-next-one
 test('the change of a lost notice is read as soon as a later one shows the gap, whatever that one is about', async () => {
   const desk = await openWithLink({ lists: ['notes', 'names'] });
   const before = desk.asked.length;

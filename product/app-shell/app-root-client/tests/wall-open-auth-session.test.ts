@@ -58,7 +58,6 @@ function leaveForApple() {
   return { clock, comeBack, told, answer };
 }
 
-// regression: going-back-from-a-provider-left-the-sign-in-hanging
 test('a person who goes back from the provider to the page they left has called it off', async () => {
   const { clock, comeBack, told, answer } = leaveForApple();
   comeBack(false);

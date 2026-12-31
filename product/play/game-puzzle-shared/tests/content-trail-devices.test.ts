@@ -68,7 +68,6 @@ test("one person's devices in a space show the same open pack", () => {
   expect(contentTrailOf(closed.state, 'alice', 'pack-game')).toBeNull();
 });
 
-// regression: puzzle-trail-jumped-back
 test('showing the trail already open is recorded and changes nothing', () => {
   const opened = show(
     {},

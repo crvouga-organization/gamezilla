@@ -41,7 +41,6 @@ async function answerTo(press: string): Promise<string> {
   return notice.textContent;
 }
 
-// regression: checking-the-connection-said-nothing
 test.each<[ConnectionCause, string]>([
   ['connected', 'Connected'],
   ['deviceOffline', 'This device is offline'],
@@ -62,7 +61,6 @@ test.each<[ConnectionCause, string]>([
   }
 );
 
-// regression: syncing-now-said-nothing
 test.each<[string, SyncEngineStatus, string]>([
   ['a sync that finished', SYNCED, 'Checked for updates'],
   [

@@ -34,7 +34,6 @@ describe.each(CONTRACT_FACTORIES.map((factory) => [factory.name, factory]))(
       return client;
     };
 
-    // regression: half-a-transaction-was-saved
     test('saves nothing and says so, even when its body looks away', async () => {
       const client = await openNotes();
       const saving = client.transaction(async (tx) => {

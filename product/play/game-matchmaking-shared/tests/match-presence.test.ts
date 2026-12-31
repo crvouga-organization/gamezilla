@@ -211,7 +211,6 @@ describe('who a match room says is there', () => {
 });
 
 describe('a match room somebody only watches', () => {
-  // regression: match-room-failed-when-somebody-watched
   test('has nothing to write down when they come or go', async () => {
     const watched = ['alice', 'bob', 'carol'];
     const fresh = await holding(ROOM_GAME);

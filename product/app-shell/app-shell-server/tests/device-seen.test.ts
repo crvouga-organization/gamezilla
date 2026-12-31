@@ -64,7 +64,6 @@ async function openDevices() {
   return { db, visit };
 }
 
-// regression: a-device-forgot-when-it-was-first-seen
 test('a device that returns keeps the time it was first seen', async () => {
   const { db, visit } = await openDevices();
   const firstVisit = { firstSeen: FIRST_VISIT, lastSeen: FIRST_VISIT };

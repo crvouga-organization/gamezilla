@@ -9,7 +9,6 @@ const DISPLAYS_HZ = [59.94, 60, 90, 120, 144] as const;
 const ONE_REFRESH_MS = 1000 / 60;
 const SEED = 4;
 
-// regression: riders-entered-cells-a-refresh-early-or-late
 test.each(DISPLAYS_HZ)(
   'every rider enters every cell on time at %p refreshes per second',
   async (displayHz) => {

@@ -153,7 +153,6 @@ async function openServer() {
   return { save, line };
 }
 
-// regression: a-repeated-save-was-announced-to-nobody
 test.each([
   ['accept', { requestId: REQUEST }, [`user:${ACTOR.actorId}`, 'user:bob']],
   ['join', { spaceId: SPACE }, [`space:${SPACE}`]],

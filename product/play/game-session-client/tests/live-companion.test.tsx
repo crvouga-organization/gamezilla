@@ -155,7 +155,6 @@ describe('a companion that is not ready yet', () => {
     expect(live.shown()).toBeNull();
   });
 
-  // regression: one-lost-download-ended-the-hints
   test('comes back with the next game once it can be loaded', async () => {
     const live = await accompanied(
       botGame([]),

@@ -60,7 +60,6 @@ test('a startup that has not opened offers Reload without removing the splash', 
   expect(events).toEqual(['reload']);
 });
 
-// regression: a-stuck-first-visit-said-nothing
 test('a first visit that does not get on says so instead of showing a page that does nothing', () => {
   const { shell, time, events } = openStalled(true, 'freshLandingShell');
   shell.append(document.createElement('button'));

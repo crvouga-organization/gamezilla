@@ -304,7 +304,6 @@ test('a game with a friend is kept before the seat moves on to a game against th
   });
 });
 
-// regression: a-device-took-a-finished-game-for-kept-before-the-server
 test('a device waits for the server before it takes a finished game for told', async () => {
   await using phone = await openSpace(OVER);
   const note = await phone.dueFor('alice');

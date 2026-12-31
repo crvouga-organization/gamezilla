@@ -46,7 +46,6 @@ test('takeover waits for acknowledgment and exposes a rejected request for retry
   expect(takeover.failed()).toBe(false);
 });
 
-// regression: news-from-the-room-hid-a-failed-takeover
 test('a takeover stays pending, and then failed, while the room keeps bringing news', async () => {
   let refuse: (() => void) | undefined;
   const room = {

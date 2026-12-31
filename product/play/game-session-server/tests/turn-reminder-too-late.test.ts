@@ -87,7 +87,6 @@ async function remindedAfter(ms: number) {
   return { notified: outcome?.notifyUserIds ?? [], notices };
 }
 
-// regression: a-reminder-to-move-came-after-the-time-was-up
 test('a reminder to move is not sent once the time is up', async () => {
   expect(await remindedAfter(DAY_MS - MINUTE_MS)).toEqual({
     notified: ['alice'],

@@ -82,7 +82,6 @@ function observe(operation: MutationOperation) {
   };
 }
 
-// regression: a-person-who-took-their-time-was-told-that-something-failed
 test('a person decides as slowly as they like, and only then an answer is due', async () => {
   const decision = Promise.withResolvers<string>();
   const answer = Promise.withResolvers<undefined>();

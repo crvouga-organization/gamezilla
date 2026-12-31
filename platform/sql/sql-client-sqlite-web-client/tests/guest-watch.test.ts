@@ -44,7 +44,6 @@ async function twoTabs({ timers }: FakeBrowser) {
   return { leading, other };
 }
 
-// regression: a-closed-tab-blocked-the-others-for-ten-seconds
 test('a tab that closes in the middle of a change holds up nobody', async () => {
   using browser = installFakeBrowser();
   const { leading, other } = await twoTabs(browser);

@@ -73,7 +73,6 @@ async function changeWithin(client: SqlClient) {
 }
 
 describe('the test database answers with the values of the production driver', () => {
-  // regression: the-test-database-hid-what-the-driver-answers
   test.each(TYPES)('%s', async (expression) => {
     const statement = raw<{ value: unknown }>(`SELECT ${expression} AS value`);
     const [expected] = await overTheWire.query(statement);

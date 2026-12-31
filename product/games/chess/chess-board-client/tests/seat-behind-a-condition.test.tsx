@@ -111,7 +111,6 @@ function sideOf({ side }: { readonly side: 'white' | 'nobody' }) {
   return side === 'white' ? 'white' : undefined;
 }
 
-// regression: leaving-a-seat-with-a-piece-picked-up-closed-the-game
 test('leaving a seat while a piece is picked up keeps the game open and the piece picked up', () => {
   const board = mountMatch(START);
   try {

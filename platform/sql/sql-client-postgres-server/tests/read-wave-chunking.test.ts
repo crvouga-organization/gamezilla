@@ -73,7 +73,6 @@ const lengthsOf = (chunks: readonly (readonly ChunkableRead[])[]): number[] =>
     chunk.reduce((sum, { query }) => sum + query.sql.length, 0)
   );
 
-// regression: a-few-more-characters-cost-the-start-another-statement
 test.each([0, 7, 40, 90])(
   'a start that fits into its lanes needs no further statement when one of its reads is %i characters longer',
   (more) => {

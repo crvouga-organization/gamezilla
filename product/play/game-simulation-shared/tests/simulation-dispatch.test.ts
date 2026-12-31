@@ -288,7 +288,6 @@ const EVERY_MS = 1000 / 60;
 const PARTS = 8;
 const SETTLED = 90;
 
-// regression: a-worker-that-rested-held-up-the-picture
 test('the picture moves on at every refresh, also when the worker is late with it', async () => {
   using session = setup();
   const { dispatch, replica, clock } = session;

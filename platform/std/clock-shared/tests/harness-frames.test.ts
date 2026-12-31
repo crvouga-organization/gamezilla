@@ -45,7 +45,6 @@ test('a display shows sixty frames a second, each at its own moment', () => {
 test.each([0, 1_033, 1_050, 86_400_000 - 7])(
   'a clock of whole milliseconds that starts at %p never shows one frame twice',
   (startMs) => {
-    // regression: a-simulated-display-drew-one-moment-for-ever
     const { timers, wholeMs, step } = display(startMs);
     const shown = drawAgainAndAgain(
       createHarnessFrames({ clock: wholeMs, timers })

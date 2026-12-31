@@ -66,7 +66,6 @@ test('a file that the page has already is not asked for', async () => {
   expect(asked).toEqual({});
 });
 
-// regression: one-lost-file-closed-a-screen-for-good
 test('a file that is lost on its way is asked for again until it arrives', async () => {
   const { arrives, asked, pass } = network({
     '/a.js': [lost, overloaded, refusedForNow, here],
