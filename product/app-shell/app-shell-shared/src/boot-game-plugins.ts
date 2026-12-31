@@ -10,7 +10,7 @@ type PuzzlePacksCatalog = ComposedSubs['puzzlePacksCatalog'];
 
 type LoadedBootGames = Pick<
   typeof LOADED_GAME_PLUGINS,
-  'turnGames' | 'puzzlePacksCatalog'
+  'turnGames' | 'puzzlePacksCatalog' | 'loadChessHistoryCodec'
 >;
 
 const EMPTY_COMPOSED = composeSubs([]);
@@ -39,6 +39,7 @@ export function loadBootGamePlugins(): Promise<LoadedBootGames> {
       bootPluginsState.loaded = {
         turnGames: loaded.turnGames,
         puzzlePacksCatalog: loaded.puzzlePacksCatalog,
+        loadChessHistoryCodec: loaded.loadChessHistoryCodec,
       };
       return bootPluginsState.loaded;
     },

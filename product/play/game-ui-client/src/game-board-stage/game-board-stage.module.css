@@ -118,3 +118,7 @@
   gap: var(--ui-space-1);
   min-width: 0;
 }
+
+.moveDecision {
+  padding-block: var(--ui-space-2);
+}

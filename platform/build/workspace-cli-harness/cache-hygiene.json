@@ -163,6 +163,7 @@
     "@product/infra-observability-shared": 151,
     "@product/infra-storage-shared": 56,
     "@product/local-profiles-client": 59,
+    "@product/match-history-shared": 94,
     "@product/moderation-client": 89,
     "@product/moderation-shared": 153,
     "@product/notifications-push-shared": 103,
