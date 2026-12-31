@@ -1,6 +1,4 @@
-import { contentRulesIn } from '@product/moderation-shared/mutation-content';
 import { readMutationPermissionSnapshot } from '@product/permissions-shared/mutation-permission-snapshot';
-import { removeItem, violatesPolicy } from './report-removal';
 import { reportEvidence, reportReason, reportTarget } from './report-target';
 
 export type { ReportReason } from './report-target';
@@ -41,21 +39,6 @@ async function readPendingRequests(
       )
   `
   );
-}
-
-async function blockIdForWrite(
-  tx: MutationDb,
-  env: MutationEnv,
-  other: string,
-  requestedId: string
-): Promise<string> {
-  if (env.serverNow !== undefined || env.actorId === other) return requestedId;
-  const rows = await tx.query(sql<{ readonly id: string }>`
-    SELECT id FROM friends_blocks
-    WHERE blocker_id = ${env.actorId} AND blocked_id = ${other}
-    LIMIT 1
-  `);
-  return rows[0]?.id ?? requestedId;
 }
 
 async function sendBlockOutboxEvents(args: {
@@ -111,22 +94,6 @@ async function recordServerReport(args: {
     ON CONFLICT (reporter_id, subject_id,target_kind,target_id) DO UPDATE SET created_at=CASE WHEN friends_reports.decision IS NULL THEN friends_reports.created_at ELSE excluded.created_at END, reason = excluded.reason, updated_at = excluded.updated_at, evidence=excluded.evidence, detail=excluded.detail, review_key=excluded.review_key,decision=NULL,reviewed_at=NULL
     WHERE friends_reports.decision IS NULL OR (friends_reports.decision <> 'restrict' AND friends_reports.reviewed_at < ${cutoff}) OR friends_reports.reviewed_at < ${weekAgo}
   `);
-  const rules = contentRulesIn(env);
-  if (violatesPolicy(item, rules)) {
-    await removeItem(
-      tx,
-      {
-        subject_id: userId,
-        target_kind: item.kind,
-        target_id: item.id,
-        evidence: item.label,
-      },
-      now,
-      rules
-    );
-    await tx.run(sql`UPDATE friends_reports SET decision='remove', reviewed_at=${now}, evidence=NULL, detail=NULL, review_key=NULL
-    WHERE subject_id=${userId} AND target_kind=${item.kind} AND target_id=${item.id} AND decision IS NULL`);
-  }
 }
 
 async function applyBlockWrites(args: {
@@ -165,50 +132,97 @@ async function applyBlockWrites(args: {
   await Promise.all(writes);
 }
 
+async function existingBlockId(tx: MutationDb, actor: string, other: string) {
+  const rows = await tx.query(sql<{ readonly id: string }>`
+    SELECT id FROM friends_blocks
+    WHERE blocker_id = ${actor} AND blocked_id = ${other}
+    LIMIT 1
+  `);
+  return rows[0]?.id;
+}
+
+async function readBlockContext({
+  tx,
+  env,
+  userId,
+  now,
+  reportOnly,
+}: {
+  tx: MutationDb;
+  env: MutationEnv;
+  userId: string;
+  now: string;
+  reportOnly: boolean;
+}) {
+  const changing = env.actorId !== userId && !reportOnly;
+  if (env.serverNow !== undefined && changing) {
+    await lockOwners(tx, [env.actorId, userId], now);
+  }
+  const repo = new FriendshipRepository(tx);
+  const [permissions, friendshipId, pending, localBlockId] = await Promise.all([
+    readMutationPermissionSnapshot({ tx, env }),
+    !changing
+      ? Promise.resolve<string | null>(null)
+      : repo.findId(env.actorId, userId),
+    !changing
+      ? Promise.resolve<readonly PendingRequestRow[]>([])
+      : readPendingRequests(tx, env.actorId, userId),
+    changing && env.serverNow === undefined
+      ? existingBlockId(tx, env.actorId, userId)
+      : undefined,
+  ]);
+  return { repo, permissions, friendshipId, pending, localBlockId };
+}
+
 export const blockUserMutation = defineMutation({
   name: 'blockUser',
-  args: z.object({
-    userId: followableId,
-    blockId: z.string().min(1),
-    report: reportReason.optional(),
-    target: reportTarget.optional(),
-  }),
+  args: z.union([
+    z.strictObject({
+      userId: followableId,
+      blockId: z.string().min(1),
+      report: reportReason.optional(),
+      target: reportTarget.optional(),
+    }),
+    z.strictObject({
+      userId: followableId,
+      report: reportReason,
+      reportOnly: z.literal(true),
+    }),
+  ]),
   constraintErrors: {
     friends_blocks_pkey: {
       code: 'FRIENDS_BLOCK_ID_REUSED',
       message: 'This block identity is already used. Block this player again.',
     },
   },
-  async run({ tx, env }, { userId, blockId, report, target }) {
+  async run({ tx, env }, args) {
+    const { userId, report } = args;
+    const reportOnly = 'reportOnly' in args;
     const now = (env.serverNow ?? env.now)().toISOString();
-    const self = env.actorId === userId;
-    if (env.serverNow !== undefined && !self) {
-      await lockOwners(tx, [env.actorId, userId], now);
-    }
-    const repo = new FriendshipRepository(tx);
-    const [permissions, friendshipId, pending, writeId] = await Promise.all([
-      readMutationPermissionSnapshot({ tx, env }),
-      self
-        ? Promise.resolve<string | null>(null)
-        : repo.findId(env.actorId, userId),
-      self
-        ? Promise.resolve<readonly PendingRequestRow[]>([])
-        : readPendingRequests(tx, env.actorId, userId),
-      blockIdForWrite(tx, env, userId, blockId),
-    ]);
+    const { repo, permissions, friendshipId, pending, localBlockId } =
+      await readBlockContext({ tx, env, userId, now, reportOnly });
     const actor = requireFriendsUseInSnapshot(permissions, env);
     if (actor === userId) {
       throw new MutationError(FRIENDS_SELF, 'Cannot block yourself.');
     }
     if (report !== undefined && env.serverNow !== undefined) {
-      await recordServerReport({ tx, env, actor, userId, now, report, target });
+      await recordServerReport({
+        tx,
+        env,
+        actor,
+        userId,
+        now,
+        report,
+        target: reportOnly ? undefined : args.target,
+      });
     }
+    if (reportOnly) return;
     await applyBlockWrites({
       tx,
       repo,
       friendshipId,
       pending,
-      blockId: writeId,
+      blockId: localBlockId ?? args.blockId,
       actor,
       userId,
       now,

@@ -17,6 +17,7 @@ const meta = {
     onClose: fn(),
     onShare: fn(),
     onRemove: fn(),
+    onSafety: fn(async () => {}),
     members: MEMBERS,
   },
   render: (args) => (
@@ -24,6 +25,7 @@ const meta = {
       participants={args.participants}
       members={args.members}
       onShare={args.onShare}
+      onSafety={args.onSafety}
       onRemove={args.onRemove}
       onClose={args.onClose}
       settings={args.settings}
@@ -235,5 +237,17 @@ export const GuestSettings: Story = {
     await expect(
       dialog.getByRole('switch', { name: 'Game music' })
     ).toBeVisible();
+  },
+};
+
+export const ReportPlayer: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const action = await body.findAllByRole('button', {
+      name: /Block or report /,
+    });
+    await userEvent.click(present(action[0], 'another player'));
+    await userEvent.click(await body.findByText('Suspected cheating'));
+    await expect(await body.findByText('Send report')).toBeVisible();
   },
 };

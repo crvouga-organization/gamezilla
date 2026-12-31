@@ -26,6 +26,7 @@ import {
   Show,
   Switch,
 } from 'solid-js';
+import { PlayerSafety, type SafetySubmission } from './player-safety';
 import { useSpaceGameInvites } from './space-management-context';
 import type { MemberConnection, MemberDevices } from './space-member-devices';
 import type { SpacePerson } from './space-person-view';
@@ -45,6 +46,7 @@ export type SpaceMemberRow = SpacePresenceFace & {
 };
 
 export type SpaceMemberRosterViewProps = {
+  readonly onSafety?: SafetySubmission | undefined;
   /** Connected people, in roster order. */
   readonly participants?: readonly string[] | undefined;
   readonly members: readonly SpaceMemberRow[];
@@ -310,6 +312,7 @@ function useRosterInvites(props: SpaceMemberRosterViewProps) {
 }
 
 type RosterRowArgs = {
+  readonly safety: () => SafetySubmission | undefined;
   readonly invites: ReturnType<typeof useRosterInvites>;
   readonly id: string;
   readonly member: () => SpaceMemberRow;
@@ -318,43 +321,48 @@ type RosterRowArgs = {
   readonly onRemove: () => ((person: SpacePerson) => void) | undefined;
 };
 
-function rosterRow({
-  id,
-  member,
-  you,
-  unnamed,
-  onRemove,
-  invites,
-}: RosterRowArgs): PresenceEntry {
+function rosterTitle({ safety, id, member, you, unnamed }: RosterRowArgs) {
+  return (
+    <Section purpose="summary">
+      <Section purpose="attributes">
+        <Section purpose="name">
+          <Show when={!member().isYou} fallback={you()}>
+            <Show when={member().person} fallback={unnamed()}>
+              {(person) => (
+                <SpacePersonName
+                  person={person()}
+                  testId={Handles.spaceMemberName(id)}
+                  purpose="participant"
+                />
+              )}
+            </Show>
+          </Show>
+        </Section>
+        <Show when={member().isHost}>
+          <Section purpose="attribute">
+            <SessionStatus state="host" />
+          </Section>
+        </Show>
+      </Section>
+      <MemberPresence member={member()} />
+      <Show when={!member().isYou && !member().person?.bot}>
+        <PlayerSafety
+          userId={id}
+          name={member().person?.name || unnamed()}
+          submit={safety()}
+        />
+      </Show>
+    </Section>
+  );
+}
+
+function rosterRow(args: RosterRowArgs): PresenceEntry {
+  const { id, member, unnamed, onRemove, invites } = args;
   return {
     get client() {
       return member().actor;
     },
-    title: (
-      <Section purpose="summary">
-        <Section purpose="attributes">
-          <Section purpose="name">
-            <Show when={!member().isYou} fallback={you()}>
-              <Show when={member().person} fallback={unnamed()}>
-                {(person) => (
-                  <SpacePersonName
-                    person={person()}
-                    testId={Handles.spaceMemberName(id)}
-                    purpose="participant"
-                  />
-                )}
-              </Show>
-            </Show>
-          </Section>
-          <Show when={member().isHost}>
-            <Section purpose="attribute">
-              <SessionStatus state="host" />
-            </Section>
-          </Show>
-        </Section>
-        <MemberPresence member={member()} />
-      </Section>
-    ),
+    title: rosterTitle(args),
     get state() {
       const { devices, idle } = member();
       if (devices === 'unknown') return 'unknown';
@@ -444,6 +452,7 @@ function useStableRosterRows(props: SpaceMemberRosterViewProps) {
     );
     const member = createMemo(() => membersById().get(id) ?? initial);
     return rosterRow({
+      safety: () => props.onSafety,
       invites,
       id,
       member,

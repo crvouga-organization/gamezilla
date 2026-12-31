@@ -40,6 +40,9 @@ describe('username policy', () => {
       'admin',
       `${PRODUCT.brand.shortName}_Official`,
       'm0derator7',
+      '4d_m1n',
+      's_u_p_p_0_r_t',
+      'm0d_3r4t0r',
       'Support',
     ]) {
       expect(isReservedName(name)).toBe(true);
