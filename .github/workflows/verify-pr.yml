@@ -260,12 +260,13 @@ jobs:
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
             const harnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-harness')).length;
+            const scenarioHarnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-scenarios-harness')).length;
             console.log(count, 'changed files reach', reach, 'workspaces');
             if (reach > 80 || harnesses >= 36) return 16;
             if (reach > 64) return 10;
             if (reach > 48 || harnesses >= 30) return 8;
             if (reach > 32 || harnesses >= 20) return 6;
-            if (reach > 12) return 4;
+            if (reach > 12) return scenarioHarnesses >= 6 ? 6 : 4;
             return reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
           }
 

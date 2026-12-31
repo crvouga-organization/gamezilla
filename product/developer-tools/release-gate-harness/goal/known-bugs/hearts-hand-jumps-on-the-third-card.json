@@ -1,0 +1,4 @@
+{
+  "summary": "On phones, choosing the third Hearts card to pass made the line under the table wrap, and the hand and the pass button jumped by about 20 px under the player's finger.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}
