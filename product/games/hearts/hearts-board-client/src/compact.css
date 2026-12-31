@@ -132,6 +132,16 @@
         padding-block: var(--ui-space-1);
         row-gap: var(--ui-space-1);
       }
+      &:where(:has([data-player="false"])) {
+        --beside-felt: 15.5rem;
+        &:where(:has(p[aria-live] + button)) {
+          --beside-felt: 19.5rem;
+        }
+        & [data-table-felt][role="group"] {
+          --card-w: 44px;
+          min-height: clamp(12rem, 100cqb - var(--beside-felt), 18rem);
+        }
+      }
       & div:has(> p[aria-live] + button) {
         flex-direction: row;
         align-items: center;
@@ -164,6 +174,23 @@
           flex: 1 1 0;
         }
       }
+    }
+  }
+}
+
+@container arena-room (width < 31.5rem) {
+  [data-game-fixed="true"]
+    [data-hearts-table]
+    section[data-player="false"]:is(
+      [data-position="top"],
+      [data-position="bottom"]
+    ) {
+    width: min(100%, 20rem);
+    min-block-size: 0;
+    & > [data-seat-facts] {
+      flex-flow: row wrap;
+      align-items: baseline;
+      min-block-size: 0;
     }
   }
 }

@@ -432,6 +432,7 @@ export const PrivateReview: Story = {
 };
 
 export const MatchedDeal: Story = {
+  parameters: { table: { peopleListed: true } },
   render: (args, context) => {
     const start = heartsRules.matchedInitial?.() ?? '';
     const [position, setPosition] = createSignal(start);

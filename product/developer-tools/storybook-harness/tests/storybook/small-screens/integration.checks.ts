@@ -57,6 +57,22 @@ async function expectCommandsOnScreen(page: Page, [, height]: Screen) {
   }
 }
 
+async function expectFullSize(
+  page: Page,
+  story: string,
+  screens: readonly Screen[]
+) {
+  for (const [at, [width, height]] of screens.entries()) {
+    if (at === 0) await show(page, story, [width, height]);
+    else await page.setViewportSize({ width, height });
+    await page.locator('[data-table-felt]').scrollIntoViewIfNeeded();
+    await expect(
+      page.locator('[data-game-board-content]'),
+      `${story} at ${width}x${height}`
+    ).toHaveCSS('zoom', '1');
+  }
+}
+
 async function squareHeight(page: Page, story: string, screen: Screen) {
   await show(page, story, screen);
   const cells = page.locator('[data-quoridor-surface] [data-cell]');
@@ -300,31 +316,39 @@ test('storybook integration: choosing cards to pass leaves the Hearts hand and b
 test('storybook integration: tall phones show the Hearts table at its full size', async ({
   page,
 }) => {
-  const screens = [
-    [390, 844],
-    [360, 800],
-    [375, 812],
-    [390, 781],
-    [412, 915],
-    [430, 932],
-  ] as const;
   for (const story of [
     'screens-games-hearts-variants--companion-while-passing',
     'screens-games-hearts-variants--companion-while-playing',
     'screens-games-hearts-variants--guaranteed-claim',
     `${HEARTS}pass-three-cards`,
-  ]) {
-    await show(page, story, screens[0]);
-    const felt = page.locator('[data-table-felt]');
-    for (const [width, height] of screens) {
-      await page.setViewportSize({ width, height });
-      await felt.scrollIntoViewIfNeeded();
-      await expect(
-        page.locator('[data-game-board-content]'),
-        `${story} at ${width}x${height}`
-      ).toHaveCSS('zoom', '1');
-    }
-  }
+  ])
+    await expectFullSize(page, story, [
+      [390, 844],
+      [360, 800],
+      [375, 812],
+      [390, 781],
+      [412, 915],
+      [430, 932],
+    ]);
+});
+
+// regression: hearts-matched-table-shrunk-on-phones
+test('storybook integration: a matched Hearts table is at its full size on phones', async ({
+  page,
+}) => {
+  await expectFullSize(page, 'screens-games-hearts-variants--matched-deal', [
+    [390, 844],
+    [320, 640],
+    [360, 640],
+    [375, 667],
+    [390, 737],
+    [360, 800],
+    [412, 915],
+  ]);
+  const seats = page.locator('section[data-player="false"]');
+  await expect(seats).toHaveCount(4);
+  for (const seat of await seats.all())
+    await expect(seat).toHaveText(/13 cards.*Score 0.*This deal \+0/);
 });
 
 // regression: hearts-trick-points-cover-deal-points
