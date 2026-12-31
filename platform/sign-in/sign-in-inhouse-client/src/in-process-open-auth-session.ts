@@ -1,11 +1,10 @@
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import { oauthNavigation } from '@platform/sign-in-inhouse-shared/oauth-navigation';
-
-import { AUTH_SSO_POPUP_BLOCKED_ERROR } from './auth-client-http';
 import type {
   OpenAuthSession,
   OpenAuthSessionResult,
-} from './auth-client-oauth';
+} from '@platform/sign-in-shared/auth-client-port';
+import { AUTH_SSO_POPUP_BLOCKED_ERROR } from './auth-client-http';
 import type { HeadlessButton, HeadlessForm } from './headless-form';
 import { formSubmitBody, parseForms } from './headless-form';
 

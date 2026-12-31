@@ -3,6 +3,7 @@ import { decide } from '@platform/policy-shared/decision';
 import type { DenialReason } from '@platform/policy-shared/policy';
 import { policyAt } from '@platform/policy-shared/policy';
 import { resolveSubject } from '@platform/policy-shared/resolve';
+import { offlineRequest } from '@product/account-privacy-harness/offline-request';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { capabilityKey } from '@product/permissions-shared/capabilities';
 import { CASE_NOW_MS, factsOf } from '@product/permissions-shared/people';
@@ -10,6 +11,7 @@ import { DEFAULT_PERMISSION_POLICY } from '@product/permissions-shared/permissio
 import { decidePrivacyAccess } from '@product/permissions-shared/privacy-permission';
 import {
   authorizeOperation,
+  type ServerCase,
   serverEnforcementLayer,
 } from '@product/permissions-shared/server';
 
@@ -23,27 +25,35 @@ function hasReasonText(reason: DenialReason): reason is keyof typeof REASONS {
   return Object.hasOwn(REASONS, reason);
 }
 
+function proofTime(c: ServerCase) {
+  return (
+    c.nowMs -
+    (c.input['account proof is less than 10 minutes old'] === 'yes'
+      ? 0
+      : 600_000)
+  );
+}
+
 bindDecisions({
   spec: 'privacy-access',
   layers: {
     'server enforcement': serverEnforcementLayer({
       tables: BILLING_TABLES,
       operationFor(input) {
-        if (input['has a connection'] !== 'yes') return null;
         const command =
           input['what they want to do'] === 'delete their account'
             ? 'confirmAccountDeletion'
             : 'requestPersonalDataExport';
+        const operation =
+          input['has a connection'] === 'yes'
+            ? authorizeOperation(command)
+            : offlineRequest;
         return (c) =>
-          authorizeOperation(command)({
+          operation({
             ...c,
             env: {
               ...c.env,
-              authenticatedAtMs:
-                c.nowMs -
-                (input['account proof is less than 10 minutes old'] === 'yes'
-                  ? 0
-                  : 600_000),
+              authenticatedAtMs: proofTime(c),
             },
           });
       },

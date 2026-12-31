@@ -109,15 +109,21 @@ function indexColumnsExist(
   return undefined;
 }
 
-function applyIndex(
-  work: Working,
-  op: Extract<ServerOperation, { kind: 'create_index' | 'create_unique_index' }>
-): Step {
-  const allColumns =
-    op.kind === 'create_index' && op.whereNull !== undefined
-      ? [...op.columns, ...op.whereNull]
-      : op.columns;
-  const missing = indexColumnsExist(work, op.table, allColumns);
+type IndexOperation = Extract<
+  ServerOperation,
+  { kind: 'create_index' | 'create_unique_index' }
+>;
+
+function whereNullOf(op: IndexOperation): readonly string[] {
+  return op.kind === 'create_index' ? (op.whereNull ?? []) : [];
+}
+
+function applyIndex(work: Working, op: IndexOperation): Step {
+  const whereNull = whereNullOf(op);
+  const missing = indexColumnsExist(work, op.table, [
+    ...op.columns,
+    ...whereNull,
+  ]);
   if (missing !== undefined) return missing;
   if (asPackageIndexName(op.name) === null) {
     return `index '${op.name}' is not a package-owned fingerprint name`;
@@ -140,6 +146,8 @@ function applyIndex(
     table: op.table,
     columns: [...op.columns],
     fullUniqueKey: unique,
+    unique,
+    partial: whereNull.length > 0,
   });
   return undefined;
 }

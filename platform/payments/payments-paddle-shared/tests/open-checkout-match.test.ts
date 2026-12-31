@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
-import { chargesFor } from '@platform/payments-paddle-shared/paddle-subscription-fields';
-import type { PaddleTransaction } from '@platform/payments-paddle-shared/wire';
+import {
+  chargesFor,
+  type PaddleCheckout,
+} from '@platform/payments-paddle-shared/paddle-checkout';
 
 const MONTHLY = 'subscription_monthly';
 const WEEK = { interval: 'day', frequency: 7 } as const;
@@ -8,7 +10,7 @@ const WEEK = { interval: 'day', frequency: 7 } as const;
 function openCheckout(price: {
   readonly catalogPriceId: string;
   readonly trial: boolean;
-}): PaddleTransaction {
+}): PaddleCheckout {
   return {
     id: 'txn_1',
     customer_id: 'ctm_alice',
@@ -16,6 +18,7 @@ function openCheckout(price: {
     checkout: null,
     items: [
       {
+        quantity: 1,
         price: {
           id: 'pri_1',
           product_id: 'pro_1',
