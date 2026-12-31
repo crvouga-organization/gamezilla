@@ -102,10 +102,11 @@
         "patchAvatar",
         "performNotificationAction",
         "playMultiplayerMove",
+        "publishAccessRules",
         "publishPuzzleContent",
         "ratePuzzleAttempt",
         "ratesTwice",
-        "refreshMembership",
+        "refreshSubscription",
         "removeFriend",
         "removeSpaceUser",
         "renameSpace",
@@ -137,6 +138,7 @@
         "turnOnPush",
         "unblockUser",
         "updatePrivacySettings",
+        "updateProfileAppearance",
         "updateProfileDetails",
         "uploadCatalogueSource",
         "validatePuzzleContentDraft",
@@ -253,9 +255,10 @@
         "patchAvatar",
         "performNotificationAction",
         "playMultiplayerMove",
+        "publishAccessRules",
         "publishPuzzleContent",
         "ratePuzzleAttempt",
-        "refreshMembership",
+        "refreshSubscription",
         "removeFriend",
         "removeSpaceUser",
         "renameSpace",
@@ -286,6 +289,7 @@
         "turnOnPush",
         "unblockUser",
         "updatePrivacySettings",
+        "updateProfileAppearance",
         "updateProfileDetails",
         "uploadCatalogueSource",
         "validatePuzzleContentDraft",
@@ -692,6 +696,12 @@
       "replays": "58b47da95ee8e0ae",
       "minimumSteps": 1
     },
+    "bookmarked-search-keeps-the-same-formulas": {
+      "target": "commands/everybody",
+      "invariant": "commands.bookmarks-miss-nothing",
+      "replays": "01c963025071e697",
+      "minimumSteps": 4
+    },
     "checkout-retry-across-hour-keeps-one-pending-row": {
       "target": "commands/everybody",
       "invariant": "commands.trouble-changes-no-outcome",
@@ -722,11 +732,11 @@
       "replays": "6554eaa5c826ce90",
       "minimumSteps": 1
     },
-    "overlapping-export-keeps-notification-order": {
+    "overlapping-export-keeps-game-order": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",
-      "replays": "59ec9144c03f555b",
-      "minimumSteps": 2
+      "replays": "4689b3cc6e7f8431",
+      "minimumSteps": 4
     },
     "refused-commit-retry-never-leaps-the-clock": {
       "target": "commands/everybody",

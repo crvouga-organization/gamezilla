@@ -1,0 +1,4 @@
+{
+  "summary": "Once Word Tiles scores have three digits, the tag that says how many tiles the other player holds no longer fitted beside the score on a small phone or on a phone held sideways, and with a clock on no phone below 430px. The browser regression requires the whole tag on five phone sizes without a clock and on four upright sizes with one.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/player-card-numbers/integration.checks.ts"
+}

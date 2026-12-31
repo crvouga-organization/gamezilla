@@ -47,6 +47,7 @@ async function crowd(people: number) {
   return { clients, connected, loop, pass };
 }
 
+// regression: every-client-returns-at-once-after-a-release
 test('a crowd whose hub restarts comes back fifty a second', async () => {
   const world = await crowd(200);
   expect(world.connected()).toBe(200);

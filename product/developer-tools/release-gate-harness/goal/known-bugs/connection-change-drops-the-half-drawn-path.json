@@ -1,0 +1,4 @@
+{
+  "summary": "A Numberlink path that was being drawn vanished whenever the connection of the space was lost, came back or was first made, because the port that shares the drawing was replaced and the player takes a new port for another attempt. The port now stays the same until the room, the attempt or the driver changes.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-path-preview.test.tsx"
+}

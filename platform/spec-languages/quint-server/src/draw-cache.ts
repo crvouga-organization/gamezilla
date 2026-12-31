@@ -1,63 +1,44 @@
-// @io-wall-ok timers filesystem process environment
-import { createHash } from 'node:crypto';
+// @io-wall-ok filesystem process
 import {
   existsSync,
   mkdirSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
+import { sleepSync } from '@platform/fs-server/lock-retry';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { drawDirectory, type QuintDrawCache } from './draw-key';
 
 const WAIT_SLICES = 1800;
 const SLEEP_MS = 100;
 const ITF = 'itf';
 const FAILED = 'failed.txt';
-const DRAW_CACHE_VERSION = '1';
-
-export type QuintDrawCache = {
-  readonly source: string;
-  readonly seed: string;
-  readonly traces: number;
-  readonly maxSteps: number;
-  readonly produce: (dir: string) => void;
-};
-
 export function cachedQuintDir(draw: QuintDrawCache): string {
-  const dir = join(cacheRoot(), drawKey(draw));
-  if (existsSync(join(dir, 'ready'))) return join(dir, ITF);
+  const dir = drawDirectory(draw);
+  if (drawReady(dir)) return join(dir, ITF);
   const produced = tryProduce(dir, draw.produce);
   if (produced !== null) return produced;
   return waitForDraw(dir, draw.produce);
 }
 
-function cacheRoot(): string {
-  const report = process.env['HARNESS_REPORT_DIR'];
-  if (report !== undefined && report.length > 0)
-    return join(dirname(dirname(report)), 'quint-draws');
-  return join(tmpdir(), 'quint-draws');
-}
-
-function drawKey(draw: QuintDrawCache): string {
-  return createHash('sha256')
-    .update(DRAW_CACHE_VERSION)
-    .update('\0')
-    .update(draw.source)
-    .update('\0')
-    .update(draw.seed)
-    .update('\0')
-    .update(String(draw.traces))
-    .update('\0')
-    .update(String(draw.maxSteps))
-    .digest('hex');
+function drawReady(dir: string): boolean {
+  return (
+    existsSync(join(dir, 'ready')) &&
+    statSync(join(dir, ITF), { throwIfNoEntry: false })?.isDirectory() === true
+  );
 }
 
 function readFailed(dir: string): string | null {
   const path = join(dir, FAILED);
-  if (!existsSync(path)) return null;
-  return readFileSync(path, 'utf8');
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (error) {
+    if (errorCode(error) === 'ENOENT') return null;
+    throw error;
+  }
 }
 
 function tryProduce(
@@ -66,7 +47,6 @@ function tryProduce(
 ): string | null {
   const lock = join(dir, 'lock');
   mkdirSync(dir, { recursive: true });
-  rmSync(join(dir, FAILED), { force: true });
   try {
     mkdirSync(lock);
   } catch (error) {
@@ -75,7 +55,10 @@ function tryProduce(
   }
   const itf = join(dir, ITF);
   try {
+    if (drawReady(dir)) return itf;
     writeFileSync(join(lock, 'pid'), String(process.pid));
+    rmSync(join(dir, 'ready'), { force: true });
+    rmSync(join(dir, FAILED), { force: true });
     removeTree(itf);
     mkdirSync(itf, { recursive: true });
     produce(itf);
@@ -94,7 +77,7 @@ function tryProduce(
 
 function waitForDraw(dir: string, produce: (itfDir: string) => void): string {
   pollProducer(dir);
-  if (existsSync(join(dir, 'ready'))) return join(dir, ITF);
+  if (drawReady(dir)) return join(dir, ITF);
   const failed = readFailed(dir);
   if (failed !== null) throw new Error(failed);
   const lock = join(dir, 'lock');
@@ -107,13 +90,13 @@ function waitForDraw(dir: string, produce: (itfDir: string) => void): string {
 function pollProducer(dir: string): void {
   for (let slice = 0; slice < WAIT_SLICES; slice++) {
     if (producerSettled(dir)) return;
-    Bun.sleepSync(SLEEP_MS);
+    sleepSync(SLEEP_MS);
   }
 }
 
 function producerSettled(dir: string): boolean {
-  if (existsSync(join(dir, 'ready'))) return true;
-  if (readFailed(dir) !== null) return true;
+  if (drawReady(dir)) return true;
+  if (existsSync(join(dir, FAILED))) return true;
   const lock = join(dir, 'lock');
   return !existsSync(lock) || lockIsDead(lock);
 }

@@ -16,10 +16,17 @@ export type MatchControlEntry = {
   readonly presetIds?: readonly string[];
 };
 
+export type OfferedMatchControl = {
+  readonly control: string;
+  readonly gameId: string;
+  readonly speed: ClockSpeed | undefined;
+};
+
 export type MatchControlCatalog = {
   readonly gameIdForControl: (control: string | null) => string | null;
   readonly offeredGameIdForControl: (control: string | null) => string | null;
   readonly speedForControl: (control: string | null) => ClockSpeed | undefined;
+  readonly offeredControls: readonly OfferedMatchControl[];
 };
 
 export type LazyMatchRulesSource = {
@@ -49,6 +56,7 @@ export function createMatchControlCatalog(
   const byNamespace = new Map<string, string>();
   const offeredGameByControl = new Map<string, string>();
   const speedByControl = new Map<string, ClockSpeed>();
+  const offeredControls: OfferedMatchControl[] = [];
 
   for (const entry of entries) {
     byNamespace.set(entry.namespace, entry.id);
@@ -58,6 +66,7 @@ export function createMatchControlCatalog(
       const suffix = choice.ratingPool.split(':').at(-1);
       const speed = MULTIPLAYER_SPEEDS.find((value) => value === suffix);
       if (speed !== undefined) speedByControl.set(choice.id, speed);
+      offeredControls.push({ control: choice.id, gameId: entry.id, speed });
     }
   }
 
@@ -74,5 +83,6 @@ export function createMatchControlCatalog(
       if (control === null || control.length === 0) return undefined;
       return speedByControl.get(control);
     },
+    offeredControls,
   };
 }

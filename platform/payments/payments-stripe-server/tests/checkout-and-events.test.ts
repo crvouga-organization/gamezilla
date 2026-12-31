@@ -291,10 +291,10 @@ test('Stripe invoice.payment_failed re-reads authoritative subscription state', 
   });
   const result = await billing.readCallback(callback);
   expect(result).toMatchObject({
-    kind: 'membership',
+    kind: 'subscription',
     subscriptionId: 'sub_dispute',
     offerPriceKey: 'subscription_monthly',
-    membership: { status: 'delinquent' },
+    subscription: { status: 'delinquent' },
   });
 });
 
@@ -317,7 +317,7 @@ test('Stripe charge.dispute.created sets disputedAtMs and charge.dispute.closed 
     },
   });
   expect(await billing.readCallback(createdEvent)).toMatchObject({
-    kind: 'membership',
+    kind: 'subscription',
     subscriptionId: 'sub_dispute',
     disputedAtMs: disputeCreatedS * 1000,
   });
@@ -338,7 +338,7 @@ test('Stripe charge.dispute.created sets disputedAtMs and charge.dispute.closed 
     },
   });
   expect(await billing.readCallback(wonEvent)).toMatchObject({
-    kind: 'membership',
+    kind: 'subscription',
     subscriptionId: 'sub_dispute',
     disputedAtMs: null,
   });

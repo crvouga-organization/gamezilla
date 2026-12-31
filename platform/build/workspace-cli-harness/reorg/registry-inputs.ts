@@ -47,7 +47,7 @@ export const CONTEXT_RULES: readonly ContextRule[] = [
     tier: 'product',
     test: 'It decides what the product sells and who has access to it.',
     specsFrom: 'specs/billing',
-    libs: 'billing-client billing-harness billing-server billing-shared membership-scenarios-harness',
+    libs: 'billing-client billing-harness billing-server billing-shared subscription-scenarios-harness',
   },
   {
     id: 'friends',

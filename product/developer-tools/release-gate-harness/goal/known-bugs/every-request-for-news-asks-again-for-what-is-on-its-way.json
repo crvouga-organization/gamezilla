@@ -1,0 +1,4 @@
+{
+  "summary": "Asking for news while a question was being prepared sent the same question twice.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/saves-ask-only-what-they-changed.test.ts"
+}

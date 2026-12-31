@@ -245,7 +245,7 @@ function secondEffect(moment: Moment): Breach {
   if (unlike !== null) return firstOf(unlike);
   return effectOf(
     `${namesIn(moment)} sent again`,
-    changes.filter((change) => change.before === null || !isOwnNote(change))
+    changes.filter((c) => c.before === null || !isOwnNote(c, moment))
   );
 }
 

@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { lightCyclesConfig } from '@product/light-cycles-shared/light-cycles-config';
@@ -11,7 +11,11 @@ import type { LightCyclesHeading } from '@product/light-cycles-shared/light-cycl
 import { openCellIndex } from '@product/light-cycles-shared/light-cycles-space';
 import { arenaGates } from '@product/light-cycles-shared/light-cycles-spawns';
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
-import { courseModifiers, LAYOUT_LABEL } from './light-cycles-course-label';
+import {
+  courseModifiers,
+  LAYOUT_LABEL,
+  winsText,
+} from './light-cycles-course-label';
 import {
   crashText,
   ownCrashText,
@@ -138,12 +142,14 @@ function layoutDetails(state: LightCyclesState): string[] {
 function boundaryDetails(state: LightCyclesState): string[] {
   const details: string[] = [];
   const storm = stormSnapshot(state);
-  if (storm.active)
+  if (storm.active) {
+    const rings = plural(storm.inset, { one: '# ring', other: '# rings' });
     details.push(
       storm.inset > 0
-        ? t`Storm perimeter has closed ${storm.inset} rings inward. Stay inside the safe zone.`
+        ? t`Storm perimeter has closed ${rings} inward. Stay inside the safe zone.`
         : t`Storm perimeter walls close inward during the round.`
     );
+  }
   if (state.torus)
     details.push(t`Every edge wraps straight around to the opposite side.`);
   else if (state.gates) {
@@ -162,7 +168,7 @@ function boundaryDetails(state: LightCyclesState): string[] {
 function courseDetails(state: LightCyclesState): string[] {
   const overtime = state.overtime
     ? [
-        t`Reach ${state.targetScore} wins and lead every rival by two. After ${state.maxRounds} rounds the highest score wins.`,
+        t`Reach ${winsText(state.targetScore)} and lead every rival by two. After ${state.maxRounds} rounds the highest score wins.`,
       ]
     : [];
   return [...overtime, ...layoutDetails(state), ...boundaryDetails(state)];

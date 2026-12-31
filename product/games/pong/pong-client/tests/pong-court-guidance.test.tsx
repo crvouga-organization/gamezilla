@@ -382,6 +382,30 @@ test('win by two distinguishes a two-point lead at the cap from sudden death', (
   expect(view.getByRole('status').textContent).toContain('Sudden death at 7');
 });
 
+test('the last shared life is not spoken of like several', () => {
+  const serving: PongState = {
+    ...start,
+    targetScore: 3,
+    countdown: 1,
+    score: { left: 1, right: 1 },
+    feedback: { ...start.feedback, points: 2, serves: 2 },
+    variant: { scoring: 'survival', spin: false, curve: 0, rally: 0, best: 0 },
+  };
+  const view = mount({ state: serving, sides: [] });
+  expect(view.getByRole('status').textContent).toBe(
+    '1 shared life · Serve in 1'
+  );
+  const playing = createPongStep(pongConfig())(serving, [], {
+    tick: 1,
+    deltaMs: 1000 / 60,
+    elapsedMs: 0,
+    random: () => 0,
+  });
+  view.setPosition(pongPositionCodec.encode(playing));
+  flush();
+  expect(view.container.textContent).toContain('1 life · Rally 0');
+});
+
 test('shared lives end with one team recap even when one side missed every ball', () => {
   const state: PongState = {
     ...finished,

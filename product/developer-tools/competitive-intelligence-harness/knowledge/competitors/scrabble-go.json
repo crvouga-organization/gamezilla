@@ -1908,7 +1908,7 @@
       "title": "Game after reloading the page",
       "description": "The same unfinished game returned by itself after the page was loaded again: same word on the board, same rack, same scores and a clock that kept running. The loose tiles are back in the rack.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:31:22Z",
+      "capturedAt": "2026-12-28T22:20:19Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1951,7 +1951,7 @@
       "title": "Second guest confirmation",
       "description": "After choosing guest the same dialog stays open, adds an orange line asking to confirm going on as a guest and turns the guest option into an outlined button that must be pressed again.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:30:31Z",
+      "capturedAt": "2026-12-28T22:19:28Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1996,7 +1996,7 @@
       "title": "Browser landing",
       "description": "Browser landing on a wide screen: a decorative 15 by 15 board on the left, the official logo and three stacked buttons for finding a match, playing a friend and playing the computer on the right, with puzzle cards starting below, and a narrow icon rail on the left edge.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:30:25Z",
+      "capturedAt": "2026-12-28T22:19:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2037,7 +2037,7 @@
       "title": "Live game against the computer",
       "description": "The live game: lettered and numbered board, seven-tile rack between shuffle and recall buttons, Resign, Skip, Swap and Submit below, and a side panel with word list, both scores and clocks, a per-letter list of every unseen tile with vowel and consonant counts, and a turn history. The computer has moved first and its word is outlined with its score.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:30:52Z",
+      "capturedAt": "2026-12-28T22:19:49Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2080,7 +2080,7 @@
       "title": "Rejected placement",
       "description": "Submitting tiles that touch nothing raises a red message at the top of the board that says new tiles must touch existing ones; the tiles stay where they were put.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:31:05Z",
+      "capturedAt": "2026-12-28T22:20:01Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2123,7 +2123,7 @@
       "title": "Resign confirmation",
       "description": "A dialog asks whether the player is sure about resigning, with a red Resign button above a neutral Cancel button.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:31:30Z",
+      "capturedAt": "2026-12-28T22:20:26Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2166,7 +2166,7 @@
       "title": "Result after resigning",
       "description": "The result dialog names the computer as winner and compares both players in rows: best word, game score, time penalties, leftover tiles and total. Buttons for an online, friend or computer game follow, and Rematch waits below the fold on the page behind.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:31:36Z",
+      "capturedAt": "2026-12-28T22:20:33Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2214,7 +2214,7 @@
       "title": "Computer game setup with difficulty list open",
       "description": "Setup beside the board: word list set to US English, a time limit per player set to 45 minutes, an overtime switch that is off, and an open list of five strengths from Easy to Grand Master, above one start button.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:30:39Z",
+      "capturedAt": "2026-12-28T22:19:36Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2261,7 +2261,7 @@
       "title": "Sign-in choice before a computer game",
       "description": "A dialog over the landing asks how to continue before any setup: two filled buttons for email and Facebook, and a plain small text option to continue as a guest.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:30:28Z",
+      "capturedAt": "2026-12-28T22:19:25Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2305,7 +2305,7 @@
       "title": "Swap dialog",
       "description": "The board is dimmed behind a dialog that asks which tiles to swap, counts the selection, shows the rack as large tiles and offers one button to swap and pass and one to cancel; the side panel stays readable.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:31:25Z",
+      "capturedAt": "2026-12-28T22:20:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2348,7 +2348,7 @@
       "title": "Tiles typed onto the board",
       "description": "After clicking an empty square, letters typed on the keyboard have moved from the rack onto the board in a darker yellow, with a direction arrow after the last one and the recall button changed to a double arrow. No tentative score or validity is shown.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:31:02Z",
+      "capturedAt": "2026-12-28T22:19:58Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2391,7 +2391,7 @@
       "title": "Phone browser game",
       "description": "A phone game with both scores and clocks across the top, the whole board at full width in the lower half, a thumb-sized rack and one row of buttons: more, shuffle, a wide Submit, recall and the tile bag. The round privacy badge covers part of the more and shuffle buttons, and about a third of the screen above the board is empty.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T04:27:18Z",
+      "capturedAt": "2026-12-28T22:21:11Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2444,7 +2444,7 @@
       "title": "Phone browser landing",
       "description": "On a phone the page starts with a menu button carrying a red dot, an empty band, the logo and the same three large play buttons stacked at full width; the decorative board is gone and puzzles follow below.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:26:48Z",
+      "capturedAt": "2026-12-28T22:20:41Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2496,7 +2496,7 @@
       "title": "Daily challenge rules",
       "description": "A rules card covers the daily challenge on arrival: score as much as possible in five turns, the rack and tile order change every day, one attempt a day, and results are meant to be shared with friends.",
       "url": "https://playscrabble.com/daily-challenge",
-      "capturedAt": "2026-12-22T04:27:27Z",
+      "capturedAt": "2026-12-28T22:21:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2536,7 +2536,7 @@
       "title": "Daily challenge board",
       "description": "The daily challenge opened without an account: numbered challenge and word list, a score of zero and five turns left, an empty board with a starred centre, a seven-tile rack, the per-letter list of unseen tiles and an empty turn history. Resign, Skip and Swap are greyed.",
       "url": "https://playscrabble.com/daily-challenge",
-      "capturedAt": "2026-12-22T04:27:34Z",
+      "capturedAt": "2026-12-28T22:21:29Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2574,7 +2574,7 @@
       "title": "Dark board in a running game",
       "description": "The side menu switched a running game to dark without leaving it: page, frame, panel and controls turn near black, while board squares, premium colours and tan tiles keep their light look.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T07:18:10Z",
+      "capturedAt": "2026-12-28T22:22:06Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2617,7 +2617,7 @@
       "title": "Dark appearance",
       "description": "The landing in its dark appearance: near-black page and rail with light text, while the decorative board keeps a light frame and tan tiles.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:27:50Z",
+      "capturedAt": "2026-12-28T22:22:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2658,7 +2658,7 @@
       "title": "Expanded side menu",
       "description": "Pointing at the icon rail opens it into a labelled menu over a dimmed page: play, news, dictionary, word finder, three puzzle modes, a sign-in button, a dark and light switch, a volume slider that starts at zero and a site language list. The privacy badge covers part of the language field.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:27:44Z",
+      "capturedAt": "2026-12-28T22:22:16Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2739,7 +2739,7 @@
       "title": "Turn history on a phone",
       "description": "Turn history opens as a sheet from the more button of the running game: each turn has the player, date and time, number of words, points and the tiles laid, with premium letters tinted.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T07:17:14Z",
+      "capturedAt": "2026-12-28T22:23:10Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2792,7 +2792,7 @@
       "title": "Phone result",
       "description": "The phone result fills the screen as one card: winner, best word, game score, time penalties, leftover tiles and total for both sides, then buttons for an online, friend or computer game; another button lies below the fold.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T07:17:30Z",
+      "capturedAt": "2026-12-28T22:23:27Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2850,7 +2850,7 @@
       "title": "Phone computer game setup",
       "description": "Phone setup in one card: word list, time limit per player, an overtime switch, strength of the computer and one start button, all as full-width controls that fit on the screen.",
       "url": "https://playscrabble.com/play/ai",
-      "capturedAt": "2026-12-22T07:16:44Z",
+      "capturedAt": "2026-12-28T22:22:41Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -2891,7 +2891,7 @@
       "title": "Invited person arrives",
       "description": "The invited person lands on the ordinary home page behind the sign-in dialog with email, Facebook and guest options. Nothing names the person who invited them or the game that is waiting.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:28:43Z",
+      "capturedAt": "2026-12-28T22:24:08Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2935,7 +2935,7 @@
       "title": "Friend game board",
       "description": "The friend game as the host sees it: an empty lettered board, a full rack, both guests at 1500 Elo with a clock each and only the active clock running, the unseen tile list, and a chat switch that starts off beside the empty turn history. Skip, Swap and Submit are greyed while the friend is on turn; Resign is not.",
       "url": "https://playscrabble.com/play/friend",
-      "capturedAt": "2026-12-22T04:29:07Z",
+      "capturedAt": "2026-12-28T22:24:31Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2978,7 +2978,7 @@
       "title": "Invite step",
       "description": "The invite step offers a button for sending a challenge link, a username field for inviting directly, and two short lists for favourite and recent opponents, both empty for a new guest.",
       "url": "https://playscrabble.com/play/friend",
-      "capturedAt": "2026-12-22T04:28:29Z",
+      "capturedAt": "2026-12-28T22:23:52Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3008,7 +3008,7 @@
       "title": "Challenge link",
       "description": "The generated link sits in a read-only field with a Copy button, with Facebook, Twitter and email as alternatives, and a line asks the host to wait until the friend accepts.",
       "url": "https://playscrabble.com/play/friend",
-      "capturedAt": "2026-12-22T04:28:34Z",
+      "capturedAt": "2026-12-28T22:23:57Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3042,7 +3042,7 @@
       "title": "Friend game setup",
       "description": "Setup for a friend game beside the decorative board: word list set to US English, 45 minutes per player and an overtime switch that is off, above one Continue button. There is no choice of who starts.",
       "url": "https://playscrabble.com/play/friend",
-      "capturedAt": "2026-12-22T04:28:24Z",
+      "capturedAt": "2026-12-28T22:23:47Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3073,7 +3073,7 @@
       "title": "Invited person is told to wait",
       "description": "After entering as a guest the invited person sees a waiting panel with both initials joined by dots, a note to wait for the friend to accept, the link again, sharing buttons and a button to cancel the challenge.",
       "url": "https://playscrabble.com/",
-      "capturedAt": "2026-12-22T04:28:56Z",
+      "capturedAt": "2026-12-28T22:24:20Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3120,7 +3120,7 @@
       "title": "Host must accept again",
       "description": "Meanwhile the host still sees the link page, now with a small invitations panel over the side rail: one received invitation with word list and time limit and buttons to accept, decline or decline all.",
       "url": "https://playscrabble.com/play/friend",
-      "capturedAt": "2026-12-22T04:28:56Z",
+      "capturedAt": "2026-12-28T22:24:21Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3160,7 +3160,7 @@
       "title": "Word Summit hint",
       "description": "After Get hint the ladder has moved to the second attempt, which now says six rack tiles are needed; the rack gains a purple frame with the same number and the button reads Next hint.",
       "url": "https://playscrabble.com/word-summit",
-      "capturedAt": "2026-12-22T04:29:54Z",
+      "capturedAt": "2026-12-28T22:25:19Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3198,7 +3198,7 @@
       "title": "Word Summit puzzle",
       "description": "A mid-game board full of words with one seven-tile rack and Get hint and Submit under it. The side panel numbers the puzzle and lists six attempts as a ladder, each naming the hint it unlocks: tiles to use, row or column, target score, Word Spy and tile place. A zero day streak and a month calendar follow.",
       "url": "https://playscrabble.com/word-summit",
-      "capturedAt": "2026-12-22T04:29:50Z",
+      "capturedAt": "2026-12-28T22:25:15Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3236,7 +3236,7 @@
       "title": "Word Summit rules",
       "description": "A rules card says to find the highest scoring word with the given tiles, and that attempts are limited because each submitted word or hint uses one. The dimmed page behind shows an attempt counter, a day streak and a month calendar.",
       "url": "https://playscrabble.com/word-summit",
-      "capturedAt": "2026-12-22T04:29:16Z",
+      "capturedAt": "2026-12-28T22:24:41Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -3292,7 +3292,7 @@
         "scrabble-go.web-computer-desktop.live-game",
         "scrabble-go.web-daily-desktop.daily-start"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3315,7 +3315,7 @@
         "scrabble-go.web-computer-desktop.setup-difficulty",
         "scrabble-go.web-computer-desktop.live-game"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3333,7 +3333,7 @@
         "scrabble-go.web-daily-desktop.daily-rules",
         "scrabble-go.web-summit-desktop.summit-rules"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3352,7 +3352,7 @@
         "scrabble-go.help.8534",
         "scrabble-go.web-computer-desktop.sign-in-choice"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3370,7 +3370,7 @@
         "scrabble-go.help.8433",
         "scrabble-go.web-computer-desktop.sign-in-choice"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3409,7 +3409,7 @@
         "scrabble-go.web-dark-desktop.menu-open",
         "scrabble-go.web-computer-desktop.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3444,7 +3444,7 @@
         "scrabble-go.help.5393",
         "scrabble-go.web-computer-desktop.after-reload"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3462,7 +3462,7 @@
         "scrabble-go.web-computer-desktop.landing",
         "scrabble-go.store.1215933788.screen-5"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3482,7 +3482,7 @@
         "scrabble-go.web-computer-desktop.setup-difficulty",
         "scrabble-go.web-friend-desktop.friend-setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3503,7 +3503,7 @@
         "scrabble-go.web-friend-desktop.friend-setup",
         "scrabble-go.web-finish-phone.setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3523,7 +3523,7 @@
         "scrabble-go.help.6360",
         "scrabble-go.web-computer-desktop.live-game"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3543,7 +3543,7 @@
         "scrabble-go.web-computer-desktop.setup-difficulty",
         "scrabble-go.help.6057"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3561,7 +3561,7 @@
         "scrabble-go.help.6360",
         "scrabble-go.help.8195"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3594,7 +3594,7 @@
         "scrabble-go.help.4337",
         "scrabble-go.web-summit-desktop.summit-hint"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The help does not show what the opponent sees on the board."
       ],
@@ -3618,7 +3618,7 @@
         "scrabble-go.web-friend-desktop.friend-waits",
         "scrabble-go.web-friend-desktop.host-accepts"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3639,7 +3639,7 @@
         "scrabble-go.web-friend-desktop.friend-waits",
         "scrabble-go.web-friend-desktop.friend-board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3660,7 +3660,7 @@
         "scrabble-go.web-friend-desktop.host-accepts",
         "scrabble-go.web-friend-desktop.friend-board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3677,7 +3677,7 @@
         "scrabble-go.web-computer-desktop.landing",
         "scrabble-go.help.5414"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3712,7 +3712,7 @@
         "scrabble-go.web-computer-desktop.result",
         "scrabble-go.help.8278"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Only a computer result was reached, by resigning."],
       "history": []
     },
@@ -3734,7 +3734,7 @@
         "scrabble-go.help.8202",
         "scrabble-go.help.4185"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3770,7 +3770,7 @@
         "scrabble-go.help.6055",
         "scrabble-go.help.5414"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["No search was started, to avoid playing strangers."],
       "history": []
     },
@@ -3806,7 +3806,7 @@
       },
       "verification": "verified",
       "evidence": ["scrabble-go.web-friend-desktop.friend-waits"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Waiting for a random opponent was not opened."],
       "history": []
     },
@@ -3839,7 +3839,7 @@
         "scrabble-go.help.4061",
         "scrabble-go.web-friend-desktop.friend-invite"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3954,7 +3954,7 @@
         "scrabble-go.help.6140",
         "scrabble-go.web-friend-desktop.friend-board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3977,7 +3977,7 @@
         "scrabble-go.help.5409",
         "scrabble-go.help.4415"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4110,7 +4110,7 @@
         "scrabble-go.web-daily-desktop.daily-rules",
         "scrabble-go.web-computer-desktop.result"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The daily challenge was not finished, so its share step was not seen."
       ],
@@ -4152,7 +4152,7 @@
         "scrabble-go.web-summit-desktop.summit-rules",
         "scrabble-go.web-computer-desktop.live-game"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4170,7 +4170,7 @@
         "scrabble-go.help.2816",
         "scrabble-go.web-dark-desktop.menu-open"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4201,7 +4201,7 @@
         "scrabble-go.web-computer-desktop.result",
         "scrabble-go.help.5408"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4241,7 +4241,7 @@
         "scrabble-go.web-summit-desktop.summit-puzzle",
         "scrabble-go.help.5011"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4258,7 +4258,7 @@
         "scrabble-go.help.8408",
         "scrabble-go.web-summit-desktop.summit-puzzle"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4299,7 +4299,7 @@
         "scrabble-go.web-dark-desktop.menu-open",
         "scrabble-go.web-dark-board-desktop.dark-board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4316,7 +4316,7 @@
         "scrabble-go.web-dark-desktop.menu-open",
         "scrabble-go.help.8283"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4338,7 +4338,7 @@
         "scrabble-go.help.8430",
         "scrabble-go.web-dark-board-desktop.dark-board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4355,7 +4355,7 @@
         "scrabble-go.help.5383",
         "scrabble-go.web-dark-desktop.menu-open"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The store lists 34 interface languages, more than the word lists cover."
       ],
@@ -4375,7 +4375,7 @@
         "scrabble-go.help.6067",
         "scrabble-go.web-friend-desktop.friend-board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4410,7 +4410,7 @@
         "scrabble-go.help.8186",
         "scrabble-go.help.6026"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["Moving to a square with keys alone was not tested."],
       "history": []
     },
@@ -4445,7 +4445,7 @@
         "scrabble-go.web-computer-phone.phone-game",
         "scrabble-go.store.1215933788.screen-2"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4497,7 +4497,7 @@
         "scrabble-go.web-computer-desktop.live-game",
         "scrabble-go.web-computer-desktop.after-reload"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4514,7 +4514,7 @@
       },
       "verification": "verified",
       "evidence": ["scrabble-go.web-computer-desktop.placement-error"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4536,7 +4536,7 @@
         "scrabble-go.web-finish-phone.setup",
         "scrabble-go.web-finish-phone.result"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4553,7 +4553,7 @@
       },
       "verification": "verified",
       "evidence": ["scrabble-go.web-computer-desktop.live-game"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4643,7 +4643,7 @@
         "scrabble-go.web-computer-desktop.live-game",
         "scrabble-go.help.8186"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Typing was performed; dragging is stated by the help and was not tried."
       ],
@@ -4665,7 +4665,7 @@
         "scrabble-go.web-computer-desktop.typed-tiles",
         "scrabble-go.web-computer-desktop.placement-error"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The app sells a word strength meter that the browser lacks."
       ],
@@ -4689,7 +4689,7 @@
         "scrabble-go.web-computer-desktop.resign-confirm",
         "scrabble-go.help.6049"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4709,7 +4709,7 @@
         "scrabble-go.web-computer-desktop.live-game",
         "scrabble-go.web-computer-phone.phone-game"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4726,7 +4726,7 @@
         "scrabble-go.web-friend-desktop.friend-board",
         "scrabble-go.help.6026"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4748,7 +4748,7 @@
         "scrabble-go.help.6057",
         "scrabble-go.help.6045"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4825,7 +4825,7 @@
         "scrabble-go.help.3580",
         "scrabble-go.web-computer-desktop.setup-difficulty"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4846,7 +4846,7 @@
         "scrabble-go.web-computer-desktop.swap-dialog",
         "scrabble-go.help.6046"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4868,7 +4868,7 @@
         "scrabble-go.help.5410",
         "scrabble-go.help.6046"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     }

@@ -105,6 +105,9 @@
       "@platform/exploratory-testing-shared/*": [
         "./platform/testing/exploratory-testing-shared/src/*"
       ],
+      "@platform/formal-tools-server/*": [
+        "./platform/spec-languages/formal-tools-server/src/*"
+      ],
       "@platform/fs-server/*": ["./platform/system/fs-server/src/*"],
       "@platform/gherkin-server/*": [
         "./platform/spec-languages/gherkin-server/src/*"
@@ -809,9 +812,6 @@
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"
       ],
-      "@product/membership-scenarios-harness/*": [
-        "./product/billing/membership-scenarios-harness/src/*"
-      ],
       "@product/moderation-client/*": [
         "./product/moderation/moderation-client/src/*"
       ],
@@ -972,6 +972,9 @@
       "@product/spaces-harness/*": ["./product/spaces/spaces-harness/src/*"],
       "@product/spaces-server/*": ["./product/spaces/spaces-server/src/*"],
       "@product/spaces-shared/*": ["./product/spaces/spaces-shared/src/*"],
+      "@product/subscription-scenarios-harness/*": [
+        "./product/billing/subscription-scenarios-harness/src/*"
+      ],
       "@product/test-console-client/*": [
         "./product/developer-tools/test-console-client/src/*"
       ],

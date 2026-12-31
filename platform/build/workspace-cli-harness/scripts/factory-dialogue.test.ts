@@ -16,7 +16,11 @@ const issue: Task = {
 };
 const edit = { path, before: 'hello', after: 'world' };
 
-function talk(answers: readonly string[], content = 'hello!') {
+function talk(
+  answers: readonly string[],
+  content = 'hello!',
+  checks: (string | undefined)[] = []
+) {
   const notes: string[] = [];
   const heard: string[] = [];
   const left = [...answers];
@@ -27,6 +31,9 @@ function talk(answers: readonly string[], content = 'hello!') {
       read: () => content,
       search: (text) => [`${path}:1:${text}`, 'platform/build/b.ts:1:no'],
       note: (message) => notes.push(message),
+      run: (changes, command) => `ran ${command} on ${changes.length}`,
+      check: () => checks.shift(),
+      tidy: (changes) => changes,
     },
     async (messages) => {
       heard.push(messages.at(-1)?.content ?? '');
@@ -90,6 +97,9 @@ test('the worker reads configuration it may not edit, and nothing outside the pr
       read: () => 'hello',
       search: () => [],
       note: () => undefined,
+      run: () => '',
+      check: () => undefined,
+      tidy: (changes) => changes,
     },
     async (messages) => {
       asked.push(messages.at(-1)?.content ?? '');
@@ -112,7 +122,7 @@ test('a code change without a regression test is sent back', async () => {
   const proof = { ...source, path: path.replace('a.test', 'new.test') };
   const { result, heard } = talk([
     JSON.stringify({ edits: [source] }),
-    JSON.stringify({ edits: [source, proof] }),
+    JSON.stringify({ edits: [proof] }),
   ]);
   expect((await result).map((change) => change.path)).toEqual([
     source.path,

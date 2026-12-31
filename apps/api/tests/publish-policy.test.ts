@@ -86,7 +86,7 @@ test('publish-policy retries on a fresh session when the first query resets with
     },
     clock,
     timers,
-    config: { adminAccountIds: ['admin-1'] },
+    adminAccountIds: ['admin-1'],
   });
 
   expect(opened).toBe(2);
@@ -127,7 +127,7 @@ test('publish-policy retries on a fresh session when a transaction rollback fail
     },
     clock,
     timers,
-    config: { adminAccountIds: ['admin-1'] },
+    adminAccountIds: ['admin-1'],
   });
 
   expect(opened).toBe(2);
@@ -152,7 +152,7 @@ test('publish-policy fails immediately on a non-transient database error', async
       },
       clock,
       timers,
-      config: { adminAccountIds: ['admin-1'] },
+      adminAccountIds: ['admin-1'],
     })
   ).rejects.toBe(denied);
 
@@ -177,7 +177,7 @@ test('publish-policy stops retrying after the bounded backoff and closes every s
       },
       clock,
       timers,
-      config: { adminAccountIds: ['admin-1'] },
+      adminAccountIds: ['admin-1'],
     })
   ).rejects.toBe(reset);
 
@@ -206,7 +206,7 @@ test('publish-policy retries on a fresh session after pool connection and query 
     },
     clock,
     timers,
-    config: { adminAccountIds: ['admin-1'] },
+    adminAccountIds: ['admin-1'],
   });
 
   expect(opened).toBe(3);

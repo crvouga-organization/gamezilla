@@ -8,6 +8,7 @@ import type { MutationRow } from './replay-mutation';
 
 const DAY_MS = 86_400_000;
 const CLOCK_SLACK_MS = 5 * 60_000;
+const LONGEST_CLOCK_LEAD_MS = 400 * DAY_MS;
 
 export const RECEIPT_KEPT_MS = 7 * DAY_MS;
 export const MONTHS_KNOWN = 13;
@@ -68,6 +69,13 @@ export function mayOutliveItsReceipt(
 ): boolean {
   const ageMs = nowMs - Date.parse(createdAt);
   return !(ageMs >= -CLOCK_SLACK_MS && ageMs <= DAY_MS);
+}
+
+export function receiptKeptFrom(createdAt: string, nowMs: number): string {
+  const claimedMs = Date.parse(createdAt);
+  const latestMs = nowMs + LONGEST_CLOCK_LEAD_MS;
+  const isAhead = claimedMs > nowMs && claimedMs <= latestMs;
+  return new Date(isAhead ? claimedMs : nowMs).toISOString();
 }
 
 export async function isSettledMutation(
@@ -144,6 +152,7 @@ export async function forgetSettledReceipts(
          SELECT a.id
            FROM sync_engine_mutations_applied AS a
           WHERE a.created_at <= ${cutoff}
+            AND a.updated_at <= ${cutoff}
           ORDER BY a.created_at, a.id
           LIMIT ${limit}
        )

@@ -47,43 +47,10 @@ function createFakeDb() {
   return { db, writes };
 }
 
-test('publishDeploymentPolicy applies usageLimits and usageLimitsJson overrides', async () => {
+test('publishing the deployment policy writes the admin list with unlimited play', async () => {
   const { db, writes } = createFakeDb();
-
-  await publishDeploymentPolicy(db, clock, null, {
-    adminAccountIds: ['admin-1'],
-    usageLimitsJson: JSON.stringify({
-      puzzleHints: { guest: 2, free: 9, paid: null },
-      onlineGames: { guest: 4, free: 12, paid: null },
-    }),
-    usageLimits: {
-      onlineGames: { guest: 6, free: 18, paid: null },
-    },
-  });
-
-  const policyWrite = writes.find((statement) =>
-    statement.values.includes('permission_policy')
-  );
-  expect(policyWrite).toBeDefined();
-  const rawPolicy = policyWrite?.values.find(
-    (value) => typeof value === 'string' && value.includes(ACTION.puzzleHintUse)
-  );
-  const actual = parsePermissionPolicy(rawPolicy);
-  const expected = buildPermissionPolicy({
-    adminAccountIds: ['admin-1'],
-    usageLimits: {
-      puzzleHints: { guest: 2, free: 9, paid: null },
-      onlineGames: { guest: 6, free: 18, paid: null },
-    },
-  });
-
-  expect(actual).toEqual(expected);
-});
-
-test('publishDeploymentPolicy accepts a plain adminAccountIds array', async () => {
-  const { db, writes } = createFakeDb();
-
-  await publishDeploymentPolicy(db, clock, null, ['admin-2']);
+  const policy = buildPermissionPolicy({ adminAccountIds: ['admin-2'] });
+  await publishDeploymentPolicy(db, clock, null, policy);
 
   const policyWrite = writes.find((statement) =>
     statement.values.includes('permission_policy')
@@ -91,20 +58,9 @@ test('publishDeploymentPolicy accepts a plain adminAccountIds array', async () =
   const rawPolicy = policyWrite?.values.find(
     (value) => typeof value === 'string' && value.includes(ACTION.puzzleHintUse)
   );
-  expect(parsePermissionPolicy(rawPolicy)).toEqual(
-    buildPermissionPolicy({ adminAccountIds: ['admin-2'] })
-  );
-});
-
-test('publishDeploymentPolicy rejects invalid usageLimitsJson', async () => {
-  const { db } = createFakeDb();
-
-  await expect(
-    publishDeploymentPolicy(db, clock, null, {
-      adminAccountIds: [],
-      usageLimitsJson: JSON.stringify({
-        puzzleHints: { guest: -5, free: 10, paid: null },
-      }),
-    })
-  ).rejects.toThrow();
+  expect(rawPolicy).toBeDefined();
+  expect(parsePermissionPolicy(rawPolicy)).toEqual(policy);
+  expect(
+    writes.some((statement) => statement.sql.includes('permissions_rules'))
+  ).toBe(false);
 });

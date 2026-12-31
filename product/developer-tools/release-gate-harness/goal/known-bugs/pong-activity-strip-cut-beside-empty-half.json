@@ -1,0 +1,4 @@
+{
+  "summary": "The strip above a Pong court was always split into two equal halves, so on phones its numbers were cut (\"Pickups 1 · Peak 480 uni…\") while the other half stood empty. The numbers now take the width they need and the label takes the rest.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/pong-small-court/integration.checks.ts"
+}

@@ -20,6 +20,7 @@ import { SpaceScreenNotice, useSpaceScreenChrome } from './space-screen-chrome';
 export type SpaceHomeGame = GameOutline;
 
 export type SpaceHomeScreenViewProps = {
+  readonly companions?: JSX.Element;
   readonly offline?: boolean | undefined;
   readonly canDownload?: boolean | undefined;
   readonly games: readonly SpaceHomeGame[];
@@ -110,7 +111,12 @@ export function SpaceHomeScreenView(
       visit={model.chrome}
       notice={<SpaceScreenNotice />}
       roleKnown={props.roleKnown !== false}
-      offer={<SpaceOffer />}
+      offer={
+        <>
+          <SpaceOffer />
+          {props.companions}
+        </>
+      }
       permissions={props.can}
       present={model.presentCount()}
       games={model.games()}

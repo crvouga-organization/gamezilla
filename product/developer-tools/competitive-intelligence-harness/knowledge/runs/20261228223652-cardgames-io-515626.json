@@ -1,0 +1,110 @@
+{
+  "id": "20261228223652-cardgames-io-515626",
+  "startedAt": "2026-12-28T22:36:52Z",
+  "finishedAt": "2026-12-28T22:48:02Z",
+  "scope": "captures for competitor cardgames-io",
+  "units": [
+    {
+      "id": "cardgames-io.chess-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.chess-opponents",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.chess-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.daily-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.four-tac-toe",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-hand-end",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-panels",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.hearts-reload",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.home-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.home-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.opponents-desktop",
+      "status": "failed",
+      "attempts": 3,
+      "detail": "{\"do\":\"click\",\"selector\":\"label[title^=\\\"Special holiday\\\"]\"}: click: Timeout 15000ms exceeded. Call log:"
+    },
+    {
+      "id": "cardgames-io.rules-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.seabattle-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.seabattle-phone",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "cardgames-io.sudoku-desktop",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

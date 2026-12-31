@@ -34,7 +34,7 @@ import {
 import { createSweepWaiters } from '@platform/sync-engine-snapshots-client/sweep-waiters';
 import * as queryRetry from '@platform/sync-engine-wire-client/query-network-retry';
 import type { PostQueries } from '@platform/sync-engine-wire-client/query-wire-response';
-import { leaveUnasked, settleAsCurrent } from './current-lists';
+import { isUnasked, leaveUnasked, settleAsCurrent } from './current-lists';
 import { answerFromDevice } from './device-answers';
 import { ListChecks } from './list-checks';
 import { detachScope } from './merge';
@@ -44,6 +44,7 @@ import {
   leaveUnwatchedResults,
   sweepEntries,
   sweepTargets,
+  wantedAgain,
   watch,
   watchedLists,
 } from './subscription-entries';
@@ -62,8 +63,8 @@ import {
   scopeOfSpec,
 } from './subscription-pending';
 import type {
+  SweepEntry as Entry,
   SubscriptionSweepContext,
-  SweepEntry,
 } from './subscription-runtime-sweep';
 import { runSubscriptionSweep } from './subscription-runtime-sweep';
 import { waitForFirstAnswers } from './sweep-answers';
@@ -82,8 +83,6 @@ export {
 export const QUERY_RECONCILE_INTERVAL_MS = 30_000;
 
 export const HARNESS_QUERY_RECONCILE_INTERVAL_MS = 500;
-
-type Entry = SweepEntry;
 
 const STOPPED_QUERY = new Error('Subscription query lifecycle stopped');
 
@@ -345,9 +344,9 @@ export class SubscriptionRuntime {
     entry.refs += 1;
     entry.stopped = false;
     const stopWatching = watch(entry, spec, this.demand);
-    const isUnasked = !entry.firstDone || entry.leftUnasked;
     this.checks.somethingHappened();
-    if (this.running && isUnasked) this.checks.check([entry.scope]);
+    if (spec.asksAgain === true) this.enqueue([entry.scope]);
+    else if (this.running && isUnasked(entry)) this.checks.check([entry.scope]);
     this.changes.emit();
     const stopNotice =
       spec.onQueryNotice === undefined
@@ -480,7 +479,7 @@ export class SubscriptionRuntime {
       this.options.onError(error);
       this.demand.need('query:unreadable');
     } finally {
-      this.endSweep();
+      this.endSweep(active);
     }
   }
 
@@ -501,7 +500,7 @@ export class SubscriptionRuntime {
     } catch (error) {
       this.handleSweepError(ctx, error);
     } finally {
-      this.endSweep();
+      this.endSweep(active);
     }
   }
 
@@ -525,12 +524,13 @@ export class SubscriptionRuntime {
     this.options.onError(error);
   }
 
-  private endSweep(): void {
+  private endSweep(asked: readonly Entry[]): void {
     assert.ok(this.inFlight, 'a sweep that ends had begun');
     this.activity.end(this.inFlightScopes);
     this.checks.asksEnded(this.inFlightScopes);
     this.inFlight = false;
     this.inFlightScopes = [];
+    if (this.running) this.checks.check(wantedAgain(this.entries, asked));
     this.waiters.sweepEnded();
     if (this.pending !== null) this.scheduleFlush();
   }

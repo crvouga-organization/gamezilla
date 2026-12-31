@@ -8,6 +8,7 @@ import {
   type Storage,
   type Task,
 } from './factory-core';
+import { plain } from './factory-dialogue';
 
 type Issue = {
   number: number;
@@ -132,7 +133,12 @@ function issueQueue(api: Api, list: List): Queue {
         .map(task),
     get: (id) => task(api<Issue>(`issues/${id}`)),
     done: (id) => api(`issues/${id}/labels/agent-ready`, undefined, 'DELETE'),
-    triage: (id) => api(`issues/${id}/labels`, { labels: ['triage'] }),
+    triage: (id, reason) => {
+      api(`issues/${id}/labels`, { labels: ['triage'] });
+      return api(`issues/${id}/comments`, {
+        body: `The software factory could not fix this, so it needs a person.\n\n> ${plain(reason).replaceAll('@', '')}`,
+      });
+    },
   };
 }
 
@@ -221,12 +227,12 @@ function pullReviews(
       return pull.number;
     },
     mark: (id) => api(`issues/${id}/labels`, { labels: ['agent-generated'] }),
-    snapshot: () => {
+    snapshot: (owners = false) => {
       const open = list<Pull>('pulls?state=open');
       let owner: number | undefined;
       return (issue) => {
         const pull = open.find((item) => saved(item, issue, repository));
-        if (pull?.number) {
+        if (owners && pull?.number) {
           owner ??= account();
           if (pull.user?.id === owner)
             return { covered: true, owned: pull.number };

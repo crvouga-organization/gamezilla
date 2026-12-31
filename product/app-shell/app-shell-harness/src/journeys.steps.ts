@@ -12,19 +12,19 @@ import {
   ownedRegistrations,
 } from '@product/test-world-harness/owned-registrations';
 import {
-  expectAvatarSeed,
+  expectDefaultDinosaur,
   expectNoSearchResults,
   expectSignInOffered,
-  saveAvatar,
   searchPeople,
   signOut,
+  tryDinosaur,
 } from './account-gestures';
 import {
   appBooted,
   expectGoogleHandOff,
   startGoogleSignIn,
 } from './anonymous-gestures';
-import { expectPlusPrices, viewBillingPlans } from './billing-gestures';
+import { expectOfferPrices, viewSubscriptionOffer } from './billing-gestures';
 import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import { hostDeferringStop, stopHostedSpace } from './journey-space';
 import type { JourneyBrowser, JourneyWorld } from './journey-types';
@@ -95,10 +95,6 @@ for (const { file, load } of await journeyRegistrations()) {
   const prior = stepDefinitions().length;
   await load();
   validateJourneySteps(file, prior, stepDefinitions());
-}
-
-function avatarSeed(w: JourneyWorld): string {
-  return `synthetic-${w.journey.runId}`;
 }
 
 function providerNavigation(w: JourneyWorld): JourneyBrowser {
@@ -218,12 +214,12 @@ Then('a puzzle board is laid out and ready to play', async (w) => {
   await w.journey.act('expectPuzzlePlayable', expectPuzzlePlayable);
 });
 
-When('they save a new avatar', async (w) => {
-  await w.journey.act('saveAvatar', saveAvatar(avatarSeed(w)));
+When('they try a dinosaur look without saving', async (w) => {
+  await w.journey.act('tryDinosaur', tryDinosaur());
 });
 
-Then('editing their avatar again shows the new one', async (w) => {
-  await w.journey.act('expectAvatarSeed', expectAvatarSeed(avatarSeed(w)));
+Then('opening the studio again shows their default dinosaur', async (w) => {
+  await w.journey.act('expectDefaultDinosaur', expectDefaultDinosaur());
 });
 
 When('they search for people with a name nobody has', async (w) => {
@@ -237,13 +233,16 @@ Then('the search finishes with no results', async (w) => {
   await w.journey.act('expectNoSearchResults', expectNoSearchResults);
 });
 
-When('they look at the billing plans', async (w) => {
-  await w.journey.act('viewBillingPlans', viewBillingPlans);
+When('they look at the subscription offer', async (w) => {
+  await w.journey.act('viewSubscriptionOffer', viewSubscriptionOffer);
 });
 
-Then('Plus is offered at its monthly and yearly prices', async (w) => {
-  await w.journey.act('expectPlusPrices', expectPlusPrices);
-});
+Then(
+  'the optional subscription shows monthly and yearly prices and explains that play is free without ads',
+  async (w) => {
+    await w.journey.act('expectOfferPrices', expectOfferPrices);
+  }
+);
 
 When('a guest follows its stopped link and returns to Spaces', async (w) => {
   const link = await w.journey.spaceLink();

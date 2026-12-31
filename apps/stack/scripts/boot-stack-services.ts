@@ -14,7 +14,7 @@ import {
   StripeSecretKeys,
 } from '@platform/payments-stripe-shared/secret-keys';
 import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { NAMESPACE } from '@product/product-identity-shared/product-identity';
 import {
   createServer as createStripeServer,
@@ -61,10 +61,10 @@ export async function startBillingProvider(args: {
   };
   await STRIPE_SUBSCRIPTION_PROVIDER.reconcile?.({
     readSecret: (name) => Promise.resolve(bindings[name] ?? null),
-    offer: PLUS_MEMBERSHIP_OFFER,
+    offer: SUBSCRIPTION_OFFER,
     now: () => Date.now(),
     fetch: (input, init) => fetch(input, init),
-    callbackUrl: `${args.apiOrigin}${subscriptionCallbackPath(PLUS_MEMBERSHIP_OFFER, STRIPE_PROVIDER)}`,
+    callbackUrl: `${args.apiOrigin}${subscriptionCallbackPath(SUBSCRIPTION_OFFER, STRIPE_PROVIDER)}`,
     log: createLogger({
       name: 'localhost-stack:billing',
       now: () => Date.now(),

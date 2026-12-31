@@ -50,23 +50,40 @@ function SpaceRoomCandidates(props: {
   const clearPending = useSpaceOpenRoomsPendingClear();
   const deviceId = useMyDeviceId();
   let previousIds = new Set<string>();
+  const leftIds = new Set<string>();
   const viewedIds = createMemo(() =>
     Array.from(new Set([...props.spaceIds, ...rooms.viewingIds()]))
   );
   createEffect(
-    () => ({ currentIds: new Set(props.spaceIds), device: deviceId() }),
+    () => ({
+      currentIds: new Set(props.spaceIds),
+      viewingIds: rooms.viewingIds(),
+      device: deviceId(),
+    }),
     (now) => {
       for (const spaceId of previousIds) {
         if (now.currentIds.has(spaceId)) continue;
         clearPending?.(spaceId);
-        rooms.clearClientId(spaceId, now.device);
+        rooms.history.forget(spaceId);
+        leftIds.add(spaceId);
       }
       previousIds = now.currentIds;
+      for (const spaceId of leftIds) {
+        const isBack = now.currentIds.has(spaceId);
+        if (!isBack && now.viewingIds.has(spaceId)) continue;
+        leftIds.delete(spaceId);
+        if (!isBack) rooms.clearClientId(spaceId, now.device);
+      }
     }
   );
   return (
     <For each={viewedIds()}>
-      {(spaceId) => <SpaceRoomCandidate spaceId={spaceId} />}
+      {(spaceId) => (
+        <SpaceRoomCandidate
+          spaceId={spaceId}
+          isOpen={props.spaceIds.includes(spaceId)}
+        />
+      )}
     </For>
   );
 }

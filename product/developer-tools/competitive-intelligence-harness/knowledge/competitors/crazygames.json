@@ -44,7 +44,7 @@
       "title": "Sign-in dialog",
       "description": "Log in or sign up panel from the right with Google, Facebook and Apple buttons, an email field, a language button and footer links to a kids site and information for parents.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T04:06:35Z",
+      "capturedAt": "2026-12-28T22:28:19Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -119,7 +119,7 @@
       "title": "Battleship page",
       "description": "Battleship page after sixteen seconds: the game area is still black, with no message. The usual bar of buttons, advertising and other games surround it.",
       "url": "https://www.crazygames.com/game/battleship-coolgames",
-      "capturedAt": "2026-12-22T04:06:56Z",
+      "capturedAt": "2026-12-28T22:28:40Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -186,7 +186,7 @@
       "title": "Daily bonus popup over the game",
       "description": "Fifteen seconds in, a six-day daily bonus calendar with coins and bills covers the game and must be closed before playing.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T04:07:26Z",
+      "capturedAt": "2026-12-28T22:29:02Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -263,7 +263,7 @@
       "title": "Game page while loading",
       "description": "Two and a half seconds in, the embed still shows a spinner under a banner asking to sign up to keep progress. Around it: invite friends, like, save, cloud-save warning, feedback, keyboard, phone, sound and fullscreen icons, promotion banners and other games.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T04:07:13Z",
+      "capturedAt": "2026-12-28T22:28:49Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -340,7 +340,7 @@
       "title": "Pieces and boards",
       "description": "Board settings with tabs for figures and boards. One set of figures is free; the other visible ones carry a lock and a video icon, above them a balance of zero green bills.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:14:25Z",
+      "capturedAt": "2026-12-28T22:32:04Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -417,7 +417,7 @@
       "title": "Leaving a running game",
       "description": "The house button opens Finish the game with No and Yes over the blurred board.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:11:02Z",
+      "capturedAt": "2026-12-28T22:29:37Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -494,7 +494,7 @@
       "title": "Chess menu",
       "description": "Chess menu with two columns: play with computer, play online, play online with friends, play together and solve puzzles; and shop, bonuses, rules, profile, leaders, design and chat, with a gear below.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:12:10Z",
+      "capturedAt": "2026-12-28T22:30:31Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -571,7 +571,7 @@
       "title": "Solve puzzles",
       "description": "A chess puzzle opened straight from the menu: an endgame with the white king in check marked red, rank Bronze IV at 0 points with 10 000 needed for the next, 543 points for solving, and buttons to restart, get a hint for a video, give up and share.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:12:21Z",
+      "capturedAt": "2026-12-28T22:30:42Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -648,7 +648,7 @@
       "title": "Rules cards",
       "description": "Rules as a series of cards: a small board with arrows for the king, one sentence that it moves one square in any direction, and arrows to the next card.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:13:44Z",
+      "capturedAt": "2026-12-28T22:31:22Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -725,7 +725,7 @@
       "title": "One device for two",
       "description": "A question asks whether to use the app as a board to play together, with Yes and No.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:15:05Z",
+      "capturedAt": "2026-12-28T22:32:46Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -802,7 +802,7 @@
       "title": "Second visit",
       "description": "On a second visit a card says Welcome back and asks to log in to save progress, with Continue as guest and Login now, over the hidden chess menu.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:11:36Z",
+      "capturedAt": "2026-12-28T22:29:56Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -879,7 +879,7 @@
       "title": "Computer opponents",
       "description": "Choice of opponent: twenty-one computer players with invented names and portraits, rated in steps from 100 to 3000. The one rated 300 is outlined.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T05:18:24Z",
+      "capturedAt": "2026-12-28T22:34:13Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -956,7 +956,7 @@
       "title": "Phone game page",
       "description": "On a phone the game page is a card with rating, a Play now button, a separate Play with friends button and like, save and share actions.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T04:07:38Z",
+      "capturedAt": "2026-12-28T22:34:24Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1009,7 +1009,7 @@
       "title": "Phone chess board",
       "description": "The phone board uses the full width edge to edge, with the move list and the opponent above, and home, resign flag, undo for a video, hint for a video and settings in one row at the bottom. Both last squares are tinted.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T07:15:55Z",
+      "capturedAt": "2026-12-28T22:35:04Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1062,7 +1062,7 @@
       "title": "Daily bonus on a phone",
       "description": "Play now opens the game across the whole phone screen, where a daily bonus calendar must be closed first: day one is ticked and the rewards grow each day. A thin bar on top holds Exit and Invite.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T07:15:39Z",
+      "capturedAt": "2026-12-28T22:34:49Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1115,7 +1115,7 @@
       "title": "Daily bonus calendar",
       "description": "The daily bonus calendar over the freshly loaded game, day one ticked, larger coin and bill amounts shown for the following five days.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T04:08:00Z",
+      "capturedAt": "2026-12-28T22:35:23Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1192,7 +1192,7 @@
       "title": "Game against the computer",
       "description": "A game against a computer opponent with a person-like name, already begun with white at the top: move list, flip board, shop, undo and hint buttons with video icons, question mark, resign flag, avatars and emote buttons.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T04:08:18Z",
+      "capturedAt": "2026-12-28T22:35:41Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1269,7 +1269,7 @@
       "title": "Second reward popup over the board",
       "description": "After the calendar closes, a second popup grants 310 coins over a blurred board that has already started, with a button to double the amount by watching a video.",
       "url": "https://www.crazygames.com/game/chess-free",
-      "capturedAt": "2026-12-22T04:08:07Z",
+      "capturedAt": "2026-12-28T22:35:30Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1544,7 +1544,7 @@
       "title": "Friends panel for a guest",
       "description": "The header friends button opens a side panel that asks for a free account to add friends, compare scores and invite others.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T04:08:30Z",
+      "capturedAt": "2026-12-28T22:35:52Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1615,7 +1615,7 @@
       "title": "Portal home with mood shortcuts and offline banner",
       "description": "A search bar and icon rail around mood cards such as with friends and five-minute fun, a banner promoting offline play in the app, and rows of top games for the visitor country and featured games.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T04:08:39Z",
+      "capturedAt": "2026-12-28T22:36:00Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1684,7 +1684,7 @@
       "title": "Phone home with tab bar",
       "description": "Mood cards, a dismissible offline app banner, an autoplaying featured game and a bottom bar of home, search, my games and login.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T04:08:49Z",
+      "capturedAt": "2026-12-28T22:36:08Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -1726,7 +1726,7 @@
       "title": "Leaderboard games",
       "description": "Leaderboards page: a countdown to the season end, a line about competing on friends, country and global lists, a sort menu, and a grid of games that carry leaderboards, chess among them.",
       "url": "https://www.crazygames.com/leaderboards",
-      "capturedAt": "2026-12-22T04:08:57Z",
+      "capturedAt": "2026-12-28T22:36:15Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1800,7 +1800,7 @@
       "title": "Unknown address",
       "description": "An unknown game address shows game over in large letters, one sentence of explanation, a go back home button and a row of popular games, inside the normal site frame.",
       "url": "https://www.crazygames.com/game/no-such-game-here",
-      "capturedAt": "2026-12-22T07:16:03Z",
+      "capturedAt": "2026-12-28T22:36:23Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -1867,7 +1867,7 @@
       "title": "Search overlay for pong",
       "description": "A full-screen overlay shows a result count and titled cards with genre; matches include clicker, soccer, defence and unrelated titles rather than a classic Pong.",
       "url": "https://www.crazygames.com/",
-      "capturedAt": "2026-12-22T04:09:10Z",
+      "capturedAt": "2026-12-28T22:36:34Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2208,7 +2208,7 @@
       "title": "Multiplayer mode chooser",
       "description": "A two-player link first asks which kind of multiplayer: online against random players, online with friends on separate devices, or local on one device.",
       "url": "https://www.crazygames.com/multiplayer",
-      "capturedAt": "2026-12-22T04:09:18Z",
+      "capturedAt": "2026-12-28T22:36:40Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2284,7 +2284,7 @@
       "title": "Online with friends list",
       "description": "The friends tab lists games with player limits and genre, mode tabs on top and a how to play with friends link.",
       "url": "https://www.crazygames.com/multiplayer",
-      "capturedAt": "2026-12-22T04:09:31Z",
+      "capturedAt": "2026-12-28T22:36:51Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -2368,7 +2368,7 @@
         "crazygames.chess-desktop.loading",
         "crazygames.computer-desktop.computer-setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2389,7 +2389,7 @@
         "crazygames.chess-desktop.loaded",
         "crazygames.computer-desktop.computer-setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2411,7 +2411,7 @@
         "crazygames.computer-desktop.computer-setup",
         "crazygames.doc.ads"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2431,7 +2431,7 @@
         "crazygames.chess-desktop.loaded",
         "crazygames.chess-play-phone.bonus"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2448,7 +2448,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.friends-desktop.friends"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2466,7 +2466,7 @@
         "crazygames.chess-phone.chess",
         "crazygames.friends-desktop.friends"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2486,7 +2486,7 @@
         "crazygames.landing-desktop.landing",
         "crazygames.with-friends-desktop.list"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2507,7 +2507,7 @@
         "crazygames.with-friends-desktop.list",
         "crazygames.chess-menu-desktop.together"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2524,7 +2524,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.search-desktop.search"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2542,7 +2542,7 @@
         "crazygames.doc.app-store",
         "crazygames.landing-desktop.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2560,7 +2560,7 @@
         "crazygames.landing-phone.landing",
         "crazygames.doc.app-store"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2581,7 +2581,7 @@
         "crazygames.chess-opponents-desktop.opponents",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "That the first opponent is software is inferred from the matching list and the page text."
       ],
@@ -2600,7 +2600,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.computer-desktop.computer-setup"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2621,7 +2621,7 @@
         "crazygames.landing-phone.landing",
         "crazygames.chess-play-phone.board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2643,7 +2643,7 @@
         "crazygames.computer-desktop.menu",
         "crazygames.computer-desktop.computer-setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Times are the waits of the recorded run, not measurements."
       ],
@@ -2665,7 +2665,7 @@
         "crazygames.landing-desktop.landing",
         "crazygames.landing-phone.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2682,7 +2682,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.account-desktop.login"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2734,7 +2734,7 @@
         "crazygames.landing-desktop.landing",
         "crazygames.landing-phone.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2754,7 +2754,7 @@
         "crazygames.chess-menu-desktop.welcome-back",
         "crazygames.landing-phone.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2775,7 +2775,7 @@
         "crazygames.chess-opponents-desktop.opponents",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2792,7 +2792,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.computer-desktop.computer-setup"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2809,7 +2809,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.chess-opponents-desktop.opponents"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The page text speaks of eighteen levels, the list shows twenty-one."
       ],
@@ -2828,7 +2828,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.chess-opponents-desktop.opponents"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2846,7 +2846,7 @@
         "crazygames.chess-phone.chess",
         "crazygames.doc.multiplayer"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2864,7 +2864,7 @@
         "crazygames.doc.account",
         "crazygames.friends-desktop.friends"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2892,7 +2892,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["crazygames.with-friends-desktop.list"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -2940,7 +2940,7 @@
         "crazygames.computer-desktop.computer-setup",
         "crazygames.chess-menu-desktop.leave"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3013,7 +3013,7 @@
         "crazygames.store.1636658567.screen-6",
         "crazygames.friends-desktop.friends"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3109,7 +3109,7 @@
         "crazygames.computer-desktop.computer-setup",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3123,7 +3123,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["crazygames.battleship-desktop.loaded"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3157,7 +3157,7 @@
         "crazygames.leaderboards-desktop.page",
         "crazygames.doc.boards"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3216,7 +3216,7 @@
         "crazygames.landing-desktop.landing",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3250,7 +3250,7 @@
         "crazygames.chess-menu-desktop.rules",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3267,7 +3267,7 @@
         "crazygames.doc.chess-free",
         "crazygames.chess-menu-desktop.menu"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3309,7 +3309,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["crazygames.computer-desktop.computer-setup"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3329,7 +3329,7 @@
         "crazygames.chess-menu-desktop.menu",
         "crazygames.chess-menu-desktop.puzzles"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3343,7 +3343,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["crazygames.chess-menu-desktop.puzzles"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3360,7 +3360,7 @@
         "crazygames.chess-menu-desktop.menu",
         "crazygames.chess-menu-desktop.puzzles"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3378,7 +3378,7 @@
         "crazygames.chess-menu-desktop.menu",
         "crazygames.chess-menu-desktop.puzzles"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3398,7 +3398,7 @@
         "crazygames.chess-menu-desktop.puzzles",
         "crazygames.store.1636658567.screen-10"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3412,7 +3412,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["crazygames.chess-menu-desktop.puzzles"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3429,7 +3429,7 @@
         "crazygames.chess-menu-desktop.menu",
         "crazygames.chess-menu-desktop.puzzles"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3446,7 +3446,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.chess-desktop.loaded"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3466,7 +3466,7 @@
         "crazygames.chess-menu-desktop.puzzles",
         "crazygames.doc.boards"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3483,7 +3483,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.chess-menu-desktop.design"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3503,7 +3503,7 @@
         "crazygames.chess-desktop.loading",
         "crazygames.battleship-desktop.loaded"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3523,7 +3523,7 @@
         "crazygames.landing-desktop.landing",
         "crazygames.landing-phone.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3540,7 +3540,7 @@
         "crazygames.account-desktop.login",
         "crazygames.doc.app-store"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3559,7 +3559,7 @@
         "crazygames.doc.multiplayer",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3576,7 +3576,7 @@
         "crazygames.doc.privacy",
         "crazygames.landing-desktop.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3593,7 +3593,7 @@
         "crazygames.battleship-desktop.loaded",
         "crazygames.doc.chess-free"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3624,7 +3624,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.computer-desktop.computer-setup"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3641,7 +3641,7 @@
         "crazygames.doc.privacy",
         "crazygames.landing-phone.landing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3675,7 +3675,7 @@
         "crazygames.chess-desktop.loading",
         "crazygames.chess-desktop.loaded"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Times are the waits of the recorded run, not measurements."
       ],
@@ -3697,7 +3697,7 @@
         "crazygames.battleship-desktop.loaded",
         "crazygames.missing-desktop.missing"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The recorded browser may lack a graphics feature the game needs."
       ],
@@ -3726,7 +3726,7 @@
         "crazygames.computer-desktop.computer-setup",
         "crazygames.battleship-desktop.loaded"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3760,7 +3760,7 @@
         "crazygames.computer-desktop.computer-setup",
         "crazygames.computer-desktop.menu"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3788,7 +3788,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["crazygames.doc.chess-free", "crazygames.chess-phone.chess"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3805,7 +3805,7 @@
         "crazygames.doc.chess-free",
         "crazygames.computer-desktop.computer-setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3822,7 +3822,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.computer-desktop.computer-setup"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3867,7 +3867,7 @@
         "crazygames.doc.chess-free",
         "crazygames.computer-desktop.computer-setup"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3898,7 +3898,7 @@
       },
       "verification": "verified",
       "evidence": ["crazygames.with-friends-desktop.list"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3929,7 +3929,7 @@
         "crazygames.battleship-desktop.loaded",
         "crazygames.doc.battleship"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3957,7 +3957,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["crazygames.search-desktop.search"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3971,7 +3971,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["crazygames.search-desktop.search"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -3985,7 +3985,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["crazygames.search-desktop.search"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -4005,7 +4005,7 @@
         "crazygames.landing-phone.landing",
         "crazygames.chess-play-phone.board"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     }

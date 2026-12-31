@@ -28,7 +28,7 @@ export type ReconciliationRoundOutcome =
 export const RECONCILIATION_BACKLOG_METRIC: MetricContract = {
   name: 'billing.reconciliation.backlog',
   description:
-    'Memberships whose provider state is known or suspected to differ from the local projection, waiting for reconciliation',
+    'Subscriptions whose provider state is known or suspected to differ from the local projection, waiting for reconciliation',
   type: 'gauge',
   unit: '{item}',
   dimensions: {},
@@ -115,25 +115,9 @@ export const BILLING_LIFECYCLE_METRICS = {
   },
   paymentFailed: {
     name: 'billing.payment.failed',
-    description: 'Memberships transitioning into a delinquent payment state',
+    description: 'Subscriptions transitioning into a delinquent payment state',
     type: 'counter',
     unit: '{failure}',
-    dimensions: {},
-    environmentScoped: true,
-  },
-  quotaDenied: {
-    name: 'billing.quota.denied',
-    description: 'Requests denied due to billing quota limits',
-    type: 'counter',
-    unit: '{denial}',
-    dimensions: {},
-    environmentScoped: true,
-  },
-  adRewards: {
-    name: 'billing.ad.rewards',
-    description: 'Ad reward grants credited to accounts',
-    type: 'counter',
-    unit: '{reward}',
     dimensions: {},
     environmentScoped: true,
   },

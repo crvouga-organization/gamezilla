@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways the result card showed the headline and the players only; Rematch, New game, Review and History lay below its edge. The browser regression opens three result cards on ten sideways phones and requires every button to be whole and to take a tap.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
+}

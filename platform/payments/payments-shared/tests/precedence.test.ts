@@ -7,10 +7,10 @@ import {
   governingSubscription,
   outranksSubscription,
   readSubscriptionStatus,
-  subscriptionAccessLapsesAtMs,
   subscriptionConfirmation,
   subscriptionConfirmationChangesAtMs,
-  subscriptionGrantsAccess,
+  subscriptionEntitlementEndsAtMs,
+  subscriptionGrantsEntitlement,
 } from '@platform/payments-shared/precedence';
 import type { SubscriptionStatus } from '@platform/payments-shared/subscription';
 import { assertProperty } from '@platform/property-shared/assert-property';
@@ -106,16 +106,19 @@ describe('readSubscriptionStatus', () => {
   });
 });
 
-describe('subscriptionGrantsAccess', () => {
+describe('subscriptionGrantsEntitlement', () => {
   const at = { nowMs: 1_000, graceMs: 100, confirmedAtMs: null };
 
   test('active and trialing grant whatever the period says', () => {
     for (const status of ['active', 'trialing'] as const) {
       expect(
-        subscriptionGrantsAccess(untracked({ status, periodEndMs: null }), at)
+        subscriptionGrantsEntitlement(
+          untracked({ status, periodEndMs: null }),
+          at
+        )
       ).toBe(true);
       expect(
-        subscriptionGrantsAccess(untracked({ status, periodEndMs: 0 }), at)
+        subscriptionGrantsEntitlement(untracked({ status, periodEndMs: 0 }), at)
       ).toBe(true);
     }
   });
@@ -123,19 +126,28 @@ describe('subscriptionGrantsAccess', () => {
   test('delinquent and ended grant until period end plus grace', () => {
     for (const status of ['delinquent', 'ended'] as const) {
       expect(
-        subscriptionGrantsAccess(untracked({ status, periodEndMs: 900 }), at)
+        subscriptionGrantsEntitlement(
+          untracked({ status, periodEndMs: 900 }),
+          at
+        )
       ).toBe(true);
       expect(
-        subscriptionGrantsAccess(untracked({ status, periodEndMs: 899 }), at)
+        subscriptionGrantsEntitlement(
+          untracked({ status, periodEndMs: 899 }),
+          at
+        )
       ).toBe(false);
       expect(
-        subscriptionGrantsAccess(untracked({ status, periodEndMs: null }), at)
+        subscriptionGrantsEntitlement(
+          untracked({ status, periodEndMs: null }),
+          at
+        )
       ).toBe(false);
     }
   });
 });
 
-describe('subscriptionGrantsAccess', () => {
+describe('subscriptionGrantsEntitlement', () => {
   const at = { nowMs: 1_000, graceMs: 100, confirmedAtMs: null };
 
   test('nothing grants once the subscription went unconfirmed past grace', () => {
@@ -147,35 +159,35 @@ describe('subscriptionGrantsAccess', () => {
     ] as const) {
       const standing = untracked({ status, periodEndMs: 1_000 });
       expect(
-        subscriptionGrantsAccess(standing, { ...at, confirmedAtMs: 900 })
+        subscriptionGrantsEntitlement(standing, { ...at, confirmedAtMs: 900 })
       ).toBe(true);
       expect(
-        subscriptionGrantsAccess(standing, { ...at, confirmedAtMs: 899 })
+        subscriptionGrantsEntitlement(standing, { ...at, confirmedAtMs: 899 })
       ).toBe(false);
     }
   });
 
   test('access lapses at the earlier of period end and confirmation, plus grace', () => {
     expect(
-      subscriptionAccessLapsesAtMs(
+      subscriptionEntitlementEndsAtMs(
         untracked({ status: 'trialing', periodEndMs: 5_000 }),
         { ...at, confirmedAtMs: 950 }
       )
     ).toBe(1_051);
     expect(
-      subscriptionAccessLapsesAtMs(
+      subscriptionEntitlementEndsAtMs(
         untracked({ status: 'ended', periodEndMs: 920 }),
         { ...at, confirmedAtMs: 1_000 }
       )
     ).toBe(1_021);
     expect(
-      subscriptionAccessLapsesAtMs(
+      subscriptionEntitlementEndsAtMs(
         untracked({ status: 'active', periodEndMs: 920 }),
         at
       )
     ).toBeNull();
     expect(
-      subscriptionAccessLapsesAtMs(
+      subscriptionEntitlementEndsAtMs(
         untracked({ status: 'ended', periodEndMs: null }),
         at
       )
@@ -183,7 +195,7 @@ describe('subscriptionGrantsAccess', () => {
   });
 });
 
-describe('subscriptionGrantsAccess', () => {
+describe('subscriptionGrantsEntitlement', () => {
   const at = { nowMs: 1_000, graceMs: 100, confirmedAtMs: null };
 
   test('lapse time agrees with the access answer', () => {
@@ -195,14 +207,14 @@ describe('subscriptionGrantsAccess', () => {
         fc.option(fc.integer({ min: 0, max: 2_000 }), { nil: null }),
         (s, nowMs, confirmedAtMs) => {
           const moment = { nowMs, graceMs: 100, confirmedAtMs };
-          const lapses = subscriptionAccessLapsesAtMs(s, moment);
+          const lapses = subscriptionEntitlementEndsAtMs(s, moment);
           if (lapses === null) return;
-          expect(subscriptionGrantsAccess(s, moment)).toBe(true);
+          expect(subscriptionGrantsEntitlement(s, moment)).toBe(true);
           expect(
-            subscriptionGrantsAccess(s, { ...moment, nowMs: lapses - 1 })
+            subscriptionGrantsEntitlement(s, { ...moment, nowMs: lapses - 1 })
           ).toBe(true);
           expect(
-            subscriptionGrantsAccess(s, { ...moment, nowMs: lapses })
+            subscriptionGrantsEntitlement(s, { ...moment, nowMs: lapses })
           ).toBe(false);
         }
       )
@@ -214,7 +226,7 @@ describe('subscriptionGrantsAccess', () => {
       'incomplete and unreadable never grant',
       fc.property(reading, (s) => {
         if (s.status !== 'incomplete' && s.status !== null) return;
-        expect(subscriptionGrantsAccess(s, at)).toBe(false);
+        expect(subscriptionGrantsEntitlement(s, at)).toBe(false);
       })
     );
   });
@@ -239,41 +251,41 @@ describe('subscriptionConfirmation', () => {
     verifiedAtMs: 2 * DAY,
   };
 
-  test('a short time without a provider reading keeps paid access, a long one stops it', () => {
+  test('a short time without a provider reading keeps the subscription entitlement, a long one stops it', () => {
     expect(
       subscriptionConfirmation(subscription, confirmationAt(11 * DAY))
     ).toBe('confirmed');
     expect(
-      subscriptionGrantsAccess(subscription, confirmationAt(11 * DAY))
+      subscriptionGrantsEntitlement(subscription, confirmationAt(11 * DAY))
     ).toBe(true);
     expect(
       subscriptionConfirmation(subscription, confirmationAt(16 * DAY))
     ).toBe('stale');
     expect(
-      subscriptionGrantsAccess(subscription, confirmationAt(16 * DAY))
+      subscriptionGrantsEntitlement(subscription, confirmationAt(16 * DAY))
     ).toBe(true);
     expect(
       subscriptionConfirmation(subscription, confirmationAt(18 * DAY))
     ).toBe('unverified');
     expect(
-      subscriptionGrantsAccess(subscription, confirmationAt(18 * DAY))
+      subscriptionGrantsEntitlement(subscription, confirmationAt(18 * DAY))
     ).toBe(false);
   });
 
-  test('the next provider reading gives paid access back at once', () => {
+  test('the next provider reading grants a subscription entitlement back at once', () => {
     const reread = { ...subscription, verifiedAtMs: 18 * DAY };
     expect(subscriptionConfirmation(reread, confirmationAt(18 * DAY))).toBe(
       'confirmed'
     );
-    expect(subscriptionGrantsAccess(reread, confirmationAt(18 * DAY))).toBe(
-      true
-    );
+    expect(
+      subscriptionGrantsEntitlement(reread, confirmationAt(18 * DAY))
+    ).toBe(true);
   });
 
   test('a subscription never read is unknown and grants nothing', () => {
     const never = { status: null, periodEndMs: null, verifiedAtMs: null };
     expect(subscriptionConfirmation(never, confirmationAt(0))).toBe('unknown');
-    expect(subscriptionGrantsAccess(never, confirmationAt(0))).toBe(false);
+    expect(subscriptionGrantsEntitlement(never, confirmationAt(0))).toBe(false);
   });
 });
 
@@ -285,7 +297,7 @@ describe('subscriptionConfirmation', () => {
         liveReading,
         fc.integer({ min: 0, max: 90 * DAY }),
         (r, nowMs) => {
-          expect(subscriptionGrantsAccess(r, confirmationAt(nowMs))).toBe(
+          expect(subscriptionGrantsEntitlement(r, confirmationAt(nowMs))).toBe(
             subscriptionConfirmation(r, confirmationAt(nowMs)) !== 'unverified'
           );
         }
@@ -302,7 +314,7 @@ describe('subscriptionConfirmation', () => {
         (r, sinceMs) => {
           const through = Math.max(r.verifiedAtMs, r.periodEndMs ?? 0);
           expect(
-            subscriptionGrantsAccess(r, confirmationAt(through + sinceMs))
+            subscriptionGrantsEntitlement(r, confirmationAt(through + sinceMs))
           ).toBe(true);
         }
       )
@@ -320,9 +332,9 @@ describe('subscriptionConfirmation', () => {
           expect(subscriptionConfirmation(reread, confirmationAt(nowMs))).toBe(
             'confirmed'
           );
-          expect(subscriptionGrantsAccess(reread, confirmationAt(nowMs))).toBe(
-            true
-          );
+          expect(
+            subscriptionGrantsEntitlement(reread, confirmationAt(nowMs))
+          ).toBe(true);
         }
       )
     );
@@ -370,9 +382,9 @@ describe('subscriptionConfirmation', () => {
           expect(subscriptionConfirmation(legacy, confirmationAt(nowMs))).toBe(
             'confirmed'
           );
-          expect(subscriptionGrantsAccess(legacy, confirmationAt(nowMs))).toBe(
-            true
-          );
+          expect(
+            subscriptionGrantsEntitlement(legacy, confirmationAt(nowMs))
+          ).toBe(true);
         }
       )
     );

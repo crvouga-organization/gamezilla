@@ -14,6 +14,11 @@ import type { Rng } from '@platform/test-runtime-shared/rng';
 import { createRng } from '@platform/test-runtime-shared/rng';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import { connectionTo } from '@product/command-contents-harness/connection';
+import {
+  dinosaurOptions,
+  FIRST_PET,
+} from '@product/permissions-shared/dinosaur';
+import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { acceptsStep } from '../src/accepted-steps';
 import { COMMAND_STEPS } from '../src/actions';
 import { oneOf, recipeFor } from '../src/arguments';
@@ -24,6 +29,7 @@ import { COMMAND_INVARIANTS } from '../src/invariants';
 import { OTHERS_DECIDE } from '../src/moments';
 import { inVirtualTime } from '../src/product-server';
 import { decisionOn, hasRight, RIGHTS, ROLES } from '../src/rights';
+import { START_MS } from '../src/starting-point';
 import { NEWEST_ONE_IS_THE_STATE } from '../src/surroundings';
 import type { World } from '../src/world';
 import { deviceNamed } from '../src/world';
@@ -37,13 +43,13 @@ const ALWAYS_REFUSED: ReadonlyMap<string, string> = new Map([
   ['applyEnsuredUsername', 'USERNAME_CHANGE_DISABLED'],
   ['toggleActivityReaction', 'REACTIONS_DISABLED'],
 ]);
-const ACCEPTED_IN_MATCH_TESTS: ReadonlyMap<string, string> = new Map([
+const ACCEPTED_IN_ROOM_TESTS: ReadonlyMap<string, string> = new Map([
   ['claimMultiplayerWin', 'CHESS_OPPONENT_MAY_RETURN'],
   ['takeMultiplayerSeatBack', 'CHESS_SEAT_NOT_TAKEN'],
 ]);
 const REFUSED_HERE: ReadonlyMap<string, string> = new Map([
   ...ALWAYS_REFUSED,
-  ...ACCEPTED_IN_MATCH_TESTS,
+  ...ACCEPTED_IN_ROOM_TESTS,
 ]);
 const OPEN_TO_ALL = {
   accountPrivate: false,
@@ -175,6 +181,74 @@ test('somebody with the right can still be refused by the person concerned', asy
   );
 });
 
+test('appearance changes require the relevant grant except when restoring defaults', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  for (const device of ['ada', 'ada-tablet', 'guest', 'ben']) {
+    const expected =
+      device === 'ben'
+        ? 'applied'
+        : device === 'guest'
+          ? 'requires_account'
+          : 'not_granted';
+    expect(await change(device, { showBadge: true })).toBe(expected);
+    expect(
+      await change(device, {
+        pet: {
+          look: dinosaurOptions.parse(FIRST_PET.look),
+          shared: true,
+          name: 'Mochi',
+        },
+      })
+    ).toBe(expected);
+    expect(await change(device, { showBadge: false })).toBe('applied');
+    expect(await change(device, { pet: null })).toBe('applied');
+  }
+});
+
+test('a published badge grant applies across devices without granting pets', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  const change = (device: string, recipe: JsonValue) =>
+    answerTo(script, device, { name: 'updateProfileAppearance', recipe });
+  const expiresAtMs = START_MS + 60_000;
+  const publish = (accountId: string | null, value: boolean) =>
+    answerTo(script, 'moderator', {
+      name: 'publishAccessRules',
+      recipe: {
+        accountId,
+        expectedRevision: 0,
+        reason: 'Temporary access',
+        change: {
+          rules: { [PERMISSION.profileShowBadge]: { value, expiresAtMs } },
+        },
+      },
+    });
+  const badge = { showBadge: true };
+  expect(await change('ada', badge)).toBe('not_granted');
+  expect(await publish(null, true)).toBe('applied');
+  expect(await change('ada-tablet', badge)).toBe('applied');
+  expect(
+    await change('ada', {
+      pet: {
+        look: dinosaurOptions.parse(FIRST_PET.look),
+        shared: true,
+        name: 'Mochi',
+      },
+    })
+  ).toBe('not_granted');
+  const { member } = await script.read((world) => deviceNamed(world, 'ada'));
+  expect(await publish(member, false)).toBe('applied');
+  expect(await change('ada', badge)).toBe('not_granted');
+  expect(await change('cleo', badge)).toBe('applied');
+  expect(await change('guest', badge)).toBe('requires_account');
+  await script.advanceTime(60_000);
+  expect(await change('cleo', badge)).toBe('not_granted');
+  expect(await change('cleo', { showBadge: false })).toBe('applied');
+});
+
 const RETURN_URL = 'https://app.example.test/';
 const TWO_HOURS_MS = 2 * 60 * 60_000;
 const STOPS_DURING_THE_WORK = [15, 10, 20, 25] as const;
@@ -185,14 +259,13 @@ const gameNumber = (index: number): JsonValue => ({
 });
 
 const housekeepingIn = ({ moments }: World): readonly string[] =>
-  moments
-    .flatMap(({ changes }) => changes)
-    .flatMap((change) =>
+  moments.flatMap((moment) =>
+    moment.changes.flatMap((change) =>
       HOUSEKEEPING.filter(
-        ({ table, isIt }) => table === change.table && isIt(change)
-      )
+        ({ table, isIt }) => table === change.table && isIt(change, moment)
+      ).map(({ reason }) => reason)
     )
-    .map(({ reason }) => reason);
+  );
 
 type RoomWithAGame = {
   readonly state: readonly unknown[];
@@ -237,6 +310,24 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
     recipe: {
       gameId: gameNumber(FINISHED_GAME_OF_SOMEBODY_GONE),
       requestId: { '#fresh': 0 },
+    },
+  });
+  await answerTo(script, 'moderator', {
+    name: 'findChessOpponent',
+    recipe: {
+      requestId: { '#fresh': 0 },
+      spaceId: { '#known space_id': 0 },
+      stakes: 'rated',
+      timeControl: '3d',
+    },
+  });
+  await answerTo(script, 'cleo', {
+    name: 'findChessOpponent',
+    recipe: {
+      requestId: { '#fresh': 0 },
+      spaceId: { '#known space_id': 0 },
+      stakes: 'casual',
+      timeControl: '5+0',
     },
   });
 }
@@ -337,6 +428,7 @@ test('a batched role check drops only the role refusal when another command in t
   requests.set(requestId, { ...target, status: 'declined' });
   declined.set('friends_requests', requests);
   const base = {
+    nowMs: START_MS,
     before: pending,
     device: ada,
     command: 'acceptFriendRequest',

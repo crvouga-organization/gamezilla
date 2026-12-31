@@ -46,7 +46,7 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'trial',
     'Initial trial entitlement only'
   ),
-  'billing/membership-cancellation': point(
+  'billing/subscription-cancellation': point(
     'cancel-trial',
     'return',
     'Access immediately after cancellation'

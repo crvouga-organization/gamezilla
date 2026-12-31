@@ -92,18 +92,18 @@ const GAMES = createTurnGames([
   },
 ]);
 
-async function openGame(
-  options: {
-    readonly fen?: string;
-    readonly revision?: number;
-    readonly nowMs?: number;
-    readonly timeControl?: string | null;
-    readonly whiteMs?: number | null;
-    readonly blackMs?: number | null;
-    readonly clockAtMs?: number | null;
-    readonly turn?: string;
-  } = {}
-) {
+type GameOptions = {
+  readonly fen?: string;
+  readonly revision?: number;
+  readonly nowMs?: number;
+  readonly timeControl?: string | null;
+  readonly whiteMs?: number | null;
+  readonly blackMs?: number | null;
+  readonly clockAtMs?: number | null;
+  readonly turn?: string;
+};
+
+async function openGame(options: GameOptions = {}) {
   const db = await openConformanceDb([
     ...SPACES_TABLES,
     ...MULTIPLAYER_TABLES,
@@ -112,7 +112,10 @@ async function openGame(
   ]);
   await reconcileOutbox(db);
   const env = {
-    ...mutationEnvFor('free account', options.nowMs ?? CASE_NOW_MS),
+    ...mutationEnvFor(
+      'account without a subscription',
+      options.nowMs ?? CASE_NOW_MS
+    ),
     turnGames: GAMES,
   };
   const nowIso = env.now().toISOString();
@@ -162,7 +165,10 @@ function roomThatKnows(
       : {
           [MATCH_GAME_KEY]: {
             id: 'game-1',
-            white_id: mutationEnvFor('free account', CASE_NOW_MS).actorId,
+            white_id: mutationEnvFor(
+              'account without a subscription',
+              CASE_NOW_MS
+            ).actorId,
             black_id: 'bob',
             red_id: null,
             blue_id: null,
@@ -250,7 +256,10 @@ test('a seat asked back in a DO-authoritative turn game when the room is empty f
 });
 
 test('a seat asked back in a DO-authoritative turn game ignores an expired clock on a stale room revision', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await takeSeatBack(
       {
@@ -285,7 +294,10 @@ test('a seat asked back in a DO-authoritative turn game the room has ended is re
 });
 
 test('a seat asked back in a DO-authoritative turn game whose room clock has expired is refused as over', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await takeSeatBack(
       {
@@ -316,7 +328,10 @@ test('a seat asked back in a DO-authoritative turn game that is still under way 
 });
 
 test('a seat asked back in a DO-authoritative turn game whose room moved ahead ignores an expired first-move clock on the stale stored record', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await takeSeatBack(
       {
@@ -342,7 +357,10 @@ test('a seat asked back in a DO-authoritative turn game whose room moved ahead i
 });
 
 test('a seat asked back in a DO-authoritative turn game whose room moved ahead ignores an expired running clock on the stale stored record', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await takeSeatBack(
       {
@@ -368,7 +386,10 @@ test('a seat asked back in a DO-authoritative turn game whose room moved ahead i
 });
 
 test('a seat asked back in a DO-authoritative turn game at the same revision ignores an expired pre-resume clock in the room', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   expect(
     await takeSeatBack(
       {
@@ -394,7 +415,10 @@ test('a seat asked back in a DO-authoritative turn game at the same revision ign
 });
 
 test('choosing a setup in a DO-authoritative turn game whose room moved ahead ignores an expired clock on the stale stored record', async () => {
-  const actorId = mutationEnvFor('free account', CASE_NOW_MS).actorId;
+  const actorId = mutationEnvFor(
+    'account without a subscription',
+    CASE_NOW_MS
+  ).actorId;
   const { db, env } = await openGame({
     fen: 'turn:0',
     revision: 0,

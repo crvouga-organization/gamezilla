@@ -1,3 +1,4 @@
+import { parseJsonValue } from '@platform/matchmaking-sql-shared/matchmaker-internals';
 import {
   getRequestReadScope,
   type RequestReadScope,
@@ -18,7 +19,7 @@ type Row = Record<string, unknown>;
 const MULTIPLAYER_GAMES_CACHE_KEY = 'chess_multiplayer_games';
 export const MULTIPLAYER_SESSION_GAMES_LIMIT = 1_000;
 export const MULTIPLAYER_SESSION_ROWS_LIMIT = 5_000;
-const FINISHED_GAMES_IN_VIEW = 3;
+const FINISHED_GAMES_IN_VIEW = 1;
 
 type UserGamesCacheEntry = {
   readonly version: number;
@@ -247,7 +248,7 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
         match_id: row['match_id'],
         joined_at_ms: row['joined_at_ms'],
         observed_at_ms: row['observed_at_ms'],
-        formulas: row['formulas'],
+        formulas: parseJsonValue(row['formulas']),
         time_control: row['time_control'],
       });
     } else if (kind === 'rating') {
@@ -348,7 +349,8 @@ const authorizeMatchmakingView = queryRequires(PERMISSION.matchmakingView);
 function ongoingGamesSql(actor: string) {
   return sql`
 SELECT id FROM chess_multiplayer_games
-WHERE outcome = 'ongoing' AND (white_id = ${actor} OR black_id = ${actor}
+WHERE (outcome = 'ongoing' OR rematch_offer_by <> '' OR rematch_votes IS NOT NULL)
+  AND (white_id = ${actor} OR black_id = ${actor}
   OR red_id = ${actor} OR blue_id = ${actor})
 ORDER BY id ASC`;
 }

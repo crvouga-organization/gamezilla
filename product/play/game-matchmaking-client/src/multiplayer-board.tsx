@@ -8,7 +8,6 @@ import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import {
   MULTIPLAYER_SIDES,
-  multiplayerOwner,
   multiplayerSideOf,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
@@ -29,7 +28,7 @@ import type { SimulationReport } from './use-matched-cues';
 import { useMatchedSimulation } from './use-matched-simulation';
 import { useMultiplayerViewer } from './use-multiplayer-viewer';
 import type { OwnBoard } from './use-own-board';
-import { useShownName } from './use-shown-name';
+import { shownProfileId, useShownName } from './use-shown-name';
 
 const otherSide = (side: MultiplayerSide): MultiplayerSide =>
   side === 'white' ? 'black' : 'white';
@@ -127,16 +126,25 @@ const drawToAnswer = (props: StageProps): boolean =>
   Boolean(props.game.draw_offer_by) &&
   props.game.draw_offer_by !== props.myId;
 
+function useBoardSeats(props: StageProps) {
+  const names = new Map(
+    MULTIPLAYER_SIDES.map((side) => [
+      side,
+      useShownName(() => shownProfileId(props.game, side)),
+    ])
+  );
+  return () =>
+    multiplayerSides(props.game).map((side) => ({
+      side,
+      name: names.get(side)?.() || undefined,
+    }));
+}
+
 function useStageBoardProps(
   props: StageProps,
   nearSide: () => MultiplayerSide
 ): GameFrameBoardProps {
-  const names = new Map(
-    MULTIPLAYER_SIDES.map((side) => [
-      side,
-      useShownName(() => multiplayerOwner(props.game, side)),
-    ])
-  );
+  const seats = useBoardSeats(props);
   return {
     get position() {
       return boardPosition(props);
@@ -171,14 +179,14 @@ function useStageBoardProps(
     get drawToAnswer() {
       return drawToAnswer(props);
     },
+    get finalPosition() {
+      return props.game.outcome === 'ongoing' ? undefined : props.game.fen;
+    },
     get viewer() {
       return multiplayerSideOf(props.game, props.myId);
     },
     get seats() {
-      return multiplayerSides(props.game).map((side) => ({
-        side,
-        name: names.get(side)?.() || undefined,
-      }));
+      return seats();
     },
     onAction: (action) => {
       void props.onMove(action);

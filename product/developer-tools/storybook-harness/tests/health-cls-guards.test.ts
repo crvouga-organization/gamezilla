@@ -24,7 +24,7 @@ test('compact SpaceBar reserves inline room for the session sync indicator so to
   );
 });
 
-test('SpaceBar reserves the destructive end-action footprint while membership permissions load', () => {
+test('SpaceBar reserves the destructive end-action footprint while subscription permissions load', () => {
   const css = readPkgCss(
     '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
   );
@@ -82,7 +82,7 @@ test('Quoridor coordinate picker reserves a fixed minimum label track across Mov
   );
 });
 
-test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses it under 22rem', () => {
+test('compact SpaceBar only gives StatusIconSlot a line of its own on screens under 19.5rem', () => {
   const css = readPkgCss(
     '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
   );
@@ -90,7 +90,7 @@ test('compact SpaceBar keeps StatusIconSlot reserved at 390px and only collapses
     /\.shell\[data-layout="compact"\]\s+\.statusPlace:not\(:has\(\[role="status"\]\)\)\s*\{\s*display:\s*none;\s*\}/g;
   const matches = [...css.matchAll(collapseRule)];
   expect(matches).toHaveLength(1);
-  const narrowBlock = css.indexOf('@container space-bar (width < 22rem)');
+  const narrowBlock = css.indexOf('@media (width < 19.5rem)');
   expect(narrowBlock).toBeGreaterThan(-1);
   expect(matches[0]?.index ?? -1).toBeGreaterThan(narrowBlock);
 });
@@ -101,7 +101,7 @@ test('the phone bar preserves the connection mark without a competing title', ()
     '../../../spaces/space-ui-client/src/space-shell/space-shell.module.css'
   );
   const phoneBlock = css.slice(
-    css.indexOf('@container space-bar (22rem <= width < 30rem)')
+    css.indexOf('@container space-bar (width < 30rem)')
   );
   expect(phoneBlock).toMatch(
     /^@container[^{]*\{\s*\.shell\[data-layout="compact"\]\s+\.statusPlace\s*\{[^}]*inline-size:\s*0;/

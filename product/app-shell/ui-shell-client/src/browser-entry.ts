@@ -1,11 +1,10 @@
 import '@platform/ui-client/fonts';
-import '@platform/ui-client/application.css';
+import './report-entry';
 
 export {
   registerUiAgentTools,
   renderApplication,
 } from '@platform/ui-client/render-application';
-export { ApplicationRewards } from './opening';
 
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import { COLOR_PALETTES } from '@platform/ui-shared/color-palette';

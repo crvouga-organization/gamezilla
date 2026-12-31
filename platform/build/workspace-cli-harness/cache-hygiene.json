@@ -98,6 +98,7 @@
     "@platform/deterministic-scenario-shared": 75,
     "@platform/device-client": 91,
     "@platform/device-shared": 107,
+    "@platform/dinosaur-pet-client": 105,
     "@platform/response-rules-shared": 68,
     "@platform/dmn-shared": 128,
     "@platform/equal-shared": 103,

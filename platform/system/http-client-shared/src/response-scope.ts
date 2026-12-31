@@ -48,6 +48,10 @@ export class HttpResponseScope implements HttpClient {
         init?.method ?? (input instanceof Request ? input.method : 'GET');
       return this.track(response, `${method} ${url.origin}${url.pathname}`);
     } finally {
+      assert.positiveInteger(
+        this.#requests,
+        'A completing fetch must hold a scope request'
+      );
       this.#requests--;
     }
   }

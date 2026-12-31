@@ -321,7 +321,7 @@ test('a recovered customer with live subscription must never receive another che
   expect(
     await f.billing.startCheckout({ ...input, customerId: null })
   ).toMatchObject({
-    kind: 'live_membership',
+    kind: 'live_subscription',
     customerId: 'ctm_1',
     change: { subscriptionId: 'sub_1' },
   });
@@ -340,8 +340,8 @@ test('live subscription selection is independent of response order and refuses d
     expect(
       await f.billing.startCheckout({ ...input, customerId: null })
     ).toMatchObject({
-      kind: 'live_membership',
-      change: { subscriptionId: live.id, membership: { status: 'active' } },
+      kind: 'live_subscription',
+      change: { subscriptionId: live.id, subscription: { status: 'active' } },
     });
     expect(f.writes.map((write) => write.route)).toEqual(['POST /customers']);
   }

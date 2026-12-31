@@ -1,4 +1,6 @@
 import { withShippedModeration } from '@product/moderation-client/moderation-story.example';
+import { FIRST_PET } from '@product/permissions-shared/dinosaur';
+import { DEFAULT_PROFILE_APPEARANCE } from '@product/profile-shared/profile-appearance';
 import { expect, fn, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ProfileEditScreenView } from './profile-edit-screen-view';
@@ -14,6 +16,12 @@ const meta = {
   args: {
     identity: STORY_IDENTITY,
     status: 'ready',
+    preferences: {
+      saved: DEFAULT_PROFILE_APPEARANCE,
+      canShowBadge: false,
+      canCustomizePet: false,
+      save: fn(async () => {}),
+    },
     onRetry: fn(),
     onNavigate: fn(),
   },
@@ -79,5 +87,36 @@ export const OpenSocialProfile: Story = {
     await expect(args.onNavigate).toHaveBeenCalledWith(
       '/profile/social-privacy'
     );
+  },
+};
+
+export const OpenStudio: Story = {
+  play: async ({ args, canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(await page.findByText('Dinosaur studio'));
+    await expect(args.onNavigate).toHaveBeenCalledWith('/profile/avatar');
+  },
+};
+
+export const SavedAppearanceHidden: Story = {
+  args: {
+    preferences: {
+      saved: { showBadge: true, pet: FIRST_PET },
+      canShowBadge: false,
+      canCustomizePet: false,
+      save: fn(async () => {}),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const page = within(canvasElement);
+    await userEvent.click(
+      await page.findByRole('button', { name: 'Reset to the default dinosaur' })
+    );
+    await expect(args.preferences?.save).not.toHaveBeenCalled();
+    const dialog = within(canvasElement.ownerDocument.body);
+    await userEvent.click(
+      await dialog.findByRole('button', { name: 'Reset dinosaur' })
+    );
+    await expect(args.preferences?.save).toHaveBeenCalledWith({ pet: null });
   },
 };

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import sql, { bulk, retypeSql } from '@platform/sql-shared/sql';
+import sql, { bulk, Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
@@ -32,7 +32,7 @@ type SearchDb = Awaited<ReturnType<typeof openSearchDb>>;
 function queryDbOf(db: SearchDb): QueryCtx['db'] {
   return {
     query: (statement) =>
-      db.query(retypeSql<Record<string, unknown>>(statement)),
+      db.query(Sql.retype<Record<string, unknown>>(statement)),
   };
 }
 
@@ -375,7 +375,7 @@ test('searchPeopleRunner enforces people:search authorization and per-user rate 
     const authorize = searchPeopleRunner.authorize;
     expect(authorize).toBeDefined();
     if (authorize !== undefined) {
-      const check = (who: 'guest' | 'free account') =>
+      const check = (who: 'guest' | 'account without a subscription') =>
         authorize(
           {
             db: queryDbOf(db),
@@ -388,7 +388,7 @@ test('searchPeopleRunner enforces people:search authorization and per-user rate 
           { query: 'a' }
         );
       expect(await check('guest')).toBe(false);
-      expect(await check('free account')).toBe(true);
+      expect(await check('account without a subscription')).toBe(true);
     }
 
     let nowMs = 1_700_000_000_000;

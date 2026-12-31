@@ -20,6 +20,7 @@
     "@platform/cache-shared": "workspace:*",
     "@platform/clock-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
+    "@platform/dinosaur-pet-client": "workspace:*",
     "@platform/intl-format-client": "workspace:*",
     "@platform/keyword-shared": "workspace:*",
     "@platform/kv-client": "workspace:*",
@@ -41,7 +42,6 @@
     "@product/permissions-client": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/product-identity-shared": "workspace:*",
-    "@product/spaces-client": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

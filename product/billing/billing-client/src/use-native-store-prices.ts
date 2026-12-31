@@ -1,5 +1,5 @@
 import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
 
 type NativeStorePrices = {
@@ -25,7 +25,7 @@ export function useNativeStorePrices(
       if (billing === undefined) return;
       let active = true;
       void billing
-        .loadProducts(PLUS_MEMBERSHIP_OFFER.switchablePriceKeys)
+        .loadProducts(SUBSCRIPTION_OFFER.switchablePriceKeys)
         .then((offers) => {
           if (!active) return;
           const map: Record<string, string> = {};

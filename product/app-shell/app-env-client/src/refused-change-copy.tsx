@@ -27,6 +27,7 @@ export function useRefusedChangeCopy(): RefusedChangeCopy {
       removeFriend: () => t`That friend wasn't removed`,
       cancelFriendRequest: () => t`Your friend request wasn't cancelled`,
       declineFriendRequest: () => t`That friend request wasn't declined`,
+      updateProfileAppearance: () => t`Your profile changes weren't saved`,
       patchAvatar: () => t`Your avatar change wasn't saved`,
       savePuzzleFeedSettings: () => t`Your puzzle settings weren't saved`,
       publishPuzzleContent: () => t`Publication did not go ahead`,

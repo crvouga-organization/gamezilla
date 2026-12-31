@@ -8,7 +8,9 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
     hosted: await tx.query(
       sql<
         Record<string, unknown>
-      >`SELECT id, title, created_at, COALESCE(stopped_at, ended_at) AS stopped_at, visibility FROM spaces WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
+      >`SELECT id, title, created_at, COALESCE(stopped_at, ended_at) AS stopped_at, visibility,
+               CASE WHEN theme_host_id = ${env.actorId} THEN theme END AS theme
+        FROM spaces WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
     ),
     joined: await tx.query(
       sql<
@@ -75,6 +77,9 @@ export const SPACES_PRIVACY: AccountPrivacyContribution = {
         env.actorId,
         `former-person:${env.createId()}`
       );
+    await tx.run(
+      sql`UPDATE spaces SET theme = ${null}, theme_host_id = ${null} WHERE theme_host_id = ${env.actorId}`
+    );
     await tx.run(
       sql`UPDATE spaces SET host_id = ${null}, host_account_id = ${null}, host_member_id = ${null}, title = ${'Stopped space'} WHERE host_id = ${env.actorId} OR host_account_id = ${env.actorId} OR host_member_id = ${env.actorId}`
     );

@@ -78,10 +78,10 @@ test('the navigation budget catches growth across many chunks without charging s
       [...files, { path: 'assets/base.css', bytes }],
       html
     );
-  expect(violations(50_000)).toEqual([]);
-  const [violation] = violations(50_001);
+  expect(violations(10_000)).toEqual([]);
+  const [violation] = violations(10_001);
   expect(violation).toContain('navigation code');
-  expect(violation).toContain('exceeds the 950000 byte budget by 1');
+  expect(violation).toContain('exceeds the 910000 byte budget by 1');
 });
 
 test('search cannot pull the room or its games into the first tab switch', () => {
@@ -311,10 +311,12 @@ const startupImportChecks: readonly {
     forbiddenStaticImport: /from ['"]\.\/app-commands['"]/,
   },
   {
-    file: 'product/profile/profile-client/src/public-profile-dicebear-avatar.tsx',
-    forbiddenStaticImport: staticImportOf(
-      '@product/profile-shared/profile-dicebear'
-    ),
+    file: 'platform/ui/dinosaur-pet-client/src/model.tsx',
+    forbiddenStaticImport: /from ['"]\.\/(?:display|stage|thumbnail)['"]/,
+  },
+  {
+    file: 'platform/ui/dinosaur-pet-client/src/renderer.ts',
+    forbiddenStaticImport: /from ['"]\.\/(?:display|stage|thumbnail)['"]/,
   },
   {
     file: 'product/spaces/spaces-client/src/space-screen-chrome.tsx',

@@ -189,12 +189,52 @@ test.each([
   try {
     const change = server.change('first', 'phone', aheadMs);
     expect(await server.send(change)).toBe('applied');
-    for (const days of [8, 30, 180]) {
+    const keptMs = Math.max(aheadMs, 0) + RECEIPT_KEPT_MS;
+    for (const days of [8, 38, 218]) {
+      server.at(START);
       server.wait(days * DAY_MS);
       await server.forget();
-      expect(await server.receipts()).toEqual([]);
+      expect(await server.receipts()).toEqual(
+        days * DAY_MS < keptMs ? ['first'] : []
+      );
       expect(await server.send(change)).toBe('applied');
     }
+    expect(server.effects()).toEqual(['first']);
+  } finally {
+    await server.db.disconnect();
+  }
+});
+
+// regression: clock-a-week-ahead-saves-twice
+test.each([5, 6, 7, 8, 38, 200, 350])(
+  'a phone whose clock is %i days ahead cannot save a change twice once its date has come',
+  async (days) => {
+    const server = await openServerThatForgets(START);
+    try {
+      const change = server.change('first', 'phone', days * DAY_MS);
+      expect(await server.send(change)).toBe('applied');
+      for (const wait of [days - 0.5, 1, 7, 30]) {
+        server.wait(wait * DAY_MS);
+        await server.forget();
+        expect(await server.send(change)).toBe('applied');
+        expect(server.effects()).toEqual(['first']);
+      }
+      expect(await server.receipts()).toEqual([]);
+    } finally {
+      await server.db.disconnect();
+    }
+  }
+);
+
+test('a phone whose clock is years ahead does not keep its receipts for years', async () => {
+  const server = await openServerThatForgets(START);
+  try {
+    const change = server.change('first', 'phone', 401 * DAY_MS);
+    expect(await server.send(change)).toBe('applied');
+    server.wait(RECEIPT_KEPT_MS);
+    await server.forget();
+    expect(await server.receipts()).toEqual([]);
+    expect(await server.send(change)).toBe('applied');
     expect(server.effects()).toEqual(['first']);
   } finally {
     await server.db.disconnect();

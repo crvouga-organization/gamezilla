@@ -1,0 +1,4 @@
+{
+  "summary": "On a device's first visit, a screen that was left and shown again never listened to the local database again: Spaces stayed on \"Loading your spaces…\" when someone opened another screen just after signing in, and lists stopped updating until the page was reloaded.",
+  "regressionTest": "product/app-shell/app-root-client/tests/deferred-reads-reconnect.test.ts"
+}

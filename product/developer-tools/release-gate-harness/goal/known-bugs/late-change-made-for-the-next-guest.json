@@ -1,0 +1,4 @@
+{
+  "summary": "A change sent under a sign-in that had ended by the time it arrived was made for the guest who had taken over the device; it is refused now, and only reading still falls back to the guest.",
+  "regressionTest": "product/auth/auth-server/tests/session-device-proof.test.ts"
+}

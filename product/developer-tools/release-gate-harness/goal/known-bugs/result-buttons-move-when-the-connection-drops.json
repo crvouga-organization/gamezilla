@@ -1,0 +1,4 @@
+{
+  "summary": "A short loss of the connection took Rematch out of the result dialog, and the other buttons moved into its place.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-result-place.test.tsx"
+}

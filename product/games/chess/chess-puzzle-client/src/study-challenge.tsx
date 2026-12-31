@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import { UTC_DAY_MS } from '@platform/turn-game-shared/daily-puzzles';
 import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -42,6 +43,10 @@ function begin(options: Options, run: Run) {
 
 export function Challenges(props: { options: Options }) {
   const clock = useClock();
+  const today = createTimedValue(
+    (now) => startRun('daily', now).day,
+    (day) => (day + 1) * UTC_DAY_MS
+  );
   const best = props.options.book.runs.best;
   const start = (mode: Mode) =>
     begin(props.options, startRun(mode, clock.now()));
@@ -62,7 +67,7 @@ export function Challenges(props: { options: Options }) {
       </Section>
       <ProgressList options={props.options} />
       <Narrative purpose="metadata">{t`Best scores · Rush ${best().timed} · Survival ${best().survival} · Streak ${best().streak}`}</Narrative>
-      <Show when={best().daily === startRun('daily', clock.now()).day}>
+      <Show when={best().daily === today()}>
         <Narrative purpose="metadata">{t`Daily tactic solved`}</Narrative>
       </Show>
     </Section>

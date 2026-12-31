@@ -36,13 +36,13 @@ Proof: [source](../../product/profile/profile-client/src/social-activity-feed-vi
 
 present · 5/5
 
-No banner or full-screen ad is shown during play or navigation. The only ad is one that a free account may choose to watch, after using up its 15 matched games, to get 3 more. It uses Google H5 ads on the web and AdMob on phones, and an operator setting can switch it off.
+Games, results and navigation are ad-free for everyone. Players never need to watch a video to keep playing.
 
-**Why.** Nothing ever interrupts play and the only ad is asked for, which beats almost every free rival except donation-funded ones.
+**Why.** Guests and members can play and start another game without any advertising or ad consent prompts.
 
-**Limits.** Searched for banner, interstitial, adsense and admob; all product uses belong to the rewarded offer.
+**Limits.** The checks cover the source and mobile dependencies. They do not inspect installed store builds.
 
-Proof: [source](../../product/permissions/permissions-shared/src/matched-game-allowance.ts), [source](../../product/app-shell/app-root-server/src/reward-route.ts), [source](../../platform/device/device-client/src/wall-h5-reward.ts), [source](../../platform/device/device-capacitor-client/src/wall-rewards.ts), [test](../../product/permissions/permissions-client/tests/h5-reward.test.ts), [test](../../product/app-shell/app-root-server/tests/reward-route.test.ts)
+Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx)
 
 #### ours.arcade-controls.light-cycles
 
@@ -334,7 +334,7 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/time-control.ts),
 
 absent · 1/5
 
-No lasting group exists. A space gathers people only while its host is online, has no membership list of its own as a club would, and offers no shared calendar, page or forum.
+No lasting group exists. A space gathers people only while its host is online, has no subscription list of its own as a club would, and offers no shared calendar, page or forum.
 
 **Why.** People who play together every week have to rebuild their circle from the friends list each time.
 
@@ -368,7 +368,7 @@ Proof: [source](../../product/play/game-board-ui-client/src/disc-drop-board/disc
 
 partial · 2/5
 
-Every game has exactly three levels, easy, medium and hard, each with one line of explanation; medium is the default. There is no rating estimate, no finer scale and no adaptive level.
+Every game has exactly three levels, easy, medium and hard, offered as one row of buttons without an explanation. Easy is chosen for a first game and the last choice is remembered. There is no rating estimate, no finer scale and no adaptive level.
 
 **Why.** Three unrated steps leave large gaps in games such as chess, where rivals offer eight or more levels or a full rating range.
 
@@ -478,7 +478,7 @@ Computer opponents are called Bot with the level in brackets, and three of them 
 
 **Limits.** Searched the bot setup, bot names and companion source for personality, character and avatar and found only level names. Labelled synthetic players in matchmaking have ordinary profiles, but nobody can choose to play a particular one.
 
-Proof: [source](../../product/play/game-session-client/src/game-session-bot-name.tsx), [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [test](../../product/play/game-session-client/tests/bot-opponent-named.test.tsx), [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing)
+Proof: [source](../../product/play/game-session-client/src/game-session-bot-name.tsx), [source](../../product/play/game-session-client/src/play-bots-setup-view.tsx), [test](../../product/play/game-session-client/tests/bot-seats-hold-place.test.tsx), [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing)
 
 #### ours.correspondence-play
 
@@ -528,15 +528,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.daily-puzzle.chess
 
-partial · 2/5
+present · 3/5
 
-A daily puzzle changes at midnight UTC, but it is chosen on each device from that person's own range, so two friends get different puzzles. The study area has a separate daily tactic.
+Everybody gets the same chess puzzle on the same UTC day, taken from a fixed list of 446. The first finished try sets the result for the day in stars, earlier days stay playable in an archive, and the result can be shared as text with a link. The study area has a separate daily tactic.
 
-**Why.** It lacks the point of a daily: nobody can compare the same puzzle, and there is no shared result, solve count or streak table.
+**Why.** A shared puzzle, one result a day and an archive make it a real daily, but solvers cannot see how friends or others did, and there is no solve count or table.
 
-**Limits.** The choice is stored on the device, so another device may show another puzzle.
+**Limits.** A repeated try does not improve the result of the day.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-daily.ts), [source](../../product/play/game-puzzle-client/src/puzzle-feed-daily-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-feed-daily.test.tsx), [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-daily.ts), [source](../../product/play/game-puzzle-client/src/puzzle-feed-daily-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-feed-daily.test.tsx), [source](../../product/games/chess/chess-puzzle-shared/src/chess-daily-puzzles.ts), [source](../../product/play/game-puzzle-daily-shared/src/daily-results.ts), [source](../../product/play/game-puzzle-client/src/daily-puzzle-archive-screen-view.tsx), [spec](../../product/puzzles/specs/daily-puzzle.feature), [test](../../product/game-catalog/game-plugins-harness/tests/chess-daily-puzzle.test.ts), [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu)
 
 #### ours.daily-puzzle.connect-four
 
@@ -570,15 +570,15 @@ Proof: [source](../../product/games/light-cycles/light-cycles-client/src/light-c
 
 #### ours.daily-puzzle.numberlink
 
-present · 2/5
+present · 3/5
 
-One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,059 shipped pack puzzles in their pack order, one a day.
+Everybody gets the same puzzle on the same UTC day. The list deals the 1,059 shipped puzzles from pack to pack, so size and difficulty change from day to day. The first finished try sets the result in stars, earlier days stay playable in an archive, and the result can be shared.
 
-**Why.** Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison.
+**Why.** Variety, a result a day and an archive give a reason to return, but the puzzles also sit in packs anyone can open early, and there is no comparison with other people.
 
-**Limits.** Searched streak, calendar and leaderboard in the daily files: not found.
+**Limits.** Searched leaderboard and friends in the daily files: not found.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [test](../../product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts), [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [test](../../product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts), [source](../../product/games/numberlink/numberlink-shared/src/numberlink-daily.ts), [source](../../product/play/game-puzzle-daily-shared/src/daily-results.ts), [spec](../../product/puzzles/specs/daily-puzzle.feature), [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks)
 
 #### ours.daily-puzzle.pong
 
@@ -602,25 +602,25 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-game-c
 
 #### ours.daily-puzzle.sokoban
 
-present · 2/5
+present · 3/5
 
-One shared Daily Puzzle is picked by UTC date with a countdown to the next one. It walks through the 1,092 shipped pack puzzles in their pack order, one a day.
+Everybody gets the same puzzle on the same UTC day. The list deals the 1,092 shipped puzzles from pack to pack, so size and difficulty change from day to day. The first finished try sets the result in stars, earlier days stay playable in an archive, and the result can be shared.
 
-**Why.** Tomorrow's daily is simply the next puzzle in a pack anyone can already open, so it can be solved early, stays at one difficulty for weeks, and has no streak, archive or comparison.
+**Why.** Variety, a result a day and an archive give a reason to return, but the puzzles also sit in packs anyone can open early, and there is no comparison with other people.
 
-**Limits.** Searched streak, calendar and leaderboard in the daily files: not found.
+**Limits.** Searched leaderboard and friends in the daily files: not found.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [test](../../product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/daily-puzzles/puzzle-pack-daily.test.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [test](../../product/app-shell/app-shell-harness/tests/puzzle-pack-daily.test.ts), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-starter-pack.ts), [source](../../product/play/game-puzzle-daily-shared/src/daily-results.ts), [spec](../../product/puzzles/specs/daily-puzzle.feature)
 
 #### ours.daily-puzzle.word-tiles
 
-present · 2/5
+present · 3/5
 
-One shared daily word challenge is picked by UTC date by walking through 144 shipped puzzles in 12 packs in pack order, and is reachable from the word tiles practice area.
+Everybody gets the same word challenge on the same UTC day, dealt from pack to pack out of 144 shipped puzzles. The first finished try sets the result in stars, earlier days stay playable in an archive, and the result can be shared.
 
-**Why.** With 144 puzzles the cycle repeats in under five months, and there is no shared score table or streak.
+**Why.** One shared word a day with a kept result works, but the list repeats in under five months and nobody sees how friends scored.
 
-Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-daily-puzzles-link.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-seed-packs.ts), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts)
+Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-daily-puzzles-link.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-daily.ts), [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-seed-packs.ts), [test](../../product/game-catalog/game-plugins-harness/tests/puzzle-pack-daily.test.ts), [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-daily.ts), [source](../../product/play/game-puzzle-daily-shared/src/daily-results.ts), [spec](../../product/puzzles/specs/daily-puzzle.feature)
 
 #### ours.dark-appearance
 
@@ -690,11 +690,9 @@ Proof: [source](../../product/play/game-session-shared/src/simulation-session-st
 
 present · 4/5
 
-A matched game can be aborted without rating change before play begins, and resigned with confirmation afterwards. Draw offers exist in games where a draw makes sense. A first move missing after 30 seconds, or a private setup after 120 seconds, aborts the game.
+A matched game can be aborted without rating change before play begins, and resigned with confirmation afterwards. Draw offers exist in games where a draw makes sense. A first move missing after 30 seconds, or a private setup after 120 seconds, aborts the game. After a confirmed resignation the result shows at once beside the final position.
 
 **Why.** The choices change with the state of the game and are confirmed, and no-shows are cleared quickly.
-
-**Limits.** After resigning, a second dialog still titled Resign game says Game finished and has to be dismissed before the result appears. Resigning a Hearts game against the computer was reported as a draw with all four seats tied, while every other game reported a loss.
 
 Proof: [source](../../product/play/game-matchmaking-shared/src/abort-multiplayer-mutation.ts), [source](../../product/play/game-matchmaking-shared/src/resign-multiplayer-mutation.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-draw-mutations.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-clock.ts), [test](../../product/play/game-session-client/tests/resign-confirm-words.test.tsx), [spec](../../product/play/specs/matched-game-abort.feature), [spec](../../product/play/specs/matched-game-draw-offers.feature), [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm), [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done), [ours.hearts-result-desktop.result](OURS.md#ourshearts-result-desktopresult)
 
@@ -804,13 +802,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 2/5
 
-Inside a space the host sees ten game families grouped with their player counts and bot support. There are no categories, search, filters, popularity or ratings, and guests in the room cannot choose. Outside a space the app has no browsable game list.
+Inside a space the host sees ten game tiles with picture and name, and four shortcuts that start a puzzle pack or a game at once. The search page finds a game by its title or by words such as puzzle. There are no categories, filters, popularity or ratings, and the front page shows no game.
 
-**Why.** Newcomers cannot browse what the product offers until they create a room, and the list gives little help in choosing between unfamiliar games.
+**Why.** Ten clear pictures are quick to scan, but nothing says how many can play or how long a game takes, and newcomers see no game before they create a room.
 
 **Limits.** A prerendered landing page exists for search engines, but it is not an in-app catalogue.
 
-Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/game-catalog/game-plugins-shared/src/game-plugins.ts), [test](../../product/spaces/spaces-client/tests/game-setup-mode-chips.test.tsx), [spec](../../product/play/specs/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog)
+Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/game-catalog/game-plugins-shared/src/game-plugins.ts), [test](../../product/spaces/spaces-client/tests/game-setup-mode-chips.test.tsx), [spec](../../product/play/specs/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people)
 
 #### ours.game-history
 
@@ -840,9 +838,9 @@ Proof: [source](../../product/play/game-matchmaking-client/src/matchmaking-home-
 
 present · 4/5
 
-Battleship offers four preset fleets or a custom fleet on 8, 10 or 12 square grids, three turn rules including salvo, power-ups off, arcade or drops, and an optional one-cell gap between ships.
+Battleship offers four preset fleets or a custom fleet on 8, 10 or 12 square grids, three turn rules including salvo, power-ups off, arcade or drops, and an optional one-cell gap between ships. The options are folded into one row that names the current choice, so a quick game needs none of them.
 
-**Why.** The rule range covers classic, Russian and salvo players; the number of rows can overwhelm someone who only wants a quick game.
+**Why.** The rule range covers classic, Russian and salvo players, and folding it away keeps the first screen calm; the summary row repeats itself and does not name every setting.
 
 Proof: [source](../../product/games/battleship/battleship-client/src/battleship-frame.tsx), [test](../../product/games/battleship/battleship-shared/tests/fleet-model.test.ts), [test](../../product/games/battleship/battleship-shared/tests/salvo.test.ts), [ours.battleship-computer-desktop.setup](OURS.md#oursbattleship-computer-desktopsetup)
 
@@ -896,7 +894,7 @@ present · 4/5
 
 Pong offers points to win, five arenas, spin returns, four scoring styles including endless rally, three speeds, three paddle sizes, power-ups, acceleration and practice settings. There is no match clock because play is live.
 
-**Why.** The option set is far beyond ordinary browser Pong; nine separate groups are a lot to read before a casual rally.
+**Why.** The option set is far beyond ordinary browser Pong and starts folded; opened, nine separate groups are a lot to read before a casual rally.
 
 Proof: [source](../../product/games/pong/pong-client/src/pong-frame.tsx), [source](../../product/games/pong/pong-shared/src/pong-variant.ts), [test](../../product/games/pong/pong-client/tests/pong-variant.test.tsx), [ours.pong-computer-desktop.setup](OURS.md#ourspong-computer-desktopsetup)
 
@@ -924,11 +922,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.global-search
 
-partial · 2/5
+partial · 3/5
 
-The Search tab finds people only, by username, user ID or public profile details such as location, and keeps the last 20 searches. Too many searches make the person wait a minute. It does not find games, puzzles, spaces or finished matches.
+The Search page finds games by title or by words such as puzzle, and people by username, user number or public profile details such as location. Guests may search too. It keeps the last 20 searches, and too many searches make the person wait a minute. Single puzzles, spaces and finished matches are not found.
 
-**Why.** A search tab that answers a game name with No people found will disappoint anyone who types what they want to play.
+**Why.** Typing the name of a game or a friend leads somewhere useful, which is what most people try first; puzzles and past games still need their own screens.
 
 **Limits.** Puzzle libraries and game history have separate search fields inside their own screens.
 
@@ -938,13 +936,13 @@ Proof: [source](../../product/search/search-client/src/search-screen-view.tsx), 
 
 present · 4/5
 
-A visitor gets an anonymous guest identity and can host one shared room, play bots, solve puzzles, play a friend by link and enter matchmaking without giving an email. Guest daily allowances are 10 matched games, 10 online games, 25 puzzles, 20 rated puzzles and 5 hints per UTC day.
+Guests can host spaces, play bots or friends, enter matchmaking and solve puzzles without giving an email address. By default there is no cap on hosted spaces and no daily limit on games, puzzles or hints.
 
-**Why.** Even hosting and rated matchmaking work for guests, which many rivals reserve for accounts; the tight daily caps and the need to open a space first hold it back.
+**Why.** Guests can host and use rated matchmaking. They still have to open a space before searching for an opponent.
 
-**Limits.** Friends, people search and the notification inbox still need an account.
+**Limits.** Friends and the notification inbox still need an account, and the invite panel asks a guest to sign in before it searches for people.
 
-Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/policy-matrix.test.ts), [spec](../../product/spaces/specs/space-guest-host.feature), [spec](../../product/play/specs/puzzle-guest-play.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile), [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game)
+Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/policy-matrix.test.ts), [spec](../../product/spaces/specs/space-guest-host.feature), [spec](../../product/play/specs/puzzle-guest-play.feature), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile), [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game)
 
 #### ours.guest-to-account-carryover
 
@@ -972,13 +970,13 @@ Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-variants.ts)
 
 #### ours.in-game-assistant
 
-partial · 3/5
+partial · 4/5
 
-A companion character with moods appears in games against the computer and in puzzles. In chess, connect four, battleship and quoridor it reacts to moves, warns of threats and gives hints in stages. Word tiles gets comments, but its Hint button does nothing. Hearts, pong and light cycles get tips, and pack puzzles get short reactions.
+A companion character with moods appears in games against the computer and in puzzles. In chess, Connect Four, Battleship, Quoridor and Word Tiles it reacts to moves, warns of threats and gives hints in three steps: an area outlined on the board, then the piece, column or tiles, then the move. Hearts, Pong and Light Cycles get tips only, and pack puzzles get short reactions.
 
-**Why.** Broad and unusual cover, but the first hint is often a general line, no square is marked before the last step, and the Word tiles hint is dead.
+**Why.** Broad and unusual cover: every hint points at squares on the board and leaves something to find. Three of the ten games get no more than tips.
 
-**Limits.** It is not offered in games between people, casual ones included. The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.
+**Limits.** It is not offered in games between people, casual ones included. The first hint is cut off after two lines until the speech bubble is opened.
 
 Proof: [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-session-client/src/session-companion.tsx), [source](../../product/play/game-session-client/src/use-companion-memory.ts), [test](../../product/play/game-session-client/tests/live-companion.test.tsx), [test](../../product/play/game-session-client/tests/session-companion.test.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint), [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game), [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle)
 
@@ -986,37 +984,35 @@ Proof: [source](../../product/play/game-session-client/src/use-live-companion.ts
 
 present · 3/5
 
-The companion comments on hits and search choices with staged hints, and a "Show likely spots" button shades the target grid by ship probability on either player's turn.
+The companion comments on hits and search choices with hints in three steps, first an outlined area of the grid, then a few squares, then the shot. A "Show likely spots" button shades the target grid by ship probability on either player's turn.
 
 **Why.** Useful for learning, yet the probability overlay solves the hunt for the player, and the board code shows no check that turns it off in games between people.
 
-**Limits.** Fairness risk: the overlay condition checks only that the game is live, not who the opponent is. The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. Read from source and not captured for this game.
+**Limits.** Fairness risk: the overlay condition checks only that the game is live, not who the opponent is.
 
 Proof: [source](../../product/games/battleship/battleship-client/src/battleship-companion.tsx), [source](../../product/games/battleship/battleship-client/src/battleship-board.tsx), [test](../../product/games/battleship/battleship-client/tests/density-guide.test.ts), [test](../../product/games/battleship/battleship-client/tests/battleship-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [ours.battleship-computer-desktop.firing](OURS.md#oursbattleship-computer-desktopfiring)
 
 #### ours.in-game-assistant.chess
 
-present · 3/5
+present · 4/5
 
-The companion comments about 400 ms after a move settles, praises good moves, warns about slips and threats, and offers a three-step hint that marks the move only at the last step. The first step was a vague line in the live game. A second look uses up to 40,000 nodes before it criticises. Puzzles have their own assistant.
+The companion comments about 400 ms after a move settles, praises good moves, warns about slips and threats, and gives hints in three steps: an outlined region of the board, then the piece, then the move. A second look uses up to 40,000 nodes before it criticises. Puzzles have their own assistant.
 
-**Why.** Comments are double-checked and free, but the first hint can point at "this spot" with no spot marked, which wastes a press.
+**Why.** Comments are double-checked and free, and each hint narrows the search on the board without giving the move away.
 
-**Limits.** The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. After a resignation the companion advised on escaping check although the king was not in check.
+**Limits.** The first hint is cut off after two lines until the speech bubble is opened.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-companion.tsx), [source](../../product/games/chess/chess-root-client/src/chess-hints.tsx), [source](../../product/games/chess/chess-root-client/src/chess-second-look.ts), [source](../../product/games/chess/chess-root-client/src/chess-live-slips.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-companion.test.tsx), [spec](../../product/games/chess/specs/puzzle-assistant.feature), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-companion.tsx), [source](../../product/games/chess/chess-root-client/src/chess-hints.tsx), [source](../../product/games/chess/chess-match-shared/src/chess-second-look.ts), [source](../../product/games/chess/chess-root-client/src/chess-live-slips.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-companion.test.tsx), [spec](../../product/games/chess/specs/puzzle-assistant.feature), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
 
 #### ours.in-game-assistant.connect-four
 
-present · 3/5
+present · 4/5
 
-The companion warns of an immediate threat, reacts to strong and weak drops and offers staged hints that end with the column.
+The companion warns of an immediate threat, reacts to strong and weak drops and gives hints in three steps: up to three outlined columns, then one of them with a question, then the drop and its reason.
 
-**Why.** Few apps for this game explain threats during play, but the first hint is an empty phrase and no column is marked until the last step.
+**Why.** Few apps for this game explain threats during play, and the first hint already narrows the choice without ending it.
 
-**Limits.** The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.
-
-Proof: [source](../../product/games/connect-four/connect-four-client/src/connect-four-companion.tsx), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-session-client/src/session-companion.tsx), [test](../../product/games/connect-four/connect-four-client/tests/connect-four-companion.test.ts), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board), [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game)
+Proof: [source](../../product/games/connect-four/connect-four-client/src/connect-four-companion.tsx), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-session-client/src/session-companion.tsx), [test](../../product/games/connect-four/connect-four-client/tests/connect-four-companion.test.ts), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [source](../../product/games/connect-four/connect-four-client/src/connect-four-hints.tsx), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board), [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game)
 
 #### ours.in-game-assistant.hearts
 
@@ -1050,7 +1046,7 @@ The companion sits beside every pack puzzle and comments when a path is cut or a
 
 **Limits.** The companion is supplied by the shared pack screen and not by the numberlink client, so a search of that client alone misses it.
 
-Proof: [source](../../product/games/numberlink/numberlink-client/src/numberlink-game-client.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-player.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-space-check.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
+Proof: [source](../../product/games/numberlink/numberlink-client/src/numberlink-game-client.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-player.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-companion.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-path-check.actor.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
 
 #### ours.in-game-assistant.pong
 
@@ -1066,11 +1062,11 @@ Proof: [source](../../product/games/pong/pong-client/src/pong-companion.tsx), [t
 
 present · 4/5
 
-The companion speaks in route lengths, warns when a wall or runner threatens, and stages hints. "Compare routes" draws every player's shortest path with its length.
+The companion speaks in route lengths, warns when a wall or runner threatens, and gives hints in three steps, for walls as well as for steps of the pawn. "Compare routes" draws every player's shortest path with its length.
 
 **Why.** Showing route lengths live teaches the core idea of the game directly.
 
-**Limits.** The route comparison control in the board code has no check for rated or human games, a possible fairness complaint. The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. Read from source and not captured for this game. The verdict on a placed wall was cut off in the speech bubble at 1280 by 800.
+**Limits.** The route comparison control in the board code has no check for rated or human games, a possible fairness complaint. The verdict on a placed wall was cut off in the speech bubble at 1280 by 800.
 
 Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-companion.tsx), [source](../../product/games/quoridor/quoridor-client/src/quoridor-routes.tsx), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-companion.test.tsx), [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed)
 
@@ -1088,15 +1084,15 @@ Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-feedback.
 
 #### ours.in-game-assistant.word-tiles
 
-partial · 2/5
+present · 4/5
 
-The companion reacts to scores and points out better opportunities after a move. A Hint button is shown and stays enabled, but pressing it does nothing because the game supplies no suggestion. An optional meter, off by default, shows a tentative word as a percentage of the best score found.
+The companion reacts to scores, points out better opportunities after a move and gives hints in three steps: the outlined area where the best word fits, then the tiles to use, then the word with its points. An optional meter, off by default, shows a tentative word as a percentage of the best score found.
 
-**Why.** Comments after a move help learners, but the one button that promises help gives no word, square or message each time it is pressed.
+**Why.** Naming the tiles before the word lets a learner still find it alone, which few word games offer.
 
 **Limits.** The strength benchmark runs only with automatic word blocking and a budget of 8,000 steps. The meter is a personal setting with no check for rated play, so honest players may object.
 
-Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-draft.ts), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-preferences.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [ours.word-tiles-computer-desktop.before-hint](OURS.md#oursword-tiles-computer-desktopbefore-hint), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
+Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-draft.ts), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-preferences.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx), [ours.word-tiles-computer-desktop.before-hint](OURS.md#oursword-tiles-computer-desktopbefore-hint), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
 
 #### ours.in-game-chat
 
@@ -1126,9 +1122,9 @@ Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx),
 
 present · 3/5
 
-A person who opens a space link gets a guest identity and can play on the web without an account or installation. After Join space they must still accept the invitation to the game and press ready, and then the host starts.
+A person who opens a space link gets a guest identity and can play on the web without an account or installation. After Join space they accept the invitation to the game, which also marks them as ready, and then the host starts.
 
-**Why.** No account is asked for, as in the best casual rivals, but joining, accepting and readying up are three separate confirmations before the first move.
+**Why.** No account is asked for, as in the best casual rivals, and two presses take a friend to the table, but the first move still waits until the host presses start.
 
 Proof: [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [spec](../../product/spaces/specs/space-guest-link-join.feature), [spec](../../product/play/specs/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
 
@@ -1139,8 +1135,6 @@ present · 4/5
 Every board takes arrow keys with Enter or Space, word tiles accepts typing, and Pong and light cycles use arrow keys or W, A, S and D. Specifications cover complete keyboard actions in chess, Battleship, Hearts, Connect Four and Quoridor.
 
 **Why.** Consistent keyboard control over ten very different boards is well above the casual rivals.
-
-**Limits.** Arrow keys do nothing in the review opened straight from a finished game until the board has focus.
 
 Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-keys.ts), [source](../../product/play/game-board-ui-client/src/tile-board/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/hand-focus.ts), [source](../../product/play/game-board-ui-client/src/paddle-court-input.ts), [test](../../product/play/game-board-ui-client/tests/cell-grid-focus.test.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-typing.test.tsx), [spec](../../product/games/chess/specs/board-accessibility.feature), [spec](../../product/games/hearts/specs/hearts-accessibility.feature), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off)
 
@@ -1274,11 +1268,9 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-Anyone in a space can watch the running game with seats, clocks and moves, and a matched game can be watched from the space of either player. Private hands and fleets stay hidden. There is no public list of top or live games and no link for watchers outside the space.
+Anyone in a space can watch the running game with seats, clocks and moves, and a matched game can be watched from the space of either player. An eye with a number says how many people watch, and a watcher can make the board larger. Private hands and fleets stay hidden. There is no public list of top or live games and no link for watchers outside the space.
 
 **Why.** Watching with friends is smooth and keeps secrets, but a visitor cannot simply open the app and watch a strong game.
-
-**Limits.** During a watched game no label told the visitor that they were watching.
 
 Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-space-query.ts), [source](../../product/play/game-matchmaking-client/src/use-multiplayer-viewer.ts), [source](../../product/play/game-session-client/src/game-frame-watchers.ts), [test](../../product/play/game-session-client/tests/game-frame-watcher-chip.test.tsx), [test](../../product/play/game-session-client/tests/play-bots-spectator.test.tsx), [spec](../../product/play/specs/matched-game-watchers.feature), [spec](../../product/play/specs/matched-game-watch-access.dmn), [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching), [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople), [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result)
 
@@ -1500,11 +1492,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-Chess, Connect Four and Quoridor allow taking back a move in untimed games outside tournaments: at once against a bot, and with everyone agreeing against people. Staged hints on your own turn work only against bots, in chess, Connect Four, Battleship and Quoridor. Word tiles shows a Hint button that does nothing. Matched games have neither.
+Chess, Connect Four and Quoridor allow taking back a move in untimed games outside tournaments: at once against a bot, and with everyone agreeing against people. Hints in three steps work on the player's own turn and only against bots, in chess, Connect Four, Battleship, Quoridor and Word Tiles. Matched games have neither.
 
-**Why.** The rules are fair and the hints are stepwise, but half of the opponent games lack one or both forms of help.
+**Why.** The rules are fair and the hints lead step by step, but five of the eight opponent games cannot take back a move and three give no hints.
 
-**Limits.** Friends who both want hints cannot switch them on. The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.
+**Limits.** Friends who both want hints cannot switch them on.
 
 Proof: [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [test](../../product/play/game-session-shared/tests/game-session-takeback.test.ts), [test](../../product/play/game-session-client/tests/frame-takeback.test.tsx), [test](../../product/play/game-session-client/tests/live-companion.test.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
 
@@ -1520,25 +1512,23 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.move-help-in-play.chess
 
-present · 3/5
+present · 4/5
 
-Against a bot, chess gives a stepwise hint on your turn, live comments on slips, and one-press take back when untimed. The first press can be a vague line, the second names a piece in words and only the last marks the board. Against people, taking back needs consent.
+Against a bot, chess gives a hint in three steps on the player's turn, live comments on slips, and one-press take back when untimed. The first step outlines a region, the second frames the piece and the last shows the move. Against people, taking back needs consent.
 
-**Why.** Help escalates and take back is easy, but the first press may say nothing useful and no square is marked until the end.
+**Why.** Help grows in useful steps on the board itself, and a slip is undone with one press.
 
-**Limits.** The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.
+**Limits.** The first hint is cut off after two lines until the speech bubble is opened.
 
 Proof: [source](../../product/games/chess/chess-root-client/src/chess-companion.tsx), [source](../../product/games/chess/chess-root-client/src/chess-hints.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-companion.test.tsx), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint), [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint)
 
 #### ours.move-help-in-play.connect-four
 
-present · 3/5
+present · 4/5
 
-Connect Four has companion hints against bots and take back in untimed games, with consent against people.
+Connect Four has hints in three steps against bots, each outlined on the board, and take back in untimed games, with consent against people.
 
-**Why.** Both forms of help exist, which is uncommon for this game, but the first hint gave no direction in the live game.
-
-**Limits.** The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line.
+**Why.** Both forms of help exist, which is uncommon for this game, and the first hint already points at a few columns.
 
 Proof: [source](../../product/games/connect-four/connect-four-client/src/connect-four-companion.tsx), [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [test](../../product/games/connect-four/connect-four-client/tests/connect-four-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts), [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board)
 
@@ -1556,33 +1546,29 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-preferences.
 
 #### ours.move-help-in-play.quoridor
 
-present · 3/5
+present · 4/5
 
-Quoridor has companion hints against bots, including walls, and take back in untimed games with consent against people.
+Quoridor has hints in three steps against bots, for walls as well as for steps of the pawn, and take back in untimed games with consent against people.
 
-**Why.** Suggesting walls as well as steps helps beginners, but the first press can be a general line and nothing is marked until the last.
-
-**Limits.** The first Hint press can show a general line in place of the computed clue, because the exact sentence has no recording and the companion then picks another line. Read from source and not captured for this game.
+**Why.** Suggesting walls as well as steps helps beginners with the hardest choice of the game, and the hint outlines where to look first.
 
 Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-companion.tsx), [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [test](../../product/games/quoridor/quoridor-client/tests/quoridor-companion.test.tsx), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/play/game-companion-shared/src/companion-dialogue.ts)
 
 #### ours.move-help-in-play.word-tiles
 
-partial · 1/5
+partial · 3/5
 
-Word tiles previews the score of a placement and blocks invalid words in the default rules. A Hint button is shown on the player's turn against bots, but pressing it changes nothing and says nothing. A move cannot be taken back.
+Word tiles previews the score of a placement and blocks invalid words in the default rules. Against bots a hint on the player's turn outlines where the best word fits, then names the tiles and at last the word. A move cannot be taken back.
 
-**Why.** Neither hint nor take-back works, and an enabled button that never responds looks broken.
+**Why.** Three steps of help keep the search for a word alive, but a misplaced word cannot be taken back, not even against a bot.
 
-**Limits.** The suggest function of this game always returns nothing, and the shared companion drops that result silently.
-
-Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
+Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-review.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-companion.test.ts), [source](../../product/play/game-session-client/src/use-live-companion.tsx), [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-hints.tsx), [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint)
 
 #### ours.native-app
 
 partial · 3/5
 
-The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics, sharing and rewarded ads. None has push notifications.
+The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.
 
 **Why.** Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point.
 
@@ -1604,25 +1590,25 @@ Proof: [source](../../product/app-shell/app-root-client/src/wall-offline-play.ts
 
 partial · 3/5
 
-Each game has a How to play course of interactive board lessons with a prompt, a Show hint action, retries and a completion dialog. In a bot game a companion shows tips. Nothing asks about skill or intent on the first visit, and the course is a row in the game menu that the newcomer has to find.
+Each game has a How to play course of interactive board lessons with a prompt, a Show hint action, retries and a completion dialog. In a bot game a companion shows tips, and a Learn button stands beside Hint. Nothing asks about skill or intent on the first visit, and the course is a row in the game menu that the newcomer has to find.
 
-**Why.** Playable lessons in all ten games are solid, but they are never offered on arrival and never adapt to whether the person already knows the game.
+**Why.** Playable lessons in all ten games are solid and one press away during a bot game, but they are never offered on arrival and never adapt to whether the person already knows the game.
 
 **Limits.** Searched for onboarding, tour, skill questions and first-run code; only the lesson tour and a profile-completion prompt were found.
 
-Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu)
+Proof: [source](../../product/play/how-to-play-client/src/tour.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/game-menu-client/src/game-classroom-screen.tsx), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [test](../../product/play/game-menu-client/tests/game-classroom.test.tsx), [test](../../product/play/how-to-play-client/tests/navigation.test.ts), [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding), [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
 
 #### ours.paid-tier
 
-present · 3/5
+present · 4/5
 
-One membership costs 7 US dollars a month or 60 a year plus tax, with a 7-day trial and prices in 13 other currencies. It removes the daily limits and allows any number of hosted spaces. It adds no exclusive features and cannot be bought where the app disables hosted billing on phones.
+The optional subscription is named Supporter by default and costs 7 US dollars per month or 60 per year plus applicable tax. Eligible players get a seven-day trial. Everyone gets a neutral dinosaur avatar and free previews in Dinosaur studio, including illustrated poses and shape editing on devices without 3D. Supporters can save a custom dinosaur, use its look publicly and opt into a badge separately. Play and hosting stay free without ads.
 
-**Why.** The offer is simple and fair, but it sells the removal of limits rather than something to look forward to, and the price is close to rivals with far more content.
+**Why.** Play and shared history remain open to everyone. People can try the dinosaur designer before paying and save a pet without displaying a badge.
 
-**Limits.** Members still have the limit of one unfinished matched game.
+**Limits.** Each profile has one dinosaur. When access expires, editing stops and the last public portrait stays until reset. The same limit of one unfinished matched game applies to everyone.
 
-Proof: [source](../../product/billing/billing-shared/src/plus-membership-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/billing/billing-client/src/billing-offer-sections.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/billing-plans-details.feature), [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans)
+Proof: [source](../../product/billing/billing-shared/src/subscription-offer.ts), [source](../../product/billing/billing-client/src/billing-screen.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/billing/billing-client/tests/billing-screen-offer.test.tsx), [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/billing/billing-client/tests/offer-benefits.test.ts), [source](../../product/permissions/permissions-shared/src/dinosaur.ts), [source](../../product/profile/profile-client/src/avatar-editor-screen-view.tsx), [test](../../product/profile/profile-harness/tests/profile-appearance.test.ts), [test](../../product/profile/profile-client/tests/profile-appearance.test.tsx), [spec](../../product/profile/specs/profile-edit.feature), [test](../../product/developer-tools/storybook-harness/tests/storybook/dinosaur-studio/integration.checks.ts)
 
 #### ours.pass-and-play
 
@@ -1694,15 +1680,15 @@ Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-
 
 #### ours.paywall-timing
 
-present · 2/5
+present · 4/5
 
-Limits reset at midnight UTC. A free account gets 15 matched games, 25 online games, 50 puzzles and 15 hints a day; a guest gets 10, 10, 25 and 5. The matched-game count appears once 3 or fewer are left. A usage screen shows all allowances, and a game in progress is not cut off.
+Default access includes hosting, games, puzzles and hints without daily commercial limits, ads or upgrade prompts. The account menu and appearance settings let people discover the optional subscription.
 
-**Why.** A keen free player hits a wall in ordinary play with friends, puzzles and hints, while the strongest rivals leave live play unlimited.
+**Why.** Friends can keep playing together. Explicitly configured limits lead to Usage and leave games in progress open.
 
 **Limits.** An operator can change the limits, so the live values may differ from the defaults in source.
 
-Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/permissions/permissions-client/src/usage-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/matched-games-left.test.ts), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [spec](../../product/play/specs/daily-matched-game-limit.feature), [spec](../../product/play/specs/puzzle-limit-upgrade.feature), [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits), [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space), [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle)
+Proof: [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [source](../../product/permissions/permissions-client/src/usage-screen-view.tsx), [test](../../product/permissions/permissions-shared/tests/matched-games-left.test.ts), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [spec](../../product/play/specs/daily-matched-game-limit.feature), [spec](../../product/play/specs/puzzle-limit-usage.feature), [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle), [test](../../product/permissions/permissions-shared/tests/hosting-limit.test.ts)
 
 #### ours.perceived-load-speed
 
@@ -1854,13 +1840,13 @@ Proof: [source](../../product/app-shell/app-shell-server/src/shipped-match-contr
 
 partial · 3/5
 
-A host can run a tournament for people in the space in all eight opponent games: everyone meets everyone with up to 6 players, or Swiss or Arena with up to 8. An Arena lasts 5, 15, 30 or 60 minutes. Clock and rules can be fixed or free, and the start delayed by up to 7 days.
+A host can run a tournament for people in the space in all eight opponent games: everyone meets everyone with up to 6 players, or Swiss or Arena with up to 8. An Arena lasts 5, 15, 30 or 60 minutes. Clock and rules can be fixed or free, and the start delayed by up to 7 days. The result of each game names the points and the place and leads to the standings.
 
 **Why.** Three formats across eight games suit a family evening, but a limit of 6 or 8 people excludes any club, class or stream.
 
-**Limits.** The host must stay online, and there is no knockout format. The result dialog of a tournament game showed no points and no way back to the standings.
+**Limits.** The host must stay online, and there is no knockout format.
 
-Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts), [source](../../product/play/game-session-client/src/tournament-setup.tsx), [source](../../product/play/game-session-client/src/tournament-options.tsx), [source](../../product/play/game-session-client/src/tournament-arena.tsx), [test](../../product/play/game-session-client/tests/tournament-controls.test.tsx), [test](../../product/play/game-session-client/tests/arena-setup.test.tsx), [test](../../product/play/game-session-shared/tests/arena-rotation.test.ts), [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate), [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin), [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings), [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings)
+Proof: [source](../../product/play/game-session-shared/src/space-tournament.ts), [source](../../product/play/game-session-client/src/tournament-setup.tsx), [source](../../product/play/game-session-client/src/tournament-options.tsx), [source](../../product/play/game-session-client/src/tournament-arena.tsx), [test](../../product/play/game-session-client/tests/tournament-controls.test.tsx), [test](../../product/play/game-session-client/tests/arena-setup.test.tsx), [test](../../product/play/game-session-shared/tests/arena-rotation.test.ts), [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate), [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin), [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings), [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings), [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result)
 
 #### ours.player-profile
 
@@ -1948,25 +1934,25 @@ Proof: [source](../../product/app-shell/app-root-client/src/app-tabs.tsx), [sour
 
 #### ours.private-game
 
-present · 2/5
+present · 3/5
 
-A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. A new space is not private at first: it is listed with a Join button for other visitors until the host changes that.
+A space can be limited to people with the link or to invited friends, and matched games can be watched only from the space of either player. The host can remove a person. Strangers do not find a new space until its host lets anyone find it.
 
-**Why.** Privacy works at the level of the room, but a host who only wants to play a friend is listed to strangers and is not told so when the space opens.
+**Why.** Privacy is the starting point and needs no setting, but it works at the level of the room: one game inside a space cannot be hidden from the other people in it.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-share-add-people-view.tsx), [test](../../product/spaces/spaces-client/tests/space-share-remove-confirm.test.tsx), [spec](../../product/play/specs/game-session-privacy.feature), [spec](../../product/spaces/specs/space-remove-person.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list)
+Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-share-add-people-view.tsx), [test](../../product/spaces/spaces-client/tests/space-share-remove-confirm.test.tsx), [spec](../../product/play/specs/game-session-privacy.feature), [spec](../../product/spaces/specs/space-remove-person.feature), [spec](../../product/spaces/specs/space-start.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list)
 
 #### ours.public-open-games
 
 partial · 2/5
 
-The Discover tab shows up to 6 recommended joinable spaces out of at most 10 found. There is no public list of games waiting for a player with game, clock or strength, and a host cannot post an open challenge to strangers.
+The Discover tab shows up to 6 recommended joinable spaces out of at most 10 found, and only those whose host lets anyone find them. There is no public list of games waiting for a player with game, clock or strength, and a host cannot post an open challenge to strangers.
 
 **Why.** A short list of rooms with an often empty state is a weak answer to a lobby where a player sees and picks a waiting opponent.
 
-**Limits.** Searched for lobby, open challenge, seek and open games; only recommended spaces and matchmaking were found. A guest space appears in this list by default, without the name of a game.
+**Limits.** Searched for lobby, open challenge, seek and open games; only recommended spaces and matchmaking were found.
 
-Proof: [source](../../product/spaces/spaces-client/src/recommended-spaces-section.tsx), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/recommended-spaces.test.tsx), [test](../../product/spaces/spaces-harness/tests/recommended-spaces-visibility.test.ts), [spec](../../product/play/specs/game-session-open-places.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover)
+Proof: [source](../../product/spaces/spaces-client/src/recommended-spaces-section.tsx), [source](../../product/spaces/spaces-client/src/spaces-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/recommended-spaces.test.tsx), [test](../../product/spaces/spaces-harness/tests/recommended-spaces-visibility.test.ts), [spec](../../product/play/specs/game-session-open-places.feature), [spec](../../product/spaces/specs/space-start.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [ours.returning-guest-desktop.discover](OURS.md#oursreturning-guest-desktopdiscover)
 
 #### ours.puzzle-adaptive-difficulty.chess
 
@@ -1976,9 +1962,9 @@ Solvers have a Glicko-2 puzzle rating between 400 and 3000. The next puzzle come
 
 **Why.** Proper rating maths with more control than most rivals give; the small catalogue limits how well it can match strong or narrow requests.
 
-**Limits.** Failed attempts can count as half solved, which blurs the measured strength. A new guest lost 169 points on the first revealed puzzle, without a warning that help costs rating.
+**Limits.** Failed attempts can count as half solved, which blurs the measured strength. A new guest lost 185 points by revealing the first puzzle; the first hint does warn that the next one costs rating.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-target-view.tsx), [source](../../product/play/game-puzzle-shared/src/rating.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-feed-selection.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-feed-config.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-feed-selection.test.ts), [spec](../../product/games/chess/specs/puzzle-feed.feature), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-target-view.tsx), [source](../../product/play/game-puzzle-shared/src/rating.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-feed-selection.ts), [source](../../product/play/game-puzzle-shared/src/puzzle-feed-config.ts), [test](../../product/play/game-puzzle-shared/tests/puzzle-feed-selection.test.ts), [spec](../../product/games/chess/specs/puzzle-feed.feature), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended), [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint)
 
 #### ours.puzzle-adaptive-difficulty.numberlink
 
@@ -2024,11 +2010,11 @@ Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-play-resul
 
 #### ours.puzzle-completion-feedback.numberlink
 
-present · 3/5
+present · 4/5
 
-Finishing shows stars, pack progress, a drawn-path replay and the next puzzle or next pack. Stars are lost for hints and replays only.
+Finishing shows stars, pack progress, moves and time beside the personal best, the fewest possible moves, a drawn-path replay and the next puzzle or next pack. The card says why a star was lost.
 
-**Why.** Clear and quick to continue, but with no moves target or time there is little reason to replay a solved board.
+**Why.** The distance to the fewest possible moves and a named reason for each lost star invite another try at a solved board; nothing compares the result with other people.
 
 Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-progress-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-next.tsx), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/play/game-puzzle-shared/src/puzzle-stars.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/puzzle-packs/puzzle-pack-attempt-next.test.tsx), [ours.numberlink-puzzle-desktop.solved](OURS.md#oursnumberlink-puzzle-desktopsolved)
 
@@ -2098,27 +2084,25 @@ Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-editor.ts
 
 #### ours.puzzle-hints.chess
 
-present · 3/5
+present · 4/5
 
-Help comes in two stages: the first highlights the piece to move, and only then can the second reveal the move. Each hint costs a star, and a puzzle assistant can explain the idea in words.
+Help comes in three stages: a sentence about the idea, a frame around the piece to move, and an arrow with the move itself. The first stage warns that the next one costs rating. Each hint costs a star, and a puzzle assistant can explain the idea in words.
 
-**Why.** Two stages are standard and leave something to solve; there is no middle hint such as naming the theme before the piece.
+**Why.** Three stages leave something to solve after each one, and the price is named before it is paid, which most rivals do not do.
 
-**Limits.** The page does not warn beforehand that revealing the move lowers the rating.
-
-Proof: [source](../../product/play/game-puzzle-shared/src/hint-stage.ts), [source](../../product/play/game-puzzle-shared/src/play-hint-handlers.ts), [spec](../../product/games/chess/specs/solve-show-solution.feature), [spec](../../product/games/chess/specs/puzzle-assistant.feature), [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint), [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal)
+Proof: [source](../../product/play/game-puzzle-shared/src/hint-stage.ts), [source](../../product/play/game-puzzle-shared/src/play-hint-handlers.ts), [spec](../../product/games/chess/specs/solve-show-solution.feature), [spec](../../product/games/chess/specs/puzzle-assistant.feature), [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint), [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal), [ours.chess-puzzle-desktop.piece-shown](OURS.md#ourschess-puzzle-desktoppiece-shown)
 
 #### ours.puzzle-hints.numberlink
 
 partial · 3/5
 
-One hint draws a complete correct path for the next unsolved pair and costs a star. "Check paths" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Guests get 5 hints a day and free accounts 15.
+One hint draws a complete correct path for the next unsolved pair and costs a star. "Check paths" is a lighter help that names a blocked pair, a path to redraw, a trapped square or uncovered squares. Hints have no daily limit by default.
 
 **Why.** The checker leaves the solving to the player, but the hint itself has no smaller step than a whole finished path.
 
 **Limits.** Nothing partial, such as only the first squares of a path, is offered.
 
-Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [source](../../product/permissions/permissions-shared/src/permission-catalog.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
+Proof: [source](../../product/games/numberlink/numberlink-shared/src/numberlink-puzzle-packs.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-hint.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint.test.ts), [test](../../product/games/numberlink/numberlink-shared/tests/hint-large.test.ts), [source](../../product/games/numberlink/numberlink-client/src/numberlink-replay.tsx), [test](../../product/permissions/permissions-shared/tests/usage-limits-config.test.ts), [test](../../product/games/numberlink/numberlink-harness/tests/numberlink-catalog-pack.test.tsx), [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint)
 
 #### ours.puzzle-hints.quoridor
 
@@ -2182,7 +2166,7 @@ present · 3/5
 
 **Why.** Plenty of volume, but about half are machine-made four-crate boards and the famous hand-made community sets that enthusiasts look for are missing.
 
-**Limits.** No import of standard community level files by players was found. The live page recommended the two-mover rooms first, ahead of the starter pack, and most pack pictures were placeholders.
+**Limits.** No import of standard community level files by players was found. Most pack pictures on the live page were placeholders.
 
 Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-seed-packs.ts), [source](../../product/games/sokoban/sokoban-shared/src/sokoban-catalog.ts), [source](../../product/games/sokoban/sokoban-shared/src/boxoban-sources.ts), [test](../../product/games/sokoban/sokoban-shared/tests/catalog-quality.test.ts), [test](../../product/games/sokoban/sokoban-shared/tests/boxoban-import.test.ts), [source](../../product/games/sokoban/sokoban-client/src/sokoban-room-puzzles.tsx), [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks)
 
@@ -2190,7 +2174,7 @@ Proof: [source](../../product/games/sokoban/sokoban-shared/src/sokoban-seed-pack
 
 present · 2/5
 
-A 60-second sprint and a survival streak run on the puzzle screen, with practice of missed puzzles and the last ten runs. The study area adds a three-minute rush and a three-miss survival run.
+A 60-second sprint and a survival streak have their own rows in the game menu and run on the puzzle screen, with practice of missed puzzles and the last ten runs. The study area adds a three-minute rush and a three-miss survival run.
 
 **Why.** The formats exist, but scores stay on one device with no leaderboard, friends table or live race, which is why people play these modes elsewhere.
 
@@ -2292,23 +2276,23 @@ Proof: [source](../../platform/device/device-client/src/wall-web-motion-preferen
 
 #### ours.rematch
 
-present · 2/5
+present · 4/5
 
-After a matched game both players can agree to a rematch with sides swapped or rotated. In a space only the host can start one: the other player has no way to ask, and both return to the ready room to confirm again. Against bots Rematch reopens the setup page. Synthetic opponents stop after at most 3 games in a row.
+After a matched game both players can agree to a rematch with sides swapped or rotated. In a space anyone who played can ask for one, the others get a choice, and it starts at once when all have agreed. Against bots one press starts the next game with sides swapped. Synthetic opponents stop after at most 3 games in a row.
 
-**Why.** Swapping sides is fair, but outside matched games every rematch costs extra presses, and a friend who lost can only wait for the host.
+**Why.** One press from each person starts the next game with fair sides, in matched games, in spaces and against bots alike.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-rematch.ts), [source](../../product/play/game-session-shared/src/game-session-choice.ts), [test](../../product/play/game-session-shared/tests/host-rematch.test.ts), [test](../../product/play/game-matchmaking-client/tests/multiplayer-rematch-connectivity.test.tsx), [spec](../../product/play/specs/matched-game-rematch.feature), [spec](../../product/play/specs/game-session-rematch.feature), [source](../../product/play/game-session-client/src/game-frame-result-place-view.tsx), [source](../../product/play/game-session-client/src/game-frame-rematch-readiness.tsx), [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result), [ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room), [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup)
+Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-rematch.ts), [source](../../product/play/game-session-shared/src/game-session-choice.ts), [test](../../product/play/game-session-shared/tests/host-rematch.test.ts), [test](../../product/play/game-matchmaking-client/tests/multiplayer-rematch-connectivity.test.tsx), [spec](../../product/play/specs/matched-game-rematch.feature), [spec](../../product/play/specs/game-session-rematch.feature), [source](../../product/play/game-session-client/src/game-frame-result-place-view.tsx), [source](../../product/play/game-session-client/src/game-frame-rematch-readiness.tsx), [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result), [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup)
 
 #### ours.replay-viewer
 
-present · 3/5
+present · 4/5
 
-Finished turn games open from history and step move by move with keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a finished game in a space ignores the arrow keys, and chess shows no step buttons there. Games against friends and bots are available while their space holds them.
+Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them.
 
-**Why.** The history replay is deep across six turn games, but the review people reach first, right after a game, does not answer the arrow keys.
+**Why.** The replay is deep, the same across six turn games and one press away from the result; only games against bots are lost with their space.
 
-Proof: [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-replay-moves.ts), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
+Proof: [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
 
 #### ours.replay-viewer.light-cycles
 
@@ -2338,21 +2322,19 @@ present · 4/5
 
 Any open game, including one against the computer, is offered back from other pages by a bar with a return button, by the card of the space and by a shortcut in the top bar. Starting another search during a matched game is refused with a way back, and a puzzle pack resumes at the saved position.
 
-**Why.** The offer follows the player across pages without an account and restores the position without a question, but the bar does not name the game or the turn.
+**Why.** The offer follows the player across pages without an account and restores the position without a question. The card of the space names the game, but the bar says neither the game nor whose turn it is.
 
 Proof: [source](../../product/play/game-matchmaking-client/src/return-to-active-game-dock.tsx), [source](../../product/play/game-matchmaking-client/src/return-to-game-offer.tsx), [source](../../product/play/game-matchmaking-client/src/use-unfinished-game.ts), [test](../../product/play/game-matchmaking-client/tests/daily-return-card.test.tsx), [spec](../../product/play/specs/unfinished-game-return.feature), [spec](../../product/play/specs/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed)
 
 #### ours.room-presence
 
-present · 3/5
+present · 4/5
 
-The room lists who is here, who hosts and which devices they use. A person is shown as away after 120 seconds without activity, and joining or leaving gives a cue.
+The room lists every person once and who hosts. A device count opens to show which device controls the space, which ones only watch, and what kind they are. A person is shown as away after 120 seconds without activity, and joining or leaving is announced by name.
 
-**Why.** Status per person and per device is more exact than a plain count, but a friend arriving for the first time is announced as being back.
+**Why.** Status per person and per device is more exact than a plain count, and arrivals and departures are named as they happen.
 
-**Limits.** A new member counts as away until their connection appears, so the first arrival is reported as a return.
-
-Proof: [source](../../product/spaces/spaces-shared/src/space-activity.ts), [source](../../product/spaces/spaces-client/src/use-space-device-quiet.tsx), [test](../../product/spaces/spaces-client/tests/space-presence-markers.test.tsx), [test](../../product/spaces/spaces-client/tests/space-person-cues.test.tsx), [spec](../../product/spaces/specs/space-live-presence.feature), [spec](../../product/spaces/specs/space-idle.feature), [source](../../product/spaces/spaces-shared/src/space-members-messages.ts), [source](../../product/spaces/spaces-shared/src/space-feed.ts), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
+Proof: [source](../../product/spaces/spaces-shared/src/space-activity.ts), [source](../../product/spaces/spaces-client/src/use-space-device-quiet.tsx), [test](../../product/spaces/spaces-client/tests/space-presence-markers.test.tsx), [test](../../product/spaces/spaces-client/tests/space-person-cues.test.tsx), [spec](../../product/spaces/specs/space-live-presence.feature), [spec](../../product/spaces/specs/space-idle.feature), [source](../../product/spaces/spaces-shared/src/space-members-messages.ts), [source](../../product/spaces/spaces-shared/src/space-feed.ts), [source](../../product/spaces/spaces-client/src/space-member-roster-view.tsx), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
 
 #### ours.rule-variants.battleship
 
@@ -2442,7 +2424,7 @@ present · 4/5
 
 Besides standard warehouses there is a two-mover form, "Twin lanes": 15 linked-room puzzles solved by switching movers or together with a friend in the space, with switches, gates, keys, portals, ice, heavy crates, cracked floor and nested rooms. It has its own editor and replay.
 
-**Why.** Co-operative two-mover rooms with many special tiles are rare in this genre; hexagonal boards are missing and the twist is shown to newcomers first.
+**Why.** Co-operative two-mover rooms with many special tiles are rare in this genre; hexagonal boards are missing.
 
 Proof: [source](../../product/games/sokoban/sokoban-shared/src/relay-rules.ts), [source](../../product/games/sokoban/sokoban-client/src/sokoban-relay-board.tsx), [test](../../product/games/sokoban/sokoban-shared/tests/relay.test.ts), [source](../../product/games/sokoban/sokoban-client/src/sokoban-room-puzzles.tsx), [source](../../product/games/sokoban/sokoban-shared/src/relay-room.ts), [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks)
 
@@ -2458,25 +2440,23 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.rules-teaching.battleship
 
-partial · 3/5
+present · 4/5
 
-Seven board drills cover finding a ship, using the edge, reversing after a miss, the streak rule, extending a line, the one-round power mode and the remaining powers. A practice fleet is pre-placed so the first tap is a shot.
+Ten board tasks teach placing the fleet, finding a ship, using the edge, reversing after a miss, the streak rule, extending a line, the one-round power mode, the remaining powers, firing a salvo and keeping ships apart.
 
-**Why.** Shooting tactics are taught well, but the course starts after setup, so placing and rotating ships is learned only on the live setup screen.
-
-**Limits.** No lesson step covers fleet placement, no-touch spacing or salvo; the seven step titles were read in full.
+**Why.** Placing, hunting and the optional rules are all learned by doing them on the board, in a few minutes.
 
 Proof: [source](../../product/games/battleship/battleship-client/src/battleship-lesson.tsx), [test](../../product/games/battleship/battleship-client/tests/battleship-lesson.test.ts), [source](../../product/play/how-to-play-client/src/lesson.tsx), [ours.learn-battleship-desktop.first-lesson](OURS.md#ourslearn-battleship-desktopfirst-lesson)
 
 #### ours.rules-teaching.chess
 
-partial · 2/5
+present · 4/5
 
-Ten short tasks on the real board teach by doing: advance a pawn, capture, develop a knight, open a diagonal, castle, activate a rook, escape check, trap the king, fork, en passant. A wrong move gets a named explanation and the task can be retried.
+Fourteen short tasks on the real board teach by doing: advance a pawn, capture, develop a knight, open a diagonal, castle, activate a rook, use the queen, escape check, trap the king, avoid stalemate, promote, fork, take en passant and save a draw by repetition. A wrong move gets a named explanation and the task can be retried.
 
-**Why.** It opens at pawn moves and castling but never teaches promotion, stalemate, draws or how the queen moves as its own step, so a true beginner finishes without the full rules.
+**Why.** A true beginner finishes with every rule that decides games, special moves and draws included; king and bishop moves have no plain step of their own.
 
-**Limits.** No lesson covers promotion, stalemate, repetition or draw offers; the ten step titles were read in full.
+**Limits.** The fourteen step titles were read in full.
 
 Proof: [source](../../product/games/chess/chess-root-client/src/chess-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson)
 
@@ -2550,13 +2530,11 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-lesson
 
 #### ours.rules-teaching.sokoban
 
-present · 3/5
+present · 4/5
 
-Five tasks teach lining up a push, pushing onto a goal, going round a corner, two crates and planning the order, each with an explanation and a retry after a wrong step.
+Seven tasks teach lining up a push, pushing onto a goal, walking by tapping, going round a corner, two crates, freeing a stuck crate with undo and planning the order, each with an explanation and a retry after a wrong step.
 
-**Why.** It covers the rules in a few minutes, as expected for a game with one rule, but does not teach what a deadlock is.
-
-**Limits.** Undo, tap-to-walk and crate dragging are not taught as steps, so many people will not discover them.
+**Why.** Rules, controls and the first dead end, a crate against a wall, are learned in a few minutes on real boards.
 
 Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-lesson.tsx), [source](../../product/play/how-to-play-client/src/lesson.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx), [ours.learn-sokoban-desktop.first-lesson](OURS.md#ourslearn-sokoban-desktopfirst-lesson)
 
@@ -2646,11 +2624,11 @@ Proof: [source](../../product/play/game-puzzle-client/src/use-puzzle-share.tsx),
 
 present · 4/5
 
-A space keeps people together while the host switches among ten games without inviting again; watchers, seats, bots and results stay in the room. Guests and free accounts can host 1 space at a time, Plus members any number. Only the host chooses the game.
+The host can switch among ten games while everyone stays in the same space. Seats, bots and results stay with the group. Guests, free accounts and members can host any number of spaces by default.
 
 **Why.** One room for ten different games with bots filling seats is a real distinction; depending on the host device being online is the weak point.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-shared/src/space-module.ts), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx), [spec](../../product/spaces/specs/spaces.feature), [spec](../../product/spaces/specs/hosting-limit.dmn), [spec](../../product/play/specs/space-follows-the-host.feature), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join)
+Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-shared/src/space-module.ts), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx), [spec](../../product/spaces/specs/spaces.feature), [spec](../../product/spaces/specs/hosting-limit.dmn), [spec](../../product/play/specs/space-follows-the-host.feature), [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join), [test](../../product/permissions/permissions-shared/tests/hosting-limit.test.ts)
 
 #### ours.sign-in-methods
 
@@ -2746,15 +2724,15 @@ Proof: [source](../../platform/ui/design-system-client/src/sound-controls.tsx), 
 
 #### ours.streaks
 
-partial · 2/5
+present · 3/5
 
-The product counts puzzles solved in a row, best puzzle streak, survival runs and runs of game results in statistics. A daily puzzle or challenge changes at midnight UTC, but consecutive days are not counted, shown or protected.
+Solving a daily puzzle on its own day adds a day in a row. The count runs across all games with a daily puzzle, belongs to the account and not to the device, keeps the best run, and allows one hour after midnight UTC for a puzzle already started. Statistics also count puzzles solved in a row, survival runs and runs of game results.
 
-**Why.** The daily puzzle has no memory of yesterday, so the strongest known habit builder of daily-game rivals is missing.
+**Why.** The count is fair and follows the person, but a missed day cannot be protected or repaired, and friends do not see it.
 
-**Limits.** Searched for streak, daily, consecutive and day count in puzzle, profile and history source.
+**Limits.** Solving the puzzle of an earlier day keeps its result but does not repair the run.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx)
+Proof: [source](../../product/play/game-puzzle-shared/src/stats.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-choices.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-survival.tsx), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-challenges/puzzle-challenge.test.tsx), [source](../../product/play/game-puzzle-daily-shared/src/daily-results.ts), [test](../../product/play/game-puzzle-daily-shared/tests/daily-results.test.ts), [spec](../../product/puzzles/specs/daily-puzzle.feature)
 
 #### ours.structured-lessons
 
@@ -2762,7 +2740,7 @@ present · 3/5
 
 All ten games share one course screen: guided steps first, then skill checks whose hint stays hidden until asked for. It has search and filters, progress counts, retry, course reset, and a host-led classroom mode for groups in a shared space.
 
-**Why.** The shell is consistent and polished across ten games, but each course is only 4 to 13 steps, so nobody can build skill here for more than one sitting.
+**Why.** The shell is consistent and polished across ten games, but each course is only 4 to 14 steps, so nobody can build skill here for more than one sitting.
 
 **Limits.** No levels, no recommended order across topics and no video or long-form curriculum were found.
 
@@ -2772,7 +2750,7 @@ Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source
 
 present · 3/5
 
-Seven drills, five of them skill checks, move from a first hit to shooting along a line and spending powers.
+Ten steps, six of them skill checks, move from placing a fleet and a first hit to shooting along a line, spending powers and firing salvos.
 
 **Why.** Good short drills on hunting, but there is no step on search patterns or reading probability although the product can compute it.
 
@@ -2782,9 +2760,9 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 partial · 2/5
 
-One flat course of ten steps, three of them skill checks. A separate study area adds saved lines with spaced review at 1, 3, 7, 14 and 30 days, but there are no taught topics beyond the ten steps.
+One flat course of fourteen steps, five of them skill checks. A separate study area adds saved lines with spaced review at 1, 3, 7, 14 and 30 days, but there are no taught topics beyond the fourteen steps.
 
-**Why.** Ten steps is a taster; market leaders offer hundreds of lessons on openings, endgames and strategy, so a learner leaves for them after ten minutes.
+**Why.** Fourteen steps are a taster; market leaders offer hundreds of lessons on openings, endgames and strategy, so a learner leaves for them after a quarter of an hour.
 
 **Limits.** Searched lesson, course, curriculum and study in the chess libraries: no endgame, opening or strategy course.
 
@@ -2854,9 +2832,9 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-lesson
 
 partial · 2/5
 
-Five steps, two of them skill checks, end at planning the order of two crates.
+Seven steps, two of them skill checks, end at a crate against a wall and planning the order of two crates.
 
-**Why.** It stops before the skills that decide real levels, such as deadlock patterns, parking crates and working backwards from goals.
+**Why.** It stops before the skills that decide real levels, such as wider deadlock patterns, parking crates and working backwards from goals.
 
 Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-lesson.tsx), [source](../../product/play/how-to-play-client/src/syllabus.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/game-lessons.test.tsx)
 
@@ -2884,11 +2862,11 @@ Proof: [source](../../product/play/game-board-ui-client/src/word-tile-workbench/
 
 #### ours.time-to-first-move
 
-partial · 2/5
+partial · 3/5
 
-The home screen lists spaces, not games. A newcomer presses New space, a game tile, computer play and Start game, then moves a piece: six presses to a first chess move, or five through the Play now shortcut. When alone, a new space limits quick actions to puzzle packs and games against bots.
+The home screen lists spaces, not games. A newcomer presses New space and the shortcut for a game against bots, then moves a piece: four presses to a first chess move, or six through the tile of the game. When alone, a new space limits quick actions to puzzle packs and games against bots.
 
-**Why.** Every newcomer must understand and create a space before seeing a board, and the home screen shows no playable game; single-game rivals open directly on a board.
+**Why.** Two presses open a chess board without any setting, but the home screen shows no game, so a newcomer has to create a space before knowing why; single-game rivals open directly on a board.
 
 **Limits.** Presses were counted in one live run and not measured with real people. Shortcuts exist only for four of the ten games.
 
@@ -2944,13 +2922,13 @@ Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.ts
 
 present · 4/5
 
-While searching, the person sees the elapsed time, the current rating range, players online, the typical wait over the last 24 hours, how many are searching, active games and a board preview, and can stop at any time.
+While searching, the person sees the elapsed time, the current rating range and the players online; the typical wait, how many are searching and active games are one press away. After 30 seconds the page says why it is slow and offers another clock where somebody waits. The search can be stopped at any time.
 
-**Why.** It is more open than most rivals about why the wait is long, although it offers nothing to do meanwhile and suggests no other queue.
+**Why.** It is more open than most rivals about why the wait is long and points to a queue with somebody in it, although it offers nothing to do meanwhile.
 
 **Limits.** The online and active counts do not separate synthetic players from people.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [source](../../product/play/game-session-server/src/matchmaking-stats-runner.ts), [test](../../product/play/game-matchmaking-client/tests/matchmaking-overhaul.test.tsx), [test](../../product/play/game-session-server/tests/matchmaking-stats-runner.test.ts), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [source](../../product/play/game-session-server/src/matchmaking-stats-runner.ts), [test](../../product/play/game-matchmaking-client/tests/matchmaking-overhaul.test.tsx), [test](../../product/play/game-session-server/tests/matchmaking-stats-runner.test.ts), [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
 
 #### ours.wall-placement.quoridor
 
@@ -2990,7 +2968,7 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 **From arrival to a first chess move as a guest**
 
-first-game-as-guest · chess · verified · 7 steps · 2026-12-21
+first-game-as-guest · chess · verified · 8 steps · 2026-12-29
 
 Reach the first legal chess move from the front page without an account.
 
@@ -3004,15 +2982,16 @@ Reach the first legal chess move from the front page without an account.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Open the front page. | An empty list of spaces with a New space button. No game is visible. | [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding) |
-| 2 | player | Press 1: New space. | A space is created at once and shows a game picker with shortcuts and ten tiles. | [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) |
-| 3 | player | Press 2: the Chess tile. | A menu of nine options opens, with computer play in third place. | [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
-| 4 | player | Press 3: Play against bots. | A setup page with medium strength and no clock already selected. | [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup) |
-| 5 | player | Press 4: Start game. | The board opens with the guest playing white. | [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board) |
-| 6 | player | Presses 5 and 6: the e2 pawn, then e4. | Legal squares appear after the first press and the move is played after the second. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
-| 7 | player | Repeat on a phone using the Chess shortcut. | The shortcut skips the menu, so the board opens after three presses. | [ours.first-visit-phone.landing](OURS.md#oursfirst-visit-phonelanding) [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) [ours.first-visit-phone.setup](OURS.md#oursfirst-visit-phonesetup) [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard) |
+| 1 | player | Open the front page. | An empty list titled Spaces says that New space leads to a game. No game is visible yet. | [ours.first-visit-desktop.landing](OURS.md#oursfirst-visit-desktoplanding) |
+| 2 | player | Press 1: New space. | A space is created at once and shows four Play now shortcuts and ten game tiles. | [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog) |
+| 3 | player | Press 2: the Chess tile. | A menu opens with a match against strangers first, friends second and computer play third. | [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
+| 4 | player | Press 3: Play against bots. | One choice of three strengths, with easy selected, stands above Start game. Side and clock are folded into one settings row. | [ours.first-visit-desktop.bot-setup](OURS.md#oursfirst-visit-desktopbot-setup) |
+| 5 | player | Press 4: Start game. | The board opens with the guest as White, and a companion says hello. | [ours.first-visit-desktop.first-board](OURS.md#oursfirst-visit-desktopfirst-board) |
+| 6 | player | Presses 5 and 6: the e2 pawn, then e4. | Two dots mark the legal squares after the first press, and the second press plays the move. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
+| 7 | player | Start over and take the Vs bots shortcut instead. | The shortcut opens the board directly with the same defaults, so the first move needs four presses in all. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
+| 8 | player | Repeat on a phone through the game tile. | The same six presses lead to the first move, with New space and Start game at the bottom, near the thumb. | [ours.first-visit-phone.landing](OURS.md#oursfirst-visit-phonelanding) [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog) [ours.first-visit-phone.setup](OURS.md#oursfirst-visit-phonesetup) [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard) |
 
-**Complete when.** First chess move after six presses through the game tile, or five through the Play now shortcut. A first Connect Four disc takes four presses through its shortcut.
+**Complete when.** First chess move after six presses through the game tile, or four through the Vs bots shortcut.
 
 **Branches**
 
@@ -3020,18 +2999,18 @@ Reach the first legal chess move from the front page without an account.
 
 **Recovery**
 
-- Every step has a labelled Back button, and the space stays listed as active on the front page.
+- Every step has a Back button, and the space stays listed under Active on the front page.
 
 **What works**
 
 - No name, account, cookie banner or advert stands between arrival and the board.
-- Defaults are playable at once: medium strength, no clock, white pieces.
+- Setup is one screen with one decision, and its defaults are playable at once: easy strength, no clock, white pieces.
 
 **Friction**
 
-- The front page asks the visitor to create a space before it has shown that there are games, and the word space is never explained in terms of playing.
-- Six presses and four pages is long for a first move. The picker, the menu and the setup each add a page that defaults could have skipped.
-- In a visitor's first nine-option menu, rated play against strangers comes first and How to play comes eighth.
+- The front page asks for a new space before it shows that there are games. One line of text says that a space is where a game is picked.
+- Six presses and four pages through the game tile remain long for a first move, and only four games have a shortcut.
+- The game menu puts a match against strangers first and leaves How to play below the edge of a laptop screen, although a question mark stands beside the title.
 
 **Limits**
 
@@ -3041,7 +3020,7 @@ Reach the first legal chess move from the front page without an account.
 
 **Play chess against the computer with hints and a reload**
 
-play-computer · chess · verified · 5 steps · 2026-12-21
+play-computer · chess · verified · 5 steps · 2026-12-29
 
 Play several moves against the computer, ask for help and survive a page reload.
 
@@ -3055,43 +3034,41 @@ Play several moves against the computer, ask for help and survive a page reload.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Start a medium game and select a pawn. | Two dots mark the legal squares. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
-| 2 | player | Play three moves. | The computer answers each one by itself, and the speech bubble comments on the position. | [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game) |
-| 3 | player | Press Hint once. | The bubble says to look closer around this spot. Nothing is marked on the board. | [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint) |
-| 4 | player | Press Hint again. | The bubble names a pawn in words, still without a mark on the board. | [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint) |
+| 1 | player | Start an easy game through the shortcut and select a pawn. | The pawn is framed and two dots mark its legal squares. | [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) |
+| 2 | player | Play three moves. | The computer answers each one by itself, the last move is tinted, and the companion comments on the opening. | [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game) |
+| 3 | player | Press Hint once. | Sixteen squares around the king and the centre are outlined, and the companion says that one piece has not joined the game yet. | [ours.chess-computer-desktop.first-hint](OURS.md#ourschess-computer-desktopfirst-hint) |
+| 4 | player | Press Hint again. | A single square is outlined, and the companion names the piece on it, the bishop on f1. | [ours.chess-computer-desktop.second-hint](OURS.md#ourschess-computer-desktopsecond-hint) |
 | 5 | player | Reload the page. | The same position and turn return without a question. | [ours.chess-computer-desktop.after-reload](OURS.md#ourschess-computer-desktopafter-reload) |
 
-**Complete when.** The game continued after the reload with the full move list and position intact.
+**Complete when.** The game continued after the reload with the position and the turn intact.
 
 **Branches**
 
-- A third press of Hint, tried in a separate game, drew an arrow for the suggested move and then disabled the button.
+- A third press of Hint shows the move itself.
 
 **Recovery**
 
-- Reloading restores the game, and undo is offered for the last move.
+- Reloading restores the game, and Undo my last move is offered in the side panel.
 
 **What works**
 
-- Hints are staged from a nudge to the exact move, and undo is available in casual play.
+- Hints are staged from an area to a piece to the move, and each stage is marked on the board as well as said in words.
 - The position survives a reload with no resume prompt to answer.
 
 **Friction**
 
-- The first hint is empty of content. In a watched repeat, a useful line about a piece in danger was shown for under a second before the vague line replaced it.
-- The move list shrinks to a single clipped row once the game is under way, so a player cannot glance back at the last few moves.
-- Moves are counted by half-move instead of standard chess numbering, so written notes do not match any other chess site or book.
-- The board panel spells the title as chess in lower case.
+- The first hint is cut after two lines, so its second sentence needs another press.
+- The list of moves is behind a button in the corner of the panel, so a player cannot glance back at the last moves although the panel has empty room.
 
 **Limits**
 
-- Only medium strength was played, so the gap between strengths is not judged.
+- Only easy strength was played, so the gap between strengths is not judged.
 
 ### ours.flow.finish-computer
 
 **Resign to the computer and play again**
 
-finish-and-rematch · chess · verified · 5 steps · 2026-12-21
+finish-and-rematch · chess · verified · 4 steps · 2026-12-29
 
 End a game, understand the result and start the next one.
 
@@ -3101,42 +3078,36 @@ End a game, understand the result and start the next one.
 
 **Entry points**
 
-- The Resign row in a running chess game.
+- Resign in the side panel of a running chess game.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Press 1: Resign. | A confirmation says the game will be lost and offers Keep playing. | [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm) |
-| 2 | player | Press 2: Resign game. | A dialog still titled Resign game shows a green tick and Game finished. | [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done) |
-| 3 | player | Press 3: Done. | The real result appears: lost, by resignation, nil to one. | [ours.chess-computer-desktop.result](OURS.md#ourschess-computer-desktopresult) |
-| 4 | player | Press 4: Rematch. | The setup page returns with sides swapped. | [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup) |
-| 5 | player | Press 5: Start game. | A new game can begin from this page. | [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup) |
+| 1 | player | Press 1: Resign. | A confirmation says that the game will be lost and that its moves are kept, and offers Keep playing. | [ours.chess-computer-desktop.resign-confirm](OURS.md#ourschess-computer-desktopresign-confirm) |
+| 2 | player | Press 2: Resign game. | The result stands in the side panel at once: lost, Black wins by resignation, with Play again as the main button. The board stays in view. | [ours.chess-computer-desktop.resign-done](OURS.md#ourschess-computer-desktopresign-done) |
+| 3 | player | Take a side step: Show result. | A dialog repeats the result with the score and a line from the companion. It has only a close button. | [ours.chess-computer-desktop.result](OURS.md#ourschess-computer-desktopresult) |
+| 4 | player | Press 3: Play again. | The next game starts at once with the sides swapped, and the computer has already made its first move. | [ours.chess-computer-desktop.rematch-setup](OURS.md#ourschess-computer-desktoprematch-setup) |
 
-**Complete when.** The next game is five presses away from the decision to resign.
+**Complete when.** The next game is three presses away from the decision to resign.
 
 **Recovery**
 
-- The confirmation can be dismissed, and the finished board keeps its Rematch, New game, Review and History buttons in the side panel.
+- The confirmation can be dismissed, and the finished board keeps Play again, Done, Game settings and Review in the side panel.
 
 **What works**
 
-- The result names the outcome, the reason and the score, and offers rematch, review and history together.
-- Sides swap on a rematch without asking.
+- One confirmation and no further dialog stand between resigning and the next game.
+- Sides swap in the next game without a question.
 
 **Friction**
 
-- Three dialogs follow each other for one resignation, and the middle one shows a success tick without saying who won.
-- Rematch does not start a rematch. It opens the setup page with the same choices and waits for Start game.
-- During the resignation the speech bubble gives advice on escaping check, although there was no check.
-
-**Limits**
-
-- The last press was not made in the recorded run; the setup page shows Ready to start.
+- Show result opens a dialog that adds only the score to what the panel already says.
+- After three moves each the companion speaks of good play and a turning point, so the line reads as a stock phrase.
 
 ### ours.flow.review-chess
 
 **Review a lost chess game**
 
-review-a-game · chess · verified · 4 steps · 2026-12-21
+review-a-game · chess · verified · 3 steps · 2026-12-29
 
 Find out what went wrong in a finished game.
 
@@ -3146,14 +3117,13 @@ Find out what went wrong in a finished game.
 
 **Entry points**
 
-- Review on the result dialog or in the finished game panel.
+- Review in the side panel of the finished game.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Press Review. | A report shows an advantage chart, accuracy for both sides and counts of graded moves. | [ours.chess-computer-desktop.review-report](OURS.md#ourschess-computer-desktopreview-report) |
-| 2 | player | Press Start review. | The board opens on the first move with its opening name. | [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys) |
-| 3 | player | Press the right arrow key three times. | Nothing moves. The review stays on the first move. | [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys) |
-| 4 | player | Press the right half of the board twice. | The review advances two half-moves with grades and an advantage label. | [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step) |
+| 1 | player | Press Review. | A report opens with an advantage chart, estimated accuracy for both sides and for the opening, and counts of graded moves. | [ours.chess-computer-desktop.review-report](OURS.md#ourschess-computer-desktopreview-report) |
+| 2 | player | Press Start review, then the right arrow key three times. | The review reaches the fourth half-move and shows its grade, a short comment and who stands better. | [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys) |
+| 3 | player | Press the right half of the board twice. | The review advances to the last half-move, again with a grade and an advantage label. | [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step) |
 
 **Complete when.** Every move can be stepped through with a grade and a short explanation, without an account.
 
@@ -3167,24 +3137,24 @@ Find out what went wrong in a finished game.
 
 **What works**
 
-- The full report is open to a guest, even after a six-move game.
+- The full report is open to a guest, even after a game of three moves each.
 - Counts in the report are buttons that jump to the matching move.
+- Arrow keys, four step buttons and a press on either half of the board all move through the game.
 
 **Friction**
 
-- Arrow keys do nothing until something in the page has focus, although they are the usual way to replay chess on a computer.
-- Tapping half of the board to step is explained only in small text at the bottom of the panel.
-- The summary table and the move list compete for one short panel, so each is cut off mid-row.
+- Moves are counted by half-move instead of standard chess numbering, so written notes do not match any other chess site or book.
+- The list of moves is a single row that shows about five half-moves at a time.
 
 **Limits**
 
-- A six-move game gives a thin sample for judging the quality of the advice.
+- A game of three moves each gives a thin sample for judging the quality of the advice.
 
 ### ours.flow.friend-link
 
 **Play Connect Four with a friend by link**
 
-play-friend-by-link · connect-four · verified · 9 steps · 2026-12-21
+play-friend-by-link · connect-four · verified · 8 steps · 2026-12-29
 
 Get a second guest into a private game and make the first move.
 
@@ -3198,21 +3168,19 @@ Get a second guest into a private game and make the first move.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | host | Presses 1 to 3: New space, Invite people, Close. Copy link would be one more; the address was shared from the browser instead. | A panel offers Copy link and says anyone with the link can join. | [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel) |
+| 1 | host | Presses 1 to 3: New space, Invite people, Close. Copy link would be one more; the address was taken from the browser instead. | A panel offers Copy link and says that anyone with the link can join while the host is online. A switch that lets strangers find the space is off. | [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel) |
 | 2 | friend | Try a link to a space that does not exist, to see the failure. | It says so plainly and offers one way back. | [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space) |
-| 3 | friend | Open the link. | A page names the host and the space, but no game. | [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives) |
-| 4 | friend | Friend press 1: Join space. | The host sees a notice that the friend is back. | [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join) |
-| 5 | host | Presses 4 and 5: the Connect Four tile, then Play with friends. | Setup lists the friend under Invite someone here to play. | [ours.friend-link-desktop.host-setup](OURS.md#oursfriend-link-desktophost-setup) [ours.friend-link-desktop.friend-waits](OURS.md#oursfriend-link-desktopfriend-waits) |
-| 6 | host | Press 6: the unlabelled invite icon beside the friend. | The friend is asked to accept or decline. | [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited) |
-| 7 | friend | Friend press 2: Accept. | Both players are listed as not ready. | [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room) |
-| 8 | friend | Friend press 3: I'm ready. | The host now waits only for their own confirmation. | [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room) |
-| 9 | host | Presses 7 and 8: I'm ready, then Start game. Press 9 drops the first disc. | The game starts on both screens and discs appear for both players. | [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game) |
+| 3 | friend | Open the link. | A page names the space and its host and says that the host chooses what everyone plays. It does not name a game. | [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives) |
+| 4 | friend | Friend press 1: Join space. | The host sees a short note under People that the friend has joined, and the chess and Connect Four shortcuts change to With friends. | [ours.friend-link-desktop.host-sees-join](OURS.md#oursfriend-link-desktophost-sees-join) |
+| 5 | host | Presses 4 and 5: the Connect Four tile, then Play with friends. | Both seats stand on top of the setup, the second one open, with Invite a friend as the main button. Meanwhile the friend sees who starts the game and one line on how to play. | [ours.friend-link-desktop.host-setup](OURS.md#oursfriend-link-desktophost-setup) [ours.friend-link-desktop.friend-waits](OURS.md#oursfriend-link-desktopfriend-waits) |
+| 6 | host | Presses 6 and 7: Invite a friend, then the name of the friend. | The friend is asked to accept or decline, and sees the seat offered and the chosen rules. | [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited) |
+| 7 | friend | Friend press 2: Accept. | The friend is ready without another press, and the main button of the host becomes Start game. | [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room) |
+| 8 | host | Press 8: Start game. Press 9 drops the first disc. | The game starts on both screens, with a takeback, a draw offer and resigning within reach. | [ours.friend-link-desktop.mid-game](OURS.md#oursfriend-link-desktopmid-game) |
 
-**Complete when.** The first disc falls after nine host presses and three friend presses, not counting Copy link.
+**Complete when.** The first disc falls after nine host presses and two friend presses, not counting Copy link.
 
 **Branches**
 
-- Open table for anyone here replaces the personal invitation.
 - Once a friend is present, the Chess and Connect Four shortcuts read With friends and offer a shorter way in.
 - One device is offered for two people sharing a screen.
 
@@ -3223,16 +3191,15 @@ Get a second guest into a private game and make the first move.
 **What works**
 
 - Neither side needs an account, a name or a download.
+- Accepting the invitation also marks the friend as ready, so the host can start at once.
 - The link leads to a lasting shared place, so the pair can change game without sending another link.
 - Discs differ by shape as well as colour, and takeback, draw and resign are all present.
 
 **Friction**
 
-- The friend consents three times to one game: join, accept, ready. The host also confirms readiness and then starts.
-- The link carries no game. The friend waits on a bare page while the host works through setup.
-- A first-time guest is announced as being back.
-- The control that invites the friend is an icon with no visible text, and its spoken name leaves out the person: Invite, blank, to play.
-- The bigger, brighter button on that page is Open table for anyone here, not the one the host needs.
+- The link carries no game. The friend joins a space and waits while the host works through setup.
+- The host still needs nine presses, two of them only to invite the one person who is already there.
+- On a laptop screen the sides, the rules and the board size are below the edge of the setup page, which cuts a heading in half.
 
 **Limits**
 
@@ -3242,7 +3209,7 @@ Get a second guest into a private game and make the first move.
 
 **Finish a private game and rematch**
 
-finish-and-rematch · connect-four · verified · 3 steps · 2026-12-21
+finish-and-rematch · connect-four · verified · 3 steps · 2026-12-29
 
 See the result on both sides and start another game with the same friend.
 
@@ -3256,11 +3223,11 @@ See the result on both sides and start another game with the same friend.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | host | Drop the fourth disc. | The winner sees the score and Rematch as the main button. | [ours.friend-link-desktop.host-result](OURS.md#oursfriend-link-desktophost-result) |
-| 2 | friend | Look at the result. | The loser is told that the host starts the rematch and can only press Done, Review or History. | [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result) |
-| 3 | host | Press Rematch. | Both return to the ready room with colours swapped and nobody ready. | [ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room) |
+| 1 | host | Drop the fourth disc. | The winner sees the score, a line that a rematch starts when both agree, and Rematch as the main button. | [ours.friend-link-desktop.host-result](OURS.md#oursfriend-link-desktophost-result) |
+| 2 | friend | Look at the result. | The loser sees the same score, the same line and the same main button, with Done, Review and History beside it. | [ours.friend-link-desktop.friend-result](OURS.md#oursfriend-link-desktopfriend-result) |
+| 3 | host | Close the dialog and press Rematch in the side panel. | The button turns into Rematch offered and waits for the friend. New game and Review stay available. | [ours.friend-link-desktop.rematch-ready-room](OURS.md#oursfriend-link-desktoprematch-ready-room) |
 
-**Complete when.** A second game needs four presses across both people: Rematch, two confirmations and Start game.
+**Complete when.** A second game needs one press of Rematch from each person and starts when both have agreed.
 
 **Recovery**
 
@@ -3268,25 +3235,24 @@ See the result on both sides and start another game with the same friend.
 
 **What works**
 
-- The winning line is marked on the board and the last mistake is graded in the move list.
-- Colours swap without a question.
+- Either player can ask for another game, including the one who lost.
+- The winning line is marked on the board and stays in view.
 
 **Friction**
 
-- The player who lost, and is most likely to want another game, has no button to ask for one.
-- A pair who have just played each other must both confirm that they are ready again.
+- While one player waits for the answer, the panel does not say who still has to agree.
 
 **Limits**
 
-- The second game was not started in the recorded run; the earlier start needed the same three presses.
+- The second game was not started in the recorded run.
 
 ### ours.flow.chess-puzzle
 
 **Try a rated chess puzzle with help**
 
-solve-a-puzzle · chess · verified · 6 steps · 2026-12-21
+solve-a-puzzle · chess · verified · 7 steps · 2026-12-29
 
-Open a first puzzle, use the hints and see how it is scored.
+Open a first puzzle, use every hint and see how it is scored.
 
 **Before**
 
@@ -3294,38 +3260,40 @@ Open a first puzzle, use the hints and see how it is scored.
 
 **Entry points**
 
-- Solve rated puzzles in the Chess menu.
+- Puzzle Feed in the Chess menu.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 to 3: New space, Chess, Solve rated puzzles. | A page stacks two challenge modes, a sign-in notice and a daily puzzle above the main button. | [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu) |
-| 2 | player | Press 4: Solve puzzles. | A puzzle near the starting rating of 1500 opens with a running clock. | [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle) |
-| 3 | player | Press Hint. | The piece to move is highlighted. | [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint) |
-| 4 | player | Press the same button, now Reveal move. | An arrow shows the first move. | [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal) |
-| 5 | player | Press the same button, now Reveal and end attempt. | The solution is played out and the rating falls by 169. | [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended) |
-| 6 | player | Repeat on a phone. | The same page and puzzle fit the narrow screen, but the count of puzzles left is cut off. | [ours.chess-puzzle-phone.puzzle-menu](OURS.md#ourschess-puzzle-phonepuzzle-menu) [ours.chess-puzzle-phone.puzzle](OURS.md#ourschess-puzzle-phonepuzzle) |
+| 1 | player | Presses 1 to 3: New space, Chess, Puzzle Feed. | A page shows the target rating of 1500, a notice about signing in and the rated puzzles left today around one main button. | [ours.chess-puzzle-desktop.puzzle-menu](OURS.md#ourschess-puzzle-desktoppuzzle-menu) |
+| 2 | player | Press 4: Puzzle Feed. | A puzzle opens with a running clock, the last opposing move and Hint, Skip puzzle and Share beside the board. | [ours.chess-puzzle-desktop.puzzle](OURS.md#ourschess-puzzle-desktoppuzzle) |
+| 3 | player | Press Hint. | The companion says to look at checks and warns that the next hint costs rating and a star. Nothing is marked on the board, and the button becomes Show piece. | [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint) |
+| 4 | player | Press the same button, now Show piece. | The piece to move is framed and named, and the button becomes Reveal move. | [ours.chess-puzzle-desktop.piece-shown](OURS.md#ourschess-puzzle-desktoppiece-shown) |
+| 5 | player | Press the same button, now Reveal move. | An arrow shows the move, and the button becomes Reveal and end attempt. | [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal) |
+| 6 | player | Press the same button once more. | The solution is played out, the difficulty and four themes are named, and the rating falls by 172. | [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended) |
+| 7 | player | Repeat on a phone. | The same page and puzzle fit the narrow screen, with the tools in a bar below the board. | [ours.chess-puzzle-phone.puzzle-menu](OURS.md#ourschess-puzzle-phonepuzzle-menu) [ours.chess-puzzle-phone.puzzle](OURS.md#ourschess-puzzle-phonepuzzle) |
 
-**Complete when.** The puzzle ends with its themes, a new rating and Next puzzle as the main button.
+**Complete when.** The puzzle ends with its difficulty, its themes, the rating change and Next puzzle as the main button.
 
 **Branches**
 
-- In a separate run a wrong move followed by the right one was marked failed, praised as nicely solved, and raised the rating by four.
+- In a separate run on 21 December a wrong move followed by the right one was marked failed, praised as nicely solved, and raised the rating by four.
 
 **Recovery**
 
-- Retry and Skip puzzle are both offered after a wrong move.
+- Skip puzzle is offered during the attempt, and Retry after it.
 
 **What works**
 
-- Help comes in clear stages from piece to move to full line.
+- Help comes in clear stages, from a sentence to the piece to an arrow, and the button always says what the next press will do.
 - Guests can solve rated puzzles without an account.
+- The first hint warns that the next one costs rating.
 
 **Friction**
 
-- A notice reading sign in to continue sits above a button that works without signing in.
-- The first puzzle a newcomer sees is already rated and set at 1500. Nothing asks for a level, and nothing before the last press warns that help costs rating.
-- One revealed puzzle cost 169 points, while a failed one in another run gained four. The scoring cannot be understood from the screen.
-- The same button changes meaning twice, so quick presses give up the attempt.
+- A notice reads sign in to continue although guests can press the button below it.
+- The first puzzle a newcomer sees is already rated and set at 1500, and nothing asks for a level.
+- No screen says how much a hint costs. Revealing the first puzzle took 172 points from a brand-new rating.
+- On a phone the count of rated puzzles left runs over the chip that says whose move it is.
 
 **Limits**
 
@@ -3335,7 +3303,7 @@ Open a first puzzle, use the hints and see how it is scored.
 
 **Solve a first Numberlink puzzle**
 
-solve-a-puzzle · numberlink · verified · 7 steps · 2026-12-21
+solve-a-puzzle · numberlink · verified · 6 steps · 2026-12-28
 
 Pick, solve and move on from a starter Numberlink puzzle.
 
@@ -3349,15 +3317,14 @@ Pick, solve and move on from a starter Numberlink puzzle.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 to 3: New space, the Numberlink shortcut, Start. | A starter pack is recommended and its first puzzle opens. | [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks) |
+| 1 | player | Presses 1 to 3: New space, the Numberlink shortcut, Start. | A starter pack of 32 small boards is recommended above the others, and its first puzzle opens. | [ours.numberlink-puzzle-desktop.packs](OURS.md#oursnumberlink-puzzle-desktoppacks) |
 | 2 | player | Repeat, but press Start as soon as it appears. | A numbered list of 32 puzzles opens instead and asks for a further press. | [ours.numberlink-early-start-desktop.pack-list](OURS.md#oursnumberlink-early-start-desktoppack-list) |
 | 3 | player | Press Hint. | A complete path is drawn between one pair. | [ours.numberlink-puzzle-desktop.hint](OURS.md#oursnumberlink-puzzle-desktophint) |
-| 4 | player | Drag two paths. | Each path follows the pointer, and the counts of pairs and filled cells update. | [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths) |
-| 5 | player | Fill the last cell. | Two of three stars, the reason for the missing star, and Next puzzle. | [ours.numberlink-puzzle-desktop.solved](OURS.md#oursnumberlink-puzzle-desktopsolved) |
-| 6 | player | Repeat on a phone. | The pack list and the board fit the narrow screen, with the tools in a bottom bar. | [ours.numberlink-phone.packs](OURS.md#oursnumberlink-phonepacks) [ours.numberlink-phone.puzzle](OURS.md#oursnumberlink-phonepuzzle) |
-| 7 | player | Repeat on a phone. | The pack list and the board fit the narrow screen, with the tools in a bottom bar. | [ours.numberlink-phone.packs](OURS.md#oursnumberlink-phonepacks) [ours.numberlink-phone.puzzle](OURS.md#oursnumberlink-phonepuzzle) |
+| 4 | player | Drag two paths. | Each path follows the pointer along the grid, and the counts of joined pairs and filled cells update. | [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths) |
+| 5 | player | Fill the last cell. | A dialog shows two of three stars, moves and time beside the best, the reason for the missing star, and Next puzzle. | [ours.numberlink-puzzle-desktop.solved](OURS.md#oursnumberlink-puzzle-desktopsolved) |
+| 6 | player | Repeat on a phone. | The pack list and the board fill the narrow screen, with undo, redo, hint, restart and progress in a bottom bar. | [ours.numberlink-phone.packs](OURS.md#oursnumberlink-phonepacks) [ours.numberlink-phone.puzzle](OURS.md#oursnumberlink-phonepuzzle) |
 
-**Complete when.** The starter puzzle was solved as a guest and the next puzzle was offered as the main button.
+**Complete when.** The starter puzzle was solved as a guest, and the next puzzle was offered as the main button.
 
 **Branches**
 
@@ -3370,22 +3337,22 @@ Pick, solve and move on from a starter Numberlink puzzle.
 **What works**
 
 - The result shows stars, the reason for a lost star and an obvious next step.
-- Paths carry dash patterns as well as colour.
+- Paths carry their own dash pattern as well as a colour.
+- A drawn path snaps to the grid, so a loose drag still gives a clean line.
 
 **Friction**
 
 - Start does two different things depending on how soon it is pressed.
-- A single hint gives away a whole path in Numberlink, which on a small board is a third of the puzzle.
-- Many pack pictures are identical placeholders, so packs cannot be told apart by eye.
-- Progress bars fill one segment while the text says none is solved.
+- A single hint gives away a whole path, which on a small board is a third of the puzzle.
+- Packs that were never opened show the same placeholder picture, so they cannot be told apart by eye.
 
 ### ours.flow.find-opponent
 
 **Search for a stranger and stop**
 
-find-opponent · battleship · verified · 3 steps · 2026-12-21
+find-opponent · battleship · verified · 3 steps · 2026-12-29
 
-Start a rated search, understand the wait and leave it cleanly.
+Start a search for a stranger, understand the wait and leave it cleanly.
 
 **Before**
 
@@ -3393,30 +3360,31 @@ Start a rated search, understand the wait and leave it cleanly.
 
 **Entry points**
 
-- Find rated match in the Battleship menu.
+- Find a match in the Battleship menu.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 to 3: New space, Battleship, Find rated match. | Four presets and fourteen clocks in five groups are listed, with five minutes preselected. | [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice) |
-| 2 | player | Presses 4 and 5: the 30+20 clock, then Find an opponent. | The search shows the time waited, the rating range, people online and a typical wait. | [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching) |
-| 3 | player | Press 6: Stop searching. | The clock list returns with the choice kept. | [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) |
+| 1 | player | Presses 1 to 3: New space, Battleship, Find a match. | One clock button and a choice between casual and rated stand above Find an opponent. | [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice) |
+| 2 | player | Presses 4 to 6: the clock button, the 30+20 clock, then Find an opponent. | Both empty boards appear under a searching label, with the own rating, the clock and the seconds waited beside them. | [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching) |
+| 3 | player | Press 7: Cancel. | The menu of the game returns, but the line under Find a match still says that a search is running. | [ours.find-opponent-desktop.cancelled](OURS.md#oursfind-opponent-desktopcancelled) |
 
 **Complete when.** The search was stopped by choice after a few seconds, before anyone was paired.
 
 **Recovery**
 
-- Stopping keeps the chosen clock, and nothing is recorded as a loss.
+- Cancel stands at the end of the side panel for the whole search and leads back to the menu of the game.
 
 **What works**
 
-- The wait is honest: it shows how few people are online, and says that a bot may be paired and will be labelled as one.
-- A guest can enter rated play without an account.
+- Two choices and one button stand between the menu and the search, and casual with five minutes is chosen already.
+- The search shows the boards, the own rating and clock and the seconds waited, so the page is recognisably the coming game.
+- A guest can enter a match without an account.
 
 **Friction**
 
-- Eighteen choices for a game with single-digit numbers online split a tiny pool, and no choice shows where people are waiting.
-- The search promises a typical wait under five seconds. In an earlier try nine seconds passed on the same clock with nobody found.
-- While waiting there is only an empty dimmed board. Nothing suggests a computer game or puzzle in the meantime.
+- How many people are online and how long a wait is typical stand behind Match details, so the first look says only that a search is running.
+- After cancelling, the line under Find a match keeps saying that it is searching for an opponent until the page is loaded again.
+- While waiting there is only an empty dimmed board. Nothing suggests a computer game or a puzzle in the meantime.
 
 **Limits**
 
@@ -3426,7 +3394,7 @@ Start a rated search, understand the wait and leave it cleanly.
 
 **Change appearance, sound and the chess board**
 
-customize-board · chess · verified · 3 steps · 2026-12-21
+customize-board · chess · verified · 3 steps · 2026-12-28
 
 Switch to dark, find sound controls and look at board choices.
 
@@ -3440,9 +3408,9 @@ Switch to dark, find sound controls and look at board choices.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Open the settings page. | Appearance, haptics and sound are on one page. Billing is briefly shown as unavailable. | [ours.settings-desktop.settings](OURS.md#ourssettings-desktopsettings) |
-| 2 | player | Press Dark and open Kinds of sound. | The page turns dark at once and four sound groups can be switched separately. | [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound) |
-| 3 | player | Open Settings from the Chess menu. | Four board themes and four piece styles are offered beside marks and coordinates. | [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings) |
+| 1 | player | Open the settings page. | Account, appearance, haptics and sound are grouped on one page, each row with a small picture and a line of explanation. | [ours.settings-desktop.settings](OURS.md#ourssettings-desktopsettings) |
+| 2 | player | Press Dark and open Kinds of sound. | The page turns dark at once, and the sound groups can be switched separately. | [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound) |
+| 3 | player | Open Settings from the Chess menu. | Four board themes and four piece styles are offered beside coordinates, the last move and legal moves, and a line says that they apply to this device only. | [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings) |
 
 **Complete when.** Dark appearance carried over to the game pages without saving or signing in.
 
@@ -3453,12 +3421,13 @@ Switch to dark, find sound controls and look at board choices.
 **What works**
 
 - A guest can change everything, including a high-contrast piece set.
-- Voice, music, play and interface sounds are independent.
+- Sound has one switch, one volume and separate switches for interface, play, voice and music.
+- Appearance is a plain choice of three words, and every row says in one line what it holds.
 
 **Friction**
 
 - Board themes and piece styles are words only. The player must start a game to see what a choice looks like.
-- Three places are called Settings: the product, the space and the game. Only one of them holds the board choices.
+- The product, the space and the game each have something called Settings. Only the one of the game holds the board choices.
 
 **Limits**
 
@@ -3468,7 +3437,7 @@ Switch to dark, find sound controls and look at board choices.
 
 **Look back as a guest and meet the limits**
 
-return-daily · any game · verified · 6 steps · 2026-12-21
+return-daily · any game · verified · 6 steps · 2026-12-29
 
 See what a guest keeps between visits and where payment begins.
 
@@ -3482,12 +3451,12 @@ See what a guest keeps between visits and where payment begins.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Create a space, then open Profile. | A generated name, a face and an activity list exist without an account. | [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile) |
-| 2 | player | Open Stats. | An empty ranking panel with a button to find a match. | [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats) |
-| 3 | player | Open Usage under Settings. | Six allowances are listed, including ten matched games, twenty rated puzzles and five hints a day. | [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits) |
-| 4 | player | Open Billing. | Monthly and yearly prices, a trial and four benefits are shown before signing in. | [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans) |
+| 1 | player | Create a space, then open Profile. | A generated name, a face, an empty record and a short activity list exist without an account. | [ours.guest-record-desktop.profile](OURS.md#oursguest-record-desktopprofile) |
+| 2 | player | Open Stats. | An empty leaderboard says that a finished matched game starts the ranking, with a button to find a match. | [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats) |
+| 3 | player | Open Usage under Settings. | Ten matched games, ten online games, twenty-five puzzles, twenty rated puzzles and five hints a day are listed with what is left, and one hosted space at a time. | [ours.guest-record-desktop.limits](OURS.md#oursguest-record-desktoplimits) |
+| 4 | player | Open Billing. | A monthly price of seven dollars, a yearly price of sixty, a trial of seven days and four benefits are shown before signing in. | [ours.guest-record-desktop.plans](OURS.md#oursguest-record-desktopplans) |
 | 5 | player | Return to the front page and press New space. | An upgrade dialog appears instead of the existing space. | [ours.guest-record-desktop.second-space](OURS.md#oursguest-record-desktopsecond-space) |
-| 6 | player | Open the front page, profile and settings on a phone. | Each fits one column, with tabs in thumb reach on the front page and profile. | [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome) [ours.returning-guest-phone.profile](OURS.md#oursreturning-guest-phoneprofile) [ours.returning-guest-phone.settings](OURS.md#oursreturning-guest-phonesettings) |
+| 6 | player | Open the front page, profile and settings on a phone. | Each fits one column. The open space is one card on the front page and a strip above the tabs on the profile. | [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome) [ours.returning-guest-phone.profile](OURS.md#oursreturning-guest-phoneprofile) [ours.returning-guest-phone.settings](OURS.md#oursreturning-guest-phonesettings) |
 
 **Complete when.** A guest can see a profile, limits and prices without an account, but no streak or daily goal invites a return.
 
@@ -3499,13 +3468,13 @@ See what a guest keeps between visits and where payment begins.
 
 - Limits and prices are stated openly and can be read before signing in.
 - A guest identity is created without asking for anything.
+- The upgrade dialog names the free way out, which is to stop the open space and start another.
 
 **Friction**
 
-- The main button on the front page turns into a sales dialog on the second visit, because the first space is still open. The player probably wanted a game, not another space.
+- The main button on the front page leads to a sales dialog while the first space is still open. The player probably wanted a game, not another space.
 - Daily limits are listed only three levels deep, under Profile, Settings and Usage.
-- The recharge card is half blank, which looks broken, and the activity list reads joined 1 spaces.
-- The profile offers no streak or next goal to a returning guest.
+- The profile offers no streak or next goal to a returning guest, and the front page on a phone offers no game.
 
 **Limits**
 
@@ -3515,7 +3484,7 @@ See what a guest keeps between visits and where payment begins.
 
 **Open seven more games against the computer**
 
-play-computer · any game · verified · 8 steps · 2026-12-21
+play-computer · any game · verified · 8 steps · 2026-12-29
 
 Check how each game handles its own first decisions on one shared setup.
 
@@ -3529,51 +3498,55 @@ Check how each game handles its own first decisions on one shared setup.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Connect Four: press Hint, then drop three discs. | Hint on an empty board gives a nudge with no column. Later comments explain real positions. | [ours.connect-four-computer-desktop.setup](OURS.md#oursconnect-four-computer-desktopsetup) [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board) [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game) |
-| 2 | player | Battleship: place the fleet at random and fire three times. | Two separate presses place and commit the fleet. Shots, misses and hits are clear on both grids. | [ours.battleship-computer-desktop.placement-empty](OURS.md#oursbattleship-computer-desktopplacement-empty) [ours.battleship-computer-desktop.placement-random](OURS.md#oursbattleship-computer-desktopplacement-random) [ours.battleship-computer-desktop.firing](OURS.md#oursbattleship-computer-desktopfiring) |
-| 3 | player | Quoridor: step forward, preview a wall and commit it. | The wall is previewed, can be rotated or cancelled, and is judged after it is placed. | [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview) [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed) |
-| 4 | player | Open How to play in the Quoridor menu. | A course with progress and search opens. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
-| 5 | player | Word Tiles: press Hint, wait twelve seconds, then try two letters. | Hint does nothing at all. The tried letters are checked at once against the word list. | [ours.word-tiles-computer-desktop.before-hint](OURS.md#oursword-tiles-computer-desktopbefore-hint) [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint) [ours.word-tiles-computer-desktop.live-check](OURS.md#oursword-tiles-computer-desktoplive-check) |
-| 6 | player | Hearts: pass three cards and play one trick. | Illegal cards are dimmed with the rule stated. All three opponents have the same name. | [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing) [ours.hearts-computer-desktop.first-trick](OURS.md#ourshearts-computer-desktopfirst-trick) [ours.hearts-computer-desktop.second-trick](OURS.md#ourshearts-computer-desktopsecond-trick) |
-| 7 | player | Pong and Light Cycles: start and use the keyboard. | A countdown and printed keys introduce both. Points and rounds follow without a stop. | [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off) [ours.pong-computer-desktop.mid-game](OURS.md#ourspong-computer-desktopmid-game) [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start) [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game) |
-| 8 | player | Repeat Battleship and Hearts on a phone. | Boards span the width, cards wrap into two rows and actions move to a bottom bar. | [ours.battleship-phone.placement](OURS.md#oursbattleship-phoneplacement) [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring) [ours.hearts-phone.setup](OURS.md#ourshearts-phonesetup) [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing) |
+| 1 | player | Connect Four: press Hint on the empty board, then drop three discs. | The hint outlines the three middle columns and names them in words. A later comment points out a direct threat. | [ours.connect-four-computer-desktop.setup](OURS.md#oursconnect-four-computer-desktopsetup) [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board) [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game) |
+| 2 | player | Battleship: shuffle the fleet, commit it and fire three times. | One press places all five ships and Ready becomes the main button. Then both grids stand side by side, the last shots are framed and a comment suggests where to follow up a hit. | [ours.battleship-computer-desktop.placement-empty](OURS.md#oursbattleship-computer-desktopplacement-empty) [ours.battleship-computer-desktop.placement-random](OURS.md#oursbattleship-computer-desktopplacement-random) [ours.battleship-computer-desktop.firing](OURS.md#oursbattleship-computer-desktopfiring) |
+| 3 | player | Quoridor: step forward, preview a wall and commit it. | The wall is only a preview until it is confirmed, and can be rotated or cancelled. After that it is judged as an inaccuracy with a short reason. | [ours.quoridor-computer-desktop.wall-preview](OURS.md#oursquoridor-computer-desktopwall-preview) [ours.quoridor-computer-desktop.wall-placed](OURS.md#oursquoridor-computer-desktopwall-placed) |
+| 4 | player | Open How to play in the Quoridor menu. | A course of thirteen lessons opens, with a search for a single topic and one button to start. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
+| 5 | player | Word Tiles: press Hint, then try two letters. | The hint outlines an area of the board and says that the first word has to cross the centre. The two tried letters are checked at once and named as not in the word list. | [ours.word-tiles-computer-desktop.before-hint](OURS.md#oursword-tiles-computer-desktopbefore-hint) [ours.word-tiles-computer-desktop.hint](OURS.md#oursword-tiles-computer-desktophint) [ours.word-tiles-computer-desktop.live-check](OURS.md#oursword-tiles-computer-desktoplive-check) |
+| 6 | player | Hearts: pass three cards and play one trick. | The chosen cards appear in the middle of the table with the name and side of the player who gets them. Cards that may not be played are dimmed and the rule is stated. | [ours.hearts-computer-desktop.passing](OURS.md#ourshearts-computer-desktoppassing) [ours.hearts-computer-desktop.first-trick](OURS.md#ourshearts-computer-desktopfirst-trick) [ours.hearts-computer-desktop.second-trick](OURS.md#ourshearts-computer-desktopsecond-trick) |
+| 7 | player | Pong and Light Cycles: start and use the keyboard. | A countdown runs and the keys are printed beside the paddle or below the arena. Points and rounds follow each other without a stop. | [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off) [ours.pong-computer-desktop.mid-game](OURS.md#ourspong-computer-desktopmid-game) [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start) [ours.light-cycles-computer-desktop.mid-game](OURS.md#ourslight-cycles-computer-desktopmid-game) |
+| 8 | player | Repeat Battleship and Hearts on a phone. | Boards span the width, a switch changes between the own fleet and the target grid, the hand wraps into two rows and the actions move to a bottom bar. | [ours.battleship-phone.placement](OURS.md#oursbattleship-phoneplacement) [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring) [ours.hearts-phone.setup](OURS.md#ourshearts-phonesetup) [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing) |
 
 **Complete when.** Every game reached real play against the computer as a guest, with the same menu, setup and board layout.
 
 **Branches**
 
-- Variants sit on the setup page: pop-out rules, custom fleets, smaller Quoridor boards, larger word boards, shorter Hearts, five Pong courts and seven Light Cycles arenas.
+- Side, clock, rules, board size and series length are folded into one settings row on every setup page.
+- Word Tiles can also be set up for three or four players, Quoridor in three modes, and Hearts gives each opponent a strength of its own.
 
 **Recovery**
 
-- Undo is offered in the turn-based games seen, and a fleet can be cleared before it is committed.
+- The panel offers Undo in the turn-based games.
+- A fleet can be cleared before it is committed, and a wall can be cancelled while it is only a preview.
 
 **What works**
 
 - One learned layout covers every game, so the second game needs no new orientation.
-- How to play is a proper course: four guided Quoridor lessons and nine skill checks.
-- Rules are enforced by explanation: dimmed cards, dots, wall preview and live word checks each say why.
-- On a phone, Hearts wraps the hand into two rows of whole cards, and Battleship shows one grid at a time.
+- Hint now answers with a place to look at: columns in Connect Four and an area of the board in Word Tiles.
+- Rules are enforced by explanation: dimmed cards, a wall preview and word checks on the tried tiles each say why.
+- How to play is a real course, with four guided Quoridor lessons and nine skill checks.
+- On a phone, Hearts wraps the hand into two rows of whole cards, and Battleship shows one grid across the full width.
 
 **Friction**
 
-- The Hint button in Word Tiles is enabled and does nothing, with no message.
-- Hearts advice told a hand without clubs to play a card safely below the eight of clubs.
-- Three opponents all called Bot (medium) make the passing direction and the move list hard to follow.
-- System wording leaks into play: private setup is incomplete, secret choices three of four made, ENABLE2K.
-- Hearts repeats a full strength card per opponent and cannot set all three at once.
-- Pong has no pause button, and the computer had five points within the first few exchanges.
+- Hints and comments are cut off after one or two lines in several games, so the advice ends before its point.
+- All three Hearts opponents have the same name, which makes the passing direction and the move list hard to follow.
+- On a phone, the buttons to rotate, undo and clear a ship are half hidden behind the bottom bar, while a band above the board stays empty.
+- Cancel game breaks over two lines in the desktop placement panel.
+- The settings row in Hearts lists twelve values, two of them a bare Off, and Word Tiles names its word list by a technical name.
+- Hearts has no Hint button, although the companion comments on play.
+- The course shows a filled segment of its progress bar although no lesson is complete.
 
 **Limits**
 
-- Each game was played for a few moves only, at medium strength.
-- The Hearts second trick and the Pong score were read from single images, not from a full game.
+- Each game was played for a few moves only, at easy strength.
+- The second trick in Hearts and the score in Pong were read from single pictures, not from a full game.
 
 ### ours.flow.learn-rules
 
 **Learn a game through its first lesson**
 
-learn-the-rules · any game · verified · 7 steps · 2026-12-21
+learn-the-rules · any game · verified · 7 steps · 2026-12-28
 
 Understand how to play before a first game.
 
@@ -3587,35 +3560,40 @@ Understand how to play before a first game.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Presses 1 and 2: New space, then a game tile. | The game menu opens. How to play is the seventh or eighth row. | [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
+| 1 | player | Presses 1 and 2: New space, then a game tile. | The game menu opens. How to play is the seventh of eight rows for Quoridor on a phone. In chess it comes after eight larger rows. | [ours.quoridor-phone.menu](OURS.md#oursquoridor-phonemenu) [ours.first-visit-desktop.game-menu](OURS.md#oursfirst-visit-desktopgame-menu) |
 | 2 | player | Press 3: How to play. | A course page lists guided lessons and skill checks with progress and one Start course button. | [ours.learn-rules-desktop.rules](OURS.md#ourslearn-rules-desktoprules) |
-| 3 | player | Press 4: Start course. | The first lesson opens on the real board with one written task. | [ours.learn-connect-four-desktop.first-lesson](OURS.md#ourslearn-connect-four-desktopfirst-lesson) |
-| 4 | player | Press How it works. | A side panel gives two sentences about the rule behind this step. | [ours.learn-connect-four-desktop.how-it-works](OURS.md#ourslearn-connect-four-desktophow-it-works) |
-| 5 | player | Close the panel and drop a disc in the named column. | A dialog says the lesson is complete, with Next lesson as the main button. | [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete) |
-| 6 | player | Open the first lesson of four other board, card and word games. | Chess draws an arrow, Quoridor marks legal squares, Word Tiles names tiles and squares, Hearts dims every card but one. | [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) [ours.learn-quoridor-desktop.first-lesson](OURS.md#ourslearn-quoridor-desktopfirst-lesson) [ours.learn-word-tiles-desktop.first-lesson](OURS.md#ourslearn-word-tiles-desktopfirst-lesson) [ours.learn-hearts-desktop.first-lesson](OURS.md#ourslearn-hearts-desktopfirst-lesson) |
-| 7 | player | Open the first lesson of the remaining games. | Battleship starts after ship placement, both puzzle games start on tiny boards, and both arcade games ask for one steering input. | [ours.learn-battleship-desktop.first-lesson](OURS.md#ourslearn-battleship-desktopfirst-lesson) [ours.learn-numberlink-desktop.first-lesson](OURS.md#ourslearn-numberlink-desktopfirst-lesson) [ours.learn-sokoban-desktop.first-lesson](OURS.md#ourslearn-sokoban-desktopfirst-lesson) [ours.learn-pong-desktop.first-lesson](OURS.md#ourslearn-pong-desktopfirst-lesson) [ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson) |
+| 3 | player | Press 4: Start course. | The first lesson opens on the real board, and the companion gives one task beside it. | [ours.learn-connect-four-desktop.first-lesson](OURS.md#ourslearn-connect-four-desktopfirst-lesson) |
+| 4 | player | Press How it works. | A side panel gives one heading and two sentences about the rule behind this step. It covers the task while it is open. | [ours.learn-connect-four-desktop.how-it-works](OURS.md#ourslearn-connect-four-desktophow-it-works) |
+| 5 | player | Close the panel and drop a disc in the named column. | The companion says that the lesson is complete, and Next lesson appears as the main button below. No dialog covers the board. | [ours.learn-connect-four-desktop.lesson-complete](OURS.md#ourslearn-connect-four-desktoplesson-complete) |
+| 6 | player | Open the first lesson of four other board, card and word games. | Chess draws an arrow, Quoridor marks the legal squares, Word Tiles names tiles and squares, and Hearts outlines one card and dims the rest. | [ours.learn-chess-desktop.first-lesson](OURS.md#ourslearn-chess-desktopfirst-lesson) [ours.learn-quoridor-desktop.first-lesson](OURS.md#ourslearn-quoridor-desktopfirst-lesson) [ours.learn-word-tiles-desktop.first-lesson](OURS.md#ourslearn-word-tiles-desktopfirst-lesson) [ours.learn-hearts-desktop.first-lesson](OURS.md#ourslearn-hearts-desktopfirst-lesson) |
+| 7 | player | Open the first lesson of the remaining games. | Battleship asks for the last of five ships, both puzzle games start on tiny boards, and both arcade games ask for one steering input. | [ours.learn-battleship-desktop.first-lesson](OURS.md#ourslearn-battleship-desktopfirst-lesson) [ours.learn-numberlink-desktop.first-lesson](OURS.md#ourslearn-numberlink-desktopfirst-lesson) [ours.learn-sokoban-desktop.first-lesson](OURS.md#ourslearn-sokoban-desktopfirst-lesson) [ours.learn-pong-desktop.first-lesson](OURS.md#ourslearn-pong-desktopfirst-lesson) [ours.learn-light-cycles-desktop.first-lesson](OURS.md#ourslearn-light-cycles-desktopfirst-lesson) |
 
 **Complete when.** The first Connect Four lesson was finished after five presses from the front page, without an account.
 
 **Branches**
 
-- A lesson can be restarted, and Syllabus returns to the list to pick another lesson.
+- A lesson can be restarted, and All lessons returns to the list to pick another one.
+- How it works opens the rule behind the current step.
 
 **Recovery**
 
-- Restart lesson stays visible during the lesson.
+- Restart lesson stays visible during the lesson and becomes Try again after it.
 
 **What works**
 
-- All ten games teach by doing on the real board, in the same layout.
+- All ten games teach by doing on the real board, in the same layout, with the companion giving the task.
 - Each step has one task and names both the touch and the keyboard input.
+- The task keeps the same place when the lesson is done, and only then does a main button appear.
+- Battleship now begins with placing a ship instead of starting after it.
 
 **Friction**
 
-- No complete written rule summary was found: How it works explains only the current step.
-- Lessons differ in how they point at the target. Chess draws an arrow, while Connect Four and Battleship only name the square.
-- Chess begins with a pawn move on a full board before saying how pieces move, and Hearts and Battleship skip passing and placing.
-- A newcomer has to open a space and find a row near the end of the menu to get here.
+- No complete written summary of the rules was found, because How it works explains only the current step.
+- Lessons differ in how they point at the target. Chess draws an arrow, Hearts outlines the card and Sokoban sets a dot, while Connect Four only names the column.
+- Chess begins with a pawn move on a full board before saying how pieces move, and Hearts skips the pass.
+- Pong sends the ball while the task is still being read.
+- On a computer, the row for lessons stands below eight larger rows in the chess menu and starts under the edge of the window.
+- Spelling changes between center and centre from one lesson to the next.
 
 **Limits**
 
@@ -3625,7 +3603,7 @@ Understand how to play before a first game.
 
 **Watch a private Quoridor game between friends**
 
-watch-a-game · quoridor · verified · 4 steps · 2026-12-21
+watch-a-game · quoridor · verified · 4 steps · 2026-12-29
 
 Follow a game that other people are playing.
 
@@ -3639,16 +3617,17 @@ Follow a game that other people are playing.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | watcher | Open the space link and press Join space. | The running board appears at once with players, turn, walls and moves. | [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching) |
-| 2 | watcher | Wait while both players move. | New moves appear on the board and in the list without a reload. | [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople) |
-| 3 | watcher | Press People. | A panel lists the three people with an online dot and marks the host. | [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople) |
-| 4 | watcher | Stay until one player resigns. | The result dialog appears with the winner, the reason and the score, plus Review and History. | [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result) |
+| 1 | watcher | Open the space link and press Join space. | The running board appears at once with players, turn, walls left and the number of watchers. | [ours.watch-game-desktop.watching](OURS.md#ourswatch-game-desktopwatching) |
+| 2 | watcher | Wait while both players move. | The new moves appear on the board without a reload, and the last one is outlined. | [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople) |
+| 3 | watcher | Press People. | A panel lists the three people with an online dot and their devices, marks the host and offers the link again. | [ours.watch-game-desktop.people](OURS.md#ourswatch-game-desktoppeople) |
+| 4 | watcher | Stay until one player resigns. | The result dialog appears with the winner, the reason and the score, and offers Done, Review and History. | [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result) |
 
 **Complete when.** The watcher followed the game from move two to the result with two presses.
 
 **Branches**
 
-- A person who arrives before the start while all seats are taken is told that they will watch.
+- Focus board hides the panel and enlarges the board.
+- See activity in the People panel opens what has happened in the space.
 
 **Recovery**
 
@@ -3656,23 +3635,27 @@ Follow a game that other people are playing.
 
 **What works**
 
-- Joining late needs no choice: the link leads straight to the board.
+- Joining late needs no choice, because the link leads straight to the board.
+- An eye with a number shows how many people watch, and the move list and rules stay one press away.
 - The watcher may open the review of the finished game.
 
 **Friction**
 
-- During the game no label says that the visitor is watching, and the People panel does not separate players from watchers.
+- Only the eye tells the visitor that they are watching. No sentence says so, and the People panel does not separate players from watchers.
+- The visitor sees buttons for the space such as Settings and Minimize, but no way to react to a move or cheer.
 - Without a link from a friend there is no game to watch. No list of live or featured games was found.
+- The main button of the result dialog, Done, does not say where it leads.
 
 **Limits**
 
 - Only a private game between three controlled guests was watched.
+- Focus board and See activity were seen but not pressed.
 
 ### ours.flow.resume-computer
 
 **Leave a chess game and come back**
 
-resume-unfinished · chess · verified · 3 steps · 2026-12-21
+resume-unfinished · chess · verified · 3 steps · 2026-12-28
 
 Leave and come back without losing the game.
 
@@ -3686,15 +3669,15 @@ Leave and come back without losing the game.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Press Minimize after the first moves. | The front page names chess on the space card and shows a bar with Return to your game. | [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game) |
+| 1 | player | Press Minimize after the first moves. | The front page shows the space with the picture and name of chess, and a bar at the bottom with Return to your game. | [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game) |
 | 2 | player | Go to the profile page. | The bar is still there, and the top bar adds a shortcut to the space. | [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button) |
-| 3 | player | Reload the front page and press the space card. | The board returns with the same position, moves and turn. | [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed) |
+| 3 | player | Reload the front page and press the space card. | The board returns with the same position and turn, and the last move is still marked. | [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed) |
 
 **Complete when.** The unfinished game was reopened with one press from the front page, after a full page load.
 
 **Branches**
 
-- A reload on the game page itself also restores the position.
+- The card of the space, the bar at the bottom and a shortcut in the top bar all lead back.
 
 **Recovery**
 
@@ -3703,12 +3686,14 @@ Leave and come back without losing the game.
 **What works**
 
 - The way back follows the guest across pages and needs no account.
-- Nothing is asked on return.
+- The card on the front page shows the picture and name of the game.
+- Nothing is asked on return, and the companion goes on with advice for the position.
 
 **Friction**
 
-- The bar does not say which game, against whom or whose turn it is.
-- Three controls lead back to the same game: the card, the bar and the shortcut in the top bar.
+- The bar says only that a game is under way. It does not say which game, against whom or whose turn it is.
+- On the front page the card and the bar offer the same thing twice, and on the profile the bar and the shortcut do.
+- The shortcut in the top bar cuts off its own text.
 
 **Limits**
 
@@ -3718,7 +3703,7 @@ Leave and come back without losing the game.
 
 **Move from guest to account, up to the provider**
 
-create-account · any game · verified · 4 steps · 2026-12-21
+create-account · any game · verified · 4 steps · 2026-12-29
 
 Find out how a guest keeps their identity.
 
@@ -3732,10 +3717,10 @@ Find out how a guest keeps their identity.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Look at the front page after opening a space. | A wide row offers to sign in to save progress. | [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome) |
-| 2 | player | Press the face in the corner. | The first entry of the menu is Sign in. | [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu) |
+| 1 | player | Look at the front page after opening a space. | A wide row offers to sign in to save progress, add friends and play across devices. | [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome) |
+| 2 | player | Press the face in the corner. | The menu says that this is a guest on this device, and its first entry is Sign in. | [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu) |
 | 3 | player | Open the Friends page. | The page holds only a reason to sign in and a button. | [ours.returning-guest-desktop.friends](OURS.md#oursreturning-guest-desktopfriends) |
-| 4 | player | Press Sign in on the account page. | A dialog offers Google as the only method and promises that guest progress is kept. | [ours.returning-guest-desktop.sign-in](OURS.md#oursreturning-guest-desktopsign-in) |
+| 4 | player | Press Sign in on the account page. | A dialog offers Google as the only method and promises that guest progress is kept the first time. | [ours.returning-guest-desktop.sign-in](OURS.md#oursreturning-guest-desktopsign-in) |
 
 **Complete when.** The visit stopped at the provider button. No account was created.
 
@@ -3749,13 +3734,16 @@ Find out how a guest keeps their identity.
 
 **What works**
 
-- The dialog says what an account adds and that nothing is lost.
+- The dialog says what an account adds and that guest progress is kept.
+- The menu behind the face names the state plainly, as a guest on this device.
 - No form, name or password is asked before the provider.
 
 **Friction**
 
-- A visitor without a Google account cannot sign in on the live site.
-- Notifications and friends show nothing useful to a guest.
+- Google is the only method, so a visitor without such an account cannot sign in.
+- The wide row on the front page looks like a note. Neither an arrow nor a button shows that it can be pressed.
+- The Friends page shows a guest nothing but the invitation to sign in.
+- Billing and Usage carry the same plus sign as icon in the face menu, which says nothing about either.
 
 **Limits**
 
@@ -3765,7 +3753,7 @@ Find out how a guest keeps their identity.
 
 **Run and finish a small tournament among friends**
 
-join-a-tournament · connect-four · verified · 7 steps · 2026-12-21
+join-a-tournament · connect-four · verified · 7 steps · 2026-12-29
 
 Set up, enter and finish organised competition in a space.
 
@@ -3779,34 +3767,37 @@ Set up, enter and finish organised competition in a space.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | host | Choose Connect Four, then Tournaments. | A setup page has working defaults for format, rules, start and clock. | [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate) |
+| 1 | host | Choose Connect Four, then Tournaments. | A page offers three formats above one Create tournament button, and says that two to six can play. | [ours.space-tournament-desktop.create](OURS.md#oursspace-tournament-desktopcreate) |
 | 2 | host | Press Create tournament. | Registration opens, and the friend's screen moves to it by itself. | [ours.space-tournament-desktop.join](OURS.md#oursspace-tournament-desktopjoin) |
 | 3 | friend | Press Join tournament. | The friend is added to the list of entrants. | [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings) |
-| 4 | host | Press Start tournament. | Standings at zero points and the pairing still to play appear. | [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings) |
-| 5 | host | Open the pairing. | An ordinary private game setup opens. The friend must accept and both must report ready. | [ours.space-tournament-desktop.pairing](OURS.md#oursspace-tournament-desktoppairing) |
-| 6 | host | Win the game with four in a column. | The ordinary result dialog appears without points or standings. | [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result) |
-| 7 | host | Press History, then Tournaments. | The final standings give three points for the win, and the tournament can be archived. | [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings) |
+| 4 | host | Press Start tournament. | Standings at zero points appear, with one large button that invites the two players of the next pairing. | [ours.space-tournament-desktop.standings](OURS.md#oursspace-tournament-desktopstandings) |
+| 5 | host | Press the pairing. | An ordinary private game setup opens. The friend must accept and both must report ready. | [ours.space-tournament-desktop.pairing](OURS.md#oursspace-tournament-desktoppairing) |
+| 6 | host | Win the game with four in a column. | The result dialog names three points earned and first place, and leads to the standings. | [ours.space-tournament-desktop.game-result](OURS.md#oursspace-tournament-desktopgame-result) |
+| 7 | host | Press History, then Tournaments. | The same tournament can be found again there, with its final standings, the list of results and a button to archive it. | [ours.space-tournament-desktop.final-standings](OURS.md#oursspace-tournament-desktopfinal-standings) |
 
 **Complete when.** A two-player tournament was created, entered, played and finished by guests without an account.
 
 **Branches**
 
-- Arena and Swiss are offered beside round robin, and the start can be delayed.
+- Arena and Swiss are offered beside round robin.
+- Clock, game rules and start time are folded into one row.
 
 **Recovery**
 
-- The host can cancel registration or end the tournament early.
+- The host can end the tournament early, and a finished one can be archived.
 
 **What works**
 
 - Defaults make a tournament one press away once the page is open.
 - Everyone in the space is brought to the registration page automatically.
+- The result of a tournament game names the points earned and the new place, and Standings is its main button.
 
 **Friction**
 
-- Each tournament game repeats the invitation and ready steps of a normal game.
-- The result dialog of a tournament game has no way back to the standings. They are found through the history.
-- Only the host can open a pairing.
+- Each tournament game repeats the invitation and ready steps of a normal game, and its setup page does not mention the tournament.
+- Only the host can open a pairing, so a round waits for one person.
+- The folded row on the setup page does not say which clock and rules are chosen.
+- A wide red button to end the tournament early stands right under the standings.
 - No public tournament exists for a player without friends present.
 
 **Limits**
@@ -3817,7 +3808,7 @@ Set up, enter and finish organised competition in a space.
 
 **Solve a first Sokoban puzzle**
 
-solve-a-puzzle · sokoban · verified · 1 steps · 2026-12-21
+solve-a-puzzle · sokoban · verified · 5 steps · 2026-12-29
 
 Choose, solve and move on from a Sokoban puzzle.
 
@@ -3827,17 +3818,22 @@ Choose, solve and move on from a Sokoban puzzle.
 
 **Entry points**
 
-- The Sokoban shortcut in a space, or Solve puzzles in its menu.
+- The Sokoban shortcut in a space, or the puzzle packs in its menu.
 
 | # | Who | Action | Result | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | player | Repeat on a phone. | The same pack list and puzzle fit the narrow screen, with the tools in a bottom bar. | [ours.sokoban-phone.packs](OURS.md#ourssokoban-phonepacks) [ours.sokoban-phone.puzzle](OURS.md#ourssokoban-phonepuzzle) |
+| 1 | player | Press the Sokoban tile, then the puzzle packs. | A pack of four teaching puzzles is recommended first, and the other packs follow in a grid. | [ours.sokoban-puzzle-desktop.game-menu](OURS.md#ourssokoban-puzzle-desktopgame-menu) [ours.sokoban-puzzle-desktop.packs](OURS.md#ourssokoban-puzzle-desktoppacks) |
+| 2 | player | Open the teaching pack and its first puzzle. | A one-row warehouse appears that needs two steps. The panel counts moves and pushes. | [ours.sokoban-puzzle-desktop.first-puzzle](OURS.md#ourssokoban-puzzle-desktopfirst-puzzle) |
+| 3 | player | Press Hint. | The worker makes one step by itself and the crate to push is outlined. | [ours.sokoban-puzzle-desktop.hint](OURS.md#ourssokoban-puzzle-desktophint) |
+| 4 | player | Press the right arrow twice. | Two of three stars appear with the advice to solve without hints for the third, and Next puzzle is the main button. | [ours.sokoban-puzzle-desktop.solved](OURS.md#ourssokoban-puzzle-desktopsolved) |
+| 5 | player | Repeat on a phone. | The same pack list and puzzle fit the narrow screen, with the tools in a bottom bar. | [ours.sokoban-phone.packs](OURS.md#ourssokoban-phonepacks) [ours.sokoban-phone.puzzle](OURS.md#ourssokoban-phonepuzzle) |
 
 **Complete when.** The first puzzle was solved as a guest after one hint and two arrow keys, with Next puzzle as the main button.
 
 **Branches**
 
-- The recommended pack is the two-mover variant. Starting it leads to a different kind of puzzle.
+- The daily puzzle stands beside the packs in the menu.
+- Any other pack can be opened from the grid below the recommended one.
 
 **Recovery**
 
@@ -3845,13 +3841,20 @@ Choose, solve and move on from a Sokoban puzzle.
 
 **What works**
 
-- Reachable squares are marked, and the goal is stated in one sentence.
-- The result explains why a star was lost.
+- The recommended first pack is now the one that teaches the basics, with a Start button.
+- A dot marks a square the worker can reach, so the first press needs no explanation.
+- A hint performs a move and outlines the crate to push next.
+- The result explains how to earn the third star.
 
 **Friction**
 
-- A newcomer is steered to the two-mover variant instead of the pack that teaches the rules.
+- The first puzzle never states its goal, which is to push every crate onto a target.
 - Many pack pictures are identical placeholders.
+- A hint moves the worker for the player instead of only pointing.
+
+**Limits**
+
+- Only the first puzzle of the teaching pack was solved.
 
 ### ours.flow.look-back
 
@@ -3990,1538 +3993,1548 @@ Understand the result and start the next game.
 
 **Unknown address**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:54:19Z · `ours:/not/a/page`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:29:10Z · `ours:/not/a/page`
 
 An unknown address keeps the main navigation, says the link may be old or mistyped, reassures that spaces are kept and offers one way back.
 
-![Unknown address](../../docs/competitive-intelligence/images/ours-44e856c86570646e.webp)
+![Unknown address](../../docs/competitive-intelligence/images/ours-b1c9322580f3c917.webp)
 
 #### ours.bad-links-desktop.unknown-space
 
 **Invite link to a space that does not exist**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:08:54Z · `ours:/space/00000000-0000-4000-8000-000000000000`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:29:14Z · `ours:/space/00000000-0000-4000-8000-000000000000`
 
 An invite link to a space that does not exist says so in plain words and offers one button back to the list of spaces.
 
-![Invite link to a space that does not exist](../../docs/competitive-intelligence/images/ours-6383e3d63146b891.webp)
+![Invite link to a space that does not exist](../../docs/competitive-intelligence/images/ours-67b7dddfe5cc2ed8.webp)
 
 #### ours.battleship-computer-desktop.firing
 
 **Battleship after several shots**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:55:10Z · `ours:/space/ea6e7f8b-c226-47f2-be01-3732656da247`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:41:53Z · `ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4`
 
-Both grids are visible side by side with hits, misses and the newest shot marked, ships still afloat below, and an optional likely-spots overlay. The move list is again one row high.
+Both grids stand side by side with hits, misses and the newest shot marked, and the ships still afloat below each. The panel names the last shot in words and gives Hint, Learn and Resign; the move list is behind a button. An overlay with likely spots is optional.
 
-![Battleship after several shots](../../docs/competitive-intelligence/images/ours-d9f57b7b69c79fa9.webp)
+![Battleship after several shots](../../docs/competitive-intelligence/images/ours-6e91119c000f8019.webp)
 
 #### ours.battleship-computer-desktop.placement-empty
 
 **Empty fleet placement board**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:54:44Z · `ours:/space/ea6e7f8b-c226-47f2-be01-3732656da247`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:41:26Z · `ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4`
 
-Placement shows an empty grid, five ships to choose from, rotate, undo and clear, and a random option. The status line says the private setup is incomplete, which is system language.
+Placement shows an empty grid, the five ships as cards with their length, and buttons to rotate, undo and clear. Shuffle and Ready stand in the panel, Ready stays grey until all ships are placed, and the computer is already marked ready.
 
-![Empty fleet placement board](../../docs/competitive-intelligence/images/ours-d54e771550ee67b7.webp)
+![Empty fleet placement board](../../docs/competitive-intelligence/images/ours-4ace5a04f76e0622.webp)
 
 #### ours.battleship-computer-desktop.placement-random
 
 **Fleet placed at random**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:54:50Z · `ours:/space/ea6e7f8b-c226-47f2-be01-3732656da247`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:41:32Z · `ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4`
 
-Random setup fills the grid in one press and unlocks a separate Choose this setup button. Ships can still be rotated, dragged or cleared.
+Shuffle fills the grid in one press, the line above says that all five ships are placed and Ready becomes the main button. Ships can still be turned or cleared.
 
-![Fleet placed at random](../../docs/competitive-intelligence/images/ours-9686604f6f71ce40.webp)
+![Fleet placed at random](../../docs/competitive-intelligence/images/ours-cd91adce5ff6b606.webp)
 
 #### ours.battleship-computer-desktop.setup
 
 **Battleship setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:54:39Z · `ours:/space/ea6e7f8b-c226-47f2-be01-3732656da247`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:41:20Z · `ours:/space/f103d249-fa2a-4e3a-bf79-a4e787246bd4`
 
-Setup offers four named fleets with their board size and ship lengths, plus a custom fleet, three strengths and a settings row whose summary ends in an unexplained Off.
+Setup is one choice of three strengths above one Start game button. Everything else is folded into a settings row, whose summary repeats the whole ship list in three lines and contains a bare Off.
 
-![Battleship setup](../../docs/competitive-intelligence/images/ours-c254fd51f6b72ccc.webp)
+![Battleship setup](../../docs/competitive-intelligence/images/ours-412120a26eaa73c4.webp)
 
 #### ours.battleship-phone.firing
 
 **Firing on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:55:41Z · `ours:/space/5e76a6ac-736a-4fc5-b20f-0035f11f5e15`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:07:02Z · `ours:/space/43fa7ca4-91a7-485e-9295-6b3648a211c2`
 
-Firing on a phone shows one grid at a time with a switch between the two fleets, and keeps hint, moves and resign in the bottom bar.
+Firing on a phone shows one grid at full width with a switch between the two fleets below it. The companion, both players and the last shot in words stand above, and Hint, Learn and Resign are in the bottom bar.
 
-![Firing on a phone](../../docs/competitive-intelligence/images/ours-2bdfaac22b193596.webp)
+![Firing on a phone](../../docs/competitive-intelligence/images/ours-313d8bbbeb7e0b17.webp)
 
 #### ours.battleship-phone.placement
 
 **Fleet placement on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:55:28Z · `ours:/space/5e76a6ac-736a-4fc5-b20f-0035f11f5e15`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:06:49Z · `ours:/space/43fa7ca4-91a7-485e-9295-6b3648a211c2`
 
-On a phone the grid is full width with the ship tray below. The instruction mentions rotating, but no rotate button is visible on this first screen.
+On a phone the grid stands above the five ship cards, with Shuffle and Ready in the bottom bar. The buttons to rotate, undo and clear are half hidden behind that bar on this first screen.
 
-![Fleet placement on a phone](../../docs/competitive-intelligence/images/ours-a2c735eee7792c4b.webp)
+![Fleet placement on a phone](../../docs/competitive-intelligence/images/ours-bb7bc99aa79f7998.webp)
 
 #### ours.battleship-result-desktop.result
 
 **Battleship result after resigning**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:54:47Z · `ours:/space/da916d2f-aae6-4ce4-956f-33fc58bf68c6`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:07:41Z · `ours:/space/40150db0-7c43-4ede-abd3-e2521691f332`
 
-Resigning after one shot shows the loss, the reason, the score and advice to compare hits. The other fleet stays hidden behind the dialog in this view.
+The result stands in the side panel with the reason, both players and their ships, and Play again as the main button beside Done, Game settings and Review. Both grids stay in view, and the other fleet stays hidden.
 
-![Battleship result after resigning](../../docs/competitive-intelligence/images/ours-1007f4e6379ee0f2.webp)
+![Battleship result after resigning](../../docs/competitive-intelligence/images/ours-9c14303251a15bc0.webp)
 
 #### ours.chess-computer-desktop.after-reload
 
 **Same game after a page reload**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:30Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:18Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-Reloading the page mid-game brings back the same position, turn, material count and side panel without any prompt.
+Reloading the page mid-game brings back the same position, turn and side panel without any prompt.
 
-![Same game after a page reload](../../docs/competitive-intelligence/images/ours-52e1505a784b147f.webp)
+![Same game after a page reload](../../docs/competitive-intelligence/images/ours-f8b1b201f8432fef.webp)
 
 #### ours.chess-computer-desktop.first-hint
 
 **First hint press**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:18Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:05Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-The first press of Hint only changes the speech bubble to a vague line about looking around this spot. No square or piece is marked, so there is no spot to look at.
+The first press of Hint outlines sixteen squares around the king and the centre and says that one piece has not joined the game yet. The sentence is cut off after two lines.
 
-![First hint press](../../docs/competitive-intelligence/images/ours-1811a4066e38e4bb.webp)
+![First hint press](../../docs/competitive-intelligence/images/ours-fdc0a4e8d6d40e97.webp)
 
 #### ours.chess-computer-desktop.mid-game
 
 **Chess after three moves each**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:13Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:00Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-After three moves each the last move is tinted on the board. The move list has shrunk to one clipped row because the players, hint and action rows take the space. Moves are numbered by half-move, so the reply on move three is listed as six.
+After three moves each the last move is tinted on the board. The panel shows the companion, both players with the one to move framed, Hint, Learn, Flip board, Undo my last move and Resign. The move list is behind a button in the panel header.
 
-![Chess after three moves each](../../docs/competitive-intelligence/images/ours-3f4aa94eecfb7386.webp)
+![Chess after three moves each](../../docs/competitive-intelligence/images/ours-6c58048b1b13f6a5.webp)
 
 #### ours.chess-computer-desktop.rematch-setup
 
-**After pressing rematch against the computer**
+**Play again against the computer**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:13Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:39:03Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-Rematch against the computer returns to the setup page with sides swapped and needs a second press on Start game.
+Play again starts the next game at once with the sides swapped. The board is turned, the computer has already made the first move and the player is to move.
 
-![After pressing rematch against the computer](../../docs/competitive-intelligence/images/ours-4f1d43cab43d5cea.webp)
+![Play again against the computer](../../docs/competitive-intelligence/images/ours-6d06bd4c33c63f8d.webp)
 
 #### ours.chess-computer-desktop.resign-confirm
 
 **Resign confirmation**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:33Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:21Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
 Resigning asks for confirmation, states that the game will be lost and offers Keep playing beside a red button.
 
-![Resign confirmation](../../docs/competitive-intelligence/images/ours-4193fdcb39796418.webp)
+![Resign confirmation](../../docs/competitive-intelligence/images/ours-807f8537429c9458.webp)
 
 #### ours.chess-computer-desktop.resign-done
 
-**Acknowledgement after resigning**
+**Result after resigning**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:37Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:25Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-Confirming a resignation shows a second dialog still titled Resign game, with a green tick and the words Game finished. The panel behind it gives advice about escaping check although the king was never in check.
+Confirming a resignation puts the result in the side panel at once, with the reason, both players and Play again as the main button beside Done, Game settings and Review. No further dialog has to be closed.
 
-![Acknowledgement after resigning](../../docs/competitive-intelligence/images/ours-fbfb8bb432b1bdd9.webp)
+![Result after resigning](../../docs/competitive-intelligence/images/ours-3b0d34c5efc9b203.webp)
 
 #### ours.chess-computer-desktop.result
 
-**Result of a lost game**
+**Result dialog of a lost game**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:42Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:28Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-After Done, a third dialog states the loss, the reason and the score, with Rematch, New game, Review and History.
+Show result opens a dialog with the reason, a comment from the companion and the score. It has only a close button, because the next steps stay in the panel behind it.
 
-![Result of a lost game](../../docs/competitive-intelligence/images/ours-36fa075513ac36f3.webp)
+![Result dialog of a lost game](../../docs/competitive-intelligence/images/ours-0a92ab8a3c086c37.webp)
 
 #### ours.chess-computer-desktop.review-arrow-keys
 
 **Review after three arrow-key presses**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:59Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:49Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-Three presses of the right arrow key after starting the review leave it on the first move, because nothing on the page has keyboard focus.
+Three presses of the right arrow key after starting the review lead to the fourth half-move, with its grade, a comment and the advantage. No press on the page is needed first.
 
-![Review after three arrow-key presses](../../docs/competitive-intelligence/images/ours-ced4c0087363e3ab.webp)
+![Review after three arrow-key presses](../../docs/competitive-intelligence/images/ours-db0d97901f79f2ba.webp)
 
 #### ours.chess-computer-desktop.review-report
 
 **Game review report**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:48Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:37Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-The review report shows an advantage chart, estimated accuracy for both sides, average pawns lost per move and counts of graded moves that jump to the matching move.
+The review report opens with a comment from the companion, an advantage chart, estimated accuracy for both sides and for the opening, average pawns lost per move and counts of graded moves that jump to the matching move. Start review stands below them as the main button.
 
-![Game review report](../../docs/competitive-intelligence/images/ours-460dd02f2bdf3974.webp)
+![Game review report](../../docs/competitive-intelligence/images/ours-8429912fd8f17965.webp)
 
 #### ours.chess-computer-desktop.review-step
 
 **Stepping through the review**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:05Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:55Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-Two presses on the right half of the board advance the review to the third half-move, with a grade, an opening name and an advantage label in the speech bubble.
+Two more presses on the right half of the board advance the review to the last half-move, with a grade and an advantage label in the companion's bubble and the move marked in the list.
 
-![Stepping through the review](../../docs/competitive-intelligence/images/ours-7e2ffbe45e913552.webp)
+![Stepping through the review](../../docs/competitive-intelligence/images/ours-1f917e23a31f92a7.webp)
 
 #### ours.chess-computer-desktop.second-hint
 
 **Second hint press**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:56:23Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:38:10Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
-The second press of Hint names a piece in words and still marks nothing on the board.
+The second press of Hint outlines a single square and names the piece on it, the bishop on f1.
 
-![Second hint press](../../docs/competitive-intelligence/images/ours-b8b7ea5e30679ba5.webp)
+![Second hint press](../../docs/competitive-intelligence/images/ours-51bd3b72eaf0e488.webp)
 
 #### ours.chess-computer-desktop.selected-piece
 
 **Selected pawn with legal squares**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:55:56Z · `ours:/space/4b50f16d-afde-4e49-a0e8-0838c27de1b3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:37:43Z · `ours:/space/042039bf-8d3b-4258-b90f-f2e2456d113e`
 
 After one press the pawn is framed and its two legal squares carry dots.
 
-![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-2c6597684ed23fe9.webp)
+![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-f1d744414021efc3.webp)
 
 #### ours.chess-puzzle-desktop.after-reveal
 
 **Puzzle after the move is revealed**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:44Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:30Z · `ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6`
 
-The second hint draws an arrow for the move, and the button changes again to Reveal and end attempt.
+The third hint draws an arrow for the move, and the button changes to Reveal and end attempt.
 
-![Puzzle after the move is revealed](../../docs/competitive-intelligence/images/ours-1e6fc47a890b0f41.webp)
+![Puzzle after the move is revealed](../../docs/competitive-intelligence/images/ours-8c9816660fb452b6.webp)
 
 #### ours.chess-puzzle-desktop.ended
 
 **Puzzle after ending the attempt**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:51Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:36Z · `ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6`
 
-Ending the attempt plays out the solution, names the themes and lowers a brand-new guest rating by 169 points on the first puzzle, without having warned that help costs rating.
+Ending the attempt plays out the solution, names the difficulty and the themes and takes 172 points from a brand-new guest rating on the first puzzle. The first hint had said that the next one costs rating, but not how much. Next puzzle is the main button.
 
-![Puzzle after ending the attempt](../../docs/competitive-intelligence/images/ours-6ce34f9f4548f27b.webp)
+![Puzzle after ending the attempt](../../docs/competitive-intelligence/images/ours-6c0a06c3e1dc7e5a.webp)
 
 #### ours.chess-puzzle-desktop.hint
 
 **Puzzle after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:39Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:19Z · `ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6`
 
-The first hint highlights the piece to move and the button changes to Reveal move.
+The first hint is a sentence from the companion about the kind of move to look for, with a warning that the next one costs rating. Nothing is marked on the board, and the button changes to Show piece.
 
-![Puzzle after one hint](../../docs/competitive-intelligence/images/ours-01907e5f2a2476f8.webp)
+![Puzzle after one hint](../../docs/competitive-intelligence/images/ours-852b8b2049bbdb18.webp)
+
+#### ours.chess-puzzle-desktop.piece-shown
+
+**Puzzle after two hints**
+
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:25Z · `ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6`
+
+The second hint frames the piece to move, says so in words and changes the button to Reveal move.
+
+![Puzzle after two hints](../../docs/competitive-intelligence/images/ours-94c6c12b08ff1fde.webp)
 
 #### ours.chess-puzzle-desktop.puzzle
 
 **First chess puzzle**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:35Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:15Z · `ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6`
 
 The first puzzle opens with a running clock, the last opposing move, hint, skip and share, and a count of rated puzzles left today.
 
-![First chess puzzle](../../docs/competitive-intelligence/images/ours-a5a5290ddc70250c.webp)
+![First chess puzzle](../../docs/competitive-intelligence/images/ours-c401c90a547ae513.webp)
 
 #### ours.chess-puzzle-desktop.puzzle-menu
 
-**Chess puzzle menu**
+**Chess puzzle page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:27Z · `ours:/space/69bb8bbd-b397-4a85-8b0c-0cb94d74eb12`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:07Z · `ours:/space/b82b7f7e-eca2-42ab-8343-7f9e34a1dcf6`
 
-The puzzle page stacks sprint, survival, a sign-in notice and a daily puzzle above the main Solve puzzles button. The notice says sign in to continue, but guests can press Solve puzzles anyway.
+The puzzle page is one Puzzle Feed button with the target rating above it and the rated puzzles left today below. A notice says sign in to continue, but guests can press the button anyway.
 
-![Chess puzzle menu](../../docs/competitive-intelligence/images/ours-55a5a41b931c781f.webp)
+![Chess puzzle page](../../docs/competitive-intelligence/images/ours-d4be633f90557db1.webp)
 
 #### ours.chess-puzzle-phone.puzzle
 
 **Chess puzzle on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:53:03Z · `ours:/space/57b8676a-9790-449d-b29a-dd868a3f4ceb`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:10:14Z · `ours:/space/173a46c2-f200-4645-a360-24e7c2eab0c8`
 
-A phone puzzle shows a running clock and a question from the companion above a full-width board, with hint, skip and step buttons below. The count of puzzles left is cut off at the edge of the screen.
+A phone puzzle shows who is to move, a running clock and a line from the companion above a full-width board, with Hint, Skip and step buttons below. The count of rated puzzles left runs over the chip for the player's own move.
 
-![Chess puzzle on a phone](../../docs/competitive-intelligence/images/ours-4ff8f0b9e976c426.webp)
+![Chess puzzle on a phone](../../docs/competitive-intelligence/images/ours-4955b4a738e1693b.webp)
 
 #### ours.chess-puzzle-phone.puzzle-menu
 
 **Chess puzzle page on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:52:55Z · `ours:/space/57b8676a-9790-449d-b29a-dd868a3f4ceb`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:10:06Z · `ours:/space/173a46c2-f200-4645-a360-24e7c2eab0c8`
 
-The phone puzzle page puts sprint, survival, a Sign in to continue notice and the daily puzzle above a large gap. The main Solve puzzles button at the bottom works without signing in.
+The phone puzzle page shows the target rating, a notice to sign in to continue and a large gap above the Puzzle Feed button at the bottom, which works without signing in. The rated puzzles left today stand under it.
 
-![Chess puzzle page on a phone](../../docs/competitive-intelligence/images/ours-a68d9528f2b13180.webp)
+![Chess puzzle page on a phone](../../docs/competitive-intelligence/images/ours-97ca7a16e3783656.webp)
 
 #### ours.connect-four-computer-desktop.hint-empty-board
 
 **Hint pressed on an empty board**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:10Z · `ours:/space/a7e344d5-6dfb-48d2-93e9-ce787d41782d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:39:26Z · `ours:/space/2263946c-55d8-40ac-a798-3509e4815d1a`
 
-Hint on an empty board answers that this is a nudge in the right direction, but no column is marked and no direction is given.
+Hint on an empty board outlines the three middle columns and says that the best move is among them.
 
-![Hint pressed on an empty board](../../docs/competitive-intelligence/images/ours-4b83096e5947722b.webp)
+![Hint pressed on an empty board](../../docs/competitive-intelligence/images/ours-048d7b131cc5630d.webp)
 
 #### ours.connect-four-computer-desktop.mid-game
 
 **Connect Four after three drops each**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:30Z · `ours:/space/a7e344d5-6dfb-48d2-93e9-ce787d41782d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:39:47Z · `ours:/space/2263946c-55d8-40ac-a798-3509e4815d1a`
 
-After three drops each the newest disc is ringed, the hovered column shows where a disc would land, discs differ by shape as well as colour, and the speech bubble explains why the last reply was good.
+After three drops each the newest disc is ringed, the hovered column shows where a disc would land and discs differ by shape as well as colour. The companion names the column that makes a direct threat.
 
-![Connect Four after three drops each](../../docs/competitive-intelligence/images/ours-bdeae1f297abbe62.webp)
+![Connect Four after three drops each](../../docs/competitive-intelligence/images/ours-84d9a7d9d14de3d3.webp)
 
 #### ours.connect-four-computer-desktop.setup
 
 **Connect Four setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:57:59Z · `ours:/space/a7e344d5-6dfb-48d2-93e9-ce787d41782d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:39:15Z · `ours:/space/2263946c-55d8-40ac-a798-3509e4815d1a`
 
-Connect Four setup offers classic and pop-out rules, three strengths and a settings row for clock, board size and series length. The start button is wider than the cards above it.
+Setup is one choice of three strengths above one Start game button. Side, clock, rules, board size and series length are folded into a settings row that names the current choices.
 
-![Connect Four setup](../../docs/competitive-intelligence/images/ours-7b4bc6f12a1357ce.webp)
+![Connect Four setup](../../docs/competitive-intelligence/images/ours-a7209a1467ea7b0a.webp)
 
 #### ours.connect-four-phone.board
 
 **Connect Four game on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:56Z · `ours:/space/e0880718-ad4b-4330-adb7-8d3631a6e386`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T01:21:45Z · `ours:/space/5a232f22-9bad-4f34-969d-669c2b737972`
 
-The board spans the full width but starts about two fifths down the screen, below the title, companion and turn rows. The chosen column is lit and shows the landing square, and hint, moves, menu and resign sit at the bottom.
+The board spans the full width and starts about two fifths down the screen, below the title, the companion's line and the players. The chosen column is lit and shows the landing square, and Hint, Learn, more and Resign sit at the bottom.
 
-![Connect Four game on a phone](../../docs/competitive-intelligence/images/ours-7b518e6de1ed7e9c.webp)
+![Connect Four game on a phone](../../docs/competitive-intelligence/images/ours-d76b499c81a6ad77.webp)
 
 #### ours.connect-four-phone.result
 
 **Result on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:51:06Z · `ours:/space/e0880718-ad4b-4330-adb7-8d3631a6e386`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T01:21:54Z · `ours:/space/5a232f22-9bad-4f34-969d-669c2b737972`
 
-The result dialog fills most of the phone screen with the reason, the score and four buttons, while the same four actions are repeated in the bottom bar behind it.
+Resigning shows the loss and its reason above the board instead of in a dialog. The bottom bar changes to Play again as the main button beside Done, Game settings and Review, and Show result opens the full result.
 
-![Result on a phone](../../docs/competitive-intelligence/images/ours-dfe27230e34da9a6.webp)
+![Result on a phone](../../docs/competitive-intelligence/images/ours-56d19360c96c811d.webp)
 
 #### ours.connect-four-phone.setup
 
 **Connect Four setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:36Z · `ours:/space/e0880718-ad4b-4330-adb7-8d3631a6e386`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T01:21:26Z · `ours:/space/5a232f22-9bad-4f34-969d-669c2b737972`
 
-Phone setup shows the two rule sets, three strengths and a settings row on one screen, with Start game fixed at the bottom.
+Phone setup shows the goal of the game in one line, three strengths and a settings row, with Start game fixed at the bottom.
 
-![Connect Four setup on a phone](../../docs/competitive-intelligence/images/ours-e3f87f3fe34d7d27.webp)
+![Connect Four setup on a phone](../../docs/competitive-intelligence/images/ours-0fa9bdcab3743f2e.webp)
 
 #### ours.find-opponent-desktop.cancelled
 
 **After stopping the search**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:54Z · `ours:/space/c859a873-7e51-4b72-948d-a006a83c8979`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:25Z · `ours:/space/40cfbf0d-2c05-4b09-8262-35d4bc5b131b`
 
-Stopping the search returns to the same page with the chosen clock still selected.
+Cancel leads back to the menu of the game. The line under Find a match keeps saying that it is searching for an opponent, although the search has ended, until the page is loaded again.
 
-![After stopping the search](../../docs/competitive-intelligence/images/ours-4a6b2863f62d2533.webp)
+![After stopping the search](../../docs/competitive-intelligence/images/ours-a91cf8b8dfb944e6.webp)
 
 #### ours.find-opponent-desktop.clock-choice
 
 **Rated match choices**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:44Z · `ours:/space/c859a873-7e51-4b72-948d-a006a83c8979`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:09Z · `ours:/space/40cfbf0d-2c05-4b09-8262-35d4bc5b131b`
 
-Rated play lists four presets and fourteen clocks in five groups, each showing a provisional rating. Five minutes is preselected and the last group is cut off by the search button.
+One clock button and a choice between casual and rated stand above Find an opponent. Casual and five minutes are chosen, and the clock button opens a dialog with presets.
 
-![Rated match choices](../../docs/competitive-intelligence/images/ours-936654e61def4769.webp)
+![Rated match choices](../../docs/competitive-intelligence/images/ours-de6d14e9f27f687b.webp)
 
 #### ours.find-opponent-desktop.searching
 
 **Searching for an opponent**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:50Z · `ours:/space/c859a873-7e51-4b72-948d-a006a83c8979`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:17Z · `ours:/space/40cfbf0d-2c05-4b09-8262-35d4bc5b131b`
 
-The search shows seconds waited, a widening rating range, people online, people searching and a typical wait, and says plainly that a bot may be matched and will be labelled.
+The search shows both empty boards under a Searching label, the seconds waited, the player's own rating and clock, and Cancel. Further details are behind a Match details button.
 
-![Searching for an opponent](../../docs/competitive-intelligence/images/ours-2e7a90b5e5bcfeac.webp)
+![Searching for an opponent](../../docs/competitive-intelligence/images/ours-fca7a3b7e5ea1184.webp)
 
 #### ours.finished-games-desktop.history
 
 **Finished games in this space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:28Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:52Z · `ours:/space/2de75f93-2c3e-4c26-83c2-4f8e3436206d`
 
-History and stats for this game: links to tournaments, weekly standings and saved games, a search field, totals of wins, losses and draws, and one row per finished game with its ending and rules.
+Game history lists one row per finished game with its ending and rules, below a search field and filters for won, lost, drawn and saved games with their counts. More is behind a menu button.
 
-![Finished games in this space](../../docs/competitive-intelligence/images/ours-c0753139a348c52b.webp)
+![Finished games in this space](../../docs/competitive-intelligence/images/ours-0e75e0758f57fda9.webp)
 
 #### ours.finished-games-desktop.profile-matches
 
 **Match list on the profile**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:49Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:48:19Z · `ours:/profile`
 
 The Matches tab of the profile stays empty although a game against the computer has just been finished in the space.
 
-![Match list on the profile](../../docs/competitive-intelligence/images/ours-d138fdbd80cf56ca.webp)
+![Match list on the profile](../../docs/competitive-intelligence/images/ours-f001eeb1bf90d0b4.webp)
 
 #### ours.finished-games-desktop.replay
 
 **Finished game opened from history**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:37Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:57Z · `ours:/space/2de75f93-2c3e-4c26-83c2-4f8e3436206d`
 
 After closing the summary the finished game can be stepped with start, back, play, next, end and speed controls. A comment judges the current move, and the move list shares a short column with the statistics.
 
-![Finished game opened from history](../../docs/competitive-intelligence/images/ours-45afc0b964fb81f9.webp)
+![Finished game opened from history](../../docs/competitive-intelligence/images/ours-c5a387b414271382.webp)
 
 #### ours.finished-games-desktop.result
 
 **Connect Four result after resigning**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:23Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:44Z · `ours:/space/2de75f93-2c3e-4c26-83c2-4f8e3436206d`
 
-Resigning after two moves each shows the loss, the reason, a score of nil to one, a comment from the companion and four buttons with Rematch as the main one.
+Resigning after two moves each puts the loss, the reason and both players in the side panel, with Play again as the main button beside Done, Game settings and Review. The winner is named by colour and shape.
 
-![Connect Four result after resigning](../../docs/competitive-intelligence/images/ours-834e7f1af0db2f69.webp)
+![Connect Four result after resigning](../../docs/competitive-intelligence/images/ours-5ca23f9c8aaaeb26.webp)
 
 #### ours.finished-games-desktop.review-summary
 
 **Review summary shown when a finished game is opened**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:33Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:48:02Z · `ours:/space/2de75f93-2c3e-4c26-83c2-4f8e3436206d`
 
 Opening a finished game first shows a review summary with an advantage chart, an estimated accuracy for both sides, counts of good moves and a Start review button. The page behind repeats the same figures.
 
-![Review summary shown when a finished game is opened](../../docs/competitive-intelligence/images/ours-28b869940145cea9.webp)
+![Review summary shown when a finished game is opened](../../docs/competitive-intelligence/images/ours-8946f51d5b44972c.webp)
 
 #### ours.finished-games-desktop.space-activity
 
 **Log of what happened in the space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:44:41Z · `ours:/space/89df621b-8129-4575-a78a-f9c9df7a95ec`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:48:10Z · `ours:/space/2de75f93-2c3e-4c26-83c2-4f8e3436206d`
 
 The space keeps a timed log of joining, choosing a game, every single move and the end, with tabs for people and games. One entry reads You is ready.
 
-![Log of what happened in the space](../../docs/competitive-intelligence/images/ours-f2f3832b9a687ec2.webp)
+![Log of what happened in the space](../../docs/competitive-intelligence/images/ours-603331e65379385c.webp)
 
 #### ours.first-visit-desktop.bot-setup
 
 **Chess setup against the computer**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:59:10Z · `ours:/space/f65d7ee5-5143-4e79-89d4-8682fd41c397`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:46Z · `ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2`
 
-Setup for computer play offers three strengths with one-word labels, a settings row reading Untimed and a Start game button. No choice of side is visible, only that the computer has black.
+Setup for computer play is one choice of three strengths above one Start game button. The side and the clock are named in a settings row.
 
-![Chess setup against the computer](../../docs/competitive-intelligence/images/ours-c083efa8588064f9.webp)
+![Chess setup against the computer](../../docs/competitive-intelligence/images/ours-1bca81b6db5fc4d1.webp)
 
 #### ours.first-visit-desktop.catalog
 
 **Game picker inside a new space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:59:03Z · `ours:/space/f65d7ee5-5143-4e79-89d4-8682fd41c397`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:39Z · `ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2`
 
-Creating a space reveals a picker with four Play now shortcuts and ten game tiles. The last row of labels is cut off at 800 pixels of height. Settings, people, activity, minimize and stop sit above it.
+Creating a space reveals a picker with four Play now shortcuts and ten game tiles, all in view at 800 pixels of height. Back, notifications, settings, invite, minimize and stop sit above it.
 
-![Game picker inside a new space](../../docs/competitive-intelligence/images/ours-5f30f0702dd906a3.webp)
+![Game picker inside a new space](../../docs/competitive-intelligence/images/ours-12fee830507fb107.webp)
 
 #### ours.first-visit-desktop.first-board
 
 **First chess board**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:59:15Z · `ours:/space/f65d7ee5-5143-4e79-89d4-8682fd41c397`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:52Z · `ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2`
 
-The board fills the left side at full height. The side panel holds a greeting, a turn pill, an empty move list, Hint, Flip board and Resign. The panel title is written as chess in lower case while the header says Chess.
+The board fills the left side at full height. The side panel holds a greeting from the companion, both players, whose turn it is, Hint, Learn, Flip board and Resign.
 
-![First chess board](../../docs/competitive-intelligence/images/ours-cbe974154b7b9a85.webp)
+![First chess board](../../docs/competitive-intelligence/images/ours-2dec15936ffbddc9.webp)
 
 #### ours.first-visit-desktop.game-menu
 
 **Chess mode menu**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:59:06Z · `ours:/space/f65d7ee5-5143-4e79-89d4-8682fd41c397`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:43Z · `ours:/space/deaa3ced-d7ff-490f-8f17-4d09ebaf76b2`
 
-Pressing a game tile opens a list of nine equal rows, with rated matchmaking first and computer play third. How to play is eighth and Settings falls below the fold.
+Pressing a game tile opens a list with rated matchmaking first, friends second and computer play third, followed by tournaments and four puzzle modes. The smaller rows below start under the edge of the window.
 
-![Chess mode menu](../../docs/competitive-intelligence/images/ours-5e8b93fdb139ddac.webp)
+![Chess mode menu](../../docs/competitive-intelligence/images/ours-2b4268454ae4fe2d.webp)
 
 #### ours.first-visit-desktop.landing
 
 **Front page for a new visitor**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T00:58:58Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:43:35Z · `ours:/`
 
-The first screen is an empty list titled Spaces with a New space button. It shows no game, no picture of play and no explanation of what a space is beyond one sentence.
+The first screen is an empty list titled Spaces with a picture, one sentence on how to begin and a New space button in the corner. Three tabs and a notice to sign in stand around it, and no game is named.
 
-![Front page for a new visitor](../../docs/competitive-intelligence/images/ours-b8216510bd4068d8.webp)
+![Front page for a new visitor](../../docs/competitive-intelligence/images/ours-289a8a85e2556806.webp)
 
 #### ours.first-visit-phone.board
 
 **Chess on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:59:44Z · `ours:/space/d29250dc-630b-4734-824e-42aa3a91459c`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:13:09Z · `ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e`
 
-On a phone the chessboard spans the full width. The title, speech bubble, players and turn rows take about a third of the height above it, and actions sit in a labelled bottom bar.
+On a phone the chessboard spans the full width. The title, the companion's line, both players and the turn take about two fifths of the height above it, and Hint, Learn, Flip board, more and Resign sit in the bottom bar.
 
-![Chess on a phone](../../docs/competitive-intelligence/images/ours-d984ecfaaafd7fc2.webp)
+![Chess on a phone](../../docs/competitive-intelligence/images/ours-f42af9c798f1202c.webp)
 
 #### ours.first-visit-phone.catalog
 
 **Game picker on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:59:24Z · `ours:/space/d29250dc-630b-4734-824e-42aa3a91459c`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:12:45Z · `ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e`
 
-On a phone the shortcuts and most games fit one screen, and the header becomes seven small controls without labels, one of them stopping the space.
+On a phone the four shortcuts and all ten games fit one screen, and the header is six small controls without labels, one of them stopping the space.
 
-![Game picker on a phone](../../docs/competitive-intelligence/images/ours-ff0bc25bdc10e573.webp)
+![Game picker on a phone](../../docs/competitive-intelligence/images/ours-503c48c3a5cc3261.webp)
 
 #### ours.first-visit-phone.landing
 
 **Front page on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:59:19Z · `ours:/`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:12:41Z · `ours:/`
 
-On a phone the same empty list fills the screen, with the New space button within thumb reach above a four-item bar.
+On a phone the same empty list fills the screen with a picture and one sentence, with a notice to sign in and the New space button within thumb reach above a four-item bar.
 
-![Front page on a phone](../../docs/competitive-intelligence/images/ours-c7774ba7f34b1700.webp)
+![Front page on a phone](../../docs/competitive-intelligence/images/ours-e7ec7aee51e011a0.webp)
 
 #### ours.first-visit-phone.setup
 
 **Chess setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T00:59:27Z · `ours:/space/d29250dc-630b-4734-824e-42aa3a91459c`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-29T00:12:52Z · `ours:/space/63f49134-6c98-4921-ae00-37d8c8ebd85e`
 
-Phone setup keeps the strength choice and settings on one screen, with Start game fixed at the bottom.
+Phone setup shows the goal of the game in one line, three strengths and a settings row, with Start game fixed at the bottom.
 
-![Chess setup on a phone](../../docs/competitive-intelligence/images/ours-2ee0d2d95e6088fc.webp)
+![Chess setup on a phone](../../docs/competitive-intelligence/images/ours-7e6cdaeb521f33ac.webp)
 
 #### ours.friend-link-desktop.friend-arrives
 
 **What the friend sees on opening the link**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:00:07Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T01:47:25Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
 The friend lands on a page naming the space and its host with one Join space button. It does not name a game, and no account is requested.
 
-![What the friend sees on opening the link](../../docs/competitive-intelligence/images/ours-1ac9505c8d8de199.webp)
+![What the friend sees on opening the link](../../docs/competitive-intelligence/images/ours-3eaba5af41a09818.webp)
 
 #### ours.friend-link-desktop.friend-invited
 
-**Friend receives a second invitation**
+**Friend receives the invitation to play**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:00:27Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T01:47:48Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-Having opened the link and joined, the friend is asked a second time to accept or decline.
+Having opened the link and joined, the friend is asked to accept or decline the game. The page shows both seats, the colour offered and the rules the host has chosen.
 
-![Friend receives a second invitation](../../docs/competitive-intelligence/images/ours-9d5da5958f3855e0.webp)
+![Friend receives the invitation to play](../../docs/competitive-intelligence/images/ours-528e544d0a6ef84c.webp)
 
 #### ours.friend-link-desktop.friend-result
 
 **Loser sees the result**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:01:10Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T01:48:25Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-The loser sees that only the host can start the rematch, and has no button to ask for one.
+The loser sees the reason, the score and a line saying that a rematch starts when both agree, with Rematch as the main button beside Done, Review and History.
 
-![Loser sees the result](../../docs/competitive-intelligence/images/ours-c2f8f37b9249e70e.webp)
+![Loser sees the result](../../docs/competitive-intelligence/images/ours-c7785b424f6a1055.webp)
 
 #### ours.friend-link-desktop.friend-waits
 
 **Friend waiting for the host**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:00:23Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T01:47:41Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-While the host decides, the friend sees only the game title and a line saying to wait.
+While the host decides, the friend sees both names, who starts the game and that the seats will appear here, with one line on how to play.
 
-![Friend waiting for the host](../../docs/competitive-intelligence/images/ours-76265b080aa65c1f.webp)
+![Friend waiting for the host](../../docs/competitive-intelligence/images/ours-90f34b794908f243.webp)
 
 #### ours.friend-link-desktop.host-result
 
 **Winner sees the result**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T01:01:10Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:48:25Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
 The winner sees the reason, the score and Rematch as the main button.
 
-![Winner sees the result](../../docs/competitive-intelligence/images/ours-4b4bb9341416e99b.webp)
+![Winner sees the result](../../docs/competitive-intelligence/images/ours-576eb93d19e80ce2.webp)
 
 #### ours.friend-link-desktop.host-sees-join
 
 **Host screen as the friend joins**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T01:00:10Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:47:28Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-The host is told the friend is back although this is the first visit. The shortcuts switch from computer play to With friends.
+A short note under People says that the friend has joined, and the count of people goes to two. The shortcuts for chess and Connect Four switch from computer play to With friends.
 
-![Host screen as the friend joins](../../docs/competitive-intelligence/images/ours-c3f164e4d7857ba0.webp)
+![Host screen as the friend joins](../../docs/competitive-intelligence/images/ours-db3a58a0a2543bc0.webp)
 
 #### ours.friend-link-desktop.host-setup
 
 **Host setup with the friend present**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T01:00:23Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:47:40Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-The host picks device, clock and rules, then must invite the person who has already joined, using an icon-only button. The larger button opens a table for anyone here instead.
+Both seats stand on top with their colours and states. Device, clock, sides, rules and board follow below, and Invite a friend and I'm ready are fixed at the bottom.
 
-![Host setup with the friend present](../../docs/competitive-intelligence/images/ours-bb1f96ef9c01a9ad.webp)
+![Host setup with the friend present](../../docs/competitive-intelligence/images/ours-39fcf8ad52f7db56.webp)
 
 #### ours.friend-link-desktop.invite-panel
 
 **Invite panel**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T00:59:53Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:47:14Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-The invite panel has one large Copy link button and explains that anyone with the link can join while the host is online. The address itself, a code and a scannable picture are not shown.
+The invite panel has one large Copy link button and explains that anyone with the link can join while the host is online. A switch that lets anyone find the space is off. The address itself, a code and a scannable picture are not shown.
 
-![Invite panel](../../docs/competitive-intelligence/images/ours-2a1f243645b23cf1.webp)
+![Invite panel](../../docs/competitive-intelligence/images/ours-4cc9675372fc01f4.webp)
 
 #### ours.friend-link-desktop.mid-game
 
 **Friends game under way**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T01:01:03Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T01:48:18Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
 The friend sees the same board, whose turn it is, and options to request a takeback, offer a draw or resign.
 
-![Friends game under way](../../docs/competitive-intelligence/images/ours-9b355358e5264bf9.webp)
+![Friends game under way](../../docs/competitive-intelligence/images/ours-644d52331fa2562c.webp)
 
 #### ours.friend-link-desktop.ready-room
 
-**Both players must confirm they are ready**
+**Friend has accepted, seen by the host**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T01:00:31Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:47:52Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-After acceptance both players are still marked not ready and each must press a ready button before the host can start.
+After accepting, the friend is marked ready without another press, and the host's main button becomes Start game. The choice between one and separate devices is locked.
 
-![Both players must confirm they are ready](../../docs/competitive-intelligence/images/ours-88c6a4659aee0cd3.webp)
+![Friend has accepted, seen by the host](../../docs/competitive-intelligence/images/ours-6d01305c42c184d6.webp)
 
 #### ours.friend-link-desktop.rematch-ready-room
 
-**Rematch returns both players to the ready room**
+**Rematch offered, seen by the host**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T01:01:15Z · `ours:/space/de9ebd01-56b8-4623-9dba-69be877f187e`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T01:48:33Z · `ours:/space/da99ed3d-6b5f-4b53-82b8-2d51fadaec2d`
 
-Rematch swaps colours but returns both players to the ready room, where each must confirm again and the host must start again.
+The host's rematch is marked as offered in the panel and waits for the friend. New game and Review stay available and the final position stays in view.
 
-![Rematch returns both players to the ready room](../../docs/competitive-intelligence/images/ours-b380092b446dc43f.webp)
+![Rematch offered, seen by the host](../../docs/competitive-intelligence/images/ours-899953d2d2954ea9.webp)
 
 #### ours.guest-record-desktop.limits
 
 **Daily limits for a guest**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:35Z · `ours:/more/usage`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:28Z · `ours:/more/usage`
 
-A guest has daily allowances for matched games, online games, puzzles, rated puzzles and hints, plus one hosted space. The recharge card shows a blank area beside its sign-in button.
+A guest has daily allowances for matched games, online games, puzzles, rated puzzles and hints, and one hosted space, each with the number left and the hour they reset. Sign in is the only button.
 
-![Daily limits for a guest](../../docs/competitive-intelligence/images/ours-98658ee01fb16679.webp)
+![Daily limits for a guest](../../docs/competitive-intelligence/images/ours-1a863efc20486bba.webp)
 
 #### ours.guest-record-desktop.plans
 
 **Plans page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:40Z · `ours:/more/billing`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:35Z · `ours:/more/billing`
 
 The plans page lists a monthly price of seven dollars and a yearly price of sixty, with a seven-day trial and four benefits. The first benefit is masked here because it contains our name.
 
-![Plans page](../../docs/competitive-intelligence/images/ours-93becfcec89ae8dc.webp)
+![Plans page](../../docs/competitive-intelligence/images/ours-4a396ad9e36b38d8.webp)
 
 #### ours.guest-record-desktop.profile
 
 **Guest profile**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:26Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:17Z · `ours:/profile`
 
-A guest gets a generated name, a face and an activity list without signing in. The activity line reads joined 1 spaces.
+A guest gets a generated name, a face and an activity list without signing in. The list starts with joining the community and opening a space.
 
-![Guest profile](../../docs/competitive-intelligence/images/ours-fcf7ab527ba44284.webp)
+![Guest profile](../../docs/competitive-intelligence/images/ours-7e98891be7d9e16a.webp)
 
 #### ours.guest-record-desktop.second-space
 
 **Starting a second space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:44Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:39Z · `ours:/`
 
 Pressing New space while one is open leads to an upgrade dialog instead of the space that is already open.
 
-![Starting a second space](../../docs/competitive-intelligence/images/ours-bfd8a60d42e9f904.webp)
+![Starting a second space](../../docs/competitive-intelligence/images/ours-ab624521ac072378.webp)
 
 #### ours.guest-record-desktop.stats
 
 **Guest statistics**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:30Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:47:21Z · `ours:/profile`
 
 The statistics tab for a new guest is an empty leaderboard panel with a button to find a match.
 
-![Guest statistics](../../docs/competitive-intelligence/images/ours-36c2808375cf4420.webp)
+![Guest statistics](../../docs/competitive-intelligence/images/ours-ae6acefdb12e3f42.webp)
 
 #### ours.hearts-computer-desktop.first-trick
 
 **First trick in Hearts**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:02:14Z · `ours:/space/4d64ea40-4486-4026-8675-8cb14fab4495`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:48:29Z · `ours:/space/45984487-371d-47fb-9d10-86a55f11c841`
 
-Unplayable cards are dimmed and the line below states why. The hand held no clubs, yet the speech bubble advises playing a high card safely below the eight of clubs.
+Only the two of clubs can be led, so the other cards are dimmed and the line below says why. The companion gives the same advice in words.
 
-![First trick in Hearts](../../docs/competitive-intelligence/images/ours-fbd032a28c5e5330.webp)
+![First trick in Hearts](../../docs/competitive-intelligence/images/ours-55d8cab6f53175db.webp)
 
 #### ours.hearts-computer-desktop.passing
 
 **Three cards chosen to pass**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:02:07Z · `ours:/space/4d64ea40-4486-4026-8675-8cb14fab4495`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:48:22Z · `ours:/space/45984487-371d-47fb-9d10-86a55f11c841`
 
-Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face.
+Three chosen cards are ticked in the hand and copied to the middle of the table, and the button names the receiver. All three opponents share the same name and face, so only the words on your left tell them apart.
 
-![Three cards chosen to pass](../../docs/competitive-intelligence/images/ours-5d0fd1678d9b90ba.webp)
+![Three cards chosen to pass](../../docs/competitive-intelligence/images/ours-7cca8496e577fece.webp)
 
 #### ours.hearts-computer-desktop.second-trick
 
-**Hearts after the first trick**
+**Hearts after two tricks**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:02:23Z · `ours:/space/4d64ea40-4486-4026-8675-8cb14fab4495`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:48:42Z · `ours:/space/45984487-371d-47fb-9d10-86a55f11c841`
 
-The table marks who took the trick and its point cost, and a counter shows tricks played. The move list gives cards without saying who played them.
+The companion names the card that is winning so far and the suit to follow, playable cards are framed and the rest are dimmed with the reason below. A counter on the table shows the tricks played.
 
-![Hearts after the first trick](../../docs/competitive-intelligence/images/ours-8b577bf19a0e6974.webp)
+![Hearts after two tricks](../../docs/competitive-intelligence/images/ours-d6648bbef7c935b9.webp)
 
 #### ours.hearts-computer-desktop.setup
 
 **Hearts setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:01:56Z · `ours:/space/4d64ea40-4486-4026-8675-8cb14fab4495`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:48:11Z · `ours:/space/45984487-371d-47fb-9d10-86a55f11c841`
 
-Setup repeats the same strength card for each of three computer players, so the third is below the fold and there is no way to set all three at once.
+Setup gives each of the three computer players its own row of strengths, named West, North and East, all in view with the Start game button. The settings row spells out every rule in short words, two of them a bare Off.
 
-![Hearts setup](../../docs/competitive-intelligence/images/ours-983884fd7af2bd59.webp)
+![Hearts setup](../../docs/competitive-intelligence/images/ours-bf34c5559de07105.webp)
 
 #### ours.hearts-phone.passing
 
 **Passing cards on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T01:02:41Z · `ours:/space/bb87bfde-8ba9-4e42-b274-c9ccc4a5d81f`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:48:59Z · `ours:/space/4da19f6a-fff9-41f6-8bab-1e5ad44ae7a8`
 
 On a phone the thirteen cards wrap into two rows of fully visible, tappable cards under the table, with the pass button below them.
 
-![Passing cards on a phone](../../docs/competitive-intelligence/images/ours-789c3b2348c5eff7.webp)
+![Passing cards on a phone](../../docs/competitive-intelligence/images/ours-2cade52089101948.webp)
 
 #### ours.hearts-phone.setup
 
 **Hearts setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T01:02:35Z · `ours:/space/bb87bfde-8ba9-4e42-b274-c9ccc4a5d81f`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:48:53Z · `ours:/space/4da19f6a-fff9-41f6-8bab-1e5ad44ae7a8`
 
-On a phone the three identical strength cards push the last opponent below the fold.
+On a phone the three rows of strengths, named West, North and East, fit one screen with the settings row and the fixed Start game button.
 
-![Hearts setup on a phone](../../docs/competitive-intelligence/images/ours-4dc084ef99bf9602.webp)
+![Hearts setup on a phone](../../docs/competitive-intelligence/images/ours-b195441ca2a3c815.webp)
 
 #### ours.hearts-result-desktop.result
 
 **Hearts result after resigning**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:56:28Z · `ours:/space/03ccda63-8c7b-48b9-9fb7-7c1672be9223`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:21:53Z · `ours:/space/84895480-be0f-49e4-9750-4fb0f04a0a2f`
 
-Resigning during the first trick is reported as The game was drawn because a player left. All four seats are listed as tied, and the companion calls it a fair draw.
+Resigning during the first trick says You resigned and that the game ended early. The panel names no winner and no standing. Play again is the main button beside Done, Game settings and Review, and Show result opens the full result.
 
-![Hearts result after resigning](../../docs/competitive-intelligence/images/ours-16a478d468102ab2.webp)
+![Hearts result after resigning](../../docs/competitive-intelligence/images/ours-8a36dbb1a941989d.webp)
 
 #### ours.learn-battleship-desktop.first-lesson
 
 **First Battleship lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:58:44Z · `ours:/space/03743af2-5f8d-46dd-97c2-3908a1f4b3b8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:49:53Z · `ours:/space/c049795c-8c18-44e8-acbb-59b38d8faaef`
 
-The first of seven lessons starts with both fleets already in place and asks for one shot at a named square. Placing ships is not part of it, and the named square is not marked on the grid.
+The first of ten lessons is about placing: four ships stand on the grid and the last one is to be put on open water. All lessons, restarting and how it works are below.
 
-![First Battleship lesson](../../docs/competitive-intelligence/images/ours-71a2bf35cafcf7f7.webp)
+![First Battleship lesson](../../docs/competitive-intelligence/images/ours-1f4a7f12a5de17db.webp)
 
 #### ours.learn-chess-desktop.first-lesson
 
 **First chess lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:58:26Z · `ours:/space/45841443-8a9d-4d1b-ad66-9768d3b0efe3`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:10Z · `ours:/space/840ebbe2-8169-4509-a54d-d10b2f699f95`
 
-The first of ten lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.
+The first of fourteen lessons starts on the full starting position, draws an arrow for the pawn move and asks for exactly that move. How each piece moves is not introduced first.
 
-![First chess lesson](../../docs/competitive-intelligence/images/ours-b4f59774cd430acc.webp)
+![First chess lesson](../../docs/competitive-intelligence/images/ours-bcf4731e9aca2011.webp)
 
 #### ours.learn-connect-four-desktop.first-lesson
 
 **First Connect Four lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:41Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:26Z · `ours:/space/496249cf-e0c2-423c-99ee-1f4d045ecc80`
 
-The first lesson asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.
+The first of thirteen lessons asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.
 
-![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-a66420693102a08f.webp)
+![First Connect Four lesson](../../docs/competitive-intelligence/images/ours-1ac165cd3325da40.webp)
 
 #### ours.learn-connect-four-desktop.how-it-works
 
 **Written rule behind a lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:44Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:29Z · `ours:/space/496249cf-e0c2-423c-99ee-1f4d045ecc80`
 
 How it works opens a side panel with one heading and two sentences about the rule behind this lesson. It covers this step only and does not give the rules of the whole game.
 
-![Written rule behind a lesson](../../docs/competitive-intelligence/images/ours-1ec5d6b6c5b96e7d.webp)
+![Written rule behind a lesson](../../docs/competitive-intelligence/images/ours-823a95df50569c66.webp)
 
 #### ours.learn-connect-four-desktop.lesson-complete
 
 **Lesson complete**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:52Z · `ours:/space/640930c4-0d40-4f28-b583-e4a91217f23d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:37Z · `ours:/space/496249cf-e0c2-423c-99ee-1f4d045ecc80`
 
-One correct drop ends the lesson with a trophy, a short comment and Next lesson as the main button. The companion says what the disc did.
+One correct drop ends the first of thirteen lessons. The panel says that it is complete, with Next lesson as the main button beside All lessons, Try again and How it works.
 
-![Lesson complete](../../docs/competitive-intelligence/images/ours-08ca4e1be9a623a5.webp)
+![Lesson complete](../../docs/competitive-intelligence/images/ours-4b2914dca1305e09.webp)
 
 #### ours.learn-hearts-desktop.first-lesson
 
 **First Hearts lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:00:11Z · `ours:/space/454451d6-a223-4c7a-983b-a5ea633ac25b`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:50:54Z · `ours:/space/6f68da00-69b7-438a-a1ab-097ce9cfd1c6`
 
 The first of nine lessons starts after the pass with a full hand, outlines the two of clubs and dims every other card. The passing step is skipped.
 
-![First Hearts lesson](../../docs/competitive-intelligence/images/ours-1234e892ade1d213.webp)
+![First Hearts lesson](../../docs/competitive-intelligence/images/ours-f6bfa77a8b413946.webp)
 
 #### ours.learn-light-cycles-desktop.first-lesson
 
 **First Light Cycles lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:00:46Z · `ours:/space/fadec6f0-7dc7-4615-b1d6-a5e98df96a51`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:51:11Z · `ours:/space/8fea7e28-57cc-46a7-9228-e6702699f52b`
 
 The first of four lessons waits with both riders still and asks for one turn upward by swipe or arrow key. The keys are printed under the arena.
 
-![First Light Cycles lesson](../../docs/competitive-intelligence/images/ours-9f35db187efe4586.webp)
+![First Light Cycles lesson](../../docs/competitive-intelligence/images/ours-fe3b9b98e6081c29.webp)
 
 #### ours.learn-numberlink-desktop.first-lesson
 
 **First Numberlink lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:19Z · `ours:/space/c1eff52f-d8fd-4872-ae35-cf702377b268`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:51:28Z · `ours:/space/c776801f-6ae1-46b9-9d6a-acc88ebadcd8`
 
 The first of nine lessons uses a three by two board with two pairs and asks for one line along the top row, by dragging or with the keyboard.
 
-![First Numberlink lesson](../../docs/competitive-intelligence/images/ours-d43fd4e48c270235.webp)
+![First Numberlink lesson](../../docs/competitive-intelligence/images/ours-7a171b194d0eeb87.webp)
 
 #### ours.learn-pong-desktop.first-lesson
 
 **First Pong lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T07:00:29Z · `ours:/space/039ff4cc-df78-4d33-bf0e-8806e7a5d82a`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:51:44Z · `ours:/space/51b1bd39-77f1-435f-b833-fe3d709498de`
 
 The first of five lessons sends one ball towards the left paddle and explains steering by key or by dragging. The ball already moves while the text is being read.
 
-![First Pong lesson](../../docs/competitive-intelligence/images/ours-150b38dcc5d90789.webp)
+![First Pong lesson](../../docs/competitive-intelligence/images/ours-d20333d51e365edc.webp)
 
 #### ours.learn-quoridor-desktop.first-lesson
 
 **First Quoridor lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:02Z · `ours:/space/bb61aca9-b78f-4dcd-a5f6-b22bc1a1c00d`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:01Z · `ours:/space/9d474874-2d21-4c85-a6d9-d5b4eb8df751`
 
 The first of thirteen lessons asks for one step forward and marks all three legal squares with dots. The wall control is already visible.
 
-![First Quoridor lesson](../../docs/competitive-intelligence/images/ours-a01679eb79686d75.webp)
+![First Quoridor lesson](../../docs/competitive-intelligence/images/ours-0df01d577d36818e.webp)
 
 #### ours.learn-rules-desktop.rules
 
 **How to play Quoridor**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:02:56Z · `ours:/space/523574b4-6bc2-4299-a7fe-08803570b2f1`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:15Z · `ours:/space/4e6256f3-ffe7-4cd5-bf82-4cddf47d6847`
 
 How to play opens a course of four guided lessons and nine skill checks with progress and search, rather than a short summary of the rules.
 
-![How to play Quoridor](../../docs/competitive-intelligence/images/ours-c7822c71501f98fa.webp)
+![How to play Quoridor](../../docs/competitive-intelligence/images/ours-78be3a830a2748aa.webp)
 
 #### ours.learn-sokoban-desktop.first-lesson
 
 **First Sokoban lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:37Z · `ours:/space/ac3ec43d-8451-4904-9a26-afb4c5b2b277`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:32Z · `ours:/space/987a150b-8d77-421c-99b0-261ad0c2e9c3`
 
-The first of five lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to.
+The first of seven lessons shows a one-row warehouse with the worker, one crate and one goal. A dot marks the square to walk to.
 
-![First Sokoban lesson](../../docs/competitive-intelligence/images/ours-b58d9d7099bcdb5c.webp)
+![First Sokoban lesson](../../docs/competitive-intelligence/images/ours-2a1505d4ae4b7159.webp)
 
 #### ours.learn-word-tiles-desktop.first-lesson
 
 **First Word Tiles lesson**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:59:54Z · `ours:/space/b6ad39a3-87ef-4b17-a799-010c61042fd6`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:52:50Z · `ours:/space/ec502abc-0a83-43e8-b0a1-cc65eccefbfb`
 
 The first of seven lessons gives a rack that spells the answer and names the exact squares for a three-letter word across the centre star.
 
-![First Word Tiles lesson](../../docs/competitive-intelligence/images/ours-e0a6ef28f9dcea66.webp)
+![First Word Tiles lesson](../../docs/competitive-intelligence/images/ours-938afb4b77b9b4c3.webp)
 
 #### ours.light-cycles-computer-desktop.mid-game
 
 **Light Cycles later in the match**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:19Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:53:13Z · `ours:/space/ab69fe49-fba4-4246-9089-fa19c44ddac8`
 
 After a crash the next round begins by itself with starting sides swapped, and the speech bubble names the cause of the loss.
 
-![Light Cycles later in the match](../../docs/competitive-intelligence/images/ours-712f15fae6cfed61.webp)
+![Light Cycles later in the match](../../docs/competitive-intelligence/images/ours-e475b89861220a0f.webp)
 
 #### ours.light-cycles-computer-desktop.round-start
 
 **Light Cycles at the start of a round**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:11Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:53:05Z · `ours:/space/ab69fe49-fba4-4246-9089-fa19c44ddac8`
 
 Each round starts with a countdown, brackets around the riders, and the arrow and letter keys printed under the arena.
 
-![Light Cycles at the start of a round](../../docs/competitive-intelligence/images/ours-bc2265852c831ba8.webp)
+![Light Cycles at the start of a round](../../docs/competitive-intelligence/images/ours-017bbc1646b61c56.webp)
 
 #### ours.light-cycles-computer-desktop.setup
 
 **Light Cycles setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:08Z · `ours:/space/5b558d7c-63b6-4e7b-b6c7-6515973eb47f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:53:02Z · `ours:/space/ab69fe49-fba4-4246-9089-fa19c44ddac8`
 
-Setup offers two to four riders, seven arenas and three strengths on one screen.
+Setup shows the number of riders, one strength, the arena with a small picture, rounds to win and the match rule, with Start game fixed at the bottom. The arenas open from one button.
 
-![Light Cycles setup](../../docs/competitive-intelligence/images/ours-74a89535c23fd942.webp)
+![Light Cycles setup](../../docs/competitive-intelligence/images/ours-4a82690b3e8e15cf.webp)
 
 #### ours.light-cycles-phone.board
 
 **Light Cycles arena on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:52:39Z · `ours:/space/e1cff6b0-3404-407d-83aa-e671f5f1281c`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:53:33Z · `ours:/space/821f1028-aa50-4ea5-a09d-11a8901d3014`
 
 After a crash the phone shows the arena at full width in about a third of the height, the cause in words, a countdown to the next round and a slider to replay the round. No steering pad is on the screen in this state.
 
-![Light Cycles arena on a phone](../../docs/competitive-intelligence/images/ours-7a59ad8dcf9b5497.webp)
+![Light Cycles arena on a phone](../../docs/competitive-intelligence/images/ours-44ad70001491d19e.webp)
 
 #### ours.light-cycles-phone.setup
 
 **Light Cycles setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:52:32Z · `ours:/space/e1cff6b0-3404-407d-83aa-e671f5f1281c`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:53:25Z · `ours:/space/821f1028-aa50-4ea5-a09d-11a8901d3014`
 
-Phone setup lists player counts and seven arenas, which pushes the settings row half behind the fixed Start game button.
+Phone setup shows the number of riders, strength, arena, rounds to win and the match rule, and more choices below the edge, with Start game fixed at the bottom.
 
-![Light Cycles setup on a phone](../../docs/competitive-intelligence/images/ours-823b20a488a7ff43.webp)
+![Light Cycles setup on a phone](../../docs/competitive-intelligence/images/ours-bda02a88e970609f.webp)
 
 #### ours.light-cycles-result-desktop.result
 
 **Light Cycles result after three rounds**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:58:07Z · `ours:/space/2f1bfd72-eb79-4e01-b3cb-522394abf62f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:15:34Z · `ours:/space/5c2a5357-fad0-4617-a5e5-098a59a848ec`
 
-Three lost rounds end the match with the round score, Rematch, New game and History. A link under the arena leads to the final score, and no replay is offered in the dialog.
+Three lost rounds end the match. The result stands in the panel and, behind Show result, in a dialog with the reason, a comment from the companion and the score. A link under the arena leads to the final score.
 
-![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-0e9c8098cabc4bc5.webp)
+![Light Cycles result after three rounds](../../docs/competitive-intelligence/images/ours-640e6c2b4b84e895.webp)
 
 #### ours.numberlink-early-start-desktop.pack-list
 
 **Start opens the pack list instead of the puzzle**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:31Z · `ours:/space/7af48ee2-c99e-483f-a70a-e777db996306`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:56:07Z · `ours:/space/d2ab9b91-ceb9-4734-b5b5-93696fa9acfe`
 
 Pressing Start as soon as it appears opens a numbered list of 32 puzzles that asks for another press, whereas pressing it a few seconds later opens the first puzzle directly.
 
-![Start opens the pack list instead of the puzzle](../../docs/competitive-intelligence/images/ours-506f332479de1c2c.webp)
+![Start opens the pack list instead of the puzzle](../../docs/competitive-intelligence/images/ours-cf0e82ec47f19f72.webp)
 
 #### ours.numberlink-phone.packs
 
 **Numberlink packs on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:53:15Z · `ours:/space/9768da83-b62f-49d6-b1da-34e16a2aae29`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:56:17Z · `ours:/space/ad12c958-a447-445c-8605-b87d4fa9f21a`
 
 The phone pack list recommends the starter pack with a preview and a Start button, then lists packs with a sentence and a puzzle count. Later packs show the same placeholder picture.
 
-![Numberlink packs on a phone](../../docs/competitive-intelligence/images/ours-8a2197d91cfc6051.webp)
+![Numberlink packs on a phone](../../docs/competitive-intelligence/images/ours-476784cc7be194de.webp)
 
 #### ours.numberlink-phone.puzzle
 
 **Numberlink puzzle on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:53:43Z · `ours:/space/9768da83-b62f-49d6-b1da-34e16a2aae29`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:56:45Z · `ours:/space/ad12c958-a447-445c-8605-b87d4fa9f21a`
 
 A phone puzzle after one hint: the board fills the width, thick paths carry dots, and undo, redo, hint, restart and progress sit in the bottom bar.
 
-![Numberlink puzzle on a phone](../../docs/competitive-intelligence/images/ours-1d7144a5b3238a71.webp)
+![Numberlink puzzle on a phone](../../docs/competitive-intelligence/images/ours-1a99a2506e1ea53e.webp)
 
 #### ours.numberlink-puzzle-desktop.hint
 
 **Numberlink after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:10Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:57:25Z · `ours:/space/4579f0da-b9a6-43ef-9aeb-01e738db8498`
 
 One press of Hint draws a complete path between a pair of numbers.
 
-![Numberlink after one hint](../../docs/competitive-intelligence/images/ours-eb68076124f1b66b.webp)
+![Numberlink after one hint](../../docs/competitive-intelligence/images/ours-851949bf700ed2ad.webp)
 
 #### ours.numberlink-puzzle-desktop.packs
 
 **Numberlink packs**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:03:42Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:56:57Z · `ours:/space/4579f0da-b9a6-43ef-9aeb-01e738db8498`
 
-The puzzle page recommends a small starter pack with a Start button, a daily ten by ten challenge marked hard, and packs with progress counts. One progress segment is filled although none is solved.
+The puzzle page recommends a small starter pack with a Start button and lists the other packs below with a picture, a sentence and their puzzles. Packs that have not been opened yet show the same placeholder picture.
 
-![Numberlink packs](../../docs/competitive-intelligence/images/ours-86baa3a5cf9ed129.webp)
+![Numberlink packs](../../docs/competitive-intelligence/images/ours-96f3c6ace35de39b.webp)
 
 #### ours.numberlink-puzzle-desktop.solved
 
 **First Numberlink puzzle solved**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:19Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:57:35Z · `ours:/space/4579f0da-b9a6-43ef-9aeb-01e738db8498`
 
-Finishing opens a dialog with two of three stars, the reason the third was lost, and Next puzzle as the main button.
+Finishing opens a dialog with two of three stars, the moves and time beside the player's best, the fewest possible moves, the reason the third star was lost and Next puzzle as the main button.
 
-![First Numberlink puzzle solved](../../docs/competitive-intelligence/images/ours-01b573d3493bfcba.webp)
+![First Numberlink puzzle solved](../../docs/competitive-intelligence/images/ours-3505c442ed1c01e5.webp)
 
 #### ours.numberlink-puzzle-desktop.two-paths
 
 **Second path drawn by hand**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:13Z · `ours:/space/e333def6-26aa-494f-a8cb-537eeb0e8f50`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:57:28Z · `ours:/space/4579f0da-b9a6-43ef-9aeb-01e738db8498`
 
 A path drawn by dragging snaps to the grid, uses a dash pattern distinct from the first, and updates the count of pairs joined and share of cells filled.
 
-![Second path drawn by hand](../../docs/competitive-intelligence/images/ours-2670faebf7c7da3b.webp)
+![Second path drawn by hand](../../docs/competitive-intelligence/images/ours-79007cf3dd94c881.webp)
 
 #### ours.open-spaces-desktop.discover-list
 
 **Discover tab while another guest hosts a space**
 
-web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-22T07:04:04Z · `ours:/`
+web-desktop · 1280×800 · anonymous · visitor · browser-automation · 2026-12-28T22:58:33Z · `ours:/`
 
-The Discover tab lists a space that another guest opened moments earlier without choosing any privacy setting, with its host, a count of members and a Join button. It names neither a game nor whether a seat is free.
+The Discover tab stays empty although another guest opened a space moments earlier. One sentence says that a space shows up here when its host lets anyone find it.
 
-![Discover tab while another guest hosts a space](../../docs/competitive-intelligence/images/ours-f326a85803c10f16.webp)
+![Discover tab while another guest hosts a space](../../docs/competitive-intelligence/images/ours-855b3b2ad8b681f3.webp)
 
 #### ours.pong-computer-desktop.kick-off
 
 **Pong a moment after starting**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:34Z · `ours:/space/2fc1c0f8-2221-4e5e-b89b-78855b306dd4`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:58:47Z · `ours:/space/a33004b7-81a4-4b5d-9e88-d53e1ed4a89e`
 
-A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner.
+A short serve countdown covers the middle of the court and the paddle keys are shown in the lower left corner. The panel says which paddle is the player's.
 
-![Pong a moment after starting](../../docs/competitive-intelligence/images/ours-7de64b5b243d0139.webp)
+![Pong a moment after starting](../../docs/competitive-intelligence/images/ours-9abfc878b20d1f6a.webp)
 
 #### ours.pong-computer-desktop.mid-game
 
 **Pong a few seconds in**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:47Z · `ours:/space/2fc1c0f8-2221-4e5e-b89b-78855b306dd4`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:59:00Z · `ours:/space/a33004b7-81a4-4b5d-9e88-d53e1ed4a89e`
 
-With only a few key taps the computer reached five points within seconds, and the court gives no pause button.
+With only a few key taps the computer is several points ahead within seconds, and there is no pause button on the screen.
 
-![Pong a few seconds in](../../docs/competitive-intelligence/images/ours-b5c7041e5afda348.webp)
+![Pong a few seconds in](../../docs/competitive-intelligence/images/ours-aa8436954bc995a2.webp)
 
 #### ours.pong-computer-desktop.setup
 
 **Pong setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:31Z · `ours:/space/2fc1c0f8-2221-4e5e-b89b-78855b306dd4`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T22:58:44Z · `ours:/space/a33004b7-81a4-4b5d-9e88-d53e1ed4a89e`
 
-Setup offers five court types, three strengths and a settings row for the target score.
+Setup shows strength, court, points to win, the kind of returns and the scoring in full, with Start game fixed at the bottom. More choices lie below the edge of the window.
 
-![Pong setup](../../docs/competitive-intelligence/images/ours-a85a0c9e6f405a98.webp)
+![Pong setup](../../docs/competitive-intelligence/images/ours-1b09f8cdde220d59.webp)
 
 #### ours.pong-phone.board
 
 **Pong court on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:52:19Z · `ours:/space/3748d3d9-fdef-4786-bcc8-57c82b624bfc`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:59:19Z · `ours:/space/17d5ba3a-6923-4e78-bb4d-b62704666f74`
 
-The court lies across the phone and takes about a third of the height. Score, companion and player cards stand above it, a line on the court explains dragging, and there is no pause button.
+The court lies across the phone and takes about a third of the height. The score stands twice, large above the court and on the player cards, with the companion's line above, and there is no pause button on the screen.
 
-![Pong court on a phone](../../docs/competitive-intelligence/images/ours-b2dc5abf11dacece.webp)
+![Pong court on a phone](../../docs/competitive-intelligence/images/ours-4df9c3be922ddb51.webp)
 
 #### ours.pong-phone.setup
 
 **Pong setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:52:11Z · `ours:/space/3748d3d9-fdef-4786-bcc8-57c82b624bfc`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T22:59:11Z · `ours:/space/17d5ba3a-6923-4e78-bb4d-b62704666f74`
 
-Phone setup shows five courts and three strengths, with the points target in a settings row and a fixed Start game button.
+Phone setup shows strength, court, points to win, returns and scoring on one screen, with a fixed Start game button.
 
-![Pong setup on a phone](../../docs/competitive-intelligence/images/ours-91c9dca09bdd5132.webp)
+![Pong setup on a phone](../../docs/competitive-intelligence/images/ours-ae45ee8b1c0a3499.webp)
 
 #### ours.pong-result-desktop.result
 
 **Pong result at eleven points**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:57:27Z · `ours:/space/3f360f5f-cbd8-44b9-be89-4a43d1ca22e6`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:32Z · `ours:/space/862d6de9-e182-4aa8-b22c-7fb4b4360dd4`
 
-A game lost by eleven to nil ends with the same dialog as board games. The court behind keeps rally figures that the dialog partly covers, and there is no Review button although the companion offers to look back.
+A game lost by eleven to nil ends with the same panel and dialog as board games. The court behind keeps rally figures that the dialog partly covers.
 
-![Pong result at eleven points](../../docs/competitive-intelligence/images/ours-0e0cf711dc2bdb21.webp)
+![Pong result at eleven points](../../docs/competitive-intelligence/images/ours-f43d225fdc28bb2c.webp)
 
 #### ours.quoridor-computer-desktop.setup
 
 **Quoridor setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:04:58Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:40:45Z · `ours:/space/c62dbfde-9f01-46de-8d9c-4fe482fb32c1`
 
-Setup offers three modes, three board sizes and three strengths before the start button, all on one screen.
+Setup offers three modes and three strengths before the start button. Side, clock, board size and walls are named in a settings row.
 
-![Quoridor setup](../../docs/competitive-intelligence/images/ours-435b7667f91f6c92.webp)
+![Quoridor setup](../../docs/competitive-intelligence/images/ours-16684a383721965c.webp)
 
 #### ours.quoridor-computer-desktop.wall-placed
 
 **After the wall is placed**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:19Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:41:06Z · `ours:/space/c62dbfde-9f01-46de-8d9c-4fe482fb32c1`
 
 The committed wall turns solid, the wall count drops to nine and the speech bubble judges it as a wall that did not lengthen the route. The verdict text is cut off.
 
-![After the wall is placed](../../docs/competitive-intelligence/images/ours-b2fba85a59f3ce06.webp)
+![After the wall is placed](../../docs/competitive-intelligence/images/ours-5c7e1e8fcdabb850.webp)
 
 #### ours.quoridor-computer-desktop.wall-preview
 
 **Wall preview before confirming**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:14Z · `ours:/space/e6d7048e-fcce-4567-a41b-92ed7e376983`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:41:00Z · `ours:/space/c62dbfde-9f01-46de-8d9c-4fe482fb32c1`
 
 After choosing Place wall and pressing a gap, a dashed wall is previewed with Rotate, Cancel and a second Place wall button to commit it.
 
-![Wall preview before confirming](../../docs/competitive-intelligence/images/ours-a4c1c5b568856e02.webp)
+![Wall preview before confirming](../../docs/competitive-intelligence/images/ours-5102c7cac6340c88.webp)
 
 #### ours.quoridor-phone.board
 
 **Quoridor wall preview on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:51:34Z · `ours:/space/71066257-78b1-4225-b6f1-f730aba6b07a`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:03:51Z · `ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a`
 
-The board starts almost half way down the screen because the title, companion, players, turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board.
+The board starts about two fifths down the screen because the title, the companion's line, both players, the turn and a routes button stand above it. A dashed wall preview has rotate, cancel and place buttons below the board.
 
-![Quoridor wall preview on a phone](../../docs/competitive-intelligence/images/ours-ee96d4b4b8b5e7f3.webp)
+![Quoridor wall preview on a phone](../../docs/competitive-intelligence/images/ours-5f353f79534603bb.webp)
 
 #### ours.quoridor-phone.menu
 
 **Quoridor menu on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:51:16Z · `ours:/space/71066257-78b1-4225-b6f1-f730aba6b07a`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:03:31Z · `ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a`
 
-On a phone the game menu is eight equal rows with pictures. Rated play is first, computer play third and How to play seventh, and all rows fit one screen.
+On a phone the game menu is eight rows with pictures: four large ones for rated, friends, computer and tournament play, and four smaller ones for history, practice, how to play and settings. All fit one screen.
 
-![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-18748466a1cf56f5.webp)
+![Quoridor menu on a phone](../../docs/competitive-intelligence/images/ours-e13d478831f1494b.webp)
 
 #### ours.quoridor-phone.setup
 
 **Quoridor setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:51:19Z · `ours:/space/71066257-78b1-4225-b6f1-f730aba6b07a`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:03:35Z · `ours:/space/f1f65f1d-9ad3-45bc-a124-db0004410f8a`
 
-Phone setup fits three modes, three board sizes, three strengths and the settings row above a fixed Start game button.
+Phone setup fits three modes, three strengths and the settings row above a fixed Start game button.
 
-![Quoridor setup on a phone](../../docs/competitive-intelligence/images/ours-51e5e39484a6f6c0.webp)
+![Quoridor setup on a phone](../../docs/competitive-intelligence/images/ours-68d67c2566b1e0c1.webp)
 
 #### ours.quoridor-result-desktop.result
 
 **Quoridor result after resigning**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:55:20Z · `ours:/space/4aad4a72-3d1a-456c-90bc-b0c64dfff189`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:21:46Z · `ours:/space/2dbe02c3-3b92-4890-8657-8bc03eea2cbd`
 
-Resigning after one step each shows the loss, the winning piece by colour and side, the score and Rematch, New game, Review and History.
+Resigning after one step each shows the loss, the winning piece by side and colour and the walls left to both. Play again is the main button beside Done, Game settings and Review, and the board stays in full view.
 
-![Quoridor result after resigning](../../docs/competitive-intelligence/images/ours-8cde0e6ea23a4ab4.webp)
+![Quoridor result after resigning](../../docs/competitive-intelligence/images/ours-1f8c70e0b2ea04b2.webp)
 
 #### ours.resume-game-desktop.home-with-game
 
 **Front page with an unfinished game**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:08Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:04:52Z · `ours:/`
 
 With a game open the front page names the game on the space card and adds a bar at the bottom that says the game is under way, with a Return to your game button.
 
-![Front page with an unfinished game](../../docs/competitive-intelligence/images/ours-da0cf59893ae893a.webp)
+![Front page with an unfinished game](../../docs/competitive-intelligence/images/ours-45bda672866aa67c.webp)
 
 #### ours.resume-game-desktop.resumed
 
 **Chess game reopened from the front page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:22Z · `ours:/space/60ff4911-a66a-4566-b102-f4a787a71e33`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:05:07Z · `ours:/space/f5a3b6b5-38aa-453c-a5b2-cd79c6e3b217`
 
-Opening the space from the front page restores the chess position, move list and turn without any question.
+Opening the space from the front page restores the chess position, the players and the turn without any question.
 
-![Chess game reopened from the front page](../../docs/competitive-intelligence/images/ours-1b09fff8fab85309.webp)
+![Chess game reopened from the front page](../../docs/competitive-intelligence/images/ours-bc9c3ff8854d0a7c.webp)
 
 #### ours.resume-game-desktop.return-button
 
 **Way back shown on another page**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:49:13Z · `ours:/profile`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:04:57Z · `ours:/profile`
 
 The same return bar appears on the profile page, beside a small shortcut to the space in the top bar, so two controls lead back to the same place.
 
-![Way back shown on another page](../../docs/competitive-intelligence/images/ours-2a4f38255cece4d1.webp)
+![Way back shown on another page](../../docs/competitive-intelligence/images/ours-eebe8653ee8f5a1d.webp)
 
 #### ours.returning-guest-desktop.account-menu
 
 **Menu behind the face**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:17Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:48Z · `ours:/`
 
 The round face opens a menu with sign in, settings, billing, usage, dark mode, mute, haptic feedback and connection status. It holds no game, history or help entry.
 
-![Menu behind the face](../../docs/competitive-intelligence/images/ours-3e10dce845f57f10.webp)
+![Menu behind the face](../../docs/competitive-intelligence/images/ours-6a6d8e4a3574ede5.webp)
 
 #### ours.returning-guest-desktop.command-palette
 
 **Command palette**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:20Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:52Z · `ours:/`
 
 Control and K open a searchable command list. Working offline and a performance monitor come before the destinations, and no game or puzzle is among the entries.
 
-![Command palette](../../docs/competitive-intelligence/images/ours-06a041d9fde15591.webp)
+![Command palette](../../docs/competitive-intelligence/images/ours-5d9594c5b62fb9f9.webp)
 
 #### ours.returning-guest-desktop.discover
 
 **Discover tab**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:14Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:45Z · `ours:/`
 
 The Discover tab with nobody else hosting: a magnifier, the words Nothing to discover yet and one sentence. It offers no other way to find people or a game.
 
-![Discover tab](../../docs/competitive-intelligence/images/ours-44958e12f923d72e.webp)
+![Discover tab](../../docs/competitive-intelligence/images/ours-4b87c8e35a23df95.webp)
 
 #### ours.returning-guest-desktop.find-people
 
 **Search tab**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:25Z · `ours:/search`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:56Z · `ours:/search`
 
-The Search tab finds people only, by name, user number, location or play style, and explains this in a side card. A guest may type here without signing in. The running space stays reachable from the top bar.
+The Search tab finds games and people in one field. A side card explains the search for people by name, user number, location or play style, and a guest may type here without signing in.
 
-![Search tab](../../docs/competitive-intelligence/images/ours-4a72c5f76831b6a0.webp)
+![Search tab](../../docs/competitive-intelligence/images/ours-2960e5063a913bf7.webp)
 
 #### ours.returning-guest-desktop.friends
 
 **Friends page for a guest**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:29Z · `ours:/profile/friends`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:01Z · `ours:/profile/friends`
 
 For a guest the Friends page is one picture, one sentence and a Sign in button.
 
-![Friends page for a guest](../../docs/competitive-intelligence/images/ours-f1b5d019b766e731.webp)
+![Friends page for a guest](../../docs/competitive-intelligence/images/ours-db1d7980ec6aa28a.webp)
 
 #### ours.returning-guest-desktop.home
 
 **Front page with one open space**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:10Z · `ours:/`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:16:41Z · `ours:/`
 
 Once a visitor has a space, the front page lists it as a small card with a letter, the number of people and how long ago it started. No game, puzzle or daily challenge is offered, and a wide row invites the guest to sign in. Most of the page stays empty.
 
-![Front page with one open space](../../docs/competitive-intelligence/images/ours-76b1a52a3cbd0b51.webp)
+![Front page with one open space](../../docs/competitive-intelligence/images/ours-b9ec13f23eb3a830.webp)
 
 #### ours.returning-guest-desktop.sign-in
 
 **Sign-in dialog**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:48:39Z · `ours:/more/account`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:12Z · `ours:/more/account`
 
 Sign-in is a dialog over the account page with a single method, Sign in with Google, and a Not now button. It promises that guest progress is kept the first time. No email field and no second provider is shown.
 
-![Sign-in dialog](../../docs/competitive-intelligence/images/ours-4611281c1811aed1.webp)
+![Sign-in dialog](../../docs/competitive-intelligence/images/ours-54e6b02f0828dd4a.webp)
 
 #### ours.returning-guest-phone.home
 
 **Front page on a phone with one open space**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:15Z · `ours:/`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:06:29Z · `ours:/`
 
 On a phone the front page shows the open space as one card, the sign-in row, a New space button in thumb reach and a bar with four tabs. No game is offered on the page.
 
-![Front page on a phone with one open space](../../docs/competitive-intelligence/images/ours-9d16b5a635bcb449.webp)
+![Front page on a phone with one open space](../../docs/competitive-intelligence/images/ours-afbc5bb913ce202c.webp)
 
 #### ours.returning-guest-phone.profile
 
 **Profile on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:19Z · `ours:/profile`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:06:33Z · `ours:/profile`
 
 The phone profile stacks the face, edit and share buttons, an empty record notice, four tabs and the activity list. A strip above the tab bar leads back to the running space.
 
-![Profile on a phone](../../docs/competitive-intelligence/images/ours-12a48e508b945a2a.webp)
+![Profile on a phone](../../docs/competitive-intelligence/images/ours-e969a8eb2f450565.webp)
 
 #### ours.returning-guest-phone.settings
 
 **Settings on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:50:23Z · `ours:/more`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:06:37Z · `ours:/more`
 
 Settings on a phone is one long list in groups: account, appearance, haptics and sound come first. Rows are tall and labelled, and the tab bar is replaced by a back arrow.
 
-![Settings on a phone](../../docs/competitive-intelligence/images/ours-456728ad569aa4ab.webp)
+![Settings on a phone](../../docs/competitive-intelligence/images/ours-6720cbb7cc527186.webp)
 
 #### ours.settings-desktop.board-settings
 
 **Chess board settings**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:42Z · `ours:/space/44f0a72c-eaf1-42f3-8b21-4cbedb42178f`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:07:56Z · `ours:/space/20d632d5-a6f0-4239-9c20-abd3f0b0acd4`
 
-Chess settings offer four board themes, four piece styles, coordinate placement, last-move and legal-move marks as text choices with no picture of the board.
+Chess settings offer four board themes, four piece styles, coordinate placement and switches for the last move and legal moves, all named in words with no picture of the board.
 
-![Chess board settings](../../docs/competitive-intelligence/images/ours-ce80e6252ae6d531.webp)
+![Chess board settings](../../docs/competitive-intelligence/images/ours-ef8ba7b0a0b2e76c.webp)
 
 #### ours.settings-desktop.dark-and-sound
 
 **Dark appearance with sound categories open**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:30Z · `ours:/more`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:07:43Z · `ours:/more`
 
 Dark takes effect at once. Sound opens into separate switches for interface, play, voice and music.
 
-![Dark appearance with sound categories open](../../docs/competitive-intelligence/images/ours-a1bd6244f4685ad9.webp)
+![Dark appearance with sound categories open](../../docs/competitive-intelligence/images/ours-207302b9b2eb3750.webp)
 
 #### ours.settings-desktop.settings
 
 **Settings before any change**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:24Z · `ours:/more`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-28T23:07:38Z · `ours:/more`
 
-Settings groups account, appearance, haptics and sound. On a first visit the Billing row is briefly greyed out as unavailable right now.
+Settings groups account, appearance, haptics and sound in one long page. Each row carries a small picture and most have one line on what they hold.
 
-![Settings before any change](../../docs/competitive-intelligence/images/ours-770fb8fd0cc1ee58.webp)
+![Settings before any change](../../docs/competitive-intelligence/images/ours-c707544eaff07087.webp)
 
 #### ours.sokoban-phone.packs
 
 **Sokoban packs on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:53:54Z · `ours:/space/6d367919-acca-4ecc-8622-b592d1fa252a`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:08:06Z · `ours:/space/6221c5ca-4d1e-4695-8e55-3b624e88d2ae`
 
-The phone pack list recommends a two-mover pack first, and the four teaching puzzles come second in the list. Most packs show the same placeholder picture.
+The phone pack list recommends the four teaching puzzles first with a Start button and lists the packs below. Most packs show the same placeholder picture.
 
-![Sokoban packs on a phone](../../docs/competitive-intelligence/images/ours-bf3b15c1b5bfc945.webp)
+![Sokoban packs on a phone](../../docs/competitive-intelligence/images/ours-dc3eb0ad2998e9ad.webp)
 
 #### ours.sokoban-phone.puzzle
 
 **Sokoban puzzle on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:54:04Z · `ours:/space/6d367919-acca-4ecc-8622-b592d1fa252a`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:08:16Z · `ours:/space/6221c5ca-4d1e-4695-8e55-3b624e88d2ae`
 
 The first teaching puzzle on a phone fills the width with large squares and marks the next square with a dot. Undo, redo, hint, restart and progress are in the bottom bar.
 
-![Sokoban puzzle on a phone](../../docs/competitive-intelligence/images/ours-0073c95beaf739b8.webp)
+![Sokoban puzzle on a phone](../../docs/competitive-intelligence/images/ours-c6e9359e90b5c2df.webp)
 
 #### ours.sokoban-puzzle-desktop.first-puzzle
 
 **First Sokoban puzzle**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:10Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:40Z · `ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144`
 
-The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the speech bubble states the goal.
+The first teaching puzzle needs two steps. A dot marks a square the worker can reach, and the panel counts moves and pushes but does not state the goal.
 
-![First Sokoban puzzle](../../docs/competitive-intelligence/images/ours-4974551a1721b5bd.webp)
+![First Sokoban puzzle](../../docs/competitive-intelligence/images/ours-06217c2598d4e7d6.webp)
 
 #### ours.sokoban-puzzle-desktop.game-menu
 
 **Sokoban menu**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:05:54Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:24Z · `ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144`
 
-The Sokoban menu lists solving, creating, history, rules and settings.
+The Sokoban menu puts puzzle packs and the daily puzzle first, with history, how to play, creating puzzles and settings as smaller rows.
 
-![Sokoban menu](../../docs/competitive-intelligence/images/ours-f0763f5538b60da6.webp)
+![Sokoban menu](../../docs/competitive-intelligence/images/ours-6436feae4a0ad58e.webp)
 
 #### ours.sokoban-puzzle-desktop.hint
 
 **Sokoban after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:14Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:43Z · `ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144`
 
 Hint performs a move for the player and outlines the crate to push next.
 
-![Sokoban after one hint](../../docs/competitive-intelligence/images/ours-9e9ee564b36f5d68.webp)
+![Sokoban after one hint](../../docs/competitive-intelligence/images/ours-bf879af70bb4e7d8.webp)
 
 #### ours.sokoban-puzzle-desktop.packs
 
 **Sokoban packs**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:00Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:30Z · `ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144`
 
-The recommended first pack is a two-mover variant, while the four-puzzle pack that teaches the basics sits second in the grid. Most pack pictures are placeholders.
+The recommended first pack is the four puzzles that teach the basics, with a Start button, and the other packs follow in a grid. Most pack pictures are placeholders.
 
-![Sokoban packs](../../docs/competitive-intelligence/images/ours-6f15628adc857c6b.webp)
+![Sokoban packs](../../docs/competitive-intelligence/images/ours-7f4042c2d5f65cd0.webp)
 
 #### ours.sokoban-puzzle-desktop.solved
 
 **First Sokoban puzzle solved**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:21Z · `ours:/space/5e554f8a-be47-4b14-8523-aaddcc9756f8`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T00:17:51Z · `ours:/space/0c6cb16f-1ace-43dc-92c5-b4b3acfa2144`
 
 Solving shows two of three stars with the advice to solve without hints for the third, and Next puzzle as the main button.
 
-![First Sokoban puzzle solved](../../docs/competitive-intelligence/images/ours-253ef547cba9fae5.webp)
+![First Sokoban puzzle solved](../../docs/competitive-intelligence/images/ours-fa5487cd202406f0.webp)
 
 #### ours.space-tournament-desktop.create
 
 **Tournament setup**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:02:26Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:18:41Z · `ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e`
 
-Tournament setup for a space: round robin, arena or Swiss, free or fixed rules, an earliest start and a clock, all with working defaults above one Create button. It is private to the space, and round robin takes two to six players.
+Tournament setup is a choice between round robin, arena and Swiss above one Create tournament button. Clock, game rules and start time are folded into one row, and the title line says how many can play.
 
-![Tournament setup](../../docs/competitive-intelligence/images/ours-225b911b527201a2.webp)
+![Tournament setup](../../docs/competitive-intelligence/images/ours-9e1a1e8ba93d60a2.webp)
 
 #### ours.space-tournament-desktop.final-standings
 
 **Tournament reached again through the history**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:03:38Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:19:53Z · `ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e`
 
 Reached through History and then Tournaments, the finished tournament shows final standings with three points for the win, the list of results and a button to archive it.
 
-![Tournament reached again through the history](../../docs/competitive-intelligence/images/ours-7db07f8c6893d371.webp)
+![Tournament reached again through the history](../../docs/competitive-intelligence/images/ours-e4c77de65ddc8e32.webp)
 
 #### ours.space-tournament-desktop.game-result
 
 **Result of a tournament game**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:03:29Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:19:41Z · `ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e`
 
-The result of the tournament game is the ordinary result dialog with Rematch as the main button. It gives no points, no standings and no way back to the tournament.
+The result of a tournament game names the points it earned and the new place in the table. Standings is the main button beside Review and History.
 
-![Result of a tournament game](../../docs/competitive-intelligence/images/ours-cc2e19043579cc5a.webp)
+![Result of a tournament game](../../docs/competitive-intelligence/images/ours-c98d98d77d5de313.webp)
 
 #### ours.space-tournament-desktop.join
 
 **Invitation to register, seen by the friend**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T07:02:32Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-29T00:18:47Z · `ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e`
 
 The friend's screen follows the host to the tournament by itself and shows who has registered and one Join tournament button.
 
-![Invitation to register, seen by the friend](../../docs/competitive-intelligence/images/ours-75c8d6783aece5b4.webp)
+![Invitation to register, seen by the friend](../../docs/competitive-intelligence/images/ours-894d15c4dd1b27bb.webp)
 
 #### ours.space-tournament-desktop.pairing
 
 **Setting up the tournament game**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:02:46Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:19:01Z · `ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e`
 
-Opening a pairing starts an ordinary private game setup: the opponent must accept an invitation and both must report ready. Nothing on this screen says that the game belongs to a tournament.
+Opening a pairing invites the opponent at once and shows the ordinary setup for a game between friends, with I'm ready as the main button. Nothing on this screen says that the game belongs to a tournament.
 
-![Setting up the tournament game](../../docs/competitive-intelligence/images/ours-7baca99e6d92f0ab.webp)
+![Setting up the tournament game](../../docs/competitive-intelligence/images/ours-23f4febc403370a1.webp)
 
 #### ours.space-tournament-desktop.standings
 
 **Tournament under way, seen by the host**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T07:02:41Z · `ours:/space/774b10b9-4eaa-4020-a7fd-a27f1b6ef66b`
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-29T00:18:56Z · `ours:/space/f0f2d13b-50e7-4319-868c-b620cef5907e`
 
-After the start the page shows points and games per player and the pairings still to play. Only the host can open a pairing or end the tournament early.
+After the start the page shows points and games per player and one large button that invites the two players of the next pairing. Only the host can open a pairing or end the tournament early.
 
-![Tournament under way, seen by the host](../../docs/competitive-intelligence/images/ours-e82fce304c289ef2.webp)
+![Tournament under way, seen by the host](../../docs/competitive-intelligence/images/ours-7c460b5c120363f2.webp)
 
 #### ours.watch-game-desktop.people
 
 **People in the space during a game**
 
-web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-22T06:46:14Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
+web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-29T01:48:15Z · `ours:/space/4acfcfc5-9f22-4af8-bce6-ef1f7c645050`
 
 The People panel lists everyone in the space with an online dot and marks the host. It repeats the copy link button and does not say who plays and who watches.
 
-![People in the space during a game](../../docs/competitive-intelligence/images/ours-b954dc30f8f6940f.webp)
+![People in the space during a game](../../docs/competitive-intelligence/images/ours-1817656a81d5883b.webp)
 
 #### ours.watch-game-desktop.watched-result
 
 **The end as the watcher sees it**
 
-web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-22T06:46:23Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
+web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-29T01:48:24Z · `ours:/space/4acfcfc5-9f22-4af8-bce6-ef1f7c645050`
 
-The watcher receives the same result dialog as the players, with the winner, the reason and the score, and buttons for Done, Review and History. It says that the host starts the rematch.
+The watcher receives the same result dialog as the players, with the winner, the reason and the score, and Done as the main button beside Review and History.
 
-![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-616f8facc2fe8750.webp)
+![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-0a801ace3872214c.webp)
 
 #### ours.watch-game-desktop.watching
 
 **A third guest arrives during the game**
 
-web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-22T06:46:04Z · `ours:/space/aafc7ff2-5709-4ffc-a614-99e416e3ed6a`
+web-desktop · 1280×800 · anonymous · watcher · browser-automation · 2026-12-29T01:48:05Z · `ours:/space/4acfcfc5-9f22-4af8-bce6-ef1f7c645050`
 
-A third guest who opens the space link during a game lands directly on the running board. The page shows both players, whose turn it is, walls left and the move list, and nothing states that the visitor is watching.
+A third guest who opens the space link during a game lands directly on the running board, with both players, whose turn it is and the walls left. An eye with the number of watchers is the only sign of that role, and one button enlarges the board.
 
-![A third guest arrives during the game](../../docs/competitive-intelligence/images/ours-3949e5c2c98ad0af.webp)
+![A third guest arrives during the game](../../docs/competitive-intelligence/images/ours-b0da3af7b83f2b55.webp)
 
 #### ours.word-tiles-computer-desktop.before-hint
 
 **Word Tiles before pressing Hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:42Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:40:09Z · `ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b`
 
 The opening position with a seven-tile rack, a greeting in the speech bubble and an enabled Hint button.
 
-![Word Tiles before pressing Hint](../../docs/competitive-intelligence/images/ours-37e24e54ef37733c.webp)
+![Word Tiles before pressing Hint](../../docs/competitive-intelligence/images/ours-a111ec697bd99028.webp)
 
 #### ours.word-tiles-computer-desktop.hint
 
-**Twelve seconds after pressing Hint**
+**Word Tiles after one hint**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:56Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:40:23Z · `ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b`
 
-Twelve seconds after pressing Hint the screen is identical: no word, tile, square or message appears and the button still looks available.
+The first hint outlines the area where the best word fits and says that the first word has to cross the centre. The sentence is cut off after two lines.
 
-![Twelve seconds after pressing Hint](../../docs/competitive-intelligence/images/ours-b8fbf1c3c68657c0.webp)
+![Word Tiles after one hint](../../docs/competitive-intelligence/images/ours-fe77780ca7d5a8db.webp)
 
 #### ours.word-tiles-computer-desktop.live-check
 
 **Two tentative tiles checked before playing**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:07:02Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:40:31Z · `ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b`
 
-Two tentative tiles are checked before the word is played. The line under the board says the letters are not in the word list, Play word stays disabled and the rack shows where the tiles came from.
+Two tentative tiles are checked before the word is played: a line under the board says that they are not in the word list, Play word stays grey and the rack shows where the tiles came from.
 
-![Two tentative tiles checked before playing](../../docs/competitive-intelligence/images/ours-e65da54be199fca6.webp)
+![Two tentative tiles checked before playing](../../docs/competitive-intelligence/images/ours-c4cd97d0f311105d.webp)
 
 #### ours.word-tiles-computer-desktop.setup
 
 **Word Tiles setup**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T01:06:33Z · `ours:/space/cce96327-8d63-4d71-9be3-478518c01095`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T02:40:00Z · `ours:/space/b91bf050-ee09-4095-9187-e4b48ca0f74b`
 
-Setup offers two to four players, four board layouts, three strengths and a settings row that names the word list by its technical name, ENABLE2K.
+Setup offers two to four players and three strengths. The board layout and the rest are named in a settings row, which still calls the word list by its technical name, ENABLE2K.
 
-![Word Tiles setup](../../docs/competitive-intelligence/images/ours-b1379b69e883c990.webp)
+![Word Tiles setup](../../docs/competitive-intelligence/images/ours-a6a575927100663f.webp)
 
 #### ours.word-tiles-phone.board
 
 **Word Tiles board on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:51:58Z · `ours:/space/c52b5a5b-f9ed-484e-8a09-d885a897ac0f`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:16:32Z · `ours:/space/e8e5b450-6adb-47bf-8c2a-b50bde1e73d5`
 
 After one tile is placed the phone view zooms into a part of the board around it. The rack, a word check in plain words, the play button and tile tools stay visible below.
 
-![Word Tiles board on a phone](../../docs/competitive-intelligence/images/ours-6495e3de21df1ea7.webp)
+![Word Tiles board on a phone](../../docs/competitive-intelligence/images/ours-a8a3ef4e4a4333f5.webp)
 
 #### ours.word-tiles-phone.setup
 
 **Word Tiles setup on a phone**
 
-web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-22T06:51:47Z · `ours:/space/c52b5a5b-f9ed-484e-8a09-d885a897ac0f`
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-28T23:16:21Z · `ours:/space/e8e5b450-6adb-47bf-8c2a-b50bde1e73d5`
 
-Phone setup shows player count, four board layouts and the strength on one screen. The settings row names the word list by its technical name.
+Phone setup shows the player count and the strength above a settings row, with Start game fixed at the bottom. The settings row names the word list by its technical name.
 
-![Word Tiles setup on a phone](../../docs/competitive-intelligence/images/ours-1cba17825f6cc37f.webp)
+![Word Tiles setup on a phone](../../docs/competitive-intelligence/images/ours-06fc90685e4c6b1a.webp)
 
 #### ours.word-tiles-result-desktop.result
 
 **Word Tiles result after resigning**
 
-web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-22T06:55:48Z · `ours:/space/beaec858-33af-4f30-b4be-cea78f7cf6ce`
+web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12-29T01:22:13Z · `ours:/space/5750f8c3-7284-45d5-b0cc-0ab9c049767b`
 
-Resigning before the first word reads You lost beside a score of nil to nil, because this game shows points instead of games won. No Review button appears without a move.
+Resigning before the first word reads You lost beside a score of nil points each. Play again is the main button beside Done and Game settings, and no Review button appears without a move.
 
-![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-a805e49facfd030d.webp)
+![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-9630065c87945e3c.webp)

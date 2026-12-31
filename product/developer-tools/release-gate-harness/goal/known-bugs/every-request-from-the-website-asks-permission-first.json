@@ -1,0 +1,4 @@
+{
+  "summary": "The website called its server on another origin, so browsers sent a permission request ahead of the real one.",
+  "regressionTest": "product/app-shell/app-root-shared/tests/server-url-for-page.test.ts"
+}

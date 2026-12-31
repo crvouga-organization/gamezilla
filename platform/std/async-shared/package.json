@@ -17,8 +17,7 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*",
-    "@platform/http-client-shared": "workspace:*",
-    "@platform/logger-shared": "workspace:*"
+    "@platform/http-client-shared": "workspace:*"
   },
   "devDependencies": {
     "@platform/property-shared": "workspace:*",

@@ -1,7 +1,7 @@
 import type { AgentTool } from '@platform/os-server/tool-form';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
-import { PLUS_MEMBERSHIP_OFFER } from '@product/billing-shared/plus-membership-offer';
-import { validatePlusMembershipOffer } from '@product/billing-shared/validate-offer';
+import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
+import { validateSubscriptionOffer } from '@product/billing-shared/validate-offer';
 import type { EnvFile } from '@product/infra-shared/env-file';
 import { envFile } from '@product/infra-shared/envs';
 
@@ -9,19 +9,17 @@ export type BillingStatusReport = {
   readonly ok: boolean;
   readonly offerProblems: readonly string[];
   readonly provider: EnvFile['billing']['provider'];
-  readonly adsenseEnabled: boolean;
 };
 
 export function collectBillingStatus(
-  offer: SubscriptionOffer = PLUS_MEMBERSHIP_OFFER,
+  offer: SubscriptionOffer = SUBSCRIPTION_OFFER,
   prd: EnvFile = envFile('prd')
 ): BillingStatusReport {
-  const offerProblems = validatePlusMembershipOffer(offer);
+  const offerProblems = validateSubscriptionOffer(offer);
   return {
     ok: offerProblems.length === 0,
     offerProblems,
     provider: prd.billing.provider,
-    adsenseEnabled: prd.worker.adsense?.enabled ?? false,
   };
 }
 
@@ -30,7 +28,7 @@ export function billingStatusTool(): AgentTool {
     agent: {
       inputs: {},
       notes:
-        'Validate the Plus membership offer and inspect production billing and AdSense configuration.',
+        'Validate the subscription offer and inspect production billing configuration.',
     },
     title: 'Billing readiness',
     view: () => ({ task: 'report', subject: 'billing' }) as const,

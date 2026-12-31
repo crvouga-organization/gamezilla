@@ -20,9 +20,10 @@ const long = (text: string): string =>
 
 type Rows = Readonly<Record<string, unknown>>;
 
+const anyValue = fc.json().map((sent): unknown => JSON.parse(sent));
 const anyRow = fc.oneof(
-  fc.jsonValue(),
-  fc.record({ of: fc.jsonValue(), long: fc.string().map((s) => long(`${s}é`)) })
+  anyValue,
+  fc.record({ of: anyValue, long: fc.string().map((s) => long(`${s}é`)) })
 );
 const anyRows = fc.dictionary(fc.string(), anyRow, { minKeys: 1, maxKeys: 8 });
 
@@ -94,8 +95,9 @@ describe('a room stores long rows packed', () => {
 describe('a game with long moves', () => {
   const note = long('a long story about this move ');
 
-  test('is stored as it is, and is whole after the room slept or crashed', async () => {
+  test('takes little room and is whole after the room slept or crashed', async () => {
     const { world, alice, bob, phones } = await twoPhones();
+    const written = () => JSON.stringify([...world.kv.values]).length;
     for (let move = 0; move < 8; move += 1)
       await play(world, move % 2 === 0 ? alice : bob, { note });
     expect(await savedLog(world)).toHaveLength(1);
@@ -107,7 +109,8 @@ describe('a game with long moves', () => {
     await playInTurn(world, phones, 2);
     await world.leave(alice, bob);
     expect(await savedLog(world)).toHaveLength(10);
-    expect([...world.kv.values.values()].some(isPacked)).toBe(false);
+    expect([...world.kv.values.values()].some(isPacked)).toBe(true);
+    expect(written()).toBeLessThan(8 * note.length);
     expect(world.failures).toEqual([]);
   });
 

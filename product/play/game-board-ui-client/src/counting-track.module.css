@@ -99,7 +99,7 @@
 @container game-column (width >= 550px) and (height < 308px) {
   [data-game-column]:has(.diagram)
     > :is([data-game-fixed], [data-game-heading]) {
-    --game-side-width: min(16rem, 100cqi - 21.5rem);
+    --game-side-width: min(20rem, 100cqi - 21.5rem);
     & [data-stage-status] {
       padding-block: 0;
     }

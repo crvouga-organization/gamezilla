@@ -47,17 +47,19 @@ Evidence: [colonist.guest-desktop.rooms](../rivals/COLONIST.md#colonistguest-des
 
 #### colonist.primary-navigation
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
-A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, a language entry below, Login at the top left and the coin balance at the top right.
+A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, Login at the top left and the coin balance at the top right.
 
 **Why.** Five plain entries that never move.
 
 Evidence: [colonist.guest-desktop.rooms](../rivals/COLONIST.md#colonistguest-desktoprooms), [colonist.more.more](../rivals/COLONIST.md#colonistmoremore)
 
+Earlier (2026-12-22, available): A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, a language entry below, Login at the top left and the coin balance at the top right. The language entry left the foot of the side bar.
+
 #### colonist.public-open-games
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-06-26
 
 The Rooms tab lists open rooms with mode, map, turn timer and seat icons showing filled and empty places, with a Spectate tab beside it and no player names.
 
@@ -79,7 +81,7 @@ Evidence: [colonist.guest-desktop.rooms](../rivals/COLONIST.md#colonistguest-des
 
 #### colonist.computer-opponent
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The Play tab has a Bots section with preset cards, a four player game of one person and three bots and a Colonist Rush mode, above one Start Game button.
 
@@ -89,7 +91,7 @@ Evidence: [colonist.bots-preset.bots](../rivals/COLONIST.md#colonistbots-presetb
 
 #### colonist.computer-difficulty
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Each computer game card has Easy, Medium and Hard on the card itself. The company calls its present opponents old and plans stronger ones.
 
@@ -99,7 +101,7 @@ Evidence: [colonist.bots-preset.bots](../rivals/COLONIST.md#colonistbots-presetb
 
 #### colonist.setup-presets
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 The Bots tab shows preset cards summarising turn timer, humans and bots with difficulty on the card, above one Start Game button; Casual and Ranked tabs sit beside it.
 
@@ -111,7 +113,7 @@ Evidence: [colonist.bots-preset.bots](../rivals/COLONIST.md#colonistbots-presetb
 
 #### colonist.paid-tier
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 Three memberships, about 7, 15 and 20 US dollars a month billed yearly, include no ads and premium matchmaking, with fuller replays, hosting of all expansions and maps and all colours in higher tiers. A note says only one player needs membership to play with friends.
 
@@ -121,7 +123,7 @@ Evidence: [colonist.guest-desktop.store](../rivals/COLONIST.md#colonistguest-des
 
 #### colonist.native-app
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · not rated · observed 2026-12-28 · review by 2027-06-26
 
 On a phone the landing leads with App Store and Google Play badges and an open-in-app banner; the web is a text link.
 
@@ -129,7 +131,7 @@ Evidence: [colonist.phone-entry.landing](../rivals/COLONIST.md#colonistphone-ent
 
 #### colonist.sign-in-methods
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-06-26
 
 The web entry on phones offers Google, Discord and Apple, with Continue as Guest as small text.
 
@@ -139,7 +141,7 @@ Evidence: [colonist.phone-entry.gate](../rivals/COLONIST.md#colonistphone-entryg
 
 #### colonist.phone-layout
 
-partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 2/5 · observed 2026-12-28 · review by 2027-02-11
 
 The phone app is portrait only since June 2025, built for one hand. On the phone web a landing with store badges and a full sign-in page come before the lobby.
 
@@ -149,7 +151,7 @@ Evidence: [colonist.doc.portrait](../rivals/COLONIST.md#colonistdocportrait), [c
 
 #### colonist.onboarding-guidance
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The desktop landing shows a real board and two choices, friends first, with no tutorial offered before entering; a Rules link sits in the footer.
 
@@ -159,7 +161,7 @@ Evidence: [colonist.guest-desktop.landing](../rivals/COLONIST.md#colonistguest-d
 
 #### colonist.time-to-first-move
 
-partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 On a computer the landing offers two buttons, friends first, and the lobby opens without a form; a computer game is then one card and Start. The start could not be completed by the automated visit.
 
@@ -169,7 +171,7 @@ Evidence: [colonist.guest-desktop.landing](../rivals/COLONIST.md#colonistguest-d
 
 #### colonist.guest-to-account-carryover
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-06-26
 
 A visitor is a guest with an empty coin balance and a Login button in view all the time. Whether games played as a guest are kept after signing up was not stated; history needs an account.
 
@@ -187,7 +189,7 @@ Evidence: [colonist.doc.discord](../rivals/COLONIST.md#colonistdocdiscord), [col
 
 #### colonist.global-search
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The leaderboard has a player search and the question page an article search. No single search field covers people, rooms and help.
 
@@ -197,7 +199,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.game-catalog
 
-available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 One game is offered as many modes: base game, duel, five to eight players, two large expansions, a real time fast mode and several maps. Creation shows them as picture cards to swipe.
 
@@ -205,7 +207,7 @@ Evidence: [colonist.store.6444831129.screen-5](../rivals/COLONIST.md#coloniststo
 
 #### colonist.game-setup-options
 
-available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Creating a game is three rows of picture cards: mode, map and number of players, with badges on new maps. Timer and room visibility appear in the lobby list as separate properties.
 
@@ -213,7 +215,7 @@ Evidence: [colonist.store.6444831129.screen-5](../rivals/COLONIST.md#coloniststo
 
 #### colonist.move-help-in-play
 
-not-observed · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · fact, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Looked for in the rules, the beginner guide and store pictures: placement previews are shown, but no hint or undo is described.
 
@@ -221,7 +223,7 @@ Evidence: [colonist.doc.basics](../rivals/COLONIST.md#colonistdocbasics), [colon
 
 #### colonist.friends-list
 
-account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+account-required · claim, documented · not rated · observed 2026-12-28 · review by 2027-06-26
 
 The leaderboard has a Friends tab, and the company reports 312,000 friendships added during 2025 with more friend features planned.
 
@@ -237,7 +239,7 @@ Evidence: [colonist.doc.timers](../rivals/COLONIST.md#colonistdoctimers), [colon
 
 #### colonist.clubs-or-groups
 
-not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · fact, verified · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Looked for in the side navigation and the More page: community means a championship, suggestions, a player hub and outside channels, with no groups of players.
 
@@ -245,7 +247,7 @@ Evidence: [colonist.more.more](../rivals/COLONIST.md#colonistmoremore)
 
 #### colonist.activity-feed
 
-not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+not-observed · fact, verified · not rated · observed 2026-12-28 · review by 2027-02-11
 
 The More page shows totals of people online and games today, and the rooms list shows open games. Nothing tells what friends are playing.
 
@@ -285,7 +287,7 @@ Evidence: [colonist.doc.summary](../rivals/COLONIST.md#colonistdocsummary), [col
 
 #### colonist.skill-rating
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-06-20
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-06-26
 
 Ranked play has a rating near 2,000 at the top and a division badge, after ten placement games, with separate tables for a duel, the base game, the fast mode and one expansion.
 
@@ -295,7 +297,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.leaderboards
 
-available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 5/5 · observed 2026-12-28 · review by 2027-03-28
 
 Tables can be narrowed to friends, the world, a continent, a country or a state, with rating, win share and games, and a button to start a game in that mode at the bottom.
 
@@ -305,7 +307,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.game-history
 
-account-required · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+account-required · claim, documented · not rated · observed 2026-12-28 · review by 2027-06-26
 
 Profiles list the latest hundred games according to a company article, and membership adds fuller replays.
 
@@ -313,7 +315,7 @@ Evidence: [colonist.doc.timers](../rivals/COLONIST.md#colonistdoctimers), [colon
 
 #### colonist.personal-statistics
 
-partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 2/5 · observed 2026-12-28 · review by 2027-03-28
 
 Win share and number of games are shown for each player in the leaderboard. Deeper personal figures were not seen signed out.
 
@@ -323,7 +325,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.rules-teaching
 
-available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 5/5 · observed 2026-12-28 · review by 2027-03-28
 
 Rules are one page with five tabs, a six minute video and nine numbered chapters illustrated with game pieces. The same rules open from inside the table.
 
@@ -349,7 +351,7 @@ Evidence: [colonist.doc.basics](../rivals/COLONIST.md#colonistdocbasics), [colon
 
 #### colonist.daily-puzzle
 
-not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+not-observed · fact, verified · not rated · observed 2026-12-28 · review by 2027-06-26
 
 No daily challenge appears in the navigation, the Play tab or the More page. A special mode changes weekly instead.
 
@@ -357,7 +359,7 @@ Evidence: [colonist.more.more](../rivals/COLONIST.md#colonistmoremore), [colonis
 
 #### colonist.streaks
 
-not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+not-observed · fact, verified · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Looked for on the leaderboard, the More page and in the yearly review; seasons and divisions bring players back, not day counts.
 
@@ -365,7 +367,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.achievements
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Division badges and season ranks mark progress, and a yearly championship is linked from the More page. A list of achievements was not seen.
 
@@ -373,7 +375,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.board-appearance
 
-paid · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+paid · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The store has tabs for maps, colours and avatars beside memberships and coins, so looks and boards are the goods for sale.
 
@@ -383,7 +385,7 @@ Evidence: [colonist.guest-desktop.store](../rivals/COLONIST.md#colonistguest-des
 
 #### colonist.dark-appearance
 
-not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-06-20
+not-observed · fact, verified · not rated · observed 2026-12-28 · review by 2027-06-26
 
 Every captured page uses the same saturated blue, and the More page holds no appearance setting for a visitor.
 
@@ -391,13 +393,15 @@ Evidence: [colonist.more.more](../rivals/COLONIST.md#colonistmoremore), [colonis
 
 #### colonist.language-support
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-06-20
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-06-26
 
-A language entry sits at the foot of the side bar and in the More page and opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions.
+The More page has a language entry that opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions.
 
-**Why.** Always in view and broad, but openly incomplete.
+**Why.** Broad, but openly incomplete and no longer in view on every page.
 
 Evidence: [colonist.more.more](../rivals/COLONIST.md#colonistmoremore), [colonist.more.language](../rivals/COLONIST.md#colonistmorelanguage), [colonist.doc.languages](../rivals/COLONIST.md#colonistdoclanguages)
+
+Earlier (2026-12-22, partial): A language entry sits at the foot of the side bar and in the More page and opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions. The entry at the foot of the side bar is gone; the More page keeps one.
 
 #### colonist.in-game-chat
 
@@ -425,7 +429,7 @@ Evidence: [colonist.doc.portrait](../rivals/COLONIST.md#colonistdocportrait)
 
 #### colonist.error-clarity
 
-partial · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 2/5 · observed 2026-12-28 · review by 2027-03-28
 
 An unknown address keeps the menu and offers a link back. In the automated visit a start or a press on a game to watch that did not go through gave no message at all. The question page has a search and a chat bubble.
 
@@ -437,7 +441,7 @@ Earlier (2026-12-22, partial): The question page has a search, articles that beg
 
 #### colonist.wide-layout
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 A fixed side bar with five large entries, a wide table or card area and one strong button at the bottom hold every wide page together.
 
@@ -447,7 +451,7 @@ Evidence: [colonist.more.leaderboards](../rivals/COLONIST.md#colonistmoreleaderb
 
 #### colonist.ad-interruption
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Adverts are part of the free version, as shown by the membership benefit of having none, and a short video could open ranked play for free players. None appeared on the captured pages.
 
@@ -455,7 +459,7 @@ Evidence: [colonist.guest-desktop.store](../rivals/COLONIST.md#colonistguest-des
 
 #### colonist.paywall-timing
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 The base game is free; expansions, more maps and hosting them are paid, and only one person in a room has to be a member. Prices show monthly amounts billed by the year.
 
@@ -489,7 +493,7 @@ Evidence: [colonist.store.6444831129.screen-3](../rivals/COLONIST.md#coloniststo
 
 #### colonist.rule-variants
 
-available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 5/5 · observed 2026-12-28 · review by 2027-03-28
 
 Beside the base game there are a duel, tables for up to eight, two expansions, a fast mode in which all act at once, special maps and a mode that changes each week.
 
@@ -499,7 +503,7 @@ Evidence: [colonist.more.rules](../rivals/COLONIST.md#colonistmorerules), [colon
 
 #### colonist.player-counts
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-06-20
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-06-26
 
 Rooms go from two people to eight, computer players can fill seats, and ranked tables exist for two and for four.
 
@@ -515,7 +519,7 @@ Evidence: [colonist.doc.timers](../rivals/COLONIST.md#colonistdoctimers), [colon
 
 #### colonist.resume-prompt
 
-not-observed · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · fact, verified · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The lobby pages captured signed out show no unfinished game, and none could be started to test it.
 
@@ -523,7 +527,7 @@ Evidence: [colonist.guest-desktop.rooms](../rivals/COLONIST.md#colonistguest-des
 
 #### colonist.live-spectating
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-03-28
 
 A Spectate tab beside the open rooms lists running games with mode, timer and seats to a visitor without an account. Pressing a row did not open the game on two visits and gave no reason.
 
@@ -533,13 +537,15 @@ Evidence: [colonist.spectate-list.list](../rivals/COLONIST.md#colonistspectate-l
 
 #### colonist.scheduled-tournaments
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
-One yearly championship has its own page with a link to the live video broadcast and results and replays for every round. No regular events with a start time were seen for ordinary players.
+One yearly championship has its own page. It says that this year's event is complete and gives the date of every round, points to the finalists, results and replays, and links the recordings on video. No regular events with a start time were seen for ordinary players.
 
 **Why.** Clear and complete for following the event, but not something a normal player can enter.
 
 Evidence: [colonist.spectate-list.championship](../rivals/COLONIST.md#colonistspectate-listchampionship), [colonist.more.more](../rivals/COLONIST.md#colonistmoremore)
+
+Earlier (2026-12-22, partial): One yearly championship has its own page with a link to the live video broadcast and results and replays for every round. No regular events with a start time were seen for ordinary players. The page was rewritten once the event was over: dates and recordings replaced the link to the live broadcast.
 
 ## Flows
 
@@ -576,7 +582,7 @@ Get from the landing page to a bot game or private room as a guest.
 
 **Learn the game before joining**
 
-learn-the-rules · any game · verified · 3 steps · 2026-12-22
+learn-the-rules · any game · verified · 3 steps · 2026-12-28
 
 Understand the rules without an account.
 
@@ -634,7 +640,7 @@ Follow a game that other people are playing.
 
 **Bot game presets**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:55:26Z · [source](https://colonist.io/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:25:40Z · [source](https://colonist.io/)
 
 A Bots, Casual and Ranked switch over preset cards that show turn timer, one human and three bots, and an easy, medium or hard selector, above a single start button.
 
@@ -760,7 +766,7 @@ A small dialog asks for a room identifier of up to ten characters with cancel an
 
 **Desktop landing**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:55:36Z · [source](https://colonist.io/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:25:48Z · [source](https://colonist.io/)
 
 A live game board beside two buttons, play with friends first and play online second, with counts of players online and games played today.
 
@@ -770,7 +776,7 @@ A live game board beside two buttons, play with friends first and play online se
 
 **Open room list**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:55:43Z · [source](https://colonist.io/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:25:55Z · [source](https://colonist.io/)
 
 Open rooms listed by mode, map and turn timer with seat icons showing filled places, above create and join by identifier buttons; no player names are shown.
 
@@ -780,7 +786,7 @@ Open rooms listed by mode, map and turn timer with seat icons showing filled pla
 
 **Membership tiers**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T03:56:23Z · [source](https://colonist.io/store)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:26:34Z · [source](https://colonist.io/store)
 
 Three membership tiers with annual discount, listing no ads, matchmaking, replay, hosting of expansions and player colours, with a note that one member is enough for a group of friends.
 
@@ -790,57 +796,57 @@ Three membership tiers with annual discount, listing no ads, matchmaking, replay
 
 **Questions and answers**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:07Z · [source](https://colonist.io/faq)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:31:12Z · [source](https://colonist.io/faq)
 
 The question page has a search field over a list of articles, starting with a general one and refund topics, with a chat bubble in the corner.
 
-![Questions and answers](../../../docs/competitive-intelligence/images/colonist-ecd0c4c8ec0bf0f9.webp)
+![Questions and answers](../../../docs/competitive-intelligence/images/colonist-d8e8ee40a35834f6.webp)
 
 #### colonist.more.language
 
 **Language choice**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:27Z · [source](https://colonist.io/more)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:31:31Z · [source](https://colonist.io/more)
 
 Choosing Language opens a small dialog with one list and a confirm button. A note admits that translation is still going on, covers only some pages and may lack a language.
 
-![Language choice](../../../docs/competitive-intelligence/images/colonist-71ef338ca947b2bc.webp)
+![Language choice](../../../docs/competitive-intelligence/images/colonist-c5c4499bf882b43f.webp)
 
 #### colonist.more.leaderboards
 
 **Leaderboards**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:00Z · [source](https://colonist.io/leaderboards)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:31:06Z · [source](https://colonist.io/leaderboards)
 
 The leaderboard has modes at the left, tabs for friends, the world, the continent, the country and the state, a player search and columns for division, rating, win share and games. A bar shows when the season ends and one large button starts a game in the chosen mode.
 
-![Leaderboards](../../../docs/competitive-intelligence/images/colonist-5b05ed666469ce51.webp)
+![Leaderboards](../../../docs/competitive-intelligence/images/colonist-496732dd21687fa5.webp)
 
 #### colonist.more.more
 
 **More menu**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:47:24Z · [source](https://colonist.io/more)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:31:28Z · [source](https://colonist.io/more)
 
 The More page groups links under Game, Community and Company: patch notes with a version number, language, rules, questions, a championship, suggestions and a player hub. A panel shows how many people are online and how many games were played today.
 
-![More menu](../../../docs/competitive-intelligence/images/colonist-bc54c4522b5bc9de.webp)
+![More menu](../../../docs/competitive-intelligence/images/colonist-f9c289576f03b91d.webp)
 
 #### colonist.more.rules
 
 **Rules page**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:46:52Z · [source](https://colonist.io/catan-rules)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:30:57Z · [source](https://colonist.io/catan-rules)
 
 The rules page has five tabs for the base game, larger tables, two expansions and the fast mode. Beside a six minute video stands a numbered contents list from how to win to trading, and the text below is broken up with game pictures.
 
-![Rules page](../../../docs/competitive-intelligence/images/colonist-6c833539a97bfbea.webp)
+![Rules page](../../../docs/competitive-intelligence/images/colonist-264146955c06590f.webp)
 
 #### colonist.phone-entry.gate
 
 **Sign-in gate with guest option**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T03:56:40Z · [source](https://colonist.io/mobile)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:27:30Z · [source](https://colonist.io/mobile)
 
 Before the web lobby a full screen offers Google, Discord and Apple sign-in under three benefit icons, with continue as guest as small text below.
 
@@ -850,7 +856,7 @@ Before the web lobby a full screen offers Google, Discord and Apple sign-in unde
 
 **Phone landing**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T03:56:33Z · [source](https://colonist.io/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:27:24Z · [source](https://colonist.io/)
 
 The phone landing leads with App Store and Google Play badges plus an open-in-app banner; playing in the browser is a plain text link underneath.
 
@@ -860,21 +866,21 @@ The phone landing leads with App Store and Google Play badges plus an open-in-ap
 
 **Championship page**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:29:12Z · [source](https://colonist.io/championship2026)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:32:02Z · [source](https://colonist.io/championship2026)
 
-The championship page names the yearly event, links to a live video broadcast and lists results and replays by round from round one to the grand final, each marked completed. Player names in the table are masked.
+The championship page says that the yearly event is complete and points to the finalists, results and replays below. One button starts a game, another opens the video recordings. A panel gives the number of qualifiers and players and the date of every round from the qualifiers to the grand final.
 
-![Championship page](../../../docs/competitive-intelligence/images/colonist-e2dfddb977e97b84.webp)
+![Championship page](../../../docs/competitive-intelligence/images/colonist-104a426af4acd12f.webp)
 
 #### colonist.spectate-list.list
 
 **Games open for watching**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:29:01Z · [source](https://colonist.io/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:31:52Z · [source](https://colonist.io/)
 
 The rooms page has a Spectate tab beside Open Rooms: running games with mode, turn timer and seat icons and a refresh button, for a visitor without an account. A mask covers the map column.
 
-![Games open for watching](../../../docs/competitive-intelligence/images/colonist-9e46f62505d3fc13.webp)
+![Games open for watching](../../../docs/competitive-intelligence/images/colonist-59ec2ade6963cba4.webp)
 
 **Limits.** Pressing a row twice on two visits did not open a game for the guest and gave no message.
 
@@ -882,11 +888,11 @@ The rooms page has a Spectate tab beside Open Rooms: running games with mode, tu
 
 **Unknown address**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:29:18Z · [source](https://colonist.io/no-such-page-here)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:32:09Z · [source](https://colonist.io/wrong-address-here)
 
 An unknown address keeps the site rail and says page not found with a short line and a text link back to the home page.
 
-![Unknown address](../../../docs/competitive-intelligence/images/colonist-6a3e2a80fd8018c6.webp)
+![Unknown address](../../../docs/competitive-intelligence/images/colonist-cf55b12afbdea3a3.webp)
 
 #### colonist.store.6444831129.screen-1
 

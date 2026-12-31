@@ -123,12 +123,12 @@ function DeletionOutcome(props: {
           when={props.receipt.cancellationComplete}
           fallback={
             <Trans>
-              Membership cancellation is still being completed. Nothing more is
-              needed from you.
+              Subscription cancellation is still being completed. Nothing more
+              is needed from you.
             </Trans>
           }
         >
-          <Trans>Membership cancellation has completed.</Trans>
+          <Trans>Subscription cancellation has completed.</Trans>
         </Show>
       </Narrative>
     </Task>
@@ -231,7 +231,7 @@ export function PrivacyScreenView(props: PrivacyScreenViewProps): JSX.Element {
         visible={props.deletionConfirming}
         onClose={() => props.onCancelDelete()}
         title={t`Confirm permanent deletion`}
-        message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future membership charges will end. If you have Plus, Plus ends at once: the remaining paid time and Plus credit are not refunded. Take an export first if you want a copy of your personal data.`}
+        message={t`This cannot be undone. Every device will be signed out. Your hosted spaces and future subscription charges will end. Your subscription ends at once. The remaining paid time and subscription credit are not refunded. Take an export first if you want a copy of your personal data.`}
         operation={() => props.onConfirmDelete()}
         submitLabel={t`Delete account`}
         loadingLabel={t`Deleting…`}

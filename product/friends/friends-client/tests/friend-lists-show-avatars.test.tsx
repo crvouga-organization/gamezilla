@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, expect, mock, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import type { AppRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { TaskContext, TaskSession } from '@platform/ui-semantic-client/testing';
@@ -10,12 +10,9 @@ import type { RecommendedFriend } from '@product/friends-shared/recommended-frie
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { writtenText } from '@product/moderation-shared/user-written';
-import { prefetchAvatarStyles } from '@product/profile-client/avatar-style';
+import { NEUTRAL_DINOSAUR } from '@product/permissions-shared/dinosaur';
 import { FriendsRowsSection } from '@product/profile-client/social-profile-tabs-view';
-import {
-  createDefaultAvatarConfig,
-  serializeAvatarConfig,
-} from '@product/profile-shared/avatar-config';
+import { serializeAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { UserFriendEntry } from '@product/profile-shared/social-result-queries';
 
 import { cleanup, screen } from '@solidjs/testing-library';
@@ -23,7 +20,6 @@ import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
-beforeAll(prefetchAvatarStyles);
 
 const router: AppRouter = {
   push: () => undefined,
@@ -34,9 +30,11 @@ const router: AppRouter = {
 
 const PICTURED = '5a1e0000-0000-4000-8000-000000000021';
 const NO_PICTURE = '5a1e0000-0000-4000-8000-000000000022';
-const STORED_AVATAR = serializeAvatarConfig(
-  createDefaultAvatarConfig('clean-dove')
-);
+const STORED_AVATAR = serializeAvatarConfig({
+  style: 'dinosaur',
+  seed: '',
+  options: { ...NEUTRAL_DINOSAUR, style: 'soft', species: 'triceratops' },
+});
 
 function renderWide(ui: () => JSX.Element): HTMLElement {
   const { container } = renderWithI18n(() => (
@@ -88,7 +86,7 @@ function friend(
 }
 
 // regression: recommended-friends-avatars-missing
-test('people you may know show their own avatar, or their initials without one', () => {
+test('people you may know show their own avatar, or the default dinosaur without one', () => {
   const container = renderWide(() => (
     <>
       <RecommendedFriendCard
@@ -112,10 +110,11 @@ test('people you may know show their own avatar, or their initials without one',
   expect(
     screen.getByRole('button', { name: 'Add friend (@CleanDove541)' })
   ).toHaveTextContent('Add');
-  expect(pictured?.querySelector('svg')).not.toBeNull();
-  expect(pictured?.getAttribute('data-placeholder')).toBeNull();
-  expect(bare?.getAttribute('data-placeholder')).toBeNull();
-  expect(bare?.textContent).toContain('N');
+  expect(pictured?.querySelector('svg')).toHaveAttribute(
+    'data-dinosaur',
+    'triceratops'
+  );
+  expect(bare?.querySelector('svg')).toHaveAttribute('data-dinosaur', 'rex');
 });
 
 test('a refreshed suggestion keeps Add focused and follows the same person after reordering', () => {
@@ -207,8 +206,9 @@ test('a profile’s friends tab shows each friend’s own avatar', () => {
   expect(pictured?.closest('a')?.getAttribute('href')).toBe(
     `/profile/user/${PICTURED}`
   );
-  expect(pictured?.querySelector('svg')).not.toBeNull();
-  expect(pictured?.getAttribute('data-placeholder')).toBeNull();
-  expect(bare?.getAttribute('data-placeholder')).toBeNull();
-  expect(bare?.textContent).toContain('N');
+  expect(pictured?.querySelector('svg')).toHaveAttribute(
+    'data-dinosaur',
+    'triceratops'
+  );
+  expect(bare?.querySelector('svg')).toHaveAttribute('data-dinosaur', 'rex');
 });

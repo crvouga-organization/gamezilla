@@ -29,5 +29,4 @@ const output = {
   ),
 };
 
-process.stdout.write(JSON.stringify(output));
-process.exit(0);
+process.stdout.write(JSON.stringify(output), () => process.exit(0));

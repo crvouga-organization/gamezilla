@@ -1,0 +1,4 @@
+{
+  "summary": "A personal-data export read the rows of most tables without an order, so a concurrent save that rewrote a row, such as an account deletion ending a shared matched game, changed the order of the exported matched games and the stored export matched no serial execution. The export now orders the rows of every table section by created_at and then by content before it stores or preserves a snapshot.",
+  "regressionTest": "product/profile/account-privacy-server/tests/snapshot-order.test.ts"
+}

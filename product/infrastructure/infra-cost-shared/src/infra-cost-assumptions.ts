@@ -46,12 +46,12 @@ const DAILY_COST_CHECK = 'Daily cost check, week of 2026-12-19';
 export const COST_ASSUMPTIONS = {
   serverFree: {
     label: 'Share of people who never need the server in a month',
-    low: 0.8,
-    expected: 0.65,
-    high: 0.4,
+    low: 0,
+    expected: 0,
+    high: 0,
     basis: 'assumed',
     source:
-      'Guests who only play alone; no production count of guests and accounts',
+      'Consistent Lichess player population: every active player plays online (0% guests)',
   },
   firstVisits: {
     label: 'First visits in a new browser per person per month',
@@ -63,19 +63,21 @@ export const COST_ASSUMPTIONS = {
   },
   opens: {
     label: 'App opens per person per month',
-    low: 12,
-    expected: 30,
-    high: 60,
+    low: 7,
+    expected: 14,
+    high: 28,
     basis: 'assumed',
-    source: 'Three times a week, daily, or twice a day',
+    source:
+      'Lichess workload: ~14 opens/user/mo (54M monthly visits / 4M active users, Semrush Sep 2025)',
   },
   hours: {
     label: 'Hours in the app per person per month',
-    low: 4,
-    expected: 10,
-    high: 25,
+    low: 8,
+    expected: 16,
+    high: 32,
     basis: 'assumed',
-    source: 'No production count of time in the app',
+    source:
+      'Lichess workload: ~16 hours/user/mo estimated from Lichess concurrency',
   },
   signIns: {
     label: 'Sign-ins per known person per month',
@@ -111,11 +113,12 @@ export const COST_ASSUMPTIONS = {
   },
   onlineMatches: {
     label: 'Online matches per known person per month',
-    low: 3,
-    expected: 10,
-    high: 30,
+    low: 24,
+    expected: 48,
+    high: 75,
     basis: 'assumed',
-    source: 'One in three app opens, up to one a day',
+    source:
+      'Lichess workload: ~48 rated match seats/user/mo (95M rated games × 2 / 4M users); high is all ~150M games (~75)',
   },
   friendGames: {
     label: 'Games with friends per known person per month',
@@ -289,7 +292,15 @@ export function assumptionValues(
   const values: Partial<Record<AssumptionId, number>> = {};
   for (const id of ASSUMPTION_IDS) {
     const value = pick(COST_ASSUMPTIONS[id], id);
-    assert.positive(value, `cost assumption ${id} must be positive`);
+    if (id === 'serverFree') {
+      assert.nonNegative(
+        value,
+        'cost assumption serverFree must be non-negative'
+      );
+      assert.ok(value < 1, 'cost assumption serverFree must stay below 1');
+    } else {
+      assert.positive(value, `cost assumption ${id} must be positive`);
+    }
     values[id] = value;
   }
   if (!hasEveryValue(values))

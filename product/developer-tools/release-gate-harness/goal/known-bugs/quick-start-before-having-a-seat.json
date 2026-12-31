@@ -1,0 +1,4 @@
+{
+  "summary": "Someone who found a game by name could land on the settings screen instead of in a game. The app asked for the game before the phone had taken its own seat in the new space. The room refused with \"not in the space\", and the app gave up. It now waits for the seat.",
+  "regressionTest": "product/play/game-session-client/tests/quick-bot-start.test.tsx"
+}

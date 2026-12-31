@@ -21,6 +21,9 @@ const desk = (read: () => string) => ({
   read,
   search: () => [],
   note: () => undefined,
+  run: () => '',
+  check: () => undefined,
+  tidy: <T>(changes: T) => changes,
 });
 function offline(): never {
   throw new Error('unexpected effect');

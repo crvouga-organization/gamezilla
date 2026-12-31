@@ -26,15 +26,15 @@ export const SearchFindsWhoAskedYou: Story = {
       timeout: 15_000,
     });
     await userEvent.type(target, 'sam');
-    const [asked] = await canvas.findAllByText('Asked you', undefined, {
-      timeout: 15_000,
-    });
-    await expect(asked).toBeVisible();
-    await waitFor(() => {
-      const [tag] = canvas.getAllByText('Asked you');
-      const list = tag?.closest('[role="list"]');
-      return expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
-    });
+    await waitFor(
+      async () => {
+        const [tag] = canvas.getAllByText('Asked you');
+        await expect(tag).toBeVisible();
+        const list = tag?.closest('[role="list"]');
+        await expect(list?.scrollHeight).toBe(list?.clientHeight ?? 0);
+      },
+      { timeout: 15_000 }
+    );
   },
 };
 

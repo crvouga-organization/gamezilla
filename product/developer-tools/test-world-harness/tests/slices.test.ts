@@ -53,10 +53,11 @@ describe('composeHarnessSlices', () => {
       'profile',
       'friends',
       'notifications',
+      'permissions',
     ]);
     expect(
       composition.servers({ billing: null, rooms }).map((s) => s.name)
-    ).toEqual(['friends', 'notifications']);
+    ).toEqual(['friends', 'notifications', 'permissions']);
   });
 
   test('always includes the platform subs', () => {

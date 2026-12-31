@@ -10,7 +10,7 @@ import {
 } from '@product/account-privacy-harness/privacy-actions';
 import {
   agePaymentRetention,
-  makeMembershipPayment,
+  makeSubscriptionPayment,
   minimumPayments,
   pauseCancellation,
   paymentAfterDeletion,
@@ -19,7 +19,7 @@ import {
 import {
   holdPaymentConfirmations,
   openBilling,
-  subscribeToPlus,
+  subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { BILLING_WAIT_MS } from '@product/billing-harness/billing-gestures';
 import {
@@ -47,7 +47,7 @@ import { openHarness } from './open-billing-harness';
 async function payer(s: OpenHarness): Promise<string> {
   await s.apply(signInWithGoogle, 'alice');
   await s.apply(openBilling, 'alice');
-  await s.apply(subscribeToPlus, 'alice');
+  await s.apply(subscribeToOffer, 'alice');
   await s.apply(privacyTimePasses, renewalChargedMs(604_800_000));
   return String(await s.read(signedInAccountOf, 'alice'));
 }
@@ -128,10 +128,10 @@ function replayPayment(capture: CapturedPayment, statuses: number[]) {
 test(
   'a captured payment waits for its own durable evidence after delivery recovers',
   async () => {
-    // regression: membership-payment-evidence-settlement
+    // regression: subscription-payment-evidence-settlement
     await using s = await openHarness();
     const accountId = await payer(s);
-    await s.apply(makeMembershipPayment, accountId);
+    await s.apply(makeSubscriptionPayment, accountId);
     expect(
       await s.until(
         async (world) =>
@@ -154,7 +154,7 @@ test(
         },
       })
     );
-    await s.apply(makeMembershipPayment, accountId);
+    await s.apply(makeSubscriptionPayment, accountId);
     const payments = await s.read(minimumPayments, accountId);
     expect(
       payments.filter((payment) => payment.amount_minor === 500)
@@ -234,7 +234,7 @@ test(
     // regression: expired-payment-evidence-replay
     await using s = await openHarness();
     const accountId = await payer(s);
-    await s.apply(makeMembershipPayment, accountId);
+    await s.apply(makeSubscriptionPayment, accountId);
     const capture: CapturedPayment = {
       chargeId: '',
       heldChargeId: '',

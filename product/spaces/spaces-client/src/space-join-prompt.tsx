@@ -105,7 +105,7 @@ export function useSpaceInvitation(
   const missingIdentity = () => {
     const card = space();
     return (
-      connection() === 'ready' &&
+      (connection() === 'ready' || connection() === 'loading') &&
       engine.status().lastError === null &&
       (card.host === null ||
         card.hostUsername === null ||

@@ -3,13 +3,9 @@ import type {
   SubscriptionProviderModule,
 } from '@platform/payments-shared/provider-module';
 
-import { PaddleApi, paddleOriginForApiKey } from './paddle-api';
-import {
-  PADDLE_PROVIDER,
-  PaddleSubscriptionBilling,
-} from './paddle-subscription';
 import { billingPaddleSecretDefs } from './secret-defs';
 import { PaddleSecretKeys } from './secret-keys';
+import { PADDLE_PROVIDER } from './wire';
 
 async function apiKeyOf(env: SubscriptionProviderEnv): Promise<string | null> {
   return await env.readSecret(PaddleSecretKeys.apiKey);
@@ -22,6 +18,7 @@ export const PADDLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
   async create(env) {
     const apiKey = await apiKeyOf(env);
     if (apiKey === null) return null;
+    const { PaddleSubscriptionBilling } = await import('./paddle-subscription');
     return new PaddleSubscriptionBilling({
       apiKey,
       webhookSecret: await env.readSecret(PaddleSecretKeys.webhookSecret),
@@ -35,7 +32,8 @@ export const PADDLE_SUBSCRIPTION_PROVIDER: SubscriptionProviderModule = {
   async reconcile(env) {
     const apiKey = await apiKeyOf(env);
     if (apiKey === null) return null;
-    const { reconcilePaddleOffer } = await import('./offer-reconcile');
+    const [{ PaddleApi, paddleOriginForApiKey }, { reconcilePaddleOffer }] =
+      await Promise.all([import('./paddle-api'), import('./offer-reconcile')]);
     const result = await reconcilePaddleOffer(
       new PaddleApi({
         apiKey,

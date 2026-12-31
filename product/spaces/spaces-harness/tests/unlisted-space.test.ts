@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import sql, { retypeSql, type Sql } from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { recommendedSpacesRunner } from '@product/spaces-server/recommended-spaces-runner';
-import { spaceByLink } from '@product/spaces-shared/space-by-link-query';
+import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { setSpaceDiscoverableMutation } from '@product/spaces-shared/space-settings-mutations';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 import { SPACE_TABLES } from '../src/space-decision-world';
@@ -68,7 +68,7 @@ function readAs(db: SqlClient, viewer: string) {
   return {
     db: {
       query: (statement: Sql<unknown>) =>
-        db.query(retypeSql<Record<string, unknown>>(statement)),
+        db.query(Sql.retype<Record<string, unknown>>(statement)),
     },
     env: {
       actorId: viewer,

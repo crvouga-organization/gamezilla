@@ -16,15 +16,30 @@ function describe(element: Element | null): string {
 }
 
 const PRECISION_BOARD_EDGE = 308;
+const BOARD_EDGE_BESIDE_LETTERS = 144;
 const SHORT_VIEWPORT_HEIGHT = 560;
 const ENLARGED_ROWS_SHOWN = 2;
 const ENLARGED_CELL_EDGE = 44;
+const CELL_EDGE_BESIDE_LETTERS = 24;
 
 export function precisionBoardHeight(doc: Document): number {
   const height = doc.documentElement.clientHeight;
   return height >= SHORT_VIEWPORT_HEIGHT
     ? PRECISION_BOARD_EDGE
     : ENLARGED_ROWS_SHOWN * ENLARGED_CELL_EDGE;
+}
+
+export function leastBoard(element: Element): {
+  readonly lettersBeside: boolean;
+  readonly width: number;
+  readonly cell: number;
+} {
+  const lettersBeside = element.closest('[data-letters="beside"]') !== null;
+  return {
+    lettersBeside,
+    width: lettersBeside ? BOARD_EDGE_BESIDE_LETTERS : PRECISION_BOARD_EDGE,
+    cell: lettersBeside ? CELL_EDGE_BESIDE_LETTERS : ENLARGED_CELL_EDGE,
+  };
 }
 
 export const SUBPIXEL_PX = 1;
@@ -152,7 +167,7 @@ export async function checkInitialWordWorkspace(
   });
   await assertClear(viewport, false);
   const board = viewport.getBoundingClientRect();
-  await expect(board.width).toBeGreaterThanOrEqual(308);
+  await expect(board.width).toBeGreaterThanOrEqual(leastBoard(viewport).width);
   await expect(board.height).toBeGreaterThanOrEqual(
     precisionBoardHeight(viewport.ownerDocument)
   );

@@ -1,4 +1,3 @@
-// @io-wall-ok clock timers
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -27,7 +26,7 @@ test('range input selects an absolute value while text input appends', async () 
   };
   const driver = new BunWebviewDriver({
     view,
-    timers: createHarnessClock().timers,
+    ...createHarnessClock(),
   });
   try {
     expect(await driver.get('position').text()).toBe('500');

@@ -33,7 +33,7 @@ export const Denied: Story = {
       subject: 'quota',
       title: "You've reached your space limit",
       body: 'Leave or stop a space to open this puzzle in a new one.',
-      action: { label: 'See plans', onPress: fn() },
+      action: { label: 'View usage', onPress: fn() },
       dataSet: { testid: 'permission-denial', reason: 'quota_exhausted' },
     },
   },

@@ -52,18 +52,16 @@ export function skipLoadedPreloads(): Plugin {
     config: () => ({
       build: {
         modulePreload: {
-          resolveDependencies: (
-            _target,
-            dependencies,
-            { hostId, hostType }
-          ) => {
+          resolveDependencies: (target, dependencies, { hostId, hostType }) => {
             if (hostType === 'html') return dependencies;
             const loaded =
               loadedByHost.get(hostId) ?? loadedWith(bundle, hostId);
             loadedByHost.set(hostId, loaded);
             return scriptsNeededFirst(
               bundle,
-              dependencies.filter((name) => !loaded.has(name))
+              (dependencies.length > 0 ? dependencies : [target]).filter(
+                (name) => bundle[name] !== undefined && !loaded.has(name)
+              )
             );
           },
         },

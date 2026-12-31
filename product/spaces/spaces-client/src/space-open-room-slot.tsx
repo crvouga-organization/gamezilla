@@ -1,3 +1,4 @@
+import type { SpacePresence } from '@product/spaces-shared/resolve-space-presence';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createMemo, Show } from 'solid-js';
 import { useEnsureGamesLoaded } from './game-registry-source';
@@ -45,12 +46,21 @@ function SpaceOpenRoomSlot(props: {
   return null;
 }
 
+type Standing = 'not-read-yet' | 'looking' | 'admitted';
+
+const STANDING = {
+  loading: 'not-read-yet',
+  join: 'looking',
+  active: 'admitted',
+} as const satisfies Record<SpacePresence['status'], Standing>;
+
 export function SpaceRoomCandidate(props: {
   readonly spaceId: string;
+  readonly isOpen: boolean;
 }): JSX.Element {
   const rooms = useSpaceOpenRooms();
   const presence = useSpacePresence(() => props.spaceId);
-  const admitted = createMemo(() => presence().status === 'active');
+  const standing = createMemo<Standing>(() => STANDING[presence().status]);
   const preview = useSpaceJoinSnapshot(
     () => props.spaceId,
     () => false
@@ -59,7 +69,7 @@ export function SpaceRoomCandidate(props: {
   const ensureGamesLoaded = useEnsureGamesLoaded();
   const needsRoom = createMemo(
     () =>
-      admitted() ||
+      props.isOpen ||
       (rooms.viewingIds().has(props.spaceId) && preview().status === 'live')
   );
   createEffect(
@@ -72,9 +82,9 @@ export function SpaceRoomCandidate(props: {
     }
   );
   return (
-    <Show when={moduleReady() && needsRoom()}>
+    <Show when={moduleReady() && needsRoom() && standing() !== 'not-read-yet'}>
       <Show
-        when={admitted()}
+        when={standing() === 'admitted'}
         fallback={
           <SpaceOpenRoomSlot spaceId={props.spaceId} admitted={false} />
         }

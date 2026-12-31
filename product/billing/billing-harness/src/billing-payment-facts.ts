@@ -3,9 +3,9 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   billingProviders,
   customerAt,
-  membershipProviderOf,
-  membershipStripe,
   providerSubscriptions,
+  subscriptionProviderOf,
+  subscriptionStripe,
   subscriptionsEverywhere,
 } from './billing-provider-driver';
 
@@ -17,14 +17,14 @@ export async function paymentFacts(
   readonly cardDeclines: boolean;
   readonly expired: boolean;
 }> {
-  const provider = await membershipProviderOf(s, accountId);
+  const provider = await subscriptionProviderOf(s, accountId);
   const customerId = await customerAt(s, accountId, provider);
   if (customerId === null)
     return { credit: 0, cardDeclines: false, expired: false };
-  const stripe = membershipStripe(s, provider);
+  const stripe = subscriptionStripe(s, provider);
   const customer = await stripe.customers.retrieve(customerId);
   if (customer.deleted)
-    throw new Error('Membership refers to a deleted customer');
+    throw new Error('Subscription refers to a deleted customer');
   const [subscription] = await providerSubscriptions(customerId, stripe);
   const method =
     subscription?.default_payment_method ??
@@ -69,7 +69,7 @@ export async function checkoutTakesPayment(
   throw new Error(`billing: no provider holds checkout ${checkoutId}`);
 }
 
-export async function membershipsCharged(
+export async function subscriptionsCharged(
   s: ProductHarness,
   accountId: string
 ): Promise<number> {

@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/async-client#src",
         "@platform/clock-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",

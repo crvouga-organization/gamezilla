@@ -26,6 +26,7 @@ import {
   spacePresenceOf,
 } from '@product/permissions-shared/people';
 import type {
+  AppGrantKey,
   AppLimit,
   AppPolicyKey,
   AppQuota,
@@ -185,6 +186,12 @@ export function dailyMatchedGameLimitApplicationLayer(
   };
 }
 
+function isInvitation(key: AppGrantKey): boolean {
+  return (
+    key === PERMISSION.friendsSendRequest || key === PERMISSION.spacesInviteUser
+  );
+}
+
 export function scopedApplicationLayer(
   scopeOf: (input: CaseInput) => AccessScope
 ): DecisionLayer {
@@ -205,10 +212,7 @@ export function scopedApplicationLayer(
           ...ACCESS_REASONS,
           not_granted: 'not theirs',
         });
-      if (
-        key === PERMISSION.friendsSendRequest ||
-        key === PERMISSION.spacesInviteUser
-      ) {
+      if (isInvitation(key)) {
         return tableAnswer(decision, {
           ...ACCESS_REASONS,
           restricted: 'not offered',
@@ -235,7 +239,7 @@ export function scopedApplicationLayer(
   };
 }
 
-export function dailyPlanQuotaApplicationLayer(args: {
+export function dailyIdentityQuotaApplicationLayer(args: {
   readonly quota: AppQuota;
   readonly countInput: string;
   readonly deniedReason: string;

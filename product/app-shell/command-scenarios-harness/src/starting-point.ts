@@ -63,16 +63,20 @@ import {
   PREPARED_BEFORE_MS,
 } from './starting-content';
 import type { Files, Payments, RoomImage } from './surroundings';
-import { openRooms, paymentsWithOneMembership, THIS_APP } from './surroundings';
+import {
+  openRooms,
+  paymentsWithOneSubscription,
+  THIS_APP,
+} from './surroundings';
 
 export const START_MS = 1_700_000_000_000;
 export const FIRST_SIGN_IN_MS = START_MS - PREPARED_BEFORE_MS;
 const SESSION_LASTS_MS = 90 * 86_400_000;
-const MEMBERSHIP_LASTS_MS = 20 * 86_400_000;
+const SUBSCRIPTION_LASTS_MS = 20 * 86_400_000;
 const ROUNDS_AFTER_MS = [0, 15_000, 15_000] as const;
 
-export const PAYMENTS: Payments = paymentsWithOneMembership(
-  START_MS + MEMBERSHIP_LASTS_MS
+export const PAYMENTS: Payments = paymentsWithOneSubscription(
+  START_MS + SUBSCRIPTION_LASTS_MS
 );
 
 export type StartingPoint = {

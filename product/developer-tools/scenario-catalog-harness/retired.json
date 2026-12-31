@@ -163,5 +163,130 @@
     "retired": "regression answered-upload-leaves-app-offline",
     "reason": "The corpus keeps one active case per fingerprint, and the case accept-request-on-a-slow-phone-after-stopping-a-space (issue 4055) has the same fingerprint (ffb478f8c30e732f) and the same broken contract (app.offered-actions-finish): accepting a friend request did not finish in time.",
     "evidence": "product/journeys/journey-scenarios-harness/regressions/answered-upload-leaves-app-offline.json is marked superseded by accept-request-on-a-slow-phone-after-stopping-a-space. 'a server that answers a waiting change accepts online-only actions at once' in platform/sync-engine/sync-engine-harness/tests/online-only-after-hiccup.test.ts still checks it and fails when an answered upload only resets the count of unanswered requests."
+  },
+  {
+    "retired": "target commands/everybody performs refreshMembership",
+    "reason": "The command now refreshes the subscription under its new name. The actor and operation are unchanged.",
+    "evidence": "product/app-shell/command-scenarios-harness/catalog.json lists refreshSubscription for commands/everybody."
+  },
+  {
+    "retired": "target commands/rights performs refreshMembership",
+    "reason": "The command now refreshes the subscription under its new name. The actor and operation are unchanged.",
+    "evidence": "product/app-shell/command-scenarios-harness/catalog.json lists refreshSubscription for commands/rights."
+  },
+  {
+    "retired": "target services/membership",
+    "reason": "The service target is named for subscriptions. Its refresh and billing interval commands have new names. The simulation and fault coverage are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json lists services/subscription with refreshSubscription and switchBillingInterval. The three regression histories replay on that target."
+  },
+  {
+    "retired": "invariant membership.accepted-notice-is-applied",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.accepted-notice-is-applied on services/subscription."
+  },
+  {
+    "retired": "invariant membership.access-follows-payment",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.access-follows-payment on services/subscription."
+  },
+  {
+    "retired": "invariant membership.credit-is-the-providers-credit",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.credit-is-the-providers-credit on services/subscription."
+  },
+  {
+    "retired": "invariant membership.everyone-can-subscribe-again",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.everyone-can-subscribe-again on services/subscription."
+  },
+  {
+    "retired": "invariant membership.known-paid-time-is-kept",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.known-paid-time-is-kept on services/subscription."
+  },
+  {
+    "retired": "invariant membership.newest-provider-state-wins",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.newest-provider-state-wins on services/subscription."
+  },
+  {
+    "retired": "invariant membership.nobody-pays-twice",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.nobody-pays-twice on services/subscription."
+  },
+  {
+    "retired": "invariant membership.one-checkout-at-a-time",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.one-checkout-at-a-time on services/subscription."
+  },
+  {
+    "retired": "invariant membership.only-paid-time-gives-access",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.only-paid-time-gives-access on services/subscription."
+  },
+  {
+    "retired": "invariant membership.opening-billing-brings-the-newest-state",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.opening-billing-brings-the-newest-state on services/subscription."
+  },
+  {
+    "retired": "invariant membership.payments-are-kept-as-paid",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.payments-are-kept-as-paid on services/subscription."
+  },
+  {
+    "retired": "invariant membership.refund-ends-access-at-once",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.refund-ends-access-at-once on services/subscription."
+  },
+  {
+    "retired": "invariant membership.repeated-notice-changes-nothing",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.repeated-notice-changes-nothing on services/subscription."
+  },
+  {
+    "retired": "invariant membership.shown-agrees-with-granted",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.shown-agrees-with-granted on services/subscription."
+  },
+  {
+    "retired": "invariant membership.stays-with-its-person",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.stays-with-its-person on services/subscription."
+  },
+  {
+    "retired": "invariant membership.unreachable-provider-is-told",
+    "reason": "The invariant moved to the subscription namespace with the same timing, severity and trust level.",
+    "evidence": "product/billing/subscription-scenarios-harness/catalog.json checks subscription.unreachable-provider-is-told on services/subscription."
+  },
+  {
+    "retired": "regression a-retried-notice-prolonged-paid-access",
+    "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/regressions/a-retried-notice-prolonged-entitlement.json now replays 0faa04b694c023f6 for at least 8 steps."
+  },
+  {
+    "retired": "regression refund-after-a-failed-renewal-kept-paid-access",
+    "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/regressions/refund-after-a-failed-renewal-kept-entitlement.json now replays 10088e1655858ed1 for at least 7 steps."
+  },
+  {
+    "retired": "regression subscribing-again-while-paying-opened-a-second-checkout replays 25ae3c5450944042 for at least 2 steps",
+    "reason": "Renaming the service target changes the replay fingerprint. The seed, step sequence and minimum length are unchanged.",
+    "evidence": "product/billing/subscription-scenarios-harness/regressions/subscribing-again-while-paying-opened-a-second-checkout.json now replays 6b1683ae766d4f53 for at least 2 steps."
+  },
+  {
+    "retired": "target commands/everybody performs setSpaceTheme",
+    "reason": "Space themes have been removed. A dinosaur is a personal profile choice and no longer changes a shared space.",
+    "evidence": "product/spaces/spaces-shared/src/mutations.ts registers the remaining space commands. product/profile/profile-harness/tests/profile-appearance.test.ts checks private and shared dinosaur choices."
+  },
+  {
+    "retired": "target commands/rights performs setSpaceTheme",
+    "reason": "Removing space themes also removed the permission to apply them. Supporter customization now belongs to the owner of the dinosaur.",
+    "evidence": "product/profile/profile-harness/tests/profile-appearance.test.ts checks that one account cannot change another account’s dinosaur and that a pet grant cannot enable the badge."
+  },
+  {
+    "retired": "regression overlapping-export-keeps-notification-order",
+    "reason": "The corpus keeps one active case per fingerprint, and the case overlapping-export-keeps-game-order (issue 3851, regression:returned) has the same fingerprint (250db22e635a2f37) and the same broken contract (commands.overlapping-saves-act-in-turn) on commands/everybody, with a longer history: the export overlaps an account deletion that rewrites a shared matched game.",
+    "evidence": "product/app-shell/command-scenarios-harness/regressions/overlapping-export-keeps-notification-order.json is marked superseded by overlapping-export-keeps-game-order. Every table of a personal-data snapshot, notifications included, is now ordered by product/profile/account-privacy-server/src/snapshot-order.ts and checked by product/profile/account-privacy-server/tests/snapshot-order.test.ts. The notifications order itself is still checked by product/notifications/notifications-server/tests/account-privacy-snapshot.test.ts."
   }
 ]

@@ -78,6 +78,7 @@ function renamedByAChange(
   });
 }
 
+// regression: release-renames-every-file-that-loads-a-changed-one
 test('a changed file takes a new name while the files that load it keep theirs', async () => {
   expect(await renamedByAChange([steadyChunkNames()])).toEqual(['rules']);
   expect(await renamedByAChange([])).toEqual(['game', 'index', 'rules']);
@@ -99,5 +100,25 @@ test('the page says where each file is, before it loads the first one', async ()
       page.indexOf('src="/assets/')
     );
     expect(existsSync(join(root, 'dist/importmap.json'))).toBe(false);
+  });
+});
+
+// regression: returning-visitor-asked-for-files-by-names-that-do-not-exist
+test('a page that asks for a file before it says where files are is not built', async () => {
+  const asksAtTheTop: Plugin = {
+    name: 'asks-at-the-top',
+    transformIndexHtml: () => [
+      {
+        tag: 'script',
+        children:
+          'var l=document.createElement("link");l.rel="modulepreload";l.href="/assets/entry.js";document.head.appendChild(l);',
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+  await withProject(async (root) => {
+    await expect(
+      release(root, [steadyChunkNames(), asksAtTheTop])
+    ).rejects.toThrow('asks for a file before it says where files are');
   });
 });

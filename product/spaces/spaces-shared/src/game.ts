@@ -109,6 +109,11 @@ export type GroupedSaves = NonNullable<
   RoomModule<RoomState, Message, Message, string>['groupedSaves']
 >;
 
+export type HeldGame = {
+  readonly game: string | null;
+  readonly screen: string;
+};
+
 export type GameDefinition = GameOwnRoom & {
   readonly id: string;
   readonly automation?: GameAutomation<never>;
@@ -155,7 +160,7 @@ export type GameDefinition = GameOwnRoom & {
     ctx: GameCommandContext,
     event: Message
   ) => HandleResult | null;
-  readonly holdsSpace?: (state: RoomState) => string | null;
+  readonly holdsSpace?: (state: RoomState) => HeldGame | null;
   readonly feed?: SpaceFeedProjector;
   readonly permissionForCommand?: (
     command: Message,

@@ -4,7 +4,6 @@ import {
   reopenSpaceLink,
   returnToLobby,
   startSpace,
-  startSpaceForOutcome,
   stopSpace,
 } from '@product/spaces-harness/space-actions';
 import { controlHere } from '@product/spaces-harness/space-device-control-ui';
@@ -15,7 +14,6 @@ import {
 } from '@product/spaces-harness/space-removal-actions';
 import { spaceScreenOf } from '@product/spaces-harness/space-screen-read';
 import {
-  hostingLimitShown,
   readSpaceLink,
   serverKnowsSpace,
   spaceHostOfflineShown,
@@ -192,29 +190,18 @@ const startAnother = defineChoice<[Device]>({
       })
       .map((device): [Device] => [device]),
   act: async (s, world, device) => {
-    const member = memberHere(world.model, device);
-    const openSpaces =
-      member === null
-        ? []
-        : hosts(world.model, member).filter((space) =>
-            is(space.status, 'open')
-          );
-    const knownHere = await Promise.all(
-      openSpaces.map(
-        async (space) =>
-          device === space.hostDevice ||
-          (await spaceReachedServer(s, world, space))
-      )
-    );
     await carryOut(s, {
       device,
-      doing: 'starting a second space on a free plan',
-      offered: knownHere.some(Boolean),
+      doing: 'starting and stopping an additional space',
+      offered: true,
       effects: [],
       gesture: async () => {
-        await perform(startSpaceForOutcome, s, device);
-        if (!(await hostingLimitShown(s, device)))
-          throw new Error('a second space was not refused');
+        await perform(startSpace, s, device);
+        const opened = await readSpaceLink(s, device);
+        const link = present(opened, 'the new space link');
+        if (world.model.spaces.some((space) => space.link === link))
+          throw new Error('starting another space reopened an existing one');
+        await perform(stopSpace, s, device);
         await perform(returnToLobby, s, device);
       },
     });
@@ -233,17 +220,19 @@ export async function joinSpaceOn(
   );
   const wasOutside = !could(visitorOf(space, member), 'in');
   const reached = await spaceReachedServer(s, world, space);
+  const offered =
+    is(space.status, 'open') && reached && isHosting(world, space);
   await carryOut(s, {
     device,
     doing: `joining the space of ${space.host}`,
-    offered: is(space.status, 'open') && reached && isHosting(world, space),
+    offered,
     effects: [begun(visitorOf(space, member), 'join')],
     gesture: async () => {
       const { opened, afterJoin } = await joinSpaceFromLink(
         s,
         device,
         space.link,
-        'observe'
+        offered ? 'enter' : 'observe'
       );
       await requireInside(s, device, space.link, afterJoin ?? opened);
       if (wasOutside && opened === Handles.spaceActive)

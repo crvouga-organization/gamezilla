@@ -4,12 +4,18 @@ import type {
 } from '@platform/policy-shared/policy';
 import { definePolicy } from '@platform/policy-shared/policy';
 import type { QuotaGrant } from '@platform/policy-shared/quota-window';
+import { quotasOf } from '@platform/policy-shared/resolve';
+import { createSubject } from '@platform/policy-shared/subject';
+import type { AccessConfiguration } from '@product/product-identity-shared/access-content';
+import { PRODUCT } from '@product/product-identity-shared/product-identity';
+import { ENTITLEMENT, PURCHASE } from './access-facts';
 import type {
   AppLimit,
   AppPermission,
   AppPolicyKey,
   AppQuota,
-  PlanUsageLimits,
+  AppRole,
+  UsageLimitsByIdentity,
   UsageLimitsConfig,
 } from './permission-catalog';
 import {
@@ -17,6 +23,7 @@ import {
   buildPolicyUnlockRefs,
   DEFAULT_USAGE_LIMITS,
   LIMIT,
+  OFFER_BENEFITS,
   PERMISSION,
   ROLE,
 } from './permission-catalog';
@@ -24,7 +31,7 @@ import { PROFILE_SECTIONS, type ProfileSection } from './resource-roles';
 
 export { DEFAULT_USAGE_LIMITS, type UsageLimitsConfig };
 
-export const PERMISSION_POLICY_VERSION = '2026-12-28.1';
+export const PERMISSION_POLICY_VERSION = '2026-12-29.5';
 
 const ADMIN_PERMISSIONS = [
   PERMISSION.adminAccess,
@@ -34,11 +41,6 @@ const ADMIN_PERMISSIONS = [
 ] as const;
 
 const UNLIMITED: QuotaGrant = { limit: null, window: 'day' };
-
-export const GUEST_MATCHED_GAMES_PER_DAY = 10;
-
-export const FREE_MATCHED_GAMES_PER_DAY = 15;
-export const MATCHED_GAMES_PER_REWARD = 3;
 
 export const MATCHED_GAMES_LEFT_SHOWN_AT = 3;
 
@@ -58,21 +60,22 @@ function dailyQuota(limit: number | null): QuotaGrant {
     : { limit, window: 'day', resetBoundary: 'utcMidnight' };
 }
 
-function buildPlanQuotas(
+function buildIdentityQuotas(
   limits: UsageLimitsConfig,
-  plan: keyof PlanUsageLimits
+  identity: keyof UsageLimitsByIdentity
 ): Readonly<Record<AppQuota, QuotaGrant>> {
   return {
-    [ACTION.puzzleRatedSolve]: dailyQuota(limits.ratedPuzzles[plan]),
-    [ACTION.puzzleHintUse]: dailyQuota(limits.puzzleHints[plan]),
-    [ACTION.puzzlePlayStart]: dailyQuota(limits.puzzlesPlayed[plan]),
-    [ACTION.onlineGameStart]: dailyQuota(limits.onlineGames[plan]),
-    [ACTION.matchedGameStart]: dailyQuota(limits.matchedGames[plan]),
-    [ACTION.bugReportSubmit]: dailyQuota(limits.bugReports[plan]),
+    [ACTION.puzzleRatedSolve]: dailyQuota(limits.ratedPuzzles[identity]),
+    [ACTION.puzzleHintUse]: dailyQuota(limits.puzzleHints[identity]),
+    [ACTION.puzzlePlayStart]: dailyQuota(limits.puzzlesPlayed[identity]),
+    [ACTION.onlineGameStart]: dailyQuota(limits.onlineGames[identity]),
+    [ACTION.matchedGameStart]: dailyQuota(limits.matchedGames[identity]),
+    [ACTION.bugReportSubmit]: dailyQuota(limits.bugReports[identity]),
   };
 }
 
 const ACCOUNT_ONLY: readonly AppPermission[] = [
+  ...OFFER_BENEFITS,
   PERMISSION.adminAccess,
   PERMISSION.puzzlesManage,
   PERMISSION.friendsUse,
@@ -274,7 +277,7 @@ const POLICY_RESTRICTIONS: NonNullable<
     reason: 'not_granted',
   },
   alreadySubscribed: {
-    when: { subscription: 'live' },
+    when: { [PURCHASE]: 'live' },
     deny: [PERMISSION.billingSubscribe],
     reason: 'not_granted',
   },
@@ -289,11 +292,35 @@ const POLICY_UNLOCK_REFS = buildPolicyUnlockRefs({
   profileViews: PROFILE_VIEWS,
 });
 
-function buildPlanRoles(
-  limits: UsageLimitsConfig
+function profileGrants(
+  access: AccessConfiguration,
+  audience: 'account' | 'entitled'
+) {
+  const grants: AppPermission[] = [];
+  const includes = (target = 'entitled') =>
+    target === 'account' || (target === 'entitled' && audience === 'entitled');
+  if (includes(access.grants?.badge)) grants.push(PERMISSION.profileShowBadge);
+  if (includes(access.grants?.pet)) grants.push(PERMISSION.profileCustomizePet);
+  return grants;
+}
+
+function buildAccountRoles(
+  limits: UsageLimitsConfig,
+  access: AccessConfiguration
 ): Readonly<Record<string, Role>> {
+  const permissions =
+    access.checkout === false
+      ? ACCOUNT_PERMISSIONS
+      : [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe];
+  const accountUsage = {
+    limits: {
+      [LIMIT.hostedSpaces]: limits.hostedSpaces.account,
+      [LIMIT.unfinishedMultiplayerGames]: 1,
+    },
+    quotas: buildIdentityQuotas(limits, 'account'),
+  };
   return {
-    [ROLE.planGuest]: {
+    [ROLE.guest]: {
       when: { auth: 'anonymous' },
       permissions: [
         PERMISSION.puzzlesPlay,
@@ -306,32 +333,25 @@ function buildPlanRoles(
         [LIMIT.hostedSpaces]: limits.hostedSpaces.guest,
         [LIMIT.unfinishedMultiplayerGames]: 1,
       },
-      quotas: buildPlanQuotas(limits, 'guest'),
+      quotas: buildIdentityQuotas(limits, 'guest'),
     },
-    [ROLE.planFree]: {
-      when: { auth: 'verified', membership: 'none' },
-      permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
-      limits: {
-        [LIMIT.hostedSpaces]: limits.hostedSpaces.free,
-        [LIMIT.unfinishedMultiplayerGames]: 1,
-      },
-      quotas: buildPlanQuotas(limits, 'free'),
+    [ROLE.account]: {
+      when: { auth: 'verified', [ENTITLEMENT]: 'none' },
+      permissions: [...permissions, ...profileGrants(access, 'account')],
+      ...accountUsage,
     },
-    [ROLE.planPaid]: {
-      when: { auth: 'verified', membership: 'active' },
-      permissions: [...ACCOUNT_PERMISSIONS, PERMISSION.billingSubscribe],
-      limits: {
-        [LIMIT.hostedSpaces]: limits.hostedSpaces.paid,
-        [LIMIT.unfinishedMultiplayerGames]: 1,
-      },
-      quotas: buildPlanQuotas(limits, 'paid'),
+    [ROLE.entitled]: {
+      when: { auth: 'verified', [ENTITLEMENT]: 'active' },
+      permissions: [...permissions, ...profileGrants(access, 'entitled')],
+      ...accountUsage,
     },
   };
 }
 
 function buildRoles(
   limits: UsageLimitsConfig,
-  adminAccountIds: readonly string[]
+  adminAccountIds: readonly string[],
+  access: AccessConfiguration
 ): Readonly<Record<string, Role>> {
   return {
     [ROLE.baseline]: {
@@ -343,7 +363,7 @@ function buildRoles(
         PERMISSION.puzzlesReadOwnContent,
       ],
     },
-    ...buildPlanRoles(limits),
+    ...buildAccountRoles(limits, access),
     [ROLE.puzzleAuthor]: { permissions: PUZZLE_AUTHOR_PERMISSIONS },
     [ROLE.puzzlePlayer]: { permissions: [PERMISSION.puzzlesEditAttempt] },
     ...SOCIAL_ROLES,
@@ -366,6 +386,7 @@ function buildRoles(
 
 export type BuildPermissionPolicyOptions = {
   readonly adminAccountIds?: readonly string[];
+  readonly access?: AccessConfiguration;
   readonly usageLimits?: Partial<UsageLimitsConfig>;
 };
 
@@ -389,11 +410,25 @@ export function buildPermissionPolicy(
   options?: BuildPermissionPolicyOptions
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
   const limits = resolveUsageLimits(options?.usageLimits);
+  const access = options?.access ?? PRODUCT.access ?? {};
   return definePolicy<AppPolicyKey, AppLimit>({
     version: PERMISSION_POLICY_VERSION,
     activeFromMs: 0,
-    roles: buildRoles(limits, options?.adminAccountIds ?? []),
-    restrictions: POLICY_RESTRICTIONS,
+    roles: buildRoles(limits, options?.adminAccountIds ?? [], access),
+    restrictions:
+      access.checkout === false
+        ? {
+            checkoutDisabled: {
+              when: 'always',
+              deny: [PERMISSION.billingSubscribe],
+            },
+            hideInactiveOffer: {
+              when: { [PURCHASE]: 'none' },
+              deny: [PERMISSION.billingView],
+            },
+            ...POLICY_RESTRICTIONS,
+          }
+        : POLICY_RESTRICTIONS,
     unlockRefs: POLICY_UNLOCK_REFS,
   });
 }
@@ -404,11 +439,17 @@ export const DEFAULT_PERMISSION_POLICY: PermissionPolicy<
 > = buildPermissionPolicy();
 
 export function permissionPolicyForAdmins(
-  accountIds: readonly string[],
-  usageLimits?: Partial<UsageLimitsConfig>
+  accountIds: readonly string[]
 ): PermissionPolicy<AppPolicyKey, AppLimit> {
-  return buildPermissionPolicy({
-    adminAccountIds: accountIds,
-    ...(usageLimits === undefined ? {} : { usageLimits }),
-  });
+  return buildPermissionPolicy({ adminAccountIds: accountIds });
+}
+
+export function quotaLimitForRole(
+  role: AppRole,
+  quota: AppQuota
+): number | null {
+  const grant = quotasOf(DEFAULT_PERMISSION_POLICY, createSubject([role])).get(
+    quota
+  );
+  return grant === undefined ? null : grant.limit;
 }

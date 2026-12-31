@@ -2,7 +2,7 @@
 Feature: Critical journeys
   When a person reaches for what they rely on most (opening the app, signing
   in and out, hosting a space, solving a puzzle, searching for people, seeing
-  what Plus offers), they want it to work every time, so no critical journey
+  what subscription offers), they want it to work every time, so no critical journey
   ever breaks anywhere people use the app.
 
   Rule: The app's critical journeys reach their promised outcomes
@@ -34,10 +34,10 @@ Feature: Critical journeys
       When they start a chess puzzle in the space
       Then a puzzle board is laid out and ready to play
 
-    Scenario: A person changes their avatar and the change is kept
+    Scenario: A person can preview a different dinosaur before subscribing
       Given a person is signed in on a fresh device
-      When they save a new avatar
-      Then editing their avatar again shows the new one
+      When they try a dinosaur look without saving
+      Then opening the studio again shows their default dinosaur
 
     Scenario: Searching for people finishes with an answer
       Given a person is signed in on a fresh device
@@ -51,7 +51,7 @@ Feature: Critical journeys
       When they solve the puzzle
       Then the next puzzle is ready to play
 
-    Scenario: A signed-in person can see what Plus offers
+    Scenario: A signed-in person can see what subscription offers
       Given a person is signed in on a fresh device
-      When they look at the billing plans
-      Then Plus is offered at its monthly and yearly prices
+      When they look at the subscription offer
+      Then the optional subscription shows monthly and yearly prices and explains that play is free without ads

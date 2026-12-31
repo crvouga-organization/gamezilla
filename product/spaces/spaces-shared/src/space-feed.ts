@@ -266,10 +266,15 @@ export function createSpaceFeed(
   };
 }
 
+const NAMES_THE_ACTOR: ReadonlySet<SpaceFeedKind> = new Set<SpaceFeedKind>([
+  'renamed',
+  'game-chosen',
+]);
+
 export function spaceFeedPeople(item: SpaceFeedItem): readonly string[] {
   const { event } = item;
   const named = [
-    item.actorId,
+    NAMES_THE_ACTOR.has(event.kind) ? item.actorId : null,
     'personId' in event ? event.personId : null,
     'byId' in event ? event.byId : null,
     ...('winnerIds' in event ? event.winnerIds : []),

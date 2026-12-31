@@ -3,6 +3,7 @@ import type { Bookmark } from '@platform/sync-engine-shared/bookmark';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 
 import { friendIdsForMemberIncludingTombstonesSql } from './actor-visible-spaces-sql';
+import { spaceDetailsSql } from './space-queries';
 
 export const LIVE_SPACES_KNOWN = 'live-spaces-known';
 
@@ -57,14 +58,8 @@ function visibleSpacesSql(
         SELECT s.id FROM spaces AS s INNER JOIN friends AS fm ON s.host_member_id = fm.friend_id ${onlyLiveSql(among)}
         ${among === undefined ? sql`` : believedLiveSql(actor, ids)}
       )
-      SELECT s.id ${
-        idsOnly
-          ? sql``
-          : sql`, s.title, s.host_id, s.created_at, s.stopped_at, s.ended_at, s.visibility, s.discoverable,
-        s.host_account_id, s.host_member_id, s.deleted_at`
-      }
-      FROM visible
-      JOIN spaces AS s ON s.id = visible.id
+      ${idsOnly ? sql`SELECT s.id FROM spaces AS s` : spaceDetailsSql()}
+      JOIN visible ON s.id = visible.id
       ORDER BY CASE WHEN (s.stopped_at IS NULL AND s.ended_at IS NULL) THEN 0
         ${ids.length === 0 ? sql`` : sql`WHEN s.id IN (${join([...ids])}) THEN 1`}
         WHEN s.host_member_id IS NULL AND s.host_account_id IS NULL THEN 2 ELSE 3 END, s.id`;

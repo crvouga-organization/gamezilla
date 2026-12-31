@@ -1,52 +1,30 @@
-// @io-wall-ok filesystem process environment
-import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+// @io-wall-ok environment
+import { beginRun } from './dev-owner-boot';
 import { gcDevOwner } from './dev-owner-gc';
-import { spawnOwned } from './dev-owner-spawn';
-import {
-  ownerBootRecords,
-  ownerParents,
-  ownerProcess,
-  writeOwnerRecord,
-} from './dev-owner-state';
+import { inheritedOwnerBoot, ownerRoot } from './dev-owner-paths';
+import { ownerBootRecords } from './dev-owner-state';
 
 export async function openOwnerRun(rootPath: string): Promise<{
   env: NodeJS.ProcessEnv;
   close(): Promise<void>;
 }> {
-  const root = realpathSync(rootPath);
-  const inheritedBoot =
-    process.env['DEV_OWNER_ROOT'] === root
-      ? process.env['DEV_OWNER_BOOT']
-      : undefined;
+  const root = ownerRoot(rootPath);
+  const inheritedBoot = inheritedOwnerBoot(root);
   if (
     inheritedBoot &&
     ownerBootRecords(root).some((entry) => entry.id === inheritedBoot)
   )
     return { env: process.env, async close() {} };
   await gcDevOwner(root);
-  const supervisor = ownerProcess(process.pid);
-  if (!supervisor) throw new Error('Cannot identify run supervisor');
-  const boot =
-    inheritedBoot ??
-    `run-${process.pid}-${supervisor.identity.replace(/[^a-zA-Z0-9]/g, '')}`;
-  writeOwnerRecord(root, `boot-${boot}.json`, {
-    id: boot,
-    root,
-    supervisor,
-    launchers: ownerParents(process.pid),
-  });
-  const env = { ...process.env, DEV_OWNER_ROOT: root, DEV_OWNER_BOOT: boot };
-  const watchdog = spawnOwned(
-    process.execPath,
-    [join(import.meta.dirname, 'dev-owner-watch.ts')],
-    { cwd: root, env, stdio: 'inherit' }
-  );
+  const { boot, env, watchdog } = beginRun(root, inheritedBoot);
   return {
     env,
     async close() {
-      await gcDevOwner(root, true, { onlyBoot: boot });
-      watchdog.kill('SIGTERM');
+      try {
+        await gcDevOwner(root, true, { onlyBoot: boot });
+      } finally {
+        watchdog.kill('SIGTERM');
+      }
     },
   };
 }

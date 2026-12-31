@@ -20,7 +20,7 @@ Feature: A matched game is played and watched within spaces
 
     @regression:chess-matchmaking-outside-space
     Scenario: A person outside a space cannot seek an opponent
-      Given Alice has a free account and a connection
+      Given Alice has an account without a subscription and a connection
       And Alice has left the space
       When Alice seeks an opponent for the game at 5+0
       Then Alice is told finding an opponent needs a space
