@@ -18,6 +18,7 @@ import {
   MATCH_ROOM_MODULE,
   type MatchRoomGame,
   MultiplayerGameChanged,
+  matchRoomGame,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
@@ -111,6 +112,14 @@ const endSpaceSearchesConsumer = defineOutboxConsumer({
   },
 });
 
+async function isStillTheOpening(
+  games: MultiplayerGameRepository,
+  gameId: string
+): Promise<boolean> {
+  const saved = await games.byId(gameId);
+  return saved?.revision === 0 && saved.outcome === 'ongoing';
+}
+
 async function tellMatchRoom(
   rooms: RoomServicePort,
   { db, eventId }: OutboxPrepareCtx,
@@ -118,15 +127,23 @@ async function tellMatchRoom(
 ): Promise<void> {
   if (!eventId) throw new Error('Missing match publication identity');
   const isLast = game.outcome !== 'ongoing';
-  const receipt = await rooms.send(
-    matchRoomTopic(game.id),
-    `match-publication:${eventId}`,
-    MultiplayerGameChanged(game),
-    { isLast, mayBegin: game.revision === 0 }
-  );
-  if (!receipt.ok) throw new Error('matched room refused its SQL projection');
-  if (isLast || receipt.isFirst !== true) return;
+  const tell = async (mayBegin: boolean) => {
+    const receipt = await rooms.send(
+      matchRoomTopic(game.id),
+      `match-publication:${eventId}`,
+      MultiplayerGameChanged(game),
+      { isLast, mayBegin }
+    );
+    if (!receipt.ok) throw new Error('matched room refused its SQL projection');
+    return receipt;
+  };
+  const told = await tell(false);
+  if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null)
+    return;
   const games = new MultiplayerGameRepository(db);
+  if (!(await isStillTheOpening(games, game.id))) return;
+  const begun = await tell(true);
+  if (begun.isFirst !== true) return;
   await emptyMatchRoomIfOver({ rooms, games }, game.id);
 }
 

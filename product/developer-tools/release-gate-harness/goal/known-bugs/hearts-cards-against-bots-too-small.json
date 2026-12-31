@@ -1,0 +1,4 @@
+{
+  "summary": "Hearts against bots on a short phone: the companion and the status line took so much room that the cards of the hand were drawn only 26 to 32 px high (390x480 and 375x553).",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

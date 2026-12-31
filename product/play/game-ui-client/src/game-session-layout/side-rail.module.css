@@ -416,6 +416,13 @@
       block-size: 5rem;
       padding: var(--ui-space-1);
     }
+    &:not(
+        [data-puzzle-attempt],
+        :has([data-game-players], [data-has-status], [data-has-history])
+      )
+      > [data-game-slot="companion"] {
+      block-size: 10rem;
+    }
     &:has([data-game-players])
       > [data-game-slot="companion"]:has([data-component="CompanionLine"]):not(
         :has([data-companion-figures])

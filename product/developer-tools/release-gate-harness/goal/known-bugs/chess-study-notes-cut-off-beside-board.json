@@ -1,0 +1,4 @@
+{
+  "summary": "In a short, wide window the chess study hid whose turn it is: its panel was 80px high while most of the column below stayed empty.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

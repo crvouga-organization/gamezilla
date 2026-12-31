@@ -160,7 +160,7 @@ test('sweep reaches the request, commit, each outbox delivery and the room for t
     nextSaveFails: { fired: 1 },
     nextSavesConflict: { fired: 3 },
     serverStopsAfterSaving: { fired: 1 },
-    nextRoomCallFails: { fired: 1 },
+    nextRoomCallFails: { fired: 2 },
     matchRoomRestarts: { fired: 1 },
   });
   expect(Object.keys(result.byFault).sort()).toEqual(

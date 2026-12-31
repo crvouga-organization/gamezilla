@@ -1,0 +1,4 @@
+{
+  "summary": "A new sign-in sends its first requests together, and each one upgraded the same guest under SERIALIZABLE: every loser updated the guest row first, failed with a serialization error after waiting on the winner's lock and retried the whole transaction, adding tens of milliseconds to the first loads and saves, counting failed statements against storage, and announcing the same new account again when it did not fail.",
+  "regressionTest": "product/auth/auth-server/tests/account-provisioning.test.ts"
+}

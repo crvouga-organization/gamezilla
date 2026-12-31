@@ -86,7 +86,7 @@ export function heartsRefusal(reason: string): string | undefined {
     'not your card': t`You do not hold that card.`,
     'lead the two of clubs': t`The first trick begins with the two of clubs.`,
     'follow suit': t`You must follow suit with a card of the suit led.`,
-    'no points on the first trick': t`Hearts and the queen of spades cannot be played on the first trick.`,
+    'no points on the first trick': t`No hearts or queen of spades on the first trick.`,
     'hearts not broken': t`Hearts are not broken yet. Lead another suit.`,
     'wrong pass count': t`Choose the number of cards required by this table.`,
     'pass three different cards': t`A pass is exactly three different cards.`,
