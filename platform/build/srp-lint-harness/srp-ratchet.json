@@ -592,7 +592,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/spec-languages/openslo-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/system/os-server": {
     "SRP-PKG-COHESION": 0

@@ -12,7 +12,11 @@ import type {
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
 import { stakesOf } from './match-choice';
-import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
+import {
+  applyPgnDelta,
+  MATCH_NOT_IN_ROOM,
+  multiplayerGameFromRoom,
+} from './match-intent';
 import {
   MATCH_PRESENCE_KEY,
   type MatchPresence,
@@ -22,7 +26,10 @@ import {
 } from './match-presence';
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
-import { simulationExecutionSchema } from './simulation-execution';
+import {
+  SubmitMatchDecision,
+  simulationExecutionSchema,
+} from './simulation-execution';
 import { isDailyTimeControl } from './time-control';
 
 export const MATCH_GAME_KEY = asKeyword('chess-match/game');
@@ -340,6 +347,19 @@ function decideClientMove(
   return { ok: true as const, events: [] };
 }
 
+function decideClientDecision(state: RoomState, gameId: string) {
+  if (matchRoomGame(state)?.id !== gameId)
+    return {
+      ok: false as const,
+      error: {
+        type: ROOM_ERROR_TYPE.conflict,
+        reason: 'this game is unavailable',
+        code: MATCH_NOT_IN_ROOM,
+      },
+    };
+  return { ok: true as const, events: [] };
+}
+
 function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
@@ -396,6 +416,8 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   decide(state, command, identity) {
     if (SubmitMatchMove.is(command.payload))
       return decideClientMove(state, command.payload.payload, identity);
+    if (SubmitMatchDecision.is(command.payload))
+      return decideClientDecision(state, command.payload.payload.gameId);
     if (
       identity === ROOM_PRESENCE_IDENTITY &&
       MatchPeopleConnected.is(command.payload)
