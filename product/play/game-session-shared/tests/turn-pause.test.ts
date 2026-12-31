@@ -6,10 +6,13 @@ import { playGameSessionMove } from '../src/game-session-play';
 import {
   type GameSession,
   GameSessionsAttr,
-  gameSessionRemaining,
   newGameSession,
 } from '../src/game-session-state';
-import { GameSessionTimesAttr, trackTurn } from '../src/game-session-times';
+import {
+  GameSessionTimesAttr,
+  gameSessionRemaining,
+  trackTurn,
+} from '../src/game-session-times';
 import { tokenPassRules } from './token-pass';
 
 const games = createTurnGames([

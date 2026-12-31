@@ -159,9 +159,29 @@ export type IntrospectedColumn = {
   readonly columnDefault?: string | null;
 };
 
+export type CatalogHazardKind =
+  | 'not_strict'
+  | 'trigger'
+  | 'check'
+  | 'foreign_key'
+  | 'default'
+  | 'generated'
+  | 'collation'
+  | 'conflict_clause'
+  | 'exclusion'
+  | 'identity'
+  | 'row_security'
+  | 'rule';
+
+export type CatalogHazard = {
+  readonly kind: CatalogHazardKind;
+  readonly name?: string;
+};
+
 export type IntrospectedTable = {
   readonly name: string;
   readonly columns: readonly IntrospectedColumn[];
+  readonly hazards?: readonly CatalogHazard[];
 };
 
 export type IntrospectedIndex = {
@@ -170,6 +190,8 @@ export type IntrospectedIndex = {
   readonly columns: readonly string[];
   readonly invalid?: boolean;
   readonly fullUniqueKey?: boolean;
+  readonly unique?: boolean;
+  readonly partial?: boolean;
 };
 
 export type IntrospectedCatalog = {

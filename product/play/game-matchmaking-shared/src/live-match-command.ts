@@ -89,15 +89,14 @@ async function seedMatchRoom(
   return matchRoomGame(seeded.state)?.id === game.id;
 }
 
-async function isInItsRoom(
-  { rooms, games }: MatchRooms,
-  game: MultiplayerGame
+async function seedMissingMatchRoom(
+  at: MatchRooms,
+  gameId: string
 ): Promise<boolean> {
-  if (await seedMatchRoom(rooms, game, false)) return true;
-  const saved = await games.byId(game.id);
+  const saved = await at.games.byId(gameId);
   if (saved?.outcome !== 'ongoing') return false;
-  const isSeeded = await seedMatchRoom(rooms, saved, true);
-  return isSeeded && !(await emptyMatchRoomIfOver({ rooms, games }, game.id));
+  const isSeeded = await seedMatchRoom(at.rooms, saved, true);
+  return isSeeded && !(await emptyMatchRoomIfOver(at, gameId));
 }
 
 export async function runLiveMatchCommand(
@@ -106,7 +105,9 @@ export async function runLiveMatchCommand(
   intent: MatchDecision & { readonly actorId: string },
   requestId: string
 ): Promise<MultiplayerGame | null> {
-  return (await isInItsRoom(at, game))
+  const decided = await sendMatchDecision(at.rooms, game.id, intent, requestId);
+  if (decided !== null) return decided;
+  return (await seedMissingMatchRoom(at, game.id))
     ? sendMatchDecision(at.rooms, game.id, intent, requestId)
     : null;
 }

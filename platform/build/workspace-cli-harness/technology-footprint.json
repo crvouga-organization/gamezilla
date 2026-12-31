@@ -56,6 +56,7 @@
     "durable_objects": "live rooms and the live-update hub",
     "migrations": "Durable Object class migrations",
     "observability": "Workers logs and traces",
+    "ratelimits": "in-colo ephemeral edge rate limiter ($0) that rejects abusive bursts before hitting Postgres, Hyperdrive, or waking Durable Objects",
     "rules": "the split worker uploads each module as an ES module instead of one bundle",
     "triggers": "cron triggers",
     "vars": "public configuration"

@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
+import type { DeclaredColumn } from './types';
 
 type BackfillFunction = 'coalesce' | 'trim' | 'lower' | 'upper';
 
@@ -50,6 +51,7 @@ const WORD = /^[A-Za-z_][A-Za-z0-9_]*/;
 const INTEGER = /^(?:0|[1-9][0-9]{0,14})/;
 const QUOTED = /^"([a-z][a-z0-9_]*)"/;
 const SAFE_TEXT = /^[\x20-\x7e]*$/;
+const UNEMITTABLE_TEXT = /[;$\\]|--|\/\*/;
 const SNAKE_COLUMN = /^[a-z][a-z0-9_]*$/;
 
 function fail(source: string, message: string): never {
@@ -57,8 +59,11 @@ function fail(source: string, message: string): never {
 }
 
 function checkedText(source: string, value: string): string {
-  if (!SAFE_TEXT.test(value) || value.includes('\\')) {
-    return fail(source, 'string literals are printable ASCII without \\');
+  if (!SAFE_TEXT.test(value) || UNEMITTABLE_TEXT.test(value)) {
+    return fail(
+      source,
+      'string literals are printable ASCII without \\ ; $ -- or /*'
+    );
   }
   if (value.length > MAX_BACKFILL_TEXT_LENGTH) {
     return fail(source, 'string literal is too long');
@@ -507,4 +512,16 @@ export function printBackfillExpression(
 
 export function columnBackfill(name: string): BackfillExpression {
   return { kind: 'column', name };
+}
+
+export function resolveBackfill(
+  col: DeclaredColumn
+): BackfillExpression | null {
+  if (col.backfill !== undefined) {
+    if ('from' in col.backfill) return columnBackfill(col.backfill.from);
+    return parseBackfillExpression(col.backfill.sql);
+  }
+  if (col.renamedFrom !== undefined) return columnBackfill(col.renamedFrom);
+  if (col.widenedFrom !== undefined) return columnBackfill(col.widenedFrom);
+  return null;
 }

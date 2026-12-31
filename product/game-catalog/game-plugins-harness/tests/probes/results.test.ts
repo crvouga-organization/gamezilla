@@ -1,9 +1,9 @@
 import { expect, expectTypeOf, test } from 'bun:test';
-import {
-  type GameRecordMetadata,
-  type PlayedPosition,
-  plainWinner,
+import type {
+  GameRecordMetadata,
+  PlayedPosition,
 } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import { establishGameSession } from '@product/game-session-harness/game-session-lineup';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';

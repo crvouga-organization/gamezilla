@@ -4,10 +4,10 @@ import { expect, test } from 'bun:test';
 import {
   askForExport,
   openPrivacy,
-  privacyTimePasses,
   proveAccount,
 } from '@product/account-privacy-harness/privacy-actions';
 import { privacyNotice } from '@product/account-privacy-harness/privacy-reads';
+import { privacyTimePasses } from '@product/account-privacy-harness/retention-jobs';
 import { openHarness } from './open-profile-harness';
 
 // regression: overdue-export-retry-requires-fresh-proof

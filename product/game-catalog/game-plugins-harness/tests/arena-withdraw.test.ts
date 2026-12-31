@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { nameEveryoneSeesOf } from '@product/profile-harness/profile-ui-reads';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { actorPage } from '@product/test-world-harness/actor-page';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { bringToFront } from '@product/test-world-harness/observations';

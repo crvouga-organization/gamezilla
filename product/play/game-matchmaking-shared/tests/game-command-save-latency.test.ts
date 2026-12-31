@@ -432,7 +432,7 @@ test('resignMultiplayer routes ongoing DO-authoritative turn games through the l
     );
 
     expect(readTopics).toEqual(['space:space-1']);
-    expect(sent).toHaveLength(2);
+    expect(sent).toHaveLength(1);
     expect(
       await db.query(
         sql<{
@@ -488,7 +488,7 @@ test('resignMultiplayer surfaces room initialization failures and missing room s
         { tx: db, env: { ...env, rooms: failingRooms } },
         { spaceId: 'space-1', gameId: 'game-1', requestId: 'req-seed-fail' }
       )
-    ).rejects.toThrow('could not initialize the matched room');
+    ).rejects.toThrow('room down');
 
     const simRules = createTurnGames([
       {

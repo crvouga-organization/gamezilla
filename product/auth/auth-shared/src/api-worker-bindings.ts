@@ -5,10 +5,19 @@ type RoomNamespace = {
   };
 };
 
+export type RateLimiterBinding = {
+  limit(options: { readonly key: string }): Promise<{
+    readonly success: boolean;
+  }>;
+};
+
 export type ApiWorkerBindings = {
   SECRETS_ENV?: string;
   API_URL?: string;
   DATABASE_URL?: string;
   ROOM?: RoomNamespace;
   PUBSUB_HUB?: RoomNamespace;
+  DOORBELL_LIMITER?: RateLimiterBinding;
+  TELEMETRY_LIMITER?: RateLimiterBinding;
+  ROOM_LIMITER?: RateLimiterBinding;
 };

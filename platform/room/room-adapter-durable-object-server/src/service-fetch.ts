@@ -38,6 +38,8 @@ type RoomServiceFetchDeps<S extends RoomState> = {
     moduleName: RoomModuleName
   ) => Promise<RoomServer<S, RoomCommandPayload, RoomEvent, string>>;
   readonly flushStorage?: (moduleName: RoomModuleName) => Promise<void>;
+  readonly onCommandHandled?: (() => void) | undefined;
+  readonly onAfterDisconnect?: (() => void) | undefined;
 };
 
 function hasMatchingSocket(
@@ -69,7 +71,8 @@ function disconnectSockets(
   wsMeta: WeakMap<WebSocket, WsMeta<string>>,
   moduleName: RoomModuleName,
   identity: string | null
-): void {
+): boolean {
+  let removed = false;
   for (const socket of ctx.getWebSockets(String(moduleName))) {
     const attached = readRoomSocketAttachment(socket);
     if (identity !== null && attached?.identityRaw !== identity) continue;
@@ -80,9 +83,10 @@ function disconnectSockets(
         grants: [],
         traceparent: null,
       });
-    wsMeta.delete(socket);
+    removed = wsMeta.delete(socket) || removed;
     socket.close(4001, 'Space access ended');
   }
+  return removed;
 }
 
 function serviceReadyContext(
@@ -148,10 +152,14 @@ export async function handleDoRoomServiceFetch<S extends RoomState>(
   await deps.ensureRestored();
   const server = await deps.getOrCreateServer(topic, moduleName);
   const hadAuthority = server.hasAuthority();
+  if (parsed.body['operation'] === 'send') deps.onCommandHandled?.();
   const response = await handleRoomServiceBody(parsed.body, server, {
     identity: deps.serviceIdentity,
-    disconnect: (identity) =>
-      disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity),
+    disconnect: (identity) => {
+      if (disconnectSockets(deps.ctx, deps.wsMeta, moduleName, identity)) {
+        deps.onAfterDisconnect?.();
+      }
+    },
   });
   await deps.flushStorage?.(moduleName);
   if (hadAuthority && !server.hasAuthority()) {

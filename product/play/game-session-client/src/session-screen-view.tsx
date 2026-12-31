@@ -199,8 +199,7 @@ function useSessionPlace(props: ScreenProps) {
   return { session, confirm, exit };
 }
 
-/** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
-export function SessionScreenView(props: ScreenProps): JSX.Element {
+export function SessionFrameView(props: ScreenProps): JSX.Element {
   const { session, confirm, exit } = useSessionPlace(props);
   return (
     <>
@@ -232,4 +231,18 @@ export function SessionScreenView(props: ScreenProps): JSX.Element {
       </Show>
     </>
   );
+}
+
+/** Choose a game and bot opponent, then play the resulting session. */
+export function PlayBotsScreenView(
+  props: GameSessionScreenViewProps
+): JSX.Element {
+  return <SessionFrameView session={props} mode="vs-bot" />;
+}
+
+/** Choose a game to play with another person, then play the resulting session. */
+export function PlayFriendScreenView(
+  props: GameSessionScreenViewProps
+): JSX.Element {
+  return <SessionFrameView session={props} mode="vs-human" />;
 }
