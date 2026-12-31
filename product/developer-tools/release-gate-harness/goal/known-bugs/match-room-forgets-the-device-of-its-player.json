@@ -1,0 +1,4 @@
+{
+  "summary": "Resigning, offering a draw or leaving a matched game was refused: the gateway dropped the device id of a match connection, so the room took the player for another device.",
+  "regressionTest": "product/app-shell/app-root-server/tests/room-gateway-client-id.test.ts"
+}

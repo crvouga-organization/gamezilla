@@ -1,9 +1,16 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { MasterSoundSettings } from '@platform/sounds-client/master-settings';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import { LanguagePreferenceSlot } from '@product/app-module-client/client';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { ProfileProvider } from './profile-provider';
+
+const SyncedGameSound = deferredComponent(
+  () => import('./synced-game-sound'),
+  'SyncedGameSound',
+  { fallback: () => null }
+);
 
 const LanguagePreference = deferredComponent(
   () => import('./profile-language')
@@ -25,7 +32,9 @@ export default function ProfileSession(props: {
         <GlobalMenuIdentityLiveBridge>{null}</GlobalMenuIdentityLiveBridge>
       </Show>
       <LanguagePreferenceSlot value={LanguagePreference}>
-        {props.children}
+        <MasterSoundSettings sync={SyncedGameSound}>
+          {props.children}
+        </MasterSoundSettings>
       </LanguagePreferenceSlot>
     </ProfileProvider>
   );

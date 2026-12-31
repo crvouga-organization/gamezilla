@@ -6,6 +6,7 @@ import { isUuid } from '@platform/uuid-shared/uuid';
 import type { ComposedSubServers } from '@product/app-module-shared/compose-server';
 import {
   isSpaceClientId,
+  isSpaceSessionId,
   ROOM_ENDED,
   SPACE_ROOM_MODULE_NAME,
   SPACE_ROOM_SCHEMA_VERSION,
@@ -410,7 +411,7 @@ function parseAnonId(request: Request): string | null {
 function isValidClientId(value: string, topic: string): boolean {
   return topic.startsWith(SPACE_ROOM_PREFIX)
     ? isSpaceClientId(value)
-    : isUuid(value);
+    : isSpaceSessionId(value);
 }
 
 function parseClientId(request: Request, topic: string): string | null {

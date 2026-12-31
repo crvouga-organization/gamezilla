@@ -29,6 +29,7 @@ export type ChessBoardShapesProps = {
   readonly boardTestId: string;
   readonly orientation: Accessor<BoardOrientation>;
   readonly theme: Accessor<BoardTheme>;
+  readonly start: Square | null;
   readonly shapes: Accessor<readonly BoardShape[]>;
   readonly arrows: Accessor<readonly BoardArrow[]>;
   readonly drawingEnabled: boolean;
@@ -43,9 +44,14 @@ type Circle = Extract<BoardShape, { kind: 'circle' }>;
  * Circle marks + the arrow layer for user / parent shapes.
  */
 export function ChessBoardShapes(props: ChessBoardShapesProps): JSX.Element {
-  const circles = createMemo(() =>
-    props.shapes().filter((s): s is Circle => s.kind === 'circle')
-  );
+  const circles = createMemo(() => {
+    const marks = props
+      .shapes()
+      .filter((s): s is Circle => s.kind === 'circle');
+    if (props.start && !props.preview())
+      marks.push({ kind: 'circle', square: props.start, color: 'primary' });
+    return marks;
+  });
   return (
     <ChessAnnotations
       aria-label="Personal chessboard annotations"

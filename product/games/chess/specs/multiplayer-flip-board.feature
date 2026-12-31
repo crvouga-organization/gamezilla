@@ -22,6 +22,13 @@ Feature: Flip the multiplayer board
       When Alice flips the board
       Then Alice's multiplayer board faces White
 
+    Scenario: Black queues a reply from the White side of the board
+      Given Bob has flipped the board
+      And Bob has queued b8 to c6 on his multiplayer board
+      When Alice plays g1 to f3 as a multiplayer move
+      Then both multiplayer boards show the knights on f3 and c6 after four moves
+      And Alice has the multiplayer turn
+
     Scenario: A watcher flips the board from White's side to Black's
       Given Carol is a guest watching Alice's multiplayer game
       When Carol flips the board
