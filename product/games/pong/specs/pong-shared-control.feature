@@ -71,7 +71,7 @@ Feature: Guide Pong from separate devices
         | Alice  | left   |
         | Bob    | right  |
 
-  Rule: A player who stays away for 30 seconds loses the match
+  Rule: A player who stays away for 30 seconds loses the game
 
     Scenario: The player who stayed sees when she wins
       When Bob loses the connection
@@ -80,7 +80,7 @@ Feature: Guide Pong from separate devices
     Scenario: Bob does not return in time
       Given Bob is offline
       When 31 seconds pass
-      Then Alice has won the Pong match
+      Then Alice has won the game of Pong
 
     Scenario: Bob returns in time
       Given Bob is offline

@@ -22,6 +22,7 @@ import {
   matchPresence,
 } from '@product/game-matchmaking-shared/match-presence';
 import { matchRoomTopic } from '@product/game-matchmaking-shared/match-room';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import { leaveApp } from '@product/test-world-harness/actions';
 import { scenarioAction } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -212,9 +213,10 @@ Then(
 );
 Then(
   '{actor} sees that {actor} may claim the win or a draw before {int} seconds pass',
-  async (w, ...[away, _waiting, seconds]: [string, string, number]) => {
+  async (w, away: string, waiting: string, seconds: number) => {
+    const name = present(await w.s.read(nameEveryoneSeesOf, waiting), waiting);
     const shown = await absenceCountdown(w, away, seconds);
-    expect(shown).toContain('may claim the win or a draw in');
+    expect(shown).toContain(`${name} may claim the win or a draw in`);
     expect(shown).not.toContain('You may claim');
     expect(secondsLeft(shown)).toBeGreaterThan(0);
     expect(secondsLeft(shown)).toBeLessThanOrEqual(seconds);

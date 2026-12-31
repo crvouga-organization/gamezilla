@@ -107,7 +107,7 @@ Then(
     expect(left).toBeLessThanOrEqual(seconds);
   }
 );
-Then('{actor} has won the Pong match', async (w, actor: string) => {
+Then('{actor} has won the game of Pong', async (w, actor: string) => {
   const { outcome } = await w.s.until((s) => pongAbsenceView(s, actor), {
     pred: (view) => view.outcome !== 'ongoing',
   });
