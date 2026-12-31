@@ -1,5 +1,5 @@
 {
-  "release": 56,
+  "release": 57,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -333,6 +333,12 @@
         "ended_at": "timestamp",
         "match_id": "text",
         "space_id": "text"
+      },
+      "multiplayer_device_control": {
+        "client_id": "text",
+        "epoch": "integer",
+        "owner_id": "text",
+        "token": "text"
       },
       "notifications": {
         "actions": "json",
@@ -800,6 +806,7 @@
       ["game_lesson_completions", "owner_id", "game_id", "lesson_id"],
       ["match_history_extra_seats", "match_id", "seat"],
       ["match_history_spaces", "match_id"],
+      ["multiplayer_device_control", "owner_id"],
       [
         "notifications",
         "user_id",

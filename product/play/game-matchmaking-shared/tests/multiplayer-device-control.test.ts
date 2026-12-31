@@ -1,6 +1,15 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
+import {
+  eraseMultiplayer,
+  withdrawMultiplayer,
+} from '@product/game-matchmaking-shared/account-privacy';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
+import {
+  claimOrVerifyStandaloneDeviceControl,
+  hashControlToken,
+  takeMultiplayerDeviceControlMutation,
+} from '@product/game-matchmaking-shared/multiplayer-device-control';
 import {
   acceptMultiplayerRematchMutation,
   declineMultiplayerRematchMutation,
@@ -269,6 +278,174 @@ test('a rematch offered before a block can no longer be accepted, only declined'
       requestId: 'decline-after-block',
     });
     expect((await f.game())?.rematch_offer_by).toBe('');
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+type StandaloneControlRow = {
+  owner_id: string | null;
+  client_id: string | null;
+  token: string | null;
+  epoch: number;
+  deleted_at: string | null;
+};
+
+async function readStandaloneControl(
+  f: Awaited<ReturnType<typeof deviceControlFixture>>
+) {
+  const rows = await f.db.query(sql<StandaloneControlRow>`
+    SELECT multiplayer_device_control.owner_id,
+      multiplayer_device_control.client_id,
+      multiplayer_device_control.token,
+      multiplayer_device_control.epoch,
+      multiplayer_device_control.deleted_at
+    FROM multiplayer_device_control`);
+  return rows[0];
+}
+
+test('hashControlToken returns deterministic lowercase 64-char SHA-256 hex', async () => {
+  const hello = await hashControlToken('hello');
+  expect(hello).toBe(
+    '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'
+  );
+  expect(hello).toMatch(/^[0-9a-f]{64}$/);
+  expect(await hashControlToken('hello')).toBe(hello);
+  expect(await hashControlToken('world')).not.toBe(hello);
+  await expect(hashControlToken('')).rejects.toThrow();
+});
+
+test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mismatches or deleted rows', async () => {
+  const f = await deviceControlFixture();
+  try {
+    await f.db.transaction((tx) =>
+      claimOrVerifyStandaloneDeviceControl(
+        { tx, env: { ...f.env, serverNow: undefined } },
+        OLD_CONTROL
+      )
+    );
+    expect(await readStandaloneControl(f)).toBeUndefined();
+    await expect(
+      f.db.transaction((tx) =>
+        claimOrVerifyStandaloneDeviceControl(
+          { tx, env: f.env },
+          { clientId: '', token: 't' }
+        )
+      )
+    ).rejects.toThrow(REFUSED);
+    await f.db.transaction((tx) =>
+      claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
+    );
+    await f.db.transaction((tx) =>
+      claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
+    );
+    expect(await readStandaloneControl(f)).toMatchObject({
+      owner_id: f.env.actorId,
+      client_id: OLD_CONTROL.clientId,
+      token: OLD_CONTROL.token,
+      epoch: 1,
+      deleted_at: null,
+    });
+    for (const wrong of [
+      { ...OLD_CONTROL, clientId: 'tablet' },
+      { ...OLD_CONTROL, token: 'wrong' },
+    ]) {
+      await expect(
+        f.db.transaction((tx) =>
+          claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, wrong)
+        )
+      ).rejects.toThrow(REFUSED);
+    }
+    await f.db.run(sql`
+      UPDATE multiplayer_device_control
+      SET deleted_at = '2026-12-31T00:00:00.000Z'
+      WHERE multiplayer_device_control.owner_id = ${f.env.actorId}`);
+    await expect(
+      f.db.transaction((tx) =>
+        claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
+      )
+    ).rejects.toThrow(REFUSED);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('takeMultiplayerDeviceControl rotates control with monotonic CAS and rejects invalid or stale claims', async () => {
+  for (const bad of [
+    { clientId: '', token: 't1' },
+    { clientId: 'c1', token: '' },
+    { clientId: 'c1', token: 't1', expectedToken: '' },
+  ]) {
+    expect(
+      takeMultiplayerDeviceControlMutation.args.safeParse(bad).success
+    ).toBe(false);
+  }
+  const f = await deviceControlFixture();
+  try {
+    await f.db.transaction((tx) =>
+      takeMultiplayerDeviceControlMutation.run(
+        { tx, env: { ...f.env, serverNow: undefined } },
+        OLD_CONTROL
+      )
+    );
+    expect(await readStandaloneControl(f)).toBeUndefined();
+    await expect(
+      f.run(takeMultiplayerDeviceControlMutation, {
+        ...CURRENT_CONTROL,
+        expectedToken: 'missing',
+      })
+    ).rejects.toThrow(REFUSED);
+    await f.run(takeMultiplayerDeviceControlMutation, OLD_CONTROL);
+    expect(await readStandaloneControl(f)).toMatchObject({
+      client_id: OLD_CONTROL.clientId,
+      token: OLD_CONTROL.token,
+      epoch: 1,
+    });
+    await expect(
+      f.run(takeMultiplayerDeviceControlMutation, CURRENT_CONTROL)
+    ).rejects.toThrow(REFUSED);
+    await f.run(takeMultiplayerDeviceControlMutation, {
+      ...CURRENT_CONTROL,
+      expectedToken: OLD_CONTROL.token,
+    });
+    expect(await readStandaloneControl(f)).toMatchObject({
+      client_id: CURRENT_CONTROL.clientId,
+      token: CURRENT_CONTROL.token,
+      epoch: 2,
+    });
+    await expect(
+      f.run(takeMultiplayerDeviceControlMutation, {
+        clientId: 'laptop',
+        token: 'third',
+        expectedToken: OLD_CONTROL.token,
+      })
+    ).rejects.toThrow(REFUSED);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('withdraw and erase soft-delete and scrub multiplayer_device_control', async () => {
+  const f = await deviceControlFixture();
+  try {
+    await f.run(takeMultiplayerDeviceControlMutation, OLD_CONTROL);
+    await f.db.transaction((tx) =>
+      withdrawMultiplayer({ tx, env: f.env }, async () => f.env.turnGames)
+    );
+    expect((await readStandaloneControl(f))?.deleted_at).not.toBeNull();
+    await expect(
+      f.run(takeMultiplayerDeviceControlMutation, {
+        ...CURRENT_CONTROL,
+        expectedToken: OLD_CONTROL.token,
+      })
+    ).rejects.toThrow(REFUSED);
+    await f.db.transaction((tx) => eraseMultiplayer({ tx, env: f.env }));
+    expect(await readStandaloneControl(f)).toMatchObject({
+      owner_id: null,
+      client_id: null,
+      token: null,
+      epoch: 0,
+    });
   } finally {
     await f.db.disconnect();
   }

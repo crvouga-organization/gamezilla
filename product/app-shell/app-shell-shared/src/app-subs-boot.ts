@@ -120,6 +120,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'startPuzzleImport',
   'stopFindingChessOpponent',
   'stopPuzzleImport',
+  'takeMultiplayerDeviceControl',
   'takeMultiplayerSeatBack',
   'turnOnPush',
 ];

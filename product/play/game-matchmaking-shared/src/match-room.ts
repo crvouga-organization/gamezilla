@@ -27,6 +27,9 @@ import {
 import { encodeTurnTime } from './multiplayer-clock';
 import { multiplayerPeople } from './multiplayer-roster';
 import {
+  applySeatControlChanged,
+  decideSeatControlChanged,
+  SeatControlChanged,
   SubmitMatchDecision,
   simulationExecutionSchema,
 } from './simulation-execution';
@@ -410,6 +413,32 @@ function rosterOf(game: MatchRoomGame) {
   };
 }
 
+function decideServiceCommand(state: RoomState, payload: Message) {
+  if (SeatControlChanged.is(payload))
+    return decideSeatControlChanged(state, payload.payload);
+  if (!MultiplayerGameChanged.is(payload))
+    return {
+      ok: false as const,
+      error: {
+        type: ROOM_ERROR_TYPE.invalidCommand,
+        reason: 'only accepted multiplayer mutations change the match',
+      },
+    };
+  const game = payload.payload;
+  const current = matchRoomGame(state);
+  if (current === null)
+    return { ok: true as const, events: [MultiplayerGameChanged(game)] };
+  const published = isStaleUpdate(current, game)
+    ? current
+    : keepRoomFacts(current, game);
+  return {
+    ok: true as const,
+    events: plainDeepEqual(current, published)
+      ? []
+      : [MultiplayerGameChanged(published)],
+  };
+}
+
 export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   name: MATCH_ROOM_MODULE,
   initial: () => ({}),
@@ -423,29 +452,14 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       MatchPeopleConnected.is(command.payload)
     )
       return decidePresence(state, command.payload.payload, command.ts);
-    if (
-      identity !== ROOM_SERVICE_IDENTITY ||
-      !MultiplayerGameChanged.is(command.payload)
-    )
-      return {
-        ok: false,
-        error: {
-          type: ROOM_ERROR_TYPE.invalidCommand,
-          reason: 'only accepted multiplayer mutations change the match',
-        },
-      };
-    const game = command.payload.payload;
-    const current = matchRoomGame(state);
-    if (current === null)
-      return { ok: true, events: [MultiplayerGameChanged(game)] };
-    const published = isStaleUpdate(current, game)
-      ? current
-      : keepRoomFacts(current, game);
+    if (identity === ROOM_SERVICE_IDENTITY)
+      return decideServiceCommand(state, command.payload);
     return {
-      ok: true,
-      events: plainDeepEqual(current, published)
-        ? []
-        : [MultiplayerGameChanged(published)],
+      ok: false,
+      error: {
+        type: ROOM_ERROR_TYPE.invalidCommand,
+        reason: 'only accepted multiplayer mutations change the match',
+      },
     };
   },
   reduce(state, event) {
@@ -455,6 +469,8 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       return applyMatchMoveDelta(state, event.payload);
     if (MatchPresenceChanged.is(event))
       return { ...state, [MATCH_PRESENCE_KEY]: event.payload };
+    if (SeatControlChanged.is(event))
+      return applySeatControlChanged(state, event.payload);
     return state;
   },
   groupedSaves: {

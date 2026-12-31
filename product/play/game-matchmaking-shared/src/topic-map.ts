@@ -97,6 +97,10 @@ export const MULTIPLAYER_TOPIC_MAP = {
     rowImage: { publish: () => false },
   },
   chess_multiplayer_commands: { topics: ownerTopic },
+  multiplayer_device_control: {
+    topics: ownerTopic,
+    rowImage: { publish: () => false },
+  },
 } satisfies TopicMap;
 
 export const MULTIPLAYER_FOREIGN_TOPICS = {

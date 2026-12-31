@@ -92,7 +92,8 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
   'matchmaking:use': everybody(
     'findChessOpponent',
     'findNewChessOpponent',
-    'renewOpponentSearch'
+    'renewOpponentSearch',
+    'takeMultiplayerDeviceControl'
   ),
   'matchmaking:stop': everybody('stopFindingChessOpponent'),
   'chess:multiplayer-play': everybody(

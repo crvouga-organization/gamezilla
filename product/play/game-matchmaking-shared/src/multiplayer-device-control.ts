@@ -1,4 +1,6 @@
+import { assert } from '@platform/assert-shared/singleton';
 import sql from '@platform/sql-shared/sql';
+import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import {
   type MutationCtx,
   MutationError,
@@ -7,6 +9,7 @@ import {
   decideInMutationSnapshot,
   type MutationPermissionSnapshot,
   readMutationPermissionSnapshot,
+  requireInMutationSnapshot,
 } from '@product/permissions-shared/mutation-permission-snapshot';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
@@ -95,3 +98,103 @@ export async function requireOwnedMultiplayerDeviceControl(
     spaces.map((spaceId) => requireMultiplayerDeviceControl(ctx, { spaceId }))
   );
 }
+
+const takeDeviceControlArgs = z.object({
+  clientId: z.string().min(1),
+  token: z.string().min(1),
+  expectedToken: z.string().min(1).nullable().optional(),
+});
+
+function bytesToLowerHex(bytes: Uint8Array): string {
+  let hex = '';
+  for (const byte of bytes) {
+    hex += byte.toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+export async function hashControlToken(token: string): Promise<string> {
+  assert.nonEmptyString(token, 'control token must be non-empty');
+  const encoded = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest('SHA-256', encoded);
+  assert.equals(digest.byteLength, 32, 'SHA-256 digest must be 32 bytes');
+  return bytesToLowerHex(new Uint8Array(digest, 0, digest.byteLength));
+}
+
+export async function claimOrVerifyStandaloneDeviceControl(
+  ctx: MutationCtx,
+  control: z.infer<typeof multiplayerSpaceControl>
+): Promise<void> {
+  const serverNow = ctx.env.serverNow;
+  if (serverNow === undefined) return;
+  if (!multiplayerSpaceControl.safeParse(control).success) refuseControl();
+  const iso = serverNow().toISOString();
+  const ownerId = ctx.env.actorId;
+  await ctx.tx.run(sql`
+    INSERT INTO multiplayer_device_control
+      (id, owner_id, client_id, token, epoch, created_at, updated_at, deleted_at)
+    VALUES
+      (${ownerId}, ${ownerId}, ${control.clientId}, ${control.token}, ${1}, ${iso}, ${iso}, ${null})
+    ON CONFLICT (id) DO NOTHING`);
+  const rows = await ctx.tx.query(sql<{
+    client_id: string | null;
+    token: string | null;
+    deleted_at: string | null;
+  }>`
+    SELECT multiplayer_device_control.client_id,
+      multiplayer_device_control.token,
+      multiplayer_device_control.deleted_at
+    FROM multiplayer_device_control
+    WHERE multiplayer_device_control.owner_id = ${ownerId}`);
+  const row = rows[0];
+  if (
+    row === undefined ||
+    row.deleted_at !== null ||
+    row.client_id !== control.clientId ||
+    row.token !== control.token
+  ) {
+    refuseControl();
+  }
+}
+
+export const takeMultiplayerDeviceControlMutation = defineMutation({
+  name: 'takeMultiplayerDeviceControl',
+  startedByApp: true,
+  requiresOnline: true,
+  pendingUx: 'pending',
+  args: takeDeviceControlArgs,
+  async run(ctx, args) {
+    const permissions = await readMutationPermissionSnapshot(ctx);
+    requireInMutationSnapshot(permissions, PERMISSION.matchmakingUse);
+    const serverNow = ctx.env.serverNow;
+    if (serverNow === undefined) return;
+    const iso = serverNow().toISOString();
+    const ownerId = ctx.env.actorId;
+    const expectedToken = args.expectedToken ?? null;
+    if (expectedToken === null) {
+      const inserted = await ctx.tx.query(sql<{ epoch: number }>`
+        INSERT INTO multiplayer_device_control
+          (id, owner_id, client_id, token, epoch, created_at, updated_at, deleted_at)
+        VALUES
+          (${ownerId}, ${ownerId}, ${args.clientId}, ${args.token}, ${1}, ${iso}, ${iso}, ${null})
+        ON CONFLICT (id) DO NOTHING
+        RETURNING multiplayer_device_control.epoch`);
+      if (inserted.length > 0) return;
+    }
+    const tokenMatch =
+      expectedToken === null
+        ? sql`multiplayer_device_control.token IS NULL`
+        : sql`multiplayer_device_control.token = ${expectedToken}`;
+    const updated = await ctx.tx.query(sql<{ epoch: number }>`
+      UPDATE multiplayer_device_control
+      SET client_id = ${args.clientId},
+        token = ${args.token},
+        epoch = multiplayer_device_control.epoch + 1,
+        updated_at = ${iso}
+      WHERE multiplayer_device_control.owner_id = ${ownerId}
+        AND multiplayer_device_control.deleted_at IS NULL
+        AND ${tokenMatch}
+      RETURNING multiplayer_device_control.epoch`);
+    if (updated.length === 0) refuseControl();
+  },
+});
