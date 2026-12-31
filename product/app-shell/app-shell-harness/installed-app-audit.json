@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-30",
+  "base": "2f079b5c08",
+  "scope": "Fixture identity on Linux ARM64, Chromium 149.0.7827.0, 390 × 844 and 420 × 860 touch profiles, 844 × 390 landscape and 1440 × 900 desktop. Pass applies to the stated observation only. Hardware acceptance remains unverified.",
+  "decision": "Offer installation beside saved games after preparation. A missing program must block readiness. An optional sound may fail. Keep updates and explicit online reloads available.",
+  "checks": [
+    {
+      "item": "Installation invitation",
+      "before": "fail",
+      "result": "pass",
+      "evidence": "A simulated browser offer in Settings stayed idle at desktop width. At 390 px the button was 341 × 88, opened one prompt and disappeared. install-offer.test.tsx covers preparation and installation from the browser menu. Safari gets Share instructions."
+    },
+    {
+      "item": "Icons and launch screens",
+      "result": "pass",
+      "evidence": "Chromium reported zero manifest or installability errors at 1440 × 900. Standalone manifest with 192 and 512 px maskable and regular entries. apps/client/tests/startup-shell.test.ts checks the startup overlay, Apple startup images, Android launch palette and iOS launch canvas. The site uses its own HTML launch shell."
+    },
+    {
+      "item": "Notch and home indicator",
+      "before": "fail",
+      "result": "pass",
+      "evidence": "With 44 px top and 34 px bottom insets the account control began at y=54 and Search ended at y=810. With 44 px sides and 21 px bottom in landscape, the last row extended to y=379 before the fix. The offline browser check requires the board column to end by y=369."
+    },
+    {
+      "item": "Keyboard",
+      "before": "fail",
+      "result": "pass",
+      "evidence": "Both web documents now request content resizing like Capacitor. Search retained its text at y=141–185 after shrinking to 390 × 439. Android requests adjustResize. Physical IMEs and every editor remain unverified."
+    },
+    {
+      "item": "Back gesture and hardware Back",
+      "before": "fail",
+      "result": "pass",
+      "evidence": "Browser Back returned Search to Spaces. wall-capacitor-navigation.test.ts covers menus, dialogs and history. Enabled the previously disabled WKWebView gesture and parsed the Swift source. Physical gestures and exhaustive route coverage remain unverified."
+    },
+    {
+      "item": "Rotation and desktop resizing",
+      "result": "pass",
+      "evidence": "The resumed Connect Four board retained both discs through rotation. device-layouts.feature passed for phone, tablet and computer. Desktop Search retained its query after resizing from 1440 × 900 to 800 × 540. A subsequent desktop launch offline came from the worker and accepted a move. No horizontal overflow at 390 or 1440 px."
+    },
+    {
+      "item": "Deep links",
+      "result": "pass",
+      "evidence": "Reopening the saved space URL offline restored the correct board and puzzle. apps/client/tests/mobile-links.test.ts checks callback, puzzle, profile and daily routes and rejects foreign or unsupported URLs. Domain association needs signed devices."
+    },
+    {
+      "item": "Background and return",
+      "result": "pass",
+      "evidence": "Chromium freeze and activation preserved the space URL and column occupancy. Closing and reopening the page retained the turn and the puzzle step. OS process eviction was not simulated."
+    },
+    {
+      "item": "Haptics",
+      "result": "pass",
+      "evidence": "chess-board-input.test.tsx observed cues for legal and illegal touch moves. AppShellProvider forwards the device port. Capacitor uses Haptics and the web adapter uses vibration where available. Physical output remains unverified."
+    },
+    {
+      "item": "Selection and pull to refresh",
+      "result": "pass",
+      "evidence": "Connect Four computed user-select none and pan-y pinch-zoom. The root computed overscroll-behavior none. Capacitor disables iOS web view bounce."
+    },
+    {
+      "item": "Tap delay",
+      "result": "pass",
+      "evidence": "A Chromium touch tap on column four produced touchend and click with equal event timestamps. Click dispatch was observed 20 and 41 ms after touchend in two runs."
+    },
+    {
+      "item": "Offline computer, history and puzzles",
+      "before": "fail",
+      "result": "pass",
+      "evidence": "The old download omitted SQLite program modules and accepted missing game scripts. Run bun run --filter @apps/stack build then bun product/developer-tools/storybook-harness/scripts/offline-play.ts. Each clean profile opens once, waits for control, closes, disconnects the browser and server, and reopens from the worker. The test inspects saved moves, a completed history record, a solved starter and advancement to puzzle two. The videos join consecutive pages."
+    }
+  ],
+  "coldLaunch": {
+    "method": "Alternate two production stack builds on the same loopback origin with separate persistent profiles. Return no-store assets, isolation headers and delay the root HTML response 400 ms. Prepare each once, close Chromium, launch a fresh process per sample at 390 × 844, enable touch and set CDP CPU throttling to 4 before navigation. Read performance.now when the live Search tab center passes elementFromPoint after both opening shells disappear. Tap and require the search URL. Time starts at navigation, excluding process creation.",
+    "beforeMs": [1187, 998, 990, 1013, 2044],
+    "afterMs": [762, 563, 671, 1822, 1740],
+    "beforeResponseStartMs": [405, 409, 407, 407, 457],
+    "afterResponseStartMs": [20, 12, 16, 25, 32],
+    "interpretation": "Median usable time fell from 1013 to 762 ms. Waiting for the online document was the largest isolated removable delay. The median first byte moved from 407 to 20 ms. Two slow runs remain. Shared host results do not establish a field percentile."
+  },
+  "storeReleasePending": [
+    "Owner verifies Apple Developer Program and Google Play Console accounts, organization details, roles, agreements, billing and tax setup as applicable.",
+    "Reserve final app identifiers, assign production icons, domains and support contacts. Associate universal links and verified Android links with the final team and signing identities.",
+    "Prepare iOS distribution certificates, entitlements, provisioning and App Store Connect build. Set up Play App Signing and protect the Android upload key. Build a versioned release bundle and verify current SDK and testing requirements.",
+    "Test clean install, update, cancellation, offline reopening, gestures, keyboards, accessibility, tactile feedback, domain links and OS eviction on real devices through TestFlight and Play testing.",
+    "Review minimum functionality, downloaded updates, sign-in, purchases, account deletion, moderation, privacy manifests, third-party SDKs, encryption disclosures, age ratings, App Privacy and Data safety. Supply reviewer access and notes.",
+    "Prepare localized names, descriptions, screenshots, Android feature graphic, categories, privacy and support URLs, territories, pricing, release notes and rollout plan. Owner reviews and submits."
+  ],
+  "references": [
+    "https://developer.apple.com/app-store/review/guidelines/",
+    "https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/",
+    "https://support.google.com/googleplay/android-developer/answer/9859152?hl=en",
+    "https://developer.android.com/studio/publish/app-signing",
+    "https://support.google.com/googleplay/android-developer/answer/10787469?hl=en"
+  ]
+}

@@ -4875,10 +4875,10 @@
       "feature": "native-app",
       "game": null,
       "status": "partial",
-      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.",
+      "statement": "Once games are saved, Settings offers a browser install or Safari Home Screen instructions. The installed web app opens locally, including offline computer play, starter puzzles and history. The Capacitor projects support haptics and sharing.",
       "quality": {
         "rating": 3,
-        "reason": "Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point."
+        "reason": "A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified."
       },
       "proof": [
         {
@@ -4900,11 +4900,35 @@
         {
           "kind": "test",
           "path": "apps/client/scripts/mobile-html.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/app-shell/app-root-client/src/wall-install-offer.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/install-offer.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/developer-tools/storybook-harness/scripts/offline-play.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/app-shell/specs/offline-open.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.bot"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.puzzle"
         }
       ],
       "limitations": [
-        "Whether the apps are published in a store cannot be proven from source.",
-        "Searched for beforeinstallprompt and found no install invitation."
+        "No signed store build was tested. Web push exists behind deployment configuration.",
+        "The install dialog was simulated. Native gestures, keyboard behavior and tactile output still need device checks."
       ]
     },
     {
@@ -5296,7 +5320,7 @@
       "feature": "perceived-load-speed",
       "game": null,
       "status": "present",
-      "statement": "The landing screen is prerendered, game code loads on demand and tests guard the startup path. The service promise is that 95 percent of cold openings are usable within 1 second over 7 days.",
+      "statement": "On a 390 × 844 Chromium profile with 4× CPU slowdown and 400 ms document latency, the median of five fresh process launches to a usable Search tab fell from 1,013 to 762 ms. The saved app opens locally.",
       "quality": null,
       "proof": [
         {
@@ -5322,10 +5346,22 @@
         {
           "kind": "spec",
           "path": "product/app-shell/specs/starting-the-app.openslo.yaml"
+        },
+        {
+          "kind": "source",
+          "path": "product/app-shell/app-shell-vite-server/src/offline-worker.js"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-shell-vite-server/tests/offline-play.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/app-shell/app-shell-harness/installed-app-audit.json"
         }
       ],
       "limitations": [
-        "The promise is a target; no measured result was read, so speed is not rated."
+        "The shared host took over 1.7 seconds twice. Five synthetic runs cannot establish the seven-day field objective or a cross-platform speed rating."
       ]
     },
     {
@@ -5373,7 +5409,7 @@
       "feature": "phone-layout",
       "game": null,
       "status": "present",
-      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.",
+      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place. The installed shell requests keyboard resizing and safe area insets. The offline recording shows Connect Four and its history at 420 × 860.",
       "quality": {
         "rating": 3,
         "reason": "Everything works in one hand and nothing important is lost, but the board begins low, wide courts take only a third of the height, and the header is a row of unlabelled icons."
@@ -5386,10 +5422,6 @@
         {
           "kind": "source",
           "path": "product/play/game-ui-client/src/game-session-layout/index.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/app-shell/app-root-client/src/app-tab-bar-view.tsx"
         },
         {
           "kind": "test",
@@ -5426,6 +5458,10 @@
         {
           "kind": "observed",
           "path": "ours.returning-guest-phone.home"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.bot"
         }
       ],
       "limitations": []
@@ -16358,6 +16394,60 @@
         "dhash": "3e2e3d2d2f1c2979"
       },
       "limitations": []
+    },
+    {
+      "id": "ours.offline-return.bot",
+      "title": "Reopen offline and review a computer game",
+      "description": "A guest starts Connect Four offline, closes the page, reopens the space, rotates the board, plays another turn and sees the saved game in history.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-31T06:37:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 420,
+        "height": 860
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-d952e231b09ffb60.mp4",
+        "sha256": "d952e231b09ffb603de222b43bc56a71f9217d2b0a164ef66994b2c5611211d5",
+        "dhash": null
+      },
+      "limitations": [
+        "Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding."
+      ]
+    },
+    {
+      "id": "ours.offline-return.puzzle",
+      "title": "Resume a starter puzzle without a connection",
+      "description": "The first warehouse move survives closing the page. The guest pushes the crate onto its goal and opens the next puzzle offline.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-31T06:27:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 420,
+        "height": 860
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-81fb4ec2b6c1512e.mp4",
+        "sha256": "81fb4ec2b6c1512e8ef1cd8d9e874de0ff0098e3b7c7df45288c8f6fd92976a1",
+        "dhash": null
+      },
+      "limitations": [
+        "Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding."
+      ]
     }
   ],
   "flows": [

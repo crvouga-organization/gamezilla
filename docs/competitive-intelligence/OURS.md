@@ -1568,13 +1568,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.
+Once games are saved, Settings offers a browser install or Safari Home Screen instructions. The installed web app opens locally, including offline computer play, starter puzzles and history. The Capacitor projects support haptics and sharing.
 
-**Why.** Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point.
+**Why.** A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified.
 
-**Limits.** Whether the apps are published in a store cannot be proven from source. Searched for beforeinstallprompt and found no install invitation.
+**Limits.** No signed store build was tested. Web push exists behind deployment configuration. The install dialog was simulated. Native gestures, keyboard behavior and tactile output still need device checks.
 
-Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/client/index.html), [source](../../platform/device/device-capacitor-client/src/wall-capacitor-navigation.ts), [source](../../product/brand/product-brand-shared/src/brand-artifact-web.ts), [test](../../apps/client/scripts/mobile-html.test.ts)
+Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/client/index.html), [source](../../platform/device/device-capacitor-client/src/wall-capacitor-navigation.ts), [source](../../product/brand/product-brand-shared/src/brand-artifact-web.ts), [test](../../apps/client/scripts/mobile-html.test.ts), [source](../../product/app-shell/app-root-client/src/wall-install-offer.ts), [test](../../product/app-shell/app-root-client/tests/install-offer.test.tsx), [test](../../product/developer-tools/storybook-harness/scripts/offline-play.ts), [spec](../../product/app-shell/specs/offline-open.feature), [ours.offline-return.bot](OURS.md#oursoffline-returnbot), [ours.offline-return.puzzle](OURS.md#oursoffline-returnpuzzle)
 
 #### ours.offline-play
 
@@ -1694,11 +1694,11 @@ Proof: [source](../../product/permissions/permissions-shared/src/permission-cata
 
 present · not rated
 
-The landing screen is prerendered, game code loads on demand and tests guard the startup path. The service promise is that 95 percent of cold openings are usable within 1 second over 7 days.
+On a 390 × 844 Chromium profile with 4× CPU slowdown and 400 ms document latency, the median of five fresh process launches to a usable Search tab fell from 1,013 to 762 ms. The saved app opens locally.
 
-**Limits.** The promise is a target; no measured result was read, so speed is not rated.
+**Limits.** The shared host took over 1.7 seconds twice. Five synthetic runs cannot establish the seven-day field objective or a cross-platform speed rating.
 
-Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml)
+Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [source](../../product/app-shell/app-shell-vite-server/src/offline-worker.js), [test](../../product/app-shell/app-shell-vite-server/tests/offline-play.test.ts), [source](../../product/app-shell/app-shell-harness/installed-app-audit.json)
 
 #### ours.personal-statistics
 
@@ -1714,11 +1714,11 @@ Proof: [source](../../product/play/game-session-client/src/history-performance.t
 
 present · 3/5
 
-On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.
+On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place. The installed shell requests keyboard resizing and safe area insets. The offline recording shows Connect Four and its history at 420 × 860.
 
 **Why.** Everything works in one hand and nothing important is lost, but the board begins low, wide courts take only a third of the height, and the header is a row of unlabelled icons.
 
-Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome)
+Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome), [ours.offline-return.bot](OURS.md#oursoffline-returnbot)
 
 #### ours.plain-language-review.battleship
 
@@ -5538,3 +5538,27 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 Resigning before the first word reads You lost beside a score of nil points each. Play again is the main button beside Done and Game settings, and no Review button appears without a move.
 
 ![Word Tiles result after resigning](../../docs/competitive-intelligence/images/ours-9630065c87945e3c.webp)
+
+#### ours.offline-return.bot
+
+**Reopen offline and review a computer game**
+
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T06:37:00Z · `ours:/`
+
+A guest starts Connect Four offline, closes the page, reopens the space, rotates the board, plays another turn and sees the saved game in history.
+
+[Video](../../docs/competitive-intelligence/images/ours-d952e231b09ffb60.mp4)
+
+**Limits.** Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding.
+
+#### ours.offline-return.puzzle
+
+**Resume a starter puzzle without a connection**
+
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T06:27:00Z · `ours:/`
+
+The first warehouse move survives closing the page. The guest pushes the crate onto its goal and opens the next puzzle offline.
+
+[Video](../../docs/competitive-intelligence/images/ours-81fb4ec2b6c1512e.mp4)
+
+**Limits.** Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding.

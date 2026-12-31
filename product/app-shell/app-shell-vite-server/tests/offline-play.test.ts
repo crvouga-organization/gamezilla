@@ -10,7 +10,10 @@ import { build } from 'vite';
 test('a release with a hashed database worker saves only that copy for offline play', async () => {
   const root = mkdtempSync(join(tmpdir(), 'offline-play-'));
   const publicDir = join(root, 'public');
-  mkdirSync(join(publicDir, 'sql-workers'), { recursive: true });
+  const programs = join(publicDir, 'sql-workers', 'programs');
+  mkdirSync(programs, { recursive: true });
+  writeFileSync(join(programs, 'program-a123.js'), 'import "./chunk-b456.js"');
+  writeFileSync(join(programs, 'chunk-b456.js'), 'export {}');
   for (const name of [
     'db-host-shared-worker.js',
     'sql-host.html',
@@ -48,6 +51,8 @@ test('a release with a hashed database worker saves only that copy for offline p
 
     expect(source).toContain('"/assets/sqlite-worker-0123456789abcdef.js"');
     expect(source).toContain('"/assets/sqlite3-0123456789abcdef.wasm"');
+    expect(source).toContain('"/sql-workers/programs/program-a123.js"');
+    expect(source).toContain('"/sql-workers/programs/chunk-b456.js"');
     expect(source).toContain('"/sql-workers/db-host-shared-worker.js"');
     expect(source).not.toContain('"/sql-workers/sqlite-worker.js"');
     expect(source).not.toContain('"/sql-workers/sqlite3.wasm"');
@@ -111,13 +116,13 @@ function createWorkerHarness(
   return { listeners, stored, sandbox, batches, cacheHandle };
 }
 
-test('offline installation bounds background work and continues past an unavailable game asset', async () => {
+test('offline installation bounds background work and continues past an unavailable sound', async () => {
   const source = await Bun.file(
     join(import.meta.dir, '../src/offline-worker.js')
   ).text();
   const entry = '/assets/index-12345678.js';
   const styles = Array.from({ length: 12 }, (_, i) => `/assets/${i}.css`);
-  const games = Array.from({ length: 24 }, (_, i) => `/assets/game-${i}.js`);
+  const games = Array.from({ length: 24 }, (_, i) => `/assets/sound-${i}.mp3`);
   let active = 0;
   let peak = 0;
   const { listeners, stored, sandbox, batches } = createWorkerHarness(
@@ -311,3 +316,54 @@ test('a public page never falls back to the cached account application', async (
   }
   expect(intercepted).toEqual(['/profile']);
 });
+
+test('a missing game program rejects the release before the saved page is published', async () => {
+  const worker = await Bun.file(
+    join(import.meta.dir, '../src/offline-worker.js')
+  ).text();
+  const { listeners, sandbox, stored } = createWorkerHarness(
+    async (input) =>
+      input === '/'
+        ? new Response(FIRST_SCRIPT)
+        : new Response(null, { status: 404 }),
+    [FIRST_SCRIPT, '/assets/puzzles.js']
+  );
+  runInNewContext(worker, sandbox);
+  const installing = Promise.withResolvers<void>();
+  listeners.get('install')?.({ waitUntil: installing.resolve });
+  await expect(installing.promise).rejects.toThrow();
+  expect(stored.has('/')).toBe(false);
+});
+
+test.each([
+  ['/', 'default', 'installed'],
+  ['/more', 'default', 'installed'],
+  ['/space/saved', 'default', 'installed'],
+  ['/', 'reload', 'network'],
+  ['/more', 'no-cache', 'network'],
+  ['/unknown', 'default', 'network'],
+] as const)(
+  'online navigation to %s with %s uses %s',
+  async (path, cache, expected) => {
+    const worker = await Bun.file(
+      join(import.meta.dir, '../src/offline-worker.js')
+    ).text();
+    const { listeners, sandbox, stored } = createWorkerHarness(
+      async () => new Response('network')
+    );
+    stored.set('/', new Response('installed'));
+    runInNewContext(worker, { ...sandbox, navigator: { onLine: true } });
+    const response = Promise.withResolvers<Response>();
+    listeners.get('fetch')?.({
+      request: {
+        method: 'GET',
+        mode: 'navigate',
+        destination: 'document',
+        url: 'https://example.test' + path,
+        cache,
+      },
+      respondWith: response.resolve,
+    });
+    expect(await (await response.promise).text()).toBe(expected);
+  }
+);

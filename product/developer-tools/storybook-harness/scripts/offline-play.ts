@@ -129,7 +129,6 @@ function quickActionsFit(buttons: Element[]) {
         return (
           line.clientWidth > 0 &&
           line.scrollWidth <= line.clientWidth &&
-          style.whiteSpace === 'nowrap' &&
           Math.abs(line.clientHeight - parseFloat(style.lineHeight)) < 1
         );
       })
@@ -156,14 +155,33 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
   if (game === 'bot') {
     await page.getByTestId('space-quick-action-connect-four-vs-bot').click();
     await exact(page, '4').click();
-    await expect(exact(page, 'All moves')).toBeAttached();
+    await expect(page.getByTestId('board-moves')).toBeVisible();
     await board(page, 1);
     await capture(page, 'bot-reply');
   } else {
     await page.getByTestId('space-quick-action-sokoban-puzzle-library').click();
-    await expect(page.getByText(/0 moves, 0 pushes/).first()).toBeVisible();
-    await page.keyboard.press('ArrowRight');
-    await expect(page.getByText(/1 move, 0 pushes/).first()).toBeVisible();
+    await page
+      .getByTestId('content-bundled-bundled:sokoban:sokoban-starter')
+      .click();
+    await page.getByTestId('content-pack-next').click();
+    const start = page.getByTestId('content-start-attempt');
+    await expect(start.or(page.getByTestId('content-attempt'))).toBeVisible();
+    if (await start.isVisible()) {
+      await start.click();
+      await page.getByTestId('content-continue-attempt').click();
+    }
+    await expect(page.getByTestId('sokoban-counts')).toHaveAttribute(
+      'data-moves',
+      '0'
+    );
+    await page.getByTestId('sokoban-board').press('ArrowRight');
+    await expect(page.getByTestId('sokoban-counts')).toHaveAttribute(
+      'data-moves',
+      '1'
+    );
+    await expect(
+      page.getByTestId('content-position-save-status')
+    ).toContainText('Progress saved on this device.');
     await capture(page, 'first-step');
   }
 }
@@ -186,23 +204,68 @@ async function verifyConnected(resumed: Page, before: number) {
     resumed.getByText(/Ready to play\. Your bots/).first()
   ).toBeVisible();
 }
+async function rotateBoard(page: Page) {
+  const session = await page.context().newCDPSession(page);
+  const insets = { bottom: 21, left: 44, right: 44, top: 0 };
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets });
+  await page.setViewportSize({ width: 844, height: 390 });
+  const column = page.getByTestId('game-session-board-column-4');
+  await expect
+    .poll(async () => {
+      const box = await column.boundingBox();
+      return (
+        box !== null &&
+        box.height > 0 &&
+        box.y + box.height <= 390 - insets.bottom
+      );
+    })
+    .toBe(true);
+  await board(page, 1);
+  await session.send('Emulation.setSafeAreaInsetsOverride', { insets: {} });
+  await page.setViewportSize(viewport);
+  await session.detach();
+}
+
 async function resumeGame(resumed: Page, game: 'bot' | 'puzzle') {
   if (game === 'bot') {
-    await expect(exact(resumed, 'All moves')).toBeAttached();
+    await expect(resumed.getByTestId('board-moves')).toBeVisible();
     await board(resumed, 1);
-    await resumed.waitForTimeout(900);
+    await rotateBoard(resumed);
     await exact(resumed, '3').click();
 
     await board(resumed, 2);
     await capture(resumed, 'bot-resumed');
+    await resumed.getByTestId('play-bots-resign-now').click();
+    await resumed.getByTestId('game-session-resign-confirm').click();
+    await resumed
+      .getByRole('button', { name: 'Game history', exact: true })
+      .click();
+    await expect(
+      resumed.getByTestId('game-session-review-move-1')
+    ).toHaveAccessibleName(/column 4/);
+    await expect(
+      resumed.getByTestId('game-session-review-move-3')
+    ).toHaveAccessibleName(/column 3/);
+    await resumed.getByTestId('game-session-history-stats').click();
+    await expect(resumed.getByTestId('game-history-record')).toBeVisible();
+    await capture(resumed, 'history');
   } else {
-    await expect(resumed.getByText(/1 move, 0 pushes/).first()).toBeVisible();
-    await resumed.waitForTimeout(900);
-    await resumed.keyboard.press('ArrowRight');
-    await expect(exact(resumed, 'Next puzzle')).toBeVisible();
+    await expect(resumed.getByTestId('sokoban-counts')).toHaveAttribute(
+      'data-moves',
+      '1'
+    );
+    await expect(resumed.getByTestId('sokoban-counts')).toHaveAttribute(
+      'data-pushes',
+      '0'
+    );
+    await resumed.getByTestId('sokoban-board').press('ArrowRight');
+    await expect(resumed.getByTestId('puzzle-solved')).toBeVisible();
     await capture(resumed, 'solved');
-    await exact(resumed, 'Next puzzle').click();
-    await expect(exact(resumed, '2 of 4')).toBeVisible();
+    await resumed.getByRole('button', { name: /^Next puzzle/ }).click();
+    await expect(resumed.getByTestId('content-attempt')).toHaveAttribute(
+      'data-sourceid',
+      /sokoban-starter-2:/
+    );
     await capture(resumed, 'next');
   }
 }
@@ -210,9 +273,16 @@ async function scenario(game: 'bot' | 'puzzle') {
   fixture.disconnected = false;
   const context = await browser.newContext({
     viewport,
+    isMobile: true,
+    hasTouch: true,
     recordVideo: { dir: out, size: viewport },
   });
   const errors: string[] = [];
+  context.on('requestfailed', (request) => {
+    const path = new URL(request.url()).pathname;
+    if (fixture.disconnected && path.startsWith('/sql-workers/'))
+      errors.push(path);
+  });
   context.on('weberror', (e) => errors.push(e.error().message));
   const first = await context.newPage();
   await first.goto(base);
