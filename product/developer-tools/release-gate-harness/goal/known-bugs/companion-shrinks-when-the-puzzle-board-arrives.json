@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a solved puzzle showed the companion first, in the whole room above the board. The board then brought the row with its history, and the companion shrank and moved up. A puzzle now shows its companion together with the board.",
+  "regressionTest": "product/play/game-ui-client/tests/play-stage-turns.test.tsx"
+}

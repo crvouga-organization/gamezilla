@@ -148,7 +148,9 @@
     white-space: nowrap;
   }
 }
-@container action-surface (width < 550px) or (width >= 880px) {
+@container action-surface (width < 550px) or (
+  (width >= 880px) and (height >= 440px)
+) {
   .row [data-action-group="steps"]:has([data-playback-speed]) {
     --action-direction: column;
     --action-gap: var(--ui-space-0);

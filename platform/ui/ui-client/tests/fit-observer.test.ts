@@ -25,6 +25,37 @@ function manualFrames() {
   return { view, runFrames };
 }
 
+function manualResizes() {
+  const original = globalThis.ResizeObserver;
+  const watching = new Map<ResizeObserver, () => void>();
+  const count = { observed: 0, disconnected: 0 };
+  class ManualResizeObserver implements ResizeObserver {
+    private readonly callback: ResizeObserverCallback;
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback;
+    }
+    observe(): void {
+      count.observed += 1;
+      watching.set(this, () => this.callback([], this));
+    }
+    unobserve(): void {}
+    disconnect(): void {
+      count.disconnected += 1;
+      watching.delete(this);
+    }
+  }
+  globalThis.ResizeObserver = ManualResizeObserver;
+  return {
+    count,
+    deliver: () => {
+      for (const report of [...watching.values()]) report();
+    },
+    restore: () => {
+      globalThis.ResizeObserver = original;
+    },
+  };
+}
+
 test('a change inside a fitted element settles the fit before the next paint', async () => {
   const { view, runFrames } = manualFrames();
   const panel = document.createElement('div');
@@ -266,27 +297,7 @@ test('createFitObserver flushes primary readers before deferred after readers on
 });
 
 test('settleBeforePaint syncs settled readers into createFitObserver so initial ResizeObserver and self-writes do not re-settle', async () => {
-  const originalResizeObserver = globalThis.ResizeObserver;
-  let deliverResize: (() => void) | undefined;
-  let disconnected = 0;
-  let observed = 0;
-  class ManualResizeObserver implements ResizeObserver {
-    private readonly callback: ResizeObserverCallback;
-    constructor(callback: ResizeObserverCallback) {
-      this.callback = callback;
-    }
-    observe(): void {
-      observed += 1;
-      deliverResize = () => {
-        this.callback([], this);
-      };
-    }
-    unobserve(): void {}
-    disconnect(): void {
-      disconnected += 1;
-    }
-  }
-  globalThis.ResizeObserver = ManualResizeObserver;
+  const resizes = manualResizes();
   const { view, runFrames } = manualFrames();
   const panel = document.createElement('div');
   document.body.append(panel);
@@ -303,11 +314,11 @@ test('settleBeforePaint syncs settled readers into createFitObserver so initial 
     await Promise.resolve();
     const afterInitialSettle = reads;
     expect(afterInitialSettle).toBeGreaterThan(0);
-    expect(disconnected).toBeGreaterThan(0);
+    expect(resizes.count.disconnected).toBeGreaterThan(0);
 
     runFrames();
-    expect(observed).toBeGreaterThan(1);
-    deliverResize?.();
+    expect(resizes.count.observed).toBeGreaterThan(1);
+    resizes.deliver();
     expect(reads).toBe(afterInitialSettle);
 
     panel.dataset['changed'] = '1';
@@ -318,7 +329,7 @@ test('settleBeforePaint syncs settled readers into createFitObserver so initial 
     stopSettle();
     observer?.disconnect();
     panel.remove();
-    globalThis.ResizeObserver = originalResizeObserver;
+    resizes.restore();
   }
 });
 
@@ -395,5 +406,54 @@ test('createFitObserver with passes: 1 runs a single pass per mutation instead o
   } finally {
     observer?.disconnect();
     panel.remove();
+  }
+});
+
+test('a room that changes in the frame after a fit is fitted again, but not without end', async () => {
+  const resizes = manualResizes();
+  const { view, runFrames } = manualFrames();
+  const panel = document.createElement('div');
+  document.body.append(panel);
+  let room = 390;
+  let fitted = 0;
+  let reads = 0;
+  const read = () => {
+    reads += 1;
+    fitted = room;
+    return fitted;
+  };
+  const observer = createFitObserver(view, read, {
+    passes: 1,
+    roomChanged: () => room !== fitted,
+  });
+  observer?.observe(panel);
+  const stopSettle = settleBeforePaint(view, read, { passes: 1 });
+  const nextFrame = async () => {
+    runFrames();
+    resizes.deliver();
+    await Promise.resolve();
+  };
+  try {
+    await Promise.resolve();
+    expect(fitted).toBe(390);
+
+    room = 312;
+    await nextFrame();
+    expect(fitted).toBe(312);
+
+    reads = 0;
+    await nextFrame();
+    expect(reads).toBe(0);
+
+    for (let frame = 0; frame < 22; frame++) {
+      room -= 1;
+      await nextFrame();
+    }
+    expect(reads).toBe(21);
+  } finally {
+    stopSettle();
+    observer?.disconnect();
+    panel.remove();
+    resizes.restore();
   }
 });

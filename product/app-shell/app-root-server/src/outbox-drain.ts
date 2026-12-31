@@ -13,9 +13,10 @@ import type { OutboxConsumerRegistry } from '@platform/outbox-shared/define-cons
 import type { ClaimRow } from '@platform/outbox-shared/delivery-claim';
 import {
   type DrainOutboxDeps,
-  drainOutbox,
+  drainOutboxPass,
   kickRememberedPassOns,
   type ObserveDelivery,
+  settleRememberedPassOns,
 } from '@platform/outbox-shared/drain';
 import { hasDueOutboxWork } from '@platform/outbox-shared/due-work';
 import {
@@ -180,19 +181,22 @@ export async function drainAndNotifyOutbox(
   const scheduleAfterCommit = (run: () => Promise<void>): void => {
     postCommits.push(run());
   };
-  const runPasses = () =>
-    drainPasses(
-      {
-        args: passArgs,
-        consumers,
-        targets,
-        state,
-        reportReadyAge,
-        publishes,
-        scheduleAfterCommit,
-      },
-      args.maxPasses ?? 8
-    );
+  const context: PassContext = {
+    args: passArgs,
+    consumers,
+    targets,
+    state,
+    reportReadyAge,
+    publishes,
+    scheduleAfterCommit,
+  };
+  const runPasses = async () => {
+    try {
+      return await drainPasses(context, args.maxPasses ?? 8);
+    } finally {
+      await settleRememberedPassOns();
+    }
+  };
   return settleDrainWithPostCommits(
     () =>
       rememberedOutboxJournal() === undefined
@@ -223,7 +227,7 @@ async function runSinglePass(
     scheduleAfterCommit,
     ...(drainChildren === undefined ? {} : { drainChildren }),
   });
-  const result = await drainOutbox(capture.deps);
+  const result = await drainOutboxPass(capture.deps);
   const committedCaptures = capture.committed.map((part) => part.getCapture());
   const totalProcessed = result.processed + capture.foregroundProcessed();
   if (state.eventIds !== undefined) {

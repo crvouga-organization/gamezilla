@@ -1,0 +1,4 @@
+{
+  "summary": "In Battleship on a phone held sideways, the switch between Your fleet and Targeting and the button Show likely spots lay below the edge of the screen. The browser regression opens three running games on ten sideways phones and requires the switch and the buttons beside it to be whole.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
+}

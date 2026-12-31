@@ -4,6 +4,7 @@ import {
 } from '@platform/async-client/deferred-component';
 import { HapticsProvider } from '@platform/device-client/solid';
 import type { HapticsPort } from '@platform/device-shared/haptics';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   AudioPlaybackProvider,
   SoundEngineContext,
@@ -21,6 +22,7 @@ import {
   useOptionalColorScheme,
 } from '@platform/ui-client/theme-context';
 import { InteractionHost } from '@platform/ui-semantic-client/semantic-page';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import {
@@ -249,10 +251,31 @@ export function DeviceFeedback(props: {
   );
 }
 
+function UnaskedLeaveQuestion(props: {
+  readonly onRetry: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const navigation = usePendingNavigation();
+  return (
+    <Alerts scope="page" lifetime="event">
+      <Alert
+        cause="offline"
+        action={{ label: t`Try again`, run: () => props.onRetry() }}
+        onDismiss={() => navigation?.stay()}
+      >
+        {t`An upload or change is still in progress. You can leave when it is done.`}
+      </Alert>
+    </Alerts>
+  );
+}
+
 const DeferredPendingNavigationConfirmation = deferredComponent(
   () => import('@platform/ui-client/pending-navigation-provider'),
   'PendingNavigationConfirmation',
-  { fallback: () => null }
+  {
+    fallback: () => null,
+    whenMissing: (props) => <UnaskedLeaveQuestion onRetry={props.onRetry} />,
+  }
 );
 
 function PendingNavigationConfirmationGate(): JSX.Element {

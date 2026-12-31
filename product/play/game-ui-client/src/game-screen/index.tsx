@@ -432,8 +432,8 @@ function MoveMenu(props: MoveMenuProps): JSX.Element {
         )}
       >
         <div class={componentStyles['movePanel']}>
-          {props.children}
           <MenuActions {...props} close={() => setOpen(false)} />
+          {props.children}
         </div>
       </Popover>
     </div>
@@ -450,11 +450,12 @@ function MenuActions(
   };
   return (
     <>
-      <Show when={props.count > 0 && props.review}>
+      <Show when={props.review}>
         {(review) => (
           <Button
             title={t`Review moves`}
             variant="outline"
+            disabled={props.count === 0}
             onClick={() => run(review())}
             dataSet={{ testid: props.testId }}
           />

@@ -4,6 +4,7 @@ import { schedulePipelinedCommit } from '@platform/sql-client-shared/interface';
 import { SQL_BATCH_LIMIT } from '@platform/sql-client-shared/statements';
 import type { Sql } from '@platform/sql-shared/sql';
 import sql, { bulk, ident, join } from '@platform/sql-shared/sql';
+import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 
 import { FRAMEWORK_TABLE_NAMES } from '@platform/sync-engine-shared/framework-server-ddl';
 import {
@@ -28,6 +29,36 @@ function assertTableName(table: string): void {
   assert.ok(/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table), `bad table: ${table}`);
 }
 
+type OwnRow = {
+  readonly table: string;
+  readonly id: string;
+  readonly mutationId: string;
+};
+
+function storeOwnRows(rows: readonly OwnRow[], nowIso: string): Sql<unknown> {
+  return sql`
+    INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
+      id, table_name, row_id, mutation_id,
+      created_at, updated_at, deleted_at
+    )
+    VALUES ${bulk(
+      rows.map(({ table, id, mutationId }) => [
+        optimisticPeerRowId(table, id),
+        table,
+        id,
+        mutationId,
+        nowIso,
+        nowIso,
+        null,
+      ])
+    )}
+    ON CONFLICT (table_name, row_id) DO UPDATE SET
+      mutation_id = excluded.mutation_id,
+      updated_at = excluded.updated_at,
+      deleted_at = NULL
+  `;
+}
+
 export function buildOptimisticOwnRowStatements(
   tx: SqlClient,
   mutationId: string,
@@ -49,30 +80,46 @@ export function buildOptimisticOwnRowStatements(
     const chunkCount = Math.ceil(unique.length / maxRows);
     for (let index = 0; index < chunkCount; index += 1) {
       const chunk = unique.slice(index * maxRows, (index + 1) * maxRows);
-      statements.push(sql`
-        INSERT INTO ${ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS)} (
-          id, table_name, row_id, mutation_id,
-          created_at, updated_at, deleted_at
-        )
-        VALUES ${bulk(
-          chunk.map((id) => [
-            optimisticPeerRowId(table, id),
-            table,
-            id,
-            mutationId,
-            nowIso,
-            nowIso,
-            null,
-          ])
-        )}
-        ON CONFLICT (table_name, row_id) DO UPDATE SET
-          mutation_id = excluded.mutation_id,
-          updated_at = excluded.updated_at,
-          deleted_at = NULL
-      `);
+      const rows = chunk.map((id) => ({ table, id, mutationId }));
+      statements.push(storeOwnRows(rows, nowIso));
     }
   }
   return statements;
+}
+
+export type ReplayedChange = {
+  readonly id: string;
+  readonly capture: WriteCaptureSnapshot;
+};
+
+export async function storeReplayedRows(
+  tx: SqlClient,
+  replayed: readonly ReplayedChange[],
+  nowIso: string
+): Promise<void> {
+  const lastWriters = new Map<string, OwnRow>();
+  for (const { id: mutationId, capture } of replayed) {
+    for (const [table, ids] of Object.entries(capture.ids)) {
+      if (FRAMEWORK_TABLE_SET.has(table)) continue;
+      assertTableName(table);
+      for (const id of ids)
+        lastWriters.set(optimisticPeerRowId(table, id), {
+          table,
+          id,
+          mutationId,
+        });
+    }
+  }
+  if (lastWriters.size === 0) return;
+  markOptimisticPeerRowsPresent(tx);
+  const marks = ident(SYNC_ENGINE_OPTIMISTIC_PEER_ROWS);
+  const rowsPerWrite = Math.floor(MAX_SQLITE_VARS / 7);
+  await runSqlChunks([...lastWriters.values()], rowsPerWrite, async (rows) => {
+    await tx.run(sql`
+      ${storeOwnRows(rows, nowIso)}
+      WHERE ${marks}.mutation_id IS NOT excluded.mutation_id
+    `);
+  });
 }
 
 function buildClearOptimisticRowsStatements(
@@ -217,11 +264,13 @@ export async function commitUploadAckWithPeerCheck(args: {
   readonly db: SqlClient;
   readonly clearIds: readonly string[];
   readonly statements: readonly Sql<unknown>[];
+  readonly read?: ((tx: SqlClient) => Promise<void>) | undefined;
 }): Promise<void> {
   const probe = createAckPeerEmptyProbe(args.db, args.clearIds);
   await args.db.transaction(async (tx) => {
     await Promise.all([
       probe.read(tx),
+      args.read?.(tx),
       runPipelinedAckStatements(tx, args.statements),
     ]);
   });

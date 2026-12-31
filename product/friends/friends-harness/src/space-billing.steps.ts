@@ -23,6 +23,6 @@ Given(
         maxMs: 20_000,
         pred: (entitlement) => entitlement === 'none',
       })
-    ).toBe('free');
+    ).toBe('none');
   }
 );

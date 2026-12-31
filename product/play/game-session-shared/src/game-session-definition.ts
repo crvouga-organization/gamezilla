@@ -68,7 +68,9 @@ export function withGameSessions(
       reactGameSessionToSpaceEvent(state, ctx, event, rules),
     holdsSpace: (state) => {
       const game = GameSessionsAttr.from(state).current;
-      return game?.status === 'active' ? game.mode : null;
+      if (game?.status !== 'active') return null;
+      const known = rules.games.find((g) => g.rules.recognizes(game.fen));
+      return { game: known?.rules.id ?? null, screen: game.mode };
     },
     permissionForCommand: gameSessionCommandPermission,
     feed: gameSessionFeedProjector,

@@ -8,6 +8,7 @@ import type { ProductHarness } from './harness';
 import type { AppleAccountKind } from './identity';
 import { actorAppleEmail, actorEmail } from './identity';
 import { completeProviderSignIn } from './provider-walk';
+import { isProviderWindowOpen, providerWindowOpened } from './provider-window';
 
 const WAIT_MS = 15_000;
 
@@ -88,16 +89,7 @@ export const connectSignInMethod = scenarioAction({
     await ui
       .get(Handles.accountLinkProvider(provider))
       .tap({ timeoutMs: WAIT_MS });
-    const isExternalOpen = async () => {
-      const actor = s.actors.get(actorId);
-      return actor !== undefined
-        ? await actor.externalPage.isOpen()
-        : s.harness.browser(actorId).tab() !== null;
-    };
-    await pollUntil(s, async () => ((await isExternalOpen()) ? true : null), {
-      maxMs: WAIT_MS,
-      description: `the ${provider} window`,
-    });
+    await providerWindowOpened(s, actorId, provider);
     await completeProviderSignIn({
       s,
       ui,
@@ -107,7 +99,7 @@ export const connectSignInMethod = scenarioAction({
         email: connectEmail(s, actorId, provider, options),
         emailChoice: options.hideEmail === true ? 'hide' : 'share',
       },
-      done: async () => !(await isExternalOpen()),
+      done: async () => !(await isProviderWindowOpen(s, actorId)),
     });
   },
 });

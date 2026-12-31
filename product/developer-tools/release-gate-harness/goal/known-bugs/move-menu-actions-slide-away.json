@@ -1,0 +1,4 @@
+{
+  "summary": "A move that arrived while the move menu was open pushed Review moves down, away from the finger about to tap it.",
+  "regressionTest": "product/play/game-ui-client/tests/board-moves.test.tsx"
+}

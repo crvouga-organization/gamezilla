@@ -97,7 +97,7 @@ test('players are one list: a row on a phone, a column beside a wide board', () 
   expect(rule(file, '.playerRail > *')).toMatch(/flex: 1 1 0;/);
   const css = readFileSync(uiPath(file), 'utf8');
   const wide = css.slice(
-    css.indexOf('@container game-column (min-width: 880px)')
+    css.indexOf('@container game-column (width >= 880px) and (height >= 440px)')
   );
   expect(wide).toMatch(/\.playerRail \{\s*flex-flow: column;/);
   expect(rule(file, '.chipFacts')).toMatch(

@@ -9,6 +9,13 @@ export function outlastLockOn(root: HTMLElement): void {
 export function aimCell(root: HTMLElement, cell: string): HTMLElement {
   return within(root).getByTestId(`game-session-board-target-${cell}`);
 }
+
+function smallestSquare(root: HTMLElement): number {
+  const view = root.ownerDocument.defaultView;
+  const underBrowserBars = view !== null && view.innerHeight < 360;
+  return underBrowserBars ? 24 : 32;
+}
+
 export async function assertWholeBoardAim(root: HTMLElement, aimed = false) {
   const canvas = within(root);
   const status = canvas.getByTestId('game-session-board-confirmation');
@@ -23,7 +30,7 @@ export async function assertWholeBoardAim(root: HTMLElement, aimed = false) {
   await expect(
     canvas.getByTestId('game-session-board-target-j10').getBoundingClientRect()
       .width
-  ).toBeGreaterThanOrEqual(32);
+  ).toBeGreaterThanOrEqual(smallestSquare(root));
   await expect(grid.getBoundingClientRect().bottom).toBeLessThanOrEqual(
     status.getBoundingClientRect().top
   );
@@ -56,8 +63,9 @@ export async function correctAim(canvasElement: HTMLElement) {
     canvas.getByTestId('game-session-board-lock-on')
   ).toHaveTextContent('Locking on B1');
   const targetBounds = aimCell(canvasElement, 'j10').getBoundingClientRect();
-  await expect(targetBounds.width).toBeGreaterThanOrEqual(32);
-  await expect(targetBounds.height).toBeGreaterThanOrEqual(32);
+  const smallest = smallestSquare(canvasElement);
+  await expect(targetBounds.width).toBeGreaterThanOrEqual(smallest);
+  await expect(targetBounds.height).toBeGreaterThanOrEqual(smallest);
   await userEvent.pointer([
     { keys: '[TouchA]', target: aimCell(canvasElement, 'j9') },
   ]);

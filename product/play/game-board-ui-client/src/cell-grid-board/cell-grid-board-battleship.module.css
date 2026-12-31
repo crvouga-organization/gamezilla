@@ -312,3 +312,29 @@
     }
   }
 }
+@container arena-room (height < 380px) {
+  [data-paired-panels]
+    [data-finished="false"]
+    .board[data-board-theme="battleship"][data-fill="true"]:where(
+      :not([data-game-replay] *)
+    )
+    .coordinate[data-corner="column"] {
+    padding: var(--ui-space-hairline) calc(var(--ui-space-hairline) * 3) 0 0;
+  }
+}
+@container arena-room (width >= 25.5rem) and (height < 360px) {
+  [data-paired-panels]
+    [data-finished="false"]
+    .board[data-board-theme="battleship"][data-fill="true"] {
+    padding-block-start: var(--bs-rail);
+    & .oceanField {
+      inset-block-start: var(--bs-rail);
+    }
+    & .coordinate[data-corner="column"] {
+      inset: auto 0 100% 0;
+      height: var(--bs-rail);
+      padding: 0;
+      font-size: var(--ui-font-size-xs);
+    }
+  }
+}

@@ -1,5 +1,12 @@
-import { DeferredFallback } from '@platform/async-client/deferred-component';
-import { deferredModule } from '@platform/async-shared/deferred';
+import {
+  DeferredFallback,
+  deferredComponent,
+  setMissingNotice,
+} from '@platform/async-client/deferred-component';
+import {
+  deferredModule,
+  setDeferredReachable,
+} from '@platform/async-shared/deferred';
 import { AppPreferences } from '@platform/design-system-client/application-host';
 import type { OriginAvailability } from '@platform/http-client-shared/origin-availability';
 import { OriginAvailabilityProvider } from '@platform/http-context-client/solid';
@@ -69,6 +76,12 @@ export type ProductAppProps = {
 };
 
 const POST_REVEAL_PREFETCH_IDLE_MS = 60_000;
+
+const UnopenedDialog = deferredComponent(
+  () => import('@product/app-env-client/refused-change-notice'),
+  'UnopenedDialog',
+  { fallback: () => null, whenMissing: 'arrive-later' }
+);
 
 const DEV_PERF_GUARDS = deferredModule(() => import('./long-frame-assertion'));
 
@@ -217,7 +230,12 @@ function useOriginAvailabilityLifecycle(
 ): void {
   onSettled(() => {
     availability.start();
-    return () => availability.stop();
+    setMissingNotice(UnopenedDialog);
+    setDeferredReachable((signal) => availability.waitUntilAvailable(signal));
+    return () => {
+      setDeferredReachable(undefined);
+      availability.stop();
+    };
   });
 }
 

@@ -1,0 +1,4 @@
+{
+  "summary": "When the server, or anything between it and the phone, answered the request that names a guest or renews a session with an error and no details, the whole app was covered by a crash card. It now treats such an answer like any other failed request and carries on.",
+  "regressionTest": "product/auth/auth-shared/tests/error-answer-without-body.test.ts"
+}

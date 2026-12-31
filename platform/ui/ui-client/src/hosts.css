@@ -142,7 +142,11 @@
   .controlLabel {
     max-width: 100%;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: var(--control-label-wrap, anywhere);
+  }
+
+  .btn [data-button-icon] {
+    display: var(--control-icon-display, flex);
   }
 
   .controlFaces {

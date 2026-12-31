@@ -9,7 +9,7 @@ import { applyGameUpdate } from './wall-offline-play';
 const AppUpdateRequiredBannerView = deferredComponent(
   () => import('./app-update-required-view'),
   'AppUpdateRequiredBannerView',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'reach-the-boundary' }
 );
 
 export function AppUpdateRequiredBanner(): JSX.Element {

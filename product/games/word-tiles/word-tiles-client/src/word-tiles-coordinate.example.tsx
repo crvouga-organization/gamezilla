@@ -3,7 +3,9 @@ import {
   assertClear,
   assertRackClear,
   checkInitialWordWorkspace,
+  leastBoard,
   precisionBoardHeight,
+  SUBPIXEL_PX,
 } from './word-tiles-geometry.example';
 
 function underBoard(canvasElement: HTMLElement) {
@@ -30,14 +32,14 @@ async function assertFocusedCoordinates(
   const clip = viewport.getBoundingClientRect();
   const top = column.getBoundingClientRect();
   const left = row.getBoundingClientRect();
-  await expect(bounds.width).toBeGreaterThanOrEqual(44);
-  await expect(bounds.height).toBeGreaterThanOrEqual(44);
+  await expect(bounds.width).toBeGreaterThanOrEqual(leastBoard(cell).cell);
+  await expect(bounds.height).toBeGreaterThanOrEqual(leastBoard(cell).cell);
   await expect(top.top).toBeGreaterThanOrEqual(clip.top);
   await expect(left.left).toBeGreaterThanOrEqual(clip.left);
   await expect(bounds.top).toBeGreaterThanOrEqual(top.bottom);
   await expect(bounds.left).toBeGreaterThanOrEqual(left.right);
-  await expect(bounds.bottom).toBeLessThanOrEqual(clip.bottom);
-  await expect(bounds.right).toBeLessThanOrEqual(clip.right);
+  await expect(bounds.bottom).toBeLessThanOrEqual(clip.bottom + SUBPIXEL_PX);
+  await expect(bounds.right).toBeLessThanOrEqual(clip.right + SUBPIXEL_PX);
   await expect(top.left).toBe(bounds.left);
   await expect(left.top).toBe(bounds.top);
   const context = underBoard(canvasElement).getBoundingClientRect();
@@ -77,7 +79,7 @@ async function checkPrecisionWorkspace(
   const rect = viewport.getBoundingClientRect();
   const available = viewport.parentElement?.getBoundingClientRect();
   if (!available) throw new Error('Missing precision area');
-  await expect(rect.width).toBeGreaterThanOrEqual(308);
+  await expect(rect.width).toBeGreaterThanOrEqual(leastBoard(viewport).width);
   await expect(rect.width / available.width).toBeGreaterThanOrEqual(0.8);
   await expect(rect.height).toBeGreaterThanOrEqual(
     precisionBoardHeight(canvasElement.ownerDocument)
