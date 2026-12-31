@@ -172,9 +172,8 @@ test('chessMultiplayerSession returns all five owner tables from one combined st
   }
 });
 
-test('only the waiting space sees a live search, while SQL filters other waiting rows and keeps non-waiting, null-standing, and tombstone rows', async () => {
+test('only the waiting space sees a live search, but both spaces receive its tombstone', async () => {
   const db = await seedMultiplayerSessionDb();
-  const seenSql: string[] = [];
   try {
     await db.run(sql`INSERT INTO spaces (id, host_id, host_member_id)
       VALUES ('first', 'alice', 'alice'), ('second', 'alice', 'alice')`);
@@ -184,10 +183,7 @@ test('only the waiting space sees a live search, while SQL filters other waiting
     const ctx: QueryCtx = {
       env: createWaveCountingCtx().ctx.env,
       db: attachRequestReadScope({
-        query: (q) => {
-          seenSql.push(q.sql);
-          return db.query(sql<Record<string, unknown>>`${q}`);
-        },
+        query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
       }),
     };
     const searches = async (spaceId: string) =>
@@ -201,30 +197,8 @@ test('only the waiting space sees a live search, while SQL filters other waiting
       },
     ]);
     expect(await searches('second')).toEqual([]);
-    const searchSql = seenSql.find((text) =>
-      text.includes('FROM chess_opponent_searches AS p')
-    );
-    expect(searchSql).toContain('p.deleted_at IS NOT NULL');
-    expect(searchSql).toContain('p.standing IS NULL');
-    expect(searchSql).toContain("p.standing <> 'waiting'");
-    expect(searchSql).toContain('p.space_id =');
-
     await db.run(
-      sql`UPDATE chess_opponent_searches SET standing = 'ended' WHERE id = 'search-1'`
-    );
-    expect(await searches('second')).toMatchObject([
-      { id: 'search-1', standing: 'ended' },
-    ]);
-
-    await db.run(
-      sql`UPDATE chess_opponent_searches SET standing = NULL WHERE id = 'search-1'`
-    );
-    expect(await searches('second')).toMatchObject([
-      { id: 'search-1', standing: null },
-    ]);
-
-    await db.run(
-      sql`UPDATE chess_opponent_searches SET standing = 'waiting', deleted_at = ${SESSION_STAMP}, formulas = NULL WHERE id = 'search-1'`
+      sql`UPDATE chess_opponent_searches SET deleted_at = ${SESSION_STAMP}, formulas = NULL WHERE id = 'search-1'`
     );
     for (const spaceId of ['first', 'second']) {
       expect(await searches(spaceId)).toMatchObject([

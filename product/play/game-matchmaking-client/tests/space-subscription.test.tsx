@@ -46,6 +46,43 @@ function makeLocalSoloDouble(
   };
 }
 
+function createSubscriptionSpyEngine() {
+  const subscriptions: SubCall[] = [];
+  const refreshReasons: string[] = [];
+  let unsubscribes = 0;
+  const engine = fakeSyncEngine({
+    status: {
+      getSnapshot: () => INITIAL_SYNC_STATUS,
+      subscribe: () => () => undefined,
+    },
+    watch: (_query: Sql<Record<string, unknown>>) => ({
+      getSnapshot: () => [],
+      getHydrated: () => true,
+      subscribe: () => () => undefined,
+    }),
+    subscribeQueries: (queries) => {
+      for (const query of queries) {
+        subscriptions.push({ name: query.name, params: query.params });
+      }
+      return {
+        ready: Promise.resolve(true),
+        unsubscribe: () => {
+          unsubscribes += 1;
+        },
+      };
+    },
+    refreshQueries: async (reason) => {
+      refreshReasons.push(reason ?? 'unspecified');
+    },
+  });
+  return {
+    engine,
+    subscriptions,
+    refreshReasons,
+    unsubscribes: () => unsubscribes,
+  };
+}
+
 function mountSubscriptionHook(
   hook: 'data' | 'host',
   options?: {
@@ -59,38 +96,7 @@ function mountSubscriptionHook(
   const [canWatch, setCanWatch] = createSignal(true);
   const [ready, setReady] = createSignal(true);
   const [localIds, setLocalIds] = createSignal<ReadonlySet<string>>(new Set());
-  const subscriptions: SubCall[] = [];
-  const refreshReasons: string[] = [];
-  let unsubscribes = 0;
-
-  const engine = fakeSyncEngine({
-    status: {
-      getSnapshot: () => INITIAL_SYNC_STATUS,
-      subscribe: () => () => undefined,
-    },
-    watch: (_query: Sql<Record<string, unknown>>) => ({
-      getSnapshot: () => [],
-      getHydrated: () => true,
-      subscribe: () => () => undefined,
-    }),
-    subscribeQueries: (queries) => {
-      for (const query of queries) {
-        subscriptions.push({
-          name: query.name,
-          params: query.params,
-        });
-      }
-      return {
-        ready: Promise.resolve(true),
-        unsubscribe: () => {
-          unsubscribes += 1;
-        },
-      };
-    },
-    refreshQueries: async (reason) => {
-      refreshReasons.push(reason ?? 'unspecified');
-    },
-  });
+  const spy = createSubscriptionSpyEngine();
 
   const localSolo =
     options && 'localSolo' in options
@@ -130,7 +136,7 @@ function mountSubscriptionHook(
 
   render(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
-      <SyncEngineProvider value={engine}>
+      <SyncEngineProvider value={spy.engine}>
         <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
           <Probe />
         </TurnGamesProvider>
@@ -140,9 +146,9 @@ function mountSubscriptionHook(
   flush();
 
   return {
-    subscriptions,
-    refreshReasons,
-    unsubscribes: () => unsubscribes,
+    subscriptions: spy.subscriptions,
+    refreshReasons: spy.refreshReasons,
+    unsubscribes: spy.unsubscribes,
     setSpaceId: (next: string | null) => {
       setSpaceId(next);
       flush();
