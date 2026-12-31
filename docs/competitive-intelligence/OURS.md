@@ -2622,15 +2622,15 @@ Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-
 
 #### ours.shareable-result
 
-partial · 2/5
+partial · 4/5
 
-A puzzle has a link that opens the same puzzle, and the notation of a finished game can be copied. A finished game has no public link, image, summary card or ready-made text for a chat. Players can send a downloaded anonymous PGN or JSON Lines game file to someone else for local replay.
+Chess and classic Connect Four players can share a win, loss or draw with a link to the final board. A guest can open it and play the computer. Puzzle feed results invite a friend to try the same puzzle without giving away the answer.
 
-**Why.** A proud winner has nothing attractive to send, so results do not bring new players the way daily-game rivals achieve.
+**Why.** The player sends a short result through the share sheet or clipboard. A friend opens the board or puzzle without needing an account or access to the player's space.
 
-**Limits.** A downloaded game file can be passed on for replay. Sharing a result as a public game link or image still requires another tool.
+**Limits.** Only chess and classic Connect Four share final boards. The link shows a position without a full replay, generated image or verified result.
 
-Proof: [source](../../product/play/game-session-client/src/history-file-controls.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts), [source](../../product/play/game-puzzle-client/src/use-puzzle-share.tsx), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-share-says-so.test.tsx), [spec](../../product/play/specs/puzzle-link.feature)
+Proof: [source](../../product/play/game-puzzle-client/src/share-result.tsx), [source](../../product/play/game-puzzle-client/src/result-link-screen.tsx), [test](../../product/play/game-puzzle-client/tests/share-result.test.tsx), [test](../../product/play/game-puzzle-client/tests/result-link.test.tsx), [spec](../../product/play/specs/shareable-result.feature)
 
 #### ours.shared-room
 

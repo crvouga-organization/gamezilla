@@ -60,7 +60,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 13 | 0 | 1 | 11 | 65 |
 | [LinkedIn Games](rivals/LINKEDIN_GAMES.md) | 0 | 0 | 0 | 23 | 42 |
 | [Plato](rivals/PLATO.md) | 21 | 3 | 5 | 7 | 93 |
-| [PlayOK](rivals/PLAYOK.md) | 17 | 7 | 19 | 35 | 27 |
+| [PlayOK](rivals/PLAYOK.md) | 16 | 7 | 20 | 35 | 27 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 5 | 0 | 0 | 16 | 93 |
 | [CrazyGames](rivals/CRAZYGAMES.md) | 16 | 5 | 21 | 22 | 61 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 9 | 4 | 6 | 2 | 29 |

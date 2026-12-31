@@ -218,9 +218,7 @@ function PuzzleFeedPlayerChrome(props: {
   const allowance = usePuzzleAllowance();
   const line = usePuzzleLine();
   const result = usePuzzleResult(p);
-  const share = usePuzzleResultShare(() =>
-    p.isSpectator() ? null : p.puzzleId()
-  );
+  const share = usePuzzleResultShare(p);
   const correct = useCorrectSoFar(p);
   const prompt = usePuzzlePrompt(p);
   const solverSide = useSolverSide(p);

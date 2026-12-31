@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { formatOrdinal } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Avatar } from '@platform/ui-client/avatar';
@@ -8,7 +9,15 @@ import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For, Show } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  createSignal,
+  For,
+  Show,
+  useContext,
+} from 'solid-js';
 
 import { GameStat } from '../game-stat/index';
 
@@ -309,5 +318,58 @@ export function GameResultPlayers(props: {
       </li>
       <ResultPlayer player={props.players[1]} />
     </ul>
+  );
+}
+
+export type ResultVerdict = 'won' | 'lost' | 'drawn';
+
+type Position = string | undefined;
+type Slot = {
+  position: Accessor<Position>;
+  setPosition: (position: Position) => void;
+};
+const CurrentBoard = createContext<Slot | null>(null);
+export const ResultAction = createContext<
+  ((props: { position: string; verdict: ResultVerdict }) => JSX.Element) | null
+>(null);
+
+export function ResultScope(props: { children: JSX.Element }) {
+  const [position, setPosition] = createSignal<string>();
+  return (
+    <CurrentBoard value={{ position, setPosition }}>
+      {props.children}
+    </CurrentBoard>
+  );
+}
+
+export function FinalPosition(props: { value: Position }) {
+  const board = useContext(CurrentBoard);
+  if (!board) return null;
+  createSteadyEffect(
+    () => props.value,
+    (value) => {
+      board.setPosition(value);
+      return () => board.setPosition(undefined);
+    }
+  );
+  return null;
+}
+
+export function ShareAction(props: { verdict: ResultVerdict | 'neutral' }) {
+  const board = useContext(CurrentBoard);
+  const Action = useContext(ResultAction);
+  const result = () => {
+    const position = board?.position();
+    const verdict = props.verdict;
+    return Action && position && verdict !== 'neutral'
+      ? { Action, position, verdict }
+      : null;
+  };
+  return (
+    <Show when={result()} keyed>
+      {(data) => (
+        <data.Action position={data.position} verdict={data.verdict} />
+      )}
+    </Show>
   );
 }

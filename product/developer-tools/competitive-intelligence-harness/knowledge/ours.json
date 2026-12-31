@@ -8503,39 +8503,35 @@
       "feature": "shareable-result",
       "game": null,
       "status": "partial",
-      "statement": "A puzzle has a link that opens the same puzzle, and the notation of a finished game can be copied. A finished game has no public link, image, summary card or ready-made text for a chat. Players can send a downloaded anonymous PGN or JSON Lines game file to someone else for local replay.",
+      "statement": "Chess and classic Connect Four players can share a win, loss or draw with a link to the final board. A guest can open it and play the computer. Puzzle feed results invite a friend to try the same puzzle without giving away the answer.",
       "quality": {
-        "rating": 2,
-        "reason": "A proud winner has nothing attractive to send, so results do not bring new players the way daily-game rivals achieve."
+        "rating": 4,
+        "reason": "The player sends a short result through the share sheet or clipboard. A friend opens the board or puzzle without needing an account or access to the player's space."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/history-file-controls.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts"
+          "path": "product/play/game-puzzle-client/src/share-result.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-puzzle-client/src/use-puzzle-share.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/game-replay-screen-view.tsx"
+          "path": "product/play/game-puzzle-client/src/result-link-screen.tsx"
         },
         {
           "kind": "test",
-          "path": "product/play/game-puzzle-client/tests/puzzle-share-says-so.test.tsx"
+          "path": "product/play/game-puzzle-client/tests/share-result.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-puzzle-client/tests/result-link.test.tsx"
         },
         {
           "kind": "spec",
-          "path": "product/play/specs/puzzle-link.feature"
+          "path": "product/play/specs/shareable-result.feature"
         }
       ],
       "limitations": [
-        "A downloaded game file can be passed on for replay. Sharing a result as a public game link or image still requires another tool."
+        "Only chess and classic Connect Four share final boards. The link shows a position without a full replay, generated image or verified result."
       ]
     },
     {
