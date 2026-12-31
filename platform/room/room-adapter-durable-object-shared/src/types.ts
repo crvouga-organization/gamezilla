@@ -1,3 +1,5 @@
+import type { RoomModuleName } from '@platform/room-shared/types';
+
 type DurableObjectKvListOptions = {
   start?: string;
   startAfter?: string;
@@ -59,6 +61,22 @@ export interface DurableObjectInstance {
 export type DurableObjectTelemetry = {
   readonly flushWith: (waitUntil: (promise: Promise<unknown>) => void) => void;
 };
+
+export type RoomUsageTrigger = 'last_detach' | 'forgotten';
+
+export type RoomUsageSummary = {
+  readonly event: 'room.usage_summary';
+  readonly moduleName: RoomModuleName;
+  readonly trigger: RoomUsageTrigger;
+  readonly storageWrites: number;
+  readonly storageReads: number;
+  readonly connectionsOpened: number;
+  readonly commandsHandled: number;
+  readonly awakeMs: number;
+  readonly hibernationRestores: number;
+};
+
+export type RoomUsageSink = (summary: RoomUsageSummary) => void;
 
 export type DurableObjectClass<Env = unknown> = new (
   ctx: DurableObjectInstanceState,
