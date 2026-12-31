@@ -212,13 +212,13 @@ function classifyUnwrittenNotNull(
   out.drift.push({
     path: `${tableName}.${col.name}`,
     message:
-      'column is NOT NULL but this build never writes it, so every insert would fail — reconcile only creates nullable columns and cannot relax this one in place',
+      'column is NOT NULL but this build never writes it, so every insert would fail',
   });
   out.columnDeltas.push({
     table: tableName,
     column: col.name,
     kind: 'forbidden',
-    reason: 'not null on a column this build does not write',
+    reason: 'not null, never written',
     existing: col,
   });
 }

@@ -13,22 +13,18 @@ import type {
 } from './types';
 
 const HAZARD_MEANING: Readonly<Record<CatalogHazardKind, string>> = {
-  not_strict:
-    'table is not STRICT, so it can store a value of a type the schema does not declare',
-  trigger: 'a trigger changes or rejects rows when this table is written',
-  check: 'a CHECK constraint can reject rows a supported application writes',
-  foreign_key:
-    'a foreign key can reject a write or delete rows of this table when another table changes',
-  default: 'a column default fills in values no application wrote',
-  generated: 'a generated column holds values no application wrote',
-  collation: 'a column collation changes which values compare as equal',
-  conflict_clause:
-    'an ON CONFLICT clause can silently replace or skip rows on a key collision',
-  exclusion:
-    'an exclusion constraint can reject rows a supported application writes',
-  identity: 'an identity column fills in values no application wrote',
-  row_security: 'row level security hides or rejects rows',
-  rule: 'a rewrite rule changes what a write to this table does',
+  not_strict: 'table is not STRICT',
+  trigger: 'a trigger',
+  check: 'a CHECK constraint',
+  foreign_key: 'a foreign key',
+  default: 'a column default',
+  generated: 'a generated column',
+  collation: 'a column collation',
+  conflict_clause: 'an ON CONFLICT clause',
+  exclusion: 'an exclusion constraint',
+  identity: 'an identity column',
+  row_security: 'row level security',
+  rule: 'a rewrite rule',
 };
 
 export const REPAIRABLE_DEFAULT_COLUMNS: ReadonlySet<string> = new Set([
@@ -119,7 +115,7 @@ export function ownedIndexDrift(
     if (ix.unique === true && declaredTables.has(ix.table)) {
       drift.push({
         path: `${ix.table}.${ix.name}`,
-        message: `index carries a plain index name but enforces uniqueness, so it rejects rows a supported application writes — ${REFUSAL}`,
+        message: `index carries a plain index name but enforces uniqueness — ${REFUSAL}`,
       });
       continue;
     }

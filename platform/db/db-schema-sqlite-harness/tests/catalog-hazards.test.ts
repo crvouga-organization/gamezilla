@@ -34,7 +34,7 @@ const REFUSED: readonly (readonly [string, readonly string[], RegExp])[] = [
       `CREATE TABLE notes (${BASE}) STRICT`,
       'CREATE TRIGGER wipe AFTER INSERT ON notes BEGIN DELETE FROM notes; END',
     ],
-    /notes\.wipe: a trigger changes or rejects rows/,
+    /notes\.wipe: a trigger/,
   ],
   [
     'a CHECK constraint',
@@ -249,17 +249,17 @@ const FOREIGN_SHAPES: readonly (readonly [string, string, RegExp])[] = [
   [
     'a column default',
     "ALTER TABLE notes ADD COLUMN extra TEXT DEFAULT 'filled'",
-    /notes(\.extra)?: a column default fills in values no application wrote/,
+    /notes(\.extra)?: a column default/,
   ],
   [
     'a CHECK constraint',
     "ALTER TABLE notes ADD COLUMN extra TEXT CHECK (extra <> 'no')",
-    /a CHECK constraint can reject rows a supported application writes/,
+    /a CHECK constraint/,
   ],
   [
     'a foreign key',
     'ALTER TABLE notes ADD COLUMN extra TEXT REFERENCES notes (id)',
-    /a foreign key can reject a write/,
+    /a foreign key/,
   ],
   [
     'a plain index name that enforces uniqueness',

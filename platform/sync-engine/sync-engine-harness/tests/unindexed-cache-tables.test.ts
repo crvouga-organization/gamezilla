@@ -93,9 +93,7 @@ test('a device whose durable table carries a trigger is refused, and the table a
     );
     await expect(
       migrateLocalSchema(db, exampleLocalSchema, { schemaEpoch: EPOCH })
-    ).rejects.toThrow(
-      'sync_engine_mutations.foreign_wipe: a trigger changes or rejects rows'
-    );
+    ).rejects.toThrow('sync_engine_mutations.foreign_wipe: a trigger');
     expect(await triggerCount(db)).toBe(1);
   } finally {
     await db.disconnect();

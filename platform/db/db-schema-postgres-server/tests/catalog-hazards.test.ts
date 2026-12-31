@@ -62,17 +62,17 @@ const FOREIGN_SHAPES: readonly (readonly [string, string, RegExp])[] = [
   [
     'a column default',
     "ALTER TABLE notes ADD COLUMN extra text DEFAULT 'filled'",
-    /notes(\.extra)?: a column default fills in values no application wrote/,
+    /notes(\.extra)?: a column default/,
   ],
   [
     'a CHECK constraint',
     "ALTER TABLE notes ADD COLUMN extra text CHECK (extra <> 'no')",
-    /a CHECK constraint can reject rows a supported application writes/,
+    /a CHECK constraint/,
   ],
   [
     'a foreign key',
     'ALTER TABLE notes ADD COLUMN extra text REFERENCES notes (id)',
-    /a foreign key can reject a write/,
+    /a foreign key/,
   ],
   [
     'a plain index name that enforces uniqueness',

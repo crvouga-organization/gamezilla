@@ -50,7 +50,7 @@ function schemaWrites(client: ReturnType<typeof notesClient>): string[] {
 }
 
 const REFUSED: readonly (readonly [string, string | null, RegExp])[] = [
-  ['trigger', 'audit', /notes\.audit: a trigger changes or rejects rows/],
+  ['trigger', 'audit', /notes\.audit: a trigger/],
   ['check', 'body_short', /notes\.body_short: a CHECK constraint/],
   ['foreign_key', 'notes_owner', /notes\.notes_owner: a foreign key/],
   ['exclusion', 'no_overlap', /notes\.no_overlap: an exclusion constraint/],

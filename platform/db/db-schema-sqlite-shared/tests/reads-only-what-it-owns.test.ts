@@ -229,7 +229,7 @@ test('a trigger on an owned table is read by name and refused', async () => {
       { kind: 'trigger', name: 'audit' },
     ]);
     await expect(reconcileSqliteSchema(client, notesSlice)).rejects.toThrow(
-      /notes\.audit: a trigger changes or rejects rows/
+      /notes\.audit: a trigger/
     );
   } finally {
     db.close();

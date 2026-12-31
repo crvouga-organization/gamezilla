@@ -207,7 +207,7 @@ describe('a required column this build never writes', () => {
 
   test('sqlite refuses it instead of preserving a column every insert would trip over', () => {
     expect(refusal('sqlite', current('sqlite', { columns: [required] }))).toBe(
-      'notes.required: column is NOT NULL but this build never writes it, so every insert would fail — reconcile only creates nullable columns and cannot relax this one in place'
+      'notes.required: column is NOT NULL but this build never writes it, so every insert would fail'
     );
   });
 
