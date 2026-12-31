@@ -243,9 +243,8 @@ function collectPrivacy(
     );
     categories.add(name);
   }
-  if (subs.some((sub) => sub.accountPrivacyGuard !== undefined)) {
-    for (const sub of subs) verifyPrivacyTables(sub);
-  }
+  if (subs.some((sub) => sub.accountPrivacyGuard !== undefined))
+    subs.forEach(verifyPrivacyTables);
   return accountPrivacy;
 }
 
