@@ -6,30 +6,16 @@ Exploration generates deterministic scenarios and minimizes failures. Regression
 
 ```mermaid
 flowchart TB
-  subgraph shared[Shared DST infrastructure]
-    runtime[test-runtime-shared: clock, scheduler, decisions] --> scenario[deterministic-scenario: targets, invariants, faults, replays]
-    scenario --> targets["*-scenarios-harness: what can be played"]
-    targets --> catalog[scenario-catalog: what must be played]
-    catalog --> player[scenario-player: plays a scenario in its own process]
-  end
-  examples["Gherkin examples"] --> bindings["Step bindings"]
-  bindings --> scenario
-  subgraph exploratory[Exploratory testing]
-    engine[exploratory-testing-shared: generate, search, minimize, classify] --> lanes[exploratory-testing-harness: lanes, shards, state]
-    lanes --> operations[exploratory-operations: plan, continue, health, report]
-    operations --> findings[exploratory-findings-server: GitHub issues]
-  end
-  subgraph regression[Regression testing]
-    cases["regressions/*.json next to their target"] --> suite[regression-testing: replay and judge a case]
-    suite --> corpus[regression-corpus: replay all, prove fixes]
-  end
-  player --> lanes
-  player --> corpus
-  findings -->|reproduced scenarios| cases
-  corpus -->|evidence from main| findings
+  Gherkin --> Targets
+  Targets --> Catalog --> Player
+  Player --> Exploration --> Findings
+  Player --> Regression
+  Findings -->|minimized cases| Regression
+  Regression -->|replay on main| Findings
+
 ```
 
-Targets own commands, invariants, faults and starting points. Recordings preserve seeds, commands and decisions. Only `exploratory-findings-server` files issues. It never loads targets.
+The scenario player runs each case in its own process with a deterministic clock and scheduler. Targets own commands, invariants, faults and starting points. Recordings preserve seeds, commands and decisions. Only `exploratory-findings-server` files issues. It never loads targets.
 
 ### Examples
 
@@ -137,7 +123,7 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 - Exploration runs read-only without production access.
 - Set `EXPLORATORY_TESTING=paused` to pause. Set `EXPLORATORY_TESTING_SHARDS` for runner count.
 
-Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. Verify Full Unit Tests runs these on `main` daily. Verify Contracts exercises planted defects in `test:contract:<n>` every 15 minutes. Verify Full Contracts runs the deeper suite daily.
+Include `regression.test.ts` and bounded, fixed-seed `exploratory*.test.ts` in each affected package’s `test` script. [Verify Source](../.github/workflows/verify-source.yml) runs these tests and the contract suites on changes to main.
 
 ## A finding, from discovery to proof
 
