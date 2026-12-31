@@ -47,6 +47,7 @@ export type ProcessRoomCommandArgs = {
     command: RoomCommand,
     grants: readonly string[]
   ) => Promise<RoomError | null>;
+  readonly admit?: (command: RoomCommand) => Promise<RoomError | null>;
   readonly handle: (command: RoomCommand) => HandleResult;
   readonly reject: RejectCommand;
   readonly commit: (args: CommitArgs<RoomEvent>) => Promise<void>;
@@ -106,6 +107,7 @@ export async function processRoomCommand(
     ts: args.now(),
   });
   if (await refuseUnadmitted(args, conn, command)) return;
+  if (await refuseByModule(args, conn, command)) return;
   await applyDecision(args, conn, command);
 }
 
@@ -160,6 +162,52 @@ async function applyDecision(
   await args.commit(commitOf(conn, command, result));
 }
 
+function expireSocket(
+  args: Pick<ProcessRoomCommandArgs, 'connections' | 'onTamper'>,
+  conn: RoomConnection,
+  commandId: string,
+  refusal: RoomError
+): void {
+  conn.send(rejectedFrame(commandId, refusal));
+  args.connections.delete(conn.id);
+  emitTamperRefusal(
+    {
+      code: 'session_expired_socket',
+      layer: 'room-server',
+      reason: 'closing connection with expired session grant',
+    },
+    args.onTamper
+  );
+  conn.close?.(WS_CLOSE_SESSION_EXPIRED, 'session expired');
+}
+
+async function refuseByModule(
+  args: ProcessRoomCommandArgs,
+  conn: RoomConnection,
+  command: RoomCommand
+): Promise<boolean> {
+  if (args.admit === undefined) return false;
+  let error: RoomError | null;
+  try {
+    error = await args.admit(command);
+  } catch (failure) {
+    if (args.connections.get(conn.id) === conn)
+      await args.reject(command.id, UNDECIDED_ERROR, conn.send, conn.actor.id);
+    throw failure;
+  }
+  if (args.connections.get(conn.id) !== conn) return true;
+  if (refuseConnectionCommand(conn, args.connections, command.id)) return true;
+  const expired = sessionDenial(null, conn.grants, args.now());
+  if (expired !== null) {
+    if (isSessionExpired(expired)) expireSocket(args, conn, command.id, expired);
+    else conn.send(rejectedFrame(command.id, expired));
+    return true;
+  }
+  if (error === null) return false;
+  await args.reject(command.id, error, conn.send, conn.actor.id);
+  return true;
+}
+
 async function refuseUnadmitted(
   args: ProcessRoomCommandArgs,
   conn: RoomConnection,
@@ -171,17 +219,7 @@ async function refuseUnadmitted(
   const refusal = sessionDenial(denied, conn.grants, args.now());
   if (refusal === null) return false;
   if (denied === null && isSessionExpired(refusal)) {
-    conn.send(rejectedFrame(command.id, refusal));
-    args.connections.delete(conn.id);
-    emitTamperRefusal(
-      {
-        code: 'session_expired_socket',
-        layer: 'room-server',
-        reason: 'closing connection with expired session grant',
-      },
-      args.onTamper
-    );
-    conn.close?.(WS_CLOSE_SESSION_EXPIRED, 'session expired');
+    expireSocket(args, conn, command.id, refusal);
   } else if (denied === null) conn.send(rejectedFrame(command.id, refusal));
   else await args.reject(command.id, refusal, conn.send, conn.actor.id);
   return true;

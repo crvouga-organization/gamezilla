@@ -33,6 +33,16 @@ export type OptimisticCommandPort = {
   readonly now: () => number;
   readonly refresh: () => Promise<void>;
   readonly clearError?: (() => void) | undefined;
+  readonly reportRefusal?: ((message: string, gameId: string) => void) | undefined;
+  readonly control?:
+    | (() => Promise<{
+        readonly spaceId: string;
+        readonly spaceControl?: {
+          readonly clientId: string;
+          readonly token: string;
+        };
+      }>)
+    | undefined;
   readonly room?: (() => MatchRoomMovePort | null) | undefined;
   readonly optimistic: OptimisticMatchmaking | undefined;
 };

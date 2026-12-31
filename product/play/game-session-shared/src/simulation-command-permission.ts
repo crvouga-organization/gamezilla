@@ -5,6 +5,7 @@ import {
   MATCH_ROOM_MODULE,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/match-room-decision';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,
@@ -27,6 +28,16 @@ function participantPermission(
       key: PERMISSION.gameMultiplayerPlay,
       reason: 'only participants may play',
     };
+  if (SubmitMatchDecision.is(message))
+    return message.payload.kind === 'resign'
+      ? {
+          key: PERMISSION.gameMultiplayerResign,
+          reason: 'only participants may resign',
+        }
+      : {
+          key: PERMISSION.gameMultiplayerPlay,
+          reason: 'only participants may play',
+        };
   if (isSimulationInput(message))
     return {
       key: matched

@@ -79,8 +79,20 @@ test('multiplayerRoomGrants authorizes active space hosts and joined guests whil
     expect(await grantsFor('host-1')).toContain(
       PERMISSION.gameMultiplayerWatch
     );
+    expect(await grantsFor('host-1')).toContain(
+      PERMISSION.gameMultiplayerPlay
+    );
+    expect(await grantsFor('host-1')).toContain(
+      PERMISSION.gameMultiplayerResign
+    );
     expect(await grantsFor('guest-1')).toContain(
       PERMISSION.gameMultiplayerWatch
+    );
+    expect(await grantsFor('guest-1')).toContain(
+      PERMISSION.gameMultiplayerPlay
+    );
+    expect(await grantsFor('guest-1')).toContain(
+      PERMISSION.gameMultiplayerResign
     );
     expect(await grantsFor('outsider-1')).toEqual([]);
   } finally {

@@ -42,12 +42,24 @@ function staleTiming(current: SavedGame, room: MatchRoomGame): boolean {
   );
 }
 
+function keepRoomDrawState(
+  current: SavedGame,
+  room: MatchRoomGame
+): boolean {
+  return (
+    current.outcome === 'ongoing' &&
+    room.outcome === 'ongoing' &&
+    (room.draw_revision ?? 0) > 0
+  );
+}
+
 function withSavedOffers(
   current: SavedGame,
   room: MatchRoomGame
 ): MatchRoomGame {
   if (room.revision !== current.revision || room.outcome !== current.outcome)
     return room;
+  if (keepRoomDrawState(current, room)) return room;
   const fields =
     room.outcome === 'ongoing'
       ? (['draw_offer_by', 'draw_votes'] as const)
@@ -128,8 +140,10 @@ export function withRoom(
   if (room.revision === row.revision && room.outcome === row.outcome) {
     delete defined['paused_at_ms'];
     if (row.clock_at_ms !== null) delete defined['clock_at_ms'];
-    delete defined['draw_offer_by'];
-    delete defined['draw_votes'];
+    if (!keepRoomDrawState(row, room)) {
+      delete defined['draw_offer_by'];
+      delete defined['draw_votes'];
+    }
     delete defined['rematch_offer_by'];
     delete defined['rematch_votes'];
     delete defined['stand_ins'];

@@ -1,10 +1,21 @@
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
-import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { isDoAuthoritativeTurnGame } from '@product/game-matchmaking-shared/match-intent';
+import {
+  bothHaveMoved,
+  type MultiplayerGame,
+} from '@product/game-matchmaking-shared/game-state';
+import {
+  isDoAuthoritativeTurnGame,
+  MATCH_NOT_IN_ROOM,
+} from '@product/game-matchmaking-shared/match-intent';
 import {
   matchRoomGame,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import {
+  type ClientMatchDecisionKind,
+  SubmitMatchDecision,
+} from '@product/game-matchmaking-shared/match-room-decision';
+import { matchTurnLimit } from '@product/game-matchmaking-shared/match-turn-limit';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
 import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
@@ -50,6 +61,22 @@ function readyAuthoritativeRoom(
   return isDoAuthoritativeTurnGame(game, rules) ? room : null;
 }
 
+async function syncIfEnded(
+  room: MatchRoomMovePort,
+  commands: OptimisticCommandPort,
+  gameId: string
+): Promise<void> {
+  const latest = matchRoomGame(room.state.read());
+  if (latest !== null && latest.id === gameId && latest.outcome !== 'ongoing') {
+    await commands
+      .send(synchronizeLiveMatchMutation, {
+        gameId,
+        requestId: commands.requestId(),
+      })
+      .catch(() => undefined);
+  }
+}
+
 async function submitRoomMove(
   room: MatchRoomMovePort,
   commands: OptimisticCommandPort,
@@ -60,20 +87,86 @@ async function submitRoomMove(
     .command(SubmitMatchMove({ gameId: game.id, revision: game.revision, uci }))
     .wait();
   if (result.kind !== 'committed') return false;
-  const latest = matchRoomGame(room.state.read());
-  if (
-    latest !== null &&
-    latest.id === game.id &&
-    latest.outcome !== 'ongoing'
-  ) {
-    await commands
-      .send(synchronizeLiveMatchMutation, {
-        gameId: game.id,
-        requestId: commands.requestId(),
-      })
-      .catch(() => undefined);
-  }
+  await syncIfEnded(room, commands, game.id);
   return true;
+}
+
+function decisionRefusal(
+  result: { readonly kind: 'refused'; readonly error: unknown },
+  gameId: string,
+  commands: OptimisticCommandPort
+): 'missing' | Error {
+  const error = result.error;
+  if (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === MATCH_NOT_IN_ROOM
+  )
+    return 'missing';
+  const reason =
+    typeof error === 'object' &&
+    error !== null &&
+    'reason' in error &&
+    typeof error.reason === 'string' &&
+    error.reason.length > 0
+      ? error.reason
+      : 'Multiplayer game could not accept that command.';
+  commands.reportRefusal?.(reason, gameId);
+  return new Error(reason);
+}
+
+export async function runOptimisticMatchDecision(
+  reads: OptimisticReadPort,
+  commands: OptimisticCommandPort,
+  rules: TurnGames,
+  kind: ClientMatchDecisionKind,
+  fallback: () => Promise<void>
+): Promise<void> {
+  const game = reads.rawGame();
+  const room = game === null ? null : readyAuthoritativeRoom(commands, game, rules);
+  if (
+    game === null ||
+    room === null ||
+    commands.control === undefined ||
+    (kind === 'resign' &&
+      matchTurnLimit(game, rules) !== null &&
+      bothHaveMoved(game))
+  ) {
+    await fallback();
+    return;
+  }
+  const control = await commands.control();
+  if (control.spaceId.length === 0) {
+    await fallback();
+    return;
+  }
+  const result = await room
+    .command(
+      SubmitMatchDecision({
+        gameId: game.id,
+        kind,
+        spaceId: control.spaceId,
+        ...(control.spaceControl === undefined
+          ? {}
+          : { spaceControl: control.spaceControl }),
+      })
+    )
+    .wait();
+  if (result.kind === 'committed') {
+    await syncIfEnded(room, commands, game.id);
+    return;
+  }
+  if (result.kind !== 'refused') {
+    await fallback();
+    return;
+  }
+  const refusal = decisionRefusal(result, game.id, commands);
+  if (refusal === 'missing') {
+    await fallback();
+    return;
+  }
+  throw refusal;
 }
 
 function applyOptimisticMovePatch(

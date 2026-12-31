@@ -44,6 +44,7 @@ import {
   matchRoomModule,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/match-room-decision';
 import {
   settleMultiplayerClock,
   stopMultiplayerClock,
@@ -61,6 +62,11 @@ import {
   simulationMatchEffects,
 } from './simulation-match-checkpoint';
 import { MatchSimulationControl } from './simulation-match-control';
+import {
+  admitMatchDecision,
+  submitDoTurnDecision,
+  withDrawRevision,
+} from './simulation-match-decision';
 import { SubmitMatchSimulationInput } from './simulation-match-input';
 import { SessionSimulation } from './simulation-session-runtime';
 import {
@@ -206,7 +212,11 @@ function decideDoTurnMatch(
         events: [MatchMoveApplied(buildMoveApplied(current, decided))],
       };
     const stopped = stopMultiplayerClock(settled, decided, nowMs);
-    return { ok: true, events: [MultiplayerGameChanged(stopped)] };
+    const next =
+      stopped.outcome === 'ongoing'
+        ? withDrawRevision(current, stopped)
+        : stopped;
+    return { ok: true, events: [MultiplayerGameChanged(next)] };
   } catch (error) {
     if (!(error instanceof MutationError)) throw error;
     return refuseMatchSimulation(error.message, error.code);
@@ -345,6 +355,9 @@ function preserveIncomingSnapshot(
         ...incoming,
         draw_offer_by: current.draw_offer_by,
         draw_votes: current.draw_votes,
+        ...(current.draw_revision === undefined
+          ? {}
+          : { draw_revision: current.draw_revision }),
       }
     : null;
 }
@@ -355,6 +368,13 @@ function simulationMatchDecision(
   return (state, command, identity) => {
     if (SubmitMatchMove.is(command.payload))
       return submitDoTurnMove(
+        state,
+        { payload: command.payload, ts: command.ts },
+        identity,
+        rules
+      );
+    if (SubmitMatchDecision.is(command.payload))
+      return submitDoTurnDecision(
         state,
         { payload: command.payload, ts: command.ts },
         identity,
@@ -406,6 +426,7 @@ export function simulationMatchRoom(
   );
   return {
     ...matchRoomModule,
+    authorizeCommand: (admission) => admitMatchDecision(admission, rules),
     decide: simulationMatchDecision(rules),
     ...(hasSimulation
       ? {

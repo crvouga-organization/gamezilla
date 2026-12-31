@@ -52,6 +52,7 @@ import { createMultiplayerRefusals } from './multiplayer-refusals';
 import {
   type OptimisticCommandPort,
   runOptimisticBegin,
+  runOptimisticMatchDecision,
   runOptimisticMove,
   runOptimisticNewOpponent,
   runOptimisticStop,
@@ -150,6 +151,19 @@ function useCommands(
         if (origin !== undefined && origin !== data.gameId()) return;
         refusals.clearError();
         refusals.clearDenial();
+      },
+      reportRefusal: (message, gameId) => refusals.reportError(message, gameId),
+      control: async () => {
+        if (session?.readOnly)
+          throw new Error('Use this device before changing the game.');
+        const args: {
+          readonly spaceId: string;
+          readonly spaceControl?: {
+            readonly clientId: string;
+            readonly token: string;
+          };
+        } = { spaceId: data.spaceId() ?? '' };
+        return captureControl(args, sync.status().online);
       },
       room: data.room,
       optimistic,
@@ -342,6 +356,7 @@ function gameCommandsFor(
   data: MultiplayerData,
   commands: ReturnType<typeof useCommands>
 ) {
+  const rules = useTurnGames();
   const onGame = (mutation: Mutation<GameCommandArgs>) => async () => {
     const gameId = data.rawGame()?.id;
     await commands.send(mutation, {
@@ -357,25 +372,33 @@ function gameCommandsFor(
     )
       await commands.refresh();
   };
+  const onDecision = (
+    kind: Parameters<typeof runOptimisticMatchDecision>[3],
+    mutation: Mutation<GameCommandArgs>
+  ) => {
+    const fallback = onGame(mutation);
+    return () =>
+      runOptimisticMatchDecision(data, commands, rules, kind, fallback);
+  };
   return {
     chooseSetup: (setup: string) => chooseSetupCommand(data, commands, setup),
     newOpponent: () => runOptimisticNewOpponent(data, commands.forSearch()),
-    resign: onGame(resignMultiplayerMutation),
-    abort: onGame(abortMultiplayerMutation),
+    resign: onDecision('resign', resignMultiplayerMutation),
+    abort: onDecision('abort', abortMultiplayerMutation),
     takeSeatBack: onGame(takeSeatBackMutation),
     claimWin: onGame(claimWinMutation),
     offerDraw: withDrawPatch(
       data,
       commands,
       'offer-draw',
-      onGame(offerMultiplayerDrawMutation)
+      onDecision('offer-draw', offerMultiplayerDrawMutation)
     ),
-    acceptDraw: onGame(acceptMultiplayerDrawMutation),
+    acceptDraw: onDecision('accept-draw', acceptMultiplayerDrawMutation),
     declineDraw: withDrawPatch(
       data,
       commands,
       'decline-draw',
-      onGame(declineMultiplayerDrawMutation)
+      onDecision('decline-draw', declineMultiplayerDrawMutation)
     ),
     offerRematch: withRematchPatch(
       data,

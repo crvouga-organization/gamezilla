@@ -63,6 +63,10 @@ export function createMultiplayerRefusals(
   };
   const clearError = () => setError(null);
   const clearDenial = () => setDenial(null);
+  const reportError = (message: string, gameId = data.gameId()) => {
+    if (gameId !== data.gameId()) return;
+    setError(message);
+  };
   useRefusalReset(data, { clearError, clearDenial }, allowed);
   async function search(
     action: SearchAction,
@@ -83,7 +87,16 @@ export function createMultiplayerRefusals(
       throw cause;
     }
   }
-  return { search, denial, setDenial, clearDenial, error, clearError, accept };
+  return {
+    search,
+    denial,
+    setDenial,
+    clearDenial,
+    error,
+    clearError,
+    reportError,
+    accept,
+  };
 }
 
 function useRefusalReset(
