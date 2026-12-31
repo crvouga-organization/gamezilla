@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { postgres } from '@platform/db-schema-postgres-shared/driver';
 import { MAX_LOCKED_REWRITE_ROWS } from '@platform/db-schema-postgres-shared/lock-budget';
+import { createRecordingPostgresClient } from '@platform/db-schema-shared/fake-sql-client';
 import {
   findWorkspaceRoot,
   readWorkspaces,
@@ -29,6 +30,7 @@ import {
   captureRecoveryPoint,
   verifyArchiveRecovery,
 } from './native-postgres-pitr';
+import { verifyRollingCopy } from './rolling-copy';
 
 async function connect(root: string, database: string) {
   const { sqlClient } = await openPgClient({
@@ -174,24 +176,31 @@ async function verifyNoSummary(client: MigrationFixture['client']) {
   ).toEqual([]);
 }
 
-async function verifyInterruptedExpansion(fixture: MigrationFixture) {
-  const { client } = fixture;
-  await client.run(sql`CREATE FUNCTION interrupt_expansion() RETURNS TRIGGER AS $$
-    BEGIN
-      IF EXISTS (SELECT 1 FROM rounds WHERE id='0001' AND summary IS NOT NULL) THEN
-        RAISE EXCEPTION 'injected failure after initial backfill';
-      END IF;
-      RETURN NEW;
-    END;
-    $$ LANGUAGE plpgsql`);
-  await client.run(sql`CREATE TRIGGER interrupt_last_row BEFORE UPDATE ON rounds
-    FOR EACH ROW WHEN (OLD.id = '1024') EXECUTE FUNCTION interrupt_expansion()`);
-  await expect(fixture.reconcile(upgradedSchema)).rejects.toThrow(
-    'injected failure after initial backfill'
-  );
+async function verifyInterruptedExpansion(client: PostgresSqlClient) {
+  let updates = 0;
+  await expect(
+    client.transaction(async (tx) => {
+      const fault = createRecordingPostgresClient(client.dbScope, {
+        query: (q) => tx.query(q),
+        run: async (q) => {
+          if (/^UPDATE\b/i.test(q.sql) && ++updates === 2) {
+            await tx.run(sql`DO $$ BEGIN
+            IF EXISTS (SELECT 1 FROM rounds WHERE id='0001' AND summary IS NOT NULL) THEN
+              RAISE EXCEPTION 'injected failure after initial backfill';
+            END IF;
+          END $$`);
+          }
+          return tx.run(q);
+        },
+      });
+      await postgres(upgradedSchema, fault, {
+        alreadyInTransaction: true,
+        indexPhase: 'skip',
+      }).reconcile();
+    })
+  ).rejects.toThrow('injected failure after initial backfill');
+  expect(updates).toBe(2);
   await verifyNoSummary(client);
-  await client.run(sql`DROP TRIGGER interrupt_last_row ON rounds`);
-  await client.run(sql`DROP FUNCTION interrupt_expansion()`);
 }
 
 async function verifyIndexDeadlines(root: string, cmd: Commands) {
@@ -277,16 +286,17 @@ async function run(root: string) {
     restore(cmd, 'original', 'before.dump');
     restore(cmd, 'upgraded', 'after.dump');
     await using old = await connect(root, 'original');
-    await verifyInterruptedExpansion(old.fixture);
+    await verifyInterruptedExpansion(old.sqlClient);
     expect(await rolledUpgrade(old.fixture)).toEqual(expected);
     await using restored = await connect(root, 'upgraded');
     await verifyRestored(restored.fixture, expected);
     await verifyIndexes(restored.sqlClient);
+    await verifyRollingCopy(restored.sqlClient);
     process.stdout.write(
       cmd('postgres', '--version').trim() +
         ' restored ' +
         String(expected.length) +
-        ' rows. Verified concurrent backup, bounded lock wait, indexed receipt and score lookups, backfill rollback and recovery, truncated archive rejection and oversized rewrite refusal.\n'
+        ' rows. Verified concurrent backup, bounded lock wait, indexed receipt and score lookups, backfill rollback and recovery, versioned rolling copies, truncated archive rejection and oversized rewrite refusal.\n'
     );
   });
 }

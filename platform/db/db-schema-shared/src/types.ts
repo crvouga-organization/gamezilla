@@ -73,6 +73,7 @@ export type PackagePrefixedIndexName = string & {
 export type BackfillSpec = { readonly from: string } | { readonly sql: string };
 
 export type DeclaredColumn = {
+  readonly onlineFrom?: string;
   readonly type: ColumnType;
   readonly renamedFrom?: string;
   readonly widenedFrom?: string;
@@ -106,6 +107,9 @@ export type PartialIndexDef = {
 };
 
 export type Snapshot = {
+  readonly onlineCopies?: Readonly<
+    Record<string, Readonly<Record<string, string>>>
+  >;
   readonly tables: {
     readonly [table: string]: { readonly [column: string]: ColumnType };
   };
@@ -135,6 +139,7 @@ export type Snapshot = {
 };
 
 export type ReadonlyDeclaredSchema = {
+  readonly release?: number;
   readonly tables: DeclaredTables;
   readonly indexes: readonly IndexDef[];
   readonly uniqueIndexes: readonly IndexDef[];
@@ -151,6 +156,8 @@ export type Schema = {
 export type SqlitePhysicalType = 'TEXT' | 'INTEGER' | 'REAL' | 'BLOB';
 
 export type IntrospectedColumn = {
+  readonly addedInRelease?: number;
+  readonly copySource?: string;
   readonly name: string;
   readonly type: ColumnType | SqlitePhysicalType | string;
   readonly physical: string;

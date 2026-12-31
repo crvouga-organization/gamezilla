@@ -9,6 +9,10 @@ type SchemaRule =
   | 'retired-column-type-changed'
   | 'retired-entry-removed'
   | 'physical-override-added'
+  | 'physical-override-changed'
+  | 'unique-index-removed'
+  | 'online-source-changed'
+  | 'online-source-retired'
   | 'unique-index-added';
 
 export type SchemaViolation = {
@@ -158,7 +162,62 @@ function diffRetired(prev: Snapshot, next: Snapshot): SchemaViolation[] {
   return violations;
 }
 
-function diffWarnings(prev: Snapshot, next: Snapshot): SchemaViolation[] {
+function diffOnlineCopies(prev: Snapshot, next: Snapshot): SchemaViolation[] {
+  const violations: SchemaViolation[] = [];
+  for (const [table, columns] of Object.entries(next.onlineCopies ?? {})) {
+    for (const [column, from] of Object.entries(columns)) {
+      if (
+        prev.tables[table]?.[column] !== undefined &&
+        prev.onlineCopies?.[table]?.[column] !== from
+      ) {
+        violations.push(
+          retire(
+            `${table}.${column}`,
+            'online-source-changed',
+            'online copies require a new destination and an immutable source',
+            'fatal'
+          )
+        );
+      }
+    }
+  }
+  for (const [table, columns] of Object.entries(prev.onlineCopies ?? {})) {
+    for (const source of Object.values(columns)) {
+      if (next.tables[table]?.[source] === undefined)
+        violations.push(
+          retire(
+            `${table}.${source}`,
+            'online-source-retired',
+            'stop the online copy in a separate release before retiring its source',
+            'fatal'
+          )
+        );
+    }
+  }
+  return violations;
+}
+
+function diffPhysical(prev: Snapshot, next: Snapshot): SchemaViolation[] {
+  const violations: SchemaViolation[] = [];
+  for (const [table, columns] of Object.entries(prev.physicalOverrides)) {
+    for (const [column, was] of Object.entries(columns)) {
+      if (!next.tables[table]) continue;
+      const now = next.physicalOverrides[table]?.[column];
+      if (was.postgres !== now?.postgres || was.sqlite !== now?.sqlite)
+        violations.push(
+          retire(
+            `${table}.${column}`,
+            'physical-override-changed',
+            'physical storage of an existing column is immutable',
+            'fatal'
+          )
+        );
+    }
+  }
+  return violations;
+}
+
+function diffIndexes(prev: Snapshot, next: Snapshot): SchemaViolation[] {
   const violations: SchemaViolation[] = [];
   const prevUnique = new Set(
     prev.uniqueIndexes.map((def) => indexKey(def, true))
@@ -175,6 +234,25 @@ function diffWarnings(prev: Snapshot, next: Snapshot): SchemaViolation[] {
       )
     );
   }
+  const nextUnique = new Set(
+    next.uniqueIndexes.map((def) => indexKey(def, true))
+  );
+  for (const def of prev.uniqueIndexes) {
+    if (next.tables[def[0]] && !nextUnique.has(indexKey(def, true)))
+      violations.push(
+        retire(
+          def.join(','),
+          'unique-index-removed',
+          'retain conflict keys used by older writers',
+          'fatal'
+        )
+      );
+  }
+  return violations;
+}
+
+function diffNewOverrides(prev: Snapshot, next: Snapshot): SchemaViolation[] {
+  const violations: SchemaViolation[] = [];
   for (const [table, columns] of Object.entries(next.physicalOverrides)) {
     for (const column of Object.keys(columns)) {
       if (prev.physicalOverrides[table]?.[column] !== undefined) continue;
@@ -184,7 +262,7 @@ function diffWarnings(prev: Snapshot, next: Snapshot): SchemaViolation[] {
           path,
           'physical-override-added',
           `column '${path}' gained a physical type override — it narrows the portability of the logical token`,
-          'warning'
+          prev.tables[table]?.[column] !== undefined ? 'fatal' : 'warning'
         )
       );
     }
@@ -204,7 +282,10 @@ export function diffSnapshots(
   return [
     ...diffTables(prev, next),
     ...diffRetired(prev, next),
-    ...diffWarnings(prev, next),
+    ...diffIndexes(prev, next),
+    ...diffPhysical(prev, next),
+    ...diffOnlineCopies(prev, next),
+    ...diffNewOverrides(prev, next),
   ].sort(compareViolations);
 }
 

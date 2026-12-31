@@ -143,7 +143,7 @@ describe('diffSnapshots / assertEvolvable over hand-built snapshots', () => {
     expect(diffSnapshots(prev, next)).toEqual([]);
   });
 
-  test('gaining a physical override is a warning, not a refusal', () => {
+  test('a new column may introduce a physical override but existing storage stays frozen', () => {
     const prev = snap({ tables: { alpha: { a: 'text' } } });
     const next = snap({
       tables: { alpha: { a: 'text' } },
@@ -152,9 +152,21 @@ describe('diffSnapshots / assertEvolvable over hand-built snapshots', () => {
 
     const violations = diffSnapshots(prev, next);
     expect(ruleNames(violations)).toEqual(['physical-override-added']);
-    expect(present(violations[0], 'violations[0]').severity).toBe('warning');
-
-    const warnings = assertEvolvable(prev, next);
+    expect(present(violations[0], 'violations[0]').severity).toBe('fatal');
+    expect(() => assertEvolvable(prev, next)).toThrow(
+      'physical-override-added'
+    );
+    expect(() => assertEvolvable(next, prev)).toThrow(
+      'physical-override-changed'
+    );
+    const changed = snap({
+      ...next,
+      physicalOverrides: { alpha: { a: { postgres: 'text' } } },
+    });
+    expect(() => assertEvolvable(next, changed)).toThrow(
+      'physical-override-changed'
+    );
+    const warnings = assertEvolvable(snap({}), next);
     expect(ruleNames(warnings)).toEqual(['physical-override-added']);
   });
 
@@ -271,4 +283,62 @@ describe('diffSnapshots / assertEvolvable over registerTables schemas', () => {
       assertEvolvable(prev.snapshot(), wrongTombstone.snapshot())
     ).toThrow(/retired-column-type-changed/);
   });
+});
+
+test('old conflict keys remain available to rolling writers', () => {
+  const keys = snap({
+    tables: { alpha: { name: 'text' } },
+    uniqueIndexes: [['alpha', 'name']],
+  });
+  expect(() => assertEvolvable(keys, { ...keys, uniqueIndexes: [] })).toThrow(
+    'unique-index-removed'
+  );
+});
+
+test('online expansion, migration and logical retirement require separate releases', () => {
+  const base = snap({ tables: { alpha: { old: 'text' } } });
+  const copying = snap({
+    tables: { alpha: { old: 'text', copy: 'text' } },
+    onlineCopies: { alpha: { copy: 'old' } },
+  });
+  const migrated = snap({ tables: copying.tables });
+  const retired = snap({
+    tables: { alpha: { copy: 'text' } },
+    retiredColumns: { alpha: { old: { type: 'text', note: 'retained' } } },
+  });
+  expect(assertEvolvable(base, copying)).toEqual([]);
+  expect(() => assertEvolvable(migrated, copying)).toThrow(
+    'online-source-changed'
+  );
+  expect(() => assertEvolvable(copying, retired)).toThrow(
+    'online-source-retired'
+  );
+  expect(assertEvolvable(copying, migrated)).toEqual([]);
+  expect(assertEvolvable(migrated, retired)).toEqual([]);
+});
+
+test('online copies require distinct same-type columns in the live schema', () => {
+  for (const onlineFrom of ['missing', 'target', 'number']) {
+    expect(() =>
+      defineTable({
+        domain: 'notes',
+        name: 'notes',
+        columns: { number: 'integer', target: { type: 'text', onlineFrom } },
+      })
+    ).toThrow('onlineFrom');
+  }
+  expect(() =>
+    defineTable({
+      domain: 'notes',
+      name: 'notes',
+      columns: {
+        body: 'text',
+        target: {
+          type: 'text',
+          onlineFrom: 'body',
+          backfill: { from: 'body' },
+        },
+      },
+    })
+  ).toThrow('one-shot');
 });
