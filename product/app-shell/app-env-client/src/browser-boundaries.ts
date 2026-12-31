@@ -79,6 +79,7 @@ function reportError(error: unknown, source: string): string | undefined {
 
 export const LOCAL_DATABASE = {
   worker: 'sqlite.opfs',
+  memory: 'sqlite.memory',
 } as const;
 
 export function traceBrowserStartup<T>(

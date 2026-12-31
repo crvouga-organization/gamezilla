@@ -5,7 +5,7 @@ import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { type Accessor, createMemo } from 'solid-js';
-import { idsThroughDrops } from './ids-through-drops';
+import { idsThroughDrops, useRosterThroughDrops } from './ids-through-drops';
 import {
   useHasSpaceRoomSession,
   useSpaceRoomClientId,
@@ -19,20 +19,27 @@ import {
 } from './use-space-room-selector';
 
 export function useConnectedSpaceRoster(): Accessor<readonly RoomActor[]> {
-  const roster = useNamedRoomRoster(SPACE_ROOM_NAME);
+  const connections = useNamedRoomRoster(SPACE_ROOM_NAME);
   const connected = useSpaceRoomStatusField('isConnected');
   const synced = useSpaceRoomStatusField('isSynced');
+  const live = () => connected() && synced();
   const spaceId = useSpaceRoomSessionId();
   if (!useHasSpaceRoomSession())
-    return createMemo(() => (connected() && synced() ? roster() : []));
+    return createMemo(() => (live() ? connections() : []));
   const seats = useSpaceRoomSelector(SpaceMembersRoomAttr.seats.from);
   const host = useSpaceColumn(() => spaceId() ?? '', SpaceField.hostMemberId);
+  const roster = useRosterThroughDrops({
+    roster: connections,
+    seats,
+    hostId: host.value,
+    live,
+  });
   const myId = useMyId();
   const clientId = useSpaceRoomClientId();
   const people = createMemo(() => {
     const hostId = host.value();
     if (host.isLoading() || hostId === null) return [];
-    if (!connected() || !synced()) {
+    if (!live()) {
       const client = clientId();
       return hostId === myId() && client !== null
         ? [{ id: hostId, clientId: client }]
@@ -46,10 +53,7 @@ export function useConnectedSpaceRoster(): Accessor<readonly RoomActor[]> {
     );
   });
   useSyncedProfiles(
-    idsThroughDrops(
-      () => people().map((person) => person.id),
-      () => connected() && synced()
-    )
+    idsThroughDrops(() => people().map((person) => person.id), live)
   );
   return people;
 }

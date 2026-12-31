@@ -1,0 +1,4 @@
+{
+  "summary": "In a rated game against another person the name and the rating of the opponent were one text. In the narrow chips of a phone it was shortened at its end: with about twelve letters the rating read “(148…”, and with names such as “DeterminedSparrow2026” it was not visible at all. The name now gives way and the rating stays whole, as on the player’s own chip.",
+  "regressionTest": "product/play/game-matchmaking-client/tests/matched-opponent-name.test.tsx"
+}

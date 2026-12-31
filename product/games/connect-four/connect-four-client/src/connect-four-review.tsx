@@ -211,9 +211,11 @@ function reviewScore(played: ReviewedChoice) {
     return t`Forced loss`;
   }
   if (played.mateInPlies === null) return '';
+  const turns =
+    played.mateInPlies === 1 ? t`1 turn` : t`${played.mateInPlies} turns`;
   return played.forced === 'win'
-    ? t`Winning line · ${played.mateInPlies} turns`
-    : t`Losing line · ${played.mateInPlies} turns`;
+    ? t`Winning line · ${turns}`
+    : t`Losing line · ${turns}`;
 }
 
 function verdictFor(

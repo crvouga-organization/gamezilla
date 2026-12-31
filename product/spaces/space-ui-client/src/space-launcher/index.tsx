@@ -90,12 +90,14 @@ function useCopy(props: SpaceLauncherProps) {
   return {
     hideTitle: () => host() && !session?.paused && !session?.following,
     status: () => {
+      if (session?.connecting) return t`Connecting to the space…`;
       if (session?.paused) return t`Waiting to reconnect`;
       if (session?.following && host()) return t`Watching game selection`;
       return host() ? picking() : choosing();
     },
     hint: () => {
       if (host()) return undefined;
+      if (session?.connecting) return t`This usually takes a moment.`;
       if (session?.paused)
         return t`Game choices will update when the space reconnects.`;
       if (session?.following)
