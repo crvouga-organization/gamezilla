@@ -7,6 +7,7 @@ const SHARED = 'system:authors-left';
 
 const listOf = (more: Pick<QueryDef, 'changesAlsoWith'>) =>
   defineQuery({
+    hydrates: ['boards'],
     name: 'boards',
     changesWith: 'owner',
     ...more,
@@ -45,6 +46,7 @@ test('a list of the owner that names nothing else is asked for again only when t
 test('a list that is not only the owner’s cannot name what else changes it', () => {
   expect(() =>
     defineQuery({
+      hydrates: ['boards'],
       name: 'everybody',
       changesWith: 'followed',
       changesAlsoWith: [SHARED],

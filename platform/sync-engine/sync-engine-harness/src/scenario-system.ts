@@ -29,15 +29,6 @@ type LastMutation = {
   readonly failures: readonly MutationFailure[];
 };
 
-type LastPost = {
-  readonly ok: boolean;
-  readonly verdicts: readonly {
-    readonly mutationId: string;
-    readonly status: string;
-  }[];
-  readonly error?: string;
-};
-
 type PinnedSubscription = {
   readonly sub: HarnessSubscription;
   ready: boolean;
@@ -54,7 +45,6 @@ export type SyncRuntime = {
   readonly savedMutations: SavedMutation[];
   readonly lastMutation: Map<string, LastMutation>;
   readonly subscriptions: Map<string, PinnedSubscription>;
-  readonly lastPost: Map<string, LastPost>;
   clientOpts: HarnessClientOpts;
   infra: HarnessInfra;
   kernel: BootedHarnessKernel;

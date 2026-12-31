@@ -80,6 +80,7 @@ export function prefetchOwnExternalAccounts(
 }
 
 export const ownExternalAccounts = defineQuery({
+  hydrates: ['auth_external_accounts'],
   name: 'ownExternalAccounts',
   changesWith: 'owner',
   heldByNewOwner: true,

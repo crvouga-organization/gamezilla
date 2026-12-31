@@ -84,14 +84,14 @@ async function saved(f: Factory, job: Job): Promise<boolean> {
   if (f.reviews.checkSaved) await f.reviews.checkSaved(reference);
   return true;
 }
-export async function candidate(f: Factory): Promise<Task | undefined> {
+async function candidate(f: Factory): Promise<Task | undefined> {
   if (await f.paused()) return undefined;
   const queue = (await f.queue.list()).filter((task) => task.ready);
   if (!queue.length) return undefined;
   const status = await f.reviews.snapshot();
   return f.select(queue.filter((item) => !status(item).covered));
 }
-export async function prepare(f: Factory): Promise<Outcome> {
+async function prepare(f: Factory): Promise<Outcome> {
   const task = await candidate(f);
   if (!task) return { kind: 'idle' };
   const base = await f.revision();
@@ -130,7 +130,7 @@ async function reject(f: Factory, job: Job, reason: string) {
   await f.queue.done(job.task.number);
   return reason;
 }
-export async function publish(
+async function publish(
   f: Factory,
   outcome: Outcome
 ): Promise<string | undefined> {

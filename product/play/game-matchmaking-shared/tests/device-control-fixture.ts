@@ -10,7 +10,7 @@ import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
+import type { ReplicatedMutationInput } from '@platform/sync-engine-shared/mutations-types';
 import { authUsers } from '@product/auth-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -108,7 +108,7 @@ export async function deviceControlFixture() {
     transfer: (next = CURRENT_CONTROL) => {
       control = next;
     },
-    run: <A>(mutation: Mutation<A>, args: A) =>
+    run: <A>(mutation: ReplicatedMutationInput<A>, args: A) =>
       db.transaction((tx) => mutation.run({ tx, env }, args)),
     game: () => readGame(db),
   };

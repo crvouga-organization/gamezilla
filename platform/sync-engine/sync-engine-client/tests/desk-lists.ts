@@ -103,6 +103,7 @@ type News = Pick<QueryDef, 'changesWith' | 'noticesLater' | 'trustedForMs'>;
 function readAll(name: ListName, news: News = {}) {
   const { rows, table, topic } = LISTS[name];
   return defineQuery({
+    hydrates: [table],
     name,
     entryChannel: () => [topic],
     ...news,

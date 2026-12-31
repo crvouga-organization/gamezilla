@@ -32,6 +32,8 @@ export function gameSessionPrivacy(
 ): AccountPrivacyContribution {
   return {
     name: GAME_SESSION_PRIVACY_NAME,
+    tables: [...SEATED_TABLES, ...PERSONAL_TABLES, 'chess_multiplayer_hidden'],
+    withdrawalStatus: 'immediate',
     snapshot: async (ctx, rooms) => {
       const person = ctx.env.actorId;
       const personal = await mapSqlPerTable(

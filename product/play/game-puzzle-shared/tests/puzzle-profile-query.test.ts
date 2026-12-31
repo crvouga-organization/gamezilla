@@ -9,8 +9,10 @@ import {
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { puzzleFeedProfileQuery } from '@product/game-puzzle-shared/profile-query';
-import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/puzzle-feed-settings-query';
+import {
+  puzzleFeedProfileQuery,
+  puzzleFeedSettingsQuery,
+} from '@product/game-puzzle-shared/profile-query';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   puzzleMovesAfterOpponentSetup,
