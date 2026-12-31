@@ -1,6 +1,6 @@
 import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
-import { withBoardMoves } from './game-session-move-list';
+import { awaitBoardMove } from './game-session-move-list';
 import {
   type PartyTurnProgress,
   partyMoveContext,
@@ -50,11 +50,7 @@ export async function acceptPartyProgress(
   attempted: PartyTurnProgress['attempted']
 ): Promise<void> {
   const accepted = async (ui: Driver): Promise<void> => {
-    await withBoardMoves(ui, () =>
-      ui
-        .get(`game-session-review-move-${ply}`)
-        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
-    );
+    await awaitBoardMove(ui, ply, JOURNEY_WAIT_MS);
     const view = await readPublicGameSession(ui);
     validation.ok(view.ply >= ply, 'The accepted party move rolled back');
     const error = ui.get('game-session-error');

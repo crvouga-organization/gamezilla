@@ -211,6 +211,13 @@ function revealReviewMove(state: PartyState, actor: Actor, id: string): void {
     state.hostView = state.view;
 }
 
+function listsMove(state: PartyState, actor: Actor, id: string): boolean {
+  return (
+    id.startsWith(REVIEW_MOVE_PREFIX) &&
+    Number(id.slice(REVIEW_MOVE_PREFIX.length)) <= shownView(state, actor).ply
+  );
+}
+
 function partyDriver(state: PartyState, actor: Actor): Driver {
   return {
     kind: 'delayed-party',
@@ -226,9 +233,13 @@ function partyDriver(state: PartyState, actor: Actor): Driver {
           state.reviewing = null;
           state.returnsLive += 1;
         },
-        wait: () => waitFor(state, actor, id),
+        wait: () =>
+          id.startsWith(REVIEW_MOVE_PREFIX)
+            ? revealReviewMove(state, actor, id)
+            : waitFor(state, actor, id),
         key: () => pressKey(state, actor, id),
         shown: () =>
+          listsMove(state, actor, id) ||
           (id === BACK_TO_LIVE && state.reviewing !== null) ||
           (id === 'game-session-error' && state.rejected),
         text: () =>

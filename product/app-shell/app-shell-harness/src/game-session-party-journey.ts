@@ -5,7 +5,7 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import type { PlayableGame } from '@product/game-session-harness/harness-game';
-import { withBoardMoves } from './game-session-move-list';
+import { awaitBoardMove } from './game-session-move-list';
 import {
   acceptPartyProgress,
   readPartyDevices,
@@ -68,11 +68,7 @@ export async function completeGameSessionParty(
     await host.act('readPartyBoard', async (ui) => {
       view = await readPublicGameSession(ui);
       if (view.ply >= acceptedPly) return;
-      await withBoardMoves(ui, () =>
-        ui
-          .get(`game-session-review-move-${acceptedPly}`)
-          .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
-      );
+      await awaitBoardMove(ui, acceptedPly, JOURNEY_WAIT_MS);
       view = await readPublicGameSession(ui);
       validation.ok(
         view.ply >= acceptedPly,
@@ -88,11 +84,7 @@ export async function completeGameSessionParty(
     const before = await readPartyDevices(host);
     if (seat >= humanSeats) {
       await host.act('awaitPartyBot', (ui) =>
-        withBoardMoves(ui, () =>
-          ui
-            .get(`game-session-review-move-${current.ply + 1}`)
-            .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
-        )
+        awaitBoardMove(ui, current.ply + 1, JOURNEY_WAIT_MS)
       );
       acceptedPly = current.ply + 1;
       await acceptPartyProgress(host, acceptedPly, before, null);
@@ -132,11 +124,7 @@ export async function observeGameSessionPartyJourney(
   finished: PublicGameSession
 ): Promise<void> {
   const observe = async (ui: Driver): Promise<void> => {
-    await withBoardMoves(ui, () =>
-      ui
-        .get(`game-session-review-move-${finished.ply}`)
-        .expect.visible({ timeoutMs: JOURNEY_WAIT_MS })
-    );
+    await awaitBoardMove(ui, finished.ply, JOURNEY_WAIT_MS);
     const view = await readPublicGameSession(ui);
     validation.ok(
       view.status === 'completed' &&
