@@ -1,4 +1,5 @@
-import { expect, test } from 'bun:test';
+import { afterEach, expect, test } from 'bun:test';
+import { deviceTurn } from '@platform/kv-client/device-transaction';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import type { Kv } from '@platform/kv-shared/interface';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
@@ -34,6 +35,20 @@ function heldMutations(): {
     },
   };
 }
+
+async function isTurnFree(spaceId: string): Promise<boolean> {
+  const later = Promise.withResolvers<boolean>();
+  setTimeout(() => later.resolve(false), 0);
+  return Promise.race([
+    deviceTurn(`solo-space:${spaceId}`, async () => true),
+    later.promise,
+  ]);
+}
+
+// regression: a-held-share-blocked-later-shares-of-the-same-space
+afterEach(async () => {
+  expect(await isTurnFree('space-a')).toBe(true);
+});
 
 const twoTabs = (
   use: (one: LocalSoloSpaces, two: LocalSoloSpaces, kv: Kv) => Promise<void>
@@ -117,8 +132,9 @@ test('a name given before a share goes along and one given during it is left to 
 test('a share that was interrupted is finished before anything else', () =>
   twoTabs(async (one, two) => {
     await one.register('space-a', 'acct-1');
-    void one.promote('space-a', {
-      mutationClient: heldMutations().client,
+    const { client, answer } = heldMutations();
+    const sharing = one.promote('space-a', {
+      mutationClient: client,
       admissions: null,
     });
     await two.whenReady();
@@ -126,6 +142,8 @@ test('a share that was interrupted is finished before anything else', () =>
     flush();
     expect(one.isSharing('space-a')).toBe(true);
     expect(one.isActiveLocal('space-a')).toBe(true);
+    answer();
+    await sharing;
   }));
 
 // regression: a-closed-screen-kept-hearing-the-room
