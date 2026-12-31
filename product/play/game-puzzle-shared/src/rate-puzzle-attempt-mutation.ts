@@ -13,16 +13,19 @@ import { requireChargedInMutation } from '@product/permissions-shared/mutation-p
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import {
   type CatalogueLine,
+  flattenPuzzleRatingArgs,
   puzzleRatingRules,
   type RatePuzzleAttemptArgs,
   ratePuzzleAttemptArgs,
+  readBatchInputs,
   readBatchPuzzleRatingsAhead,
+  resolveBatchQuota,
   verifySingleQuota,
 } from './batch-puzzle-rating';
+import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
-import { runBatchedPuzzleRatings } from './rate-puzzle-batch';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
 import { applyPuzzleAttemptRating, readPuzzleRatingState } from './rating';
@@ -470,6 +473,20 @@ const BATCH_DEPS = {
   solvesLine,
   assertAttemptLine,
   isValidScore: isPuzzleAttemptScoreValid,
+  mutationError: (code: string, message: string) =>
+    new MutationError(code, message),
+  finishWriteWave,
+  interactionKind: PUZZLE_INTERACTION_KIND,
+  flattenPuzzleRatingArgs,
+  readBatchInputs,
+  resolveBatchQuota,
+  puzzleNamespaceOf,
+  puzzleOwnerKey,
+  applyPuzzleAttemptRating,
+  readPuzzleRatingState,
+  puzzleOutcomeId,
+  puzzleRatingEventId,
+  recordRatedDailyTry,
 };
 
 type SingleWrite = {
@@ -553,6 +570,7 @@ export const ratePuzzleAttemptMutation = defineMutation({
   readAhead: readRateAttemptAhead,
   async run(ctx, args) {
     if (args.earlier !== undefined && args.earlier.length > 0) {
+      const { runBatchedPuzzleRatings } = await import('./rate-puzzle-batch');
       await runBatchedPuzzleRatings(ctx, args, BATCH_DEPS);
       return;
     }

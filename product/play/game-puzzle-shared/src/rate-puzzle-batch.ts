@@ -3,41 +3,34 @@ import sql, { bulk } from '@platform/sql-shared/sql';
 import type {
   MutationDb,
   MutationEnv,
+  MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
-import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
-import {
-  type CatalogueRow,
+import type { finishWriteWave } from '@platform/sync-engine-shared/predicted-write';
+import type {
+  CatalogueLine,
+  CatalogueRow,
   flattenPuzzleRatingArgs,
-  type MoveWithPuzzleRow,
-  type ProfileWithIdRow,
-  type QuotaChargeInsert,
-  type RatePuzzleAttemptArgs,
+  MoveWithPuzzleRow,
+  ProfileWithIdRow,
+  QuotaChargeInsert,
+  RatePuzzleAttemptArgs,
   readBatchInputs,
   resolveBatchQuota,
-  type SinglePuzzleRatingArgs,
+  SinglePuzzleRatingArgs,
 } from './batch-puzzle-rating';
-import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
-import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
-import {
+import type { PUZZLE_INTERACTION_KIND } from './interaction-entities';
+import type { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
+import type {
   applyPuzzleAttemptRating,
-  type PuzzleRatingState,
+  PuzzleRatingState,
   readPuzzleRatingState,
 } from './rating';
-import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
-import {
-  type RecordedMoveRow,
-  type RecordedPlay,
+import type { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
+import type {
+  RecordedMoveRow,
+  RecordedPlay,
   recordRatedDailyTry,
 } from './recorded-play';
-
-export type BatchCatalogueLine = {
-  readonly rating: number;
-  readonly ratingDeviation: number;
-  readonly playerMoves: readonly string[];
-  readonly solves: (actions: readonly string[]) => boolean;
-  readonly solverActions: (line: string) => readonly string[];
-};
 
 export type BatchDeps = {
   readonly wholeNumber: (value: unknown) => number | null;
@@ -45,20 +38,33 @@ export type BatchDeps = {
     env: MutationEnv,
     puzzleId: string,
     row: { readonly fen: string; readonly moves: string }
-  ) => Pick<BatchCatalogueLine, 'playerMoves' | 'solves' | 'solverActions'>;
+  ) => Pick<CatalogueLine, 'playerMoves' | 'solves' | 'solverActions'>;
   readonly solvesLine: (
     args: Pick<SinglePuzzleRatingArgs, 'followedLine'>,
     recorded: readonly string[],
-    catalogue: BatchCatalogueLine
+    catalogue: CatalogueLine
   ) => boolean;
   readonly assertAttemptLine: (
     args: Pick<SinglePuzzleRatingArgs, 'outcome' | 'followedLine'>,
     recorded: readonly string[],
-    catalogue: BatchCatalogueLine
+    catalogue: CatalogueLine
   ) => void;
   readonly isValidScore: (
     args: Pick<SinglePuzzleRatingArgs, 'outcome' | 'scorePermille'>
   ) => boolean;
+  readonly mutationError: (code: string, message: string) => MutationError;
+  readonly finishWriteWave: typeof finishWriteWave;
+  readonly interactionKind: typeof PUZZLE_INTERACTION_KIND;
+  readonly flattenPuzzleRatingArgs: typeof flattenPuzzleRatingArgs;
+  readonly readBatchInputs: typeof readBatchInputs;
+  readonly resolveBatchQuota: typeof resolveBatchQuota;
+  readonly puzzleNamespaceOf: typeof puzzleNamespaceOf;
+  readonly puzzleOwnerKey: typeof puzzleOwnerKey;
+  readonly applyPuzzleAttemptRating: typeof applyPuzzleAttemptRating;
+  readonly readPuzzleRatingState: typeof readPuzzleRatingState;
+  readonly puzzleOutcomeId: typeof puzzleOutcomeId;
+  readonly puzzleRatingEventId: typeof puzzleRatingEventId;
+  readonly recordRatedDailyTry: typeof recordRatedDailyTry;
 };
 
 type BatchCtx = { readonly tx: MutationDb; readonly env: MutationEnv };
@@ -97,13 +103,16 @@ type RatingEventInsert = readonly [
 type DailyEntry = {
   readonly entry: SinglePuzzleRatingArgs;
   readonly play: RecordedPlay;
-  readonly catalogue: BatchCatalogueLine;
+  readonly catalogue: CatalogueLine;
 };
 
-function extractRecordedPlay(rows: readonly RecordedMoveRow[]): RecordedPlay {
+function extractRecordedPlay(
+  rows: readonly RecordedMoveRow[],
+  kind: typeof PUZZLE_INTERACTION_KIND
+): RecordedPlay {
   let playStart = -1;
   for (let index = 0; index < rows.length; index += 1) {
-    if (rows[index]?.kind === PUZZLE_INTERACTION_KIND.started) {
+    if (rows[index]?.kind === kind.started) {
       playStart = index;
     }
   }
@@ -111,8 +120,8 @@ function extractRecordedPlay(rows: readonly RecordedMoveRow[]): RecordedPlay {
   const moves: string[] = [];
   let hints = 0;
   for (const row of play) {
-    if (row.kind === PUZZLE_INTERACTION_KIND.usedHint) hints += 1;
-    if (row.kind !== PUZZLE_INTERACTION_KIND.moved) continue;
+    if (row.kind === kind.usedHint) hints += 1;
+    if (row.kind !== kind.moved) continue;
     if (row.uci === null || row.uci.length === 0) continue;
     moves.push(row.uci);
   }
@@ -123,8 +132,8 @@ function indexCatalogue(
   rows: readonly CatalogueRow[],
   env: MutationEnv,
   deps: BatchDeps
-): Map<string, BatchCatalogueLine> {
-  const map = new Map<string, BatchCatalogueLine>();
+): Map<string, CatalogueLine> {
+  const map = new Map<string, CatalogueLine>();
   for (const row of rows) {
     const rating = deps.wholeNumber(row.rating);
     const ratingDeviation = deps.wholeNumber(row.rating_deviation);
@@ -143,7 +152,8 @@ function indexCatalogue(
 }
 
 function indexMovesByPuzzle(
-  rows: readonly MoveWithPuzzleRow[]
+  rows: readonly MoveWithPuzzleRow[],
+  kind: typeof PUZZLE_INTERACTION_KIND
 ): Map<string, RecordedPlay> {
   const grouped = new Map<string, RecordedMoveRow[]>();
   for (const row of rows) {
@@ -156,7 +166,7 @@ function indexMovesByPuzzle(
   }
   const plays = new Map<string, RecordedPlay>();
   for (const [puzzleId, list] of grouped) {
-    plays.set(puzzleId, extractRecordedPlay(list));
+    plays.set(puzzleId, extractRecordedPlay(list, kind));
   }
   return plays;
 }
@@ -164,15 +174,19 @@ function indexMovesByPuzzle(
 function indexProfiles(
   rows: readonly ProfileWithIdRow[],
   ownerId: string,
-  entries: readonly SinglePuzzleRatingArgs[]
+  entries: readonly SinglePuzzleRatingArgs[],
+  deps: BatchDeps
 ): Map<string, ProfileTracker> {
   const byId = new Map(rows.map((row) => [row.id, row]));
   const trackers = new Map<string, ProfileTracker>();
   for (const entry of entries) {
-    const id = puzzleOwnerKey(puzzleNamespaceOf(entry.puzzleId), ownerId);
+    const id = deps.puzzleOwnerKey(
+      deps.puzzleNamespaceOf(entry.puzzleId),
+      ownerId
+    );
     if (trackers.has(id)) continue;
     const row = byId.get(id);
-    const state = readPuzzleRatingState({
+    const state = deps.readPuzzleRatingState({
       rating: row?.rating,
       ratingDeviation: row?.rating_deviation,
       volatilityMicros: row?.volatility_micros,
@@ -191,11 +205,12 @@ function indexProfiles(
 
 function assertOutcomeMatches(
   existing: { readonly puzzle_id: string; readonly kind: string } | undefined,
-  entry: SinglePuzzleRatingArgs
+  entry: SinglePuzzleRatingArgs,
+  deps: BatchDeps
 ): boolean {
   if (existing === undefined) return true;
   if (existing.puzzle_id !== entry.puzzleId || existing.kind !== entry.outcome)
-    throw new MutationError(
+    throw deps.mutationError(
       'CHESS_ATTEMPT_ALREADY_FINISHED',
       'The attempt already has its first result.'
     );
@@ -250,13 +265,13 @@ function assertValidEntries(
 ): void {
   for (const entry of entries) {
     if (entry.ownerId !== env.actorId) {
-      throw new MutationError(
+      throw deps.mutationError(
         'CHESS_WRITE_DENIED',
         'You can only update your own puzzle activity.'
       );
     }
     if (!deps.isValidScore(entry)) {
-      throw new MutationError(
+      throw deps.mutationError(
         'CHESS_RATING_SCORE_INVALID',
         'A puzzle attempt scores 0, 500 or 1000 permille.'
       );
@@ -265,7 +280,8 @@ function assertValidEntries(
 }
 
 type PlanState = {
-  readonly catalogues: Map<string, BatchCatalogueLine>;
+  readonly deps: BatchDeps;
+  readonly catalogues: Map<string, CatalogueLine>;
   readonly plays: Map<string, RecordedPlay>;
   readonly outcomes: Map<string, { puzzle_id: string; kind: string }>;
   readonly ratedIds: Set<string>;
@@ -280,12 +296,13 @@ function recordPlannedOutcome(args: {
   readonly state: PlanState;
   readonly entry: SinglePuzzleRatingArgs;
   readonly recorded: RecordedPlay;
-  readonly catalogue: BatchCatalogueLine;
+  readonly catalogue: CatalogueLine;
   readonly at: string;
 }): void {
   const { state, entry, recorded, catalogue, at } = args;
-  const outcomeId = puzzleOutcomeId(entry.ownerId, entry.attemptKey);
-  if (!assertOutcomeMatches(state.outcomes.get(outcomeId), entry)) return;
+  const outcomeId = state.deps.puzzleOutcomeId(entry.ownerId, entry.attemptKey);
+  if (!assertOutcomeMatches(state.outcomes.get(outcomeId), entry, state.deps))
+    return;
   state.outcomes.set(outcomeId, {
     puzzle_id: entry.puzzleId,
     kind: entry.outcome,
@@ -315,16 +332,19 @@ function recordPlannedRating(args: {
   readonly state: PlanState;
   readonly entry: SinglePuzzleRatingArgs;
   readonly eventId: string;
-  readonly catalogue: BatchCatalogueLine;
+  readonly catalogue: CatalogueLine;
   readonly at: string;
 }): void {
   const { state, entry, eventId, catalogue, at } = args;
   const tracker = state.trackers.get(
-    puzzleOwnerKey(puzzleNamespaceOf(entry.puzzleId), entry.ownerId)
+    state.deps.puzzleOwnerKey(
+      state.deps.puzzleNamespaceOf(entry.puzzleId),
+      entry.ownerId
+    )
   );
   assert.ok(tracker !== undefined, 'every entry has a profile tracker');
   const before = tracker.current;
-  const after = applyPuzzleAttemptRating({
+  const after = state.deps.applyPuzzleAttemptRating({
     player: before,
     puzzleRating: catalogue.rating,
     puzzleRatingDeviation: catalogue.ratingDeviation,
@@ -352,12 +372,11 @@ function recordPlannedRating(args: {
 function planEntry(
   state: PlanState,
   entry: SinglePuzzleRatingArgs,
-  at: string,
-  deps: BatchDeps
+  at: string
 ): void {
   const catalogue = state.catalogues.get(entry.puzzleId);
   if (catalogue === undefined) {
-    throw new MutationError(
+    throw state.deps.mutationError(
       'CHESS_PUZZLE_UNKNOWN',
       'That puzzle is not in the catalogue.'
     );
@@ -367,9 +386,9 @@ function planEntry(
     hints: 0,
     startedAt: null,
   };
-  const eventId = puzzleRatingEventId(entry.ownerId, entry.puzzleId);
+  const eventId = state.deps.puzzleRatingEventId(entry.ownerId, entry.puzzleId);
   const rated = state.ratedIds.has(eventId);
-  if (!rated) deps.assertAttemptLine(entry, recorded.moves, catalogue);
+  if (!rated) state.deps.assertAttemptLine(entry, recorded.moves, catalogue);
   recordPlannedOutcome({ state, entry, recorded, catalogue, at });
   if (!rated) recordPlannedRating({ state, entry, eventId, catalogue, at });
 }
@@ -381,9 +400,7 @@ function insertOutcomeRows(
   return tx.run(sql`
     INSERT INTO chess_puzzle_interactions (
       id, owner_id, puzzle_id, puzzle_rating, kind, solve_idx, "at", activity_order
-    ) VALUES ${bulk(
-      rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]])
-    )}
+    ) VALUES ${bulk(rows.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], r[7]]))}
     ON CONFLICT (id) DO NOTHING
   `);
 }
@@ -452,21 +469,22 @@ export async function runBatchedPuzzleRatings(
   args: RatePuzzleAttemptArgs,
   deps: BatchDeps
 ): Promise<void> {
-  const entries = flattenPuzzleRatingArgs(args);
+  const entries = deps.flattenPuzzleRatingArgs(args);
   assertValidEntries(entries, ctx.env, deps);
   const ownerId = ctx.env.actorId;
   const [catRows, ratedRows, moveRows, outRows, profRows, maxRows] =
-    await readBatchInputs(ctx.tx, ownerId, entries);
+    await deps.readBatchInputs(ctx.tx, ownerId, entries);
   const initialRated = new Set(ratedRows.map((row) => row.id));
-  const quotaInserts = await resolveBatchQuota(
+  const quotaInserts = await deps.resolveBatchQuota(
     ctx,
     entries,
     initialRated,
     ctx.env.now().getTime()
   );
   const state: PlanState = {
+    deps,
     catalogues: indexCatalogue(catRows, ctx.env, deps),
-    plays: indexMovesByPuzzle(moveRows),
+    plays: indexMovesByPuzzle(moveRows, deps.interactionKind),
     outcomes: new Map(
       outRows.map((row) => [
         row.id,
@@ -474,24 +492,25 @@ export async function runBatchedPuzzleRatings(
       ])
     ),
     ratedIds: new Set(initialRated),
-    trackers: indexProfiles(profRows, ownerId, entries),
+    trackers: indexProfiles(profRows, ownerId, entries, deps),
     outcomeInserts: [],
     eventInserts: [],
     dailyEntries: [],
     nextOrder: Number(maxRows[0]?.max_order ?? 0),
   };
   const at = ctx.env.now().toISOString();
-  for (const entry of entries) planEntry(state, entry, at, deps);
+  for (const entry of entries) planEntry(state, entry, at);
   const writes = bulkInsertWrites(ctx.tx, state, quotaInserts);
   for (const tracker of state.trackers.values()) {
     if (tracker.touched) writes.push(writeProfileTracker(ctx.tx, tracker, at));
   }
   for (const { entry, play, catalogue } of state.dailyEntries) {
     writes.push(
-      recordRatedDailyTry(ctx, entry, play, (moves) =>
+      deps.recordRatedDailyTry(ctx, entry, play, (moves) =>
         deps.solvesLine(entry, moves, catalogue)
       )
     );
   }
-  if (writes.length > 0) await finishWriteWave(ctx.tx, Promise.all(writes));
+  if (writes.length > 0)
+    await deps.finishWriteWave(ctx.tx, Promise.all(writes));
 }
