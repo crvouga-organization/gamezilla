@@ -123,6 +123,18 @@ function shardCases(
   }
 }
 
+function successfulReplay(
+  run: Run,
+  job: Job,
+  result: string | null | undefined
+) {
+  return (
+    run.event === 'workflow_dispatch' &&
+    job.conclusion === 'success' &&
+    result === 'success'
+  );
+}
+
 function retained(job: Job) {
   return job.steps?.some(
     (s) => s.name === 'Retain randomized evidence' && s.conclusion === 'success'
@@ -142,10 +154,7 @@ export function randomizedEvidence(
   return jobs.flatMap((job): Job[] => {
     const shard = /^verify-nightly:random \((\d+)\/(\d+)\)$/.exec(job.name);
     const test = job.steps?.find((s) => s.name === 'verify-nightly:random');
-    const replay =
-      run.event === 'workflow_dispatch' &&
-      job.conclusion === 'success' &&
-      test?.conclusion === 'success';
+    const replay = successfulReplay(run, job, test?.conclusion);
     if (!shard || (!replay && job.conclusion !== 'failure') || !retained(job))
       return [job];
     const cases = shardCases(run, shard, replay, download);
