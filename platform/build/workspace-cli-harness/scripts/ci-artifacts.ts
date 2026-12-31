@@ -1,9 +1,11 @@
-// @io-wall-ok timers filesystem process environment
+// @io-wall-ok filesystem process environment
+
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { jsonField } from './json-fields';
 
@@ -118,7 +120,7 @@ function isRetryableGatewayFailure(error: unknown): boolean {
 
 export async function readArtifactZip(
   read: () => Buffer,
-  sleep: (ms: number) => Promise<unknown> = Bun.sleep
+  sleep: (ms: number) => Promise<unknown> = wallSleep
 ): Promise<Buffer> {
   for (let attempt = 0; attempt < ZIP_READ_ATTEMPTS - 1; attempt++) {
     try {

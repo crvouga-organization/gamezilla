@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock filesystem process environment
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
+// @io-wall-ok filesystem process environment
+import { wallClock } from '@platform/clock-shared/wall';
 import {
   arrayOf,
   type Guard,
@@ -375,13 +376,13 @@ function recoveryMode(sweeping: boolean) {
 
 function recoverPromotion(reports: string[], repo: string) {
   let requestingRetry: number | undefined;
-  const nowMs = Date.now();
+  const nowMs = wallClock.now();
   const deadline = nowMs + 20_000;
   try {
     const retry = retryPromotion({
       gh: (args) =>
         ghCommand(args, (command) => {
-          const timeout = deadline - Date.now();
+          const timeout = deadline - wallClock.now();
           if (timeout <= 0) throw new Error('Promotion recovery timed out');
           return spawnSync('gh', [...command], { encoding: 'utf8', timeout });
         }),
@@ -422,7 +423,7 @@ function main(): number {
   const budgets = parseCiBudgets(
     readFileSync(new URL('../ci-budgets.json', import.meta.url), 'utf8')
   );
-  const nowMs = Date.now();
+  const nowMs = wallClock.now();
   const sweeping = process.argv.includes('--sweep');
   const mode = recoveryMode(sweeping);
   const reports: string[] = [];

@@ -1,4 +1,4 @@
-// @io-wall-ok clock filesystem process platform
+// @io-wall-ok filesystem process
 
 import {
   appendFileSync,
@@ -10,6 +10,8 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { hostRuntime } from '@platform/os-server/host';
 import { ciWorkspaceRoot, isWorkspaceDirectory } from './ci-workspace-path';
 import { writeHostKey } from './package-hosts';
 import { SECRETS_RANGE_ENV } from './secrets-scan-range';
@@ -77,7 +79,7 @@ async function stageShard(
   shard: Shard,
   env: NodeJS.ProcessEnv
 ): Promise<Staged> {
-  const prefetchStart = process.hrtime.bigint();
+  const prefetchStart = monotonicClock.now();
   const { roots, dependencies, missing, blocked } = await prepareStage(
     plan,
     shard,
@@ -96,7 +98,7 @@ async function stageShard(
       .filter((task) => !blocked.has(task.taskId))
       .map((task) => task.taskId),
     blockedCount: blocked.size,
-    prefetchMs: Number(process.hrtime.bigint() - prefetchStart) / 1e6,
+    prefetchMs: monotonicClock.now() - prefetchStart,
   };
 }
 
@@ -105,14 +107,14 @@ async function runStaged(
   shard: Shard,
   env: NodeJS.ProcessEnv
 ): Promise<{ execution: ShardExecution; executionMs: number }> {
-  const executionStart = process.hrtime.bigint();
+  const executionStart = monotonicClock.now();
   const execution = staged.execute.length
     ? await executeShard(staged.execute, env, [
         ...shard.tasks,
         ...staged.dependencies,
       ])
     : NOTHING_TO_EXECUTE;
-  const executionMs = Number(process.hrtime.bigint() - executionStart) / 1e6;
+  const executionMs = monotonicClock.now() - executionStart;
   return { execution, executionMs };
 }
 
@@ -157,7 +159,7 @@ export async function runShard(
   index: number,
   transfer = true
 ): Promise<number> {
-  const start = process.hrtime.bigint();
+  const start = monotonicClock.now();
   const plan = readPlan();
   const shard = plan.shards[index];
   if (!shard) throw new Error(`Unknown shard ${index}`);
@@ -178,7 +180,7 @@ export async function runShard(
     running: execution.stream.running,
     onComplete: (line) => process.stdout.write(`${line}\n`),
   });
-  const actualMs = Number(process.hrtime.bigint() - start) / 1e6;
+  const actualMs = monotonicClock.now() - start;
   const diagnosis =
     verdict === 0
       ? null
@@ -355,8 +357,8 @@ export function applyPlanContext(env: NodeJS.ProcessEnv, root: string): void {
   env[SECRETS_RANGE_ENV] = context.secretsRange;
   const platform = readPlatformKey(context.platformKey);
   if (
-    platform.platform !== process.platform ||
-    platform.arch !== process.arch ||
+    platform.platform !== hostRuntime.platform ||
+    platform.arch !== hostRuntime.arch ||
     platform.bun !== Bun.version
   )
     throw new Error(

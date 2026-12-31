@@ -1,10 +1,14 @@
-// @io-wall-ok clock timers filesystem process platform
+// @io-wall-ok filesystem process
+
 import type { ChildProcess } from 'node:child_process';
 import { spawn } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { present } from '@platform/assert-shared/present';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
+import { hostRuntime } from '@platform/os-server/host';
 import { killProcessTree } from './kill-process-tree';
 import { createRunnerResourceDiagnostics } from './runner-resource-io';
 import { dryRunPlan, resolveTurboCacheDir } from './turbo-preflight';
@@ -94,7 +98,7 @@ function spawnTurbo(
     {
       cwd: ROOT,
       env,
-      detached: process.platform !== 'win32',
+      detached: hostRuntime.platform !== 'win32',
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     }
@@ -107,8 +111,8 @@ function createTurboShutdown(child: ChildProcess) {
       if (child.pid !== undefined) killProcessTree(child.pid, signal);
     },
     after: (ms, callback) => {
-      const timer = setTimeout(callback, ms);
-      return () => clearTimeout(timer);
+      const timer = wallTimers.setTimeout(callback, ms);
+      return () => wallTimers.clearTimeout(timer);
     },
   });
 }
@@ -138,7 +142,7 @@ function startStreams(
     tasks,
     (line) => process.stdout.write(`${redactSecrets(line, env)}\n`),
     {
-      now: () => Number(process.hrtime.bigint()) / 1e6,
+      now: monotonicClock.now,
       completed: (task) =>
         existsSync(join(cacheDir, `${task.hash}-meta.json`)) &&
         existsSync(join(cacheDir, `${task.hash}.tar.zst`)),
@@ -181,19 +185,19 @@ function watchBudget(ctx: PassContext): void {
 }
 
 function startTimers(ctx: PassContext): () => void {
-  const timer = setTimeout(
+  const timer = wallTimers.setTimeout(
     () => onDeadline(ctx),
     ctx.deadline.remaining * 1000
   );
-  const monitor = setInterval(() => watchBudget(ctx), 1000);
-  const heartbeat = setInterval(() => {
+  const monitor = wallTimers.setInterval(() => watchBudget(ctx), 1000);
+  const heartbeat = wallTimers.setInterval(() => {
     ctx.output.heartbeat();
     ctx.resources('heartbeat');
   }, 30_000);
   return () => {
-    clearTimeout(timer);
-    clearInterval(monitor);
-    clearInterval(heartbeat);
+    wallTimers.clearTimeout(timer);
+    wallTimers.clearInterval(monitor);
+    wallTimers.clearInterval(heartbeat);
   };
 }
 
@@ -403,11 +407,11 @@ export async function executeShard(
   const deadline = resolveRunDeadlineSeconds(env, {
     slowRunner: true,
   });
-  const started = process.hrtime.bigint();
+  const started = monotonicClock.now();
   const run: ShardRun = {
     tasks,
     total: deadline,
-    remaining: () => deadline - Number(process.hrtime.bigint() - started) / 1e9,
+    remaining: () => deadline - (monotonicClock.now() - started) / 1000,
     acc: {
       summary: null,
       status: 0,

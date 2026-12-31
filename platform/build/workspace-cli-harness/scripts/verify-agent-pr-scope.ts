@@ -3,7 +3,7 @@ import {
   isWatchedGovernanceFile,
 } from './governance-violations';
 
-export const AGENT_RESTRICTED_PATHS: readonly string[] = [
+const AGENT_RESTRICTED_PATHS: readonly string[] = [
   '.github/workflows/',
   '.github/actions/',
   '.gitguardian.yaml',
@@ -31,17 +31,6 @@ export const AGENT_RESTRICTED_PATHS: readonly string[] = [
 
 export const ALLOW_GOVERNANCE_LABEL = 'allow-governance-change';
 
-const AGENT_ACTORS: ReadonlySet<string> = new Set([
-  'github-actions[bot]',
-  'copilot-swe-agent[bot]',
-  'app/copilot-swe-agent',
-  'copilot',
-  'dependabot[bot]',
-  'renovate[bot]',
-]);
-
-const AGENT_LABELS: ReadonlySet<string> = new Set(['agentic-workflow']);
-
 export type AgentScopeInput = {
   readonly actor: string;
   readonly labels: readonly string[];
@@ -49,15 +38,6 @@ export type AgentScopeInput = {
   readonly changedPaths: readonly string[];
   readonly files?: Readonly<Record<string, string | null>>;
 };
-
-export function isAgentPrActor(
-  actor: string,
-  labels: readonly string[]
-): boolean {
-  const normalizedActor = actor.trim().toLowerCase();
-  if (AGENT_ACTORS.has(normalizedActor)) return true;
-  return labels.some((label) => AGENT_LABELS.has(label.trim().toLowerCase()));
-}
 
 export function isRestrictedGovernancePath(path: string): boolean {
   if (path.endsWith('.tf')) return true;
