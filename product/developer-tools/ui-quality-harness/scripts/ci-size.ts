@@ -16,12 +16,18 @@ import {
   experienceRun,
 } from './experience-ci';
 
-const ACCOUNT_RUNNER_POOL = 20;
-const RESERVE_SLOTS = 2;
+const RUNNERS_BEFORE_MEASURED_QUEUEING = 140;
+const VERIFY_PR_PEAK_RUNNERS = 33;
+const RELEASE_PEAK_RUNNERS = 3;
+const SWEEP_CAPACITY =
+  RUNNERS_BEFORE_MEASURED_QUEUEING -
+  VERIFY_PR_PEAK_RUNNERS -
+  RELEASE_PEAK_RUNNERS;
 const HARD_MAX_SHARDS = 18;
 const MIN_SCENARIOS_PER_SHARD = 120;
 const LARGE_SWEEP_THRESHOLD = 1000;
-const LARGE_SWEEP_MIN_SHARDS = 4;
+const LARGE_SWEEP_MIN_SHARDS = 8;
+const UNKNOWN_DEMAND = SWEEP_CAPACITY - LARGE_SWEEP_MIN_SHARDS;
 
 export function checkedOutCommit() {
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], {
@@ -151,17 +157,18 @@ export function scenarioInventory(
     .digest('hex');
 }
 
-const KNOWN_WORKFLOW_SLOTS: ReadonlyMap<string, number> = new Map([
+const MEAN_RUNNERS_BY_WORKFLOW: ReadonlyMap<string, number> = new Map([
   ['.github/workflows/factory-scope.yml', 0],
   ['.github/workflows/monitors.yml', 1],
   ['.github/workflows/ci-failure-issues.yml', 0],
   ['.github/workflows/pr-checks.yml', 0],
-  ['.github/workflows/exploratory-testing.yml', 0],
+  ['.github/workflows/exploratory-testing.yml', 4],
   ['.github/workflows/regression-testing.yml', 1],
   ['.github/workflows/browser-contracts.yml', 3],
-  ['.github/workflows/verify-pr.yml', 1],
+  ['.github/workflows/verify-pr.yml', 20],
+  ['.github/workflows/ui-quality.yml', 12],
   ['dynamic/github-code-scanning/codeql', 1],
-  ['.github/workflows/deploy.yml', 2],
+  ['.github/workflows/deploy.yml', 3],
 ]);
 
 export function computeShardCount(options: {
@@ -175,7 +182,7 @@ export function computeShardCount(options: {
   );
   const byCapacity = Math.max(
     1,
-    ACCOUNT_RUNNER_POOL - RESERVE_SLOTS - Math.max(0, options.occupiedRunners)
+    SWEEP_CAPACITY - Math.max(0, options.occupiedRunners)
   );
   const minShards =
     options.scenarioCount >= LARGE_SWEEP_THRESHOLD ? LARGE_SWEEP_MIN_SHARDS : 1;
@@ -192,7 +199,7 @@ export function runWeight(run: unknown, ownRunId: string): number {
   const id = 'id' in run ? String(run.id) : '';
   if (id === ownRunId) return 0;
   const path = 'path' in run && typeof run.path === 'string' ? run.path : '';
-  return KNOWN_WORKFLOW_SLOTS.get(path) ?? 4;
+  return MEAN_RUNNERS_BY_WORKFLOW.get(path) ?? 4;
 }
 
 function validRun(run: unknown): boolean {
@@ -283,7 +290,7 @@ if (import.meta.main) {
         values['run-id']
       );
     } catch {
-      occupied = 2;
+      occupied = UNKNOWN_DEMAND;
     }
   } else if (values.repo && values['run-id']) {
     try {
@@ -293,7 +300,7 @@ if (import.meta.main) {
         Date.now()
       );
     } catch {
-      occupied = 2;
+      occupied = UNKNOWN_DEMAND;
     }
   }
   const count = computeShardCount({

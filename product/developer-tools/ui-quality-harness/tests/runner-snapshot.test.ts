@@ -8,7 +8,7 @@ test('pre-checkout demand data preserves worker weights and excludes the current
     { id: 2, path: 'unrelated' },
     { id: 1, path: 'own' },
   ];
-  expect(snapshotOccupancy(JSON.stringify(queued), '1')).toBe(7);
+  expect(snapshotOccupancy(JSON.stringify(queued), '1')).toBe(27);
   expect(snapshotOccupancy('[]', '1')).toBe(0);
   for (const data of [
     '{}',
