@@ -29,6 +29,7 @@ const ownerChannel = (params: { readonly userId: string }) => [
 
 const MATCHED_GAMES = [
   'chess_multiplayer_games',
+  'friends_blocks',
   'match_history',
   'match_history_extra_seats',
 ] as const;
@@ -121,6 +122,9 @@ export const matchLeaderboard = defineQuery<
   name: 'matchLeaderboard',
   ...own,
   sources: MATCHED_GAMES,
+  entryChannel: ({ userId }, ctx) => [
+    ...new Set([`user:${userId}`, `user:${ctx.actorId}`]),
+  ],
   params: leaderboardParams,
   result: leaderboardResult,
 });

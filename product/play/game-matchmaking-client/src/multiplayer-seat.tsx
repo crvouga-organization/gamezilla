@@ -21,6 +21,10 @@ import { Player } from '@product/game-ui-client/participants';
 import { AccountAutomationLabel } from '@product/profile-client/account-automation-label';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
+import {
+  PlayerSafety,
+  type SafetySubmission,
+} from '@product/spaces-client/player-safety';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import { useGameSideLabel } from '@product/turn-game-client/use-game-side-label';
 
@@ -141,6 +145,8 @@ type SeatProps = {
   readonly near: boolean;
   readonly viewer: MultiplayerViewer;
   readonly connected?: boolean | undefined;
+  readonly onSafety?: SafetySubmission | undefined;
+  readonly seatName?: string | undefined;
 };
 
 export function SetupReadiness(props: {
@@ -161,6 +167,14 @@ function SeatTags(
   const frame = () => useGamePresentation()(props.match.game.fen).frame;
   return (
     <>
+      <Show when={props.profileId !== props.match.viewer.myId}>
+        <PlayerSafety
+          compact
+          userId={props.profileId}
+          name={props.match.seatName || t`Player`}
+          submit={props.match.onSafety}
+        />
+      </Show>
       <Show when={awaitingSetups(props.match.game)}>
         <SetupReadiness
           side={props.match.side}

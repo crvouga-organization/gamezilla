@@ -5,25 +5,6 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { assignUniqueUsernameIfEmpty } from '@product/profile-shared/assign-unique-username';
 import type { ReportRow } from './report-queue-query';
-import type { reportEvidence } from './report-target';
-
-export function violatesPolicy(
-  item: Awaited<ReturnType<typeof reportEvidence>>,
-  rules: ContentRules
-) {
-  const kind =
-    item.kind === 'profile'
-      ? 'username'
-      : item.kind === 'space'
-        ? 'spaceTitle'
-        : 'puzzleTitle';
-  return (
-    (!!item.label && !rules.checkWrite(kind, item.label).allowed) ||
-    (item.kind === 'puzzle' &&
-      !!item.detail &&
-      !rules.checkWrite('puzzleDescription', item.detail).allowed)
-  );
-}
 
 export async function removeItem(
   tx: MutationDb,

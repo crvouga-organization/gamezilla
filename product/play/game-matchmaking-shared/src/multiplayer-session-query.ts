@@ -66,7 +66,8 @@ function userGamesBucketFor(
 
 export function readSharedUserMultiplayerGames(
   db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
-  userId: string
+  userId: string,
+  mode: 'load' | 'cached' = 'load'
 ): Promise<readonly Row[]> | undefined {
   const scope = getRequestReadScope(db);
   if (scope === undefined) return undefined;
@@ -76,26 +77,22 @@ export function readSharedUserMultiplayerGames(
   );
   const existing = byUser.get(userId);
   if (existing !== undefined) return existing;
-  if (!sessionInScope.get(scope)?.has(userId)) return undefined;
+  if (mode === 'cached' || !sessionInScope.get(scope)?.has(userId))
+    return undefined;
   return queryUserGames(db, userId);
 }
 
 function queryUserGames(
   db: { readonly query: (q: ReturnType<typeof sql>) => Promise<Row[]> },
   actor: string,
-  loadedSql?: Awaited<ReturnType<typeof loadSessionSql>>
+  loadingSql?: ReturnType<typeof loadSessionSql>
 ): Promise<readonly Row[]> {
   const scope = getRequestReadScope(db);
-  const load =
-    loadedSql === undefined
-      ? async () => {
-          const { decodeSessionGameRows, ownGamesSql } = await loadSessionSql();
-          return db.query(ownGamesSql(actor)).then(decodeSessionGameRows);
-        }
-      : () =>
-          db
-            .query(loadedSql.ownGamesSql(actor))
-            .then(loadedSql.decodeSessionGameRows);
+  const load = async () => {
+    const { decodeSessionGameRows, ownGamesSql } = await (loadingSql ??
+      loadSessionSql());
+    return db.query(ownGamesSql(actor)).then(decodeSessionGameRows);
+  };
   if (scope === undefined) return load();
   const byUser = userGamesBucketFor(
     scope,
@@ -258,11 +255,12 @@ export const multiplayerSessionQuery = defineQuery({
   },
   async run({ db, env, bookmark }) {
     const actor = env.actorId;
-    const sessionSql = await loadSessionSql();
+    const loadingSql = loadSessionSql();
     const sharedGames =
       bookmark === undefined
-        ? queryUserGames(db, actor, sessionSql)
+        ? queryUserGames(db, actor, loadingSql)
         : undefined;
+    const sessionSql = await loadingSql;
     const [owned, games, profiles] = await Promise.all([
       db.query(sessionSql.ownedSessionTablesSql(actor, bookmark)),
       sharedGames ??

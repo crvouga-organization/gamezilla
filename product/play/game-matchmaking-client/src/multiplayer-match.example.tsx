@@ -301,6 +301,7 @@ function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
         }}
         board={(slots) => (
           <MultiplayerBoard
+            onSafety={async () => {}}
             game={model.game()}
             room={null}
             myId={match.me}

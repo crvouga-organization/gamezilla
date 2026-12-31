@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
 import {
+  propagateRequestMeta,
   requestReadSharing,
   withScopedRequestCache,
 } from '@platform/sql-client-shared/statement-cache';
-import sql from '@platform/sql-shared/sql';
+import sql, { Sql } from '@platform/sql-shared/sql';
 import { resultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import { runQuery } from '@platform/sync-engine-server/run-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
@@ -13,6 +14,7 @@ import {
   type RegisteredGame,
 } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
@@ -194,6 +196,14 @@ test('gameBoardsFromSql handles direct multi-game boards, empty game keys, and s
   }
 });
 
+const profileTables = [
+  ...MULTIPLAYER_TABLES,
+  ...FRIENDS_TABLES,
+  ...PROFILE_TABLES,
+  ...BILLING_TABLES,
+  finishedSessions,
+];
+
 async function seedDirectGames(
   db: Awaited<ReturnType<typeof openConformanceDb>>
 ) {
@@ -227,12 +237,7 @@ function makeProfileDeps(
 }
 
 test('profile runners cover direct boards, raw kept cache reuse, and unmatched filters', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...PROFILE_TABLES,
-    ...BILLING_TABLES,
-    finishedSessions,
-  ]);
+  const db = await openConformanceDb(profileTables);
   try {
     await seedDirectGames(db);
     const cachedDb = withScopedRequestCache(db);
@@ -282,12 +287,7 @@ test('profile runners cover direct boards, raw kept cache reuse, and unmatched f
 });
 
 test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...PROFILE_TABLES,
-    ...BILLING_TABLES,
-    finishedSessions,
-  ]);
+  const db = await openConformanceDb(profileTables);
   try {
     await seedDirectGames(db);
     const sharedDeps = makeProfileDeps(withScopedRequestCache(db));
@@ -314,6 +314,58 @@ test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', as
     await db.disconnect();
   }
 });
+
+test.each(['board first', 'session first', 'session authorized but waiting'])(
+  'a filtered board hides blocked players alongside a session (%s)',
+  async (order) => {
+    const db = await openConformanceDb(profileTables);
+    try {
+      await seedDirectGames(db);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','bob','me')`
+      );
+      const deps = makeProfileDeps(withScopedRequestCache(db));
+      const session = () =>
+        runQuery(deps, { name: 'chessMultiplayerSession', params: {} });
+      const board = () =>
+        runQuery(deps, {
+          name: 'matchLeaderboard',
+          params: {
+            userId: 'me',
+            filter: { gameId: 'game-a', speed: 'blitz' },
+          },
+        });
+      const read = async () => {
+        if (order === 'session authorized but waiting') {
+          await multiplayerSessionQuery.authorize?.(
+            {
+              db: propagateRequestMeta(deps.db, {
+                query: (statement: Sql<unknown>) =>
+                  deps.db.query(Sql.retype<Record<string, unknown>>(statement)),
+              }),
+              env: deps.auth,
+            },
+            {}
+          );
+          return board();
+        }
+        const first = order === 'board first';
+        const results = await Promise.all(
+          first ? [board(), session()] : [session(), board()]
+        );
+        return results[first ? 0 : 1];
+      };
+      expect(await read()).toMatchObject({
+        status: 'ok',
+        result: {
+          value: { overall: { entries: [{ person: 'me' }], total: 1 } },
+        },
+      });
+    } finally {
+      await db.disconnect();
+    }
+  }
+);
 
 // regression: same-day-matches-listed-out-of-order
 test('recent matches keep their order when one list comes from SQL text and the other from raw rows', () => {
@@ -356,12 +408,7 @@ test('recent matches keep their order when one list comes from SQL text and the 
 });
 
 test('only rated games affect the overall, game and speed leaderboards, including when the session is already loaded', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...PROFILE_TABLES,
-    ...BILLING_TABLES,
-    finishedSessions,
-  ]);
+  const db = await openConformanceDb(profileTables);
   try {
     await seedDirectGames(db);
     const boards = async (shared: boolean) => {
@@ -380,12 +427,8 @@ test('only rated games affect the overall, game and speed leaderboards, includin
     };
     const before = await boards(false);
     for (const board of before) expect(board).toMatchObject({ status: 'ok' });
-    for (const [index, stakes] of [
-      'casual',
-      null,
-      'RATED',
-      'casual',
-    ].entries()) {
+    const otherStakes = ['casual', null, 'RATED', 'casual'];
+    for (const [index, stakes] of otherStakes.entries()) {
       await db.run(sql`INSERT INTO chess_multiplayer_games (id, created_at, fen, time_control, white_id, black_id, outcome, stakes)
         VALUES (${'other-' + index},'2026-10-28','game-a/start',${index === 3 ? 'game-a/15+10' : 'game-a/5+0'},'me','new','white',${stakes})`);
     }
@@ -411,6 +454,7 @@ async function seedMixedHistory(
   const payload = encodeGenericHistoryPayload({ v: 1, g: 'custom', m: [] });
   for (const [opponent, flags, codecVersion] of [
     ['ann', META_FLAG.rated, 1],
+    ['blocked', META_FLAG.rated, 1],
     ['cat', 0, 1],
     ['dan', META_FLAG.rated, 2],
   ] as const) {
@@ -428,26 +472,24 @@ async function seedMixedHistory(
   }
 }
 
-test('only explicitly rated results rank players across both history formats', async () => {
-  const db = await openConformanceDb([
-    ...MULTIPLAYER_TABLES,
-    ...PROFILE_TABLES,
-    ...BILLING_TABLES,
-    finishedSessions,
-  ]);
+test('only rated results rank visible players across both history formats', async () => {
+  const db = await openConformanceDb(profileTables);
   const userId = 'me';
   const games = createTurnGames([
     { ...makeGame('game-a', ''), unprefixedNamespace: true },
   ]);
   try {
     await seedMixedHistory(db, userId);
+    await db.run(
+      sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block','blocked',${userId})`
+    );
     for (const shared of [false, true]) {
       const deps = makeProfileDeps(withScopedRequestCache(db), games);
       if (shared)
         await runQuery(deps, { name: 'chessMultiplayerSession', params: {} });
       expect(
         await runQuery(deps, { name: 'matchRecord', params: { userId } })
-      ).toMatchObject({ result: { value: { finished: 5, won: 5 } } });
+      ).toMatchObject({ result: { value: { finished: 6, won: 6 } } });
       for (const filter of [undefined, { gameId: 'game-a', speed: 'blitz' }]) {
         const board = await runQuery(deps, {
           name: 'matchLeaderboard',
@@ -459,7 +501,7 @@ test('only explicitly rated results rank players across both history formats', a
               overall: {
                 total: 3,
                 entries: [
-                  { person: userId, games: 2, wins: 2 },
+                  { person: userId, games: 3, wins: 3 },
                   { person: 'ann' },
                   { person: 'bob' },
                 ],

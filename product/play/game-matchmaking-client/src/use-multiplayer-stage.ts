@@ -1,5 +1,9 @@
 import { gameSides } from '@platform/turn-game-shared/game-rules';
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import {
+  type PlayStakes,
+  stakesOf,
+} from '@product/game-matchmaking-shared/match-choice';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSides } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
@@ -121,6 +125,24 @@ export function useMultiplayerFind(
     choose,
     chooseStakes: preferred.choose,
     hydrated: () => hydrated() && preferred.hydrated(),
+  };
+}
+
+export function multiplayerFindActions(
+  controls: MultiplayerControlsModel,
+  finding: ReturnType<typeof useMultiplayerFind>
+) {
+  return {
+    chooseTimeControl: (timeControl: string) => {
+      controls.clearError();
+      finding.choose(timeControl);
+    },
+    chooseStakes: (stakes: PlayStakes) => {
+      controls.clearError();
+      finding.chooseStakes(stakes);
+    },
+    find: (choice: string | undefined) =>
+      controls.begin(choice, stakesOf(finding.find())),
   };
 }
 

@@ -25,6 +25,7 @@ test('both timed seats show a short setup label until their own choice is confir
   const view = renderMatchFrame(frameFixture(), () => (
     <ClockProvider clock={time.clock} timers={time.timers}>
       <MultiplayerSeat
+        onSafety={async () => {}}
         game={game()}
         position={MATCH.fen}
         side="white"
@@ -33,8 +34,10 @@ test('both timed seats show a short setup label until their own choice is confir
         viewer={VIEWER}
       />
       <MultiplayerSeat
+        onSafety={async () => {}}
         game={game()}
         position={MATCH.fen}
+        seatName="Bob"
         side="black"
         own={false}
         near={false}
@@ -42,6 +45,10 @@ test('both timed seats show a short setup label until their own choice is confir
       />
     </ClockProvider>
   ));
+  const safety = view.getByTestId('player-safety-bob');
+  expect(safety).toHaveTextContent('Safety');
+  expect(safety).toHaveAccessibleName(/^Safety.*[Bb]ob/);
+  expect(view.queryByTestId('player-safety-alice')).toBeNull();
   const chip = (side: string) =>
     view.getByTestId(`multiplayer-setup-readiness-${side}`);
   for (const side of ['white', 'black']) {

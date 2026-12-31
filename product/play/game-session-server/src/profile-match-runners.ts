@@ -55,6 +55,7 @@ import {
   type GameOf,
   type GamesOf,
   gameBoardsFromSql,
+  hiddenPlayers,
   type KeptSummary,
   parseFinishedSummary,
   parseKeptSummary,
@@ -110,7 +111,7 @@ async function canViewUserMatchData(
   const nowMs = ctx.env.now().getTime();
   const isSelf = ctx.env.actorId === params.userId;
   if (!isSelf && getRequestReadScope(ctx.db) !== undefined) {
-    void readFinishedSummary(ctx.db, params.userId, controls).catch(
+    void readFinishedSummary(ctx, params.userId, controls).catch(
       () => undefined
     );
   }
@@ -174,7 +175,7 @@ const makeAuthorizeRecord =
   };
 
 type FinishedSummaryCacheEntry = {
-  readonly version: number;
+  readonly version: string;
   readonly byUser: Map<string, Promise<FinishedSummary>>;
 };
 
@@ -185,7 +186,7 @@ const finishedGamesCaches = new WeakMap<
 
 function finishedGamesBucketFor(
   scope: RequestReadScope,
-  version: number
+  version: string
 ): Map<string, Promise<FinishedSummary>> {
   const existing = finishedGamesCaches.get(scope);
   if (existing !== undefined && existing.version === version) {
@@ -197,45 +198,51 @@ function finishedGamesBucketFor(
 }
 
 async function queryFinishedSummary(
-  db: QueryCtx['db'],
+  ctx: QueryCtx,
   userId: string,
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
   return parseFinishedSummary(
-    await db.query(await finishedSummarySql(userId, controls)),
+    await ctx.db.query(
+      await finishedSummarySql(userId, ctx.env.actorId, controls)
+    ),
     userId
   );
 }
 
 async function resolveFinishedSummary(
-  db: QueryCtx['db'],
+  ctx: QueryCtx,
   userId: string,
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
-  const sessionGames = readSharedUserMultiplayerGames(db, userId);
+  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
     if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
       return { kind: 'raw', rows: finishedGamesFromSession(shared) };
     }
   }
-  return queryFinishedSummary(db, userId, controls);
+  return queryFinishedSummary(ctx, userId, controls);
 }
 
 function readFinishedSummary(
-  db: QueryCtx['db'],
+  ctx: QueryCtx,
   userId: string,
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
-  const scope = getRequestReadScope(db);
-  if (scope === undefined) return queryFinishedSummary(db, userId, controls);
+  const scope = getRequestReadScope(ctx.db);
+  if (scope === undefined) return queryFinishedSummary(ctx, userId, controls);
   const byUser = finishedGamesBucketFor(
     scope,
-    requestReadVersion(scope, FINISHED_GAMES_CACHE_KEY)
+    JSON.stringify([
+      ctx.env.actorId,
+      requestReadVersion(scope, FINISHED_GAMES_CACHE_KEY),
+      requestReadVersion(scope, 'friends_blocks'),
+    ])
   );
   const cached = byUser.get(userId);
   if (cached !== undefined) return cached;
-  const promise = resolveFinishedSummary(db, userId, controls).catch(
+  const promise = resolveFinishedSummary(ctx, userId, controls).catch(
     (error: unknown) => {
       if (byUser.get(userId) === promise) byUser.delete(userId);
       throw error;
@@ -268,10 +275,10 @@ function makeRecordRunner(controls: readonly OfferedMatchControl[]) {
   return implementQuery(matchRecord, {
     singleStatement: true,
     authorize: makeAuthorizeRecord(controls),
-    async run({ db }, { userId }) {
+    async run(ctx, { userId }) {
       const [finished, kept] = await Promise.all([
-        readFinishedSummary(db, userId, controls),
-        readKeptSummary(db, userId),
+        readFinishedSummary(ctx, userId, controls),
+        readKeptSummary(ctx.db, userId),
       ]);
       const a =
         finished.kind === 'sql'
@@ -297,10 +304,10 @@ function makeActivityRunner(
   return implementQuery(matchActivity, {
     singleStatement: true,
     authorize: makeAuthorizeActivity(controls),
-    async run({ db }, { userId }) {
+    async run(ctx, { userId }) {
       const [finished, kept] = await Promise.all([
-        readFinishedSummary(db, userId, controls),
-        readKeptSummary(db, userId),
+        readFinishedSummary(ctx, userId, controls),
+        readKeptSummary(ctx.db, userId),
       ]);
       const items = [
         ...(finished.kind === 'sql'
@@ -342,10 +349,10 @@ function ratedMatches(rows: readonly Row[]) {
 }
 
 async function filterRawRows(
+  ctx: QueryCtx,
   source: LeaderboardSource,
   rows: readonly Row[],
-  filter: BoardFilter,
-  userId: string
+  { filter, userId }: { filter: BoardFilter; userId: string }
 ) {
   const matches = ratedMatches(rows);
   const { gameOf, speedOf } = await source.loadResolvers(matches);
@@ -353,25 +360,27 @@ async function filterRawRows(
     (match) =>
       speedOf(match) === filter.speed && gameOf(match) === filter.gameId
   );
-  return { filter, overall: boardOf(selected, userId), games: [] };
+  return {
+    filter,
+    overall: boardOf(selected, userId, await hiddenPlayers(ctx, userId, rows)),
+    games: [],
+  };
 }
 
 async function runFilteredBoard(
   source: LeaderboardSource,
-  db: QueryCtx['db'],
+  ctx: QueryCtx,
   userId: string,
   filter: BoardFilter
 ) {
-  const sessionGames = readSharedUserMultiplayerGames(db, userId);
+  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
     if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
-      return filterRawRows(
-        source,
-        finishedGamesFromSession(shared),
+      return filterRawRows(ctx, source, finishedGamesFromSession(shared), {
         filter,
-        userId
-      );
+        userId,
+      });
     }
   }
   const matchingControls = source.controls
@@ -380,25 +389,28 @@ async function runFilteredBoard(
   if (matchingControls.length === 0) {
     return { filter, overall: EMPTY_BOARD, games: [] };
   }
-  const rows = await db.query(await filteredBoardSql(userId, matchingControls));
+  const rows = await ctx.db.query(
+    await filteredBoardSql(userId, ctx.env.actorId, matchingControls)
+  );
   if (rows.length > 0 && !('p' in (rows[0] ?? {}))) {
-    return filterRawRows(source, rows, filter, userId);
+    return filterRawRows(ctx, source, rows, { filter, userId });
   }
   return { filter, overall: boardFromRankedRows(rows, userId), games: [] };
 }
 
 async function runUnfilteredBoard(
   source: LeaderboardSource,
-  db: QueryCtx['db'],
+  ctx: QueryCtx,
   userId: string
 ) {
-  const summary = await readFinishedSummary(db, userId, source.controls);
+  const summary = await readFinishedSummary(ctx, userId, source.controls);
   if (summary.kind === 'raw') {
+    const hidden = await hiddenPlayers(ctx, userId, summary.rows);
     const matches = ratedMatches(summary.rows);
     const { gameOf, speedOf } = await source.loadResolvers(matches);
     return {
-      overall: boardOf(matches, userId),
-      games: gameBoardsOf(matches, gameOf, userId, speedOf),
+      overall: boardOf(matches, userId, hidden),
+      games: gameBoardsOf(matches, gameOf, userId, { speedOf, hidden }),
     };
   }
   const gameOf = await source.loadUnfilteredGameOf(summary.speedRows);
@@ -412,10 +424,10 @@ function makeLeaderboardRunner(source: LeaderboardSource) {
   return implementQuery(matchLeaderboard, {
     singleStatement: true,
     authorize: makeAuthorizeStats(source.controls),
-    run: ({ db }, { userId, filter }) =>
+    run: (ctx, { userId, filter }) =>
       filter
-        ? runFilteredBoard(source, db, userId, filter)
-        : runUnfilteredBoard(source, db, userId),
+        ? runFilteredBoard(source, ctx, userId, filter)
+        : runUnfilteredBoard(source, ctx, userId),
   });
 }
 
