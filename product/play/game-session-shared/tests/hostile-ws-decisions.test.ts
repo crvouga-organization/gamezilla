@@ -324,7 +324,7 @@ test('permission mapping keeps resign on gameMultiplayerResign, draw/abort on ga
   ).toBe('room.service');
 });
 
-test('refuses missing grants and spoofed actorId payloads without mutating match state', async () => {
+test('refuses missing grants without mutating match state', async () => {
   const seeded = makeSeededGame();
   const h = await openControlledServer(seeded, async () =>
     spaceStateFor({
@@ -367,6 +367,22 @@ test('refuses missing grants and spoofed actorId payloads without mutating match
       }),
     });
     expect(hasRejected(drawNoGrant)).toBe(true);
+    expect(matchRoomGame(h.server.getCommittedState())).toEqual(seeded);
+  } finally {
+    h.server.dispose();
+  }
+});
+
+test('refuses spoofed actorId payloads without mutating match state', async () => {
+  const seeded = makeSeededGame();
+  const h = await openControlledServer(seeded, async () =>
+    spaceStateFor({
+      host: 'alice',
+      controls: { alice: ALICE_CONTROL },
+      initialized: ['alice'],
+    })
+  );
+  try {
     const spoofed: Message = {
       type: SubmitMatchDecision.type,
       payload: {

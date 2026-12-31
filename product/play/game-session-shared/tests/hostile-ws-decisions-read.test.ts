@@ -116,7 +116,7 @@ function rejectedCode(
   return undefined;
 }
 
-test('fails closed when readRoom is absent or hangs past timeout', async () => {
+test('fails closed when readRoom is absent', async () => {
   const absent = await openServer(undefined);
   try {
     const frames: ServerToClientWire[] = [];
@@ -146,7 +146,9 @@ test('fails closed when readRoom is absent or hangs past timeout', async () => {
   } finally {
     absent.server.dispose();
   }
+});
 
+test('fails closed when readRoom hangs past timeout', async () => {
   const started = Promise.withResolvers<void>();
   const hung = await openServer(() => {
     started.resolve();
