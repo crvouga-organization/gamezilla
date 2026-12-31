@@ -276,6 +276,14 @@ export const RefuseACrossingWall: Story = {
         '[data-component="ToastStack"]'
       )
     ).toBeNull();
+    const notice = canvasElement.querySelector('[data-game-board-feedback]');
+    if (!notice) throw new Error('Missing the refusal notice');
+    const covered = notice.getBoundingClientRect();
+    const pressed = canvasElement.ownerDocument.elementFromPoint(
+      covered.x + covered.width / 2,
+      covered.y + covered.height / 2
+    );
+    await expect(pressed?.closest('[data-game-board-feedback]')).toBeNull();
     await expect(
       canvas.getByTestId('game-session-board-wall-commit')
     ).toBeDisabled();
