@@ -28,7 +28,7 @@ describe("chess's settings", () => {
     }).not.toThrow();
   });
 
-  test('group nine preferences into a board row and a moves row', () => {
+  test('group ten preferences into a board row and a moves row', () => {
     expect(chessSettings.rows.map(rowPreferences)).toEqual([
       [
         'board',
@@ -41,7 +41,7 @@ describe("chess's settings", () => {
           'legal-moves',
         ],
       ],
-      ['moves', ['premoves', 'auto-queen', 'animation']],
+      ['moves', ['confirm-moves', 'premoves', 'auto-queen', 'animation']],
     ]);
   });
 

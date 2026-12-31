@@ -7,16 +7,16 @@ import {
 import {
   flattenVerifyAggregators,
   hasRemoteCreds,
-  resolveCacheFlag,
   turboChildEnv,
 } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { resolveCacheFlag } from '@platform/workspace-cli-harness/turbo-ci-threads';
 import type { RunPlan } from '@platform/workspace-cli-harness/turbo-preflight';
 import {
   dryRunPlan,
   localCacheFlag,
   resolveRemoteHits,
-  wallArtifactQuery,
 } from '@platform/workspace-cli-harness/turbo-preflight';
+import { wallArtifactQuery } from '@platform/workspace-cli-harness/verify-remote-cache';
 import { workspaceGlobs } from '@platform/workspace-cli-harness/workspace-globs';
 import { REPO_ROOT } from '../scripts/spec-constants';
 import type { TaskVerdict } from './evaluate';

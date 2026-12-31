@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { join, relative } from 'node:path';
+import { scriptShellArgv } from '@platform/os-server/host';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
@@ -15,11 +16,7 @@ import {
 import type { PackagePlan } from './packages';
 import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
 import { formatPercent, summarize, summarizePackage } from './report';
-import {
-  coverageWorkerEnv,
-  parseOptions,
-  scriptShellArgv,
-} from './verify-coverage';
+import { coverageWorkerEnv, parseOptions } from './verify-coverage';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const EQUAL_DIR = join(REPO_ROOT, 'platform/std/equal-shared');

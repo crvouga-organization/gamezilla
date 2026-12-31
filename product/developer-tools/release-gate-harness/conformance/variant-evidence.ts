@@ -12,14 +12,14 @@ export type VariantEvidence = {
   readonly staleIds: ReadonlySet<string>;
 };
 
-export const VARIANT_STATUSES = [
+const VARIANT_STATUSES = [
   'passed',
   'failed',
   'stale',
   'required but missing',
   'not applicable',
 ] as const;
-export type VariantStatus = (typeof VARIANT_STATUSES)[number];
+type VariantStatus = (typeof VARIANT_STATUSES)[number];
 
 export type VariantCell = {
   readonly spec: string;
