@@ -269,7 +269,11 @@ const findNewChessOpponent = defineAction<MatchWorld, [string]>({
     world.devices.command(
       device,
       'findNewChessOpponent',
-      { spaceId: spaceOf(device.person), gameId: truthOf(life).id },
+      {
+        spaceId: spaceOf(device.person),
+        gameId: truthOf(life).id,
+        stakes: 'rated',
+      },
       { kind: 'find', choice: life.choice.id }
     );
   },

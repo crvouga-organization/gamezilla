@@ -35,7 +35,7 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | --- | --- |
 | unknown | 40 |
 | unrated | 40 |
-| incomplete | 38 |
+| incomplete | 37 |
 | level | 37 |
 | behind | 35 |
 | missing | 14 |
