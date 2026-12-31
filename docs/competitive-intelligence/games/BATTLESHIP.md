@@ -79,7 +79,7 @@
 | Guide during play | behind | [present 3/5](../OURS.md#oursin-game-assistantbattleship) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 3 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Streaks | behind | [present 3/5](../OURS.md#oursstreaks) | [papergames.streaks](../rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 5 |
-| Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [fleet-battle.achievements](../rivals/FLEET_BATTLE.md#fleet-battleachievements) 4/5 | 8 |
+| Achievements and levels | level | [present 4/5](../OURS.md#oursachievements) | [fleet-battle.achievements](../rivals/FLEET_BATTLE.md#fleet-battleachievements) 4/5 | 8 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 7 |
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 8 |
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 8 |

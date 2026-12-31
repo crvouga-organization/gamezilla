@@ -1,8 +1,11 @@
-// @io-wall-ok process filesystem clock timers
+// @io-wall-ok process filesystem
+
 import { type ChildProcess, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { isNumber, isRecord, parseJson, recordOf } from './json-narrow';
 import { BENCH_CASES, type BenchCase } from './toolchain-bench-cases';
@@ -79,7 +82,7 @@ async function measure(
 ): Promise<BenchSample> {
   const cwd = join(REPO_ROOT, benchCase.cwd);
   const ticksBefore = waitedChildTicks();
-  const startedAt = performance.now();
+  const startedAt = monotonicClock.now();
   const children = Array.from({ length: instances }, () =>
     spawn(benchCase.command[0] ?? '', benchCase.command.slice(1), {
       cwd,
@@ -105,11 +108,11 @@ async function measure(
       pages += table.get(pid)?.rssPages ?? 0;
     }
     peakPages = Math.max(peakPages, pages);
-    await new Promise((wake) => setTimeout(wake, SAMPLE_INTERVAL_MS));
+    await wallSleep(SAMPLE_INTERVAL_MS);
   }
   const codes = await exits;
   return {
-    wallMs: performance.now() - startedAt,
+    wallMs: monotonicClock.now() - startedAt,
     cpuMs: ((waitedChildTicks() - ticksBefore) * 1000) / CLOCK_TICKS_PER_SECOND,
     peakRssMb: (peakPages * PAGE_BYTES) / 1048576,
     processes: seen.size,

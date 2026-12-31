@@ -760,7 +760,6 @@
         "**/apps/*/src/**/*.{ts,tsx}",
         "!**/product/infrastructure/infra-secrets-server/src/**",
         "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
-        "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
@@ -817,16 +816,7 @@
         "!**/product/billing/billing-harness/tests/**",
         "!**/product/billing/billing-server/scripts/**",
         "!**/product/billing/billing-shared/turbo.json",
-        "!**/platform/payments/**",
-        "!**/product/billing/billing-harness/src/account-privacy.ts",
-        "!**/product/billing/billing-harness/src/billing-actions.ts",
-        "!**/product/billing/billing-harness/src/billing-harness-slice.ts",
-        "!**/product/billing/billing-harness/src/billing-lifecycle-properties.ts",
-        "!**/product/billing/billing-harness/src/billing-lifecycle-stimuli.ts",
-        "!**/product/billing/billing-harness/src/billing-payment-facts.ts",
-        "!**/product/billing/billing-harness/src/offer-reads.ts",
-        "!**/product/billing/billing-harness/src/billing-provider-driver.ts",
-        "!**/product/billing/billing-harness/src/billing-reads.ts"
+        "!**/platform/payments/**"
       ]
     },
     {
@@ -861,16 +851,7 @@
         "!**/product/billing/billing-harness/tests/**",
         "!**/product/billing/billing-server/scripts/**",
         "!**/product/billing/billing-shared/turbo.json",
-        "!**/platform/payments/**",
-        "!**/product/billing/billing-harness/src/account-privacy.ts",
-        "!**/product/billing/billing-harness/src/billing-actions.ts",
-        "!**/product/billing/billing-harness/src/billing-harness-slice.ts",
-        "!**/product/billing/billing-harness/src/billing-lifecycle-properties.ts",
-        "!**/product/billing/billing-harness/src/billing-lifecycle-stimuli.ts",
-        "!**/product/billing/billing-harness/src/billing-payment-facts.ts",
-        "!**/product/billing/billing-harness/src/offer-reads.ts",
-        "!**/product/billing/billing-harness/src/billing-provider-driver.ts",
-        "!**/product/billing/billing-harness/src/billing-reads.ts"
+        "!**/platform/payments/**"
       ]
     },
     {
@@ -915,7 +896,7 @@
         "**/product/app-shell/app-root-shared/src/**/*.{ts,tsx}",
         "**/product/app-shell/app-root-server/src/**/*.{ts,tsx}",
         "**/product/**/use-cases/**/shared/**/*.{ts,tsx}",
-        "**/product/app-shell/app-shell-shared/src/app-topic-map.ts",
+        "**/product/app-shell/app-shell-shared/src/app-subs.ts",
         "!**/local-schema.ts",
         "!**/framework-server-ddl.ts",
         "!**/api-reports/**",
@@ -1022,7 +1003,6 @@
         "!**/scripts/**",
         "!**/product/infrastructure/infra-secrets-server/src/**",
         "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
-        "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
@@ -1046,7 +1026,6 @@
         "!**/harness-io.ts",
         "!**/wall.ts",
         "!**/wall-client-env.ts",
-        "!**/wall-room-server-env.ts",
         "!**/polyfill-entry.ts",
         "!**/cli-io.ts",
         "!**/create-app.ts",
@@ -1070,7 +1049,6 @@
         "!**/product/app-shell/app-shell-vite-server/src/**",
         "!**/platform/testing/bun-test-solid-client/src/register.ts",
         "!**/product/games/chess/chess-board-client/src/board-style-preload.ts",
-        "!**/platform/sql/sql-client-sqlite-web-server/src/bun-sql-owner.ts",
         "!**/product/infrastructure/infra-database-server/src/dev-vars.ts",
         "!**/product/games/chess/chess-puzzle-server/src/export-chess-puzzles-load.ts",
         "!**/tests/**",
@@ -1100,7 +1078,6 @@
         "!**/scripts/**",
         "!**/product/infrastructure/infra-secrets-server/src/**",
         "!**/product/infrastructure/infra-secrets-shared/src/cli-io.ts",
-        "!**/product/infrastructure/infra-secrets-shared/src/node-options.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/api-url.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/auth-secrets.ts",
         "!**/product/infrastructure/infra-secrets-shared/src/cf-account-id.ts",
@@ -1123,11 +1100,11 @@
         "!**/server.ts",
         "!**/wall-io.ts",
         "!**/harness-io.ts",
-        "!**/wall.ts",
+        "!**/platform/std/clock-shared/src/wall.ts",
         "!**/platform/std/clock-shared/src/wall-timers.ts",
+        "!**/product/app-shell/app-root-client/src/wall.ts",
         "!**/wall-client-env.ts",
         "!**/wall-console-env.ts",
-        "!**/wall-room-server-env.ts",
         "!**/wall-node-fs.ts",
         "!**/wall-os-fs.ts",
         "!**/wall-path-exists.ts",
@@ -1432,6 +1409,7 @@
         "**/platform/std/clock-shared/src/harness-clock.ts",
         "**/platform/std/clock-shared/src/types.ts",
         "**/platform/std/clock-shared/src/wall.ts",
+        "**/platform/std/clock-shared/src/wall-timers.ts",
         "**/platform/system/http-client-shared/src/origin-availability.ts",
         "**/platform/system/http-client-shared/src/types.ts",
         "**/platform/kv/kv-shared/src/interface.ts",
@@ -1500,8 +1478,7 @@
         "!**/product/app-shell/app-pubsub-server/tests/**",
         "!**/*.test.{ts,tsx}",
         "!**/*.spec.{ts,tsx}",
-        "!**/tests/**",
-        "!**/product/app-shell/room-app-shared/src/wall-room-server-env.ts"
+        "!**/tests/**"
       ]
     },
     {

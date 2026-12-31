@@ -164,7 +164,7 @@ function literalTokens(line: string): readonly string[] {
   return out;
 }
 
-export function isDesignSource(path: string): boolean {
+function isDesignSource(path: string): boolean {
   return /\.(tsx?|css)$/.test(path) && !/(^|\/)tests\//.test(path);
 }
 

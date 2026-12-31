@@ -1,4 +1,4 @@
-// @io-wall-ok filesystem process
+// @io-wall-ok filesystem process environment
 import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
@@ -44,7 +44,7 @@ export function fixture() {
         '--no-generate',
         '--no-format',
       ],
-      { cwd: root }
+      { cwd: root, env: process.env }
     );
     return {
       code: result.exitCode,
