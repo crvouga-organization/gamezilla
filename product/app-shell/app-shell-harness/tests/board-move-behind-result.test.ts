@@ -3,7 +3,6 @@ import { awaitBoardMove } from '@product/app-shell-harness/game-session-move-lis
 
 import { finishingGame } from './finishing-game-fixture';
 
-// regression: party-journey-misses-the-last-move-behind-the-result
 test.each(['dialog', 'button'] as const)(
   'the last move is found although the game ends and closes the list, with the result as a %s',
   async (shows) => {
