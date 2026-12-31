@@ -2,7 +2,7 @@ import {
   type WindowEdge,
   type WindowLayout,
   windowGroups,
-} from '@platform/ui-devtools-shared/window-layout';
+} from '@platform/ui-devtools-shared/layout-tree';
 import { windowDropCommand } from '@platform/ui-devtools-shared/window-layout-geometry';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';

@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  applyWindowLayoutCommand,
-  createWindowLayout,
-  pruneWindowLayout,
   type WindowLayout,
-  type WindowLayoutCommand,
   windowGroups,
   windowOfPanel,
   windowPanels,
+} from '@platform/ui-devtools-shared/layout-tree';
+import {
+  applyWindowLayoutCommand,
+  createWindowLayout,
+  pruneWindowLayout,
+  type WindowLayoutCommand,
 } from '@platform/ui-devtools-shared/window-layout';
 import {
   parseWindowLayout,

@@ -54,7 +54,7 @@ export type WireCommand = {
   readonly waitedMs?: number;
 };
 
-export type CommittedCommand = {
+type CommittedCommand = {
   readonly id: string;
   readonly events: number;
 };

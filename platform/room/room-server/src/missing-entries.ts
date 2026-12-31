@@ -8,8 +8,8 @@ import {
 import type { TakenBack, UnsavedStore } from '@platform/room-shared/unsaved';
 import { RoomMissesEntriesError } from './room-misses-entries-error';
 
-export const PLAYERS_WAIT_MS = 10_000;
-export const JUDGES_WAIT_MS = 10 * 60_000;
+const PLAYERS_WAIT_MS = 10_000;
+const JUDGES_WAIT_MS = 10 * 60_000;
 
 type MissingEntriesPorts = {
   readonly store: UnsavedStore | undefined;

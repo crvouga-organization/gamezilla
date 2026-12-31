@@ -51,11 +51,10 @@ import { createRoomEffectDelivery } from './room-server-effects';
 import { eraseRoomIdentity } from './room-server-erasure';
 import { broadcastFrame, sendCommitted, viewOf } from './room-server-fanout';
 import { answerService, type RoomServiceMessage } from './room-server-farewell';
-import { loadRoomSnapshot } from './room-server-hydrate';
+import { loadRoomSnapshot, restoreRoomLiveState } from './room-server-hydrate';
 import { type RoomCommit, RoomLedger } from './room-server-ledger';
 import { routeRoomMessage } from './room-server-message';
 import { authorityActorIds, RoomPresenceSync } from './room-server-presence';
-import { restoreRoomLiveState } from './room-server-recovery';
 import { RoomServerRuntime, roomRuntimePorts } from './room-server-runtime';
 import {
   closeExpiredConnections,

@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const server = 'platform/room/room-server/src';
@@ -34,8 +35,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'nobody-waits-for-the-second-player',
     file: `${server}/missing-entries.ts`,
-    find: 'export const PLAYERS_WAIT_MS = 10_000;',
-    replace: 'export const PLAYERS_WAIT_MS = 1;',
+    find: 'const PLAYERS_WAIT_MS = 10_000;',
+    replace: 'const PLAYERS_WAIT_MS = 1;',
     test: grouped,
     evidence: /\(fail\).*waits ten seconds for the second player/,
   },
@@ -348,7 +349,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  entry: import.meta,
+  mutants,
+  poolId: 'room-adapter-durable-object-harness-ts',
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'room-adapter-durable-object-harness-ts';

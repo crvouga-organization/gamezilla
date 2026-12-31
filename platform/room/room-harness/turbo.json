@@ -15,7 +15,6 @@
         "@platform/keyword-shared#src",
         "@platform/kv-shared#src",
         "@platform/message-shared#src",
-        "@platform/property-shared#src",
         "@platform/room-adapter-memory-shared#src",
         "@platform/room-client#src",
         "@platform/room-server#src",
