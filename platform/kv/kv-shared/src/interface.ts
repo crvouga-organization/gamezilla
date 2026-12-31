@@ -13,4 +13,6 @@ export interface Kv {
   zap(key: Keyword): Promise<void>;
 
   tx<T>(fn: (tx: Kv) => Promise<T>): Promise<T>;
+
+  onChangeElsewhere?(key: Keyword, hear: () => void): () => void;
 }

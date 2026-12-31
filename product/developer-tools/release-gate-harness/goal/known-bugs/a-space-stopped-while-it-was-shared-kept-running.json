@@ -1,0 +1,4 @@
+{
+  "summary": "A space that was stopped while it was being shared was stopped only on this device. On the server it kept running for everybody who had the link.",
+  "regressionTest": "product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts"
+}

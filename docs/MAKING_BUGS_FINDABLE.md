@@ -26,7 +26,7 @@ A bug reaches a person when exploration cannot reach it, meets it too rarely or 
 
 **Aim.** Weight work beside others, commands never tried and faults that still wait. Strike amid letters: a tab closes, freezes or dies after the nth message, above all around the messages that begin or commit a change. Close or kill all other tabs at once.
 
-**List small worlds completely.** When a bug needs one exact combination, random search is a lottery. A [sweep](../platform/testing/exploratory-testing-shared/src/exploratory-suite.ts) plays every listed scenario. [Strikes](../platform/sql/browser-database-scenarios-harness/src/strikes.ts) combines each kind of save with each way to lose a tab, at every letter and pace: 38,000 scenarios in under five minutes. Draw what you do not list, such as the browser, independently for each case.
+**List small worlds completely.** When a bug needs one exact combination, random search is a lottery. A [sweep](../platform/testing/exploratory-testing-shared/src/exploratory-suite.ts) plays every listed scenario. [Strikes](../platform/sql/browser-database-scenarios-harness/src/strikes.ts) combines each kind of save with each way to lose a tab, at every letter and pace: 38,000 scenarios, every night. Draw what you do not list, such as the browser, independently for each case.
 
 ## Inject everything
 
@@ -91,7 +91,7 @@ A kind simulation hides bugs. Compare timing, order and lifecycle with real brow
 
 - Say in `sources` which screens a target plays. Nobody searches a bug planted elsewhere.
 - Planted bugs run nightly in `test:contract:<n>`. Give a rare one a listed sweep or a better aim.
-- A sweep plays the correct product on every pull request: `sweepSuite` in `test:unit:<n>`. `sweptDefectSuite` finds its planted bugs with the same list.
+- `sweepSuite` plays the correct product: in `test` on every pull request, or nightly if it takes minutes. `sweptDefectSuite` finds its planted bugs with the same list.
 - One case is active per rule and target. A newer case for the same claim replaces the older one.
 - After tuning a search, play the correct system with new seeds. A finding there is a false alarm or a bug.
 - `scenario record <group>` after adding a command, fault or rule. Coverage may only grow.
