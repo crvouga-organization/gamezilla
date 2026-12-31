@@ -67,8 +67,8 @@ const mutants: readonly Mutant[] = [
   {
     id: 'nobody-looks-again-after-starting-a-room',
     file: `${matches}/live-match-command.ts`,
-    find: 'return isSeeded && !(await emptyMatchRoomIfOver(at, gameId));',
-    replace: 'return isSeeded;',
+    find: 'return !(await emptyMatchRoomIfOver(at, gameId));',
+    replace: 'return true;',
     test: finished,
     evidence: /\(fail\) a command whose match ends while it starts the room/,
   },
