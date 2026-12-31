@@ -41,6 +41,23 @@ function samePosition(a: Scope, b: Scope): boolean {
 type Timers = ReturnType<typeof useTimers>;
 type ShowPath = NonNullable<PuzzlePackPlayerProps['pathPreview']>['show'];
 
+type Target = {
+  readonly room: Room | undefined;
+  readonly scope: Scope;
+  readonly following: boolean;
+};
+type SharingPort = Target & { readonly show: ShowPath };
+
+function samePort(port: SharingPort, next: Target): boolean {
+  return (
+    port.following === next.following &&
+    samePosition(port.scope, next.scope) &&
+    (port.room === undefined ||
+      next.room === undefined ||
+      port.room === next.room)
+  );
+}
+
 function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
   let staged: (() => string) | undefined;
   let sent: Preview | undefined;
@@ -135,7 +152,7 @@ export function createPuzzlePathPreview(
   scope: () => Scope
 ): NonNullable<PuzzlePackPlayerProps['pathPreview']> {
   const timers = useTimers();
-  const target = createMemo(
+  const target = createMemo<Target>(
     () => ({ room: room(), scope: scope(), following: following() }),
     {
       equals: (a, b) =>
@@ -149,6 +166,18 @@ export function createPuzzlePathPreview(
     return current.room && !current.following
       ? createPreviewSender(current.room, current.scope, timers)
       : undefined;
+  });
+  const open = (): ShowPath => {
+    const share: ShowPath = (read) => {
+      if (port().show === share) sender()?.show(read);
+    };
+    return share;
+  };
+  const port = createMemo<SharingPort>((previous) => {
+    const next = target();
+    if (!previous || !samePort(previous, next))
+      return { ...next, show: open() };
+    return { ...previous, room: next.room ?? previous.room };
   });
   let active: ReturnType<typeof createPreviewSender> | undefined;
   createEffect(sender, (next) => {
@@ -167,14 +196,13 @@ export function createPuzzlePathPreview(
       setRemote(action === null ? null : { target: current, action });
     });
   });
-  const ignore: ShowPath = () => {};
   return {
     get action() {
       const value = remote();
       return value?.target === target() ? value.action : null;
     },
     get show() {
-      return sender()?.show ?? ignore;
+      return port().show;
     },
   };
 }
