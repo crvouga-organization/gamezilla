@@ -4,6 +4,7 @@ import {
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
@@ -26,13 +27,7 @@ import {
 } from '@product/game-session-shared/simulation-telemetry';
 import type { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import { useTurnRules } from '@product/turn-game-client/turn-games-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { matchingMultiplayerRoomGame } from './multiplayer-room-game';
 import type { MatchRoomClient } from './use-match-room';
 
@@ -174,11 +169,11 @@ export function useMatchedSimulation(
       : ''
   );
   const sides = useMatchedSides(current, myId, () => online() && key() !== '');
-  createEffect(online, (now) => {
+  createSteadyEffect(online, (now) => {
     link.connected = now;
     if (now) link.refresh?.();
   });
-  createEffect(
+  createSteadyEffect(
     () => [room(), key(), registry()] as const,
     ([live, id, rules]) => {
       setShown(idlePresentation());

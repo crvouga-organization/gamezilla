@@ -1,5 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  deferredComponent,
+  deferredModule,
+} from '@platform/async-client/deferred-component';
 import { assertGameCues } from '@platform/turn-game-shared/game-cue';
 import type { GamePresentation } from '@platform/turn-game-shared/game-presentation';
 import {
@@ -87,6 +90,14 @@ function offersAny(
   return capabilities.some((each) => offered?.[each] !== undefined);
 }
 
+function fetchedAsPart(
+  companion: GameClientPresentation['companion']
+): Pick<GameClientPresentation, 'companion'> {
+  return companion === undefined
+    ? {}
+    : { companion: deferredModule(companion).load };
+}
+
 function createScreenWarmer(game: GameClient): () => Promise<void> {
   const plays = offersAny(game, ['vs-bot', 'vs-human']);
   const matches = offersAny(game, ['matchmaking']);
@@ -133,7 +144,11 @@ class DefinedGameClient implements GameClientDefinition {
     if (rules !== undefined) this.family = gameFamily(rules);
     if (game.mode !== undefined) this.mode = game.mode;
     if (game.presentation !== undefined)
-      this.presentation = { ...game.presentation, id };
+      this.presentation = {
+        ...game.presentation,
+        ...fetchedAsPart(game.presentation.companion),
+        id,
+      };
     if (game.puzzlePacks !== undefined) this.puzzlePacks = game.puzzlePacks;
     const warmScreens = createScreenWarmer(game);
     this.preloadMenu = () => GameMenu.preload().then(warmScreens);

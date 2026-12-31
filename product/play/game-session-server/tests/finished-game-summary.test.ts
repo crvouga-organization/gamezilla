@@ -18,10 +18,12 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import {
+  compareRecentItems,
   finishedGamesFromSession,
   gameBoardsFromSql,
   parseFinishedSummary,
   parseKeptSummary,
+  recentFromRaw,
 } from '@product/game-session-server/finished-game-summary';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { openConformanceDb } from '@product/permissions-shared/world';
@@ -302,4 +304,44 @@ test('filtered matchLeaderboard reuses shared chessMultiplayerSession games', as
   } finally {
     await db.disconnect();
   }
+});
+
+// regression: same-day-matches-listed-out-of-order
+test('recent matches keep their order when one list comes from SQL text and the other from raw rows', () => {
+  const kept = parseKeptSummary([
+    {
+      k: 'r',
+      id: 'space:evening',
+      sp: 'space',
+      g: 'game-a',
+      res: 'won',
+      ts: '2026-10-20 18:00:00+00',
+    },
+    {
+      k: 'r',
+      id: 'space:at-nine',
+      sp: 'space',
+      g: 'game-a',
+      res: 'won',
+      ts: '2026-10-20 09:00:00+00',
+    },
+  ]);
+  if (kept.kind !== 'sql') throw new Error('expected the summary from SQL');
+  const matched = recentFromRaw(
+    [
+      {
+        id: 'matched-at-nine',
+        created_at: '2026-10-20T09:00:00.000Z',
+        outcome: 'draw',
+        white_id: 'me',
+        black_id: 'you',
+        fen: '',
+        time_control: null,
+      },
+    ],
+    'me'
+  );
+  expect(
+    [...matched, ...kept.recent].sort(compareRecentItems).map(({ id }) => id)
+  ).toEqual(['evening', 'at-nine', 'matched-at-nine']);
 });

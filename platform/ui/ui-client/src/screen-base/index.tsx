@@ -1,9 +1,15 @@
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createContext, Show, useContext } from 'solid-js';
 import { ScreenBaseCompact } from '../screen-base-compact/index';
 import type { ScreenBaseProps } from '../screen-base-types';
 import { ScreenBaseWide } from '../screen-base-wide/index';
 import { useLayoutMode } from '../use-layout-mode';
+
+const InsideScreen = /* @__PURE__ */ createContext(false);
+
+export function useInsideScreen(): boolean {
+  return useContext(InsideScreen);
+}
 
 /**
  * `ScreenBase` -- full screen shell: header + body. Dispatches to compact
@@ -24,8 +30,13 @@ import { useLayoutMode } from '../use-layout-mode';
 export function ScreenBase(props: ScreenBaseProps): JSX.Element {
   const mode = useLayoutMode();
   return (
-    <Show when={mode() === 'wide'} fallback={<ScreenBaseCompact {...props} />}>
-      <ScreenBaseWide {...props} />
-    </Show>
+    <InsideScreen value={true}>
+      <Show
+        when={mode() === 'wide'}
+        fallback={<ScreenBaseCompact {...props} />}
+      >
+        <ScreenBaseWide {...props} />
+      </Show>
+    </InsideScreen>
   );
 }

@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, Match, Switch, untrack } from 'solid-js';
+import { createMemo, Match, Switch, untrack } from 'solid-js';
 import type {
   MutationPhase,
   MutationStateTransition,
@@ -224,7 +225,7 @@ function useToastSuccessFeedback(
   dismissSuccess: () => void
 ): void {
   const toast = useToast();
-  createEffect(
+  createSteadyEffect(
     () => phase() === 'success' && props.successFeedback === 'toast',
     (toasted) => {
       if (!toasted) return;

@@ -6,6 +6,7 @@
       "inputs": ["$TURBO_EXTENDS$", "!src/tsconfig.json"],
       "dependsOn": [
         "@platform/async-client#src",
+        "@platform/clock-client#src",
         "@platform/i18n-shared#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",

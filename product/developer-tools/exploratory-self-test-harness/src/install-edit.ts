@@ -6,6 +6,16 @@ import { readDetectionRequest } from './detection-request';
 import { LOADED_EDIT } from './loaded-edit';
 
 const { edit } = readDetectionRequest(await Bun.file(requestedPath()).json());
-installSourceEdit(edit, () => {
+const loaded = (): void => {
   LOADED_EDIT.times += 1;
-});
+};
+
+if (edit.file.endsWith('.tsx')) {
+  const { tsxCompiler } = await import(
+    '@platform/bun-test-solid-client/compile-tsx'
+  );
+  installSourceEdit(edit, loaded, (source, path) => ({
+    loader: 'js',
+    contents: tsxCompiler('edited')(path, source),
+  }));
+} else installSourceEdit(edit, loaded);

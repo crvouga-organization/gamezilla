@@ -1,5 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { type Accessor, createSignal } from 'solid-js';
 import type { MutationPhase } from './mutation-lifecycle';
 
 export const LOADING_FACE_DELAY_MS = 400;
@@ -9,7 +10,7 @@ export function useSlowLoading(
 ): Accessor<boolean> {
   const timers = useTimers();
   const [waited, setWaited] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => phase() === 'loading',
     (loading) => {
       if (!loading) return undefined;

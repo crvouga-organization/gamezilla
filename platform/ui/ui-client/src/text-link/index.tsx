@@ -14,7 +14,11 @@ type TextLinkVariant = 'inline' | 'standalone';
 export type TextLinkTone = 'tint' | 'default' | 'secondary' | 'destructive';
 
 export type TextLinkProps = {
-  href: string;
+  /**
+   * Where it leads. `null` while that is still on its way: the link already
+   * takes its room and says that it is not there yet.
+   */
+  href: string | null;
   children: JSX.Element;
   /** Default `inline`. */
   variant?: TextLinkVariant | undefined;
@@ -44,11 +48,13 @@ const VARIANT: Readonly<Record<TextLinkVariant, string>> = {
     'text textLabel inline-flex self-start items-center min-h-ui-control-md',
 };
 
+const ON_ITS_WAY = 'text-text-secondary no-underline';
+
 function linkClass(link: TextLinkProps): string {
   return spaced([
     'textLink rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
     VARIANT[link.variant ?? 'inline'],
-    TONE[link.tone ?? 'tint'],
+    link.href === null ? ON_ITS_WAY : TONE[link.tone ?? 'tint'],
   ]);
 }
 
@@ -81,6 +87,8 @@ function isModifiedClick(event: MouseEvent): boolean {
  *   name (a `data:` or same-origin URL).
  * - `onPress` handles a plain click in place of the browser (the default is
  *   prevented); a modified click (new tab, new window) stays the browser's.
+ * - `href={null}` holds the link's place while its target is still being
+ *   made, so that nothing below it moves once the target is there.
  *
  * @example
  * ```tsx
@@ -92,10 +100,14 @@ function isModifiedClick(event: MouseEvent): boolean {
 export function TextLink(props: TextLinkProps): JSX.Element {
   const cue = useUiCue();
   const external = (): boolean => props.external === true;
+  const onItsWay = () => (props.href === null ? 'true' : undefined);
   return (
     <LinkHost
       class={linkClass(props)}
-      href={props.href}
+      href={props.href ?? undefined}
+      role={props.href === null ? 'link' : undefined}
+      aria-disabled={onItsWay()}
+      aria-busy={onItsWay()}
       target={external() ? '_blank' : undefined}
       rel={external() ? 'noopener noreferrer' : undefined}
       download={props.download}
@@ -104,7 +116,7 @@ export function TextLink(props: TextLinkProps): JSX.Element {
       data-variant={props.variant ?? 'inline'}
       aria-label={props['aria-label']}
       onClick={(event) => {
-        if (isModifiedClick(event)) return;
+        if (props.href === null || isModifiedClick(event)) return;
         cue(props.tone === 'destructive' ? 'press-destructive' : 'forward');
         if (props.onPress === undefined) return;
         event.preventDefault();

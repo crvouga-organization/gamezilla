@@ -6,7 +6,7 @@ import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal } from 'solid-js';
-import { AvatarRefusedChangeNotice } from './avatar-refused-change-notice';
+import { AvatarRefusedChangeNotice } from './profile-refusal';
 import { useProfileScreenSlots } from './profile-screen-slots';
 import { ProfileScreenView } from './profile-screen-view';
 import {
@@ -85,7 +85,7 @@ export function ProfileScreen(): JSX.Element {
       matchActivity={slots.matchActivity?.()}
       leaderboard={slots.leaderboard?.()}
       profileView={profileView()}
-      onSelectTab={setActiveTab}
+      tabs={{ active: activeTab(), choose: setActiveTab }}
       onShareProfile={share}
       tabsContent={
         socialEnabled && myId().length > 0 ? (
@@ -96,7 +96,7 @@ export function ProfileScreen(): JSX.Element {
             activeTab={activeTab()}
             onTabChange={setActiveTab}
             profileView={profileView()}
-            onRetry={() => void engine.refreshQueries()}
+            onRetry={() => engine.refreshQueries()}
             onFindFriends={() => router.push('/search')}
             friendsPlaying={slots.playing?.()}
             recommendedFriends={slots.recommendedFriends?.()}
@@ -109,7 +109,7 @@ export function ProfileScreen(): JSX.Element {
       onEditProfile={() => router.push('/profile/edit')}
       onChooseUsername={() => router.push('/profile/handle')}
       onOpenSettings={router.push}
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
     />
   );
 }

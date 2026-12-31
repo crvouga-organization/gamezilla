@@ -1,5 +1,10 @@
 import { deferredModule } from '@platform/async-shared/deferred';
-import { useClock } from '@platform/clock-client/solid';
+import {
+  startLater,
+  untilItWorks,
+} from '@platform/async-shared/until-it-works';
+import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
 import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
@@ -9,7 +14,6 @@ import { useAccountIdRead } from '@product/auth-client/use-current-account-id';
 import { useDeviceId } from '@product/auth-client/use-device-id';
 import { useBrowserOpening } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
-import { createEffect } from 'solid-js';
 
 export const DEVICE_BOOTSTRAP_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -83,6 +87,11 @@ async function markDeviceEnsured(args: {
   );
 }
 
+type BootstrappedDevice = {
+  readonly accountId: string | null;
+  readonly deviceId: string;
+};
+
 export function DeviceEntityBootstrap(props: {
   readonly children: JSX.Element;
 }): JSX.Element {
@@ -94,43 +103,36 @@ export function DeviceEntityBootstrap(props: {
   const deviceId = useDeviceId();
   const store = useSecureStorageStore();
   const clock = useClock();
-  let startedKey: string | null = null;
-  createEffect(
-    () => ({
-      ready: dbReady(),
-      hydrated: account.isHydrated(),
-      accountId: account.value(),
-      deviceId: deviceId(),
-    }),
-    ({ ready, hydrated, accountId, deviceId: currentDeviceId }) => {
-      if (!ready || !hydrated || currentDeviceId.length === 0) return;
-      const key =
-        accountId !== null ? `${accountId}:${currentDeviceId}` : '__anon__';
-      if (startedKey === key) return;
-      startedKey = key;
-      const run = (): void => {
-        void (async () => {
-          const recentlyEnsured = await wasDeviceRecentlyEnsured({
-            store,
-            accountId,
-            deviceId: currentDeviceId,
-            nowMs: clock.now(),
-          });
-          if (recentlyEnsured) return;
-          const { EnsureDeviceEntity } = await ENSURE_DEVICE_ENTITY.load();
-          await new EnsureDeviceEntity(client).run();
-          await markDeviceEnsured({
-            store,
-            accountId,
-            deviceId: currentDeviceId,
-            nowMs: clock.now(),
-          });
-        })().catch((error: unknown) => {
-          log.warn('device bootstrap failed', { error: String(error) });
-        });
-      };
-      if (opening === null) run();
-      else opening.afterReveal(run);
+  const timers = useTimers();
+  const ensureDevice = async (
+    device: BootstrappedDevice,
+    isWanted: () => boolean
+  ): Promise<void> => {
+    const known = { ...device, store };
+    if (await wasDeviceRecentlyEnsured({ ...known, nowMs: clock.now() }))
+      return;
+    const { EnsureDeviceEntity } = await ENSURE_DEVICE_ENTITY.load();
+    if (!isWanted()) return;
+    await new EnsureDeviceEntity(client).run();
+    await markDeviceEnsured({ ...known, nowMs: clock.now() });
+  };
+  createSteadyEffect(
+    (): BootstrappedDevice | null =>
+      dbReady() && account.isHydrated() && deviceId().length > 0
+        ? { accountId: account.value(), deviceId: deviceId() }
+        : null,
+    (device) => {
+      if (device === null) return;
+      return startLater(opening?.afterReveal ?? null, () =>
+        untilItWorks({
+          timers,
+          work: (isWanted) => ensureDevice(device, isWanted),
+          failed: (error, failures) => {
+            if (failures > 1) return;
+            log.warn('device bootstrap failed', { error: String(error) });
+          },
+        })
+      );
     }
   );
   return <>{props.children}</>;

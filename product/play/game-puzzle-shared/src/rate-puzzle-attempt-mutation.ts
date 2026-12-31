@@ -28,7 +28,8 @@ import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { puzzleGamesOf } from './puzzle-sessions';
 import { ratedStartKeyPrefix } from './rated-start-key';
 import type { PuzzleRatingState } from './rating';
-import { applyPuzzleAttemptRating, readPuzzleRatingState } from './rating';
+import { readPuzzleRatingState } from './rating';
+import { applyPuzzleAttemptRating } from './rating-change';
 import { puzzleOutcomeId, puzzleRatingEventId } from './rating-event';
 import {
   type RecordedPlay,

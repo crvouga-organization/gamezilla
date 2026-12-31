@@ -1,3 +1,4 @@
+import { createArrival } from '@platform/async-client/live-read';
 import { deferredModule } from '@platform/async-shared/deferred';
 import {
   type ClockContextValue,
@@ -272,38 +273,19 @@ export function Prompt(
 
 type IllustrationProps = Pick<IconProps, 'size' | 'dataSet'>;
 
-const illustrationCache: {
-  victory?: Component<IllustrationProps>;
-  rewards?: Component<IllustrationProps>;
-} = {};
 const ILLUSTRATION_MODULE = deferredModule(
   () => import('@platform/ui-client/illustration')
 );
 
-function cachedIllustration(
-  kind: 'victory' | 'rewards'
-): { readonly component: Component<IllustrationProps> } | null {
-  const cached = illustrationCache[kind];
-  return cached === undefined ? null : { component: cached };
-}
-
 function DeferredIllustration(
   props: IllustrationProps & { readonly kind: 'victory' | 'rewards' }
 ): JSX.Element {
-  const [loaded, setLoaded] = createSignal<{
-    readonly component: Component<IllustrationProps>;
-  } | null>(cachedIllustration(props.kind));
-  if (illustrationCache[props.kind] === undefined) {
-    void ILLUSTRATION_MODULE.load().then((module) => {
-      illustrationCache.victory = module.VictoryArt;
-      illustrationCache.rewards = module.RewardsArt;
-      setLoaded({
-        component:
-          props.kind === 'victory' ? module.VictoryArt : module.RewardsArt,
-      });
-    });
-  }
-  const Mark = dynamicComponent(() => loaded()?.component ?? ArtPlaceholder);
+  const illustrations = createArrival(ILLUSTRATION_MODULE);
+  const Mark = dynamicComponent((): Component<IllustrationProps> => {
+    const arrived = illustrations();
+    if (arrived === undefined) return ArtPlaceholder;
+    return props.kind === 'victory' ? arrived.VictoryArt : arrived.RewardsArt;
+  });
   return <Mark size={props.size} dataSet={props.dataSet} />;
 }
 

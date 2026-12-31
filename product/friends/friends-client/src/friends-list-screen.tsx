@@ -98,7 +98,7 @@ function FriendsListContainer(): JSX.Element {
       )}
       onOpenFriend={navigation.onOpenFriend}
       onFindFriends={navigation.onFindFriends}
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
     />
   );
 }
@@ -118,7 +118,7 @@ export function FriendsListScreen(): JSX.Element {
           denial={denial}
           onOpenFriend={navigation.onOpenFriend}
           onFindFriends={navigation.onFindFriends}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       )}
     >

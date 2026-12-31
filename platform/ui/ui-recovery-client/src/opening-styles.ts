@@ -1,4 +1,4 @@
-import { stagedAssets } from './staged-assets';
+import { type FileArrives, stagedAssets } from './staged-assets';
 
 export const OPENING_STYLES = 'opening-styles';
 const PRINTED_STYLES = 'style[data-printed-styles]';
@@ -16,20 +16,23 @@ function loaded(link: HTMLLinkElement): Promise<void> {
   });
 }
 
-async function loadOpeningStyles(document: Document): Promise<void> {
+async function loadOpeningStyles(
+  document: Document,
+  arrives: FileArrives | undefined
+): Promise<void> {
   for (const failed of document.querySelectorAll(APPLIED_STYLES))
     failed.remove();
+  const urls = stagedAssets(document, OPENING_STYLES).flat();
+  if (arrives !== undefined) await Promise.all(urls.map(arrives));
   const printed = document.head.querySelector(PRINTED_STYLES);
-  const links = stagedAssets(document, OPENING_STYLES)
-    .flat()
-    .map((url) => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.dataset['openingStyles'] = '';
-      link.crossOrigin = '';
-      link.href = url;
-      return link;
-    });
+  const links = urls.map((url) => {
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.dataset['openingStyles'] = '';
+    link.crossOrigin = '';
+    link.href = url;
+    return link;
+  });
   const ready = links.map(loaded);
   if (printed === null) document.head.append(...links);
   else printed.before(...links);
@@ -42,8 +45,11 @@ async function loadOpeningStyles(document: Document): Promise<void> {
   printed?.remove();
 }
 
-export function applyOpeningStyles(document: Document): Promise<void> {
-  const current = loading.get(document) ?? loadOpeningStyles(document);
+export function applyOpeningStyles(
+  document: Document,
+  arrives?: FileArrives
+): Promise<void> {
+  const current = loading.get(document) ?? loadOpeningStyles(document, arrives);
   loading.set(document, current);
   return current;
 }

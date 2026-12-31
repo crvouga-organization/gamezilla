@@ -47,7 +47,7 @@ type LiveOptions = {
   continuous?: (sample: LivePosition) => boolean;
   timers?: Pick<Timers, 'setTimeout' | 'clearTimeout'>;
   wakeAfterMs?: () => number;
-  sample: () => LivePosition;
+  sample: (at: number) => LivePosition;
   changed: (sample: LivePosition) => void;
   refresh: () => void;
   release: () => void;
@@ -55,7 +55,7 @@ type LiveOptions = {
 
 function present(options: LiveOptions, at: number, previous: number) {
   const start = options.now?.();
-  const sample = options.sample();
+  const sample = options.sample(at);
   const playing = options.playing?.(sample) !== false;
   options.changed(sample);
   if (playing && Number.isFinite(previous)) {

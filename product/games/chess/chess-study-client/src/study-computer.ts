@@ -1,10 +1,12 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { isEqual } from '@platform/equal-shared/is-equal';
 import type { BotDifficulty } from '@platform/turn-game-shared/game-rules';
 import { repertoireMove } from '@product/chess-companion-shared/openings';
 import { chooseChessBotMove } from '@product/chess-match-shared/chess-bots';
 import { isDrawnPosition, legalMoves } from '@product/chess-rules-shared/moves';
 import type { Variant, variantLine } from '@product/chess-rules-shared/variant';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { MAX_PLIES, type TrainingSide } from './study-book';
 import { firstSide, START, type StudyMove } from './study-lines';
 
@@ -127,19 +129,20 @@ function useReplyTimer(
   failed: () => void
 ) {
   const timers = useTimers();
-  const { moves, setMoves } = board;
+  const { moves, revision, setMoves } = board;
   let timer: unknown;
   const cancel = () => {
     if (timer !== undefined) timers.clearTimeout(timer);
     timer = undefined;
   };
-  createEffect(
-    () => (waiting() ? moves() : null),
-    (line) => {
-      if (!line) return;
+  createSteadyEffect(
+    () => (waiting() ? { line: moves(), revision: revision() } : null),
+    (turn) => {
+      if (!turn) return;
+      const { line } = turn;
       timer = timers.setTimeout(() => {
         timer = undefined;
-        if (moves() !== line || !waiting()) return;
+        if (!isEqual(moves(), line) || !waiting()) return;
         const move = reply();
         if (move) setMoves([...line, move]);
         else failed();

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { FocusTrap } from '@platform/ui-client/focus-trap';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { chessBoardPromotionTestId } from '@product/chess-board-core-shared/probe';
@@ -11,7 +12,6 @@ import type {
 } from '@product/chess-board-core-shared/types';
 import type { PieceSetId } from '@product/chess-board-shared/board-theme';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { For, onSettled, Show } from 'solid-js';
 import styles from '../chess-board/chess-board.module.css';
 import { figureBackground } from '../chess-board-pieces/figures';

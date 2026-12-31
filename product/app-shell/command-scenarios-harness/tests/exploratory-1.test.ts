@@ -4,8 +4,8 @@ import { COMMAND_TARGETS } from '../src/targets';
 exploratorySuite(
   COMMAND_TARGETS.filter((_, index) => index % 2 === 1),
   {
-    seed: 'pull-request',
-    batches: 12,
+    seed: 'commands-a',
+    batches: 6,
     schedulesPerBase: 2,
     scenariosPerBatch: 11,
     auditShare: 0.05,

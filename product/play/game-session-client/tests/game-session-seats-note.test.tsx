@@ -390,6 +390,14 @@ test('leaving during the pause tells nothing any more', () => {
   expect(space.sent).toEqual([]);
 });
 
+test('leaving right after a game tells at once that it is over', () => {
+  using space = openSpace('alice', { told: SEATED });
+  space.change(over(PLAYING));
+  space.wait(500);
+  space.leave();
+  expect(space.sent).toEqual([OVER]);
+});
+
 test('losing the connection during the pause tells it after the connection is back', () => {
   using space = openSpace('bob');
   space.wait(500);

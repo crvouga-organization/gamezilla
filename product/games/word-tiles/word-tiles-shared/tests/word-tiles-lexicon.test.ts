@@ -1,8 +1,10 @@
 import { expect, spyOn, test } from 'bun:test';
+import { installAfresh, startAfresh } from '@platform/cache-shared/fresh-start';
 import {
   ENABLE_LEXICON,
   LexiconUnavailableError,
   lexiconFromArtifact,
+  loadedLexicon,
   loadLexicon,
   requireLexicon,
   SHORT_LEXICON,
@@ -29,6 +31,22 @@ test('LexiconUnavailableError formats key and reason and validates inputs', asyn
   await expect(
     lexiconFromArtifact(ENABLE_LEXICON, 'bad')
   ).rejects.toBeInstanceOf(LexiconUnavailableError);
+});
+
+test('only an app without its files has to load its word list again', async () => {
+  const { key } = ENABLE_LEXICON;
+  await loadLexicon(key);
+  const leaveStart = startAfresh();
+  expect(loadedLexicon(key)?.has('HOOK')).toBe(true);
+  leaveStart();
+  const leaveInstall = installAfresh();
+  try {
+    expect(loadedLexicon(key)).toBeNull();
+    await loadLexicon(key);
+    expect(loadedLexicon(key)?.has('HOOK')).toBe(true);
+  } finally {
+    leaveInstall();
+  }
 });
 
 test('a loaded word list is built when a word is first looked up, and once', async () => {

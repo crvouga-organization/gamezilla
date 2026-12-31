@@ -1,4 +1,6 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { CloseIconButton } from '@platform/ui-client/close-icon-button';
 import { ChevronDownIcon } from '@platform/ui-client/icons';
 import { VictoryArt } from '@platform/ui-client/illustration';
@@ -12,8 +14,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { swipeBackdropOpacity } from '@platform/ui-shared/escape-dismiss-stack';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, createSignal, For, onSettled, Show } from 'solid-js';
+import { createSignal, For, onSettled, Show } from 'solid-js';
 import styles from './game-stage-overlay.module.css';
 import card from './result-card.module.css';
 
@@ -308,7 +309,7 @@ export function Versus(props: { round: VersusRound | undefined }): JSX.Element {
   const timers = useOptionalTimers();
   const [visible, show] = createSignal(false);
   let last: string | undefined;
-  createEffect(
+  createSteadyEffect(
     () => props.round?.id,
     (id) => {
       if (!id || id === last || !timers) {

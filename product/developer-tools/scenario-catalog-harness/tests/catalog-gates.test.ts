@@ -5,6 +5,7 @@ import {
   brokenReferences,
   catalogGaps,
   filesNamedIn,
+  proofGaps,
   targetGaps,
 } from '../src/catalog-check';
 import { committedGroupOf } from '../src/catalog-files';
@@ -94,6 +95,25 @@ test('fault coverage requires an unambiguous action and a proven rule', () => {
   expect(targetGaps(empty)).toEqual([
     'test/dice fault-injection must match its declared faults and networks',
     'test/dice has no proven invariant',
+  ]);
+});
+
+test('every scenario group shows in its own tests that each rule can fail', () => {
+  const group = { home: 'product/dice-harness', targets: 'DICE_TARGETS' };
+  const proof = {
+    source: 'everyRuleCanFail(DICE_TARGETS, DICE_DEFECTS);',
+    command: 'bun test tests/proven-rules.test.ts',
+  };
+  const unproven = [
+    'product/dice-harness must show in tests/proven-rules.test.ts that planted defects break every rule: everyRuleCanFail(DICE_TARGETS, defects)',
+  ];
+  expect(proofGaps(group, proof)).toEqual([]);
+  expect(proofGaps(group, { ...proof, source: null })).toEqual(unproven);
+  expect(
+    proofGaps(group, { ...proof, source: 'everyRuleCanFail([], []);' })
+  ).toEqual(unproven);
+  expect(proofGaps(group, { ...proof, command: 'bun test other' })).toEqual([
+    'product/dice-harness must run tests/proven-rules.test.ts in its test script',
   ]);
 });
 

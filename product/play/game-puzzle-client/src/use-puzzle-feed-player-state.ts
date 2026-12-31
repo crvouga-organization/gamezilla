@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { registerFeedbackContext } from '@product/feedback-shared/context';
 import { PuzzlePlayAttr } from '@product/game-puzzle-shared/play-attr';
@@ -20,7 +21,6 @@ import {
 } from '@product/spaces-client/use-space-room-selector';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -51,7 +51,7 @@ function useReclaimPuzzleDrive(canDrive: Accessor<boolean>): void {
     PuzzlePlayAttr.driverIdentity.from
   );
   const roomSynced = useSpaceRoomStatusField('isSynced');
-  createEffect(
+  createSteadyEffect(
     () =>
       shouldReclaimPuzzleDrive({
         canDrive: canDrive(),
@@ -80,7 +80,7 @@ function useStartPuzzleSessionOnMount(args: {
   const roomPuzzleId = useSpaceRoomSelector(PuzzlePlayAttr.puzzleId.from);
   const myId = useMyId();
   const lastStartedNonceRef: { current: number } = { current: 0 };
-  createEffect(
+  createSteadyEffect(
     () => ({
       canDrive: args.canDrive(),
       identityReady: myId().length > 0,

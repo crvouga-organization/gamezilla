@@ -1,6 +1,7 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
-import { type Accessor, createEffect } from 'solid-js';
+import type { Accessor } from 'solid-js';
 
 const ROUNDS_AFTER_MS = [
   0,
@@ -44,7 +45,7 @@ export function useLookAgain(missing: Accessor<boolean>, visit: Visit): void {
     };
   };
 
-  createEffect(missing, (isMissing) => {
+  createSteadyEffect(missing, (isMissing) => {
     if (!isMissing) return;
     let stopVisiting = visitRepeatedly();
     const stopWatching = lifecycle?.subscribe((event) => {

@@ -1,0 +1,380 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-person-at-the-provider-was-told-of-a-failure",
+  "summary": "The account screen said Not confirmed yet while the person was still at Apple's page.",
+  "invariant": "app.failures-are-explained",
+  "issue": null,
+  "failedAt": "c430db4615b4bbbae3e44938b7d022770e2b9bc5",
+  "minimumSteps": 4,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "6955411632bb16b7",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 24,
+      "input": {
+        "files": 1,
+        "game": 0,
+        "state": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "tap",
+          "args": ["alice", "status-current-user"]
+        },
+        {
+          "action": "tap",
+          "args": ["alice", "global-menu-account"]
+        },
+        {
+          "action": "tap",
+          "args": ["alice", "account-link-provider-apple"]
+        },
+        {
+          "action": "elapse",
+          "args": [16000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 2,
+              "index": 1
+            },
+            {
+              "at": 3,
+              "index": 1
+            },
+            {
+              "at": 4,
+              "index": 3
+            },
+            {
+              "at": 5,
+              "index": 1
+            },
+            {
+              "at": 7,
+              "index": 2
+            },
+            {
+              "at": 8,
+              "index": 1
+            },
+            {
+              "at": 10,
+              "index": 2
+            },
+            {
+              "at": 14,
+              "index": 1
+            },
+            {
+              "at": 15,
+              "index": 1
+            },
+            {
+              "at": 16,
+              "index": 1
+            },
+            {
+              "at": 19,
+              "index": 1
+            },
+            {
+              "at": 22,
+              "index": 1
+            },
+            {
+              "at": 24,
+              "index": 2
+            },
+            {
+              "at": 27,
+              "index": 1
+            },
+            {
+              "at": 30,
+              "index": 2
+            },
+            {
+              "at": 34,
+              "index": 4
+            },
+            {
+              "at": 36,
+              "index": 1
+            },
+            {
+              "at": 37,
+              "index": 1
+            },
+            {
+              "at": 41,
+              "index": 1
+            },
+            {
+              "at": 44,
+              "index": 1
+            },
+            {
+              "at": 45,
+              "index": 2
+            },
+            {
+              "at": 46,
+              "index": 5
+            },
+            {
+              "at": 49,
+              "index": 1
+            },
+            {
+              "at": 51,
+              "index": 1
+            },
+            {
+              "at": 52,
+              "index": 1
+            },
+            {
+              "at": 53,
+              "index": 2
+            },
+            {
+              "at": 55,
+              "index": 1
+            },
+            {
+              "at": 56,
+              "index": 8
+            },
+            {
+              "at": 57,
+              "index": 7
+            },
+            {
+              "at": 59,
+              "index": 6
+            },
+            {
+              "at": 60,
+              "index": 2
+            },
+            {
+              "at": 61,
+              "index": 4
+            },
+            {
+              "at": 62,
+              "index": 3
+            },
+            {
+              "at": 63,
+              "index": 2
+            },
+            {
+              "at": 66,
+              "index": 6
+            },
+            {
+              "at": 67,
+              "index": 3
+            },
+            {
+              "at": 69,
+              "index": 1
+            },
+            {
+              "at": 70,
+              "index": 1
+            },
+            {
+              "at": 71,
+              "index": 1
+            },
+            {
+              "at": 75,
+              "index": 1
+            },
+            {
+              "at": 76,
+              "index": 1
+            },
+            {
+              "at": 77,
+              "index": 1
+            },
+            {
+              "at": 78,
+              "index": 1
+            },
+            {
+              "at": 79,
+              "index": 1
+            },
+            {
+              "at": 80,
+              "index": 1
+            },
+            {
+              "at": 81,
+              "index": 1
+            },
+            {
+              "at": 83,
+              "index": 4
+            },
+            {
+              "at": 84,
+              "index": 3
+            },
+            {
+              "at": 85,
+              "index": 1
+            },
+            {
+              "at": 86,
+              "index": 2
+            },
+            {
+              "at": 87,
+              "index": 1
+            },
+            {
+              "at": 88,
+              "index": 1
+            },
+            {
+              "at": 91,
+              "index": 1
+            },
+            {
+              "at": 92,
+              "index": 1
+            },
+            {
+              "at": 96,
+              "index": 2
+            },
+            {
+              "at": 98,
+              "index": 1
+            },
+            {
+              "at": 102,
+              "index": 2
+            },
+            {
+              "at": 103,
+              "index": 1
+            },
+            {
+              "at": 104,
+              "index": 10
+            },
+            {
+              "at": 105,
+              "index": 5
+            },
+            {
+              "at": 106,
+              "index": 14
+            },
+            {
+              "at": 107,
+              "index": 11
+            },
+            {
+              "at": 108,
+              "index": 8
+            },
+            {
+              "at": 109,
+              "index": 5
+            },
+            {
+              "at": 111,
+              "index": 2
+            },
+            {
+              "at": 112,
+              "index": 4
+            },
+            {
+              "at": 113,
+              "index": 3
+            },
+            {
+              "at": 115,
+              "index": 4
+            },
+            {
+              "at": 116,
+              "index": 1
+            },
+            {
+              "at": 118,
+              "index": 2
+            },
+            {
+              "at": 121,
+              "index": 1
+            },
+            {
+              "at": 123,
+              "index": 1
+            },
+            {
+              "at": 125,
+              "index": 1
+            },
+            {
+              "at": 127,
+              "index": 1
+            },
+            {
+              "at": 129,
+              "index": 3
+            },
+            {
+              "at": 133,
+              "index": 1
+            },
+            {
+              "at": 134,
+              "index": 1
+            },
+            {
+              "at": 138,
+              "index": 1
+            },
+            {
+              "at": 139,
+              "index": 1
+            },
+            {
+              "at": 141,
+              "index": 1
+            },
+            {
+              "at": 142,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

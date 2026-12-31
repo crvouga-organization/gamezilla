@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useAppLifecycle } from '@platform/device-client/solid';
 import type { useOptionalOriginAvailability } from '@platform/http-context-client/solid';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
@@ -5,8 +6,8 @@ import {
   AUTH_REVOCATION_TOPIC,
   type AuthRevocationEvent,
   isAuthRevocationEvent,
-} from '@product/auth-shared/account-privacy';
-import { type Accessor, createEffect } from 'solid-js';
+} from '@product/auth-shared/topic-map';
+import type { Accessor } from 'solid-js';
 
 type SessionRevalidationReason =
   | 'revocation_push'
@@ -102,7 +103,7 @@ export function useAuthRevocationChannel(args: {
   readonly accountId: Accessor<string | null | undefined>;
   readonly onRevoked?: ((event: AuthRevocationEvent) => void) | undefined;
 }): void {
-  createEffect(
+  createSteadyEffect(
     () => ({ pubsub: args.pubsub(), accountId: args.accountId() }),
     ({ pubsub, accountId }) => {
       if (
@@ -220,7 +221,7 @@ export function useRevalidateSession(args: {
   readonly onImmediateInvalidation?: () => void;
 }): void {
   const lifecycle = useAppLifecycle();
-  createEffect(
+  createSteadyEffect(
     () => args.enabled(),
     (enabled) => {
       if (!enabled) return;

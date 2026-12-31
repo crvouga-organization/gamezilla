@@ -4,6 +4,7 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/assert-shared#src",
         "@platform/async-shared#src",
         "@platform/clock-client#src",
         "@platform/clock-shared#src",

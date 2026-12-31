@@ -13,7 +13,7 @@ test('all-time figures stay distinct from the five dated match results', () => {
   const { container } = renderWithI18n(() => (
     <ProfileMatchActivityView
       state={POPULATED_ACTIVITY}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   const view = within(container);
@@ -31,7 +31,7 @@ test('an empty match record says there are no matches yet, with no row of zeros,
   const { container } = renderWithI18n(() => (
     <ProfileMatchActivityView
       state={EMPTY_ACTIVITY}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   const view = within(container);
@@ -48,7 +48,7 @@ test('while the local database is still being read the cards keep their place', 
   const { container } = renderWithI18n(() => (
     <ProfileMatchActivityView
       state={{ kind: 'reading' }}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   const view = within(container);

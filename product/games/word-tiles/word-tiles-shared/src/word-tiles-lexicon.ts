@@ -1,3 +1,4 @@
+import { perInstall } from '@platform/cache-shared/fresh-start';
 import { wordTilesActor } from './word-tiles-analysis';
 import {
   DEFAULT_LEXICON_KEY,
@@ -27,9 +28,9 @@ export {
 } from './word-tiles-dictionary';
 
 const { cache, load, localCache, SHORT_WORD_LENGTH, lexiconOver } = dictionary;
-const browserCache = cache();
+const browserCache = perInstall(cache);
 function currentCache() {
-  return wordTilesActor().remote ? browserCache : localCache;
+  return wordTilesActor().remote ? browserCache() : localCache();
 }
 
 export function loadedLexicon(key: string): Lexicon | null {
@@ -48,17 +49,19 @@ export function requireLexicon(key: string): Lexicon {
 }
 
 export function loadLexicon(key: string): Promise<Lexicon> {
-  if (!wordTilesActor().remote) return load(key, localCache);
+  if (!wordTilesActor().remote) return load(key, localCache());
+  const known = browserCache();
   if (key === SHORT_LEXICON.key)
-    return load(DEFAULT_LEXICON_KEY, browserCache, remoteLexicon).then(() =>
-      load(key, browserCache, remoteLexicon)
+    return load(DEFAULT_LEXICON_KEY, known, remoteLexicon).then(() =>
+      load(key, known, remoteLexicon)
     );
-  return load(key, browserCache, remoteLexicon);
+  return load(key, known, remoteLexicon);
 }
 
-const browser: { lookup?: WordLookup } = {};
+const browser = perInstall((): { lookup?: WordLookup } => ({}));
 async function remoteLexicon(identity: LexiconIdentity): Promise<Lexicon> {
   const short = identity.key === SHORT_LEXICON.key;
+  const known = browser();
 
   const result = await wordTilesActor().ask({
     kind: 'prepare',
@@ -66,8 +69,8 @@ async function remoteLexicon(identity: LexiconIdentity): Promise<Lexicon> {
   });
   if (result.kind !== 'prepare')
     throw new LexiconUnavailableError(identity.key, 'unexpected response');
-  if (result.lookup) browser.lookup = result.lookup;
-  const words = browser.lookup;
+  if (result.lookup) known.lookup = result.lookup;
+  const words = known.lookup;
   if (!words)
     throw new LexiconUnavailableError(identity.key, 'missing word list');
   const longest = short ? SHORT_WORD_LENGTH : MAX_WORD_LENGTH;
