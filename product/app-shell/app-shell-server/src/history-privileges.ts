@@ -69,23 +69,24 @@ END $privacy$`;
 export const grantTable = sql`
 CREATE OR REPLACE FUNCTION delivery_api.grant_table(target text) RETURNS void
 LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $grant$
-DECLARE fields text;
+DECLARE fields text; r name; d name;
 BEGIN
+  SELECT runtime,delivery INTO STRICT r,d FROM delivery_api.principals;
   IF target NOT IN ('match_history','match_history_extra_seats','match_history_spaces','game_finished_sessions') THEN
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO runtime',target);
-    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON public.%I TO delivery',target);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO %I',target,r);
+    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON public.%I TO %I',target,d);
     RETURN;
   END IF;
-  EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, runtime, delivery',target);
-  EXECUTE format('GRANT SELECT ON public.%I TO delivery',target);
-  EXECUTE format('GRANT SELECT, INSERT ON public.%I TO runtime',target);
+  EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, %I, %I',target,r,d);
+  EXECUTE format('GRANT SELECT ON public.%I TO %I',target,d);
+  EXECUTE format('GRANT SELECT, INSERT ON public.%I TO %I',target,r);
   IF target='match_history_spaces' THEN RETURN; END IF;
   fields := CASE target
     WHEN 'match_history' THEN 'white_id, black_id, meta, updated_at'
     WHEN 'match_history_extra_seats' THEN 'owner_id, updated_at'
     WHEN 'game_finished_sessions' THEN 'white_id, black_id, red_id, blue_id, record, updated_at'
   END;
-  EXECUTE format('GRANT UPDATE (%s) ON public.%I TO runtime',fields,target);
+  EXECUTE format('GRANT UPDATE (%s) ON public.%I TO %I',fields,target,r);
   EXECUTE format('CREATE OR REPLACE TRIGGER delivery_redact BEFORE UPDATE ON public.%I
     FOR EACH ROW EXECUTE FUNCTION delivery_api.redact_history()',target);
 END $grant$`;

@@ -1,6 +1,7 @@
 // @sql-vendor-ok
 import {
   columnExpansion,
+  provisionPrincipals,
   tableExpansion,
 } from '@platform/db-schema-postgres-shared/emit';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
@@ -16,7 +17,7 @@ DECLARE who name;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname='delivery_api' AND nspowner=current_user::regrole)
     THEN RAISE EXCEPTION 'Unexpected owner of delivery API'; END IF;
-  FOREACH who IN ARRAY ARRAY['runtime','delivery'] LOOP
+  FOR who IN SELECT runtime FROM delivery_api.principals UNION ALL SELECT delivery FROM delivery_api.principals LOOP
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname=who AND NOT rolsuper
       AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolbypassrls)
       OR has_database_privilege(who,current_database(),'CREATE')
@@ -39,31 +40,40 @@ BEGIN
   END LOOP;
 END $grant$`;
 
-export async function installDelivery(client: SqlClient) {
+const permissions = sql`DO $permissions$
+DECLARE r name; d name;
+BEGIN
+  SELECT runtime,delivery INTO STRICT r,d FROM delivery_api.principals;
+  EXECUTE format('REVOKE ALL ON SCHEMA delivery_api FROM PUBLIC, %I, %I',r,d);
+  EXECUTE format('GRANT USAGE ON SCHEMA public TO %I, %I',r,d);
+  EXECUTE format('GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO %I, %I',r,d);
+  EXECUTE format('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA delivery_api FROM PUBLIC, %I, %I',r,d);
+  EXECUTE format('GRANT USAGE ON SCHEMA delivery_api TO %I',d);
+  EXECUTE format('GRANT EXECUTE ON FUNCTION delivery_api.add_column(text,jsonb), delivery_api.create_table(text,jsonb,jsonb) TO %I',d);
+END $permissions$`;
+
+export async function installDelivery(
+  client: SqlClient,
+  roles: { runtime: string; delivery: string }
+) {
+  if (roles.runtime === roles.delivery)
+    throw new Error('Expected distinct database roles');
   await client.transaction(async (tx) => {
     await tx.run(sql`SET LOCAL lock_timeout='3s'`);
     await tx.run(sql`CREATE SCHEMA IF NOT EXISTS delivery_api`);
     await tx.run(sql`REVOKE CREATE ON SCHEMA public FROM PUBLIC`);
-    await tx.run(
-      sql`REVOKE ALL ON SCHEMA delivery_api FROM PUBLIC, runtime, delivery`
-    );
+    const [create, secure, clear, bind] = provisionPrincipals(roles);
+    await tx.run(create);
+    await tx.run(secure);
+    await tx.run(clear);
+    await tx.run(bind);
     await tx.run(assertRoles);
-    await tx.run(sql`GRANT USAGE ON SCHEMA public TO runtime, delivery`);
-    await tx.run(
-      sql`GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO runtime, delivery`
-    );
     await tx.run(redactionShape);
     await tx.run(redactHistory);
     await tx.run(grantTable);
     await tx.run(grantExisting);
     await tx.run(columnExpansion);
     await tx.run(tableExpansion);
-    await tx.run(
-      sql`REVOKE ALL ON ALL FUNCTIONS IN SCHEMA delivery_api FROM PUBLIC, runtime, delivery`
-    );
-    await tx.run(sql`GRANT USAGE ON SCHEMA delivery_api TO delivery`);
-    await tx.run(
-      sql`GRANT EXECUTE ON FUNCTION delivery_api.add_column(text,jsonb), delivery_api.create_table(text,jsonb,jsonb) TO delivery`
-    );
+    await tx.run(permissions);
   });
 }
