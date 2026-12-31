@@ -1,5 +1,4 @@
 import { Assert } from '@platform/assert-shared/assert';
-import { serializeTraceContext } from '@platform/observability-shared/correlation';
 import type { ResolvedAdapterConfig } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import type { RoomSocketAttachment } from '@platform/room-adapter-durable-object-shared/socket-attachment';
 import {
@@ -20,6 +19,7 @@ import type {
   RoomModuleName,
   RoomState,
 } from '@platform/room-shared/types';
+import { currentTraceparent } from './observability';
 
 const crash: Assert = Assert.crash();
 
@@ -67,7 +67,7 @@ export function acceptRoomUpgrade<S extends RoomState>(
   const { ctx, wsMeta, server, id, identity, identityRaw, clientId } = args;
   const { moduleName, topic, grants, schemaVersion, sendJson } = args;
   const [client, serverWs] = newWebSocketPair();
-  const traceparent = serializeTraceContext() ?? null;
+  const traceparent = currentTraceparent();
   const shared = { identityRaw, clientId, moduleName, topic, traceparent };
   wsMeta.set(serverWs, { id, identity, ...shared });
   const schema = schemaVersion === undefined ? {} : { schemaVersion };

@@ -13,8 +13,6 @@ import type {
   RoomUsageSummary,
   RoomUsageTrigger,
 } from '@platform/room-adapter-durable-object-shared/types';
-
-export type { RoomUsageSink, RoomUsageSummary, RoomUsageTrigger };
 import type { EntryHolders } from '@platform/room-adapter-durable-object-shared/unsaved-tail';
 import { ROOM_GRANTS_HEADER } from '@platform/room-server/grants-header';
 import type { RoomEffectHandler } from '@platform/room-shared/handler';
@@ -30,6 +28,8 @@ import type {
 import { assertRoomModuleName } from '@platform/room-shared/types';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import { RoomDurableObjectAdapterBase } from './adapter-base';
+
+export type { RoomUsageSink, RoomUsageSummary, RoomUsageTrigger };
 
 const DEFAULT_IDENTITY_HEADER = 'x-actor-id' as const;
 const DEFAULT_CLIENT_ID_HEADER = 'x-actor-client-id' as const;

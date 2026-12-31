@@ -8,7 +8,10 @@ import {
 import { Assert } from '@platform/assert-shared/assert';
 import { extractRequestContext } from '@platform/observability-server/worker-worker';
 import { ATTR } from '@platform/observability-shared/attributes';
-import { linkFromTraceparent } from '@platform/observability-shared/correlation';
+import {
+  linkFromTraceparent,
+  serializeTraceContext,
+} from '@platform/observability-shared/correlation';
 import {
   recordStructuredError,
   recordStructuredLog,
@@ -23,6 +26,10 @@ import type { WsMeta } from './hibernation-restore';
 
 const crash: Assert = Assert.crash();
 const LOGGER_NAME = 'room-adapter.durable-object';
+
+export function currentTraceparent(): string | null {
+  return serializeTraceContext() ?? null;
+}
 
 export function emitRoomUsageSummary(
   summary: RoomUsageSummary,
