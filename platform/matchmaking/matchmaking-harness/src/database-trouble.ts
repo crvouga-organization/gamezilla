@@ -1,9 +1,13 @@
 import { interceptSql } from '@platform/sql-client-shared/fault-injecting-sql-client';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
+import { defineAction } from '@platform/test-runtime-shared/define-action';
+import { gen } from '@platform/test-runtime-shared/fast-check';
 import {
   createFaultRecorder,
   type FaultSites,
 } from '@platform/test-runtime-shared/fault-sites';
+import fc from 'fast-check';
+import type { MatchmakingWorld } from './matchmaking-world';
 
 class DatabaseTrouble extends Error {}
 
@@ -113,3 +117,24 @@ export function createTroubledDatabase(): TroubledDatabase {
     },
   };
 }
+
+const RANDOM_STATEMENTS = 12;
+
+export const statementFails = defineAction<MatchmakingWorld, [number, number?]>(
+  {
+    name: 'statementFails',
+    enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
+    sample: () => gen(fc.tuple(fc.integer({ min: 1, max: RANDOM_STATEMENTS }))),
+    act: ({ database }, at, round = 1) => {
+      database.expect({ kind: 'statement-fails', at, round });
+    },
+  }
+);
+
+export const answerIsLost = defineAction<MatchmakingWorld, [number?, number?]>({
+  name: 'answerIsLost',
+  enabled: ({ database }: MatchmakingWorld) => !database.isExpected(),
+  act: ({ database }, at = 1, round = 1) => {
+    database.expect({ kind: 'answer-is-lost', at, round });
+  },
+});

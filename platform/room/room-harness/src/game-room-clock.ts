@@ -42,17 +42,21 @@ export const ClockAvailabilityChanged = events(
 
 export function clockAvailability(
   state: RoomState,
-  available: boolean,
-  now: number,
-  toMove: 'white' | 'black'
+  change: {
+    readonly available: boolean;
+    readonly now: number;
+    readonly toMove: 'white' | 'black';
+  }
 ) {
+  const { available, now, toMove } = change;
   const paused = clocksPausedAttr.from(state) === 1;
-  if (paused === !available) return null;
+  const nextPaused = !available;
+  if (paused === nextPaused) return null;
   const elapsed = paused ? 0 : Math.max(0, now - turnStartedAtAttr.from(state));
   const whiteMs = whiteMsAttr.from(state);
   const blackMs = blackMsAttr.from(state);
   return ClockAvailabilityChanged({
-    paused: !available,
+    paused: nextPaused,
     whiteMs: toMove === 'white' ? Math.max(0, whiteMs - elapsed) : whiteMs,
     blackMs: toMove === 'black' ? Math.max(0, blackMs - elapsed) : blackMs,
     turnStartedAt: now,

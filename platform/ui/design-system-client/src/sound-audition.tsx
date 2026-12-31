@@ -1,4 +1,4 @@
-import { useOptionalAudioPlaybackPort } from '@platform/sounds-client/solid';
+import { useOptionalAudioPlaybackPort } from '@platform/sounds-client/contexts';
 import type { SoundThemeId } from '@platform/sounds-shared/sound-presets';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
 import { ToastProvider } from '@platform/ui-client/toaster';

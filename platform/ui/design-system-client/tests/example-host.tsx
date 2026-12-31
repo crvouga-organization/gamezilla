@@ -11,6 +11,7 @@ import { DesignSystemProvider } from '../src/design-system-provider';
 import '@platform/ui-client/fonts';
 import '@platform/ui-client/application.css';
 import '@platform/ui-client/social-sign-in-button/google-font.css';
+import '../storybook/viewport.css';
 
 export type ScenarioRouter = AppRouter;
 

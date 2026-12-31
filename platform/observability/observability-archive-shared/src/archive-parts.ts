@@ -4,7 +4,7 @@ import { HOUR_MS } from './telemetry-archive-keys';
 
 export const TELEMETRY_DOCUMENT_BYTES = 4 * 1024 * 1024;
 export const TELEMETRY_KEPT_BYTES = 16 * 1024 * 1024;
-export const TELEMETRY_VALUE_BYTES = 1_900_000;
+const TELEMETRY_VALUE_BYTES = 1_900_000;
 
 const KEY_PREFIX = 'telemetry:part:v1:';
 const KEYS_PER_CALL = 128;
