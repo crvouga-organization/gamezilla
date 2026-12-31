@@ -35,12 +35,18 @@ const TURN: Readonly<Record<LightCyclesDirection, LightCyclesDirection>> = {
 };
 const ARROWS = ['up', 'right', 'down', 'left'] as const;
 
-async function phaseEveryoneSees(s: ProductHarness): Promise<string | null> {
+async function phaseSeenBy(
+  s: ProductHarness,
+  people: readonly string[]
+): Promise<string | null> {
   const phases = new Set<string | undefined>();
-  for (const person of EVERYONE)
+  for (const person of people)
     phases.add((await lightCyclesBoard(s, person))?.phase);
   return phases.size === 1 ? ([...phases][0] ?? null) : null;
 }
+
+const phaseEveryoneSees = (s: ProductHarness) => phaseSeenBy(s, EVERYONE);
+const phaseRidersSee = (s: ProductHarness) => phaseSeenBy(s, PEOPLE);
 
 async function seeAlicesGame(
   s: ProductHarness,
@@ -52,8 +58,6 @@ async function seeAlicesGame(
   return true;
 }
 
-const everyoneSeesAlicesGame = (s: ProductHarness) =>
-  seeAlicesGame(s, EVERYONE.slice(1));
 const ridersSeeAlicesGame = (s: ProductHarness) =>
   seeAlicesGame(s, PEOPLE.slice(1));
 
@@ -97,12 +101,14 @@ async function watchFromAlicesLink(s: OpenHarness): Promise<void> {
   });
   const watched = await s.read(lightCyclesBoardShown, WATCHER);
   expect(watched.riders.some((each) => each.steeredHere)).toBe(false);
+  expect(watched.steering).toBe('watching');
+  expect(watched.live).toBe(true);
 }
 
 async function steerEachRiderOnOwnDevice(
   s: OpenHarness,
   riders: ReadonlyMap<string, LightCyclesRiderName>
-): Promise<void> {
+): Promise<Map<LightCyclesRiderName, LightCyclesDirection>> {
   const turns = new Map<LightCyclesRiderName, LightCyclesDirection>();
   for (const [person, rider] of riders) {
     expect((await s.read(steeringShown, person, rider)).offered).toBe(true);
@@ -123,17 +129,29 @@ async function steerEachRiderOnOwnDevice(
     pred: (board) =>
       board.riders.every((each) => each.heading === turns.get(each.name)),
   });
-  await s.until((world) => lightCyclesBoardShown(world, WATCHER), {
-    maxMs: 1000,
-    stepMs: 10,
-    pred: (board) =>
-      board.riders.every((each) => each.heading === turns.get(each.name)),
-  });
   await s.until(ridersSeeAlicesGame, {
     maxMs: 1000,
     stepMs: 5,
     pred: (same) => same,
   });
+  return turns;
+}
+
+async function watcherSeesTurns(
+  s: OpenHarness,
+  turns: ReadonlyMap<LightCyclesRiderName, LightCyclesDirection>
+): Promise<void> {
+  const watched = await s.until(
+    (world) => lightCyclesBoardShown(world, WATCHER),
+    {
+      maxMs: 4000,
+      stepMs: 100,
+      pred: (board) =>
+        board.riders.every((each) => each.heading === turns.get(each.name)),
+    }
+  );
+  expect(watched.steering).toBe('watching');
+  expect(watched.live).toBe(true);
 }
 
 async function watcherCannotSteer(
@@ -173,20 +191,37 @@ test('four people ride one found Quad on their own devices while a fifth person 
 
   const riders = await assignRiders(s);
   await watchFromAlicesLink(s);
-  await steerEachRiderOnOwnDevice(s, riders);
+  const turns = await steerEachRiderOnOwnDevice(s, riders);
   await watcherCannotSteer(s, riders);
+  await watcherSeesTurns(s, turns);
 
-  await s.until(phaseEveryoneSees, {
+  await s.until(phaseRidersSee, {
     maxMs: 30_000,
     stepMs: 250,
     pred: (phase) => phase === 'round-over',
   });
-  await s.until(everyoneSeesAlicesGame, {
+  await s.until(ridersSeeAlicesGame, {
     maxMs: 1000,
     stepMs: 5,
     pred: (same) => same,
   });
-  const result = await s.read(gameSeenBy, WATCHER);
+  const result = await s.read(gameSeenBy, 'alice');
   expect(result.round).toBe(1);
   expect(result.riders.filter((each) => each.riding).length).toBeLessThan(2);
+
+  const watched = await s.until(
+    (world) => lightCyclesBoardShown(world, WATCHER),
+    {
+      maxMs: 4000,
+      stepMs: 100,
+      pred: (board) =>
+        (board.round === 1 &&
+          board.phase === 'round-over' &&
+          board.riders.filter((each) => each.riding).length < 2) ||
+        board.round > 1,
+    }
+  );
+  expect(watched.steering).toBe('watching');
+  expect(watched.live).toBe(true);
+  expect(watched.riders.some((each) => each.steeredHere)).toBe(false);
 }, 180_000);

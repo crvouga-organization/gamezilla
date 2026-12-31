@@ -87,7 +87,7 @@ async function dispatchServiceOperation<
     case 'availability':
       return availabilityOperation(input, server);
     case 'read':
-      return Response.json(await server.readCommittedState());
+      return Response.json(await server.readState());
     case 'send':
       return sendOperation(input, server, control);
     case 'erase':

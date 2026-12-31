@@ -169,7 +169,7 @@ function servicePort(
   const disconnect: RoomServicePort['disconnect'] = async (topic, identity) =>
     (await enter(topic)).disconnectActor(identity);
   return {
-    read: async (topic) => (await enter(topic)).readCommittedState(),
+    read: async (topic) => (await enter(topic)).readState(),
     hasAuthority,
     setAvailability: async (topic, available) =>
       (await enter(topic)).setAvailability(available),

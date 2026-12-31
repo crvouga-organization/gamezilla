@@ -3,6 +3,7 @@ import type { Clock, Timers } from '@platform/clock-shared/types';
 import {
   NO_GRANTS,
   type RoomAttachment,
+  type RoomConnection,
   type RoomPeer,
   type RoomServerConfig,
   type RoomTamperSink,
@@ -174,8 +175,8 @@ export class RoomServer<
   private openDecisions(
     config: RoomServerConfig<S, C, E, Identity>
   ): RoomDecisions<S, Identity> {
-    const { topic, connections, storage, runtime } = this;
-    const refuse = commandRefusals(storage, topic, this.ledger, this.onTamper);
+    const { topic, connections, storage, runtime, ledger, onTamper } = this;
+    const refuse = commandRefusals(storage, topic, ledger, onTamper);
     return new RoomDecisions({
       topic,
       module: this.dispatch,
@@ -184,7 +185,7 @@ export class RoomServer<
       now: this.clock.now,
       authorize: this.authorizeCommand,
       refuse,
-      ledger: this.ledger,
+      ledger,
       runtime,
       ...(config.readRoom === undefined ? {} : { readRoom: config.readRoom }),
       ...(config.timers === undefined ? {} : { timers: config.timers }),
@@ -215,16 +216,17 @@ export class RoomServer<
     payload: RoomCommandPayload,
     audience?: readonly string[]
   ): void {
-    publishRoomSignal({
-      connections: this.connections,
-      payload,
-      now: this.clock.now(),
-      audience,
-    });
+    const { connections, clock } = this;
+    publishRoomSignal({ connections, payload, now: clock.now(), audience });
   }
 
   readCommittedState(): Promise<S> {
     return this.judge(async () => structuredClone(this.ledger.state));
+  }
+
+  readState(): Promise<S> {
+    const read = () => this.runtime.commandState(this.ledger.state);
+    return this.judge(async () => structuredClone(read()));
   }
 
   eraseIdentity(erasure: RoomIdentityErasure): Promise<void> {
@@ -468,20 +470,16 @@ export class RoomServer<
   }
 
   private async publish(commits: readonly RoomCommit[]): Promise<void> {
+    const { connections, dispatch: module } = this;
     const opts = { ...this.tamperOption(), onDeparted: this.presence.departed };
-    if (closeExpiredConnections(this.connections, this.clock.now(), opts))
+    if (closeExpiredConnections(connections, this.clock.now(), opts))
       this.broadcastRoster();
     this.runtime.update(this.ledger.state);
     this.presence.noteIfOwed();
-    const authority = hasAuthority(this.connections);
+    const authority = hasAuthority(connections);
     const waiting = await unsavedIn(this.storage.unsaved, this.topic);
-    sendCommitted({
-      waiting,
-      connections: this.connections,
-      module: this.dispatch,
-      commits,
-      reads: (conn) => readsHistory(conn, authority),
-    });
+    const reads = (conn: RoomConnection) => readsHistory(conn, authority);
+    sendCommitted({ waiting, connections, module, commits, reads });
     await this.applyCommittedEffects(commits.flatMap(({ effects }) => effects));
   }
 
