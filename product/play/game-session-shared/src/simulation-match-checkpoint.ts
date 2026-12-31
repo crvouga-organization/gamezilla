@@ -246,60 +246,87 @@ function refuseDeviceControl(reason: string): RoomError {
   };
 }
 
-function decisionError(
+type DecisionCheck =
+  | { readonly error: RoomError }
+  | { readonly current: MatchRoomGame };
+
+function conflictError(reason: string, code?: string): RoomError {
+  return {
+    type: ROOM_ERROR_TYPE.conflict,
+    reason,
+    ...(code === undefined ? {} : { code }),
+  };
+}
+
+function checkGamePlayable(
   state: RoomState,
+  payload: SubmitMatchDecisionPayload,
+  rules: TurnGames
+): DecisionCheck {
+  const current = matchRoomGame(state);
+  if (current === null || current.id !== payload.gameId)
+    return {
+      error: conflictError('this game is unavailable', MATCH_NOT_IN_ROOM),
+    };
+  if (current.outcome !== 'ongoing')
+    return {
+      error: conflictError('The multiplayer game is over.', 'CHESS_GAME_OVER'),
+    };
+  if (current.paused_at_ms !== null)
+    return {
+      error: conflictError(
+        'Multiplayer game is temporarily unavailable.',
+        'CHESS_PLAY_UNAVAILABLE'
+      ),
+    };
+  if (!isDoAuthoritativeTurnGame(current, rules))
+    return {
+      error: conflictError('this game cannot run decisions in the room'),
+    };
+  return { current };
+}
+
+function checkSeatDecisionAllowed(
+  current: MatchRoomGame,
   payload: SubmitMatchDecisionPayload,
   identity: string,
   rules: TurnGames
 ): RoomError | null {
-  const current = matchRoomGame(state);
-  if (current === null || current.id !== payload.gameId)
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      code: MATCH_NOT_IN_ROOM,
-      reason: 'this game is unavailable',
-    };
-  if (current.outcome !== 'ongoing')
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      code: 'CHESS_GAME_OVER',
-      reason: 'The multiplayer game is over.',
-    };
-  if (current.paused_at_ms !== null)
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      code: 'CHESS_PLAY_UNAVAILABLE',
-      reason: 'Multiplayer game is temporarily unavailable.',
-    };
-  if (!isDoAuthoritativeTurnGame(current, rules))
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      reason: 'this game cannot run decisions in the room',
-    };
   const roster = multiplayerGameFromRoom(current);
   if (multiplayerSideOf(roster, identity) === null)
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      code: 'CHESS_MATCHED_ONLY',
-      reason: 'Only matched people can play.',
-    };
+    return conflictError('Only matched people can play.', 'CHESS_MATCHED_ONLY');
   if (computerPlays(roster, identity))
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      code: 'CHESS_SEAT_LEFT',
-      reason: 'A computer player is already playing your side.',
-    };
+    return conflictError(
+      'A computer player is already playing your side.',
+      'CHESS_SEAT_LEFT'
+    );
   if (
     payload.kind === 'resign' &&
     matchTurnLimit(roster, rules) !== null &&
     bothHaveMoved(roster)
   )
-    return {
-      type: ROOM_ERROR_TYPE.conflict,
-      code: MATCH_NOT_IN_ROOM,
-      reason: 'this game leaves seats outside the room',
-    };
+    return conflictError(
+      'this game leaves seats outside the room',
+      MATCH_NOT_IN_ROOM
+    );
   return null;
+}
+
+function checkDecision(
+  state: RoomState,
+  payload: SubmitMatchDecisionPayload,
+  identity: string,
+  rules: TurnGames
+): DecisionCheck {
+  const playable = checkGamePlayable(state, payload, rules);
+  if ('error' in playable) return playable;
+  const seatError = checkSeatDecisionAllowed(
+    playable.current,
+    payload,
+    identity,
+    rules
+  );
+  return seatError === null ? playable : { error: seatError };
 }
 
 async function readSpaceState(
@@ -338,6 +365,23 @@ function spaceMember(spaceState: RoomState, identity: string): boolean {
   );
 }
 
+function matchesControl(
+  control: { readonly clientId: string; readonly token: string } | undefined,
+  provided: SubmitMatchDecisionPayload['spaceControl'],
+  commandClientId: string | undefined
+): RoomError | null {
+  if (
+    control === undefined ||
+    provided === undefined ||
+    control.clientId !== provided.clientId ||
+    control.token !== provided.token
+  )
+    return refuseDeviceControl('match decision device control mismatch');
+  if (commandClientId !== undefined && commandClientId !== provided.clientId)
+    return refuseDeviceControl('match decision socket client mismatch');
+  return null;
+}
+
 function checkSpaceDeviceControl(
   spaceState: RoomState,
   payload: SubmitMatchDecisionPayload,
@@ -355,16 +399,7 @@ function checkSpaceDeviceControl(
       ? refuseDeviceControl('match decision without active controlling device')
       : null;
   }
-  if (
-    control === undefined ||
-    provided === undefined ||
-    control.clientId !== provided.clientId ||
-    control.token !== provided.token
-  )
-    return refuseDeviceControl('match decision device control mismatch');
-  if (commandClientId !== undefined && commandClientId !== provided.clientId)
-    return refuseDeviceControl('match decision socket client mismatch');
-  return null;
+  return matchesControl(control, provided, commandClientId);
 }
 
 export async function admitMatchDecision(
@@ -373,13 +408,13 @@ export async function admitMatchDecision(
 ): Promise<RoomError | null> {
   if (!SubmitMatchDecision.is(admission.command.payload)) return null;
   const payload = admission.command.payload.payload;
-  const localRefusal = decisionError(
+  const checked = checkDecision(
     admission.state,
     payload,
     admission.identity,
     rules
   );
-  if (localRefusal !== null) return localRefusal;
+  if ('error' in checked) return checked.error;
   const spaceState = await readSpaceState(
     admission.readRoom,
     admission.timers,
@@ -407,6 +442,26 @@ export function withDrawRevision(
     : stopped;
 }
 
+function decisionResultEvents(
+  current: MatchRoomGame,
+  settled: MultiplayerGame,
+  decided: MultiplayerGame,
+  commandTs: number
+): HandleResult {
+  const stopped = stopMultiplayerClock(settled, decided, commandTs);
+  if (stopped.outcome !== 'ongoing')
+    return {
+      ok: true,
+      events: [
+        MultiplayerGameChanged({ ...stopped, revision: current.revision + 1 }),
+      ],
+    };
+  const next = withDrawRevision(current, stopped);
+  return next === stopped
+    ? { ok: true, events: [] }
+    : { ok: true, events: [MultiplayerGameChanged(next)] };
+}
+
 export function submitDoTurnDecision(
   state: RoomState,
   command: {
@@ -417,11 +472,9 @@ export function submitDoTurnDecision(
   rules: TurnGames
 ): HandleResult {
   const payload = command.payload.payload;
-  const refusal = decisionError(state, payload, identity, rules);
-  if (refusal !== null) return { ok: false, error: refusal };
-  const current = matchRoomGame(state);
-  if (current === null)
-    return refuseMatchSimulation('this game is unavailable', MATCH_NOT_IN_ROOM);
+  const checked = checkDecision(state, payload, identity, rules);
+  if ('error' in checked) return { ok: false, error: checked.error };
+  const current = checked.current;
   const settled = settleMultiplayerClock(
     multiplayerGameFromRoom(current),
     command.ts,
@@ -430,32 +483,16 @@ export function submitDoTurnDecision(
   const leaves = payload.kind === 'abort' || payload.kind === 'resign';
   const endedNow =
     current.outcome === 'ongoing' && settled.outcome !== 'ongoing';
-  const intent =
-    endedNow && leaves
-      ? { kind: 'sync' as const, gameId: payload.gameId, actorId: identity }
-      : { kind: payload.kind, gameId: payload.gameId, actorId: identity };
+  const kind: 'sync' | SubmitMatchDecisionPayload['kind'] =
+    endedNow && leaves ? 'sync' : payload.kind;
+  const intent = { kind, gameId: payload.gameId, actorId: identity };
   try {
     const decided = decideMatchIntent(settled, intent, {
       started: bothHaveMoved(settled),
       nowMs: command.ts,
       rules,
     });
-    if (!endedNow && decided === settled) return { ok: true, events: [] };
-    const stopped = stopMultiplayerClock(settled, decided, command.ts);
-    if (stopped.outcome !== 'ongoing') {
-      return {
-        ok: true,
-        events: [
-          MultiplayerGameChanged({
-            ...stopped,
-            revision: current.revision + 1,
-          }),
-        ],
-      };
-    }
-    const next = withDrawRevision(current, stopped);
-    if (next === stopped) return { ok: true, events: [] };
-    return { ok: true, events: [MultiplayerGameChanged(next)] };
+    return decisionResultEvents(current, settled, decided, command.ts);
   } catch (error) {
     if (!(error instanceof MutationError)) throw error;
     return refuseMatchSimulation(error.message, error.code);

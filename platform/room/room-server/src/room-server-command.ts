@@ -107,7 +107,6 @@ export async function processRoomCommand(
     ts: args.now(),
   });
   if (await refuseUnadmitted(args, conn, command)) return;
-  if (await refuseByModule(args, conn, command)) return;
   await applyDecision(args, conn, command);
 }
 
@@ -218,7 +217,7 @@ async function refuseUnadmitted(
   if (args.connections.get(conn.id) !== conn) return true;
   if (refuseConnectionCommand(conn, args.connections, command.id)) return true;
   const refusal = sessionDenial(denied, conn.grants, args.now());
-  if (refusal === null) return false;
+  if (refusal === null) return refuseByModule(args, conn, command);
   if (denied === null && isSessionExpired(refusal)) {
     expireSocket(args, conn, command.id, refusal);
   } else if (denied === null) conn.send(rejectedFrame(command.id, refusal));

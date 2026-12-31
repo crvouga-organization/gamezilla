@@ -103,6 +103,54 @@ function useSearchLease(data: MultiplayerData) {
   });
 }
 
+function createControlReader(deps: {
+  readonly session: ReturnType<typeof useSpaceSessionStatus>;
+  readonly captureControl: ReturnType<typeof useSpaceMutationControl>;
+  readonly data: MultiplayerData;
+  readonly sync: ReturnType<typeof useSyncEngine>;
+}) {
+  return async () => {
+    if (deps.session?.readOnly)
+      throw new Error('Use this device before changing the game.');
+    const args: {
+      readonly spaceId: string;
+      readonly spaceControl?: {
+        readonly clientId: string;
+        readonly token: string;
+      };
+    } = { spaceId: deps.data.spaceId() ?? '' };
+    return deps.captureControl(args, deps.sync.status().online);
+  };
+}
+
+function createCommandSender(
+  deps: {
+    readonly client: ReturnType<typeof useMutationClient>;
+    readonly session: ReturnType<typeof useSpaceSessionStatus>;
+    readonly captureControl: ReturnType<typeof useSpaceMutationControl>;
+    readonly sync: ReturnType<typeof useSyncEngine>;
+  },
+  data: MultiplayerData,
+  refusals: Refusals,
+  origin?: string
+): OptimisticCommandPort['send'] {
+  return async (mutation, args, retryWhile) => {
+    if (deps.session?.readOnly)
+      throw new Error('Use this device before changing the game.');
+    const gameId = origin ?? data.gameId();
+    const result = await deps.client.mutate(
+      mutation,
+      await deps.captureControl(args, deps.sync.status().online),
+      retryWhile
+    );
+    if (!result.ok && result.failures[0]?.code === 'RETRY_WITHDRAWN') {
+      await deps.sync.refreshQueries('changed');
+      throw new Error('Retry cancelled.');
+    }
+    await refusals.accept(result, gameId);
+  };
+}
+
 function useCommands(
   data: MultiplayerData,
   refusals: Refusals,
@@ -114,26 +162,14 @@ function useCommands(
   const clock = useClock();
   const session = useSpaceSessionStatus();
   const captureControl = useSpaceMutationControl();
+  const control = createControlReader({ session, captureControl, data, sync });
   const commandsFor = (origin?: string): OptimisticCommandPort => {
-    const send: OptimisticCommandPort['send'] = async (
-      mutation,
-      args,
-      retryWhile
-    ) => {
-      if (session?.readOnly)
-        throw new Error('Use this device before changing the game.');
-      const gameId = origin ?? data.gameId();
-      const result = await client.mutate(
-        mutation,
-        await captureControl(args, sync.status().online),
-        retryWhile
-      );
-      if (!result.ok && result.failures[0]?.code === 'RETRY_WITHDRAWN') {
-        await sync.refreshQueries('changed');
-        throw new Error('Retry cancelled.');
-      }
-      await refusals.accept(result, gameId);
-    };
+    const send = createCommandSender(
+      { client, session, captureControl, sync },
+      data,
+      refusals,
+      origin
+    );
     return {
       send,
       withdrawPending: (pendingFind, searchId) =>
@@ -153,18 +189,7 @@ function useCommands(
         refusals.clearDenial();
       },
       reportRefusal: (message, gameId) => refusals.reportError(message, gameId),
-      control: async () => {
-        if (session?.readOnly)
-          throw new Error('Use this device before changing the game.');
-        const args: {
-          readonly spaceId: string;
-          readonly spaceControl?: {
-            readonly clientId: string;
-            readonly token: string;
-          };
-        } = { spaceId: data.spaceId() ?? '' };
-        return captureControl(args, sync.status().online);
-      },
+      control,
       room: data.room,
       optimistic,
     };
@@ -352,12 +377,11 @@ function chooseSetupCommand(
   );
 }
 
-function gameCommandsFor(
+function createOnGame(
   data: MultiplayerData,
   commands: ReturnType<typeof useCommands>
 ) {
-  const rules = useTurnGames();
-  const onGame = (mutation: Mutation<GameCommandArgs>) => async () => {
+  return (mutation: Mutation<GameCommandArgs>) => async () => {
     const gameId = data.rawGame()?.id;
     await commands.send(mutation, {
       spaceId: commands.spaceId(),
@@ -372,6 +396,14 @@ function gameCommandsFor(
     )
       await commands.refresh();
   };
+}
+
+function gameCommandsFor(
+  data: MultiplayerData,
+  commands: ReturnType<typeof useCommands>
+) {
+  const rules = useTurnGames();
+  const onGame = createOnGame(data, commands);
   const onDecision = (
     kind: Parameters<typeof runOptimisticMatchDecision>[3]['kind'],
     mutation: Mutation<GameCommandArgs>

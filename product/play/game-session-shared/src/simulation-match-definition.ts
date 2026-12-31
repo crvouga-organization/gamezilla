@@ -287,6 +287,20 @@ function toldLiveMatch(
   };
 }
 
+function withPreservedDraw(
+  current: MatchRoomGame,
+  incoming: MatchRoomGame
+): MatchRoomGame {
+  return {
+    ...incoming,
+    draw_offer_by: current.draw_offer_by,
+    draw_votes: current.draw_votes,
+    ...(current.draw_revision === undefined
+      ? {}
+      : { draw_revision: current.draw_revision }),
+  };
+}
+
 function preserveIncomingSnapshot(
   current: MatchRoomGame,
   incoming: MatchRoomGame,
@@ -302,15 +316,34 @@ function preserveIncomingSnapshot(
     return current;
   return current.revision === incoming.revision &&
     incoming.outcome === 'ongoing'
-    ? {
-        ...incoming,
-        draw_offer_by: current.draw_offer_by,
-        draw_votes: current.draw_votes,
-        ...(current.draw_revision === undefined
-          ? {}
-          : { draw_revision: current.draw_revision }),
-      }
+    ? withPreservedDraw(current, incoming)
     : null;
+}
+
+function decideMatchChange(
+  args: {
+    readonly state: RoomState;
+    readonly command: Parameters<typeof matchRoomModule.decide>[1];
+    readonly identity: string;
+  },
+  rules: TurnGames
+): HandleResult {
+  const { state, command, identity } = args;
+  const current = matchRoomGame(state);
+  if (current !== null && MultiplayerGameChanged.is(command.payload)) {
+    const preserved = preserveIncomingSnapshot(
+      current,
+      command.payload.payload,
+      rules
+    );
+    if (preserved !== null)
+      return matchRoomModule.decide(
+        state,
+        { ...command, payload: MultiplayerGameChanged(preserved) },
+        identity
+      );
+  }
+  return matchRoomModule.decide(state, command, identity);
 }
 
 function simulationMatchDecision(
@@ -351,21 +384,7 @@ function simulationMatchDecision(
         : refuseMatchSimulation(
             'only accepted mutations decide a multiplayer game'
           );
-    const current = matchRoomGame(state);
-    if (current !== null && MultiplayerGameChanged.is(command.payload)) {
-      const preserved = preserveIncomingSnapshot(
-        current,
-        command.payload.payload,
-        rules
-      );
-      if (preserved !== null)
-        return matchRoomModule.decide(
-          state,
-          { ...command, payload: MultiplayerGameChanged(preserved) },
-          identity
-        );
-    }
-    return matchRoomModule.decide(state, command, identity);
+    return decideMatchChange({ state, command, identity }, rules);
   };
 }
 

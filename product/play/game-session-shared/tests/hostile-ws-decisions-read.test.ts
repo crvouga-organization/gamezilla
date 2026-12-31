@@ -13,12 +13,17 @@ import {
 } from '@platform/room-shared/wire';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
+  MATCH_GAME_KEY,
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
+import {
+  admitMatchDecision,
+  submitDoTurnDecision,
+} from '@product/game-session-shared/simulation-match-checkpoint';
 import { simulationMatchRoom } from '@product/game-session-shared/simulation-match-definition';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
@@ -225,4 +230,117 @@ test('closes sockets whose session expires while awaiting readRoom', async () =>
   } finally {
     h.server.dispose();
   }
+});
+
+test('admitMatchDecision supports timerless readRoom success and fails closed on throw', async () => {
+  const rules = createTurnGames([MINI_CHESS.registration]);
+  const command = {
+    id: 'no-timers',
+    ts: 1_000,
+    clientId: ALICE_CONTROL.clientId,
+    payload: SubmitMatchDecision({
+      gameId: GAME_ID,
+      kind: 'resign',
+      spaceId: 'alice-space',
+      spaceControl: ALICE_CONTROL,
+    }),
+  };
+  const roomState: RoomState = { [MATCH_GAME_KEY]: SEEDED };
+  expect(
+    await admitMatchDecision(
+      {
+        state: roomState,
+        command,
+        identity: 'alice',
+        readRoom: async () => ALICE_SPACE,
+        timers: undefined,
+      },
+      rules
+    )
+  ).toBeNull();
+  const failed = await admitMatchDecision(
+    {
+      state: roomState,
+      command,
+      identity: 'alice',
+      readRoom: async () => {
+        throw new Error('boom');
+      },
+      timers: undefined,
+    },
+    rules
+  );
+  expect(failed !== null && 'code' in failed ? failed.code : undefined).toBe(
+    'MULTIPLAYER_DEVICE_CONTROL_CHANGED'
+  );
+});
+
+test('covers missing gameId, non-DO game, turn-limit resign fallback, direct refusal, and duplicate draw offer', () => {
+  const rules = createTurnGames([MINI_CHESS.registration]);
+  const turnLimitedRules = createTurnGames([
+    {
+      ...MINI_CHESS.registration,
+      capabilities: {
+        ...MINI_CHESS.registration.capabilities,
+        matchmaking: {
+          namespace: 'mini-chess/',
+          turnLimit: { seconds: 30, winners: () => ['white'] },
+          notice: {
+            side: (side) => side,
+            ending: () => undefined,
+            timeoutDraw: () => 'drawn on time',
+          },
+        },
+      },
+    },
+  ]);
+  const resignCmd = {
+    ts: 1_000,
+    payload: SubmitMatchDecision({
+      gameId: GAME_ID,
+      kind: 'resign',
+      spaceId: 'alice-space',
+    }),
+  };
+  expect(submitDoTurnDecision({}, resignCmd, 'alice', rules)).toMatchObject({
+    ok: false,
+    error: { code: 'CHESS_GAME_UNAVAILABLE' },
+  });
+  expect(
+    submitDoTurnDecision(
+      { [MATCH_GAME_KEY]: { ...SEEDED, setup_ready: 'white' } },
+      resignCmd,
+      'alice',
+      rules
+    )
+  ).toMatchObject({
+    ok: false,
+    error: { reason: 'this game cannot run decisions in the room' },
+  });
+  expect(
+    submitDoTurnDecision(
+      { [MATCH_GAME_KEY]: SEEDED },
+      resignCmd,
+      'alice',
+      turnLimitedRules
+    )
+  ).toMatchObject({
+    ok: false,
+    error: { code: 'CHESS_GAME_UNAVAILABLE' },
+  });
+  expect(
+    submitDoTurnDecision(
+      { [MATCH_GAME_KEY]: { ...SEEDED, draw_offer_by: 'alice' } },
+      {
+        ts: 1_000,
+        payload: SubmitMatchDecision({
+          gameId: GAME_ID,
+          kind: 'offer-draw',
+          spaceId: 'alice-space',
+        }),
+      },
+      'alice',
+      rules
+    )
+  ).toEqual({ ok: true, events: [] });
 });
