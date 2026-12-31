@@ -11,12 +11,12 @@ import {
   matchRoomGame,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
+import { matchTurnLimit } from '@product/game-matchmaking-shared/match-turn-limit';
+import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
 import {
   type ClientMatchDecisionKind,
   SubmitMatchDecision,
-} from '@product/game-matchmaking-shared/match-room-decision';
-import { matchTurnLimit } from '@product/game-matchmaking-shared/match-turn-limit';
-import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+} from '@product/game-matchmaking-shared/simulation-execution';
 import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
 import { computeOptimisticMove } from './optimistic-matchmaking';
@@ -120,11 +120,15 @@ export async function runOptimisticMatchDecision(
   reads: OptimisticReadPort,
   commands: OptimisticCommandPort,
   rules: TurnGames,
-  kind: ClientMatchDecisionKind,
-  fallback: () => Promise<void>
+  action: {
+    readonly kind: ClientMatchDecisionKind;
+    readonly fallback: () => Promise<void>;
+  }
 ): Promise<void> {
+  const { kind, fallback } = action;
   const game = reads.rawGame();
-  const room = game === null ? null : readyAuthoritativeRoom(commands, game, rules);
+  const room =
+    game === null ? null : readyAuthoritativeRoom(commands, game, rules);
   if (
     game === null ||
     room === null ||

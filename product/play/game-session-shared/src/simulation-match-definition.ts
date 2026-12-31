@@ -25,7 +25,6 @@ import {
 import {
   DecideMultiplayerGame,
   decideMatchIntent,
-  encodePgnDelta,
   isDoAuthoritativeTurnGame,
   MATCH_NOT_IN_ROOM,
   multiplayerGameFromRoom,
@@ -37,14 +36,12 @@ import {
 import {
   MATCH_GAME_KEY,
   MatchMoveApplied,
-  type MatchMoveAppliedPayload,
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomGame,
   matchRoomModule,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
-import { SubmitMatchDecision } from '@product/game-matchmaking-shared/match-room-decision';
 import {
   settleMultiplayerClock,
   stopMultiplayerClock,
@@ -54,20 +51,22 @@ import {
   multiplayerSideOf,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
 import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
 import {
+  admitMatchDecision,
   checkpointMatchSimulation,
   expireMatchSimulation,
   refuseMatchSimulation,
   simulationMatchEffects,
+  submitDoTurnDecision,
+  withDrawRevision,
 } from './simulation-match-checkpoint';
 import { MatchSimulationControl } from './simulation-match-control';
 import {
-  admitMatchDecision,
-  submitDoTurnDecision,
-  withDrawRevision,
-} from './simulation-match-decision';
-import { SubmitMatchSimulationInput } from './simulation-match-input';
+  buildMoveApplied,
+  SubmitMatchSimulationInput,
+} from './simulation-match-input';
 import { SessionSimulation } from './simulation-session-runtime';
 import {
   CheckpointSimulation,
@@ -79,54 +78,6 @@ import {
   simulationInputProcessingMeasures,
   simulationMeasures,
 } from './simulation-telemetry';
-
-function sameOptional<T>(
-  left: T | null | undefined,
-  right: T | null | undefined
-): boolean {
-  return (left ?? null) === (right ?? null);
-}
-
-function buildMoveApplied(
-  before: MatchRoomGame,
-  after: MultiplayerGame
-): MatchMoveAppliedPayload {
-  const { pgnDelta, pgnMode } = encodePgnDelta(before.pgn, after.pgn);
-  return {
-    id: after.id,
-    revision: after.revision,
-    fen: after.fen,
-    pgnDelta,
-    ...(pgnMode === undefined ? {} : { pgnMode }),
-    turn: after.turn,
-    outcome: after.outcome,
-    ...(sameOptional(after.winners, before.winners)
-      ? {}
-      : { winners: after.winners }),
-    reason: after.reason,
-    ...(sameOptional(after.white_ms, before.white_ms)
-      ? {}
-      : { white_ms: after.white_ms }),
-    ...(sameOptional(after.black_ms, before.black_ms)
-      ? {}
-      : { black_ms: after.black_ms }),
-    ...(sameOptional(after.red_ms, before.red_ms)
-      ? {}
-      : { red_ms: after.red_ms }),
-    ...(sameOptional(after.blue_ms, before.blue_ms)
-      ? {}
-      : { blue_ms: after.blue_ms }),
-    ...(sameOptional(after.clock_at_ms, before.clock_at_ms)
-      ? {}
-      : { clock_at_ms: after.clock_at_ms }),
-    ...(sameOptional(after.draw_offer_by, before.draw_offer_by)
-      ? {}
-      : { draw_offer_by: after.draw_offer_by }),
-    ...(sameOptional(after.draw_votes, before.draw_votes)
-      ? {}
-      : { draw_votes: after.draw_votes }),
-  };
-}
 
 function submitDoTurnMove(
   state: RoomState,

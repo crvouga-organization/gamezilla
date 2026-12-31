@@ -5,7 +5,7 @@ import {
   MATCH_ROOM_MODULE,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
-import { SubmitMatchDecision } from '@product/game-matchmaking-shared/match-room-decision';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
 import {
   RequestSimulationSnapshot,
   SimulationStateChanged,

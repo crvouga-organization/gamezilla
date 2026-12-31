@@ -79,9 +79,7 @@ test('multiplayerRoomGrants authorizes active space hosts and joined guests whil
     expect(await grantsFor('host-1')).toContain(
       PERMISSION.gameMultiplayerWatch
     );
-    expect(await grantsFor('host-1')).toContain(
-      PERMISSION.gameMultiplayerPlay
-    );
+    expect(await grantsFor('host-1')).toContain(PERMISSION.gameMultiplayerPlay);
     expect(await grantsFor('host-1')).toContain(
       PERMISSION.gameMultiplayerResign
     );

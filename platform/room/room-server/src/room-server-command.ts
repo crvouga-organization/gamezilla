@@ -199,7 +199,8 @@ async function refuseByModule(
   if (refuseConnectionCommand(conn, args.connections, command.id)) return true;
   const expired = sessionDenial(null, conn.grants, args.now());
   if (expired !== null) {
-    if (isSessionExpired(expired)) expireSocket(args, conn, command.id, expired);
+    if (isSessionExpired(expired))
+      expireSocket(args, conn, command.id, expired);
     else conn.send(rejectedFrame(command.id, expired));
     return true;
   }

@@ -373,12 +373,12 @@ function gameCommandsFor(
       await commands.refresh();
   };
   const onDecision = (
-    kind: Parameters<typeof runOptimisticMatchDecision>[3],
+    kind: Parameters<typeof runOptimisticMatchDecision>[3]['kind'],
     mutation: Mutation<GameCommandArgs>
   ) => {
     const fallback = onGame(mutation);
     return () =>
-      runOptimisticMatchDecision(data, commands, rules, kind, fallback);
+      runOptimisticMatchDecision(data, commands, rules, { kind, fallback });
   };
   return {
     chooseSetup: (setup: string) => chooseSetupCommand(data, commands, setup),

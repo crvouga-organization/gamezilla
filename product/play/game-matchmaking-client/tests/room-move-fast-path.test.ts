@@ -29,7 +29,7 @@ import {
   type MatchRoomGame,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
-import { SubmitMatchDecision } from '@product/game-matchmaking-shared/match-room-decision';
+import { SubmitMatchDecision } from '@product/game-matchmaking-shared/simulation-execution';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 function makeGame(overrides: Partial<MultiplayerGame> = {}): MultiplayerGame {
@@ -338,15 +338,12 @@ test('routes draw offers and declines over WebSocket with 0 HTTP mutations and s
   const h = createHarness({ game: initial, room });
   let fallbacks = 0;
   try {
-    await runOptimisticMatchDecision(
-      h.reads,
-      h.commands,
-      rules,
-      'offer-draw',
-      async () => {
+    await runOptimisticMatchDecision(h.reads, h.commands, rules, {
+      kind: 'offer-draw',
+      fallback: async () => {
         fallbacks += 1;
-      }
-    );
+      },
+    });
     expect(fallbacks).toBe(0);
     expect(h.sent).toEqual([]);
     expect(commands).toEqual([
@@ -369,7 +366,7 @@ test('routes draw offers and declines over WebSocket with 0 HTTP mutations and s
   }
 });
 
-test('routes terminal resign over WS with synchronizeLiveMatch, refuses real errors, and falls back only on missing room', async () => {
+test('routes terminal resign over WS and triggers synchronizeLiveMatch once', async () => {
   const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
   const initial = makeGame({ revision: 2 });
   const resignRoom = stubRoom({
@@ -387,15 +384,12 @@ test('routes terminal resign over WS with synchronizeLiveMatch, refuses real err
   });
   const h1 = createHarness({ game: initial, room: resignRoom.room });
   try {
-    await runOptimisticMatchDecision(
-      h1.reads,
-      h1.commands,
-      rules,
-      'resign',
-      async () => {
+    await runOptimisticMatchDecision(h1.reads, h1.commands, rules, {
+      kind: 'resign',
+      fallback: async () => {
         throw new Error('should not fall back');
-      }
-    );
+      },
+    });
     expect(h1.sent).toEqual([
       {
         name: 'synchronizeLiveMatch',
@@ -405,7 +399,11 @@ test('routes terminal resign over WS with synchronizeLiveMatch, refuses real err
   } finally {
     h1.dispose();
   }
+});
 
+test('refuses real WS decision errors without HTTP fallback and falls back only on missing room', async () => {
+  const rules = createTurnGames([{ rules: TURN_RULES, capabilities: {} }]);
+  const initial = makeGame({ revision: 2 });
   const pausedRoom = stubRoom({
     game: initial,
     onCommand: () => ({
@@ -422,15 +420,12 @@ test('routes terminal resign over WS with synchronizeLiveMatch, refuses real err
   let fallbackCalled = false;
   try {
     await expect(
-      runOptimisticMatchDecision(
-        h2.reads,
-        h2.commands,
-        rules,
-        'resign',
-        async () => {
+      runOptimisticMatchDecision(h2.reads, h2.commands, rules, {
+        kind: 'resign',
+        fallback: async () => {
           fallbackCalled = true;
-        }
-      )
+        },
+      })
     ).rejects.toThrow('Multiplayer game is temporarily unavailable.');
     expect(fallbackCalled).toBe(false);
   } finally {
@@ -451,15 +446,12 @@ test('routes terminal resign over WS with synchronizeLiveMatch, refuses real err
   });
   const h3 = createHarness({ game: initial, room: missingRoom.room });
   try {
-    await runOptimisticMatchDecision(
-      h3.reads,
-      h3.commands,
-      rules,
-      'abort',
-      async () => {
+    await runOptimisticMatchDecision(h3.reads, h3.commands, rules, {
+      kind: 'abort',
+      fallback: async () => {
         fallbackCalled = true;
-      }
-    );
+      },
+    });
     expect(fallbackCalled).toBe(true);
   } finally {
     h3.dispose();

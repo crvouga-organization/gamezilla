@@ -42,10 +42,7 @@ function staleTiming(current: SavedGame, room: MatchRoomGame): boolean {
   );
 }
 
-function keepRoomDrawState(
-  current: SavedGame,
-  room: MatchRoomGame
-): boolean {
+function keepRoomDrawState(current: SavedGame, room: MatchRoomGame): boolean {
   return (
     current.outcome === 'ongoing' &&
     room.outcome === 'ongoing' &&
