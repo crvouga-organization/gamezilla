@@ -143,8 +143,8 @@ test('nothing about a running clock is stored beside the moves', async () => {
   const added = [...match.kv.values.keys()].filter(
     (key) => !before.includes(key)
   );
-  expect(added).toHaveLength(1);
-  expect(added[0]).toContain('.e.');
+  expect(added).toEqual([]);
+  expect(await match.log()).toHaveLength(2);
 });
 
 // regression: a-timeout-whose-save-failed-waits-for-a-player

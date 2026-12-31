@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
 import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
+import { roomDoKeyNs } from '@platform/room-adapter-durable-object-shared/storage-keys';
 import type { DurableObjectInstanceState } from '@platform/room-adapter-durable-object-shared/types';
 import { RoomClient } from '@platform/room-client/room-client';
 import {
@@ -137,8 +138,10 @@ test('a game played away from the room reaches it as one message and is kept in 
     { kind: 'sync' },
     { kind: 'commands' },
   ]);
+  const ns = roomDoKeyNs(gameRoomModule.name);
   const added = [...kv.values.keys()].filter((key) => !before.has(key));
-  expect(added.filter((key) => key.includes('.e.'))).toHaveLength(1);
+  expect(added.filter((key) => key === ns.singleLog)).toHaveLength(1);
+  expect(added.filter((key) => key.startsWith(ns.eventPrefix))).toEqual([]);
   expect(
     await new DurableObjectRoomStorage(kv, gameRoomModule.name).loadEventsAfter(
       TOPIC,
