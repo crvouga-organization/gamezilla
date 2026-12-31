@@ -12,7 +12,6 @@ import { TextInput } from '@platform/ui-client/text-input';
 import { Textarea } from '@platform/ui-client/textarea';
 import type { JSX } from '@solidjs/web';
 import {
-  createMemo,
   For,
   Match,
   onSettled,
@@ -244,8 +243,8 @@ type EditProps = {
 };
 
 export function Edit(props: EditProps): JSX.Element {
-  const save = createMemo(() => props.save);
-  const cancel = createMemo(() => props.cancel);
+  const save = () => props.save;
+  const cancel = () => props.cancel;
   return (
     <FormScreen
       screenId={props.route}
