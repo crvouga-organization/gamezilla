@@ -8,7 +8,6 @@ import {
 } from '@platform/matchmaking-sql-shared/tables';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
-import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
@@ -21,10 +20,6 @@ import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import {
-  DecideMultiplayerGame,
-  MATCH_NOT_IN_ROOM,
-} from '@product/game-matchmaking-shared/match-intent';
 import {
   EVERYONE_LEFT,
   MATCH_AWAY_CLAIM_MS,
@@ -55,6 +50,7 @@ import {
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 import * as z from 'zod';
 import { countingRules } from './counting-rules';
+import { emptyMatchRooms } from './empty-match-rooms';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
 import { sealedTx } from './sealed-tx';
@@ -365,28 +361,9 @@ test('a game nobody got going ends without a result when everyone but one leaves
 });
 
 function roomsWith(presence: MatchPresence): RoomServicePort {
-  return {
-    read: async (topic) =>
-      topic === matchRoomTopic('pair')
-        ? { [MATCH_PRESENCE_KEY]: presence }
-        : {},
-    hasAuthority: async () => false,
-    send: async (_topic, _id, payload) =>
-      DecideMultiplayerGame.is(payload)
-        ? {
-            ok: false,
-            error: {
-              type: ROOM_ERROR_TYPE.conflict,
-              code: MATCH_NOT_IN_ROOM,
-              reason: 'this game is unavailable',
-            },
-          }
-        : { ok: true, state: {} },
-    setAvailability: async () => undefined,
-    disconnect: async () => undefined,
-    sendAndDisconnect: async () => ({ ok: true, state: {} }),
-    eraseIdentity: async () => undefined,
-  };
+  return emptyMatchRooms(async (topic) =>
+    topic === matchRoomTopic('pair') ? { [MATCH_PRESENCE_KEY]: presence } : {}
+  );
 }
 
 test('an opponent who stays away for a minute loses to the person who waited', async () => {
