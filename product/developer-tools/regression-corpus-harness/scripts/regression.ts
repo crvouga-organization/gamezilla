@@ -54,7 +54,7 @@ const USAGE = `Regression testing: keeps defects that were found from returning.
                                                   read the findings on GitHub that still wait for evidence
   bun run --silent regression verify --tracked <file> --out <file>
                                                   replay their counterexamples and every regression case on this
-                                                  commit, without access to GitHub (used by regression-testing.yml)
+                                                  commit, without access to GitHub (used by verify-regression-testing.yml)
 
 run and verify play what was recorded in-process. What was recorded in a real browser needs a real local stack:
   bun run on-stack bun run --silent regression run --fidelity localhost

@@ -224,7 +224,7 @@ const releasePage = objectOf({
     objectOf({
       id: integerBetween(1, Number.MAX_SAFE_INTEGER),
       head_branch: literal('main'),
-      path: literal('.github/workflows/deploy.yml'),
+      path: isString,
       status: literal('completed'),
       event: isString,
       display_title: isString,
@@ -234,12 +234,22 @@ const releasePage = objectOf({
   ),
 });
 
-function releaseKind(event: string, title: string): DeployRunRecord['kind'] {
-  if (event === 'push' && title === 'Release · push') return 'release';
-  if (event === 'workflow_dispatch' && title === 'Release · rollback')
+function releaseKind(
+  path: string,
+  event: string,
+  title: string
+): DeployRunRecord['kind'] {
+  if (path === '.github/workflows/deploy-web.yml') {
+    if (event === 'push' && title === 'Deploy Web · push') return 'release';
+    if (event === 'workflow_dispatch' && title === 'Deploy Web · manual')
+      return 'release';
+  }
+  if (
+    path === '.github/workflows/repair-rollback.yml' &&
+    event === 'workflow_dispatch' &&
+    title === 'Repair Rollback'
+  )
     return 'rollback';
-  if (event === 'workflow_dispatch' && title === 'Release · manual')
-    return 'release';
   throw new Error('Unknown Release trigger');
 }
 
@@ -252,7 +262,7 @@ export function parseReleasePages(raw: string): DeployRunRecord[] {
     if (total !== page.total_count)
       throw new Error('Release history changed during collection');
     for (const run of page.workflow_runs) {
-      const kind = releaseKind(run.event, run.display_title);
+      const kind = releaseKind(run.path, run.event, run.display_title);
       if (runs.has(run.id)) throw new Error('Duplicate Release run');
       const conclusion = run.conclusion;
       if (
@@ -276,22 +286,22 @@ function readReleaseRuns(days: number) {
   const now = Date.now();
   const from = new Date(now - days * 86_400_000).toISOString();
   const range = encodeURIComponent(from + '..' + new Date(now).toISOString());
-  const path =
-    'repos/{owner}/{repo}/actions/workflows/deploy.yml/runs?branch=main&status=completed&per_page=100&created=' +
-    range;
-  return parseReleasePages(
-    execFileSync(
-      'gh',
-      [
-        'api',
-        path,
-        '--paginate',
-        '--jq',
-        '{total_count, workflow_runs: [.workflow_runs[] | {id, head_branch, path, status, event, display_title, run_attempt, conclusion}]}',
-      ],
-      { encoding: 'utf8', timeout: 45000, maxBuffer: 1024 * 1024 }
-    )
-  );
+  return ['deploy-web.yml', 'repair-rollback.yml'].flatMap((workflow) => {
+    const path = `repos/{owner}/{repo}/actions/workflows/${workflow}/runs?branch=main&status=completed&per_page=100&created=${range}`;
+    return parseReleasePages(
+      execFileSync(
+        'gh',
+        [
+          'api',
+          path,
+          '--paginate',
+          '--jq',
+          '{total_count, workflow_runs: [.workflow_runs[] | {id, head_branch, path, status, event, display_title, run_attempt, conclusion}]}',
+        ],
+        { encoding: 'utf8', timeout: 45000, maxBuffer: 1024 * 1024 }
+      )
+    );
+  });
 }
 
 function runCli(argv: readonly string[]): void {

@@ -1,0 +1,44 @@
+name: Verify Specifications
+
+on:
+  schedule:
+    - cron: '14,44 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  specifications:
+    name: Specifications
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node ast-grep
+      - name: Reuse successful Turbo tasks for this commit
+        if: github.event_name == 'schedule' && github.run_attempt == 1
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .turbo/cache
+          key: verification-v1-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+      - run: |
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only @product/release-gate-harness#ci:specs \
+            @product/release-gate-harness#ci:spec-ownership \
+            @product/release-gate-harness#ci:conformance \
+            @product/release-gate-harness#ci:goals \
+            @platform/workspace-cli-harness#verify:holdouts \
+            @product/storybook-harness#storybook:coverage

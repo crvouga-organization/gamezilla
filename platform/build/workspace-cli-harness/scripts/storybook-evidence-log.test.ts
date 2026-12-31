@@ -14,7 +14,10 @@ import {
 function storybookWorkflow(): unknown {
   return Bun.YAML.parse(
     readFileSync(
-      new URL('../../../../.github/workflows/storybook.yml', import.meta.url),
+      new URL(
+        '../../../../.github/workflows/verify-component-diagnostics.yml',
+        import.meta.url
+      ),
       'utf8'
     )
   );

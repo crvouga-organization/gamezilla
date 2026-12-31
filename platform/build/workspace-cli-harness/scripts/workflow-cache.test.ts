@@ -36,7 +36,7 @@ function jobSteps(workflow: unknown, job: string): readonly unknown[] {
   return listField(jsonField(jsonField(workflow, 'jobs'), job), 'steps');
 }
 
-function suiteWorkflow(file = 'random'): unknown {
+function suiteWorkflow(file = 'verify-randomized-tests'): unknown {
   return Bun.YAML.parse(
     readFileSync(join(root, `.github/workflows/${file}.yml`), 'utf8')
   );
@@ -287,7 +287,7 @@ test('a workflow sets no hashed env except the profile', () => {
 
 test('hosted coverage runs three suites with a single test worker each', () => {
   const step = jobSteps(
-    suiteWorkflow('coverage'),
+    suiteWorkflow('verify-coverage-and-formal-models'),
     'verify-nightly-coverage'
   ).find((item) => text(item, 'name') === 'verify-nightly:coverage');
   expect(jsonRecordField(step, 'env')).toMatchObject({
@@ -300,7 +300,7 @@ test('hosted coverage runs three suites with a single test worker each', () => {
 test('main publishes the incremental compiler state', () => {
   const workflow = (file: string) =>
     Bun.YAML.parse(readFileSync(join(root, '.github/workflows', file), 'utf8'));
-  const warm = workflow('typecheck-cache.yml');
+  const warm = workflow('verify-typecheck-cache.yml');
   const job = jsonField(jsonField(warm, 'jobs'), 'monitors-typecheck-cache');
   expect(text(job, 'if')).toContain("github.ref == 'refs/heads/main'");
   const steps = jobSteps(warm, 'monitors-typecheck-cache');

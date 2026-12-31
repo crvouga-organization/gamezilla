@@ -5,11 +5,11 @@ import { workflowJobs } from './workflow-jobs';
 
 test('Health and Infra supply the same GitHub credentials for production foundation', () => {
   const health = present(
-    workflowJobs('live-journeys.yml')['health-prd'],
+    workflowJobs('verify-live-journeys.yml')['health-prd'],
     'Health job'
   );
   const infra = present(
-    workflowJobs('infra.yml')['infra-production'],
+    workflowJobs('deploy-infrastructure.yml')['infra-production'],
     'Infra job'
   );
   expect(health.env?.['SECRETS_ENV']).toBe('prd');

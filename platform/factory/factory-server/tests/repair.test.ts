@@ -20,7 +20,7 @@ function issue(number: number, ...labels: string[]): Issue {
     labels: labels.map((name) => ({ name })),
     state: 'open',
     body: `<!-- ci-failure:sha=${base} -->`,
-    title: '[CI] lint.yml · lint',
+    title: '[CI] verify-lint.yml · lint',
     created_at: new Date(now).toISOString(),
   };
 }
@@ -29,7 +29,7 @@ test('assignment is bounded and accepts CI failures without triage', async () =>
   const ci = issue(3, 'ci-failure');
   const release = {
     ...issue(4, 'ci-failure'),
-    title: '[CI] deploy.yml · Release',
+    title: '[CI] deploy-web.yml · Release',
   };
   const other = issue(8, 'agent-ready');
   const writes: string[] = [];
@@ -47,6 +47,17 @@ test('assignment is bounded and accepts CI failures without triage', async () =>
   expect(await assign(api, run, now, 1)).toEqual([4]);
   expect(writes).toEqual(['issues/4/comments', 'issues/4/labels']);
   expect(priority(ci, now)).toBeLessThan(priority(other, now));
+  for (const workflow of [
+    'verify-production-smoke',
+    'verify-release-integrity',
+    'verify-recovery',
+    'repair-production',
+    'repair-rollback',
+  ]) {
+    expect(
+      priority({ ...ci, title: '[CI] ' + workflow + '.yml · job' }, now)
+    ).toEqual(priority(release, now));
+  }
   expect(eligible(issue(7, 'planetscale-insight'))).toBeFalse();
   expect(eligible(issue(3, 'agent-ready', 'needs-human'))).toBeFalse();
   expect(eligible({ ...other, pull_request: {} })).toBeFalse();
@@ -164,7 +175,7 @@ test('a worker failure cannot recursively start another worker', async () => {
       return [
         {
           ...issue(1, 'ci-failure'),
-          title: '[CI] agents.yml · repair (1) / propose',
+          title: '[CI] ops-agent-assignment.yml · repair (1) / propose',
         },
       ];
     if (path.endsWith('/labels')) labels.push(body);

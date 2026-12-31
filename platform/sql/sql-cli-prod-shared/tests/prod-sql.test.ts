@@ -259,7 +259,7 @@ describe('dispatch', () => {
   test('finds the run gh created', () => {
     expect(
       dispatchedRunId(
-        '✓ Created workflow_dispatch event for prod-sql.yml at main\nhttps://github.com/o/r/actions/runs/49894238779\n'
+        '✓ Created workflow_dispatch event for ops-production-sql.yml at main\nhttps://github.com/o/r/actions/runs/49894238779\n'
       )
     ).toBe('49894238779');
   });

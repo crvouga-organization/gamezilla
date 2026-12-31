@@ -26,12 +26,16 @@ import {
 
 async function switchedOff(access: GitHubAccess): Promise<readonly string[]> {
   const states = await Promise.all(
-    [EXPLORATORY_WORKFLOW, REGRESSION_WORKFLOW, CONTRACTS_WORKFLOW].map(
-      async (workflow) => ({
-        workflow,
-        state: await workflowState(access, workflow),
-      })
-    )
+    [
+      EXPLORATORY_WORKFLOW,
+      'ops-exploratory-findings.yml',
+      REGRESSION_WORKFLOW,
+      'ops-regression-findings.yml',
+      CONTRACTS_WORKFLOW,
+    ].map(async (workflow) => ({
+      workflow,
+      state: await workflowState(access, workflow),
+    }))
   );
   return states.flatMap(({ workflow, state }) =>
     state === 'active' ? [] : [`${workflow} (${state})`]

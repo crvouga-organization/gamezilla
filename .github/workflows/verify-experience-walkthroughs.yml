@@ -1,0 +1,62 @@
+name: Verify Experience Walkthroughs
+
+run-name: "Verify Experience Walkthroughs · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Experience selection
+        type: choice
+        default: full
+        options: [full, all, games, social, spaces, matchmaking, multiplayer]
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: walkthroughs-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  walkthroughs-record:
+    name: walkthroughs:record
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          generate: runtime
+          tools: bun node
+      - name: Prepare local recording dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg zip unzip
+          bun run walkthrough:setup --capture-only
+      - name: Record experiences
+        env:
+          SCOPE: ${{ inputs.scope || 'all' }}
+        run: |
+          bun run "walkthrough:$SCOPE" --small --no-review --jobs=3
+      - name: Summarize coverage
+        if: always()
+        run: bun run walkthrough:coverage --limit=30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: walkthroughs-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            .cache/walkthroughs/coverage.json
+            .cache/walkthroughs/*/*/*/*.json
+            .cache/walkthroughs/*/*/*/*.jpg
+            .cache/walkthroughs/*/*/*/*.mp4
+            .cache/walkthroughs/*/*/*/*.webm
+            .cache/walkthroughs/*/*/*/*.zip
+          include-hidden-files: true
+          retention-days: 3
+          overwrite: true
+          compression-level: 0
+          if-no-files-found: ignore

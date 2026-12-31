@@ -18,7 +18,7 @@ test('the factory edits product code and never its own rules, tooling, infrastru
     'platform/secrets/secret-store-shared/src/a.ts',
     'product/infrastructure/infra-server/src/a.ts',
     'product/developer-tools/release-gate-harness/scripts/a.ts',
-    '.github/workflows/agents.yml',
+    '.github/workflows/ops-agent-assignment.yml',
     'product/../.github/a.ts',
     'product/play/.hidden/a.ts',
     'product/play/example/package.json',
@@ -35,7 +35,7 @@ test('the worker is told the same reach the edit policy enforces', () => {
   );
   expect(text).toContain('{"run":"bun agent check --tests --path');
   expect(
-    factoryConfig.agent.readable('.github/workflows/agents.yml')
+    factoryConfig.agent.readable('.github/workflows/ops-agent-assignment.yml')
   ).toBeTrue();
   expect(
     factoryConfig.agent.readable('product/infrastructure/a.openslo.yaml')
@@ -54,7 +54,7 @@ test('formatting does not require verification', () => {
 test('outside probes have their own five-minute schedule without the agent clock', async () => {
   const workflow = await Bun.file(
     new URL(
-      '../../../../../../.github/workflows/availability.yml',
+      '../../../../../../.github/workflows/verify-availability.yml',
       import.meta.url
     )
   ).text();

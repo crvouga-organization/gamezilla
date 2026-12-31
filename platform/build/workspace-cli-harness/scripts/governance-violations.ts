@@ -85,8 +85,9 @@ function readsSecrets(root: unknown): boolean {
   return false;
 }
 
-const MOBILE = '.github/workflows/mobile.yml';
-const INTERNAL_SIGNING = "github.ref == 'refs/heads/main'";
+const MOBILE = '.github/workflows/deploy-mobile.yml';
+const INTERNAL_SIGNING =
+  "github.ref == 'refs/heads/main' && !inputs.promote_play_version_code";
 const PRODUCTION_SIGNING =
   "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''";
 

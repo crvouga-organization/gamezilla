@@ -1,0 +1,101 @@
+name: Verify Health
+
+on:
+  schedule:
+    - cron: '41 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  health-objectives:
+    name: health:objectives
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: ${{ github.workflow }}
+      cancel-in-progress: false
+    env:
+      SECRETS_ENV: prd
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+      HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
+      OBS_READONLY_DATABASE_URL: ${{ secrets.OBS_READONLY_DATABASE_URL }}
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+      S3_REGION: ${{ vars.S3_REGION }}
+      S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+      S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+
+      - name: Check production database hygiene
+        id: hygiene
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          mkdir -p .cache
+          if bun run product/infrastructure/observability-cli-server/src/health-db-hygiene.ts | tee -a "$GITHUB_STEP_SUMMARY"; then
+            printf 'true\n' > .cache/db-hygiene-passed
+          else
+            printf 'false\n' > .cache/db-hygiene-passed
+            exit 1
+          fi
+
+      - name: Record database hygiene result
+        if: ${{ !cancelled() }}
+        run: |
+          PASSED=$(cat .cache/db-hygiene-passed 2>/dev/null || echo false)
+          bun run apps/stack/scripts/database-hygiene-result.ts --env prd --passed "$PASSED"
+
+      - name: Check measured infrastructure cost
+        id: cost
+        if: ${{ !cancelled() }}
+        run: |
+          set -o pipefail
+          bun run apps/stack/scripts/cost-efficiency.ts | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: health:objectives
+        id: objectives
+        if: ${{ !cancelled() }}
+        run: bun run --filter @apps/stack health:objectives
+
+
+      - name: Collect alert evidence
+        id: evidence
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        run: bun run product/infrastructure/infra-observability-server/scripts/health-alerts.ts
+
+      - name: Evaluate production alert rules
+        id: alerts
+        if: ${{ !cancelled() }}
+        run: bun run product/infrastructure/infra-observability-server/scripts/eval-prod-alerts.ts --alerts-only --fail-on-alerts --env prd --merge .cache/health-alerts/work-items.json --out .cache/health-alerts/work-items.json
+
+      - name: Upload alert work items
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: health-alerts-${{ github.run_id }}
+          path: .cache/health-alerts
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

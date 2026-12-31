@@ -16,7 +16,7 @@ const ROOT = join(import.meta.dirname, '../../../..');
 test('release checkout aborts a silent git fetch stall so the retry can finish inside the budget', () => {
   const deploy = requireRecord(
     Bun.YAML.parse(
-      readFileSync(join(ROOT, '.github/workflows/deploy.yml'), 'utf8')
+      readFileSync(join(ROOT, '.github/workflows/deploy-web.yml'), 'utf8')
     ),
     'deploy workflow'
   );
@@ -67,10 +67,11 @@ test('release checkout aborts a silent git fetch stall so the retry can finish i
 // regression: data-checkout-blob-stall-spent-the-release-budget
 // regression: integrity-checkout-slow-fetch-spent-the-release-budget
 test.each([
-  ['deploy.yml', 'release-promote'],
-  ['release-integrity.yml', 'release-integrity'],
-  ['deploy.yml', 'deploy-rollback'],
-  ['production-smoke.yml', 'recovery'],
+  ['deploy-web.yml', 'release-promote'],
+  ['verify-release-integrity.yml', 'release-integrity'],
+  ['repair-rollback.yml', 'deploy-rollback'],
+  ['repair-production.yml', 'recovery'],
+  ['verify-recovery.yml', 'confirm-rollback'],
 ] as const)('%s uses a pinned, non-persisting checkout for %s', (file, id) => {
   const workflow = requireRecord(
     Bun.YAML.parse(readFileSync(join(ROOT, '.github/workflows', file), 'utf8')),
@@ -110,7 +111,36 @@ test.each(['rollback', 'promote', 'recover'])(
     );
     expect(result.exitCode).not.toBe(0);
     expect(result.stderr.toString()).toMatch(
-      /Release workflow on main|production smoke run on main/
+      /Deploy Web workflow on main|Repair Rollback workflow on main|production smoke run on main/
     );
   }
 );
+
+test('promotion refuses a previous deployment sequence before opening credentials', () => {
+  const result = Bun.spawnSync(
+    [
+      'node',
+      join(ROOT, 'product/infrastructure/infra-server/scripts/promote.ts'),
+    ],
+    {
+      cwd: ROOT,
+      env: {
+        PATH: process.env['PATH'],
+        GITHUB_ACTIONS: 'true',
+        GITHUB_REPOSITORY: 'example/test',
+        GITHUB_REF: 'refs/heads/main',
+        GITHUB_WORKFLOW_REF:
+          'example/test/.github/workflows/deploy-web.yml@refs/heads/main',
+        GITHUB_EVENT_NAME: 'push',
+        GITHUB_RUN_NUMBER: '1',
+        RELEASE_SEQUENCE: '1',
+      },
+      stdout: 'pipe',
+      stderr: 'pipe',
+    }
+  );
+  expect(result.exitCode).not.toBe(0);
+  expect(result.stderr.toString()).toContain(
+    'Production data was not published by this deployment'
+  );
+});

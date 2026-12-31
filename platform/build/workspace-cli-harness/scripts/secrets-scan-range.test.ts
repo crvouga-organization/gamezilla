@@ -65,7 +65,7 @@ test('scheduled scanning advances only from a successful main scan', () => {
   const workflow = readFileSync(
     join(
       import.meta.dirname,
-      '../../../../.github/workflows/secret-scanning.yml'
+      '../../../../.github/workflows/verify-secret-scanning.yml'
     ),
     'utf8'
   );
@@ -123,5 +123,32 @@ test('an addition deleted before the next schedule remains in the scanned commit
     expect(run(['diff', range])).toBe('');
   } finally {
     removeTree(dir);
+  }
+});
+
+test('the first scheduled scans carry forward only successful main checkpoints across renames', () => {
+  for (const [previous, current] of [
+    ['secret-scanning', 'verify-secret-scanning'],
+    ['schema', 'verify-schema-evolution'],
+  ]) {
+    const workflow = readFileSync(
+      join(
+        import.meta.dirname,
+        '../../../../.github/workflows/' + current + '.yml'
+      ),
+      'utf8'
+    );
+    expect(workflow).toContain(
+      'actions/workflows/' +
+        current +
+        '.yml/runs?branch=main&event=schedule&status=success'
+    );
+    expect(workflow).toContain('if [[ -z "$base" ]]; then');
+    expect(workflow).toContain(
+      'actions/runs?branch=main&event=schedule&status=success'
+    );
+    expect(workflow).toContain(
+      'select(.path == ".github/workflows/' + previous + '.yml")'
+    );
   }
 });

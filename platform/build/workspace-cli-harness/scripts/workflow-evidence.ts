@@ -79,6 +79,28 @@ export function observers() {
   return result;
 }
 
+const observeFailures = new Set([
+  'Deploy Web',
+  'Deploy Mobile',
+  'Verify Exploratory Testing',
+  'Verify Regression Testing',
+]);
+
+function expectedObservers(run: Run, expected: Map<string, string[]>) {
+  const name = run.name ?? '';
+  const paths = expected.get(name) ?? [];
+  if (run.name === 'Verify Production Smoke')
+    return run.conclusion === 'failure' ? paths : [];
+  if (run.conclusion === 'failure' && observeFailures.has(name)) return paths;
+  if (run.conclusion !== 'success') return [];
+  if (run.name === 'Release')
+    return (expected.get('Deploy Web') ?? []).filter(
+      (path) =>
+        path.endsWith('/verify-production-smoke.yml') ||
+        path.endsWith('/verify-release-integrity.yml')
+    );
+  return paths;
+}
 export function missingObservers(
   runs: Run[],
   expected: Map<string, string[]>,
@@ -89,8 +111,8 @@ export function missingObservers(
   const missing: Run[] = [];
   for (const r of runs) {
     const at = Date.parse(r.updated_at) + grace;
-    if (r.conclusion !== 'success' || at < from || at > now) continue;
-    for (const path of expected.get(r.name ?? '') ?? []) {
+    if (at < from || at > now) continue;
+    for (const path of expectedObservers(r, expected)) {
       if (!seen.has(path + '@' + r.id))
         missing.push({
           ...r,
@@ -101,4 +123,31 @@ export function missingObservers(
     }
   }
   return missing;
+}
+
+export const jobShape = objectOf({
+  name: isString,
+  conclusion: isString,
+  steps: optional(
+    arrayOf(
+      objectOf({
+        name: isString,
+        conclusion: (v): v is string | null => v === null || isString(v),
+      })
+    )
+  ),
+});
+export type Job = GuardedType<typeof jobShape>;
+export function superseded(run: Run, jobs: Job[], runs: Run[]) {
+  return (
+    run.event === 'schedule' &&
+    run.conclusion === 'cancelled' &&
+    !jobs.some((j) => j.steps?.length) &&
+    runs.some(
+      (other) =>
+        other.path === run.path &&
+        other.event === run.event &&
+        other.id > run.id
+    )
+  );
 }

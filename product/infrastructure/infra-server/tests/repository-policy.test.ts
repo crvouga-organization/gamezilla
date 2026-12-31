@@ -197,7 +197,10 @@ test('only main may deploy to production and mobile release environments, and a 
     'module.repository.github_repository_environment_deployment_policy.main["mobile-internal"]'
   );
   const health = readFileSync(
-    join(import.meta.dirname, '../../../../.github/workflows/health.yml'),
+    join(
+      import.meta.dirname,
+      '../../../../.github/workflows/verify-health.yml'
+    ),
     'utf8'
   );
   for (const line of health.match(/^\s*environment: .*$/gm) ?? [])
@@ -240,7 +243,7 @@ test('the Actions token cannot approve PRs and only repair publication mints PR 
       /(?<!permission-)pull-requests:\s*write|write-all/
     );
     if (!/permission-pull-requests:\s*write/.test(source)) continue;
-    expect(file).toBe('repair.yml');
+    expect(file).toBe('repair-source.yml');
     const { jobs } = parseShape(
       shape({
         jobs: dict(
@@ -312,9 +315,9 @@ function workflow(name: string): Readonly<Record<string, PolicyJob>> {
 }
 
 test('CI applies policy independently of production and checks drift without applying', () => {
-  const infra = workflow('infra.yml');
+  const infra = workflow('deploy-infrastructure.yml');
   const apply = infra['infra-repository-policy'];
-  const drift = workflow('infra-drift.yml')['infra-drift'];
+  const drift = workflow('verify-infrastructure-drift.yml')['infra-drift'];
   expect(infra['infra-production']?.needs).toBe('infra-fleet');
   for (const job of [apply, drift]) {
     expect(job?.environment).toBe('production');
@@ -333,7 +336,9 @@ test('CI applies policy independently of production and checks drift without app
 });
 
 test('abandoned bootstrap lock recovery shares the policy lock and requires an explicit input', () => {
-  const apply = workflow('infra.yml')['infra-repository-policy'];
+  const apply = workflow('deploy-infrastructure.yml')[
+    'infra-repository-policy'
+  ];
   expect(apply?.concurrency?.group).toBe('repository-policy');
   const steps = apply?.steps ?? [];
   const unlockAt = steps.findIndex(
@@ -347,7 +352,7 @@ test('abandoned bootstrap lock recovery shares the policy lock and requires an e
   expect(unlockAt).toBeGreaterThan(-1);
   expect(applyAt).toBeGreaterThan(unlockAt);
   const workflowSource = readFileSync(
-    join(TOFU, '../../../../.github/workflows/infra.yml'),
+    join(TOFU, '../../../../.github/workflows/deploy-infrastructure.yml'),
     'utf8'
   );
   expect(workflowSource).toContain(
@@ -356,7 +361,8 @@ test('abandoned bootstrap lock recovery shares the policy lock and requires an e
 });
 
 test('abandoned foundation lock recovery is an explicit input before the foundation apply', () => {
-  const steps = workflow('infra.yml')['infra-production']?.steps ?? [];
+  const steps =
+    workflow('deploy-infrastructure.yml')['infra-production']?.steps ?? [];
   const unlockAt = steps.findIndex(
     (step) =>
       step.run?.includes('#unlock:foundation') &&

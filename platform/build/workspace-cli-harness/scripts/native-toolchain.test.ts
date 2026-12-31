@@ -174,7 +174,7 @@ describe('verification hosts', () => {
       ...ciFilters(manifests),
     ]);
     const workflow = readFileSync(
-      join(ROOT, '.github/workflows/unit-tests.yml'),
+      join(ROOT, '.github/workflows/verify-fast-unit-tests.yml'),
       'utf8'
     );
     expect(workflow).not.toContain('verify:macos');

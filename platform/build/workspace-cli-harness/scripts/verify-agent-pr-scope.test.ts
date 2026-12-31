@@ -11,11 +11,11 @@ test('human authors fail closed when a watched governance file has no text', () 
   const violations = agentScopeViolations({
     actor: 'crvouga',
     labels: ['agent-generated'],
-    changedPaths: ['.github/workflows/deploy.yml', 'bun.lock'],
+    changedPaths: ['.github/workflows/deploy-web.yml', 'bun.lock'],
   });
   expect(violations.length).toBeGreaterThan(0);
   expect(violations[0]).toContain('crvouga');
-  expect(violations.join('\n')).toContain('.github/workflows/deploy.yml');
+  expect(violations.join('\n')).toContain('.github/workflows/deploy-web.yml');
 });
 
 test('product edits and unwatched governance files stay eligible', () => {
@@ -45,10 +45,10 @@ test('a deleted deploy workflow fails closed for every author', () => {
   const violations = agentScopeViolations({
     actor: 'github-actions[bot]',
     labels: ['agent-generated'],
-    changedPaths: ['.github/workflows/deploy.yml', 'bun.lock'],
+    changedPaths: ['.github/workflows/deploy-web.yml', 'bun.lock'],
   });
   expect(violations).toHaveLength(1);
-  expect(violations[0]).toContain('.github/workflows/deploy.yml');
+  expect(violations[0]).toContain('.github/workflows/deploy-web.yml');
   expect(violations[0]).not.toContain('bun.lock');
 });
 

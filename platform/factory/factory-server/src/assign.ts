@@ -18,7 +18,7 @@ const MAX_TRIES = 3;
 export function priority(issue: Issue, now: number) {
   const age = Math.max(0, now - Date.parse(issue.created_at));
   const tier =
-    /^\[?((production|release|deploy)\b|CI\] (production|release|deploy)\b)/i.test(
+    /^\[?((production|release|deploy)\b|CI\] (deploy|(?:verify-)?(?:production|release)|verify-recovery|repair-(?:production|rollback))\b)/i.test(
       issue.title
     )
       ? 0
@@ -71,7 +71,9 @@ export function expired(notes: History, now: number) {
 async function available(api: Api, issue: Issue, notes: History, now: number) {
   if (
     labelled(issue, 'ci-failure') &&
-    /^\[CI\] (agents|repair)\.yml\b/.test(issue.title)
+    /^\[CI\] (agents|repair|ops-agent-assignment|repair-source)\.yml\b/.test(
+      issue.title
+    )
   ) {
     await escalate(
       api,

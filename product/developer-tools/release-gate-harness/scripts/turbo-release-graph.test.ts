@@ -63,7 +63,7 @@ describe('turbo verify/deploy graph invariants', () => {
   // regression: product-deploy-dist-race
   test('one application release goes live after its upload and the schema migration', () => {
     const tasks = loadTasks();
-    const release = readText('.github/workflows/deploy.yml');
+    const release = readText('.github/workflows/deploy-web.yml');
     expect(release).toContain('needs: release-build');
     expect(release).toContain("steps.data.outputs.data == 'applied'");
     expect(release).toContain('release.js data');

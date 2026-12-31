@@ -31,7 +31,7 @@ export async function verifyMobileUpdate(
 }
 
 if (import.meta.main) {
-  const commit = process.env['GITHUB_SHA'];
+  const commit = process.env['MOBILE_COMMIT'];
   const checksum = process.env['MOBILE_CHECKSUM'];
   if (!commit || !checksum) throw new Error('Missing mobile release evidence');
   const store = await retainedAssetStore(

@@ -160,7 +160,7 @@ test('replays an interrupted issue write without assigning the repository owner'
  if(await sweep())throw Error('unexpected repeated assignment request');
  if(issues.length!==1)throw Error('duplicate or missing issue');
  failed.id++;
- failed.path='.github/workflows/agents.yml';
+ failed.path='.github/workflows/ops-agent-assignment.yml';
  if(await sweep())throw Error('worker recursion');
  if(issues.length!==2)throw Error('worker incident should still open');
  failed.id++;
@@ -210,8 +210,8 @@ test('agent notification is a single isolated dispatch with a scheduled fallback
         'utf8'
       )
     );
-  const reporter = workflow('failure-reconciliation');
-  const agents = workflow('agents');
+  const reporter = workflow('ops-failure-reconciliation');
+  const agents = workflow('ops-agent-assignment');
   expect(reporter).toMatchObject({
     on: { schedule: expect.any(Array), workflow_dispatch: null },
     concurrency: {
@@ -224,7 +224,11 @@ test('agent notification is a single isolated dispatch with a scheduled fallback
         needs: 'reconcile',
         if: expect.stringContaining("outputs.work == 'true'"),
         permissions: { actions: 'write' },
-        steps: [{ run: expect.stringContaining('agents.yml/dispatches') }],
+        steps: [
+          {
+            run: expect.stringContaining('ops-agent-assignment.yml/dispatches'),
+          },
+        ],
       },
     },
   });
@@ -241,4 +245,36 @@ test('agent notification is a single isolated dispatch with a scheduled fallback
       },
     },
   });
+});
+
+test('a failed production smoke requires recovery observation, green smoke does not', () => {
+  const smoke = { ...run, name: 'Verify Production Smoke' };
+  const paths = new Map([
+    ['Verify Production Smoke', ['repair-production.yml']],
+  ]);
+  const now = Date.parse(smoke.updated_at) + 46 * 60000;
+  expect(missingObservers([smoke], paths, now - 120000, now)).toMatchObject([
+    { path: 'repair-production.yml' },
+  ]);
+  expect(
+    missingObservers(
+      [{ ...smoke, conclusion: 'success' }],
+      paths,
+      now - 120000,
+      now
+    )
+  ).toEqual([]);
+});
+
+test('a failed replay or exploration still requires its findings observer', () => {
+  const now = Date.parse(run.updated_at) + 46 * 60000;
+  for (const name of [
+    'Verify Regression Testing',
+    'Verify Exploratory Testing',
+  ]) {
+    const expected = new Map([[name, ['findings.yml']]]);
+    expect(
+      missingObservers([{ ...run, name }], expected, now - 120000, now)
+    ).toMatchObject([{ path: 'findings.yml' }]);
+  }
 });

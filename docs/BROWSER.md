@@ -26,7 +26,7 @@ bun run --cwd platform/system/browser-contract-harness real                   # 
 bun run --cwd platform/system/browser-contract-harness real --engine firefox --only=locks/
 ```
 
-`browser-contracts.yml` runs Chromium on each push to `main` and all three browser engines twice a day.
+`verify-browser-contracts.yml` runs Chromium on each push to `main` and all three browser engines twice a day.
 
 ## When a browser surprises you
 

@@ -4,16 +4,22 @@ import {
   arrayOf,
   checked,
   type Guard,
-  type GuardedType,
   isSafeInteger,
   isString,
   objectOf,
-  optional,
 } from './checked-shape';
+import {
+  currentIssueKey,
+  currentRun,
+  resultKey,
+  resultScope,
+} from './failure-workflow-history';
 import { nullable } from './json-narrow';
 import { scriptClock } from './script-clock';
 import {
   grace,
+  type Job,
+  jobShape,
   missingObservers,
   observedRun,
   observers,
@@ -21,22 +27,10 @@ import {
   type Run,
   runShape,
   stalled,
+  superseded,
   workflowSource,
 } from './workflow-evidence';
 
-const jobShape = objectOf({
-  name: isString,
-  conclusion: isString,
-  steps: optional(
-    arrayOf(
-      objectOf({
-        name: isString,
-        conclusion: (v): v is string | null => v === null || isString(v),
-      })
-    )
-  ),
-});
-type Job = GuardedType<typeof jobShape>;
 type Issue = { number: number; body: string | null; state?: string };
 const issueShape = objectOf({
   number: isSafeInteger,
@@ -47,11 +41,7 @@ const issueShape = objectOf({
 const metadata = /<!-- ci-result:(\S+) (\d+) (\d+) -->/;
 const red = (result: string) =>
   !['success', 'neutral', 'skipped'].includes(result);
-const scope = (run: Run) =>
-  encodeURIComponent(JSON.stringify([run.path, run.event])).replaceAll(
-    '-',
-    '%2D'
-  );
+const scope = (run: Run) => resultScope(run.path, run.event);
 type Change = {
   key: string;
   number?: number;
@@ -85,7 +75,7 @@ function addResult(
   known: ReadonlyMap<string, Issue>,
   { job, pass, reason }: { job: string; pass: boolean; reason: string }
 ) {
-  const key = scope(run) + '.' + encodeURIComponent(job).replaceAll('-', '%2D');
+  const key = resultKey(run.path, run.event, job);
   const prior = known.get(key);
   if (alreadyReported(run, prior)) return;
   if (pass && (!prior || prior.state === 'closed' || changes.has(key))) return;
@@ -220,24 +210,37 @@ async function pages<T>(
   throw new Error('Pagination limit exceeded for ' + path);
 }
 
+async function previousCheckpoint() {
+  const history = await api(
+    'actions/runs?branch=main&status=success&per_page=100',
+    objectOf({
+      workflow_runs: arrayOf(
+        objectOf({ created_at: isString, path: isString })
+      ),
+    })
+  );
+  return history.workflow_runs.find(
+    (run) => run.path === '.github/workflows/failure-reconciliation.yml'
+  )?.created_at;
+}
+
 export async function sweep() {
   const now = scriptClock.now();
   if (!process.env['GITHUB_REPOSITORY'] || !process.env['GH_TOKEN'])
     throw new Error('Repository and token required');
   const previous = await api(
-    'actions/workflows/failure-reconciliation.yml/runs?branch=main&status=success&per_page=1',
+    'actions/workflows/ops-failure-reconciliation.yml/runs?branch=main&status=success&per_page=1',
     objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
   );
-  const from = Date.parse(
-    previous.workflow_runs[0]?.created_at ??
-      new Date(now - 3600000).toISOString()
-  );
+  const checkpoint =
+    previous.workflow_runs[0]?.created_at ?? (await previousCheckpoint());
+  const from = checkpoint ? Date.parse(checkpoint) : now - 3600000;
   const known = await readIssues(from);
   const opened = new Set<string>();
   async function apply(changes: Change[]) {
     for (const { key, number, title, body, state } of changes) {
       const result = number
-        ? await api('issues/' + number, issueShape, { body, state })
+        ? await api('issues/' + number, issueShape, { title, body, state })
         : await api('issues', issueShape, {
             title,
             body,
@@ -246,14 +249,16 @@ export async function sweep() {
       if (state === 'closed') opened.delete(key);
       else if (
         known.get(key)?.state !== 'open' &&
-        !/^\[CI\] (agents|repair|failure-reconciliation)\.yml\b/.test(title)
+        !/^\[CI\] (ops-agent-assignment|repair-source|ops-failure-reconciliation)\.yml\b/.test(
+          title
+        )
       )
         opened.add(key);
       known.set(key, result);
     }
   }
-  await results(from, now, known, apply);
-  await schedules(from, now, apply, known);
+  const runs = await results(from, now, known, apply);
+  await schedules({ from, now }, apply, known, runs);
   return opened.size > 0;
 }
 
@@ -270,7 +275,7 @@ async function readIssues(from: number) {
         (v) => v
       )
     ).flat()) {
-      const key = issue.body?.match(metadata)?.[1];
+      const key = currentIssueKey(issue.body?.match(metadata)?.[1]);
       if (key && issue.user.login === 'github-actions[bot]' && !known.has(key))
         known.set(key, issue);
     }
@@ -296,20 +301,6 @@ function observable(original: Run, from: number, known: Map<string, Issue>) {
     return undefined;
   return run;
 }
-function superseded(run: Run, jobs: Job[], runs: Run[]) {
-  return (
-    run.event === 'schedule' &&
-    run.conclusion === 'cancelled' &&
-    !jobs.some((j) => j.steps?.length) &&
-    runs.some(
-      (other) =>
-        other.path === run.path &&
-        other.event === run.event &&
-        other.id > run.id
-    )
-  );
-}
-
 async function freshness(
   runs: Run[],
   { from, now }: { from: number; now: number },
@@ -375,6 +366,7 @@ async function results(
         await apply([change]);
     }
   }
+  return runs;
 }
 
 async function applicable(
@@ -416,7 +408,10 @@ async function recent(from: number, now: number) {
         return;
       }
       for (const run of data.workflow_runs)
-        runs.set(run.id, { ...run, conclusion: run.conclusion ?? '' });
+        runs.set(
+          run.id,
+          currentRun({ ...run, conclusion: run.conclusion ?? '' })
+        );
       if (data.workflow_runs.length < 100 || page * 100 >= data.total_count)
         return;
     }
@@ -448,11 +443,24 @@ function scheduleRun(dir: string, file: string, now: number): Run {
     conclusion: 'success',
   };
 }
+async function latestSchedule(file: string, runs: Run[]) {
+  const history = await api(
+    'actions/workflows/' + file + '/runs?branch=main&event=schedule&per_page=1',
+    objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
+  );
+  return (
+    history.workflow_runs[0]?.created_at ??
+    runs.findLast(
+      (item) =>
+        item.path === '.github/workflows/' + file && item.event === 'schedule'
+    )?.created_at
+  );
+}
 async function schedules(
-  from: number,
-  now: number,
+  { from, now }: { from: number; now: number },
   apply: (changes: Change[]) => Promise<void>,
-  known: Map<string, Issue>
+  known: Map<string, Issue>,
+  runs: Run[]
 ) {
   const dir = '.github/workflows/';
   const delay = grace;
@@ -486,13 +494,7 @@ async function schedules(
       prior?.state !== 'open'
     )
       continue;
-    const history = await api(
-      'actions/workflows/' +
-        file +
-        '/runs?branch=main&event=schedule&per_page=1',
-      objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
-    );
-    const last = history.workflow_runs[0]?.created_at;
+    const last = await latestSchedule(file, runs);
     const overdue = config.on.schedule.some((s) =>
       due(s.cron, last ? Date.parse(last) : start, now - delay)
     );
