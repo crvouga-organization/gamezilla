@@ -39,6 +39,9 @@ import {
 } from './shared-worker-transport';
 
 const VALID_GENERATION = 'leader generation must be a non-negative integer';
+const ASK_AGAIN_MS = 1_000;
+const MOST_ASKS = 60;
+const ASK_AGAIN = new Error('no owner answered, so ask for the lock again');
 
 type LeaderTransportArgs = {
   readonly dbName: string;
@@ -151,13 +154,43 @@ class LeaderTransportImpl implements WebSqlTransport {
     this.hearAnswer(await runtime.handleRequest(request));
   }
 
+  private async askInLine(
+    generation: number,
+    mayAskAgain: boolean
+  ): Promise<boolean> {
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    this.mustBeCurrent(generation);
+    const { timers } = this.args;
+    const inLine = new AbortController();
+    this.inLine = inLine;
+    const askAgain = mayAskAgain
+      ? timers.setTimeout(() => {
+          if (!this.mail.hasOwner()) inLine.abort(ASK_AGAIN);
+        }, ASK_AGAIN_MS)
+      : null;
+    try {
+      await this.holdLock({ signal: inLine.signal });
+      return true;
+    } catch (error: unknown) {
+      if (inLine.signal.reason !== ASK_AGAIN) throw error;
+      return false;
+    } finally {
+      if (askAgain !== null) timers.clearTimeout(askAgain);
+    }
+  }
+
+  private async waitInLine(generation: number): Promise<void> {
+    assert.nonNegativeInteger(generation, VALID_GENERATION);
+    for (let asks = 1; asks < MOST_ASKS; asks += 1)
+      if (await this.askInLine(generation, true)) return;
+    await this.askInLine(generation, false);
+  }
+
   private async succeedOwner(): Promise<void> {
     const { generation } = this;
     assert.nonNegativeInteger(generation, VALID_GENERATION);
-    const inLine = new AbortController();
-    this.inLine = inLine;
     try {
-      await this.holdLock({ signal: inLine.signal });
+      await this.waitInLine(generation);
       this.mustBeCurrent(generation);
       const { dbName } = this.args;
       this.rpcChannel?.post({ type: 'owner-changed', dbName });

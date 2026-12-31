@@ -1,0 +1,50 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "starting-page-waited-for-a-leaving-leader",
+  "summary": "A page that was still starting waited more than five seconds to create a table after the other tab went to sign-in",
+  "invariant": "browser-database.calm-requests-succeed",
+  "issue": 4455,
+  "failedAt": "5230ce0f45c59a50d16864a23a6470e3e1a9d246",
+  "minimumSteps": 1,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "058fb09f583e9b7f",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 253897801,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": true,
+        "isLoaded": false,
+        "pace": "uneven",
+        "spareBytes": null,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "goToSignIn",
+          "args": [0, 0, 2]
+        },
+        {
+          "action": "elapse",
+          "args": [5001]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
