@@ -1,6 +1,6 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
+import { MULTIPLAYER_SPEEDS } from '@product/game-matchmaking-search-shared/pool-names';
 import * as z from 'zod';
-import { MULTIPLAYER_SPEEDS } from './time-control';
 
 const count = z.number().int().min(0);
 const ownParams = z.object({ userId: z.string().min(1) });
