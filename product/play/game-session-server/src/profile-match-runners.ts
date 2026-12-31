@@ -1,9 +1,4 @@
-import {
-  getRequestReadScope,
-  type RequestReadScope,
-  requestReadSharing,
-  requestReadVersion,
-} from '@platform/sql-client-shared/statement-cache';
+import { getRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import { wireCount } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
@@ -39,26 +34,15 @@ import {
 } from '@product/permissions-shared/access-scope';
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import {
-  filteredBoardSql,
-  finishedSummarySql,
-  gamesTogetherSql,
-  KEPT_GAMES,
-  keptSummarySql,
-} from './finished-game-sql';
+import { filteredBoardSql, gamesTogetherSql } from './finished-game-sql';
 import {
   boardFromRankedRows,
   compareRecentItems,
   countsFromRawRows,
-  type FinishedSummary,
   finishedGamesFromSession,
   type GameOf,
   type GamesOf,
   gameBoardsFromSql,
-  hiddenPlayers,
-  type KeptSummary,
-  parseFinishedSummary,
-  parseKeptSummary,
   type Row,
   recentFromRaw,
   summarizeHeadToHead,
@@ -68,6 +52,12 @@ import type {
   MatchControlCatalog,
   OfferedMatchControl,
 } from './match-control-catalog';
+import {
+  hiddenPlayers,
+  readFinishedRecord,
+  readFinishedSummary,
+  readKeptSummary,
+} from './profile-match-reads';
 import { ratingLeaderboardRunner } from './rating-leaderboard';
 
 type OwnParams = { readonly userId: string };
@@ -85,7 +75,12 @@ type LeaderboardSource = {
 };
 
 const EMPTY_BOARD: MatchBoard = { entries: [], total: 0 };
-const FINISHED_GAMES_CACHE_KEY = 'chess_multiplayer_games';
+
+function offeredControlIds(
+  controls: readonly OfferedMatchControl[]
+): ReadonlySet<string> {
+  return new Set(controls.map((entry) => entry.control));
+}
 
 function offeredControlsFromRules(
   rules: TurnGames
@@ -101,20 +96,20 @@ function offeredControlsFromRules(
   });
 }
 
+type FinishedRead = (ctx: QueryCtx, userId: string) => Promise<unknown>;
+
 async function canViewUserMatchData(
   ctx: QueryCtx,
   params: OwnParams,
   key:
     | typeof PERMISSION.profileViewMatches
     | typeof PERMISSION.profileViewStats,
-  controls: readonly OfferedMatchControl[]
+  prefetch: FinishedRead
 ): Promise<boolean> {
   const nowMs = ctx.env.now().getTime();
   const isSelf = ctx.env.actorId === params.userId;
   if (!isSelf && getRequestReadScope(ctx.db) !== undefined) {
-    void readFinishedSummary(ctx, params.userId, controls).catch(
-      () => undefined
-    );
+    void prefetch(ctx, params.userId).catch(() => undefined);
   }
   const [person, decide] = await Promise.all([
     isSelf
@@ -147,139 +142,42 @@ function startKeptGamesWhileAuthorizing(
 }
 
 const makeAuthorizeActivity =
-  (controls: readonly OfferedMatchControl[]) =>
-  (ctx: QueryCtx, params: OwnParams) => {
+  (offered: ReadonlySet<string>) => (ctx: QueryCtx, params: OwnParams) => {
     startKeptGamesWhileAuthorizing(ctx, params);
     return canViewUserMatchData(
       ctx,
       params,
       PERMISSION.profileViewMatches,
-      controls
+      (c, userId) => readFinishedRecord(c.db, userId, offered)
     );
   };
 
 const makeAuthorizeStats =
   (controls: readonly OfferedMatchControl[]) =>
   (ctx: QueryCtx, params: OwnParams) =>
-    canViewUserMatchData(ctx, params, PERMISSION.profileViewStats, controls);
+    canViewUserMatchData(ctx, params, PERMISSION.profileViewStats, (c, id) =>
+      readFinishedSummary(c, id, controls)
+    );
 
 const makeAuthorizeRecord =
-  (controls: readonly OfferedMatchControl[]) =>
-  (ctx: QueryCtx, params: OwnParams) => {
+  (offered: ReadonlySet<string>) => (ctx: QueryCtx, params: OwnParams) => {
     startKeptGamesWhileAuthorizing(ctx, params);
     return canViewUserMatchData(
       ctx,
       params,
       PERMISSION.profileViewStats,
-      controls
+      (c, userId) => readFinishedRecord(c.db, userId, offered)
     );
   };
 
-type FinishedSummaryCacheEntry = {
-  readonly version: string;
-  readonly byUser: Map<string, Promise<FinishedSummary>>;
-};
-
-const finishedGamesCaches = new WeakMap<
-  RequestReadScope,
-  FinishedSummaryCacheEntry
->();
-
-function finishedGamesBucketFor(
-  scope: RequestReadScope,
-  version: string
-): Map<string, Promise<FinishedSummary>> {
-  const existing = finishedGamesCaches.get(scope);
-  if (existing !== undefined && existing.version === version) {
-    return existing.byUser;
-  }
-  const fresh: FinishedSummaryCacheEntry = { version, byUser: new Map() };
-  finishedGamesCaches.set(scope, fresh);
-  return fresh.byUser;
-}
-
-async function queryFinishedSummary(
-  ctx: QueryCtx,
-  userId: string,
-  controls: readonly OfferedMatchControl[]
-): Promise<FinishedSummary> {
-  return parseFinishedSummary(
-    await ctx.db.query(
-      await finishedSummarySql(userId, ctx.env.actorId, controls)
-    ),
-    userId
-  );
-}
-
-async function resolveFinishedSummary(
-  ctx: QueryCtx,
-  userId: string,
-  controls: readonly OfferedMatchControl[]
-): Promise<FinishedSummary> {
-  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
-  if (sessionGames !== undefined) {
-    const shared = await sessionGames;
-    if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
-      return { kind: 'raw', rows: finishedGamesFromSession(shared) };
-    }
-  }
-  return queryFinishedSummary(ctx, userId, controls);
-}
-
-function readFinishedSummary(
-  ctx: QueryCtx,
-  userId: string,
-  controls: readonly OfferedMatchControl[]
-): Promise<FinishedSummary> {
-  const scope = getRequestReadScope(ctx.db);
-  if (scope === undefined) return queryFinishedSummary(ctx, userId, controls);
-  const byUser = finishedGamesBucketFor(
-    scope,
-    JSON.stringify([
-      ctx.env.actorId,
-      requestReadVersion(scope, FINISHED_GAMES_CACHE_KEY),
-      requestReadVersion(scope, 'friends_blocks'),
-    ])
-  );
-  const cached = byUser.get(userId);
-  if (cached !== undefined) return cached;
-  const promise = resolveFinishedSummary(ctx, userId, controls).catch(
-    (error: unknown) => {
-      if (byUser.get(userId) === promise) byUser.delete(userId);
-      throw error;
-    }
-  );
-  byUser.set(userId, promise);
-  return promise;
-}
-
-async function readKeptSummary(
-  db: QueryCtx['db'],
-  userId: string
-): Promise<KeptSummary> {
-  const raw = requestReadSharing.getRows(
-    db,
-    KEPT_GAMES,
-    `${KEPT_GAMES}:${userId}`
-  );
-  if (raw !== undefined) return { kind: 'raw', rows: await raw };
-  const rows = await requestReadSharing.shareRows(
-    db,
-    KEPT_GAMES,
-    `${KEPT_GAMES}_summary:${userId}`,
-    async () => db.query(await keptSummarySql(userId))
-  );
-  return parseKeptSummary(rows);
-}
-
-function makeRecordRunner(controls: readonly OfferedMatchControl[]) {
+function makeRecordRunner(offered: ReadonlySet<string>) {
   return implementQuery(matchRecord, {
     singleStatement: true,
-    authorize: makeAuthorizeRecord(controls),
-    async run(ctx, { userId }) {
+    authorize: makeAuthorizeRecord(offered),
+    async run({ db }, { userId }) {
       const [finished, kept] = await Promise.all([
-        readFinishedSummary(ctx, userId, controls),
-        readKeptSummary(ctx.db, userId),
+        readFinishedRecord(db, userId, offered),
+        readKeptSummary(db, userId),
       ]);
       const a =
         finished.kind === 'sql'
@@ -298,17 +196,14 @@ function makeRecordRunner(controls: readonly OfferedMatchControl[]) {
   });
 }
 
-function makeActivityRunner(
-  gamesOf: GamesOf,
-  controls: readonly OfferedMatchControl[]
-) {
+function makeActivityRunner(gamesOf: GamesOf, offered: ReadonlySet<string>) {
   return implementQuery(matchActivity, {
     singleStatement: true,
-    authorize: makeAuthorizeActivity(controls),
-    async run(ctx, { userId }) {
+    authorize: makeAuthorizeActivity(offered),
+    async run({ db }, { userId }) {
       const [finished, kept] = await Promise.all([
-        readFinishedSummary(ctx, userId, controls),
-        readKeptSummary(ctx.db, userId),
+        readFinishedRecord(db, userId, offered),
+        readKeptSummary(db, userId),
       ]);
       const items = [
         ...(finished.kind === 'sql'
@@ -476,8 +371,8 @@ export function profileMatchRunners(rules: TurnGames) {
     loadUnfilteredGameOf: async () => gameOf,
   };
   return [
-    makeRecordRunner(controls),
-    makeActivityRunner(gamesOf, controls),
+    makeRecordRunner(offeredControlIds(controls)),
+    makeActivityRunner(gamesOf, offeredControlIds(controls)),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
     ratingLeaderboardRunner(async () => rules),
@@ -512,8 +407,8 @@ export function lazyProfileMatchRunners(source: LazyMatchRulesSource) {
     },
   };
   return [
-    makeRecordRunner(controls),
-    makeActivityRunner(gamesOf, controls),
+    makeRecordRunner(offeredControlIds(controls)),
+    makeActivityRunner(gamesOf, offeredControlIds(controls)),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
     ratingLeaderboardRunner(source.loadRules),

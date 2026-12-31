@@ -1,12 +1,16 @@
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
+import {
+  type QueryRegion,
+  queryRegion,
+} from '@platform/sync-engine-snapshots-client/query-region';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useMyId } from '@product/auth-client/use-current-user';
 import {
   type MatchSpeedFilter,
   matchLeaderboard,
+  matchRecord,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import { useDecisionRead } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -85,7 +89,32 @@ export function SyncedMatchLeaderboard(props: {
   );
 }
 
-/** Only the matched games the current person can see contribute to their board. */
+export function isRecordStillArriving(region: QueryRegion<unknown>): boolean {
+  if (region.kind === 'reading') return true;
+  return region.kind === 'not_downloaded' && region.sync === 'downloading';
+}
+
+export function LeaderboardAfterRecord(props: {
+  readonly userId: string;
+  readonly viewerId: string;
+  readonly onFindMatch: () => void;
+}): JSX.Element {
+  const record = createQuery(matchRecord, () => ({ userId: props.userId }));
+  const arriving = createMemo(() =>
+    isRecordStillArriving(queryRegion(record(), (value) => value))
+  );
+  return (
+    <Show when={!arriving()} fallback={<MatchLeaderboardSectionPlaceholder />}>
+      <SyncedMatchLeaderboard
+        userId={props.userId}
+        viewerId={props.viewerId}
+        onFindMatch={props.onFindMatch}
+      />
+    </Show>
+  );
+}
+
+/** Only the matched games the current person can see contribute to their board. It is asked for once the match record has landed, so it never shares the profile's first read. */
 export function ProfileMatchLeaderboard(props: {
   readonly userId?: string | undefined;
 }): JSX.Element {
@@ -103,7 +132,7 @@ export function ProfileMatchLeaderboard(props: {
           <Show when={targetId() === myId()}>
             <RatingLeaderboard />
           </Show>
-          <SyncedMatchLeaderboard
+          <LeaderboardAfterRecord
             userId={targetId()}
             viewerId={myId()}
             onFindMatch={() => router.push('/')}
