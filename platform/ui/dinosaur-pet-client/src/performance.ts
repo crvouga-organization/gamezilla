@@ -93,7 +93,7 @@ function solo(cue: Performance, age: number) {
     action: cue.action,
     elapsed: Math.max(0, age - (cue.delay ?? 0)),
     energy: 1,
-    turn: 0,
+    turn: cue.action === 'idle' ? (cue.turn ?? 0) * Math.PI : 0,
     nod: 0,
     offset: 0,
     foot: undefined,
