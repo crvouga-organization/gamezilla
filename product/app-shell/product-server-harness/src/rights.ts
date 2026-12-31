@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { LANGUAGE_CHOICES } from '@product/app-module-shared/language';
 import type { Contents, Row } from '@product/command-contents-harness/database';
 import type { Device } from '@product/command-contents-harness/people';
 import { MODERATOR, NOBODY } from '@product/command-contents-harness/people';
@@ -373,10 +374,15 @@ const ownActivity: Role = {
 export const ROLES: Readonly<Record<string, Role>> = {
   updateProfileAppearance: {
     named:
-      'someone choosing a board, restoring defaults or granted the requested appearance',
+      'someone choosing a language or board, restoring defaults or granted the requested appearance',
     refusal: 'not_granted',
     basis: 'product/profile/specs/profile-appearance.dmn',
     belongs: ({ before, device, args, nowMs }) => {
+      if ('language' in args)
+        return Object.keys(args).length === 1 &&
+          LANGUAGE_CHOICES.some((choice) => choice === args['language'])
+          ? 'theirs'
+          : 'not theirs';
       if (
         'board' in args ||
         args['showBadge'] === false ||
