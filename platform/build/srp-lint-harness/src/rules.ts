@@ -1,4 +1,4 @@
-const SRP_RULE_IDS = [
+export const SRP_RULE_IDS = [
   'SRP-PKG-NAME',
   'SRP-PKG-FILES',
   'SRP-PKG-DEPS',
@@ -9,7 +9,7 @@ const SRP_RULE_IDS = [
   'SRP-FN-BOOL-FLAG',
 ] as const;
 
-type SrpRuleId = (typeof SRP_RULE_IDS)[number];
+export type SrpRuleId = (typeof SRP_RULE_IDS)[number];
 
 export const SOURCE_EXT_RE = /\.[cm]?[jt]sx?$/;
 
@@ -64,6 +64,10 @@ export type SrpFinding = {
   readonly message: string;
   readonly remedy: string;
 };
+
+export type SrpRatchet = Readonly<
+  Record<string, Readonly<Partial<Record<SrpRuleId, number>>>>
+>;
 
 export type SrpPackageInput = {
   readonly pkg: string;

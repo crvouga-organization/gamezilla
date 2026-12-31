@@ -127,7 +127,7 @@
     "task:companion:generate": "bun apps/stack/scripts/generate-companion.ts",
     "task:conformance": "bun run product/developer-tools/release-gate-harness/scripts/conformance-report.ts",
     "task:dbc:coverage": "bun run platform/build/workspace-cli-harness/scripts/dbc-coverage.ts",
-    "task:debt:check": "bun run platform/build/srp-lint-harness/scripts/check-responsibilities.ts",
+    "task:debt:check": "bun run platform/build/srp-lint-harness/scripts/measure-ratchet.ts --check",
     "task:deploy": "bun run product/developer-tools/release-gate-harness/scripts/workflow-remote.ts deploy",
     "task:deploy:local": "bun run apps/stack/scripts/release.ts",
     "task:deps:cycles": "bun run platform/build/workspace-cli-harness/scripts/verify-runtime-cycles.ts",
@@ -534,7 +534,7 @@
       },
       "platform/build/srp-lint-harness": {
         "entry": [
-          "scripts/check-responsibilities.ts"
+          "scripts/measure-ratchet.ts"
         ]
       },
       "platform/build/dev-owner-server": {

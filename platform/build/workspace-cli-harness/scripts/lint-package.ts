@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { evaluatePackageSrp } from '@platform/srp-lint-harness/evaluate';
+import { WORKSPACE_SRP_RATCHET } from '@platform/srp-lint-harness/ratchet';
 import { macrosOutsideCatalog } from '../catalog/lingui-scope';
 import {
   ALLOWED_MARKDOWN_BYTES,
@@ -381,7 +382,10 @@ function policyRules({
     clean(
       pkg,
       'single responsibility & anti-slop standard — one package, one module, one function, one reason to change (platform/build/srp-lint-harness)',
-      evaluatePackageSrp({ pkg, manifest, modules })
+      evaluatePackageSrp({
+        target: { pkg, manifest, modules },
+        ratchet: WORKSPACE_SRP_RATCHET,
+      })
     ),
   ];
 }
