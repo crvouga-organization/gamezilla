@@ -1,0 +1,184 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "late-opening-does-not-reopen-room",
+  "summary": "matches/groups breaks matched-command.answer-says-what-happened: move in the room is confirmed instead of refused with CHESS_BOARD_CHANGED …",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 4361,
+  "failedAt": "755deca3205c71877f6c696aa8cfb67c194132ac",
+  "minimumSteps": 19,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "02f22182e7ee97c2",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 978176771,
+      "input": {
+        "begins": "played",
+        "choices": ["quoridor-hill/3+2"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 8
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "findNewChessOpponent",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "nextDeliveriesConflict",
+          "args": [2]
+        },
+        {
+          "action": "nextRequestIsLost",
+          "args": ["ann-phone"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["cat-phone"]
+              },
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["dan-phone"]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["dan-phone", "e4", 0]
+              },
+              {
+                "action": "findChessOpponent",
+                "args": ["cat-phone", "quoridor-hill/3+2"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [900]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "findChessOpponent",
+                "args": ["dan-laptop", "quoridor-hill/3+2"]
+              },
+              {
+                "action": "offerMultiplayerRematch",
+                "args": ["cat-laptop"]
+              },
+              {
+                "action": "findChessOpponent",
+                "args": ["bob-phone", "quoridor-hill/3+2"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "offerMultiplayerDraw",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "moveInMatchRoom",
+                "args": ["ann-phone", "f7h", 1]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["ann-laptop", "e4", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "connectionBreaksAfterNextAnswer",
+          "args": ["cat-laptop"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["cat-phone", "d5", 0]
+        },
+        {
+          "action": "nextRoomCallFails",
+          "args": []
+        },
+        {
+          "action": "nextDeliveriesConflict",
+          "args": [2]
+        },
+        {
+          "action": "timePasses",
+          "args": [400]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["bob-phone", "e6", 0]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["bob-phone"]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["dan-phone", "f5", 0]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "playMultiplayerMove",
+                "args": ["ann-laptop", "e5", 0]
+              },
+              {
+                "action": "playMultiplayerMove",
+                "args": ["ann-phone", "e5", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "nextRoomCallIsLate",
+          "args": [900]
+        },
+        {
+          "action": "timePasses",
+          "args": [5000]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": [
+            {
+              "at": 51,
+              "index": 1
+            },
+            {
+              "at": 53,
+              "index": 1
+            }
+          ]
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
