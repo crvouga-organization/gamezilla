@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
-import { tournamentResults } from '../src/competition-results';
+import { tournamentResults, withdrawEntrant } from '../src/competition-results';
 import {
   ChangeGameSession,
   GameSessionsChanged,
@@ -19,7 +19,6 @@ import {
   tournamentForPairing,
   tournamentRevision,
 } from '../src/space-tournament';
-import { withdrawEntrant } from '../src/tournament-withdrawal';
 import { rules } from './reference-game';
 import { tournamentRoom } from './tournament-room';
 

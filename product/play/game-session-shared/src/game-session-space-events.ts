@@ -8,6 +8,7 @@ import {
   SpaceHostObserved,
   SpaceSeatLeft,
 } from '@product/spaces-shared/space-members-messages';
+import { withdrawEntrant } from './competition-results';
 import {
   GameSessionAbsenceAttr,
   updateGameSessionAbsence,
@@ -38,7 +39,6 @@ import {
   TournamentChanged,
   TournamentsAttr,
 } from './space-tournament';
-import { withdrawEntrant } from './tournament-withdrawal';
 
 type Departure = ReturnType<typeof SpaceSeatLeft>['payload'] & {
   tournamentId: string | undefined;

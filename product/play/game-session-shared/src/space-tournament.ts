@@ -21,6 +21,7 @@ import {
   competitiveGame,
   matchesClock,
   tournamentResults,
+  withdrawEntrant,
 } from './competition-results';
 import { gameSessionCmdNs, gameSessionEvtNs } from './game-session-commands';
 import { refuseGameSession } from './game-session-result';
@@ -29,7 +30,6 @@ import {
   GameSessionsAttr,
   gameSessionTerminal,
 } from './game-session-state';
-import { withdrawEntrant } from './tournament-withdrawal';
 
 const MAX_ENTRANTS = 6;
 export function tournamentSize(seats: number, format?: 'swiss' | 'arena') {
