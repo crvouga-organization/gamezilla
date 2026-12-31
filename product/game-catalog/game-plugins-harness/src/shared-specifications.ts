@@ -46,6 +46,8 @@ const GAME_TRAITS = {
     isTurnHarnessGame(game) && game.fixtures.secondSideCannotWin !== undefined,
   "a draw by the game's own rules": (game: HarnessGame) =>
     isTurnHarnessGame(game) && game.fixtures.drawByRules !== undefined,
+  'a public final position': (game: HarnessGame) =>
+    isTurnHarnessGame(game) && game.fixtures.publicFinalPosition === true,
   'a private setup': (game: HarnessGame) =>
     game.shared.registration.rules.setup !== undefined,
   'played on one device': (game: HarnessGame) =>

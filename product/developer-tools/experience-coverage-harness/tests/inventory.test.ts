@@ -61,6 +61,65 @@ test('an indexed parent story covers its imported child, but not an unrelated ne
   ]);
 });
 
+test('a story for a same-file wrapper covers the screen it renders', () => {
+  const session = source(
+    'session',
+    `
+    export function SessionScreenView() { return <div/>; }
+    export function PlayBotsScreenView() { return <SessionScreenView/>; }
+    export function PlayFriendScreenView() { return <SessionScreenView/>; }
+  `
+  );
+  const bots = source(
+    'bots.stories',
+    `
+    import { PlayBotsScreenView as Bots } from './session';
+    const meta = {id:'screens-bots',component:Bots} satisfies Meta<typeof Bots>;
+    export default meta;
+    export const Empty = {};
+  `
+  );
+  const friends = source(
+    'friends.stories',
+    `
+    import { PlayFriendScreenView as Friends } from './session';
+    const meta = {id:'screens-friends',component:Friends} satisfies Meta<typeof Friends>;
+    export default meta;
+    export const Empty = {};
+  `
+  );
+  const stories: StoryCatalogEntry[] = [
+    {
+      id: 'screens-bots--empty',
+      title: 'Screens/Bots',
+      type: 'story',
+      name: 'Empty',
+      tags: [],
+      importPath: posix.relative(
+        'product/developer-tools/storybook-harness',
+        bots.fileName
+      ),
+    },
+    {
+      id: 'screens-friends--empty',
+      title: 'Screens/Friends',
+      type: 'story',
+      name: 'Empty',
+      tags: [],
+      importPath: posix.relative(
+        'product/developer-tools/storybook-harness',
+        friends.fileName
+      ),
+    },
+  ];
+  expect(screenEvidence(stories, [bots, friends, session]).gaps).toEqual([]);
+  expect(
+    screenEvidence(stories, [bots, friends, session]).views.has(
+      'SessionScreenView'
+    )
+  ).toBe(true);
+});
+
 test('losing one export remains visible with a sibling story and a docs entry', () => {
   const result = screenEvidence(
     [story('empty'), { ...story('long-labels'), type: 'docs' }],

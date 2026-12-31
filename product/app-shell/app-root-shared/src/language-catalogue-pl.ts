@@ -9,7 +9,12 @@ export const machineDraft = {
     'Tłumaczenia na polski i arabski są automatyczne. Czekają na sprawdzenie przez rodzimych użytkowników tych języków.',
   uyJsf6: 'O aplikacji',
   AeXO77: 'Konto',
-  '3XyPTG': 'Najpierw dodaj aplikację do ekranu głównego.',
+  '3XyPTG': 'Najpierw dodaj aplikację do ekranu początkowego.',
+  gR90Vf: 'Zainstaluj aplikację',
+  EBdFbo: 'Otwieraj zapisane gry w osobnym oknie, nawet bez internetu.',
+  oYKJkn: 'Dodaj do ekranu początkowego',
+  S9pc4a:
+    'W Safari stuknij „Udostępnij”, a następnie „Do ekranu początkowego”, aby otwierać gry bez internetu.',
   _L4uSf: 'Wszystkie włączone',
   h46AnL: 'Odtwarzaj muzykę w grach, które ją mają',
   '-VssGe': 'Konfiguracja aplikacji',

@@ -7,6 +7,20 @@ import {
   corsHeadersForRequest,
 } from './worker-route-responses';
 
+async function failedExport(
+  upstream: Response,
+  headers: Headers
+): Promise<Response> {
+  const retry = upstream.headers.get('Retry-After');
+  if (retry && upstream.status === 429) {
+    headers.set('Retry-After', retry);
+    headers.append('Access-Control-Expose-Headers', 'Retry-After');
+  }
+  await upstream.body?.cancel();
+  const status = upstream.status < 400 ? 502 : upstream.status;
+  return new Response(null, { status, headers });
+}
+
 export async function lichessExport(
   request: Request,
   env: ApiWorkerEnv,
@@ -29,18 +43,10 @@ export async function lichessExport(
   try {
     const upstream = await fetchExport(url, {
       headers: { Accept: 'application/x-ndjson', 'User-Agent': PRODUCT_NAME },
-      redirect: 'error',
+      redirect: 'manual',
       signal: request.signal,
     });
-    if (!upstream.ok) {
-      const retry = upstream.headers.get('Retry-After');
-      if (retry && upstream.status === 429) {
-        headers.set('Retry-After', retry);
-        headers.append('Access-Control-Expose-Headers', 'Retry-After');
-      }
-      await upstream.body?.cancel();
-      return new Response(null, { status: upstream.status, headers });
-    }
+    if (!upstream.ok) return await failedExport(upstream, headers);
     headers.set('Content-Type', 'application/x-ndjson');
     return new Response(upstream.body, { headers });
   } catch {

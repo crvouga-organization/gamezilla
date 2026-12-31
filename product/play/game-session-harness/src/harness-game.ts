@@ -49,6 +49,7 @@ type RulesFixtures = {
   readonly refusedOpenings: readonly string[];
   readonly secondSideCannotWin?: readonly string[];
   readonly drawByRules?: readonly string[];
+  readonly publicFinalPosition?: true;
   readonly sharedVictories?: {
     readonly shared: readonly string[];
     readonly alone: readonly string[];

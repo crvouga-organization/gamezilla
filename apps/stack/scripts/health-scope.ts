@@ -6,7 +6,7 @@ import {
   specFolders,
 } from '@platform/conformance-server/spec-locations';
 import { isSyntheticFeatureSource } from '@platform/gherkin-shared/tags';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/parse';
 import { MATCHMAKING_CHECKS } from '@product/infra-observability-server/synthetic-checks';
 import {
   FEATURE_SUFFIX,

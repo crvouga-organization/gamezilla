@@ -1,4 +1,4 @@
-import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/checkout-return';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/subscription';
 import { HARNESS_FIRST_BILLING_PROVIDER } from '@product/app-module-shared/billing-fixtures';
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';

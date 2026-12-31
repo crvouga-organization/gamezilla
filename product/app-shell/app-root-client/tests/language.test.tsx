@@ -53,6 +53,8 @@ test('a saved choice wins over the device, updates the mounted screen and mirror
           <LanguageScope>
             <SettingsScreenView
               connectivity="online"
+              offlinePlay="ready"
+              install="share"
               offline={false}
               canViewBilling={false}
               version="1.0"
@@ -67,6 +69,7 @@ test('a saved choice wins over the device, updates the mounted screen and mirror
     </LanguagePreferenceSlot>
   ));
   await screen.findByText('Stan połączenia');
+  expect(screen.getByText('Dodaj do ekranu początkowego')).toBeTruthy();
   await screen.findByText('22 opinie czekają na wysłanie');
   setCount(12);
   flush();
@@ -74,6 +77,7 @@ test('a saved choice wins over the device, updates the mounted screen and mirror
   fireEvent.click(screen.getByTestId('language-ar'));
   flush();
   const link = await screen.findByText('حالة الاتصال');
+  expect(screen.getByText('إضافة إلى الشاشة الرئيسية')).toBeTruthy();
   expect(link.closest('[lang="ar"][dir="rtl"]')).toBeTruthy();
   expect(choice()).toBe('ar');
   fireEvent.click(screen.getByTestId('language-device'));

@@ -1,0 +1,4 @@
+{
+  "summary": "Since a signed-in person's solo space stays on its device until somebody opens its link, the production journeys that continue a puzzle on another device took the link without anybody using it. The second device then waited for a space that nobody else could open. Taking the link in a live journey now visits it once, as the simulated journeys already did.",
+  "regressionTest": "apps/stack/tests/share-live-space.test.ts"
+}

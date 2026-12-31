@@ -17,7 +17,10 @@ function isCorePath(path) {
 function assetRequest(path) {
   return new Request(path, {
     credentials: 'omit',
-    cache: path.startsWith('/assets/') ? 'default' : 'reload',
+    cache:
+      path.startsWith('/assets/') || path.startsWith('/sql-workers/programs/')
+        ? 'default'
+        : 'reload',
     priority: 'low',
   });
 }
@@ -65,7 +68,8 @@ async function fetchAssetWithRetry(request) {
 
 async function cacheAsset(cache, path) {
   const response = await fetchAssetWithRetry(assetRequest(path));
-  if (response.ok) await cache.put(path, response);
+  if (!response.ok) throw new Error('Unavailable offline asset');
+  await cache.put(path, response);
 }
 
 function chunksOf(html) {
@@ -82,12 +86,18 @@ function isPageOfRelease(html) {
 
 async function cacheDeferred(cache, files) {
   const queue = files.values();
+  let incomplete = false;
   async function download() {
     for (const path of queue) {
-      await cacheAsset(cache, path).catch(() => undefined);
+      try {
+        await cacheAsset(cache, path);
+      } catch {
+        if (path.endsWith('.js') || path.endsWith('.wasm')) incomplete = true;
+      }
     }
   }
   await Promise.all(Array.from({ length: INSTALL_CONCURRENCY }, download));
+  if (incomplete) throw new Error('Incomplete offline games');
 }
 
 async function prepare() {
@@ -111,12 +121,12 @@ async function prepare() {
         corePaths.slice(start, start + INSTALL_CONCURRENCY).map(assetRequest)
       );
     }
+    await cacheDeferred(cache, deferredPaths);
     await cache.put('/', page);
   } catch (error) {
     await caches.delete(name);
     throw error;
   }
-  await cacheDeferred(cache, deferredPaths);
 }
 
 self.addEventListener('install', (event) => event.waitUntil(prepare()));
@@ -152,10 +162,14 @@ function isDocumentNavigate(request, path) {
   );
 }
 
-function navigateResponse(request) {
+function navigateResponse(request, path) {
+  const launch = path === '/' || path === '/more' || path.startsWith('/space/');
   const isOnline =
     typeof navigator !== 'undefined' && navigator.onLine !== false;
-  if (!isOnline) {
+  if (
+    !isOnline ||
+    (launch && request.cache !== 'reload' && request.cache !== 'no-cache')
+  ) {
     return cached('/').catch(() => fetch(request));
   }
   return fetch(request)
@@ -201,7 +215,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (isDocumentNavigate(request, path)) {
-    event.respondWith(navigateResponse(request));
+    event.respondWith(navigateResponse(request, path));
   }
 });
 

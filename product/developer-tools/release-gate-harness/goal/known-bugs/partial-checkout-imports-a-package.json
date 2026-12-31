@@ -1,0 +1,4 @@
+{
+  "summary": "Two scripts that run in a partial checkout without installed packages imported a workspace package, so the live check of production and the watchdog of the workflows could not start.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/partial-checkouts.test.ts"
+}

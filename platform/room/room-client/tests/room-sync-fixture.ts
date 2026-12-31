@@ -81,6 +81,10 @@ export function createTransportDouble() {
     transport,
     sent,
     reconnects: () => reconnects,
+    dropAndReturn: () => {
+      close();
+      open();
+    },
     deliver: (frame: unknown) => {
       for (const read of readers) read(frame);
     },

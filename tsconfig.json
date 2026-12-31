@@ -608,6 +608,9 @@
       "@product/chess-companion-shared/*": [
         "./product/games/chess/chess-companion-shared/src/*"
       ],
+      "@product/chess-fair-play-shared/*": [
+        "./product/games/chess/chess-fair-play-shared/src/*"
+      ],
       "@product/chess-game-shared/*": [
         "./product/games/chess/chess-game-shared/src/*"
       ],
@@ -689,6 +692,7 @@
       "@product/exploratory-testing-harness/*": [
         "./product/developer-tools/exploratory-testing-harness/src/*"
       ],
+      "@product/fair-play-server/*": ["./product/play/fair-play-server/src/*"],
       "@product/feedback-client/*": [
         "./product/feedback/feedback-client/src/*"
       ],
@@ -843,6 +847,9 @@
       ],
       "@product/local-profiles-client/*": [
         "./product/search/local-profiles-client/src/*"
+      ],
+      "@product/match-history-shared/*": [
+        "./product/play/match-history-shared/src/*"
       ],
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"

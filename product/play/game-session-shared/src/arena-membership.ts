@@ -3,6 +3,7 @@ import type { GameCommandContext } from '@product/spaces-shared/game';
 import {
   type GameSession,
   GameSessionsAttr,
+  gameSessionPersonSide,
   gameSessionTerminal,
 } from './game-session-state';
 import type { Tournament, TournamentRequest } from './space-tournament';
@@ -11,7 +12,6 @@ export function shortRoster(entry: Tournament | undefined) {
   return (
     !!entry &&
     entry.first !== null &&
-    entry.format === 'arena' &&
     entry.players.length - (entry.withdrawals?.length ?? 0) < entry.seats
   );
 }
@@ -25,7 +25,7 @@ export function withinArena(entry: Tournament, now: number | undefined | null) {
   );
 }
 
-export function withdrawArena(
+export function recordWithdrawal(
   state: RoomState,
   entry: Tournament,
   person: string,
@@ -34,11 +34,16 @@ export function withdrawArena(
   if (!playingMember(entry, person, now)) return null;
   const withdrawals = entry.withdrawals ?? [];
   const { history, current } = GameSessionsAttr.from(state);
-  const first = history.length + Number(current !== null);
+  const first =
+    history.length +
+    Number(
+      current !== null &&
+        (entry.format !== 'swiss' || gameSessionTerminal(current))
+    );
   return { ...entry, withdrawals: [...withdrawals, { person, first }] };
 }
 
-export function assignedToArena(
+export function assignedToTournament(
   game: GameSession | null,
   entry: Tournament,
   person: string
@@ -46,8 +51,10 @@ export function assignedToArena(
   return (
     !!game &&
     !gameSessionTerminal(game) &&
-    game.tournamentPairing === entry.id &&
-    !!game.tournamentSeats?.includes(person)
+    ((game.tournamentPairing === entry.id &&
+      !!game.tournamentSeats?.includes(person)) ||
+      (game.tournamentId === entry.id &&
+        gameSessionPersonSide(game, person) !== null))
   );
 }
 
@@ -71,7 +78,6 @@ export function arenaExcluded(entry: Tournament, index: number) {
 
 function playingMember(entry: Tournament, person: string, at: number) {
   return (
-    entry.format === 'arena' &&
     entry.first !== null &&
     entry.limit === null &&
     withinArena(entry, at) &&
@@ -88,13 +94,14 @@ export function changeArenaPause(
 ): Tournament | null {
   const person = ctx.identity;
   if (
+    entry.format !== 'arena' ||
     !playingMember(entry, person, ctx.ts) ||
     shortRoster(entry) ||
     choice.revision !== (entry.pauseRevision ?? 0)
   )
     return null;
   const { history, current } = GameSessionsAttr.from(state);
-  if (assignedToArena(current, entry, person)) return null;
+  if (assignedToTournament(current, entry, person)) return null;
   const pause = choice.operation === 'pause';
   if (arenaPaused(entry, person) === pause) return null;
   const next = history.length + Number(current !== null);

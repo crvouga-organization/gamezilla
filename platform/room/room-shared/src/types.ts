@@ -119,6 +119,11 @@ export type RoomCommandAdmission<
   readonly timers: Timers | undefined;
 };
 
+export type RoomPresenceDetails = {
+  readonly departed: readonly string[];
+  readonly connectedAt: Readonly<Record<string, number>>;
+};
+
 export type RoomModule<
   S extends RoomState = RoomState,
   C extends RoomCommandPayload = RoomCommandPayload,
@@ -157,7 +162,8 @@ export type RoomModule<
       state: S,
       present: readonly string[],
       roster?: readonly RoomActor[],
-      authorities?: readonly string[]
+      authorities?: readonly string[],
+      details?: RoomPresenceDetails
     ): C | null;
     presentActor?(actor: RoomActor): boolean;
     availabilityChange?(

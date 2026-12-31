@@ -32,7 +32,7 @@
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [crazygames.guest-to-account-carryover](../rivals/CRAZYGAMES.md#crazygamesguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
-| Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
+| Search | ahead | [present 4/5](../OURS.md#oursglobal-search) | [crazygames.global-search](../rivals/CRAZYGAMES.md#crazygamesglobal-search) 3/5 | 3 |
 | Return to unfinished play | ahead | [present 4/5](../OURS.md#oursresume-prompt) | [crazygames.resume-prompt](../rivals/CRAZYGAMES.md#crazygamesresume-prompt) 2/5 | 2 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionspong) |  | 0 |
@@ -69,7 +69,7 @@
 | Casual or rated choice | unrated | [partial 3/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 3 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 2 |
-| Game history | unrated | [partial 3/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [crazygames.game-history](../rivals/CRAZYGAMES.md#crazygamesgame-history) | 1 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingpong) | [poki.rules-teaching](../rivals/POKI.md#pokirules-teaching) | 3 |
 | Lessons | unrated | [present 3/5](../OURS.md#oursstructured-lessonspong) | [ping-pong-fury.structured-lessons](../rivals/PING_PONG_FURY.md#ping-pong-furystructured-lessons) | 2 |

@@ -106,7 +106,11 @@ export function useFirstGameLesson(
     return decided?.lesson === true &&
       decided.gameId === model.current()?.id &&
       lesson !== null
-      ? lesson.open
+      ? () => {
+          const game = model.current();
+          if (game?.id === decided.gameId)
+            lesson.open(game.turn === model.mySide() ? game.fen : undefined);
+        }
       : undefined;
   };
 }

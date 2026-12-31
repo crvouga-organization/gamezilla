@@ -6,7 +6,8 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@product/chess-companion-shared#src",
-        "@product/chess-match-shared#src"
+        "@product/chess-match-shared#src",
+        "@product/match-history-shared#src"
       ]
     }
   }
