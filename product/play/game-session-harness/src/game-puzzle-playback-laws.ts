@@ -1,3 +1,4 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import {
   type PuzzleGame,
@@ -5,7 +6,7 @@ import {
   positionTrail,
 } from '@product/game-puzzle-shared/puzzle-setup';
 import type { GameLaw } from './game-law-framework';
-import { law, must } from './game-law-framework';
+import { law } from './game-law-framework';
 import { puzzlesOf, rulesTrail } from './game-puzzle-trails';
 import type { TurnHarnessGame } from './harness-game';
 
@@ -15,14 +16,14 @@ function namesCells(
   action: string
 ): void {
   const marks = puzzleGame.puzzles.marks(position, action);
-  must(marks !== null, `${action} names no cells`);
+  validation.ok(marks !== null, `${action} names no cells`);
   if (marks === null) return;
-  must(
+  validation.ok(
     puzzleGame.puzzles.isCell(marks.to),
     `${action} ends on ${marks.to}, not a cell`
   );
   if (marks.from !== null)
-    must(
+    validation.ok(
       puzzleGame.puzzles.isCell(marks.from),
       `${action} starts on ${marks.from}, not a cell`
     );
@@ -45,11 +46,11 @@ export function gamePuzzlePlaybackLaws(
           record.line,
           record.line.length
         );
-        must(
+        validation.ok(
           JSON.stringify(replayed) === JSON.stringify(trail.slice(1)),
           `${record.id} replays to other positions`
         );
-        must(
+        validation.ok(
           positionAt(puzzleGame, record.position, record.line, layout.start) ===
             trail[layout.start],
           `${record.id} is not set up at its setup move`
@@ -75,7 +76,7 @@ export function gamePuzzlePlaybackLaws(
           );
         }
         for (const junk of ['', 'not a cell at all'])
-          must(
+          validation.ok(
             !puzzleGame.puzzles.isCell(junk),
             `"${junk}" is taken for a cell`
           );

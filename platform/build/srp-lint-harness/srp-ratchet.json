@@ -133,7 +133,7 @@
     "SRP-PKG-DEPS": 1
   },
   "product/games/connect-four/connect-four-harness": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "product/games/connect-four/connect-four-shared": {
     "SRP-MOD-EXPORTS": 0
@@ -173,7 +173,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/play/game-matchmaking-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -191,8 +191,8 @@
     "SRP-PKG-DEPS": 1
   },
   "product/puzzles/puzzle-import-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "product/play/game-puzzle-client": {
@@ -213,7 +213,7 @@
     "SRP-PKG-DEPS": 1
   },
   "product/play/game-puzzle-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -228,7 +228,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/play/game-session-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 9,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -239,14 +239,14 @@
     "SRP-PKG-DEPS": 1
   },
   "product/play/game-session-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/game-catalog/game-plugins-harness": {
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-DEPS": 1
   },
   "product/developer-tools/test-world-harness": {
@@ -741,7 +741,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/turn-game/turn-game-shared": {
-    "SRP-MOD-EXPORTS": 1
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/ui/ui-devtools-client": {
     "SRP-PKG-COHESION": 1,
