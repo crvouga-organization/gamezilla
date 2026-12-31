@@ -15,11 +15,11 @@ import type {
   Pause,
 } from './operations-ports';
 import { Paused } from './paused';
+import { MAX_ATTEMPTS } from './work';
 import type { WorkQueue } from './work-ports';
 
 const SETTLE_RETRIES = 5;
 const SETTLE_MS = 5000;
-const MAX_ATTEMPTS = 3;
 const NAMED_CHECKS = 5;
 
 export type MergeQueuePorts = {

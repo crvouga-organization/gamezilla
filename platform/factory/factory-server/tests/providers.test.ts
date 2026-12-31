@@ -3,7 +3,9 @@ import {
   emptyState,
   type MemoryState,
 } from '@platform/factory-adapter-memory-shared/memory-provider';
+import { InvalidProposal } from '@platform/factory-shared/invalid-proposal';
 import { runMergeQueue } from '@platform/factory-shared/merge-queue-run';
+import type { QueueWorker } from '@platform/factory-shared/work-ports';
 import { runOnce } from '@platform/factory-shared/work-run';
 import { assemble, type HostCapabilities } from '../src/assembly';
 import { parseSelection } from '../src/provider-selection';
@@ -57,11 +59,15 @@ function host(
 const wire = (capabilities: HostCapabilities) => assemble(capabilities, config);
 const select = (text: string | undefined) =>
   parseSelection(text, ['github', 'local'], 'github');
-const work = (capabilities: HostCapabilities) =>
+const work = (
+  capabilities: HostCapabilities,
+  worker: QueueWorker = async () => [change]
+) =>
   runOnce(
     workPorts(wire(capabilities), {
       source: { revision: async () => base },
-      worker: async () => [change],
+      worker,
+      started: () => undefined,
       report: () => undefined,
       allow: config.allow,
     })
@@ -135,6 +141,24 @@ test('a factory pull request that fails is closed and tried again, and the third
     { id: '12', reason: '3 pull requests failed' },
   ]);
   expect(saved().requests.filter((request) => request.open)).toEqual([]);
+});
+
+test('work that fails before a pull request is tried again with the reason, and succeeds without a person (regression: factory-one-failure-needs-a-person)', async () => {
+  const { capabilities, saved } = host('all=local', { items: [item] });
+  const told: (readonly string[])[] = [];
+  const learning: QueueWorker = async (_, notes) => {
+    told.push(notes);
+    if (!notes.length) throw new InvalidProposal('Checks failed 4 times');
+    return [change];
+  };
+  await work(capabilities, learning);
+  expect(saved().items[0]).toMatchObject({ ready: true, attempt: 1 });
+  expect(saved().triaged).toEqual([]);
+  expect(saved().requests).toEqual([]);
+  await work(capabilities, learning);
+  expect(told).toEqual([[], ['Checks failed 4 times']]);
+  expect(saved().items[0]?.ready).toBeFalse();
+  expect(saved().requests).toMatchObject([{ item: '12', open: true }]);
 });
 
 test('ports mix: GitHub issues feed a local code host, and the local pause stops both', async () => {

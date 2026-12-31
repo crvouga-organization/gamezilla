@@ -12,6 +12,9 @@ import { writeText } from './wall-node-fs';
 import { workPorts } from './wiring';
 
 const { env } = process;
+const IDLE = JSON.stringify({ kind: 'idle' });
+const MINUTE = 60_000;
+const BUDGET_MINUTES = 25;
 
 function required(name: string): string {
   const value = env[name];
@@ -32,12 +35,20 @@ async function peek(config: FactoryConfig, out: string) {
     workPorts(assemble(host, config), {
       source: source(host, config),
       worker: refuse,
+      started: refuse,
       report: printLine,
       allow: config.allow,
     })
   );
-  writeText(out, JSON.stringify({ kind: 'idle' }));
+  writeText(out, IDLE);
   printLine(`work=${found !== undefined}`);
+}
+
+function budgetMinutes(): number {
+  const minutes = Number(env['FACTORY_WORK_MINUTES'] ?? BUDGET_MINUTES);
+  if (!Number.isSafeInteger(minutes) || minutes < 1)
+    throw new Error('FACTORY_WORK_MINUTES takes whole minutes');
+  return minutes;
 }
 
 function modelWorker(host: HostCapabilities, config: FactoryConfig) {
@@ -67,6 +78,8 @@ function modelWorker(host: HostCapabilities, config: FactoryConfig) {
     sandbox,
     rules: { ...config.agent, allow: config.allow },
     wait: host.clock.sleep,
+    now: host.clock.now,
+    budgetMs: budgetMinutes() * MINUTE,
     report: printLine,
   });
 }
@@ -77,6 +90,7 @@ async function work(config: FactoryConfig, out: string) {
     workPorts(assemble(host, config), {
       source: source(host, config),
       worker: modelWorker(host, config),
+      started: (outcome) => writeText(out, JSON.stringify(outcome)),
       report: printLine,
       allow: config.allow,
     })
@@ -96,6 +110,7 @@ export async function workProgram(
   try {
     await (mode === 'peek' ? peek(config, out) : work(config, out));
   } catch (error) {
+    writeText(out, IDLE);
     if (!(error instanceof Unavailable)) throw error;
     printLine(
       `::warning::${error.message}. Work stays queued for the next run.`

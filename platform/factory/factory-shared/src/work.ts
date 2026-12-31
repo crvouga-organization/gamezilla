@@ -22,10 +22,17 @@ export type Outcome =
       readonly job: Job;
       readonly changes: readonly Change[];
     }
-  | { readonly kind: 'triage'; readonly job: Job; readonly reason: string };
+  | {
+      readonly kind: 'triage';
+      readonly job: Job;
+      readonly reason: string;
+      readonly final?: true;
+    };
 export type Coverage = { readonly covered: boolean; readonly owned?: string };
 
 export const ITEM_ID = /^[\w.-]{1,64}$/;
+export const MAX_ATTEMPTS = 3;
+export const NOTE_LENGTH = 1500;
 const KEY_LENGTH = 24;
 const DIGEST_BYTES = 32;
 

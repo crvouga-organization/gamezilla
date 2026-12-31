@@ -11,12 +11,15 @@ export type WorkerParts = {
   readonly sandbox: Sandbox;
   readonly rules: Rules;
   readonly wait: (delay: number) => Promise<void>;
+  readonly now: () => number;
+  readonly budgetMs: number;
   readonly report: Report;
 };
 
 export function worker(parts: WorkerParts): QueueWorker {
-  return async (item) =>
-    propose(
+  return async (item, notes) => {
+    const deadline = parts.now() + parts.budgetMs;
+    return propose(
       item,
       {
         files: await parts.source.files(),
@@ -26,8 +29,11 @@ export function worker(parts: WorkerParts): QueueWorker {
         run: parts.sandbox.run,
         check: parts.sandbox.check,
         tidy: parts.sandbox.tidy,
+        notes,
+        expired: () => parts.now() > deadline,
       },
       (messages) => retry(() => parts.model(messages), parts.wait),
       parts.rules
     );
+  };
 }

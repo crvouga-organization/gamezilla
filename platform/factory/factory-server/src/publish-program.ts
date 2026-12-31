@@ -19,6 +19,7 @@ export async function publishProgram(
   const ports = workPorts(assemble(isolatedHost(45_000), config), {
     source: { revision: refuse },
     worker: refuse,
+    started: refuse,
     report: printLine,
     allow: config.allow,
   });

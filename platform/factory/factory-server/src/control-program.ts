@@ -51,7 +51,9 @@ Model:
   INFERENCE_PROTOCOL (chat-completions or ollama), INFERENCE_ENDPOINT (HTTPS) and
   INFERENCE_MODEL, plus the optional INFERENCE_TOKEN.
 Work waits in the tracker during an outage. Factory pull requests merge on their own once the required checks pass.
-One whose checks fail, or that conflicts with the trunk, is closed and its work item is tried again, at most three times.
+One whose checks fail, or that conflicts with the trunk, is closed and its work item is tried again.
+Work that fails before it has a pull request is tried again too. Each new try is told why the earlier ones
+failed. The third failure moves the work item to triage. A try gives up after FACTORY_WORK_MINUTES (default 25).
 ${config.notes}`;
 }
 

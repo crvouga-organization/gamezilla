@@ -78,7 +78,7 @@ jobs:
       vars.FACTORY_ENABLED == 'true' &&
       (github.event_name != 'issues' || github.event.label.name == 'agent-ready')
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 45
     concurrency:
       group: factory-worker
       cancel-in-progress: false
@@ -106,6 +106,7 @@ jobs:
           tools: bun node gitleaks actionlint zizmor ast-grep
       - name: Write a fix and check it without network or secrets
         if: steps.peek.outputs.work == 'true'
+        timeout-minutes: 36
         env:
           GH_TOKEN: ${{ github.token }}
           INFERENCE_PROTOCOL: ${{ vars.INFERENCE_PROTOCOL || 'chat-completions' }}
@@ -114,6 +115,7 @@ jobs:
           INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}
         run: FACTORY_TOOLS="$HOME/.local/share/mise/installs" bun platform/build/workspace-cli-harness/scripts/factory/entry/work.ts work "$RUNNER_TEMP/factory-result.json"
       - name: Hand the result to the publishing job
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: factory-result
@@ -126,6 +128,9 @@ jobs:
   factory-publish:
     name: factory:publish
     needs: factory-work
+    if: >-
+      !cancelled() &&
+      (needs.factory-work.result == 'success' || needs.factory-work.result == 'failure')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
