@@ -10,9 +10,10 @@ import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
-import type {
-  MultiplayerGameCommands,
-  MultiplayerGameView,
+import {
+  type MultiplayerGameCommands,
+  type MultiplayerGameView,
+  mayClaim,
 } from './multiplayer-game-view';
 import type { MultiplayerPlaceFrame } from './multiplayer-place-frame';
 
@@ -133,6 +134,24 @@ function BoardRows(
   );
 }
 
+function ClaimDrawRow(props: {
+  readonly match: Pick<CommandsProps, 'game' | 'canCommand' | 'commands'>;
+}): JSX.Element {
+  return (
+    <Show when={mayClaim(props.match.game)}>
+      <Entry
+        behavior="perform"
+        topic="draw"
+        title={<Trans>Claim a draw</Trans>}
+        description={<Trans>Your opponent stayed away.</Trans>}
+        disabled={!props.match.canCommand}
+        run={() => props.match.commands.ask('claim-draw')}
+        dataSet={{ testid: 'multiplayer-claim-draw-row' }}
+      />
+    </Show>
+  );
+}
+
 function DrawRows(
   props: {
     readonly match: Pick<CommandsProps, 'game' | 'canCommand' | 'commands'>;
@@ -140,7 +159,13 @@ function DrawRows(
 ): JSX.Element {
   return (
     <>
-      <Show when={props.match.game.draw === 'offer'}>
+      <ClaimDrawRow match={props.match} />
+      <Show
+        when={
+          props.match.game.draw === 'offer' &&
+          mayClaim(props.match.game) === null
+        }
+      >
         <Entry
           behavior="perform"
           topic="draw"
@@ -202,6 +227,7 @@ export function MultiplayerCommandsView(props: CommandsProps): JSX.Element {
       <Section purpose="workflow">
         <Show
           when={
+            mayClaim(props.game) !== null ||
             props.game.draw === 'offer' ||
             props.game.draw === 'offered' ||
             props.game.flip !== null ||

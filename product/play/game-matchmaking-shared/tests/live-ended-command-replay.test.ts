@@ -11,7 +11,10 @@ import {
 } from '@platform/turn-game-shared/game-rules';
 import { hasComeTrue } from '@product/game-matchmaking-shared/game-decisions';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { STAYED_AWAY } from '@product/game-matchmaking-shared/match-presence';
+import {
+  DRAWN_BY_ABSENCE,
+  STAYED_AWAY,
+} from '@product/game-matchmaking-shared/match-presence';
 import {
   MATCH_GAME_KEY,
   type MatchRoomGame,
@@ -313,12 +316,14 @@ describe('what somebody asked for has already come true', () => {
   const aborted = over('aborted', 'abort');
   const agreed = over('draw', 'agreement');
   const claimed = over('white', STAYED_AWAY);
+  const drawnByAbsence = over('draw', DRAWN_BY_ABSENCE);
 
   test.each([
     ['abort', aborted],
     ['offer-draw', agreed],
     ['accept-draw', agreed],
     ['claim-win', claimed],
+    ['claim-draw', drawnByAbsence],
   ])('%s, by a game that ended just that way', (kind, game) => {
     expect(hasComeTrue(kind, game, 'alice')).toBe(true);
     expect(hasComeTrue(kind, ONGOING, 'alice')).toBe(false);
@@ -329,6 +334,7 @@ describe('what somebody asked for has already come true', () => {
     ['offer-draw', over('draw', 'stalemate')],
     ['accept-draw', over('draw', 'stalemate')],
     ['claim-win', over('white', 'checkmate')],
+    ['claim-draw', agreed],
     ['decline-draw', agreed],
     ['resign', over('white', 'resignation')],
     ['move', over('white', 'checkmate')],
@@ -339,5 +345,13 @@ describe('what somebody asked for has already come true', () => {
   test('but not a win that went to the opponent, or to nobody who asks', () => {
     expect(hasComeTrue('claim-win', claimed, 'bob')).toBe(false);
     expect(hasComeTrue('claim-win', claimed, 'carol')).toBe(false);
+  });
+
+  test('either claim can result in an absence draw for a player, never a spectator', () => {
+    for (const kind of ['claim-win', 'claim-draw']) {
+      expect(hasComeTrue(kind, drawnByAbsence, 'alice')).toBe(true);
+      expect(hasComeTrue(kind, drawnByAbsence, 'carol')).toBe(false);
+    }
+    expect(hasComeTrue('accept-draw', drawnByAbsence, 'alice')).toBe(false);
   });
 });

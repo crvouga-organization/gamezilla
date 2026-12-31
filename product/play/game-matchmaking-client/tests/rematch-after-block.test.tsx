@@ -62,8 +62,7 @@ function shownMatch(
         execution: () => undefined,
         presence: () => ({}),
       },
-      useOwnBoard(() => game),
-      () => true
+      useOwnBoard(() => game)
     );
     return null;
   }

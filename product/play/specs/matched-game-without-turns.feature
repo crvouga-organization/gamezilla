@@ -171,3 +171,12 @@ Feature: Abort or resign a matched game without turns
         | person | opponent |
         | Alice  | Bob      |
         | Bob    | Alice    |
+
+  Rule: A person who stays away from a game under way without turns loses it without a claim
+    No counter-example: a game without turns cannot wait for one of its two people, so its own rules settle it.
+
+    Scenario: Alice wins after Bob stayed away
+      Given Alice has the first side against Bob in a matched game under way without turns
+      And Bob's phone is offline
+      When 31 seconds pass
+      Then Alice sees she won the matched game

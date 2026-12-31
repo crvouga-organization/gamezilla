@@ -72,7 +72,8 @@ function newsIn({ payload, commandId, identity }: RoomDecision): RoomNews {
   }
   if (!DecideMultiplayerGame.is(payload)) return { kind: 'other' };
   const intent = payload.payload;
-  if (intent.kind === 'claim-win') return { kind: 'other' };
+  if (intent.kind === 'claim-win' || intent.kind === 'claim-draw')
+    return { kind: 'other' };
   return {
     kind: 'deed',
     person: intent.actorId,

@@ -1,4 +1,0 @@
-{
-  "summary": "The checks of a pull request read a history of 16 commits. When main had moved on by more than that since the pull request was opened, its base commit was not in there, and the step that lists the changed files stopped with \"Invalid symmetric difference expression\" before it could fetch the rest. All jobs of the run failed within ten seconds (seen on #4555). The step now fetches the rest of the history in that case too.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/verify-pr-base-history.test.ts"
-}

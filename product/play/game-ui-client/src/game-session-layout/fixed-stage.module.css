@@ -136,8 +136,12 @@
 @container game-column (width < 550px) or (
   (width < 880px) and (height >= 440px)
 ) {
-  .status:not(:has([role="timer"], [data-component="Notice"])) {
+  .status:not(:has([role="timer"], [data-component="Notice"])),
+  .status:has([data-unit="clock"]) {
     --ui-text-caption-leading: var(--ui-space-4);
+  }
+  .status [data-unit="clock"] > [role="timer"] {
+    line-height: var(--ui-space-4);
   }
 }
 .fixed[data-puzzle-attempt] .status,

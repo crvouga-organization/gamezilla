@@ -65,6 +65,7 @@
         "chooseMultiplayerSetup",
         "choosePuzzleContentDraft",
         "choosePuzzleContinuation",
+        "claimMultiplayerDraw",
         "claimMultiplayerWin",
         "claimUsername",
         "clockIsWrong",
@@ -400,6 +401,12 @@
       "invariant": "apps.show-what-is-true",
       "replays": "809fafa12440bf3d",
       "minimumSteps": 12
+    },
+    "new-space-game-brings-the-visitor-profile": {
+      "target": "apps/everybody",
+      "invariant": "apps.show-what-is-true",
+      "replays": "9d5acd2525b42ecb",
+      "minimumSteps": 11
     }
   }
 }

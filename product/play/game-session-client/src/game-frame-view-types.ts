@@ -189,6 +189,7 @@ export type FramePlay = {
     readonly person: string;
     readonly plainName: string;
     readonly twoSided: boolean;
+    readonly claimAt?: number | null;
   } | null;
   readonly offerAgainLater: boolean;
   readonly canOfferDraw: boolean;

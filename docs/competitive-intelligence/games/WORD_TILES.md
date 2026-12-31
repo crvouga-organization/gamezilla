@@ -12,14 +12,14 @@
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [words-with-friends.phone-layout](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsphone-layout) 4/5 | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [scrabble-go.invite-by-link.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goinvite-by-linkword-tiles) 2/5 | 5 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [scrabble-go.correspondence-play.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocorrespondence-playword-tiles) | 5 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [scrabble-go.disconnect-handling.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godisconnect-handlingword-tiles) | 5 |
 | One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
 | Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [scrabble-go.low-population-fallback.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-golow-population-fallbackword-tiles) | 5 |
+| Dictionary choice | incomplete | [partial 2/5](../OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](../rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
+| Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |
 
 ## Every feature
 
@@ -49,7 +49,7 @@
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [scrabble-go.correspondence-play.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocorrespondence-playword-tiles) | 5 |
 | Rematch | unrated | [present 4/5](../OURS.md#oursrematch) | [classic-words.rematch.word-tiles](../rivals/CLASSIC_WORDS.md#classic-wordsrematchword-tiles) | 5 |
 | Ending early | level | [present 4/5](../OURS.md#oursdraw-resign-abort) | [scrabble-go.draw-resign-abort.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godraw-resign-abortword-tiles) 4/5 | 5 |
-| Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [scrabble-go.disconnect-handling.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godisconnect-handlingword-tiles) | 5 |
+| Absent opponent handling | unrated | [present 4/5](../OURS.md#oursdisconnect-handling) | [scrabble-go.disconnect-handling.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godisconnect-handlingword-tiles) | 5 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [nyt-crossplay.quick-pairing.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayquick-pairingword-tiles) | 5 |
 | Pairing by skill | unrated | [present 4/5](../OURS.md#oursskill-based-pairing) | [scrabble-go.skill-based-pairing.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goskill-based-pairingword-tiles) | 5 |
 | Waiting for an opponent | level | [present 3/5](../OURS.md#ourswaiting-experience) | [scrabble-go.waiting-experience.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gowaiting-experienceword-tiles) 3/5 | 5 |
@@ -84,7 +84,7 @@
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [scrabble-go.sound-and-haptics](../rivals/SCRABBLE_GO.md#scrabble-gosound-and-haptics) | 4 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [scrabble-go.dark-appearance](../rivals/SCRABBLE_GO.md#scrabble-godark-appearance) 3/5 | 4 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
+| Chat and quick messages | unrated | [present 4/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
 | Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Keyboard play | level | [present 4/5](../OURS.md#ourskeyboard-play) | [scrabble-go.keyboard-play](../rivals/SCRABBLE_GO.md#scrabble-gokeyboard-play) 4/5 | 4 |
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 4 |

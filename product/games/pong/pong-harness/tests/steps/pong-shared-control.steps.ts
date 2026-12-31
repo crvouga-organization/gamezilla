@@ -7,6 +7,7 @@ import {
 } from '@product/pong-harness/pong-shared-actions';
 import {
   type PongPlace,
+  pongAbsenceView,
   pongSharedView,
 } from '@product/pong-harness/pong-shared-view';
 import type { PongPaddle } from '@product/pong-harness/pong-view';
@@ -94,3 +95,26 @@ Then(
     ).toEqual([]);
   }
 );
+Then(
+  '{actor} sees that she wins Pong before {int} seconds pass',
+  async (w, actor: string, seconds: number) => {
+    const { countdown } = await w.s.until((s) => pongAbsenceView(s, actor), {
+      pred: (view) => view.countdown !== null,
+    });
+    expect(countdown).toContain('You win in');
+    const left = Number(/0:(\d{2})\s*$/.exec(countdown ?? '')?.[1]);
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThanOrEqual(seconds);
+  }
+);
+Then('{actor} has won the game of Pong', async (w, actor: string) => {
+  const { outcome } = await w.s.until((s) => pongAbsenceView(s, actor), {
+    pred: (view) => view.outcome !== 'ongoing',
+  });
+  expect(outcome).toBe('white');
+});
+Then('{actor} sees no countdown to a win in Pong', async (w, actor: string) => {
+  await w.s.until((s) => pongAbsenceView(s, actor), {
+    pred: (view) => view.countdown === null,
+  });
+});

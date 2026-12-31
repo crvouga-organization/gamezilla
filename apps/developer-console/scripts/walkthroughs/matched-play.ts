@@ -100,12 +100,12 @@ async function claimedWin(d: Director) {
     await d.step(
       ['gone', 'Connection', black.id],
       'Black loses the connection',
-      'White is told who is away and what a minute brings',
+      'White is told who is away and sees the wait counted down',
       async () => {
         await connection.setOffline(true);
         await black.page.reload();
         await black.see(H.statusConnectionMissing);
-        const words = 'After a minute you may claim the win';
+        const words = 'You may claim the win or a draw in';
         await eventually(white, 'multiplayer-announcement', words, 30000);
         await white.absent('multiplayer-claim-win');
       }
@@ -115,7 +115,7 @@ async function claimedWin(d: Director) {
       'Keep Black away for a full minute',
       'The game goes on and White may now claim the win',
       async () => {
-        const words = 'You may claim the win';
+        const words = 'You may claim the win or a draw.';
         await eventually(white, 'multiplayer-announcement', words, 80000);
         await white.attribute('multiplayer-game', 'data-outcome', 'ongoing');
       }
@@ -335,7 +335,62 @@ async function standIn(d: Director) {
     }
   );
 }
+async function matchReactions(d: Director) {
+  const { white, black } = await opening(d);
+  await d.step(
+    ['acknowledge', 'Reactions', white.id],
+    'White chooses Well played',
+    'Black sees the phrase and White still has the move',
+    async () => {
+      await white.hit('match-react');
+      await white.hit('react-well-played');
+      await black.see('match-react', 'Well played');
+      await white.see('multiplayer-announcement', 'Your turn');
+    }
+  );
+  await d.step(
+    ['quiet', 'Reactions', black.id],
+    'Black mutes reactions in one press and turns them back on',
+    'The phrase disappears and stays gone after unmuting',
+    async () => {
+      await black.hit('match-mute');
+      await black.see('match-mute', 'Unmute');
+      await black.absent('match-react');
+      await black.hit('match-mute');
+      await black.see('match-react', 'React');
+    }
+  );
+  await d.step(
+    ['farewell', 'Result', black.id + white.id],
+    'Black resigns and White sends Good game',
+    'Black sees the sign-off alongside the same result',
+    async () => {
+      await command(black, 'multiplayer-resign');
+      await black.hit('multiplayer-confirm', 'multiplayer-dismiss');
+      await white.see('multiplayer-announcement', 'You won');
+      await white.hit('match-react');
+      await white.hit('react-good-game');
+      await black.see('match-react', 'Good game');
+      await black.see('multiplayer-announcement', 'You lost');
+    }
+  );
+}
+
 export const matchedPlay: Plan[] = [
+  {
+    spec: journey({
+      id: 'match-reactions',
+      title: 'A quiet game and a friendly goodbye',
+      description:
+        'Both players can acknowledge a move, mute the other player and say goodbye on the result screen.',
+      features: ['games', 'matchmaking', 'chess'],
+      roles: ['Player', 'Opponent'],
+      routes: spaceRoutes,
+      states: ['playing', 'reaction', 'muted', 'unmuted', 'finished'],
+      sources: ['play/match-reactions'],
+    }),
+    perform: matchReactions,
+  },
   {
     spec: journey({
       id: 'slow-search',

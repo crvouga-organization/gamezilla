@@ -21,7 +21,7 @@ import { useGamePresentation } from '@product/turn-game-client/turn-games-contex
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
-import type { MultiplayerGameView } from './multiplayer-game-view';
+import type { MatchAbsence } from './multiplayer-game-view';
 import type { MultiplayerViewer } from './multiplayer-seat';
 import { MultiplayerSeat } from './multiplayer-seat';
 import { MultiplayerStatus } from './multiplayer-status';
@@ -363,7 +363,7 @@ export function MultiplayerGameStatus(props: {
   readonly myId: string;
   /** The board's own words about live play, said in place of the turn. */
   readonly boardLine?: string | null | undefined;
-  readonly opponent?: MultiplayerGameView['opponent'] | undefined;
+  readonly absence?: MatchAbsence | null | undefined;
 }): JSX.Element {
   const lowOnTime = useLowOnTime(() => props.game);
   const { viewer, winnerName } = useMultiplayerViewer(
@@ -377,7 +377,7 @@ export function MultiplayerGameStatus(props: {
       winnerName={winnerName()}
       lowOnTime={lowOnTime()}
       boardLine={props.boardLine}
-      opponent={props.opponent}
+      absence={props.absence}
     />
   );
 }

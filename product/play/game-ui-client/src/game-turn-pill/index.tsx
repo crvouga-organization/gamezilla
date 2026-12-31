@@ -540,7 +540,10 @@ type Update = {
   testId: string;
   wording?: string | undefined;
 } & (
-  | Extract<TurnFacts, { event: 'session' | 'offer' | 'condition' }>
+  | Extract<TurnFacts, { event: 'session' | 'offer' }>
+  | (Extract<TurnFacts, { event: 'condition' }> & {
+      deadline?: JSX.Element;
+    })
   | (Extract<TurnFacts, { event: 'match' }> & {
       detail: JSX.Element;
       detailWording?: string | undefined;
@@ -555,6 +558,8 @@ type Update = {
 /** Announces a turn, an answer due, or a position being reviewed. */
 export function TurnUpdate(props: Update): JSX.Element {
   const plan = createMemo(() => turnPlan(props));
+  const timed = () =>
+    props.event === 'match' || props.event === 'condition' ? props : undefined;
   return (
     <GameTurnPill
       live
@@ -570,7 +575,7 @@ export function TurnUpdate(props: Update): JSX.Element {
       }
       detail={props.event === 'match' ? props.detail : undefined}
       detailWording={props.event === 'match' ? props.detailWording : undefined}
-      note={props.event === 'match' ? props.deadline : undefined}
+      note={timed()?.deadline}
       mark={
         props.event === 'review' && props.mover !== undefined ? (
           <Side player={props.mover} />

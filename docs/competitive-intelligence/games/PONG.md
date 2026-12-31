@@ -12,7 +12,6 @@
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [poki.time-to-first-move](../rivals/POKI.md#pokitime-to-first-move) 4/5 | 3 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 4 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [crazygames.cross-device-sync](../rivals/CRAZYGAMES.md#crazygamescross-device-sync) | 3 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [poki.in-game-chat](../rivals/POKI.md#pokiin-game-chat) | 2 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [crazygames.language-support](../rivals/CRAZYGAMES.md#crazygameslanguage-support) | 4 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [crazygames.native-app](../rivals/CRAZYGAMES.md#crazygamesnative-app) | 4 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [crazygames.game-catalog](../rivals/CRAZYGAMES.md#crazygamesgame-catalog) 4/5 | 3 |
@@ -20,6 +19,7 @@
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [poki.onboarding-guidance](../rivals/POKI.md#pokionboarding-guidance) 4/5 | 3 |
 | Perceived load speed | behind | [present 3/5](../OURS.md#oursperceived-load-speed) | [poki.perceived-load-speed](../rivals/POKI.md#pokiperceived-load-speed) 4/5 | 2 |
+| Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [crazygames.primary-navigation](../rivals/CRAZYGAMES.md#crazygamesprimary-navigation) 4/5 | 2 |
 
 ## Every feature
 
@@ -81,7 +81,7 @@
 | Sound and vibration | level | [present 4/5](../OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](../rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 3 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [crazygames.dark-appearance](../rivals/CRAZYGAMES.md#crazygamesdark-appearance) 3/5 | 2 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [crazygames.language-support](../rivals/CRAZYGAMES.md#crazygameslanguage-support) | 4 |
-| Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [poki.in-game-chat](../rivals/POKI.md#pokiin-game-chat) | 2 |
+| Chat and quick messages | unrated | [present 4/5](../OURS.md#oursin-game-chat) | [poki.in-game-chat](../rivals/POKI.md#pokiin-game-chat) | 2 |
 | Turn and invite notices | unrated | [partial 2/5](../OURS.md#oursturn-notifications) | [crazygames.turn-notifications](../rivals/CRAZYGAMES.md#crazygamesturn-notifications) | 2 |
 | Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [crazygames.keyboard-play](../rivals/CRAZYGAMES.md#crazygameskeyboard-play) | 3 |
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 3 |

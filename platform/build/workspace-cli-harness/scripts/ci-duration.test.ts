@@ -1,7 +1,9 @@
 import { expect, test } from 'bun:test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import {
   durationReport,
-  historyWindows,
+  historyWindow,
   mergeThroughput,
   WORKFLOW_DURATION_SECONDS,
   type WorkflowRun,
@@ -16,7 +18,9 @@ function run(
   const stamp = (value: number) =>
     new Date(Date.UTC(2026, 10, 30, 0, 0, value)).toISOString();
   return {
-    event: 'pull_request',
+    event: 'push',
+    head_branch: 'main',
+    display_title: 'Release · push',
     conclusion,
     status,
     created_at: stamp(startSeconds),
@@ -29,11 +33,8 @@ test('the merge objective counts distinct healthy squashes and includes idle hou
   const now = new Date('2026-12-01T00:00:00Z');
   const green = (id: number, age: number) => ({
     ...run('success', 45, 'completed', (24 - age) * 3600),
-    event: 'push',
-    head_branch: 'main',
     head_sha: String(id).padStart(40, '0'),
     head_commit: { message: `Work (#${id})\n\nBody` },
-    display_title: 'Release · push',
     run_attempt: 1,
   });
   const first = green(1, 0.5);
@@ -64,20 +65,10 @@ test('the merge objective counts distinct healthy squashes and includes idle hou
   expect(mergeThroughput([], now)).toContain('0.00 over 24h (0 PRs)');
 });
 
-test('a queue attempt is subject to the same verification deadline', () => {
-  const group = { ...run('success', 301), event: 'merge_group' };
-  const report = durationReport(
-    'Verify PR',
-    [group],
-    new Date(group.updated_at)
-  );
-  expect(report.missed).toBe(1);
-});
-
 // regression: cd-duration-omits-failures
 test('duration reports count failures, cancellations and incomplete runs beside successful p95', () => {
   const { lines } = durationReport(
-    'Verify PR',
+    'Release',
     [
       run('success', 10),
       run('success', 20),
@@ -96,18 +87,13 @@ test('duration reports count failures, cancellations and incomplete runs beside 
 });
 
 test('duration ceilings come from the budget file and a high p95 warns before a breach', () => {
-  expect(WORKFLOW_DURATION_SECONDS['Verify PR']).toEqual([
-    'verify-pr.yml',
-    60,
-    300,
-  ]);
   expect(WORKFLOW_DURATION_SECONDS['Release']).toEqual([
     'deploy.yml',
     180,
     300,
   ]);
   const { lines, missed } = durationReport(
-    'Verify PR',
+    'Release',
     [run('success', 260), run('success', 290)],
     new Date(Date.UTC(2026, 10, 30, 0, 3, 0))
   );
@@ -115,13 +101,13 @@ test('duration ceilings come from the budget file and a high p95 warns before a 
   expect(missed).toBe(0);
   expect(output).toContain('successful max: 290s (n=2)');
   expect(output).toContain(
-    '::warning::Verify PR p95 290s is above 80% of its 300s ceiling'
+    '::warning::Release p95 290s is above 80% of its 300s ceiling'
   );
 });
 
 test('a run over its ceiling is listed and fails the report', () => {
   const { lines, missed } = durationReport(
-    'Verify PR',
+    'Release',
     [run('success', 310)],
     new Date(Date.UTC(2026, 10, 30, 0, 3, 0))
   );
@@ -136,7 +122,7 @@ test('a rerun is timed from its own attempt, not from the run creation', () => {
     updated_at: new Date(Date.UTC(2026, 10, 30, 0, 11, 40)).toISOString(),
   };
   const { lines, missed } = durationReport(
-    'Verify PR',
+    'Release',
     [rerun],
     new Date(Date.UTC(2026, 10, 30, 0, 12, 0))
   );
@@ -146,19 +132,6 @@ test('a rerun is timed from its own attempt, not from the run creation', () => {
 
 const now = new Date('2026-11-30T01:00:00Z');
 
-test('PRs must deliver timely feedback even when a change is rejected', () => {
-  const report = durationReport(
-    'Verify PR',
-    [run('success', 60), run('failure', 61), run('cancelled', 30)],
-    now
-  );
-  expect(report.violations).toEqual([
-    'Verify PR completed p95 61s exceeds 60s',
-  ]);
-  expect(report.missed).toBe(0);
-  expect(report.lines.join('\n')).toContain('100.00% (2/2');
-});
-
 test('a green rerun cannot erase a reliability miss and a first attempt includes its queue', () => {
   const queued = {
     ...run('success', 90),
@@ -166,14 +139,14 @@ test('a green rerun cannot erase a reliability miss and a first attempt includes
     run_started_at: '2026-11-30T00:01:00Z',
   };
   const report = durationReport(
-    'Verify PR',
+    'Release',
     [queued, { ...queued, run_attempt: 2 }],
     now
   );
   expect(report.lines.join('\n')).toContain('successful p95: 90s');
   expect(report.lines.join('\n')).toContain('50.00% (1/2');
   expect(report.violations).toContain(
-    'Verify PR first-attempt verdict rate below 99%'
+    'Release first-attempt success rate below 99%'
   );
 });
 
@@ -219,20 +192,7 @@ test('a diagnostic cannot substitute for the scheduled Nightly and all-red histo
   ).toEqual(['Verify Nightly first-attempt success rate below 99%']);
 });
 
-test('a PR killed at its command deadline is a missed verdict', () => {
-  const report = durationReport(
-    'Verify PR',
-    [run('failure', 295), run('failure', 296)],
-    now
-  );
-  expect(report.lines.join('\n')).toContain('50.00% (1/2');
-  expect(report.violations).toContain(
-    'Verify PR first-attempt verdict rate below 99%'
-  );
-});
-
 test.each([
-  ['Verify PR', 48, 'pull_request', 'Verify PR · pr #1'],
   ['Release', 144, 'push', 'Release · push'],
   ['Verify Nightly', 1440, 'schedule', 'Verify Nightly · schedule'],
 ] as const)(
@@ -258,15 +218,21 @@ test.each([
   }
 );
 
-test('busy PR history splits the same day into disjoint inclusive second ranges', () => {
+test('a daily stage reads one day of runs and Nightly reads a week', () => {
   const now = new Date('2026-12-12T12:30:00.999Z');
-  expect(historyWindows('verify-pr.yml', now)).toEqual([
-    '2026-12-11T12:30:00Z..2026-12-11T18:29:59Z',
-    '2026-12-11T18:30:00Z..2026-12-12T00:29:59Z',
-    '2026-12-12T00:30:00Z..2026-12-12T06:29:59Z',
-    '2026-12-12T06:30:00Z..2026-12-12T12:30:00Z',
-  ]);
-  expect(historyWindows('verify-nightly.yml', now)).toEqual([
-    '2026-12-05T12:30:00Z..2026-12-12T12:30:00Z',
-  ]);
+  expect(historyWindow('deploy.yml', now)).toBe(
+    '2026-12-11T12:30:00Z..2026-12-12T12:30:00Z'
+  );
+  expect(historyWindow('verify-nightly.yml', now)).toBe(
+    '2026-12-05T12:30:00Z..2026-12-12T12:30:00Z'
+  );
+});
+
+// regression: health-timed-the-removed-pull-request-checks
+test('every timed stage still has its workflow', () => {
+  const workflows = join(import.meta.dirname, '../../../../.github/workflows');
+  const files = Object.values(WORKFLOW_DURATION_SECONDS).map(([file]) => file);
+  expect(files).toEqual(['health.yml', 'deploy.yml', 'verify-nightly.yml']);
+  for (const file of files)
+    expect(existsSync(join(workflows, file))).toBe(true);
 });
