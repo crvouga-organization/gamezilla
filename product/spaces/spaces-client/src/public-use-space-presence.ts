@@ -1,8 +1,7 @@
-import type { Sql } from '@platform/sql-shared/sql';
+import type { Sql, SqlFragment } from '@platform/sql-shared/sql';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { useMutationFeedback } from '@platform/sync-engine-client/use-mutation-feedback';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { useDeviceId } from '@product/auth-client/use-device-id';
 import { shouldEnterOwnLiveSpace } from '@product/spaces-shared/reopen-lost-host-session';
@@ -21,6 +20,25 @@ type PresenceRow = {
   readonly is_open: number | null;
   readonly is_member: number | null;
 };
+
+function joinAnswered(deviceId: string): SqlFragment {
+  return sql`
+    COALESCE((
+      SELECT CASE
+        WHEN m.deleted_at IS NULL OR r.acknowledged = ${0} THEN 0
+        ELSE 1
+      END
+      FROM sync_engine_mutations AS m
+      LEFT JOIN sync_engine_write_rejections AS r
+        ON r.mutation_id = m.id AND r.client_id = m.client_id
+        AND r.deleted_at IS NULL
+      WHERE m.client_id = ${deviceId} AND m.name = ${'joinSpace'}
+        AND json_extract(m.args, ${'$.spaceId'}) = s.id
+      ORDER BY m.seq DESC, m.id DESC
+      LIMIT 1
+    ), 1) = 1
+  `;
+}
 
 function presenceSql(
   spaceId: string,
@@ -46,7 +64,15 @@ function presenceSql(
       s.host_account_id,
       COALESCE(s.stopped_at, s.ended_at) AS stopped_at,
       s.deleted_at,
-      CASE WHEN o.space_id IS NOT NULL THEN 1 ELSE 0 END AS is_open,
+      CASE
+        WHEN o.space_id IS NOT NULL AND (
+          s.host_member_id = ${memberId}
+          OR s.host_account_id = ${memberId}
+          OR ${joinAnswered(deviceId)}
+        )
+        THEN 1
+        ELSE 0
+      END AS is_open,
       CASE
         WHEN s.host_member_id = ${memberId}
           OR s.host_account_id = ${memberId}
@@ -78,19 +104,11 @@ export function useSpacePresenceState(spaceId: string | Accessor<string>) {
     presenceSql(resolveId(), spaceEnabled(), deviceId(), memberId())
   );
   const row = createMemo(() => query.rows()[0] ?? null);
-  const joinFeedback = useMutationFeedback('joinSpace', () => ({
-    spaceId: resolveId(),
-  }));
   const presence = createMemo<SpacePresence>(() => {
     if (!paintReady()) {
       return { status: 'loading' };
     }
     const current = row();
-    const ownSpace = isViewerSpaceHost(current, memberId());
-    const feedback = joinFeedback();
-    if (!ownSpace && feedback === undefined) return { status: 'loading' };
-    const joinConfirmed =
-      ownSpace || feedback === null || feedback?.status === 'confirmed';
     return resolveSpacePresence({
       spaceEnabled: resolveId().length > 0,
       spaceLoading: query.isLoading(),
@@ -102,7 +120,7 @@ export function useSpacePresenceState(spaceId: string | Accessor<string>) {
               host_account_id: current.host_account_id,
               stopped_at: current.stopped_at,
             },
-      isOpenLocally: current?.is_open === 1 && joinConfirmed,
+      isOpenLocally: current?.is_open === 1,
       isMember: current?.is_member === 1,
       myId: memberId(),
     });
@@ -117,7 +135,7 @@ export function useSpacePresenceState(spaceId: string | Accessor<string>) {
       })
     );
   };
-  return { presence, joinFeedback, hostCanReopen };
+  return { presence, hostCanReopen };
 }
 
 export function useSpacePresence(
