@@ -8,7 +8,8 @@ test('replaying a server-execution mutation is refused', () => {
     name: 'serverOnly',
     execution: 'server',
     args: z.object({ label: z.string() }),
-    run: async () => {},
+    result: z.object({}),
+    expiresAfterMs: 1_000,
   };
   expect(() =>
     replayOperation(serverMutation, () => ({ label: 'ok' }))
