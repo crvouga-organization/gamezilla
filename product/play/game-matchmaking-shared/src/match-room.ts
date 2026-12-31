@@ -5,7 +5,10 @@ import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
 import { defineRoom } from '@platform/room-shared/module';
 import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
-import type { RoomState } from '@platform/room-shared/types';
+import type {
+  RoomPresenceDetails,
+  RoomState,
+} from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
 import { stakesOf } from './match-choice';
@@ -126,6 +129,8 @@ export const MatchMoveApplied = matchRoomMessages(
 
 const connectedPeopleSchema = z.object({
   present: z.array(z.string().min(1)),
+  departed: z.array(z.string().min(1)).optional(),
+  connectedAt: z.record(z.string(), z.number().int().nonnegative()).optional(),
 });
 const MatchPeopleConnected = matchRoomMessages(
   'people-connected',
@@ -342,7 +347,8 @@ function watchesPresence(game: MatchRoomGame): boolean {
 function presenceAfter(
   state: RoomState,
   present: readonly string[],
-  nowMs: number
+  nowMs: number,
+  details?: RoomPresenceDetails
 ): MatchPresence | null {
   const game = matchRoomGame(state);
   return game === null
@@ -351,15 +357,24 @@ function presenceAfter(
         present,
         people: multiplayerPeople(rosterOf(game)),
         nowMs,
+        ...(details?.departed === undefined
+          ? {}
+          : { departed: details.departed }),
+        ...(details?.connectedAt === undefined
+          ? {}
+          : { connectedAt: details.connectedAt }),
       });
 }
 
 function decidePresence(
   state: RoomState,
-  present: readonly string[],
+  payload: z.infer<typeof connectedPeopleSchema>,
   nowMs: number
 ) {
-  const next = presenceAfter(state, present, nowMs);
+  const next = presenceAfter(state, payload.present, nowMs, {
+    departed: payload.departed ?? [],
+    connectedAt: payload.connectedAt ?? {},
+  });
   return {
     ok: true as const,
     events: next === null ? [] : [MatchPresenceChanged(next)],
@@ -385,7 +400,7 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
       identity === ROOM_PRESENCE_IDENTITY &&
       MatchPeopleConnected.is(command.payload)
     )
-      return decidePresence(state, command.payload.payload.present, command.ts);
+      return decidePresence(state, command.payload.payload, command.ts);
     if (
       identity !== ROOM_SERVICE_IDENTITY ||
       !MultiplayerGameChanged.is(command.payload)
@@ -430,12 +445,21 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
   },
   connections: {
     knowsItsPeople: (state) => matchRoomGame(state) !== null,
-    presenceCommand(state, present) {
+    presenceCommand(state, present, ...rest) {
+      const details = rest[2];
       const game = matchRoomGame(state);
       return game !== null &&
         watchesPresence(game) &&
-        presenceAfter(state, present, 0) !== null
-        ? MatchPeopleConnected({ present })
+        presenceAfter(state, present, 0, details) !== null
+        ? MatchPeopleConnected({
+            present,
+            ...(details?.departed === undefined
+              ? {}
+              : { departed: details.departed }),
+            ...(details?.connectedAt === undefined
+              ? {}
+              : { connectedAt: details.connectedAt }),
+          })
         : null;
     },
   },

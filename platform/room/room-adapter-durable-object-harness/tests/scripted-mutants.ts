@@ -325,7 +325,7 @@ const mutants: readonly Mutant[] = [
   {
     id: 'visitors-are-written-down-in-an-empty-room',
     file: `${server}/room-server-presence.ts`,
-    find: 'if (this.isOwed) return;',
+    find: 'if (this.isOwed) {\n      this.pendingDeparted.clear();\n      return;\n    }',
     replace: '',
     test: forgotten,
     evidence: /\(fail\).*writes them down only once it knows its people/,

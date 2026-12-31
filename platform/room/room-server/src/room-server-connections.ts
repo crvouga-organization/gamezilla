@@ -12,7 +12,10 @@ export function hasAuthority(
   return false;
 }
 
-function participates(connection: RoomConnection, authority: boolean): boolean {
+export function participates(
+  connection: RoomConnection,
+  authority: boolean
+): boolean {
   const mode = connection.view.mode;
   return (
     mode === 'full' ||
@@ -56,13 +59,21 @@ export function refuseConnectionCommand(
   return true;
 }
 
+export function participatingConnections(
+  connections: ReadonlyMap<string, RoomConnection>
+): readonly RoomConnection[] {
+  const authority = hasAuthority(connections);
+  return [...connections.values()].filter((connection) =>
+    participates(connection, authority)
+  );
+}
+
 export function participatingRoster(
   connections: ReadonlyMap<string, RoomConnection>
 ): readonly RoomActor[] {
-  const authority = hasAuthority(connections);
-  return [...connections.values()]
-    .filter((connection) => participates(connection, authority))
-    .map((connection) => connection.actor);
+  return participatingConnections(connections).map(
+    (connection) => connection.actor
+  );
 }
 
 export function liveRoster(
@@ -104,4 +115,33 @@ export function connectionIdsForActor(
     if (conn.actor.id === actorId && conn.actor.clientId === clientId)
       out.push(conn.id);
   return out;
+}
+
+export function detachConnection(
+  connections: Map<string, RoomConnection>,
+  id: string,
+  onDeparted: (conn: RoomConnection, authorityBefore: boolean) => void
+): boolean {
+  const conn = connections.get(id);
+  if (conn === undefined) return false;
+  const authority = hasAuthority(connections);
+  connections.delete(id);
+  onDeparted(conn, authority);
+  return true;
+}
+
+export function disconnectConnections(
+  connections: Map<string, RoomConnection>,
+  identity: string | null,
+  onDeparted: (conn: RoomConnection, authorityBefore: boolean) => void
+): boolean {
+  const authority = hasAuthority(connections);
+  const removed: RoomConnection[] = [];
+  for (const conn of [...connections.values()])
+    if (identity === null || conn.actor.id === identity) {
+      connections.delete(conn.id);
+      removed.push(conn);
+    }
+  for (const conn of removed) onDeparted(conn, authority);
+  return removed.length > 0;
 }
