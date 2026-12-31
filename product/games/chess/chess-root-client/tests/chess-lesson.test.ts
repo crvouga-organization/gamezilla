@@ -97,3 +97,65 @@ test('Black has only the scripted replies to the drawing checks, and wins if the
     'checkmate'
   );
 });
+
+test('the first move explains a short push without taking the pawn away', () => {
+  const pawn = chessLesson[0];
+  const start = pawn.initial();
+  expect(pawn.play(start, 'e2e3', 0)).toBeNull();
+  expect(pawn.mistakePrompt?.('e2e3', start, 0)).toContain('one square');
+  expect(pawn.play(start, 'e2e4', 0)).toBeTruthy();
+});
+
+test('the king can take a checking pawn and both elementary mates end the game', () => {
+  expect(finish('move-the-king', ['e4d5'])).toContain('3K4');
+  for (const [id, action] of [
+    ['mate-with-a-rook', 'b1b8'],
+    ['mate-with-a-queen', 'f4c7'],
+    ['mate-with-a-queen', 'f4f8'],
+  ] as const) {
+    const start = lesson(id).initial();
+    const played = present(chessRules.play(start, action, '', []), action);
+    expect(played.reason).toBe('checkmate');
+    expect(finish(id, [action])).toBe(played.position);
+  }
+});
+
+test('a pinned rook cannot move and a skewer wins the rook behind the king', () => {
+  const pinned = finish('pin-a-rook', ['f1c4']);
+  expect(chessRules.legal(pinned).some((move) => move.startsWith('e6'))).toBe(
+    false
+  );
+  expect(finish('skewer-a-rook', ['b1e1', 'e1e8'])).toStartWith('4R3/');
+});
+
+test('Learn recognizes live opportunities and lets an en passant chance expire', () => {
+  const suggested = (position: string) =>
+    chessLesson.find((step) => step.suggest?.(position))?.id;
+  expect(suggested(chessRules.initial())).toBeUndefined();
+  for (const id of [
+    'escape-check',
+    'castle-your-king',
+    'promote-a-pawn',
+    'capture-en-passant',
+  ]) {
+    expect(suggested(lesson(id).initial())).toBe(id);
+  }
+  const passed = chessRules.replay(
+    ['e2e4', 'a7a6', 'e4e5', 'd7d5', 'a2a3', 'a6a5'],
+    6
+  );
+  expect(suggested(passed)).toBeUndefined();
+});
+
+test('a rook sliding from e1 to g1 is not an invitation to castle', () => {
+  const position = '7k/8/8/8/8/8/8/K3R3 w - - 0 1';
+  expect(chessRules.legal(position)).toContain('e1g1');
+  expect(lesson('castle-your-king').suggest?.(position)).toBe(false);
+});
+
+test('Learn offers escape from check for either side to move', () => {
+  const escape = lesson('escape-check');
+  expect(escape.suggest?.(escape.initial())).toBe(true);
+  expect(escape.suggest?.('8/5k2/8/5R2/8/8/8/1K6 b - - 0 1')).toBe(true);
+  expect(escape.suggest?.(chessRules.initial())).toBe(false);
+});

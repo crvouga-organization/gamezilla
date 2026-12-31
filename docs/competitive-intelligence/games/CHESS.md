@@ -73,7 +73,7 @@
 | Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 8 |
 | Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 11 |
 | Teaching the rules | level | [present 4/5](../OURS.md#oursrules-teachingchess) | [poki.rules-teaching.chess](../rivals/POKI.md#pokirules-teachingchess) 4/5 | 16 |
-| Lessons | incomplete | [partial 2/5](../OURS.md#oursstructured-lessonschess) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 12 |
+| Lessons | incomplete | [partial 4/5](../OURS.md#oursstructured-lessonschess) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 12 |
 | Computer analysis | behind | [present 3/5](../OURS.md#oursgame-analysischess) | [chess-com.game-analysis.chess](../rivals/CHESS_COM.md#chess-comgame-analysischess) 4/5 | 12 |
 | Explained review | ahead | [present 4/5](../OURS.md#oursplain-language-reviewchess) | [chess-com.plain-language-review.chess](../rivals/CHESS_COM.md#chess-complain-language-reviewchess) 3/5 | 8 |
 | Guide during play | level | [present 4/5](../OURS.md#oursin-game-assistantchess) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 8 |
