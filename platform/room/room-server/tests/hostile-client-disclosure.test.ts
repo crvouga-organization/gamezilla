@@ -9,7 +9,7 @@ import type {
   CommandDedupOutcome,
   RoomStorage,
 } from '@platform/room-shared/server-core-storage';
-import type { LogEntry } from '@platform/room-shared/types';
+import type { LogEntry, RoomEvent } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
   sendCommitted,
@@ -175,7 +175,7 @@ const SeatCard = ns(
 );
 
 const seatAudience = {
-  audience: (e: unknown) => (SeatCard.is(e) ? [e.payload.to] : null),
+  audience: (e: RoomEvent) => (SeatCard.is(e) ? [e.payload.to] : null),
 };
 
 function replayCommitted(
