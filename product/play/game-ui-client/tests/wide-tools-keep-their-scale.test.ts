@@ -38,6 +38,22 @@ function drawnBoard(toolsWidth: { now: number }) {
   return { fixed, box, content, zoom };
 }
 
+async function shownInOneTurn(
+  zoom: () => number,
+  frames: FrameRequestCallback[]
+): Promise<readonly number[]> {
+  window.dispatchEvent(new (eventConstructor(window))('resize'));
+  flush();
+  const shown = [zoom()];
+  await Promise.resolve();
+  shown.push(zoom());
+  for (const run of frames.splice(0)) {
+    run(0);
+    shown.push(zoom());
+  }
+  return shown;
+}
+
 async function shownScales(
   widths: readonly number[]
 ): Promise<readonly number[]> {
@@ -58,17 +74,8 @@ async function shownScales(
   try {
     for (const width of widths) {
       toolsWidth.now = width;
-      for (let turn = 0; turn < 6; turn += 1) {
-        window.dispatchEvent(new (eventConstructor(window))('resize'));
-        flush();
-        shown.push(zoom());
-        await Promise.resolve();
-        shown.push(zoom());
-        for (const run of frames.splice(0)) {
-          run(0);
-          shown.push(zoom());
-        }
-      }
+      for (let turn = 0; turn < 6; turn += 1)
+        shown.push(...(await shownInOneTurn(zoom, frames)));
     }
     return shown;
   } finally {

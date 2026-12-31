@@ -140,29 +140,42 @@ function fitContents(
   };
 }
 
+function createZoom(content: HTMLElement) {
+  let scale = 1;
+  const to = (next: number): void => {
+    if (next === scale) return;
+    scale = next;
+    if (next === 1) content.style.removeProperty('zoom');
+    else content.style.zoom = String(next);
+  };
+  return {
+    to,
+    scale: () => scale,
+    grow(next: number, isTooWide: () => boolean): void {
+      const fitting = scale;
+      to(next);
+      if (scale > fitting && isTooWide()) to(fitting);
+    },
+  };
+}
+
 function createCompositeScaler(
   box: HTMLElement,
   content: HTMLElement,
   roomLimit?: Accessor<number | undefined>
 ) {
   let previousRoom: CompositeRoom | undefined;
-  let scale = 1;
+  const zoom = createZoom(content);
   const relaxations = createRelaxations(content);
   const tallLimit = createZoomLimit();
   const wideLimit = createZoomLimit();
-  const zoom = (next: number): void => {
-    if (next === scale) return;
-    scale = next;
-    if (next === 1) content.style.removeProperty('zoom');
-    else content.style.zoom = String(next);
-  };
   const fit = ({ width, height }: CompositeRoom): void => {
+    const scale = zoom.scale();
     const isTooTall = box.scrollHeight > height;
     const isTooWide = box.scrollWidth > width;
     if (!isTooTall && !isTooWide) {
-      const fitting = scale;
-      zoom(relaxations.roomierScale(width, height, scale));
-      if (scale > fitting && box.scrollWidth > width) zoom(fitting);
+      const roomier = relaxations.roomierScale(width, height, scale);
+      zoom.grow(roomier, () => box.scrollWidth > width);
       return;
     }
     relaxations.overflowed();
@@ -173,21 +186,21 @@ function createCompositeScaler(
         tallLimit.isReached({ scale, size: tall * scale }, height)) ||
       (isTooWide && wideLimit.isReached({ scale, size: wide * scale }, width))
     ) {
-      zoom(1);
+      zoom.to(1);
       return;
     }
     const next = compositeScale(width, height, wide, tall);
-    if (next > 0 && next < scale) zoom(next);
+    if (next > 0 && next < scale) zoom.to(next);
   };
   const read = (reset = false): number | undefined => {
     const room = compositeRoom(box, content);
-    if (!room) return scale;
+    if (!room) return zoom.scale();
     const reflow = reset || needsReflow(previousRoom, room);
     previousRoom = room;
     if (reflow) {
       for (const memory of [relaxations, tallLimit, wideLimit]) memory.forget();
-      if (scale !== 1) {
-        zoom(1);
+      if (zoom.scale() !== 1) {
+        zoom.to(1);
         return undefined;
       }
     }
@@ -196,10 +209,10 @@ function createCompositeScaler(
       !pendingWorkspaceRoom(room.workspace, room.height)
     )
       fit(room);
-    return scale;
+    return zoom.scale();
   };
   const roomChanged = (): boolean => roomDiffers(box, content, previousRoom);
-  return { read, roomChanged, scale: () => scale, clear: () => zoom(1) };
+  return { read, roomChanged, scale: zoom.scale, clear: () => zoom.to(1) };
 }
 
 const CHILDREN: MutationObserverInit = { childList: true };
