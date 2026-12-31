@@ -181,7 +181,7 @@ export function openingPreloads(args: {
   return tags;
 }
 
-export const OPENING_STYLES_META = 'opening-styles';
+const OPENING_STYLES_META = 'opening-styles';
 
 function stageTag(name: string, content: string) {
   return {

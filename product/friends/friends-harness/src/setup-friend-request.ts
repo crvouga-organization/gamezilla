@@ -1,12 +1,10 @@
 import type { Run } from '@platform/test-runtime-shared/run-types';
+import { nameEveryoneSeesOf } from '@product/profile-harness/identity-reads';
 import {
   openProfileEdit,
   setUsername,
 } from '@product/profile-harness/profile-actions';
-import {
-  nameEveryoneSeesOf,
-  readProfileTabUsername,
-} from '@product/profile-harness/profile-ui-reads';
+import { readProfileTabUsername } from '@product/profile-harness/profile-ui-reads';
 import { searchUsername } from '@product/search-harness/search-actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';

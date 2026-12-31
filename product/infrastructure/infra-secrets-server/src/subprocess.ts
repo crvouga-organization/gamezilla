@@ -1,7 +1,7 @@
 // @io-wall-ok process environment
 import { spawn, spawnSync } from 'node:child_process';
 import { assert } from '@platform/assert-shared/singleton';
-import { cliClock } from '@product/infra-secrets-shared/cli-io';
+import { wallClock } from '@platform/clock-shared/wall';
 import { fmtMs } from './fmt';
 
 export interface RunOpts {
@@ -10,7 +10,7 @@ export interface RunOpts {
   readonly label?: string;
 }
 
-export interface SpawnResult {
+interface SpawnResult {
   readonly exitCode: number | null;
   readonly stdout: string;
   readonly stderr: string;
@@ -81,14 +81,6 @@ export function runCapture(
   return r.stdout.trim();
 }
 
-export function runSafe(
-  cmd: string,
-  args: string[],
-  opts?: { cwd?: string; env?: NodeJS.ProcessEnv }
-): SpawnResult {
-  return spawnSyncCaptured(cmd, args, opts);
-}
-
 export async function runAsync(
   cmd: string,
   args: string[],
@@ -102,7 +94,7 @@ export async function runAsync(
 
   const fullCmd = `${cmd} ${args.join(' ')}`;
   const label = opts?.label ?? fullCmd;
-  const t0 = cliClock.now();
+  const t0 = wallClock.now();
 
   try {
     await new Promise<void>((resolve, reject) => {
@@ -125,7 +117,7 @@ export async function runAsync(
       });
     });
   } catch (e: unknown) {
-    const elapsed = fmtMs(cliClock.now() - t0);
+    const elapsed = fmtMs(wallClock.now() - t0);
     const err = e instanceof Error ? e.message : String(e);
     const detail = [
       `Command:  ${fullCmd}`,

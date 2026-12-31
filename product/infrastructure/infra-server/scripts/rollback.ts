@@ -1,4 +1,4 @@
-// @io-wall-ok timers network filesystem process environment clock
+// @io-wall-ok filesystem process environment
 
 import { appendFileSync, readFileSync } from 'node:fs';
 import {
@@ -13,7 +13,12 @@ import {
   requireSameDeployment,
 } from '../src/cloudflare-wire.ts';
 import { isRollbackMessage } from '../src/promotion.ts';
-import { requireReleaseWorkflow } from '../src/release-context.ts';
+import {
+  acceptProbeStatus,
+  readTimedProbe,
+  requireReleaseWorkflow,
+  sendReleaseRequest,
+} from '../src/release-context.ts';
 import {
   checkManifestResponse,
   createProbeContext,
@@ -31,7 +36,7 @@ import {
   smokeCheck,
 } from '../src/release-health.ts';
 import { fieldOf } from '../src/wire-shape.ts';
-import { writeLine } from './stdout-line.ts';
+import { releaseTime, writeLine } from './cli-runtime.ts';
 
 const API = 'https://api.cloudflare.com/client/v4';
 const VERSION_ID =
@@ -149,9 +154,7 @@ async function confirmationHistory(
   )
     return history;
   requireSameDeployment(latest, expected.before);
-  await new Promise((resolve) =>
-    setTimeout(resolve, ROLLBACK_CONFIRMATION_DELAY_MS)
-  );
+  await releaseTime.sleep(ROLLBACK_CONFIRMATION_DELAY_MS);
   return deploymentsOf(await call('GET', path));
 }
 
@@ -296,7 +299,7 @@ export function required(name: string): string {
 
 export function cloudflare(
   token: string,
-  send: ProbeIo['send'] = (url, init) => fetch(url, init)
+  send: ProbeIo['send'] = sendReleaseRequest
 ): CloudflareCall {
   return async (method, path, body) => {
     const timeout =
@@ -309,7 +312,7 @@ export function cloudflare(
         'content-type': 'application/json',
       },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(timeout),
+      signal: releaseTime.timeout(timeout),
     }).catch(() => {
       throw new Error(`Cloudflare ${method} transport failed`);
     });
@@ -328,8 +331,6 @@ export function cloudflare(
   };
 }
 
-const READY_PATH = '/api/health/ready';
-
 export type ProbeIo = {
   readonly now?: () => number;
   readonly sleep?: (ms: number) => Promise<void>;
@@ -338,14 +339,8 @@ export type ProbeIo = {
   readonly confirmations?: number;
 };
 
-const defaultSend = (url: string, init: RequestInit): Promise<Response> =>
-  fetch(url, init);
-
-const defaultSleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms));
-
 const PROBE_IO: ProbeIo = {
-  send: defaultSend,
+  send: sendReleaseRequest,
   report: writeLine,
 };
 
@@ -353,31 +348,31 @@ function httpFailure(url: string, status: number): string {
   return `Probe ${probeLabel(url)} answered ${String(status)}: {"status":"fail"}`;
 }
 
+type AttemptIo = Required<Pick<ProbeIo, 'send' | 'report' | 'now'>>;
+
 async function checkReadinessResponse(
   response: Response,
-  timing: {
-    readonly pathname: string;
-    readonly startedAtMs: number;
-    readonly finishedAtMs: number;
-    readonly timeoutMs: number;
-  },
-  report: (line: string) => void
-): Promise<boolean> {
-  const body: unknown = await response.json();
-  if (
-    timing.pathname === READY_PATH &&
-    isReadinessBodyForProduction(body, response.headers, timing)
-  )
-    return true;
-  report('Probe failed (readiness, status 200)');
-  return false;
+  ctx: ProbeContext,
+  startedAtMs: number,
+  io: AttemptIo
+): Promise<'pass' | 'fail'> {
+  const { body, timing } = await readTimedProbe(response, {
+    startedAtMs,
+    now: io.now,
+    timeoutMs: ctx.timeoutMs,
+  });
+  const ok =
+    ctx.pathname === '/api/health/ready' &&
+    isReadinessBodyForProduction(body, response.headers, timing);
+  if (!ok) io.report('Probe failed (readiness, status 200)');
+  return ok ? 'pass' : 'fail';
 }
 
 const resolveProbeIo = (io: ProbeIo): Required<ProbeIo> => ({
-  send: io.send ?? defaultSend,
+  send: io.send ?? sendReleaseRequest,
   report: io.report ?? writeLine,
-  now: io.now ?? Date.now,
-  sleep: io.sleep ?? defaultSleep,
+  now: io.now ?? releaseTime.now,
+  sleep: io.sleep ?? releaseTime.sleep,
   confirmations: io.confirmations ?? 1,
 });
 
@@ -404,10 +399,10 @@ async function runProbeAttempt(
       : ctx.headers,
     redirect: 'error',
     cache: 'no-store',
-    signal: AbortSignal.timeout(remainingMs),
+    signal: releaseTime.timeout(remainingMs),
   });
   onStatus(response.status);
-  if (response.status !== 200) {
+  if (!(await acceptProbeStatus(response))) {
     io.report(httpFailure(ctx.url, response.status));
     return 'fail';
   }
@@ -425,17 +420,7 @@ async function runProbeAttempt(
       io.report
     );
   }
-  const ok = await checkReadinessResponse(
-    response,
-    {
-      pathname: ctx.pathname,
-      startedAtMs,
-      finishedAtMs: io.now(),
-      timeoutMs: ctx.timeoutMs,
-    },
-    io.report
-  );
-  return ok ? 'pass' : 'fail';
+  return checkReadinessResponse(response, ctx, startedAtMs, io);
 }
 
 export async function healthy(
@@ -501,7 +486,7 @@ async function main(): Promise<void> {
   const failed = await smokeCheck(
     {
       probe: healthy,
-      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      sleep: releaseTime.sleep,
     },
     healthUrls,
     RECOVERY_SMOKE_POLICY

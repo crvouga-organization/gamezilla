@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { assert } from '@platform/assert-shared/singleton';
 
 import {
+  assertDevelopmentWipeTarget,
   assertNonProdDatabaseUrl,
   assertNonProductionSecretsEnv,
   normalizeDatabaseUrlForCompare,
@@ -124,4 +125,76 @@ describe('assertNonProdDatabaseUrl', () => {
       }
     }
   });
+});
+
+const wipePolicy = {
+  secretsEnv: 'dev',
+  productionEnvs: ['prd'],
+  productionUrl: PROD_URL,
+  productionHostnames: ['protected.test'],
+};
+test('requires an independent production reference for every environment', () => {
+  for (const productionUrl of [
+    undefined,
+    '  ',
+    'https://host/db',
+    'postgres://host',
+  ]) {
+    expect(() =>
+      assertDevelopmentWipeTarget(DEV_URL, { ...wipePolicy, productionUrl })
+    ).toThrow(/PRODUCTION_DATABASE_URL/);
+  }
+  for (const productionEnvs of [[], ['prd', 'other']]) {
+    expect(() =>
+      assertDevelopmentWipeTarget(DEV_URL, { ...wipePolicy, productionEnvs })
+    ).toThrow(/independent URL/);
+  }
+});
+
+test('comparison ignores credentials, query options, aliases and default ports', () => {
+  const same =
+    'postgresql://other@PROD-HOST.example.com./%70ostgres?password=hidden';
+  expect(normalizeDatabaseUrlForCompare(same)).toBe(
+    normalizeDatabaseUrlForCompare(PROD_URL)
+  );
+  expect(normalizeDatabaseUrlForCompare(same)).not.toContain('hidden');
+  expect(() => assertDevelopmentWipeTarget(same, wipePolicy)).toThrow(
+    /matches a production/
+  );
+  expect(() => assertDevelopmentWipeTarget(DEV_URL, wipePolicy)).not.toThrow();
+});
+
+test('cannot redirect a development connection or use a protected target', () => {
+  expect(() =>
+    assertDevelopmentWipeTarget(DEV_URL, { ...wipePolicy, secretsEnv: 'prd' })
+  ).toThrow(/non-production/);
+  expect(() =>
+    assertDevelopmentWipeTarget('postgres://PROTECTED.test./db', wipePolicy)
+  ).toThrow(/production-only/);
+  for (const option of [
+    'host',
+    'hostaddr',
+    'dbname',
+    'port',
+    'service',
+    'database',
+  ]) {
+    expect(() =>
+      assertDevelopmentWipeTarget(DEV_URL + '&' + option + '=other', wipePolicy)
+    ).toThrow(/overrides/);
+  }
+});
+
+test('the deployment exception never authorizes wiping a database', () => {
+  const previous = process.env['ALLOW_PRODUCTION_DATABASE_URL'];
+  process.env['ALLOW_PRODUCTION_DATABASE_URL'] = '1';
+  try {
+    expect(() => assertDevelopmentWipeTarget(DEV_URL, wipePolicy)).toThrow(
+      /refuses/
+    );
+  } finally {
+    if (previous === undefined)
+      delete process.env['ALLOW_PRODUCTION_DATABASE_URL'];
+    else process.env['ALLOW_PRODUCTION_DATABASE_URL'] = previous;
+  }
 });

@@ -74,7 +74,9 @@ test('setup follows board styles with one set of square controls', () => {
     view.setPlacementStyle('outside-end');
     flush();
     expect(image()).toBe(carved);
-    expect(board().style.getPropertyValue('--chess-sq-dark')).toBe('#769656');
+    expect(board().style.getPropertyValue('--chess-sq-dark')).toBe(
+      'var(--ui-color-move-good)'
+    );
     expect(board().closest('[data-board-gutter="end"]')).not.toBeNull();
     expect(view.getAllByRole('button')).toHaveLength(64);
     fireEvent.click(view.square('e4, White knight'), { detail: 1 });

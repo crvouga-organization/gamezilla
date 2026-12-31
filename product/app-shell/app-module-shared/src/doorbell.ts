@@ -12,7 +12,7 @@ const DOOR = /^space:[A-Za-z0-9_-]{1,64}$/u;
 const TOPIC_PREFIX = 'doorbell:';
 export const DOORBELL_HUB_COUNT = 16;
 
-export function isDoor(value: string | null): value is string {
+function isDoor(value: string | null): value is string {
   return value !== null && DOOR.test(value);
 }
 

@@ -185,7 +185,7 @@ export const NO_USAGE: MonthlyUsage = {
   databaseSentGb: 0,
 };
 
-export type BillLine = {
+type BillLine = {
   readonly id: MeterId | 'cloudflarePlan' | 'databasePlan';
   readonly name: string;
   readonly used: number;

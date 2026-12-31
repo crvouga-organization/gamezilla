@@ -32,11 +32,16 @@ async function withHarnessListener(
   process.env['HARNESS_HTTP_PORT'] = '0';
   const listener = await listenHarnessHttpServer(harness);
   try {
+    expect(process.env['VITE_API_URL']).toBe(listener.apiUrl);
     await run(listener.apiUrl);
   } finally {
-    await listener.stop();
-    restoreEnv('HARNESS_HTTP_PORT', previousPort);
-    restoreEnv('VITE_API_URL', previousApiUrl);
+    try {
+      await listener.stop();
+      expect(process.env['VITE_API_URL']).toBe(previousApiUrl);
+    } finally {
+      restoreEnv('HARNESS_HTTP_PORT', previousPort);
+      restoreEnv('VITE_API_URL', previousApiUrl);
+    }
   }
 }
 

@@ -11,7 +11,7 @@ import {
   prepareMergeTables,
   runMergeProgram,
 } from '@platform/sync-engine-client/run-merge-program';
-import { wallCreateId } from '@product/app-root-client/wall-create-id';
+import { wallCreateId } from '@product/app-root-client/wall-io';
 
 type ReplayContext = Awaited<ReturnType<Parameters<typeof runMergeProgram>[3]>>;
 

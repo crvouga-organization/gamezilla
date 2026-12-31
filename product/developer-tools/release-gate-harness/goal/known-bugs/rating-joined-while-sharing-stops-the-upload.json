@@ -1,0 +1,4 @@
+{
+  "summary": "When a puzzle was rated while the app was reading its unsent changes, the rating that had just joined the new one was missing, so the upload stopped with an error and started again later.",
+  "regressionTest": "product/play/game-puzzle-client/tests/rating-joined-while-sharing.test.ts"
+}
