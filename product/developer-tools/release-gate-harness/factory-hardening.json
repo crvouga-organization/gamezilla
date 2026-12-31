@@ -905,12 +905,12 @@
       "requirement": "Enforce exceptional code quality",
       "status": "partial",
       "severity": "high",
-      "implementation": "Check complexity, lint scope and exact suppressions. Removed the direction pad suppression. Typed PostgreSQL queries and callbacks replace internal uses of the broad compatibility export.",
+      "implementation": "Check complexity, lint scope and exact suppressions. Removed the direction pad suppression. PostgreSQL uses typed queries and callbacks. Removed the unused compatibility export together with its Power of Ten and Biome exceptions.",
       "gap": "Existing bounded exceptions",
       "remediation": "Remove exceptions or independently renew them before 2027-03-19 UTC",
       "enforcement": "Check named complexity options, lint scope, additional directives and expiry. Protect the lint configuration and implementation with reviewed digests.",
       "evidence": "product/developer-tools/release-gate-harness/scripts/p10-config-policy.test.ts",
-      "limitations": "The unused PgQueryFn export retains its exact exception. Its separately tested removal needs coordinated policy and digest changes beyond the 40-path review limit."
+      "limitations": "Remaining registered exceptions require independent review before expiry."
     },
     {
       "id": 6,

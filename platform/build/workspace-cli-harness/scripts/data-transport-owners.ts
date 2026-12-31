@@ -15,6 +15,12 @@ const AUDIO = 'streams audio bytes; authorization stays with the caller';
 
 export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   {
+    path: 'product/games/chess/chess-history-client/src/lichess-download.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'streams a public PGN archive into device storage without creating or syncing account rows',
+  },
+  {
     path: 'product/billing/billing-shared/src/subscription-offer.ts',
     category: 'PROVIDER_INGRESS',
     reason:

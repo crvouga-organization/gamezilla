@@ -86,6 +86,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'save',
     'Lichess CSV saved to the local file store'
   ),
+  'chess/lichess-history': point(
+    'lichess-history',
+    'replay',
+    'The first move of a device copy after importing the same fixture twice'
+  ),
   'chess/puzzle-accessibility': point(
     'puzzle-mistake',
     'setup-move',
@@ -375,6 +380,11 @@ export const checkpoints: Readonly<Record<string, Point>> = {
     'goal-row',
     'advance-14',
     'North reaches the opposite row'
+  ),
+  'app-shell/screen-reader-play': point(
+    'keyboard-chess',
+    'reply',
+    'The move field retains focus while the live region names the bot’s piece, origin and destination after e4.'
   ),
   'app-shell/accessibility': point(
     'knight-keys',

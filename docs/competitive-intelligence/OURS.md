@@ -818,13 +818,13 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings the finished games available on this device together across games.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Chess History separately opens device copies of public Lichess games for replay and analysis.
 
 **Why.** One list across games can be searched offline. Replay still starts in the individual game’s history.
 
-**Limits.** Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
+**Limits.** Lichess imports are separate from account history. They cover finished standard games up to 512 plies and stay on the importing device. Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [source](../../product/play/game-session-client/src/personal-games.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/personal-history.test.ts), [source](../../product/games/chess/chess-puzzle-client/src/lichess-history.tsx), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -1406,15 +1406,15 @@ Proof: [source](../../product/games/battleship/battleship-client/src/battleship-
 
 #### ours.move-confirmation.chess
 
-partial · 2/5
+present · 4/5
 
-Untimed casual games against the computer or on a shared board allow free takeback; other private games need agreement. There is no confirm-move option, and matched games have no takeback. Auto-queen is off by default, so promotion asks.
+Classical and daily games preview the chosen move on the board. Cancel restores the position and Confirm sends the move. Fast clocks and untimed games play immediately. Players can choose Always or Never across devices. Tap, drag, keyboard and the promotion picker use the same decision.
 
-**Why.** Rivals offer a confirm-move button, valued in daily and slow games on phones; here a slip in a matched game cannot be prevented or undone.
+**Why.** Players can check the destination and promotion before sending, cancel with Escape and opt out for speed. The clock continues during review.
 
-**Limits.** Searched confirm in the chess board, settings and matched game libraries: no confirm-move setting.
+**Limits.** The automatic choice groups speeds. Individual time controls cannot be configured separately. Matched games still have no takeback after confirmation.
 
-Proof: [source](../../product/play/game-session-shared/src/game-session-takeback.ts), [source](../../product/play/game-session-client/src/game-frame-undo-view.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/play/game-session-shared/tests/game-session-takeback.test.ts), [spec](../../product/games/chess/specs/board-promotion.feature)
+Proof: [source](../../product/play/turn-game-client/src/move-confirmation.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/play/game-menu-client/tests/move-confirmation.test.ts), [spec](../../product/games/chess/specs/move-confirmation.feature), [ours.chess-confirm-desktop.cancelled](OURS.md#ourschess-confirm-desktopcancelled), [ours.chess-confirm-desktop.review](OURS.md#ourschess-confirm-desktopreview), [ours.chess-confirm-phone.choice](OURS.md#ourschess-confirm-phonechoice)
 
 #### ours.move-confirmation.connect-four
 
@@ -2590,13 +2590,13 @@ Proof: [source](../../product/play/game-session-client/src/tournament-schedule.t
 
 partial · 3/5
 
-Board cells, cards and seats have spoken names, chess has a live region that announces moves, and Battleship announces hits, sunk ships and turns. Pong and light cycles are exposed only as a named application with status text, which is not enough to play a real-time game by ear.
+Chess players can type moves, follow named squares in a grid, hear replies and ask for the position, a rank or file, the last move and both clocks. Local games announce low time. Cards and seats have spoken names. Battleship announces hits, sunk ships and turns.
 
-**Why.** Turn games are described with care, but two live games cannot be played by listening and no blind user test is recorded.
+**Why.** Keyboard tests cover a chess game through checkmate. Pong and Light Cycles still lack enough information to play by ear, and a blind player has yet to evaluate the experience.
 
-**Limits.** Labels and specifications were read; no real screen reader was used in this audit. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
+**Limits.** The tests inspect accessible names and live messages. Speech with a real screen reader and a comparison by a blind player remain unverified. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-live-region/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
+Proof: [test](../../product/developer-tools/storybook-harness/tests/storybook/chess/integration.checks.ts), [spec](../../product/app-shell/specs/screen-reader-play.feature), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
 
 #### ours.setup-presets
 
@@ -4212,6 +4212,42 @@ web-desktop · 1280×800 · anonymous · player · browser-automation · 2026-12
 After one press the pawn is framed and its two legal squares carry dots.
 
 ![Selected pawn with legal squares](../../docs/competitive-intelligence/images/ours-f1d744414021efc3.webp)
+
+#### ours.chess-confirm-desktop.cancelled
+
+**Cancelled chess move**
+
+web-desktop · 1440×900 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+After Cancel the pawn is back on d2. The buttons disappear and keyboard focus returns to the board.
+
+![Cancelled chess move](../../docs/competitive-intelligence/images/ours-caa43fbc2162bfc7.webp)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
+
+#### ours.chess-confirm-desktop.review
+
+**Check a classical move**
+
+web-desktop · 1440×900 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+The board shows the pawn on d4 with Cancel and Confirm d2 to d4 below the last rank.
+
+![Check a classical move](../../docs/competitive-intelligence/images/ours-ca8446031a1d6431.webp)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
+
+#### ours.chess-confirm-phone.choice
+
+**Correct a slip on a phone**
+
+web-mobile · 390×844 · not-recorded · player · browser-automation · 2026-12-31T06:50:40Z · `ours:/iframe.html?id=screens-games-chess-board--confirm-move&viewMode=story`
+
+White taps e2 and e4, cancels, taps d2 and d4 and confirms the replacement.
+
+[Video](../../docs/competitive-intelligence/images/ours-fe3c48ba571757e2.mp4)
+
+**Limits.** Storybook renders the game with fixed clocks. Multiplayer scenarios check delivery and flag fall.
 
 #### ours.chess-puzzle-desktop.after-reveal
 
