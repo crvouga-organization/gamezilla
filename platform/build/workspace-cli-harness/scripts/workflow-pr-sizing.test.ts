@@ -374,7 +374,8 @@ esac
       merge_base_commit: { sha: env.PR_BASE },
     };
     for (const [data, width] of [
-      [{ files: [docs, changed] }, 8],
+      // The live lockfile decides this width. It must be sized, not the fallback.
+      [{ files: [docs, changed] }, 'sized'],
       [{ files: [docs] }, 1],
       [{ files: [docs], status: 'diverged' }, 32],
       [{ files: [docs], merge_base_commit: { sha: 'other' } }, 32],
@@ -387,7 +388,15 @@ esac
         spawnSync('bash', ['-c', sizingCommand()], { env: { ...env, COMPARE } })
           .status
       ).toBe(0);
-      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
+      const output = readFileSync(env.GITHUB_OUTPUT, 'utf8');
+      if (width === 'sized') {
+        const shards: unknown = JSON.parse(
+          /^shards=(\[[\d,]+\])\n$/.exec(output)?.[1] ?? '[]'
+        );
+        expect(Array.isArray(shards) && shards.length).toBeWithin(2, 32);
+        continue;
+      }
+      expect(output).toBe(
         (width === 1 ? 'solo=true\n' : '') +
           'shards=' +
           JSON.stringify(Array.from({ length: width }, (_, i) => i + 1)) +
