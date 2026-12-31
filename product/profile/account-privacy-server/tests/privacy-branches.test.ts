@@ -3,6 +3,7 @@ import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
+import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import type { OutboxConsumerCtx } from '@platform/outbox-shared/types';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
@@ -14,6 +15,7 @@ import {
 import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
+import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 const ASKED = Date.parse('2026-10-01T00:00:00.000Z');
 const ACCOUNT = 'alice';
@@ -49,7 +51,11 @@ function contribution(
 async function openDb(): Promise<SqlClientImplBunSqlite> {
   const db = SqlClientImplBunSqlite.open(':memory:');
   await db.connect();
-  await reconcileSqliteSchema(db, registerTables([...ACCOUNT_PRIVACY_TABLES]));
+  await reconcileSqliteSchema(
+    db,
+    registerTables([...ACCOUNT_PRIVACY_TABLES, ...AUTH_TABLES])
+  );
+  await reconcileOutbox(db);
   return db;
 }
 
@@ -104,9 +110,11 @@ test('duplicate personal data categories are rejected', async () => {
       NO_ROOMS
     );
     const handler = registry.get('profile-prepare-export')?.handler;
-    await expect(
-      handler?.(ctxFor(db), { accountId: ACCOUNT })
-    ).rejects.toThrow('Duplicate personal data category');
+    await handler?.(ctxFor(db), { accountId: ACCOUNT });
+    const rows = await db.query<{ export_status: string }>(
+      sql`SELECT export_status FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}`
+    );
+    expect(rows[0]?.export_status).toBe('ExportFailed');
   } finally {
     await db.disconnect();
   }
@@ -126,7 +134,7 @@ test('a claim lost before marking Ready stops the upload quietly', async () => {
     const handler = registry.get('profile-prepare-export')?.handler;
     await expect(
       handler?.(ctxFor(db, { tx: tx as never }), { accountId: ACCOUNT })
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ notifyUserIds: [ACCOUNT] });
   } finally {
     await db.disconnect();
   }
@@ -158,7 +166,7 @@ test('a failed upload with no claim left to mark leaves the row alone', async ()
     const handler = registry.get('profile-prepare-export')?.handler;
     await expect(
       handler?.(ctxFor(db, { tx: tx as never }), { accountId: ACCOUNT })
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ notifyUserIds: [ACCOUNT] });
   } finally {
     await db.disconnect();
   }
