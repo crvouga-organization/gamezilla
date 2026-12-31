@@ -140,11 +140,12 @@ test('every stage spends one deadline across queues and sequential jobs', () => 
     expectRetriedAdmission(command, env, dir);
     // regression: nightly-matrix-admission-metadata-timeout
     expectSharedCutoff([nightly], env, dir);
+    const shared = budgetCommand('ui-quality.yml');
     expect(
-      runBudget(command, { ...env, SHARED_STARTED: '1/' + env.CREATED })
+      runBudget(shared, { ...env, SHARED_STARTED: '1/' + env.CREATED })
     ).toBe(0);
     expect(
-      runBudget(command, { ...env, SHARED_STARTED: '2/' + env.CREATED })
+      runBudget(shared, { ...env, SHARED_STARTED: '2/' + env.CREATED })
     ).toBe(124);
     expectShellDeadline(dir, env);
   } finally {
@@ -174,7 +175,7 @@ test('a rerun gets a fresh budget from its own attempt start', () => {
       GITHUB_RUN_ATTEMPT: '2',
       ATTEMPT_STARTED: '2099-01-01T00:00:00Z',
     };
-    for (const file of ['verify-nightly.yml', 'health.yml']) {
+    for (const file of ['ui-quality.yml', 'health.yml']) {
       const command = budgetCommand(file);
       expect(command).toContain('/attempts/$GITHUB_RUN_ATTEMPT');
       writeFileSync(join(dir, 'env'), '');
