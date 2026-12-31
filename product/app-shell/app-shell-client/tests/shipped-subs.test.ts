@@ -164,6 +164,7 @@ const QUERY_NAMES = [
   'searchPeople',
   'searchProfiles',
   'spaceByLink',
+  'userAchievements',
   'userActivityFeed',
   'userBlocks',
   'userFriendsList',

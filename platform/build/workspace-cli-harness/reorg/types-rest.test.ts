@@ -4,7 +4,10 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { isolateGitFixtures } from './test-git';
 import { typeCoverage } from './types-rest';
+
+isolateGitFixtures();
 
 const roots: string[] = [];
 afterEach(() => {

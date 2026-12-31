@@ -36,11 +36,11 @@ export function isAestheticSource(path: string): boolean {
   return SOURCE.test(path) && !NOT_SOURCE.test(path) && !isSpecPath(path);
 }
 
-export function isDesignOwner(path: string): boolean {
+function isDesignOwner(path: string): boolean {
   return DESIGN_SYSTEM_PACKAGES.has(sourceOwner(path)?.dir ?? '');
 }
 
-export function boundaryHits(path: string, text: string): string[] {
+function boundaryHits(path: string, text: string): string[] {
   const out: string[] = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {

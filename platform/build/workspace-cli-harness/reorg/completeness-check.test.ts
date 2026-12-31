@@ -34,6 +34,9 @@ import {
   reverseMoves,
   translatePath,
 } from './registry';
+import { isolateGitFixtures } from './test-git';
+
+isolateGitFixtures();
 
 const SAMPLE_REGISTRY: Registry = {
   contexts: [
@@ -351,14 +354,17 @@ function migratedRepo() {
 }
 
 function runCli(dir: string, ...args: readonly string[]) {
-  const { exitCode, stdout, stderr } = Bun.spawnSync([
-    process.execPath,
-    'run',
-    join(import.meta.dirname, 'completeness-check.ts'),
-    '--root',
-    dir,
-    ...args,
-  ]);
+  const { exitCode, stdout, stderr } = Bun.spawnSync(
+    [
+      process.execPath,
+      'run',
+      join(import.meta.dirname, 'completeness-check.ts'),
+      '--root',
+      dir,
+      ...args,
+    ],
+    { env: process.env }
+  );
   return { exitCode, stdout: stdout.toString(), stderr: stderr.toString() };
 }
 

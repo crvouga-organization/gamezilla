@@ -1,12 +1,11 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock timers filesystem process environment
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
+// @io-wall-ok filesystem process environment
+import { monotonicClock } from '@platform/clock-shared/wall';
 import { killProcessTree } from './kill-process-tree';
-import { admittedEnv } from './local-verify-command';
-import { openLocalVerifyLease } from './local-verify-lease';
+import { admittedEnv, localQueuePorts } from './local-verify-command';
 import { localVerifyLeasePath } from './local-verify-path';
 import {
   launchLocalVerify,
@@ -27,12 +26,12 @@ export async function runLocalVerify(
   args: string[],
   signal: AbortSignal
 ): Promise<number> {
-  return withLocalVerifySlot(() => runIsolatedVerify(source, args, signal), {
-    openLease: () => openLocalVerifyLease(localVerifyLeasePath()),
-    sleep: (signal) => sleep(1000, undefined, { signal }),
-    signal,
-    queued: () => line('verify: queued behind another local verification'),
-  });
+  return withLocalVerifySlot(
+    () => runIsolatedVerify(source, args, signal),
+    localQueuePorts(localVerifyLeasePath(), 1000, signal, () =>
+      line('verify: queued behind another local verification')
+    )
+  );
 }
 
 function line(text: string): void {
@@ -45,10 +44,10 @@ async function runIsolatedVerify(
   signal: AbortSignal
 ): Promise<number> {
   line('verify: acquired machine-wide slot');
-  const started = process.hrtime.bigint();
+  const started = monotonicClock.now();
   const root = await createVerifySnapshot(source);
   line(
-    `verify: prepared snapshot in ${(Number(process.hrtime.bigint() - started) / 1e9).toFixed(1)}s`
+    `verify: prepared snapshot in ${((monotonicClock.now() - started) / 1000).toFixed(1)}s`
   );
   line(`verify: private run directory ${root}`);
   try {

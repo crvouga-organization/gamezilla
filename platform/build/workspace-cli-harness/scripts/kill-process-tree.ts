@@ -1,5 +1,7 @@
-// @io-wall-ok process platform
+// @io-wall-ok process
+
 import { execFileSync } from 'node:child_process';
+import { hostRuntime } from '@platform/os-server/host';
 import { parsePs } from './running-tasks';
 
 export function descendantPids(
@@ -61,7 +63,7 @@ function descendantsOrSelf(pid: number): readonly number[] {
 export function killProcessTree(
   pid: number,
   signal: NodeJS.Signals,
-  platform: NodeJS.Platform = process.platform
+  platform: NodeJS.Platform = hostRuntime.platform
 ): void {
   if (platform === 'win32') {
     killWindowsProcessTree(pid);
