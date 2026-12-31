@@ -219,3 +219,32 @@ export function renderReport(
   lines.push(`             ${meta.artifactDir}/summary.json`);
   return lines;
 }
+
+const FAILURE_TAIL_CHARS = 4000;
+
+export function reportProgress(
+  result: {
+    readonly label: string;
+    readonly exitCode: number;
+    readonly durationMs: number;
+    readonly output: string;
+  },
+  done: number,
+  total: number
+): string[] {
+  const status =
+    result.exitCode === 0 ? 'ok' : `exit ${String(result.exitCode)}`;
+  const header = `[coverage] ${String(done).padStart(3)}/${String(total)} ${status.padEnd(7)} ${result.label} (${formatDuration(result.durationMs)})`;
+  if (result.exitCode === 0) return [header];
+  const tail = result.output.slice(-FAILURE_TAIL_CHARS).trim();
+  return [header, tail === '' ? '  (no output)' : tail];
+}
+
+export function reportText(
+  summary: CoverageSummary,
+  meta: ReportMeta,
+  verbose: boolean
+): string {
+  const skipped = `\n  skipped: ${meta.skipped.join(', ') || '-'}\n`;
+  return `\n${renderReport(summary, meta).join('\n')}\n${verbose ? skipped : ''}`;
+}

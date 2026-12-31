@@ -361,6 +361,9 @@ jobs:
     env:
       SHARED_STARTED: ${{ needs.verify-size.outputs.started }}
       VERIFY_PR_SHARD: contracts
+      CI_CONTRACTS_PART: contracts
+    outputs:
+      cases: ${{ steps.cases.outputs.cases }}
     steps:
       - *pr-budget
       - &checkout
@@ -422,7 +425,7 @@ jobs:
         run: bun product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.ts
       - &contracts
         name: Enforce CI contracts
-        if: (env.VERIFY_PR_SHARD == 'contracts' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs != 'true'
+        if: (env.CI_CONTRACTS_PART != '' || env.VERIFY_PR_SHARD == '1/1') && steps.scope.outputs.docs != 'true'
         run: bash mise-tasks/ci-contracts
       - &metrics
         name: Measure critical coverage and mutation outcomes
@@ -440,6 +443,50 @@ jobs:
             .cache/coverage/test-outcomes.json
           include-hidden-files: true
           if-no-files-found: error
+          retention-days: 3
+          overwrite: true
+      - &cases
+        name: Publish which revision and cases this runner measured
+        id: cases
+        env:
+          DOCS_ONLY: ${{ steps.scope.outputs.docs }}
+        run: |
+          cases=docs-only
+          if [[ "$DOCS_ONLY" != true ]]; then cases=$(< .cache/coverage/cases.sha256); fi
+          echo "cases=$cases" >> "$GITHUB_OUTPUT"
+      - name: Confirm completion within the workflow deadline
+        run: 'true'
+
+  verify-coverage:
+    name: verify:coverage
+    needs: [verify-size]
+    if: needs.verify-size.outputs.solo != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # read the workflow deadline
+    env:
+      SHARED_STARTED: ${{ needs.verify-size.outputs.started }}
+      VERIFY_PR_SHARD: coverage
+      CI_CONTRACTS_PART: coverage
+    outputs:
+      cases: ${{ steps.cases.outputs.cases }}
+    steps:
+      - *pr-budget
+      - *checkout
+      - *scope
+      - *setup
+      - *contracts
+      - *cases
+      - name: Retain the instrumented measurements
+        if: always() && !cancelled() && steps.scope.outputs.docs == 'false'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: critical-execution-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/coverage/execution.json
+          include-hidden-files: true
+          if-no-files-found: ignore
           retention-days: 3
           overwrite: true
       - name: Confirm completion within the workflow deadline
@@ -495,7 +542,7 @@ jobs:
 
   verify-end:
     name: verify:end
-    needs: [verify-size, verify-shards, verify-contracts]
+    needs: [verify-size, verify-shards, verify-contracts, verify-coverage]
     if: always() && !cancelled()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -513,12 +560,19 @@ jobs:
           SIZE_RESULT: ${{ needs.verify-size.result }}
           SHARDS_RESULT: ${{ needs.verify-shards.result }}
           CONTRACTS_RESULT: ${{ needs.verify-contracts.result }}
+          COVERAGE_RESULT: ${{ needs.verify-coverage.result }}
+          CONTRACTS_CASES: ${{ needs.verify-contracts.outputs.cases }}
+          COVERAGE_CASES: ${{ needs.verify-coverage.outputs.cases }}
         run: |
           [[ "$SIZE_RESULT" == success ]] || exit 1
           expected=success
           if [[ "$VERIFY_PR_SHARD" == 1/1 ]]; then expected=skipped; fi
-          if [[ "$SHARDS_RESULT" != "$expected" || "$CONTRACTS_RESULT" != "$expected" ]]; then
-            echo "::error::Pull request gate failed (verify-shards=${SHARDS_RESULT}, verify-contracts=${CONTRACTS_RESULT})."
+          if [[ "$SHARDS_RESULT" != "$expected" || "$CONTRACTS_RESULT" != "$expected" || "$COVERAGE_RESULT" != "$expected" ]]; then
+            echo "::error::Pull request gate failed (verify-shards=${SHARDS_RESULT}, verify-contracts=${CONTRACTS_RESULT}, verify-coverage=${COVERAGE_RESULT})."
+            exit 1
+          fi
+          if [[ "$expected" == success && ( -z "$CONTRACTS_CASES" || "$CONTRACTS_CASES" != "$COVERAGE_CASES" ) ]]; then
+            echo "::error::The two coverage campaigns did not measure the same revision and test cases."
             exit 1
           fi
       - *checkout

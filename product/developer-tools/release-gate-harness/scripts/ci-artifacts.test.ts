@@ -444,12 +444,12 @@ test('PR verification requires execution on both the matrix and single runner pa
       'VERIFY_PROFILE: release\n  VERIFY_DEPLOYMENT: true',
     ],
     [
-      'needs: [verify-size, verify-shards, verify-contracts]',
-      'needs: [verify-size, verify-contracts]',
+      'needs: [verify-size, verify-shards, verify-contracts, verify-coverage]',
+      'needs: [verify-size, verify-contracts, verify-coverage]',
     ],
     [
-      'needs: [verify-size, verify-shards, verify-contracts]',
-      'needs: [verify-size, verify-shards]',
+      'needs: [verify-size, verify-shards, verify-contracts, verify-coverage]',
+      'needs: [verify-size, verify-shards, verify-coverage]',
     ],
     [
       'SHARDS_RESULT: ${{ needs.verify-shards.result }}',

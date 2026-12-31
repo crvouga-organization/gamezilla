@@ -204,6 +204,7 @@ function expectPullRequestGate(workflow: unknown): void {
   expect(Object.keys(recordAt(prWorkflow, 'jobs'))).toEqual([
     'verify-size',
     'verify-contracts',
+    'verify-coverage',
     'verify-shards',
     'verify-end',
   ]);

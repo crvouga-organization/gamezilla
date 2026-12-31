@@ -328,14 +328,17 @@ export function criticalInventory(names: readonly string[]) {
 
 export function criticalSession(names: readonly string[]) {
   const snapshot = criticalInputs(names);
+  function requireSameInputs() {
+    if (JSON.stringify(criticalInputs(names)) !== JSON.stringify(snapshot))
+      throw new Error('Critical inputs changed during verification');
+  }
   function record<T>(
     run: { dir: string; started: number; expected: number },
     results: readonly RunResult[],
     validate: () => T
   ) {
     const save = (validated: boolean) => {
-      if (JSON.stringify(criticalInputs(names)) !== JSON.stringify(snapshot))
-        throw new Error('Critical inputs changed during verification');
+      requireSameInputs();
       saveTestHistory(
         run.dir,
         {
@@ -357,5 +360,5 @@ export function criticalSession(names: readonly string[]) {
     save(true);
     return report;
   }
-  return { snapshot, record };
+  return { snapshot, record, requireSameInputs };
 }

@@ -156,6 +156,22 @@ const prVerdictValid = (jobs: YamlMap, needs: readonly string[]): boolean =>
       needs.includes('verify-shards') &&
       jobMentions(jobs['verify-end'], 'needs.verify-shards.result')
   );
+const partOf = (job: unknown): unknown =>
+  isRecord(job) && isRecord(job['env'])
+    ? job['env']['CI_CONTRACTS_PART']
+    : undefined;
+const contractPartsValid = (jobs: YamlMap, needs: readonly string[]): boolean =>
+  partOf(jobs['verify-end']) === undefined &&
+  (partOf(jobs['verify-contracts']) === undefined ||
+    (partOf(jobs['verify-contracts']) === 'contracts' &&
+      partOf(jobs['verify-coverage']) === 'coverage' &&
+      hasStep(jobs['verify-coverage'], contractsLine) &&
+      needs.includes('verify-coverage') &&
+      [
+        'needs.verify-coverage.result',
+        'needs.verify-contracts.outputs.cases',
+        'needs.verify-coverage.outputs.cases',
+      ].every((source) => jobMentions(jobs['verify-end'], source))));
 const prContractsValid = (
   jobs: YamlMap,
   needs: readonly string[],
@@ -179,7 +195,8 @@ function prCoverageValid(text: string): boolean {
   return (
     prVerdictValid(jobs, endNeeds) &&
     gateValid &&
-    prContractsValid(jobs, endNeeds, solo)
+    prContractsValid(jobs, endNeeds, solo) &&
+    contractPartsValid(jobs, endNeeds)
   );
 }
 

@@ -283,6 +283,8 @@ test('critical partitions assign every package once and separate expensive campa
     shards.map((group) => group.filter((pkg) => weight(pkg) === 100).length)
   ).toEqual([1, 1]);
   expect(distribute(['a'], 2, weight)).toEqual([['a']]);
+  expect(distribute(names, 4, weight).flat().sort()).toEqual(names);
+  expect(() => distribute(names, 5, weight)).toThrow();
   for (const group of [[], ['a', 'b', 'a']])
     expect(() => distribute(group, 2, weight)).toThrow();
   expect(() => distribute(names, 2, () => Number.NaN)).toThrow();

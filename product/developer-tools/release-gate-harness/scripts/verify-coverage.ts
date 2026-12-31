@@ -8,7 +8,6 @@ import { removeTree } from '@platform/fs-server/remove-tree';
 import { hostRuntime, scriptShellArgv } from '@platform/os-server/host';
 import { testConcurrency } from '@platform/os-server/test-concurrency';
 import { slashPath } from '@platform/os-shared/slash-path';
-import { parseJunit } from '@platform/test-runtime-shared/junit-cases';
 import {
   batchArguments,
   missingTestResults,
@@ -17,8 +16,7 @@ import {
 import {
   type criticalInputs,
   criticalSession,
-  measures,
-  scheduleCoverage,
+  type measures,
 } from '@product/test-world-harness/critical-measures';
 import {
   mutationReports,
@@ -36,12 +34,21 @@ import {
   mutationCounts,
   THRESHOLD_ENV,
 } from './coverage-thresholds';
+import {
+  type Campaign,
+  instrument,
+  instrumentedCampaign,
+  mutationEvidenceFailures,
+  saveFingerprint,
+  scheduleCampaign,
+  selectedCampaign,
+} from './critical-campaigns';
 import type { FileCoverage } from './lcov';
 import { formatLcov, mergeInto, parseLcov } from './lcov';
 import type { PackagePlan } from './packages';
-import { listPackagePlans, listSourceFiles, packageDirs } from './packages';
+import { listPackagePlans, packageDirs } from './packages';
 import type { CoverageSummary, ReportMeta } from './report';
-import { formatDuration, renderReport, summarize } from './report';
+import { reportProgress, reportText, summarize } from './report';
 
 function elapsedMs(startedAt: number): number {
   return Math.round(monotonicClock.now() - startedAt);
@@ -51,7 +58,6 @@ const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const ARTIFACT_DIR = join(REPO_ROOT, '.cache', 'coverage');
 const ARTIFACT_LABEL = '.cache/coverage';
 const DEFAULT_JOBS = 1;
-const FAILURE_TAIL_CHARS = 4000;
 
 type Options = {
   readonly filters: readonly string[];
@@ -178,22 +184,6 @@ export function coverageWorkerEnv(
     ...env,
     VERIFY_TEST_CONCURRENCY: String(testConcurrency(env, ceiling)),
   };
-}
-
-export function mutationEvidenceFailures(reports: readonly string[]): string[] {
-  const cases = reports.flatMap(parseJunit);
-  const errors: string[] = [];
-  for (const [path, name] of mandatoryCases) {
-    const rows = cases.filter(
-      (row) =>
-        slashPath(row.file).replace(/^\.\//, '') === path && row.name === name
-    );
-    if (rows.length !== 1 || rows[0]?.status !== 'passed')
-      errors.push(
-        'Expected one successful mutation test in ' + path + ': ' + name
-      );
-  }
-  return errors;
 }
 
 function checkBatchReports(
@@ -364,19 +354,6 @@ function collectIndex(
   return index;
 }
 
-function reportProgress(
-  result: RunResult,
-  done: number,
-  total: number
-): string[] {
-  const status =
-    result.exitCode === 0 ? 'ok' : `exit ${String(result.exitCode)}`;
-  const header = `[coverage] ${String(done).padStart(3)}/${String(total)} ${status.padEnd(7)} ${result.label} (${formatDuration(result.durationMs)})`;
-  if (result.exitCode === 0) return [header];
-  const tail = result.output.slice(-FAILURE_TAIL_CHARS).trim();
-  return [header, tail === '' ? '  (no output)' : tail];
-}
-
 function writeArtifacts(
   index: ReadonlyMap<string, FileCoverage>,
   summary: CoverageSummary,
@@ -393,30 +370,36 @@ function writeArtifacts(
 function campaignSummary(
   selected: readonly PackagePlan[],
   results: readonly RunResult[],
-  snapshot: ReturnType<typeof criticalInputs> | undefined,
-  instrumented: Awaited<ReturnType<typeof measures>> | undefined
+  evidence: {
+    readonly snapshot: ReturnType<typeof criticalInputs> | undefined;
+    readonly instrumented: Awaited<ReturnType<typeof measures>> | undefined;
+    readonly campaign: Campaign | undefined;
+  }
 ) {
+  const { snapshot, instrumented, campaign } = evidence;
   const index = collectIndex(results);
   const measured = summarize(selected, index);
   if (!snapshot || results.some((result) => result.exitCode !== 0))
     return { index, summary: measured, errors: [] };
-  if (!instrumented) throw new Error('Missing instrumented results');
-  const { execution, reports } = instrumented;
+  if (!instrumented && campaign !== 'plain')
+    throw new Error('Missing instrumented results');
+  const execution = instrumented?.execution;
   const baseline = mutationReports(results);
-  requireSameCases(baseline, reports);
+  if (instrumented) requireSameCases(baseline, instrumented.reports);
+  else saveFingerprint(ARTIFACT_DIR, snapshot, baseline);
   const errors = mutationEvidenceFailures(baseline);
   const total = mandatoryCases.length;
   const mutationTests = { passed: total - errors.length, total };
   const summary = {
     ...branchSummary(measured, execution),
-    execution,
+    ...(execution ? { execution } : {}),
     mutationTests,
     mutants: mutationCounts(results),
     snapshot,
   };
   errors.push(
     ...criticalCoverageFailures(summary.packages),
-    ...executionFailures(execution)
+    ...(execution ? executionFailures(execution) : [])
   );
   return { index, summary, errors };
 }
@@ -448,61 +431,80 @@ function choosePackages(critical: boolean, options: Options) {
   return { selected, skipped };
 }
 
-function instrument(
-  plans: readonly PackagePlan[],
-  snapshot: ReturnType<typeof criticalInputs>,
-  jobs: number
-) {
-  const sources = new Map(
-    plans.map(({ dir }) => [
-      slashPath(relative(REPO_ROOT, dir)),
-      listSourceFiles(dir),
-    ])
-  );
-  return measures(sources, snapshot, jobs);
-}
-
 function fulfilled<T>(result: PromiseSettledResult<T>): T {
   if (result.status === 'rejected') throw result.reason;
   return result.value;
 }
 
-async function main(): Promise<void> {
-  const options = parseOptions(process.argv.slice(2), process.env);
-  const critical = process.argv.includes('--critical');
-  const { selected, skipped } = choosePackages(critical, options);
-  const specs = testBatches(buildSpecs(selected), true);
-  removeTree(ARTIFACT_DIR);
-  mkdirSync(ARTIFACT_DIR, { recursive: true });
-  process.stdout.write(
-    `[coverage] ${String(specs.length)} test commands across ${String(selected.length)} packages (jobs=${String(options.jobs)})\n`
-  );
-  const session = critical
-    ? criticalSession(selected.map((plan) => plan.name))
-    : undefined;
-  const snapshot = session?.snapshot;
-  const startedAt = monotonicClock.now();
-  let done = 0;
-  const baseline = (jobs: number) =>
-    runSpecs(specs, jobs, (result) => {
-      done += 1;
-      process.stdout.write(
-        `${reportProgress(result, done, specs.length).join('\n')}\n`
-      );
-    });
+type CampaignRun = {
+  readonly campaign: Campaign | undefined;
+  readonly jobs: number;
+  readonly selected: readonly PackagePlan[];
+  readonly session: ReturnType<typeof criticalSession> | undefined;
+  readonly startedAt: number;
+};
 
-  const [normal, measured] = await scheduleCoverage(
-    options.jobs,
-    baseline,
-    snapshot ? (width) => instrument(selected, snapshot, width) : undefined
+async function measureCampaign(input: CampaignRun) {
+  const { campaign, jobs, selected, session, startedAt } = input;
+  const snapshot = session?.snapshot;
+  const batches = testBatches(buildSpecs(selected), true);
+  const longestFirst = campaign === 'plain';
+  const specs = longestFirst ? batches.toReversed() : batches;
+  process.stdout.write(
+    `[coverage] ${String(specs.length)} test commands across ${String(selected.length)} packages (jobs=${String(jobs)})\n`
+  );
+  let done = 0;
+  const [normal, measured] = await scheduleCampaign(
+    { campaign, jobs },
+    (width) =>
+      runSpecs(specs, width, (result) => {
+        done += 1;
+        process.stdout.write(
+          `${reportProgress(result, done, specs.length).join('\n')}\n`
+        );
+      }),
+    snapshot
+      ? (width) => instrument(REPO_ROOT, selected, snapshot, width)
+      : undefined
   );
   const results = fulfilled(normal);
   const run = { dir: ARTIFACT_DIR, started: startedAt, expected: specs.length };
   const validate = () =>
-    campaignSummary(selected, results, snapshot, fulfilled(measured));
-  const { summary, index, errors } = session
-    ? session.record(run, results, validate)
-    : validate();
+    campaignSummary(selected, results, {
+      snapshot,
+      instrumented: fulfilled(measured),
+      campaign,
+    });
+  const outcome = session ? session.record(run, results, validate) : validate();
+  return { ...outcome, results };
+}
+
+async function main(): Promise<void> {
+  const options = parseOptions(process.argv.slice(2), process.env);
+  const critical = process.argv.includes('--critical');
+  const campaign = selectedCampaign(
+    critical ? process.env['CRITICAL_CAMPAIGN'] : undefined
+  );
+  const { selected, skipped } = choosePackages(critical, options);
+  removeTree(ARTIFACT_DIR);
+  mkdirSync(ARTIFACT_DIR, { recursive: true });
+  const session = critical
+    ? criticalSession(selected.map((plan) => plan.name))
+    : undefined;
+  if (session && campaign === 'instrumented')
+    return instrumentedCampaign(
+      { root: REPO_ROOT, artifacts: ARTIFACT_DIR },
+      selected,
+      session
+    );
+  const startedAt = monotonicClock.now();
+  const { summary, index, errors, results } = await measureCampaign({
+    campaign,
+    jobs: options.jobs,
+    selected,
+    session,
+    startedAt,
+  });
   const failed = results.filter((result) => result.exitCode !== 0);
   const meta: ReportMeta = {
     secretsEnv: process.env['SECRETS_ENV'] ?? 'dev',
@@ -519,10 +521,7 @@ async function main(): Promise<void> {
     ...errors,
   ];
   writeArtifacts(index, summary, meta, belowFloor);
-  process.stdout.write(`\n${renderReport(summary, meta).join('\n')}\n`);
-  if (options.verbose) {
-    process.stdout.write(`\n  skipped: ${meta.skipped.join(', ') || '-'}\n`);
-  }
+  process.stdout.write(reportText(summary, meta, options.verbose));
   for (const failure of belowFloor) process.stderr.write(`${failure}\n`);
   process.exit(failed.length > 0 || belowFloor.length > 0 ? 1 : 0);
 }

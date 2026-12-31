@@ -2,35 +2,45 @@
 #MISE description="Check CI budgets, gates, runner capacity and critical coverage"
 set -euo pipefail
 cd "${MISE_PROJECT_ROOT:-$PWD}"
-bun test \
-  product/developer-tools/release-gate-harness/scripts/factory-readiness.test.ts \
-  product/developer-tools/release-gate-harness/scripts/verify-coverage.test.ts \
-  product/developer-tools/release-gate-harness/scripts/p10-config-policy.test.ts \
-  platform/build/workspace-cli-harness/scripts/dbc-analyze.test.ts \
-  platform/build/workspace-cli-harness/scripts/dbc-mutation.test.ts \
-  platform/build/workspace-cli-harness/scripts/dbc-coverage.test.ts \
-  platform/build/workspace-cli-harness/scripts/bun-test-batches.test.ts \
-  product/developer-tools/release-gate-harness/scripts/in-process-default.test.ts \
-  platform/build/workspace-cli-harness/scripts/ci-budgets.test.ts \
-  platform/build/workspace-cli-harness/scripts/ci-duration.test.ts \
-  platform/build/workspace-cli-harness/scripts/workflow-budget-policy.test.ts \
-  platform/build/workspace-cli-harness/scripts/workflow-deadline.test.ts \
-  platform/build/workspace-cli-harness/scripts/workflow-pr-sizing.test.ts \
-  platform/build/workspace-cli-harness/scripts/verify-nightly-workflow.test.ts \
-  platform/build/workspace-cli-harness/scripts/workflow-cache.test.ts \
-  product/developer-tools/release-gate-harness/scripts/coverage-worker-scheduling.test.ts \
-  platform/build/workspace-cli-harness/scripts/mise-setup-cache.test.ts \
-  platform/build/workspace-cli-harness/scripts/nightly-game-spec-turn.test.ts \
-  platform/build/workspace-cli-harness/scripts/chrome-for-testing.test.ts \
-  product/developer-tools/release-gate-harness/scripts/nightly-visual-guard.test.ts \
-  platform/build/workspace-cli-harness/scripts/ci-stage.test.ts \
-  product/developer-tools/release-gate-harness/scripts/verify-profile.test.ts \
-  platform/build/workspace-cli-harness/scripts/turbo-ci-plan.test.ts \
-  platform/build/workspace-cli-harness/scripts/turbo-ci-balance.test.ts \
-  product/developer-tools/release-gate-harness/scripts/workflow-remote.test.ts \
-  platform/build/workspace-cli-harness/scripts/pr-selection.test.ts \
-  product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.test.ts \
-  platform/build/workspace-cli-harness/scripts/verify-nightly-verdict.test.ts \
-  platform/build/workspace-cli-harness/scripts/workflow-caller-permissions.test.ts \
-  product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts
+# Hosted runs give each part its own runner. Without a part, run everything.
+case "${CI_CONTRACTS_PART:-all}" in
+  all) export CRITICAL_CAMPAIGN='' ;;
+  contracts) export CRITICAL_CAMPAIGN=plain ;;
+  coverage) export CRITICAL_CAMPAIGN=instrumented ;;
+  *) echo "Unknown CI contracts part: $CI_CONTRACTS_PART" >&2; false ;;
+esac
+if [[ "$CRITICAL_CAMPAIGN" != instrumented ]]; then
+  bun test \
+    product/developer-tools/release-gate-harness/scripts/factory-readiness.test.ts \
+    product/developer-tools/release-gate-harness/scripts/verify-coverage.test.ts \
+    product/developer-tools/release-gate-harness/scripts/p10-config-policy.test.ts \
+    platform/build/workspace-cli-harness/scripts/dbc-analyze.test.ts \
+    platform/build/workspace-cli-harness/scripts/dbc-mutation.test.ts \
+    platform/build/workspace-cli-harness/scripts/dbc-coverage.test.ts \
+    platform/build/workspace-cli-harness/scripts/bun-test-batches.test.ts \
+    product/developer-tools/release-gate-harness/scripts/in-process-default.test.ts \
+    platform/build/workspace-cli-harness/scripts/ci-budgets.test.ts \
+    platform/build/workspace-cli-harness/scripts/ci-duration.test.ts \
+    platform/build/workspace-cli-harness/scripts/workflow-budget-policy.test.ts \
+    platform/build/workspace-cli-harness/scripts/workflow-deadline.test.ts \
+    platform/build/workspace-cli-harness/scripts/workflow-pr-sizing.test.ts \
+    platform/build/workspace-cli-harness/scripts/verify-nightly-workflow.test.ts \
+    platform/build/workspace-cli-harness/scripts/workflow-cache.test.ts \
+    product/developer-tools/release-gate-harness/scripts/coverage-worker-scheduling.test.ts \
+    platform/build/workspace-cli-harness/scripts/mise-setup-cache.test.ts \
+    platform/build/workspace-cli-harness/scripts/nightly-game-spec-turn.test.ts \
+    platform/build/workspace-cli-harness/scripts/chrome-for-testing.test.ts \
+    product/developer-tools/release-gate-harness/scripts/nightly-visual-guard.test.ts \
+    platform/build/workspace-cli-harness/scripts/ci-stage.test.ts \
+    product/developer-tools/release-gate-harness/scripts/verify-profile.test.ts \
+    platform/build/workspace-cli-harness/scripts/turbo-ci-plan.test.ts \
+    platform/build/workspace-cli-harness/scripts/turbo-ci-balance.test.ts \
+    product/developer-tools/release-gate-harness/scripts/workflow-remote.test.ts \
+    platform/build/workspace-cli-harness/scripts/pr-selection.test.ts \
+    product/developer-tools/release-gate-harness/scripts/verify-pr-preflight.test.ts \
+    platform/build/workspace-cli-harness/scripts/verify-nightly-verdict.test.ts \
+    platform/build/workspace-cli-harness/scripts/workflow-caller-permissions.test.ts \
+    product/developer-tools/release-gate-harness/scripts/ci-artifacts.test.ts \
+    product/developer-tools/release-gate-harness/scripts/ci-contracts-parts.test.ts
+fi
 exec bun product/developer-tools/release-gate-harness/scripts/verify-coverage.ts --critical

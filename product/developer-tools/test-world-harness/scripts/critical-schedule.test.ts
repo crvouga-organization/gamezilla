@@ -1,11 +1,18 @@
 import { expect, test } from 'bun:test';
-import { scheduleCoverage, workerBudget } from './critical-workers';
+import {
+  campaignWorkers,
+  scheduleCoverage,
+  workerBudget,
+} from './critical-workers';
 
 test('critical coverage respects a shared process and memory budget', async () => {
   const gib = 1024 ** 3;
   expect(workerBudget(4, 16 * gib)).toBe(4);
   expect(workerBudget(8, 12 * gib)).toBe(2);
   expect(workerBudget(1, gib)).toBe(1);
+  expect(campaignWorkers(4, 16 * gib)).toBe(4);
+  expect(campaignWorkers(16, 64 * gib)).toBe(4);
+  expect(campaignWorkers(4, 4 * gib)).toBe(2);
   for (const bad of [0, -1, Infinity, 0.5])
     expect(() => workerBudget(bad, 16 * gib)).toThrow();
   for (const capacity of [1, 2, 3, 4, 8]) {

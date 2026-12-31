@@ -37,7 +37,7 @@ import {
   valueAt,
 } from '@platform/workspace-cli-harness/yaml-fixture';
 import { criticalCoverageFailures } from './coverage-thresholds';
-import { mutationEvidenceFailures } from './verify-coverage';
+import { mutationEvidenceFailures } from './critical-campaigns';
 
 const ROOT = join(import.meta.dirname, '../../../..');
 

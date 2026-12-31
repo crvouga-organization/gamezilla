@@ -19,7 +19,9 @@ export const reviewedFiles: ReadonlyMap<string, string> = new Map(
     'product/developer-tools/release-gate-harness/scripts/coverage-thresholds.ts':
       'd5567d4c6a3e94d7fd36a8a2e9c644f7f50522e3bda79697ecb3254d019e187c',
     'product/developer-tools/release-gate-harness/scripts/verify-coverage.ts':
-      '79175a8a8c2442ab1aaa39c8ed224570eb22116406069603d02fa4b70a983fd8',
+      '56cd2839a3a8dd84f3c84ffad26ae46ac7f383fb39667d3d8618d70dc7030138',
+    'product/developer-tools/release-gate-harness/scripts/critical-campaigns.ts':
+      '84a6d70a637a6dd72f0e594441038d2084661672b03ce6b71f9fff61cf156da4',
     'platform/build/workspace-cli-harness/scripts/dbc-rules.ts':
       'a45c1d9cee4519fcd238d21a61d4c416ade62423ce7e53e25c4f8ec3d1e69860',
     'platform/build/workspace-cli-harness/scripts/dbc-analyze.ts':

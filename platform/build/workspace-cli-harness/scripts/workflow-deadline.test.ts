@@ -342,6 +342,7 @@ function assertVerdictGuard(check: string): void {
       SIZE_RESULT: 'failure',
       SHARDS_RESULT: 'skipped',
       CONTRACTS_RESULT: 'skipped',
+      COVERAGE_RESULT: 'skipped',
       VERIFY_PR_SHARD: '1/1',
     })
   ).toBe(1);
@@ -362,6 +363,9 @@ function assertVerdictGuard(check: string): void {
             SIZE_RESULT: 'success',
             SHARDS_RESULT,
             CONTRACTS_RESULT,
+            COVERAGE_RESULT: expected,
+            CONTRACTS_CASES: 'same',
+            COVERAGE_CASES: 'same',
             VERIFY_PR_SHARD,
           })
         ).toBe(ok ? 0 : 1);
@@ -397,7 +401,7 @@ test('code PRs run contracts alongside even one shard and the solo fallback reta
   const final = listItems(fieldOf(end, 'steps'), 'steps');
   expect(final.slice(2, -2)).toEqual([
     ...matrix.slice(1, -2),
-    ...contractSteps.slice(4, -1),
+    ...contractSteps.slice(4, -2),
   ]);
   expect(fieldOf(final[1], 'shell')).toBe('bash');
   expect(fieldOf(final.at(-1), 'if')).toBe("env.VERIFY_PR_SHARD == '1/1'");

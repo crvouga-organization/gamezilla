@@ -16,6 +16,7 @@ type Request = {
 };
 
 const CRITICAL_WORKER_BYTES = 2 * 1024 * 1024 * 1024;
+const MAX_CAMPAIGN_WORKERS = 4;
 
 function criticalCapacity(
   cpus = availableParallelism(),
@@ -27,6 +28,13 @@ function criticalCapacity(
     1,
     Math.min(cpus, Math.max(1, Math.floor(memory / CRITICAL_WORKER_BYTES)))
   );
+}
+
+export function campaignWorkers(
+  cpus = availableParallelism(),
+  memory = memoryBudget()
+): number {
+  return Math.min(MAX_CAMPAIGN_WORKERS, criticalCapacity(cpus, memory));
 }
 
 export function workerBudget(
@@ -90,7 +98,7 @@ export function distribute(
     new Set(packages).size !== packages.length ||
     !Number.isSafeInteger(width) ||
     width < 1 ||
-    width > 2
+    width > MAX_CAMPAIGN_WORKERS
   )
     throw new Error('Invalid critical shard inventory');
   if (width === 1) return [[...packages]];
