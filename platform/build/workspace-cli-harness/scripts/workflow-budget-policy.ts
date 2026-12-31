@@ -170,7 +170,8 @@ function reportsEveryPr(
     id === 'pr-checks' &&
     Object.keys(workflow.on ?? {}).join() === 'workflow_run' &&
     job.needs === undefined &&
-    job.if === "github.event.workflow_run.event == 'pull_request'"
+    job.if ===
+      "github.event.workflow_run.event == 'pull_request' || github.event.workflow_run.event == 'merge_group'"
   );
 }
 
