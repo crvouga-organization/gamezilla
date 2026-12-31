@@ -70,16 +70,6 @@ function useAccountAction(
   });
 }
 
-function useOfferRow(props: AppHeaderGlobalMenuViewProps) {
-  const [open, setOpen] = createSignal(
-    untrack(() => props.defaultOpen === true)
-  );
-  const shown = createMemo<boolean>((before) =>
-    open() && before !== undefined ? before : props.canViewBilling === true
-  );
-  return { shown, setOpen };
-}
-
 function useGlobalMenuActions(
   props: AppHeaderGlobalMenuViewProps,
   offered: Accessor<boolean>
@@ -174,8 +164,10 @@ export function AppHeaderGlobalMenuView(
   props: AppHeaderGlobalMenuViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  const offer = useOfferRow(props);
-  const actions = useGlobalMenuActions(props, offer.shown);
+  const [offered, setOffered] = createSignal(
+    untrack(() => props.canViewBilling === true)
+  );
+  const actions = useGlobalMenuActions(props, offered);
   const header = useGlobalMenuHeader(props);
   const face = createMemo(() => accountFace(props.identity, 'account'));
   return (
@@ -185,7 +177,7 @@ export function AppHeaderGlobalMenuView(
       account={{ ...header(), identity: face() }}
       name={t`Account menu`}
       defaultOpen={props.defaultOpen}
-      onOpenChange={offer.setOpen}
+      onOpen={() => setOffered(props.canViewBilling === true)}
       dataSet={{ testid: Handles.statusCurrentUser }}
     />
   );
