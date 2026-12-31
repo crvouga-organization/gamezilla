@@ -33,7 +33,24 @@ const mutants: readonly Mutant[] = [
     find: 'return !(ageMs >= -CLOCK_SLACK_MS && ageMs <= DAY_MS);',
     replace: 'return !(ageMs <= DAY_MS);',
     test,
-    evidence: /\(fail\) a phone whose clock is a year ahead cannot save/,
+    evidence: /\(fail\) a phone whose clock is years ahead does not keep/,
+  },
+  {
+    id: 'a-receipt-is-forgotten-before-the-date-of-its-change',
+    file: known,
+    find: '            AND a.updated_at <= ${cutoff}\n',
+    replace: '',
+    test,
+    evidence:
+      /\(fail\) a phone whose clock is 8 days ahead cannot save a change twice/,
+  },
+  {
+    id: 'receipts-are-kept-for-years',
+    file: known,
+    find: 'const isAhead = claimedMs > nowMs && claimedMs <= latestMs;',
+    replace: 'const isAhead = claimedMs > nowMs;',
+    test,
+    evidence: /\(fail\) a phone whose clock is years ahead does not keep/,
   },
   {
     id: 'a-receipt-shrinks-a-day-early',

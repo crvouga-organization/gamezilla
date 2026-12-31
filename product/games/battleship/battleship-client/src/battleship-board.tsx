@@ -47,6 +47,7 @@ import {
   useBattleReview,
 } from './battleship-status';
 import {
+  battleshipOver,
   createAim,
   createRoundAim,
   createRoundSelection,
@@ -269,7 +270,9 @@ function isLiveSeatedBattle(
   props: GameBoardProps,
   battle: PlayBattle
 ): boolean {
-  return !props.replay && props.setup !== null && battle.winner === null;
+  return (
+    !props.replay && props.setup !== null && !battleshipOver(props, battle)
+  );
 }
 type TurnState = {
   readonly interactive: () => boolean;
@@ -368,7 +371,7 @@ function useBoardTurnFocus(
     interactive: liveTurn,
     rivalTurn: () => battle().turn === rival(),
     won: () => battle().winner === props.orientation,
-    finished: () => battle().winner !== null,
+    finished: () => battleshipOver(props, battle()),
     seatedLive: () => props.setup !== null && !props.replay,
   });
 }
@@ -438,7 +441,7 @@ function renderEncounter(
       won={battle().winner === props.orientation}
       view={focus.view()}
       onSelectView={focus.selectView}
-      liveFocus={props.setup !== null && !props.replay && !battle().winner}
+      liveFocus={isLiveSeatedBattle(props, battle())}
       anchor={targeting.patterns.anchor()}
       patterns={targeting.patterns.choices()}
       salvo={targeting.salvo.state()}
@@ -462,7 +465,7 @@ function renderEncounter(
       onAim={targeting.aimAt}
       ships={props.setup !== null}
       seated={seated()}
-      finished={battle().winner !== null}
+      finished={battleshipOver(props, battle())}
     />
   );
 }

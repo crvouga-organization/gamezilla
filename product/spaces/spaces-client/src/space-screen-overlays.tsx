@@ -27,13 +27,13 @@ import {
 const RemoveSpacePersonModal = deferredComponent(
   () => import('./remove-space-person-modal'),
   'RemoveSpacePersonModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 
 const SpaceManagement = deferredComponent(
   () => import('./space-management'),
   'SpaceManagement',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 
 export function useSpaceOverlays() {

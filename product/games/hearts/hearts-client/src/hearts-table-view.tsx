@@ -95,20 +95,26 @@ function trickGain(cards: readonly Card[], rules: HeartsRulesConfig): string {
   return t`This trick +${points}`;
 }
 
-function seatStatus(
+type SeatsBoard = Pick<
+  GameBoardProps,
+  'orientation' | 'committed' | 'testId' | 'hand'
+> & { readonly position: HeartsPosition | null; readonly ended?: boolean };
+
+function seatTurn(
+  board: SeatsBoard,
   position: HeartsPosition,
-  seat: Seat,
-  committed: readonly string[]
-): string | undefined {
-  if (position.phase !== 'pass') return undefined;
-  return committed.includes(sideOfSeat(seat)) ? t`Passed` : t`Choosing`;
+  seat: Seat
+): Pick<Participant, 'status' | 'active'> {
+  if (board.ended) return { active: false };
+  if (position.phase !== 'pass')
+    return { active: seatToPlay(position) === seat };
+  return board.committed.includes(sideOfSeat(seat))
+    ? { status: t`Passed`, active: false }
+    : { status: t`Choosing`, active: true };
 }
 
 export function tableSeats(
-  board: Pick<
-    GameBoardProps,
-    'orientation' | 'committed' | 'testId' | 'hand'
-  > & { position: HeartsPosition | null },
+  board: SeatsBoard,
   player?: (side: GameSide) => JSX.Element | undefined,
   view: TableView = { dealPoints: true }
 ): readonly Participant[] {
@@ -118,7 +124,6 @@ export function tableSeats(
   const trick = currentTrick(position);
   const priorTricks = (position.plays.length - (trick?.cards.length ?? 0)) / 4;
   const points = view.dealPoints ? takenPoints(position) : undefined;
-  const deciding = seatToPlay(position);
   const taker = trick?.cards.length === 4 ? trickWinner(trick) : null;
   return ([0, 1, 2, 3] as const).map((offset) => {
     const seat = seatAfter(near, offset);
@@ -133,12 +138,8 @@ export function tableSeats(
       turnOffset: offset,
       name: offset === 0 && board.hand !== null ? t`${name} (you)` : name,
       facts: seatFacts(held, position.scores[seat] ?? 0, points?.[seat]),
-      status: seatStatus(position, seat, board.committed),
+      ...seatTurn(board, position, seat),
       player: player?.(side),
-      active:
-        position.phase === 'pass'
-          ? !board.committed.includes(side)
-          : deciding === seat,
       played: played === undefined ? null : tableCard(played),
       won: taker === seat ? t`Took it` : undefined,
       gain:
@@ -215,11 +216,15 @@ export function passRecipient(
 }
 
 export function heartsWaiting(
-  board: Pick<GameBoardProps, 'position' | 'hand' | 'orientation'>,
+  board: Pick<
+    GameBoardProps,
+    'position' | 'hand' | 'orientation' | 'finalPosition'
+  >,
   nameOf: GamePlayerName
 ): string | undefined {
   const position = decodeHearts(board.position);
-  if (board.hand === null) return undefined;
+  if (board.hand === null || board.finalPosition !== undefined)
+    return undefined;
   if (position?.phase === 'moon') {
     const shooter = seatToPlay(position);
     if (shooter === null || shooter === seatOfSide(board.orientation))
@@ -235,8 +240,13 @@ export function heartsWaiting(
   return t`Not your turn. ${next} plays next.`;
 }
 
+type CenterBoard = Pick<
+  GameBoardProps,
+  'position' | 'commitment' | 'committed' | 'finalPosition'
+>;
+
 type CenterView = {
-  readonly board: Pick<GameBoardProps, 'position' | 'commitment' | 'committed'>;
+  readonly board: CenterBoard;
   readonly viewer: GameSide | null;
   readonly nameOf: GamePlayerName;
   readonly boardDetail: boolean;
@@ -308,7 +318,9 @@ function leadCenter(
     deciding !== null && sideOfSeat(deciding) === view.viewer
       ? t`Your turn.`
       : t`${next} to play.`;
-  return [turn, broken, summary].filter(Boolean).join(' ');
+  return [view.board.finalPosition === undefined && turn, broken, summary]
+    .filter(Boolean)
+    .join(' ');
 }
 
 function playCenter(
@@ -342,7 +354,7 @@ function moonCenter(view: CenterView, position: HeartsPosition): string {
 }
 
 export function tableCenter(
-  board: Pick<GameBoardProps, 'position' | 'commitment' | 'committed'>,
+  board: CenterBoard,
   viewer: GameSide | null,
   nameOf: GamePlayerName,
   boardDetail = false
@@ -351,8 +363,10 @@ export function tableCenter(
   if (position === null) return '';
   if (position.phase === 'done') return finalResult(position, nameOf);
   const view: CenterView = { board, viewer, nameOf, boardDetail };
-  if (position.phase === 'moon') return moonCenter(view, position);
   const summary = lastDeal(position, nameOf);
+  if (board.finalPosition !== undefined && position.phase !== 'play')
+    return summary;
+  if (position.phase === 'moon') return moonCenter(view, position);
   if (position.phase === 'pass') return passCenter(view, position, summary);
   return playCenter(view, position, summary);
 }
@@ -401,7 +415,12 @@ function orderedHand(hand: string | null, view: HandView) {
 export function handCards(
   board: Pick<
     GameBoardProps,
-    'position' | 'hand' | 'interactive' | 'commitment' | 'orientation'
+    | 'position'
+    | 'hand'
+    | 'interactive'
+    | 'commitment'
+    | 'orientation'
+    | 'finalPosition'
   >,
   selected: readonly string[],
   view: HandView = {
@@ -416,7 +435,10 @@ export function handCards(
   const passed = parseCards(board.commitment ?? '') ?? [];
   const chosen = board.commitment === null ? selected : passed;
   const seat = seatOfSide(board.orientation);
-  const myTurn = position?.phase === 'play' && seatToPlay(position) === seat;
+  const myTurn =
+    board.finalPosition === undefined &&
+    position?.phase === 'play' &&
+    seatToPlay(position) === seat;
   const refusal = (card: Card): string | undefined => {
     if (!myTurn) return undefined;
     const reason = cardRefusal(position, seat, held, card);

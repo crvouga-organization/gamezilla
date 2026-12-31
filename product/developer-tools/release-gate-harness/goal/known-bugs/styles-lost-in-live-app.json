@@ -1,0 +1,4 @@
+{
+  "summary": "Style rules and queries waited for the component names that only test builds write to `data-component`, so they held in every story and check and did nothing in the live app: on phones the game menu and the puzzle bar's More button lost their words, Connect Four's Pop Out buttons squeezed an icon in, Quoridor's practice card could not be scrolled to its buttons, and a solved puzzle cut its themes off. The names are now a typed list, and lint refuses a rule or a query on any of them.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/live-marks.test.ts"
+}

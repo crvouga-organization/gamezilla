@@ -1,0 +1,4 @@
+{
+  "summary": "After a Battleship game against the computer the row with Play again, Done, Game settings and Review moves lay below the screen of small phones, because the board asked for a fixed height although the result stood on top of it as well.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/bot-game-result/integration.checks.ts"
+}

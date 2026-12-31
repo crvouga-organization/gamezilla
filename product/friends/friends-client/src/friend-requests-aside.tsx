@@ -204,6 +204,7 @@ function IncomingRequest(props: {
 
 export function useIncomingRequestRows(): {
   readonly incomingIds: () => readonly string[];
+  readonly loading: () => boolean;
   readonly request: (userId: string) => JSX.Element;
   readonly outgoingCount: () => number;
 } {
@@ -214,6 +215,7 @@ export function useIncomingRequestRows(): {
   );
   return {
     incomingIds: () => requests.incoming().map((entry) => entry.fromUserId),
+    loading: requests.isLoading,
     request: (userId) => (
       <Show when={byAsker().get(userId)} keyed>
         {(entry) => <IncomingRequest request={entry} onOpen={open} />}

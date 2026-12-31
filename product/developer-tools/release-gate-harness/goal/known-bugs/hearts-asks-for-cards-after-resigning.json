@@ -1,0 +1,4 @@
+{
+  "summary": "After a resignation Hearts still asked for cards to pass and named the player to wait for",
+  "regressionTest": "product/games/hearts/hearts-client/tests/board-after-resigning.test.tsx"
+}

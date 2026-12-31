@@ -1,0 +1,4 @@
+{
+  "summary": "In the setup of a game with friends a screen reader kept hearing the old list of players: an invited person stayed 'Invited person' after sitting down, and a name that arrived late was never read",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-empty-status.test.tsx"
+}

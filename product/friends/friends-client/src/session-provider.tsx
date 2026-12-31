@@ -8,11 +8,11 @@ import type { UserSearchResult } from '@product/user-search-shared/user-search-t
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 
+import { DeferredFriendRequests } from './deferred-friend-requests';
 import { DeferredFriendsCount } from './deferred-friends-count';
 import { FriendRequestDecisionProvider } from './friend-request-decision-state';
 import { createFriendsNotificationProvider } from './friends-notification-provider';
 import { FriendsProfileRoute } from './friends-profile-routes';
-import { NoFriendRequests } from './no-friend-requests';
 import type { RecommendedFriendsSection as RecommendedFriendsSectionType } from './recommended-friends-section';
 import { useFriendsProfileNavigation } from './use-friends-profile-chrome';
 
@@ -22,11 +22,6 @@ const FriendRequestsAside = deferredComponent(
   () => import('./friend-requests-aside'),
   'FriendRequestsAside',
   SILENT_FALLBACK
-);
-const FriendRequestsEntry = deferredComponent(
-  () => import('./friend-requests-entry'),
-  'FriendRequestsEntry',
-  { fallback: () => <NoFriendRequests /> }
 );
 const ProfileFriendsPlaying = deferredComponent(
   () => import('./profile-friends-playing'),
@@ -59,7 +54,7 @@ const SEARCH_SLOTS = {
   aside: () => <FriendRequestsAside />,
   requests: () => {
     void SearchFriendResultRow.preload();
-    return <FriendRequestsEntry />;
+    return <DeferredFriendRequests />;
   },
   suggestions: () => {
     void SearchFriendResultRow.preload();

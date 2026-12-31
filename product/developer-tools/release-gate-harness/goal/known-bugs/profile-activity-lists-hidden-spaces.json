@@ -1,0 +1,4 @@
+{
+  "summary": "A stranger who opened a profile read the name and the link of every space its owner had started or joined, also of spaces whose host lets nobody find them.",
+  "regressionTest": "product/friends/friends-server/tests/comprehensive-activity-feed.test.ts"
+}

@@ -5,12 +5,11 @@ import {
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
-import { useModeration } from '@product/moderation-client/moderation-context';
-import { usernameLabel } from '@product/moderation-shared/display';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import { usePersonLabel } from './use-person-label';
 
 function useMonthLabel(at: () => string | null): () => string | null {
   const { i18n } = useLingui();
@@ -39,15 +38,8 @@ export function FriendProfileHeader(props: {
   /** What they are doing now, under the name. */
   readonly status?: JSX.Element | undefined;
 }): JSX.Element {
-  const moderation = useModeration();
-  const handle = createMemo(() => {
-    const label = usernameLabel(
-      moderation(),
-      props.profile.username,
-      props.profile.userId
-    );
-    return label.length > 0 ? label : props.profile.userId.slice(0, 8);
-  });
+  const label = usePersonLabel();
+  const handle = createMemo(() => label(props.profile));
   const joined = useMonthLabel(() => props.joinedAt ?? null);
 
   return (

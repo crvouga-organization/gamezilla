@@ -18,10 +18,15 @@ import {
   onSettled,
   Show,
 } from 'solid-js';
+import { LettersBeside } from '../word-tile-board/index';
 import controls from './word-tile-controls.module.css';
 import styles from './word-tile-workbench.module.css';
 
 const WIDE_REM = 38;
+
+const SIDEWAYS_LEAST_WIDTH = 550;
+const SIDEWAYS_HEIGHT_BELOW = 440;
+const BESIDE_REM_BELOW = 33;
 
 const MAX_DOM_WALK = 256;
 
@@ -114,6 +119,15 @@ function heldRoom(element: HTMLElement): number | undefined {
     : undefined;
 }
 
+function besideSidePanel(region: HTMLElement | null): boolean {
+  const column = region?.closest<HTMLElement>('[data-game-column]');
+  return (
+    column != null &&
+    column.clientWidth >= SIDEWAYS_LEAST_WIDTH &&
+    column.clientHeight < SIDEWAYS_HEIGHT_BELOW
+  );
+}
+
 function heightBeside(element: HTMLElement, view: Window): number {
   const content = element.closest<HTMLElement>('[data-game-board-content]');
   if (!content) return 0;
@@ -156,9 +170,15 @@ function workspaceResizeChanged(
   });
 }
 
+type WorkspaceShape = {
+  readonly wide: boolean;
+  readonly room: number | undefined;
+  readonly lettersBeside: boolean;
+};
+
 function observeWorkspaceLayout(
   element: HTMLElement,
-  onMeasure: (wide: boolean, room: number | undefined) => void
+  onMeasure: (shape: WorkspaceShape) => void
 ): (() => void) | undefined {
   const region = element.closest<HTMLElement>('[data-game-board]');
   const content = element.closest<HTMLElement>('[data-game-board-content]');
@@ -178,7 +198,13 @@ function observeWorkspaceLayout(
     if (region !== null) snapshot.heights.set(region, region.clientHeight);
     if (content !== null) snapshot.heights.set(content, content.clientHeight);
     if (parent !== null) snapshot.heights.set(parent, parent.clientHeight);
-    onMeasure(width >= WIDE_REM * rem, held);
+    const sideways = besideSidePanel(region);
+    onMeasure({
+      wide: width >= WIDE_REM * rem && !sideways,
+      room: held,
+      lettersBeside:
+        sideways && (region?.clientWidth ?? 0) < BESIDE_REM_BELOW * rem,
+    });
     return held;
   };
   const view = element.ownerDocument.defaultView;
@@ -209,18 +235,21 @@ function observeWorkspaceLayout(
 function createWorkspaceMeasure(root: () => HTMLElement | undefined): {
   wide: Accessor<boolean>;
   room: Accessor<number | undefined>;
+  lettersBeside: Accessor<boolean>;
 } {
   const [wide, setWide] = createSignal(false);
   const [room, setRoom] = createSignal<number>();
+  const [lettersBeside, setLettersBeside] = createSignal(false);
   onSettled(() => {
     const element = root();
     if (!element) return undefined;
-    return observeWorkspaceLayout(element, (nextWide, nextRoom) => {
-      setWide(nextWide);
-      setRoom(nextRoom);
+    return observeWorkspaceLayout(element, (shape) => {
+      setWide(shape.wide);
+      setRoom(shape.room);
+      setLettersBeside(shape.lettersBeside);
     });
   });
-  return { wide, room };
+  return { wide, room, lettersBeside };
 }
 
 function WordTileRegions(props: {
@@ -238,7 +267,7 @@ function WordTileRegions(props: {
         <>
           {props.notice()}
           {props.board()}
-          <div class={styles['tray']}>
+          <div class={`${styles['tray']} ${controls['tray']}`}>
             {props.feedback()}
             {props.rack()}
             {props.actions()}
@@ -287,6 +316,52 @@ type WorkspaceProps = {
   finished?: boolean;
 };
 
+function createWorkspaceRegions(
+  props: WorkspaceProps,
+  stage: {
+    readonly boardReady: Accessor<boolean>;
+    readonly lettersBeside: Accessor<boolean>;
+  }
+) {
+  const notice = createScreenSlot(() => props.notice);
+  const rack = createScreenSlot(() => props.rack);
+  return {
+    hasNotice: notice.present,
+    hasRack: rack.present,
+    notice: children(() => (
+      <div
+        class={`${styles['notice']} ${controls['notice']} ${controls['words']}`}
+      >
+        {notice.content()}
+      </div>
+    )),
+    rack: children(() => (
+      <div class={`${styles['rack']} ${controls['rack']}`}>
+        {rack.content()}
+      </div>
+    )),
+    actions: children(() => (
+      <div
+        class={`${styles['actions']} ${controls['commands']} ${controls['actions']}`}
+      >
+        {props.actions}
+      </div>
+    )),
+    feedback: children(() => (
+      <div class={`${styles['feedback']} ${controls['words']}`}>
+        {props.feedback}
+      </div>
+    )),
+    board: children(() => (
+      <div class={`${styles['board']} ${controls['board']}`}>
+        <LettersBeside value={stage.lettersBeside}>
+          <Show when={stage.boardReady()}>{props.board}</Show>
+        </LettersBeside>
+      </div>
+    )),
+  };
+}
+
 /**
  * One seat's word workspace, in reading order for its layout: the notice,
  * the board, then under it the feedback, the rack and the actions (when
@@ -298,33 +373,14 @@ type WorkspaceProps = {
  * sizes its board to the room the rack, actions and feedback leave
  * (`data-fill`), so all of them show without scrolling; on a phone that
  * room is reserved whatever the seat holds, so a watcher's board is the
- * player's size.
+ * player's size. On a phone held sideways the letters stand beside the board,
+ * which then scrolls and always shows a rack's length of squares.
  */
 export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
   let root: HTMLDivElement | undefined;
-  const { wide, room } = createWorkspaceMeasure(() => root);
+  const { wide, room, lettersBeside } = createWorkspaceMeasure(() => root);
   const boardReady = useBoardStageReady(() => root);
-  const noticeSlot = createScreenSlot(() => props.notice);
-  const notice = children(() => (
-    <div class={styles['notice']}>{noticeSlot.content()}</div>
-  ));
-  const rackSlot = createScreenSlot(() => props.rack);
-  const rack = children(() => (
-    <div class={styles['rack']}>{rackSlot.content()}</div>
-  ));
-  const actions = children(() => (
-    <div class={`${styles['actions']} ${controls['commands']}`}>
-      {props.actions}
-    </div>
-  ));
-  const feedback = children(() => (
-    <div class={styles['feedback']}>{props.feedback}</div>
-  ));
-  const board = children(() => (
-    <div class={styles['board']}>
-      <Show when={boardReady()}>{props.board}</Show>
-    </div>
-  ));
+  const regions = createWorkspaceRegions(props, { boardReady, lettersBeside });
   return (
     <div
       ref={root}
@@ -333,10 +389,11 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
       data-board-fits="itself"
       data-task={props.task}
       data-layout={wide() ? 'wide' : 'stacked'}
+      data-letters={lettersBeside() ? 'beside' : undefined}
       data-finished={String(props.finished === true)}
       data-fill={room() === undefined ? undefined : 'true'}
-      data-has-notice={noticeSlot.present() ? 'true' : undefined}
-      data-has-rack={rackSlot.present() ? 'true' : undefined}
+      data-has-notice={regions.hasNotice() ? 'true' : undefined}
+      data-has-rack={regions.hasRack() ? 'true' : undefined}
       style={{
         '--word-tile-room': room() === undefined ? undefined : `${room()}px`,
       }}
@@ -344,11 +401,11 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
     >
       <WordTileRegions
         wide={wide()}
-        notice={notice}
-        board={board}
-        feedback={feedback}
-        rack={rack}
-        actions={actions}
+        notice={regions.notice}
+        board={regions.board}
+        feedback={regions.feedback}
+        rack={regions.rack}
+        actions={regions.actions}
       />
     </div>
   );

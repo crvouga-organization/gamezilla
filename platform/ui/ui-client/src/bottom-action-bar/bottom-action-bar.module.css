@@ -138,7 +138,7 @@
   (width >= 550px) and (height < 440px)
 ) {
   .row
-    :is([data-action-group="steps"], [data-component="ArrowKeyGroup"])
+    :is([data-action-group="steps"], [data-arrow-key-group])
     [data-button-label] {
     position: absolute;
     width: 1px;
@@ -148,7 +148,9 @@
     white-space: nowrap;
   }
 }
-@container action-surface (width < 550px) or (width >= 880px) {
+@container action-surface (width < 550px) or (
+  (width >= 880px) and (height >= 440px)
+) {
   .row [data-action-group="steps"]:has([data-playback-speed]) {
     --action-direction: column;
     --action-gap: var(--ui-space-0);

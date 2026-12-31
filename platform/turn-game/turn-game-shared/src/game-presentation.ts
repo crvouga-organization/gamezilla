@@ -30,6 +30,14 @@ export type GameBoardProps = {
    * played and nothing on it is waiting on another player.
    */
   readonly replay?: boolean | undefined;
+  /**
+   * The position in which the game at this table ended, however it ended: on
+   * the board, by a resignation, an agreed draw or a lost clock. Absent while
+   * the game goes on. A position tells only the first of these, so a board
+   * puts away its tools, its plans and its words about the next move by this,
+   * also while the viewer steps back through the moves.
+   */
+  readonly finalPosition?: string | undefined;
   readonly privateChoices?:
     | readonly {
         readonly side: GameSide;

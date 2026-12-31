@@ -26,9 +26,7 @@ export function useBodyScrolled(
         if (target instanceof HTMLElement) updateFromTarget(target);
       };
       const view = host.ownerDocument.defaultView;
-      const initial = host.querySelector<HTMLElement>(
-        '.scroll, [data-component="VirtualList"]'
-      );
+      const initial = host.querySelector<HTMLElement>('.scroll');
       const readInitial = (): void => {
         if (!initial?.isConnected) return;
         current =

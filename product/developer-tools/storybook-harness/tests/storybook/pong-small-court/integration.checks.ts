@@ -1,0 +1,87 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../../storybook/browser-test';
+
+type Size = { readonly width: number; readonly height: number };
+
+const SMALL_COURTS: readonly Size[] = [
+  { width: 320, height: 454 },
+  { width: 375, height: 553 },
+  { width: 390, height: 480 },
+  { width: 667, height: 331 },
+];
+const PHONES: readonly Size[] = [
+  { width: 320, height: 454 },
+  { width: 320, height: 568 },
+  { width: 360, height: 640 },
+  { width: 390, height: 664 },
+];
+
+async function openStory(page: Page, name: string): Promise<void> {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    `/iframe.html?id=screens-games-pong-stage--${name}&viewMode=story`
+  );
+  const root = page.locator('#storybook-root');
+  await expect(root).toHaveAttribute('data-story-ready', 'true');
+  await expect(root).not.toHaveAttribute('data-story-status', 'error');
+}
+
+function statisticsOutsideCourt(page: Page): Promise<number> {
+  return page.locator('[data-stage="finished"]').evaluate((status) => {
+    const words = document.createRange();
+    words.selectNodeContents(status);
+    const drawn = words.getBoundingClientRect();
+    const court = status.parentElement?.getBoundingClientRect();
+    const above = (court?.top ?? 0) - drawn.top;
+    const below = drawn.bottom - (court?.bottom ?? 0);
+    return Math.round(Math.max(0, above) + Math.max(0, below));
+  });
+}
+
+function detailCutInStrip(page: Page): Promise<number> {
+  return page
+    .getByTestId('game-session-board-activity')
+    .locator('strong')
+    .evaluate((detail) =>
+      Math.max(
+        ...[detail, ...detail.querySelectorAll('*')].map(
+          (part) => part.scrollWidth - part.clientWidth
+        )
+      )
+    );
+}
+
+// regression: pong-final-statistics-cut-on-small-courts
+test('storybook integration: every line of the final statistics stays on a small Pong court', async ({
+  page,
+}) => {
+  await openStory(page, 'finished');
+  const status = page.locator('[data-stage="finished"]');
+  await expect(status).toContainText('Final score');
+  await expect(status).toContainText('Recover toward center');
+  for (const size of SMALL_COURTS) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => statisticsOutsideCourt(page), {
+        message: `statistics outside the court at ${size.width}x${size.height}`,
+      })
+      .toBe(0);
+  }
+});
+
+// regression: pong-activity-strip-cut-beside-empty-half
+test('storybook integration: the strip above a Pong court shows its numbers whole on a phone', async ({
+  page,
+}) => {
+  await openStory(page, 'arcade-recap');
+  const strip = page.getByTestId('game-session-board-activity');
+  await expect(strip).toContainText('Peak');
+  for (const size of PHONES) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() => detailCutInStrip(page), {
+        message: `numbers cut in the strip at ${size.width}x${size.height}`,
+      })
+      .toBeLessThanOrEqual(1);
+  }
+});

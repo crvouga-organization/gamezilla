@@ -21,9 +21,12 @@ import {
 } from './game-frame-setup-story.example';
 import {
   AVERY,
+  AVERY_LONG,
   FRAME_CONTROLS_EXCLUDE,
   frameArgs,
   JORDAN,
+  JORDAN_LONG,
+  LONG_NAMED_PEOPLE,
   PEOPLE,
   person,
   seat,
@@ -281,23 +284,15 @@ export const ChoiceRefused: Story = {
 export const LongContent: Story = {
   args: {
     title: 'Connect Four: the extended tournament edition',
+    people: LONG_NAMED_PEOPLE,
     setup: setup([
-      setupSeat(
-        seat(
-          'white',
-          person('avery'),
-          'avery_the_extraordinarily_patient_strategist'
-        ),
-        { host: true, own: true, ready: true, choices: HOST_CHOICES }
-      ),
-      setupSeat(
-        seat(
-          'black',
-          person('jordan'),
-          'jordan_plays_every_single_evening_online'
-        ),
-        { ready: true, choices: HOST_CHOICES }
-      ),
+      setupSeat(AVERY_LONG, {
+        host: true,
+        own: true,
+        ready: true,
+        choices: HOST_CHOICES,
+      }),
+      setupSeat(JORDAN_LONG, { ready: true, choices: HOST_CHOICES }),
     ]),
   },
 };

@@ -45,6 +45,9 @@ function pretend(name: string, value: unknown): void {
 
 function pretendBrowser(yieldTurn: (() => Promise<void>) | undefined) {
   const reported: string[] = [];
+  const asked: string[] = [];
+  const lost = new Set<string>();
+  const gone = new Set<string>();
   let open = (): Promise<unknown> => Promise.reject(new Error('Not started'));
   pretend('scheduler', yieldTurn && { yield: yieldTurn });
   pretend('window', {
@@ -56,6 +59,15 @@ function pretendBrowser(yieldTurn: (() => Promise<void>) | undefined) {
     createElement: () => ({}),
     head: { appendChild: () => undefined },
   });
+  pretend('fetch', (address: string) => {
+    const file = new URL(address).pathname.split('/').at(-1) ?? '';
+    asked.push(file);
+    return lost.has(file)
+      ? Promise.reject(new TypeError('Failed to fetch'))
+      : Promise.resolve(
+          new Response(null, { status: gone.has(file) ? 404 : 200 })
+        );
+  });
   Object.defineProperty(globalThis, 'openScreen', {
     configurable: true,
     set: (opened: typeof open) => {
@@ -65,7 +77,7 @@ function pretendBrowser(yieldTurn: (() => Promise<void>) | undefined) {
   cleanups.push(() => {
     Reflect.deleteProperty(globalThis, 'openScreen');
   });
-  return { reported, open: () => open() };
+  return { reported, asked, lost, gone, open: () => open() };
 }
 
 async function startPage(
@@ -118,6 +130,36 @@ export const board = [];`,
   await expect(page.open()).rejects.toThrow('broken board');
   expect(page.reported).toEqual(['vite:preloadError']);
   expect(page.happened).not.toContain('screen');
+});
+
+// regression: browsers-remember-lost-downloads
+test.each(['lost', 'gone'] as const)(
+  'a file that is %s is never run, so asking for the screen again downloads it',
+  async (how) => {
+    const page = await startPage(SCREEN);
+    page[how].add('board.js');
+    await expect(page.open()).rejects.toThrow(
+      'Failed to fetch dynamically imported module'
+    );
+    expect(page.happened).toEqual(['entry', 'pieces', 'rest']);
+    expect(page.reported).toEqual(['vite:preloadError']);
+
+    page[how].clear();
+    expect(await page.open()).toHaveProperty('screen', ['board', 'pieces']);
+    expect(page.asked.filter((file) => file === 'board.js')).toHaveLength(2);
+    expect(page.asked.filter((file) => file === 'pieces.js')).toHaveLength(1);
+  }
+);
+
+test('a screen in a single file is asked for before it runs, too', async () => {
+  const page = await startPage({
+    'virtual:entry': SCREEN['virtual:entry'] ?? '',
+    'virtual:screen': `${tell('screen')}
+export const screen = 'alone';`,
+  });
+  const [file] = await page.open().then(() => page.asked);
+  expect(page.happened).toEqual(['entry', 'screen', 'rest']);
+  expect(file).toMatch(/screen/);
 });
 
 test('a changed download helper stops the build instead of losing the turns', async () => {

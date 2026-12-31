@@ -1,0 +1,4 @@
+{
+  "summary": "A browser remembers for the life of the page that an import() failed and never asks the server for that file again. Every retry of a lost download, the automatic ones and Try again, therefore failed without a request until the app was reloaded.",
+  "regressionTest": "product/app-shell/app-shell-vite-server/tests/run-files-in-turns.test.ts"
+}

@@ -71,3 +71,16 @@
     clip-path: inset(50%);
   }
 }
+@container fleet-roster (max-width: 11rem) {
+  .ships {
+    margin-inline: calc(-1 * var(--ui-space-4));
+  }
+}
+@container fleet-roster (max-width: 9rem) {
+  .ships {
+    flex: none;
+    inline-size: calc((100% + 2 * var(--ui-space-4)) / 0.7);
+    transform: scale(0.7);
+    transform-origin: 0 50%;
+  }
+}

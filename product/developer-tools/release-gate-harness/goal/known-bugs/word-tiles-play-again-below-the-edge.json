@@ -1,0 +1,4 @@
+{
+  "summary": "After a Word Tiles game against a bot, Play again, Done and Game settings were below the lower edge of a short phone screen, so the page looked as if there was nothing left to press.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-short-phones/integration.checks.ts"
+}

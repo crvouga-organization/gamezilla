@@ -1,0 +1,4 @@
+{
+  "summary": "A profile opened for the first time on a device was called unavailable for a moment, between the server's answer being saved and its rows being read again. The screen now says so only after a read that began after the answer.",
+  "regressionTest": "product/friends/friends-client/tests/friend-profile-sync.test.tsx"
+}
