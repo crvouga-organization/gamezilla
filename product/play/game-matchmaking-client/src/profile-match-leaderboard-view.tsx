@@ -56,11 +56,9 @@ function BoardCaption(props: {
       <Phrase purpose="metadata">
         <Show
           when={props.owner === props.viewer}
-          fallback={
-            <Trans>Wins in this player’s completed matched games</Trans>
-          }
+          fallback={<Trans>Wins in this player’s completed rated games</Trans>}
         >
-          <Trans>Wins in your completed matched games</Trans>
+          <Trans>Wins in your completed rated games</Trans>
         </Show>
       </Phrase>
       <Show when={standing()}>
@@ -106,10 +104,10 @@ function EmptyStandings(props: {
         <Show
           when={props.own}
           fallback={
-            <Trans>This player has no completed matches to rank yet.</Trans>
+            <Trans>This player has no completed rated games yet.</Trans>
           }
         >
-          <Trans>Finish a matched game to rank against your opponents.</Trans>
+          <Trans>Finish a rated game to rank against your opponents.</Trans>
         </Show>
       }
       action={findMatch()}

@@ -3,6 +3,10 @@ import { wireCount } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import {
+  askedStakes,
+  type PlayStakes,
+} from '@product/game-matchmaking-shared/match-choice';
+import {
   MATCHMAKING_ONLINE_COUNT_LIMIT,
   type MatchmakingStatsResult,
   matchmakingStats,
@@ -70,6 +74,7 @@ function gameIdOfFen(rules: TurnGames, fen: string | null): string | null {
 type StatsAccumulator = {
   onlinePlayers: number;
   searchingInGame: number;
+  otherStakesSearching: number;
   activeGames: number;
   readonly searchingAt: Map<string, number>;
   readonly poolWaits: number[];
@@ -83,9 +88,23 @@ type StatsClassifier = {
 
 type StatsTarget = {
   readonly classifier: StatsClassifier;
+  readonly stakes: PlayStakes;
   readonly gameId: string;
   readonly timeControl: string | null;
 };
+
+function recordWait(
+  acc: StatsAccumulator,
+  row: StatsRow,
+  atClock: boolean
+): void {
+  const joined = asInt(row['joined_at_ms']);
+  const matched = asInt(row['observed_at_ms']);
+  if (joined <= 0 || matched < joined) return;
+  const wait = matched - joined;
+  acc.gameWaits.push(wait);
+  if (atClock) acc.poolWaits.push(wait);
+}
 
 function recordSearchRow(
   acc: StatsAccumulator,
@@ -95,20 +114,18 @@ function recordSearchRow(
   const control = asText(row['time_control']);
   if (target.classifier.gameIdOfControl(control) !== target.gameId) return;
   const standing = asText(row['standing']);
+  if (askedStakes(row['stakes']) !== target.stakes) {
+    if (standing === 'waiting' && control === target.timeControl)
+      acc.otherStakesSearching += 1;
+    return;
+  }
   if (standing === 'waiting') {
     acc.searchingInGame += 1;
     if (control !== null)
       acc.searchingAt.set(control, (acc.searchingAt.get(control) ?? 0) + 1);
     return;
   }
-  const joined = asInt(row['joined_at_ms']);
-  const matched = asInt(row['observed_at_ms']);
-  if (joined <= 0 || matched < joined) return;
-  const wait = matched - joined;
-  acc.gameWaits.push(wait);
-  if (target.timeControl !== null && control === target.timeControl) {
-    acc.poolWaits.push(wait);
-  }
+  recordWait(acc, row, control !== null && control === target.timeControl);
 }
 
 function summarizeStatsRows(
@@ -118,6 +135,7 @@ function summarizeStatsRows(
   const acc: StatsAccumulator = {
     onlinePlayers: 0,
     searchingInGame: 0,
+    otherStakesSearching: 0,
     activeGames: 0,
     searchingAt: new Map(),
     poolWaits: [],
@@ -141,6 +159,9 @@ function summarizeStatsRows(
   return {
     onlinePlayers: acc.onlinePlayers,
     searchingInGame: wireCount(acc.searchingInGame),
+    ...(acc.otherStakesSearching
+      ? { otherStakesSearching: wireCount(acc.otherStakesSearching) }
+      : {}),
     activeGames: wireCount(acc.activeGames),
     typicalWaitSeconds: medianWaitSeconds(
       acc.poolWaits.length > 0 ? acc.poolWaits : acc.gameWaits
@@ -194,14 +215,14 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
       ) AS recent
     ),
     waiting AS (
-      SELECT id, standing, time_control, joined_at_ms, observed_at_ms
+      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms
       FROM chess_opponent_searches
       WHERE deleted_at IS NULL AND standing = ${'waiting'}
       ORDER BY observed_at_ms DESC, id ASC
       LIMIT ${MAX_SEARCH_SAMPLE}
     ),
     matched AS (
-      SELECT id, standing, time_control, joined_at_ms, observed_at_ms
+      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms
       FROM chess_opponent_searches
       WHERE deleted_at IS NULL
         AND standing = ${'matched'}
@@ -211,9 +232,9 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
       LIMIT ${MAX_SEARCH_SAMPLE}
     ),
     searches AS (
-      SELECT id, standing, time_control, joined_at_ms, observed_at_ms FROM waiting
+      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms FROM waiting
       UNION
-      SELECT id, standing, time_control, joined_at_ms, observed_at_ms FROM matched
+      SELECT id, standing, stakes, time_control, joined_at_ms, observed_at_ms FROM matched
     ),
     active AS (
       SELECT time_control, fen
@@ -222,11 +243,11 @@ function matchmakingStatsSql(onlineCutoff: string, recentSinceMs: number) {
       ORDER BY updated_at DESC, id ASC
       LIMIT ${MAX_ACTIVE_GAMES_SAMPLE}
     )
-    SELECT 'live' AS row_kind, online_players, '' AS standing, '' AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, '' AS fen FROM live
+    SELECT 'live' AS row_kind, online_players, '' AS standing, '' AS stakes, '' AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, '' AS fen FROM live
     UNION ALL
-    SELECT 'search' AS row_kind, 0 AS online_players, standing, COALESCE(time_control, '') AS time_control, COALESCE(joined_at_ms, 0) AS joined_at_ms, COALESCE(observed_at_ms, 0) AS observed_at_ms, '' AS fen FROM searches
+    SELECT 'search' AS row_kind, 0 AS online_players, standing, stakes, COALESCE(time_control, '') AS time_control, COALESCE(joined_at_ms, 0) AS joined_at_ms, COALESCE(observed_at_ms, 0) AS observed_at_ms, '' AS fen FROM searches
     UNION ALL
-    SELECT 'game' AS row_kind, 0 AS online_players, '' AS standing, COALESCE(time_control, '') AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, COALESCE(fen, '') AS fen FROM active
+    SELECT 'game' AS row_kind, 0 AS online_players, '' AS standing, '' AS stakes, COALESCE(time_control, '') AS time_control, 0 AS joined_at_ms, 0 AS observed_at_ms, COALESCE(fen, '') AS fen FROM active
   `;
 }
 
@@ -235,7 +256,7 @@ export function matchmakingStatsRunner(rules: TurnGames) {
   return implementQuery(matchmakingStats, {
     singleStatement: true,
     authorize: authorizeMatchmakingStats,
-    async run({ db, env }, { gameId, timeControl }) {
+    async run({ db, env }, { gameId, timeControl, stakes }) {
       const nowMs = env.now().getTime();
       const onlineCutoff = new Date(
         nowMs - LIVE_ONLINE_WINDOW_MS
@@ -244,7 +265,12 @@ export function matchmakingStatsRunner(rules: TurnGames) {
       const rows = await db.query(
         matchmakingStatsSql(onlineCutoff, recentSinceMs)
       );
-      return summarizeStatsRows(rows, { classifier, gameId, timeControl });
+      return summarizeStatsRows(rows, {
+        classifier,
+        gameId,
+        timeControl,
+        stakes: askedStakes(stakes),
+      });
     },
   });
 }
@@ -254,7 +280,7 @@ export function lazyMatchmakingStatsRunner(source: LazyMatchRulesSource) {
   return implementQuery(matchmakingStats, {
     singleStatement: true,
     authorize: authorizeMatchmakingStats,
-    async run({ db, env }, { gameId, timeControl }) {
+    async run({ db, env }, { gameId, timeControl, stakes }) {
       const nowMs = env.now().getTime();
       const onlineCutoff = new Date(
         nowMs - LIVE_ONLINE_WINDOW_MS
@@ -266,7 +292,12 @@ export function lazyMatchmakingStatsRunner(source: LazyMatchRulesSource) {
       const classifier = needsFenFallback(rows, source.catalog)
         ? classifierFromRules(await source.loadRules())
         : fastClassifier;
-      return summarizeStatsRows(rows, { classifier, gameId, timeControl });
+      return summarizeStatsRows(rows, {
+        classifier,
+        gameId,
+        timeControl,
+        stakes: askedStakes(stakes),
+      });
     },
   });
 }

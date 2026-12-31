@@ -67,7 +67,7 @@
 | Share a result | unmatched | [partial 4/5](../OURS.md#oursshareable-result) |  | 3 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 4 |
 | Leaderboards | level | [present 4/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 6 |
-| Casual or rated choice | level | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 3 |
+| Casual or rated choice | ahead | [present 4/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 3 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](../rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 4 |
 | Game history | level | [present 4/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 3 |

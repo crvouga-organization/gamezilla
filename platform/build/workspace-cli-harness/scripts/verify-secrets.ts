@@ -2,14 +2,20 @@
 // @io-wall-ok process environment
 import { spawnSync } from 'node:child_process';
 import { isAbsolute, join } from 'node:path';
-import { SECRETS_RANGE_ENV, secretsScanRange } from './secrets-scan-range';
+import {
+  countScannedCommits,
+  SECRETS_RANGE_ENV,
+  secretsScanRange,
+} from './secrets-scan-range';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
 const range =
   process.env[SECRETS_RANGE_ENV]?.trim() || secretsScanRange(process.env);
 
-process.stdout.write(`gitleaks: scanning ${range}\n`);
+process.stdout.write(
+  `gitleaks: scanning ${countScannedCommits(range)} commits in ${range}\n`
+);
 
 const selected = spawnSync('mise', ['which', 'gitleaks'], {
   cwd: REPO_ROOT,

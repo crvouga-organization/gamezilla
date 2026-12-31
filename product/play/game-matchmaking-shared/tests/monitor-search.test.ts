@@ -76,7 +76,8 @@ async function lobby() {
   const createId = () => `generated-${++ids}`;
   async function find(
     actorId: string,
-    kind: 'monitor' | 'person' | 'bot' | 'legacy'
+    kind: 'monitor' | 'person' | 'bot' | 'legacy',
+    stakes?: 'rated' | 'casual'
   ) {
     const env = {
       ...mutationEnvFor('account without a subscription', nowMs),
@@ -99,6 +100,7 @@ async function lobby() {
         {
           spaceId: actorId,
           requestId: 'find',
+          stakes,
           timeControl: 'four-seat-reference/5+0',
         }
       )
@@ -245,6 +247,57 @@ test('departure delivery is scoped to the original space and never ends a formed
         }>`SELECT standing FROM chess_opponent_searches WHERE owner_id='a'`
       )
     ).toEqual([{ standing: 'matched' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a quiet pool widens only the rating range and fills as soon as enough like-minded players arrive', async () => {
+  const { db, find, form, advance, heartbeat } = await lobby();
+  try {
+    await find('a', 'person', 'rated');
+    await find('b', 'person', 'casual');
+    await find('c', 'person');
+    await find('d', 'person', 'rated');
+    for (let i = 0; i < 3; i++) {
+      advance(20_000);
+      for (const id of ['a', 'b', 'c', 'd']) await heartbeat(id);
+      expect(await form()).toEqual([]);
+    }
+    await find('e', 'person', 'casual');
+    await find('f', 'person', 'casual');
+    expect([...(await form())].sort()).toEqual(['b', 'c', 'e', 'f']);
+    await find('g', 'person', 'rated');
+    await find('h', 'person', 'rated');
+    expect([...(await form())].sort()).toEqual(['a', 'd', 'g', 'h']);
+    expect(
+      await db.query(
+        sql<{
+          stakes: string;
+        }>`SELECT stakes FROM chess_multiplayer_games ORDER BY stakes`
+      )
+    ).toEqual([{ stakes: 'casual' }, { stakes: 'rated' }]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a ticket from before the pools split ends even if the client keeps renewing it', async () => {
+  const { db, find, form, heartbeat } = await lobby();
+  try {
+    await find('legacy-ticket', 'person', 'rated');
+    await db.run(
+      sql`UPDATE matchmaking_waiting SET partition_signature=${'["four-seat-reference.5+0"]'} WHERE owner_id='legacy-ticket'`
+    );
+    await heartbeat('legacy-ticket');
+    expect(await form()).toEqual([]);
+    expect(
+      await db.query(
+        sql<{
+          standing: string;
+        }>`SELECT standing FROM chess_opponent_searches WHERE owner_id='legacy-ticket'`
+      )
+    ).toEqual([{ standing: 'ended' }]);
   } finally {
     await db.disconnect();
   }

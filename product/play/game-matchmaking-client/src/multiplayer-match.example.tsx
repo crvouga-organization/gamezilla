@@ -136,6 +136,7 @@ const CLOCKS = {
 
 const BASE: MultiplayerGame = {
   id: 'story-match',
+  stakes: 'rated',
   white_id: AVERY.id,
   black_id: JORDAN.id,
   fen: connectFourAfter([]),

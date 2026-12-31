@@ -164,10 +164,10 @@
       "id": "casual-matches",
       "title": "Let people play strangers without risking a rating",
       "kind": "close-gap",
-      "problem": "Every matched game with a stranger is rated and the menu says so only in its label. A newcomer who wants to try a game online must accept a public rating first.",
+      "problem": "Newcomers want to try a game against a stranger without risking a rating. A small queue can leave each person waiting for a different kind of match.",
       "principle": "Serious players want stakes and new players want safety. The choice belongs beside the start button, with its state always visible.",
       "recommendation": "Add a rated switch to matchmaking. Start with casual for the first games in each game family, then suggest rated play once the player has finished a few.",
-      "avoid": "Do not split a small queue into empty halves. Search both groups and pair a casual seeker with a rated one when both allow it.",
+      "avoid": "Never switch stakes automatically. Show interest in the other pool at the same clock and let the player explicitly restart there.",
       "features": ["unrated-choice", "low-population-fallback"],
       "games": "all",
       "evidence": [
@@ -179,7 +179,7 @@
       "impact": 4,
       "confidence": 4,
       "effort": 2,
-      "status": "proposed",
+      "status": "shipped",
       "assumptions": []
     },
     {

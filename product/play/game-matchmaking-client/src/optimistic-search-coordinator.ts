@@ -499,7 +499,7 @@ export async function runOptimisticNewOpponent(
 ): Promise<void> {
   const raw = reads.rawGame();
   const requestId = commands.requestId();
-  const stakes = stakesOf(reads.rawSearch()?.stakes ? reads.rawSearch() : raw);
+  const stakes = stakesOf(raw);
   const optimistic = commands.optimistic;
   if (
     optimistic === undefined ||

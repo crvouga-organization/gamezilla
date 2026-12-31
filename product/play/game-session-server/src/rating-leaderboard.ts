@@ -47,7 +47,7 @@ function candidates(viewer: string, filter: RatingFilter) {
     : sql`
       SELECT owner_id AS person, 'leaders' AS origin, rating AS sample_rating, NULL AS puzzle_key
       FROM chess_multiplayer_ratings
-      WHERE speed = ${filter.pool} AND rating IS NOT NULL AND deleted_at IS NULL
+      WHERE speed = ${filter.pool} AND games > 0 AND rating IS NOT NULL AND deleted_at IS NULL
       ORDER BY rating DESC, owner_id DESC LIMIT ${PUBLIC_WINDOW}`;
 }
 

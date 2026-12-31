@@ -14,6 +14,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
+import { MultiplayerRatingRepository } from '@product/game-matchmaking-shared/rating-repository';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { uniqueTables } from '@product/permissions-shared/world';
@@ -214,6 +215,25 @@ test('puzzle placements require settled deviation and the selected namespace', a
       },
     },
   });
+});
+
+test('casual games cannot push rated players out of the public leaderboard', async () => {
+  await using board = await openBoard();
+  const { db, ask } = board;
+  await db.run(
+    sql`INSERT INTO profile(id,username) VALUES ('me','Me'),('a','Alice')`
+  );
+  await db.run(sql`INSERT INTO chess_multiplayer_ratings(id,owner_id,speed,rating,games) VALUES
+ ('a','a','blitz',1400,12),('me','me','blitz',1300,12)`);
+  const before = await ask(everyone);
+  expect(before).toMatchObject({
+    result: { value: { limited: false, self: { rank: 2 } } },
+  });
+  const newcomers = Array.from({ length: 256 }, (_, i) => `guest-${i}`);
+  await db.transaction((tx) =>
+    new MultiplayerRatingRepository(tx).countCasualMany(newcomers, 'blitz', 0)
+  );
+  expect(await ask(everyone)).toEqual(before);
 });
 
 test('the viewer keeps an exact place below 25 when all higher ratings are known', async () => {

@@ -143,6 +143,7 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
     } else if (kind === 'search') {
       searches.push({
         ...base,
+        space_id: row['space_id'],
         search_id: row['search_id'],
         standing: row['standing'],
         match_id: row['match_id'],
@@ -150,6 +151,7 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
         observed_at_ms: row['observed_at_ms'],
         formulas: parseJsonValue(row['formulas']),
         time_control: row['time_control'],
+        stakes: row['stakes'],
       });
     } else if (kind === 'rating') {
       ratings.push({
@@ -159,6 +161,7 @@ function splitOwnedSessionRows(rows: readonly Row[]): OwnedSessionTables {
         rating_deviation: row['rating_deviation'],
         volatility_micros: row['volatility_micros'],
         games: row['games'],
+        casual_games: row['casual_games'],
       });
     } else if (kind === 'setup') {
       setups.push({

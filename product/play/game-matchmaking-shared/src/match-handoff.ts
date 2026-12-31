@@ -29,6 +29,7 @@ import {
   askedStakes,
   OPPONENT_STAKES_KEY,
   offeredMatchChoices,
+  PLAY_STAKES,
   type PlayStakes,
 } from './match-choice';
 import { multiplayerSeatOwners } from './multiplayer-roster';
@@ -317,6 +318,10 @@ async function formOfferedPool(
   });
 }
 
+const searchPools = [false, true].flatMap((monitor) =>
+  PLAY_STAKES.map((stakes) => ({ monitor, stakes }))
+);
+
 export async function formGameMatches(
   tx: SqlTx,
   ports: FormationPorts,
@@ -334,8 +339,13 @@ export async function formGameMatches(
   if (expired.length) ports.onExpired?.(expired);
   if (waiting.size === 0) return owners;
   for (const control of offeredMatchChoices(rules)) {
-    for (const monitor of [false, true]) {
-      const signature = opponentPoolSignature(control.id, rules, monitor);
+    for (const { monitor, stakes } of searchPools) {
+      const signature = opponentPoolSignature(
+        control.id,
+        rules,
+        monitor,
+        stakes
+      );
       if (!waiting.has(signature)) continue;
       await formOfferedPool(
         { tx, ports, rules, prepared, owners },

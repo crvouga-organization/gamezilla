@@ -95,7 +95,12 @@ function SearchActions(
   }
 ): JSX.Element {
   return (
-    <Show when={props.available && (props.cancel || props.help?.otherClock)}>
+    <Show
+      when={
+        props.available &&
+        (props.cancel || props.help?.otherClock || props.help?.otherStakes)
+      }
+    >
       <TurnActions scope="session" name={t`Search actions`}>
         <Show when={props.cancel}>
           {(cancel) => (

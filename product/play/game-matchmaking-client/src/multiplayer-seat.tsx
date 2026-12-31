@@ -13,6 +13,7 @@ import {
   awaitingSetups,
   setupReadySides,
 } from '@product/game-matchmaking-shared/game-state';
+import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import { standInSides } from '@product/game-matchmaking-shared/match-turn-limit';
 import { PrivateSetupReadiness } from '@product/game-session-client/game-frame-seat-tags';
 import { RatedOpponent } from '@product/game-ui-client/game-subject';
@@ -71,7 +72,7 @@ function SeatName(props: {
 }): JSX.Element {
   const rating = () => props.game[`${props.side}_rating`] ?? '';
   const diff = () =>
-    props.game.outcome === 'ongoing'
+    props.game.outcome === 'ongoing' || stakesOf(props.game) !== 'rated'
       ? null
       : props.game[`${props.side}_rating_diff`];
   return (
