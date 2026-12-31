@@ -75,3 +75,19 @@ test('measureFileContracts counts assertions, non-trivial functions, and statefu
   expect(metrics.statefulMethods).toBe(1);
   expect(metrics.coveredStatefulMethods).toBe(1);
 });
+
+for (const expression of ['this.n++', '--this.n', "this['n'] += 1"]) {
+  test('state checks include returned classes and ' + expression, () => {
+    const path = 'platform/std/sample-shared/src/counter.ts';
+    const source =
+      'function build() { return class { n=0; bump(){' + expression + '} }; }';
+    expect(analyzeDbc(path, source).map((f) => f.rule)).toContain(
+      'DBC-9-STATE-INVARIANT'
+    );
+    expect(measureFileContracts(path, source).statefulMethods).toBe(1);
+    expect(
+      measureFileContracts(path, source.replace(expression, 'return -this.n'))
+        .statefulMethods
+    ).toBe(0);
+  });
+}

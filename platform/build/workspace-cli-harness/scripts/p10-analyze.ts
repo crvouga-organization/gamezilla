@@ -56,7 +56,7 @@ const BRANCHING_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
   ts.SyntaxKind.ConditionalExpression,
 ]);
 
-export function branchWeight(node: ts.Node): number {
+function branchWeight(node: ts.Node): number {
   if (ts.isBinaryExpression(node))
     return BRANCHING_OPERATORS.has(node.operatorToken.kind) ? 1 : 0;
   return BRANCHING_KINDS.has(node.kind) ? 1 : 0;
@@ -79,7 +79,7 @@ const STATEMENT_KINDS: ReadonlySet<ts.SyntaxKind> = new Set([
   ts.SyntaxKind.ContinueStatement,
 ]);
 
-export function nestsControl(node: ts.Node): boolean {
+function nestsControl(node: ts.Node): boolean {
   if (ts.isIfStatement(node))
     return !(
       ts.isIfStatement(node.parent) && node.parent.elseStatement === node

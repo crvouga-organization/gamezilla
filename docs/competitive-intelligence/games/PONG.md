@@ -63,7 +63,7 @@
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 2 |
 | Watch live | unknown | [partial 3/5](../OURS.md#ourslive-spectating) |  | 0 |
 | Replay a finished game | unknown | [partial 2/5](../OURS.md#oursreplay-viewerpong) |  | 0 |
-| Share a result | unmatched | [partial 2/5](../OURS.md#oursshareable-result) |  | 1 |
+| Share a result | unmatched | [partial 4/5](../OURS.md#oursshareable-result) |  | 1 |
 | Skill rating | unrated | [present 4/5](../OURS.md#oursskill-rating) | [ping-pong-fury.skill-rating](../rivals/PING_PONG_FURY.md#ping-pong-furyskill-rating) | 1 |
 | Leaderboards | level | [present 4/5](../OURS.md#oursleaderboards) | [crazygames.leaderboards](../rivals/CRAZYGAMES.md#crazygamesleaderboards) 4/5 | 3 |
 | Casual or rated choice | unrated | [partial 3/5](../OURS.md#oursunrated-choice) | [ping-pong-fury.unrated-choice.pong](../rivals/PING_PONG_FURY.md#ping-pong-furyunrated-choicepong) | 1 |

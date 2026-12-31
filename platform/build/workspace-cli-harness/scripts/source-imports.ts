@@ -1,29 +1,14 @@
 import ts from 'typescript';
 
-const MAX_SYNTAX_NODES = 1_000_000;
+import { boundedTreeWalk, syntaxChildren } from './bounded-walk';
 
-export function syntaxChildren(node: ts.Node): ts.Node[] {
-  const children: ts.Node[] = [];
-  ts.forEachChild(node, (child) => {
-    children.push(child);
-  });
-  return children;
-}
-
+export { syntaxChildren } from './bounded-walk';
 export function walkSyntaxTree(
   root: ts.Node,
   visit: (node: ts.Node) => void,
   children: (node: ts.Node) => readonly ts.Node[] = syntaxChildren
 ): void {
-  const pending: ts.Node[] = [root];
-  for (let visited = 0; visited < MAX_SYNTAX_NODES; visited++) {
-    const node = pending.pop();
-    if (node === undefined) return;
-    visit(node);
-    pending.push(...[...children(node)].reverse());
-  }
-  if (pending.length > 0)
-    throw new RangeError(`syntax tree exceeds ${MAX_SYNTAX_NODES} nodes`);
+  boundedTreeWalk([root], children, visit);
 }
 
 export type SourceImport = {

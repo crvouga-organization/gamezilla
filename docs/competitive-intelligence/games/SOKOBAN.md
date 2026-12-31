@@ -42,7 +42,7 @@
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
-| Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
+| Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
 | Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
 | Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |

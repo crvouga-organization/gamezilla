@@ -1,6 +1,13 @@
 import { expect, test } from 'bun:test';
 import { isSourceModule, sourceCommentViolations } from './source-comments';
 
+test('PostgreSQL types cannot suppress the explicit any rule', () => {
+  const path = 'platform/sql/sql-client-postgres-shared/src/pg-types.ts';
+  const directive =
+    '// biome-ignore lint/suspicious/noExplicitAny: query overloads';
+  expect(sourceCommentViolations(path, directive)).toHaveLength(1);
+});
+
 test('source comments are rejected wherever JavaScript, TypeScript or JSX accepts one', () => {
   const text = [
     '// first',

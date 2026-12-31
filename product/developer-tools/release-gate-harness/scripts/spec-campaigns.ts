@@ -72,7 +72,7 @@ function isCampaignTurbo(value: unknown): value is CampaignTurbo {
   return isRecord(value) && optional(isTurboTaskTable)(value['tasks']);
 }
 
-export function contractPartNames(
+function contractPartNames(
   scripts: Readonly<Record<string, string>>
 ): readonly string[] {
   return Object.keys(scripts)
