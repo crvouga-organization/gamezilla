@@ -39,3 +39,21 @@ test('bound values, prose and non-SQL strings are left alone', () => {
   ).toEqual([]);
   expect(kinds('const s = "SELECT a thing from the menu";')).toEqual([]);
 });
+
+test('only the exact owner-installed history redaction trigger is deterministic', () => {
+  const trigger = `CREATE OR REPLACE TRIGGER delivery_redact BEFORE UPDATE ON public.%I
+    FOR EACH ROW EXECUTE FUNCTION delivery_api.redact_history()`;
+  const check = (sql: string, pkg = 'product/app-shell/app-shell-server') =>
+    nondeterministicSqlLiterals(
+      'src/history-privileges.ts',
+      'const q=sql`' + sql + '`;',
+      pkg
+    ).map((item) => item.kind);
+  expect(check(trigger)).toEqual([]);
+  expect(check(trigger, 'product/other/other-server')).toEqual(['trigger']);
+  expect(check(trigger.replace('redact_history', 'other'))).toEqual([
+    'trigger',
+  ]);
+  expect(check(trigger + '; CREATE TRIGGER other')).toEqual(['trigger']);
+  expect(check(trigger + '; SELECT now()')).toEqual(['now()']);
+});

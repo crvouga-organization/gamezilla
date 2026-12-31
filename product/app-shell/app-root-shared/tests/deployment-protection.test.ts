@@ -2,7 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import {
   ConfigurationError,
   DEPLOYMENT_PROTECTION_BINDING,
+  postgresConnectionString,
   readDeploymentProtection,
+  readOptionalDatabaseUrlOverride,
 } from '@product/app-root-shared/env';
 
 describe('readDeploymentProtection', () => {
@@ -31,4 +33,20 @@ describe('readDeploymentProtection', () => {
       ).toThrow(ConfigurationError);
     }
   });
+});
+
+test('production uses only Hyperdrive, even with a stale deployment secret', () => {
+  const old = { DEPLOYMENT_PROTECTION: 'production', DATABASE_URL: 'stale' };
+  expect(() => readOptionalDatabaseUrlOverride(old)).toThrow(
+    ConfigurationError
+  );
+  expect(() => postgresConnectionString(old, 'fallback')).toThrow(
+    ConfigurationError
+  );
+  const env = { ...old, HYPERDRIVE: { connectionString: 'runtime' } };
+  expect(readOptionalDatabaseUrlOverride(env)).toBe('runtime');
+  expect(postgresConnectionString(env, 'fallback')).toBe('runtime');
+  expect(readOptionalDatabaseUrlOverride({ DATABASE_URL: 'local' })).toBe(
+    'local'
+  );
 });

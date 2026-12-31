@@ -126,3 +126,70 @@ export function emitAddColumnWithConstant(
 
 export const FORBIDDEN_SERVER_DDL =
   /\bDROP TABLE\b|\bDROP COLUMN\b|ALTER (TABLE .+ )?ALTER COLUMN .+ TYPE (?!bigint\b)|\bRENAME\b|\bDROP VIEW\b|\bDROP TYPE\b|\bTRUNCATE\b/i;
+
+export const columnExpansion = sql`
+CREATE OR REPLACE FUNCTION delivery_api.add_column(target text, spec jsonb) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $body$
+DECLARE
+  col text := spec->>'name';
+  typ text := spec->>'type';
+  version bigint := (spec->>'release')::bigint;
+  source_col text := spec->>'source';
+  initial text := spec->>'initial';
+  marker text;
+BEGIN
+  IF target IS NULL OR target !~ '^[a-z][a-z0-9_]{0,62}$'
+     OR col IS NULL OR col !~ '^[a-z][a-z0-9_]{0,62}$'
+     OR typ IS NULL OR typ NOT IN ('uuid','text','bigint','int4','boolean','timestamptz','jsonb','double precision','bytea','numeric','date','varchar')
+     OR version < 1 OR version > 9007199254740991
+  THEN RAISE EXCEPTION 'Invalid column expansion'; END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='public' AND c.relname=target AND c.relkind='r'
+      AND NOT c.relispartition AND NOT c.relhassubclass
+      AND has_table_privilege('delivery', c.oid, 'SELECT')
+      AND pg_has_role(current_user,c.relowner,'USAGE')
+  ) THEN RAISE EXCEPTION 'Unmanaged expansion target'; END IF;
+  IF source_col IS NOT NULL AND (
+    version IS NULL OR initial IS NOT NULL OR source_col !~ '^[a-z][a-z0-9_]{0,62}$'
+    OR NOT EXISTS (
+      SELECT 1 FROM pg_attribute WHERE attrelid=format('public.%I',target)::regclass
+        AND attname=source_col AND attnum>0 AND NOT attisdropped
+        AND atttypid=typ::regtype AND NOT attnotnull
+    )
+  ) THEN RAISE EXCEPTION 'Invalid copy source'; END IF;
+  EXECUTE format('ALTER TABLE ONLY public.%I ADD COLUMN %I %s%s',target,col,typ,
+    CASE WHEN initial IS NULL THEN '' ELSE format(' DEFAULT %L',initial) END);
+  IF initial IS NOT NULL THEN
+    EXECUTE format('ALTER TABLE ONLY public.%I ALTER COLUMN %I DROP DEFAULT',target,col);
+  END IF;
+  IF version IS NOT NULL THEN
+    marker := format('db-schema:expand:%s:%s:%s:%s:%s',target,col,typ,version,source_col);
+    EXECUTE format('COMMENT ON COLUMN public.%I.%I IS %L',target,col,marker);
+  END IF;
+END $body$`;
+
+export const tableExpansion = sql`
+CREATE OR REPLACE FUNCTION delivery_api.create_table(target text, cols jsonb, keys jsonb) RETURNS void
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $body$
+DECLARE
+  item jsonb;
+  members text;
+BEGIN
+  IF target IS NULL OR target !~ '^[a-z][a-z0-9_]{0,62}$'
+     OR jsonb_typeof(cols) IS DISTINCT FROM 'array' OR jsonb_typeof(keys) IS DISTINCT FROM 'array'
+  THEN RAISE EXCEPTION 'Invalid table expansion'; END IF;
+  EXECUTE format('CREATE TABLE public.%I (id text PRIMARY KEY, created_at timestamptz, updated_at timestamptz, deleted_at timestamptz)',target);
+  EXECUTE format('GRANT SELECT ON public.%I TO delivery',target);
+  FOR item IN SELECT jsonb_array_elements(cols) LOOP
+    PERFORM delivery_api.add_column(target,item);
+  END LOOP;
+  PERFORM delivery_api.grant_table(target);
+  FOR item IN SELECT jsonb_array_elements(keys) LOOP
+    IF (item->>'name') !~ '^ux_[a-z][a-z0-9_]{0,39}_[0-9a-f]{16}$'
+    THEN RAISE EXCEPTION 'Invalid unique key'; END IF;
+    SELECT string_agg(format('%I',value),', ' ORDER BY ordinality) INTO members
+      FROM jsonb_array_elements_text(item->'columns') WITH ORDINALITY;
+    EXECUTE format('CREATE UNIQUE INDEX %I ON public.%I (%s)',item->>'name',target,members);
+  END LOOP;
+END $body$`;

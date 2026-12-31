@@ -124,7 +124,7 @@ export function determinismLintViolations(options: {
   const sources = options.files.filter((file) => isPolicedSource(file.path));
   const sql = sources
     .filter((file) => fileKind(file.path) === 'production')
-    .flatMap((file) => nondeterministicSqlLiterals(file.path, file.text))
+    .flatMap((file) => nondeterministicSqlLiterals(file.path, file.text, pkg))
     .map(
       (found) =>
         `${found.path}:${found.line}: SQL uses ${found.kind} — the database may not mint application-owned time, ids or randomness; bind the value from env.now() / createId as a parameter.`
