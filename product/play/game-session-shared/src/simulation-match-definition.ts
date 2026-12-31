@@ -63,7 +63,10 @@ import {
   submitDoTurnDecision,
   withDrawRevision,
 } from './simulation-match-checkpoint';
-import { MatchSimulationControl } from './simulation-match-control';
+import {
+  MatchSimulationControl,
+  matchReactionRuntime,
+} from './simulation-match-control';
 import {
   buildMoveApplied,
   createMatchRoomModule,
@@ -410,14 +413,18 @@ export function simulationMatchRoom(
     ...base,
     authorizeCommand: (admission) => admitMatchDecision(admission, rules),
     decide: simulationMatchDecision(rules),
+    live: {
+      start: (ports) =>
+        matchReactionRuntime(
+          ports,
+          hasSimulation ? createControlledMatchSession(ports, rules) : undefined
+        ),
+    },
     ...(hasSimulation
       ? {
           effects: {
             ...matchRoomModule.effects,
             recover: (state) => simulationMatchEffects(matchRoomGame(state)),
-          },
-          live: {
-            start: (ports) => createControlledMatchSession(ports, rules),
           },
         }
       : {}),

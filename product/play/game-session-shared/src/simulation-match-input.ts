@@ -359,3 +359,32 @@ export function createMatchRoomModule(
     },
   };
 }
+
+const matchRoomMessages = createMessageNamespace(MATCH_ROOM_MODULE);
+export const REACTION_IDS = [
+  'good-game',
+  'well-played',
+  'thanks',
+  'oops',
+  'good-luck',
+  'nice-move',
+] as const;
+export type ReactionId = (typeof REACTION_IDS)[number];
+export const REACTION_POLICY = Object.freeze({
+  perPlayer: 3,
+  intervalMs: 12_000,
+  signOffMs: 10_000,
+});
+
+function isReactionId(value: unknown): value is ReactionId {
+  return REACTION_IDS.some((id) => id === value);
+}
+
+export const ReactToMatch = matchRoomMessages('react', isReactionId);
+export const MatchReaction = matchRoomMessages(
+  'reaction',
+  (value): value is { readonly from: string; readonly id: ReactionId } =>
+    isPlainRecord(value) &&
+    typeof value['from'] === 'string' &&
+    isReactionId(value['id'])
+);

@@ -1100,15 +1100,15 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.in-game-chat
 
-absent · 1/5
+present · 4/5
 
-Players cannot send text, preset phrases, emoji or reactions, neither with strangers nor with friends in a private space.
+Players in a matched game can send six fixed phrases with Fluent emoji, including Good game and Thanks. Mute hides reactions immediately and lasts on the device. The room allows three reactions during play and one brief sign-off.
 
-**Why.** Not even a good game can be said, which makes games with strangers and friends feel silent; it does remove a moderation risk.
+**Why.** One press silences the table. Players can acknowledge each other without accepting typed abuse, interrupting an opponent on move or adding chat to the record. A short sign-off window can be missed.
 
-**Limits.** Searched source for chat, emote, reaction, quick message and sendMessage; no product feature was found.
+**Limits.** No free text, spectator chat or private-space chat. Sign-offs are live only and can disappear on a room restart.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/play/game-session-client/src/game-session-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx)
+Proof: [source](../../product/play/game-matchmaking-client/src/match-reactions.tsx), [source](../../product/play/game-session-shared/src/simulation-match-control.ts), [test](../../product/play/game-session-shared/tests/match-reactions.test.ts), [test](../../product/play/game-matchmaking-client/tests/match-reactions.test.tsx), [spec](../../product/play/specs/match-reactions.feature), [ours.match-reactions-phone.picker](OURS.md#oursmatch-reactions-phonepicker), [ours.match-reactions-wide.board](OURS.md#oursmatch-reactions-wideboard), [ours.match-reactions-phone.result](OURS.md#oursmatch-reactions-phoneresult), [ours.match-reactions-wide.last](OURS.md#oursmatch-reactions-widelast)
 
 #### ours.invite-by-link
 
@@ -5798,3 +5798,51 @@ The first warehouse move survives a full browser restart. The guest pushes the c
 [Video](../../docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4)
 
 **Limits.** Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.
+
+#### ours.match-reactions-phone.picker
+
+**Six quick reactions**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:26:41Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quick-reactions&viewMode=story`
+
+The player can choose one of six illustrated phrases. The picker explains how many are available during the game and at the end.
+
+![Six quick reactions](../../docs/competitive-intelligence/images/ours-cd576fbe8dd20927.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.
+
+#### ours.match-reactions-wide.board
+
+**Acknowledging a move**
+
+web-desktop · 1440×900 · anonymous · player · browser-automation · 2026-12-31T07:26:52Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quick-reactions&viewMode=story`
+
+The sender sees Thanks beside the match status, with Mute available in one press.
+
+![Acknowledging a move](../../docs/competitive-intelligence/images/ours-0328b2f155361324.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.
+
+#### ours.match-reactions-phone.result
+
+**A reaction after the game**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:26:46Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quiet-result&viewMode=story`
+
+The player can react or mute from the result screen.
+
+![A reaction after the game](../../docs/competitive-intelligence/images/ours-2bd1ffc4e530625c.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.
+
+#### ours.match-reactions-wide.last
+
+**One last reaction**
+
+web-desktop · 1440×900 · anonymous · player · browser-automation · 2026-12-31T07:26:58Z · `ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quiet-result&viewMode=story`
+
+The result screen offers the same six phrases for a final sign-off.
+
+![One last reaction](../../docs/competitive-intelligence/images/ours-2a433914b0fdef2d.webp)
+
+**Limits.** The Connect Four story uses a simulated room echo. Room delivery is exercised separately.

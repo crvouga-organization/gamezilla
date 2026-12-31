@@ -3602,28 +3602,52 @@
     {
       "feature": "in-game-chat",
       "game": null,
-      "status": "absent",
-      "statement": "Players cannot send text, preset phrases, emoji or reactions, neither with strangers nor with friends in a private space.",
+      "status": "present",
+      "statement": "Players in a matched game can send six fixed phrases with Fluent emoji, including Good game and Thanks. Mute hides reactions immediately and lasts on the device. The room allows three reactions during play and one brief sign-off.",
       "quality": {
-        "rating": 1,
-        "reason": "Not even a good game can be said, which makes games with strangers and friends feel silent; it does remove a moderation risk."
+        "rating": 4,
+        "reason": "One press silences the table. Players can acknowledge each other without accepting typed abuse, interrupting an opponent on move or adding chat to the record. A short sign-off window can be missed."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/spaces/spaces-client/src/space-home-screen-view.tsx"
+          "path": "product/play/game-matchmaking-client/src/match-reactions.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/game-session-screen-view.tsx"
+          "path": "product/play/game-session-shared/src/simulation-match-control.ts"
         },
         {
-          "kind": "source",
-          "path": "product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx"
+          "kind": "test",
+          "path": "product/play/game-session-shared/tests/match-reactions.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-client/tests/match-reactions.test.tsx"
+        },
+        {
+          "kind": "spec",
+          "path": "product/play/specs/match-reactions.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.match-reactions-phone.picker"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.match-reactions-wide.board"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.match-reactions-phone.result"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.match-reactions-wide.last"
         }
       ],
       "limitations": [
-        "Searched source for chat, emote, reaction, quick message and sendMessage; no product feature was found."
+        "No free text, spectator chat or private-space chat. Sign-offs are live only and can disappear on a room restart."
       ]
     },
     {
@@ -17582,6 +17606,122 @@
       },
       "limitations": [
         "Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
+      ]
+    },
+    {
+      "id": "ours.match-reactions-phone.picker",
+      "title": "Six quick reactions",
+      "description": "The player can choose one of six illustrated phrases. The picker explains how many are available during the game and at the end.",
+      "url": "ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quick-reactions&viewMode=story",
+      "capturedAt": "2026-12-31T07:26:41Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Quick reactions",
+        "Good game",
+        "Well played",
+        "Thanks",
+        "Oops",
+        "Good luck",
+        "Nice move"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-cd576fbe8dd20927.webp",
+        "sha256": "cd576fbe8dd20927ef49ae9035d78b7ff137ede1584d1ae1e0f70252e107f1f7",
+        "dhash": "98b0306585a0e8cc"
+      },
+      "limitations": [
+        "The Connect Four story uses a simulated room echo. Room delivery is exercised separately."
+      ]
+    },
+    {
+      "id": "ours.match-reactions-wide.board",
+      "title": "Acknowledging a move",
+      "description": "The sender sees Thanks beside the match status, with Mute available in one press.",
+      "url": "ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quick-reactions&viewMode=story",
+      "capturedAt": "2026-12-31T07:26:52Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Thanks", "Mute"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-0328b2f155361324.webp",
+        "sha256": "0328b2f1553613247a205d1117408851ddf6c3f23a25a3fb4be7d478b6239efb",
+        "dhash": "8cccd4d290e0e4c4"
+      },
+      "limitations": [
+        "The Connect Four story uses a simulated room echo. Room delivery is exercised separately."
+      ]
+    },
+    {
+      "id": "ours.match-reactions-phone.result",
+      "title": "A reaction after the game",
+      "description": "The player can react or mute from the result screen.",
+      "url": "ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quiet-result&viewMode=story",
+      "capturedAt": "2026-12-31T07:26:46Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["React", "Mute"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-2bd1ffc4e530625c.webp",
+        "sha256": "2bd1ffc4e530625c96a24b6cbf4a6e5a78466d73cb45843e632f5db14ac88aec",
+        "dhash": "9cb2b2ccccf0ec85"
+      },
+      "limitations": [
+        "The Connect Four story uses a simulated room echo. Room delivery is exercised separately."
+      ]
+    },
+    {
+      "id": "ours.match-reactions-wide.last",
+      "title": "One last reaction",
+      "description": "The result screen offers the same six phrases for a final sign-off.",
+      "url": "ours:/storybook/iframe.html?id=screens-matchmaking-live-match--quiet-result&viewMode=story",
+      "capturedAt": "2026-12-31T07:26:58Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Quick reactions", "Good game", "Well played"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-2a433914b0fdef2d.webp",
+        "sha256": "2a433914b0fdef2da015fbe2ce6a146f2a39a940e66cedcb35e00c0a7c911c48",
+        "dhash": "86b6f6b2b2f2e6c6"
+      },
+      "limitations": [
+        "The Connect Four story uses a simulated room echo. Room delivery is exercised separately."
       ]
     }
   ],

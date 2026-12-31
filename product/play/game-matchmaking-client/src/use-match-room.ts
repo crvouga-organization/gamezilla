@@ -25,6 +25,7 @@ import {
 } from '@product/game-matchmaking-shared/match-room';
 import {
   createMatchRoomModule,
+  ReactToMatch,
   SubmitMatchSimulationInput,
 } from '@product/game-session-shared/simulation-match-input';
 import {
@@ -182,6 +183,7 @@ function useMatchSignal() {
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
   return (payload: Message) => {
     if (RequestSimulationSnapshot.is(payload)) return payload;
+    if (ReactToMatch.is(payload)) return session?.readOnly ? null : payload;
     const spaceId = sourceSpaceId();
     const clientId = sourceClientId();
     const control = controls()[myId()];
