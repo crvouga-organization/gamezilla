@@ -115,19 +115,29 @@ function defineEntityQuery(q: EntityQueryInput): QueryDef<unknown> {
     `Query ${q.name}: hard limit must be a positive number`
   );
   validateQueryScope(q);
-  const hydrates = Object.freeze([...q.hydrates].sort());
-  assert.ok(
-    hydrates.length > 0 &&
-      hydrates.every((key, i) => key.length > 0 && key !== hydrates[i - 1]),
-    `Query ${q.name}: declare distinct non-empty table names`
-  );
+  const declared = q.hydrates;
+  if (declared !== undefined) {
+    const sorted = Object.freeze([...declared].sort());
+    assert.ok(
+      sorted.length > 0 &&
+        sorted.every((key, i) => key.length > 0 && key !== sorted[i - 1]),
+      `Query ${q.name}: declare distinct non-empty table names`
+    );
+  }
+  let resolvedHydrates: readonly string[] | undefined =
+    declared === undefined ? undefined : Object.freeze([...declared].sort());
   const baseParams = q.params ?? emptyObjectSchema;
   const checkTableKeys = (tables: QueryTables): void => {
     const keys = Object.keys(tables).sort();
+    if (resolvedHydrates === undefined) {
+      assert.ok(keys.length > 0, `Query ${q.name}: run must return table keys`);
+      resolvedHydrates = Object.freeze(keys);
+      return;
+    }
     assert.ok(
-      keys.length === hydrates.length &&
-        keys.every((key, i) => key === hydrates[i]),
-      `Query ${q.name}: run keys [${keys.join(',')}] !== hydrates [${hydrates.join(',')}]`
+      keys.length === resolvedHydrates.length &&
+        keys.every((key, i) => key === resolvedHydrates?.[i]),
+      `Query ${q.name}: run keys [${keys.join(',')}] !== hydrates [${resolvedHydrates.join(',')}]`
     );
   };
   const runMany =
@@ -153,7 +163,9 @@ function defineEntityQuery(q: EntityQueryInput): QueryDef<unknown> {
     limit,
     limitIsDefault,
     params: baseParams,
-    hydrates,
+    get hydrates() {
+      return resolvedHydrates ?? [];
+    },
     async run(ctx, params) {
       const tables = await (q.sharedCacheTopic === undefined
         ? q.run(ctx, params)
