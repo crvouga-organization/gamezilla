@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
@@ -120,6 +121,8 @@ export type OverflowMenuButtonProps = {
   renderMenu?: ((menu: OverflowMenuRenderProps) => JSX.Element) | undefined;
   /** Notified when the trigger is clicked (after the menu opens). */
   onClick?: (() => void) | undefined;
+  /** Notified when the menu opens and when it closes. */
+  onOpenChange?: ((open: boolean) => void) | undefined;
   /** Open the menu immediately on mount. */
   defaultOpen?: boolean | undefined;
   /** DOM `data-*` identifiers, applied to the clickable trigger (`data-testid`, …). */
@@ -269,6 +272,13 @@ export function OverflowMenuButton(
   if (untrack(() => props.defaultOpen) === true) {
     onSettled(() => menu.openMenu());
   }
+  createSteadyEffect(
+    menu.open,
+    (open) => {
+      props.onOpenChange?.(open);
+    },
+    { defer: true }
+  );
   const content = (): OverflowMenuContent =>
     buildOverflowMenuContent(props.actions, menu.close, props.header);
   const onOpen = (): void => {

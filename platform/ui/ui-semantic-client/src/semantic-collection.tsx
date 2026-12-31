@@ -410,6 +410,8 @@ type OptionsProps = Common & {
   readonly name: string;
   readonly actions: readonly Option[];
   readonly defaultOpen?: boolean | undefined;
+  /** Notified when the choices open and when they close. */
+  readonly onOpenChange?: ((open: boolean) => void) | undefined;
 } & (
     | {
         scope: 'account';
@@ -457,6 +459,7 @@ export function Options(props: OptionsProps): JSX.Element {
       width={policy().width}
       icon={policy().icon}
       defaultOpen={props.defaultOpen}
+      onOpenChange={props.onOpenChange}
       dataSet={props.dataSet}
     />
   );

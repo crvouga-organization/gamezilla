@@ -14,7 +14,7 @@ import { useAccessContent } from '@product/permissions-client/access-content';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo } from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 
 import { useConnectivityStatusLabel } from './connection-copy';
 
@@ -70,8 +70,19 @@ function useAccountAction(
   });
 }
 
+function useOfferRow(props: AppHeaderGlobalMenuViewProps) {
+  const [open, setOpen] = createSignal(
+    untrack(() => props.defaultOpen === true)
+  );
+  const shown = createMemo<boolean>((before) =>
+    open() && before !== undefined ? before : props.canViewBilling === true
+  );
+  return { shown, setOpen };
+}
+
 function useGlobalMenuActions(
-  props: AppHeaderGlobalMenuViewProps
+  props: AppHeaderGlobalMenuViewProps,
+  offered: Accessor<boolean>
 ): Accessor<readonly Option[]> {
   const { t } = useLingui();
   const connectivityStatusLabel = useConnectivityStatusLabel();
@@ -87,7 +98,7 @@ function useGlobalMenuActions(
       run: go('/more'),
       dataSet: { testid: Handles.globalMenuSettings },
     },
-    ...(props.canViewBilling === true
+    ...(offered()
       ? [
           {
             task: 'open' as const,
@@ -156,13 +167,15 @@ function useGlobalMenuHeader(props: AppHeaderGlobalMenuViewProps): Accessor<{
 
 /**
  * The account face opens account navigation and device controls. Without a
- * sign-in the menu says so under the username and leads with Sign in.
+ * sign-in the menu says so under the username and leads with Sign in. An offer
+ * that turns up while the menu is open waits for the next time it opens.
  */
 export function AppHeaderGlobalMenuView(
   props: AppHeaderGlobalMenuViewProps
 ): JSX.Element {
   const { t } = useLingui();
-  const actions = useGlobalMenuActions(props);
+  const offer = useOfferRow(props);
+  const actions = useGlobalMenuActions(props, offer.shown);
   const header = useGlobalMenuHeader(props);
   const face = createMemo(() => accountFace(props.identity, 'account'));
   return (
@@ -172,6 +185,7 @@ export function AppHeaderGlobalMenuView(
       account={{ ...header(), identity: face() }}
       name={t`Account menu`}
       defaultOpen={props.defaultOpen}
+      onOpenChange={offer.setOpen}
       dataSet={{ testid: Handles.statusCurrentUser }}
     />
   );
