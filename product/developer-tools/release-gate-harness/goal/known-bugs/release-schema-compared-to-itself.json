@@ -1,4 +1,4 @@
 {
-  "summary": "Release left PR_BASE empty, so schema evolution could compare the pushed main commit against itself. Compare to the immutable pre-push SHA; manual dispatch uses the selected commit's parent.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/ci-stage.test.ts"
+  "summary": "Release left PR_BASE empty, so schema evolution compared the released main commit with itself. While Verify PR ran, it compared each pull request with its base and hid this. After #4615 removed Verify PR, nothing compared the schema with an earlier commit. Release now compares with the parent of the released commit, and stops if that parent is missing.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/release-schema-base.test.ts"
 }
