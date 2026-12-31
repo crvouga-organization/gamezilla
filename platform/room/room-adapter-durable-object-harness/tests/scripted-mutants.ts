@@ -331,6 +331,14 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\).*writes them down only once it knows its people/,
   },
   {
+    id: 'players-who-came-early-are-forgotten',
+    file: `${server}/room-server.ts`,
+    find: 'this.presence.noteIfOwed();',
+    replace: '',
+    test: forgotten,
+    evidence: /\(fail\).*writes them down only once it knows its people/,
+  },
+  {
     id: 'a-deleted-account-fills-an-empty-room',
     file: `${server}/room-server-erasure.ts`,
     find: 'if (tip === 0) return;',
