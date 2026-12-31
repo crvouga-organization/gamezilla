@@ -2,7 +2,7 @@
 
 import { assert } from '@platform/assert-shared/singleton';
 import { createDisplayTimedValue } from '@platform/clock-client/display-refresh';
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
@@ -171,8 +171,10 @@ function ThemePractice(props: {
             title={t`Practice ${themes.label(item.theme)}`}
             description={
               <Trans>
-                {item.misses} puzzles missed or skipped across {item.runs} runs
-                · {item.puzzles.length} to practice
+                <Plural value={item.misses} one="# puzzle" other="# puzzles" />{' '}
+                missed or skipped across{' '}
+                <Plural value={item.runs} one="# run" other="# runs" /> ·{' '}
+                {item.puzzles.length} to practice
               </Trans>
             }
             dataSet={{ testid: 'puzzle-practice-theme-' + item.theme }}

@@ -81,6 +81,75 @@ test('storybook integration: a wide space keeps its session notice off the page 
   );
 });
 
+const PHONES = [320, 360, 390, 430] as const;
+const DEVICE = 'screens-space-device-control--';
+
+function placesInBar(bar: Element) {
+  const box = bar.getBoundingClientRect();
+  const buttons = [...bar.querySelectorAll('button')].map((button) =>
+    Math.round(button.getBoundingClientRect().x)
+  );
+  return { height: Math.round(box.height), buttons };
+}
+
+function underTheMark(bar: Element) {
+  const mark = bar.querySelector('[data-space-status] [role="status"]');
+  if (!mark) return ['no mark in the bar'];
+  const place = mark.getBoundingClientRect();
+  return [
+    ...bar.querySelectorAll(
+      'button [data-component="Icon"], [data-testid="space-sync-indicator"]'
+    ),
+  ]
+    .filter((other) => {
+      const box = other.getBoundingClientRect();
+      return (
+        box.left < place.right &&
+        place.left < box.right &&
+        box.top < place.bottom &&
+        place.top < box.bottom
+      );
+    })
+    .map((other) => other.closest('button')?.ariaLabel ?? 'the spinner');
+}
+
+// regression: going-offline-moves-the-bar-of-a-space
+test('storybook integration: the bar of a space stays as it is when a phone goes offline', async ({
+  page,
+}) => {
+  const bar = page.locator('header[data-component="SpaceBar"]');
+  for (const width of PHONES) {
+    await openSpace(page, `${DEVICE}in-control`, width);
+    const online = await bar.evaluate(placesInBar);
+    await openSpace(page, `${DEVICE}host-offline-solo`, width);
+    await expect(page.getByTestId('status-connection-missing')).toBeVisible();
+    expect(await bar.evaluate(placesInBar), `${width} px`).toEqual(online);
+  }
+});
+
+// regression: offline-mark-covers-the-settings-button
+test('storybook integration: work offline keeps the mark clear of the buttons on a phone', async ({
+  page,
+}) => {
+  const bar = page.locator('header[data-component="SpaceBar"]');
+  for (const width of PHONES) {
+    await openSpace(page, `${DEVICE}host-works-offline`, width);
+    expect(await bar.evaluate(underTheMark), `${width} px`).toEqual([]);
+  }
+});
+
+// regression: offline-mark-covers-the-sync-spinner
+test('storybook integration: the mark and the spinner stand side by side on a phone', async ({
+  page,
+}) => {
+  const bar = page.locator('header[data-component="SpaceBar"]');
+  for (const width of PHONES) {
+    await openSpace(page, `${DEVICE}guest-out-of-reach`, width);
+    await expect(bar.getByTestId('space-sync-indicator')).toBeVisible();
+    expect(await bar.evaluate(underTheMark), `${width} px`).toEqual([]);
+  }
+});
+
 for (const [role, story] of [
   ['guest', 'screens-space-device-control--host-returns'],
   ['host', 'screens-space-home--many-people'],

@@ -58,13 +58,6 @@ function chrome(input: {
     runsRoom: input.role === 'host',
     hostName: 'avery',
     presentCount: input.people.length,
-    presentPeople: input.people.map((person) => ({
-      id: person.id,
-      name: person.name,
-      you: person.you,
-      host: person.host,
-      active: person.status !== 'away',
-    })),
     get people() {
       input.onPeopleRead?.();
       return input.people;

@@ -11,6 +11,7 @@ import { WordProspect } from '@product/game-board-ui-client/letters';
 import type { Relay } from '@product/word-tiles-shared/word-tiles-relay';
 
 import { Show } from 'solid-js';
+import { pointsText } from './word-tiles-counts';
 import { WordTilesPreviewPanel } from './word-tiles-panels';
 import type { WordTilesPreview } from './word-tiles-preview';
 
@@ -99,11 +100,11 @@ function relayPreview(run: Relay, points: number, target: number) {
   const score = run.total + points;
   if (run.moves.length === 2)
     return score >= target
-      ? t`Play to finish with ${score} points.`
-      : t`You'll finish ${target - score} points short. Try another play.`;
+      ? t`Play to finish with ${pointsText(score)}.`
+      : t`You'll finish ${pointsText(target - score)} short. Try another play.`;
   return score >= target
     ? t`Target met. Play all three racks to finish.`
-    : t`After play: ${score} points · ${target - score} to go`;
+    : t`After play: ${pointsText(score)} · ${target - score} to go`;
 }
 
 function Projection(props: {
@@ -124,7 +125,9 @@ function Projection(props: {
             when={props.total < props.target}
             fallback={t`This word reaches the ${props.target}-point target. Play it to finish.`}
           >
-            {t`You need ${props.target - props.total} more points to reach ${props.target}.`}{' '}
+            {props.target - props.total === 1
+              ? t`You need 1 more point to reach ${props.target}.`
+              : t`You need ${props.target - props.total} more points to reach ${props.target}.`}{' '}
             <Supplement purpose="instruction">{t`Try adding tiles or using a bonus square.`}</Supplement>
           </Show>
         }
