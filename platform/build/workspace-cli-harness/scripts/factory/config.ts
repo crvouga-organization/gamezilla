@@ -69,6 +69,7 @@ export const factoryConfig: FactoryConfig = {
       held: 'do-not-merge',
       generated: 'agent-generated',
       keepsOpen: 'slo-failure',
+      attempt: 'attempt-',
       blocked: [
         'claimed',
         'do-not-merge',

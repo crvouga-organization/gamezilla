@@ -108,6 +108,48 @@ test('a merge from the trunk counts as a turn and a factory branch names its aut
     false,
   ]);
   expect(requests[0]?.author).toBe('factory');
+  expect(requests[0]?.item).toBe('12');
+  const other = await queueOf([
+    pullNode(1, { headRefName: 'factory/issue-x' }),
+    pullNode(2),
+  ]).mergeQueue.open();
+  expect(other.requests.map(({ item }) => item)).toEqual([
+    undefined,
+    undefined,
+  ]);
+});
+
+test('closing a pull request says why first, and a refusal is reported', async () => {
+  const bodies: unknown[] = [];
+  const fake = fakeApi({
+    graphql: pullRequestPages([[pullNode(4)]]),
+    rest: (_, __, body) => {
+      bodies.push(body);
+      return null;
+    },
+  });
+  const github = githubMergeQueue(fake.api, 'owner/repo', config);
+  const [found] = (await github.open()).requests;
+  if (!found) throw new Error('missing');
+  expect(await github.close(found, 'Failed: @verify')).toEqual({ ok: true });
+  expect(fake.calls.slice(-2)).toEqual([
+    'POST repos/owner/repo/issues/4/comments',
+    'PATCH repos/owner/repo/pulls/4',
+  ]);
+  expect(bodies).toEqual([
+    {
+      body: 'Failed: verify\n\nThe software factory closed this pull request.',
+    },
+    { state: 'closed' },
+  ]);
+  const refusing = fakeApi({
+    rest: () => {
+      throw new Declined('refused', 403);
+    },
+  });
+  expect(
+    await githubMergeQueue(refusing.api, 'owner/repo', config).close(found, 'x')
+  ).toEqual({ ok: false, reason: 'refused', final: false });
 });
 
 test('incomplete metadata and unsafe closures exclude only the affected pull request', async () => {

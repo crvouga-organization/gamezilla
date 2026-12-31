@@ -150,6 +150,40 @@ test('an issue without the ready label is never taken (regression: factory-dispa
   ).toBeTrue();
 });
 
+test('a failed attempt is counted on the issue and changes the next job', async () => {
+  expect(item(issue).attempt).toBeUndefined();
+  const second = {
+    ...issue,
+    labels: [...issue.labels, { name: 'attempt-1' }, { name: 'attempt-x' }],
+  };
+  expect(item(second).attempt).toBe(1);
+  const base = 'a'.repeat(40);
+  expect((await jobFor(item(second), base)).key).not.toBe(
+    (await jobFor(item(issue), base)).key
+  );
+  const bodies: unknown[] = [];
+  const fake = fakeApi({
+    rest: (method, _, body) => {
+      if (method === 'GET') return second;
+      bodies.push(body);
+      return null;
+    },
+  });
+  const { queue } = tracker(fake.api, 'owner/repo', config.labels);
+  expect(await queue.failed('12', 'Pull request #9 failed: @verify')).toBe(2);
+  expect(fake.calls).toEqual([
+    'GET repos/owner/repo/issues/12',
+    'POST repos/owner/repo/issues/12/labels',
+    'POST repos/owner/repo/issues/12/comments',
+  ]);
+  expect(bodies).toEqual([
+    { labels: ['attempt-2'] },
+    {
+      body: 'A software factory attempt failed.\n\n> Pull request #9 failed: verify',
+    },
+  ]);
+});
+
 test('work item ids that are not issue numbers never reach a GitHub path', async () => {
   const { api, calls } = fakeApi({});
   const github = tracker(api, 'owner/repo', config.labels);
