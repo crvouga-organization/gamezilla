@@ -39,6 +39,7 @@ import {
 } from './game-replay-screen-view';
 import { finalBalance } from './history-clock';
 import { explorePosition } from './history-explorer';
+import { DownloadGames, useHistoryFiles } from './history-file-controls';
 import { useHistoryMode } from './history-mode';
 import { HistoryPractice } from './history-practice';
 import { historyPublicLog, playedThrough } from './history-public-log';
@@ -160,7 +161,7 @@ function useRecordCompanion(
 ) {
   const reading = useCompanionReading(() => ({
     id: record().id,
-    owner: shown.myId(),
+    ...(record().fromFile ? {} : { owner: shown.myId() }),
     position: record().position,
     moves: record().moves,
     privateHand: record().hand,
@@ -269,7 +270,14 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             onStudy={r.game().Study ? () => r.setStudying(true) : undefined}
             players={r.players()}
             profiles={r.profiles()}
-            notation={replayNotation(props.record, r.players(), r.rules)}
+            download={() => (
+              <DownloadGames game={r.game()} rows={[props.record]} single />
+            )}
+            notation={
+              props.record.fromFile
+                ? null
+                : replayNotation(props.record, r.players(), r.rules)
+            }
             copyNotation={(text) => r.clipboard.writeText(text)}
             reportOpen={false}
             scored={r.scored()}
@@ -351,6 +359,7 @@ function useHistoryList(
 ) {
   const choices = useGameChoicesName();
   const { controls, rows, explore, back } = useArchiveSelection(model);
+  const files = useHistoryFiles(() => props.gameId, model, open);
   const effective = useHistoryEffectiveQuery(() => controls.query);
   const names = useHistoryNames(
     () =>
@@ -371,6 +380,7 @@ function useHistoryList(
         archiveId={props.archiveId}
         modeControl={props.modeControl}
         puzzleStats={props.puzzleStats}
+        files={files}
         practice={<HistoryPractice records={model.records()} />}
         onWeekly={() => weekly({})}
         onTournaments={() => weekly({ tournament: '' })}
@@ -399,6 +409,15 @@ function useHistoryList(
   return { show, explore };
 }
 
+function historyLabel(view: WeeklyView | null, saved: boolean) {
+  return view?.tournament !== undefined
+    ? t`Tournaments`
+    : view
+      ? t`Weekly standings`
+      : saved
+        ? t`Saved games`
+        : t`Game history`;
+}
 function AllowedGameHistory(props: HistoryProps): JSX.Element {
   const model = useGameRecords(() => props.gameId);
 
@@ -438,20 +457,16 @@ function AllowedGameHistory(props: HistoryProps): JSX.Element {
       {(selection) => (
         <RecordReview
           explore={
-            weekly()
+            weekly() || selection.record.fromFile
               ? undefined
               : (id, ply) => list.explore(id, ply, () => select(null))
           }
-          bookmark={model.bookmarks.replay(selection.record)}
-          backLabel={
-            weekly()?.tournament !== undefined
-              ? t`Tournaments`
-              : weekly()
-                ? t`Weekly standings`
-                : model.bookmarks.active()
-                  ? t`Saved games`
-                  : t`Game history`
+          bookmark={
+            selection.record.fromFile
+              ? undefined
+              : model.bookmarks.replay(selection.record)
           }
+          backLabel={historyLabel(weekly(), model.bookmarks.active())}
           record={selection.record}
           initialPly={selection.ply}
           onBack={() => select(null)}

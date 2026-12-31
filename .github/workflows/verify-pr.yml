@@ -265,7 +265,7 @@ jobs:
             if (reach > 80 || harnesses >= 36) return 32;
             if (reach > 64) return 10;
             if (reach > 48 || harnesses >= 30) return 8;
-            if (reach > 12 && scenarioHarnesses >= 6) return 8;
+            if (reach > 12 && scenarioHarnesses >= 6) return 16;
             if (reach > 32 || harnesses >= 20) return 6;
             if (reach > 12) return 4;
             return reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
@@ -337,8 +337,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -s .git/shallow ]]; then
-            git rev-list "$PR_BASE...$PR_HEAD" > "$RUNNER_TEMP/divergent"
-            if ! git merge-base "$PR_BASE" "$PR_HEAD" >/dev/null || grep -Fxqf .git/shallow "$RUNNER_TEMP/divergent"; then
+            if ! git rev-list "$PR_BASE...$PR_HEAD" > "$RUNNER_TEMP/divergent" || ! git merge-base "$PR_BASE" "$PR_HEAD" >/dev/null || grep -Fxqf .git/shallow "$RUNNER_TEMP/divergent"; then
               git fetch --unshallow --no-tags --filter=blob:none origin "$PR_BASE" "$PR_HEAD"
             fi
           fi

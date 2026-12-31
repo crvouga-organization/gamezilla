@@ -1,4 +1,4 @@
-import { i18n } from '@lingui/core';
+import { i18n, setupI18n } from '@lingui/core';
 
 type InlineCompiledToken =
   | string
@@ -6,114 +6,72 @@ type InlineCompiledToken =
   | [string, 'plural', Record<string, InlineCompiledMessage>];
 type InlineCompiledMessage = InlineCompiledToken[];
 
-function findMatchingBrace(input: string, openIndex: number): number {
-  let depth = 0;
-  for (let i = openIndex; i < input.length; i++) {
-    const ch = input[i];
-    if (ch === '{') depth += 1;
-    else if (ch === '}') {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-function pushLiteral(
-  tokens: InlineCompiledToken[],
-  text: string,
-  splitHash: boolean
-): void {
-  if (text.length === 0) return;
-  if (!splitHash || !text.includes('#')) {
-    tokens.push(text);
-    return;
-  }
-  for (const part of text.split(/(#)/)) {
-    if (part.length > 0) tokens.push(part);
-  }
-}
-
-function compileSimpleMessage(
+function visitBlocks(
   input: string,
-  splitHash: boolean
-): InlineCompiledMessage {
-  const tokens: InlineCompiledToken[] = [];
-  let cursor = 0;
-  for (let step = 0; step < input.length && cursor < input.length; step++) {
-    const open = input.indexOf('{', cursor);
-    if (open === -1) {
-      pushLiteral(tokens, input.slice(cursor), splitHash);
-      break;
+  visit: (text: string, body?: string) => void
+): void {
+  let depth = 0;
+  let start = 0;
+  let open = 0;
+  for (let i = 0; i < input.length; i++) {
+    if (input[i] === '{') {
+      if (depth === 0) open = i;
+      depth++;
+    } else if (input[i] === '}' && depth > 0) {
+      depth--;
+      if (depth === 0) {
+        visit(input.slice(start, open), input.slice(open + 1, i));
+        start = i + 1;
+      }
     }
-    pushLiteral(tokens, input.slice(cursor, open), splitHash);
-    const close = findMatchingBrace(input, open);
-    if (close === -1) {
-      pushLiteral(tokens, input.slice(open), splitHash);
-      break;
-    }
-    tokens.push([input.slice(open + 1, close).trim()]);
-    cursor = close + 1;
   }
-  return tokens;
+  if (depth > 0) {
+    visit(input.slice(start, open));
+    start = open;
+  }
+  if (start < input.length) visit(input.slice(start));
 }
 
-function parsePluralCases(
-  casesBody: string
-): Record<string, InlineCompiledMessage> {
+function placeholder(body: string): InlineCompiledToken {
+  const name = body.split(',', 1)[0]?.trim() ?? '';
+  const plural = /^[^,]*,\s*plural\s*,(.*)$/s.exec(body);
+  if (!plural) return [name];
   const cases: Record<string, InlineCompiledMessage> = {};
-  let pos = 0;
-  for (
-    let step = 0;
-    step < casesBody.length && pos < casesBody.length;
-    step++
-  ) {
-    const caseOpen = casesBody.indexOf('{', pos);
-    if (caseOpen === -1) break;
-    const key = casesBody.slice(pos, caseOpen).trim().replace(/^=/, '');
-    const caseClose = findMatchingBrace(casesBody, caseOpen);
-    if (caseClose === -1) break;
-    const rawCase = casesBody.slice(caseOpen + 1, caseClose);
-    cases[key] = compileSimpleMessage(rawCase, true);
-    pos = caseClose + 1;
-  }
-  return cases;
+  visitBlocks(plural[1] ?? '', (key, message) => {
+    if (message !== undefined)
+      cases[key.trim().replace(/^=/, '')] = compileParts(message);
+  });
+  return [name, 'plural', cases];
 }
 
-function compilePlaceholder(body: string): InlineCompiledToken {
-  const comma = body.indexOf(',');
-  if (comma === -1) return [body.trim()];
-  const name = body.slice(0, comma).trim();
-  const rest = body.slice(comma + 1).trim();
-  const secondComma = rest.indexOf(',');
-  const kind = secondComma === -1 ? rest : rest.slice(0, secondComma).trim();
-  if (kind !== 'plural' || secondComma === -1) return [name];
-  return [name, 'plural', parsePluralCases(rest.slice(secondComma + 1))];
+function compileParts(
+  input: string,
+  parseField?: (body: string) => InlineCompiledToken
+): InlineCompiledMessage {
+  const tokens: InlineCompiledMessage = [];
+  visitBlocks(input, (text, body) => {
+    if (!parseField) tokens.push(...text.split(/(#)/).filter(Boolean));
+    else if (text) tokens.push(text);
+    if (body !== undefined)
+      tokens.push(parseField ? parseField(body) : [body.trim()]);
+  });
+  return tokens;
 }
 
 export function compileInlineMessage(input: string): InlineCompiledMessage {
-  if (!input.includes('{')) return [input];
-  const tokens: InlineCompiledToken[] = [];
-  let cursor = 0;
-  for (let step = 0; step < input.length && cursor < input.length; step++) {
-    const open = input.indexOf('{', cursor);
-    if (open === -1) {
-      tokens.push(input.slice(cursor));
-      break;
-    }
-    if (open > cursor) tokens.push(input.slice(cursor, open));
-    const close = findMatchingBrace(input, open);
-    if (close === -1) {
-      tokens.push(input.slice(open));
-      break;
-    }
-    tokens.push(compilePlaceholder(input.slice(open + 1, close)));
-    cursor = close + 1;
-  }
-  return tokens;
+  return input.includes('{') ? compileParts(input, placeholder) : [input];
 }
 
-i18n.setMessagesCompiler(compileInlineMessage);
-i18n.loadAndActivate({ locale: 'en', messages: {} });
+export function initializeLanguage(instance = setupI18n()) {
+  instance.setMessagesCompiler(compileInlineMessage);
+  instance.loadAndActivate({ locale: 'en', messages: {} });
+  return instance;
+}
+
+initializeLanguage(i18n);
 
 export { i18n };
+
+export function isolateName(name: string): string {
+  return `\u2068${name}\u2069`;
+}

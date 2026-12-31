@@ -300,11 +300,11 @@ Evidence: [chess-com.shareable-result](rivals/CHESS_COM.md#chess-comshareable-re
 
 Priority 4 · close-gap · impact 4 · confidence 4 · effort 4 · proposed · games: all
 
-**Problem.** The interface is English only although its text is already extracted for translation. Every large rival offers many languages.
+**Problem.** Outside Settings and Connection status, players still need English. Polish and Arabic need native review.
 
 **Principle.** Board games need few words, so a small, careful translation opens a large audience.
 
-**Recommendation.** Finish the switch for catalogues that exist already and start with Spanish, Portuguese, German and French. Follow the browser language on the first visit. Leave Word Tiles in English until other dictionaries are licensed.
+**Recommendation.** Review Polish and Arabic with native speakers, then extend the device language choice to the most visited screens. Add Spanish, Portuguese, German and French with reviewers. Leave Word Tiles in English until other dictionaries are licensed.
 
 **Avoid.** Do not ship machine translations of rules and refusals without a reader who knows the game.
 

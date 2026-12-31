@@ -24,6 +24,7 @@ import {
   saving,
   tokenOf,
 } from '@product/product-server-harness/requests';
+import { decisionOn } from '@product/product-server-harness/rights';
 import {
   elsewhere,
   onStage,
@@ -41,7 +42,7 @@ import { withTampering } from '@product/product-server-harness/tampered-connecti
 import { isOwnNote } from '../src/housekeeping';
 import type { Moment } from '../src/moments';
 import { deviceNamed } from '../src/world';
-import { ask, openCommands } from './command-script';
+import { ask, openCommands, signInAll } from './command-script';
 
 type App = Setting & Stage;
 
@@ -483,4 +484,37 @@ test('isOwnNote excuses only applied deletion of an unheld finished match', () =
   expect(
     isOwnNote(del, matchCleanupMoment(before, 'cleo', 'rejected', idleAfter))
   ).toBe(false);
+});
+
+test('guests, free accounts and subscribers can choose a language and return to the device language', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  for (const device of ['cleo', 'guest', 'ben']) {
+    for (const language of ['ar', 'pl', 'en', 'device']) {
+      const { verdicts } = await ask(script, device, {
+        name: 'updateProfileAppearance',
+        recipe: { language },
+      });
+      expect([...verdicts.values()][0]?.status).toBe(APPLIED);
+    }
+  }
+});
+
+test('a language choice cannot authorize another profile change', async () => {
+  await using script = await openCommands();
+  const base = await script.read((world) => ({
+    nowMs: START_MS,
+    before: world.memory.contents,
+    device: deviceNamed(world, 'guest'),
+    command: 'updateProfileAppearance',
+    isGone: false,
+    proofAgesMs: [0],
+  }));
+  for (const args of [
+    { language: 'ar', board: { key: 'chess:theme', value: 'ocean' } },
+    { language: 'ar', showBadge: true },
+    { language: 'pl', ownerId: 'ben' },
+    { language: 'unknown' },
+  ])
+    expect(decisionOn({ ...base, args }).answer).toBe('no');
 });
