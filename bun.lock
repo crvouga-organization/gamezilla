@@ -63,6 +63,7 @@
         "@product/product-identity-shared": "workspace:*",
         "@product/room-app-server": "workspace:*",
         "@product/room-app-shared": "workspace:*",
+        "zod": "catalog:",
       },
       "devDependencies": {
         "@platform/database-url-policy-shared": "workspace:*",

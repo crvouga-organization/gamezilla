@@ -53,6 +53,7 @@
         "@platform/sql-client-postgres-server#src",
         "@platform/sql-client-shared#src",
         "@platform/sync-engine-server#src",
+        "@platform/sync-engine-shared#src",
         "@platform/turn-game-shared#src",
         "@platform/web-push-server#src",
         "@product/app-config-shared#src",

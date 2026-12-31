@@ -17,6 +17,8 @@ import {
 } from '@platform/sync-engine-shared/v2';
 import { positionReaders } from '@platform/turn-game-shared/game-capabilities';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
+import { toJSONSchema } from 'zod/mini';
+import { $ZodType } from 'zod/v4/core';
 
 export type ContractManifest = {
   readonly protocol: number;
@@ -29,6 +31,12 @@ type Schema = { readonly '~standard': { readonly vendor: string } };
 
 function shape(schema: Schema | undefined, direction: 'input' | 'output') {
   if (!schema) return null;
+  if (schema instanceof $ZodType)
+    return toJSONSchema(schema, {
+      io: direction,
+      target: 'draft-2020-12',
+      unrepresentable: 'any',
+    });
   const standard = schema['~standard'];
   const json = 'jsonSchema' in standard ? standard.jsonSchema : undefined;
   if (typeof json !== 'object' || !json || !(direction in json))

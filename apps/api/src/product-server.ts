@@ -7,7 +7,6 @@ import {
   createWorkerRoomService,
 } from './boot-dependencies';
 import { hubPublisher } from './live-updates-publisher';
-import { mountProductApp } from './product-server-mount';
 import { recordTopLevelServerCrash } from './top-level-crash-metrics';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
@@ -59,11 +58,10 @@ import {
   type ConflictBackoff,
   timerBackoff,
 } from '@platform/sql-client-shared/conflict-retry';
-import { createServer } from '@product/app-root-server/create-server';
+import type { createServer } from '@product/app-root-server/create-server';
 import { createApiObjectStore } from '@product/app-root-server/object-store';
 import { observeScheduledOutboxDrain } from '@product/app-root-server/outbox-health';
 import type { ServerHosts } from '@product/app-root-server/server-hosts';
-import { createServerHosts } from '@product/app-root-server/server-hosts';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import {
   assertSecretsEnvBinding,
@@ -85,7 +83,6 @@ import type {
   ScheduledController,
 } from '@product/app-root-shared/worker-handler';
 import { APP_AUTH_PROVIDER } from '@product/app-shell-server/app-auth-provider';
-import { PUBLIC_QUESTIONS } from '@product/app-shell-shared/public-questions';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
@@ -248,8 +245,11 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     fetch: observedFetch,
     log,
   });
-  const cacheSetup = import('./worker-edge-cache');
-  const [billing, cache] = await Promise.all([billingSetup, cacheSetup]);
+  const [billing, cache, { bootProductServer }] = await Promise.all([
+    billingSetup,
+    import('./worker-edge-cache'),
+    import('./product-server-mount'),
+  ]);
   if (billing === null) {
     log.warn('no billing provider configured; billing routes will return 503');
   }
@@ -270,21 +270,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     timers: wallTimers,
     observeAuthority: observeRoomAuthority,
   });
-  const hosts = createServerHosts();
-  const mounted = await mountProductApp({
-    serverEnv,
-    billing,
-    rooms,
-    externalReads: hosts.externalReads.current,
-  });
-  const app = await createServer(serverEnv, {
-    rooms,
-    hosts,
-    app: mounted.app,
-    servers: mounted.servers,
-    publicQuestions: PUBLIC_QUESTIONS,
-  });
-  return { app, hosts };
+  return bootProductServer({ serverEnv, billing, rooms });
 }
 
 function ensureApp(env: ApiWorkerEnv): Promise<BootedApp | null> {
