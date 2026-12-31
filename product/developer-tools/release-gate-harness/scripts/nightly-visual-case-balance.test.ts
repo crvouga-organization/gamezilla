@@ -10,6 +10,7 @@ import {
 } from '@platform/workspace-cli-harness/checked-json';
 
 const root = join(import.meta.dirname, '../../../..');
+const SHARDS = 12;
 const ui = join(root, 'product/developer-tools/storybook-harness');
 type VisualJob = {
   readonly env: { readonly PWTEST_SHARD_WEIGHTS: string };
@@ -43,7 +44,7 @@ const workflow = {
         requireRecord(
           Bun.YAML.parse(
             readFileSync(
-              join(root, '.github/workflows/verify-nightly.yml'),
+              join(root, '.github/workflows/verify-nightly-visual.yml'),
               'utf8'
             )
           ),
@@ -65,7 +66,7 @@ async function collected(dir: string, shard: number, weights: string) {
       'test',
       '--list',
       '--fully-parallel',
-      `--shard=${shard}/8`,
+      `--shard=${shard}/${String(SHARDS)}`,
     ],
     {
       cwd: dir,
@@ -88,30 +89,31 @@ async function collected(dir: string, shard: number, weights: string) {
 }
 
 // regression: nightly-visual-end-shards-outlast-guard
-test('all eight jobs use the same Playwright allocation with smaller end partitions', async () => {
+test('all twelve jobs use the same Playwright allocation with smaller end partitions', async () => {
   const allocations = new Map<number, string>();
   for (const [id, job] of Object.entries(workflow.jobs)) {
     if (!id.startsWith('verify-nightly-visual')) continue;
     for (const shard of job.strategy.matrix.shard)
       allocations.set(shard, job.env.PWTEST_SHARD_WEIGHTS);
   }
-  expect([...allocations.keys()].sort((a, b) => a - b)).toEqual([
-    1, 2, 3, 4, 5, 6, 7, 8,
-  ]);
+  expect([...allocations.keys()].sort((a, b) => a - b)).toEqual(
+    Array.from({ length: SHARDS }, (_, index) => index + 1)
+  );
   expect(new Set(allocations.values()).size).toBe(1);
   const weights = present(allocations.get(1), 'allocations.get(1)');
   const shares = weights.split(':').map(Number);
-  expect(shares).toHaveLength(8);
+  expect(shares).toHaveLength(SHARDS);
   expect(shares.every((n) => Number.isSafeInteger(n) && n > 0)).toBe(true);
-  const average = shares.reduce((sum, value) => sum + value, 0) / 8;
+  const average = shares.reduce((sum, value) => sum + value, 0) / SHARDS;
   expect(
-    present(shares[4], 'shares[4]') + present(shares[6], 'shares[6]')
+    present(shares.at(-1), 'shares.at(-1)') +
+      present(shares.at(-2), 'shares.at(-2)')
   ).toBeLessThan(2 * average);
   const cache = join(ui, '.cache');
   mkdirSync(cache, { recursive: true });
   const dir = mkdtempSync(join(cache, 'visual-shard-contract-'));
   try {
-    const total = 80;
+    const total = 240;
     writeFileSync(
       join(dir, 'inventory.spec.ts'),
       `import { test } from '@playwright/test';
@@ -119,12 +121,12 @@ test('all eight jobs use the same Playwright allocation with smaller end partiti
     );
     const [first, last] = await Promise.all([
       collected(dir, 1, weights),
-      collected(dir, 8, weights),
+      collected(dir, SHARDS, weights),
     ]);
     expect(first[0]).toBe(0);
     expect(last.at(-1)).toBe(total - 1);
-    expect(first.length).toBeLessThan(total / 8);
-    expect(last.length).toBeLessThan(total / 8);
+    expect(first.length).toBeLessThan(total / SHARDS);
+    expect(last.length).toBeLessThan(total / SHARDS);
   } finally {
     removeTree(dir, { whenLocked: 'leave' });
   }

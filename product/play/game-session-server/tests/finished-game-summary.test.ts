@@ -17,6 +17,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import {
@@ -223,6 +224,7 @@ function makeProfileDeps(
     registry: queryRegistry([
       multiplayerSessionQuery,
       ...PROFILE_MATCH_QUERIES,
+      ...PROFILE_KEPT_QUERIES,
     ]),
     runners: resultRunnerRegistry(profileMatchRunners(games)),
     auth: {
@@ -258,8 +260,9 @@ test('profile runners cover direct boards, raw kept cache reuse, and unmatched f
       ]
     );
     const deps = makeProfileDeps(cachedDb);
-    const [recordRes, boardRes, emptyFilterRes] = await Promise.all([
+    const [recordRes, keptRes, boardRes, emptyFilterRes] = await Promise.all([
       runQuery(deps, { name: 'matchRecord', params: { userId: 'me' } }),
+      runQuery(deps, { name: 'matchKeptRecord', params: { userId: 'me' } }),
       runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'me' } }),
       runQuery(deps, {
         name: 'matchLeaderboard',
@@ -271,7 +274,11 @@ test('profile runners cover direct boards, raw kept cache reuse, and unmatched f
     ]);
     expect(recordRes).toMatchObject({
       status: 'ok',
-      result: { value: { finished: 3, won: 3, drawn: 0 } },
+      result: { value: { finished: 2, won: 2, drawn: 0 } },
+    });
+    expect(keptRes).toMatchObject({
+      status: 'ok',
+      result: { value: { finished: 1, won: 1, drawn: 0 } },
     });
     expect(boardRes).toMatchObject({
       status: 'ok',

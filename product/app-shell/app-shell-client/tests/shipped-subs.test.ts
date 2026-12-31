@@ -125,6 +125,8 @@ const QUERY_NAMES = [
   'gameSessionSeats',
   'headToHead',
   'matchActivity',
+  'matchKeptActivity',
+  'matchKeptRecord',
   'matchLeaderboard',
   'matchRecord',
   'matchmakingStats',

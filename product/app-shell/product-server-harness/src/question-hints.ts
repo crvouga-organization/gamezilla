@@ -41,6 +41,8 @@ const HINTS: Readonly<Record<string, Hint>> = {
   'finishedGameSessions.beforeId': stored('finished_session_id'),
   'finishedGameSessions.gameId': words(...GAMES),
   'matchActivity.userId': ONESELF,
+  'matchKeptActivity.userId': ONESELF,
+  'matchKeptRecord.userId': ONESELF,
   'matchLeaderboard.filter.gameId': words(...GAMES),
   'matchLeaderboard.userId': ONESELF,
   'matchmakingStats.gameId': words(...GAMES),

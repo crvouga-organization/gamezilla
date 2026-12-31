@@ -1,0 +1,4 @@
+{
+  "summary": "Twelve visual shards of about 25 minutes did not fit beside the Verify Nightly gate within 14 runners, and running them after the gate would end near minute 70, past the 45-minute Nightly ceiling. Visual checks run in their own scheduled workflow with its own 45-minute budget, starting once Verify Nightly has ended.",
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/workflow-cache.test.ts"
+}

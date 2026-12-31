@@ -18,6 +18,7 @@ import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
@@ -209,7 +210,10 @@ async function queryLeaderboard(
   return runQuery(
     {
       db,
-      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      registry: queryRegistry([
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
       auth: ctxFor(db, 'me').env,
       nextCheckpoint: () => 'cp-1',
@@ -307,13 +311,34 @@ test('a stranger cannot read a record its owner keeps to themself', async () => 
   }
 });
 
-test('record, activity, and leaderboard share one read of each kind of game within a request batch', async () => {
+async function expectKeptReadLater(
+  deps: Parameters<typeof runQuery>[0]
+): Promise<void> {
+  const [keptRecordRes, keptActivityRes] = await Promise.all([
+    runQuery(deps, { name: 'matchKeptRecord', params: { userId: 'me' } }),
+    runQuery(deps, { name: 'matchKeptActivity', params: { userId: 'me' } }),
+  ]);
+  const kept = ['friends_blocks', 'game_finished_sessions'];
+  expect(keptRecordRes).toMatchObject({
+    status: 'ok',
+    result: { sources: kept, value: { finished: 0, won: 0, drawn: 0 } },
+  });
+  expect(keptActivityRes).toMatchObject({
+    status: 'ok',
+    result: { sources: kept, value: { recent: [] } },
+  });
+}
+
+test('record, activity, and leaderboard share one read of each kind of game within a request batch, and kept games read their own', async () => {
   const { db } = await open();
   try {
     const counted = countingMatchQueries(db);
     const deps = {
       db: counted.db,
-      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      registry: queryRegistry([
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
       auth: ctxFor(db, 'me').env,
       nextCheckpoint: () => 'cp-1',
@@ -324,7 +349,10 @@ test('record, activity, and leaderboard share one read of each kind of game with
       runQuery(deps, { name: 'matchActivity', params: { userId: 'me' } }),
       runQuery(deps, { name: 'matchLeaderboard', params: { userId: 'me' } }),
     ]);
+    expect(counted.matchReads()).toBe(1);
+    expect(counted.friendReads()).toBe(0);
 
+    await expectKeptReadLater(deps);
     expect(counted.matchReads()).toBe(1);
     expect(counted.friendReads()).toBe(1);
     const common = [
@@ -369,6 +397,7 @@ test('profile match queries reuse chessMultiplayerSession games scan in the same
       registry: queryRegistry([
         multiplayerSessionQuery,
         ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
       ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
       auth: ctxFor(db, 'me').env,
@@ -447,7 +476,10 @@ test('with 120 finished games, record, activity, and leaderboard transfer O(1) b
     }
     const deps = {
       db: metered.db,
-      registry: queryRegistry(PROFILE_MATCH_QUERIES),
+      registry: queryRegistry([
+        ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
+      ]),
       runners: resultRunnerRegistry(profileMatchRunners(rules)),
       auth: ctxFor(db, 'heavy').env,
       nextCheckpoint: () => 'cp-1',

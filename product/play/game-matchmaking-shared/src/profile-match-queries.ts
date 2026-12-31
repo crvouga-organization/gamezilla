@@ -47,11 +47,13 @@ const own = {
   entryChannel: ownerChannel,
 } as const;
 
+const recordCounts = z.object({ finished: count, won: count, drawn: count });
+
 export const matchRecord = defineQuery({
   name: 'matchRecord',
   ...own,
   sources: PLAYED_GAMES,
-  result: z.object({ finished: count, won: count, drawn: count }),
+  result: recordCounts,
 });
 
 const activityEntry = z.object({
@@ -133,6 +135,7 @@ export type MatchBoard = z.infer<typeof board>;
 export type MatchSpeedFilter = z.infer<typeof speedFilter>;
 export type MatchGameBoard = z.infer<typeof gameBoard>;
 export type MatchActivityEntry = z.infer<typeof activityEntry>;
+export type MatchRecordCounts = z.infer<typeof recordCounts>;
 
 const ratingParams = z.strictObject({
   pool: z.string().min(1).max(128),

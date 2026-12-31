@@ -6,6 +6,7 @@ export type WorkItem = {
   readonly body: string | null;
   readonly ready: boolean;
   readonly closes: boolean;
+  readonly attempt?: number;
 };
 export type Change = { readonly path: string; readonly content: string };
 export type Job = {
@@ -34,6 +35,7 @@ export async function jobKey(item: WorkItem, base: string): Promise<string> {
     item.title,
     item.body,
     item.closes ? 'Closes' : 'Refs',
+    ...(item.attempt ? [item.attempt] : []),
   ]);
   const digest = await crypto.subtle.digest(
     'SHA-256',

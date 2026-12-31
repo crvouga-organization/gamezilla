@@ -5,6 +5,7 @@ export type GitHubLabels = {
   readonly held: string;
   readonly generated: string;
   readonly keepsOpen: string;
+  readonly attempt: string;
   readonly blocked: readonly string[];
   readonly priority: readonly (readonly string[])[];
 };
@@ -34,6 +35,7 @@ export function checkedConfig(config: GitHubConfig): GitHubConfig {
     labels.held,
     labels.generated,
     labels.keepsOpen,
+    labels.attempt,
     ...Object.values(config.workflows),
   ];
   const bad = names.find((name) => !NAME.test(name));

@@ -337,7 +337,7 @@ function createSqlClientOps(args: {
     );
   const save = (statement: SqlWire): Promise<RunResult> =>
     inOrder(writeKindOf(statement.sql), () =>
-      gate.use(async () =>
+      askOwner(async () =>
         parseRunResult(await transport.request('run', statement), 'run')
       )
     );

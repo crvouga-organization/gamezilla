@@ -13,7 +13,18 @@ import {
   multiplayerSessionQuery,
 } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
-import { PROFILE_MATCH_QUERIES } from '@product/game-matchmaking-shared/profile-match-queries';
+import {
+  PROFILE_KEPT_QUERIES,
+  withKeptActivity,
+  withKeptRecord,
+} from '@product/game-matchmaking-shared/profile-kept-games';
+import {
+  type MatchActivityEntry,
+  type MatchRecordCounts,
+  matchActivity,
+  matchRecord,
+  PROFILE_MATCH_QUERIES,
+} from '@product/game-matchmaking-shared/profile-match-queries';
 import { finishedSessions } from '@product/game-session-app-module-shared/tables';
 import { profileMatchRunners } from '@product/game-session-server/profile-match-runners';
 import { openConformanceDb } from '@product/permissions-shared/world';
@@ -48,12 +59,13 @@ function playInSpace(db: SqlClient) {
     ('den:removed', 'den', 'race', '2026-10-31', 'me', 'b', NULL, 'white', NULL, '2026-11-01')`);
 }
 
-function profileOfMe(db: SqlClient, viewer: string) {
+async function profileOfMe(db: SqlClient, viewer: string) {
   const deps = {
     db: withScopedRequestCache(db),
     registry: queryRegistry([
       multiplayerSessionQuery,
       ...PROFILE_MATCH_QUERIES,
+      ...PROFILE_KEPT_QUERIES,
     ]),
     runners: resultRunnerRegistry(profileMatchRunners(createTurnGames([]))),
     auth: {
@@ -67,12 +79,71 @@ function profileOfMe(db: SqlClient, viewer: string) {
   };
   const ask = (name: string, params: Record<string, unknown>) =>
     runQuery(deps, { name, params });
-  return Promise.all([
+  const [record, activity, leaderboard, session] = await Promise.all([
     ask('matchRecord', { userId: 'me' }),
     ask('matchActivity', { userId: 'me' }),
     ask('matchLeaderboard', { userId: 'me' }),
     ask('chessMultiplayerSession', {}),
   ]);
+  const [keptRecord, keptActivity] = await Promise.all([
+    ask('matchKeptRecord', { userId: 'me' }),
+    ask('matchKeptActivity', { userId: 'me' }),
+  ]);
+  return [
+    shown(record, keptRecord, (played, kept) =>
+      withKeptRecord(recordOf(played), recordOf(kept))
+    ),
+    shown(activity, keptActivity, (played, kept) => ({
+      recent: withKeptActivity(recentOf(played), recentOf(kept)),
+    })),
+    leaderboard,
+    session,
+  ] as const;
+}
+
+type Answer = Awaited<ReturnType<typeof runQuery>>;
+
+function validated<T>(
+  schema: {
+    readonly '~standard': {
+      readonly validate: (
+        value: unknown
+      ) =>
+        | { readonly value: T; readonly issues?: undefined }
+        | { readonly issues: readonly unknown[] }
+        | Promise<unknown>;
+    };
+  },
+  value: unknown
+): T {
+  const checked = schema['~standard'].validate(value);
+  if (checked instanceof Promise || checked.issues !== undefined)
+    throw new Error('the answer does not match its query result');
+  return checked.value;
+}
+
+function recordOf(value: unknown): MatchRecordCounts {
+  return validated(matchRecord.result, value);
+}
+
+function recentOf(value: unknown): readonly MatchActivityEntry[] {
+  return validated(matchActivity.result, value).recent;
+}
+
+function valueOf(answer: Answer): unknown {
+  expect(answer).toMatchObject({ status: 'ok' });
+  return 'result' in answer ? answer.result.value : undefined;
+}
+
+function shown(
+  played: Answer,
+  kept: Answer,
+  merge: (played: unknown, kept: unknown) => unknown
+) {
+  return {
+    status: 'ok',
+    result: { value: merge(valueOf(played), valueOf(kept)) },
+  };
 }
 
 test.each(['me', 'a stranger'])(
