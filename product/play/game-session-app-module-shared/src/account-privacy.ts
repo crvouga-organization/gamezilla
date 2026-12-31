@@ -2,10 +2,6 @@ import sql, { ident } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
-import {
-  eraseMultiplayer,
-  withdrawMultiplayer,
-} from '@product/game-matchmaking-shared/account-privacy';
 import { eraseFinishedSessions } from './finished-sessions';
 import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';
@@ -63,8 +59,16 @@ export function gameSessionPrivacy(
         gameSessions: await snapshotGameSessions(ctx, rooms),
       };
     },
-    withdraw: (ctx) => withdrawMultiplayer(ctx, loadTurnGames),
+    withdraw: async (ctx) => {
+      const { withdrawMultiplayer } = await import(
+        '@product/game-matchmaking-shared/account-privacy'
+      );
+      await withdrawMultiplayer(ctx, loadTurnGames);
+    },
     erase: async (ctx) => {
+      const { eraseMultiplayer } = await import(
+        '@product/game-matchmaking-shared/account-privacy'
+      );
       await eraseMultiplayer(ctx);
       await eraseFinishedSessions(ctx);
       await ctx.tx.run(
