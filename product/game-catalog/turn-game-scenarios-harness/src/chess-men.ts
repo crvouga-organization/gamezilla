@@ -30,7 +30,7 @@ function startRow(number: number): readonly string[] {
   return row;
 }
 
-export type Homes = {
+type Homes = {
   readonly king: number;
   readonly rooks: Readonly<Record<string, number>>;
 };

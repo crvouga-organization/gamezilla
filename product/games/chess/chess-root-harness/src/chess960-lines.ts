@@ -26,7 +26,7 @@ function manOn(position: string, square: string): string | undefined {
     : undefined;
 }
 
-export function whiteCastle(position: string): string | null {
+function whiteCastle(position: string): string | null {
   if (position.split(' ')[1] !== 'w') return null;
   const castle = rules
     .legal(position)
