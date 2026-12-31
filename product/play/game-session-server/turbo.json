@@ -20,6 +20,7 @@
         "@product/auth-shared#src",
         "@product/game-matchmaking-shared#src",
         "@product/game-matchmaking-upkeep-shared#src",
+        "@product/game-puzzle-shared#src",
         "@product/game-session-app-module-shared#src",
         "@product/game-session-shared#src",
         "@product/match-history-shared#src",

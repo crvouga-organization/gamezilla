@@ -42,7 +42,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Guest progress carries over | incomplete | [partial 3/5](OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 22 |
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
 | Languages | incomplete | [partial 2/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
-| Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | [chess-com.move-help-in-play](rivals/CHESS_COM.md#chess-commove-help-in-play) 4/5 | 31 |
 | Installable or native app | incomplete | [partial 3/5](OURS.md#oursnative-app) | [chess-com.native-app](rivals/CHESS_COM.md#chess-comnative-app) 4/5 | 38 |
@@ -85,6 +84,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Clear errors | behind | [present 4/5](OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 24 |
+| Leaderboards | behind | [present 4/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Private game | behind | [present 3/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |

@@ -68,7 +68,11 @@ export type Pipelines = {
   ) => Promise<void>;
 };
 
-export type Setting = { readonly name: string; readonly value: string };
+export type Setting = {
+  readonly name: string;
+  readonly value: string;
+  readonly role?: 'enabled';
+};
 export type Settings = {
   readonly list: () => Promise<readonly Setting[]>;
   readonly enable: (enabled: boolean) => Promise<void>;

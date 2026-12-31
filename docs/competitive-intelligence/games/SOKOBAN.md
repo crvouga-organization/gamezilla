@@ -44,7 +44,7 @@
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
 | Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unknown | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
 | Teaching the rules | level | [present 4/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
