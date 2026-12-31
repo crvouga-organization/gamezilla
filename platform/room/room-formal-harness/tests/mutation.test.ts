@@ -109,8 +109,8 @@ const MUTANTS: readonly Mutant[] = [
     package: '@platform/room-server',
     file: 'room-server-command.ts',
     search:
-      '    await args.reject(commandId, UNDECIDED_ERROR, conn.send);\n    throw failure;',
-    replace: '    throw failure;',
+      '  if (result === null) {\n    await args.reject(command.id, UNDECIDED_ERROR, conn.send, conn.actor.id);\n    throw failure;',
+    replace: '  if (result === null) {\n    throw failure;',
     killedBy: contract,
   },
   {
