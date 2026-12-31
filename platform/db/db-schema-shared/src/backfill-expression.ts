@@ -50,6 +50,7 @@ const WORD = /^[A-Za-z_][A-Za-z0-9_]*/;
 const INTEGER = /^(?:0|[1-9][0-9]{0,14})/;
 const QUOTED = /^"([a-z][a-z0-9_]*)"/;
 const SAFE_TEXT = /^[\x20-\x7e]*$/;
+const UNEMITTABLE_TEXT = /[;$\\]|--|\/\*/;
 const SNAKE_COLUMN = /^[a-z][a-z0-9_]*$/;
 
 function fail(source: string, message: string): never {
@@ -57,8 +58,11 @@ function fail(source: string, message: string): never {
 }
 
 function checkedText(source: string, value: string): string {
-  if (!SAFE_TEXT.test(value) || value.includes('\\')) {
-    return fail(source, 'string literals are printable ASCII without \\');
+  if (!SAFE_TEXT.test(value) || UNEMITTABLE_TEXT.test(value)) {
+    return fail(
+      source,
+      'string literals are printable ASCII without \\ ; $ -- or /*'
+    );
   }
   if (value.length > MAX_BACKFILL_TEXT_LENGTH) {
     return fail(source, 'string literal is too long');

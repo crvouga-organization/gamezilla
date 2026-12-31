@@ -96,6 +96,8 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'the closed SQLite emitter',
   'platform/db/db-schema-shared/src/contract-suite.ts':
     'contract examples that seed legacy data',
+  'platform/db/db-schema-shared/src/contract-hazards.ts':
+    'contract examples that seed constraints reconcile must refuse',
   'platform/sync-engine/sync-engine-client/src/local-schema-migrate.ts':
     'the only local cache wipe; cache tables are re-hydrated from the server',
   'platform/db/db-indexes-postgres-shared/src/render-ddl.ts':
@@ -106,6 +108,8 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'known exception: drops indexes during a catalogue load; not covered',
   'platform/kv/kv-postgres-shared/src/postgres-storage-knobs.ts':
     'known exception: storage parameters and SET UNLOGGED; not covered',
+  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts':
+    'known exception: hands table ownership to the connecting role (OWNER TO only, no shape change); not covered',
   'platform/sql/sql-client-postgres-server/src/impl-emulates-postgres.ts':
     'emulator plumbing',
   'platform/sql/sql-client-harness/src/toy-kv.ts': 'harness fixture',

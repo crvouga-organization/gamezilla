@@ -200,6 +200,27 @@ function classifyRetiredColumn(args: {
       existing: col,
     });
   }
+  if (mode === 'sqlite') classifyUnwrittenNotNull(tableName, col, out);
+}
+
+function classifyUnwrittenNotNull(
+  tableName: string,
+  col: IntrospectedColumn,
+  out: MutableClassified
+): void {
+  if (col.nullable || col.isPrimaryKey) return;
+  out.drift.push({
+    path: `${tableName}.${col.name}`,
+    message:
+      'column is NOT NULL but this build never writes it, so every insert would fail — reconcile only creates nullable columns and cannot relax this one in place',
+  });
+  out.columnDeltas.push({
+    table: tableName,
+    column: col.name,
+    kind: 'forbidden',
+    reason: 'not null on a column this build does not write',
+    existing: col,
+  });
 }
 
 function classifyExtraColumn(args: {
@@ -218,6 +239,7 @@ function classifyExtraColumn(args: {
   }
   if (caps.undeclaredColumns === 'preserve') {
     out.preservedExtras.push({ table: tableName, column: col.name });
+    classifyUnwrittenNotNull(tableName, col, out);
     return;
   }
   out.drift.push({
