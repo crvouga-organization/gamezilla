@@ -23,16 +23,16 @@ concurrency:
 
 jobs:
   verify-nightly-coverage:
-    name: verify-nightly:coverage (${{ matrix.shard }}/2)
+    name: verify-nightly:coverage (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
-      NIGHTLY_SHARD: ${{ matrix.shard }}/2
+      NIGHTLY_SHARD: ${{ matrix.shard }}/3
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
