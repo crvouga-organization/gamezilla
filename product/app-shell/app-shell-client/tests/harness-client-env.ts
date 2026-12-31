@@ -39,7 +39,7 @@ export async function harnessClientEnv(
   const serverUrl = options?.serverUrl ?? HARNESS_SERVER_URL;
   const session = await virtualTimeRuntime().open(seed);
   const { clock, timers, createId, random } = session.ports;
-  const server = createHarnessServerFetch(serverUrl);
+  const server = createHarnessServerFetch(serverUrl, () => clock.now());
   const device = appExampleEnv({
     clock,
     timers,

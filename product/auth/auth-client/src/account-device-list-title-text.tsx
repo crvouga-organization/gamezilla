@@ -31,7 +31,7 @@ export function AccountDeviceListTitleText(
 ): JSX.Element {
   const title = useDeviceTitle();
   return (
-    <Phrase purpose={props.context === 'directory' ? 'recordName' : 'citation'}>
+    <Phrase purpose={props.context === 'directory' ? 'name' : 'citation'}>
       {title(props.device)}
     </Phrase>
   );

@@ -66,6 +66,25 @@ function queryBatchResponse(
   });
 }
 
+function mutationBatchResponse(
+  init: RequestInit | undefined,
+  now: () => number
+): Response {
+  const mutations = readJsonField(readJsonBody(init), 'mutations');
+  const sent: readonly unknown[] = Array.isArray(mutations) ? mutations : [];
+  return jsonResponse({
+    ok: true,
+    serverTimeMs: now(),
+    ackSeq: 0,
+    verdicts: sent.flatMap((mutation) => {
+      const mutationId = readJsonField(mutation, 'id');
+      return typeof mutationId === 'string'
+        ? [{ mutationId, status: 'applied' }]
+        : [];
+    }),
+  });
+}
+
 export type HarnessServerFetch = {
   readonly fetch: ServerHttp;
   readonly requests: readonly string[];
@@ -73,6 +92,7 @@ export type HarnessServerFetch = {
 
 export function createHarnessServerFetch(
   serverUrl: string,
+  now: () => number,
   answers: ServerAnswers = {}
 ): HarnessServerFetch {
   const requests: string[] = [];
@@ -85,7 +105,7 @@ export function createHarnessServerFetch(
       case '/api/query':
         return queryBatchResponse(init, answers);
       case '/api/mutations':
-        return jsonResponse({ results: [] });
+        return mutationBatchResponse(init, now);
       default:
         return jsonResponse({ error: 'not_found' }, 404);
     }
