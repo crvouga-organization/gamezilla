@@ -1,0 +1,4 @@
+{
+  "summary": "On a very small phone a Quoridor board that was scaled down for its wide buttons was shown at full size for a moment when the turn changed.",
+  "regressionTest": "product/play/game-ui-client/tests/wide-tools-keep-their-scale.test.ts"
+}

@@ -1,4 +1,4 @@
-// @io-wall-ok timers random network filesystem process environment
+// @io-wall-ok filesystem process environment
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   artifactUrl,
-  retryRateLimited,
-} from '@platform/workspace-cli-harness/turbo-preflight';
+  createProbeHash,
+  requestArtifact,
+} from '@platform/workspace-cli-harness/verify-remote-cache';
 import {
   TURBO_API,
   TURBO_TEAM,
@@ -242,25 +243,21 @@ const REQUEST_TIMEOUT_MS = 15_000;
 
 function wallHttp(token: string): Http {
   return async (url, init) => {
-    const res = await retryRateLimited(() =>
-      fetch(url, {
+    const res = await requestArtifact(
+      url,
+      token,
+      {
         method: init.method,
-        headers: { Authorization: `Bearer ${token}` },
         ...(init.body === undefined
           ? {}
           : {
               body: new Blob([init.body], { type: 'application/octet-stream' }),
             }),
-        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-      })
+      },
+      REQUEST_TIMEOUT_MS
     );
     return { status: res.status, body: await res.text() };
   };
-}
-
-function randomHash(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(8));
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 function runTurboProbe(repoRoot: string): Check {
@@ -325,7 +322,7 @@ async function main(): Promise<number> {
     );
     checks.push(
       await probe(
-        () => roundTripCheck(http, api, team, randomHash()),
+        () => roundTripCheck(http, api, team, createProbeHash()),
         'write and read back'
       )
     );
