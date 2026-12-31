@@ -115,6 +115,7 @@ export function turboChildEnv(
   applyProfileEnv(env, args);
   if (
     env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['GITHUB_EVENT_NAME'] === 'merge_group' ||
     env['VERIFY_CI_STAGE'] === 'pr'
   ) {
     delete env['TURBO_TOKEN'];
@@ -201,6 +202,7 @@ function checkCacheAccess(env: NodeJS.ProcessEnv, remote: boolean): void {
   if (
     remote ||
     env['GITHUB_EVENT_NAME'] === 'pull_request' ||
+    env['GITHUB_EVENT_NAME'] === 'merge_group' ||
     env['VERIFY_CI_STAGE'] === 'pr'
   )
     return;
@@ -331,7 +333,10 @@ export function assertPrRun(
   args: readonly string[]
 ): void {
   const event = env['GITHUB_EVENT_NAME'];
-  const hosted = event === 'pull_request' || event === 'pull_request_target';
+  const hosted =
+    event === 'pull_request' ||
+    event === 'pull_request_target' ||
+    event === 'merge_group';
   if (
     !hosted &&
     !(env['VERIFY_CI_STAGE'] === 'pr' && args.includes(CI_AGGREGATOR))

@@ -181,3 +181,33 @@ test('live capture frames progress monotonically without a 50ms frame gap', asyn
       );
   }
 });
+
+test('a premove reaches the move callback within one frame of the supplied position', async () => {
+  const samples = await browser.view.evaluate<number[]>(`(async () => {
+    const api = window.boardExample;
+    const samples = [];
+    for (const size of [360, 640]) {
+      for (let index = 0; index < 25; index++) {
+        let start;
+        const moves = [];
+        api.reset({size, premoves:'black', animations:true, orientation:'black',
+          onMove: move => moves.push({uci: move.from + move.to, delay: api.now() - start})});
+        await api.paint();
+        api.tap('e7');
+        api.tap('e5');
+        // Let the queued position paint before simulating the opponent's reply.
+        await api.paint();
+        await api.paint();
+        if (moves.length) throw new Error('Premature move');
+        start = api.now();
+        api.configure({fen:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1'});
+        await api.paint();
+        if (moves.length !== 1 || moves[0].uci !== 'e7e5') throw new Error('Missing or duplicate reply before paint');
+        samples.push(moves[0].delay);
+      }
+    }
+    return samples;
+  })()`);
+  expect(samples).toHaveLength(50);
+  expect(p95(samples), JSON.stringify(samples)).toBeLessThan(1000 / 60);
+}, 60_000);

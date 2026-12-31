@@ -16,6 +16,7 @@ import {
   createSignal,
   onCleanup,
   type ParentProps,
+  untrack,
 } from 'solid-js';
 
 const AudioPlaybackContext = defineContext<AudioPlaybackPort>('AudioPlayback');
@@ -230,7 +231,7 @@ function createSpeechSettings() {
   };
 }
 
-export function SoundsPreferenceProvider(props: ParentProps): JSX.Element {
+function createDeviceSoundPreferences(): SoundsPreference {
   const speech = createSpeechSettings();
   const [interfaceMuted, setInterfaceMuted] = createMutedPref(
     INTERFACE_MUTED_ROW_KEY
@@ -248,7 +249,7 @@ export function SoundsPreferenceProvider(props: ParentProps): JSX.Element {
   const [ambienceVolume, setAmbienceVolume] = createVolumePref(
     AMBIENCE_VOLUME_ROW_KEY
   );
-  const value: SoundsPreference = {
+  return {
     ...speech,
     interfaceMuted,
     effectsMuted,
@@ -263,6 +264,12 @@ export function SoundsPreferenceProvider(props: ParentProps): JSX.Element {
     setEffectsVolume,
     setAmbienceVolume,
   };
+}
+
+export function SoundsPreferenceProvider(
+  props: ParentProps<{ readonly value?: SoundsPreference }>
+): JSX.Element {
+  const value = untrack(() => props.value) ?? createDeviceSoundPreferences();
   return (
     <SoundsPreferenceContext.Provider value={value}>
       {props.children}

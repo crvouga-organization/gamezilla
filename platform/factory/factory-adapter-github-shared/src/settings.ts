@@ -26,7 +26,11 @@ export function settings(
         isVariables,
         jsonField(data, 'variables'),
         'the repository variables'
-      ).flatMap(({ name, value }) => (shown(name) ? [{ name, value }] : []));
+      ).flatMap(({ name, value }) => {
+        if (name === config.enabledVariable)
+          return [{ name, value, role: 'enabled' as const }];
+        return shown(name) ? [{ name, value }] : [];
+      });
     },
     async enable(enabled) {
       await api.rest('PATCH', at(`/${config.enabledVariable}`), {

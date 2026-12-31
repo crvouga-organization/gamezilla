@@ -45,6 +45,7 @@ type SerializedJob = {
 };
 
 type ThroughputBudget = {
+  readonly successfulMergesPerHour: number;
   readonly requiredDeploymentsPerDay: number;
   readonly burstDeploymentsPerHour: number;
   readonly maxUtilization: number;
@@ -126,6 +127,7 @@ const serializedJobGuard = objectOf({
 });
 
 const throughputGuard = objectOf({
+  successfulMergesPerHour: isNumber,
   requiredDeploymentsPerDay: isNumber,
   burstDeploymentsPerHour: isNumber,
   maxUtilization: isNumber,
@@ -263,6 +265,13 @@ function bindingInvariants(budgets: CiBudgets): string[] {
 function throughputInvariants(budgets: CiBudgets): string[] {
   const t = budgets.throughput;
   const problems: string[] = [];
+  if (
+    !Number.isSafeInteger(t.successfulMergesPerHour) ||
+    t.successfulMergesPerHour < Math.ceil(t.requiredDeploymentsPerDay / 24)
+  )
+    problems.push(
+      'hourly successful merges must sustain the daily release target'
+    );
   if (t.requiredDeploymentsPerDay < MANDATED_DEPLOYMENTS_PER_DAY)
     problems.push(
       `throughput must support ${String(MANDATED_DEPLOYMENTS_PER_DAY)} deployments per day`

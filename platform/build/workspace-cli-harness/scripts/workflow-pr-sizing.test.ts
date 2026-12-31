@@ -9,6 +9,7 @@ import { fieldOf, listItems, parseWorkflowYaml } from './workflow-yaml';
 function sizingEnv(dir: string) {
   return {
     ...process.env,
+    GH_EVENT: 'pull_request',
     PATH: dir + ':' + process.env['PATH'],
     GITHUB_REPOSITORY: 'owner/repo',
     RUNNER_TEMP: dir,
@@ -343,6 +344,181 @@ test('PR sizing fails conservatively when turbo.json is unavailable for workspac
     expect(readFileSync(env.GITHUB_OUTPUT, 'utf8').trim()).toBe(
       'shards=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32]'
     );
+  } finally {
+    removeTree(dir);
+  }
+});
+
+function emitted(width: number | 'sized'): RegExp {
+  if (width === 'sized') return /^shards=\[1,2(,\d+){0,22}\]\n$/;
+  const solo = width === 1 ? 'solo=true\\n' : '';
+  return new RegExp(`^${solo}shards=\\[1(,\\d+){${String(width - 1)}}\\]\\n$`);
+}
+
+test('queue sizing compares the combined revision without PR metadata and falls back wide', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'queue-size-'));
+  try {
+    const env = {
+      ...sizingEnv(dir),
+      GH_EVENT: 'merge_group',
+      PR_BASE: 'a'.repeat(40),
+      PR_HEAD: 'b'.repeat(40),
+      COUNT: '',
+      NUMBER: '',
+    };
+    writeFileSync(
+      join(dir, 'gh'),
+      `#!/bin/sh
+case "$2" in
+  */compare/"$PR_BASE"..."$PR_HEAD"?per_page=1) echo "$COMPARE" ;;
+  *) echo "$2" >> "$RUNNER_TEMP/unexpected"; exit 1 ;;
+esac
+`,
+      { mode: 0o755 }
+    );
+    writeFileSync(
+      join(dir, 'pr-lock'),
+      readFileSync(join(import.meta.dirname, '../../../../bun.lock'))
+    );
+    const changed = {
+      filename: 'product/games/quoridor/quoridor-shared/src/quoridor.ts',
+    };
+    const docs = { filename: 'README.md' };
+    const comparison = {
+      status: 'ahead',
+      merge_base_commit: { sha: env.PR_BASE },
+    };
+    for (const [data, width] of [
+      [{ files: [docs, changed] }, 'sized'],
+      [{ files: [docs] }, 1],
+      [{ files: [docs], status: 'diverged' }, 32],
+      [{ files: [docs], merge_base_commit: { sha: 'other' } }, 32],
+      [{ files: Array.from({ length: 101 }, () => docs) }, 32],
+      [{}, 32],
+    ] as const) {
+      writeFileSync(env.GITHUB_OUTPUT, '');
+      const COMPARE = JSON.stringify({ ...comparison, ...data });
+      expect(
+        spawnSync('bash', ['-c', sizingCommand()], { env: { ...env, COMPARE } })
+          .status
+      ).toBe(0);
+      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toMatch(emitted(width));
+    }
+    expect(() => readFileSync(join(dir, 'unexpected'))).toThrow();
+  } finally {
+    removeTree(dir);
+  }
+});
+
+function lockFixture(dir: string) {
+  const path = 'apps/stack';
+  const lock = {
+    lockfileVersion: 2,
+    workspaces: { '': { name: 'root' }, [path]: { name: '@apps/stack' } },
+    packages: { external: ['pkg@1'] },
+  };
+  const deps = {
+    name: '@apps/stack',
+    dependencies: { other: 'workspace:*' },
+  };
+  const narrow = {
+    ...lock,
+    workspaces: { ...lock.workspaces, [path]: deps },
+  };
+  const files = [
+    { filename: 'bun.lock', status: 'modified' },
+    { filename: path + '/package.json' },
+  ];
+  writeFileSync(join(dir, 'pr-files'), JSON.stringify(files));
+  writeFileSync(
+    join(dir, 'gh'),
+    '#!/bin/sh\ncase "$2" in */contents/bun.lock?ref=base) echo "$BASE" ;; *) exit 1 ;; esac\n',
+    { mode: 0o755 }
+  );
+  const env = {
+    ...sizingEnv(dir),
+    PR_HEAD: 'head',
+    PR_BASE: 'base',
+    COUNT: '2',
+    BASE: JSON.stringify(lock),
+  };
+  return { env, lock, narrow };
+}
+
+test('only verified workspace manifest edits avoid global lockfile sizing', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lock-size-'));
+  try {
+    const { env, lock, narrow } = lockFixture(dir);
+    for (const [head, width] of [
+      [narrow, 8],
+      [{ ...narrow, packages: { external: ['pkg@2'] } }, 32],
+      [
+        {
+          ...narrow,
+          workspaces: { ...narrow.workspaces, '': { name: 'other' } },
+        },
+        32,
+      ],
+      [
+        {
+          ...narrow,
+          workspaces: { ...narrow.workspaces, 'apps/api': { name: 'new' } },
+        },
+        32,
+      ],
+      [lock, 32],
+      [{}, 32],
+    ] as const) {
+      writeFileSync(join(dir, 'pr-lock'), JSON.stringify(head));
+      writeFileSync(env.GITHUB_OUTPUT, '');
+      expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(
+        0
+      );
+      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
+        'shards=' +
+          JSON.stringify(Array.from({ length: width }, (_, i) => i + 1)) +
+          '\n'
+      );
+    }
+  } finally {
+    removeTree(dir);
+  }
+});
+
+test('medium fanout takes 16 runners, dense harnesses keep the wide matrix', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fanout-'));
+  try {
+    const env = { ...sizingEnv(dir), COUNT: '1', PR_HEAD: 'head' };
+    writeFileSync(
+      join(dir, 'pr-files'),
+      JSON.stringify([{ filename: 'apps/dev/src/main.ts' }])
+    );
+    for (const [total, width] of [
+      [60, 16],
+      [39, 32],
+    ] as const) {
+      const dependents = Array.from({ length: total }, (_, i) => [
+        'apps/p' + String(i),
+        {
+          name: '@apps/p' + String(i) + (i < 36 ? '-harness' : ''),
+          dependencies: { '@apps/dev': 'workspace:*' },
+        },
+      ]);
+      const workspaces = {
+        'apps/dev': { name: '@apps/dev' },
+        ...Object.fromEntries(dependents),
+      };
+      writeFileSync(join(dir, 'pr-lock'), JSON.stringify({ workspaces }));
+      writeFileSync(env.GITHUB_OUTPUT, '');
+      expect(spawnSync('bash', ['-c', sizingCommand()], { env }).status).toBe(
+        0
+      );
+      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
+        'shards=' +
+          JSON.stringify(Array.from({ length: width }, (_, i) => i + 1)) +
+          '\n'
+      );
+    }
   } finally {
     removeTree(dir);
   }

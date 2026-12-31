@@ -39,6 +39,7 @@ const tail = (shell: string) => shell.slice(shell.indexOf('created_epoch='));
 function stageEnv(dir: string) {
   return {
     ...process.env,
+    GH_EVENT: 'pull_request',
     PATH: dir + ':' + process.env['PATH'],
     CREATED: '2000-01-01T00:00:00Z',
     STAGE_SECONDS: '180',
