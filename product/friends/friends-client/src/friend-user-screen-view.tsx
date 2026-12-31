@@ -16,6 +16,10 @@ import {
   type ProfileTabChoice,
 } from '@product/profile-client/profile-bio-meta-view';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
+import {
+  PlayerSafety,
+  type SafetySubmission,
+} from '@product/spaces-client/player-safety';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
@@ -46,6 +50,7 @@ export type FriendUserScreenViewProps = {
   /** The friend pills' mutations, bound to this person. */
   readonly actions: FriendActionMutations;
   readonly confirming: FriendUserConfirming;
+  readonly onSafety?: SafetySubmission | undefined;
   /** Set when the person may not use friends; replaces the whole profile. */
   readonly denial?: DenialView | undefined;
   /** Inline notice for a refused friend change, under the identity. */
@@ -236,6 +241,11 @@ function FriendUserSections(props: {
         props.relationship.sectionsHeld !== true
       }
     >
+      <PlayerSafety
+        userId={props.relationship.profile.userId}
+        name={props.name()}
+        submit={props.relationship.onSafety}
+      />
       <FriendRequestFeedbackView outcome={props.relationship.requestOutcome} />
       <ProfileBioMetaView
         reserveStats={props.relationship.tabsContent !== undefined}
