@@ -2,6 +2,12 @@
 import { fetchApi } from '@platform/factory-adapter-github-shared/api-fetch';
 import { github } from '@platform/factory-adapter-github-shared/github';
 import { createConsole } from '@platform/factory-shared/console';
+import {
+  type AccessKey,
+  type AccessRule,
+  accessIdentity,
+  parseAccessKeys,
+} from './access-token';
 import { createHandler } from './console-http';
 import type { FactoryConfig } from './factory-config';
 import { parseSelection } from './provider-selection';
@@ -10,6 +16,8 @@ import { wire } from './wiring';
 export type WorkerEnv = {
   readonly GITHUB_TOKEN?: string;
   readonly CONSOLE_TOKEN?: string;
+  readonly ACCESS_ISSUER?: string;
+  readonly ACCESS_AUDIENCE?: string;
   readonly FACTORY_REPO?: string;
   readonly ASSETS: { readonly fetch: (request: Request) => Promise<Response> };
 };
@@ -19,6 +27,54 @@ type WorkerHost = {
   readonly now: () => number;
   readonly sleep: (ms: number) => Promise<void>;
 };
+
+const KEYS_KEPT_MS = 600_000;
+const ASSERTION = 'Cf-Access-Jwt-Assertion';
+
+function accessRule(env: WorkerEnv): AccessRule | undefined {
+  const { ACCESS_ISSUER: issuer, ACCESS_AUDIENCE: audience } = env;
+  return issuer && audience ? { issuer, audience } : undefined;
+}
+
+function accessKeys(rule: AccessRule, host: WorkerHost) {
+  const kept: { keys: readonly AccessKey[]; until: number } = {
+    keys: [],
+    until: 0,
+  };
+  return async (): Promise<readonly AccessKey[]> => {
+    if (host.now() < kept.until) return kept.keys;
+    const reply = await host.send(`${rule.issuer}/cdn-cgi/access/certs`, {
+      method: 'GET',
+    });
+    kept.keys = parseAccessKeys(await reply.json());
+    kept.until = host.now() + KEYS_KEPT_MS;
+    return kept.keys;
+  };
+}
+
+function signedIn(
+  rule: AccessRule,
+  host: WorkerHost,
+  handler: (request: Request) => Promise<Response>
+): (request: Request) => Promise<Response> {
+  const keys = accessKeys(rule, host);
+  return async (request) => {
+    const token = request.headers.get(ASSERTION) ?? '';
+    const person = token
+      ? await accessIdentity(token, rule, await keys(), host.now())
+      : undefined;
+    return person === undefined
+      ? new Response('Sign in to use the console.', { status: 403 })
+      : handler(request);
+  };
+}
+
+function unconfigured(env: WorkerEnv, rule: AccessRule | undefined) {
+  if (!env.GITHUB_TOKEN) return 'The GITHUB_TOKEN secret is not configured.';
+  if (rule === undefined && !env.CONSOLE_TOKEN)
+    return 'Sign-in is not configured.';
+  return undefined;
+}
 
 export function workerHandler(
   env: WorkerEnv,
@@ -39,14 +95,14 @@ export function workerHandler(
     clock: { now: host.now, sleep: host.sleep },
     schedule: config.schedule,
   });
-  return createHandler({
+  const rule = accessRule(env);
+  const handler = createHandler({
     console: createConsole(wiring, wiring.identity),
     token: env.CONSOLE_TOKEN,
-    unconfigured: env.GITHUB_TOKEN
-      ? undefined
-      : 'The GITHUB_TOKEN secret is not configured.',
+    unconfigured: unconfigured(env, rule),
     assets: (request) => env.ASSETS.fetch(request),
   });
+  return rule === undefined ? handler : signedIn(rule, host, handler);
 }
 
 export function consoleWorker(config: WorkerConfig) {
