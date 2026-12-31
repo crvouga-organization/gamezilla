@@ -510,13 +510,9 @@ function createRoomFitRead(
     invalidate: () => {
       proportional.refusedHeight = undefined;
     },
-    boardArrived: (): boolean => {
-      const { measured } = session.ctx;
-      return (
-        measured?.sample.boardHeight === 0 &&
-        boardContentHeight(parts.surface) > 0
-      );
-    },
+    boardArrived: (): boolean =>
+      session.ctx.measured?.sample.boardHeight === 0 &&
+      boardContentHeight(parts.surface) > 0,
     roomChanged: (): boolean => {
       const { measured } = session.ctx;
       const cell = parts.stage.parentElement;

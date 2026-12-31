@@ -71,7 +71,7 @@ The code has changed. The gap stays open until the running app has been looked a
 | Feature | Verdict | Ours | Why | Pull requests | Look again |
 | --- | --- | --- | --- | --- | --- |
 | Turn and invite notices | incomplete | [partial 2/5](OURS.md#oursturn-notifications) | The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices are built and tested, and sending to real people stays off until the owner turns it on. | #4119 |  |
-| Short path to the first move | behind | [present 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. A link opens a ready board without a press, and an empty home screen has one Play now button. The home screen gets no list or row of games. | #4436 |  |
+| Short path to the first move | behind | [present 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. A link opens a ready board without a press, and an empty home screen has one Play now button. The home screen gets no list or row of games. | #4436, #4661 |  |
 
 ## leave
 
