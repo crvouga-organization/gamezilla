@@ -1,10 +1,9 @@
 #!/usr/bin/env bun
-// @io-wall-ok filesystem process environment
+// @io-wall-ok process environment
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
-import { renameReplacing } from '@platform/fs-server/rename-replacing';
+import { replacePrivateTextFile } from '@platform/fs-server/rename-replacing';
 import {
   assertCommitDateIso,
   COMMIT_HASH_HEX_REGEX,
@@ -20,7 +19,6 @@ import {
 
 const appRoot = process.cwd();
 const outPath = join(appRoot, '.env.local');
-const tmpPath = `${outPath}.${process.pid}.tmp`;
 
 function isProductionHostname(rawUrl: string): boolean {
   try {
@@ -209,8 +207,7 @@ async function main(): Promise<void> {
   if (testHooksFlag !== null) {
     body += `VITE_TEST_HOOKS=${JSON.stringify(testHooksFlag)}\n`;
   }
-  writeFileSync(tmpPath, body, { encoding: 'utf8' });
-  renameReplacing(tmpPath, outPath);
+  replacePrivateTextFile(outPath, body);
 
   process.stdout.write(
     `[setup-env] .env.local: ${origin} @ ${commitHash.slice(0, 7)}\n`

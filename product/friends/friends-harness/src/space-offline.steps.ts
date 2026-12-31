@@ -33,7 +33,7 @@ import {
 } from '@product/test-world-harness/spec-world';
 import { recalledText } from './recalled-values';
 
-export const OFFLINE_SPACE_LINK = 'offlineSpaceLink';
+const OFFLINE_SPACE_LINK = 'offlineSpaceLink';
 
 Then('{actor} can try joining again', async (w, actor: Actor) => {
   expect(await w.s.read(joinRetryOffered, actor)).toBe(true);

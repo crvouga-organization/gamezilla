@@ -1,4 +1,4 @@
-// @io-wall-ok timers network filesystem process environment
+// @io-wall-ok filesystem process environment
 import { type ChildProcess, spawn } from 'node:child_process';
 import {
   existsSync,
@@ -9,6 +9,7 @@ import {
 } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
+import { wallSleep, wallTimers } from '@platform/clock-shared/wall-timers';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import {
   COMPARISON_VIEWPORT,
@@ -22,6 +23,7 @@ import {
   competitorScreens,
 } from '../storybook/competitor-screens';
 import { storybookNetwork } from '../storybook/network';
+import { probeStorybook } from './probe-storybook';
 
 const repoRoot = resolve(import.meta.dirname, '../../../..');
 const harness = join(repoRoot, 'product/developer-tools/storybook-harness');
@@ -46,26 +48,13 @@ function isStorybookManifest(value: unknown): value is StorybookManifest {
   );
 }
 
-async function probeStorybook(url: string): Promise<string | true> {
-  try {
-    const response = await fetch(`${url}/iframe.html`, {
-      signal: AbortSignal.timeout(2000),
-    });
-    return response.ok ? true : `HTTP ${response.status}`;
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error);
-  }
-}
-
 async function waitForStorybook(url: string): Promise<void> {
   let last = 'no response';
   for (let poll = 0; poll < STORYBOOK_MAX_POLLS; poll++) {
-    const outcome = await probeStorybook(url);
+    const outcome = await probeStorybook(`${url}/iframe.html`, 2000);
     if (outcome === true) return;
     last = outcome;
-    await new Promise((resolveDelay) =>
-      setTimeout(resolveDelay, STORYBOOK_POLL_MS)
-    );
+    await wallSleep(STORYBOOK_POLL_MS);
   }
   throw new Error(`Storybook did not answer at ${url}: ${last}`);
 }
@@ -252,9 +241,9 @@ async function stopStorybook(child: ChildProcess | null): Promise<void> {
   if (!child?.pid || child.exitCode !== null || child.signalCode !== null)
     return;
   await new Promise<void>((resolveExit) => {
-    const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
+    const timer = wallTimers.setTimeout(() => child.kill('SIGKILL'), 5000);
     child.once('exit', () => {
-      clearTimeout(timer);
+      wallTimers.clearTimeout(timer);
       resolveExit();
     });
     child.kill('SIGTERM');

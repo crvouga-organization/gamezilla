@@ -1,9 +1,9 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { Handles } from '@product/test-ids-shared/handles';
 import { openGlobalMenu } from '@product/test-world-harness/driver-gestures';
 import {
   atTabShell,
-  check,
   expectVisible,
   JOURNEY_WAIT_MS,
   tap,
@@ -62,17 +62,17 @@ export async function expectGoogleHandOff(
   );
   if (authorize === null)
     throw new Error('Google authorization URL is missing');
-  check(
+  validation.ok(
     authorize.searchParams.get('response_type') === 'code',
     'Google was not asked for an authorization code'
   );
-  check(
+  validation.ok(
     (authorize.searchParams.get('state') ?? '').length > 0,
     'Google was not given the state needed to return to the app'
   );
   const expected = `${browser.oauthCallbackOrigin}/api/auth/callback/google`;
   const redirectUri = authorize.searchParams.get('redirect_uri');
-  check(
+  validation.ok(
     redirectUri === expected,
     `Google redirect_uri is ${String(redirectUri)}, expected ${expected}`
   );

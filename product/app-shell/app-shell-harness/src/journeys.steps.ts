@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem dynamic
 
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import {
-  hostLimit,
   type StepDefinition,
   stepDefinitions,
   stepsFor,

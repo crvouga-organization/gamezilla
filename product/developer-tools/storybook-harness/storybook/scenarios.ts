@@ -4,6 +4,8 @@ import {
 } from '@platform/ui-client/testing/examples/conditions';
 import { SPACE_STORY_VIEWPOINTS } from '@product/space-ui-client/testing/examples/space-story-viewpoint';
 
+import type preview from './preview';
+
 type StoryEntry = {
   readonly id: string;
   readonly importPath: string;
@@ -35,7 +37,12 @@ const ONE_GAME = ['light-cycles'] as const;
 function viewpointMatrix(
   games: readonly string[] = ONE_GAME
 ): StoryGlobalsMatrix {
-  return { spaceGame: games, spaceViewpoint: SPACE_STORY_VIEWPOINTS };
+  return {
+    spaceGame: games,
+    spaceViewpoint: SPACE_STORY_VIEWPOINTS,
+  } satisfies Partial<
+    Record<keyof typeof preview.initialGlobals, readonly string[]>
+  >;
 }
 
 export const storyGlobalsMatrices: Readonly<
