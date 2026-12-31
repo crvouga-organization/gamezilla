@@ -80,7 +80,7 @@
   {
     "file": "docs/AGENT.md",
     "find": "The Knip gate compares .cache/architecture/unused.json with the findings inherited from main in libs/tools-harness-ts/knip-baseline.json. File, category, name and multiplicity must match. Line shifts are harmless. After fixing debt, run the gate and then `bun libs/tools-harness-ts/scripts/verify-knip.ts --prune` on its fresh report. Review the deletions. Package lint separately enforces unused dependencies. Run `bun test libs/tools-harness-ts/scripts/agent.test.ts` for the toolkit.",
-    "replace": "Knip compares `.cache/architecture/unused.json` with `platform/build/workspace-cli-harness/knip-baseline.json` (file, category, name, multiplicity; line shifts are harmless). After fixing debt, run the gate then `bun platform/build/workspace-cli-harness/scripts/verify-knip.ts --prune` and review deletions. Package lint checks unused deps. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.",
+    "replace": "Every Knip finding fails the gate. Review `.cache/architecture/unused.json` for unused files, exports, types and cycles. Package lint checks unused deps. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.",
     "count": 1
   },
   {

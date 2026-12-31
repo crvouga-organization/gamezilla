@@ -35,9 +35,9 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | --- | --- |
 | unknown | 40 |
 | unrated | 40 |
-| incomplete | 39 |
+| incomplete | 38 |
 | level | 37 |
-| behind | 34 |
+| behind | 35 |
 | missing | 14 |
 | ahead | 9 |
 | unmatched | 5 |
@@ -62,10 +62,10 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Plato](rivals/PLATO.md) | 22 | 3 | 5 | 7 | 92 |
 | [PlayOK](rivals/PLAYOK.md) | 17 | 7 | 19 | 34 | 28 |
 | [2 Player Games : Offline Games](rivals/TWO_PLAYER_GAMES.md) | 5 | 0 | 0 | 16 | 93 |
-| [CrazyGames](rivals/CRAZYGAMES.md) | 17 | 6 | 19 | 22 | 61 |
+| [CrazyGames](rivals/CRAZYGAMES.md) | 17 | 5 | 20 | 22 | 61 |
 | [GeoGuessr](rivals/GEOGUESSR.md) | 10 | 4 | 6 | 2 | 28 |
 | [NYT Games](rivals/NYT_GAMES.md) | 7 | 0 | 0 | 18 | 25 |
-| [Poki](rivals/POKI.md) | 28 | 14 | 13 | 24 | 46 |
+| [Poki](rivals/POKI.md) | 27 | 14 | 13 | 24 | 47 |
 | [skribbl.io](rivals/SKRIBBL.md) | 11 | 6 | 6 | 23 | 4 |
 | [Unblock Me](rivals/UNBLOCK_ME.md) | 9 | 1 | 0 | 3 | 53 |
 | [Fleet Battle](rivals/FLEET_BATTLE.md) | 24 | 12 | 9 | 17 | 22 |
@@ -82,7 +82,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [Ping Pong Fury](rivals/PING_PONG_FURY.md) | 7 | 0 | 0 | 20 | 54 |
 | [Wordfeud](rivals/WORDFEUD.md) | 11 | 0 | 0 | 41 | 35 |
 | [Chess (Optime Software)](rivals/CHESS_OPTIME.md) | 5 | 0 | 0 | 13 | 72 |
-| [Chess Universe](rivals/CHESS_UNIVERSE.md) | 14 | 0 | 0 | 6 | 70 |
+| [Chess Universe](rivals/CHESS_UNIVERSE.md) | 13 | 0 | 0 | 6 | 71 |
 | [Real Chess 3D](rivals/REAL_CHESS_3D.md) | 6 | 0 | 0 | 9 | 75 |
 | [Connect Balls](rivals/CONNECT_BALLS.md) | 3 | 0 | 0 | 6 | 56 |
 | [papergames.io](rivals/PAPERGAMES.md) | 26 | 21 | 16 | 19 | 32 |

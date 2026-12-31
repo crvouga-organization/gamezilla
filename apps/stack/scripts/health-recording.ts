@@ -1,7 +1,8 @@
 // @io-wall-ok filesystem process environment
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { readEvidence } from '@platform/conformance-server/evidence-store';
 import type { EvidenceRecord } from '@platform/conformance-shared/evidence';
 import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';

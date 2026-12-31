@@ -69,7 +69,11 @@ export async function multiplayerRoomGrants(
     memberships.map((membership) =>
       decideGrantsOnServer(ctx.db, {
         actor: ctx.actor,
-        keys: [PERMISSION.gameMultiplayerWatch, PERMISSION.gameMultiplayerPlay],
+        keys: [
+          PERMISSION.gameMultiplayerWatch,
+          PERMISSION.gameMultiplayerPlay,
+          PERMISSION.gameMultiplayerResign,
+        ],
         nowMs: ctx.nowMs,
         scope: { spacePresence: membershipRole(membership, ctx.actor) },
       })

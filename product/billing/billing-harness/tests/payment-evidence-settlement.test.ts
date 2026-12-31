@@ -1,13 +1,16 @@
 import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
+import { present } from '@platform/assert-shared/present';
 import sql from '@platform/sql-shared/sql';
 import {
   confirmDeletion,
-  privacyTimePasses,
   proveAccount,
-  runPrivacyJobs,
 } from '@product/account-privacy-harness/privacy-actions';
+import {
+  privacyTimePasses,
+  runPrivacyJobs,
+} from '@product/account-privacy-harness/retention-jobs';
 import {
   agePaymentRetention,
   makeSubscriptionPayment,
@@ -17,16 +20,13 @@ import {
   resumeCancellation,
 } from '@product/billing-harness/account-privacy';
 import {
-  holdPaymentConfirmations,
   openBilling,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { BILLING_WAIT_MS } from '@product/billing-harness/billing-gestures';
-import {
-  billingProviders,
-  driveProvider,
-} from '@product/billing-harness/billing-provider-driver';
-import { present } from '@product/billing-harness/present-value';
+import { driveProvider } from '@product/billing-harness/billing-provider-driver';
+import { holdPaymentConfirmations } from '@product/billing-harness/provider-scenarios';
+import { billingProviders } from '@product/billing-harness/subscriber-accounts';
 import {
   paymentEraseBy,
   paymentRetentionEnded,
