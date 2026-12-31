@@ -103,7 +103,7 @@ export function AccessRulesPanel(): JSX.Element {
         const query = createQuery(accessRulePreview, () => target);
         return createMemo(() => observedRead(query()));
       }}
-      onRefresh={() => void engine.refreshQueries()}
+      onRefresh={() => engine.refreshQueries()}
       onPublish={async (args) => {
         const result = await client.mutate(publishAccessRules, args);
         void engine.refreshQueries();
@@ -150,7 +150,7 @@ export function ReportQueue(): JSX.Element {
     <ReportQueueView
       read={read()}
       review={review()}
-      onRefresh={() => void engine.refreshQueries()}
+      onRefresh={() => engine.refreshQueries()}
       onReview={setReview}
       onConfirm={apply}
       onCancel={() => setReview(null)}

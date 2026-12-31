@@ -33,7 +33,10 @@ function devicesThatAre(
   );
 }
 
-async function shut(s: ProductHarness, device: Device): Promise<void> {
+export async function shutApp(
+  s: ProductHarness,
+  device: Device
+): Promise<void> {
   try {
     await perform(closeAppOn, s, device);
   } catch (error) {
@@ -44,10 +47,11 @@ async function shut(s: ProductHarness, device: Device): Promise<void> {
 export async function reopenApp(
   s: ProductHarness,
   world: JourneyWorld,
-  device: Device
+  device: Device,
+  path?: string
 ): Promise<void> {
   world.model.devices[device].app = 'open';
-  await ensureActor(s, device);
+  await ensureActor(s, device, path);
   await seeWhereItIs(s, world, device);
 }
 
@@ -61,7 +65,7 @@ const reloadApp = defineCommand<[Device]>({
       offered: true,
       effects: [],
       gesture: async () => {
-        await shut(s, device);
+        await shutApp(s, device);
         await reopenApp(s, world, device);
       },
     }),
@@ -77,7 +81,7 @@ const closeApp = defineCommand<[Device]>({
       doing: 'closing the app',
       offered: true,
       effects: [],
-      gesture: () => shut(s, device),
+      gesture: () => shutApp(s, device),
       done: () => {
         model.devices[device].app = 'closed';
         model.devices[device].at = null;

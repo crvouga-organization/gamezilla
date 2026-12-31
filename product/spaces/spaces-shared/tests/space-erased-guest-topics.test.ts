@@ -17,13 +17,15 @@ test('stopping a space tells its guests, and a guest who deleted the account is 
     await db.run(
       sql`CREATE TABLE spaces (id TEXT, host_member_id TEXT, host_account_id TEXT)`
     );
-    await db.run(sql`CREATE TABLE spaces_users (space_id TEXT, user_id TEXT)`);
+    await db.run(
+      sql`CREATE TABLE spaces_users (space_id TEXT, user_id TEXT, joined BOOLEAN, participation_revision INTEGER)`
+    );
     await db.run(
       sql`CREATE TABLE friends_friendships (user_low TEXT, user_high TEXT, deleted_at TEXT)`
     );
     await db.run(sql`INSERT INTO spaces VALUES ('Trip', 'ada', 'ada')`);
     await db.run(
-      sql`INSERT INTO spaces_users VALUES ('Trip', 'ben'), ('Trip', ${null})`
+      sql`INSERT INTO spaces_users VALUES ('Trip', 'ben', ${true}, 0), ('Trip', ${null}, ${false}, 1)`
     );
     const row = {
       id: 'Trip',

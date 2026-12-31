@@ -21,7 +21,10 @@ async function captureRejection(work: Promise<unknown>): Promise<string> {
   }
 }
 
+type Cover = 'ModalScrim' | 'FloatingMenuBackdrop' | 'BlockingSurface';
+
 function ActionabilityFixture(props: {
+  readonly cover?: Cover;
   readonly clicked: string[];
   readonly showModal: () => boolean;
 }): JSX.Element {
@@ -61,7 +64,10 @@ function ActionabilityFixture(props: {
       <Show when={props.showModal()}>
         <div data-component="SurfaceStackHost" style={{ 'z-index': 10000 }}>
           <div data-component="SurfaceStackLayer" style={{ 'z-index': 1 }}>
-            <div data-component="ModalScrim" aria-hidden="true" />
+            <div
+              data-component={props.cover ?? 'ModalScrim'}
+              aria-hidden="true"
+            />
             <button
               type="button"
               data-testid="btn-in-modal"
@@ -111,6 +117,43 @@ test('SolidDomDriver rejects disabled, pointer-events-none, and ModalScrim-occlu
     await driver.close();
   }
 });
+
+test.each<Cover>(['ModalScrim', 'FloatingMenuBackdrop', 'BlockingSurface'])(
+  'inventory lists only the controls and fields that a person can reach past a %s',
+  async (cover) => {
+    const harness = createDemoClock();
+    const [showModal, setShowModal] = createSignal(false);
+    const driver = createSolidDomDriver({
+      clock: harness.clock,
+      pump: harness.pump,
+      harness: {
+        createRoot: () => () => (
+          <div>
+            <input data-testid="field-underlay" />
+            <ActionabilityFixture
+              clicked={[]}
+              cover={cover}
+              showModal={showModal}
+            />
+          </div>
+        ),
+      },
+    });
+    await driver.launch();
+    const reachable = async () => {
+      const { pressables, inputs } = await driver.inventory();
+      return [...pressables, ...inputs].map(({ testId }) => testId);
+    };
+    try {
+      expect(await reachable()).toEqual(['btn-underlay', 'field-underlay']);
+      setShowModal(true);
+      await driver.get('btn-in-modal').expect.visible();
+      expect(await reachable()).toEqual(['btn-in-modal']);
+    } finally {
+      await driver.close();
+    }
+  }
+);
 
 test('SolidDomDriver Tab skips hidden, inert, and disabled controls and selectFile provides a FileList with item()', async () => {
   const harness = createDemoClock();

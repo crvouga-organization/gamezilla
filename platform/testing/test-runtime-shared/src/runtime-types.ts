@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import type { TimeZone } from '@platform/clock-shared/time-zones';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { DecisionLog, DecisionPlan, Decisions } from './decisions';
@@ -56,15 +57,22 @@ export type Session<P extends Ports = Ports> = {
   readonly fork: (name: string) => Session<P>;
   readonly dispose: () => Promise<void>;
   readonly waitForIdle: () => Promise<void>;
+  readonly beforeAct?: () => Promise<void>;
   readonly advanceTime: (ms: number) => Promise<void>;
   readonly onDispose: (fn: () => void | Promise<void>) => void;
+};
+
+export type Moment = {
+  readonly startsAt?: number;
+  readonly zone?: TimeZone;
 };
 
 export type Runtime<P extends Ports = Ports> = {
   readonly caps: ReadonlySet<Capability>;
   readonly open: (
     seed: number | bigint | string,
-    decisions?: DecisionPlan
+    decisions?: DecisionPlan,
+    moment?: Moment
   ) => Promise<Session<P>>;
   readonly with: <Q extends Record<string, unknown>>(
     extra: (s: Session<P>) => Q | Promise<Q>
@@ -77,6 +85,7 @@ export type VirtualTimeRuntimeOptions = {
   readonly network?: NetworkFaults;
   readonly startTime?: number;
   readonly waitForIdle?: (session: Session) => Promise<void>;
+  readonly beforeAct?: (session: Session) => Promise<void>;
   readonly advanceTime?: (session: Session, ms: number) => Promise<void>;
 };
 

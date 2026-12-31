@@ -8,6 +8,7 @@ import type { OpenExternalUrl } from '@platform/ui-semantic-client/semantic-navi
 import { HARNESS_SERVER_URL } from '@product/app-module-shared/harness-constants';
 import type { ServerHttp } from '@product/app-module-shared/sync';
 import type {
+  AskBeforeLeaving,
   ExternalPage,
   ExternalSession,
   ExternalTab,
@@ -25,6 +26,8 @@ export type HarnessBrowser = ExternalSession & {
   readonly openAuthSession: OpenAuthSession;
   readonly openExternalUrl: OpenExternalUrl;
   readonly onReturnToApp: (listener: (path: string) => void) => () => void;
+  readonly askBeforeLeaving: AskBeforeLeaving;
+  readonly wouldAsk: () => boolean;
 };
 
 type PendingAuth = {
@@ -199,7 +202,7 @@ function createTabState(): {
   let nextId = 1;
   const show: Show = (page) => {
     tab.write(page === null ? null : { id: nextId++, page });
-    address.write(page?.url ?? null);
+    address.write(page === null || page.kind === 'question' ? null : page.url);
   };
   return { tab, address, show };
 }
@@ -228,6 +231,22 @@ function createAuthFlow(onAuthSuccess: (() => void) | undefined): AuthFlow {
       if (result.type === 'success') onAuthSuccess?.();
       settled.resolve(result);
     },
+  };
+}
+
+function createLeaveGuards(): Pick<
+  HarnessBrowser,
+  'askBeforeLeaving' | 'wouldAsk'
+> {
+  const guards = new Set<() => boolean>();
+  return {
+    askBeforeLeaving: (mustAsk) => {
+      guards.add(mustAsk);
+      return () => {
+        guards.delete(mustAsk);
+      };
+    },
+    wouldAsk: () => [...guards].some((mustAsk) => mustAsk()),
   };
 }
 
@@ -308,9 +327,15 @@ export function createHarnessBrowser(args: {
     auth,
     returns,
   });
+  const guards = createLeaveGuards();
   const navigate = (url: string): void => run(new URL(url));
+  const leaveApp = (url: string): void => {
+    if (guards.wouldAsk()) show({ kind: 'question', url });
+    else navigate(url);
+  };
 
   return {
+    ...guards,
     tab: tab.read,
     address: address.read,
     fetch,
@@ -326,11 +351,11 @@ export function createHarnessBrowser(args: {
       const { promise, resolve } =
         Promise.withResolvers<OpenAuthSessionResult>();
       auth.begin(callbackUrl, resolve);
-      navigate(authorizationUrl);
+      leaveApp(authorizationUrl);
       return promise;
     },
     openExternalUrl: (url) => {
-      navigate(url);
+      leaveApp(url);
       return Promise.resolve();
     },
     onReturnToApp: returns.subscribe,

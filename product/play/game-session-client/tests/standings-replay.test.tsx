@@ -59,6 +59,11 @@ test('selecting a completed fixture under My games opens one replay without untr
       setFourSeats(true);
       flush();
       expect(selections()).toBe(1);
+      setFourSeats(false);
+      flush();
+      fireEvent.click(view.getByTestId('tournament-fixture'));
+      flush();
+      expect(selections()).toBe(2);
       expect(
         warn.mock.calls
           .flat()

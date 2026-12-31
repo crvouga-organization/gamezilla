@@ -11,7 +11,7 @@ type StubChannel = {
 };
 
 function stubLocksAndChannels(
-  options: { readonly denyImmediate?: boolean } = {}
+  options: { readonly isOwnedByAnother?: boolean } = {}
 ) {
   const previousNavigator = Object.getOwnPropertyDescriptor(
     globalThis,
@@ -23,16 +23,16 @@ function stubLocksAndChannels(
   const channels = new Map<string, StubChannel>();
   const locks = {
     request: (
-      _name: string,
+      name: string,
       lockOptions: { ifAvailable?: boolean },
       callback: LockGrant
     ) => {
       requests.push(callback);
-      if (options.denyImmediate === true) {
-        if (lockOptions.ifAvailable) return Promise.resolve(callback(null));
-        return new Promise<void>(() => undefined);
-      }
-      return Promise.resolve();
+      if (options.isOwnedByAnother !== true) return Promise.resolve();
+      if (!name.startsWith('db-owner:'))
+        return Promise.resolve(callback({ name, mode: 'exclusive' }));
+      if (lockOptions.ifAvailable) return Promise.resolve(callback(null));
+      return new Promise<void>(() => undefined);
     },
   };
   class Channel implements StubChannel {
@@ -105,7 +105,7 @@ test('a Web Lock granted after unload cannot create a leader or retain the lock'
 });
 
 test('a late beginTx response after timeout rolls back only this tab request', async () => {
-  const stub = stubLocksAndChannels({ denyImmediate: true });
+  const stub = stubLocksAndChannels({ isOwnedByAnother: true });
   const time = createHarnessClock();
   const transport = createLeaderTransport({
     dbName: 'app',

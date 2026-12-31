@@ -3,10 +3,10 @@ import {
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { defineContext } from '@platform/solid-context-client/define-context';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -125,7 +125,7 @@ function spotlight(focus: CompanionFocus) {
 function createCompanionFocus(timers: Timer) {
   const [focus, setFocus] = createSignal<CompanionFocus | null>(null);
   let linger: unknown;
-  createEffect(focus, (about) => (about ? spotlight(about) : undefined));
+  createSteadyEffect(focus, (about) => (about ? spotlight(about) : undefined));
   onCleanup(() => timers.clearTimeout(linger));
   return {
     focus,
@@ -156,7 +156,7 @@ function trackSpeechDirector(
   speech: SpeakingAvatarSpeech,
   director: CompanionDirector
 ) {
-  createEffect(
+  createSteadyEffect(
     () =>
       speech.isSpeaking()
         ? 'speaking'
@@ -205,7 +205,7 @@ function createPlayback(props: CompanionVoiceProps) {
   });
   trackSpeechDirector(speech, director);
   silenceWhenHidden(visibility, director);
-  createEffect(preference.silenced, (silenced) => {
+  createSteadyEffect(preference.silenced, (silenced) => {
     if (silenced) director.silence();
   });
   return {
@@ -358,7 +358,7 @@ export function useAvatarVoice(prompt: Accessor<CompanionPrompt | undefined>) {
     equals: (a, b) => a?.scope === b?.scope && a?.key === b?.key,
   });
   if (voice) {
-    createEffect(current, (request) => {
+    createSteadyEffect(current, (request) => {
       if (request) voice.show(owner, request);
       else voice.leave(owner);
     });

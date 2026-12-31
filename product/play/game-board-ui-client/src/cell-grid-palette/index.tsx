@@ -1,3 +1,4 @@
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { type UiCuePort, useUiCue } from '@platform/ui-client/theme-context';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
@@ -7,7 +8,6 @@ import {
   rovingTabStop,
 } from '@platform/ui-shared/roving-focus';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createUniqueId, For, Show } from 'solid-js';
 import board from '../cell-grid-board/cell-grid-board.module.css';
 import type {

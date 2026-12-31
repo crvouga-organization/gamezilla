@@ -119,6 +119,7 @@ export const START_ENTRIES = [
 
 const NEW_SPACE_ENTRIES = [
   '/product/spaces/spaces-shared/src/start-space-mutation.ts',
+  '/product/spaces/spaces-client/src/local-solo-space-actions.ts',
   '/product/spaces/spaces-client/src/games-bootstrap-runtime.tsx',
   '/product/play/game-ui-client/src/game-tile/index.tsx',
 ] as const;

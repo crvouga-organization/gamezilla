@@ -51,7 +51,7 @@ function mount(viewer: string, board = standings([5, 4, 2, 2, 2, 1])) {
                 speed === 'rapid' ? standings([1, 1, 1, 1]) : standings([1]),
             })}
           name={(id) => id}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </TaskContext>
     </ClockProvider>

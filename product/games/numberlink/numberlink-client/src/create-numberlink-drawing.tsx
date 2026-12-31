@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import type {
   LiveStroke,
@@ -32,12 +33,7 @@ import type {
   NumberlinkState,
 } from '@product/numberlink-shared/numberlink-types';
 import { sameCell } from '@product/numberlink-shared/numberlink-types';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { openBackgroundPainter } from './path-background.actor';
 
 type DrawingPorts = {
@@ -253,7 +249,7 @@ function createGesture(ports: DrawingPorts) {
     if (!move) startedOn = action === null ? null : position();
     paint(action, move);
   };
-  createEffect(position, (next) => {
+  createSteadyEffect(position, (next) => {
     if (startedOn !== next) set(null);
   });
   return {

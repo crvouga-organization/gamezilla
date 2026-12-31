@@ -1,5 +1,9 @@
 import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import type {
+  CompanionRemark,
+  GameCompanion,
+} from '@platform/turn-game-shared/game-companion';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { defineGameClient } from '@product/game-menu-client/game-client';
 import { MultiplayerScreen } from '@product/game-menu-client/shared-game-screens';
@@ -11,9 +15,28 @@ import {
   contentFrame,
   history,
   parts,
+  plain,
   rules,
   turnAutomation,
 } from './game-client-contract-fixtures';
+
+const NO_REMARK: CompanionRemark = {
+  topic: 'quiet',
+  minimumTurns: 1,
+  tone: 'guide',
+  mood: 'calm',
+  lines: ['…'],
+};
+
+const QUIET_COMPANION: GameCompanion = {
+  review: () => ({ total: 0, think: () => true, next: () => null }),
+  suggest: () => null,
+  greet: () => NO_REMARK,
+  watch: () => [],
+  outlook: () => NO_REMARK,
+  reading: () => ({ message: '', mood: 'calm' }),
+  recap: () => ({ message: '', mood: 'calm' }),
+};
 
 const CSS_PRELOAD_ERROR =
   'Unable to preload CSS for https://app.example/assets/direction-pad-ZtL8uR6k.css';
@@ -128,3 +151,23 @@ test('a slow board download leaves the game menu available', async () => {
     await prepared;
   }
 }, 30_000);
+
+test('the code that gives hints is fetched once, and again after it was lost', async () => {
+  let fetched = 0;
+  const { presentation } = defineGameClient({
+    ...parts,
+    shared: plain,
+    presentation: {
+      ...parts.presentation,
+      companion: async () => {
+        fetched += 1;
+        if (fetched === 1) throw new TypeError('Failed to fetch');
+        return QUIET_COMPANION;
+      },
+    },
+  });
+  await expect(presentation.companion?.()).rejects.toThrow('Failed to fetch');
+  expect(await presentation.companion?.()).toBe(QUIET_COMPANION);
+  expect(await presentation.companion?.()).toBe(QUIET_COMPANION);
+  expect(fetched).toBe(2);
+});

@@ -1,9 +1,10 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { beginExperience } from '@platform/observability-shared/experience-metrics';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup } from 'solid-js';
+import { createSignal, onCleanup } from 'solid-js';
 import { PUZZLE_TEST_ENABLED } from './puzzle-test-enabled';
 
 export const PUZZLE_READINESS_PROBE = 'puzzle-readiness-timing';
@@ -79,7 +80,9 @@ export function observePuzzleBoard(
   board: () => { id: string | null; interactive: boolean }
 ): void {
   if (!timing) return;
-  createEffect(board, ({ id, interactive }) => timing.board(id, interactive));
+  createSteadyEffect(board, ({ id, interactive }) =>
+    timing.board(id, interactive)
+  );
   onCleanup(() => timing.board(null, false));
 }
 

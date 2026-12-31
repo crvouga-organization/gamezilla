@@ -1,16 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type {
   SubscribeQueriesHandle,
   SyncEngine,
   SyncEngineQuerySubscriptionSpec,
 } from '@platform/sync-engine-client/sync-engine-port';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, onCleanup } from 'solid-js';
 
 type ContentSubscriptionsOptions = {
   readonly maxPending?: number;
@@ -158,7 +153,7 @@ export function useContentSubscriptions(
     state.settled.clear();
   });
 
-  createEffect(
+  createSteadyEffect(
     () => ({ wanted: requests(), tick: refillTick() }),
     ({ wanted }) => {
       reconcileSubscriptions({

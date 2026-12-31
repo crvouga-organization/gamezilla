@@ -167,8 +167,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       profile={userProfile.profile()}
       status={relation.status() ?? 'none'}
       requestOutcome={requestOutcome()}
-      actions={actions.mutations}
-      addFailureCode={actions.addFailureCode()}
+      actions={actions}
       confirming={danger.confirming()}
       notice={<FriendsRefusedChangeNotice />}
       profileView={profileView()}
@@ -179,7 +178,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
           mayInvite={profileView()?.canInviteToSpace}
         />
       }
-      onSelectTab={setActiveTab}
+      tabs={{ active: activeTab(), choose: setActiveTab }}
       onShareProfile={shareProfile}
       headToHead={(name) => slots.headToHead?.(userId(), name)}
       tabsContent={
@@ -191,7 +190,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
         />
       }
       onRetry={userProfile.refreshProfile}
-      onChanged={userProfile.refreshProfile}
+      onChanged={() => void userProfile.refreshProfile()}
       onRequestRemove={() => danger.setConfirming('remove')}
       onRequestBlock={() => danger.setConfirming('block')}
       onRequestReport={() => danger.setConfirming('report')}
@@ -231,10 +230,9 @@ export function FriendUserScreen(): JSX.Element {
           status="none"
           requestOutcome={null}
           actions={NO_MUTATIONS}
-          addFailureCode={null}
           confirming={null}
           denial={denial}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           onChanged={() => undefined}
           onRequestRemove={() => undefined}
           onRequestBlock={() => undefined}

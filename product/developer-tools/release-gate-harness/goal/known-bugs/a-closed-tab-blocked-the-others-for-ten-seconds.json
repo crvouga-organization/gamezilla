@@ -1,0 +1,4 @@
+{
+  "summary": "In browsers whose tabs elect a leader, a tab that was closed or reloaded in the middle of a change left its transaction open, and every other tab waited ten seconds for its next answer",
+  "regressionTest": "platform/sql/sql-client-sqlite-web-client/tests/guest-watch.test.ts"
+}

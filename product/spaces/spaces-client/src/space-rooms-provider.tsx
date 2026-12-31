@@ -4,6 +4,7 @@ import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context'
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { HostingAccount } from './hosting-invite';
+import { LocalSoloSpacesProvider } from './local-solo-spaces';
 import { RoomTransportFactoryProvider } from './room-transport-factory';
 import { SpaceOpenRoomsProvider } from './space-open-rooms-context';
 
@@ -20,14 +21,16 @@ export function AppSpaceRoomsProvider(props: {
   const dbReady = useLocalDbReady();
   return (
     <RoomTransportFactoryProvider createTransport={env.room}>
-      <SpaceOpenRoomsProvider>
-        <HostingAccount>
-          <Show when={dbReady()}>
-            <SpacePresenceProbes />
-          </Show>
-          {props.children}
-        </HostingAccount>
-      </SpaceOpenRoomsProvider>
+      <LocalSoloSpacesProvider>
+        <SpaceOpenRoomsProvider>
+          <HostingAccount>
+            <Show when={dbReady()}>
+              <SpacePresenceProbes />
+            </Show>
+            {props.children}
+          </HostingAccount>
+        </SpaceOpenRoomsProvider>
+      </LocalSoloSpacesProvider>
     </RoomTransportFactoryProvider>
   );
 }

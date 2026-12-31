@@ -18,6 +18,7 @@
       "actions": ["playOn", "race", "retryMove", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -57,6 +58,7 @@
         "battleship.offers-exactly-the-legal-moves",
         "battleship.refuses-moves-the-rules-forbid",
         "battleship.refuses-records-that-break-the-rules",
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read"
       ]
     },
@@ -78,6 +80,7 @@
       "actions": ["playOn", "race", "retryMove", "sitOut", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -122,6 +125,7 @@
         "chess.refuses-moves-the-rules-forbid",
         "chess.refuses-positions-the-game-cannot-have",
         "chess.refuses-records-that-break-the-rules",
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read"
       ]
     },
@@ -141,6 +145,7 @@
       "actions": ["playOn", "race", "retryMove", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -173,6 +178,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "connect-four.ends-as-the-rules-say",
         "connect-four.mirrored-moves-mirror-the-result",
         "connect-four.moves-change-the-board-as-the-rules-say",
@@ -198,6 +204,7 @@
       "actions": ["playOn", "race", "retryMove", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -230,6 +237,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "hearts.ends-as-the-rules-say",
         "hearts.moves-change-the-board-as-the-rules-say",
@@ -254,6 +262,7 @@
       "actions": ["playOn", "race", "retryMove", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -286,6 +295,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "quoridor.ends-as-the-rules-say",
         "quoridor.moves-change-the-board-as-the-rules-say",
@@ -311,6 +321,7 @@
       "actions": ["playOn", "race", "retryMove", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -343,6 +354,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "quoridor.ends-as-the-rules-say",
         "quoridor.moves-change-the-board-as-the-rules-say",
@@ -368,6 +380,7 @@
       "actions": ["playOn", "race", "retryMove", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -400,6 +413,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "quoridor.ends-as-the-rules-say",
         "quoridor.mirrored-moves-mirror-the-result",
@@ -426,6 +440,7 @@
       "actions": ["playOn", "race", "retryMove", "sitOut", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -459,6 +474,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "word-tiles.ends-as-the-rules-say",
         "word-tiles.moves-change-the-board-as-the-rules-say",
@@ -483,6 +499,7 @@
       "actions": ["playOn", "race", "retryMove", "sitOut", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -516,6 +533,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "word-tiles.ends-as-the-rules-say",
         "word-tiles.moves-change-the-board-as-the-rules-say",
@@ -540,6 +558,7 @@
       "actions": ["playOn", "race", "retryMove", "sitOut", "tryWrongMove"],
       "faults": ["retryMove"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "matched-play.accepts-every-legal-move",
         "matched-play.keeps-the-game-after-a-retry",
         "matched-play.one-revision-per-move",
@@ -573,6 +592,7 @@
       ],
       "faults": ["replayTruncated"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "game-record.recovers-after-a-short-read",
         "word-tiles.ends-as-the-rules-say",
         "word-tiles.moves-change-the-board-as-the-rules-say",
@@ -736,6 +756,18 @@
       "severity": "critical",
       "evidence": "the record, the wrong step and who accepted it",
       "basis": "product/games/chess/specs/game-session-chess-rules.feature, game-session-material.feature and game-session-position-draws.feature; the FIDE laws of chess; product/play/game-session-harness/src/game-rules-laws.ts, \"replaying the accepted actions reproduces every position\" and \"only a legal action is accepted, and a finished game accepts none\"; product/play/game-session-shared/src/game-session-position.ts, \"The retained game position does not match its action history\"",
+      "needs": [],
+      "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
       "needs": [],
       "trust": "proven"
     },

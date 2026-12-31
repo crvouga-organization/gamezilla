@@ -54,12 +54,22 @@ export type SqlWatchHandle<T extends Record<string, unknown>> = {
   readonly close: () => void;
 };
 
+const FIRST_TABLE = /\b(?:FROM|JOIN)\s+["`[]?([a-z_][a-z0-9_]*)["`\]]?/giu;
+const NEXT_TABLE =
+  /(?:\s+(?:AS\s+)?[a-z_][a-z0-9_]*)?\s*,\s*["`[]?([a-z_][a-z0-9_]*)["`\]]?/iuy;
+
 export function queryTableNames(sqlText: string): ReadonlySet<string> {
   const tables = new Set<string>();
-  const matcher = /\b(?:FROM|JOIN)\s+["`[]?([a-z_][a-z0-9_]*)/giu;
-  for (const match of sqlText.matchAll(matcher)) {
-    const table = match[1];
-    if (table !== undefined) tables.add(table);
+  for (const first of sqlText.matchAll(FIRST_TABLE)) {
+    let end = first.index;
+    let found: RegExpExecArray | null = first;
+    for (let read = 0; found !== null && read < sqlText.length; read += 1) {
+      const table = found[1];
+      if (table !== undefined) tables.add(table);
+      end += found[0].length;
+      NEXT_TABLE.lastIndex = end;
+      found = NEXT_TABLE.exec(sqlText);
+    }
   }
   return tables;
 }

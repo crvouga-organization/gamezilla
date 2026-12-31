@@ -1,0 +1,50 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "finished-game-lost-with-its-space",
+  "summary": "A game ended while the opponent was cut off and its space was stopped within a second. The app saved the result only a second after the end, so stopping the space deleted the game before anyone kept it and it never reached History. The server now keeps every finished game when a space stops.",
+  "invariant": "games.finished-games-are-kept",
+  "issue": null,
+  "failedAt": "365bce6e1cb340747f186610cd2e434d8f24c73e",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "594755c6628df263",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 1,
+      "input": {
+        "game": 0,
+        "state": 4
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "loseConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "resign",
+          "args": ["alice"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["alice"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

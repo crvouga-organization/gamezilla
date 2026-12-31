@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import type { PaletteRow } from '../command-palette-filter';
 import { CommandPaletteRow } from '../command-palette-row/index';
 import { CommandPaletteSection } from '../command-palette-section/index';
@@ -93,7 +94,7 @@ export function CommandPaletteList(
       ? undefined
       : commandPaletteRowId(props.listboxId, id);
   };
-  createEffect(selectedRowId, (rowId) => {
+  createSteadyEffect(selectedRowId, (rowId) => {
     if (rowId !== undefined) scrollRowIntoView(hostEl, rowId);
   });
   return (

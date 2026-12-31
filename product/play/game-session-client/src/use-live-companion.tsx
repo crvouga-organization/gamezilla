@@ -5,6 +5,7 @@ import {
   useOptionalFramePort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   CompanionMood,
   CompanionSuggestion,
@@ -12,10 +13,7 @@ import type {
   HintSearch,
   MoveVerdict,
 } from '@platform/turn-game-shared/game-companion';
-import type {
-  GameSide,
-  RecordedMove,
-} from '@platform/turn-game-shared/game-rules';
+import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
 import type { HintStep } from '@platform/turn-game-shared/hint-area';
 import { standingWords } from '@product/game-companion-shared/companion-conversation';
 import {
@@ -27,10 +25,8 @@ import {
   type GameSession,
   gameSessionAwaitingSetup,
 } from '@product/game-session-shared/game-session-state';
-import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -42,6 +38,7 @@ import { sessionCompanionFacts } from './session-companion-facts';
 import { useCompanionMemory } from './use-companion-memory';
 import { readAfter, readInTurns } from './use-companion-reading';
 import type { GameSessionScreenModel } from './use-game-session-screen';
+import { type Accompanied, useLoadedCompanion } from './use-loaded-companion';
 
 const SETTLE_MS = 400;
 const THINK_EVERY_MS = 1;
@@ -52,8 +49,6 @@ type Hint = {
   readonly suggestion: CompanionSuggestion | null;
   readonly step: number;
 };
-
-type Accompanied = { readonly game: GameSession; readonly side: GameSide };
 
 type Guided = Accompanied & {
   readonly guide: GameCompanion;
@@ -108,43 +103,6 @@ const ARRIVING: FrameCompanion = {
   canHint: false,
   onHint: () => undefined,
 };
-
-function useLoadedCompanion(accompanied: Accessor<Accompanied | null>) {
-  const presentation = useGamePresentation();
-  const frame = useOptionalFramePort();
-  const timers = useTimers();
-  const [companion, setCompanion] = createSignal<
-    GameCompanion | 'failed' | null
-  >(null);
-  const taught = createMemo(
-    () => {
-      const found = accompanied();
-      return found === null ? null : presentation(found.game.fen);
-    },
-    { equals: (a, b) => a?.id === b?.id }
-  );
-  createEffect(taught, (game) => {
-    let left = false;
-    let cancel: (() => void) | undefined;
-    setCompanion(null);
-    game?.companion?.().then(
-      (loaded) => {
-        if (left) return;
-        setCompanion(loaded);
-        const prepare = loaded.tasks?.prepare;
-        if (prepare && !left) cancel = afterPaint(frame, timers, prepare);
-      },
-      () => {
-        if (!left) setCompanion('failed');
-      }
-    );
-    return () => {
-      left = true;
-      cancel?.();
-    };
-  });
-  return { taught, companion };
-}
 
 function samePosition(a: Guided | null, b: Guided | null): boolean {
   if (!a || !b) return a === b;
@@ -259,7 +217,7 @@ function useCompanionSession(
     if (heard === 'nothing new') return;
     say(found, heard === 'nothing to say' ? null : heard);
   };
-  createEffect(guided, (found) => {
+  createSteadyEffect(guided, (found) => {
     if (found === null) return undefined;
     meet(found);
     const retained = sharedPlies(pastLines, found.game);
@@ -450,7 +408,7 @@ function useHinting(guided: Accessor<Guided | null>) {
     setSought(found);
     stopWaiting = afterPaint(frame, timers, () => search(found));
   };
-  createEffect(guided, (found) => {
+  createSteadyEffect(guided, (found) => {
     if (samePosition(found, untrack(sought))) return;
     stop();
     setSought(null);

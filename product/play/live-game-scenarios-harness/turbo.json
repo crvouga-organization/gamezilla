@@ -7,7 +7,6 @@
         "@platform/assert-shared#src",
         "@platform/clock-shared#src",
         "@platform/deterministic-scenario-shared#src",
-        "@platform/message-shared#src",
         "@platform/room-harness#src",
         "@platform/room-shared#src",
         "@platform/test-runtime-shared#src",

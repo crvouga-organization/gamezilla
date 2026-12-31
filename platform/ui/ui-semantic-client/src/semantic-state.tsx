@@ -1,3 +1,5 @@
+import { createSteadyMemo } from '@platform/clock-client/steady';
+import { isEqual } from '@platform/equal-shared/is-equal';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
   ActionNotice,
@@ -39,7 +41,6 @@ import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createSignal,
   dynamicComponent,
   For,
   Match,
@@ -104,19 +105,17 @@ type AlertProps = Pick<NoticeProps, 'id' | 'onDismiss' | 'dismissLabel'> & {
       }
   );
 
+function noticeAction(action: AlertProps['action']): NoticeProps['action'] {
+  return action && { ...action, onClick: () => action.run() };
+}
+
 export function Alert(props: AlertProps): JSX.Element {
   return (
     <Notice
       tone={props.cause === 'offline' ? 'warning' : props.severity}
       icon={props.cause === 'offline' ? WifiOffIcon : undefined}
       id={props.id}
-      action={
-        props.action && {
-          label: props.action.label,
-          onClick: () => props.action?.run(),
-          dataSet: props.action.dataSet,
-        }
-      }
+      action={noticeAction(props.action)}
       onDismiss={props.onDismiss}
       dismissLabel={props.dismissLabel}
       dataSet={props.dataSet}
@@ -311,16 +310,14 @@ export function Empty(props: EmptyProps): JSX.Element {
 }
 
 type FailedRead = ScopedState &
-  Pick<ReadErrorProps, 'title' | 'retry' | 'offline'>;
+  Pick<ReadErrorProps, 'title' | 'retry' | 'offline' | 'besideMainAction'>;
 
 type ReadFailureProps =
   | ({ read: 'absent' } & FailedRead)
   | ({ read: 'outdated'; title?: never } & ScopedState &
       Pick<OutdatedNoticeProps, 'retry' | 'asOf'>);
 
-function ReadFailure(
-  props: FailedRead & Pick<ReadErrorProps, 'besideMainAction'>
-): JSX.Element {
+function ReadFailure(props: FailedRead): JSX.Element {
   return (
     <ReadError
       {...props}
@@ -354,15 +351,13 @@ type OtherFailureProps = (
     cause?: 'offline' | 'failure';
   };
 
-function primaryRecovery(props: FailureRecovery): ErrorStateRetry {
-  if (props.retry !== undefined) return props.retry;
+function primaryRecovery({ retry, next }: FailureRecovery): ErrorStateRetry {
+  if (retry !== undefined) return retry;
   return {
-    label: props.next.label,
-    onClick: () => props.next.onClick(),
+    label: next.label,
+    onClick: () => next.onClick(),
     cue: 'none',
-    ...(props.next.dataSet === undefined
-      ? {}
-      : { dataSet: props.next.dataSet }),
+    ...(next.dataSet === undefined ? {} : { dataSet: next.dataSet }),
   };
 }
 
@@ -416,7 +411,13 @@ function OtherFailure(props: OtherFailureProps): JSX.Element {
   return (
     <Show when={props.scope === 'application'} fallback={failure()}>
       <Main>
-        <Region purpose="recovery" dataSet={{ component: 'RootErrorBoundary' }}>
+        <Region
+          purpose="recovery"
+          dataSet={{
+            component: 'RootErrorBoundary',
+            testid: 'root-error-boundary',
+          }}
+        >
           {failure()}
         </Region>
       </Main>
@@ -622,12 +623,12 @@ export function DecisionSubject<T extends object | string>(props: {
   readonly subject: T | null | undefined;
   readonly children: (item: T, pending: Accessor<boolean>) => JSX.Element;
 }): JSX.Element {
-  const [held] = createSignal<T | undefined>(
+  const held = createSteadyMemo<T | undefined>(
     (previous) => props.subject ?? previous
   );
   return (
     <Show when={held()} keyed>
-      {(item) => props.children(item, () => props.subject === item)}
+      {(item) => props.children(item, () => isEqual(props.subject, item))}
     </Show>
   );
 }

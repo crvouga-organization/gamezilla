@@ -1,0 +1,70 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "an-untouched-commit-failed-with-its-owner",
+  "summary": "A tab let go of the shared database while another tab was about to complete a change. The change failed although its last step had certainly never been carried out.",
+  "invariant": "browser-database.calm-requests-succeed",
+  "issue": null,
+  "failedAt": "55b2a1d511e77373036d9600e05568cb87733e54",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "058fb09f583e9b7f",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 19,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "isLoaded": true,
+        "pace": "even",
+        "spareBytes": null,
+        "tabs": 2
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "readThenSave",
+          "args": [
+            1,
+            2,
+            {
+              "how": "at once",
+              "parts": 2,
+              "pauseMs": 13
+            }
+          ]
+        },
+        {
+          "action": "saveUrgently",
+          "args": [
+            1,
+            0,
+            {
+              "how": "one by one",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "hideTab",
+          "args": [0, 0, 8]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

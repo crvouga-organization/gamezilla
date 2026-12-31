@@ -1,4 +1,6 @@
 import { expect, test } from 'bun:test';
+import { createFileArrivals } from '@platform/async-shared/arriving-files';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { preloadOpening } from '../src/opening';
 import { applyOpeningStyles } from '../src/opening-styles';
 
@@ -51,7 +53,7 @@ const isPrinted = (page: Document) =>
   page.querySelector('style[data-printed-styles]') !== null;
 
 async function drain(): Promise<void> {
-  for (let step = 0; step < 6; step++) await Promise.resolve();
+  for (let step = 0; step < 12; step++) await Promise.resolve();
 }
 
 test('the printed rules stay last until every stylesheet is in', async () => {
@@ -94,28 +96,48 @@ test('a document that names no styles is ready at once', async () => {
   expect(page.querySelector('link')).toBeNull();
 });
 
-test('the styles stage applies every sheet at once and asks for none twice', () => {
+function downloads() {
+  const asked: string[] = [];
+  const answers = new Map<string, () => void>();
+  const arrives = createFileArrivals({
+    timers: createHarnessClock().timers,
+    isHere: () => false,
+    prepare: () => undefined,
+    request: (url) => {
+      asked.push(url);
+      const answer = Promise.withResolvers<Response>();
+      answers.set(url, () => answer.resolve(new Response('')));
+      return answer.promise;
+    },
+  });
+  return { arrives, asked, answers };
+}
+
+test('the styles stage applies every sheet at once and asks for none twice', async () => {
   const page = printedPage('/assets/root.css /assets/app.css');
   const stage = page.createElement('meta');
   stage.name = 'opening-stages';
   stage.content = '/assets/root.css,/assets/a.js /assets/b.js,/assets/a.js';
   page.head.append(stage);
-  const styles = preloadOpening(page, 'opening-styles').flat();
+  const { arrives, asked, answers } = downloads();
+  const styles = preloadOpening(page, 'opening-styles', arrives).flat();
   expect(styles.map((sheet) => sheet.url)).toEqual([
     '/assets/root.css',
     '/assets/app.css',
   ]);
   expect(new Set(styles.map((sheet) => sheet.evaluate())).size).toBe(1);
-  preloadOpening(page);
-  expect(
-    [...page.querySelectorAll('link')].map((link) => [
-      link.rel,
-      link.getAttribute('href'),
-    ])
-  ).toEqual([
-    ['stylesheet', '/assets/root.css'],
-    ['stylesheet', '/assets/app.css'],
-    ['modulepreload', '/assets/a.js'],
-    ['modulepreload', '/assets/b.js'],
+  preloadOpening(page, undefined, arrives);
+  expect(asked).toEqual([
+    '/assets/root.css',
+    '/assets/app.css',
+    '/assets/a.js',
+    '/assets/b.js',
   ]);
+  answers.get('/assets/root.css')?.();
+  await drain();
+  expect(hrefs(page)).toEqual([]);
+  answers.get('/assets/app.css')?.();
+  await drain();
+  expect(hrefs(page)).toEqual(['/assets/root.css', '/assets/app.css']);
+  expect(page.head.lastElementChild?.tagName).not.toBe('LINK');
 });

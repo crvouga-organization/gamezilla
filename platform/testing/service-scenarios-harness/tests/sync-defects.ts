@@ -236,6 +236,25 @@ const ON_DEVICES: Planted = [
   ],
 ];
 
+const numbersOnlyWhatItSends = withPack({
+  announceThrough: (channel) => {
+    const sent = new Map<string, bigint>();
+    return {
+      ...channel,
+      publish: (topic, data) => {
+        const before = sent.get(topic);
+        const number =
+          before === undefined ? BigInt(Object(data).pushSeq) : before + 1n;
+        sent.set(topic, number);
+        return channel.publish(topic, {
+          ...Object(data),
+          pushSeq: String(number),
+        });
+      },
+    };
+  },
+});
+
 const ON_THE_SERVER: Planted = [
   ['the server applies a write twice', 'sync.write-counts-once', appliesTwice],
   [
@@ -257,6 +276,11 @@ const ON_THE_SERVER: Planted = [
     'the server leaves shared notes out of its answers',
     'sync.devices-agree-after-recovery',
     hidesSharedNotes,
+  ],
+  [
+    'the server numbers a notice only when it sends it, so that a lost one leaves no gap',
+    'sync.lost-notice-is-made-up-for',
+    numbersOnlyWhatItSends,
   ],
 ];
 

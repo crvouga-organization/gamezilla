@@ -3,7 +3,10 @@
   "extends": ["//"],
   "tasks": {
     "src": {
-      "dependsOn": ["@platform/turn-game-shared#src"]
+      "dependsOn": [
+        "@platform/clock-client#src",
+        "@platform/turn-game-shared#src"
+      ]
     }
   }
 }

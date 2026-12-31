@@ -1,9 +1,9 @@
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createParts } from '@ui-sdk/solid/primitive';
 import { For, Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { ChevronDownIcon, ChevronRightIcon, ChevronUpIcon } from '../icons';
 import { spaced } from '../layout-classes';
 import { useUiCue } from '../theme-context/index';

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   applyWindowLayoutCommand,
   pruneWindowLayout,
@@ -20,14 +21,7 @@ import {
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  For,
-  Show,
-} from 'solid-js';
+import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
 import {
   type WindowManagerApi,
   WindowManagerContext,
@@ -111,7 +105,7 @@ function createTabFocus(
     wanted = null;
     if (tab?.isConnected === true) tab.focus();
   };
-  createEffect(layout, focusTab, { defer: true });
+  createSteadyEffect(layout, focusTab, { defer: true });
   return {
     focusTab,
     want: (panel) => {

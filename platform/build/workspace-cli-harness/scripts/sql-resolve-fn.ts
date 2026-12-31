@@ -71,7 +71,7 @@ export function functionReturnsSql(session: Session, fn: InlinableFn): boolean {
   const body = fn.body;
   const text = body === undefined ? '' : body.getText();
   const found =
-    /[A-Za-z_$][\w$]*\s*`|\b(?:ident|idents|raw|unsafe|join|bulk|empty)\s*\(/.test(
+    /[A-Za-z_$][\w$]*\s*(?:<[^`]*>\s*)?`|\b(?:ident|idents|raw|unsafe|join|bulk|empty)\s*\(/.test(
       text
     );
   session.returnsSql.set(fn, found);

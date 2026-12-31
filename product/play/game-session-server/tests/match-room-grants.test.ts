@@ -11,7 +11,7 @@ import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer
 import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const NOW_MS = Date.parse('2026-12-18T17:00:00.000Z');

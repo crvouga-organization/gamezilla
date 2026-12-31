@@ -8,10 +8,8 @@ import {
   replayOperation,
   serverEnforcementLayer,
 } from '@product/permissions-shared/server';
-import {
-  SPACE_TABLES,
-  seedOpenSpaces,
-} from '@product/spaces-harness/space-decision-world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
+import { seedOpenSpaces } from '@product/spaces-harness/space-decision-world';
 import { startSpaceMutation } from '@product/spaces-shared/start-space-mutation';
 
 const ANOTHER = { spaceId: 'another-space' };
