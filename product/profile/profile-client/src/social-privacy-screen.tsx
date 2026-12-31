@@ -167,7 +167,7 @@ function ProfileVisibility(props: VisibilityGroupProps): JSX.Element {
       />
       <VisibilityRow
         title={t`Activity feed`}
-        description={t`Who sees your recent matches, new friends and spaces`}
+        description={t`Who sees your games and lessons in Friends and your activity on your profile`}
         value={s().activityVisibility}
         change={set('activityVisibility')}
       />
