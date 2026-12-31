@@ -1,5 +1,12 @@
 import { expect, test } from 'bun:test';
-import { readTally } from '@platform/room-harness/game-room';
+import { roomVirtual } from '@platform/room-harness/boot';
+import { NEARBY } from '@platform/room-harness/connection-faults';
+import { createRoomHarnessRuntime } from '@platform/room-harness/create-room-harness';
+import {
+  AddOne,
+  gameRoomModule,
+  readTally,
+} from '@platform/room-harness/game-room';
 import { rejectedFrame } from '@platform/room-shared/room-server-types';
 import { ROOM_ERROR_TYPE, sessionExpired } from '@platform/room-shared/types';
 import {
@@ -80,4 +87,34 @@ test('a connection opened afresh that is called expired again at once keeps its 
   expect(rig.transport.reconnects).toBe(1);
   expect(rig.room.diagnostics.pendingIds()).toEqual([]);
   expect(rig.errors).toEqual([sessionExpired()]);
+});
+
+test('a socket evicted on publish closes its loopback link and recovers with a fresh grant', async () => {
+  const session = await roomVirtual().open(1n);
+  try {
+    let aliceGrants = [
+      `session-until:${String(session.ports.clock.now() + 1_000)}`,
+    ];
+    const kit = await createRoomHarnessRuntime({
+      session,
+      module: gameRoomModule,
+      mildFaults: false,
+      delivery: 'socket',
+      healthyNetwork: NEARBY,
+      grantsFor: ({ id }) => (id === 'alice' ? aliceGrants : []),
+    });
+    const alice = await kit.addClient({ id: 'alice' });
+    const bob = await kit.addClient({ id: 'bob' });
+    aliceGrants = [`session-until:${String(Number.MAX_SAFE_INTEGER)}`];
+    await kit.runFor(1_500);
+    bob.dispatch(AddOne({}));
+    await kit.drain();
+    expect(alice.isConnected()).toBe(false);
+    await kit.runFor(4_500);
+    await kit.drain();
+    expect(alice.isSynced()).toBe(true);
+    expect(readTally(alice.snapshot())).toBe(1);
+  } finally {
+    await session.dispose();
+  }
 });
