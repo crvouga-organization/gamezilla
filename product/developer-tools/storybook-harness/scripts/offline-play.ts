@@ -1,9 +1,10 @@
 // @io-wall-ok network filesystem process
 
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, resolve } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { chromium, expect, type Page } from '@playwright/test';
 import {
   rejectBrokenUpdate,
@@ -65,7 +66,6 @@ const server = createServer((req, res) => {
     })
     .end(body);
 });
-const browser = await chromium.launch();
 await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 const address = server.address();
 if (address === null || typeof address === 'string') {
@@ -154,7 +154,7 @@ async function startGame(page: Page, game: 'bot' | 'puzzle') {
   await capture(page, game + '-choices');
   if (game === 'bot') {
     await page.getByTestId('space-quick-action-connect-four-vs-bot').click();
-    await exact(page, '4').click();
+    await page.getByTestId('game-session-board-column-4').tap();
     await expect(page.getByTestId('board-moves')).toBeVisible();
     await board(page, 1);
     await capture(page, 'bot-reply');
@@ -204,8 +204,27 @@ async function verifyConnected(resumed: Page, before: number) {
     resumed.getByText(/Ready to play\. Your bots/).first()
   ).toBeVisible();
 }
-async function rotateBoard(page: Page) {
+async function searchAndGoBack(page: Page) {
+  const home = page.url();
+  await page.getByTestId('tab-search').tap();
+  const input = page.getByTestId('search-input').locator('input');
+  await input.fill('local');
+  await page.setViewportSize({ width: 390, height: 439 });
+  await expect(input).toBeInViewport({ ratio: 1 });
+  await expect(input).toHaveValue('local');
+  await page.setViewportSize(viewport);
+  await page.goBack();
+  await expect(page).toHaveURL(home);
+  await expect(page.getByTestId('space-start')).toBeVisible();
+}
+
+async function resumeAndRotateBoard(page: Page) {
   const session = await page.context().newCDPSession(page);
+  const space = page.url();
+  await session.send('Page.setWebLifecycleState', { state: 'frozen' });
+  await session.send('Page.setWebLifecycleState', { state: 'active' });
+  await expect(page).toHaveURL(space);
+  await board(page, 1);
   const insets = { bottom: 21, left: 44, right: 44, top: 0 };
   await session.send('Emulation.setSafeAreaInsetsOverride', { insets });
   await page.setViewportSize({ width: 844, height: 390 });
@@ -230,8 +249,8 @@ async function resumeGame(resumed: Page, game: 'bot' | 'puzzle') {
   if (game === 'bot') {
     await expect(resumed.getByTestId('board-moves')).toBeVisible();
     await board(resumed, 1);
-    await rotateBoard(resumed);
-    await exact(resumed, '3').click();
+    await resumeAndRotateBoard(resumed);
+    await resumed.getByTestId('game-session-board-column-3').tap();
 
     await board(resumed, 2);
     await capture(resumed, 'bot-resumed');
@@ -269,12 +288,16 @@ async function resumeGame(resumed: Page, game: 'bot' | 'puzzle') {
     await capture(resumed, 'next');
   }
 }
-async function scenario(game: 'bot' | 'puzzle') {
-  fixture.disconnected = false;
-  const context = await browser.newContext({
+async function visit(
+  profile: string,
+  url: string,
+  play: (page: Page) => Promise<void>
+) {
+  const context = await chromium.launchPersistentContext(profile, {
     viewport,
     isMobile: true,
     hasTouch: true,
+    offline: fixture.disconnected,
     recordVideo: { dir: out, size: viewport },
   });
   const errors: string[] = [];
@@ -284,55 +307,83 @@ async function scenario(game: 'bot' | 'puzzle') {
       errors.push(path);
   });
   context.on('weberror', (e) => errors.push(e.error().message));
-  const first = await context.newPage();
-  await first.goto(base);
-  await waitForInstallation(first);
-  if (game === 'bot') await rejectBrokenUpdate(first, fixture);
-  await first.close();
-  fixture.disconnected = true;
-  await context.setOffline(true);
-  const reopen = async (url: string) => {
-    const page = await context.newPage();
+  try {
+    const page = context.pages()[0] ?? (await context.newPage());
     const response = await page.goto(url);
-    page.setDefaultTimeout(6500);
-    assert.ok(
-      response?.fromServiceWorker() === true,
-      'reopened page must be served from the service worker'
+    if (fixture.disconnected) {
+      page.setDefaultTimeout(6500);
+      assert.ok(
+        response?.fromServiceWorker() === true,
+        'reopened page must be served from the service worker'
+      );
+      await verifyDisconnected(page);
+    }
+    await play(page);
+    assert.equals(
+      errors.length,
+      0,
+      'offline play scenario must not emit page errors',
+      { errors }
     );
-    await verifyDisconnected(page);
-    return page;
-  };
-  const page = await reopen(base);
-  await startGame(page, game);
-  const url = page.url();
-  await page.close();
-  const resumed = await reopen(url);
-  await resumeGame(resumed, game);
+    return { url: page.url(), video: page.video() };
+  } finally {
+    await context.close();
+  }
+}
+
+async function reviewSavedGame(page: Page) {
+  await page.getByTestId('game-history-record').click();
+  await expect(
+    page.getByTestId('game-history-review-move-1')
+  ).toHaveAccessibleName(/column 4/);
+  await expect(
+    page.getByTestId('game-history-review-move-3')
+  ).toHaveAccessibleName(/column 3/);
+  await capture(page, 'history-reopened');
+}
+
+async function reconnect(page: Page) {
   fixture.disconnected = false;
-  await context.setOffline(false);
-  const before = fixture.visits;
-  await verifyConnected(resumed, before);
-  if (game === 'puzzle') await verifyUpdate(resumed, fixture);
-  await context.close();
-  assert.equals(
-    errors.length,
-    0,
-    'offline play scenario must not emit page errors',
-    { errors }
-  );
-  process.stdout.write(
-    [
-      game,
-      'passed',
-      await page.video()?.path(),
-      await resumed.video()?.path(),
-    ].join(' ') + '\n'
-  );
+  await page.context().setOffline(false);
+  await verifyConnected(page, fixture.visits);
+}
+
+async function scenario(game: 'bot' | 'puzzle') {
+  const profile = mkdtempSync(join(out, game + '-'));
+  try {
+    fixture.disconnected = false;
+    await visit(profile, base, async (first) => {
+      await waitForInstallation(first);
+      if (game === 'bot') {
+        await searchAndGoBack(first);
+        await rejectBrokenUpdate(first, fixture);
+      }
+    });
+    fixture.disconnected = true;
+    const started = await visit(profile, base, (page) => startGame(page, game));
+    const resumed = await visit(profile, started.url, async (page) => {
+      await resumeGame(page, game);
+      if (game === 'puzzle') {
+        await reconnect(page);
+        await verifyUpdate(page, fixture);
+      }
+    });
+    const videos = [await started.video?.path(), await resumed.video?.path()];
+    if (game === 'bot') {
+      const review = await visit(profile, resumed.url, async (page) => {
+        await reviewSavedGame(page);
+        await reconnect(page);
+      });
+      videos.push(await review.video?.path());
+    }
+    process.stdout.write([game, 'passed', ...videos].join(' ') + '\n');
+  } finally {
+    removeTree(profile);
+  }
 }
 try {
   await scenario('bot');
   await scenario('puzzle');
 } finally {
-  await browser.close();
   server.close();
 }

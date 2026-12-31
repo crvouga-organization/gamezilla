@@ -4875,7 +4875,7 @@
       "feature": "native-app",
       "game": null,
       "status": "partial",
-      "statement": "Once games are saved, Settings offers a browser install or Safari Home Screen instructions. The installed web app opens locally, including offline computer play, starter puzzles and history. The Capacitor projects support haptics and sharing.",
+      "statement": "Once games are saved, Settings offers a browser install or Safari Home Screen instructions. After a browser restart, the installed web app reopens locally for offline computer play, starter puzzles and review of saved moves. The Capacitor projects support haptics and sharing.",
       "quality": {
         "rating": 3,
         "reason": "A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified."
@@ -16398,9 +16398,9 @@
     {
       "id": "ours.offline-return.bot",
       "title": "Reopen offline and review a computer game",
-      "description": "A guest starts Connect Four offline, closes the page, reopens the space, rotates the board, plays another turn and sees the saved game in history.",
+      "description": "A guest starts Connect Four offline, restarts Chromium, rotates the board and plays another turn. After a third offline launch the guest opens the finished game and reviews both moves.",
       "url": "ours:/",
-      "capturedAt": "2026-12-31T06:37:00Z",
+      "capturedAt": "2026-12-31T08:13:00Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 420,
@@ -16414,20 +16414,20 @@
       "manifestStep": null,
       "landmarks": [],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-d952e231b09ffb60.mp4",
-        "sha256": "d952e231b09ffb603de222b43bc56a71f9217d2b0a164ef66994b2c5611211d5",
+        "path": "docs/competitive-intelligence/images/ours-5138ace3803623fe.mp4",
+        "sha256": "5138ace3803623fe581ab9e79ef635da1182ffdd22086e941c0de18b25b550b0",
         "dhash": null
       },
       "limitations": [
-        "Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding."
+        "Three visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
       ]
     },
     {
       "id": "ours.offline-return.puzzle",
       "title": "Resume a starter puzzle without a connection",
-      "description": "The first warehouse move survives closing the page. The guest pushes the crate onto its goal and opens the next puzzle offline.",
+      "description": "The first warehouse move survives a full browser restart. The guest pushes the crate onto its goal and opens the next puzzle offline.",
       "url": "ours:/",
-      "capturedAt": "2026-12-31T06:27:00Z",
+      "capturedAt": "2026-12-31T08:13:00Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 420,
@@ -16441,12 +16441,12 @@
       "manifestStep": null,
       "landmarks": [],
       "image": {
-        "path": "docs/competitive-intelligence/images/ours-81fb4ec2b6c1512e.mp4",
-        "sha256": "81fb4ec2b6c1512e8ef1cd8d9e874de0ff0098e3b7c7df45288c8f6fd92976a1",
+        "path": "docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4",
+        "sha256": "39a963ff09d4ffd2f033b86ad22c6570a1a54c45a01492dc3eef0453991f703f",
         "dhash": null
       },
       "limitations": [
-        "Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding."
+        "Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
       ]
     }
   ],

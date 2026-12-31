@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "base": "2f079b5c08",
   "scope": "Fixture identity on Linux ARM64, Chromium 149.0.7827.0, 390 × 844 and 420 × 860 touch profiles, 844 × 390 landscape and 1440 × 900 desktop. Pass applies to the stated observation only. Hardware acceptance remains unverified.",
   "decision": "Offer installation beside saved games after preparation. A missing program must block readiness. An optional sound may fail. Keep updates and explicit online reloads available.",
@@ -25,13 +25,13 @@
       "item": "Keyboard",
       "before": "fail",
       "result": "pass",
-      "evidence": "Both web documents now request content resizing like Capacitor. Search retained its text at y=141–185 after shrinking to 390 × 439. Android requests adjustResize. Physical IMEs and every editor remain unverified."
+      "evidence": "Both web documents now request content resizing like Capacitor. Search retained its text at y=141–185 after shrinking to 390 × 439. The browser test requires the entire input to stay visible and retain the query. Android requests adjustResize. Physical IMEs and every editor remain unverified."
     },
     {
       "item": "Back gesture and hardware Back",
       "before": "fail",
       "result": "pass",
-      "evidence": "Browser Back returned Search to Spaces. wall-capacitor-navigation.test.ts covers menus, dialogs and history. Enabled the previously disabled WKWebView gesture and parsed the Swift source. Physical gestures and exhaustive route coverage remain unverified."
+      "evidence": "The browser test taps Search, types a query, resizes, goes Back and checks the Spaces URL and New space action. wall-capacitor-navigation.test.ts covers menus, dialogs and history. Enabled the previously disabled WKWebView gesture and parsed the Swift source. Physical gestures and exhaustive route coverage remain unverified."
     },
     {
       "item": "Rotation and desktop resizing",
@@ -46,7 +46,7 @@
     {
       "item": "Background and return",
       "result": "pass",
-      "evidence": "Chromium freeze and activation preserved the space URL and column occupancy. Closing and reopening the page retained the turn and the puzzle step. OS process eviction was not simulated."
+      "evidence": "The browser test freezes and reactivates Chromium, then checks the space URL, both discs and the turn before rotation. Exiting Chromium and starting a fresh process with the same profile retained the turn and the puzzle step. Abrupt OS eviction remains unverified."
     },
     {
       "item": "Haptics",
@@ -67,7 +67,7 @@
       "item": "Offline computer, history and puzzles",
       "before": "fail",
       "result": "pass",
-      "evidence": "The old download omitted SQLite program modules and accepted missing game scripts. Run bun run --filter @apps/stack build then bun product/developer-tools/storybook-harness/scripts/offline-play.ts. Each clean profile opens once, waits for control, closes, disconnects the browser and server, and reopens from the worker. The test inspects saved moves, a completed history record, a solved starter and advancement to puzzle two. The videos join consecutive pages."
+      "evidence": "The old download omitted SQLite program modules and accepted missing game scripts. Run bun run --filter @apps/stack build then bun product/developer-tools/storybook-harness/scripts/offline-play.ts. Each clean profile opens once online and waits for the service worker. Chromium exits between visits. Both the browser and the test server are disconnected on reopening. The computer game survives a restart between touch moves and a further restart before replaying the finished game from history. The replay must show columns 4 and 3. The puzzle resumes at move one and advances to puzzle two after solving. The recordings join three and two offline visits respectively. The test reconnects only after checking the replay or the next puzzle."
     }
   ],
   "coldLaunch": {

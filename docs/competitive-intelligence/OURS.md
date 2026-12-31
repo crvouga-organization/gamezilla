@@ -1568,7 +1568,7 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 partial · 3/5
 
-Once games are saved, Settings offers a browser install or Safari Home Screen instructions. The installed web app opens locally, including offline computer play, starter puzzles and history. The Capacitor projects support haptics and sharing.
+Once games are saved, Settings offers a browser install or Safari Home Screen instructions. After a browser restart, the installed web app reopens locally for offline computer play, starter puzzles and review of saved moves. The Capacitor projects support haptics and sharing.
 
 **Why.** A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified.
 
@@ -5543,22 +5543,22 @@ Resigning before the first word reads You lost beside a score of nil points each
 
 **Reopen offline and review a computer game**
 
-web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T06:37:00Z · `ours:/`
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T08:13:00Z · `ours:/`
 
-A guest starts Connect Four offline, closes the page, reopens the space, rotates the board, plays another turn and sees the saved game in history.
+A guest starts Connect Four offline, restarts Chromium, rotates the board and plays another turn. After a third offline launch the guest opens the finished game and reviews both moves.
 
-[Video](../../docs/competitive-intelligence/images/ours-d952e231b09ffb60.mp4)
+[Video](../../docs/competitive-intelligence/images/ours-5138ace3803623fe.mp4)
 
-**Limits.** Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding.
+**Limits.** Three visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.
 
 #### ours.offline-return.puzzle
 
 **Resume a starter puzzle without a connection**
 
-web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T06:27:00Z · `ours:/`
+web-mobile · 420×860 · anonymous · player · browser-automation · 2026-12-31T08:13:00Z · `ours:/`
 
-The first warehouse move survives closing the page. The guest pushes the crate onto its goal and opens the next puzzle offline.
+The first warehouse move survives a full browser restart. The guest pushes the crate onto its goal and opens the next puzzle offline.
 
-[Video](../../docs/competitive-intelligence/images/ours-81fb4ec2b6c1512e.mp4)
+[Video](../../docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4)
 
-**Limits.** Two consecutive page recordings joined across the close. Local Chromium phone emulation with fixture branding.
+**Limits.** Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks.
