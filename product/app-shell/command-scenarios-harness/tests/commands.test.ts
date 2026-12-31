@@ -181,6 +181,38 @@ test('somebody with the right can still be refused by the person concerned', asy
   );
 });
 
+test('guests, free accounts and subscribers can choose a language and return to the device language', async () => {
+  await using script = await openCommands();
+  await signInAll(script);
+  for (const device of ['cleo', 'guest', 'ben']) {
+    for (const language of ['ar', 'pl', 'en', 'device']) {
+      const answer = await answerTo(script, device, {
+        name: 'updateProfileAppearance',
+        recipe: { language },
+      });
+      expect(answer).toBe('applied');
+    }
+  }
+});
+
+test('a language choice cannot authorize another profile change', async () => {
+  await using script = await openCommands();
+  const base = await script.read((world) => ({
+    nowMs: START_MS,
+    before: world.memory.contents,
+    device: deviceNamed(world, 'guest'),
+    command: 'updateProfileAppearance',
+    isGone: false,
+    proofAgesMs: [0],
+  }));
+  for (const args of [
+    { language: 'ar', showBadge: true },
+    { language: 'pl', ownerId: 'ben' },
+    { language: 'unknown' },
+  ])
+    expect(decisionOn({ ...base, args }).answer).toBe('no');
+});
+
 test('appearance changes require the relevant grant except when restoring defaults', async () => {
   await using script = await openCommands();
   await signInAll(script);
