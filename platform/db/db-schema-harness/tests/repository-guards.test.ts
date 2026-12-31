@@ -83,11 +83,6 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     reason: 'literal hostile text supplied as a command argument',
     statement: "`'; DROP TABLE spaces; -- ${mark}`",
   },
-  'platform/build/workspace-cli-harness/scripts/local-verify-lease.ts': {
-    reason: 'SQLite leases for running local verification tasks',
-    statement:
-      'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
-  },
   'platform/matchmaking/matchmaking-formal-harness/src/lobby-rows.ts':
     'formal harness fixture table for recording matched games',
   'platform/db/db-schema-postgres-shared/src/emit.ts':
