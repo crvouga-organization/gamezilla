@@ -63,7 +63,7 @@ const PR_SIZING_CASES = [
     1,
     {
       filename:
-        'platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts',
+        'platform/build/workspace-cli-harness/scripts/factory/config.ts',
     },
     1,
   ],
@@ -311,7 +311,7 @@ test('PR sizing fails conservatively when turbo.json is unavailable for workspac
       JSON.stringify([
         {
           filename:
-            'platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts',
+            'platform/build/workspace-cli-harness/scripts/factory/config.ts',
         },
       ])
     );
