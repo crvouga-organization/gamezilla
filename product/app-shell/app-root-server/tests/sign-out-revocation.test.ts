@@ -96,33 +96,36 @@ function buildAuthHandlerApp(
   sessions: Map<string, StoredSession>,
   now: () => number
 ) {
-  return new Hono()
-    .get('/auth/session', (c) => {
-      const token = readBearerHeader(c.req.header('authorization') ?? null);
-      const found = token === null ? undefined : sessions.get(token);
-      if (found === undefined || found.expiresAtMs <= now()) {
-        return c.json({ error: 'unauthorized' }, 401);
-      }
-      return c.json({ user: { id: found.externalUserId } }, 200);
-    })
-    .post('/auth/sign-out', (c) => {
-      const token = readBearerHeader(c.req.header('authorization') ?? null);
-      if (token !== null) sessions.delete(token);
-      return c.json({ ok: true }, 200);
-    })
-    .post('/auth/sign-out-all', (c) => {
-      const token = readBearerHeader(c.req.header('authorization') ?? null);
-      const found = token === null ? undefined : sessions.get(token);
-      if (found === undefined || found.expiresAtMs <= now()) {
-        return c.json({ error: 'unauthorized' }, 401);
-      }
-      for (const [key, value] of sessions) {
-        if (value.externalUserId === found.externalUserId) {
-          sessions.delete(key);
+  return new Hono().route(
+    '/api',
+    new Hono()
+      .get('/auth/session', (c) => {
+        const token = readBearerHeader(c.req.header('authorization') ?? null);
+        const found = token === null ? undefined : sessions.get(token);
+        if (found === undefined || found.expiresAtMs <= now()) {
+          return c.json({ error: 'unauthorized' }, 401);
         }
-      }
-      return c.json({ ok: true }, 200);
-    });
+        return c.json({ user: { id: found.externalUserId } }, 200);
+      })
+      .post('/auth/sign-out', (c) => {
+        const token = readBearerHeader(c.req.header('authorization') ?? null);
+        if (token !== null) sessions.delete(token);
+        return c.json({ ok: true }, 200);
+      })
+      .post('/auth/sign-out-all', (c) => {
+        const token = readBearerHeader(c.req.header('authorization') ?? null);
+        const found = token === null ? undefined : sessions.get(token);
+        if (found === undefined || found.expiresAtMs <= now()) {
+          return c.json({ error: 'unauthorized' }, 401);
+        }
+        for (const [key, value] of sessions) {
+          if (value.externalUserId === found.externalUserId) {
+            sessions.delete(key);
+          }
+        }
+        return c.json({ ok: true }, 200);
+      })
+  );
 }
 
 function sessionAuthServer(
