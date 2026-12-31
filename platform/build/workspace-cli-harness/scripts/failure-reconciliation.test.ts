@@ -1,9 +1,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { failureMetrics } from './failure-metrics';
 import { due, reconcile } from './failure-reconciliation';
-import { retainOpeningCases } from './failure-reconciliation-report';
 import {
   missingObservers,
   observedRun,
@@ -134,41 +132,58 @@ test('cancelled jobs without steps do not strand a conditional job issue', () =>
   expect(failed[0]?.title).toContain('workflow execution');
 });
 
+const issueApi = `
+ const failed={...${JSON.stringify(run)},updated_at:new Date().toISOString()};
+ const issues=[];
+ let reject=true,ancestry='behind',writes=0,lose=true,later=[];
+ globalThis.fetch=async (url,options)=>{
+  const {pathname,searchParams}=new URL(url);
+  if(pathname.endsWith('/issues')){
+    if(!options.method)return Response.json(searchParams.get('state')==='open'?[...issues.filter(i=>i.state==='open'),{number:1,state:'open',body:null,user:{login:'user'}}]:!searchParams.has('since')?(()=>{throw Error('unbounded history')})():issues.filter(i=>i.state==='closed'));
+    if(reject)return new Response(null,{status:403});
+    const body=JSON.parse(options.body);
+    if('assignees' in body||body.labels[0]!=='ci-failure')throw Error('unexpected issue fields');
+    const issue={...body,state:'open',number:42+issues.length,user:{login:'github-actions[bot]'}};
+    issues.push(issue);
+    if(lose){lose=false;throw Error('response lost')}
+    return Response.json(issue);
+  }
+  if(pathname.endsWith('/issues/42')&&!options.method){
+    issues[0].body+=' edited during sweep';
+    return Response.json(issues[0]);
+  }
+  if(pathname.endsWith('/issues/42')&&options.method==='PATCH'){
+   const patch=JSON.parse(options.body);
+   if('title' in patch||'assignees' in patch||'labels' in patch)throw Error('clobbered issue fields');
+   writes++;
+   Object.assign(issues[0],patch);
+   if(writes===1)throw Error('close response lost');
+   return Response.json(issues[0]);
+  }
+  if(pathname.includes('/compare/'))return Response.json({status:ancestry});
+  if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:pathname.includes('/runs/12/')?'failure':failed.conclusion}]});
+  if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
+  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:1,workflow_runs:[failed,...later]});
+  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:new Date().toISOString()}]});
+  throw Error(pathname);
+ };
+`;
+
 // regression: nightly-issue-reporting-silent-failure
 // regression: failure-issues-assigned-to-organization
 test('replays an interrupted issue write without assigning the repository owner', () => {
   const script = `
- const failed={...${JSON.stringify(run)},updated_at:new Date().toISOString()};
- const issues=[];
- let reject=true,ancestry='behind';
- globalThis.fetch=async (url,options)=>{
-  const {pathname,searchParams}=new URL(url);
-  if(pathname.endsWith('/issues')){
-    if(!options.method)return Response.json(searchParams.get('state')==='open'?[...issues.filter(i=>i.state==='open'),{number:1,state:'open',body:null,user:{login:'user'}}]:searchParams.has('since')?[]:issues.filter(i=>i.state==='closed'));
-    if(reject)return new Response(null,{status:403});
-    const body=JSON.parse(options.body);
-    if('assignees' in body||body.labels[0]!=='ci-failure')throw Error('unexpected issue fields');
-    const issue={...body,state:'open',number:42,user:{login:'github-actions[bot]'}};
-    issues.push(issue);
-    return Response.json(issue);
-  }
-  if(pathname.endsWith('/issues/42')&&options.method==='PATCH'){
-   Object.assign(issues[0],JSON.parse(options.body));
-   return Response.json(issues[0]);
-  }
-  if(pathname.includes('/compare/'))return Response.json({status:ancestry});
-  if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:failed.conclusion}]});
-  if(pathname.endsWith('/actions/workflows'))return Response.json({workflows:[]});
-  if(pathname.endsWith('/actions/runs'))return Response.json({total_count:1,workflow_runs:[failed]});
-  if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:new Date().toISOString()}]});
-  throw Error(pathname);
- };
+${issueApi}
  const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
  await sweep().then(()=>{throw Error('expected error')},e=>{if(!e.message.includes('403'))throw e});
  reject=false;
+ await sweep().then(()=>{throw Error('expected lost response')},e=>{if(e.message!=='response lost')throw e});
+ issues[0].body+=' human notes';
+ later=[{...failed,id:12}];
  await sweep();
  await sweep();
  if(issues.length!==1)throw Error('duplicate or missing issue');
+ later[0].updated_at=new Date(Date.now()-120000).toISOString();
  failed.id++;
  failed.conclusion='success';
  failed.head_sha='b'.repeat(40);
@@ -176,12 +191,27 @@ test('replays an interrupted issue write without assigning the repository owner'
  if(issues[0].state!=='open')throw Error('stale check closed the issue');
  ancestry='ahead';
  await sweep();
+ if(writes||issues[0].state!=='open')throw Error('silent repeat or delayed green wrote');
+ later=[];
+ ancestry='behind';
+ await sweep();
+ if(writes)throw Error('stale revision closed');
+ ancestry='ahead';
+ failed.id=13;
+ await sweep().then(()=>{throw Error('expected lost close')},e=>{if(e.message!=='close response lost')throw e});
+ await sweep();
  if(issues.length!==1||issues[0].state!=='closed')throw Error('missing verified recovery');
  failed.id++;
  failed.conclusion='failure';
  await sweep();
- if(issues.length!==1||issues[0].number!==42||issues[0].state!=='open')throw Error('recurrence lost original issue');
+ await sweep();
+ if(issues.length!==2||issues[0].state!=='closed'||issues[1].state!=='open'||writes!==1)throw Error('recurrence must create exactly once');
+ if(!issues[0].body.endsWith(' human notes edited during sweep'))throw Error('lost edits');
  `;
+  fixture(script);
+});
+
+function fixture(script: string) {
   const result = Bun.spawnSync(
     [process.execPath, '--no-install', '-e', script],
     {
@@ -191,11 +221,13 @@ test('replays an interrupted issue write without assigning the repository owner'
         GITHUB_REPOSITORY: 'example/repo',
         GITHUB_RUN_ID: '151',
         GITHUB_RUN_ATTEMPT: '1',
+        GITHUB_SHA: 'b'.repeat(40),
+        TZ: 'UTC',
       },
     }
   );
   expect(result.exitCode, result.stderr.toString()).toBe(0);
-});
+}
 
 test('duplicate job names produce one result and a failure wins over a pass', () => {
   const bad = { name: 'A', conclusion: 'failure' };
@@ -249,7 +281,9 @@ test('reports include the revision, failing job and step without embedding logs 
   expect(failure?.body).toContain('Run 10, attempt 2');
   expect(failure?.body).toContain('failure during Build');
   expect(failure?.body).toContain(run.head_sha);
-  expect(failure?.body).toContain('To reproduce');
+  expect(failure?.body).not.toMatch(
+    /To reproduce|Occurrences|Impact:|First observed/
+  );
   expect(failure?.body).not.toMatch(/<img>|@team/);
   expect(failure?.title).not.toContain('@team');
   expect(failure?.body.match(/<!--/g)).toHaveLength(1);
@@ -347,6 +381,7 @@ test('sweep ignores newly created workflows before grace and flags them once a p
     issues.push(issue);
     return Response.json(issue);
   }
+  if(pathname.includes('/issues/')&&!options.method)return Response.json(issues[0]);
   if(pathname.includes('/issues/')&&options.method==='PATCH'){
     const found=issues.find(i=>i.number===Number(pathname.split('/').at(-1)));
     Object.assign(found,JSON.parse(options.body));
@@ -370,21 +405,7 @@ test('sweep ignores newly created workflows before grace and flags them once a p
  await sweep();
  if(issues[0].state!=='closed')throw Error('scheduled run did not close overdue issue');
  `;
-  const result = Bun.spawnSync(
-    [process.execPath, '--no-install', '-e', script],
-    {
-      cwd: join(import.meta.dir, '../../../..'),
-      env: {
-        GH_TOKEN: 'fixture',
-        GITHUB_REPOSITORY: 'example/repo',
-        GITHUB_RUN_ID: '151',
-        GITHUB_RUN_ATTEMPT: '1',
-        GITHUB_SHA: 'b'.repeat(40),
-        TZ: 'UTC',
-      },
-    }
-  );
-  expect(result.exitCode, result.stderr.toString()).toBe(0);
+  fixture(script);
 });
 
 test('observer coverage is specific to the source SHA and deployment attempt', () => {
@@ -466,10 +487,8 @@ test('only an exact live observation clears a smoke issue and reduced incident d
   ).toEqual([]);
   const closed = reconcile(green, [passed], known);
   expect(closed[0]?.state).toBe('closed');
-  const retained = retainOpeningCases(closed[0]?.body ?? '', failed[0]?.body);
-  expect(retained).toContain('Opening regression v1: compact,module');
-  expect(retained).not.toContain('unsafe');
-  expect(retainOpeningCases(retained, retained)).toEqual(retained);
+  expect(failed[0]?.body).toContain('Opening regression v1: compact,module');
+  expect(failed[0]?.body).not.toContain('unsafe');
 });
 
 test('issue evidence and identity do not expose credentials in job or step names', () => {
@@ -490,34 +509,6 @@ test('issue evidence and identity do not expose credentials in job or step names
     new Map()
   );
   expect(JSON.stringify(failed)).not.toMatch(/privateValue|secretValue/);
-});
-
-test('verification metrics distinguish an evidence gap from a production investigation and verified recovery', () => {
-  const now = Date.parse(run.updated_at) + 120000;
-  const [gap] = report({ ...run, event: 'missing-observer' });
-  const [prod] = report({ ...run, path: '.github/workflows/deploy-web.yml' });
-  const closed = report(
-    {
-      ...run,
-      id: 14,
-      updated_at: new Date(now).toISOString(),
-      conclusion: 'success',
-    },
-    [{ name: 'A', conclusion: 'success' }],
-    open
-  );
-  if (!prod || !gap) throw Error('missing issue');
-  expect(failureMetrics([gap, prod], [prod, ...closed], now)).toEqual({
-    open: 2,
-    oldestOpenSeconds: 120,
-    missingChecks: 1,
-    productionInvestigations: 1,
-    observedFailures: 1,
-    longestDetectionSeconds: 60,
-    longestReportingDelaySeconds: 120,
-    verifiedRecoveries: 1,
-    longestRecoverySeconds: 120,
-  });
 });
 
 test('separate failed steps in a single job require their own successful execution', () => {

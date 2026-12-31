@@ -1,5 +1,5 @@
 // @io-wall-ok filesystem environment network
-import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   arrayOf,
   checked,
@@ -10,15 +10,12 @@ import {
   objectOf,
   optional,
 } from './checked-shape';
-import { failureMetrics, metricsSummary } from './failure-metrics';
 import {
-  alreadyReported,
   type Change,
   type Issue,
   metadata,
   reconcile,
   red,
-  retainOpeningCases,
   scheduledSkip,
   scope,
 } from './failure-reconciliation-report';
@@ -105,18 +102,34 @@ async function pages<T>(
   throw new Error('Pagination limit exceeded for ' + path);
 }
 
-async function previousCheckpoint() {
-  const history = await api(
-    'actions/runs?branch=main&status=success&per_page=100',
-    objectOf({
-      workflow_runs: arrayOf(
-        objectOf({ created_at: isString, path: isString })
-      ),
-    })
-  );
-  return history.workflow_runs.find(
-    (run) => run.path === '.github/workflows/failure-reconciliation.yml'
-  )?.created_at;
+const overlap = 6 * 3600000;
+
+async function freshIssue(prior: Issue) {
+  const path = 'issues/' + prior.number;
+  const current = await api(path, issueShape);
+  if (
+    current.state !== 'open' ||
+    current.body?.match(metadata)?.[0] !== prior.body?.match(metadata)?.[0]
+  )
+    throw new Error('Issue changed during reporting');
+  return current;
+}
+
+async function persist(change: Change, prior?: Issue) {
+  const { title, body, state } = change;
+  if (!prior || prior.state === 'closed')
+    return api('issues', issueShape, { title, body, labels: ['ci-failure'] });
+  const old = prior.body ?? '';
+  const marker = body.match(metadata)?.[0];
+  if (!marker) throw new Error('Missing result identity');
+  const opening = body.match(/^Opening regression v1: .+$/m)?.[0];
+  const extra = opening && !old.includes(opening) ? '\n\n' + opening : '';
+  if (state === 'open' && !extra) return;
+  const current = await freshIssue(prior);
+  return api('issues/' + prior.number, issueShape, {
+    ...(state === 'closed' ? { state } : {}),
+    body: current.body?.replace(metadata, marker) + extra,
+  });
 }
 
 export async function sweep() {
@@ -127,56 +140,28 @@ export async function sweep() {
     'actions/workflows/ops-failure-reconciliation.yml/runs?branch=main&status=success&per_page=1',
     objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
   );
-  const checkpoint =
-    previous.workflow_runs[0]?.created_at ?? (await previousCheckpoint());
+  const checkpoint = previous.workflow_runs[0]?.created_at;
   const from = checkpoint ? Date.parse(checkpoint) : now - 3600000;
   const known = await readIssues(from);
-  let historical: Map<string, Issue> | undefined;
-  const updates: Issue[] = [];
+  const comparisons = new Map<string, boolean>();
   async function apply(changes: Change[]) {
     for (const change of changes) {
-      const { key, title, state } = change;
-      if (!known.has(key) && state === 'open') {
-        historical ??= await readIssues();
-        const closed = historical.get(key);
-        if (closed) known.set(key, closed);
-      }
-      if (
-        state === 'open' &&
-        alreadyReported(change.run, known.get(key), false)
-      )
-        continue;
-      const number = known.get(key)?.number;
-      const body = retainOpeningCases(change.body, known.get(key)?.body);
-      if (!(await applicable(change, known.get(key)))) continue;
-      const result = number
-        ? await api('issues/' + number, issueShape, { title, body, state })
-        : await api('issues', issueShape, {
-            title,
-            body,
-            labels: ['ci-failure'],
-          });
-      known.set(key, result);
-      updates.push(result);
+      const prior = known.get(change.key);
+      if (!(await applicable(change, prior, comparisons))) continue;
+      const result = await persist(change, prior);
+      if (result) known.set(change.key, result);
     }
   }
   const runs = await results(from, now, known, apply);
   await schedules({ from, now }, apply, known, runs);
-  const metrics = failureMetrics(known.values(), updates, now);
-  const summary = process.env['GITHUB_STEP_SUMMARY'];
-  if (summary && (updates.length || metrics.open))
-    appendFileSync(summary, metricsSummary(metrics));
 }
 
-async function readIssues(from?: number) {
+async function readIssues(from: number) {
   const known = new Map<string, Issue>();
-  const filters =
-    from === undefined
-      ? ['state=closed']
-      : [
-          'state=open',
-          'state=closed&since=' + new Date(from - 60000).toISOString(),
-        ];
+  const filters = [
+    'state=open',
+    'state=closed&since=' + new Date(from - overlap).toISOString(),
+  ];
   for (const filter of filters) {
     for (const issue of (
       await pages(
@@ -204,7 +189,9 @@ function observable(original: Run, from: number, known: Map<string, Issue>) {
     ) &&
     !red(run.conclusion) &&
     !scheduledSkip(run) &&
-    ![...known.keys()].some((k) => k.startsWith(scope(run) + '.'))
+    ![...known].some(
+      ([k, i]) => i.state !== 'closed' && k.startsWith(scope(run) + '.')
+    )
   )
     return undefined;
   return run;
@@ -270,6 +257,16 @@ async function freshness(
     );
   }
 }
+function laterFailure(other: Run, run: Run) {
+  return (
+    other.path === run.path &&
+    other.id > run.id &&
+    !!other.conclusion &&
+    (red(other.conclusion) || scheduledSkip(other)) &&
+    Date.parse(other.updated_at) <= Date.parse(run.updated_at)
+  );
+}
+
 async function results(
   from: number,
   now: number,
@@ -278,10 +275,11 @@ async function results(
 ) {
   const runs = (await recent(from, now)).filter(localRun);
   await freshness(runs, { from, now }, known, apply);
-  for (const original of runs) {
-    const run = observable(original, from, known);
-    if (!run) continue;
-    const jobs = (
+  const evidence = new Map<number, ReturnType<typeof randomizedEvidence>>();
+  async function jobs(run: Run) {
+    const cached = evidence.get(run.id);
+    if (cached) return cached;
+    const raw = (
       await pages(
         'actions/runs/' +
           run.id +
@@ -292,30 +290,64 @@ async function results(
         (v) => v.jobs
       )
     ).flatMap((v) => v.jobs);
-    if (superseded(run, jobs, runs)) continue;
-    await apply(reconcile(run, randomizedEvidence(run, jobs), known));
+    const result = randomizedEvidence(run, raw);
+    evidence.set(run.id, result);
+    return result;
+  }
+  async function supersedingFailures(run: Run) {
+    const stale = new Set<string>();
+    for (const newer of runs.filter((r) => laterFailure(r, run))) {
+      const failures = reconcile(
+        observedRun(newer),
+        await jobs(newer),
+        new Map()
+      );
+      for (const failure of failures) stale.add(failure.key);
+    }
+    return stale;
+  }
+  for (const original of runs) {
+    const run = observable(original, from, known);
+    if (!run) continue;
+    const attempted = await jobs(run);
+    if (superseded(run, attempted, runs)) continue;
+    const changes = reconcile(run, attempted, known);
+    const stale = changes.some((c) => c.state === 'closed')
+      ? await supersedingFailures(run)
+      : new Set<string>();
+    await apply(changes.filter((c) => c.state === 'open' || !stale.has(c.key)));
   }
   return runs;
 }
 
-async function applicable(change: Change, previous: Issue | undefined) {
+async function applicable(
+  change: Change,
+  previous: Issue | undefined,
+  comparisons: Map<string, boolean>
+) {
   const { run } = change;
-  if (change.state === 'open' && run.event !== 'workflow_run') return true;
+  if (
+    change.state === 'open' &&
+    (previous?.state === 'closed' || run.event !== 'workflow_run')
+  )
+    return true;
   const prior = previous?.body?.match(/commit `([a-f0-9]{40})`/)?.[1];
   if (!prior) return change.state === 'open';
   if (!/^[a-f0-9]{40}$/.test(run.head_sha)) return false;
   if (prior === run.head_sha) return true;
   if (run.event === 'missing-observer') return false;
-  const comparison = await api(
-    'compare/' + prior + '...' + run.head_sha + '?per_page=1',
-    objectOf({ status: isString })
-  );
-  return comparison.status === 'ahead';
+  const path = 'compare/' + prior + '...' + run.head_sha + '?per_page=1';
+  const cached = comparisons.get(path);
+  if (cached !== undefined) return cached;
+  const comparison = await api(path, objectOf({ status: isString }));
+  const ahead = comparison.status === 'ahead';
+  comparisons.set(path, ahead);
+  return ahead;
 }
 
 async function recent(from: number, now: number) {
   const runs = new Map<number, Run>();
-  const pending = [{ start: from - 6 * 3600000, end: now }];
+  const pending = [{ start: from - overlap, end: now }];
   async function scan(start: number, end: number): Promise<void> {
     const path =
       'actions/runs?branch=main&created=' +
@@ -371,16 +403,16 @@ function scheduleRun(dir: string, file: string, now: number): Run {
   };
 }
 async function latestSchedule(file: string, runs: Run[]) {
+  const recent = runs.findLast(
+    (item) =>
+      item.path === '.github/workflows/' + file && item.event === 'schedule'
+  );
+  if (recent) return Date.parse(recent.created_at);
   const history = await api(
     'actions/workflows/' + file + '/runs?branch=main&event=schedule&per_page=1',
     objectOf({ workflow_runs: arrayOf(objectOf({ created_at: isString })) })
   );
-  const last =
-    history.workflow_runs[0]?.created_at ??
-    runs.findLast(
-      (item) =>
-        item.path === '.github/workflows/' + file && item.event === 'schedule'
-    )?.created_at;
+  const last = history.workflow_runs[0]?.created_at;
   return last ? Date.parse(last) : 0;
 }
 async function readWorkflow(

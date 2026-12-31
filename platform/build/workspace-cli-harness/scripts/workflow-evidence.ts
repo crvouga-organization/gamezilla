@@ -99,12 +99,6 @@ function expectedObservers(run: Run, expected: Map<string, string[]>) {
     return run.conclusion === 'failure' ? paths : [];
   if (run.conclusion === 'failure' && observeFailures.has(name)) return paths;
   if (run.conclusion !== 'success') return [];
-  if (run.name === 'Release')
-    return (expected.get('Deploy Web') ?? []).filter(
-      (path) =>
-        path.endsWith('/verify-production-smoke.yml') ||
-        path.endsWith('/verify-release-integrity.yml')
-    );
   return paths;
 }
 export function missingObservers(

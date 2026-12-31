@@ -46,7 +46,8 @@ or a missing observation deserves investigation even if the last result passed.
 
 ## From failure to verified repair
 
-A repeat failure updates its issue. A human or agent claims the issue by
+Repeated failures share one open issue. After verified recovery, a recurrence
+gets a new issue. A human or agent claims the issue by
 assignment and publishes a correction through main. Only successful evidence
 covering the original failure closes it. A rollback restores service while
 the defect stays open. Private findings follow the [security policy](../SECURITY.md).

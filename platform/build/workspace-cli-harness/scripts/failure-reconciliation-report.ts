@@ -1,4 +1,3 @@
-import { impact } from './failure-metrics';
 import {
   resultKey,
   resultScope,
@@ -34,73 +33,30 @@ function evidence(run: Run) {
   );
 }
 
-function guidance(run: Run, job: string) {
-  if (
-    run.path.endsWith('/verify-randomized-tests.yml') &&
-    job.includes(' replay_seed ')
-  )
-    return 'Run Verify Randomized Tests on main with the replay_seed shown above. Only a successful replay of this file and seed resolves this issue.';
-  if (run.event === 'schedule-watch')
-    return 'Check the workflow definition and compare its cron schedule with the latest scheduled run on main.';
-  if (run.event === 'missing-observer')
-    return 'Compare the source run with the downstream workflow trigger, branch filters and run history.';
-  if (run.event.startsWith('completion-'))
-    return 'Check pending jobs, runner availability and timeouts in the linked run.';
-  if (job === 'workflow execution')
-    return 'Inspect the run summary for startup, cancellation or workflow configuration errors.';
-  return 'To reproduce, check out the reported commit and use the job’s setup, matrix values and failing step from the linked run. For production writes, inspect the logs and reproduce in isolation.';
-}
-
-function issueReport(
-  run: Run,
-  result: Result,
-  prior?: { state?: string; body: string | null }
-) {
-  const { job, reason, pass, key } = result;
-  const text = prior?.state === 'closed' ? '' : (prior?.body ?? '');
-  const first =
-    text.match(/^First observed ([\dTZ:.+-]+)$/m)?.[1] ?? run.updated_at;
-  const count = Number(text.match(/^Occurrences (\d+)$/m)?.[1] ?? 0);
+function issueReport(run: Run, { job, reason, key }: Result) {
   const file = run.path.split('/').at(-1) ?? run.path;
   const title = ('[CI] ' + plain(file) + ' · ' + plain(job)).slice(0, 220);
+  const seed = /^(?:fuzz|pbt-random) replay_seed (-?\d+) /.exec(job)?.[1];
+  const scope = /^([A-Za-z ]+) \/ Run the task graph$/.exec(job)?.[1];
   const body = [
-    'First observed ' + plain(first),
-    'Run started ' + plain(run.created_at),
-    'Impact: ' + impact(run),
+    '`' + plain(job) + '` · ' + plain(reason),
+    evidence(run),
     origin(run)
       ? 'Source run ' + origin(run)?.[1] + ' attempt ' + sourceAttempt(run)
       : '',
-    'Occurrences ' + String(pass ? count : count + 1),
-    (pass ? 'Verified recovery' : 'Latest failure') +
-      ' ' +
-      plain(run.updated_at) +
-      ' · `' +
-      plain(reason) +
-      '`',
-    'Workflow `' +
-      plain(run.path) +
-      '` · event `' +
-      plain(run.event) +
-      '` · job `' +
-      plain(job) +
-      '`',
-    evidence(run),
-    pass ? '' : guidance(run, job),
+    seed && file === 'verify-randomized-tests.yml'
+      ? '`gh workflow run verify-randomized-tests.yml --ref main -f replay_seed=' +
+        seed +
+        '`'
+      : '',
+    scope && file === 'verify-source.yml'
+      ? '`./mise-tasks/verify-source "' + scope + '"`'
+      : '',
     '<!-- ci-result:' + key + ' ' + run.id + ' ' + run.run_attempt + ' -->',
   ]
     .filter(Boolean)
     .join('\n\n');
   return { title, body };
-}
-
-export function retainOpeningCases(body: string, prior?: string | null) {
-  const pattern =
-    /^Opening regression v1: (?:compact|wide|module)(?:,(?:compact|wide|module)){0,2}$/gm;
-  const cases = new Set([
-    ...(prior?.match(pattern) ?? []),
-    ...(body.match(pattern) ?? []),
-  ]);
-  return [body.replace(pattern, '').trimEnd(), ...cases].join('\n\n');
 }
 
 export type Issue = { number: number; body: string | null; state?: string };
@@ -149,11 +105,11 @@ function addResult(
   const prior = known.get(key);
   if (alreadyReported(run, prior, pass)) return;
   if (pass && (!prior || prior.state === 'closed' || changes.has(key))) return;
-  const { title, body } = issueReport(run, { job, pass, reason, key }, prior);
+  const { title, body } = issueReport(run, { job, pass, reason, key });
   changes.set(key, {
     run,
     key,
-    ...(prior ? { number: prior.number } : {}),
+    ...(prior && prior.state !== 'closed' ? { number: prior.number } : {}),
     title,
     body,
     state: pass ? 'closed' : 'open',
@@ -183,7 +139,8 @@ export function reconcile(
     (j) => j.conclusion !== 'cancelled' || j.steps?.length
   );
   recordJobs(run, attempted, record);
-  replacements(run, jobs, record);
+  if (run.event === 'push' && run.conclusion === 'success')
+    recoveredSchedules(run, jobs, known, changes);
   retiredShards(run, jobs, known, record);
   if (red(run.conclusion) && !attempted.some((j) => red(j.conclusion)))
     record('workflow execution', false, run.conclusion);
@@ -226,21 +183,41 @@ function recordJobs(run: Run, attempted: readonly Job[], record: RecordResult) {
       record(job.name, false, job.conclusion);
   }
 }
-function replacements(run: Run, jobs: readonly Job[], record: RecordResult) {
-  if (run.path.endsWith('/verify-source.yml')) {
-    const passed = new Set(
-      jobs.filter((j) => j.conclusion === 'success').map((j) => j.name)
-    );
-    if (passed.has('Contracts'))
-      record('Full Contracts', true, 'all contracts passed');
-    if (passed.has('Typecheck'))
-      record('monitors:typecheck-cache', true, 'workspace typechecked');
-    if (
-      ['Fast unit tests', 'Game Tests', 'Other unit tests'].every((name) =>
-        passed.has(name)
-      )
-    )
-      record('Full Unit Tests', true, 'all unit test scopes passed');
+function recoveredSchedules(
+  run: Run,
+  jobs: readonly Job[],
+  known: ReadonlyMap<string, Issue>,
+  changes: Map<string, Change>
+) {
+  const source = [
+    ['Game Tests', 'game-tests'],
+    ['Contracts', 'contracts'],
+    ['Fast unit tests', 'fast-unit-tests'],
+    ['Worker bundle', 'worker-bundle'],
+    ['Typecheck', 'typecheck'],
+    ['Typecheck', 'typecheck-cache'],
+    ['Architecture', 'architecture'],
+    ['Workflow security', 'workflow-security'],
+    ['Specifications', 'specifications'],
+    ['Lint', 'lint'],
+    ['Generated', 'generated-files'],
+  ] as const;
+  const checks = run.path.endsWith('/verify-source.yml')
+    ? source
+    : ([
+        ['Schema', 'schema-evolution'],
+        ['Secrets', 'secret-scanning'],
+      ] as const);
+  for (const [job, name] of checks) {
+    const path = '.github/workflows/verify-' + name + '.yml';
+    if (checks !== source && path !== run.path) continue;
+    if (!jobs.some((j) => j.name === job && j.conclusion === 'success'))
+      continue;
+    addResult(changes, { ...run, path, event: 'schedule-watch' }, known, {
+      job: 'schedule',
+      pass: true,
+      reason: 'replacement passed',
+    });
   }
 }
 function smokeResult(run: Run, jobs: readonly Job[]) {

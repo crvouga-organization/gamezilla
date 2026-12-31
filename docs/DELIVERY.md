@@ -67,7 +67,9 @@ a run every five minutes. Its last successful run is the checkpoint. It scans ma
 results with overlap, replays interrupted reports, and detects overdue cron runs
 after 45 minutes of grace. It flags stalled runs, invalid YAML and missing deployment observers. Issue identity uses workflow path, execution scope and job.
 The issue links to evidence and includes the failing revision. Only matching green
-results can close it. Renames preserve existing issue identities through history migration.
+results can close it. Repeated failures are silent unless they add evidence.
+The reporter reads recently closed issues within the replay window to avoid
+duplicates after interrupted writes. A recurrence creates a fresh issue.
 
 GitHub Issues is the handoff. Assign yourself the issue and work manually or
 with your own automation. CI never dispatches a source fix. Check the failing job,
