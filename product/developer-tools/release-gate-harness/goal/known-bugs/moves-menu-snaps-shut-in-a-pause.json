@@ -1,0 +1,4 @@
+{
+  "summary": "When the host left the space or the connection dropped for a moment, the button for the moves vanished. An open move list snapped shut, and on a phone \"How to play\" and the game's title jumped sideways and back. The button and an open list now stay, and only the commands in the list wait until play goes on.",
+  "regressionTest": "product/play/game-ui-client/tests/board-moves.test.tsx"
+}

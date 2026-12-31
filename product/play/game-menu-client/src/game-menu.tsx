@@ -12,10 +12,12 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { LINKED_MULTIPLAYER_PARAM } from '@product/game-matchmaking-shared/multiplayer-link';
 import type { PuzzleFeedClient } from '@product/game-puzzle-client/puzzle-feed-client';
 import { PuzzleFrame } from '@product/game-puzzle-client/puzzle-frame';
+import { ShareResult } from '@product/game-puzzle-client/share-result';
 import { dailyPuzzleGameOf } from '@product/game-puzzle-daily-shared/daily-puzzle-games';
 import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { GameSessionSeatsNote } from '@product/game-session-client/game-session-seats-note';
 import { useNeedForPlacedPieces } from '@product/game-session-client/game-session-server-need';
+import { ResultAction } from '@product/game-ui-client/game-menu-screen';
 import {
   GameDestination,
   GameHubDeck,
@@ -392,11 +394,13 @@ function GameMenuDeck(props: {
           />
         )}
       >
-        <GameMenuScreenSlot
-          game={props.game}
-          inPuzzleFeed={inPuzzleFeed}
-          activeScreen={props.activeScreen}
-        />
+        <ResultAction value={ShareResult}>
+          <GameMenuScreenSlot
+            game={props.game}
+            inPuzzleFeed={inPuzzleFeed}
+            activeScreen={props.activeScreen}
+          />
+        </ResultAction>
       </GameHubDeck>
     </GameDestination>
   );

@@ -50,7 +50,7 @@ Being built, or next to be built.
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs. |  |  |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | Three variants are built and can only be tried alone. They belong in games with friends and the computer. |  |  |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Cheating is not a reason to choose when reporting, and reactions need a mute that lasts. |  |  |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | A casual request already protects the rating. Make it clear before searching that a rated request can still result in a casual game. |  |  |
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |

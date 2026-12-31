@@ -3,7 +3,6 @@ import {
   emulateOffline,
   type LiveTarget,
   openDevice,
-  takeAddress,
 } from '@apps/stack/live-browser';
 import {
   actOnLiveDevice,
@@ -12,6 +11,7 @@ import {
   requireDevice,
 } from '@apps/stack/live-journey-devices';
 import { prepareCriticalJourneyAccess } from '@apps/stack/prepare-critical-journey-access';
+import { takeSharedAddress } from '@apps/stack/share-live-space';
 import {
   atTabShell,
   confirmSignedIn,
@@ -52,7 +52,7 @@ export function liveJourneyPeerDevice(
   return {
     open,
     spaceLink: async () =>
-      spaceLinkFromLocation(await takeAddress(current().view)),
+      spaceLinkFromLocation(await takeSharedAddress(current())),
     reopen: () => navigateLiveDevice(devices, current()),
     offline: () => emulateOffline(current().view),
     online: async () => {
