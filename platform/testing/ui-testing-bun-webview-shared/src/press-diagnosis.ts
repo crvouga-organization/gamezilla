@@ -29,7 +29,7 @@ function diagnosisHelpers(): string {
     function screenOf(host) {
       return host === null ? '' : ' on screen ' + String(host.getAttribute('data-screen')).slice(0, 48);
     }
-    ${visiblePredicateSource(false)}
+    ${visiblePredicateSource(true)}
     function firstVisible(matches) {
       for (var m = 0; m < matches.length; m++) {
         if (visible(matches.item(m))) return matches.item(m);
