@@ -12,7 +12,7 @@ Feature: Play the game session
       And The game session move list shows e4
 
   Rule: A waiting player's queued replies are played one at a time, each after the other player's next move
-    No counter-example: choosing an empty square or Escape clears the queue, which the board's own premove rules cover.
+    No counter-example: choosing an empty square or Escape clears the waiting premoves, which the board's own premove rules cover.
 
     @regression:second-queued-reply-lost-in-a-friends-game
     Scenario: The second queued reply keeps waiting after the first one is played

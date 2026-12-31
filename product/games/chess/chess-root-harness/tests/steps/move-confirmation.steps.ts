@@ -51,7 +51,7 @@ Given(
 );
 
 When(
-  '{actor} taps {word} then {word} on her matched chessboard',
+  '{actor} picks {word} then {word} on her matched chessboard',
   (w, actor: Actor, from: string, to: string) =>
     w.s.apply(chooseMatchedMove, actor, 'tap', { from, to })
 );

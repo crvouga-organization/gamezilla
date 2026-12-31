@@ -89,7 +89,7 @@ When(
   '{actor} chooses Chess960 for the game session',
   async (w, actor: string) => w.s.apply(chooseChessRules, actor, 'chess960')
 );
-When('{actor} and {actor} start the game session', async (w) => customStart(w));
+When('Alice and Bob start the game session', async (w) => customStart(w));
 When(
   '{actor} tries to change the game session to standard chess',
   async (w, actor: string) =>
@@ -106,7 +106,7 @@ When("{actor} moves White's king onto its own rook", async (w, actor: string) =>
   })
 );
 When(
-  "{actor} taps White's king and then its own rook",
+  "{actor} picks White's king and then its own rook",
   async (w, actor: string) => {
     w.memo.set('moves-before-castle', (await gameSession(w)).moves.length);
     await w.s.apply(
@@ -149,7 +149,7 @@ Then(
   }
 );
 Then(
-  'White and Black have the same back row, with each king between its rooks and a bishop on each square color',
+  'White and Black have the same back row, with each king between its rooks and a bishop on each square colour',
   async (w) => {
     const start = await position(w);
     const row = backRow(start, 'white');
@@ -193,7 +193,7 @@ Then('The bot answers with a legal Chess960 move', async (w) => {
   expect(status).toBe('active');
   expect(chess960Start(await position(w))).toBe(chess960Start(start));
 });
-When('{actor} returns to the game menu', async (w, actor: string) =>
+When("{actor} returns to the game's choices", async (w, actor: string) =>
   w.s.apply(goBackInGame, actor)
 );
 Then(
@@ -206,11 +206,11 @@ Then(
   }
 );
 When(
-  '{actor} replays the finished game from the history',
+  '{actor} reviews the finished game from the history',
   async (w, actor: string) => w.s.apply(reviewLatestGameSession, actor)
 );
 Then(
-  '{actor} sees the replay start from the shuffled back row',
+  '{actor} sees the review start from the shuffled back row',
   async (w, actor: string) => {
     await w.s.apply(replayFromStart, actor);
     expect(await w.s.read(replayedPosition, actor)).toBe(

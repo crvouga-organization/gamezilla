@@ -31,23 +31,23 @@ function browser(w: HarnessWorld) {
   return current;
 }
 
-Given('the browser offers Alice installation', (w) => {
+Given("Alice's device offers her installation", (w) => {
   const current = remember(w, 'browser-offer', new BrowserOffer());
   expect(current.offer.available()).toBe(true);
   expect(current.prompts).toBe(0);
 });
-When('Alice chooses Install app after her games are saved', async (w) => {
+When('Alice chooses installation after her games are saved', async (w) => {
   const visit = await firstVisit();
   await visit.connect();
   browser(w).offer.prompt();
 });
-When('Alice installs from the browser menu', (w) => {
+When('Alice completes installation from her device', (w) => {
   browser(w).host.dispatchEvent(new Event('appinstalled'));
 });
-Then('the browser asks Alice to install once', (w) => {
+Then("Alice's device asks her once to confirm installation", (w) => {
   expect(browser(w).prompts).toBe(1);
 });
-Then('the app has not asked Alice to install', (w) => {
+Then('the app has not offered Alice installation', (w) => {
   expect(browser(w).prompts).toBe(0);
 });
 Then('the installation invitation is gone', (w) => {
@@ -63,6 +63,6 @@ When('Alice reopens it while the network appears connected', async (w) => {
   if (typeof reopen !== 'function') throw new Error('Missing saved app');
   remember(w, 'opened-locally', await reopen());
 });
-Then('the saved opening page is used without a network request', (w) => {
+Then('the saved opening is used without a network request', (w) => {
   expect(recall(w, 'opened-locally')).toBe(true);
 });

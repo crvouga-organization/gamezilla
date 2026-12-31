@@ -6,12 +6,12 @@ Feature: Check a chess move before sharing it
 
     Scenario: Blitz moves go straight through
       Given Alice is White against Bob with the default move setting at 5+0
-      When Alice taps e2 then e4 on her matched chessboard
+      When Alice picks e2 then e4 on her matched chessboard
       Then both players see only the chess move e2e4
 
     Scenario: A classical move stays on the device until confirmed
       Given Alice is White against Bob with the default move setting at 30+0
-      When Alice taps e2 then e4 on her matched chessboard
+      When Alice picks e2 then e4 on her matched chessboard
       Then Alice can confirm her move and both shared boards are unchanged
       When Alice confirms her chess move
       Then both players see only the chess move e2e4
@@ -27,7 +27,7 @@ Feature: Check a chess move before sharing it
 
     Scenario: Change the chosen piece
       Given Alice is White against Bob with the default move setting at 30+0
-      When Alice taps e2 then e4 on her matched chessboard
+      When Alice picks e2 then e4 on her matched chessboard
       And Alice cancels her chess move
       And Alice drags d2 to d4 on her matched chessboard
       And Alice confirms her chess move
@@ -36,7 +36,7 @@ Feature: Check a chess move before sharing it
     Scenario: Promote to a knight
       Given Alice is White against Bob with the default move setting at 30+0
       And Alice can promote on a8 in the matched game
-      When Alice taps a7 then a8 on her matched chessboard
+      When Alice picks a7 then a8 on her matched chessboard
       And Alice chooses a knight on her matched chessboard
       Then Alice can confirm her move and both shared boards are unchanged
       When Alice confirms her chess move
@@ -46,7 +46,7 @@ Feature: Check a chess move before sharing it
       Given Alice is White against Bob with the default move setting at 30+0
       And Alice has a running chess clock after two knight moves
       And Alice has 1 second left on White's multiplayer clock on her turn
-      When Alice taps e2 then e4 on her matched chessboard
+      When Alice picks e2 then e4 on her matched chessboard
       Then Alice can confirm her move and both shared boards are unchanged
       When one second passes in multiplayer chess
       Then the multiplayer game is still won by Bob because White ran out of time

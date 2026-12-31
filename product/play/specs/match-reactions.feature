@@ -18,7 +18,7 @@ Feature: Friendly reactions in a matched game
     Then Bob sees only the option to unmute reactions
     And it is Alice's turn
 
-  Scenario: Say goodbye on the result screen
+  Scenario: Say goodbye once the game is over
     Given Bob has resigned the matched game after their first moves
     When Alice sends the Good game reaction
     Then Bob sees the reaction "Good game"
