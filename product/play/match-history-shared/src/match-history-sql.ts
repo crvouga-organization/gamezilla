@@ -1,6 +1,9 @@
 import sql, { join, raw, type Sql } from '@platform/sql-shared/sql';
 import { runSqlChunks } from '@platform/sql-shared/sql-batches';
-import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import type {
+  MutationCtx,
+  MutationDb,
+} from '@platform/sync-engine-shared/mutations-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import {
   type ChessHistoryCodecPort,
@@ -14,13 +17,9 @@ import {
   MATCH_HISTORY_PRESET_TIME_CONTROLS,
   META_ERASED_BLACK_SQL,
   META_ERASED_BLUE_SQL,
-  META_ERASED_MASK_SQL,
   META_ERASED_RED_SQL,
   META_ERASED_WHITE_SQL,
   META_FLAG,
-  META_FRIEND_SPACE_BIT,
-  META_OUTCOME_FINISHED_SQL,
-  META_OUTCOME_MASK_SQL,
   metaHasErasedSeat,
   reasonLabelOf,
   seatLabelOrDeleted,
@@ -31,15 +30,21 @@ import {
   winnersFromFlags,
 } from './match-history-meta';
 
+const OUTCOME_DIVISOR = '524288';
+const GAME_KIND_DIVISOR = '16';
+const TIME_CONTROL_DIVISOR = '512';
+const FRIEND_SPACE_DIVISOR = '268435456';
+const ERASED_DIVISOR = '1073741824';
+
 export function matchHistoryOutcomeSql(alias = 'mh'): Sql<unknown> {
-  const col = raw(`${alias}.meta`);
-  return sql`CASE (${col} & ${raw(META_OUTCOME_MASK_SQL)})
-    WHEN ${raw(String(1n << 19n))} THEN 'white'
-    WHEN ${raw(String(2n << 19n))} THEN 'black'
-    WHEN ${raw(String(3n << 19n))} THEN 'red'
-    WHEN ${raw(String(4n << 19n))} THEN 'blue'
-    WHEN ${raw(String(5n << 19n))} THEN 'draw'
-    WHEN ${raw(String(6n << 19n))} THEN 'unscored'
+  const expr = raw(`((${alias}.meta / ${OUTCOME_DIVISOR}) % 8)`);
+  return sql`CASE
+    WHEN ${expr} = 1 THEN 'white'
+    WHEN ${expr} = 2 THEN 'black'
+    WHEN ${expr} = 3 THEN 'red'
+    WHEN ${expr} = 4 THEN 'blue'
+    WHEN ${expr} = 5 THEN 'draw'
+    WHEN ${expr} = 6 THEN 'unscored'
     ELSE 'aborted'
   END`;
 }
@@ -50,8 +55,8 @@ function flagListSql(
 ): Sql<unknown> {
   const col = raw(`${alias}.meta`);
   const parts = entries.map(([flag, name]) => {
-    const bit = raw(String(BigInt(flag) << 27n));
-    return sql`CASE WHEN (${col} & ${bit}) <> 0 THEN '${raw(name)},' ELSE '' END`;
+    const divisor = raw(String(BigInt(flag) << 27n));
+    return sql`CASE WHEN ((${col} / ${divisor}) % 2) <> 0 THEN '${raw(name)},' ELSE '' END`;
   });
   return sql`(${join(parts, ' || ')})`;
 }
@@ -75,38 +80,43 @@ export function matchHistoryStandInsSql(alias = 'mh'): Sql<unknown> {
 }
 
 export function matchHistoryGameKindSql(alias = 'mh'): Sql<unknown> {
-  const col = raw(`${alias}.meta`);
+  const expr = raw(`((${alias}.meta / ${GAME_KIND_DIVISOR}) % 32)`);
   const branches = MATCH_HISTORY_GAME_KINDS.flatMap((kind, index) =>
     index === 0 || kind === 'custom'
       ? []
-      : [sql`WHEN ${raw(String(index << 4))} THEN '${raw(kind)}'`]
+      : [sql`WHEN ${expr} = ${raw(String(index))} THEN '${raw(kind)}'`]
   );
-  return sql`CASE (${col} & 496) ${join(branches, ' ')} ELSE '' END`;
+  return sql`CASE ${join(branches, ' ')} ELSE '' END`;
 }
 
 export function matchHistoryTimeControlSql(alias = 'mh'): Sql<unknown> {
-  const col = raw(`${alias}.meta`);
+  const expr = raw(`((${alias}.meta / ${TIME_CONTROL_DIVISOR}) % 1024)`);
   const branches = MATCH_HISTORY_PRESET_TIME_CONTROLS.map(
     (id, index) =>
-      sql`WHEN ${raw(String((index + 1) << 9))} THEN '${raw(id)}'`
+      sql`WHEN ${expr} = ${raw(String(index + 1))} THEN '${raw(id)}'`
   );
-  return sql`CASE (${col} & 523776) ${join(branches, ' ')} ELSE NULL END`;
+  return sql`CASE ${join(branches, ' ')} ELSE NULL END`;
 }
 
 export function matchHistoryFinishedPredicate(alias = ''): Sql<unknown> {
-  const col = alias ? raw(`${alias}.meta`) : raw('meta');
+  const col = alias ? `${alias}.meta` : 'meta';
   const del = alias ? raw(`${alias}.deleted_at`) : raw('deleted_at');
-  return sql`(${col} & ${raw(META_OUTCOME_MASK_SQL)}) IN (${raw(META_OUTCOME_FINISHED_SQL)}) AND ${del} IS NULL`;
+  return sql`((${raw(col)} / ${raw(OUTCOME_DIVISOR)}) % 8) IN (1, 2, 3, 4, 5) AND ${del} IS NULL`;
 }
 
 export function matchHistoryOnlinePredicate(alias = ''): Sql<unknown> {
-  const col = alias ? raw(`${alias}.meta`) : raw('meta');
-  return sql`(${col} & ${raw(META_FRIEND_SPACE_BIT)}) = 0`;
+  const col = alias ? `${alias}.meta` : 'meta';
+  return sql`((${raw(col)} / ${raw(FRIEND_SPACE_DIVISOR)}) % 2) = 0`;
+}
+
+export function matchHistoryFriendPredicate(alias = ''): Sql<unknown> {
+  const col = alias ? `${alias}.meta` : 'meta';
+  return sql`((${raw(col)} / ${raw(FRIEND_SPACE_DIVISOR)}) % 2) <> 0`;
 }
 
 export function matchHistoryErasedPredicate(alias = ''): Sql<unknown> {
-  const col = alias ? raw(`${alias}.meta`) : raw('meta');
-  return sql`(${col} & ${raw(META_ERASED_MASK_SQL)}) <> 0`;
+  const col = alias ? `${alias}.meta` : 'meta';
+  return sql`((${raw(col)} / ${raw(ERASED_DIVISOR)}) % 16) <> 0`;
 }
 
 const EXTRA_SEAT_JOINS = sql`
@@ -218,6 +228,30 @@ export function matchHistorySeatIdsForMeta(
   return out;
 }
 
+async function spaceMatchTopics(
+  row: Readonly<Record<string, unknown>>,
+  db?: MutationDb
+): Promise<readonly (`room:${string}` | `user:${string}`)[]> {
+  const topics = new Set<`room:${string}` | `user:${string}`>();
+  if (typeof row['space_id'] === 'string' && row['space_id'].length > 0) {
+    topics.add(`room:${row['space_id']}`);
+  }
+  const matchId = row['match_id'];
+  if (db !== undefined && typeof matchId === 'string' && matchId.length > 0) {
+    const seats = await db.query(sql<Record<string, unknown>>`
+      SELECT mh.white_id, mh.black_id, es.owner_id
+      FROM match_history AS mh
+      LEFT JOIN match_history_extra_seats AS es ON es.match_id = mh.id
+      WHERE mh.id = ${matchId}`);
+    for (const seat of seats) {
+      for (const person of matchHistorySeatIdsForMeta(seat)) {
+        topics.add(`user:${person}`);
+      }
+    }
+  }
+  return [...topics];
+}
+
 export const MATCH_HISTORY_TOPIC_MAP = {
   match_history: {
     topics: (row) =>
@@ -231,10 +265,7 @@ export const MATCH_HISTORY_TOPIC_MAP = {
         : [],
   },
   match_history_spaces: {
-    topics: (row) =>
-      typeof row['space_id'] === 'string' && row['space_id'].length > 0
-        ? [`room:${row['space_id']}` as const]
-        : [],
+    topics: (row, _ctx, db) => spaceMatchTopics(row, db),
   },
 } satisfies TopicMap;
 
@@ -357,6 +388,11 @@ export function normalizeMatchHistoryRow(
   };
 }
 
+function setMetaBitSql(bitSql: string): Sql<unknown> {
+  const bit = raw(bitSql);
+  return sql`CASE WHEN ((meta / ${bit}) % 2) = 0 THEN meta + ${bit} ELSE meta END`;
+}
+
 async function eraseSeatIds(
   ctx: MutationCtx,
   matchIds: readonly string[],
@@ -366,7 +402,7 @@ async function eraseSeatIds(
   if (matchIds.length === 0) return;
   await runSqlChunks(matchIds, 200, async (chunk) => {
     await ctx.tx.run(sql`UPDATE match_history
-      SET meta = meta | ${raw(bitSql)}, updated_at = ${iso}
+      SET meta = ${setMetaBitSql(bitSql)}, updated_at = ${iso}
       WHERE id IN (${join(chunk)})`);
   });
 }
@@ -376,12 +412,12 @@ export async function eraseMatchHistory(ctx: MutationCtx): Promise<void> {
   const iso = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
   await ctx.tx.run(sql`UPDATE match_history
     SET white_id = NULL,
-        meta = meta | ${raw(META_ERASED_WHITE_SQL)},
+        meta = ${setMetaBitSql(META_ERASED_WHITE_SQL)},
         updated_at = ${iso}
     WHERE white_id = ${actorId}`);
   await ctx.tx.run(sql`UPDATE match_history
     SET black_id = NULL,
-        meta = meta | ${raw(META_ERASED_BLACK_SQL)},
+        meta = ${setMetaBitSql(META_ERASED_BLACK_SQL)},
         updated_at = ${iso}
     WHERE black_id = ${actorId}`);
   const extraSeats = await ctx.tx.query(sql<{

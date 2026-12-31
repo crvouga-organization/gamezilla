@@ -1,13 +1,13 @@
-import sql, { ident, join, raw, type Sql } from '@platform/sql-shared/sql';
+import sql, { ident, join, type Sql } from '@platform/sql-shared/sql';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   PROFILE_ACTIVITY_LIMIT,
   PROFILE_BOARD_LIMIT,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
-import { META_FRIEND_SPACE_BIT } from '@product/match-history-shared/match-history-meta';
 import {
   matchHistoryFinishedPredicate,
+  matchHistoryFriendPredicate,
   matchHistoryGameKindSql,
   matchHistoryOnlinePredicate,
   matchHistoryOutcomeSql,
@@ -347,7 +347,7 @@ export function filteredBoardSql(
 }
 
 export function keptSummarySql(userId: string): Sql<unknown> {
-  const mhFriend = sql`(mh.meta & ${raw(META_FRIEND_SPACE_BIT)}) <> 0`;
+  const mhFriend = matchHistoryFriendPredicate('mh');
   const mhDone = matchHistoryFinishedPredicate('mh');
   const mhCols = sql`SELECT mh.id, sp.space_id, ${matchHistoryGameKindSql('mh')} AS game_id,
     mh.created_at AS started_at, ${matchHistoryOutcomeSql('mh')} AS outcome,

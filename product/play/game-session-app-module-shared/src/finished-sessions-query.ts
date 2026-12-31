@@ -4,10 +4,10 @@ import type { TopicMapEntry } from '@platform/sync-engine-shared/topic-map';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import {
   gameKindCodeOf,
-  META_FRIEND_SPACE_BIT,
   metaHasErasedSeat,
 } from '@product/match-history-shared/match-history-meta';
 import {
+  matchHistoryFriendPredicate,
   matchHistoryOutcomeSql,
   matchHistoryWinnersSql,
 } from '@product/match-history-shared/match-history-sql';
@@ -74,9 +74,7 @@ export function heldFinishedSessions(
 
 function matchHistoryGameKindFilter(gameId: string): Sql<unknown> {
   const code = gameKindCodeOf(gameId);
-  if (code === 0) return sql`AND (mh.meta & 496) = 0`;
-  const shifted = String(code << 4);
-  return sql`AND (mh.meta & 496) = ${raw(shifted)}`;
+  return sql`AND ((mh.meta / 16) % 32) = ${raw(String(code))}`;
 }
 
 function matchHistoryFriendPageSql(
@@ -88,7 +86,7 @@ function matchHistoryFriendPageSql(
     AND (mh.created_at < ${cursor.beforeAt}
       OR (mh.created_at = ${cursor.beforeAt} AND mh.id < ${cursor.beforeId}))`;
   const kindFilter = matchHistoryGameKindFilter(gameId);
-  const friendFilter = sql`(mh.meta & ${raw(META_FRIEND_SPACE_BIT)}) <> 0`;
+  const friendFilter = matchHistoryFriendPredicate('mh');
   const selectCols = sql`
     SELECT mh.id, sp.space_id, ${gameId} AS game_id,
       mh.white_id, mh.black_id, es_r.owner_id AS red_id,
@@ -142,7 +140,7 @@ export const finishedSessionsQuery = defineQuery({
         UNION ALL
         ${matchHistoryFriendPageSql(person, gameId, { beforeAt, beforeId })}
       )
-      SELECT * FROM played ORDER BY ended_at DESC, id DESC`);
+      SELECT ${legacyCols} FROM played ORDER BY ended_at DESC, id DESC`);
     return { game_finished_sessions: rows.slice(0, FINISHED_SESSIONS_PAGE) };
   },
 });

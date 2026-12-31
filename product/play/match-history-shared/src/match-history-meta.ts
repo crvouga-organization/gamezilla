@@ -46,11 +46,7 @@ const ERASED_FLAGS_BITS =
   META_FLAG.erasedRed |
   META_FLAG.erasedBlue;
 
-export const META_ERASED_MASK_BIGINT = BigInt(ERASED_FLAGS_BITS) << FLAGS_SHIFT;
-export const META_FRIEND_SPACE_BIT = String(
-  BigInt(META_FLAG.friendSpace) << FLAGS_SHIFT
-);
-export const META_ERASED_MASK_SQL = String(META_ERASED_MASK_BIGINT);
+const META_ERASED_MASK_BIGINT = BigInt(ERASED_FLAGS_BITS) << FLAGS_SHIFT;
 export const META_ERASED_WHITE_SQL = String(
   BigInt(META_FLAG.erasedWhite) << FLAGS_SHIFT
 );
@@ -63,13 +59,6 @@ export const META_ERASED_RED_SQL = String(
 export const META_ERASED_BLUE_SQL = String(
   BigInt(META_FLAG.erasedBlue) << FLAGS_SHIFT
 );
-export const META_OUTCOME_MASK_SQL = String(OUTCOME_MASK << OUTCOME_SHIFT);
-export const META_OUTCOME_FINISHED_SQL = [1, 2, 3, 4, 5]
-  .map((code) => String(BigInt(code) << OUTCOME_SHIFT))
-  .join(', ');
-export const META_OUTCOME_SCORED_SQL = [1, 2, 3, 4, 5]
-  .map((code) => String(BigInt(code) << OUTCOME_SHIFT))
-  .join(', ');
 
 export const MATCH_HISTORY_OUTCOMES = [
   'aborted',
