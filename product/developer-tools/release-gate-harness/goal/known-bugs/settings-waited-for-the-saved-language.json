@@ -1,0 +1,4 @@
+{
+  "summary": "Settings showed a spinner instead of its page until the code that reads the saved language had been downloaded.",
+  "regressionTest": "product/app-shell/app-root-client/tests/language.test.tsx"
+}
