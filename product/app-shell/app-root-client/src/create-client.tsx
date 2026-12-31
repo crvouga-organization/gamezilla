@@ -28,7 +28,7 @@ import { OfflinePreferenceProvider } from './offline-preference';
 import { ProductApp } from './product-app';
 import { buildRouteTable } from './route-table';
 import { buildAppRoutes } from './routes';
-import { wallCreateId } from './wall-create-id';
+import { wallCreateId } from './wall-io';
 
 export { deferredModule } from '@platform/async-shared/deferred';
 

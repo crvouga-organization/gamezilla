@@ -18,7 +18,8 @@
     "@product/ui-quality-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   },
   "category": "harness",
   "language": "typescript"

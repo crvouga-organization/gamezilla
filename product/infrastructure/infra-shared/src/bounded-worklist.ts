@@ -1,4 +1,4 @@
-export const WORKLIST_STEP_LIMIT = 1_000_000;
+const WORKLIST_STEP_LIMIT = 1_000_000;
 
 export function drainWorklist<Task>(
   roots: readonly Task[],

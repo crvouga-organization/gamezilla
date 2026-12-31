@@ -5,16 +5,34 @@ import { claimActorUsername } from '@product/test-world-harness/auth-actions';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
-type Screen = 'profile' | 'edit' | 'handle' | 'leaving';
+type Screen =
+  | 'space'
+  | 'stopped'
+  | 'loading'
+  | 'home'
+  | 'opening'
+  | 'profile'
+  | 'edit'
+  | 'handle'
+  | 'leaving';
 
 type ClaimState = {
   screen: Screen;
   name: string;
+  slowProfile?: boolean;
 };
 
 const SCREEN_IDS: Readonly<Record<string, readonly Screen[]>> = {
-  [Handles.statusCurrentUser]: ['profile', 'edit', 'leaving'],
-  [Handles.tabProfile]: ['profile'],
+  [Handles.statusCurrentUser]: [
+    'loading',
+    'home',
+    'profile',
+    'edit',
+    'leaving',
+  ],
+  [Handles.spaceClose]: ['space'],
+  [Handles.spaceBackToSpaces]: ['stopped'],
+  [Handles.tabProfile]: ['home', 'opening', 'profile'],
   [Handles.profileEdit]: ['profile'],
   [Handles.profileDisplayUsername]: ['profile'],
   [Handles.profileEditUsername]: ['edit'],
@@ -45,7 +63,21 @@ function settleLeaving(state: ClaimState, id: string): void {
     state.screen = 'edit';
 }
 
+function openProfile(state: ClaimState): void {
+  if (state.screen === 'opening')
+    throw new Error(
+      'Tapped the Profile tab again while the profile was loading'
+    );
+  state.screen = state.slowProfile ? 'opening' : 'profile';
+}
+
 function tapClaim(state: ClaimState, id: string): void {
+  if (!visibleOn(state.screen, id)) throw new Error(`${id} hidden`);
+  if (id === Handles.spaceClose || id === Handles.spaceBackToSpaces) {
+    state.screen = 'home';
+    return;
+  }
+  if (id === Handles.tabProfile) return openProfile(state);
   if (id === Handles.profileEdit) {
     state.screen = 'edit';
     return;
@@ -75,7 +107,14 @@ function claimNode(state: ClaimState, id: string) {
     },
     isVisible: async () => visibleOn(state.screen, id),
     text: async () => textOf(state, id),
-    wait: async (condition) => {
+    wait: async (condition, options) => {
+      if (condition === 'visible') {
+        if (state.screen === 'loading') state.screen = 'home';
+        if (options?.visibleOr?.some((key) => visibleOn(state.screen, key)))
+          return;
+        if (state.screen === 'opening' && id === Handles.profileEdit)
+          state.screen = 'profile';
+      }
       settleLeaving(state, id);
       if (typeof condition === 'object') {
         if (textOf(state, id) !== condition.text) throw new Error(`${id} text`);
@@ -147,4 +186,24 @@ test('claiming a username waits until Edit profile is back after Cancel', async 
   expect(state.screen).toBe('edit');
   expect(state.name).toBe('carol');
   expect(await ui.get(Handles.profileEditUsername).isVisible()).toBe(true);
+});
+
+for (const screen of ['loading', 'edit', 'space', 'stopped'] as const) {
+  test(`claiming a username reaches the editor from ${screen}`, async () => {
+    const state: ClaimState = { screen, name: '' };
+    await Promise.resolve(
+      claimActorUsername.act(harnessWith(claimUi(state)), 'carol')
+    );
+    expect(state.screen).toBe('edit');
+    expect(state.name).toBe('carol');
+  });
+}
+
+test('a persistent tab is not a second navigation while the profile loads', async () => {
+  const state: ClaimState = { screen: 'home', name: '', slowProfile: true };
+  await Promise.resolve(
+    claimActorUsername.act(harnessWith(claimUi(state)), 'carol')
+  );
+  expect(state.screen).toBe('edit');
+  expect(state.name).toBe('carol');
 });

@@ -1,8 +1,27 @@
 import { expect, test } from 'bun:test';
 import { writeJsonFile } from '@product/exploratory-testing-harness/json-files';
 import { withScratchFolder } from '@product/scenario-player-harness/scratch-folder';
+import * as z from 'zod';
 import { sweepCommand } from '../src/replay-command';
 import { recordedSurroundings } from './surroundings';
+
+const sweepResult = z.object({
+  candidates: z.number(),
+  paired: z.number(),
+  recovered: z.number(),
+  confirmedPairs: z.number(),
+  byPhase: z.array(z.unknown()),
+  failures: z.array(z.unknown()),
+});
+const timedSweepResult = sweepResult
+  .extend({
+    confirmedDeadlines: z.number(),
+    timed: z.number(),
+    confirmedRaces: z.number(),
+    raced: z.number(),
+    fired: z.number(),
+  })
+  .passthrough();
 
 test('a local sweep exposes coverage and distinguishes exhaustion, truncation and missing faults', async () => {
   await withScratchFolder(async (folder) => {
@@ -81,7 +100,7 @@ async function sweepAfterRefusedCommit(phase: 'retry' | 'recovery') {
       ],
       surroundings
     );
-    return { status, report: JSON.parse(printed[0] ?? '') };
+    return { status, report: sweepResult.parse(JSON.parse(printed[0] ?? '')) };
   });
 }
 
@@ -205,7 +224,7 @@ test('a strict room sweep keeps the injection through pairs, races and deadlines
       surroundings
     );
     expect(status).toBe(0);
-    const report = JSON.parse(printed[0] ?? '');
+    const report = timedSweepResult.parse(JSON.parse(printed[0] ?? ''));
     expect(report).toMatchObject({
       complete: true,
       skipped: 0,

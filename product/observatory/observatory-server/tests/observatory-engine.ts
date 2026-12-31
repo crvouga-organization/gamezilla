@@ -221,7 +221,7 @@ export function engineSlot() {
   };
 }
 
-export async function openObservatoryEngine(options: {
+async function openObservatoryEngine(options: {
   readonly caller: Caller;
   readonly permissions?: readonly AppPermission[];
 }) {

@@ -1,8 +1,8 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { stepsFor } from '@platform/gherkin-shared/registry';
 import { Handles } from '@product/test-ids-shared/handles';
 import { pressBackUntilVisible } from '@product/test-world-harness/driver-gestures';
 import {
-  check,
   expectVisible,
   JOURNEY_WAIT_MS,
   openGameSetupInSpace,
@@ -60,8 +60,9 @@ Then('choosing the Pong bot brings them to their paddle on the court', (w) =>
       .get('game-session-versus')
       .expect.hidden({ timeoutMs: JOURNEY_WAIT_MS });
     const paddle = ui.get('game-session-board-first-paddle');
-    check(
-      (await paddle.attribute('data-controlled')) === 'true',
+    const controlled = await paddle.attribute('data-controlled');
+    validation.ok(
+      controlled === 'true',
       'the host cannot move the left Pong paddle'
     );
     await ui.get('game-session-reopen').expect.hidden();

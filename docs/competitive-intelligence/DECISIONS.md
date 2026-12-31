@@ -25,7 +25,7 @@ Being built, or next to be built.
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win. |  |  |
 | Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | A player needs to remember the game and sometimes the space to find an old result. Provide a single route to previous games across spaces and titles. |  |  |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | A nearby clock is offered only when someone else is waiting. Give a player with no alternative queue a way to practise while waiting. |  |  |
-| One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
+| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes. |  |  |
 | Guests can accept an invitation | behind | [present 3/5](OURS.md#oursinvite-without-account) | A guest joins the room and accepts the game, then waits for the host. Combine these steps when the host has already chosen a game. |  |  |
 | Phone layout | behind | [present 3/5](OURS.md#oursphone-layout) | The board starts about two fifths of the way down a phone. Title, players and turn need less height. |  |  |

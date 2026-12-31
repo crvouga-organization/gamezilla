@@ -1,6 +1,6 @@
 // @io-wall-ok filesystem
 import { writeFileSync } from 'node:fs';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
 import { EXAMPLES } from '../src/example-group';
 import { limitsWith } from '../src/player-limits';

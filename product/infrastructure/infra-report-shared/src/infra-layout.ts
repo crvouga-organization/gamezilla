@@ -15,7 +15,7 @@ export type Placed = LayoutNode & {
   readonly layer: number;
 };
 
-export type Route = {
+type Route = {
   readonly from: string;
   readonly to: string;
   readonly path: string;

@@ -2,7 +2,11 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { LoggerProvider } from '@platform/logger-client/solid';
+import { createNoopLogger } from '@platform/logger-shared/logger';
+import { STORAGE_FAULTS } from '@platform/sql-client-shared/storage-faults';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
+import { LocalDatabaseBootErrorScreen } from '@product/app-root-client/boot-error-screen';
 import { LocalDatabaseBootErrorScreenView } from '@product/app-root-client/boot-error-screen-view';
 
 import { cleanup, fireEvent, screen, waitFor } from '@solidjs/testing-library';
@@ -171,3 +175,34 @@ test('startup recovery keeps reload and the last resort in one keyboard-scrollab
   });
   expect(recovery?.contains(lastResort)).toBe(true);
 });
+
+test.each([
+  STORAGE_FAULTS.full(),
+  STORAGE_FAULTS.quota(),
+  new Error('migrateLocalSchema failed', { cause: STORAGE_FAULTS.quota() }),
+])(
+  'a full device explains how to make room without offering to erase progress (%s)',
+  (error) => {
+    const time = createHarnessClock();
+    renderWithI18n(() => (
+      <ClockProvider clock={time.clock} timers={time.timers}>
+        <LoggerProvider value={createNoopLogger()}>
+          <TaskContext scope="workspace" viewport={{ width: 390, height: 844 }}>
+            <LocalDatabaseBootErrorScreen error={error} />
+          </TaskContext>
+        </LoggerProvider>
+      </ClockProvider>
+    ));
+    expect(
+      screen.getByRole('heading', {
+        name: 'Not enough space to open your saved data',
+      })
+    ).toBeTruthy();
+    expect(screen.getByText(/Free up space/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload app' })).toBeTruthy();
+    expect(
+      screen.queryByRole('button', { name: 'Reloading didn’t help?' })
+    ).toBeNull();
+    expect(document.body.textContent).not.toContain(error.message);
+  }
+);

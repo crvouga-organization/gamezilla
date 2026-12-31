@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
+import { profileIdOf } from '@product/profile-harness/identity-reads';
 import {
   openProfileEdit,
   setUsername,
 } from '@product/profile-harness/profile-actions';
-import { profileIdOf } from '@product/profile-harness/profile-ui-reads';
 import {
   joinViaLink,
   openSpaceMembers,

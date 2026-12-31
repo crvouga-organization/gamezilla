@@ -86,7 +86,7 @@ test('changes that waited fill a request, changes that must go now travel in pai
   ]);
 });
 
-test('a change is sent as it stands when it is closed, not as it was read', async () => {
+test('a change is sent as it stands when it is closed, and not at all once another change took it in', async () => {
   const db = await openTallyDb();
   const [read, urgent] = [change(1, 9_000), change(2)];
   await db.run(sql`
@@ -110,9 +110,8 @@ test('a change is sent as it stands when it is closed, not as it was read', asyn
     SELECT waits_until FROM sync_engine_mutations
   `);
   expect(left).toEqual([{ waits_until: null }]);
-  await expect(sealChanges(db, [{ ...read, id: 'gone' }])).rejects.toThrow(
-    'closed before it is sent'
-  );
+  const joinedElsewhere = { ...read, id: 'gone' };
+  expect(await sealChanges(db, [joinedElsewhere, urgent])).toEqual([urgent]);
   await db.disconnect();
 });
 

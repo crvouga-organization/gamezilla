@@ -74,6 +74,19 @@ function preset(value: string, label: () => string) {
 export const battleshipFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   players: fixedPlayers(2),
+  presets: [
+    { id: 'classic', label: () => t`Classic · 10×10` },
+    {
+      id: 'quick',
+      label: () => t`Quick · 8×8`,
+      option: { group: 'fleet', value: PRESETS.quick },
+    },
+    {
+      id: 'armada',
+      label: () => t`Armada · 12×12`,
+      option: { group: 'fleet', value: PRESETS.armada },
+    },
+  ],
   options: [
     {
       kind: 'choice',
