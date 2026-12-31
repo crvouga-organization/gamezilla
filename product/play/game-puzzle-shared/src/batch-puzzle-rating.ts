@@ -4,6 +4,7 @@ import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type {
   MutationDb,
   MutationEnv,
+  SharedLater,
   SkippableChange,
 } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
@@ -18,6 +19,7 @@ import {
 import { QUOTA_NOT_CHARGED } from '@product/permissions-shared/mutation-permission';
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
+import { STEP_SHARED_WITHIN_MS } from './attempt-types';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
 import { PUZZLE_POOL_RATING_CEILING } from './pool-ratings';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
@@ -128,7 +130,7 @@ const skippableInteractionSchema = z.object({
   puzzleId: z.string().min(1),
 });
 
-export function canSkipForPuzzleRating(
+function canSkipForPuzzleRating(
   earlier: SkippableChange,
   waiting: RatePuzzleAttemptArgs
 ): boolean {
@@ -148,6 +150,15 @@ export function canSkipForPuzzleRating(
     (entry) => entry.puzzleId !== parsed.data.puzzleId
   );
 }
+
+export const RATE_PUZZLE_SHARED_LATER: SharedLater<RatePuzzleAttemptArgs> = {
+  waitsMs: () => STEP_SHARED_WITHIN_MS,
+  takesIn: {
+    join: joinPuzzleRatings,
+    forget: async () => ({}),
+    maySkip: canSkipForPuzzleRating,
+  },
+};
 
 function hasPrefixCharge(
   ledger: readonly QuotaLedgerRow[],

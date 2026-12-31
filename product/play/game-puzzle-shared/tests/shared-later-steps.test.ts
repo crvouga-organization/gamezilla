@@ -3,12 +3,10 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createPuzzlePacksCatalog } from '@platform/turn-game-shared/game-puzzle-packs-catalog';
 import { appendPuzzleInteractionMutation } from '@product/game-puzzle-shared/append-puzzle-interaction-mutation';
+import { RATE_PUZZLE_SHARED_LATER } from '@product/game-puzzle-shared/batch-puzzle-rating';
 import { puzzleFeedByIdQuery } from '@product/game-puzzle-shared/by-id-query';
 import { STEPS_SHARED_LATER } from '@product/game-puzzle-shared/change-attempt-mutation';
-import {
-  RATE_PUZZLE_SHARED_LATER,
-  ratePuzzleAttemptMutation,
-} from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
+import { ratePuzzleAttemptMutation } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import { startPuzzleAttemptMutation } from '@product/game-puzzle-shared/start-attempt-mutation';
 import { arrangeAttempt, replayFirstMove } from './attempt-fixture';
 import { withContentFixture } from './content-fixture';
