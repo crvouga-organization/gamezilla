@@ -14,7 +14,7 @@ import {
   cameIntoSpaceSql,
   personAndFriendsSql,
 } from '@product/spaces-shared/actor-visible-spaces-sql';
-import { hostBlockJoinSql } from '@product/spaces-shared/host-block-sql';
+import { filterBlockedHostsSql } from '@product/spaces-shared/host-block-sql';
 import {
   spaceByLink,
   spaceDetailsSql,
@@ -170,8 +170,8 @@ export const serverSpaceByLink: typeof spaceByLink = {
       ${spaceDetailsSql()}
       LEFT JOIN spaces_users AS viewer
         ON viewer.space_id = s.id AND viewer.user_id = ${actor}
-      ${hostBlockJoinSql(actor)}
-      WHERE s.id = ${spaceId} AND host_block.blocker_id IS NULL
+      ${filterBlockedHostsSql(actor)}
+      AND s.id = ${spaceId}
         AND (
           s.visibility = 'public'
           OR viewer.user_id IS NOT NULL

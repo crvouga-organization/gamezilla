@@ -8,7 +8,7 @@ import {
   isToldEverything,
   onlyLiveSql,
 } from './actor-visible-spaces-sql';
-import { visibleHostSql } from './host-block-sql';
+import { blockBetweenSql, visibleHostSql } from './host-block-sql';
 import { LIVE_SPACES_KNOWN } from './my-spaces-query';
 
 const everyOwnSpaceSql = (actor: string) => sql`
@@ -64,9 +64,7 @@ export const mySpaceUsers = defineQuery({
   },
   async run({ db, env, bookmark }) {
     const visibleMember = sql`${visibleHostSql(env.actorId)}
-          AND NOT EXISTS (SELECT 1 FROM friends_blocks b WHERE b.deleted_at IS NULL AND (
-            (b.blocker_id = ${env.actorId} AND b.blocked_id = su.user_id)
-            OR (b.blocked_id = ${env.actorId} AND b.blocker_id = su.user_id)))`;
+          AND NOT ${blockBetweenSql(env.actorId, sql`(su.user_id)`)}`;
     const rows = await db.query(sql`
       WITH mine AS (${mySpaceIdsSql(env.actorId, bookmark)}),
       friends AS (${friendIdsForMemberSql(env.actorId)}),

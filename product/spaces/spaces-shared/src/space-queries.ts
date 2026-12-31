@@ -6,7 +6,7 @@ import {
   actorVisibleSpacesPredicateSql,
   isOwnSpaceHere,
 } from './actor-visible-spaces-sql';
-import { hostBlockJoinSql } from './host-block-sql';
+import { filterBlockedHostsSql } from './host-block-sql';
 import { roomTopic } from './space-room-topic';
 
 const spaceParams = z.object({ spaceId: z.string().min(1) });
@@ -33,9 +33,9 @@ export const spaceByLink = defineQuery({
     const visible = actorVisibleSpacesPredicateSql(ctx.env.actorId);
     const details = spaceDetailsSql();
     const rows = await ctx.db.query(sql`
-      ${details} ${hostBlockJoinSql(ctx.env.actorId)} WHERE s.id = ${spaceId} AND host_block.blocker_id IS NULL AND s.visibility = 'public'
+      ${details} ${filterBlockedHostsSql(ctx.env.actorId)} AND s.id = ${spaceId} AND s.visibility = 'public'
       UNION
-      ${details} ${hostBlockJoinSql(ctx.env.actorId)} WHERE s.id = ${spaceId} AND host_block.blocker_id IS NULL AND ${visible}
+      ${details} ${filterBlockedHostsSql(ctx.env.actorId)} AND s.id = ${spaceId} AND ${visible}
       ORDER BY 1`);
     return { spaces: rows };
   },

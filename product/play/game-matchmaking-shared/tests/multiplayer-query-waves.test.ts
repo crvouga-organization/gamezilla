@@ -52,6 +52,15 @@ test('chessMultiplayerSession runs all statements including participant profiles
   expect(tracker.getWaves()).toBe(1);
 });
 
+test('a spectator refreshes on both room updates and their own block changes', () => {
+  const { entryChannel } = multiplayerSpaceQuery;
+  if (!entryChannel) throw new Error('Missing spectator channels');
+  expect(entryChannel({ spaceId: 'space-1' }, { actorId: 'alice' })).toEqual([
+    'room:space-1',
+    'user:alice',
+  ]);
+});
+
 test('chessMultiplayerSpace runs all statements in a single wave', async () => {
   const tracker = createWaveCountingCtx();
   await multiplayerSpaceQuery.run(tracker.ctx, { spaceId: 'space-1' });

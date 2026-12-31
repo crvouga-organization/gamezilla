@@ -37,6 +37,7 @@ test('both timed seats show a short setup label until their own choice is confir
         onSafety={async () => {}}
         game={game()}
         position={MATCH.fen}
+        seatName="Bob"
         side="black"
         own={false}
         near={false}
@@ -44,7 +45,9 @@ test('both timed seats show a short setup label until their own choice is confir
       />
     </ClockProvider>
   ));
-  expect(view.getByTestId('player-safety-bob')).toBeTruthy();
+  const safety = view.getByTestId('player-safety-bob');
+  expect(safety).toHaveTextContent('Safety');
+  expect(safety).toHaveAccessibleName(/^Safety.*[Bb]ob/);
   expect(view.queryByTestId('player-safety-alice')).toBeNull();
   const chip = (side: string) =>
     view.getByTestId(`multiplayer-setup-readiness-${side}`);

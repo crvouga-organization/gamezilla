@@ -84,7 +84,11 @@ export function PlayerSafety(props: SafetyProps) {
         purpose="support"
         opens="dialog"
         label={props.compact ? t`Safety` : t`Block or report`}
-        name={t`Block or report ${props.name}`}
+        name={
+          props.compact
+            ? t`Safety, block or report ${props.name}`
+            : t`Block or report ${props.name}`
+        }
         run={() => {
           setSelected({ id: props.userId, name: props.name });
         }}

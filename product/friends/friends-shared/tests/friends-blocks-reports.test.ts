@@ -51,6 +51,33 @@ async function seedReportTargets(tx: SqlTx): Promise<void> {
   `);
 }
 
+test('reporting a player alone records the reason without a block or notification', async () => {
+  const db = await openFriendsTestDb();
+  try {
+    await seedReportTargets(db);
+    await blockUserMutation.run(
+      { tx: db, env: serverEnv(ALICE) },
+      { userId: BOB, reportOnly: true, report: 'cheating' }
+    );
+    expect(
+      await db.query(
+        sql<{
+          subject_id: string;
+          reason: string;
+        }>`SELECT subject_id, reason FROM friends_reports`
+      )
+    ).toEqual([{ subject_id: BOB, reason: 'cheating' }]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM friends_blocks`)
+    ).toEqual([]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM outbox_events`)
+    ).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 async function assertBlockReports(tx: SqlTx): Promise<void> {
   const aliceEnv = serverEnv(ALICE);
   await new FriendshipRepository(tx).insert({
