@@ -50,8 +50,7 @@ test('personal history keeps every result but only plots explicitly rated games'
   const db = await openConformanceDb([...MULTIPLAYER_TABLES, finishedSessions]);
   try {
     const read = personalRecordsIndex(owner, {
-      standard: 'board',
-      title: (id) => id,
+      ...catalog,
       opening: () => null,
     });
     await db.run(sql`INSERT INTO chess_multiplayer_games

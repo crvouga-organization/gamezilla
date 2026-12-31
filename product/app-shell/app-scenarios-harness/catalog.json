@@ -65,6 +65,7 @@
         "chooseMultiplayerSetup",
         "choosePuzzleContentDraft",
         "choosePuzzleContinuation",
+        "claimMultiplayerDraw",
         "claimMultiplayerWin",
         "claimUsername",
         "clockIsWrong",

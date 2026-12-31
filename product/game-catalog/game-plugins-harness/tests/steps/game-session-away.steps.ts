@@ -4,6 +4,7 @@ import { gameSessionView } from '@product/game-session-harness/game-session-prob
 import { partition } from '@product/test-world-harness/actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
+import { absenceCountdown, secondsLeft } from './absence-countdown';
 import {
   choose,
   current,
@@ -70,6 +71,14 @@ When('{actor} claims the win', async (w, actor: string) =>
   choose(w, actor, { operation: 'claimWin' })
 );
 
+Then(
+  '{actor} sees that she may claim the win in {int} seconds',
+  async (w, actor: string, seconds: number) => {
+    const shown = await absenceCountdown(w, actor, seconds);
+    expect(shown).toContain('You may claim the win in');
+    expect(secondsLeft(shown)).toBe(seconds);
+  }
+);
 Then(
   '{actor} wins the game session because {actor} stayed away',
   async (w, winner: string, away: string) => {

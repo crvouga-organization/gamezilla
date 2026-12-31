@@ -22,7 +22,6 @@ Being built, or next to be built.
 | Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | Three steps leave large gaps, so a player who beats medium and loses to hard has nowhere to go. |  |  |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | One slow game blocks all other matched play, and friends cannot play over days at all. Several daily games will be allowed, and a challenge to a friend can use days per move. |  |  |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | Games follow the account but looks and preferences do not, so every device has to be set up again. |  |  |
-| Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win. |  |  |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | A nearby clock is offered only when someone else is waiting. Give a player with no alternative queue a way to practise while waiting. |  |  |
 | One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes. |  |  |

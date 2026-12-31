@@ -650,25 +650,25 @@ Proof: [source](../../product/games/word-tiles/word-tiles-shared/src/word-tiles-
 
 #### ours.disconnect-handling
 
-partial · 3/5
+present · 4/5
 
-In a space, an opponent away for 60 seconds lets the other player claim the win, and in games for three or more a bot takes the empty seat after 60 seconds until the person returns. In matched games nothing can be claimed: the clock simply runs down. If the host leaves, the game pauses.
+In a live two-player game with turns, the player who stays sees who is away and a countdown as soon as the server reports the absence. After the first minute they may claim the win or keep waiting. In a matched game they may also choose a draw. A side that cannot win gets a draw. Previous waits count against a 120-second allowance for each player. Each new wait lasts between 15 and 60 seconds. The disconnected device estimates the time left to return. Coming back on any device before a claim lets play continue. In spaces with three or more players a computer fills the empty seat after 60 seconds.
 
-**Why.** Room games recover well, but in a matched game at 30 minutes you may have to sit out the whole clock of someone who left.
+**Why.** The server checks the claim against the connections it sees. Time spent waiting alone shortens later waits. The countdown warns both players, but a silent connection failure can delay detection.
 
-Proof: [source](../../product/play/game-session-shared/src/game-session-refusal.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [test](../../product/play/game-session-shared/tests/game-session-away-claim.test.ts), [test](../../product/play/game-session-client/tests/frame-away-claim.test.tsx), [spec](../../product/play/specs/game-session-away.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
+**Limits.** A claim of a draw exists in matched games only. In a space the player who stayed claims the win or waits. A phone that loses its signal without closing the connection counts as away only once the network gives the connection up. After a server restart, a new absence starts when the first player returns. If only one player was already recorded as away, the earlier deadline can survive the restart. The game clock keeps running. In daily games the clock for each move decides the result.
+
+Proof: [source](../../product/play/game-matchmaking-shared/src/game-decisions.ts), [source](../../product/play/game-matchmaking-shared/src/match-presence.ts), [source](../../product/play/game-matchmaking-client/src/use-match-absence.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [test](../../product/play/game-session-shared/tests/false-absence-claim.test.ts), [test](../../product/play/game-matchmaking-shared/tests/match-away-claim.test.ts), [test](../../product/play/game-matchmaking-client/tests/absence-claims.test.tsx), [test](../../product/play/game-session-client/tests/frame-away-claim.test.tsx), [spec](../../product/play/specs/matched-game-away-claim.feature), [spec](../../product/play/specs/matched-game-cannot-win.feature), [spec](../../product/play/specs/game-session-away.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
 
 #### ours.disconnect-handling.hearts
 
-partial · 1/5
+present · 4/5
 
-A matched Hearts game has no clock and no claim for absence, so one absent player can hold three others in a rated game. Because only one unfinished matched game is allowed, they must resign to search again. In a space a bot takes over after 60 seconds.
+A matched Hearts game gives each player 30 seconds to play a card, counted down on the table. When the time runs out a computer player takes the seat and the other three play on. The player who left can reclaim the seat before the game ends. If they stay away, only they lose rating. In a space a computer player takes over after 60 seconds.
 
-**Why.** The three players who stayed have to choose between waiting forever and taking a rated loss.
+**Why.** The three who stayed wait at most one turn and can finish the rated game. Only the player who left is scored as having left.
 
-**Limits.** This comes from reading the clock and limit rules and was not reproduced in a running game.
-
-Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [source](../../product/permissions/permissions-shared/src/unfinished-games-permission.ts), [source](../../product/play/game-matchmaking-shared/src/multiplayer-clock.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
+Proof: [source](../../product/games/hearts/hearts-shared/src/hearts-game.ts), [source](../../product/play/game-matchmaking-shared/src/match-turn-limit.ts), [source](../../product/play/game-matchmaking-shared/src/match-stand-in.ts), [source](../../product/play/game-session-shared/src/game-session-stand-in.ts), [spec](../../product/games/hearts/specs/hearts-matched-turn-limit.feature), [spec](../../product/play/specs/multi-seat-stand-ins.feature)
 
 #### ours.disconnect-handling.light-cycles
 

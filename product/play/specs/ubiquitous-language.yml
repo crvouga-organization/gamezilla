@@ -678,9 +678,10 @@ terms:
     definition: >-
       A participant of a game session or matched game under way who has no
       connection to it. Being away never gives up the game on its own, and
-      its clock keeps running for them. Coming back before anyone claims the
-      win continues the game as it is. Somebody who is connected and thinking
-      is not away.
+      its clock keeps running for them. Losing the connection, closing the app
+      and a phone that puts it to sleep all count. Coming back on any device
+      before anyone claims the win or a draw continues the game as it is.
+      Somebody who is connected and thinking is not away.
     forms: [stays away, stayed away]
 
   - term: claim the win
@@ -690,8 +691,17 @@ terms:
       has been away for 60 seconds. Earlier, they are told the other
       participant may still return. Watchers cannot claim the win, a finished
       game keeps its result, and in a daily game nobody may claim the win for
-      an absence.
-    forms: [claims the win, claimed the win]
+      an absence. In a matched game the waits of one participant add up:
+      after 120 seconds in all, each later absence allows the claim after 15
+      seconds.
+    forms: [claims the win, claimed the win, claim of the win]
+
+  - term: claim a draw
+    definition: >-
+      In a matched game under way between two people, a participant finishing
+      it without a victory because the other participant stayed away for as
+      long as a claim of the win needs.
+    forms: [claims a draw, claimed a draw, claim of a draw]
 
   - term: paused
     definition: >-

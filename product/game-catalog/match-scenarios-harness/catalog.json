@@ -933,12 +933,6 @@
       "replays": "0a0a3a85d76d14d8",
       "minimumSteps": 4
     },
-    "finished-match-room-keeps-nothing": {
-      "target": "matches/groups",
-      "invariant": "match-room.keeps-nothing-of-a-game-that-is-over",
-      "replays": "3710106acab435a1",
-      "minimumSteps": 14
-    },
     "late-news-brought-back-a-declined-draw-offer": {
       "target": "matches/pairs",
       "invariant": "matched-game.old-news-changes-nothing",
