@@ -223,14 +223,13 @@ test('a missing accepted move reports the chosen action and latest board', async
           get: (id) => {
             const node = ui.get(id);
             if (id !== 'game-session-review-move-1') return node;
+            const missing = async () => {
+              throw new Error('Accepted move did not render');
+            };
             return {
               ...node,
-              expect: {
-                ...node.expect,
-                visible: async () => {
-                  throw new Error('Accepted move did not render');
-                },
-              },
+              wait: missing,
+              expect: { ...node.expect, visible: missing },
             };
           },
         })
