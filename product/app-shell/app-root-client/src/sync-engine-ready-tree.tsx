@@ -38,7 +38,7 @@ const DeferredSignOutConfirmationModal = deferredComponent(
 const DeferredRecoveryCodeDialog = deferredComponent(
   () => import('@product/auth-passkey-client/recovery-code-dialog'),
   'RecoveryCodeDialog',
-  { fallback: () => null, whenMissing: 'say-so' }
+  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
 );
 const DeferredSignedOutNoticeBanner = deferredComponent(
   () => import('@product/auth-client/signed-out-notice-banner'),
