@@ -244,7 +244,7 @@ export const ReportPlayer: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const action = await body.findAllByRole('button', {
-      name: /Block or report /,
+      name: /block or report /i,
     });
     await userEvent.click(present(action[0], 'another player'));
     await userEvent.click(await body.findByText('Suspected cheating'));

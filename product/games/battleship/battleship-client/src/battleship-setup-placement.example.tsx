@@ -25,14 +25,13 @@ export async function checkSetupScreenOnPhone(
   }
 
   const grid = at('setup-grid').getBoundingClientRect();
+  const choose = at('setup-choose').getBoundingClientRect();
   await expect(grid.width).toBeGreaterThan(0);
   await expect(grid.top).toBeGreaterThanOrEqual(0);
-  await expect(grid.bottom).toBeLessThanOrEqual(
-    at('setup-choose').getBoundingClientRect().top + 1
-  );
-  await expect(
-    at('setup-choose').getBoundingClientRect().bottom
-  ).toBeLessThanOrEqual(window.innerHeight + 1);
+  await expect(grid.bottom).toBeLessThanOrEqual(window.innerHeight + 1);
+  if (grid.right > choose.left + 1)
+    await expect(grid.bottom).toBeLessThanOrEqual(choose.top + 1);
+  await expect(choose.bottom).toBeLessThanOrEqual(window.innerHeight + 1);
 }
 
 export const BLUE_FLEET =

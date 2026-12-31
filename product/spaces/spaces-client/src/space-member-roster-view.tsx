@@ -347,6 +347,7 @@ function rosterTitle({ safety, id, member, you, unnamed }: RosterRowArgs) {
       <MemberPresence member={member()} />
       <Show when={!member().isYou && !member().person?.bot}>
         <PlayerSafety
+          compact
           userId={id}
           name={member().person?.name || unnamed()}
           submit={safety()}
