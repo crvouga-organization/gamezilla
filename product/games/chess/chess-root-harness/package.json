@@ -28,6 +28,7 @@
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
     "@platform/sounds-shared": "workspace:*",
+    "@platform/turn-game-shared": "workspace:*",
     "@product/account-privacy-harness": "workspace:*",
     "@product/chess-board-core-shared": "workspace:*",
     "@product/chess-game-shared": "workspace:*",
@@ -35,6 +36,7 @@
     "@product/chess-puzzle-harness": "workspace:*",
     "@product/chess-puzzle-shared": "workspace:*",
     "@product/chess-root-client": "workspace:*",
+    "@product/chess-rules-shared": "workspace:*",
     "@product/game-matchmaking-harness": "workspace:*",
     "@product/game-session-harness": "workspace:*",
     "@product/spaces-harness": "workspace:*",
@@ -45,7 +47,6 @@
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/dmn-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
-    "@platform/turn-game-shared": "workspace:*",
     "@product/billing-harness": "workspace:*",
     "@product/chess-history-client": "workspace:*",
     "@product/chess-history-shared": "workspace:*",

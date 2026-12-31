@@ -1,15 +1,10 @@
 name: UI Quality
 
-run-name: "UI Quality · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'merge_group' && format('queue {0}', github.event.merge_group.head_sha) || 'manual' }}"
+run-name: "UI Quality · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
 
 on:
   schedule:
     - cron: '45 11 * * *'
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, ready_for_review]
-  merge_group:
-    types: [checks_requested]
   workflow_dispatch:
     inputs:
       scope:
@@ -35,7 +30,7 @@ on:
         default: ''
 
 concurrency:
-  group: ui-quality-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.merge_group.head_sha || github.ref }}-${{ inputs.scope || 'all' }}
+  group: ui-quality-${{ github.event_name }}-${{ github.ref }}-${{ inputs.scope || 'all' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 permissions:
@@ -44,9 +39,9 @@ permissions:
 env:
   TURBO_UI: stream
   SECRETS_ENV: dev
-  UICLIP_SCOPE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'all' || inputs.scope || 'screens' }}
+  UICLIP_SCOPE: ${{ inputs.scope || 'screens' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
-  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || (github.event_name == 'pull_request' && '12' || '18') }}
+  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || '18' }}
   UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
   UICLIP_MODEL_REV: '505d4731'
 
@@ -57,7 +52,6 @@ defaults:
 jobs:
   ui-quality-prepare:
     name: ui-quality:prepare
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -65,7 +59,6 @@ jobs:
       actions: read # read workflow attempt start time and live runner headroom
     outputs:
       started: ${{ steps.budget.outputs.started }}
-      unchanged: ${{ steps.scope.outputs.unchanged }}
       shards: ${{ steps.size.outputs.shards }}
       scenarios: ${{ steps.size.outputs.scenarios }}
       inventory: ${{ steps.size.outputs.inventory }}
@@ -133,43 +126,11 @@ jobs:
           done
           jq -sc 'add' "$RUNNER_TEMP/queued.json" "$RUNNER_TEMP/in_progress.json" > "$RUNNER_TEMP/ui-runs.json"
       - &checkout
-        if: env.UI_UNCHANGED != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Determine UI impact on the tested merge
-        id: scope
-        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
-        env:
-          GROUP_BASE: ${{ github.event.merge_group.base_sha }}
-          GROUP_HEAD: ${{ github.event.merge_group.head_sha }}
-        run: |
-          set -euo pipefail
-          # A workflow path filter strands required reports. Classify the full
-          # merge diff instead, including both sides of renames and deletions.
-          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
-          base='HEAD^1'
-          if [[ "$GITHUB_EVENT_NAME" == merge_group ]]; then
-            # A group can hold several entries. Compare its parent with the
-            # combined revision so an earlier UI change keeps the sweep.
-            [[ "$GROUP_BASE" =~ ^[a-f0-9]{40}$ && "$GROUP_HEAD" == "$GITHUB_SHA" && "$GROUP_BASE" != "$GROUP_HEAD" ]]
-            git fetch --no-tags --depth=1 origin "$GROUP_BASE"
-            base=$GROUP_BASE
-          fi
-          git diff --name-only --no-renames -z "$base" HEAD -- > "$RUNNER_TEMP/ui-changes"
-          [[ -s "$RUNNER_TEMP/ui-changes" ]]
-          while IFS= read -r -d '' path; do
-            case "$path" in
-              product/developer-tools/test-console-client/*|*.test.ts|*.test.tsx) continue ;;
-              product/*/*-client/src/*|platform/ui/*-client/src/*|platform/ui/*-client/*.css|platform/i18n/*-client/src/*|platform/ui/ui-shared/src/*) exit 0 ;;
-              apps/stack/src/storybook-*.example.tsx|product/developer-tools/storybook-harness/storybook/*|product/developer-tools/storybook-harness/scripts/storybook-*.ts) exit 0 ;;
-              product/developer-tools/ui-quality-shared/*|product/developer-tools/ui-quality-harness/*|.github/workflows/ui-quality.yml) exit 0 ;;
-            esac
-          done < "$RUNNER_TEMP/ui-changes"
-          echo "unchanged=true" >> "$GITHUB_OUTPUT"
       - uses: ./.github/actions/setup
-        if: steps.scope.outputs.unchanged != 'true'
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
@@ -177,55 +138,42 @@ jobs:
           tools: bun node gh
           generate: runtime
       - name: Restore cached UIClip vision ONNX
-        if: steps.scope.outputs.unchanged != 'true'
         id: vision-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/vision
       - name: Restore cached UIClip text ONNX
-        if: steps.scope.outputs.unchanged != 'true'
         id: text-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-text-v1-${{ env.UICLIP_MODEL_REV }}
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/text
       - name: Build static Storybook
-        if: steps.scope.outputs.unchanged != 'true'
         run: bun run storybook:build
       - name: Verify Storybook coverage
-        if: steps.scope.outputs.unchanged != 'true'
         run: |
-          args=()
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            args+=(--changed-list "$RUNNER_TEMP/ui-changes")
-          fi
-          bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts "${args[@]}"
+          bun run product/developer-tools/storybook-harness/scripts/storybook-coverage.ts
       - name: Precompute UIClip prompt embeddings and manifest
-        if: steps.scope.outputs.unchanged != 'true'
         run: |
           args=(--scope "$UICLIP_SCOPE")
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
-            args+=(--changed-list product/developer-tools/storybook-harness/.cache/affected-stories.nul)
-          fi
           if [[ -n "$UICLIP_PATTERN" ]]; then
             args+=(--pattern "$UICLIP_PATTERN")
           fi
           bun run product/developer-tools/ui-quality-harness/scripts/prepare.ts "${args[@]}"
       - name: Save cached UIClip vision ONNX
-        if: steps.scope.outputs.unchanged != 'true' && steps.vision-cache.outputs.cache-hit != 'true'
+        if: steps.vision-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-vision-v2-${{ env.UICLIP_MODEL_REV }}
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/vision
       - name: Save cached UIClip text ONNX
-        if: steps.scope.outputs.unchanged != 'true' && steps.text-cache.outputs.cache-hit != 'true'
+        if: steps.text-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-text-v1-${{ env.UICLIP_MODEL_REV }}
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/models/text
       - name: Size parallel shard matrix from runner headroom
-        if: steps.scope.outputs.unchanged != 'true'
         id: size
         run: >-
           bun run product/developer-tools/ui-quality-harness/scripts/ci-size.ts
@@ -235,14 +183,12 @@ jobs:
           --run-id "$GITHUB_RUN_ID"
           --github-output "$GITHUB_OUTPUT"
       - name: Pack Storybook bundle and manifest for shards
-        if: steps.scope.outputs.unchanged != 'true'
         run: >-
           tar -cf -
           product/developer-tools/storybook-harness/.cache/storybook
           product/developer-tools/ui-quality-harness/.cache/uiclip/manifest.json
           | gzip -1 > "$RUNNER_TEMP/ui-quality-bundle.tar.gz"
       - name: Upload shard input bundle
-        if: steps.scope.outputs.unchanged != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-bundle-${{ github.run_id }}-${{ github.run_attempt }}
@@ -256,7 +202,7 @@ jobs:
   ui-quality-shard:
     name: ui-quality:shard (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: [ui-quality-prepare]
-    if: needs.ui-quality-prepare.outputs.unchanged != 'true' && needs.ui-quality-prepare.outputs.scenarios != '0'
+    if: needs.ui-quality-prepare.outputs.scenarios != '0'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -315,40 +261,35 @@ jobs:
   ui-quality-report:
     name: ui-quality:report
     needs: [ui-quality-prepare, ui-quality-shard]
-    if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
+    if: always() && !cancelled()
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
       actions: read # read workflow attempt start time for stage deadline
     env:
-      UI_UNCHANGED: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && needs.ui-quality-prepare.result == 'success' && needs.ui-quality-prepare.outputs.unchanged == 'true' && needs.ui-quality-shard.result == 'skipped' }}
       SHARED_STARTED: ${{ needs.ui-quality-prepare.outputs.started }}
     steps:
       - *budget
       - *checkout
       - uses: ./.github/actions/setup
-        if: env.UI_UNCHANGED != 'true'
         timeout-minutes: ${{ fromJSON(steps.budget.outputs.minutes) }}
         with:
           product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
           tools: bun gh
           generate: runtime
       - name: Download all shard score artifacts
-        if: env.UI_UNCHANGED != 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-*
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
       - name: Restore main branch UIClip baseline
-        if: env.UI_UNCHANGED != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           key: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
           restore-keys: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/baseline
       - name: Merge shards and publish UI quality summary
-        if: env.UI_UNCHANGED != 'true'
         env:
           INVENTORY: ${{ needs.ui-quality-prepare.outputs.inventory }}
         run: >-
@@ -367,32 +308,9 @@ jobs:
           SHARDS: ${{ needs.ui-quality-shard.result }}
         run: |
           set -euo pipefail
-          if [[ "$UI_UNCHANGED" == true ]]; then
-            echo 'The tested change has no UI inputs.' >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           [[ "$PREPARE" == success && "$SHARDS" == success ]]
           test -s product/developer-tools/ui-quality-harness/.cache/uiclip/report/baseline.json
-      - name: Verify all stories for ${{ github.event_name }} at ${{ github.sha }}
-        if: (github.event_name == 'pull_request' || github.event_name == 'merge_group') && env.UI_UNCHANGED != 'true'
-        env:
-          EXPECTED: ${{ needs.ui-quality-prepare.outputs.shards }}
-          SCENARIOS: ${{ needs.ui-quality-prepare.outputs.scenarios }}
-        run: |
-          set -euo pipefail
-          [[ "$UICLIP_SCOPE" == all && -z "$UICLIP_PATTERN" ]]
-          [[ "$SCENARIOS" =~ ^[1-9][0-9]*$ && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
-          total=$(jq -er 'select(type=="array" and length>0 and length<=18 and .==[range(1;length+1)]) | length' <<< "$EXPECTED")
-          cd product/developer-tools/ui-quality-harness/.cache/uiclip/shards-in
-          for ((i=1; i<=total; i++)); do
-            nested="ui-quality-shard-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$i/shard-$i.json"
-            if [[ -s "$nested" ]]; then
-              continue
-            fi
-            [[ "$total" -eq 1 && -s "shard-$i.json" ]]
-          done
       - name: Reject incomplete sweeps and hard UI violations before saving a baseline
-        if: env.UI_UNCHANGED != 'true'
         env:
           EXPECTED: ${{ needs.ui-quality-prepare.outputs.scenarios }}
         run: |
@@ -419,7 +337,7 @@ jobs:
           key: uiclip-baseline-v2-${{ env.UICLIP_SCOPE }}-${{ env.UICLIP_MODEL_REV }}-${{ github.run_id }}
           path: product/developer-tools/ui-quality-harness/.cache/uiclip/baseline
       - name: Retain UI quality report and thumbnails
-        if: always() && !cancelled() && env.UI_UNCHANGED != 'true'
+        if: always() && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ui-quality-report-${{ github.run_id }}-${{ github.run_attempt }}

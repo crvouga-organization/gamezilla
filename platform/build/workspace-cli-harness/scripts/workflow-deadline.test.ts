@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
@@ -126,8 +126,7 @@ function expectShellDeadline(dir: string, env: StageEnv): void {
 }
 
 test('every stage spends one deadline across queues and sequential jobs', () => {
-  const command = budgetCommand('verify-pr.yml');
-  expect(tail(budgetCommand('health.yml'))).toBe(tail(command));
+  const command = budgetCommand('health.yml');
   const nightly = budgetCommand('verify-nightly.yml');
   expect(tail(nightly)).toBe(tail(command));
   const dir = mkdtempSync(join(tmpdir(), 'ci-budget-'));
@@ -175,7 +174,7 @@ test('a rerun gets a fresh budget from its own attempt start', () => {
       GITHUB_RUN_ATTEMPT: '2',
       ATTEMPT_STARTED: '2099-01-01T00:00:00Z',
     };
-    for (const file of ['verify-pr.yml', 'health.yml']) {
+    for (const file of ['verify-nightly.yml', 'health.yml']) {
       const command = budgetCommand(file);
       expect(command).toContain('/attempts/$GITHUB_RUN_ATTEMPT');
       writeFileSync(join(dir, 'env'), '');
@@ -188,7 +187,7 @@ test('a rerun gets a fresh budget from its own attempt start', () => {
       'repos/owner/repo/actions/runs/1/attempts/2'
     );
     env.ATTEMPT_STARTED = '2000-01-01T00:00:00Z';
-    expect(runBudget(budgetCommand('verify-pr.yml'), env)).toBe(1);
+    expect(runBudget(budgetCommand('health.yml'), env)).toBe(1);
   } finally {
     removeTree(dir);
   }
@@ -273,206 +272,6 @@ test('Nightly workers leave two minutes for verdict publication', () => {
     expect(readFileSync(env.GITHUB_ENV, 'utf8')).toContain(
       'CI_STAGE_DEADLINE=4070911140'
     );
-  } finally {
-    removeTree(dir);
-  }
-});
-
-function prScopeCommand(): string {
-  const source = parseWorkflowYaml(
-    readFileSync(
-      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
-      'utf8'
-    ),
-    'verify-pr.yml'
-  );
-  const plan = fieldOf(source['jobs'], 'verify-shards');
-  const scope = listItems(fieldOf(plan, 'steps'), 'steps').find(
-    (step) => fieldOf(step, 'id') === 'scope'
-  );
-  const command = fieldOf(scope, 'run');
-  if (typeof command !== 'string') throw new Error('Missing PR scope');
-  return command;
-}
-
-test('PR scope uses the merge base and includes deleted, renamed and unusual paths', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'pr-scope-'));
-  try {
-    const command = prScopeCommand();
-    writeFileSync(
-      join(dir, 'git'),
-      `#!/bin/bash
-[[ "$*" == "diff --no-renames --name-only -z base...head --" ]] || exit 2
-printf '%b' "$CHANGED"
-exit "$STATUS"
-`,
-      { mode: 0o755 }
-    );
-    const env = {
-      ...stageEnv(dir),
-      PR_BASE: 'base',
-      PR_HEAD: 'head',
-      STATUS: '0',
-      CHANGED: 'README.md\\0',
-    };
-    expect(runBudget(command, env, dir)).toBe(0);
-    expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
-      'docs=true\ninfra=false\n'
-    );
-    expect(runBudget(command, { ...env, STATUS: '1' }, dir)).not.toBe(0);
-    for (const [CHANGED, infra] of [
-      ['README.md\\0' + 'product/infrastructure/infra-server/main.ts\\0', true],
-      ['README.md\nSECURITY.md\\0', false],
-      ['', false],
-    ] as const) {
-      writeFileSync(env.GITHUB_OUTPUT, '');
-      expect(runBudget(command, { ...env, CHANGED }, dir)).toBe(0);
-      expect(readFileSync(env.GITHUB_OUTPUT, 'utf8')).toBe(
-        `docs=false\ninfra=${String(infra)}\n`
-      );
-    }
-  } finally {
-    removeTree(dir);
-  }
-});
-
-function assertVerdictGuard(check: string): void {
-  expect(
-    runBudget(check, {
-      SIZE_RESULT: 'failure',
-      SHARDS_RESULT: 'skipped',
-      CONTRACTS_RESULT: 'skipped',
-      VERIFY_PR_SHARD: '1/1',
-    })
-  ).toBe(1);
-  for (const SHARDS_RESULT of [
-    'success',
-    'skipped',
-    'failure',
-    'cancelled',
-    '',
-  ]) {
-    for (const CONTRACTS_RESULT of ['success', 'skipped', 'failure', '']) {
-      for (const VERIFY_PR_SHARD of ['1/1', '']) {
-        const expected = VERIFY_PR_SHARD ? 'skipped' : 'success';
-        const ok = SHARDS_RESULT === expected && CONTRACTS_RESULT === expected;
-        expect(
-          runBudget(check, {
-            ...process.env,
-            SIZE_RESULT: 'success',
-            SHARDS_RESULT,
-            CONTRACTS_RESULT,
-            VERIFY_PR_SHARD,
-          })
-        ).toBe(ok ? 0 : 1);
-      }
-    }
-  }
-}
-
-test('code PRs run contracts alongside even one shard and the solo fallback retains the full gate', () => {
-  const source = parseWorkflowYaml(
-    readFileSync(
-      join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
-      'utf8'
-    ),
-    'verify-pr.yml'
-  );
-  const contracts = fieldOf(source['jobs'], 'verify-contracts');
-  const shards = fieldOf(source['jobs'], 'verify-shards');
-  const end = fieldOf(source['jobs'], 'verify-end');
-  for (const job of [contracts, shards])
-    expect(fieldOf(job, 'needs')).toEqual(['verify-size']);
-  expect(fieldOf(contracts, 'if')).toBe(
-    "needs.verify-size.outputs.solo != 'true'"
-  );
-  expect(fieldOf(shards, 'if')).toBe(
-    "needs.verify-size.outputs.solo != 'true'"
-  );
-  expect(fieldOf(fieldOf(end, 'env'), 'VERIFY_PR_SHARD')).toBe(
-    "${{ needs.verify-size.outputs.solo == 'true' && '1/1' || '' }}"
-  );
-  const contractSteps = listItems(fieldOf(contracts, 'steps'), 'steps');
-  const matrix = listItems(fieldOf(shards, 'steps'), 'steps');
-  const final = listItems(fieldOf(end, 'steps'), 'steps');
-  expect(final.slice(2, -2)).toEqual([
-    ...matrix.slice(1, -2),
-    ...contractSteps.slice(4, -1),
-  ]);
-  expect(fieldOf(final[1], 'shell')).toBe('bash');
-  expect(fieldOf(final.at(-1), 'if')).toBe("env.VERIFY_PR_SHARD == '1/1'");
-  expect(fieldOf(final.at(-2), 'if')).toBe("env.VERIFY_PR_SHARD == '1/1'");
-  for (const field of ['env', 'run'])
-    expect(fieldOf(final.at(-2), field)).toEqual(fieldOf(matrix.at(-2), field));
-  const check = fieldOf(final[1], 'run');
-  if (typeof check !== 'string') throw new Error('missing verdict guard');
-  assertVerdictGuard(check);
-});
-
-test('a shallow PR checkout fetches missing history before classifying any paths', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'pr-history-'));
-  try {
-    mkdirSync(join(dir, '.git'));
-    writeFileSync(join(dir, '.git/shallow'), 'old-tip\n');
-    writeFileSync(
-      join(dir, 'git'),
-      `#!/bin/bash
-case "$1" in
-  rev-list) echo old-tip ;;
-  merge-base) echo base ;;
-  fetch) [[ "$2" == --unshallow ]] || exit 2; exit "$STATUS" ;;
-  diff) printf 'README.md\\0' ;;
-  *) exit 2 ;;
-esac
-`,
-      { mode: 0o755 }
-    );
-    for (const STATUS of ['0', '1']) {
-      const env = {
-        ...stageEnv(dir),
-        PR_BASE: 'base',
-        PR_HEAD: 'head',
-        STATUS,
-      };
-      const result = spawnSync('bash', ['-c', prScopeCommand()], {
-        cwd: dir,
-        env,
-      });
-      expect(result.status).toBe(Number(STATUS));
-    }
-  } finally {
-    removeTree(dir);
-  }
-});
-
-test('PR admission only publishes complete sizing inputs and still enforces the deadline', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'pr-admission-'));
-  try {
-    const command = budgetCommand('verify-pr.yml');
-    writeFileSync(
-      join(dir, 'gh'),
-      `#!/bin/bash
-case "$2" in
-  */pulls/12/files*) echo '[{"filename":"README.md"}]' ;;
-  */contents/bun.lock*) echo 'incomplete'; exit 1 ;;
-  */actions/runs/1) echo "$CREATED" ;;
-  *) exit 2 ;;
-esac
-`,
-      { mode: 0o755 }
-    );
-    const env = {
-      ...stageEnv(dir),
-      GITHUB_JOB: 'verify-size',
-      COUNT: '1',
-      NUMBER: '12',
-      PR_HEAD: 'head',
-    };
-    expectIncompleteAtAdmission(command, env);
-    expect(readFileSync(join(dir, 'pr-files'), 'utf8').trim()).toBe(
-      '[{"filename":"README.md"}]'
-    );
-    expect(() => readFileSync(join(dir, 'pr-lock'))).toThrow();
   } finally {
     removeTree(dir);
   }

@@ -1,8 +1,12 @@
-import { Chess, type Color, type Square } from 'chess.js';
+import {
+  boardAt,
+  homeFiles,
+  mayCastle,
+} from '@product/chess-rules-shared/position-reading';
+import type { Chess, Color, Square } from 'chess.js';
 import {
   isolatedPawns,
   materialOf,
-  mayCastle,
   minorsAtHome,
   passedPawns,
   pawnsOnFile,
@@ -37,6 +41,7 @@ const OPENING_MOVES = 12;
 const CLEAR_LEAD = 3;
 
 type View = {
+  readonly fen: string;
   readonly chess: Chess;
   readonly side: Color;
   readonly foe: Color;
@@ -47,9 +52,10 @@ function kingOf(chess: Chess, color: Color): Square | undefined {
   return chess.findPiece({ type: 'k', color })[0];
 }
 
-function queenOut({ chess, side }: View): boolean {
+function queenOut({ fen, chess, side }: View): boolean {
   const queen = chess.findPiece({ type: 'q', color: side })[0];
-  return queen !== undefined && queen !== (side === 'w' ? 'd1' : 'd8');
+  const home = `${homeFiles(fen).q}${side === 'w' ? '1' : '8'}`;
+  return queen !== undefined && queen !== home;
 }
 
 function inCentre(chess: Chess, color: Color): boolean {
@@ -58,12 +64,12 @@ function inCentre(chess: Chess, color: Color): boolean {
 }
 
 function openingPlan(view: View): GamePlan | null {
-  const { chess, side, move } = view;
+  const { fen, chess, side, move } = view;
   if (move > OPENING_MOVES) return null;
-  const waiting = minorsAtHome(chess, side).length;
+  const waiting = minorsAtHome(chess, side, homeFiles(fen)).length;
   if (waiting >= 3)
     return { kind: queenOut(view) ? 'support queen' : 'develop' };
-  if (inCentre(chess, side) && mayCastle(chess, side))
+  if (inCentre(chess, side) && mayCastle(fen, side))
     return { kind: waiting > 0 ? 'finish developing' : 'castle' };
   return waiting > 0 ? { kind: 'finish developing' } : null;
 }
@@ -121,8 +127,8 @@ function middlegamePlan(view: View): GamePlan {
 }
 
 export function planFor(fen: string, side: Color): GamePlan {
-  const chess = new Chess(fen);
-  const view = { chess, side, foe: other(side), move: chess.moveNumber() };
+  const chess = boardAt(fen);
+  const view = { fen, chess, side, foe: other(side), move: chess.moveNumber() };
   const opening = openingPlan(view);
   if (opening !== null) return opening;
   const ending = endgamePlan(view);

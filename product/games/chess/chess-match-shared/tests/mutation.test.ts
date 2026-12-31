@@ -17,6 +17,10 @@ test('chess setup, replay and adjudication reject every scripted mutation', () =
       'discard-action-mismatch',
       'ignore-position-mismatch',
       'rewrite-first-position',
+      'chess960-foreign-history',
+      'chess960-castle-through-check',
+      'chess960-keep-lost-rights',
+      'chess960-switch-mid-game',
     ])
   );
 }, 30000);

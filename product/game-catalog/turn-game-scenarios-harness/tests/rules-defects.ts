@@ -105,6 +105,16 @@ export const CHESS_DEFECTS: readonly KnownDefect[] = [
       BOARD,
       faults.KEEPS_CASTLING_RIGHTS,
     ],
+    [
+      'offers no castling in Chess960',
+      OFFERS,
+      faults.OFFERS_NO_CHESS960_CASTLES,
+    ],
+    [
+      'deals a Chess960 game another start as it goes on',
+      BOARD,
+      faults.CHANGES_THE_CHESS960_START,
+    ],
     ['calls a stalemate a win', ENDING, faults.CALLS_STALEMATE_A_WIN],
     [
       'does not count quiet moves of black',

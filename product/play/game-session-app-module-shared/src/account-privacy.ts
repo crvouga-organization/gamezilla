@@ -120,6 +120,22 @@ async function queryPersonalAndSeated(
   return Object.fromEntries([...personal, ...seated]);
 }
 
+async function snapshotDeviceControl(
+  tx: Parameters<AccountPrivacyContribution['snapshot']>[0]['tx'],
+  person: string
+) {
+  return tx.query(sql<Record<string, unknown>>`
+    SELECT chess_multiplayer_device_control.id,
+      chess_multiplayer_device_control.owner_id,
+      chess_multiplayer_device_control.client_id,
+      chess_multiplayer_device_control.epoch,
+      chess_multiplayer_device_control.created_at,
+      chess_multiplayer_device_control.updated_at,
+      chess_multiplayer_device_control.deleted_at
+    FROM chess_multiplayer_device_control
+    WHERE chess_multiplayer_device_control.owner_id = ${person}`);
+}
+
 export function gameSessionPrivacy(
   loadTurnGames: () => Promise<TurnGames>,
   deps?: MatchHistoryExportDeps
@@ -133,10 +149,11 @@ export function gameSessionPrivacy(
       'chess_multiplayer_hidden',
       'chess_multiplayer_thinking_times',
       'chess_multiplayer_reports',
+      'chess_multiplayer_device_control',
     ],
     withdrawalStatus: 'immediate',
     snapshot: async (ctx, rooms) => {
-      const [legacy, matchHistory, reportsMade, gameSessions] =
+      const [legacy, matchHistory, reportsMade, gameSessions, deviceControl] =
         await Promise.all([
           queryPersonalAndSeated(ctx),
           snapshotMatchHistory(ctx.tx, ctx.env.actorId, deps),
@@ -144,12 +161,14 @@ export function gameSessionPrivacy(
             SELECT game_id, subject_id, created_at FROM chess_multiplayer_reports
             WHERE reporter_id = ${ctx.env.actorId}`),
           snapshotGameSessions(ctx, rooms),
+          snapshotDeviceControl(ctx.tx, ctx.env.actorId),
         ]);
       return {
         ...legacy,
         match_history: matchHistory,
         reportsMade,
         gameSessions,
+        chess_multiplayer_device_control: deviceControl,
       };
     },
     withdraw: (ctx) => withdrawMultiplayer(ctx, loadTurnGames),

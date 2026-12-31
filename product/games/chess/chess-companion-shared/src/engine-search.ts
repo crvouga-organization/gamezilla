@@ -214,7 +214,8 @@ export class EngineSearch {
 
   private reward(frame: Frame): void {
     const move = frame.current;
-    if (at(this.position.squares, moveTo(move)) !== 0) return;
+    const castles = moveFlag(move) === MOVE_FLAG.castle;
+    if (!castles && at(this.position.squares, moveTo(move)) !== 0) return;
     this.killers[this.ply] = move;
     const slot = moveFrom(move) * 128 + moveTo(move);
     this.history[slot] = at(this.history, slot) + frame.depth * frame.depth;
@@ -304,7 +305,9 @@ export class EngineSearch {
   }
 
   private victim(move: number): number {
-    if (moveFlag(move) === MOVE_FLAG.enPassant) return at(PIECE_WORTH, 1);
+    const flag = moveFlag(move);
+    if (flag === MOVE_FLAG.enPassant) return at(PIECE_WORTH, 1);
+    if (flag === MOVE_FLAG.castle) return 0;
     return at(PIECE_WORTH, Math.abs(at(this.position.squares, moveTo(move))));
   }
 

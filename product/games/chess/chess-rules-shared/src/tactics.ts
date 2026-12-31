@@ -5,6 +5,7 @@ import {
   type PieceSymbol,
   type Square,
 } from 'chess.js';
+import { standardFen } from './chess960-position';
 import { parseFen } from './fen';
 import { isSquare } from './squares';
 
@@ -23,8 +24,9 @@ export type KnightFork = {
 };
 
 function position(fen: string): Chess | null {
-  if (!parseFen(fen).ok) return null;
-  const chess = new Chess(fen);
+  const board = standardFen(fen);
+  if (!parseFen(board).ok) return null;
+  const chess = new Chess(board);
   const opponentKing = chess
     .board()
     .flat()

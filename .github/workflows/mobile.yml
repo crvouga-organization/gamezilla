@@ -1,30 +1,8 @@
 name: Mobile
-run-name: "Mobile · ${{ github.event_name == 'pull_request' && format('pr #{0}', github.event.pull_request.number) || github.event_name == 'schedule' && 'schedule' || github.event_name == 'push' && 'push' || 'manual' }}"
+run-name: "Mobile · ${{ github.event_name == 'schedule' && 'schedule' || github.event_name == 'push' && 'push' || 'manual' }}"
 on:
   schedule:
     - cron: '7 10 * * *'
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'apps/client/android/**'
-      - 'apps/client/src/wall-capacitor.ts'
-      - 'apps/client/src/load-platform-ports.ts'
-      - 'platform/device/device-capacitor-client/**'
-      - 'platform/db/db-schema-sqlite-shared/src/catalog.ts'
-      - 'apps/client/src/mobile-links.ts'
-      - 'apps/client/scripts/mobile-html.mts'
-      - 'apps/client/vite.config.mts'
-      - 'apps/client/package.json'
-      - 'product/developer-tools/release-gate-harness/scripts/prepare-mobile-assets.ts'
-      - 'product/developer-tools/release-gate-harness/scripts/mobile-artwork.ts'
-      - 'product/developer-tools/ui-identity-harness/artwork.ts'
-      - 'platform/ui/ui-shared/src/app-icon.ts'
-      - 'platform/ui/ui-shared/src/design-tokens.json'
-      - 'apps/client/capacitor.config.ts'
-      - '.github/actions/mobile-prepare/**'
-      - '.github/actions/mobile-release/**'
-      - '.github/workflows/mobile.yml'
-      - '!platform/device/device-capacitor-client/tests/**'
   push:
     branches: [main]
     paths:
@@ -56,11 +34,11 @@ env:
 jobs:
   mobile-android:
     name: mobile:android
-    if: github.event_name != 'schedule' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)
+    if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     concurrency:
-      group: mobile-android-${{ github.event.pull_request.number || github.ref }}
+      group: mobile-android-${{ github.ref }}
       cancel-in-progress: true
     outputs:
       artifact: ${{ steps.bundle.outputs.artifact-id }}
@@ -226,7 +204,6 @@ jobs:
           TS
   mobile-ios:
     name: mobile:ios
-    if: github.event_name != 'pull_request'
     runs-on: macos-26
     timeout-minutes: 25
     concurrency:

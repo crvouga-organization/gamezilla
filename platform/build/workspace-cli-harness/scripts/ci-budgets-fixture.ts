@@ -42,3 +42,10 @@ export function stageOf(
   if (stage === undefined) throw new Error(`no stage ${name}`);
   return stage;
 }
+
+export function budgetsWithPullRequestStage(): CiBudgets {
+  return editBudgets((draft) => {
+    stageOf(draft, 'pr').workflows.push({ file: 'verify-pr.yml' });
+    stageOf(draft, 'reporting').workflows.push({ file: 'factory-scope.yml' });
+  });
+}

@@ -94,3 +94,31 @@ test('a second move cannot slip through while the parent still shows the previou
   expect(enter('Ke7')).toBe('You cannot move now.');
   expect(slot.board?.moves).toEqual(['e2e4']);
 });
+
+const CHESS960 =
+  'bbqnnrkr/pppppppp/8/8/8/8/PPPPPPPP/BBQNNRKR w HFhf - 0 1 960:0';
+test('a Chess960 game is played by typing', () => {
+  const enter = start({ fen: CHESS960 });
+  expect(enter('e5')).toContain('Illegal move');
+  expect(enter('e4')).toBe('White pawn e2 to e4.');
+  expect(slot.board?.moves).toEqual(['e2e4']);
+});
+
+test('the opponent turn cannot be skipped in Chess960', () => {
+  const enter = start({ fen: CHESS960 });
+  expect(enter('Nd3')).toBe('White knight e1 to d3.');
+  expect(enter('e5')).toBe('You cannot move now.');
+  expect(slot.board?.moves).toEqual(['e1d3']);
+});
+
+test.each([
+  ['O-O-O', 'nnrkbbqr/pppppppp/8/8/8/8/PPPPPPPP/NNRKBBQR w HChc - 0 1 960:74'],
+  ['0-0-0', 'nnrkbbqr/pppppppp/8/8/8/8/PPPPPPPP/NNRKBBQR w HChc - 0 1 960:74'],
+  ['d1c1', 'nnrkbbqr/pppppppp/8/8/8/8/PPPPPPPP/NNRKBBQR w HChc - 0 1 960:74'],
+])('%s castles from a shuffled Chess960 start', (typed, fen) => {
+  const enter = start({ fen });
+  expect(enter('O-O')).toContain('Illegal move');
+  expect(enter(typed)).toBe('White castles queenside.');
+  expect(enter('rank 1')).toContain('c1, White king. d1, White rook');
+  expect(slot.board?.moves).toHaveLength(1);
+});

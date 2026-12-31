@@ -1,7 +1,6 @@
 import { squareFromIndex } from './geometry';
 import { inferLastMoveFromPositionDiff } from './infer-move';
-import { pieceCode } from './piece-code';
-import { positionsEqual } from './position';
+import { pieceCode, positionsEqual } from './position';
 import type { Move, PieceCode, Position, Square } from './types';
 
 export type ChessPieceRow = {
@@ -50,19 +49,16 @@ type ResolvePieceArgs = {
   active: readonly ChessPieceRow[];
   lastMove: Move;
   mover: ChessPieceRow | undefined;
+  castler: ChessPieceRow | undefined;
   allocId: IdAllocator;
 };
 
 function resolvePieceId(args: ResolvePieceArgs): string {
-  const { sq, code, active, lastMove, mover, allocId } = args;
+  const { sq, code, active, lastMove, mover, castler, allocId } = args;
   if (mover && sq === lastMove.to) {
     return mover.id;
   }
-  const castle = lastMove.castle;
-  if (castle && sq === castle.rookTo) {
-    const rook = active.find((r) => r.square === castle.rookFrom);
-    return rook ? rook.id : allocId();
-  }
+  if (sq === lastMove.castle?.rookTo) return castler?.id ?? allocId();
   const same = active.find((r) => r.square === sq && r.code === code);
   return same ? same.id : allocId();
 }
@@ -75,6 +71,7 @@ function buildNextRows(
 ): ChessPieceRow[] {
   const prevById = new Map(active.map((r) => [r.id, r]));
   const mover = active.find((r) => r.square === lastMove.from);
+  const castler = active.find((r) => r.square === lastMove.castle?.rookFrom);
   const next: ChessPieceRow[] = [];
   for (let i = 0; i < 64; i++) {
     const p = position[i];
@@ -88,6 +85,7 @@ function buildNextRows(
       active,
       lastMove,
       mover,
+      castler,
       allocId,
     });
     next.push(adoptRow(prevById, id, sq, code));

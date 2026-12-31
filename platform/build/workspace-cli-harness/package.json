@@ -20,7 +20,6 @@
     "./design-vocabulary": "./scripts/design-vocabulary.ts",
     "./factory-limits": "./scripts/factory-limits.ts",
     "./factory-readiness": "./scripts/factory-readiness.ts",
-    "./factory-scope-fixture": "./scripts/factory-scope-fixture.ts",
     "./git-sync": "./scripts/git-sync.ts",
     "./governance-violations": "./scripts/governance-violations.ts",
     "./json-checks": "./scripts/json-checks.ts",

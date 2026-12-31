@@ -1,3 +1,4 @@
+import { chess960FromFen } from '@product/chess-rules-shared/chess960-position';
 import { applySan } from '@product/chess-rules-shared/move-notation';
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { type Entry, LIMIT, validLineName } from './study-entries';
@@ -53,11 +54,17 @@ export function pgnHeader(source: string) {
   return { tags, offset };
 }
 
-function readTags(source: string) {
+function replayPosition(tags: Map<string, string>) {
+  if (tags.get('Variant') !== 'Chess960') return startingPosition(tags);
+  if ((tags.get('SetUp') ?? '1') !== '1') return null;
+  return chess960FromFen(tags.get('FEN') ?? '');
+}
+
+function readTags(source: string, start = startingPosition) {
   const header = pgnHeader(source);
   if (!header) return null;
   const { tags, offset } = header;
-  const position = startingPosition(tags);
+  const position = start(tags);
   if (!position) return null;
   return {
     position,
@@ -291,7 +298,7 @@ function parseLines(
 
 export function readReplayPgn(source: string) {
   if (source.length > PGN_LIMIT) return null;
-  const game = readTags(source.trim());
+  const game = readTags(source.trim(), replayPosition);
   if (!game) return null;
   const parsed = movetext(game.body, game.result, false);
   if (!parsed || parsed.next) return null;

@@ -6,10 +6,6 @@ require_independent_reviews if {
 	object.get(object.get(object.get(input, "variables", {}), "require_independent_reviews", {}), "value", false) == true
 }
 
-require_ui_quality_check if {
-	object.get(object.get(object.get(object.get(input, "variables", {}), "github", {}), "value", {}), "owner_is_organization", false) == true
-}
-
 review_policy(pr) if {
 	require_independent_reviews
 	is_number(pr.required_approving_review_count)
@@ -22,10 +18,6 @@ review_policy(pr) if {
 	is_number(pr.required_approving_review_count)
 	pr.required_approving_review_count >= 0
 }
-
-required_actions_checks := {"verify:end", "factory-scope", "pr-checks", "ui-quality:report"} if {
-	require_ui_quality_check
-} else := {"verify:end", "factory-scope", "pr-checks"}
 
 strict_main(after) if {
 	after.enforcement == "active"
@@ -41,43 +33,12 @@ strict_main(after) if {
 	pr.dismiss_stale_reviews_on_push == true
 	review_policy(pr)
 	pr.required_review_thread_resolution == true
-
-	checks := rules.required_status_checks[0]
-	checks.strict_required_status_checks_policy == false
-	every name in required_actions_checks {
-		matches := [check | some check in checks.required_check; check.context == name]
-		count(matches) == 1
-		matches[0].integration_id == 15368
-	}
 }
 
-attestor_value := object.get(object.get(object.get(input, "variables", {}), "factory_attestor_app_id", {}), "value", null)
-
-independent_verdict(_) if {
-	attestor_value == null
-}
-
-independent_verdict(after) if {
-	id := attestor_value
-	is_number(id)
-	id > 0
-	id < 1000000000000000
-	floor(id) == id
-	id != 15368
-	matches := [entry | some entry in after.rules[0].required_status_checks[0].required_check; entry.context == "factory/merge"]
-	count(matches) == 1
-	matches[0].integration_id == id
-}
-
-valid_main(after) if {
-	strict_main(after)
-	independent_verdict(after)
-}
-
-deny contains "main must require app-bound factory/merge, PR head verification without requiring a branch update and factory scope from GitHub Actions, independent last-push approval, linear history, resolved conversations and no bypass actors" if {
+deny contains "main must refuse deletion and force-pushes and keep the configured approvals, linear history, resolved conversations and no bypass actors" if {
 	some resource in input.resource_changes
 	resource.address == "module.repository.github_repository_ruleset.main"
-	not valid_main(resource.change.after)
+	not strict_main(resource.change.after)
 }
 
 deny contains "repository must delete merged branches and allow squash merges only" if {

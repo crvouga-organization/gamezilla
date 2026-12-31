@@ -22,7 +22,13 @@ type PointerSessionState =
 
 export type PointerSessionInteraction = Pick<
   BoardInteraction,
-  'getSnapshot' | 'canDrag' | 'beginDrag' | 'cancelDrag' | 'drop' | 'tap'
+  | 'getSnapshot'
+  | 'completesCastle'
+  | 'canDrag'
+  | 'beginDrag'
+  | 'cancelDrag'
+  | 'drop'
+  | 'tap'
 >;
 
 export type PointerSession = {
@@ -73,7 +79,11 @@ export function createPointerSession(
         return;
       }
       const wasSelected = interaction.getSnapshot().selected === square;
-      if (interaction.canDrag(square) && interaction.beginDrag(square)) {
+      if (
+        !interaction.completesCastle(square) &&
+        interaction.canDrag(square) &&
+        interaction.beginDrag(square)
+      ) {
         state = {
           kind: 'drag',
           from: square,

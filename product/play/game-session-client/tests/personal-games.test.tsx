@@ -121,7 +121,11 @@ test('imported history is scoped to the owner and typing opens no subscriptions 
               value={(id) => (id === 'alice' ? supplied : undefined)}
             >
               <PersonalGames
-                catalog={{ standard: 'board', opening: () => null }}
+                catalog={{
+                  standard: 'board',
+                  opening: () => null,
+                  variant: () => undefined,
+                }}
                 friends={new Set()}
                 onBack={() => undefined}
               />

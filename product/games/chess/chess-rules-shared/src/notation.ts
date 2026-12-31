@@ -81,6 +81,7 @@ function read960(text: string, limit: number): ChessLine | null {
   if (!position) return null;
   const tokens = text
     .replace(/^\[\w+ "[^"\n]*"\]\s*/gm, '')
+    .replace(/\{[^}]*\}/g, ' ')
     .replace(/\d+\.(?:\.\.)?/g, ' ')
     .trim()
     .split(/\s+/);

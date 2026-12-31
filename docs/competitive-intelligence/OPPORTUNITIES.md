@@ -178,15 +178,15 @@ Priority 7.5 · close-gap · impact 3 · confidence 5 · effort 2 · proposed ·
 
 Evidence: [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink), [ours.solution-scoring.numberlink](OURS.md#ourssolution-scoringnumberlink)
 
-## Bring the chess variants out of the study area
+## Bring the other chess variants out of the study area
 
 Priority 7.5 · improve · impact 3 · confidence 5 · effort 2 · proposed · games: chess
 
-**Problem.** Chess960, Three-Check and King of the Hill are built but can only be tried alone in the study area. They cannot be chosen in private, computer or matched games.
+**Problem.** Chess960 can be played with friends and the computer. Three-Check and King of the Hill are built but can only be tried alone in the study area, and no variant has matched play.
 
 **Principle.** Work that players cannot find has no value. Variants belong in the same setup as the ordinary game.
 
-**Recommendation.** Offer the three variants in computer and private games first, with a one-line rule summary on the choice and a reminder beside the board. Add matched play only when private use shows demand.
+**Recommendation.** Add Three-Check and King of the Hill to the rules choice in computer and private games, with a one-line rule summary on the choice and a reminder beside the board, as Chess960 has. Add matched play only when private use shows demand.
 
 **Avoid.** Do not open a rated queue for each variant, which would be empty.
 

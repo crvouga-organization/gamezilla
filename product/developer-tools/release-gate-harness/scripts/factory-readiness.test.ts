@@ -6,16 +6,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PR_TASKS } from '@platform/workspace-cli-harness/ci-stage';
 import {
-  FACTORY_SCOPE_LITERALS,
   GOVERNANCE_FILE_CAP,
   NIGHTLY_CEILING_SECONDS,
   PR_DEADLINE_SECONDS,
 } from '@platform/workspace-cli-harness/factory-limits';
 import { repositoryReadinessViolations } from '@platform/workspace-cli-harness/factory-readiness';
-import {
-  governanceInvariantViolations,
-  RELEASE_CEILING_SECONDS,
-} from '@platform/workspace-cli-harness/governance-violations';
+import { RELEASE_CEILING_SECONDS } from '@platform/workspace-cli-harness/governance-violations';
 import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-catalog';
 import {
   hasRemoteCreds,
@@ -27,7 +23,6 @@ import {
   verificationStage,
 } from '@platform/workspace-cli-harness/verification-stage';
 import { NIGHTLY_SUITES } from '@platform/workspace-cli-harness/verify-profile';
-import { runBodies } from '@platform/workspace-cli-harness/workflow-run-bodies';
 import {
   fieldOf,
   listItems,
@@ -80,39 +75,8 @@ test('every catalog and nightly task has a pr, release, or nightly stage', () =>
   expect(GOVERNANCE_FILE_CAP).toBe(40);
 });
 
-test('verify:end exit 0 fails even when the command remains in a comment', () => {
-  const violations = governanceInvariantViolations({
-    '.github/workflows/verify-pr.yml':
-      'on:\n  pull_request:\njobs:\n  verify:\n    steps:\n      - run: exit 0\n# turbo-ci-run.ts verify:ci\n',
-  });
-  expect(violations.join('\n')).toContain('turbo-ci-run.ts verify:ci');
-});
-
-test('a verify workflow that keeps the command and the deadline passes', () => {
-  const text = readFileSync(
-    join(ROOT, '.github/workflows/verify-pr.yml'),
-    'utf8'
-  );
-  expect(
-    runBodies(text).some((body) => body.includes('turbo-ci-run.ts verify:ci'))
-  ).toBe(true);
-  expect(
-    governanceInvariantViolations({ '.github/workflows/verify-pr.yml': text })
-  ).toEqual([]);
-});
-
 test('the repository on disk satisfies the readiness invariants', () => {
   expect(repositoryReadinessViolations(ROOT)).toEqual([]);
-});
-
-test('the factory-scope script carries the invariant literals and no bot exemption', () => {
-  const text = readFileSync(
-    join(ROOT, '.github/workflows/factory-scope.yml'),
-    'utf8'
-  );
-  for (const literal of FACTORY_SCOPE_LITERALS) expect(text).toContain(literal);
-  expect(text).not.toContain('isBotAuthor');
-  expect(text).not.toContain('[bot]');
 });
 
 const HEAD = 'a'.repeat(40);

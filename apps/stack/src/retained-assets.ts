@@ -2,8 +2,17 @@ import type {
   ObjectStore,
   StoredObject,
 } from '@platform/object-store-shared/interface';
+import type { EdgeCache } from '@product/app-root-shared/server-env';
 
 const RETAINED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+export const RETAINED_MISS_TTL_SECONDS = 300;
+const LOOKUP_PREFIX = '/__retained-asset-lookup/';
+const MISS_HEADER = 'X-Retained-Asset-Miss';
+
+export type RetainedAssetCache = {
+  readonly edge: EdgeCache;
+  readonly defer: (task: Promise<void>) => void;
+};
 
 const DAY_MS = 86_400_000;
 export const ARCHIVE_EPOCH_DAYS = 7;
@@ -36,22 +45,55 @@ export function retainedAssetKey(pathname: string): string | null {
   return pathname.slice('/assets/'.length);
 }
 
-export async function serveRetainedAsset(
-  request: Request,
+export function retainedLookupUrl(request: Request, key: string): string {
+  return new URL(LOOKUP_PREFIX + key, request.url).href;
+}
+
+async function findArchived(
   store: Pick<ObjectStore, 'get'>,
+  key: string,
   nowMs: number
-): Promise<Response | null> {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
-  const key = retainedAssetKey(new URL(request.url).pathname);
-  if (key === null) return null;
-  let asset: StoredObject | null = null;
+): Promise<StoredObject | null> {
   for (const copy of archivedCopies(key, nowMs)) {
-    asset = await store.get(copy);
-    if (asset !== null) break;
+    const asset = await store.get(copy);
+    if (asset !== null) return asset;
   }
-  if (asset === null) return null;
-  if (request.method === 'HEAD') await asset.body.cancel();
-  return new Response(request.method === 'HEAD' ? null : asset.body, {
+  return null;
+}
+
+function remember(
+  cache: RetainedAssetCache | undefined,
+  url: string,
+  response: Response
+): void {
+  if (cache === undefined) return;
+  cache.defer(cache.edge.put(url, response).catch(() => undefined));
+}
+
+function missMarker(): Response {
+  return new Response(null, {
+    headers: {
+      'Cache-Control': `public, max-age=${String(RETAINED_MISS_TTL_SECONDS)}`,
+      [MISS_HEADER]: '1',
+    },
+  });
+}
+
+async function cachedAnswer(
+  request: Request,
+  cached: Response
+): Promise<Response | null> {
+  if (cached.headers.get(MISS_HEADER) !== null) {
+    await cached.body?.cancel();
+    return null;
+  }
+  if (request.method !== 'HEAD') return cached;
+  await cached.body?.cancel();
+  return new Response(null, { headers: cached.headers });
+}
+
+function assetResponse(asset: StoredObject, body: BodyInit | null): Response {
+  return new Response(body, {
     headers: {
       'Content-Type': asset.contentType,
       'Content-Length': String(asset.size),
@@ -61,4 +103,30 @@ export async function serveRetainedAsset(
       'X-Content-Type-Options': 'nosniff',
     },
   });
+}
+
+export async function serveRetainedAsset(
+  request: Request,
+  store: Pick<ObjectStore, 'get'>,
+  nowMs: number,
+  cache?: RetainedAssetCache
+): Promise<Response | null> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return null;
+  const key = retainedAssetKey(new URL(request.url).pathname);
+  if (key === null) return null;
+  const url = retainedLookupUrl(request, key);
+  const cached = await cache?.edge.match(url);
+  if (cached !== undefined) return cachedAnswer(request, cached);
+  const asset = await findArchived(store, key, nowMs);
+  if (asset === null) {
+    remember(cache, url, missMarker());
+    return null;
+  }
+  if (request.method === 'HEAD') {
+    await asset.body.cancel();
+    return assetResponse(asset, null);
+  }
+  const response = assetResponse(asset, asset.body);
+  remember(cache, url, response.clone());
+  return response;
 }

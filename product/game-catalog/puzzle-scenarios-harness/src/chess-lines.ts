@@ -40,6 +40,9 @@ export type Judged =
     };
 
 const WARM_UP = 14;
+const STANDARD_STARTS = (CHESS_REFEREE.starts ?? [])
+  .map(menAt)
+  .filter(({ start }) => start === '');
 const PLAIN: LinePuzzle = {
   id: 'made-plain',
   position: '6k1/8/6K1/R7/8/8/8/8 b - - 0 1',
@@ -155,8 +158,7 @@ function positionText({ cells, white, rights, passed, quiet }: Men): string {
 
 export function madeLine(shape: readonly number[]): LinePuzzle {
   const draw = drawing(shape);
-  const start = menAt(chosen(CHESS_REFEREE.starts ?? [], draw(1_000)));
-  let men: Men = { ...start, quiet: 0 };
+  let men: Men = { ...chosen(STANDARD_STARTS, draw(1_000)), quiet: 0 };
   const warmUp = draw(WARM_UP);
   const wanted = 2 + 2 * draw(3);
   let position = positionText(men);

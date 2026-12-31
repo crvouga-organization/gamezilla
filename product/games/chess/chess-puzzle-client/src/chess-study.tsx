@@ -18,6 +18,7 @@ import type { ComputerGame } from '@product/chess-study-client/study-computer';
 import { START, tactics, trace } from '@product/chess-study-client/study-lines';
 import {
   analysis,
+  gameAnalysis,
   type Session,
   type StudyState,
   savedBranches,
@@ -477,7 +478,7 @@ export function ChessStudy(
     const first = deck().find((line) => !builtIn.includes(line));
     if (first) return { line: first, practice: true };
     const root = props.position ?? props.exercises?.[0]?.position;
-    if (root) return analysis(root);
+    if (root) return gameAnalysis(root);
     const line =
       deck().find((item) => book.result(item) === 'retry') ??
       deck().find((item) => !book.result(item)) ??

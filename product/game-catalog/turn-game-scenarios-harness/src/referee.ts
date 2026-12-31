@@ -118,9 +118,12 @@ export function openPlayout<M>(
   const first =
     referee.starts === undefined ? usual : chosen(referee.starts, start);
   const position = options.reduce(
-    (current, option) =>
-      rules.configuration?.apply(current, chosen(referee.options, option)) ??
-      current,
+    (current, option, index) =>
+      rules.configuration?.apply(
+        current,
+        chosen(referee.options, option),
+        `${String(start)}:${String(index)}`
+      ) ?? current,
     first
   );
   const dealt = dealSecret(rules, position, start);

@@ -84,14 +84,12 @@ type FrameProps = {
 
 function useFramePresentationFacts(model: FrameProps['model']) {
   const presentation = useGamePresentation();
-  const shown = () => {
-    const game = model.current();
-    return presentation(game?.fen ?? model.initialPosition());
-  };
+  const position = () => model.current()?.fen ?? model.initialPosition();
+  const shown = () => presentation(position());
   return {
     name: (): string | undefined => shown()?.name(),
     goal: (): string | undefined => shown()?.goal?.(),
-    ruleReminder: (): string | undefined => shown()?.ruleReminder?.(),
+    ruleReminder: (): string | undefined => shown()?.ruleReminder?.(position()),
     playfield: () => shown()?.frame.playfield,
     canFlip: () => shown()?.canFlip,
   };
