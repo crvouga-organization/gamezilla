@@ -471,7 +471,7 @@
     "SRP-MOD-EXPORTS": 0
   },
   "platform/payments/payments-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/payments/payments-stripe-server": {
     "SRP-FN-BOOL-FLAG": 0
