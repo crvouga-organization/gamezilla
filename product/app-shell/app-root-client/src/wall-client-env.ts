@@ -4,6 +4,7 @@ import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import { deferredModule } from '@platform/async-shared/deferred';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
+import { createTimerAnimationFramePort } from '@platform/clock-shared/frame-scheduler';
 import {
   monotonicClock,
   wallClock,
@@ -56,7 +57,6 @@ import { openAppAt } from '@product/app-root-shared/reload-app';
 import { createSyncLeasePort } from '@product/app-root-shared/sync-owner-lock';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
 import { assembleClientEnv } from './assemble-client-env';
-import { createTimerAnimationFramePort } from './in-memory-client-ports';
 import { clearLocalDatabaseReady } from './local-db-boot-marker';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
