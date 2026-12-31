@@ -722,6 +722,9 @@
       "@product/game-replay-client/*": [
         "./product/game-catalog/game-replay-client/src/*"
       ],
+      "@product/game-review-hosts-client/*": [
+        "./product/play/game-review-hosts-client/src/*"
+      ],
       "@product/game-scenarios-harness/*": [
         "./product/game-catalog/game-scenarios-harness/src/*"
       ],

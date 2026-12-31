@@ -41,8 +41,8 @@ import {
 } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
-import { ReplayHost } from '@product/game-ui-client/game-screen/replay-host';
-import { OwnReview } from '@product/game-ui-client/game-watching/own-review';
+import { OwnReview } from '@product/game-review-hosts-client/own-review';
+import { ReplayHost } from '@product/game-review-hosts-client/replay-host';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, useContext } from 'solid-js';
 import {

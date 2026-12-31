@@ -15,6 +15,7 @@ import {
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
+import { ReplayHost } from '@product/game-review-hosts-client/replay-host';
 import type { JSX } from '@solidjs/web';
 import {
   createEffect,
@@ -27,7 +28,6 @@ import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
 import { useReviewOffer } from '../game-watching/index';
 import componentStyles from './game-screen.module.css';
-import { ReplayHost } from './replay-host';
 
 /** Gives a board workspace a full-width container for responsive controls. */
 export function GameColumn(props: {

@@ -106,6 +106,7 @@
     "@platform/fs-server": 106,
     "@product/game-board-ui-client": 56,
     "@product/game-companion-shared": 67,
+    "@product/game-review-hosts-client": 69,
     "@product/game-sensory-client": 60,
     "@product/game-ui-client": 72,
     "@platform/gherkin-shared": 59,

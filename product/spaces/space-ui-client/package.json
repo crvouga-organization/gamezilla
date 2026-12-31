@@ -46,6 +46,7 @@
     "@platform/ui-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
     "@platform/ui-shared": "workspace:*",
+    "@product/game-review-hosts-client": "workspace:*",
     "@product/game-ui-client": "workspace:*",
     "@product/ui-records-client": "workspace:*",
     "@solidjs/web": "catalog:",
