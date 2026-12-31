@@ -111,7 +111,7 @@ function startedGame(
     ...started,
     progress: createBelief<GameState, GameOperation>(
       'playing after 0',
-      gameAfter(started.game.line.length)
+      gameAfter(started.game.line)
     ),
   };
   space.table.game = game;
@@ -242,7 +242,7 @@ const makeMove = defineChoice<[Device]>({
       device,
       doing: `playing ${move} in ${facts.game.label}`,
       offered: certain,
-      effects: [begun(facts.progress, { kind: 'move', by: side, ply })],
+      effects: [begun(facts.progress, { kind: 'move', by: side, move })],
       gesture: () =>
         chooseInGame(s, device, () =>
           perform(makeGameSessionMove, s, device, facts.game.id, move)

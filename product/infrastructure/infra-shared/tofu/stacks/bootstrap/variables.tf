@@ -34,10 +34,6 @@ variable "github" {
       has_discussions = bool
       allow_forking   = bool
     })
-    merge_queue = object({
-      enabled              = bool
-      max_entries_to_build = number
-    })
     environments = set(string)
   })
 }

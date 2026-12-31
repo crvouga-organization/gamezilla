@@ -4,7 +4,7 @@ import fc from 'fast-check';
 import { PR_TASKS } from './ci-stage';
 import { PR_TASK_SECONDS, tooSlowForPullRequests } from './pr-selection';
 import { MAX_CONTRACT_PARTS } from './test-parts';
-import { testScriptViolations } from './test-scripts';
+import { splitCommands, testScriptViolations } from './test-scripts';
 
 const spec =
   'bun run ../../product/developer-tools/test-world-harness/scripts/test-spec.ts';
@@ -446,6 +446,54 @@ describe('test commands with separate environments', () => {
       'bun test --preload @product/test-world-harness/preload tests/node';
     expect(check(`${browser} --timeout 240000 && ${preload}`)).toContainEqual(
       expect.stringContaining('without --timeout')
+    );
+  });
+});
+
+function splitsLikeWhitespaceRuns(
+  pieces: readonly (readonly [string, string])[]
+): boolean {
+  const script = pieces
+    .map(([word, gap]) => word + gap)
+    .join('')
+    .trim();
+  if (/\s&&\s+&&\s/.test(script)) return true;
+  return (
+    JSON.stringify(splitCommands(script)) ===
+    JSON.stringify(script.split(/\s+&&\s+/))
+  );
+}
+
+describe('splitting chained commands', () => {
+  test('splits on && with whitespace on both sides and trims each command', () => {
+    expect(splitCommands('bun test a \t&&\n bun test b')).toEqual([
+      'bun test a',
+      'bun test b',
+    ]);
+    expect(splitCommands('bun test a&&bun test b')).toEqual([
+      'bun test a&&bun test b',
+    ]);
+    expect(splitCommands(' bun test a ')).toEqual([' bun test a ']);
+  });
+
+  test(
+    'runs in linear time on long runs of whitespace without &&',
+    () => {
+      const script = `bun test${'\t'.repeat(400_000)}x`;
+      expect(splitCommands(script)).toEqual([script]);
+    },
+    { timeout: 2_000 }
+  );
+
+  test('matches the whitespace-run separator on ordinary scripts', () => {
+    const word = fc.constantFrom('bun', 'test', 'a', '&&', '&', 'x&&y');
+    const gap = fc.constantFrom(' ', '\t', '  ', '\n');
+    assertProperty(
+      'same split as /\\s+&&\\s+/',
+      fc.property(
+        fc.array(fc.tuple(word, gap), { minLength: 1, maxLength: 12 }),
+        splitsLikeWhitespaceRuns
+      )
     );
   });
 });

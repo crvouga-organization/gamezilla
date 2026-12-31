@@ -998,6 +998,12 @@
     }
   ],
   "regressions": {
+    "deploy-after-reconcile-keeps-columns": {
+      "target": "storage/reconcile",
+      "invariant": "reconcile.deployedVersionsStaySupported",
+      "replays": "ccf2491beeab0fb7",
+      "minimumSteps": 2
+    },
     "dropped-index-rebuilt-by-another-server": {
       "target": "storage/schema",
       "invariant": "schema.nothing-that-works-is-removed",

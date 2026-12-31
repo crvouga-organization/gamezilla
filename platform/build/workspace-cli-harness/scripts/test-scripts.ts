@@ -138,7 +138,15 @@ function selectedFiles(
   );
 }
 
-const COMMAND_SEPARATOR = /\s+&&\s+/;
+const COMMAND_SEPARATOR = /(?<=\s)&&(?=\s)/;
+
+export function splitCommands(script: string): readonly string[] {
+  const parts = script.split(COMMAND_SEPARATOR);
+  return parts.map((part, index) => {
+    const start = index === 0 ? part : part.trimStart();
+    return index === parts.length - 1 ? start : start.trimEnd();
+  });
+}
 
 function chainedTests(
   commands: readonly string[],
@@ -162,7 +170,7 @@ function filesRunBy(
   script: string,
   testFiles: readonly string[]
 ): readonly string[] | null {
-  const commands = script.split(COMMAND_SEPARATOR);
+  const commands = splitCommands(script);
   if (commands.length > 1) return chainedTests(commands, testFiles);
   if (/[;&|]/.test(script)) return null;
   if (script.includes(SPEC_RUNNER)) {
@@ -332,9 +340,9 @@ export function testScriptViolations(input: {
   const orphans = testFiles.filter((file) => !gate.reached.has(file));
   return [
     ...Object.entries(input.scripts).flatMap(([name, script]) =>
-      script
-        .split(COMMAND_SEPARATOR)
-        .flatMap((command) => scriptViolations(name, command, config))
+      splitCommands(script).flatMap((command) =>
+        scriptViolations(name, command, config)
+      )
     ),
     ...gate.problems,
     ...suitesMissingFromPullRequests(input.scripts, testFiles),

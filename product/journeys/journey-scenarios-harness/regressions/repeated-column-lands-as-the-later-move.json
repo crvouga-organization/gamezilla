@@ -1,0 +1,98 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "repeated-column-lands-as-the-later-move",
+  "summary": "A Connect Four column the model tied to an earlier move landed as a later move that repeats it",
+  "invariant": "games.board-follows-the-moves",
+  "issue": 4592,
+  "failedAt": "ebf6787ea7112936ae7f725a58d022be89a9b211",
+  "minimumSteps": 15,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "56fcefb342921fbf",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 20,
+      "input": {
+        "game": 0,
+        "state": 0
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "startGame",
+          "args": ["tablet", "carol", 1]
+        },
+        {
+          "action": "makeMove",
+          "args": ["tablet"]
+        },
+        {
+          "action": "phoneGetsVerySlow",
+          "args": ["carol"]
+        },
+        {
+          "action": "makeMove",
+          "args": ["carol"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["tablet"]
+        },
+        {
+          "action": "makeMove",
+          "args": ["tablet"]
+        },
+        {
+          "action": "makeMove",
+          "args": ["carol"]
+        },
+        {
+          "action": "makeMove",
+          "args": ["carol"]
+        },
+        {
+          "action": "phoneGetsVerySlow",
+          "args": ["tablet"]
+        },
+        {
+          "action": "makeMove",
+          "args": ["tablet"]
+        },
+        {
+          "action": "makeMove",
+          "args": ["tablet"]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["carol"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

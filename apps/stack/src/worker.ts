@@ -45,7 +45,7 @@ export default {
       );
     }
     return serveAsset(request, env.ASSETS, (fallbackRequest) =>
-      serveRetainedFallback(fallbackRequest, env)
+      serveRetainedFallback(fallbackRequest, env, ctx)
     );
   },
   scheduled: api.scheduled,
@@ -53,14 +53,20 @@ export default {
 
 async function serveRetainedFallback(
   request: Request,
-  env: AppWorkerEnv
+  env: AppWorkerEnv,
+  ctx: ExecutionContext
 ): Promise<Response | null> {
-  const [{ retainedAssetStore }, { serveRetainedAsset }] = await Promise.all([
-    import('./retained-asset-store'),
-    import('./retained-assets'),
-  ]);
+  const [{ retainedAssetStore }, { serveRetainedAsset }, { workerEdgeCache }] =
+    await Promise.all([
+      import('./retained-asset-store'),
+      import('./retained-assets'),
+      import('@apps/api/worker-edge-cache'),
+    ]);
   const store = await retainedAssetStore(env, createGlobalHttpClient());
   return store === null
     ? null
-    : serveRetainedAsset(request, store, wallClock.now());
+    : serveRetainedAsset(request, store, wallClock.now(), {
+        edge: workerEdgeCache(),
+        defer: (task) => ctx.waitUntil(task),
+      });
 }

@@ -1,0 +1,4 @@
+{
+  "summary": "When a room call failed after a matched game was over, news that the request passed on was leased too late, and the room of the finished game kept what it held. News a request passes on is now leased as soon as it exists.",
+  "regressionTest": "product/game-catalog/match-scenarios-harness/regressions/matched-room-emptied-after-failed-call.json"
+}
