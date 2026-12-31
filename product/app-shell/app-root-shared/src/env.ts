@@ -173,6 +173,12 @@ export function resolveCheckoutProvider(
 export function readOptionalDatabaseUrlOverride(
   env: ApiWorkerEnv
 ): string | null {
+  const hyperdrive = readOptionalBinding(env.HYPERDRIVE?.connectionString);
+  if (hyperdrive) return hyperdrive;
+  if (readDeploymentProtection(env) === 'production')
+    throw new ConfigurationError(
+      'Production requires a Hyperdrive database connection'
+    );
   return readOptionalBinding(env.DATABASE_URL);
 }
 
@@ -180,8 +186,7 @@ export function postgresConnectionString(
   env: ApiWorkerEnv,
   databaseUrl: string
 ): string {
-  const viaHyperdrive = env.HYPERDRIVE?.connectionString.trim() ?? '';
-  return viaHyperdrive.length > 0 ? viaHyperdrive : databaseUrl;
+  return readOptionalDatabaseUrlOverride(env) ?? databaseUrl;
 }
 
 export function workerEnvToSecretRecord(

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment:
-      name: production
+      name: database-maintenance
       deployment: false
     concurrency: indexes
     env:
@@ -46,5 +46,7 @@ jobs:
         run: bun run product/developer-tools/release-gate-harness/scripts/materialize-product-identity.ts
       - name: Reconcile workload indexes
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: bun run --cwd product/app-shell/app-shell-server migrate:indexes
+          DATABASE_MAINTENANCE_URL: ${{ secrets.DATABASE_MAINTENANCE_URL }}
+        run: |
+          : "${DATABASE_MAINTENANCE_URL:?missing isolated maintenance credential}"
+          DATABASE_URL="$DATABASE_MAINTENANCE_URL" bun run --cwd product/app-shell/app-shell-server migrate:indexes

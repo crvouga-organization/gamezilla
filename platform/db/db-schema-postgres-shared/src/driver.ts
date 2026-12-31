@@ -123,7 +123,7 @@ async function fetchBackfillBatch(
   );
 }
 
-async function runBatchedBackfill(
+export async function runBatchedBackfill(
   client: SqlClient,
   op: Extract<ServerOperation, { kind: 'backfill' }>
 ): Promise<void> {

@@ -7,6 +7,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Clock } from '@platform/clock-shared/types';
 import { wallClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
+import { requiresAdditiveDelivery } from '@platform/db-schema-postgres-shared/delivery';
 import { advanceOnlineCopies } from '@platform/db-schema-postgres-shared/online-backfill';
 import { KvImplPostgres } from '@platform/kv-postgres-shared/impl-postgres';
 import { reconcileKvPostgres } from '@platform/kv-postgres-shared/reconcile-postgres';
@@ -41,6 +42,8 @@ import {
 } from './migrate-retry';
 import {
   type DeclaredSchemaDeps,
+  deliverTables,
+  reconcileDeclaredIndexes,
   releasedAppSchema,
   withReconcileLock,
 } from './reconcile-declared-schemas';
@@ -205,6 +208,7 @@ async function executeMigratePhase(
   deps: MigratePhaseDeps
 ): Promise<void> {
   if (phase === 'indexes') {
+    await reconcileDeclaredIndexes(deps);
     const outcome = await reconcileWorkloadIndexesWhenDue(deps);
     deps.logger.info(`postgres workload indexes ${outcome}`);
     const changed = await advanceOnlineCopies(
@@ -223,10 +227,14 @@ async function executeMigratePhase(
     });
     return;
   }
-  await reconcilePostgres({
-    ...deps,
-    skipIndexReconcile: phase === 'schema',
-  });
+  if (await requiresAdditiveDelivery(deps.sqlClient)) {
+    await withReconcileLock(deps, (tx) => deliverTables(tx, deps.dbScope));
+  } else {
+    await reconcilePostgres({
+      ...deps,
+      skipIndexReconcile: phase === 'schema',
+    });
+  }
   await prepareTurnGames(TURN_GAMES);
   await deps.sqlClient.transaction((tx) =>
     seedStarterContent(tx, GAME_DEFINITIONS, deps.clock.now())
@@ -350,6 +358,8 @@ async function ensureKvTableForReleaseClaim(
     },
     shouldRethrow: (error) => !isUndefinedKvTableError(error),
     onRollback: async () => {
+      if (await requiresAdditiveDelivery(tx))
+        return deliverTables(tx, deps.dbScope);
       await reconcileKvPostgres(tx, deps.logger, {
         dbScope: deps.dbScope,
         alreadyInTransaction: true,
