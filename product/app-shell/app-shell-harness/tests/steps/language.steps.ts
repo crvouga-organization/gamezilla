@@ -11,30 +11,38 @@ import { Given, Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
 import { openSettings } from '@product/test-world-harness/shell-actions';
 
-for (const [language, choice] of [
-  ['Polish', 'pl'],
-  ['Arabic', 'ar'],
-  ['the device language', 'device'],
-] as const) {
-  When(`{actor} chooses ${language} in Settings`, async (w, actor: Actor) => {
+type World = Parameters<Parameters<typeof When>[1]>[0];
+
+function choose(choice: 'pl' | 'ar' | 'device') {
+  return async (w: World, actor: Actor) => {
     await w.s.apply(chooseLanguage, actor, choice);
-  });
+  };
 }
 
-for (const [language, text] of [
-  ['Polish', 'Stan połączenia'],
-  ['Arabic', 'حالة الاتصال'],
-  ['English on their English device', 'Connection status'],
-] as const) {
-  Then(
-    `{actor} sees the connection link in ${language}`,
-    async (w, actor: Actor) => {
-      await w.s.until((s) => connectionLink(s, actor), {
-        pred: (shown) => shown?.includes(text) === true,
-      });
-    }
-  );
+function seeConnectionLink(text: string) {
+  return async (w: World, actor: Actor) => {
+    await w.s.until((s) => connectionLink(s, actor), {
+      pred: (shown) => shown?.includes(text) === true,
+    });
+  };
 }
+
+When('{actor} chooses Polish in Settings', choose('pl'));
+When('{actor} chooses Arabic in Settings', choose('ar'));
+When('{actor} chooses the device language in Settings', choose('device'));
+
+Then(
+  '{actor} sees the connection link in Polish',
+  seeConnectionLink('Stan połączenia')
+);
+Then(
+  '{actor} sees the connection link in Arabic',
+  seeConnectionLink('حالة الاتصال')
+);
+Then(
+  '{actor} sees the connection link in English on their English device',
+  seeConnectionLink('Connection status')
+);
 
 Then('{actor} sees what works offline in Polish', async (w, actor: Actor) => {
   await w.s.until((s) => withoutConnectionShown(s, actor), {

@@ -9,25 +9,25 @@ Feature: Share a result with a friend
       Given Alice's device <device> a share sheet
       And Alice finished <activity> with <result>
       When Alice shares the result
-      Then <destination> contains "<summary>" and a link to <target>
+      Then <destination> contains the "<outcome>" summary and a link to <target>
       And the message omits both players' names, account IDs, ratings and space
       And the link has no tracking parameters
 
       Examples:
-        | activity | result | device  | destination     | summary         | target             |
-        | chess    | a win  | has     | the share sheet | I won           | the final position |
-        | chess    | a loss | has     | the share sheet | I lost          | the final position |
-        | chess    | a draw | has     | the share sheet | Draw            | the final position |
-        | a puzzle | a win  | has     | the share sheet | Puzzle solved   | the same puzzle    |
-        | chess    | a win  | lacks   | the clipboard   | I won           | the final position |
-        | chess    | a loss | lacks   | the clipboard   | I lost          | the final position |
-        | chess    | a draw | lacks   | the clipboard   | Draw            | the final position |
-        | a puzzle | a win  | lacks   | the clipboard   | Puzzle solved   | the same puzzle    |
+        | activity | result | device | destination     | outcome | target             |
+        | chess    | a win  | has    | the share sheet | won     | the final position |
+        | chess    | a loss | has    | the share sheet | lost    | the final position |
+        | chess    | a draw | has    | the share sheet | drew    | the final position |
+        | a puzzle | a win  | has    | the share sheet | solved  | the same puzzle    |
+        | chess    | a win  | lacks  | the clipboard   | won     | the final position |
+        | chess    | a loss | lacks  | the clipboard   | lost    | the final position |
+        | chess    | a draw | lacks  | the clipboard   | drew    | the final position |
+        | a puzzle | a win  | lacks  | the clipboard   | solved  | the same puzzle    |
 
     Scenario: Watchers cannot claim a win
       Given Bob watched Alice win a game
       When Bob views the result
-      Then Bob has no action to share Alice's win as his own
+      Then Bob cannot share Alice's win as his own
 
   Rule: A newcomer can play without joining the sender's space
 
