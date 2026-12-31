@@ -6,7 +6,7 @@ import { P10_SOURCE_FILE, type P10Source } from './p10-lint';
 
 export const P10_REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
-export function trackedPaths(root: string): readonly string[] {
+function trackedPaths(root: string): readonly string[] {
   const listed = spawnSync(
     'git',
     ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],

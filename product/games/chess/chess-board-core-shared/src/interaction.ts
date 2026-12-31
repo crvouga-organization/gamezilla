@@ -271,12 +271,13 @@ export class BoardInteraction {
     return queued ? { kind: 'premove', premove } : { kind: 'ignored' };
   }
 
-  drop(from: Square, to: Square): DropOutcome {
+  drop(from: Square, to: Square, promotion?: Move['promotion']): DropOutcome {
     if (!this.acceptsGestures()) return { kind: 'ignored' };
     if (this.isPremovable(from) && !this.ownsPiece(from)) {
       return this.queuePremove({ from, to });
     }
     if (this.rules.moveRequiresPromotion(from, to)) {
+      if (promotion) return this.applyMove({ from, to, promotion });
       if (this.autoPromoteQueen) {
         return this.applyMove({ from, to, promotion: 'q' });
       }

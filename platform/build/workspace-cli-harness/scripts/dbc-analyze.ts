@@ -60,7 +60,7 @@ function collectNodeFindings(
       findings.push(...checkPostconditionPaths(node.body, file, path));
     }
   }
-  if (ts.isClassDeclaration(node)) {
+  if (ts.isClassLike(node)) {
     findings.push(...checkStatefulClass(node, file, path, hasPresentImport));
   }
   return findings;

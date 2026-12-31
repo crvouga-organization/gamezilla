@@ -11,8 +11,6 @@ const IO_WALL_DIRECTIVE = new RegExp(
 const WALL_DIRECTIVE = /^\/\/ @(?:api-wall|sql-vendor)-ok$/;
 const REGRESSION_ID = /^\/\/ regression: [a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REFERENCE = /^\/\/\/ <reference (?:types|lib)="[\w@./-]+" \/>$/;
-const PG_OVERLOAD_SUPPRESSION =
-  /^\/\/ biome-ignore lint\/suspicious\/noExplicitAny: [^\r\n]+$/;
 const OXLINT_DIRECTIVE = /^\/\/ oxlint-disable-next-line [\w-]+\/[\w-]+$/;
 
 export function isSourceModule(path: string): boolean {
@@ -29,8 +27,6 @@ type Directive = {
 
 type DirectiveVerdict = (directive: Directive) => boolean | undefined;
 
-const PG_OVERLOAD_PATH =
-  'platform/sql/sql-client-postgres-shared/src/pg-types.ts';
 const JEST_DOM_PATH =
   'platform/testing/bun-test-solid-client/src/jest-dom.d.ts';
 const JEST_DOM_DIRECTIVE =
@@ -56,10 +52,6 @@ const DIRECTIVE_VERDICTS: readonly DirectiveVerdict[] = [
       : undefined,
   ({ comment, path }) =>
     comment === '// @ts-check' ? /\.[cm]?js$/.test(path) : undefined,
-  ({ comment, path }) =>
-    PG_OVERLOAD_SUPPRESSION.test(comment)
-      ? path === PG_OVERLOAD_PATH
-      : undefined,
   ({ comment, path }) =>
     OXLINT_DIRECTIVE.test(comment)
       ? isRegisteredLintSuppression(path, comment)

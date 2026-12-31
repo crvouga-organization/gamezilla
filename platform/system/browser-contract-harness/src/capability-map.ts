@@ -86,11 +86,12 @@ export const BROWSER_CAPABILITIES: readonly BrowserCapability[] = [
     port: null,
     adapters: [
       `${ADAPTERS}/web-cache-storage.ts`,
+      `${ADAPTERS}/web-indexed-db.ts`,
       `${ADAPTERS}/clear-web-client-state.ts`,
     ],
     model: null,
     proves: [],
-    gap: 'Behind an adapter, not simulated. The product only clears them.',
+    gap: 'Browser tests cover importing and reviewing local games. Storage limits, eviction and deletion across tabs are not simulated.',
   },
   {
     name: 'Network',
