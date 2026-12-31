@@ -614,6 +614,9 @@
       "@product/chess-game-shared/*": [
         "./product/games/chess/chess-game-shared/src/*"
       ],
+      "@product/chess-history-client/*": [
+        "./product/games/chess/chess-history-client/src/*"
+      ],
       "@product/chess-history-shared/*": [
         "./product/games/chess/chess-history-shared/src/*"
       ],

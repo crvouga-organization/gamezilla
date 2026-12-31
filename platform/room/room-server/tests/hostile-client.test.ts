@@ -17,9 +17,10 @@ import {
   assertRoomModuleName,
   ROOM_ERROR_TYPE,
 } from '@platform/room-shared/types';
-import type {
-  ReturnedEntries,
-  UnsavedStore,
+import {
+  MAX_UNSAVED_READ_ENTRIES,
+  type ReturnedEntries,
+  type UnsavedStore,
 } from '@platform/room-shared/unsaved';
 import {
   parseClientToServerWire,
@@ -230,7 +231,7 @@ test('RT-08: takeBackEntries refuses out-of-window after before touching storage
   const outcome = await takeBackEntries(returned, {
     store,
     topic: 'chess-match:g3',
-    lastSeq: 50,
+    lastSeq: MAX_UNSAVED_READ_ENTRIES + 1,
     restoreWith: async () => {},
     onTamper: (e) => tampers.push(e),
   });

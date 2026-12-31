@@ -75,6 +75,22 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) .*DBC-9 requires stateful class mutations/,
   },
   {
+    file: 'platform/build/workspace-cli-harness/scripts/dbc-analyze.ts',
+    test: 'scripts/dbc-coverage.test.ts',
+    id: 'skip-returned-classes',
+    find: 'ts.isClassLike(node)',
+    replace: 'ts.isClassDeclaration(node)',
+    evidence: /\(fail\) .*state checks include returned classes/,
+  },
+  {
+    file: stateFile,
+    test: 'scripts/dbc-coverage.test.ts',
+    id: 'skip-unary-updates',
+    find: 'ts.isPostfixUnaryExpression(node)',
+    replace: 'false',
+    evidence: /\(fail\) .*state checks include returned classes/,
+  },
+  {
     file: regFile,
     test: testFile,
     id: 'allow-spec-only-bypass',

@@ -1,8 +1,7 @@
 // @io-wall-ok filesystem process clock
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { REPO_ROOT } from './lint-package-inputs';
+import { listFiles, REPO_ROOT } from './lint-package-inputs';
 import { analyzeSqlStatements, type SqlDiagnostic } from './sql-analyze';
 import { isEngineSqlPath, isFixtureSqlPath } from './sql-boundary';
 import {
@@ -203,30 +202,25 @@ function fixtureCreatedTables(
   return created;
 }
 
-export function formatSqlDiagnostic(issue: SqlIssue | SqlDiagnostic): string {
+function formatSqlDiagnostic(issue: SqlIssue | SqlDiagnostic): string {
   return `${issue.path}:${String(issue.line)}: ${issue.rule}: ${issue.detail}`;
 }
 
-if (import.meta.main) {
-  const listed = spawnSync('git', ['ls-files', '*.ts', '*.tsx'], {
-    cwd: REPO_ROOT,
-    encoding: 'utf8',
-    maxBuffer: 32 * 1024 * 1024,
-  });
-  if (listed.status !== 0) throw new Error('git ls-files failed');
-  const started = Date.now();
+export function sqlVerifySources(root: string): SqlVerifySource[] {
+  const paths = listFiles(['--', '*.ts', '*.tsx'], root);
+  if (!paths) throw new Error('Cannot list SQL verification inputs');
   const sources: SqlVerifySource[] = [];
-  for (const path of listed.stdout.split('\n')) {
-    if (path === '') continue;
-    let text: string;
-    try {
-      text = readFileSync(join(REPO_ROOT, path), 'utf8');
-    } catch {
-      continue;
-    }
+  for (const path of paths) {
+    const text = readFileSync(join(root, path), 'utf8');
     if (!mayContainSql(text) && !text.includes('defineTable(')) continue;
     sources.push({ path, text });
   }
+  return sources;
+}
+
+if (import.meta.main) {
+  const started = Date.now();
+  const sources = sqlVerifySources(REPO_ROOT);
   console.error(
     JSON.stringify({ candidates: sources.length, readMs: Date.now() - started })
   );
