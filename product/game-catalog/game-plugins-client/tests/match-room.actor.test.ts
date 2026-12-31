@@ -140,6 +140,18 @@ test('the production match actor returns only the new move of a long history', a
   );
 });
 
+const EXPECTED_E4_PGN = [
+  '[Event "?"]',
+  '[Site "?"]',
+  '[Date "????.??.??"]',
+  '[Round "?"]',
+  '[White "?"]',
+  '[Black "?"]',
+  '[Result "*"]',
+  '',
+  '1. e4 *',
+].join('\n');
+
 test('the bundled match actor reduces a compact chess move identically to createMatchRoomModule(rules)', async () => {
   const event = MatchMoveCompact([2, 'e2e4', [299_000, 300_000, 1_000]]);
   const seed = { [MATCH_GAME_KEY]: chessStartGame };
@@ -152,8 +164,8 @@ test('the bundled match actor reduces a compact chess move identically to create
   expect(actual).toEqual(expected);
   expect(actual).toMatchObject({
     revision: 2,
-    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1',
-    pgn: '1. e4',
+    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+    pgn: EXPECTED_E4_PGN,
     turn: 'bob',
     white_ms: 299_000,
     black_ms: 300_000,
