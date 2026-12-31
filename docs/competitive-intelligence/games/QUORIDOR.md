@@ -10,7 +10,6 @@
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [board-game-arena.in-game-chat](../rivals/BOARD_GAME_ARENA.md#board-game-arenain-game-chat) | 1 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 1 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 1 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 1 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 1 |
@@ -18,6 +17,7 @@
 | Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [board-game-arena.low-population-fallback](../rivals/BOARD_GAME_ARENA.md#board-game-arenalow-population-fallback) | 1 |
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [board-game-arena.achievements](../rivals/BOARD_GAME_ARENA.md#board-game-arenaachievements) | 1 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 1 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 1 |
 | Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [board-game-arena.live-spectating](../rivals/BOARD_GAME_ARENA.md#board-game-arenalive-spectating) | 1 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [board-game-arena.pass-and-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenapass-and-play) | 1 |
 
@@ -89,7 +89,7 @@
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [board-game-arena.sound-and-haptics](../rivals/BOARD_GAME_ARENA.md#board-game-arenasound-and-haptics) | 1 |
 | Dark appearance | unrated | [present 4/5](../OURS.md#oursdark-appearance) | [board-game-arena.dark-appearance](../rivals/BOARD_GAME_ARENA.md#board-game-arenadark-appearance) | 1 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 1 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 1 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [board-game-arena.in-game-chat](../rivals/BOARD_GAME_ARENA.md#board-game-arenain-game-chat) | 1 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 1 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |

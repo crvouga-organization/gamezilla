@@ -117,3 +117,7 @@ i18n.setMessagesCompiler(compileInlineMessage);
 i18n.loadAndActivate({ locale: 'en', messages: {} });
 
 export { i18n };
+
+export function isolateName(name: string): string {
+  return `\u2068${name}\u2069`;
+}

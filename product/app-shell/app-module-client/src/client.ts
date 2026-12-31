@@ -1,5 +1,15 @@
+import type { LanguageChoice } from '@product/app-module-shared/language';
 import type { JSX } from '@solidjs/web';
-import type { Component } from 'solid-js';
+import { type Accessor, type Component, createContext } from 'solid-js';
+
+export type LanguagePreference = {
+  readonly choice: Accessor<LanguageChoice | undefined>;
+  readonly save: (choice: LanguageChoice) => Promise<boolean>;
+};
+
+export const LanguagePreferenceSlot = createContext<
+  (() => LanguagePreference) | null
+>(null);
 
 export type SubRoute = {
   readonly path: string;

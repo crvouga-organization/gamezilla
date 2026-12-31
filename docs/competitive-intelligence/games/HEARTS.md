@@ -11,7 +11,6 @@
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 4 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [playok.in-game-chat](../rivals/PLAYOK.md#playokin-game-chat) 4/5 | 6 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
 | Play over days | missing | [absent 1/5](../OURS.md#ourscorrespondence-playhearts) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
 | Hints and take-back | missing | [absent 2/5](../OURS.md#oursmove-help-in-playhearts) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) 3/5 | 5 |
 | Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
@@ -20,6 +19,7 @@
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
 | Absent opponent handling | incomplete | [partial 1/5](../OURS.md#oursdisconnect-handlinghearts) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 5 |
 | Clock choices | incomplete | [partial 2/5](../OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](../rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
+| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 
 ## Every feature
 
@@ -83,7 +83,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 6 |
 | Sound and vibration | ahead | [present 4/5](../OURS.md#ourssound-and-haptics) | [cardgames-io.sound-and-haptics](../rivals/CARDGAMES_IO.md#cardgames-iosound-and-haptics) 3/5 | 5 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [cardgames-io.dark-appearance](../rivals/CARDGAMES_IO.md#cardgames-iodark-appearance) 3/5 | 4 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [playok.in-game-chat](../rivals/PLAYOK.md#playokin-game-chat) 4/5 | 6 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 4 |
 | Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [cardgames-io.keyboard-play](../rivals/CARDGAMES_IO.md#cardgames-iokeyboard-play) | 2 |

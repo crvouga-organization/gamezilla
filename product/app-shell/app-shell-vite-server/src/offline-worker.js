@@ -99,6 +99,7 @@ async function prepare() {
   const corePaths = [];
   const deferredPaths = [];
   for (const path of release.paths) {
+    if (path.startsWith('/assets/language-catalogue-')) continue;
     if (isCorePath(path)) corePaths.push(path);
     else deferredPaths.push(path);
   }

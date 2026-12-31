@@ -17,6 +17,7 @@ import {
   dinosaurFromAvatar,
   savedProfileAppearance,
 } from '@product/profile-shared/profile-appearance';
+import { readLanguage } from '@product/profile-shared/saved-language';
 import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { updateProfileAppearanceMutation } from '@product/profile-shared/update-profile-appearance-mutation';
@@ -24,6 +25,9 @@ import { updateProfileAppearanceMutation } from '@product/profile-shared/update-
 test('only one approved choice may be changed and callers cannot supply an owner', async () => {
   for (const change of [
     {},
+    { language: 'fr' },
+    { language: 'pl', ownerId: 'bob' },
+    { language: 'ar', pet: null },
     { pet: { ...FIRST_PET, name: ' ' } },
     { pet: { ...FIRST_PET, shared: 'true' } },
     { pet: { ...FIRST_PET, look: { ...FIRST_PET.look, hat: 'custom' } } },
@@ -69,6 +73,15 @@ test('only the owner syncs saved preferences, including when the profile reads a
         now: () => new Date('2026-12-01T12:00:00.000Z'),
       },
     };
+    const mutation = {
+      tx: db,
+      env: {
+        ...ctx.env,
+        contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
+        createId: () => 'unused',
+      },
+    };
+    await updateProfileAppearanceMutation.run(mutation, { language: 'pl' });
     const standalone = await ownProfileDetails.run(ctx, {});
     requestReadSharing.setBatchQueryNames(
       ctx.db,
@@ -78,6 +91,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     expect(batched).toEqual(standalone);
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
+      expect(row?.['languages']).toBe('{"ui":"pl"}');
       expect(savedProfileAppearance(row)).toEqual({
         showBadge: true,
         pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
@@ -88,19 +102,10 @@ test('only the owner syncs saved preferences, including when the profile reads a
       {}
     );
     expect(other['profile_details']).toEqual([]);
-    await updateProfileAppearanceMutation.run(
-      {
-        tx: db,
-        env: {
-          ...ctx.env,
-          contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
-          createId: () => 'unused',
-        },
-      },
-      { pet: null }
-    );
+    await updateProfileAppearanceMutation.run(mutation, { pet: null });
+    await updateProfileAppearanceMutation.run(mutation, { language: 'device' });
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
-      { city: 'Paris', show_badge: 1, profile_pet: null },
+      { city: 'Paris', show_badge: 1, profile_pet: null, languages: null },
     ]);
   } finally {
     await db.disconnect();
@@ -119,4 +124,11 @@ test('missing, old and malformed looks resolve to the same neutral dinosaur', ()
   ]) {
     expect(dinosaurFromAvatar(avatar)).toEqual(FIRST_PET.look);
   }
+});
+
+test('a missing, malformed or unsupported language follows the device', () => {
+  for (const value of [null, '', '{', '[]', { ui: 'pt' }, { ui: 1 }])
+    expect(readLanguage(value)).toBe('device');
+  expect(readLanguage('{"ui":"en"}')).toBe('en');
+  expect(readLanguage({ ui: 'ar' })).toBe('ar');
 });

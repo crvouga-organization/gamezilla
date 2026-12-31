@@ -1,3 +1,4 @@
+import { plural } from '@lingui/core/macro';
 import {
   afterPaint,
   useOptionalFramePort,
@@ -5,6 +6,7 @@ import {
 } from '@platform/clock-client/solid';
 import { Preferences } from '@platform/design-system-client/preferences';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { useLingui as useRuntime } from '@platform/lingui-solid-client/runtime';
 import type { CompanionDownload } from '@platform/tts-client/companion-download';
 import {
   Collection,
@@ -24,6 +26,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createSignal, onCleanup, Show } from 'solid-js';
 import { useConnectivityStatusLabel } from './connection-copy';
+import { LanguageSetting } from './language-setting';
 
 export type SettingsScreenViewProps = {
   readonly connectivity: Availability;
@@ -98,12 +101,13 @@ function SavedCount(props: {
   readonly progress: CompanionDownload;
 }): JSX.Element {
   const { t } = useLingui();
+  const { i18n } = useRuntime();
   return (
     <ValueExplanation
       possibilities={['saved', 'total'] as const}
       current="saved"
       describe={(count: 'saved' | 'total') =>
-        t`${props.progress[count]} of ${props.progress.total}`
+        t`${i18n().number(props.progress[count])} of ${i18n().number(props.progress.total)}`
       }
     />
   );
@@ -248,10 +252,10 @@ function HelpSection(props: {
   >;
 }): JSX.Element {
   const { t } = useLingui();
-  const waiting = (): string =>
-    props.settings.bugReportsWaiting === 1
-      ? t`1 piece of feedback is waiting to be sent`
-      : t`${props.settings.bugReportsWaiting} pieces of feedback are waiting to be sent`;
+  const waiting = (): string => {
+    const count = props.settings.bugReportsWaiting;
+    return t`${plural(count, { one: '# piece of feedback is waiting to be sent', other: '# pieces of feedback are waiting to be sent' })}`;
+  };
   return (
     <Collection
       scope="topic"
@@ -313,6 +317,7 @@ export function SettingsScreenView(
         { name: <Trans>Settings</Trans> },
       ]}
     >
+      <LanguageSetting />
       <AccountSection settings={props} />
       <Show when={stage() >= 1}>
         <PreferencesSection settings={props} />

@@ -198,3 +198,19 @@ export function withoutConnectionShown(
 ): Promise<string | null> {
   return nodeText(s, actorId, [Handles.connectionWithoutConnection]);
 }
+
+export const chooseLanguage = scenarioAction({
+  name: 'chooseLanguage',
+  act: async (s, actor: string, choice: 'device' | 'pl' | 'ar') => {
+    const ui = await actorUi(s, actor);
+    await ui.get(`language-${choice}`).tap({ timeoutMs: WAIT_MS });
+    await s.session.waitForIdle();
+  },
+});
+
+export function connectionLink(
+  s: ProductHarness,
+  actor: string
+): Promise<string | null> {
+  return nodeText(s, actor, [Handles.settingsConnection]);
+}

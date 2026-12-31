@@ -1,9 +1,10 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
+import { LanguagePreferenceSlot } from '@product/app-module-client/client';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
-
 import { ProfileProvider } from './profile-provider';
+import { useLanguagePreference } from './use-language-preference';
 
 const GlobalMenuIdentityLiveBridge = deferredComponent(
   () => import('./global-menu-identity-bridge'),
@@ -20,7 +21,9 @@ export default function ProfileSession(props: {
       <Show when={dbReady()}>
         <GlobalMenuIdentityLiveBridge>{null}</GlobalMenuIdentityLiveBridge>
       </Show>
-      {props.children}
+      <LanguagePreferenceSlot value={useLanguagePreference}>
+        {props.children}
+      </LanguagePreferenceSlot>
     </ProfileProvider>
   );
 }

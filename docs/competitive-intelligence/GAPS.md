@@ -14,7 +14,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
 | Chat and quick messages | missing | [absent 1/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
-| Languages | missing | [absent 1/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
 | Scheduled tournaments | missing | [absent 1/5](OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 21 |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
@@ -42,6 +41,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 27 |
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
+| Languages | incomplete | [partial 2/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
 | Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |

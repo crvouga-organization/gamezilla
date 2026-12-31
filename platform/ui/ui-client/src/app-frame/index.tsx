@@ -1,3 +1,4 @@
+import { useOptionalLingui } from '@platform/lingui-solid-client/runtime';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import {
@@ -87,11 +88,15 @@ function AppFrameColumn(props: AppFrameProps & { wide: boolean }): JSX.Element {
  * `.safeTop` / `.safeBottom` classes of the chrome inside.
  */
 export function AppFrame(props: AppFrameProps): JSX.Element {
+  const lingui = useOptionalLingui();
+  const language = () => lingui?.i18n().locale;
   const mode = useLayoutMode();
   const wide = () => mode() === 'wide';
   return (
     <ScreenFocusProvider>
       <main
+        lang={language()}
+        dir={language() === 'ar' ? 'rtl' : 'ltr'}
         class={
           wide()
             ? 'box flex-1 min-h-0 min-w-0 w-full max-w-full overflow-clip safeTop safeBottom'

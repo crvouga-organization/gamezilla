@@ -3,6 +3,7 @@ import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
+import { isolateName } from '@product/app-root-shared/i18n-boot';
 import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import type { Accessor } from 'solid-js';
 import {
@@ -37,7 +38,7 @@ export function useConnectionNoticeLabel(): (cause: ConnectionCause) => string {
 
 export function useConnectionStatusLabel(): (cause: ConnectionCause) => string {
   const { t } = useLingui();
-  const productName = PRODUCT_NAME;
+  const productName = isolateName(PRODUCT_NAME);
   return (cause) => {
     if (cause === 'connected') return t`Connected`;
     if (cause === 'checking') return t`Checking…`;
@@ -49,7 +50,7 @@ export function useConnectionStatusLabel(): (cause: ConnectionCause) => string {
 
 export function useConnectionExplanation(): (cause: ConnectionCause) => string {
   const { t } = useLingui();
-  const productName = PRODUCT_NAME;
+  const productName = isolateName(PRODUCT_NAME);
   return (cause) => {
     if (cause === 'connected')
       return t`${productName} can be reached. What you do is shared with everyone else.`;

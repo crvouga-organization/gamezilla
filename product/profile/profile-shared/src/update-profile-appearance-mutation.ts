@@ -1,5 +1,6 @@
 import sql from '@platform/sql-shared/sql';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
+import { LANGUAGE_CHOICES } from '@product/app-module-shared/language';
 import { userTextArg } from '@product/moderation-shared/moderated-args';
 import { requireInMutation } from '@product/permissions-shared/mutation-permission';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -7,6 +8,7 @@ import * as z from 'zod';
 import { petName, profilePet } from './profile-appearance';
 
 const args = z.union([
+  z.strictObject({ language: z.enum(LANGUAGE_CHOICES) }),
   z.strictObject({ showBadge: z.boolean() }),
   z.strictObject({
     pet: profilePet
@@ -22,6 +24,20 @@ export const updateProfileAppearanceMutation = defineMutation({
   args,
   async run(ctx, change) {
     const id = ctx.env.actorId;
+    if ('language' in change) {
+      const languages =
+        change.language === 'device'
+          ? null
+          : JSON.stringify({ ui: change.language });
+      await ctx.tx.run(sql`
+        INSERT INTO profile_details (id, owner_id, languages)
+        VALUES (${id}, ${id}, ${languages})
+        ON CONFLICT (owner_id) DO UPDATE SET
+          languages = EXCLUDED.languages
+        WHERE profile_details.deleted_at IS NULL
+      `);
+      return;
+    }
     if ('showBadge' in change) {
       if (change.showBadge) {
         await requireInMutation(ctx, PERMISSION.profileShowBadge);

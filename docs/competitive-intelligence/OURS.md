@@ -1140,15 +1140,15 @@ Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-key
 
 #### ours.language-support
 
-absent · 1/5
+partial · 2/5
 
-The interface is available in English only. Text is extracted for translation, but the app always activates English and no second catalogue exists. Word tiles also uses only an English word list.
+Settings and Connection status follow the device or a saved choice of English, Polish or Arabic. Arabic reads right to left. A player can pause sync, see what works offline and resume in the same language.
 
-**Why.** Everyone who does not read English is shut out, while leading free rivals offer dozens of languages.
+**Why.** The choice follows the player across devices and only the selected translation downloads. Most of the app still requires English.
 
-**Limits.** Checked the locale configuration, the catalogues and settings for a language choice; only en exists.
+**Limits.** Polish and Arabic are machine drafts awaiting native review. Games, rules and Word Tiles dictionaries remain in English.
 
-Proof: [source](../../product/app-shell/app-root-shared/src/i18n-boot.ts), [test](../../product/app-shell/app-root-client/tests/app-shell-i18n.test.ts)
+Proof: [source](../../product/app-shell/app-root-client/src/language.tsx), [test](../../product/app-shell/app-root-client/tests/language.test.tsx), [test](../../product/app-shell/app-shell-harness/tests/steps/language.steps.ts)
 
 #### ours.leaderboards
 
