@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -17,7 +18,7 @@ import { usePuzzleModeLabel } from '@product/spaces-client/mode-screens';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Match, Show, Switch } from 'solid-js';
+import { createSignal, Match, Show, Switch, untrack } from 'solid-js';
 import type { PuzzleFeedSetupViewProps } from './puzzle-feed-play-screen-model';
 import { PuzzleFeedSettingsView } from './puzzle-feed-settings-view';
 
@@ -106,7 +107,7 @@ function StatusState(props: {
 
 function usePuzzleStart(setup: PuzzleFeedSetupViewProps) {
   const [requested, setRequested] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => (requested() ? setup.stage : null),
     (stage) => {
       if (
@@ -117,7 +118,7 @@ function usePuzzleStart(setup: PuzzleFeedSetupViewProps) {
       )
         return;
       setRequested(false);
-      if (stage === 'ready') setup.onStart();
+      if (stage === 'ready') untrack(() => setup.onStart());
     }
   );
   return {

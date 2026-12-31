@@ -1,15 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
 import type { VirtualListViewport } from '@platform/ui-shared/virtual-list-types';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  For,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, For, Show, untrack } from 'solid-js';
 import { useContentEdgePadding } from '../content-edge-padding/index';
 import { spaced } from '../layout-classes';
 import {
@@ -230,7 +224,7 @@ function useActiveScrollRestore(
   getScroller: () => HTMLDivElement | undefined
 ): () => void {
   let lastTop = 0;
-  createEffect(active, (isActive) => {
+  createSteadyEffect(active, (isActive) => {
     const scroller = getScroller();
     if (isActive && scroller !== undefined && lastTop > 0) {
       scroller.scrollTop = lastTop;

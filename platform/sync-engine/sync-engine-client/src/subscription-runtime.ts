@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import type { Timers } from '@platform/clock-shared/types';
 import type {
   AppLifecycle,
   AppLifecycleEvent,
@@ -42,6 +41,7 @@ import { createReleaseReader, type ReleaseReader } from './release-reader';
 import {
   activeSubscriptions,
   leaveUnwatchedResults,
+  leftoversOf,
   sweepEntries,
   sweepTargets,
   wantedAgain,
@@ -94,8 +94,6 @@ export class SubscriptionRuntime {
   private readonly lifecycle: AppLifecycle;
   private readonly demand: ServerDemand;
   private readonly release: ReleaseReader;
-  private readonly timers: Timers;
-  private readonly now: (() => number) | undefined;
   private readonly unasked: queryRetry.UnpromptedReads;
   readonly checks: ListChecks;
   private lastSyncedAtMs: number | null = null;
@@ -111,6 +109,7 @@ export class SubscriptionRuntime {
     isSweeping: () => this.inFlight,
   });
   private readonly tables: TableVersions;
+  private readonly leftovers = leftoversOf(this.entries, () => this.options);
   readonly activity: ScopeActivityStore = createScopeActivity();
   private readonly nextFlush: CoalescedRun;
   private readonly ackFence = createAckFence({
@@ -133,10 +132,8 @@ export class SubscriptionRuntime {
       queryOf: (scope) => this.queryOf(scope),
       onError: options.onError,
     });
-    this.timers = options.timers;
-    this.now = options.now;
     this.queryOutcomes = queryRetry.createQueryRetryOutcomes(
-      this.timers,
+      options.timers,
       (scope) => this.enqueue([scope]),
       (scope, notice) =>
         this.activity.retry(scope, notice === null ? null : notice.retryAfterMs)
@@ -147,13 +144,13 @@ export class SubscriptionRuntime {
       check: () => this.checks.check('all'),
     });
     this.nextFlush = createCoalescedRun(
-      this.timers,
+      options.timers,
       options.coalesceMs ?? 0,
       () => void this.flushPending().catch(this.options.onError)
     );
     const tickMs = options.reconcileIntervalMs ?? QUERY_RECONCILE_INTERVAL_MS;
     this.checks = new ListChecks({
-      timers: this.timers,
+      timers: options.timers,
       now: options.now ?? (() => options.getMergeDeps().env.now().getTime()),
       random: options.random ?? (() => 0),
       tickMs,
@@ -167,7 +164,7 @@ export class SubscriptionRuntime {
       onTick: () => void this.askAboutLeftovers().catch(options.onError),
     });
     this.reconcileTick = createReconcileTick({
-      timers: this.timers,
+      timers: options.timers,
       intervalMs: tickMs,
       canAsk: () => this.canWake(),
       lists: () => watchedLists(this.entries, options.queryRegistry),
@@ -180,6 +177,7 @@ export class SubscriptionRuntime {
 
   private async askAboutLeftovers(): Promise<void> {
     this.wakeScopes(await this.tables.listsWithLeftovers(this.entries.keys()));
+    await this.leftovers.forgetUnshown();
   }
 
   private openRelease(): ReleaseReader {
@@ -187,11 +185,7 @@ export class SubscriptionRuntime {
       released: this.options.releasedAnswers,
       demand: this.demand,
       isOnline: () => this.lifecycle.isOnline(),
-      context: (postQueries) => ({
-        ...this.sweepContext(postQueries),
-        onSynced: () => undefined,
-        positions: undefined,
-      }),
+      context: (postQueries) => this.sweepContext(postQueries),
     });
   }
 
@@ -302,13 +296,13 @@ export class SubscriptionRuntime {
   }
 
   async wakeAfterRefusal(): Promise<void> {
-    if (this.foregrounded) return this.wakeChangedAndDrain();
-    this.enqueue('all');
+    if (!this.foregrounded) return this.enqueue('all');
+    await this.wakeChangedAndDrain();
+    await this.leftovers.forgetUnshown();
   }
 
   wakeScopes(scopes: readonly string[]): void {
-    if (scopes.length === 0) return;
-    this.enqueue(scopes);
+    if (scopes.length > 0) this.enqueue(scopes);
   }
 
   refreshStale(scope: string): void {
@@ -395,7 +389,7 @@ export class SubscriptionRuntime {
     return isForegroundSyncFresh({
       pushCovers: (scope) => this.checks.covers(scope),
       lastSyncedAtMs: this.lastSyncedAtMs,
-      now: this.now,
+      now: this.options.now,
       activeScopes: sweepEntries(this.entries).map((entry) => entry.scope),
     });
   }
@@ -494,8 +488,10 @@ export class SubscriptionRuntime {
     try {
       this.activity.begin(this.inFlightScopes);
       this.options.onSweepStarted?.(this.inFlightScopes.slice());
-      await runSubscriptionSweep(ctx, active);
-      if (ctx.isRunning()) this.commitSweep(pending, active);
+      const ask = () => runSubscriptionSweep(ctx, active);
+      const forgetLeftovers = await this.leftovers.during(ask);
+      if (!ctx.isRunning()) return;
+      await forgetLeftovers(this.commitSweep(pending, active));
     } catch (error) {
       this.handleSweepError(ctx, error);
     } finally {
@@ -503,15 +499,19 @@ export class SubscriptionRuntime {
     }
   }
 
-  private commitSweep(pending: PendingSweep, active: readonly Entry[]): void {
+  private commitSweep(
+    pending: PendingSweep,
+    active: readonly Entry[]
+  ): readonly string[] {
     assert.nonEmptyArray(active, 'commitSweep requires active entries');
     this.unasked.retry.succeeded(pending === 'all');
-    const succeeded = active
-      .filter((entry) => !this.queryOutcomes.failed(entry.scope))
-      .map((entry) => entry.scope);
-    const isWhole = succeeded.length === active.length && active.length > 0;
-    if (this.now !== undefined && isWhole) this.lastSyncedAtMs = this.now();
-    this.afterSweep?.(succeeded);
+    const answered = active
+      .map(({ scope }) => scope)
+      .filter((scope) => !this.queryOutcomes.failed(scope));
+    if (answered.length === active.length)
+      this.lastSyncedAtMs = this.options.now?.() ?? null;
+    this.afterSweep?.(answered);
+    return answered;
   }
 
   private handleSweepError(

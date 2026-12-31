@@ -1,13 +1,20 @@
 import '@product/test-world-harness/preload';
 
-import { test } from 'bun:test';
+import { expect, test } from 'bun:test';
+import sql from '@platform/sql-shared/sql';
 import {
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
 import { operateGameSession } from '@product/game-session-harness/game-session-controls';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
-import { startSpace, stopSpace } from '@product/spaces-harness/space-actions';
+import {
+  closeSpaceMembers,
+  openSpaceMembers,
+  openSpacesTab,
+  startSpace,
+  stopSpace,
+} from '@product/spaces-harness/space-actions';
 import { restartApp } from '@product/test-world-harness/actions';
 import { playerIdOf } from '@product/test-world-harness/identity';
 import {
@@ -46,6 +53,10 @@ test('what somebody alone does costs what the cost model plans', async () => {
   await pass(5_000);
   expectPlanned('openUnchanged', take(), { onlineReports: 2 });
 
+  await s.apply(openSpacesTab, 'bob');
+  await pass(5_000);
+  take();
+
   await s.apply(startSpace, 'bob');
   await pass(MINUTE);
   expectPlanned('openSpace', take());
@@ -60,7 +71,24 @@ test('what somebody alone does costs what the cost model plans', async () => {
   await s.apply(stopSpace, 'bob');
   await pass(MINUTE);
   expectPlanned('stopSpace', take());
+  expect(
+    await s.read(({ harness }) =>
+      harness.serverSql.sqlClient.query<{ readonly n: string }>(
+        sql`SELECT count(*)::text AS n FROM spaces`
+      )
+    )
+  ).toEqual([{ n: '0' }]);
+  expect(
+    await s.read(({ harness }) =>
+      harness.roomNode.listTopics().filter((name) => name.startsWith('space:'))
+    )
+  ).toEqual([]);
 
+  await s.apply(startSpace, 'bob');
+  await s.apply(openSpaceMembers, 'bob');
+  await s.apply(closeSpaceMembers, 'bob');
+  await s.apply(stopSpace, 'bob');
+  await pass(MINUTE);
   const player = String(await s.read(playerIdOf, 'bob'));
   await s.read((world) => seedAYearOfPlay(world, player, 'spaces'));
   await s.apply(restartApp, 'bob');

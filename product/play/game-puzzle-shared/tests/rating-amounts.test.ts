@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   PUZZLE_RATING_LIMITS,
   PUZZLE_SCORE_PERMILLE,
 } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 
 const { win, half, loss } = PUZZLE_SCORE_PERMILLE;
 

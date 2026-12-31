@@ -359,7 +359,7 @@ test('broker-core: proxy RPC with no owner returns E_LEADER_LOST', () => {
   });
 });
 
-test('broker-core: detach owner mid-proxy RPC returns E_LEADER_LOST immediately', async () => {
+test('broker-core: detach owner mid-proxy save returns E_LEADER_LOST immediately', async () => {
   const timers = mockTimers();
   const broker = createBrokerCore(timers);
   const ownerInbox: BrokerToTabMessage[] = [];
@@ -385,8 +385,8 @@ test('broker-core: detach owner mid-proxy RPC returns E_LEADER_LOST immediately'
   broker.handleMessage('proxy', {
     id: 'q1',
     dbName: 'db1',
-    op: 'query',
-    payload: { sql: 'SELECT 1', values: [] },
+    op: 'run',
+    payload: { sql: 'DELETE FROM moves', values: [] },
   });
   broker.detachPort('owner');
 

@@ -142,7 +142,7 @@ export function usePuzzleFeedPlayScreenState(
     useRoomAttempt(mode);
   const driver = useDriverPlacement(myId, poolReady, inMode);
   const { canPick, gate, placement, clearRoomPuzzle } = driver;
-  useLinkedPuzzles({ canPick, placement, denial: gate.denial });
+  useLinkedPuzzles({ canPick, placement });
 
   const pickState = createPickState({
     canPick,

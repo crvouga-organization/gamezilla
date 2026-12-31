@@ -48,6 +48,11 @@ function mountBoard(options: { readonly synchronized?: boolean } = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
   const [syncKey, setSyncKey] = createSignal(0);
+  const [news, setNews] = createSignal(0);
+  const positionWithNews = (): string => {
+    news();
+    return START;
+  };
   const actions: string[] = [];
   const frame = options.synchronized === false ? undefined : screen.port;
   const view = render(() => (
@@ -56,7 +61,7 @@ function mountBoard(options: { readonly synchronized?: boolean } = {}) {
         <TaskContext>
           <VisitSession access="active">
             <WordTilesBoard
-              position={START}
+              position={positionWithNews()}
               orientation="white"
               interactive={true}
               sound={false}
@@ -86,6 +91,10 @@ function mountBoard(options: { readonly synchronized?: boolean } = {}) {
     view,
     actions,
     paintThenRun,
+    hearNews: () => {
+      setNews((n) => n + 1);
+      flush();
+    },
     bumpSyncKey: () => {
       setSyncKey((k) => k + 1);
       flush();
@@ -103,6 +112,17 @@ test('passing a Word Tiles turn paints the closed menu and disabled controls bef
   expect(board.view.getByTestId('wt-more').getAttribute('aria-expanded')).toBe(
     'false'
   );
+
+  board.paintThenRun();
+  expect(board.actions).toEqual(['pass']);
+});
+
+test('news that changes nothing on the board does not lose a turn that waits for its frame', () => {
+  const board = mountBoard();
+  fireEvent.click(board.view.getByTestId('wt-more'));
+  fireEvent.click(board.view.getByTestId('wt-pass'));
+  flush();
+  board.hearNews();
 
   board.paintThenRun();
   expect(board.actions).toEqual(['pass']);

@@ -24,6 +24,28 @@ export async function parseStandardSchema<T>(
   return { ok: true, value: result.value };
 }
 
+const NUL_ISSUE: StandardSchemaV1.Issue = {
+  message: 'Text may not hold the NUL character',
+};
+
+function holdsNul(params: unknown): boolean {
+  let found = false;
+  JSON.stringify(params, (_, value: unknown) => {
+    if (typeof value === 'string' && value.includes('\0')) found = true;
+    return value;
+  });
+  return found;
+}
+
+export async function parseQueryParams<T>(
+  schema: StandardSchemaV1<unknown, T>,
+  params: unknown
+): Promise<ParseResult<T>> {
+  return holdsNul(params)
+    ? { ok: false, issues: [NUL_ISSUE] }
+    : parseStandardSchema(schema, params);
+}
+
 export function schemaIssuesToFailures(
   issues: readonly StandardSchemaV1.Issue[],
   mutationName: string
@@ -98,6 +120,8 @@ export function parseParamsSync(
   params: unknown
 ): unknown {
   if (def.params === undefined) return params;
+  if (holdsNul(params))
+    throw new InvalidQueryParams(def.name, NUL_ISSUE.message);
   const result = def.params['~standard'].validate(params);
   if (result instanceof Promise)
     throw new InvalidQueryParams(

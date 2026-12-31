@@ -12,6 +12,7 @@ import { I18nProvider } from '@platform/lingui-solid-client/runtime';
 import { Observation } from '@platform/ui-evidence-client/testing';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { RootErrorBoundary } from '@product/app-root-client/root-error-boundary';
+import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
@@ -62,9 +63,10 @@ test('a provider crash retains the product surface and recovery controls', () =>
   const view = mountCrash();
   flush();
   const alert = screen.getByRole('alert');
-  const root = alert.closest('[data-component="RootErrorBoundary"]');
-  expect(root?.closest('[data-component="ThemeProvider"]')).toBeTruthy();
-  expect(root?.classList.contains('bg-background')).toBe(false);
+  const root = screen.getByTestId(Handles.rootErrorBoundary);
+  expect(root.contains(alert)).toBe(true);
+  expect(root.closest('[data-component="ThemeProvider"]')).toBeTruthy();
+  expect(root.classList.contains('bg-background')).toBe(false);
   expect(
     screen.getByRole('heading', { name: 'Something went wrong' })
   ).toBeTruthy();

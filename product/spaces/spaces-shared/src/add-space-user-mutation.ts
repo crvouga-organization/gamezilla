@@ -9,6 +9,7 @@ import {
   type MutationCtx,
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
+import { followableId } from '@product/app-module-shared/followable-id';
 import {
   type PersonScope,
   readPersonScope,
@@ -18,8 +19,7 @@ import {
   requireInMutationSnapshot,
 } from '@product/permissions-shared/mutation-permission-snapshot';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import * as z from 'zod';
-import { spaceUserEntityId } from './participation-ids';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { spaceIdArgs } from './space-mutation-helpers';
 import { readSpacePermissionState } from './space-permission';
 
@@ -59,7 +59,7 @@ async function sendSpaceInvite(
 
 export const addSpaceUserMutation = defineMutation({
   name: 'addSpaceUser',
-  args: spaceIdArgs.extend({ userId: z.string().min(1) }),
+  args: spaceIdArgs.extend({ userId: followableId }),
   async run(ctx, { spaceId, userId }) {
     const { tx, env } = ctx;
     const [spaceState, person] = await Promise.all([

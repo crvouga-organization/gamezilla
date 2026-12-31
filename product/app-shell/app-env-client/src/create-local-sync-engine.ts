@@ -96,6 +96,7 @@ export type CreateAppLocalSyncEngineArgs = {
   readonly waitUntilAvailable?:
     | ((signal?: AbortSignal | null) => Promise<void>)
     | undefined;
+  readonly reconcileIntervalMs?: number | undefined;
 };
 
 export type CreateAppLocalSyncEnginePoolArgs = Omit<
@@ -311,6 +312,9 @@ function buildEngine(params: {
         }),
     ...(args.waitUntilAvailable !== undefined
       ? { waitUntilAvailable: args.waitUntilAvailable }
+      : {}),
+    ...(args.reconcileIntervalMs !== undefined
+      ? { reconcileIntervalMs: args.reconcileIntervalMs }
       : {}),
     ...webChangeBridge(db),
     ...(isOwner || handedOver !== undefined

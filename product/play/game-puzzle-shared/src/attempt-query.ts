@@ -93,7 +93,10 @@ const contentAttemptParams = z
       .min(0)
       .max(Number.MAX_SAFE_INTEGER)
       .default(Number.MAX_SAFE_INTEGER),
-    beforeAt: z.string().max(40).default('9999-12-31T23:59:59.999Z'),
+    beforeAt: z.iso
+      .datetime({ offset: true })
+      .max(40)
+      .default('9999-12-31T23:59:59.999Z'),
     beforeId: z.string().max(160).default(''),
     attemptId: contentId.optional(),
     sourceId: contentId.optional(),

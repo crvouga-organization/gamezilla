@@ -59,6 +59,25 @@ describe('browser application startup', () => {
   });
 });
 
+test('a start that fails on a first visit replaces the page that does nothing', () => {
+  const landing = document.createElement('div');
+  landing.dataset['freshLandingShell'] = 'compact';
+  landing.append(document.createElement('nav'));
+  document.body.append(landing);
+  showBrowserStartupFailure({
+    document,
+    reload: () => undefined,
+    development: false,
+    reference: 'c361365-1f0e8a2b',
+  });
+  expect(landing.isConnected).toBe(true);
+  expect(landing.querySelector('nav')).toBeNull();
+  expect(landing.getAttribute('role')).toBe('alert');
+  expect(landing.textContent).toContain('couldn’t open');
+  expect(landing.querySelector('button')?.textContent).toBe('Reload');
+  landing.remove();
+});
+
 describe('development startup failure', () => {
   test('replaces the opening document with a reloadable failure in development', () => {
     const shell = document.createElement('div');

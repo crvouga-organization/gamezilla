@@ -78,6 +78,7 @@ export function markFirstOnNetworkError(
     if (entry.spec.settleOnNetworkError !== true) continue;
     if (gens.get(entry.scope) !== entry.generation) continue;
     if (!ctx.isRunning() || entry.stopped) continue;
+    entry.leftUnasked ||= !entry.firstDone;
     markSweepFirst(entry);
   }
 }
@@ -241,21 +242,31 @@ export async function answerOf(
 export type AnswerBatch = {
   readonly add: (merge: SettledMerge) => Promise<void>;
   readonly save: () => Promise<void>;
+  readonly finish: () => Promise<void>;
 };
 
 export function createAnswerBatch(ctx: SubscriptionSweepContext): AnswerBatch {
   let waiting: SettledMerge[] = [];
+  const refused: unknown[] = [];
   const save = async (): Promise<void> => {
     if (waiting.length === 0) return;
     const merges = waiting;
     waiting = [];
-    await applyMergeBatch(ctx.getMergeDeps(), merges);
+    try {
+      await applyMergeBatch(ctx.getMergeDeps(), merges);
+    } catch (error) {
+      refused.push(error);
+    }
   };
   return {
     save,
     async add(merge) {
       if (!fitsMergeBatch(waiting, merge)) await save();
       waiting.push(merge);
+    },
+    async finish() {
+      await save();
+      if (refused.length > 0) throw refused[0];
     },
   };
 }

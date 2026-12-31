@@ -4,6 +4,11 @@ import { isDomVisible } from './dom-visibility';
 
 const DISABLEABLE_SELECTOR =
   'button, input, select, textarea, optgroup, option';
+const COVER_SELECTOR = [
+  '[data-component="ModalScrim"]',
+  '[data-component="FloatingMenuBackdrop"]',
+  '[data-component="BlockingSurface"]',
+].join(', ');
 const TABBABLE_SELECTOR = [
   'a[href]',
   'button',
@@ -139,57 +144,69 @@ function isAboveLayer(node: Element, scrimLayer: Element): boolean {
   return false;
 }
 
-function isOccludedByModalScrim(
-  element: Element,
-  roots: readonly ParentNode[]
-): boolean {
+function isCovered(element: Element, roots: readonly ParentNode[]): boolean {
   for (const root of roots) {
-    const scrims = root.querySelectorAll('[data-component="ModalScrim"]');
-    for (const scrim of scrims) {
-      if (!isBlockingScrim(scrim)) continue;
+    for (const cover of root.querySelectorAll(COVER_SELECTOR)) {
+      if (!isBlockingScrim(cover)) continue;
       const layer =
-        scrim.closest('[data-component="SurfaceStackLayer"]') ??
-        scrim.closest('[data-component="ModalBackdrop"]') ??
-        scrim.parentElement;
+        cover.closest('[data-component="SurfaceStackLayer"]') ??
+        cover.closest('[data-component="ModalBackdrop"]') ??
+        cover.parentElement;
       if (layer !== null && !isAboveLayer(element, layer)) return true;
     }
   }
   return false;
 }
 
+function pointerObstacle(
+  element: Element,
+  roots: readonly ParentNode[]
+): string | null {
+  if (!element.isConnected) return 'detached element cannot receive input';
+  if (ancestorChain(element).some((node) => node.hasAttribute('inert')))
+    return 'element is inside an inert subtree and cannot receive input';
+  if (hasPointerEventsNone(element))
+    return 'element has pointer-events: none and cannot receive input';
+  return isCovered(element, roots)
+    ? 'element is occluded by an open dialog or menu'
+    : null;
+}
+
+function tapObstacle(
+  element: Element,
+  roots: readonly ParentNode[]
+): string | null {
+  return (
+    pointerObstacle(element, roots) ??
+    (isNativelyDisabled(element)
+      ? `disabled control cannot be tapped: ${element.getAttribute('data-testid') ?? element.textContent}`
+      : null)
+  );
+}
+
+function refuse(obstacle: string | null): void {
+  if (obstacle !== null) throw new UiTestError(`solid-dom: ${obstacle}`);
+}
+
 export function assertPointerActionable(
   element: Element,
   roots: readonly ParentNode[]
 ): void {
-  if (!element.isConnected) {
-    throw new UiTestError('solid-dom: detached element cannot receive input');
-  }
-  if (ancestorChain(element).some((node) => node.hasAttribute('inert'))) {
-    throw new UiTestError(
-      'solid-dom: element is inside an inert subtree and cannot receive input'
-    );
-  }
-  if (hasPointerEventsNone(element)) {
-    throw new UiTestError(
-      'solid-dom: element has pointer-events: none and cannot receive input'
-    );
-  }
-  if (isOccludedByModalScrim(element, roots)) {
-    throw new UiTestError('solid-dom: element is occluded by a modal scrim');
-  }
+  refuse(pointerObstacle(element, roots));
 }
 
 export function assertTapActionable(
   element: Element,
   roots: readonly ParentNode[]
 ): void {
-  assertPointerActionable(element, roots);
-  if (isNativelyDisabled(element)) {
-    const name = element.getAttribute('data-testid') ?? element.textContent;
-    throw new UiTestError(
-      `solid-dom: disabled control cannot be tapped: ${name}`
-    );
-  }
+  refuse(tapObstacle(element, roots));
+}
+
+export function canTap(
+  element: Element,
+  roots: readonly ParentNode[]
+): boolean {
+  return tapObstacle(element, roots) === null;
 }
 
 function effectiveTabIndex(element: HTMLElement): number {

@@ -78,9 +78,11 @@ async function checkRollbackAndCommit({
     ).rejects.toBe(rollback);
     const afterRollback = await prepared.query();
     assertWireSafeRows(afterRollback, `${backend.name}:rollback`);
-    expect(stableJson(canonicalizeRows(afterRollback, table.columns))).toBe(
-      expected(table, [keep])
-    );
+    const contents = (
+      rows: readonly RowValues[],
+      columns: Parameters<typeof canonicalizeRows>[1] = table.columns
+    ): string => stableJson(canonicalizeRows(rows, columns, backend.dialect));
+    expect(contents(afterRollback)).toBe(expected(table, [keep]));
 
     await backend.client.transaction(async (tx) => {
       await tx.run(renderInsert(table, rolled));
@@ -90,9 +92,7 @@ async function checkRollbackAndCommit({
     const ordered = [keep, rolled].sort((a, b) =>
       String(a['id']) < String(b['id']) ? -1 : 1
     );
-    expect(stableJson(canonicalizeRows(afterCommit, table.columns))).toBe(
-      expected(table, ordered)
-    );
+    expect(contents(afterCommit)).toBe(expected(table, ordered));
     const { id: _id, ...patch } = update;
     const deletedAt = '2020-06-01T00:00:00.000Z';
     await backend.client.run(renderUpdate(table, String(keep['id']), patch));
@@ -109,7 +109,7 @@ async function checkRollbackAndCommit({
       ...boundRowValues(table, row === keep ? { ...keep, ...patch } : rolled),
       deleted_at: row === keep ? null : deletedAt,
     }));
-    expect(stableJson(canonicalizeRows(final, columns)), backend.name).toBe(
+    expect(contents(final, columns), backend.name).toBe(
       stableJson(canonicalizeRows(model, columns))
     );
     expect((await backend.client.query(renderCount(table)))[0]?.n).toBe(2);

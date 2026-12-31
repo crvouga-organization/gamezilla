@@ -1,10 +1,13 @@
 import type { Timers } from '@platform/clock-shared/types';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import type { RaceRoomModule } from '@product/game-session-harness/live-network-system';
+import {
+  passingOn,
+  withRuntime,
+} from '@product/game-session-harness/room-module-changes';
 import { RACE_PLAYERS } from '../src/race-record';
 import { LIVE_GAMES_TARGET, raceTarget } from '../src/race-target';
 import type { RaceParts } from '../src/race-world';
-import { passingOn, withRuntime } from '../src/race-world';
 
 const LOOP_MS = 1_000;
 

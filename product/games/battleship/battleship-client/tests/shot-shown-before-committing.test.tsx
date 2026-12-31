@@ -47,13 +47,18 @@ function mountBoard(options: { readonly synchronized?: boolean } = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
   const [syncKey, setSyncKey] = createSignal(0);
+  const [news, setNews] = createSignal(0);
+  const positionWithNews = (): string => {
+    news();
+    return encodeBattleshipPosition([]);
+  };
   const actions: string[] = [];
   const frame = options.synchronized === false ? undefined : screen.port;
   const view = renderWithI18n(() => (
     <ClockProvider clock={clock} timers={timers} frame={frame}>
       <TaskContext scope="content" viewport={{ width: 390, height: 844 }}>
         <BattleshipBoard
-          position={encodeBattleshipPosition([])}
+          position={positionWithNews()}
           orientation="white"
           interactive={true}
           sound={false}
@@ -82,6 +87,10 @@ function mountBoard(options: { readonly synchronized?: boolean } = {}) {
     clock,
     actions,
     paintThenRun,
+    hearNews: () => {
+      setNews((n) => n + 1);
+      flush();
+    },
     bumpSyncKey: () => {
       setSyncKey((k) => k + 1);
       flush();
@@ -99,6 +108,19 @@ test('firing a Battleship shot paints the firing state before committing to the 
   expect(board.view.getByTestId('bs-firing').textContent).toContain(
     'Firing at J10'
   );
+
+  board.paintThenRun();
+  expect(board.actions).toEqual(['j10']);
+});
+
+test('news that changes nothing on the board does not lose a shot that waits for its frame', () => {
+  const board = mountBoard();
+  fireEvent.click(board.view.getByTestId('bs-target-j10'));
+  board.clock.advance(LOCK_ON_MS / 2);
+  board.hearNews();
+  board.clock.advance(LOCK_ON_MS / 2);
+  flush();
+  board.hearNews();
 
   board.paintThenRun();
   expect(board.actions).toEqual(['j10']);

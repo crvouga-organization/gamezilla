@@ -48,6 +48,11 @@ async function mountPaintedBoard(
   const screen = paintedScreen();
   const [position, setPosition] = createSignal(EMPTY);
   const [syncKey, setSyncKey] = createSignal(0);
+  const [news, setNews] = createSignal(0);
+  const positionWithNews = (): string => {
+    news();
+    return position();
+  };
   const [pop, setPop] = createSignal(false);
   const drops: number[] = [];
   const pops: number[] = [];
@@ -58,7 +63,7 @@ async function mountPaintedBoard(
       frame={options.synchronized === false ? undefined : screen.port}
     >
       <ConnectFourBoard
-        position={position()}
+        position={positionWithNews()}
         syncKey={syncKey()}
         popMode={pop()}
         interactive={true}
@@ -88,6 +93,10 @@ async function mountPaintedBoard(
       setPosition(next);
       flush();
     },
+    hearNews: () => {
+      setNews((n) => n + 1);
+      flush();
+    },
     bumpSyncKey: () => {
       setSyncKey((k) => k + 1);
       flush();
@@ -111,6 +120,18 @@ test('a tapped Connect Four column paints the dropped disc before committing', a
 
   board.paintThenRun();
 
+  expect(board.drops).toEqual([4]);
+});
+
+test('news that changes nothing on the board does not lose a drop that waits for its frame', async () => {
+  const board = await mountPaintedBoard();
+
+  board.column(5).click();
+  flush();
+  board.hearNews();
+  expect(board.cell(4).getAttribute('data-disc')).toBe('1');
+
+  board.paintThenRun();
   expect(board.drops).toEqual([4]);
 });
 

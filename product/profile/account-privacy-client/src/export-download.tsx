@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
 import {
@@ -8,12 +9,11 @@ import {
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
   Alert,
-  Loading,
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import type { JSX } from '@solidjs/web';
 import {
-  createEffect,
+  type Accessor,
   createMemo,
   createSignal,
   Match,
@@ -33,7 +33,7 @@ import {
 import type { ExportDownloadState } from './privacy-export-state';
 
 function ExportFile(props: {
-  readonly href: string;
+  readonly href: string | null;
   readonly file: string;
   readonly testId: string;
   readonly name: JSX.Element;
@@ -54,20 +54,33 @@ function ExportFile(props: {
   );
 }
 
-function useDownloads(props: {
-  readonly summary: string;
-  readonly detail: string;
-}) {
-  const source = createMemo(() => ({
-    summary: props.summary,
-    detail: props.detail,
-  }));
-  const inline = createMemo(() => inlineDownloads(source()));
+type ExportTexts = { readonly summary: string; readonly detail: string };
+
+function sameFiles(a: ExportTexts | null, b: ExportTexts | null): boolean {
+  return a?.summary === b?.summary && a?.detail === b?.detail;
+}
+
+function useDownloads(
+  state: Accessor<ExportDownloadState>
+): Accessor<DownloadLinks | null> {
+  const source = createMemo(
+    (): ExportTexts | null => {
+      const current = state();
+      return current.kind === 'ready'
+        ? { summary: current.summary, detail: current.detail }
+        : null;
+    },
+    { equals: sameFiles }
+  );
+  const inline = createMemo(() => {
+    const files = source();
+    return files === null ? null : inlineDownloads(files);
+  });
   const [prepared, setPrepared] = createSignal<{
-    source: ReturnType<typeof source>;
+    source: ExportTexts;
     links: DownloadLinks;
   } | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => (inline() ? null : source()),
     (files) => {
       if (!files) return;
@@ -92,14 +105,12 @@ function useDownloads(props: {
   };
 }
 
-function ExportReady(props: {
-  readonly summary: string;
-  readonly detail: string;
+function ExportFiles(props: {
+  readonly links: DownloadLinks | null;
   readonly readyAt: string | null | undefined;
 }): JSX.Element {
   const { t } = useLingui();
   const { i18n } = useLinguiRuntime();
-  const downloads = useDownloads(props);
   const until = (): string | null => {
     const ms = timestampMs(props.readyAt);
     return ms === null
@@ -107,62 +118,63 @@ function ExportReady(props: {
       : formatPrivacyMoment(ms + EXPORT_DOWNLOADABLE_MS, i18n().locale);
   };
   return (
-    <Show when={downloads()} fallback={<ExportArriving />}>
-      {(links) => (
-        <Section purpose="description" testId="privacy-export-ready">
-          <Narrative purpose="label" meaning="success">
-            <Trans>Your export is ready</Trans>
+    <Section
+      purpose="description"
+      testId={props.links ? 'privacy-export-ready' : 'privacy-export-arriving'}
+    >
+      <Narrative
+        purpose="label"
+        update="event"
+        meaning={props.links ? 'success' : undefined}
+      >
+        {props.links ? t`Your export is ready` : t`Getting your export…`}
+      </Narrative>
+      <ExportFile
+        href={props.links?.summary ?? null}
+        testId="privacy-export-summary"
+        file="personal-data-summary.txt"
+        name={<Trans>Download readable summary</Trans>}
+        contents={<Trans>A text file to read yourself.</Trans>}
+      />
+      <ExportFile
+        href={props.links?.detail ?? null}
+        testId="privacy-export-detail"
+        file="personal-data.json"
+        name={<Trans>Download reusable detail</Trans>}
+        contents={<Trans>A JSON file other tools can read.</Trans>}
+      />
+      <Narrative purpose="explanation">
+        <Trans>
+          Downloads are private to your recently proven account and expire 7
+          days after becoming ready.
+        </Trans>
+      </Narrative>
+      <Show when={until()}>
+        {(moment) => (
+          <Narrative purpose="explanation" testId="privacy-export-until">
+            {t`Available until ${moment()}`}
           </Narrative>
-          <ExportFile
-            href={links().summary}
-            testId="privacy-export-summary"
-            file="personal-data-summary.txt"
-            name={<Trans>Download readable summary</Trans>}
-            contents={<Trans>A text file to read yourself.</Trans>}
-          />
-          <ExportFile
-            href={links().detail}
-            testId="privacy-export-detail"
-            file="personal-data.json"
-            name={<Trans>Download reusable detail</Trans>}
-            contents={<Trans>A JSON file other tools can read.</Trans>}
-          />
-          <Narrative purpose="explanation">
-            <Trans>
-              Downloads are private to your recently proven account and expire 7
-              days after becoming ready.
-            </Trans>
-          </Narrative>
-          <Show when={until()}>
-            {(moment) => (
-              <Narrative purpose="explanation" testId="privacy-export-until">
-                {t`Available until ${moment()}`}
-              </Narrative>
-            )}
-          </Show>
-        </Section>
-      )}
-    </Show>
+        )}
+      </Show>
+    </Section>
   );
 }
 
-function ExportArriving(): JSX.Element {
-  const { t } = useLingui();
-  return (
-    <Loading
-      scope="section"
-      caption={t`Your export is ready. Getting its downloads onto this device…`}
-      dataSet={{ testid: 'privacy-export-arriving' }}
-    />
-  );
-}
+const WITH_FILES: ReadonlySet<ExportDownloadState['kind']> = new Set<
+  ExportDownloadState['kind']
+>(['arriving', 'ready']);
 
-/** The export's download area: its links, or why there are none. */
+/**
+ * The export's download area: its links, or why there are none. While its
+ * files are on their way the links already have their place, so that what
+ * follows never moves.
+ */
 export function ExportDownload(props: {
   readonly state: ExportDownloadState;
   /** When the export became ready, for the day its downloads stop. */
   readonly readyAt?: string | null | undefined;
 }): JSX.Element {
+  const downloads = useDownloads(() => props.state);
   return (
     <Switch>
       <Match when={props.state.kind === 'ownerDenied'}>
@@ -175,9 +187,6 @@ export function ExportDownload(props: {
           </Trans>
         </Alert>
       </Match>
-      <Match when={props.state.kind === 'arriving'}>
-        <ExportArriving />
-      </Match>
       <Match when={props.state.kind === 'expired'}>
         <Narrative purpose="explanation" testId="privacy-export-expired">
           <Trans>The export has expired. Ask for a new one.</Trans>
@@ -188,14 +197,8 @@ export function ExportDownload(props: {
       >
         {(denial) => <Restriction denial={denial()} scope="task" />}
       </Match>
-      <Match when={props.state.kind === 'ready' ? props.state : undefined}>
-        {(ready) => (
-          <ExportReady
-            summary={ready().summary}
-            detail={ready().detail}
-            readyAt={props.readyAt}
-          />
-        )}
+      <Match when={WITH_FILES.has(props.state.kind)}>
+        <ExportFiles links={downloads()} readyAt={props.readyAt} />
       </Match>
     </Switch>
   );

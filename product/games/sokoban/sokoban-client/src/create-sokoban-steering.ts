@@ -1,3 +1,7 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { requestSokobanCrateRoute } from '@product/sokoban-shared/sokoban-game';
 import {
   applySokobanMove,
@@ -11,13 +15,7 @@ import type {
 } from '@product/sokoban-shared/sokoban-types';
 import { isStandable } from '@product/sokoban-shared/sokoban-types';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 import { cellOf } from './sokoban-board-view';
 
 const QUEUE_LIMIT = 4;
@@ -48,10 +46,10 @@ function createMoveQueue(
   args: Steering,
   cues: ReturnType<typeof useGameCuePort>
 ) {
-  const [refusal, setRefusal] = createSignal((): Refusal | null => {
-    args.position();
-    return null;
-  });
+  const [refusal, setRefusal] = createSteadySignal(
+    args.position,
+    (): Refusal | null => null
+  );
   const [queued, setQueued] = createSignal<readonly SokobanDirection[]>([]);
   const [queueOverflow, setQueueOverflow] = createSignal(false);
   const attempt = (direction: SokobanDirection, repeated = false): void => {
@@ -113,7 +111,7 @@ export function createSokobanSteering(args: Steering) {
     if (adjacent !== null) steer(adjacent);
     else route.walkTo(index);
   };
-  createEffect(
+  createSteadyEffect(
     () => [args.disabled(), args.position(), args.readOnly?.()] as const,
     ([disabled, , readOnly]) => {
       if (readOnly) {
@@ -228,7 +226,7 @@ function watchWalkProgress(
   state: WalkState,
   continueWalk: () => void
 ) {
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         args.position(),

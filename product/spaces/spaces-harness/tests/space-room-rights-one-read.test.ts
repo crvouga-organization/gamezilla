@@ -8,10 +8,10 @@ import {
 import sql from '@platform/sql-shared/sql';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { tellRoomOfAdmittedSeat } from '@product/spaces-server/space-room-admitted';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 
 const NOW_MS = Date.parse('2026-12-28T12:00:00.000Z');
 const NOW = new Date(NOW_MS).toISOString();

@@ -34,7 +34,7 @@ export const SOURCE_EDIT = z.object({
     return (
       workspace !== undefined &&
       file.startsWith(workspace.path + '/src/') &&
-      /\.ts$/.test(file) &&
+      /\.tsx?$/.test(file) &&
       !file.split('/').includes('..')
     );
   }),

@@ -57,12 +57,12 @@ export const MEASURED_ACTIONS = {
   openAfterGame: {
     name: 'Opening the app after a game against the computer',
     before: [9, 50, 0, 205_149, 1, 2, 8, 0, 0, 233, 0, 249, 0],
-    now: [0, 6, 9, 4110, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    now: [0, 0, 8, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   openAfterPuzzles: {
     name: 'Opening the app after puzzles',
     before: [9, 49, 0, 227_138, 1, 1, 8, 0, 0, 234, 0, 249, 0],
-    now: [1, 9, 9, 4334, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+    now: [0, 0, 8, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   openAfterFriend: {
     name: 'Opening the app after a game with a friend',
@@ -72,7 +72,7 @@ export const MEASURED_ACTIONS = {
   openAgain: {
     name: 'Opening the app again',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [1, 12, 10, 6106, 2, 2, 6, 0, 5, 0, 0, 0, 0],
+    now: [0, 0, 8, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',
@@ -82,27 +82,27 @@ export const MEASURED_ACTIONS = {
   openSpace: {
     name: 'Opening a space',
     before: [7, 35, 0, 167_918, 1, 2, 6, 4, 0, 1523, 0, 1537, 0],
-    now: [6, 18, 1, 13_007, 1, 2, 2, 2, 2, 813, 1317, 215, 0],
+    now: [0, 0, 2, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   stopSpace: {
     name: 'Stopping a space',
     before: [5, 21, 0, 53_117, 0, 2, 1, 4, 0, 306, 0, 1432, 0],
-    now: [3, 13, 1, 8034, 0, 3, 0, 2, 5, 21, 1127, 215, 0],
+    now: [0, 0, 1, 94, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   botGame: {
     name: 'A game against the computer',
     before: [14, 55, 0, 136_903, 0, 3, 8, 4, 0, 1438, 0, 746, 0],
-    now: [1, 2, 8, 3132, 0, 0, 1, 0, 1, 0, 0, 0, 0],
+    now: [2, 3, 8, 3397, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   puzzleFeed: {
     name: 'Opening the puzzles',
     before: [19, 50, 0, 148_460, 0, 0, 4, 4, 0, 1335, 0, 1147, 0],
-    now: [3, 16, 7, 6362, 0, 0, 1, 1, 1, 506, 996, 430, 193],
+    now: [3, 16, 7, 6090, 0, 0, 0, 1, 0, 506, 996, 430, 193],
   },
   puzzle: {
     name: 'A solved puzzle',
     before: [21, 72, 0, 221_354, 0, 0, 6, 10, 0, 2824, 0, 2145, 0],
-    now: [1, 23, 6, 5812, 0, 0, 1, 1, 1, 552, 1086, 645, 193],
+    now: [1, 19, 6, 5470, 0, 0, 0, 1, 0, 552, 1086, 645, 193],
   },
   onlineMatch: {
     name: 'An online match, per person',

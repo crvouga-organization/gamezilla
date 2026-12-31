@@ -17,7 +17,10 @@ import {
 import { ProfileEditScreenView } from '@product/profile-client/profile-edit-screen-view';
 import { ProfileScreenView } from '@product/profile-client/profile-screen-view';
 import { STORY_IDENTITY } from '@product/profile-client/profile-story.example';
-import { SocialProfileTabs } from '@product/profile-client/social-profile-tabs-view';
+import {
+  type ProfileTabKey,
+  SocialProfileTabs,
+} from '@product/profile-client/social-profile-tabs-view';
 import type { UserProfileViewResult } from '@product/profile-shared/social-result-queries';
 import { Handles } from '@product/test-ids-shared/handles';
 
@@ -128,7 +131,7 @@ function mountProfile(
             onChangeAvatar={onChangeAvatar}
             onEditProfile={() => undefined}
             onOpenSettings={() => undefined}
-            onRetry={() => undefined}
+            onRetry={() => Promise.resolve()}
           />
         </ModerationProvider>
       </TaskContext>
@@ -204,7 +207,7 @@ test('Edit profile destinations expose the same URLs to the browser and the rout
       <ProfileEditScreenView
         status="loading"
         identity={null}
-        onRetry={() => undefined}
+        onRetry={() => Promise.resolve()}
         onNavigate={navigate}
       />
     </TaskContext>
@@ -225,16 +228,18 @@ test('Edit profile destinations expose the same URLs to the browser and the rout
 });
 
 test('a failed profile preview keeps retry in the menu after all five destinations', () => {
-  const retry = mock(() => undefined);
+  const retry = mock(() => Promise.resolve());
   renderWithI18n(() => (
-    <TaskContext scope="content" viewport={PHONE} destination={router}>
-      <ProfileEditScreenView
-        status="failed"
-        identity={null}
-        onRetry={retry}
-        onNavigate={() => undefined}
-      />
-    </TaskContext>
+    <ClockProvider clock={STILL.clock} timers={STILL.timers}>
+      <TaskContext scope="content" viewport={PHONE} destination={router}>
+        <ProfileEditScreenView
+          status="failed"
+          identity={null}
+          onRetry={retry}
+          onNavigate={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
   ));
   const privacy = screen.getByRole('link', { name: /^Account privacy/ });
   const action = screen.getByRole('button', { name: 'Try again' });
@@ -278,7 +283,7 @@ test('the joined line is held before the date is known', () => {
           onChangeAvatar={() => undefined}
           onEditProfile={() => undefined}
           onOpenSettings={() => undefined}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </ModerationProvider>
     </TaskContext>
@@ -343,6 +348,35 @@ test('an empty record takes the place its placeholder held', () => {
   expect(lineStyles(screen.getByTestId('profile-record-not-started'))).toEqual(
     held
   );
+});
+
+test('a number says when the tab it opens is open already', () => {
+  const [active, choose] = createSignal<ProfileTabKey>('activity');
+  renderWithI18n(() => (
+    <TaskContext scope="content" viewport={PHONE} destination={router}>
+      <ModerationProvider rules={shippedModerationRules()}>
+        <ProfileBioMetaView
+          view={{ ...SOCIAL_VIEW, matchesCount: 4, winsCount: 1 }}
+          tabs={{ active: active(), choose }}
+        />
+      </ModerationProvider>
+    </TaskContext>
+  ));
+  const number = (name: string): HTMLElement => {
+    const tile = screen.getByText(name).closest('button');
+    if (tile === null) throw new Error(`${name} cannot be pressed`);
+    return tile;
+  };
+  const open = (): readonly string[] =>
+    ['Friends', 'Matches', 'Win rate'].filter(
+      (name) => number(name).getAttribute('aria-current') === 'true'
+    );
+  expect(open()).toEqual([]);
+  for (const name of ['Matches', 'Win rate', 'Friends']) {
+    number(name).click();
+    flush();
+    expect(open()).toEqual([name]);
+  }
 });
 
 test("another person's profile still counts their matches from zero", () => {
@@ -473,7 +507,7 @@ function nameRowOf(username: string | null): string {
           onChangeAvatar={() => undefined}
           onEditProfile={() => undefined}
           onOpenSettings={() => undefined}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </ModerationProvider>
     </TaskContext>

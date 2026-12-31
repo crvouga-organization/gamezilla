@@ -4,6 +4,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
 import type { MoonChoicePrompt } from '@product/hearts-board-client/deal';
@@ -16,7 +17,7 @@ import {
 } from '@product/hearts-shared/hearts-position';
 import { moonShot } from '@product/hearts-shared/hearts-tricks';
 import { JACK_OF_DIAMONDS_BONUS } from '@product/hearts-shared/hearts-variants';
-import { createEffect, onCleanup } from 'solid-js';
+import { onCleanup } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
 
 export function useDeferredHeartsAction(args: {
@@ -34,7 +35,7 @@ export function useDeferredHeartsAction(args: {
     stopCommit = () => undefined;
   };
   onCleanup(cancel);
-  createEffect(args.reset, cancel);
+  createSteadyEffect(args.reset, cancel);
   return (action: string): void => {
     if (!frame?.synchronizedWithPaint || timers === undefined) {
       args.deliver(action);

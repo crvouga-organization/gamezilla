@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
@@ -6,7 +7,6 @@ import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
 import {
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -133,7 +133,7 @@ function useMenuFocus(
   onClose: () => void
 ): void {
   const moveFocus = useMoveFocusAfterPaint();
-  createEffect(createMemo(active), (isActive) => {
+  createSteadyEffect(createMemo(active), (isActive) => {
     const el = host();
     if (!isActive || el === undefined) return undefined;
     const focused = focusedElement(document);
@@ -293,7 +293,7 @@ function createFloatingMenuAnchor(args: {
     const anchor = props.anchor;
     return props.open && anchor instanceof Element ? anchor : undefined;
   };
-  createEffect(openAnchor, (anchor) => {
+  createSteadyEffect(openAnchor, (anchor) => {
     if (anchor === undefined) return undefined;
     const bump = (): void => {
       setLayoutEpoch((n) => n + 1);

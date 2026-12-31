@@ -216,13 +216,13 @@ export function roomsKeepingAlarms(): MatchParts {
   });
 }
 
-export function roomsWithoutAnswer(
-  isUnanswered: (command: RoomCommand, game: MatchRoomGame) => boolean
+export function roomsTrippingOver(
+  isTooMuch: (command: RoomCommand, game: MatchRoomGame) => boolean
 ): MatchParts {
   return inRooms(({ decide }) => (state, command, identity) => {
     const game = matchRoomGame(state);
-    if (game !== null && isUnanswered(command, game))
-      throw new Error('this room has no answer');
+    if (game !== null && isTooMuch(command, game))
+      throw new TypeError('the room trips over what it was sent');
     return decide(state, command, identity);
   });
 }

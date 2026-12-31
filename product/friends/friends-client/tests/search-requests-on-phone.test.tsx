@@ -25,7 +25,7 @@ const DESKTOP = { width: 1440, height: 900 };
 function renderSearch(
   size: { width: number; height: number },
   query = 'jor',
-  retry?: () => void
+  retry?: () => Promise<unknown>
 ) {
   const harness = createHarnessClock();
   let columns = 0;
@@ -127,9 +127,9 @@ test('a long search remains editable without being repeated in the empty heading
 
 test('landscape search recovery scrolls below the pinned controls', () => {
   let retries = 0;
-  renderSearch({ width: 844, height: 390 }, 'jor', () => {
-    retries++;
-  });
+  renderSearch({ width: 844, height: 390 }, 'jor', () =>
+    Promise.resolve(retries++)
+  );
   const retry = screen.getByRole('button', { name: 'Try again' });
   const body = retry.closest('[data-component="ScreenBodyScrollView"]');
   expect(body).toBeTruthy();

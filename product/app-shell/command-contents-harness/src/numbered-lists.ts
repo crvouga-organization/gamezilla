@@ -5,7 +5,6 @@ import {
   deriveScopeRowTopics,
   topicsDeciding,
 } from '@platform/sync-engine-client/attach-push-held-rows';
-import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import {
   isResultQuery,
   type QueryChannelsCtx,
@@ -20,6 +19,7 @@ import {
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import type { Database, Row, Trace } from './database';
 import { plain, rowsOf } from './database';
+import { rowDifference } from './row-difference';
 
 type Params = Readonly<Record<string, JsonValue>>;
 
@@ -46,7 +46,7 @@ type AskedList = {
 };
 
 type HeardList = {
-  readonly rows: ReadonlyMap<string, string>;
+  readonly rows: ReadonlyMap<string, Row>;
   readonly hash: string;
   readonly stamp: string | undefined;
   readonly numbers: ReadonlyMap<Topic, string>;
@@ -159,23 +159,6 @@ type AnsweredRow = { readonly table: string; readonly row: Row };
 const keyOf = ({ table, row }: AnsweredRow): string =>
   `${table} ${String(row['id'])}`;
 
-function withoutItsForm(value: unknown): unknown {
-  if (typeof value !== 'string') return value;
-  try {
-    return JSON.parse(value);
-  } catch {
-    return value;
-  }
-}
-
-const textOf = ({ row }: AnsweredRow): string =>
-  canonicalJson(
-    Object.entries(row).map(([column, value]) => [
-      column,
-      withoutItsForm(value),
-    ])
-  );
-
 function hiddenIn(
   { app, heard }: Listener,
   list: string,
@@ -187,12 +170,13 @@ function hiddenIn(
       (way) => way.list === list && way.table === table && way.isIt(row)
     );
   return rows.flatMap((answered) => {
-    const [key, text] = [keyOf(answered), textOf(answered)];
-    if (held?.get(key) === text || isKnown(answered)) return [];
+    const key = keyOf(answered);
+    const difference = rowDifference(held?.get(key), answered.row);
+    if (difference === null || isKnown(answered)) return [];
     return [
       {
         place: `${answered.table} in ${list}`,
-        text: `${list} counts as unchanged, but ${key} is ${text} instead of ${String(held?.get(key))}`,
+        text: `${list} counts as unchanged, but of ${key} this device holds ${difference.at}: ${difference.text}`,
       },
     ];
   });
@@ -223,7 +207,7 @@ export async function hearLists(listener: Listener): Promise<{
     next.set(name, {
       rows: new Map([
         ...(heard.get(name)?.rows ?? []),
-        ...rows.map((answered) => [keyOf(answered), textOf(answered)] as const),
+        ...rows.map((answered) => [keyOf(answered), answered.row] as const),
       ]),
       hash: answer.hash,
       stamp: answer.stamp,

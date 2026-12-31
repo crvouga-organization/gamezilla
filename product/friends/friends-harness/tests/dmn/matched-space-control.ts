@@ -2,16 +2,14 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { MatchSimulationControl } from '@product/game-session-shared/simulation-match-control';
 import type { ServerOperation } from '@product/permissions-shared/server';
 import { OperationRefused } from '@product/permissions-shared/server';
+import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
+import { SPACE_ID } from '@product/space-server-harness/space-tables';
 import {
   initialSpaceDeviceToken,
   SpaceDeviceControlAttr,
 } from '@product/spaces-device-shared/space-device-state';
-import {
-  memberIdOf,
-  SPACE_ID,
-} from '@product/spaces-harness/space-decision-world';
+import { memberIdOf } from '@product/spaces-harness/space-decision-world';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
-import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
 
 export const controlMatchedGame: ServerOperation = async (c) => {
   const id = memberIdOf(c);

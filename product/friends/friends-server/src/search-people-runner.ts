@@ -13,10 +13,10 @@ import {
   type SearchPeopleHit,
   searchPeople,
 } from '@product/user-search-shared/search-people-query';
+import { normalizeSearchQuery } from '@product/user-search-shared/search-query-text';
 import {
   canCollapseQuery,
   collapseSearchSeparators,
-  normalizeSearchQuery,
   type SearchableUserFields,
   scoreUserSearchMatch,
   tokenizeSearchQuery,

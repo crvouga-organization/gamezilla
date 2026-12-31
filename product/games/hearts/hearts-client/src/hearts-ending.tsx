@@ -1,4 +1,8 @@
 import { plural, t } from '@lingui/core/macro';
+import {
+  createSteadyMemo,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import { cardLabel, dealPoints } from '@product/hearts-shared/hearts-cards';
 import {
@@ -11,7 +15,7 @@ import {
   type Seat,
   sideOfSeat,
 } from '@product/hearts-shared/hearts-position';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { heartsSeatName } from './hearts-copy';
 import { tableCard } from './hearts-table-view';
 
@@ -92,18 +96,15 @@ export function useEndingPractice(
 ) {
   const name = (seat: Seat) =>
     nameOf(sideOfSeat(seat)) ?? heartsSeatName(sideOfSeat(seat));
-  const ending = createMemo(() => {
+  const ending = createSteadyMemo(() => {
     const completed = deal();
     return completed?.phase === 'done' ? practiceEnding(completed) : null;
   });
-  const [open, setOpen] = createSignal(() => {
-    ending();
-    return false;
-  });
-  const [selected, choose] = createSignal((): Choice | undefined => {
-    open();
-    return undefined;
-  });
+  const [open, setOpen] = createSteadySignal(ending, () => false);
+  const [selected, choose] = createSteadySignal(
+    open,
+    (): Choice | undefined => undefined
+  );
   const active = () => (open() ? ending() : null);
   const shown = createMemo(() => practicePosition(active(), selected()));
   const cards = createMemo(() =>

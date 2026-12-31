@@ -1,3 +1,4 @@
+import { DisplayRhythm } from '@platform/clock-shared/display-beat';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import {
@@ -47,6 +48,7 @@ function startPresentationLoop(
   dispatch: SimulationDispatch
 ) {
   let previous: SimulationPresentation | undefined;
+  const rhythm = new DisplayRhythm(options.clock);
   dispatch.setVisible(options.visibility?.isVisible() ?? true);
   return observeLivePosition({
     frames: options.frames,
@@ -77,14 +79,15 @@ function startPresentationLoop(
       previous = next;
       options.changed(next);
     },
-    sample: () => {
+    sample: (at) => {
+      const seenAt = rhythm.note(at);
       dispatch.setVisible(true);
       dispatch.checkHealth();
       const stale = !options.isReady() || replica.isStale();
       if (!stale) replica.pump();
       const position = stale
         ? (previous?.position ?? null)
-        : dispatch.samplePosition();
+        : dispatch.samplePosition(seenAt, rhythm.beat());
       const paused = stale || replica.isPaused();
       if (
         previous &&

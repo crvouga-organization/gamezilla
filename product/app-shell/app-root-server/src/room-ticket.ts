@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { perStart } from '@platform/cache-shared/fresh-start';
 import sql from '@platform/sql-shared/sql';
 import { isUuid } from '@platform/uuid-shared/uuid';
 import { requireRequestStore } from '@product/app-root-shared/request-scope';
@@ -14,13 +15,15 @@ const decoder = new TextDecoder();
 
 type RoomTicketCleanupBucket = 'issued' | 'consumed';
 
-const lastTicketCleanupMs = new Map<RoomTicketCleanupBucket, number>();
+const lastTicketCleanupMs = perStart(
+  () => new Map<RoomTicketCleanupBucket, number>()
+);
 
 function shouldRunCleanup(
   bucket: RoomTicketCleanupBucket,
   nowMs: number
 ): boolean {
-  const previous = lastTicketCleanupMs.get(bucket);
+  const previous = lastTicketCleanupMs().get(bucket);
   return (
     previous === undefined ||
     nowMs < previous ||
@@ -110,7 +113,7 @@ export async function mintRoomTicket({
       `)
     );
     await Promise.all(writes);
-    if (shouldCleanup) lastTicketCleanupMs.set('issued', nowMs);
+    if (shouldCleanup) lastTicketCleanupMs().set('issued', nowMs);
   }, ROOM_TICKET_TRANSACTION_MODE);
   return `${payload}.${encodeBase64Url(new Uint8Array(signature))}`;
 }
@@ -177,7 +180,7 @@ async function consumeRoomTicket(
       RETURNING id
     `);
     const [, inserted] = await Promise.all([cleanup, insert]);
-    if (shouldCleanup) lastTicketCleanupMs.set('consumed', nowMs);
+    if (shouldCleanup) lastTicketCleanupMs().set('consumed', nowMs);
     return inserted.length === 1;
   }, ROOM_TICKET_TRANSACTION_MODE);
 }

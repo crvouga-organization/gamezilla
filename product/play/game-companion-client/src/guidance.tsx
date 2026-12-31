@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { CompanionPrompt } from '@platform/ui-client/companion-voice';
 import {
   type CompanionMood,
@@ -7,7 +8,7 @@ import {
 } from '@platform/ui-client/speaking-avatar';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
-import { createEffect, Match, Show, Switch } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import {
   CompanionLine,
   type CompanionLineMove,
@@ -242,7 +243,7 @@ export type HintMarksProps = {
 
 /** Outlines a hint's squares on the board for as long as the hint stands. */
 export function HintMarks(props: HintMarksProps): JSX.Element {
-  createEffect(
+  createSteadyEffect(
     () => [...props.cells],
     (cells) => (cells.length > 0 ? markCells(cells) : undefined)
   );

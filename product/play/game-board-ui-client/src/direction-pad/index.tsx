@@ -1,4 +1,6 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { KeyHints } from '@platform/ui-client/key-hints';
 import { useHoverCapable } from '@platform/ui-client/media-query';
 import {
@@ -8,15 +10,7 @@ import {
 } from '@platform/ui-client/use-document-shortcuts';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  For,
-  onCleanup,
-  Show,
-} from 'solid-js';
+import { type Accessor, createSignal, For, onCleanup, Show } from 'solid-js';
 import styles from './direction-pad.module.css';
 
 export type DirectionPadHeading = 'up' | 'right' | 'down' | 'left';
@@ -247,14 +241,14 @@ function usePadHold(
     setHeld(false);
   };
   onCleanup(() => contact?.abort());
-  createEffect(
+  createSteadyEffect(
     () => (inert() ? 'blocked' : repeat() ? 'repeat' : 'single'),
     (mode, previous) => {
       if (mode === 'blocked' || (mode === 'single' && previous === 'repeat'))
         release();
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => (held() && !inert() && repeat() ? useTimers() : undefined),
     (timers) => {
       if (!timers) return;

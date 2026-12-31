@@ -18,10 +18,7 @@ import {
   AUTH_PRIVACY,
   deletedIdentity,
 } from '@product/auth-shared/account-privacy';
-import {
-  AnonUserService,
-  isGuestUser,
-} from '@product/auth-shared/anon-user-service';
+import { AnonUserService } from '@product/auth-shared/anon-user-service';
 import { DeviceWriteRepository } from '@product/auth-shared/ensure-device-write';
 import {
   BILLING_CUSTOMER_LINK_PREFIX,
@@ -34,7 +31,7 @@ import {
   ownExternalAccounts,
   readCachedOwnExternalAccounts,
 } from '@product/auth-shared/own-external-accounts-query';
-import { ownUser } from '@product/auth-shared/own-user-query';
+import { isGuestUser, ownUser } from '@product/auth-shared/own-user-query';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 function noRooms(): never {

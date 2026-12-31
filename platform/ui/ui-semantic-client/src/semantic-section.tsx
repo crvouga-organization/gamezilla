@@ -4,6 +4,7 @@ import {
   useOptionalFramePort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { usePathname } from '@platform/ui-client/app-router';
 import { Card } from '@platform/ui-client/card';
 import { Grid } from '@platform/ui-client/grid';
@@ -22,7 +23,6 @@ import {
   type Accessor,
   type Component,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   For,
@@ -170,7 +170,7 @@ function bindPlayArea(
   Object.defineProperty(host, 'children', {
     get: () => props.board?.(() => area.width() > 0),
   });
-  createEffect(
+  createSteadyEffect(
     () => props.reviewing,
     (reviewing, before) => {
       if (before && !reviewing) restore();
@@ -368,7 +368,7 @@ function useIdleTabPrewarm<T extends Destination>(args: {
 }): void {
   const timers = useTimers();
   const frame = useOptionalFramePort();
-  createEffect(
+  createSteadyEffect(
     () => ({ ready: args.ready(), mounted: args.mountedTabs() }),
     ({ ready, mounted }) => {
       if (!ready) return undefined;

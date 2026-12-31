@@ -5,6 +5,7 @@ import type {
   ScenarioStep,
 } from '@platform/deterministic-scenario-shared/scenario';
 import { ScenarioError } from '@platform/deterministic-scenario-shared/system-script';
+import { NOTHING_FAILS_UNSEEN } from '@platform/deterministic-scenario-shared/unseen-failures';
 import { NETWORK_INPUTS } from '@product/light-cycles-harness/light-cycles-network-inputs';
 import { LIGHT_CYCLES_NETWORK_TARGET } from '@product/light-cycles-harness/light-cycles-network-system';
 import fc from 'fast-check';
@@ -44,6 +45,7 @@ export async function verifyLightCyclesRecording(recording: Scenario) {
     'absent-riders': recording.steps.length,
     'devices-stay-valid': recording.steps.length,
     'devices-converge': 1,
+    [NOTHING_FAILS_UNSEEN.id]: recording.steps.length + 1,
   });
   return result;
 }

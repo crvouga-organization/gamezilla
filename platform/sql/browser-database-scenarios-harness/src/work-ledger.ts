@@ -14,6 +14,7 @@ export type Work = {
   readonly parts: number;
   readonly askedAt: number;
   answeredAt: number | null;
+  isCommitAsked: boolean;
   outcome: 'waiting' | 'saved' | 'failed';
 };
 
@@ -49,6 +50,7 @@ export function askWork(
     id: ledger.works.length + 1,
     askedAt: nextTurn(ledger),
     answeredAt: null,
+    isCommitAsked: false,
     outcome: 'waiting',
   };
   ledger.works.push(work);
@@ -89,6 +91,14 @@ export function isAnyLossOpen({ losses }: Ledger): boolean {
 }
 
 const LEAVES_NOTHING = new Set<WorkKind>(['given up', 'broken']);
+const TRANSACTIONS: ReadonlySet<string> = new Set<WorkKind>([
+  'transaction',
+  'urgent',
+]);
+
+export function isTransaction(what: string): boolean {
+  return TRANSACTIONS.has(what);
+}
 
 export function fateOf({ losses }: Ledger, work: Work): Fate {
   if (LEAVES_NOTHING.has(work.kind)) return 'never';

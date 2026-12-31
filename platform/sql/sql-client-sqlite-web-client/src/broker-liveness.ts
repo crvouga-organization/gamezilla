@@ -12,11 +12,13 @@ export async function holdLivenessLock(
   if (locks === null) return null;
   const name = `${prefix}:${crypto.randomUUID()}`;
   return new Promise((resolve) => {
-    void locks.hold(
-      name,
-      {},
-      () => new Promise<void>((release) => resolve({ name, release }))
-    );
+    locks
+      .hold(
+        name,
+        {},
+        () => new Promise<void>((release) => resolve({ name, release }))
+      )
+      .catch(() => resolve(null));
   });
 }
 

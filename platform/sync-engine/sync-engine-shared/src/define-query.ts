@@ -106,6 +106,11 @@ function validateQueryScope(q: EntityQueryInput): void {
     q.changesAlsoWith === undefined || q.changesWith === 'owner',
     bad('only a list of the owner names what else changes it')
   );
+  assert.ok(
+    q.trustedForMs === undefined ||
+      (q.changesWith !== undefined && q.trustedForMs > 0),
+    bad('only a list whose changes are announced is trusted')
+  );
 }
 
 function validateDeclaredHydrates(

@@ -15,7 +15,6 @@ import {
   ACCESS_CONFIG_KEYS,
   ACCOUNT_SUBSCRIPTIONS_CACHE_LIMIT,
   type AccessSnapshot,
-  type AccessSnapshotInputs,
   accessConfigRowsFromAll,
   accessRulesActive,
   accessWithRules,
@@ -27,7 +26,7 @@ import {
 import type { AppLimit, AppPolicyKey } from './permission-catalog';
 import {
   hasCachedAccessRules,
-  readAccessRules,
+  readRulesInForce,
 } from './permission-rules-query';
 
 export {
@@ -326,18 +325,15 @@ async function readSubscriptionRows(
   );
 }
 
-async function accessSnapshotOf(
+const accountOf = ({ isAnon, accountId }: AccessIdentity): string | null =>
+  isAnon ? null : accountId;
+
+const rulesFor = (
   db: AccessReader,
-  args: Omit<AccessSnapshotInputs, 'accountId'> & {
-    readonly identity: AccessIdentity;
-  }
-): Promise<AccessSnapshot> {
-  const accountId = args.identity.isAnon ? null : args.identity.accountId;
-  const rules = accessRulesActive(args.configRows)
-    ? await readAccessRules(db, accountId)
-    : [];
-  return accessWithRules({ ...args, accountId }, rules);
-}
+  accountId: string | null,
+  config: Promise<readonly ClientConfigDbRow[]>
+) =>
+  readRulesInForce(db, accountId, async () => accessRulesActive(await config));
 
 export async function readAccess(
   db: AccessReader,
@@ -345,17 +341,17 @@ export async function readAccess(
   nowMs: number,
   confirmedAtMs: number | null = nowMs
 ): Promise<AccessSnapshot> {
-  const [configRows, subscriptions] = await Promise.all([
-    readAccessConfig(db),
+  const accountId = accountOf(identity);
+  const config = readAccessConfig(db);
+  const [configRows, subscriptions, rules] = await Promise.all([
+    config,
     readSubscriptionRows(db, identity),
+    rulesFor(db, accountId, config),
   ]);
-  return accessSnapshotOf(db, {
-    configRows,
-    identity,
-    subscriptions,
-    nowMs,
-    confirmedAtMs,
-  });
+  return accessWithRules(
+    { configRows, accountId, subscriptions, nowMs, confirmedAtMs },
+    rules
+  );
 }
 
 export async function readAccessForPolicy(
@@ -366,21 +362,22 @@ export async function readAccessForPolicy(
     policy: PermissionPolicy<AppPolicyKey, AppLimit>
   ) => boolean
 ): Promise<AccessSnapshot> {
-  if (identity.isAnon || identity.accountId === null) {
-    const configRows = await readAccessConfig(db);
-    return accessSnapshotOf(db, {
-      configRows,
-      identity,
-      subscriptions: [],
-      nowMs,
-    });
-  }
-  if (!hasCachedAccessConfig(db)) {
+  const accountId = accountOf(identity);
+  if (accountId !== null && !hasCachedAccessConfig(db)) {
     return readAccess(db, identity, nowMs);
   }
-  const configRows = await readAccessConfig(db);
-  const subscriptions = needsSubscriptions(policyOf(configRows))
-    ? await readSubscriptionRows(db, identity)
-    : [];
-  return accessSnapshotOf(db, { configRows, identity, subscriptions, nowMs });
+  const config = readAccessConfig(db);
+  const readSubscriptionsIfNeeded = async (): Promise<SubscriptionRow[]> =>
+    accountId !== null && needsSubscriptions(policyOf(await config))
+      ? readSubscriptionRows(db, identity)
+      : [];
+  const [configRows, subscriptions, rules] = await Promise.all([
+    config,
+    readSubscriptionsIfNeeded(),
+    rulesFor(db, accountId, config),
+  ]);
+  return accessWithRules(
+    { configRows, accountId, subscriptions, nowMs },
+    rules
+  );
 }

@@ -171,6 +171,22 @@ test('large archive searches reuse the mirror and return exact positions and sta
   expect(data.counts.closed).toBe(1);
 });
 
+test('the same games under new objects keep the finished search', async () => {
+  const data = fixture();
+  try {
+    await data.settle();
+    const { searches } = data.counts;
+    data.replace(data.rows.map((row) => ({ ...row })));
+    flush();
+    expect(data.ready()).toBe(true);
+    await data.settle();
+    expect(data.matches()?.map(({ id }) => id)).toEqual(['1']);
+    expect(data.counts.searches).toBe(searches);
+  } finally {
+    data.close();
+  }
+});
+
 test('typing cancels stale results, hides stop the actor and worker loss falls back', async () => {
   const data = fixture('@café');
   try {

@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { installActorHost } from '@platform/actor-shared/actor';
 import { localPorts } from '@platform/actor-shared/actor-protocol';
+import { ClockProvider } from '@platform/clock-client/solid';
+import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import {
   attemptSummary,
   summarizeHistory,
@@ -8,7 +10,7 @@ import {
 import entry from '@product/game-puzzle-client/attempt-summary.actor';
 import { useAttemptSummaries } from '@product/game-puzzle-client/use-attempt-summaries';
 import { decodeAttemptHistory } from '@product/game-puzzle-shared/attempt-types';
-import { waitFor } from '@solidjs/testing-library';
+import { render, waitFor } from '@solidjs/testing-library';
 import { createRoot, createSignal, flush } from 'solid-js';
 
 function position(id: string) {
@@ -92,6 +94,64 @@ test('summaries reuse validated rows, and opening a saved board restores the ful
     remove();
   }
 });
+
+test.each(['worker', 'frames'])(
+  'the same rows under new objects are summarized by the %s until loading ends',
+  async (where) => {
+    const remove = installActorHost(() => {
+      if (where === 'frames') return null;
+      const [client, worker] = localPorts();
+      entry(worker);
+      return client;
+    });
+    const { clock, timers } = createHarnessClock();
+    const seen: { view?: ReturnType<typeof useAttemptSummaries> } = {};
+    const [source, replace] = createSignal([position('a')]);
+    function Probe() {
+      seen.view = useAttemptSummaries(source, () => true);
+      return null;
+    }
+    const page = render(() =>
+      ClockProvider({
+        clock,
+        timers,
+        frame: {
+          synchronizedWithPaint: true,
+          monotonicNow: clock.now,
+          request: () => 1,
+          cancel: () => undefined,
+        },
+        get children() {
+          return Probe();
+        },
+      })
+    );
+    async function settle() {
+      for (let turn = 0; turn < 40 && seen.view?.loading(); turn++) {
+        for (let i = 0; i < 8; i++) await Promise.resolve();
+        clock.advance(81);
+        flush();
+      }
+    }
+    try {
+      flush();
+      expect(seen.view?.loading()).toBe(true);
+      replace(structuredClone(source()));
+      flush();
+      await settle();
+      expect(seen.view?.loading()).toBe(false);
+      expect(seen.view?.rows()[0]?.history).toContain('a834');
+      replace(structuredClone(source()));
+      flush();
+      await settle();
+      expect(seen.view?.loading()).toBe(false);
+      expect(seen.view?.rows()[0]?.history).not.toContain('a999');
+    } finally {
+      page.unmount();
+      remove();
+    }
+  }
+);
 
 test('a stale response cannot replace a different position or an opened history', async () => {
   const delayed: (() => void)[] = [];

@@ -6,9 +6,10 @@ import {
   setMissingNotice,
 } from '@platform/async-client/deferred-component';
 import {
+  deliverPartsThrough,
   prefetchDeferred,
-  setDeferredRetryPause,
 } from '@platform/async-shared/deferred';
+import { setDeferredRetryPause } from '@platform/async-shared/retry-pause';
 import {
   Observation,
   SampleAction,
@@ -481,4 +482,28 @@ test('setDeferredMountYield separates dynamic module evaluation from component m
   } finally {
     setDeferredMountYield(undefined);
   }
+});
+
+test('a delivery in place of the network brings a component anew', async () => {
+  const module = controlledModule();
+  const Deferred = deferredComponent(module.load, 'Screen');
+  const prefetched = Deferred.preload();
+  module.arrive();
+  await prefetched;
+  expect(Deferred.isLoaded?.()).toBe(true);
+  const back = deliverPartsThrough({ bring: (fetchPart) => fetchPart() });
+  expect(Deferred.isLoaded?.()).toBe(false);
+  render(() => (
+    <Loading fallback={<Observation>Loading</Observation>}>
+      <Deferred name="Space" />
+    </Loading>
+  ));
+  expect(screen.getByText('Loading')).toBeInTheDocument();
+  module.arrive();
+  await waitFor(() =>
+    expect(screen.getByRole('heading', { name: 'Space' })).toBeInTheDocument()
+  );
+  expect(module.attempts()).toBe(2);
+  back();
+  expect(Deferred.isLoaded?.()).toBe(true);
 });

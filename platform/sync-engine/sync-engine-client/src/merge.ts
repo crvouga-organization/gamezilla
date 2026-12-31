@@ -31,8 +31,9 @@ import {
   bindTxToDb,
   filterRowImageTables,
   pendingForegroundWrites,
-  prefetchTableColumns,
+  prefetchTableShapes,
   startMergeTables,
+  type TableShapes,
 } from './merge-upsert';
 import { clearOptimisticPeerRows } from './optimistic-peer-rows';
 import {
@@ -248,13 +249,13 @@ async function writeRowImagesWave(args: {
   readonly tx: SqlClient;
   readonly deps: MergeApplierDeps;
   readonly filtered: Readonly<Record<string, readonly QueryRow[]>>;
-  readonly tableCols: ReadonlyMap<string, readonly string[]>;
+  readonly shapes: TableShapes;
   readonly hasPending: boolean;
   readonly push: RowPush | undefined;
   readonly target: Awaited<ReturnType<typeof readPushTarget>> | undefined;
   readonly changed: Set<string>;
 }): Promise<void> {
-  const { tx, deps, filtered, tableCols, hasPending, push, target, changed } =
+  const { tx, deps, filtered, shapes, hasPending, push, target, changed } =
     args;
   const nowIso = deps.env.now().toISOString();
   const baseWrites = startMergeTables({
@@ -263,7 +264,7 @@ async function writeRowImagesWave(args: {
     tables: filtered,
     changed,
     skipInvalidIds: true,
-    tableCols,
+    shapes,
   });
   const lastWrites = (): readonly Promise<unknown>[] => [
     clearOptimisticPeerRows(tx, filtered, nowIso),
@@ -319,11 +320,11 @@ export async function applyRowImages(
     const changed = new Set<string>();
     await deps.db.transaction(async (tx) => {
       bindTxToDb(tx, deps.db);
-      const [target, tableCols, pending] = await Promise.all([
+      const [target, shapes, pending] = await Promise.all([
         push === undefined
           ? Promise.resolve(undefined)
           : readPushTarget(tx, push),
-        prefetchTableColumns(
+        prefetchTableShapes(
           tx,
           nonEmptyEntries.map(([table]) => table)
         ),
@@ -336,7 +337,7 @@ export async function applyRowImages(
         tx,
         deps,
         filtered,
-        tableCols,
+        shapes,
         hasPending: pending.length > 0,
         push,
         target,

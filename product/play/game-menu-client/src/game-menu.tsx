@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
@@ -47,7 +48,7 @@ import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-sele
 import { GamesRoomAttr } from '@product/spaces-shared/games';
 import { useScreenPlace } from '@product/turn-game-client/use-screen-place';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, dynamicComponent, Show } from 'solid-js';
+import { createMemo, dynamicComponent, Show } from 'solid-js';
 import { LessonBesidePlay, useMyLessonProgress } from './game-classroom-screen';
 import type { GameClient } from './game-client';
 import {
@@ -217,7 +218,7 @@ function useOpenLinkedMultiplayer(
     PERMISSION.spacesShowScreen
   );
   let opened = false;
-  createEffect(
+  createSteadyEffect(
     () => {
       const linkedGame = params()[SPACE_GAME_PARAM];
       return {
@@ -259,7 +260,7 @@ function useOpenLinkedPuzzlePackDaily(
     PERMISSION.spacesShowScreen
   );
   let opened: string | undefined;
-  createEffect(
+  createSteadyEffect(
     () => {
       const linkedGame = params()[SPACE_GAME_PARAM];
       const mine = linkedGame === undefined || linkedGame === game().shared.id;

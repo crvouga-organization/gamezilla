@@ -1,8 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { defaultMarkdownParser, schema } from 'prosemirror-markdown';
 import { DOMSerializer } from 'prosemirror-model';
-import { createEffect } from 'solid-js';
 import styles from '../markdown-editor/markdown-editor.module.css';
 import { cleanMarkdownNode } from '../safe-markdown';
 
@@ -12,7 +12,7 @@ export function MarkdownContent(props: {
   dataSet?: ComponentDataSet;
 }) {
   let host: HTMLDivElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => cleanMarkdownNode(defaultMarkdownParser.parse(props.value)),
     (doc) => {
       host?.replaceChildren(

@@ -1,10 +1,10 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { warmWebSqlClient } from '@platform/sql-client-sqlite-web-client/warm-web-sql-client';
 import { useClientEnv } from '@product/app-env-client/client-env-context';
 import type { JSX } from '@solidjs/web';
 import {
-  createEffect,
   createMemo,
   createSignal,
   Match,
@@ -39,12 +39,12 @@ function wireDeferredSyncLifecycle(args: {
   readonly deferred: ReturnType<typeof createDeferredSyncEngine>;
   readonly views: ReturnType<typeof useSyncEngineBootViews>;
 }): void {
-  createEffect(args.views.ready, (ready) => {
+  createSteadyEffect(args.views.ready, (ready) => {
     if (ready === null) return;
     markLocalDatabaseReady(args.userId);
     args.deferred.attach(ready);
   });
-  createEffect(
+  createSteadyEffect(
     () => args.views.bootError() ?? args.views.stuckError(),
     (error) => {
       if (error !== null) args.deferred.fail(error);
@@ -80,7 +80,7 @@ function SyncEngineBootWithUser(props: {
 }): JSX.Element {
   const host = useAppHost();
   const immediateFreshPaint = untrack(
-    () => host.documentHistory && !hasPriorLocalDatabase(props.userId)
+    () => host.opensDatabaseBehindScreen && !hasPriorLocalDatabase(props.userId)
   );
   const [bootEnabled, setBootEnabled] = createSignal(!immediateFreshPaint);
   const deferred = immediateFreshPaint ? createDeferredSyncEngine() : null;
@@ -96,7 +96,7 @@ function SyncEngineBootWithUser(props: {
       views,
     });
   } else {
-    createEffect(views.ready, (ready) => {
+    createSteadyEffect(views.ready, (ready) => {
       if (ready !== null) markLocalDatabaseReady(props.userId);
     });
   }

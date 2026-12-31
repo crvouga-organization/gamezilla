@@ -1,5 +1,9 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Operation,
+  useOperation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   CollectionContext,
@@ -57,7 +61,8 @@ function ConnectionExplanation(props: {
 export type ConnectionScreenViewProps = DiagnosticsSectionProps & {
   readonly cause: ConnectionCause;
   readonly lastSyncedAtMs: number | null;
-  readonly onCheckAgain: () => void;
+  /** Asks once more; resolves with what the connection turned out to be. */
+  readonly onCheckAgain: () => Promise<ConnectionCause>;
   /** Ends the person's choice to work offline; offered only while it is on. */
   readonly onWorkOnline?: (() => void) | undefined;
   readonly onRefresh?: ScreenRefreshHandler | undefined;
@@ -109,10 +114,32 @@ function StatusSection(props: {
   );
 }
 
+function useConnectionCheck(connection: ConnectionScreenViewProps): Operation {
+  const { t } = useLingui();
+  const statusLabel = useConnectionStatusLabel();
+  let found: ConnectionCause = 'connected';
+  return useOperation({
+    operation: async (allowDeparture) => {
+      allowDeparture();
+      found = await connection.onCheckAgain();
+      if (found !== 'connected') throw new Error(`The check found ${found}`);
+    },
+    get labels() {
+      return {
+        idle: t`Check again`,
+        loading: t`Checking…`,
+        success: statusLabel('connected'),
+        error: statusLabel(found),
+      };
+    },
+  });
+}
+
 function NextStep(props: {
   readonly connection: ConnectionScreenViewProps;
 }): JSX.Element {
   const { t } = useLingui();
+  const check = useConnectionCheck(props.connection);
   const workOnline = () =>
     props.connection.cause === 'workingOffline'
       ? props.connection.onWorkOnline
@@ -131,11 +158,9 @@ function NextStep(props: {
                   : 'primary'
               }
               task="refresh"
-              label={t`Check again`}
+              operation={check}
               pending={props.connection.cause === 'checking'}
-              pendingLabel={t`Checking…`}
               disabled={props.connection.cause === 'workingOffline'}
-              run={props.connection.onCheckAgain}
               dataSet={{ testid: 'connection-check-again' }}
             />
           }

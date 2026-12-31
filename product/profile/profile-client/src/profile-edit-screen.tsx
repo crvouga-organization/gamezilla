@@ -29,7 +29,7 @@ export function ProfileEditScreen(): JSX.Element {
               save,
             }
       }
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
       onNavigate={router.push}
     />
   );

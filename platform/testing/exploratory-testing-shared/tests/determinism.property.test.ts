@@ -93,6 +93,34 @@ test('bounded exploration exercises all commands and properties', async () => {
   expect(tally.checks['nonNegative']).toBe(tally.applied);
 });
 
+test('an exploration goes on until it has performed every action, but not forever', async () => {
+  const explored = async (celebratesFrom: number) => {
+    const celebrates = defineAction<ExampleApp>({
+      name: 'celebrates',
+      enabled: ({ n }) => n >= celebratesFrom,
+      act: () => undefined,
+    });
+    const { problems, tally } = await exploreWithinBounds(
+      counterTarget({ actions: [inc, dec, celebrates] }),
+      {
+        seed: 'late',
+        batches: 1,
+        furtherBatches: 6,
+        scenariosPerBatch: 1,
+        strategies: ['sprint'],
+      }
+    );
+    return { problems, batches: tally.batches };
+  };
+  const late = await explored(5);
+  expect(late.problems).toEqual([]);
+  expect(late.batches).toBeGreaterThan(1);
+  expect(await explored(Number.POSITIVE_INFINITY)).toEqual({
+    problems: ['test/counter: celebrates was never performed'],
+    batches: 7,
+  });
+});
+
 test('a blocked action cannot earn credit for an unused property', async () => {
   const blocked = counterTarget({ actions: [dec] });
   const { problems, tally } = await exploreWithinBounds(blocked, {

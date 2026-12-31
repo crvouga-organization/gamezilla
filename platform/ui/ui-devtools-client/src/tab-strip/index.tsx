@@ -1,20 +1,14 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { PlusIcon } from '@platform/ui-client/icons';
 import { ScrollView } from '@platform/ui-client/scroll-view';
 import { useDocumentShortcuts } from '@platform/ui-client/use-document-shortcuts';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Tabs, TabsList } from '@ui-sdk/solid/tabs';
-import {
-  createEffect,
-  createUniqueId,
-  For,
-  onSettled,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createUniqueId, For, onSettled, Show, untrack } from 'solid-js';
 import { handleTabStripKeyDown } from '../tab-strip-keyboard';
 import { TAB_MIN_HEIGHT, TabStripTab } from '../tab-strip-tab/index';
 import type { TabStripItem } from '../tab-strip-types';
@@ -93,7 +87,7 @@ function useSelectedTabVisibility(
   props: TabStripProps,
   cellOf: TabCellLookup
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => props.selectedId,
     (id) => {
       if (id === null) return;
