@@ -153,7 +153,6 @@ async function begunAtMany(
 ): Promise<ReadonlyMap<string, readonly unknown[]>> {
   const unique: readonly string[] = [...new Set(ownerIds)];
   const byOwner = new Map<string, unknown[]>(unique.map((id) => [id, []]));
-  if (unique.length === 0) return byOwner;
   const rows = await tx.query(sql<BegunSeatRow>`
     SELECT created_at, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games
     WHERE (white_id IN (${join(unique)}) OR black_id IN (${join(unique)})

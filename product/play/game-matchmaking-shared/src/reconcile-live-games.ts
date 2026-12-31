@@ -41,9 +41,7 @@ export function readSearchGateGames(
       AND (outcome = 'ongoing' OR created_at >= ${sqlWindowStartIso(sinceMs)})`);
 }
 
-export function readOngoingGames(
-  ctx: MutationCtx
-): Promise<readonly OngoingGame[]> {
+function readOngoingGames(ctx: MutationCtx): Promise<readonly OngoingGame[]> {
   return ctx.tx.query(sql<OngoingGame>`
     SELECT id, fen, revision, setup_ready FROM chess_multiplayer_games
     WHERE (white_id = ${ctx.env.actorId} OR black_id = ${ctx.env.actorId}

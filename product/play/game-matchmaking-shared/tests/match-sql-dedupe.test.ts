@@ -374,3 +374,41 @@ test('opponent search reconciles ended room before admitting and clears rematch_
     await db.disconnect();
   }
 });
+
+test('opponent search filters finished games from today in one scan before admitting', async () => {
+  const db = await openSearchDb();
+  try {
+    await reconcileOutbox(db);
+    const env = {
+      ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
+      turnGames: MULTISEAT_GAMES,
+    };
+    await db.run(
+      sql`INSERT INTO spaces (id, host_id, host_member_id) VALUES ('space', ${env.actorId}, ${env.actorId})`
+    );
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, created_at)
+      VALUES ('done-today', ${env.actorId}, 'opponent', 'four-seat-reference:1', '1', 1, '', 'white', 'resignation', ${new Date(CASE_NOW_MS).toISOString()})`);
+    const run = recordedScopedTx(db);
+    await findOpponentMutation.run(
+      { tx: run.tx, env },
+      {
+        spaceId: 'space',
+        requestId: 'after-done-today',
+        timeControl: 'four-seat-reference/5+0',
+      }
+    );
+    expect(
+      run.statements.filter((s) => s.includes('FROM chess_multiplayer_games'))
+    ).toHaveLength(1);
+    expect(
+      await db.query(
+        sql<{
+          id: string;
+        }>`SELECT id FROM matchmaking_waiting WHERE deleted_at IS NULL`
+      )
+    ).toHaveLength(1);
+  } finally {
+    await db.disconnect();
+  }
+});

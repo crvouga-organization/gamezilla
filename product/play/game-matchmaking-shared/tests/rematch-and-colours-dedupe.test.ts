@@ -12,7 +12,11 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
-import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
+import { ACTION, ROLE } from '@product/permissions-shared/permission-catalog';
+import {
+  buildPermissionPolicy,
+  DEFAULT_PERMISSION_POLICY,
+} from '@product/permissions-shared/permission-policy';
 import {
   openConformanceDb,
   seedAccess,
@@ -209,6 +213,94 @@ test('multiplayer rematch batches waiting, current-game, and begun-game checks i
     expect(statements.filter((s) => s.includes('white_id IN ('))).toHaveLength(
       1
     );
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('multiplayer rematch falls back to begunAt when policy window precedes UTC midnight', async () => {
+  const { f, baseArgs } = await seedFinishedRematchFixture();
+  try {
+    const accountRole = DEFAULT_PERMISSION_POLICY.roles[ROLE.account];
+    if (accountRole === undefined) throw new Error('missing account role');
+    const weeklyPolicy = {
+      ...DEFAULT_PERMISSION_POLICY,
+      version: 'weekly-rematch',
+      roles: {
+        ...DEFAULT_PERMISSION_POLICY.roles,
+        [ROLE.account]: {
+          ...accountRole,
+          quotas: {
+            ...accountRole.quotas,
+            [ACTION.matchedGameStart]: { limit: 5, window: 'week' as const },
+          },
+        },
+      },
+    };
+    await seedAccess(f.db, {
+      input: { [DMN_INPUT.who]: 'account without a subscription' },
+      nowMs: f.env.now().getTime(),
+      policy: weeklyPolicy,
+    });
+    const statements: string[] = [];
+    await f.db.transaction((tx) =>
+      offerMultiplayerRematchMutation.run(
+        {
+          tx: {
+            query: (q) => {
+              statements.push(q.sql.replace(/\s+/g, ' ').trim());
+              return tx.query(q);
+            },
+            run: (q) => tx.run(q),
+          },
+          env: f.env,
+        },
+        { ...baseArgs, requestId: 'r-week' }
+      )
+    );
+    expect(
+      statements.some(
+        (s) =>
+          s.includes('SELECT created_at, outcome, white_id') &&
+          s.includes('created_at >=')
+      )
+    ).toBe(true);
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('multiplayer rematch propagates actor quota denial and opponent check failures', async () => {
+  const { f, baseArgs } = await seedFinishedRematchFixture();
+  try {
+    await seedDailyMatchedLimit(f, 1);
+    const todayIso = new Date(f.env.now().getTime()).toISOString();
+    await f.db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, outcome, created_at)
+      VALUES ('actor-today', ${f.env.actorId}, 'someone', 'draw', ${todayIso})`);
+    await expect(
+      f.run(offerMultiplayerRematchMutation, {
+        ...baseArgs,
+        requestId: 'r-actor-cap',
+      })
+    ).rejects.toMatchObject({ code: 'quota_exhausted' });
+    await f.db.run(
+      sql`DELETE FROM chess_multiplayer_games WHERE chess_multiplayer_games.id = 'actor-today'`
+    );
+
+    const failingTx: SqlTx = {
+      query: (q) =>
+        q.sql.includes('auth_users')
+          ? Promise.reject(new Error('auth lookup unavailable'))
+          : f.db.query(q),
+      run: (q) => f.db.run(q),
+    };
+    await expect(
+      offerMultiplayerRematchMutation.run(
+        { tx: failingTx, env: f.env },
+        { ...baseArgs, requestId: 'r-opp-err' }
+      )
+    ).rejects.toThrow('auth lookup unavailable');
   } finally {
     await f.db.disconnect();
   }
