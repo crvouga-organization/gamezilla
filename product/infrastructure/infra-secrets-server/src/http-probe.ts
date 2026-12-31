@@ -2,7 +2,7 @@
 import * as dns from 'node:dns/promises';
 import * as http from 'node:http';
 import * as https from 'node:https';
-import { cliClock } from '@product/infra-secrets-shared/cli-io';
+import { wallClock } from '@platform/clock-shared/wall';
 
 export type HealthResult = {
   ok: boolean;
@@ -32,7 +32,7 @@ export async function httpProbe(
   rawUrl: string,
   timeoutMs = 5000
 ): Promise<HealthResult> {
-  const start = cliClock.now();
+  const start = wallClock.now();
   const url = new URL(rawUrl);
   const isHttps = url.protocol === 'https:';
   const hostname = url.hostname;
@@ -75,7 +75,7 @@ function failedProbe(
 ): HealthResult {
   return {
     ok: false,
-    durationMs: cliClock.now() - start,
+    durationMs: wallClock.now() - start,
     error,
     ...(resolvedIp !== undefined && { resolvedIp }),
   };
@@ -144,7 +144,7 @@ function responseResult(
   const location = locationOf(res.headers['location']);
   return {
     ok: (statusCode ?? 0) < 500,
-    durationMs: cliClock.now() - start,
+    durationMs: wallClock.now() - start,
     resolvedIp,
     ...(statusCode !== undefined && { status: statusCode }),
     ...(body.length > 0 && { body }),
