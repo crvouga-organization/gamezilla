@@ -46,7 +46,7 @@
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
-| Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
+| Share a result | incomplete | [partial 4/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
 | Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |

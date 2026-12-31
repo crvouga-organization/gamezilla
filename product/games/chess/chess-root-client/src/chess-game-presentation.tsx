@@ -11,6 +11,7 @@ import {
   TWO_PLAYER_SIDES,
 } from '@platform/turn-game-shared/game-rules';
 import {
+  FinalPosition,
   MatchPosition,
   preloadMatchPosition,
 } from '@product/chess-board-client/match';
@@ -77,6 +78,7 @@ export function ChessGameBoard(
     GameBoardProps,
     | 'onBrowse'
     | 'position'
+    | 'finalPosition'
     | 'lastAction'
     | 'orientation'
     | 'interactive'
@@ -97,30 +99,33 @@ export function ChessGameBoard(
 ): JSX.Element {
   const saved = useChessBoardLook();
   return (
-    <MatchPosition
-      activity={props.classroom ? 'lesson' : 'match'}
-      preferences={props.classroom ? CLASSROOM_LOOK : saved}
-      player={
-        props.livePlayer === 'white' || props.livePlayer === 'black'
-          ? props.livePlayer
-          : undefined
-      }
-      silent={props.sound === false}
-      fen={props.position}
-      fenSyncKey={props.syncKey}
-      lastMove={chessMoveSquares(props.lastAction)}
-      orientation={requireTwoPlayerSide(props.orientation)}
-      onBrowse={props.onBrowse}
-      interactive={props.interactive && !props.onBrowse}
-      arrival={props.arrival}
-      onSelectionChange={props.onSelectionChange}
-      guide={props.guide ?? chessMoveSquares(props.suggested)}
-      onMove={(move) =>
-        props.interactive &&
-        props.onAction(move.from + move.to + (move.promotion ?? ''))
-      }
-      testId={props.testId}
-    />
+    <>
+      <FinalPosition value={props.finalPosition} />
+      <MatchPosition
+        activity={props.classroom ? 'lesson' : 'match'}
+        preferences={props.classroom ? CLASSROOM_LOOK : saved}
+        player={
+          props.livePlayer === 'white' || props.livePlayer === 'black'
+            ? props.livePlayer
+            : undefined
+        }
+        silent={props.sound === false}
+        fen={props.position}
+        fenSyncKey={props.syncKey}
+        lastMove={chessMoveSquares(props.lastAction)}
+        orientation={requireTwoPlayerSide(props.orientation)}
+        onBrowse={props.onBrowse}
+        interactive={props.interactive && !props.onBrowse}
+        arrival={props.arrival}
+        onSelectionChange={props.onSelectionChange}
+        guide={props.guide ?? chessMoveSquares(props.suggested)}
+        onMove={(move) =>
+          props.interactive &&
+          props.onAction(move.from + move.to + (move.promotion ?? ''))
+        }
+        testId={props.testId}
+      />
+    </>
   );
 }
 function chessTurnStatus(

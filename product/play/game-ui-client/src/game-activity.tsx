@@ -3,6 +3,7 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
 import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
+import { ResultScope } from './game-result/share';
 import {
   BoardHelp,
   BoardMoves,
@@ -463,6 +464,14 @@ function resultActions(round: Round): JSX.Element {
 
 /** Coordinate the current task, turn feedback, commands, review and result for one session. */
 export function PlaySession(props: Session): JSX.Element {
+  return (
+    <ResultScope>
+      <SessionBoard {...props} />
+    </ResultScope>
+  );
+}
+
+function SessionBoard(props: Session): JSX.Element {
   const { t } = useLingui();
   return (
     <GameBoardTemplate
@@ -501,6 +510,7 @@ export function PlaySession(props: Session): JSX.Element {
     </GameBoardTemplate>
   );
 }
+
 export { SessionTerms } from './game-facts/index';
 export { PuzzleChallengeIntro, RoomPuzzleStage } from './room-puzzle';
 export { Audience } from './spectator-indicator/index';

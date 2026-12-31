@@ -23,10 +23,13 @@ import {
   GameStandings,
 } from './index';
 
+import { ShareAction } from './share';
+
 export {
   KeepBoardInView,
   useLessonResult,
 } from '../game-session-layout/game-result-dialog';
+export type { ResultVerdict } from './share';
 
 export type Competitor = GameResultPlayer;
 export type LessonResult = GameResultDialogState;
@@ -154,6 +157,7 @@ export function Outcome(props: Contest): JSX.Element {
     <GameResultCard
       live={plan().live}
       tone={plan().tone}
+      actions={<ShareAction verdict={plan().tone} />}
       eyebrow={label(props.verdict)}
       title={props.title}
       caption={props.explanation}
