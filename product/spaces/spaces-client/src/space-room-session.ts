@@ -31,7 +31,11 @@ type SpaceRoomSessionOptions = {
   session: Accessor<Session | null>;
   clientId: Accessor<string>;
   transportFor: (session: Session, clientId: string) => ClientTransport;
-  open: (session: Session, transport: ClientTransport) => Promise<SpaceRoom>;
+  open: (
+    session: Session,
+    transport: ClientTransport,
+    connectedClientId: Accessor<string>
+  ) => Promise<SpaceRoom>;
   logger: Pick<Logger, 'error'>;
 };
 
@@ -85,9 +89,11 @@ export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
     if (session === null) return;
     const clientId = untrack(args.clientId);
     const transport = args.transportFor(session, clientId);
+    const activeClientId: Accessor<string> = () =>
+      untrack(opened)?.clientId ?? clientId;
     let disposed = false;
     let room: SpaceRoom | undefined;
-    void args.open(session, transport).then(
+    void args.open(session, transport, activeClientId).then(
       (result) => {
         if (disposed) {
           result.close();
