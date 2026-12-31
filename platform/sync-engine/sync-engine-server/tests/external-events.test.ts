@@ -126,3 +126,25 @@ test('two workers claiming at once handle an event once', async () =>
     ]);
     expect(handled).toBe(1);
   }));
+
+test('a superseded handler cannot settle a newer delivery after rollback', async () =>
+  withWorld(async (deps) => {
+    const incoming = event('new', '{"version":2,"note":"kept"}');
+    await recordExternalEvent(deps, incoming);
+    const defer = async () => ({ kind: 'defer' as const, retryAfterMs: 5_000 });
+    const stale = await processExternalEvents(deps, 'stripe', async () => {
+      deps.advance(61_000);
+      const newer = await processExternalEvents(deps, 'stripe', defer);
+      expect(newer.processed).toBe(0);
+      return { kind: 'done' };
+    });
+    expect(stale.processed).toBe(0);
+    expect(await recordExternalEvent(deps, incoming)).toBe('duplicate');
+    deps.advance(5_000);
+    const replay = await processExternalEvents(deps, 'stripe', async (row) => {
+      expect(row.payload).toEqual(incoming.payload);
+      expect(row.attempts).toBe(3);
+      return { kind: 'done' };
+    });
+    expect(replay.processed).toBe(1);
+  }));
