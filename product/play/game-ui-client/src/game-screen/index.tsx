@@ -1,4 +1,5 @@
 import { useOptionalTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Button } from '@platform/ui-client/button';
 import { EmbeddedScreen } from '@platform/ui-client/embedded-screen';
@@ -16,18 +17,10 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  createContext,
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-  useContext,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack, useContext } from 'solid-js';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
-import { useReviewOffer } from '../game-watching/index';
+import { ReplayHost, useReviewOffer } from '../game-watching/index';
 import componentStyles from './game-screen.module.css';
 
 /** Gives a board workspace a full-width container for responsive controls. */
@@ -304,15 +297,10 @@ export function GameLayout(props: GameLayoutProps): JSX.Element {
   );
 }
 
-export const ReplayHost = createContext<{
-  readonly active: () => boolean;
-  readonly register: () => () => void;
-} | null>(null);
-
 export function useReplayHost() {
   const host = useContext(ReplayHost);
   if (host)
-    createEffect(
+    createSteadyEffect(
       () => host,
       (current) => current.register()
     );
@@ -375,7 +363,7 @@ function useMoveNotice(props: MoveMenuProps) {
   const [open, setOpen] = createSignal(false);
   const [notice, announce] = createSignal('');
   let previous = untrack(() => props.count);
-  createEffect(
+  createSteadyEffect(
     () => props.count,
     (count) => {
       const advanced = count > previous;

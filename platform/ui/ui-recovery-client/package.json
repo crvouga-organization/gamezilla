@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./opening": "./src/opening.ts",
-    "./recovery": "./src/recovery.ts"
+    "./recovery": "./src/recovery.ts",
+    "./wall-arriving-files": "./src/wall-arriving-files.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
@@ -14,6 +15,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/clock-shared": "workspace:*"
   },
   "devDependencies": {

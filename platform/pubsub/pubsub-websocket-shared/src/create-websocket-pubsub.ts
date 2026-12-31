@@ -9,6 +9,7 @@ import type {
 import { encodePayload } from '@platform/pubsub-shared/payload';
 import { PubSubClosedError } from '@platform/pubsub-shared/pubsub-closed-error';
 import { PubSubPublishError } from '@platform/pubsub-shared/pubsub-publish-error';
+import { PubSubTopicNotGrantedError } from '@platform/pubsub-shared/pubsub-topic-not-granted-error';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { assertValidTopic } from '@platform/pubsub-shared/topic';
 import { type DecodedHubFrame, decodeHub, hubDecode } from './hub-decode.actor';
@@ -118,11 +119,8 @@ class WebSocketPubSub implements PubSub {
     assertValidTopic(topic);
     const payload = encodePayload(data);
     await this.waitUntilConnected();
-    if (!this.grants.isGranted(topic)) {
-      throw new PubSubPublishError(
-        `Publish error: ${topic} is not granted to this connection`
-      );
-    }
+    if (!this.grants.isGranted(topic))
+      throw new PubSubTopicNotGrantedError(topic);
     const live = this.live;
     if (live === null || !live.admitted) {
       throw new PubSubPublishError('PubSub WebSocket is not connected');

@@ -12,13 +12,13 @@ import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { registerSpaceRestrictions } from '@product/spaces-server/space-restrictions';
 import { tellRoomOfAdmittedSeat } from '@product/spaces-server/space-room-admitted';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
 import { registerSpaceWithdrawal } from '@product/spaces-server/space-withdrawal-consumer';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import {
   SpaceMembersRoomAttr,
   SpaceSeatJoined,

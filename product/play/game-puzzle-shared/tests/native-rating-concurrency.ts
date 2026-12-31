@@ -10,10 +10,8 @@ import sql from '@platform/sql-shared/sql';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
-import {
-  applyPuzzleAttemptRating,
-  DEFAULT_PUZZLE_RATING_STATE,
-} from '@product/game-puzzle-shared/rating';
+import { DEFAULT_PUZZLE_RATING_STATE } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 import { uniqueTables } from '@product/permissions-shared/world';
 import {
   type Attempt,

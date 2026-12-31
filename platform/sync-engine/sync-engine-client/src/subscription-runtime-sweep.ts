@@ -366,6 +366,7 @@ export async function applySweepResponses(args: {
     startDataVersion: args.startDataVersion,
   });
   commitCleanScopes(args.ctx, newlyClean);
+  await answers.finish();
 }
 
 async function collectNotModified(input: {

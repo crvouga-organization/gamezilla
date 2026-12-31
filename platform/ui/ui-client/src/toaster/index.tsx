@@ -1,11 +1,11 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createSignal,
   Show,
   useContext,
@@ -106,7 +106,7 @@ function ToastCard(props: {
   const timers = useTimers();
   const [hovering, setHovering] = createSignal(false);
   const [focused, setFocused] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => !retry() && !hovering() && !focused(),
     (timed) => {
       if (!timed) return undefined;

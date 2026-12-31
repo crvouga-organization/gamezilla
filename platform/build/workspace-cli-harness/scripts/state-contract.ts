@@ -27,6 +27,13 @@ const ADVICE: Readonly<Record<StateRule, string>> = {
 const STATE_CONTRACT_EXCEPTIONS: Readonly<
   Record<string, Readonly<Partial<Record<StateRule, string>>>>
 > = {
+  'product/app-shell/app-root-client/src/boot-error-screen.tsx': {
+    'thrown-copy':
+      'technical details of an app that did not start, for a report to us',
+  },
+  'product/app-shell/app-root-client/src/crash-screen.tsx': {
+    'thrown-copy': 'technical details of a crash, for a report to us',
+  },
   'product/friends/friends-client/src/friend-user-screen-content.tsx': {
     'empty-wait': 'one item, not a list: there is no row shape to wait with',
   },
@@ -88,12 +95,12 @@ function throwsCopy(node: ts.Node): boolean {
 }
 
 function readsRawMessage(node: ts.Node): boolean {
-  return (
-    ts.isPropertyAccessExpression(node) &&
-    node.name.text === 'message' &&
-    ts.isCallExpression(node.expression) &&
-    /(?:^|\.)error$/.test(node.expression.expression.getText())
-  );
+  if (!ts.isPropertyAccessExpression(node) || node.name.text !== 'message')
+    return false;
+  const failure = node.expression;
+  return ts.isCallExpression(failure)
+    ? /(?:^|\.)error$/.test(failure.expression.getText())
+    : ts.isPropertyAccessExpression(failure) && failure.name.text === 'error';
 }
 
 function elementRule(element: ts.JsxOpeningLikeElement): StateRule | undefined {

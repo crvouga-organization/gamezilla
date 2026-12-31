@@ -1,0 +1,25 @@
+{
+  "$schema": "https://v2-11-3.turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "src": {
+      "dependsOn": [
+        "@platform/assert-shared#src",
+        "@platform/deterministic-scenario-shared#src",
+        "@platform/device-model-harness#src",
+        "@platform/sql-shared#src",
+        "@platform/sync-engine-client#src",
+        "@platform/sync-engine-shared#src",
+        "@platform/sync-engine-snapshots-client#src",
+        "@platform/test-runtime-shared#src",
+        "@product/app-module-shared#src",
+        "@product/app-shell-shared#src",
+        "@product/auth-shared#src",
+        "@product/command-contents-harness#src",
+        "@product/command-scenarios-harness#src",
+        "@product/product-server-harness#src",
+        "@product/spaces-shared#src"
+      ]
+    }
+  }
+}

@@ -1,7 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { storedText } from '@product/moderation-shared/user-written';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { RenameSpaceModalView } from './rename-space-modal-view';
 import { useRenameSpace } from './use-rename-space';
 import { useSpaceTitle } from './use-space-column';
@@ -24,7 +25,7 @@ export function RenameSpaceModal(props: RenameSpaceModalProps): JSX.Element {
   const moderation = useModeration();
   const [value, setValue] = createSignal<string>('');
 
-  createEffect(
+  createSteadyEffect(
     () =>
       props.visible && !persistedTitle.isLoading()
         ? (storedText(persistedTitle.value()) ?? '')

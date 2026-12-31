@@ -4,7 +4,6 @@ import {
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { createMemo, dynamicComponent, For, Show, untrack } from 'solid-js';
 import {
   ApplicationNavigation,
@@ -20,6 +19,7 @@ import {
   usePublishDockedPill,
   usePublishLiveSpace,
 } from '../app-frame-chrome/index';
+import { SdkButton } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import { Maximize2Icon } from '../icons';

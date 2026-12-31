@@ -3,16 +3,16 @@ import { describe, expect, test } from 'bun:test';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
-import type { PuzzleCandidateRow } from '@product/game-puzzle-shared/puzzle-feed-selection';
+} from '@product/game-puzzle-shared/pool-ratings';
 import {
-  buildPuzzleCandidatesSql,
+  type PuzzleCandidateRow,
   pickNextPuzzle,
   puzzleSelectionHalfWindow,
 } from '@product/game-puzzle-shared/puzzle-feed-selection';
+import { buildPuzzleCandidatesSql } from '@product/game-puzzle-shared/puzzle-feed-sql';
 import {
-  PUZZLE_RATING_DEFAULT_RD,
-  PUZZLE_RATING_RD_MIN,
+  DEFAULT_PUZZLE_RATING_STATE,
+  PUZZLE_RATING_LIMITS,
 } from '@product/game-puzzle-shared/rating';
 import { sqliteBindings } from './query-rows';
 
@@ -75,8 +75,8 @@ function next(db: Database, rating: number, ratingDeviation: number) {
   });
 }
 
-const SETTLED = PUZZLE_RATING_RD_MIN;
-const PROVISIONAL = PUZZLE_RATING_DEFAULT_RD;
+const SETTLED = PUZZLE_RATING_LIMITS.minDeviation;
+const PROVISIONAL = DEFAULT_PUZZLE_RATING_STATE.ratingDeviation;
 
 describe('the rating window', () => {
   test('a settled rating is served only from within 100 of the target', () => {

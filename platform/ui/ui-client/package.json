@@ -307,6 +307,8 @@
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
     "@platform/fs-server": "workspace:*",
+    "@platform/test-page-client": "workspace:*",
+    "@platform/test-runtime-shared": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

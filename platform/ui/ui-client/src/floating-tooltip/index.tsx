@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { type JSX, Portal } from '@solidjs/web';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import {
   cancelFrameBatch,
   observeElementResize,
@@ -134,7 +135,7 @@ function useFloatingTooltipPosition(args: {
           viewport: layout(),
         }
       : undefined;
-  createEffect(shown, (tip) => {
+  createSteadyEffect(shown, (tip) => {
     if (tip === undefined) {
       positioned = false;
       return undefined;

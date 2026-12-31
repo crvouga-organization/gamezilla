@@ -111,6 +111,7 @@ function stubOwnerRuntime(dbName: string, onRelease: () => void): OwnerRuntime {
     }),
     onChanged: () => () => undefined,
     resetDatabase: async () => undefined,
+    settled: () => Promise.resolve(),
     hasActiveTx: () => false,
   };
 }

@@ -1,3 +1,4 @@
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { SURFACE_STACK_BASE } from '@platform/ui-shared/layers';
 import type {
@@ -9,7 +10,6 @@ import { type JSX, Portal } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createRenderEffect,
   createSignal,
   Show,
   useContext,
@@ -113,7 +113,7 @@ function useSurfaceStackSlot(
   visible: Accessor<boolean>
 ): SurfaceStackSlotState {
   const api = useSurfaceStackOptional();
-  createRenderEffect(
+  createSteadyRenderEffect(
     () => {
       if (!visible()) return undefined;
       if (api === null) {

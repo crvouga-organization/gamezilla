@@ -5,6 +5,10 @@ import type {
   RoomModule,
   RoomState,
 } from '@platform/room-shared/types';
+import {
+  ContentAttemptCleared,
+  ContentAttemptPublished,
+} from '@product/game-puzzle-shared/content-trail-selection';
 import type { SpaceDeviceControl } from '@product/spaces-device-shared/space-device-state';
 import { SpaceDeviceControlChanged } from '@product/spaces-device-shared/space-device-state';
 import { GameScreenShown, GameSelected } from '@product/spaces-shared/games';
@@ -37,6 +41,8 @@ export type SpaceRule =
   | 'host-stays';
 
 const LED_BY_THE_HOST: ReadonlySet<string> = new Set([
+  ContentAttemptCleared.type,
+  ContentAttemptPublished.type,
   GameSelected.type,
   GameScreenShown.type,
   SpaceRenamed.type,

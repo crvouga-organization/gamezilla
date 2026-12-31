@@ -5,14 +5,17 @@ import { knownDefectSuite } from '@platform/exploratory-testing-shared/explorato
 import { DEFECT_SEARCH } from '@platform/exploratory-testing-shared/find-defect';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
+import type { Parts } from '@product/product-server-harness/stage';
+import { PRODUCTION_PARTS } from '@product/product-server-harness/stage';
+import { START_MS } from '@product/product-server-harness/starting-point';
+import {
+  type Tampering,
+  withTampering,
+} from '@product/product-server-harness/tampered-connection';
+import { everybodyTarget } from '../src/command-target';
 import { COMMAND_INVARIANTS } from '../src/invariants';
-import type { Parts } from '../src/stage';
-import { PRODUCTION_PARTS } from '../src/stage';
-import { START_MS } from '../src/starting-point';
-import { everybodyTarget } from '../src/targets';
 import { COURSE_DEFECTS, SAVE_DEFECTS } from './command-defects';
 import { RIGHTS_DEFECTS } from './rights-defects';
-import { type Tampering, withTampering } from './tampered-connection';
 
 test('every contract about commands has a controlled defect', () => {
   const planted = [...RIGHTS_DEFECTS, ...SAVE_DEFECTS, ...COURSE_DEFECTS];

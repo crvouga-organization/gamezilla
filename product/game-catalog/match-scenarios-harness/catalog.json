@@ -85,6 +85,7 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
@@ -198,6 +199,7 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
@@ -297,6 +299,7 @@
         "serverStopsAfterSaving"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "match-room.keeps-nothing-of-a-game-that-is-over",
         "match-room.never-fails-by-itself",
         "match-room.rests-once-the-game-is-over",
@@ -325,6 +328,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "match-room.keeps-nothing-of-a-game-that-is-over": {
       "contract": "Once the result of a matched game is saved, its room keeps nothing: what the app stores does not grow with the games that were played in the past.",
       "domain": "resources",
@@ -951,6 +966,12 @@
       "invariant": "matched-game.old-news-changes-nothing",
       "replays": "75b473bb3ebb8462",
       "minimumSteps": 6
+    },
+    "late-opening-does-not-reopen-room": {
+      "target": "matches/groups",
+      "invariant": "matched-command.answer-says-what-happened",
+      "replays": "b57d854a990aa607",
+      "minimumSteps": 19
     },
     "resign-from-left-seat-before-play": {
       "target": "matches/groups",

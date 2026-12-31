@@ -107,7 +107,6 @@ const GAME_PLUGIN_ENTRIES = [
 const NAVIGATION_ENTRIES = [
   '/product/app-shell/app-shell-client/src/search-with-games.tsx',
   '/product/spaces/spaces-client/src/space.tsx',
-  '/product/app-shell/app-shell-shared/src/app-subs-mutations.ts',
 ] as const;
 
 export const START_ENTRIES = [
@@ -119,6 +118,7 @@ export const START_ENTRIES = [
 
 const NEW_SPACE_ENTRIES = [
   '/product/spaces/spaces-shared/src/start-space-mutation.ts',
+  '/product/spaces/spaces-client/src/local-solo-space-actions.ts',
   '/product/spaces/spaces-client/src/games-bootstrap-runtime.tsx',
   '/product/play/game-ui-client/src/game-tile/index.tsx',
 ] as const;

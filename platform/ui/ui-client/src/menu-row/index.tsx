@@ -2,8 +2,8 @@ import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, Match, Show, Switch } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import type { IconComponent } from '../create-icon/index';
 import { iconPixels } from '../create-icon/index';
 import {

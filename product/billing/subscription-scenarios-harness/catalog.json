@@ -55,6 +55,7 @@
         "serverStops"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "subscription.accepted-notice-is-applied",
         "subscription.access-follows-payment",
         "subscription.credit-is-the-providers-credit",
@@ -75,6 +76,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "subscription.accepted-notice-is-applied": {
       "contract": "When the server accepts a notice, what is kept of that subscription is what the provider says now, also when the notice is late or out of order. Only a notice that a stop of the server cut short before may take longer.",
       "domain": "persistence",

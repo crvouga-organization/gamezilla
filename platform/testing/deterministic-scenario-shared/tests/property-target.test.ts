@@ -1,9 +1,11 @@
 import { expect, test } from 'bun:test';
+import { assert } from '@platform/assert-shared/singleton';
 import { propertyTarget } from '@platform/deterministic-scenario-shared/property-target';
 import {
   IncompatibleReplay,
   replayScenario,
 } from '@platform/deterministic-scenario-shared/replay';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import fc from 'fast-check';
 
@@ -57,11 +59,11 @@ const target = propertyTarget({
   ],
 });
 
-function sorting(input: JsonValue) {
+function played(on: ScenarioTarget, input: JsonValue) {
   return replayScenario(
-    target,
+    on,
     {
-      target: target.id,
+      target: on.id,
       fidelity: 'in-process',
       seed: 0,
       input,
@@ -73,10 +75,13 @@ function sorting(input: JsonValue) {
   );
 }
 
+const sorting = (input: JsonValue) => played(target, input);
+
 test('every invariant is evaluated on a good input', async () => {
   const { failure, checks, features } = await sorting([1, 2, 3]);
   expect(failure).toBeNull();
   expect(checks).toEqual({
+    'code.nothing-fails-unseen': 1,
     'sorting.keeps-length': 1,
     'sorting.is-numeric': 1,
   });
@@ -84,6 +89,7 @@ test('every invariant is evaluated on a good input', async () => {
     'length:3',
     'inv:sorting.keeps-length',
     'inv:sorting.is-numeric',
+    'inv:code.nothing-fails-unseen',
   ]);
 });
 
@@ -95,6 +101,40 @@ test('a broken invariant is named, without a simulator in between', async () => 
     message: 'out of order',
   });
   expect(target.simulated).toBe(false);
+});
+
+test('an assertion that a check never sees is a failure of its own', async () => {
+  const [first] = target.invariants.filter(
+    ({ id }) => id === 'sorting.keeps-length'
+  );
+  if (first === undefined) throw new Error('the fixture has invariants');
+  const hiding = propertyTarget({
+    id: 'test/hiding',
+    title: 'Hiding',
+    domain: 'gameplay',
+    sources: ['platform/testing/deterministic-scenario-shared/tests'],
+    mechanisms: ['property-based'],
+    input: fc.array(fc.nat()),
+    isInput: isNumbers,
+    invariants: [
+      {
+        ...first,
+        check: (numbers) => {
+          try {
+            assert.nonEmptyArray(numbers, 'there is something to sort');
+          } catch {
+            return;
+          }
+        },
+      },
+    ],
+  });
+  expect((await played(hiding, [1])).failure).toBeNull();
+  expect((await played(hiding, [])).failure).toMatchObject({
+    kind: 'crash',
+    invariant: 'code.nothing-fails-unseen',
+    message: 'there is something to sort',
+  });
 });
 
 test('an input of an older shape is incompatible, not fixed', async () => {

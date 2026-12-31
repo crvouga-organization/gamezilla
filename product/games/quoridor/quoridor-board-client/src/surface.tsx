@@ -1,10 +1,11 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import { CellGridBoard } from '@product/game-board-ui-client/cell-grid-board';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, merge } from 'solid-js';
+import { createMemo, createSignal, merge } from 'solid-js';
 import {
   type BoardMove,
   type GridPitch,
@@ -14,6 +15,7 @@ import {
 import { BoardContacts, type BoardInput } from './contacts';
 import { createSquareRenderer, type Square } from './square-policy';
 import './board.css';
+import './compact.css';
 import './board-lessons.css';
 import './board-motion.css';
 
@@ -171,7 +173,7 @@ function connect(board: HTMLElement, props: SurfaceProps) {
 function usePositionHost(props: SurfaceProps) {
   const [host, setHost] = createSignal<HTMLDivElement>();
   let controls: ReturnType<typeof connect> | undefined;
-  createEffect(host, (element) => {
+  createSteadyEffect(host, (element) => {
     const board = element?.querySelector<HTMLElement>(
       '[data-board-theme="quoridor"]'
     );
@@ -179,7 +181,7 @@ function usePositionHost(props: SurfaceProps) {
     controls = connect(board, props);
     return () => controls?.dispose();
   });
-  createEffect(
+  createSteadyEffect(
     () => [
       props.revision,
       props.syncKey,
@@ -190,7 +192,7 @@ function usePositionHost(props: SurfaceProps) {
     ],
     () => controls?.cancel()
   );
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         host(),

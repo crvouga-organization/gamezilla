@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@platform/clock-shared": "workspace:*",
+    "@platform/equal-shared": "workspace:*",
     "@platform/solid-context-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

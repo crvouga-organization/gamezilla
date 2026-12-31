@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzleCompletion } from '@product/game-puzzle-shared/completion';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 
 export function usePuzzleRatingFeedback(args: {
   readonly completion: Accessor<PuzzleCompletion>;
@@ -12,7 +13,7 @@ export function usePuzzleRatingFeedback(args: {
     const completion = args.completion();
     return `${completion.outcome}-${completion.ratingBefore}-${completion.ratingAfter}-${completion.rated}`;
   });
-  createEffect(completionKey, () =>
+  createSteadyEffect(completionKey, () =>
     untrack(() => {
       const completion = args.completion();
       args.onDisplayRatingChange(completion.ratingAfter);

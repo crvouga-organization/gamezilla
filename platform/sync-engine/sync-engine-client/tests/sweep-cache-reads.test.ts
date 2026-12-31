@@ -20,7 +20,11 @@ import { createScopeActivity } from '@platform/sync-engine-snapshots-client/scop
 import { mergeDepsDouble, unexpectedCall } from './engine-doubles';
 import { fakeSqlClient } from './fake-sql-client';
 
-const notes = defineQuery({ name: 'notes', run: async () => ({ notes: [] }) });
+const notes = defineQuery({
+  hydrates: ['notes'],
+  name: 'notes',
+  run: async () => ({ notes: [] }),
+});
 const total = defineQuery({ name: 'total', result: emptyObjectSchema });
 
 function sweepContext(db: SqlClient): SubscriptionSweepContext {
@@ -157,6 +161,7 @@ test('a query that changes with its owner sends the stamp it was last given', as
   try {
     await ensureFrameworkSchema(db);
     const owned = defineQuery({
+      hydrates: ['notes'],
       name: 'owned',
       changesWith: 'owner',
       run: async () => ({ notes: [] }),

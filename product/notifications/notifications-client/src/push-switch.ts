@@ -1,12 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { HeldPush, PushPort } from '@platform/device-shared/push';
 import type { PushAddress } from '@product/notifications-push-shared/push-address';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 
 export type PushState = 'checking' | 'needs-install' | 'blocked' | 'off' | 'on';
 
@@ -63,7 +58,7 @@ function createPushFacts({ port, setup }: PushSwitchDeps) {
   });
   const lost = (): boolean =>
     state() === 'off' && consent() === 'granted' && known()?.turnedOn === true;
-  createEffect(answered, () => {
+  createSteadyEffect(answered, () => {
     setTold(null);
   });
   return { state, lost, known, consent, setConsent, setHeld, setTold };
@@ -135,7 +130,7 @@ export function createPushSwitch(deps: PushSwitchDeps): PushSwitch {
     facts.setConsent(port.consent());
     facts.setHeld(held);
   };
-  createEffect(
+  createSteadyEffect(
     () => deps.upToDate() && wanted() === null && facts.lost(),
     (lost) => {
       if (!lost || renewed) return;

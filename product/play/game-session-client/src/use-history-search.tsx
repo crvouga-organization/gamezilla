@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { useOptionalTimers } from '@platform/clock-client/solid';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import type {
   GameHistoryRow,
   GameHistoryScreenViewProps,
@@ -50,7 +51,7 @@ export function useHistoryEffectiveQuery(query: () => string) {
   const [effective, apply] = createSignal(
     initial.incomplete ? parseHistorySearch('') : initial
   );
-  createEffect(input, (candidate) => {
+  createSteadyEffect(input, (candidate) => {
     if (!candidate.incomplete) {
       apply(candidate);
       return;

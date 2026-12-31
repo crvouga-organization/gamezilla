@@ -7,6 +7,7 @@
         "@platform/assert-shared#src",
         "@platform/matchmaking-sql-shared#src",
         "@platform/outbox-shared#src",
+        "@platform/room-server#src",
         "@platform/room-shared#src",
         "@platform/sql-client-shared#src",
         "@platform/sql-shared#src",
@@ -25,6 +26,7 @@
         "@product/permissions-server#src",
         "@product/permissions-shared#src",
         "@product/profile-shared#src",
+        "@product/space-membership-shared#src",
         "@product/spaces-shared#src"
       ]
     }

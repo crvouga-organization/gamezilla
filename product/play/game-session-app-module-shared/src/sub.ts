@@ -37,7 +37,7 @@ import {
 import { finishedSessions, GAME_SESSION_SEATS_TABLES } from './tables';
 
 const GAME_SESSION_PARTS = {
-  name: 'game-session',
+  name: 'game-session' as const,
   tables: [
     ...MULTIPLAYER_TABLES,
     ...GAME_SESSION_SEATS_TABLES,
@@ -84,12 +84,14 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
 
 function withDeferredTurnGames(
   mutation: Mutation<unknown>,
-  loadTurnGames: () => Promise<TurnGames>
+  loadTurnGames: () => Promise<TurnGames>,
+  scope: 'everywhere' | 'server'
 ): Mutation<unknown> {
+  if (mutation.execution === 'server') return mutation;
   const prepare = mutation.prepare;
   return {
     ...mutation,
-    ...(prepare === undefined
+    ...(prepare === undefined || scope === 'server'
       ? {}
       : {
           prepare: async (ctx, args) => {
@@ -98,21 +100,11 @@ function withDeferredTurnGames(
           },
         }),
     run: async (ctx, args) => {
+      if (scope === 'server' && ctx.env.serverNow === undefined)
+        return mutation.run(ctx, args);
       const turnGames = await loadTurnGames();
       return mutation.run({ ...ctx, env: { ...ctx.env, turnGames } }, args);
     },
-  };
-}
-
-function withServerTurnGames(
-  mutation: Mutation<unknown>,
-  loadTurnGames: () => Promise<TurnGames>
-): Mutation<unknown> {
-  const onServer = withDeferredTurnGames(mutation, loadTurnGames);
-  return {
-    ...mutation,
-    run: (ctx, args) =>
-      (ctx.env.serverNow === undefined ? mutation : onServer).run(ctx, args),
   };
 }
 
@@ -127,9 +119,13 @@ export function createDeferredGameSessionSub(
         MULTIPLAYER_MUTATIONS;
       return [
         ...multiplayerMutations.map((mutation) =>
-          withDeferredTurnGames(mutation, loadTurnGames)
+          withDeferredTurnGames(mutation, loadTurnGames, 'everywhere')
         ),
-        withServerTurnGames(noteGameSessionSeatsMutation, loadTurnGames),
+        withDeferredTurnGames(
+          noteGameSessionSeatsMutation,
+          loadTurnGames,
+          'server'
+        ),
         completeGameLesson,
         resetGameLessonProgress,
       ];

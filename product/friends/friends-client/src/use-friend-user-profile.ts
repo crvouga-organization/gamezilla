@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
@@ -9,7 +10,7 @@ import {
 } from '@product/moderation-shared/user-written';
 import { useMyProfileId } from '@product/profile-client/public-use-my-profile-id';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 
 export function readRouteParam(value: string | string[] | undefined): string {
   if (typeof value === 'string') return value;
@@ -22,7 +23,7 @@ function useRedirectFromOwnProfile(
   router: ReturnType<typeof useRouter>,
   myProfileId: ReturnType<typeof useMyProfileId>
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => myProfileId() !== null && userId() === myProfileId(),
     (isMine) => {
       if (isMine) router.replace('/profile');
@@ -68,7 +69,7 @@ function useStoredProfile(
 
 export function useFriendUserProfile(userId: Accessor<string>): {
   readonly profile: Accessor<FriendProfile>;
-  readonly refreshProfile: () => void;
+  readonly refreshProfile: () => Promise<void>;
   readonly unavailable: Accessor<boolean>;
   readonly deleted: Accessor<boolean>;
   readonly loading: Accessor<boolean>;
@@ -77,10 +78,13 @@ export function useFriendUserProfile(userId: Accessor<string>): {
   const router = useRouter();
   const myProfileId = useMyProfileId();
   const engine = useSyncEngine();
-  const answered = useSyncedProfiles(() => {
-    const id = userId();
-    return id ? [id] : [];
-  });
+  const answered = useSyncedProfiles(
+    () => {
+      const id = userId();
+      return id ? [id] : [];
+    },
+    { asksAgain: true }
+  );
   const local = useStoredProfile(userId, answered);
   const profile = createMemo<FriendProfile>(() => ({
     userId: userId(),
@@ -88,10 +92,6 @@ export function useFriendUserProfile(userId: Accessor<string>): {
     avatarConfig: local.row()?.avatar_config ?? null,
   }));
   useRedirectFromOwnProfile(userId, router, myProfileId);
-
-  const refreshProfile = () => {
-    void engine.refreshQueries();
-  };
 
   const unreachable = () =>
     !answered() &&
@@ -108,6 +108,6 @@ export function useFriendUserProfile(userId: Accessor<string>): {
       !local.deleted() &&
       !local.missing(),
     unreachable,
-    refreshProfile,
+    refreshProfile: () => engine.refreshQueries(),
   };
 }

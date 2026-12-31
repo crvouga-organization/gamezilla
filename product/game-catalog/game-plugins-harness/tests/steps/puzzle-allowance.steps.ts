@@ -121,6 +121,10 @@ Given('the next day has begun', async (w) => {
   await w.s.apply(sleepUntilNextUtcDay);
 });
 
+When('the next day begins', async (w) => {
+  await w.s.apply(sleepUntilNextUtcDay);
+});
+
 Then(
   '{actor} has a puzzle on the board within {int} seconds',
   async (w, actor: Actor, seconds: number) => {

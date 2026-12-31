@@ -58,6 +58,12 @@ export async function settleAsCurrent(
   return { missing: scopes.filter((scope) => !present.has(scope)) };
 }
 
+export function isUnasked(
+  entry: Pick<SweepEntry, 'firstDone' | 'leftUnasked'>
+): boolean {
+  return !entry.firstDone || entry.leftUnasked;
+}
+
 export function leaveUnasked(
   ctx: Pick<SubscriptionSweepContext, 'onScopeSettled'>,
   entries: readonly SweepEntry[]

@@ -1,4 +1,4 @@
-import { normalizeSearchQuery } from './user-search-match';
+import { normalizeSearchQuery } from './search-query-text';
 
 export function usernamePrefix(query: string): string {
   return `${escapeLikePattern(query.trim().toLowerCase())}%`;

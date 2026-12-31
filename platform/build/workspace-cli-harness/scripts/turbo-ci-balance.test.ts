@@ -336,14 +336,8 @@ test('twelve-shard PR plans isolate heavy lint from heavy suites and send cheap 
       task.taskId.startsWith('@product/journey-scenarios-harness#test')
     )
   ).toBe(false);
-  const heaviest = shardWith(
-    shards,
-    '@product/command-scenarios-harness#test:unit:1'
-  );
-  const lightest = shardWith(
-    shards,
-    '@product/journey-scenarios-harness#test:unit:4'
-  );
+  const heaviest = shardWith(shards, '@platform/workspace-cli-harness#test');
+  const lightest = shardWith(shards, '@product/command-scenarios-harness#test');
   expect(heaviest?.length).toBeLessThan(lightest?.length ?? 0);
   expect(
     shards

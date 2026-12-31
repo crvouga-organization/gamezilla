@@ -59,7 +59,7 @@ export const openGameChoice = scenarioAction({
   },
 });
 
-export async function backInGame(s: ProductHarness, actor: string) {
+async function backInGame(s: ProductHarness, actor: string) {
   const ui = await actorUi(s, actor);
   await bringToFront(s, actor);
   await tapSpaceBarControl(ui, Handles.navBack, SPACE_WAIT_MS);
@@ -214,6 +214,14 @@ export async function confirmClosingSetup(
   if ((await close.text()) !== 'Close game') return false;
   await close.tap();
   return true;
+}
+
+export async function closeSetup(
+  s: ProductHarness,
+  actor: string
+): Promise<void> {
+  await backInGame(s, actor);
+  await confirmClosingSetup(await actorUi(s, actor));
 }
 
 export const switchSpaceGame = scenarioAction({

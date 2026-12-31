@@ -1,10 +1,11 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { type Decision, isDecision } from '@platform/policy-shared/decision';
 import type {
   MutateResult,
   MutationFailure,
 } from '@platform/sync-engine-shared/mutations-types';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import type { MultiplayerData } from './use-multiplayer-data';
 
 const REFUSED = 'Multiplayer game could not accept that command.';
@@ -92,7 +93,7 @@ function useRefusalReset(
 ): void {
   let prevContext: string | undefined;
   let prevAllowed: boolean | undefined;
-  createEffect(
+  createSteadyEffect(
     () =>
       [
         `${data.gameId()}|${data.game()?.id ?? ''}|${data.game()?.outcome ?? ''}|${data.rawSearch()?.search_id ?? ''}|${data.rawSearch()?.standing ?? ''}`,

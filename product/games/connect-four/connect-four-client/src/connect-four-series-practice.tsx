@@ -95,7 +95,8 @@ function SeriesDialog(props: {
           scope="item"
           task="previous"
           purpose="alternative"
-          label={t`Previous defense`}
+          label={t`Previous`}
+          name={t`Previous defense`}
           disabled={index() === 0}
           run={() => props.open(index() - 1)}
           dataSet={{ testid: 'series-previous' }}
@@ -104,7 +105,8 @@ function SeriesDialog(props: {
           scope="item"
           task="next"
           purpose="alternative"
-          label={t`Next defense`}
+          label={t`Next`}
+          name={t`Next defense`}
           disabled={index() === props.total - 1}
           run={() => props.open(index() + 1)}
           dataSet={{ testid: 'series-next' }}

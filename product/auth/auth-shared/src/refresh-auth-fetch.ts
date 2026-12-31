@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { HttpFetch } from '@platform/http-client-shared/types';
+import { IdentityAnswerError, readIdentityAnswer } from './identity-answer';
 
 const X_ANON_ID = 'x-anon-id';
 
@@ -15,16 +16,8 @@ export type RefreshAuthResult = {
   accountId: string;
 };
 
-export class RefreshAuthError extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    assert.integer(status, 'RefreshAuthError status must be an integer');
-    assert.string(message, 'RefreshAuthError message must be a string');
-    super(message);
-    this.name = 'RefreshAuthError';
-    this.status = status;
-  }
+export class RefreshAuthError extends IdentityAnswerError {
+  override readonly name = 'RefreshAuthError';
 }
 
 export function isUnauthorizedRefreshError(err: unknown): boolean {
@@ -51,34 +44,9 @@ export async function refreshAuth(
       device: deviceSnapshot,
     }),
   });
-  const text = await res.text();
-  let json: unknown;
-  try {
-    json = text.length > 0 ? (JSON.parse(text) as unknown) : null;
-  } catch {
-    throw new RefreshAuthError(
-      res.status,
-      `auth/refresh response was not JSON (status ${String(res.status)}): ${text}`
-    );
-  }
-  if (json === null || typeof json !== 'object' || Array.isArray(json)) {
-    throw new RefreshAuthError(
-      res.ok ? 401 : res.status,
-      `auth/refresh empty/non-object body (status ${String(res.status)}, bytes ${String(text.length)}): ${text}`
-    );
-  }
-  if (!res.ok) {
-    assert.record(json, 'auth/refresh error body');
-    const err = json['error'];
-    throw new RefreshAuthError(
-      res.status,
-      typeof err === 'string'
-        ? err
-        : `auth/refresh failed (${String(res.status)}): ${text}`
-    );
-  }
-  assert.record(json, 'auth/refresh success body');
-  const accountId = json['accountId'];
+  const { fields, problem } = await readIdentityAnswer('auth/refresh', res);
+  if (fields === null) throw new RefreshAuthError(res.status, problem);
+  const accountId = fields['accountId'];
   assert.string(accountId, 'auth/refresh accountId');
   return { accountId };
 }

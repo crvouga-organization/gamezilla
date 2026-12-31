@@ -5,11 +5,11 @@ import type {
 } from '@platform/glicko2-shared/glicko2';
 import {
   GLICKO2_DEFAULT,
-  GLICKO2_DEFAULT_RD,
   glicko2Decay,
   glicko2ExpectedScore,
   glicko2Update,
 } from '@platform/glicko2-shared/glicko2';
+import { GLICKO2_DEFAULT_RD } from '@platform/glicko2-shared/glicko2-defaults';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import fc from 'fast-check';
 

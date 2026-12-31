@@ -1,4 +1,5 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { useRandom } from '@platform/uuid-client/solid';
 import { GameFeedback } from '@product/game-sensory-client/feedback';
@@ -8,7 +9,7 @@ import type {
 } from '@product/spaces-shared/game';
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 import { GamesRegistryProvider } from './games-registry-context';
 import type { SpaceRoomModule } from './space-module-context';
 import { SpaceModuleProvider } from './space-module-context';
@@ -30,7 +31,7 @@ function useSpaceRoomComposer(ready: () => boolean) {
   const [composer, setComposer] = createSignal<
     Composer | { error: unknown } | undefined
   >(SPACE_ROOM_COMPOSER.peek());
-  createEffect(ready, (ready) => {
+  createSteadyEffect(ready, (ready) => {
     if (!ready) return;
     const cached = SPACE_ROOM_COMPOSER.peek();
     if (cached !== undefined) {

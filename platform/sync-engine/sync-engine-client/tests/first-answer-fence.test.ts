@@ -17,10 +17,7 @@ import {
   readHeldOf,
 } from '@platform/sync-engine-client/scope-progress';
 import { createSweepEntry } from '@platform/sync-engine-client/subscription-pending';
-import {
-  heldForAnswer,
-  mustAskAgain,
-} from '@platform/sync-engine-client/sweep-answers';
+import { mustAskAgain } from '@platform/sync-engine-client/sweep-answers';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
@@ -32,6 +29,7 @@ const TABLES = ['first_notes', 'first_labels'];
 
 const readNotes = {
   ...defineQuery({
+    hydrates: ['first_notes'],
     name: 'firstNotes',
     run: async () => ({ first_notes: [] }),
   }),
@@ -198,15 +196,15 @@ test('a device that keeps changing still gets its first answer, and asks once mo
   const ctx = { askAgain: (scope: string) => again.push(scope) };
   const held: Held = { checkpoint: null, changedUnloaded: 'write-1' };
   for (const _ of [1, 2, 3, 4]) {
-    const heldWhenAsked = heldForAnswer(entry, held);
-    expect(heldWhenAsked).toEqual(held);
-    expect(mustAskAgain(ctx, entry, 'stale', { heldWhenAsked })).toBe(true);
+    expect(mustAskAgain(ctx, entry, 'stale', { heldWhenAsked: held })).toBe(
+      true
+    );
   }
   expect(again).toHaveLength(4);
 
-  const heldWhenAsked = heldForAnswer(entry, held);
-  expect(heldWhenAsked).toEqual(held);
-  expect(mustAskAgain(ctx, entry, 'applied', { heldWhenAsked })).toBe(false);
+  expect(mustAskAgain(ctx, entry, 'applied', { heldWhenAsked: held })).toBe(
+    false
+  );
   expect(again).toHaveLength(5);
 });
 

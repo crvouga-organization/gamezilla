@@ -42,6 +42,7 @@ assertType<
   Equals<MutationResult<typeof startCheckout>, { sessionId: string }>
 >();
 assertType<Equals<typeof changePlan.execution, 'server'>>();
+assertType<Equals<typeof changePlan.run, undefined>>();
 assertType<Equals<typeof changePlan.name, 'changePlan'>>();
 
 function consumerExamples(client: MutationClient): void {
@@ -142,6 +143,10 @@ function implementationsAreChecked(): void {
 }
 
 describe('server-only mutation contracts cannot combine incompatible modes', () => {
+  test('only replicated commands have a local implementation', () => {
+    expect(changePlan).not.toHaveProperty('run');
+  });
+
   test(
     'the invalid shapes do not type-check and the valid ones define',
     invalidShapesAreRefused

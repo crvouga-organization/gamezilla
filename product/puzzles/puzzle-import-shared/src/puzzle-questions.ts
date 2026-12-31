@@ -7,13 +7,12 @@ import {
   type PublishedPageCursor,
 } from '@product/game-puzzle-shared/content-query-scope';
 import {
-  PUZZLE_FEED_RATING_MAX,
-  PUZZLE_FEED_RATING_MIN,
   PUZZLE_RATING_BAND_SIZE,
   type PuzzlePoolRange,
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+} from '@product/game-puzzle-shared/pool-ratings';
+import { PUZZLE_RATING_LIMITS } from '@product/game-puzzle-shared/rating';
 import type { GameDefinition } from '@product/spaces-shared/game';
 
 export type PuzzlePoolNeed = {
@@ -47,12 +46,13 @@ export function publishedContentQuestion(
 
 function everyFeedRating(): readonly number[] {
   const steps = Math.ceil(
-    (PUZZLE_FEED_RATING_MAX - PUZZLE_FEED_RATING_MIN) / PUZZLE_RATING_BAND_SIZE
+    (PUZZLE_RATING_LIMITS.max - PUZZLE_RATING_LIMITS.min) /
+      PUZZLE_RATING_BAND_SIZE
   );
   return Array.from({ length: steps + 1 }, (_, step) =>
     Math.min(
-      PUZZLE_FEED_RATING_MIN + step * PUZZLE_RATING_BAND_SIZE,
-      PUZZLE_FEED_RATING_MAX
+      PUZZLE_RATING_LIMITS.min + step * PUZZLE_RATING_BAND_SIZE,
+      PUZZLE_RATING_LIMITS.max
     )
   );
 }
