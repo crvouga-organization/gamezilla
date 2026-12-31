@@ -1,0 +1,487 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "renamed-guest-shows-new-name-on-other-devices",
+  "summary": "journeys/app breaks app.offered-actions-finish: what blockPerson offered could not be finished: Timed out after 10000ms waiting for text eq…",
+  "invariant": "app.offered-actions-finish",
+  "issue": 4362,
+  "failedAt": "755deca3205c71877f6c696aa8cfb67c194132ac",
+  "minimumSteps": 86,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "f917e29cbb4e29da",
+    "scenario": {
+      "target": "journeys/app",
+      "fidelity": "in-process",
+      "seed": 783777631,
+      "input": {
+        "game": 0,
+        "state": 4
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "cancelGame",
+          "args": ["alice"]
+        },
+        {
+          "action": "loseRoomConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [3771]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["bob", 0]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["alice"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["bob", 0]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["bob"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["bob", 0]
+        },
+        {
+          "action": "elapse",
+          "args": [1298]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "loseRoomConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "lookAtSettings",
+          "args": ["alice"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "elapse",
+          "args": [87998]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "openPuzzles",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "openPuzzles",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "openPuzzles",
+                "args": ["tablet", 0]
+              },
+              {
+                "action": "signIn",
+                "args": ["carol", "carol"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "elapse",
+          "args": [1844]
+        },
+        {
+          "action": "signOutEverywhere",
+          "args": ["carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [2394]
+        },
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [7177]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "phoneGetsSlow",
+          "args": ["bob"]
+        },
+        {
+          "action": "elapse",
+          "args": [20571]
+        },
+        {
+          "action": "signIn",
+          "args": ["carol", "carol"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 0]
+        },
+        {
+          "action": "openApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "signOutEverywhere",
+                "args": ["carol"]
+              },
+              {
+                "action": "returnToSpace",
+                "args": ["bob", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["alice"]
+        },
+        {
+          "action": "requestsWait",
+          "args": ["alice"]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["alice", 0]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "leaveSpace",
+                "args": ["tablet"]
+              },
+              {
+                "action": "signIn",
+                "args": ["carol", "carol"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "elapse",
+          "args": [33746]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 0]
+        },
+        {
+          "action": "startSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "closeApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["bob"]
+        },
+        {
+          "action": "openApp",
+          "args": ["alice"]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["bob"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["alice"]
+        },
+        {
+          "action": "elapse",
+          "args": [21421]
+        },
+        {
+          "action": "elapse",
+          "args": [12427]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "closeApp",
+                "args": ["bob"]
+              },
+              {
+                "action": "closeApp",
+                "args": ["tablet"]
+              },
+              {
+                "action": "startSpace",
+                "args": ["carol"]
+              },
+              {
+                "action": "joinSpace",
+                "args": ["carol", 0]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "openApp",
+          "args": ["tablet"]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["tablet", 3]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "returnToSpace",
+                "args": ["carol", 3]
+              },
+              {
+                "action": "startAnotherSpace",
+                "args": ["carol"]
+              },
+              {
+                "action": "returnToSpace",
+                "args": ["carol", 3]
+              },
+              {
+                "action": "joinSpace",
+                "args": ["tablet", 3]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "stepOutOfSpace",
+          "args": ["tablet"]
+        },
+        {
+          "action": "openApp",
+          "args": ["bob"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["bob"]
+        },
+        {
+          "action": "returnToSpace",
+          "args": ["tablet", 3]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["tablet"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["alice"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["tablet"]
+        },
+        {
+          "action": "lookAtSettings",
+          "args": ["bob"]
+        },
+        {
+          "action": "stopSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "lookAtInbox",
+          "args": ["carol"]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["carol"]
+        },
+        {
+          "action": "lookAtSettings",
+          "args": ["alice"]
+        },
+        {
+          "action": "loseConnection",
+          "args": ["tablet"]
+        },
+        {
+          "action": "startSpace",
+          "args": ["bob"]
+        },
+        {
+          "action": "connectionRecovers",
+          "args": ["carol"]
+        },
+        {
+          "action": "elapse",
+          "args": [8631]
+        },
+        {
+          "action": "joinSpace",
+          "args": ["carol", 5]
+        },
+        {
+          "action": "startGame",
+          "args": ["bob", "carol", 2]
+        },
+        {
+          "action": "leaveSpace",
+          "args": ["carol"]
+        },
+        {
+          "action": "signIn",
+          "args": ["alice", "alice"]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "askToBeFriends",
+                "args": ["alice", "carol"]
+              },
+              {
+                "action": "stopSpace",
+                "args": ["bob"]
+              },
+              {
+                "action": "closeApp",
+                "args": ["tablet"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "together",
+          "args": [
+            [
+              {
+                "action": "cancelRequest",
+                "args": ["alice", "carol"]
+              },
+              {
+                "action": "acceptRequest",
+                "args": ["carol", "alice"]
+              }
+            ]
+          ]
+        },
+        {
+          "action": "removeFriend",
+          "args": ["alice", "carol"]
+        },
+        {
+          "action": "askToBeFriends",
+          "args": ["carol", "alice"]
+        },
+        {
+          "action": "blockPerson",
+          "args": ["carol", "alice"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
