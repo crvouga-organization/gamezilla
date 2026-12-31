@@ -26,11 +26,7 @@ import {
   parseServerToClientWire,
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
-import {
-  JUDGES_WAIT_MS,
-  MissingEntries,
-  PLAYERS_WAIT_MS,
-} from '../src/missing-entries';
+import { MissingEntries } from '../src/missing-entries';
 import { RoomServer } from '../src/room-server';
 import {
   commandRefusals,
@@ -40,6 +36,8 @@ import {
 } from '../src/room-server-command';
 import { receiveRoomSignal } from '../src/room-server-signals';
 import { takeBackEntries } from '../src/room-server-unsaved';
+
+const JUDGES_WAIT_MS = 10 * 60_000;
 
 const ns = createMessageNamespace('hostile');
 const Move = ns('move', (v): v is { readonly n: number } => {
@@ -206,7 +204,8 @@ test('RT-03: untilJudgeable enforces hard JUDGES_WAIT_MS cap', async () => {
   missing.hear('alice', { keepsEntries: true, returned: 'known' });
   manual.advance(1_000);
   await missing.untilJudgeable();
-  expect(PLAYERS_WAIT_MS).toBe(10_000);
+  expect(manual.now()).toBe(JUDGES_WAIT_MS);
+  expect(manual.activeCount()).toBe(0);
 });
 
 test('RT-08: takeBackEntries refuses out-of-window after before touching storage', async () => {

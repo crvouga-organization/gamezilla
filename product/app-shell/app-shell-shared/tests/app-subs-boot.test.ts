@@ -13,7 +13,7 @@ import { localSchema } from '@product/app-shell-shared/local-schema';
 import { findOpponentMutation } from '@product/game-matchmaking-shared/find-opponent-mutation';
 import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
 import { noteGameSessionSeatsMutation } from '@product/game-session-app-module-shared/game-session-seats';
-import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/deferred-sub';
+import { createDeferredGameSessionSub } from '@product/game-session-app-module-shared/sub';
 import { performNotificationAction } from '@product/notifications-shared/perform-notification-action';
 
 describe('app-subs-boot parity with app-subs', () => {
