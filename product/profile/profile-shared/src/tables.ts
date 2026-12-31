@@ -32,6 +32,7 @@ const profileDetails = defineTable({
     favorite_games: 'json',
     interests: 'json',
     play_style: 'text',
+    move_confirmation: 'text',
     show_badge: 'boolean',
     profile_theme: 'text',
     profile_pet: 'text',

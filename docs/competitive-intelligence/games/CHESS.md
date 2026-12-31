@@ -108,7 +108,7 @@
 | Limits and upsell timing | level | [present 4/5](../OURS.md#ourspaywall-timing) | [board-game-arena.paywall-timing](../rivals/BOARD_GAME_ARENA.md#board-game-arenapaywall-timing) 4/5 | 16 |
 | Direct manipulation | level | [present 4/5](../OURS.md#oursboard-direct-manipulationchess) | [cardgames-io.board-direct-manipulation](../rivals/CARDGAMES_IO.md#cardgames-ioboard-direct-manipulation) 4/5 | 12 |
 | Legal move guidance | behind | [present 3/5](../OURS.md#ourslegal-move-guidancechess) | [cardgames-io.legal-move-guidance.chess](../rivals/CARDGAMES_IO.md#cardgames-iolegal-move-guidancechess) 4/5 | 13 |
-| Slip prevention | incomplete | [partial 2/5](../OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](../rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
+| Slip prevention | ahead | [present 4/5](../OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](../rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Motion and feedback | unrated | [present](../OURS.md#oursmotion-and-feedbackchess) | [chess-com.motion-and-feedback](../rivals/CHESS_COM.md#chess-commotion-and-feedback) 5/5 | 14 |
 | Marking the board | unrated | [present 3/5](../OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](../rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 | Moving ahead of the turn | unrated | [present 4/5](../OURS.md#ourspremove-or-queuechess) | [chess-com.premove-or-queue.chess](../rivals/CHESS_COM.md#chess-compremove-or-queuechess) | 7 |

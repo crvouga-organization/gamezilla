@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   chessAnimation,
@@ -12,11 +13,31 @@ import {
   chessPieceSet,
   chessPremoves,
 } from '@product/chess-puzzle-client/chess-board-style-preferences';
-import { preferencesGroup } from '@product/game-menu-client/game-preferences';
+import {
+  moveConfirmationPreference,
+  preferencesGroup,
+} from '@product/game-menu-client/game-preferences';
 import type { GameSettings } from '@product/game-menu-client/game-settings';
 
+export const confirmChessMoves = moveConfirmationPreference('chess', {
+  title: () => t`Confirm moves`,
+  caption: () =>
+    t`Slow games include classical and daily games. Your clock keeps running until you confirm.`,
+  options: [
+    { key: 'slow', label: () => t`Slow only` },
+    { key: 'always', label: () => t`Always` },
+    { key: 'never', label: () => t`Never` },
+  ],
+});
+
 export const chessSettings: GameSettings = {
-  caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,
+  caption: () => <Trans>Board, confirmation, premoves and promotion</Trans>,
+  subtitle: () => (
+    <Trans>
+      Move confirmation syncs across your devices. Other settings apply on this
+      device.
+    </Trans>
+  ),
   rows: [
     {
       key: 'board',
@@ -36,8 +57,15 @@ export const chessSettings: GameSettings = {
     {
       key: 'moves',
       title: () => <Trans>Moves</Trans>,
-      caption: () => <Trans>Premoves, promotion and piece animation</Trans>,
-      opens: preferencesGroup([chessPremoves, chessAutoQueen, chessAnimation]),
+      caption: () => (
+        <Trans>Confirmation, premoves, promotion and animation</Trans>
+      ),
+      opens: preferencesGroup([
+        confirmChessMoves,
+        chessPremoves,
+        chessAutoQueen,
+        chessAnimation,
+      ]),
     },
   ],
 };

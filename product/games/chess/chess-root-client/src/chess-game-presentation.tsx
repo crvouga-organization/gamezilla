@@ -1,6 +1,5 @@
 import { t } from '@lingui/core/macro';
 import {
-  boardOnly,
   fixedPlayers,
   standingsFromWinner,
 } from '@platform/turn-game-shared/game-frame';
@@ -27,9 +26,13 @@ import {
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
 import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
-import type { GameClientPresentation } from '@product/game-menu-client/game-client';
+import {
+  confirmableBoard,
+  type GameClientPresentation,
+} from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
+import { confirmChessMoves } from './chess-settings';
 
 export function loadChessBoard() {
   return preloadMatchPosition();
@@ -123,6 +126,19 @@ export function ChessGameBoard(
     />
   );
 }
+function describeMove(action: string): string {
+  const from = action.slice(0, 2);
+  const to = action.slice(2, 4);
+  const pieces: Record<string, string> = {
+    q: t`queen`,
+    r: t`rook`,
+    b: t`bishop`,
+    n: t`knight`,
+  };
+  const piece = pieces[action.slice(4)];
+  return piece ? t`${from} to ${to}, ${piece}` : t`${from} to ${to}`;
+}
+
 function chessTurnStatus(
   position: string,
   viewer: GameSide | null,
@@ -176,7 +192,11 @@ export const chessPresentation: GameClientPresentation = {
       },
       out: () => false,
     },
-    createBoard: boardOnly(ChessGameBoard),
+    createBoard: confirmableBoard(
+      ChessGameBoard,
+      confirmChessMoves.use,
+      describeMove
+    ),
     turnStatus: (position, viewer, _committed, nameOf) =>
       chessTurnStatus(position, viewer, nameOf),
     result: (_position, winner) => ({

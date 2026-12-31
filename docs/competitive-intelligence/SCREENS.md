@@ -880,6 +880,14 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece) Selected pawn with legal squares
 
+![Cancelled chess move](../../docs/competitive-intelligence/images/ours-caa43fbc2162bfc7.webp)
+
+[ours.chess-confirm-desktop.cancelled](OURS.md#ourschess-confirm-desktopcancelled) Cancelled chess move
+
+![Check a classical move](../../docs/competitive-intelligence/images/ours-ca8446031a1d6431.webp)
+
+[ours.chess-confirm-desktop.review](OURS.md#ourschess-confirm-desktopreview) Check a classical move
+
 ![Hint pressed on an empty board](../../docs/competitive-intelligence/images/ours-048d7b131cc5630d.webp)
 
 [ours.connect-four-computer-desktop.hint-empty-board](OURS.md#oursconnect-four-computer-desktophint-empty-board) Hint pressed on an empty board

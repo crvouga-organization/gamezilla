@@ -4,8 +4,20 @@ import {
   booleanKvCodec,
   enumKvCodec,
 } from '@platform/kv-shared/kv-state-codec';
+import { createQuery } from '@platform/sync-engine-client/create-query';
+import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
+import { useMyId } from '@product/auth-client/use-current-user';
+import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
+import { updateProfileDetailsMutation } from '@product/profile-shared/update-profile-details-mutation';
+import type { Confirmation } from '@product/turn-game-client/move-confirmation';
 import type { JSX } from '@solidjs/web';
-import type { Accessor } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createMemo,
+  createSignal,
+  useContext,
+} from 'solid-js';
 
 const KEBAB = /^[a-z][a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const VALUE_ATTR = asKeyword('ui.prefs/value');
@@ -39,6 +51,7 @@ export type TogglePreference = Declared &
 export type ChoicePreference<Key extends string> = Declared &
   PreferenceCopy & {
     readonly kind: 'choice';
+    readonly account?: boolean;
     readonly default: Key;
     readonly options: readonly ChoiceOption<Key>[];
     readonly use: () => Accessor<Key>;
@@ -144,6 +157,23 @@ export function gamePreferences(gameId: string): GamePreferenceBinder {
   };
 }
 
+export function moveConfirmationPreference(
+  gameId: string,
+  copy: PreferenceCopy & {
+    readonly options: readonly ChoiceOption<Confirmation>[];
+  }
+) {
+  const choice = gamePreferences(gameId).choice('confirm-moves', {
+    ...copy,
+    default: 'slow',
+  });
+  return {
+    ...choice,
+    account: true,
+    use: () => useMovePreference()?.value ?? choice.use(),
+  } as const;
+}
+
 export function preferencesGroup(
   preferences: readonly GamePreference[],
   subtitle?: () => JSX.Element
@@ -162,6 +192,8 @@ export function usePreferenceState(
     });
     return [value, (next) => setValue(next === true)];
   }
+  const account = preference.account ? useMovePreference() : undefined;
+  if (account) return [account.value, account.save];
   const keys = preference.options.map((option) => option.key);
   const [value, setValue] = createKvState<string>({
     key: preference.storageKey,
@@ -174,4 +206,43 @@ export function usePreferenceState(
       if (typeof next === 'string') setValue(next);
     },
   ];
+}
+type Preference = {
+  value: Accessor<Confirmation>;
+  save: (value: string | boolean) => void;
+  failed: Accessor<boolean>;
+};
+
+export const MovePreference = createContext<Preference | null>(null);
+
+export function useMovePreference() {
+  return useContext(MovePreference);
+}
+
+function isChoice(value: unknown): value is Confirmation {
+  return value === 'always' || value === 'never' || value === 'slow';
+}
+
+export function createMovePreference() {
+  const owner = useMyId();
+  const mutations = useMutationClient();
+  const details = createQuery(() => profileDetailsByOwnerSql(owner()));
+  const [failed, setFailed] = createSignal(false);
+  const value = createMemo((): Confirmation => {
+    const row = details.rows()[0];
+    const choice =
+      row?.['owner_id'] === owner() ? row['move_confirmation'] : null;
+    return isChoice(choice) ? choice : 'slow';
+  });
+  const save = (next: boolean | string) => {
+    if (!isChoice(next) || next === value()) return;
+    setFailed(false);
+    void mutations
+      .mutate(updateProfileDetailsMutation, { moveConfirmation: next })
+      .then((result) => {
+        setFailed(!result.ok);
+      })
+      .catch(() => setFailed(true));
+  };
+  return { value, save, failed, loading: details.isLoading };
 }

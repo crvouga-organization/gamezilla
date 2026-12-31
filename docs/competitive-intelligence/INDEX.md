@@ -37,9 +37,9 @@ One verdict per feature, or per feature and game where our audit went game by ga
 | unknown | 40 |
 | level | 37 |
 | behind | 36 |
-| incomplete | 32 |
+| incomplete | 31 |
 | missing | 15 |
-| ahead | 9 |
+| ahead | 10 |
 | unmatched | 5 |
 
 ## Ours against each rival
@@ -49,10 +49,10 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | Rival | Behind | Level | Ahead | Only ours | Unproven |
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 27 | 5 | 5 | 12 | 100 |
-| [CardGames.io](rivals/CARDGAMES_IO.md) | 29 | 10 | 12 | 33 | 34 |
-| [Chess.com](rivals/CHESS_COM.md) | 39 | 8 | 10 | 3 | 30 |
+| [CardGames.io](rivals/CARDGAMES_IO.md) | 28 | 10 | 13 | 33 | 34 |
+| [Chess.com](rivals/CHESS_COM.md) | 38 | 8 | 10 | 3 | 31 |
 | [Flow Free](rivals/FLOW_FREE.md) | 10 | 1 | 1 | 3 | 50 |
-| [Lichess](rivals/LICHESS.md) | 28 | 0 | 0 | 6 | 56 |
+| [Lichess](rivals/LICHESS.md) | 27 | 0 | 0 | 6 | 57 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 0 | 0 | 0 | 58 | 29 |
 | [Scrabble GO](rivals/SCRABBLE_GO.md) | 22 | 17 | 5 | 13 | 30 |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | 9 | 0 | 0 | 11 | 64 |
@@ -69,7 +69,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | [skribbl.io](rivals/SKRIBBL.md) | 11 | 6 | 5 | 23 | 5 |
 | [Unblock Me](rivals/UNBLOCK_ME.md) | 8 | 1 | 0 | 3 | 54 |
 | [Fleet Battle](rivals/FLEET_BATTLE.md) | 21 | 13 | 8 | 16 | 26 |
-| [GamePigeon](rivals/GAME_PIGEON.md) | 5 | 0 | 0 | 21 | 88 |
+| [GamePigeon](rivals/GAME_PIGEON.md) | 4 | 0 | 0 | 21 | 89 |
 | [Classic Words](rivals/CLASSIC_WORDS.md) | 8 | 0 | 0 | 40 | 39 |
 | [Colonist](rivals/COLONIST.md) | 14 | 5 | 3 | 8 | 20 |
 | [Dot Knot](rivals/DOT_KNOT.md) | 8 | 0 | 0 | 3 | 54 |

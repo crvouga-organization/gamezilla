@@ -520,3 +520,7 @@
     }
   }
 }
+
+.moveDecision {
+  padding-block: var(--ui-space-2);
+}

@@ -47,20 +47,37 @@ export type UpdateProfileDetailsInput = z.input<
   typeof updateProfileDetailsArgs
 >;
 
-export const updateProfileDetailsMutation = defineMutation({
+const detailsOrPreference = z.union([
+  z.strictObject({ moveConfirmation: z.enum(['slow', 'always', 'never']) }),
+  updateProfileDetailsArgs.extend({ moveConfirmation: z.never().optional() }),
+]);
+
+export const updateProfileDetailsMutation = defineMutation<
+  z.input<typeof detailsOrPreference>
+>({
   name: 'updateProfileDetails',
   concerns: 'owner',
-  args: updateProfileDetailsArgs,
+  args: detailsOrPreference,
   async run({ tx, env }, args) {
     const id = env.actorId;
+    if (args.moveConfirmation !== undefined) {
+      await tx.run(sql`
+        INSERT INTO profile_details (id, owner_id, move_confirmation)
+        VALUES (${id}, ${id}, ${args.moveConfirmation})
+        ON CONFLICT (owner_id) DO UPDATE SET
+          move_confirmation = EXCLUDED.move_confirmation
+        WHERE profile_details.deleted_at IS NULL
+      `);
+      return;
+    }
     await tx.run(sql`
       INSERT INTO profile_details (
         id, owner_id, city, region, country, timezone, latitude_micros,
         longitude_micros, play_style, deleted_at
       ) VALUES (
-        ${id}, ${id}, ${args.city}, ${args.region}, ${args.country},
-        ${args.timezone}, ${args.latitudeMicros}, ${args.longitudeMicros},
-        ${args.playStyle}, NULL
+        ${id}, ${id}, ${args.city ?? null}, ${args.region ?? null}, ${args.country ?? null},
+        ${args.timezone ?? null}, ${args.latitudeMicros ?? null}, ${args.longitudeMicros ?? null},
+        ${args.playStyle ?? null}, NULL
       )
       ON CONFLICT (owner_id) DO UPDATE SET
         city = EXCLUDED.city,

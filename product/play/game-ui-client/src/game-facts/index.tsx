@@ -1,9 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { Show, useContext } from 'solid-js';
 import styles from '../game-screen/game-screen.module.css';
+import { PlayClock } from '../play-clock';
 
 function GameFacts(props: {
   children: JSX.Element;
@@ -75,6 +77,17 @@ function TimeControlFact(props: { readonly status: Terms }): JSX.Element {
 export function SessionTerms(props: {
   readonly status: Terms | null;
 }): JSX.Element {
+  const clock = useContext(PlayClock);
+  if (clock)
+    createSteadyEffect(
+      () =>
+        props.status
+          ? `${props.status.minutes}+${props.status.increment}`
+          : undefined,
+      (control) => {
+        clock.setSession(control);
+      }
+    );
   return (
     <Show when={props.status}>
       {(status) => (

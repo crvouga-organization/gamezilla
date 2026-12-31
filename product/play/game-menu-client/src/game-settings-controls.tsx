@@ -1,3 +1,4 @@
+import { Trans } from '@platform/lingui-solid-client/macro';
 import {
   Entry,
   PreferenceToggle,
@@ -12,6 +13,7 @@ import {
   type ChoicePreference,
   type GamePreference,
   type TogglePreference,
+  useMovePreference,
   usePreferenceState,
 } from './game-preferences';
 import { type GameSettingsPlace, gameSettingsHandle } from './game-settings';
@@ -50,6 +52,7 @@ function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
 
 function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
   const [value, setValue] = rowState(props);
+  const account = useMovePreference();
   const segments = createMemo(() =>
     props.preference.options.map((option) => ({
       key: option.key,
@@ -76,6 +79,11 @@ function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
             change={setValue}
             dataSet={{ testid: `${props.testId}-control` }}
           />
+          <Show when={props.preference.account && account?.failed()}>
+            <Narrative purpose="metadata" update="event">
+              <Trans>Couldn’t save this choice. Try again.</Trans>
+            </Narrative>
+          </Show>
         </Section>
       }
       dataSet={{ testid: props.testId }}

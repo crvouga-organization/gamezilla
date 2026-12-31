@@ -1,11 +1,13 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Avatar } from '@platform/ui-client/avatar';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
-import { Show } from 'solid-js';
+import { Show, useContext } from 'solid-js';
 import { GameClock } from './game-clock';
 import { GameCountdown } from './game-countdown';
 import { GameTableSeat } from './game-table-seat';
+import { PlayClock } from './play-clock';
 
 export {
   GameTableSeats as TableParticipants,
@@ -120,6 +122,20 @@ type TimeBudget = {
 /** Explain the remaining time against the participant's current budget. */
 export function TimeLeft(props: TimeBudget) {
   const { t } = useLingui();
+  const clock = useContext(PlayClock);
+  if (clock)
+    createSteadyEffect(
+      () =>
+        props.running && props.remaining === '0:00' ? props.side : undefined,
+      (side) => {
+        if (side === undefined) return;
+        clock.setFlagged(side);
+        return () =>
+          clock.setFlagged((current) =>
+            current === side ? undefined : current
+          );
+      }
+    );
   const describe = () => {
     const label = props.name;
     if (props.scope === 'session') return label;

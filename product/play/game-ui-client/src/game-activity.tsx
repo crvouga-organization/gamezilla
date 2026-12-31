@@ -14,6 +14,7 @@ import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
 import { useOwnReview } from './game-watching/index';
+import { createPlayClock, PlayClock, PlayPosition } from './play-clock';
 
 export type { SessionPosition } from './game-board-stage/index';
 export { useResultReveal } from './game-session-layout/game-result-dialog';
@@ -176,14 +177,25 @@ function nextTask(request: Play): JSX.Element {
   return undefined;
 }
 const MATCH_HELP_STAGES = new Set(['playing', 'finished']);
+type ActivityProps = Play & {
+  children: JSX.Element;
+  boardMenu?: JSX.Element;
+  pending?: JSX.Element;
+};
+
 /** Organize the current activity according to the game and phase of play. */
-export function GameActivity(
-  props: Play & {
-    children: JSX.Element;
-    boardMenu?: JSX.Element;
-    pending?: JSX.Element;
-  }
-): JSX.Element {
+export function GameActivity(props: ActivityProps): JSX.Element {
+  const clock = createPlayClock(() =>
+    props.activity === 'match' ? props.clock : undefined
+  );
+  return (
+    <PlayClock value={clock}>
+      <ActivityScreen {...props} />
+    </PlayClock>
+  );
+}
+
+function ActivityScreen(props: ActivityProps): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
   useOwnReview(() => props.activity === 'record');
@@ -348,6 +360,15 @@ export function Playfield(
     )
   );
   const plan = () => playfieldPlan(boardKind(props));
+  const position = {
+    id: () =>
+      props.source === 'session'
+        ? props.state?.roundId
+        : props.source === 'match'
+          ? props.state?.id
+          : undefined,
+    daily: () => props.source === 'match' && props.state?.daily === true,
+  };
   return (
     <GameBoardSurface
       seatCount={'participants' in props ? props.participants : undefined}
@@ -370,7 +391,11 @@ export function Playfield(
     >
       <Show
         when={preparation.present()}
-        fallback={<Show when={ready()}>{props.children}</Show>}
+        fallback={
+          <Show when={ready()}>
+            <PlayPosition value={position}>{props.children}</PlayPosition>
+          </Show>
+        }
       >
         {preparation.content()}
       </Show>

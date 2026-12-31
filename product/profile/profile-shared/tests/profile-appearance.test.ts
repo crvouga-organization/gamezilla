@@ -20,6 +20,7 @@ import {
 import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { updateProfileAppearanceMutation } from '@product/profile-shared/update-profile-appearance-mutation';
+import { updateProfileDetailsMutation } from '@product/profile-shared/update-profile-details-mutation';
 
 test('only one approved choice may be changed and callers cannot supply an owner', async () => {
   for (const change of [
@@ -48,6 +49,18 @@ test('only one approved choice may be changed and callers cannot supply an owner
   ).toEqual(DEFAULT_PROFILE_APPEARANCE);
 });
 
+test('a confirmation change cannot replace profile fields or write another owner', async () => {
+  for (const input of [
+    { moveConfirmation: 'invalid' },
+    { moveConfirmation: 'always', ownerId: 'bob' },
+    { moveConfirmation: 'never', city: 'Paris' },
+  ]) {
+    expect(
+      (await parseStandardSchema(updateProfileDetailsMutation.args, input)).ok
+    ).toBe(false);
+  }
+});
+
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -69,6 +82,17 @@ test('only the owner syncs saved preferences, including when the profile reads a
         now: () => new Date('2026-12-01T12:00:00.000Z'),
       },
     };
+    const mutation = {
+      tx: db,
+      env: {
+        ...ctx.env,
+        contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
+        createId: () => 'unused',
+      },
+    };
+    await updateProfileDetailsMutation.run(mutation, {
+      moveConfirmation: 'always',
+    });
     const standalone = await ownProfileDetails.run(ctx, {});
     requestReadSharing.setBatchQueryNames(
       ctx.db,
@@ -78,6 +102,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
     expect(batched).toEqual(standalone);
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
+      expect(row).toMatchObject({ move_confirmation: 'always', city: 'Paris' });
       expect(savedProfileAppearance(row)).toEqual({
         showBadge: true,
         pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
@@ -88,17 +113,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
       {}
     );
     expect(other['profile_details']).toEqual([]);
-    await updateProfileAppearanceMutation.run(
-      {
-        tx: db,
-        env: {
-          ...ctx.env,
-          contentRules: shippedModerationRules().at(ctx.env.now().getTime()),
-          createId: () => 'unused',
-        },
-      },
-      { pet: null }
-    );
+    await updateProfileAppearanceMutation.run(mutation, { pet: null });
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
       { city: 'Paris', show_badge: 1, profile_pet: null },
     ]);
