@@ -1,0 +1,183 @@
+import { expect, test } from 'bun:test';
+import type { SqlTx } from '@platform/sql-client-shared/interface';
+import {
+  attachRequestReadScope,
+  propagateRequestMeta,
+} from '@platform/sql-client-shared/statement-cache';
+import sql, { bulk } from '@platform/sql-shared/sql';
+import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
+import {
+  acceptMultiplayerRematchMutation,
+  offerMultiplayerRematchMutation,
+} from '@product/game-matchmaking-shared/multiplayer-rematch';
+import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
+import { CASE_NOW_MS } from '@product/permissions-shared/people';
+import { openConformanceDb } from '@product/permissions-shared/world';
+import { deviceControlFixture, OLD_CONTROL } from './device-control-fixture';
+
+async function seedFinishedRematchFixture() {
+  const f = await deviceControlFixture();
+  await f.db.run(
+    sql`UPDATE chess_multiplayer_games SET outcome = 'white', revision = 28`
+  );
+  await f.db.run(
+    sql`INSERT INTO chess_multiplayer_players (id, owner_id, game_id)
+      VALUES ('p2','bob','four-people'), ('p3','carol','four-people'), ('p4','dave','four-people')`
+  );
+  const baseArgs = {
+    spaceId: 'own-space',
+    gameId: 'four-people',
+    requestId: 'rematch-req',
+    spaceControl: OLD_CONTROL,
+  };
+  return { f, baseArgs };
+}
+
+test('matchmakingFacts caps colour balance at 20 finished games per side for both <=8 and >8 owner batches', async () => {
+  const db = await openConformanceDb(MULTIPLAYER_TABLES);
+  try {
+    const whiteRows = Array.from({ length: 25 }, (_, i) => [
+      `w-${String(i)}`,
+      'alice',
+      `opp-${String(i)}`,
+      null,
+      null,
+      'draw',
+      null,
+      new Date(CASE_NOW_MS + i * 1000).toISOString(),
+    ]);
+    const blackRows = Array.from({ length: 3 }, (_, i) => [
+      `b-${String(i)}`,
+      `opp-${String(i)}`,
+      'alice',
+      null,
+      null,
+      'draw',
+      null,
+      new Date(CASE_NOW_MS + i * 1000).toISOString(),
+    ]);
+    await db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, red_id, blue_id, outcome, deleted_at, created_at)
+      VALUES ${bulk([...whiteRows, ...blackRows])}`);
+    const repo = new MultiplayerGameRepository(db);
+    expect(
+      (await repo.matchmakingFacts(['alice', 'opp-0'])).get('alice')
+        ?.colourBalance
+    ).toBe(17);
+
+    const nineOwners = [
+      'alice',
+      'opp-0',
+      'opp-1',
+      'opp-2',
+      'opp-3',
+      'opp-4',
+      'opp-5',
+      'opp-6',
+      'opp-7',
+    ];
+    const large = await repo.matchmakingFacts(nineOwners);
+    expect(large.size).toBe(9);
+    expect(large.get('alice')?.colourBalance).toBe(17);
+    expect(large.get('opp-0')?.colourBalance).toBe(0);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('multiplayer rematch refuses blocked, looking, playing, and allowance-exhausted opponents with block precedence', async () => {
+  const { f, baseArgs } = await seedFinishedRematchFixture();
+  try {
+    await f.db.run(sql`INSERT INTO matchmaking_waiting (id, owner_id, formulas, joined_at)
+      VALUES ('w-bob', 'bob', '[]', ${f.env.now().getTime()})`);
+    await f.db.run(sql`INSERT INTO matchmaking_owners (id, current_id, available)
+      VALUES ('bob', 'w-bob', ${true})`);
+    await expect(
+      f.run(offerMultiplayerRematchMutation, {
+        ...baseArgs,
+        requestId: 'r-look',
+      })
+    ).rejects.toMatchObject({ code: 'CHESS_OPPONENT_LOOKING' });
+
+    await f.db.run(sql`INSERT INTO friends_blocks (id, blocker_id, blocked_id)
+      VALUES ('blk', 'bob', ${f.env.actorId})`);
+    await expect(
+      f.run(offerMultiplayerRematchMutation, {
+        ...baseArgs,
+        requestId: 'r-blk',
+      })
+    ).rejects.toMatchObject({ code: 'CHESS_REMATCH_ENDED' });
+    await f.db.run(sql`DELETE FROM friends_blocks WHERE id = 'blk'`);
+    await f.db.run(sql`DELETE FROM matchmaking_waiting WHERE id = 'w-bob'`);
+    await f.db.run(sql`DELETE FROM matchmaking_owners WHERE id = 'bob'`);
+
+    await f.db.run(
+      sql`UPDATE chess_multiplayer_players SET game_id = 'other-game' WHERE owner_id = 'carol'`
+    );
+    await expect(
+      f.run(offerMultiplayerRematchMutation, {
+        ...baseArgs,
+        requestId: 'r-play',
+      })
+    ).rejects.toMatchObject({ code: 'CHESS_OPPONENT_PLAYING' });
+    await f.db.run(
+      sql`UPDATE chess_multiplayer_players SET game_id = 'four-people' WHERE owner_id = 'carol'`
+    );
+
+    const todayIso = new Date(f.env.now().getTime()).toISOString();
+    const extraGames = Array.from({ length: 20 }, (_, i) => [
+      `cap-${String(i)}`,
+      'dave',
+      'someone',
+      'draw',
+      todayIso,
+    ]);
+    await f.db.run(sql`INSERT INTO chess_multiplayer_games
+      (id, white_id, black_id, outcome, created_at) VALUES ${bulk(extraGames)}`);
+    await expect(
+      f.run(offerMultiplayerRematchMutation, {
+        ...baseArgs,
+        requestId: 'r-cap',
+      })
+    ).rejects.toMatchObject({ code: 'CHESS_OPPONENT_NO_MATCHED_GAMES_LEFT' });
+  } finally {
+    await f.db.disconnect();
+  }
+});
+
+test('multiplayer rematch batches waiting, current-game, and begun-game checks into one query each', async () => {
+  const { f, baseArgs } = await seedFinishedRematchFixture();
+  try {
+    await f.db.run(
+      sql`UPDATE chess_multiplayer_games SET rematch_offer_by = 'bob' WHERE id = 'four-people'`
+    );
+    const statements: string[] = [];
+    const trackingTx = attachRequestReadScope(
+      propagateRequestMeta(f.db, {
+        query: (q) => {
+          statements.push(q.sql.replace(/\s+/g, ' ').trim());
+          return f.db.query(q);
+        },
+        run: (q) => {
+          statements.push(q.sql.replace(/\s+/g, ' ').trim());
+          return f.db.run(q);
+        },
+      } satisfies SqlTx)
+    );
+    await acceptMultiplayerRematchMutation.run(
+      { tx: trackingTx, env: f.env },
+      { ...baseArgs, requestId: 'r-ok' }
+    );
+    expect(
+      statements.filter((s) => s.includes('FROM matchmaking_waiting'))
+    ).toHaveLength(1);
+    expect(
+      statements.filter((s) => s.includes('FROM chess_multiplayer_players'))
+    ).toHaveLength(1);
+    expect(statements.filter((s) => s.includes('white_id IN ('))).toHaveLength(
+      1
+    );
+  } finally {
+    await f.db.disconnect();
+  }
+});

@@ -6,7 +6,7 @@ import {
 } from '@platform/matchmaking-sql-shared/owner-repository';
 import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
-import sql, { idents, join } from '@platform/sql-shared/sql';
+import sql, { ident, idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
@@ -14,7 +14,12 @@ import { begunGamesSql } from '@product/permissions-shared/matched-game-allowanc
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
 import { stakesOf } from './match-choice';
-import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
+import {
+  computerPlays,
+  searchLimitsFromRows,
+  standInSides,
+  stayedPeople,
+} from './match-turn-limit';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
 import { scheduleMultiplayerNotices } from './multiplayer-notices';
@@ -231,6 +236,61 @@ function pinGameFacts(
   };
 }
 
+const COLOUR_BALANCE_WINDOW = 20;
+const MAX_COLOUR_UNION_OWNERS = 8;
+
+function recentColourBranches(ownerId: string, index: number) {
+  const id = String(index);
+  return [
+    sql`SELECT owner_id, step FROM (
+      SELECT white_id AS owner_id, 1 AS step FROM chess_multiplayer_games
+      WHERE white_id = ${ownerId} AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+      ORDER BY created_at DESC LIMIT ${COLOUR_BALANCE_WINDOW}
+    ) AS ${ident(`w_${id}`)}`,
+    sql`SELECT owner_id, step FROM (
+      SELECT black_id AS owner_id, -1 AS step FROM chess_multiplayer_games
+      WHERE black_id = ${ownerId} AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+      ORDER BY created_at DESC LIMIT ${COLOUR_BALANCE_WINDOW}
+    ) AS ${ident(`b_${id}`)}`,
+  ];
+}
+
+function coloursQuery(owners: readonly string[]) {
+  if (owners.length <= MAX_COLOUR_UNION_OWNERS) {
+    const branches = owners.flatMap((ownerId, index) =>
+      recentColourBranches(ownerId, index)
+    );
+    return sql<{
+      readonly owner_id: string;
+      readonly balance: unknown;
+    }>`WITH played AS (
+      ${join(branches, ' UNION ALL ')}
+    )
+    SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`;
+  }
+  return sql<{
+    readonly owner_id: string;
+    readonly balance: unknown;
+  }>`WITH white_recent AS (
+    SELECT white_id AS owner_id, 1 AS step,
+      ROW_NUMBER() OVER (PARTITION BY white_id ORDER BY created_at DESC) AS rn
+    FROM chess_multiplayer_games
+    WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+  ),
+  black_recent AS (
+    SELECT black_id AS owner_id, -1 AS step,
+      ROW_NUMBER() OVER (PARTITION BY black_id ORDER BY created_at DESC) AS rn
+    FROM chess_multiplayer_games
+    WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
+  ),
+  played AS (
+    SELECT owner_id, step FROM white_recent WHERE rn <= ${COLOUR_BALANCE_WINDOW}
+    UNION ALL
+    SELECT owner_id, step FROM black_recent WHERE rn <= ${COLOUR_BALANCE_WINDOW}
+  )
+  SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`;
+}
+
 export class MultiplayerGameRepository {
   constructor(private readonly tx: SqlTx) {}
 
@@ -249,12 +309,7 @@ export class MultiplayerGameRepository {
       WHERE (white_id = ${ownerId} OR black_id = ${ownerId} OR red_id = ${ownerId} OR blue_id = ${ownerId})
         AND outcome <> 'aborted' AND deleted_at IS NULL
         AND (outcome = 'ongoing' OR created_at >= ${sqlWindowStartIso(sinceMs)})`);
-    return {
-      unfinished: rows.filter(
-        (row) => row.outcome === 'ongoing' && !computerPlays(row, ownerId)
-      ).length,
-      startedAt: rows.map((row) => row.created_at),
-    };
+    return searchLimitsFromRows(rows, ownerId, sinceMs);
   }
 
   async begunAt(ownerId: string, sinceMs: number): Promise<readonly unknown[]> {
@@ -277,18 +332,7 @@ export class MultiplayerGameRepository {
       SELECT white_id, black_id, red_id, blue_id, stand_ins FROM chess_multiplayer_games
       WHERE (white_id IN (${join(owners)}) OR black_id IN (${join(owners)})
         OR red_id IN (${join(owners)}) OR blue_id IN (${join(owners)})) AND outcome = 'ongoing' AND deleted_at IS NULL`),
-      this.tx.query(sql<{
-        readonly owner_id: string;
-        readonly balance: unknown;
-      }>`
-      WITH played AS (
-        SELECT white_id AS owner_id, 1 AS step FROM chess_multiplayer_games
-        WHERE white_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
-        UNION ALL
-        SELECT black_id AS owner_id, -1 AS step FROM chess_multiplayer_games
-        WHERE black_id IN (${join(owners)}) AND outcome NOT IN ('ongoing', 'aborted') AND deleted_at IS NULL
-      )
-      SELECT played.owner_id, SUM(played.step) AS balance FROM played GROUP BY played.owner_id`),
+      this.tx.query(coloursQuery(owners)),
     ]);
     for (const [ownerId, fact] of facts)
       fact.unfinished = running.filter(
