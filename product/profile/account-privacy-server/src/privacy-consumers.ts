@@ -67,14 +67,13 @@ async function updateWithdrawalStatus(
   return { notifyUserIds: [...new Set([accountId, ...people])] };
 }
 
-async function buildAndUploadExport(args: {
+async function buildAndStoreExport(args: {
   readonly ctx: OutboxConsumerCtx;
   readonly accountId: string;
   readonly ports: ExportPorts;
-  readonly exportKey: string;
   readonly requestedAt: string;
 }): Promise<boolean> {
-  const { ctx, accountId, ports, exportKey } = args;
+  const { ctx, accountId, ports } = args;
   const categories = new Map<string, unknown>();
   const rooms = roomsWithKept(ports.rooms, ctx.objectStore);
   for (const contribution of ports.contributions) {
@@ -95,8 +94,6 @@ async function buildAndUploadExport(args: {
     null,
     2
   );
-  if (ctx.objectStore === undefined)
-    throw new Error('Export storage port missing');
   const preparedAt = new Date(ctx.clock.now()).toISOString();
   const sections = [...categories]
     .map(([name, value]) => `${name}\n${JSON.stringify(value, null, 2)}`)
@@ -111,11 +108,6 @@ async function buildAndUploadExport(args: {
     message: expireExport({ accountId }),
     availableAt: new Date(ctx.clock.now() + 7 * 86_400_000),
   });
-  await ctx.objectStore.put(
-    exportKey,
-    new TextEncoder().encode(detail),
-    'application/json'
-  );
   return true;
 }
 
@@ -137,18 +129,16 @@ async function generateExport(
   if (requestedAt === null)
     throw new Error('Missing personal export request time');
   const deadline = exportDeadlineOf(await privacyRequestOf(ctx, accountId));
-  const exportKey = `privacy/exports/${accountId}.json`;
-  let uploaded = false;
+  let stored = false;
   const succeeded = await runWithSqlSavepoint({
     tx: ctx.tx,
     name: 'export_work',
     shouldRethrow: isTransientConflict,
     run: async () => {
-      uploaded = await buildAndUploadExport({
+      stored = await buildAndStoreExport({
         ctx,
         accountId,
         ports,
-        exportKey,
         requestedAt,
       });
     },
@@ -164,7 +154,7 @@ async function generateExport(
       ports.judged(false);
     },
   });
-  if (succeeded && uploaded && deadline !== null && ctx.clock.now() <= deadline)
+  if (succeeded && stored && deadline !== null && ctx.clock.now() <= deadline)
     ports.judged(true);
 }
 

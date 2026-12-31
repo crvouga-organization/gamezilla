@@ -216,7 +216,7 @@ test('growth is reported at half of what the database plan holds and serves', as
   );
 });
 
-test('only archived releases and the telemetry archive expire, releases never while an old tab may need them', async () => {
+test('only archived releases, sync blobs, and the telemetry archive expire, releases never while an old tab may need them', async () => {
   const lifecycle = present(
     parseConfig(await text(`${TOFU}modules/object-store/main.tf`)).blocks.find(
       (block) => block.labels[0] === 'cloudflare_r2_bucket_lifecycle'
@@ -225,6 +225,7 @@ test('only archived releases and the telemetry archive expire, releases never wh
   );
   const archive = `${GLOBAL.project}/release-assets/`;
   expect(archive).toBe(`${NAMESPACE}/release-assets/`);
+  const syncBlobs = `${GLOBAL.project}/sync-blobs/`;
   const telemetry = `${GLOBAL.project}/telemetry/prd/`;
   const rules = evaluate(
     present(lifecycle.body.attributes.get('rules'), 'lifecycle rules'),
@@ -232,6 +233,7 @@ test('only archived releases and the telemetry archive expire, releases never wh
       names: {
         var: {
           release_archive_prefix: archive,
+          sync_blobs_prefix: syncBlobs,
           telemetry_archive_prefix: telemetry,
         },
       },
@@ -249,6 +251,14 @@ test('only archived releases and the telemetry archive expire, releases never wh
       conditions: { prefix: archive },
       delete_objects_transition: {
         condition: { type: 'Age', max_age: ARCHIVE_EXPIRY_DAYS * 86_400 },
+      },
+    },
+    {
+      id: 'expire-sync-blobs',
+      enabled: true,
+      conditions: { prefix: syncBlobs },
+      delete_objects_transition: {
+        condition: { type: 'Age', max_age: 30 * 86_400 },
       },
     },
     ...(

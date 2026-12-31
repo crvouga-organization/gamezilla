@@ -22,7 +22,17 @@ variable "release_archive_prefix" {
 
   validation {
     condition     = endswith(var.release_archive_prefix, "/release-assets/")
-    error_message = "Only the release asset archive and the telemetry archive may expire; avatars and bug reports share this bucket."
+    error_message = "Only the release asset archive, sync blobs, and the telemetry archive may expire; avatars, rooms, and bug reports share this bucket."
+  }
+}
+
+variable "sync_blobs_prefix" {
+  type        = string
+  description = "Prefix holding staged and referenced sync blobs, which expire after 30 days as a guardrail."
+
+  validation {
+    condition     = endswith(var.sync_blobs_prefix, "/sync-blobs/")
+    error_message = "Only the release asset archive, sync blobs, and the telemetry archive may expire; avatars, rooms, and bug reports share this bucket."
   }
 }
 
@@ -32,7 +42,7 @@ variable "telemetry_archive_prefix" {
 
   validation {
     condition     = can(regex("^[a-z0-9][a-z0-9-]*/telemetry/[a-z0-9][a-z0-9-]*/$", var.telemetry_archive_prefix))
-    error_message = "Only the release asset archive and the telemetry archive may expire; avatars and bug reports share this bucket."
+    error_message = "Only the release asset archive, sync blobs, and the telemetry archive may expire; avatars, rooms, and bug reports share this bucket."
   }
 }
 
@@ -69,6 +79,19 @@ resource "cloudflare_r2_bucket_lifecycle" "objects" {
         condition = {
           type    = "Age"
           max_age = 21 * 86400
+        }
+      }
+    },
+    {
+      id      = "expire-sync-blobs"
+      enabled = true
+      conditions = {
+        prefix = var.sync_blobs_prefix
+      }
+      delete_objects_transition = {
+        condition = {
+          type    = "Age"
+          max_age = 30 * 86400
         }
       }
     },

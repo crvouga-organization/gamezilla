@@ -189,7 +189,7 @@ test('deleting a signed-in player clears the connected device, database, live an
   ).export_detail;
   checkExport(present(detail, 'personal data'));
   const key = 'privacy/exports/' + owner + '.json';
-  expect(await s.read((w) => w.harness.server.blob.head(key))).toBe(true);
+  expect(await s.read((w) => w.harness.server.blob.head(key))).toBe(false);
   await s.apply(confirmDeletion, 'alice');
   await s.read(checkSignOut, owner);
   await s.apply(privacyTimePasses, 30 * 86_400_000);
@@ -240,6 +240,14 @@ test('a failed replacement does not strand the previous export in object storage
   const key = 'privacy/exports/' + owner + '.json';
   await s.apply(requestExport, 'alice');
   await s.apply(completeExport, 'alice');
+  expect(await s.read((w) => w.harness.server.blob.head(key))).toBe(false);
+  await s.read((w) =>
+    w.harness.server.blob.put(
+      key,
+      new TextEncoder().encode('{}'),
+      'application/json'
+    )
+  );
   expect(await s.read((w) => w.harness.server.blob.head(key))).toBe(true);
   await s.apply(requestExport, 'alice');
   await s.apply(completeExport, 'alice', true);

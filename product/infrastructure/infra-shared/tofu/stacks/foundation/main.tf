@@ -22,6 +22,7 @@ module "object_store" {
   token_name  = module.names.s3_token
 
   release_archive_prefix   = "${var.project}/release-assets/"
+  sync_blobs_prefix        = "${var.project}/sync-blobs/"
   telemetry_archive_prefix = "${var.project}/telemetry/${var.env}/"
 }
 
