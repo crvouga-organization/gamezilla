@@ -78,6 +78,7 @@
   "platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts exports TURN_WINDOW_MS",
   "platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts exports turnsTaken",
   "platform/build/workspace-cli-harness/scripts/factory-merge-lane.ts types LaneCheck",
+  "platform/build/workspace-cli-harness/scripts/factory/entry/console-worker.ts exports default",
   "platform/build/workspace-cli-harness/scripts/generated-conflicts.ts exports GENERATED_RULES",
   "platform/build/workspace-cli-harness/scripts/health-catch-up.ts exports HEALTH_OVERDUE_AFTER_MS",
   "platform/build/workspace-cli-harness/scripts/intl-formatters.ts exports INTL_FORMATTER_EXCEPTIONS",
