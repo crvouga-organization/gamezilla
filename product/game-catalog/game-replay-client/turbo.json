@@ -4,8 +4,10 @@
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/room-client#src",
         "@product/game-catalog-shared#src",
-        "@product/game-session-client#src"
+        "@product/game-session-client#src",
+        "@product/game-session-shared#src"
       ]
     }
   }

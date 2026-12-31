@@ -6881,11 +6881,14 @@
       "name": "@product/game-replay-client",
       "version": "0.0.0",
       "dependencies": {
+        "@platform/room-client": "workspace:*",
         "@product/game-catalog-shared": "workspace:*",
         "@product/game-session-client": "workspace:*",
+        "@product/game-session-shared": "workspace:*",
       },
       "devDependencies": {
         "@platform/actor-shared": "workspace:*",
+        "@product/game-matchmaking-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
@@ -9249,7 +9252,6 @@
         "solid-js": "catalog:",
       },
       "devDependencies": {
-        "@platform/actor-shared": "workspace:*",
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
