@@ -4,6 +4,8 @@ import { checkSpecs } from '@platform/gherkin-shared/check';
 import {
   extractStepImports,
   extractSteps,
+  stubFileName,
+  stubSource,
 } from '@platform/gherkin-shared/extract';
 import { parseFeature } from '@platform/gherkin-shared/parse';
 import {
@@ -15,9 +17,8 @@ import {
   nearDuplicates,
   normalizeStepText,
   sameBehavior,
-} from '@platform/gherkin-shared/similarity';
-import { specSmells } from '@platform/gherkin-shared/smells';
-import { stubFileName, stubSource } from '@platform/gherkin-shared/stubs';
+  specSmells,
+} from '@platform/gherkin-shared/smells';
 import {
   domainOf,
   isSyntheticFeatureSource,

@@ -8,8 +8,7 @@ import {
 } from '@platform/conformance-server/spec-locations';
 import { checkSpecs } from '@platform/gherkin-shared/check';
 import { parameterTypeRegistryFrom } from '@platform/gherkin-shared/registry';
-import { nearDuplicates } from '@platform/gherkin-shared/similarity';
-import { specSmells } from '@platform/gherkin-shared/smells';
+import { nearDuplicates, specSmells } from '@platform/gherkin-shared/smells';
 import { slashPath } from '@platform/os-shared/slash-path';
 import { randomWalkViolations } from '@platform/workspace-cli-harness/behavior-tests';
 // @io-wall-ok filesystem process
