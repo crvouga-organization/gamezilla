@@ -17,7 +17,10 @@ import { settleMatchedGame } from '@product/game-matchmaking-shared/match-stand-
 import { multiplayerDeadlineMs } from '@product/game-matchmaking-shared/multiplayer-clock';
 import { scheduleEarlyLook } from '@product/game-matchmaking-shared/multiplayer-deadline';
 import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
-import { synchronizeLockedLiveMatch } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import {
+  hasForwardRoomProgress,
+  synchronizeLockedLiveMatch,
+} from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 
 type DeadlineInput = {
   readonly gameId: string;
@@ -118,17 +121,6 @@ function deadlinePublish(
   serverNow: (() => Date) | undefined
 ) {
   return serverNow === undefined ? { createId } : { createId, serverNow };
-}
-
-function hasForwardRoomProgress(
-  stored: MultiplayerGame,
-  accepted: MultiplayerGame
-): boolean {
-  if (accepted.id !== stored.id) return false;
-  if (accepted.outcome !== stored.outcome) return true;
-  if (accepted.revision > stored.revision) return true;
-  if (accepted.revision < stored.revision) return false;
-  return accepted.fen !== stored.fen || accepted.pgn !== stored.pgn;
 }
 
 async function applyPreparedRoomSync(
