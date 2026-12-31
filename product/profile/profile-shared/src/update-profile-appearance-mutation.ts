@@ -15,7 +15,7 @@ const args = z.union([
       key: z
         .string()
         .max(72)
-        .regex(/^[a-z][a-z0-9-]*:(theme|pieces)$/),
+        .regex(/^[a-z][a-z0-9-]*:(theme|pieces|confirmation)$/),
       value: z
         .string()
         .max(64)

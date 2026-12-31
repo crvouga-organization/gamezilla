@@ -59,7 +59,7 @@ function columnToken(value: string): SqlColumnType | null {
   return null;
 }
 
-export const SQL_CATALOG_GLOBS = [
+const SQL_CATALOG_GLOBS = [
   ...repositoryWorkspace()
     .packages.filter((pkg) => pkg.tier === 'product')
     .map((pkg) => pkg.dir + '/src/**/*table*.ts'),
@@ -298,7 +298,7 @@ function walkSyntax(
   throw new Error('syntax walk exceeded the analyzer walk limit');
 }
 
-export function fixtureTablesInSource(
+function fixtureTablesInSource(
   path: string,
   text: string
 ): ReadonlyMap<string, SqlTable> {
@@ -393,10 +393,7 @@ function recordStrictTable(
   tables.set(defined.name, defined.table);
 }
 
-export function tablesInSource(
-  path: string,
-  text: string
-): SqlCatalog['tables'] {
+function tablesInSource(path: string, text: string): SqlCatalog['tables'] {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const tables = new Map<string, SqlTable>();
   walkSyntax(source, (node) => {
@@ -405,16 +402,27 @@ export function tablesInSource(
   return tables;
 }
 
-function catalogFiles(): string[] {
+export function sqlCatalogFiles(root: string): string[] {
   const result = spawnSync(
     'git',
-    ['grep', '-l', 'defineTable(', '--', '*.ts'],
-    { cwd: REPO_ROOT, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
+    [
+      'grep',
+      '--untracked',
+      '--exclude-standard',
+      '-z',
+      '-l',
+      '-F',
+      'defineTable(',
+      '--',
+      '*.ts',
+      '*.tsx',
+    ],
+    { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }
   );
   if (result.status !== 0 && result.status !== 1)
     throw new Error('git grep defineTable failed');
   return result.stdout
-    .split('\n')
+    .split('\0')
     .filter((path) => path.length > 0 && isSqlCatalogSource(path))
     .sort();
 }
@@ -445,7 +453,7 @@ const catalogCache = createCatalogCache();
 
 function readCatalogTables(): Map<string, SqlTable> {
   const tables = new Map<string, SqlTable>();
-  for (const path of catalogFiles()) {
+  for (const path of sqlCatalogFiles(REPO_ROOT)) {
     const text = readFileSync(join(REPO_ROOT, path), 'utf8');
     for (const [name, table] of tablesInSource(path, text)) {
       if (tables.has(name))

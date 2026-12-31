@@ -10,7 +10,10 @@ import {
   asString,
   requiredField,
 } from '@platform/workspace-cli-harness/json-checks';
+import { isolateGitFixtures } from '@platform/workspace-cli-harness/test-git';
 import { readTurboTasks } from '@platform/workspace-cli-harness/turbo-config';
+
+isolateGitFixtures();
 
 const REPO = join(import.meta.dir, '../../../..');
 const TASKS = [

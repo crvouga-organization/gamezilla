@@ -46,8 +46,7 @@ import {
 import { type ModelSplit, modelTaskProblems } from './spec-model-tasks';
 import { specPartInputProblems, specPartProblems } from './spec-part-problems';
 
-export const SHARED_STEPS_DIR =
-  'product/developer-tools/test-world-harness/src';
+const SHARED_STEPS_DIR = 'product/developer-tools/test-world-harness/src';
 const SHARED_STEPS_IMPORT = '@product/test-world-harness/platform';
 
 export type SpecPackage = PackageSpecs & {
