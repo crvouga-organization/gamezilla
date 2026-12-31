@@ -1,17 +1,15 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { Trans } from '@platform/lingui-solid-client/macro';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import {
-  type Alternative,
-  Choice,
-} from '@platform/ui-semantic-client/semantic-selection';
+import { Choice } from '@platform/ui-semantic-client/semantic-selection';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
+import { useReportReasonOptions } from '@product/spaces-client/player-safety';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 
 type DangerProps = {
   /** The stored username, for the dialogs' handles. */
@@ -95,27 +93,6 @@ function BlockUserDialog(
       onClose={() => props.onCloseBlock()}
     />
   );
-}
-
-function useReportReasonOptions() {
-  const { t } = useLingui();
-  return createMemo((): readonly Alternative<ReportReason>[] => [
-    {
-      key: 'content',
-      label: t`Offensive content`,
-      testid: Handles.friendReportReason('content'),
-    },
-    {
-      key: 'harassment',
-      label: t`Harassment`,
-      testid: Handles.friendReportReason('harassment'),
-    },
-    {
-      key: 'spam',
-      label: t`Spam`,
-      testid: Handles.friendReportReason('spam'),
-    },
-  ]);
 }
 
 function ReportUserForm(props: {

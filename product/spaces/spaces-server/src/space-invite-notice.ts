@@ -10,6 +10,7 @@ import {
   spaceInviteNoticeSource,
   spaceInviteSent,
 } from '@product/spaces-shared/add-space-user-mutation';
+import { visibleHostSql } from '@product/spaces-shared/host-block-sql';
 
 const STILL_THE_SAME_INVITE_MS = 10 * 60_000;
 
@@ -23,7 +24,7 @@ async function inviteStands(
       FROM spaces_users AS su
       INNER JOIN spaces AS s ON s.id = su.space_id
      WHERE su.id = ${spaceUserEntityId(spaceId, userId)}
-       AND su.deleted_at IS NULL
+       AND ${visibleHostSql(userId)} AND su.deleted_at IS NULL
        AND s.deleted_at IS NULL
        AND s.stopped_at IS NULL
        AND s.ended_at IS NULL`);

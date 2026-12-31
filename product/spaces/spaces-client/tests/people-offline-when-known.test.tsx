@@ -6,6 +6,7 @@ import { OFFLINE_STATUS, readable } from '@platform/room-client/room-client';
 import type { RoomActor } from '@platform/room-shared/types';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
+import { MutationClientContext } from '@platform/sync-engine-client/mutation-client-context';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
@@ -26,6 +27,7 @@ import { cleanup, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createEffect, flush } from 'solid-js';
 import { openSpaceRoom } from './open-space-room';
+import { fakeMutationClient } from './solo-space-doubles';
 import {
   answeredEmpty,
   settledQuerySubscription,
@@ -155,17 +157,20 @@ async function peopleOn(device: Connection): Promise<void> {
                 <SpaceOpenRoomsStoreProvider>
                   <HeldRoom room={room} />
                   <SpaceRoomProvider spaceId={SPACE}>
-                    <SpaceMemberRoster
-                      spaceId={SPACE}
-                      visible
-                      hostId={HOST}
-                      accessPeople={[HOST, ME, FRIEND].map((id) => ({
-                        id,
-                        name: id === HOST ? 'Hana' : id === ME ? 'Mo' : 'Finn',
-                        avatarConfig: null,
-                        bot: false,
-                      }))}
-                    />
+                    <MutationClientContext value={fakeMutationClient().client}>
+                      <SpaceMemberRoster
+                        spaceId={SPACE}
+                        visible
+                        hostId={HOST}
+                        accessPeople={[HOST, ME, FRIEND].map((id) => ({
+                          id,
+                          name:
+                            id === HOST ? 'Hana' : id === ME ? 'Mo' : 'Finn',
+                          avatarConfig: null,
+                          bot: false,
+                        }))}
+                      />
+                    </MutationClientContext>
                   </SpaceRoomProvider>
                 </SpaceOpenRoomsStoreProvider>
               </ModerationProvider>

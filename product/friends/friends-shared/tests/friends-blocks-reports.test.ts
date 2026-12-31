@@ -51,7 +51,34 @@ async function seedReportTargets(tx: SqlTx): Promise<void> {
   `);
 }
 
-async function assertBlockReportsAndRemovals(tx: SqlTx): Promise<void> {
+test('reporting a player alone records the reason without a block or notification', async () => {
+  const db = await openFriendsTestDb();
+  try {
+    await seedReportTargets(db);
+    await blockUserMutation.run(
+      { tx: db, env: serverEnv(ALICE) },
+      { userId: BOB, reportOnly: true, report: 'cheating' }
+    );
+    expect(
+      await db.query(
+        sql<{
+          subject_id: string;
+          reason: string;
+        }>`SELECT subject_id, reason FROM friends_reports`
+      )
+    ).toEqual([{ subject_id: BOB, reason: 'cheating' }]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM friends_blocks`)
+    ).toEqual([]);
+    expect(
+      await db.query(sql<{ id: string }>`SELECT id FROM outbox_events`)
+    ).toEqual([]);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+async function assertBlockReports(tx: SqlTx): Promise<void> {
   const aliceEnv = serverEnv(ALICE);
   await new FriendshipRepository(tx).insert({
     userA: ALICE,
@@ -72,7 +99,7 @@ async function assertBlockReportsAndRemovals(tx: SqlTx): Promise<void> {
       readonly username: string;
     }>`SELECT username FROM profile WHERE id = ${BOB}`
   );
-  expect(bobProfile[0]?.username).not.toBe('BAD_NAME');
+  expect(bobProfile[0]?.username).toBe('BAD_NAME');
   await blockUserMutation.run(
     { tx, env: aliceEnv },
     { userId: CARA, blockId: 'blk-cara', report: 'spam' }
@@ -128,7 +155,7 @@ async function assertReportErrorsAndLimits(tx: SqlTx): Promise<void> {
   );
 }
 
-test('blockUser and unblockUser handle server outbox, reports, policy removals, and limits', async () => {
+test('blockUser and unblockUser handle server outbox, reports, manual review, and limits', async () => {
   const db = await openFriendsTestDb();
   try {
     const aliceEnv = serverEnv(ALICE);
@@ -146,7 +173,7 @@ test('blockUser and unblockUser handle server outbox, reports, policy removals, 
         unblockUserMutation.run({ tx: db, env: aliceEnv }, { userId: ALICE }),
       FRIENDS_SELF
     );
-    await assertBlockReportsAndRemovals(db);
+    await assertBlockReports(db);
     await assertReportErrorsAndLimits(db);
     await unblockUserMutation.run({ tx: db, env: aliceEnv }, { userId: BOB });
   } finally {
