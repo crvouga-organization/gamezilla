@@ -186,6 +186,7 @@ const GAME_TOOLS = {
   entries: [
     '/platform/turn-game/turn-game-shared/src/game-capabilities.ts',
     '/platform/turn-game/turn-game-shared/src/game-companion.ts',
+    '/platform/turn-game/turn-game-shared/src/game-record.ts',
     '/platform/turn-game/turn-game-shared/src/game-simulation.ts',
     '/platform/turn-game/turn-game-shared/src/game-winner.ts',
     '/product/play/game-analysis-shared/src/companion-search.ts',
