@@ -432,3 +432,57 @@ async function checkSolvedRail(page: Page, separateMoves: boolean) {
     await current(direction === 'back' ? 4 : 5);
   }
 }
+
+test('keyboard chess announces a complete game without losing the move field', async ({
+  page,
+}, info) => {
+  await openChessStory(page, 'product-chessboard--keyboard-game');
+  const input = page.getByRole('textbox', { name: 'Chess move or command' });
+  const board = page.getByRole('grid', { name: 'Chess board squares' });
+  await expect(board.getByRole('gridcell')).toHaveCount(64);
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(
+    board.getByRole('button', { name: 'a1, White rook' })
+  ).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Shift+Tab');
+  const heard: string[] = [];
+  const status = page.getByRole('status');
+  for (const [notation, announcement] of [
+    ['f3', 'White pawn f2 to f3.'],
+    ['e5', 'Black pawn e7 to e5.'],
+    ['g4', 'White pawn g2 to g4.'],
+    ['Qh4#', 'Black queen d8 to h4. Checkmate. Black wins.'],
+  ] as const) {
+    await expect(input).toBeFocused();
+    await page.keyboard.type(notation);
+    await page.keyboard.press('Enter');
+    await expect(status).toHaveText(announcement);
+    heard.push(await status.ariaSnapshot());
+  }
+  await expect(input).toBeFocused();
+  await expect(
+    board.getByRole('button', { name: 'h4, Black queen' })
+  ).toHaveCount(1);
+  await info.attach('Spoken game', {
+    body: heard.join('\n'),
+    contentType: 'text/plain',
+  });
+});
+
+test('keyboard chess reads both current clocks on the game screen', async ({
+  page,
+}) => {
+  await openChessStory(page, 'screens-games-chess-board--timed');
+  const field = page.getByRole('textbox', { name: 'Chess move or command' });
+  await field.pressSequentially('clocks');
+  await page.keyboard.press('Enter');
+  const answer = page
+    .getByRole('application', { name: /Chess board/ })
+    .getByRole('status');
+  await expect(answer).toContainText('White 4:12.');
+  await expect(answer).toContainText('Black 3:58.');
+  await expect(field).toBeFocused();
+});
