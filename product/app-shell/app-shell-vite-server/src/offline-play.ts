@@ -1,6 +1,7 @@
 // @io-wall-ok filesystem
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 import { artifactDigest } from '@product/app-shell-vite-server/artifact-protection';
 import type { Plugin } from 'vite';
 
@@ -68,6 +69,32 @@ export function offlinePlay(publicDir: string): Plugin {
             'const release = ' + JSON.stringify(manifest) + ';\n' + worker,
         });
       },
+    },
+  };
+}
+
+export function openingFiles() {
+  const packed = readFileSync(
+    new URL('../assets/jan13-v1.jsonl.gz', import.meta.url)
+  );
+  const files = gunzipSync(packed).toString('utf8').trimEnd().split('\n');
+  if (files.length !== 256) throw new Error('Incomplete opening snapshot');
+  const version = artifactDigest(packed).slice(0, 12);
+  return files.map((data, id) => ({
+    name: `chess-book-${id}-${version}.json`,
+    data,
+  }));
+}
+
+export function openingAssets(): Plugin {
+  return {
+    name: 'opening-assets',
+    configResolved({ publicDir }) {
+      if (!publicDir) return;
+      const dir = join(publicDir, 'assets');
+      mkdirSync(dir, { recursive: true });
+      for (const file of openingFiles())
+        writeFileSync(join(dir, file.name), file.data);
     },
   };
 }

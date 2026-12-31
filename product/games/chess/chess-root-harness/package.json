@@ -46,6 +46,7 @@
     "@platform/dmn-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
     "@product/billing-harness": "workspace:*",
+    "@product/chess-study-client": "workspace:*",
     "@product/friends-harness": "workspace:*",
     "@product/profile-harness": "workspace:*",
     "@types/bun": "catalog:",

@@ -184,3 +184,8 @@ export const chessPuzzleFeedClient: PuzzleFeedClient = {
   },
   catalogue: chessCatalogueCopy,
 };
+
+export const ChessReviewExplorer = deferredComponent(
+  () => import('@product/chess-study-client/opening-explorer'),
+  'ReviewExplorer'
+);

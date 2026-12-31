@@ -376,7 +376,7 @@ Which rules, variants and options does each game carry?
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
 | More than two players (quoridor) | behind | [present 3/5](OURS.md#oursplayer-countsquoridor) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 1 |
 | More than two players (word-tiles) | unrated | [present 4/5](OURS.md#oursplayer-countsword-tiles) | [classic-words.player-counts.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsplayer-countsword-tiles) | 5 |
-| Opening explorer (chess) | incomplete | [partial 2/5](OURS.md#ourschess-opening-explorerchess) | [chess-com.chess-opening-explorer.chess](rivals/CHESS_COM.md#chess-comchess-opening-explorerchess) | 10 |
+| Opening explorer (chess) | unrated | [present 3/5](OURS.md#ourschess-opening-explorerchess) | [chess-com.chess-opening-explorer.chess](rivals/CHESS_COM.md#chess-comchess-opening-explorerchess) | 10 |
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 8 |
 | Shot rules (battleship) | behind | [present 4/5](OURS.md#oursbattleship-turn-rulesbattleship) | [cardgames-io.battleship-turn-rules.battleship](rivals/CARDGAMES_IO.md#cardgames-iobattleship-turn-rulesbattleship) 5/5 | 9 |
 | Forgiving path drawing (numberlink) | unrated | [present 4/5](OURS.md#ourspath-drawing-tolerancenumberlink) | [connect-balls.path-drawing-tolerance.numberlink](rivals/CONNECT_BALLS.md#connect-ballspath-drawing-tolerancenumberlink) | 3 |

@@ -33,11 +33,11 @@ One verdict per feature, or per feature and game where our audit went game by ga
 
 | Verdict | Features |
 | --- | --- |
-| unrated | 44 |
+| unrated | 45 |
 | unknown | 40 |
 | level | 37 |
 | behind | 36 |
-| incomplete | 32 |
+| incomplete | 31 |
 | missing | 15 |
 | ahead | 9 |
 | unmatched | 5 |
@@ -50,7 +50,7 @@ Most used first. Behind counts features that ours lacks, has in part or does les
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 27 | 5 | 5 | 12 | 100 |
 | [CardGames.io](rivals/CARDGAMES_IO.md) | 29 | 10 | 12 | 33 | 34 |
-| [Chess.com](rivals/CHESS_COM.md) | 39 | 8 | 10 | 3 | 30 |
+| [Chess.com](rivals/CHESS_COM.md) | 38 | 8 | 10 | 3 | 31 |
 | [Flow Free](rivals/FLOW_FREE.md) | 10 | 1 | 1 | 3 | 50 |
 | [Lichess](rivals/LICHESS.md) | 28 | 0 | 0 | 6 | 56 |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | 0 | 0 | 0 | 58 | 29 |

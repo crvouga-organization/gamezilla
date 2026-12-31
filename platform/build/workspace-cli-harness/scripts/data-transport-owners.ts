@@ -122,6 +122,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
       'serves static application assets through the asset binding it is handed; carries no feature data',
   },
   {
+    path: 'product/games/chess/chess-study-client/src/wall-opening.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'reads immutable opening reference files shipped with the app from /assets/ without credentials or player data',
+  },
+  {
     path: 'product/app-shell/app-root-client/src/release-files-url.ts',
     category: 'BINARY_TRANSFER',
     reason:
