@@ -115,7 +115,22 @@ function uiScopeScript(): string {
   return body;
 }
 
-test('every PR gets a report, and only a proven non-UI PR can omit the sweep', () => {
+const UNRELATED = [
+  'product/games/pong/pong-client/src/game.test.tsx',
+  'product/developer-tools/test-console-client/src/list.ts',
+  'docs/README.md',
+];
+const GROUP_BASE = 'a'.repeat(40);
+
+type ScopeRun = {
+  readonly status?: string;
+  readonly head?: string;
+  readonly group?: Readonly<Record<string, string>>;
+};
+
+function withUiScope(
+  verify: (check: (paths: string[], run?: ScopeRun) => unknown[]) => void
+): void {
   const body = uiScopeScript();
   const dir = mkdtempSync(join(REPO, '.cache', 'ui-impact-'));
   try {
@@ -131,9 +146,7 @@ exit "$STATUS"
       { mode: 0o755 }
     );
     const output = join(dir, 'output');
-    const base = 'a'.repeat(40);
-    let group: Record<string, string> | undefined;
-    const check = (paths: string[], status = '0', head = 'head') => {
+    verify((paths, run = {}) => {
       writeFileSync(output, '');
       const result = spawnSync('bash', ['-c', body], {
         cwd: dir,
@@ -141,25 +154,27 @@ exit "$STATUS"
           PATH: dir + ':' + process.env['PATH'],
           RUNNER_TEMP: dir,
           GITHUB_OUTPUT: output,
-          GITHUB_SHA: head,
+          GITHUB_SHA: run.head ?? 'head',
           CHANGES: paths.map((path) => path + '\\0').join(''),
-          STATUS: status,
-          GITHUB_EVENT_NAME: group ? 'merge_group' : 'pull_request',
-          WANT_BASE: group ? base : 'HEAD^1',
+          STATUS: run.status ?? '0',
+          GITHUB_EVENT_NAME: run.group ? 'merge_group' : 'pull_request',
+          WANT_BASE: run.group ? GROUP_BASE : 'HEAD^1',
           FETCH: '0',
-          ...group,
+          ...run.group,
         },
       });
       return [result.status, readFileSync(output, 'utf8')];
-    };
-    const unrelated = [
-      'product/games/pong/pong-client/src/game.test.tsx',
-      'product/developer-tools/test-console-client/src/list.ts',
-      'docs/README.md',
-    ];
-    expect(check(unrelated)).toEqual([0, 'unchanged=true\n']);
-    expect(check(unrelated, '1')).toEqual([1, '']);
-    expect(check(unrelated, '0', 'stale')).toEqual([1, '']);
+    });
+  } finally {
+    removeTree(dir);
+  }
+}
+
+test('every PR gets a report, and only a proven non-UI PR can omit the sweep', () => {
+  withUiScope((check) => {
+    expect(check(UNRELATED)).toEqual([0, 'unchanged=true\n']);
+    expect(check(UNRELATED, { status: '1' })).toEqual([1, '']);
+    expect(check(UNRELATED, { head: 'stale' })).toEqual([1, '']);
     for (const path of [
       'product/games/pong/pong-client/src/game.tsx',
       'product/play/game-ui-client/src/a\nb.tsx',
@@ -169,27 +184,30 @@ exit "$STATUS"
       'product/developer-tools/storybook-harness/storybook/preview.ts',
       '.github/workflows/ui-quality.yml',
     ])
-      expect(check([...unrelated, path])).toEqual([0, '']);
+      expect(check([...UNRELATED, path])).toEqual([0, '']);
     expect(check([])).toEqual([1, '']);
-    // A queue group is classified from its parent to its combined revision.
-    group = { GROUP_BASE: base, GROUP_HEAD: 'head' };
-    expect(check(unrelated)).toEqual([0, 'unchanged=true\n']);
+  });
+});
+
+test('a queue group omits the sweep only when its parent to combined diff has no UI inputs', () => {
+  withUiScope((check) => {
+    const group = { GROUP_BASE, GROUP_HEAD: 'head' };
+    expect(check(UNRELATED, { group })).toEqual([0, 'unchanged=true\n']);
     expect(
-      check([...unrelated, 'platform/ui/ui-shared/src/colors.ts'])
+      check([...UNRELATED, 'platform/ui/ui-shared/src/colors.ts'], { group })
     ).toEqual([0, '']);
-    expect(check(unrelated, '1')).toEqual([1, '']);
-    expect(check([])).toEqual([1, '']);
+    expect(check(UNRELATED, { group, status: '1' })).toEqual([1, '']);
+    expect(check([], { group })).toEqual([1, '']);
     for (const broken of [
       { FETCH: '1' },
       { GROUP_BASE: 'main' },
       { GROUP_BASE: '' },
       { GROUP_HEAD: 'other' },
       { GROUP_BASE: 'head', GROUP_HEAD: 'head' },
-    ]) {
-      group = { GROUP_BASE: base, GROUP_HEAD: 'head', ...broken };
-      expect(check(unrelated)).toEqual([1, '']);
-    }
-  } finally {
-    removeTree(dir);
-  }
+    ])
+      expect(check(UNRELATED, { group: { ...group, ...broken } })).toEqual([
+        1,
+        '',
+      ]);
+  });
 });
