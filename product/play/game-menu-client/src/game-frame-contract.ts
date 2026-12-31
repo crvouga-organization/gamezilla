@@ -1,12 +1,19 @@
+import { assert } from '@platform/assert-shared/singleton';
 import type {
   GameFrame,
   GameOptionGroup,
   GamePlayers,
+  GameSetupPreset,
 } from '@platform/turn-game-shared/game-frame';
 import { FRAME_SEAT_LIMIT } from '@platform/turn-game-shared/game-frame';
-import type { GamePositionRules } from '@platform/turn-game-shared/game-rules';
+import type {
+  GamePositionRules,
+  RegisteredGame,
+} from '@platform/turn-game-shared/game-rules';
 import { GAME_SIDES, gameSides } from '@platform/turn-game-shared/game-rules';
+import { TIME_CONTROLS } from '@product/game-matchmaking-shared/time-control';
 import type { PuzzlePacksFrame } from '@product/game-puzzle-client/puzzle-packs-client';
+import type { GameSessionInput } from '@product/game-session-shared/game-session-choice';
 
 const isSeatCount = (count: unknown): count is number =>
   typeof count === 'number' &&
@@ -223,4 +230,41 @@ export function assertGameModes(
         throw new Error(`${where}, which offers other player counts`);
     }
   }
+}
+
+export function presetChanges(
+  registration: RegisteredGame,
+  frame: GameFrame<unknown>,
+  preset: GameSetupPreset
+): GameSessionInput[] {
+  const changes: GameSessionInput[] = [];
+  const { clock, option } = preset;
+  if (option) {
+    const group = frame.options.find((each) => each.id === option.group);
+    assert.ok(
+      group?.kind === 'choice' &&
+        group.options.some((each) => each.value === option.value),
+      'a preset selects an offered game option'
+    );
+    changes.push({ operation: 'rules', choice: group.encode(option.value) });
+  }
+  if (clock) {
+    assert.ok(
+      TIME_CONTROLS.some(
+        (each) =>
+          each.daysPerMove === 0 &&
+          each.minutes === clock.minutes &&
+          each.incrementSeconds === clock.increment
+      ),
+      'a preset uses an existing live clock'
+    );
+    changes.push({ operation: 'clock', ...clock });
+  }
+  if (registration.capabilities['vs-bot']?.bots.difficulties.includes('easy')) {
+    for (const side of gameSides(registration.rules)) {
+      if (side !== 'white')
+        changes.push({ operation: 'difficulty', side, difficulty: 'easy' });
+    }
+  }
+  return changes;
 }

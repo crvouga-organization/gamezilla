@@ -41,7 +41,7 @@ function ownProfileBundleSql(actor: string) {
     ),
     d AS (
       SELECT id, owner_id, city, region, country, timezone, latitude_micros,
-        longitude_micros, play_style, show_badge, profile_theme, profile_pet,
+        longitude_micros, play_style, show_badge, profile_theme, profile_pet, setup_presets,
         created_at, updated_at, deleted_at
       FROM profile_details
       WHERE owner_id = ${actor}
@@ -71,7 +71,7 @@ function ownProfileBundleSql(actor: string) {
       COALESCE(d.owner_id, ps.owner_id) AS owner_id,
       p.username, p.username_norm, p.avatar_config, p.username_changed_at, p.account_kind,
       d.city, d.region, d.country, d.timezone, d.latitude_micros, d.longitude_micros, d.play_style,
-      d.show_badge, d.profile_theme, d.profile_pet,
+      d.show_badge, d.profile_theme, d.profile_pet, d.setup_presets,
       ps.account_private, ps.profile_visibility, ps.location_visibility,
       ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
       ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
@@ -84,75 +84,68 @@ function ownProfileBundleSql(actor: string) {
   `;
 }
 
-function projectProfileRows(rows: readonly Row[]): Row[] {
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (row['row_kind'] !== 'profile') continue;
-    out.push({
-      id: row['id'],
-      created_at: row['created_at'],
-      username: row['username'],
-      username_norm: row['username_norm'],
-      avatar_config: row['avatar_config'],
-      username_changed_at: row['username_changed_at'],
-      account_kind: row['account_kind'],
-      deleted_at: row['deleted_at'],
-    });
-  }
-  return out;
+function projectRows(kind: string, columns: readonly string[]) {
+  return (rows: readonly Row[]): Row[] => {
+    const out: Row[] = [];
+    for (const row of rows) {
+      if (row['row_kind'] !== kind) continue;
+      const selected: Row = {};
+      for (const column of columns) selected[column] = row[column];
+      out.push(selected);
+    }
+    return out;
+  };
 }
 
-function projectDetailsRows(rows: readonly Row[]): Row[] {
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (row['row_kind'] !== 'details') continue;
-    out.push({
-      id: row['id'],
-      owner_id: row['owner_id'],
-      city: row['city'],
-      region: row['region'],
-      country: row['country'],
-      timezone: row['timezone'],
-      latitude_micros: row['latitude_micros'],
-      longitude_micros: row['longitude_micros'],
-      play_style: row['play_style'],
-      show_badge: row['show_badge'],
-      profile_theme: row['profile_theme'],
-      profile_pet: row['profile_pet'],
-      created_at: row['created_at'],
-      updated_at: row['updated_at'],
-      deleted_at: row['deleted_at'],
-    });
-  }
-  return out;
-}
+const projectProfileRows = projectRows('profile', [
+  'id',
+  'created_at',
+  'username',
+  'username_norm',
+  'avatar_config',
+  'username_changed_at',
+  'account_kind',
+  'deleted_at',
+]);
 
-function projectPrivacyRows(rows: readonly Row[]): Row[] {
-  const out: Row[] = [];
-  for (const row of rows) {
-    if (row['row_kind'] !== 'privacy') continue;
-    out.push({
-      id: row['id'],
-      owner_id: row['owner_id'],
-      account_private: row['account_private'],
-      profile_visibility: row['profile_visibility'],
-      location_visibility: row['location_visibility'],
-      activity_visibility: row['activity_visibility'],
-      friends_visibility: row['friends_visibility'],
-      matches_visibility: row['matches_visibility'],
-      stats_visibility: row['stats_visibility'],
-      presence_visibility: row['presence_visibility'],
-      friend_requests_policy: row['friend_requests_policy'],
-      space_invites_policy: row['space_invites_policy'],
-      discoverable_in_search: row['discoverable_in_search'],
-      discoverable_in_recommendations: row['discoverable_in_recommendations'],
-      created_at: row['created_at'],
-      updated_at: row['updated_at'],
-      deleted_at: row['deleted_at'],
-    });
-  }
-  return out;
-}
+const projectDetailsRows = projectRows('details', [
+  'id',
+  'owner_id',
+  'city',
+  'region',
+  'country',
+  'timezone',
+  'latitude_micros',
+  'longitude_micros',
+  'play_style',
+  'show_badge',
+  'profile_theme',
+  'profile_pet',
+  'setup_presets',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+]);
+
+const projectPrivacyRows = projectRows('privacy', [
+  'id',
+  'owner_id',
+  'account_private',
+  'profile_visibility',
+  'location_visibility',
+  'activity_visibility',
+  'friends_visibility',
+  'matches_visibility',
+  'stats_visibility',
+  'presence_visibility',
+  'friend_requests_policy',
+  'space_invites_policy',
+  'discoverable_in_search',
+  'discoverable_in_recommendations',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+]);
 
 function readOwnProfileBundle(
   db: QueryCtx['db'],

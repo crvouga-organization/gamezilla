@@ -8426,12 +8426,20 @@
       "feature": "setup-presets",
       "game": null,
       "status": "partial",
-      "statement": "Matchmaking starts at 5+0 and remembers the last clock per game on this device. Players can keep the displayed clock or open the selector for presets grouped by speed. More time controls reveals additional presets and, for live chess, a custom increment. A space home shows up to four quick actions, including up to two recent games. Friend and bot setup offer three timed presets, Untimed and a custom clock. Players cannot save a named setup.",
+      "statement": "Each game with bots offers one-press starts and a Custom route from the game menu. Chess offers 1+0, 3+2, 5+3, 10+0, 15+10 and Untimed. Other games offer their own rules, boards or pace. The last bot preset per game syncs with the private profile. Matchmaking starts at 5+0 and remembers the last clock on this device.",
       "quality": {
-        "rating": 3,
-        "reason": "Common clocks and the remembered choice work as expected; custom rule sets have to be rebuilt or found through a recent game."
+        "rating": 4,
+        "reason": "Players can start common bot games directly and recognize their last preset on another device. Friend and matchmaking setup still take separate steps."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-menu-places.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/game-catalog/game-plugins-harness/tests/setup-presets.test.ts"
+        },
         {
           "kind": "source",
           "path": "product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx"
@@ -8458,7 +8466,7 @@
         }
       ],
       "limitations": [
-        "The remembered clock does not follow the account to another device."
+        "Matchmaking clocks remain device-local. Custom setups cannot be saved by name."
       ]
     },
     {
