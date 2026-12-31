@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { useOptionalTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
@@ -9,6 +10,7 @@ import {
   createContext,
   createMemo,
   createSignal,
+  flush,
   onCleanup,
   Show,
   untrack,
@@ -20,6 +22,7 @@ import { useContainedPortalHost } from '../overlay-portal/index';
 import { createPresence, useSwipeDismiss } from '../presence';
 import { useScreenActive } from '../screen-focus/index';
 import { useOptionalReducedMotion, useUiCue } from '../theme-context/index';
+import { watchForRoomBack } from './give-room-back';
 import styles from './toast-stack.module.css';
 
 type AlertDismissalClaims = {
@@ -98,9 +101,9 @@ export type ToastStackProps = {
   /**
    * On phones, where a stack spans the page, hold its height in the page's
    * flow at the call site, so the alert lies above the page's head instead
-   * of over it. The room is there from the alert's first frame and stays,
-   * at the height it last had, as long as the call site does, so the page
-   * never moves back up when the alert leaves.
+   * of over it. The room is there from the alert's first frame. When the
+   * alert leaves, the page does not move by itself: the room goes back at
+   * the person's next tap, or after a scroll that keeps the content in place.
    */
   reserve?: boolean | undefined;
   dataSet?: ComponentDataSet | undefined;
@@ -168,16 +171,27 @@ function ToastReserve(props: {
   const held = createMemo(
     (was: boolean | undefined) => was === true || props.when
   );
+  const [given, setGiven] = createSignal(false);
   return (
-    <Show when={held()}>
-      <ReserveRoom stack={() => (props.when ? props.stack() : undefined)} />
+    <Show when={held() && !given()}>
+      <ReserveRoom
+        stack={() => (props.when ? props.stack() : undefined)}
+        free={!props.when}
+        giveBack={() => {
+          setGiven(true);
+          flush();
+        }}
+      />
     </Show>
   );
 }
 
 function ReserveRoom(props: {
   readonly stack: Accessor<HTMLElement | undefined>;
+  readonly free: boolean;
+  readonly giveBack: () => void;
 }): JSX.Element {
+  const timers = useOptionalTimers();
   const [spacer, setSpacer] = createSignal<HTMLElement>();
   const [height, setHeight] = createSignal(0);
   createSteadyEffect(
@@ -196,6 +210,13 @@ function ReserveRoom(props: {
         if (element !== null) observer.observe(element);
       return () => observer.disconnect();
     }
+  );
+  createSteadyEffect(
+    () => (props.free ? spacer() : undefined),
+    (room) =>
+      room && timers
+        ? watchForRoomBack({ room, timers, giveBack: () => props.giveBack() })
+        : undefined
   );
   return (
     <div
