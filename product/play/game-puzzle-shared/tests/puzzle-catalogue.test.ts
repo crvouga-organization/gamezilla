@@ -15,7 +15,10 @@ import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
-import { PUZZLE_POOL_PAGES } from '@product/game-puzzle-shared/pool-pages';
+import {
+  PUZZLE_POOL_PAGES,
+  puzzlePoolPageCount,
+} from '@product/game-puzzle-shared/pool-pages';
 import {
   PUZZLE_POOL_BAND_ROW_LIMIT,
   puzzleFeedNearestQuery,
@@ -236,6 +239,17 @@ async function refuses(
   const parsed = await query.params?.['~standard'].validate(params);
   return parsed?.issues !== undefined;
 }
+
+test('only the unprefixed pool accepts a rotating page', async () => {
+  const pages = puzzlePoolPageCount('');
+  expect(pages).toBeGreaterThan(1);
+  expect(await refuses(puzzleFeedPoolQuery, { page: pages - 1 })).toBe(false);
+  expect(await refuses(puzzleFeedPoolQuery, { page: pages })).toBe(true);
+  expect(puzzlePoolPageCount('pile/')).toBe(1);
+  expect(
+    await refuses(puzzleFeedPoolQuery, { namespace: 'pile/', page: 0 })
+  ).toBe(true);
+});
 
 const POOL_COLUMNS = [
   'deleted_at',
