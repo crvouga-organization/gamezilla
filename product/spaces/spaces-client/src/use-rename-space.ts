@@ -1,13 +1,13 @@
 import sql from '@platform/sql-shared/sql';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import { changeWhereItLives } from '@product/solo-spaces-client/solo-space-list';
 import { AnnounceRenamed } from '@product/spaces-shared/space-log-messages';
 import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 import {
   useOptionalLocalSoloSpaces,
   usePromoteSoloSpace,
 } from './local-solo-spaces';
-import { changeWhereItLives } from './solo-space-list';
 import { useSpaceRoomDispatch } from './use-space-room-selector';
 
 export function useRenameSpace() {

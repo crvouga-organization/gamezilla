@@ -1,7 +1,7 @@
 import { timersOf } from '@platform/browser-model-harness/browser-globals';
 import type { Tab } from '@platform/browser-model-harness/browser-tabs';
+import { ask, loadPage } from '@platform/browser-scenarios-harness/page-loads';
 import type { DeviceApp, DeviceWorld, Note } from './device-world';
-import { ask, loadPage } from './page-loads';
 
 export function loadDevice(world: DeviceWorld, tab: Tab<DeviceApp>): void {
   loadPage(world, tab, (page, id) => ({

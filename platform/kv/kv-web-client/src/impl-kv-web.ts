@@ -1,6 +1,5 @@
 import { hotAssert } from '@platform/assert-shared/hot-asserts';
 import { assert } from '@platform/assert-shared/singleton';
-import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
@@ -25,10 +24,7 @@ export class KvImplWeb implements Kv {
   constructor(
     private readonly prefix = '',
     private readonly area: StorageAreaPort = deviceStorageArea,
-    private readonly page: () => Pick<
-      PageLifecycle,
-      'onReturn'
-    > = webPageLifecycle
+    private readonly page: Pick<PageLifecycle, 'onReturn'> | null = null
   ) {
     assert.ok(typeof prefix === 'string', 'a prefix is text');
     this.inTurn = new StorageAreaTx(prefix, area);
@@ -114,12 +110,12 @@ export class KvImplWeb implements Kv {
       this.area.onChangeElsewhere((changed) => {
         if (changed === this.prefix + key) hear();
       }),
-      this.page().onReturn((isRestored) => {
+      this.page?.onReturn((isRestored) => {
         if (isRestored) hear();
       }),
     ];
     return () => {
-      for (const stop of stops) stop();
+      for (const stop of stops) stop?.();
     };
   }
 }

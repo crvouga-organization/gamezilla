@@ -11,6 +11,15 @@ import {
   tabTroubles,
   visitingActions,
 } from '@platform/browser-model-harness/tab-actions';
+import {
+  AREA_FAULTS,
+  areaFaults,
+  areaTroubles,
+  GENTLY,
+  isTroubleStep,
+  isWholeNumber,
+  watchAreaEffects,
+} from '@platform/browser-scenarios-harness/area-troubles';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import {
   combineFaults,
@@ -20,15 +29,6 @@ import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
-import {
-  AREA_FAULTS,
-  areaFaults,
-  areaTroubles,
-  GENTLY,
-  isTroubleStep,
-  isWholeNumber,
-  watchAreaEffects,
-} from '@product/browser-device-scenarios-harness/area-troubles';
 import fc from 'fast-check';
 import { renameSpace, shareSpace, startSpace, stopSpace } from './work';
 import type { SoloApp, SoloSpace, SoloWorld } from './world';

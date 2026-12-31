@@ -7,6 +7,13 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyAccountId } from '@product/auth-client/use-current-user';
+import {
+  type LocalSoloSpaceEntry,
+  marked,
+  openSoloSpaceList,
+  type SoloEntries,
+  type SoloSpaceList,
+} from '@product/solo-spaces-client/solo-space-list';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
@@ -16,13 +23,6 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-import {
-  type LocalSoloSpaceEntry,
-  marked,
-  openSoloSpaceList,
-  type SoloEntries,
-  type SoloSpaceList,
-} from './solo-space-list';
 import {
   type SpaceAdmissionsInFlight,
   useSpaceAdmissionsInFlight,

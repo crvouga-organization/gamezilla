@@ -5,13 +5,13 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyDeviceId } from '@product/auth-client/use-current-user';
+import { changeWhereItLives } from '@product/solo-spaces-client/solo-space-list';
 import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import { untrack } from 'solid-js';
 import {
   useOptionalLocalSoloSpaces,
   usePromoteSoloSpace,
 } from './local-solo-spaces';
-import { changeWhereItLives } from './solo-space-list';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 
 const SOLO_SPACE_ACTIONS = deferredModule(

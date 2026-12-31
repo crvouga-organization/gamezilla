@@ -6,7 +6,7 @@ import {
   openSoloSpaceList,
   SOLO_SPACES_KEY,
   type SoloEntries,
-} from '@product/spaces-client/solo-space-list';
+} from '@product/solo-spaces-client/solo-space-list';
 
 const NAMESPACE = 'app';
 const ACCOUNT = 'account';
@@ -17,7 +17,8 @@ type Upload = (title: string | null) => Promise<void>;
 type OnServer = () => Promise<void>;
 
 export function startPage() {
-  const kv = new KvImplWebNamespaced(NAMESPACE, webBrowserPorts().deviceArea);
+  const { deviceArea, page } = webBrowserPorts();
+  const kv = new KvImplWebNamespaced(NAMESPACE, deviceArea, page);
   const shown: { entries: SoloEntries } = { entries: new Map() };
   const list = openSoloSpaceList({
     kv,

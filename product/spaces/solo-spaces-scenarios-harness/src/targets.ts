@@ -1,12 +1,6 @@
 import { join } from 'node:path';
 import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
-import type { Observation } from '@platform/deterministic-scenario-shared/features';
-import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
-import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
-import { noFindings } from '@platform/storage-scenarios-harness/kept-contracts';
-import { defineSystem } from '@platform/test-runtime-shared/define-system';
-import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import { TABS } from '@product/browser-device-scenarios-harness/area-troubles';
+import { TABS } from '@platform/browser-scenarios-harness/area-troubles';
 import {
   BROWSER_SIMULATION,
   BROWSER_STARTS,
@@ -17,7 +11,13 @@ import {
   pageStarter,
   type Tamper,
   VIRTUAL_RUNTIMES,
-} from '@product/browser-device-scenarios-harness/browser-start';
+} from '@platform/browser-scenarios-harness/browser-start';
+import type { Observation } from '@platform/deterministic-scenario-shared/features';
+import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
+import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import { noFindings } from '@platform/storage-scenarios-harness/kept-contracts';
+import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import {
   isSoloStep,
   SOLO_ACTIONS,

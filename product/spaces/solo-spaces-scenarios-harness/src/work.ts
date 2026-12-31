@@ -1,10 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { timersOf } from '@platform/browser-model-harness/browser-globals';
 import type { Tab } from '@platform/browser-model-harness/browser-tabs';
-import {
-  ask,
-  loadPage,
-} from '@product/browser-device-scenarios-harness/page-loads';
+import { ask, loadPage } from '@platform/browser-scenarios-harness/page-loads';
 import type { ServerSpace, SoloApp, SoloSpace, SoloWorld, Wish } from './world';
 
 export function loadSolo(world: SoloWorld, tab: Tab<SoloApp>): void {

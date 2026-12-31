@@ -9,6 +9,14 @@ import {
   tabTroubles,
   visitingActions,
 } from '@platform/browser-model-harness/tab-actions';
+import {
+  areaFaults,
+  areaTroubles,
+  GENTLY,
+  isTroubleStep,
+  isWholeNumber,
+  watchAreaEffects,
+} from '@platform/browser-scenarios-harness/area-troubles';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import {
   combineFaults,
@@ -18,14 +26,6 @@ import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
 import fc from 'fast-check';
-import {
-  areaFaults,
-  areaTroubles,
-  GENTLY,
-  isTroubleStep,
-  isWholeNumber,
-  watchAreaEffects,
-} from './area-troubles';
 import { addNote, signIn } from './device-work';
 import type { DeviceApp, DeviceWorld } from './device-world';
 import { forgetEverything, forgetUnsaved } from './device-world';

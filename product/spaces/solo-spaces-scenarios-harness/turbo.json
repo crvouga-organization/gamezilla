@@ -7,12 +7,12 @@
         "@platform/assert-shared#src",
         "@platform/browser-client#src",
         "@platform/browser-model-harness#src",
+        "@platform/browser-scenarios-harness#src",
         "@platform/deterministic-scenario-shared#src",
         "@platform/kv-web-client#src",
         "@platform/storage-scenarios-harness#src",
         "@platform/test-runtime-shared#src",
-        "@product/browser-device-scenarios-harness#src",
-        "@product/spaces-client#src"
+        "@product/solo-spaces-client#src"
       ]
     }
   }

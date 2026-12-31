@@ -18,12 +18,12 @@
     "@platform/assert-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/browser-model-harness": "workspace:*",
+    "@platform/browser-scenarios-harness": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/kv-web-client": "workspace:*",
     "@platform/storage-scenarios-harness": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",
-    "@product/browser-device-scenarios-harness": "workspace:*",
-    "@product/spaces-client": "workspace:*",
+    "@product/solo-spaces-client": "workspace:*",
     "fast-check": "catalog:"
   },
   "devDependencies": {

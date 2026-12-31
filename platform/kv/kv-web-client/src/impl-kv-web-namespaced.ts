@@ -1,4 +1,5 @@
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
+import type { PageLifecycle } from '@platform/browser-shared/page-lifecycle';
 import type { StorageAreaPort } from '@platform/browser-shared/storage-area';
 import {
   clearPrefix,
@@ -7,8 +8,12 @@ import {
 import { KvImplWeb } from './impl-kv-web';
 
 export class KvImplWebNamespaced extends KvImplWeb {
-  constructor(namespace: string, area: StorageAreaPort = deviceStorageArea) {
-    super(`${namespace}.`, area);
+  constructor(
+    namespace: string,
+    area: StorageAreaPort = deviceStorageArea,
+    page: Pick<PageLifecycle, 'onReturn'> | null = null
+  ) {
+    super(`${namespace}.`, area, page);
   }
 }
 
