@@ -7,9 +7,13 @@ export type LanguagePreference = {
   readonly save: (choice: LanguageChoice) => Promise<boolean>;
 };
 
-export const LanguagePreferenceSlot = createContext<
-  (() => LanguagePreference) | null
->(null);
+export type LanguageSource = Component<{
+  readonly children: (preference: LanguagePreference) => JSX.Element;
+}>;
+
+export const LanguagePreferenceSlot = createContext<LanguageSource | null>(
+  null
+);
 
 export type SubRoute = {
   readonly path: string;

@@ -35,13 +35,15 @@ test('a saved choice wins over the device, updates the mounted screen and mirror
   const [count, setCount] = createSignal(22);
   renderChrome(() => (
     <LanguagePreferenceSlot
-      value={() => ({
-        choice,
-        save: async (next) => {
-          setChoice(next);
-          return true;
-        },
-      })}
+      value={({ children }) =>
+        children({
+          choice,
+          save: async (next) => {
+            setChoice(next);
+            return true;
+          },
+        })
+      }
     >
       <LanguageHost>
         <Application scope="administration">
@@ -95,7 +97,9 @@ test('the retained Settings page restores Polish after leaving Connection and En
   const [route, visit] = createSignal('settings');
   renderChrome(() => (
     <LanguagePreferenceSlot
-      value={() => ({ choice: () => 'pl', save: async () => true })}
+      value={({ children }) =>
+        children({ choice: () => 'pl', save: async () => true })
+      }
     >
       <LanguageHost>
         <LanguageScope active={route() === 'settings'}>

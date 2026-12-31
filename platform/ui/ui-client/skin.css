@@ -260,18 +260,19 @@
 
   .switchTrack[data-on="true"] > .switchThumb {
     transform: translateX(
-      calc(var(--ui-toggle-width) - var(--ui-toggle-height))
+      calc(
+        (var(--ui-toggle-width) - var(--ui-toggle-height)) *
+        var(--ui-inline-sign, 1)
+      )
     );
   }
 
-  .switchTrack:dir(rtl)[data-on="true"] > .switchThumb {
-    transform: translateX(
-      calc(var(--ui-toggle-height) - var(--ui-toggle-width))
-    );
+  [dir="rtl"] {
+    --ui-inline-sign: -1;
   }
 
-  [data-directional="true"]:dir(rtl),
-  [data-component="SegmentIndicatorTrack"]:dir(rtl) {
+  [dir="rtl"] [data-directional="true"],
+  [dir="rtl"] [data-component="SegmentIndicatorTrack"] {
     transform: scaleX(-1);
   }
 

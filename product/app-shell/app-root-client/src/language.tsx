@@ -50,12 +50,22 @@ type LanguageSettings = LanguagePreference & {
 
 export const LanguageContext = createContext<LanguageSettings | null>(null);
 
-/** Limit the locale and direction to translated pages during migration. */
-export function LanguageScope(props: {
+type LanguageScopeProps = {
   readonly active?: boolean;
   readonly children: JSX.Element;
-}): JSX.Element {
-  const preference = useContext(LanguagePreferenceSlot)?.();
+};
+
+/** Limit the locale and direction to translated pages during migration. */
+export function LanguageScope(props: LanguageScopeProps): JSX.Element {
+  const Source = useContext(LanguagePreferenceSlot);
+  if (!Source) return activateLanguage(props);
+  return <Source>{(preference) => activateLanguage(props, preference)}</Source>;
+}
+
+function activateLanguage(
+  props: LanguageScopeProps,
+  preference?: LanguagePreference
+): JSX.Element {
   const runtime = useLingui();
   const instance = untrack(runtime.i18n);
   const [failed, setFailed] = createSignal(false);

@@ -205,13 +205,15 @@ function withLanguage(initial: LanguageChoice, canSave = true) {
     const [choice, setChoice] = createSignal(initial);
     return (
       <LanguagePreferenceSlot
-        value={() => ({
-          choice,
-          async save(next) {
-            if (canSave) setChoice(next);
-            return canSave;
-          },
-        })}
+        value={({ children }) =>
+          children({
+            choice,
+            async save(next) {
+              if (canSave) setChoice(next);
+              return canSave;
+            },
+          })
+        }
       >
         <LanguageHost>
           <LanguageScope>
