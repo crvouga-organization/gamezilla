@@ -511,6 +511,7 @@ test('a language choice cannot authorize another profile change', async () => {
     proofAgesMs: [0],
   }));
   for (const args of [
+    { language: 'ar', board: { key: 'chess:theme', value: 'ocean' } },
     { language: 'ar', showBadge: true },
     { language: 'pl', ownerId: 'ben' },
     { language: 'unknown' },

@@ -29,6 +29,11 @@ test('only one approved choice may be changed and callers cannot supply an owner
     { language: 'fr' },
     { language: 'pl', ownerId: 'bob' },
     { language: 'ar', pet: null },
+    { language: 'pl', board: { key: 'chess:theme', value: 'ocean' } },
+    { board: { key: 'chess:theme', value: 'url(image)' } },
+    { board: { key: 'chess:theme', value: 'emerald' }, ownerId: 'bob' },
+    { board: { key: 'chess:pieces', value: 'a'.repeat(65) } },
+    { board: { key: 'chess:other', value: 'carved' } },
     { pet: { ...FIRST_PET, name: ' ' } },
     { pet: { ...FIRST_PET, shared: 'true' } },
     { pet: { ...FIRST_PET, look: { ...FIRST_PET.look, hat: 'custom' } } },
@@ -53,6 +58,28 @@ test('only one approved choice may be changed and callers cannot supply an owner
   ).toEqual(DEFAULT_PROFILE_APPEARANCE);
 });
 
+function ownerQuery(
+  db: ReturnType<typeof SqlClientImplEmulatesSqlite.open>,
+  widths?: number[][]
+): QueryCtx {
+  return {
+    db: attachRequestReadScope({
+      query: async (q) => {
+        const rows = await db.query(sql<Record<string, unknown>>`${q}`);
+        widths?.push(rows.map((row) => Object.keys(row).length));
+        return rows;
+      },
+    }),
+    env: {
+      actorId: 'alice',
+      deviceId: 'phone',
+      accountId: 'alice',
+      isAnon: false,
+      now: () => new Date('2026-12-01T12:00:00.000Z'),
+    },
+  };
+}
+
 test('an avatar and a private language share one startup read without widening the rows', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -68,22 +95,7 @@ test('an avatar and a private language share one startup read without widening t
       VALUES ('alice', 'alice', ${language})
     `);
     const widths: number[][] = [];
-    const ctx: QueryCtx = {
-      db: attachRequestReadScope({
-        query: async (q) => {
-          const rows = await db.query(sql<Record<string, unknown>>`${q}`);
-          widths.push(rows.map((row) => Object.keys(row).length));
-          return rows;
-        },
-      }),
-      env: {
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-        now: () => new Date('2026-12-01T12:00:00.000Z'),
-      },
-    };
+    const ctx = ownerQuery(db, widths);
     requestReadSharing.setBatchQueryNames(
       ctx.db,
       new Set(['ownProfile', 'ownProfileDetails'])
@@ -98,11 +110,24 @@ test('an avatar and a private language share one startup read without widening t
       languages: language,
     });
     expect(details['profile_details']?.[0]).not.toHaveProperty('avatar_config');
-    expect(widths).toEqual([[32, 32]]);
+    expect(widths).toEqual([[33, 33]]);
   } finally {
     await db.disconnect();
   }
 });
+
+async function saveBoardChoices(
+  ctx: Parameters<typeof updateProfileAppearanceMutation.run>[0]
+) {
+  for (const [key, value] of [
+    ['chess:theme', 'ocean'],
+    ['chess:pieces', 'high-contrast'],
+    ['chess:theme', 'emerald'],
+    ['tiles:theme', 'plain'],
+  ] as const) {
+    await updateProfileAppearanceMutation.run(ctx, { board: { key, value } });
+  }
+}
 
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
@@ -113,18 +138,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
       INSERT INTO profile_details (id, owner_id, city, profile_pet, show_badge)
       VALUES ('alice', 'alice', 'Paris', ${JSON.stringify({ ...FIRST_PET, shared: true, name: 'Mochi' })}, TRUE)
     `);
-    const ctx: QueryCtx = {
-      db: attachRequestReadScope({
-        query: (q) => db.query(sql<Record<string, unknown>>`${q}`),
-      }),
-      env: {
-        actorId: 'alice',
-        deviceId: 'phone',
-        accountId: 'alice',
-        isAnon: false,
-        now: () => new Date('2026-12-01T12:00:00.000Z'),
-      },
-    };
+    const ctx = ownerQuery(db);
     const mutation = {
       tx: db,
       env: {
@@ -134,6 +148,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
       },
     };
     await updateProfileAppearanceMutation.run(mutation, { language: 'pl' });
+    await saveBoardChoices(mutation);
     const standalone = await ownProfileDetails.run(ctx, {});
     requestReadSharing.setBatchQueryNames(
       ctx.db,
@@ -144,6 +159,11 @@ test('only the owner syncs saved preferences, including when the profile reads a
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
       expect(row?.['languages']).toBe('{"ui":"pl"}');
+      expect(JSON.parse(String(row?.['profile_theme']))).toEqual({
+        'chess:theme': 'emerald',
+        'chess:pieces': 'high-contrast',
+        'tiles:theme': 'plain',
+      });
       expect(savedProfileAppearance(row)).toEqual({
         showBadge: true,
         pet: { ...FIRST_PET, shared: true, name: 'Mochi' },
@@ -157,7 +177,13 @@ test('only the owner syncs saved preferences, including when the profile reads a
     await updateProfileAppearanceMutation.run(mutation, { pet: null });
     await updateProfileAppearanceMutation.run(mutation, { language: 'device' });
     expect(await db.query(profileDetailsByOwnerSql('alice'))).toMatchObject([
-      { city: 'Paris', show_badge: 1, profile_pet: null, languages: null },
+      {
+        city: 'Paris',
+        show_badge: 1,
+        profile_pet: null,
+        languages: null,
+        profile_theme: local?.['profile_theme'],
+      },
     ]);
   } finally {
     await db.disconnect();

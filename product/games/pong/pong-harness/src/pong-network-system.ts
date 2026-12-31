@@ -232,6 +232,7 @@ export const interruptPongConnection = defineAction({
     ),
   ],
   act: async (s: PongNetwork, id: Peer) => {
+    await s.kit.recoverAll();
     const before = present(s.views.get(id), 's.views.get(id)').position;
     const client = present(s.kit.clients.get(id), 'a Pong device');
     const connected = client.isConnected();

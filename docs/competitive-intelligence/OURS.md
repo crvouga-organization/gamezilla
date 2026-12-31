@@ -124,23 +124,23 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-board.
 
 partial · 2/5
 
-Only chess has a choice of looks. The other games offer switches such as coordinates, last-move marks or animation, and Hearts has one alternative card look called Diamond deck. No game has backgrounds, and looks are saved per device.
+Games can opt into account-based board and piece choices. Chess previews and syncs both. Hearts offers a local Diamond deck. Other games still have fixed art and device settings.
 
-**Why.** Nine of ten games look the same for everyone, while themes are a standard and well-loved feature at rivals.
+**Why.** Only chess uses the account preference and shows a live sample. Most games have no choice of board colors.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-appearance.chess
 
 present · 3/5
 
-Chess offers 4 board themes, paper, tournament green, walnut and ocean, and 4 piece sets, carved, neo, classic and high contrast, plus coordinates, highlights and animation speed.
+Chess previews Maple, Orchard, Biscuit and Harbor with four piece styles. The two choices follow the signed-in player. Guests keep them on this device. Coordinates, highlights and animation remain local.
 
-**Why.** The set is tasteful and includes high contrast, but it is small beside rivals with dozens of boards and pieces.
+**Why.** The preview shows both sides and all six pieces before play, with a high contrast option. The library is small and has no custom backgrounds.
 
-**Limits.** A fifth theme, slate, is defined in source but is not offered in settings. Choices are listed as text without a picture of the board.
+**Limits.** Only four flat board palettes are offered. No uploaded backgrounds or 3D pieces.
 
-Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-preferences.test.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-board-client/tests/appearance-contrast.test.ts), [source](../../product/games/chess/chess-board-client/src/chess-board/appearance-preview.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-direct-manipulation.battleship
 

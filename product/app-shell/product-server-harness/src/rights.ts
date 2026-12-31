@@ -371,7 +371,7 @@ const ownActivity: Role = {
 export const ROLES: Readonly<Record<string, Role>> = {
   updateProfileAppearance: {
     named:
-      'someone choosing their language, restoring defaults or holding the requested appearance permission',
+      'someone choosing a language or board, restoring defaults or granted the requested appearance',
     refusal: 'not_granted',
     basis: 'product/profile/specs/profile-appearance.dmn',
     belongs: ({ before, device, args, nowMs }) => {
@@ -380,7 +380,12 @@ export const ROLES: Readonly<Record<string, Role>> = {
           LANGUAGE_CHOICES.some((choice) => choice === args['language'])
           ? 'theirs'
           : 'not theirs';
-      if (args['showBadge'] === false || args['pet'] === null) return 'theirs';
+      if (
+        'board' in args ||
+        args['showBadge'] === false ||
+        args['pet'] === null
+      )
+        return 'theirs';
       const accountId = device.hasAccount ? device.member : null;
       const decision = decideGrant({
         ...accessFromSnapshot(before, accountId, nowMs),
