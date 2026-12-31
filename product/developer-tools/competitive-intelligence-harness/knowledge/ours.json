@@ -2106,11 +2106,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/abort-multiplayer-mutation.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/resign-multiplayer-mutation.ts"
+          "path": "product/play/game-matchmaking-shared/src/quit-match-mutations.ts"
         },
         {
           "kind": "source",
