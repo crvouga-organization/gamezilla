@@ -9,6 +9,7 @@ import { useFirstSyncError } from '@product/profile-client/use-first-sync-error'
 import { useLiveSpacesByPerson } from '@product/spaces-client/use-live-spaces-by-person';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show } from 'solid-js';
+import { useFriendActivity } from './friend-activity';
 import { FriendRequestsAside } from './friend-requests-aside';
 import { FriendRequestsEntry } from './friend-requests-entry';
 import { FriendsListScreenView } from './friends-list-screen-view';
@@ -21,6 +22,7 @@ import {
   usePlayingRooms,
 } from './friends-playing-now';
 import { FriendsRefusedChangeNotice } from './friends-refused-change-notice';
+import { usePlayWithFriend } from './play-with-friend';
 import { RecommendedFriendsSection } from './recommended-friends-section';
 import { useFriendsListPresenceCues } from './use-friend-presence-cues';
 import { useFriendRequests } from './use-friend-requests';
@@ -58,6 +60,8 @@ function FriendsListContainer(): JSX.Element {
   const engine = useSyncEngine();
   const firstSyncError = useFirstSyncError();
   const friendsState = useFriends();
+  const recent = useFriendActivity();
+  const invite = usePlayWithFriend();
   const navigation = useFriendsListNavigation();
   const live = useLiveSpacesByPerson();
   useFriendsListPresenceCues({
@@ -82,6 +86,8 @@ function FriendsListContainer(): JSX.Element {
     <FriendsListScreenView
       status={status()}
       friends={ordered()}
+      recent={recent()}
+      onPlay={invite}
       notice={<FriendsRefusedChangeNotice />}
       aside={waiting() ? <FriendRequestsAside /> : undefined}
       suggestions={<RecommendedFriendsSection />}

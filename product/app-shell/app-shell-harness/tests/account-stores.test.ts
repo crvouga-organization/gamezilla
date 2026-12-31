@@ -4,12 +4,14 @@ import { present } from '@platform/assert-shared/present';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import {
-  completeExport,
   confirmDeletion,
-  privacyTimePasses,
   requestExport,
 } from '@product/account-privacy-harness/privacy-actions';
 import { downloadedExport } from '@product/account-privacy-harness/privacy-reads';
+import {
+  completeExport,
+  privacyTimePasses,
+} from '@product/account-privacy-harness/retention-jobs';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import type { ProductHarness } from '@product/test-world-harness/harness';
