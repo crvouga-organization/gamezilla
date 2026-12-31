@@ -23,7 +23,12 @@
 }
 
 :global(body):has([data-modal-placement])
-  :global([data-component="SpaceSessionNotice"]) {
+  :global(
+    :is(
+      [data-component="SpaceSessionNotice"],
+      [data-component="SpaceSessionBanner"]
+    )
+  ) {
   visibility: hidden;
 }
 
@@ -445,5 +450,22 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+:global([data-component="SpaceSessionBanner"]) .spectatorBanner {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  row-gap: var(--ui-space-1);
+  min-block-size: var(--ui-control-size-md);
+  margin: 0;
+  padding-block: var(--ui-space-2);
+  border-radius: 0;
+  & :is(.spectatorReason, .spectatorNotice) {
+    order: 1;
+    flex-basis: 100%;
+    border-inline-start: 0;
+    padding-inline-start: 0;
   }
 }
