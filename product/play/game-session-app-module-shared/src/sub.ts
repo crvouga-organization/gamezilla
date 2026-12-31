@@ -17,10 +17,7 @@ import {
   MULTIPLAYER_FOREIGN_TOPICS,
   MULTIPLAYER_TOPIC_MAP,
 } from '@product/game-matchmaking-shared/topic-map';
-import {
-  gameSessionPrivacy,
-  preloadMultiplayerAccountPrivacy,
-} from './account-privacy';
+import { gameSessionPrivacy } from './account-privacy';
 import {
   FINISHED_SESSIONS_TOPIC_MAP,
   finishedSessionsQuery,
@@ -76,15 +73,12 @@ export function createGameSessionSub(games: readonly RegisteredGame[]) {
     ...GAME_SESSION_PARTS,
     turnGames: games,
     accountPrivacy: gameSessionPrivacy(async () => createTurnGames(games)),
-    mutations: async () => {
-      await preloadMultiplayerAccountPrivacy();
-      return [
-        ...MULTIPLAYER_MUTATIONS,
-        noteGameSessionSeatsMutation,
-        completeGameLesson,
-        resetGameLessonProgress,
-      ];
-    },
+    mutations: async () => [
+      ...MULTIPLAYER_MUTATIONS,
+      noteGameSessionSeatsMutation,
+      completeGameLesson,
+      resetGameLessonProgress,
+    ],
   });
 }
 
@@ -121,7 +115,6 @@ export function createDeferredGameSessionSub(
     ...GAME_SESSION_PARTS,
     accountPrivacy: gameSessionPrivacy(loadTurnGames),
     mutations: async () => {
-      await preloadMultiplayerAccountPrivacy();
       const multiplayerMutations: readonly Mutation<unknown>[] =
         MULTIPLAYER_MUTATIONS;
       return [

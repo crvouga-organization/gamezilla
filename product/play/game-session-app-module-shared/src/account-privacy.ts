@@ -2,6 +2,10 @@ import sql, { ident } from '@platform/sql-shared/sql';
 import { mapSqlPerTable } from '@platform/sql-shared/sql-batches';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
+import {
+  eraseMultiplayer,
+  withdrawMultiplayer,
+} from '@product/game-matchmaking-shared/account-privacy';
 import { eraseFinishedSessions } from './finished-sessions';
 import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';
@@ -22,10 +26,6 @@ const PERSONAL_TABLES = [
 ] as const;
 
 export const GAME_SESSION_PRIVACY_NAME = 'game history and preferences';
-
-export async function preloadMultiplayerAccountPrivacy(): Promise<void> {
-  await import('@product/game-matchmaking-shared/account-privacy');
-}
 
 export function gameSessionPrivacy(
   loadTurnGames: () => Promise<TurnGames>
@@ -65,16 +65,8 @@ export function gameSessionPrivacy(
         gameSessions: await snapshotGameSessions(ctx, rooms),
       };
     },
-    withdraw: async (ctx) => {
-      const { withdrawMultiplayer } = await import(
-        '@product/game-matchmaking-shared/account-privacy'
-      );
-      await withdrawMultiplayer(ctx, loadTurnGames);
-    },
+    withdraw: (ctx) => withdrawMultiplayer(ctx, loadTurnGames),
     erase: async (ctx) => {
-      const { eraseMultiplayer } = await import(
-        '@product/game-matchmaking-shared/account-privacy'
-      );
       await eraseMultiplayer(ctx);
       await eraseFinishedSessions(ctx);
       await ctx.tx.run(
