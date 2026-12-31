@@ -5,6 +5,7 @@ import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
+import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   MultiplayerGameChanged,
   matchRoomGame,
@@ -91,6 +92,28 @@ test('a player who resigns in a room that restarted behind the saved match ends 
       pgn: saved.pgn,
       fen: saved.fen,
     });
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('a match that ended in a room that restarted behind the saved match is saved as over', async () => {
+  const f = await roomRestartedOneMoveBehind();
+  try {
+    await f.server().injectServiceCommand({
+      id: 'ended-in-the-room',
+      identity: ROOM_SERVICE_IDENTITY,
+      payload: DecideMultiplayerGame({
+        gameId: GAME_ID,
+        actorId: 'bob',
+        kind: 'abort',
+      }),
+    });
+    const { outcome, revision } = inRoom(f);
+    expect(outcome).toBe('aborted');
+    expect(revision).toBeLessThan((await savedGame(f)).revision);
+    await saveWhatTheRoomKnows(f, 'after-the-end');
+    expect(await savedGame(f)).toMatchObject({ outcome: 'aborted' });
   } finally {
     await f.dispose();
   }

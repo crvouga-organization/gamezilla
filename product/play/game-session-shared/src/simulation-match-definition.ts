@@ -140,7 +140,10 @@ function decideDoTurnMatch(
   rules: TurnGames,
   at: { readonly nowMs: number; readonly presence: MatchPresence }
 ): HandleResult {
-  if (current.revision < (message.payload.savedRevision ?? 0))
+  if (
+    current.outcome === 'ongoing' &&
+    current.revision < (message.payload.savedRevision ?? 0)
+  )
     return refuseMatchSimulation(
       'This game is catching up. Try again.',
       MATCH_ROOM_BEHIND
