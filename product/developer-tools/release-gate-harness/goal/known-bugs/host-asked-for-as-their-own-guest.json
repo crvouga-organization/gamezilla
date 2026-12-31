@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a space alone asked the server for the host's own profile, because the card took the host for a guest until it had read who hosts the space.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-presence-copy-agrees.test.tsx"
+}
