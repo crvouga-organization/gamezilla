@@ -1,14 +1,22 @@
 import { expect, test } from 'bun:test';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
+import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
+import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
+import {
+  insertLocalSoloSpace,
+  stopLocalSoloSpace,
+} from '@product/spaces-client/local-solo-space-actions';
 import {
   createLocalSoloSpaces,
-  createSoloGatedRoomTransport,
   type LocalSoloSpaces,
 } from '@product/spaces-client/local-solo-spaces';
+import { createSoloGatedRoomTransport } from '@product/spaces-client/solo-gated-room-transport';
 import { createSpaceAdmissionsInFlight } from '@product/spaces-client/space-admissions-in-flight';
 import { createRoot, createSignal, flush } from 'solid-js';
+import { syncEngineDouble } from './sync-engine-double';
 
 type FakeMutationOptions = {
   readonly failWith?: {
@@ -360,4 +368,79 @@ test('handles null kv, handler forwarding, post-connect calls, and destroy befor
     await dead.connect();
     expect(dead.isConnected).toBe(false);
   });
+});
+
+const TEST_KV_ATTR = asKeyword('test/value');
+
+type RecordedStatement = {
+  readonly sql: string;
+  readonly values: readonly unknown[];
+};
+
+function recordingDb(): {
+  readonly db: SyncEngine['db'];
+  readonly statements: RecordedStatement[];
+} {
+  const statements: RecordedStatement[] = [];
+  const base = syncEngineDouble().db;
+  const db: SyncEngine['db'] = {
+    ...base,
+    run: async (query) => {
+      statements.push({ sql: query.sql, values: query.values });
+      return { changes: 1, lastInsertRowid: 0 };
+    },
+    transaction: async (fn) => fn(db),
+  };
+  return { db, statements };
+}
+
+test('local solo space actions update sql and clear room kv', async () => {
+  const { db, statements } = recordingDb();
+  await insertLocalSoloSpace({
+    db,
+    spaceId: 'space-sql',
+    accountId: 'acct-1',
+    deviceId: 'dev-1',
+    now: '2026-12-31T00:00:00.000Z',
+  });
+  expect(statements.map((s) => s.sql.trim().split(/\s+/)[2])).toEqual([
+    'spaces',
+    'spaces_users',
+    'spaces_open_sessions',
+  ]);
+
+  const kv = new KvImplInMemory();
+  const scoped = keyValueRoomClientKeywords('space-sql', 'dev-1');
+  const legacy = keyValueRoomClientKeywords('space-sql');
+  await kv.put(scoped.committed, { [TEST_KV_ATTR]: true });
+  await kv.put(scoped.queue, { [TEST_KV_ATTR]: true });
+  await kv.put(legacy.queue, { [TEST_KV_ATTR]: true });
+
+  statements.length = 0;
+  await stopLocalSoloSpace({
+    db,
+    kv,
+    spaceId: 'space-sql',
+    localDevice: 'dev-1',
+    viewingId: 'dev-1',
+    now: '2026-12-31T00:05:00.000Z',
+  });
+  expect(statements.map((s) => s.sql.trim().split(/\s+/)[1])).toEqual([
+    'spaces',
+    'spaces_open_sessions',
+  ]);
+  expect(await kv.get(scoped.committed)).toBeNull();
+  expect(await kv.get(scoped.queue)).toBeNull();
+  expect(await kv.get(legacy.queue)).toBeNull();
+
+  statements.length = 0;
+  await stopLocalSoloSpace({
+    db,
+    kv: null,
+    spaceId: 'space-sql',
+    localDevice: '',
+    viewingId: undefined,
+    now: '2026-12-31T00:06:00.000Z',
+  });
+  expect(statements).toHaveLength(1);
 });

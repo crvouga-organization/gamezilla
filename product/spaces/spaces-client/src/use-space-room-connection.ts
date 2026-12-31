@@ -11,11 +11,9 @@ import type { ConfigService } from '@product/auth-shared/config-service-types';
 import type { SpaceRoomConnectionBootstrap } from '@product/spaces-device-shared/space-room-connection-bootstrap';
 import { type Accessor, untrack } from 'solid-js';
 import { SpaceRoomFactory } from './create-space-room';
-import {
-  createSoloGatedRoomTransport,
-  useOptionalLocalSoloSpaces,
-} from './local-solo-spaces';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useCreateRoomTransport } from './room-transport-factory';
+import { createSoloGatedRoomTransport } from './solo-gated-room-transport';
 import {
   admissionLanded,
   type SpaceAdmissionsInFlight,
