@@ -8,10 +8,14 @@ import { Outbox } from '@platform/outbox-shared/outbox';
 import { reconcileOutbox } from '@platform/outbox-shared/reconcile';
 import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
 import type { RoomServicePort } from '@platform/room-shared/room-service';
+import { interceptSql } from '@platform/sql-client-shared/fault-injecting-sql-client';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import sql from '@platform/sql-shared/sql';
-import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
+import {
+  exportPreparationConsumer,
+  registerPrivacyConsumers,
+} from '@product/account-privacy-server/privacy-consumers';
 import {
   eraseAccount,
   prepareExport,
@@ -267,7 +271,59 @@ async function openExportTestHarness() {
     clock: { now: () => ASKED },
     registry,
   });
-  return { db, objectStore, createId, state, registry };
+  return { db, objectStore, createId, state, registry, contribution };
+}
+
+for (const result of ['succeeds', 'fails'] as const) {
+  test(`a stale snapshot that ${result} leaves the winning export intact`, async () => {
+    const { db, objectStore, createId, state, contribution } =
+      await openExportTestHarness();
+    try {
+      await ask(db, 'export', createId);
+      state.failSnapshot = result === 'fails';
+      const key = `privacy/exports/${ACCOUNT}.json`;
+      const winningDetail = JSON.stringify({ notes: 'newer copy' });
+      const tx = interceptSql(db, async (statements, run) => {
+        if (
+          statements.some((s) =>
+            s.sql.includes('UPDATE profile_account_privacy')
+          )
+        ) {
+          await db.run(sql`
+            UPDATE profile_account_privacy
+            SET export_status = ${'Ready'}, export_detail = ${winningDetail}
+            WHERE owner_id = ${ACCOUNT} AND export_status = ${'Preparing'}
+          `);
+          await objectStore.put(
+            key,
+            new TextEncoder().encode(winningDetail),
+            'application/json'
+          );
+        }
+        return run();
+      });
+      const outcomes: boolean[] = [];
+      const worker = exportPreparationConsumer(
+        [contribution],
+        NO_ROOMS,
+        (onTime) => outcomes.push(onTime)
+      );
+      await worker.handler(
+        { tx, objectStore, createId, clock: { now: () => ASKED + MINUTE } },
+        { accountId: ACCOUNT }
+      );
+      expect(outcomes).toEqual([]);
+      expect(
+        await db.query(sql<{ export_status: string; export_detail: string }>`
+        SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}
+      `)
+      ).toEqual([{ export_status: 'Ready', export_detail: winningDetail }]);
+      const file = await objectStore.get(key);
+      expect(await new Response(file?.body).text()).toBe(winningDetail);
+    } finally {
+      await db.disconnect();
+    }
+  });
 }
 
 async function seedReadyExportAndQueueExpiry(
