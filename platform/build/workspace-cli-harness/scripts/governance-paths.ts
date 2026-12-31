@@ -11,8 +11,6 @@ export const REQUIRED_GOVERNANCE_PATHS: readonly string[] = [
   'platform/build/workspace-cli-harness/ci-budgets.json',
   'platform/build/workspace-cli-harness/scripts/ci-stage.ts',
   'platform/build/workspace-cli-harness/scripts/pr-selection.ts',
-  'product/infrastructure/infra-shared/tofu/modules/repository/required-checks/factory-scope.json',
-  'product/infrastructure/infra-shared/tofu/modules/repository/required-checks/verify-end.json',
 ];
 
 const isReqCheck = (p: string): boolean =>

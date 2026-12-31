@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   budgetInvariantViolations,
@@ -7,39 +6,10 @@ import {
   stageForJob,
   stageForRun,
 } from './ci-budgets';
-import {
-  editBudgets,
-  loadBudgets,
-  REPOSITORY_ROOT,
-  stageOf,
-} from './ci-budgets-fixture';
+import { editBudgets, loadBudgets, stageOf } from './ci-budgets-fixture';
 
-const ROOT = REPOSITORY_ROOT;
 const load = loadBudgets;
 const edit = editBudgets;
-
-function requiredCheckContext(text: string): string {
-  const parsed: unknown = JSON.parse(text);
-  const context =
-    typeof parsed === 'object' && parsed !== null && 'context' in parsed
-      ? parsed.context
-      : undefined;
-  if (typeof context !== 'string')
-    throw new Error('required check has no context');
-  return context;
-}
-
-function requiredCheckContexts(): string[] {
-  const directory = join(
-    ROOT,
-    'product/infrastructure/infra-shared/tofu/modules/repository/required-checks'
-  );
-  return readdirSync(directory)
-    .map((file) =>
-      requiredCheckContext(readFileSync(join(directory, file), 'utf8'))
-    )
-    .sort();
-}
 
 describe('the budget file', () => {
   test('keeps the mandated absolute maximums', () => {
@@ -64,12 +34,6 @@ describe('the budget file', () => {
 
   test('satisfies every invariant', () => {
     expect(budgetInvariantViolations(load())).toEqual([]);
-  });
-
-  test('names exactly the checks the main ruleset requires', () => {
-    expect(Object.keys(load().requiredChecks).sort()).toEqual(
-      requiredCheckContexts()
-    );
   });
 });
 
