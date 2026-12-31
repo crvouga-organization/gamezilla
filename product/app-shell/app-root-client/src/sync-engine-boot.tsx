@@ -13,6 +13,7 @@ import {
   untrack,
 } from 'solid-js';
 import { AfterFirstScreenShown } from './after-first-screen-idle';
+import { AppUpdateRequiredBanner } from './app-update-required';
 import { BootLoadingShell } from './boot-loading-shell';
 import {
   createDeferredSyncEngine,
@@ -89,6 +90,7 @@ function SyncEngineBootWithUser(props: {
     enabled: bootEnabled,
   });
 
+  const temporary = () => views.ready()?.engine.temporaryStorage === true;
   if (deferred !== null) {
     wireDeferredSyncLifecycle({
       userId: untrack(() => props.userId),
@@ -123,6 +125,7 @@ function SyncEngineBootWithUser(props: {
               paintReady={() => deferred !== null || views.ready() === value}
               localDbReady={localDbReadiness(deferred, views.ready)}
             >
+              <AppUpdateRequiredBanner temporaryStorage={temporary()} />
               {props.children}
             </ReadyEngineTree>
           )}

@@ -1,8 +1,10 @@
 #!/usr/bin/env bun
-// @io-wall-ok timers network process environment
+// @io-wall-ok process environment
 
 import { resolve } from 'node:path';
 import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimeoutSignal } from '@platform/clock-shared/wall-timers';
+import { globalHttpFetch } from '@platform/http-client-shared/global';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
 import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 import type { ArchiveTraceStore } from '@platform/observability-cli-shared/archive-traces';
@@ -32,6 +34,8 @@ import {
   SourceUnavailable,
 } from './production-source';
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
 export type { ProductionArchive };
 
 const REPO_ROOT = resolve(import.meta.dir, '../../../..');
@@ -44,11 +48,11 @@ async function main(deps: ObsCliDeps): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   if (args.command === 'platform') {
     const result = await platformCommand(args, {
-      http: { fetch: (input, init) => globalThis.fetch(input, init) },
+      http: { fetch: globalHttpFetch },
       nowMs: wallClock.now(),
       accountId: process.env['CLOUDFLARE_ACCOUNT_ID'],
       token: process.env['CLOUDFLARE_API_TOKEN'],
-      signal: AbortSignal.timeout(15_000),
+      signal: wallTimeoutSignal(REQUEST_TIMEOUT_MS),
     });
     process.stdout.write(`${result.text}\n`);
     process.exitCode = result.code;
@@ -171,7 +175,7 @@ async function createStore(
   if (requested === 'local-explorer') {
     const url =
       process.env['OBS_LOCAL_EXPLORER_URL'] ?? 'http://127.0.0.1:8787';
-    return new LocalExplorerTraceStore(url, globalThis.fetch);
+    return new LocalExplorerTraceStore(url, globalHttpFetch);
   }
   const source = resolve(requested);
   return new NdjsonTraceStore(nodeStore(source), source);
@@ -203,9 +207,9 @@ export async function runObsCli(deps: ObsCliDeps): Promise<void> {
     const result = await collectProductionDiagnostics({
       env: process.env,
       traces: diagnosticsTraces(deps),
-      fetch: (input, init) => globalThis.fetch(input, init),
+      fetch: globalHttpFetch,
       now: wallClock.now(),
-      signal: AbortSignal.timeout(15_000),
+      signal: wallTimeoutSignal(REQUEST_TIMEOUT_MS),
     });
     process.stdout.write(`${result.text}\n`);
     process.exitCode = result.ok ? 0 : 1;

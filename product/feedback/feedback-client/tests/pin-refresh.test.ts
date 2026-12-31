@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import type { ScreenshotOptions } from '@product/feedback-shared/evidence';
-import type { ScreenshotFile } from '@product/feedback-shared/types';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import { flush } from 'solid-js';
 import { within } from 'storybook/test';
 import { sampleAnnotations } from '../src/bug-report-form.example';

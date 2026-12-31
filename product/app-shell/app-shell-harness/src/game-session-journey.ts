@@ -1,3 +1,4 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -5,7 +6,7 @@ import { Chess } from 'chess.js';
 import { withBoardMoves } from './game-session-move-list';
 import { OWN_BLACK_SEAT, takeBlack } from './game-session-readiness-wait';
 import { attemptSucceeds } from './journey-attempt';
-import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 async function openConnectedGameSession(ui: Driver): Promise<void> {
   await tap(ui, Handles.gameMenu('chess'));
@@ -36,10 +37,8 @@ export async function startGameSessionAgainstBot(ui: Driver): Promise<void> {
 
 async function expectOpenBoard(ui: Driver): Promise<void> {
   await expectVisible(ui, 'game-session-board');
-  check(
-    !(await ui.get('game-session-versus').isVisible()),
-    'An introduction covers the ready game session'
-  );
+  const introVisible = await ui.get('game-session-versus').isVisible();
+  validation.ok(!introVisible, 'An introduction covers the ready game session');
 }
 
 export async function expectGameSessionReady(ui: Driver): Promise<void> {
@@ -49,7 +48,10 @@ export async function expectGameSessionReady(ui: Driver): Promise<void> {
   });
   await expectOpenBoard(ui);
   const box = await ui.get('game-session-board').layout();
-  check(box !== null && box.width > 0 && box.height > 0, 'board has no size');
+  validation.ok(
+    box !== null && box.width > 0 && box.height > 0,
+    'board has no size'
+  );
 }
 
 const MOVE_ATTEMPTS = 6;
@@ -87,11 +89,11 @@ export async function expectGameSessionBotReply(ui: Driver): Promise<void> {
       .expect.text('e4', { exact: true });
     return ui.get('game-session-review-move-2').text();
   });
-  check(reply !== null && reply.trim() !== '', 'bot reply is missing');
+  validation.ok(reply !== null && reply.trim() !== '', 'bot reply is missing');
   const chess = new Chess();
   chess.move('e4');
   chess.move(reply.trim());
-  check(chess.turn() === 'w', 'bot reply did not return White’s turn');
+  validation.ok(chess.turn() === 'w', 'bot reply did not return White’s turn');
   await ui.get('game-session-status').expect.text('Your turn.', {
     exact: false,
     timeoutMs: JOURNEY_WAIT_MS,
@@ -179,7 +181,7 @@ export async function inviteToBlack(
 export async function readWhiteName(ui: Driver): Promise<string> {
   await expectVisible(ui, 'game-session-white-person');
   const name = (await ui.get('game-session-white-person').text())?.trim();
-  check(name !== undefined && name !== '', 'White shows no name');
+  validation.ok(name !== undefined && name !== '', 'White shows no name');
   return name;
 }
 
@@ -207,7 +209,7 @@ export async function acceptBlack(ui: Driver): Promise<void> {
 export async function readOwnBlackName(ui: Driver): Promise<string> {
   await expectVisible(ui, OWN_BLACK_SEAT);
   const name = (await ui.get('game-session-black-person').text())?.trim();
-  check(name !== undefined && name !== '', 'Black shows no name');
+  validation.ok(name !== undefined && name !== '', 'Black shows no name');
   return name;
 }
 
@@ -263,7 +265,10 @@ export function expectBoardFacing(
     const h8 = await readCornerPosition(ui, 'h8');
     const white = a1.x < h8.x && a1.y > h8.y;
     const black = a1.x > h8.x && a1.y < h8.y;
-    check(side === 'white' ? white : black, `the board does not face ${side}`);
+    validation.ok(
+      side === 'white' ? white : black,
+      `the board does not face ${side}`
+    );
   };
 }
 
@@ -277,7 +282,7 @@ async function readCornerPosition(
   const position = style?.match(
     /translate\(\s*(\d+(?:\.\d+)?)cqw,\s*(\d+(?:\.\d+)?)cqw\s*\)/
   );
-  check(
+  validation.ok(
     position !== undefined && position !== null,
     'board square positions are missing'
   );

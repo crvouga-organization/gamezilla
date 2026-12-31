@@ -4,6 +4,7 @@ import {
   expectRevealedFleets,
 } from '@product/app-shell-harness/battleship-journey';
 import {
+  isFirstPlayer,
   observeGameJourney,
   playGameJourney,
 } from '@product/app-shell-harness/game-journey';
@@ -28,7 +29,7 @@ Then(
   'two people can find each other and play Battleship to a victory they both see',
   async (w) => {
     const first = w.memo.get('battleship-first');
-    if (typeof first !== 'boolean') throw new Error('Battleship did not start');
+    if (!isFirstPlayer(first)) throw new Error('Battleship did not start');
     await observeGameJourney(w.journey, BATTLESHIP_PLAYABLE, first);
     await expectRevealedFleets(w.journey);
   }

@@ -1,4 +1,4 @@
-// @io-wall-ok random filesystem environment
+// @io-wall-ok filesystem environment
 import { isJsonRecord } from './json-shapes';
 import type { StackIdpOrigins } from './stack-idp-accounts';
 
@@ -11,12 +11,7 @@ export type StackAddresses = {
   readonly databaseUrl: string;
 };
 
-export function stackRunSeed(): number {
-  const [value = 1] = crypto.getRandomValues(new Uint32Array(1));
-  return value >>> 1;
-}
-
-export const STACK_MANIFEST_ENV = 'LOCALHOST_STACK_MANIFEST';
+const STACK_MANIFEST_ENV = 'LOCALHOST_STACK_MANIFEST';
 
 export function stackManifestPath(): string | null {
   const raw = process.env[STACK_MANIFEST_ENV]?.trim();
@@ -35,6 +30,12 @@ export async function readStackAddresses(): Promise<StackAddresses> {
   if (!isStackAddresses(parsed))
     throw new Error(`${path} is not a stack manifest`);
   return parsed;
+}
+
+export async function readRoomToken(dataDir: string): Promise<string> {
+  const { readFile } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  return await readFile(join(dataDir, 'room-service.token'), 'utf8');
 }
 
 const STACK_ADDRESS_FIELDS = [

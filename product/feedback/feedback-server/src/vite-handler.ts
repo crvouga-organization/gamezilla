@@ -6,13 +6,10 @@ import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/i
 import { wallNodeFs } from '@platform/object-store-node-fs-server/wall-node-fs';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import {
-  BUG_REPORT_PATH,
   createBugReportHttpApp,
   MAX_REQUEST_BYTES,
 } from '@product/feedback-server/bug-report-http-app';
 import { objectStoreBugReportStore } from '@product/feedback-server/object-store-bug-reports';
-
-export { BUG_REPORT_PATH };
 
 export function createDevReportDispatcher(repoRoot: string) {
   const store = createNodeFsObjectStore({

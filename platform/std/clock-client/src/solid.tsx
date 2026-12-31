@@ -5,7 +5,6 @@ import {
   type Accessor,
   createMemo,
   createSignal,
-  onCleanup,
   type ParentProps,
 } from 'solid-js';
 import { beginPostPaintFrame, tryClaimPostPaintTurn } from './post-paint-turn';
@@ -50,6 +49,10 @@ export function ClockProvider(props: ClockProviderProps): JSX.Element {
 
 export function useClockContext(): ClockContextValue {
   return ClockContext.use();
+}
+
+export function useOptionalClockContext(): ClockContextValue | undefined {
+  return ClockContext.useOptional();
 }
 
 export function useClock(): Clock {
@@ -228,35 +231,6 @@ export function afterPaint(
     queue.cancelIdleTimer();
     queue.cancelIdleFrame();
   };
-}
-
-export function useShownChoice() {
-  const frame = useOptionalFramePort();
-  const timers = useOptionalTimers();
-  const [opening, setOpening] = createSignal<string | undefined>(undefined);
-  let pendingChoice: string | undefined;
-  let stop = (): void => undefined;
-  onCleanup(() => {
-    pendingChoice = undefined;
-    stop();
-  });
-  const openAfterShowing = (choice: string, open: () => void): void => {
-    if (pendingChoice === choice) return;
-    stop();
-    if (timers === undefined) {
-      pendingChoice = undefined;
-      open();
-      return;
-    }
-    pendingChoice = choice;
-    setOpening(choice);
-    stop = afterPaint(frame, timers, () => {
-      pendingChoice = undefined;
-      setOpening(undefined);
-      open();
-    });
-  };
-  return { opening, openAfterShowing };
 }
 
 export function createTimedValue<T>(

@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const seats = {
@@ -51,7 +52,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  entry: import.meta,
+  mutants,
+  poolId: 'spaces-shared-ts',
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'spaces-shared-ts';

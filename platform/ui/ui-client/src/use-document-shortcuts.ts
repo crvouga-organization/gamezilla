@@ -1,5 +1,5 @@
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
-import { useOptionalTimers } from '@platform/clock-client/solid';
+import { useOptionalClockContext } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { WebKeyboardEventLike } from '@platform/ui-shared/match';
@@ -187,7 +187,7 @@ type KeyPressTracker<T extends string = string> = {
 function createKeyPressTracker<
   T extends string = string,
 >(): KeyPressTracker<T> {
-  const getTimers = createMemo(useOptionalTimers);
+  const time = useOptionalClockContext();
   const entries = new Map<T, KeyEntry>();
   const [active, setActive] = createSignal<ReadonlySet<T>>(new Set());
 
@@ -205,7 +205,7 @@ function createKeyPressTracker<
 
   const press = (id: T): void => {
     entries.get(id)?.cancelPulse?.();
-    const timers = getTimers();
+    const timers = time?.timers;
     const entry: KeyEntry = {
       held: true,
       pulseDone: timers === undefined,

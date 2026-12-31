@@ -1,4 +1,5 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createHubPublisher } from '@platform/pubsub-websocket-server/hub-publisher';
 import { PUBSUB_HEALTH_TOPIC } from '@product/app-root-server/pubsub-health-topic';

@@ -1,4 +1,5 @@
-// @io-wall-ok timers filesystem environment clock
+// @io-wall-ok filesystem environment
+
 import { appendFileSync, readFileSync } from 'node:fs';
 import {
   type CanaryPolicy,
@@ -50,6 +51,7 @@ import {
   smokeCheck,
   trafficWindowMs,
 } from '../src/release-health.ts';
+import { releaseTime, writeLine } from './cli-runtime.ts';
 import {
   abandonedVersions,
   type CloudflareCall,
@@ -59,7 +61,6 @@ import {
   required,
   rollback,
 } from './rollback.ts';
-import { writeLine } from './stdout-line.ts';
 
 const MESSAGE = 'workers/message';
 export type PromotePorts = HealthPorts & {
@@ -138,7 +139,7 @@ function schedulesPath(request: PromoteRequest): string {
   return `/accounts/${request.accountId}/workers/scripts/${request.workerName}/schedules`;
 }
 
-export async function syncSchedules(
+async function syncSchedules(
   ports: PromotePorts,
   request: PromoteRequest,
   expected: Deployment | undefined
@@ -506,10 +507,10 @@ async function main(): Promise<void> {
         required('GITHUB_TOKEN')
       ),
       probe: healthy,
-      sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      sleep: releaseTime.sleep,
       log: (line) => writeLine(line),
-      now: () => Date.now(),
-      remainingMs: () => deadline - Date.now(),
+      now: releaseTime.now,
+      remainingMs: () => deadline - releaseTime.now(),
     },
     request
   );

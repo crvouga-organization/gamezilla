@@ -26,7 +26,6 @@
     "@platform/http-client-shared": "workspace:*",
     "@platform/keyword-shared": "workspace:*",
     "@platform/kv-shared": "workspace:*",
-    "@platform/logger-shared": "workspace:*",
     "@platform/object-store-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",
     "@platform/payments-shared": "workspace:*",
@@ -63,7 +62,6 @@
     "src/api-servers.ts": "Reads the build-time API origins the client boots with.",
     "src/api-url.ts": "Reads the build-time API origin the client boots with.",
     "src/app-metadata.ts": "Reads the build metadata the bundler injects.",
-    "src/identity-boot.ts": "Reads the browser user agent once while identity boots.",
     "src/test-local-sql.ts": "Reads the build flag that exposes the local SQL test hook.",
     "src/test-mutations.ts": "Reads the build flag that exposes the mutation test hook.",
     "src/write-clipboard-text.ts": "The clipboard port: writes through the browser clipboard."

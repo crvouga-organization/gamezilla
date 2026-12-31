@@ -36,8 +36,7 @@ import {
 
 export { STRIPE_CATALOG_PRICE_METADATA_KEY, STRIPE_PRICE_VERSION_METADATA_KEY };
 
-export const STRIPE_CATALOG_PRODUCT_METADATA_KEY =
-  'catalog_product_id' as const;
+const STRIPE_CATALOG_PRODUCT_METADATA_KEY = 'catalog_product_id' as const;
 export const STRIPE_PORTAL_CONFIGURATION_METADATA_KEY =
   'catalog_portal_configuration_id' as const;
 export const STRIPE_PORTAL_CONFIGURATION_ID = 'default' as const;

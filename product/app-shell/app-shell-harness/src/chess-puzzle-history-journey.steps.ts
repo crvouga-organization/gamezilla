@@ -1,8 +1,9 @@
+import { validation } from '@platform/assert-shared/singleton';
 import { stepsFor } from '@platform/gherkin-shared/registry';
 import { chessBoardSquareTestId } from '@product/chess-board-core-shared/probe';
 import type { Square } from '@product/chess-board-core-shared/types';
 import { Handles } from '@product/test-ids-shared/handles';
-import { check, expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { expectVisible, JOURNEY_WAIT_MS, tap } from './journey-gestures';
 import type { JourneyWorld } from './journey-types';
 import {
   expectPuzzlePlayable,
@@ -72,7 +73,7 @@ Then('the chess puzzle result shows Solved', async (w) => {
     const outcome = await ui
       .get(Handles.puzzleFeedSummary)
       .attribute('data-outcome');
-    check(
+    validation.ok(
       outcome === 'solved',
       `Expected solved puzzle result, saw ${outcome}`
     );

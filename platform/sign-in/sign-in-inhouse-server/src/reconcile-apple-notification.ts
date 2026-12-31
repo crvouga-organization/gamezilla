@@ -1,5 +1,5 @@
 import type { Reconcile } from '@platform/notification-adapter-shared/notification-route';
-import { IDP_PROVIDER_APPLE } from '@platform/sign-in-inhouse-shared/auth-constants';
+import { IDP_PROVIDER_APPLE } from '@platform/sign-in-inhouse-shared/identity-providers';
 import type { AfterUserChangeCommitted } from '@platform/sign-in-shared/auth-provider-module';
 import type { AppleNotification } from './apple-notifications';
 import type { CreateAuthAppDeps } from './create-auth-app-types';

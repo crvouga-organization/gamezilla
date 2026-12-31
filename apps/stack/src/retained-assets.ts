@@ -3,8 +3,7 @@ import type {
   StoredObject,
 } from '@platform/object-store-shared/interface';
 
-export const RETAINED_ASSET_CACHE_CONTROL =
-  'public, max-age=31536000, immutable';
+const RETAINED_ASSET_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 
 const DAY_MS = 86_400_000;
 export const ARCHIVE_EPOCH_DAYS = 7;

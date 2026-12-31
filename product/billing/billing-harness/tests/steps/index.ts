@@ -2,7 +2,7 @@ import '@product/account-privacy-harness/privacy.steps';
 
 import '@product/test-world-harness/platform';
 
-import { privacyTimePasses } from '@product/account-privacy-harness/privacy-actions';
+import { privacyTimePasses } from '@product/account-privacy-harness/retention-jobs';
 import {
   makeSubscriptionPayment,
   pauseCancellation,

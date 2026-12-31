@@ -28,7 +28,7 @@ import {
   registeredHarnessGames,
   registerHarnessGames,
 } from '@product/game-session-harness/harness-game-of';
-import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import {
   closeSpaceScreen,
   returnToOwnSpace,

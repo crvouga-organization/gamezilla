@@ -2,7 +2,8 @@
 
 import { expect } from 'bun:test';
 import { crossOriginFetch } from '@apps/stack/cross-origin-fetch';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import {
   type AuthClientStorage,

@@ -54,6 +54,7 @@ import type { GameClient } from './game-client';
 import {
   GameHomeScreenView,
   HOW_TO_PLAY_CHOICE,
+  usePresetAction,
 } from './game-home-screen-view';
 import {
   gameChoices,
@@ -67,6 +68,7 @@ import {
   GAME_MENU_PLACES,
   type GameMenuPlace,
   useOpeningChoice,
+  useSetupPresets,
 } from './game-menu-places';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
@@ -157,7 +159,10 @@ function choiceKeyForPlace(place: GameMenuPlace): string {
   return `place:${place.screen}`;
 }
 
+type PresetChoices = ReturnType<typeof useSetupPresets>['choices'];
+
 function GameChoices(props: {
+  presets: PresetChoices;
   active: boolean;
   onChoose: (screen: string) => void;
   openAfterShowing: (choice: string, open: () => void) => void;
@@ -182,6 +187,7 @@ function GameChoices(props: {
         />
       </Show>
       <GameHomeScreenView
+        presets={props.presets()}
         title={props.game.mode?.game ?? props.game.title}
         gameId={props.game.shared.id}
         active={props.active}
@@ -279,15 +285,55 @@ function useOpenLinkedPuzzlePackDaily(
   );
 }
 
-function GameFrame(props: {
-  game: GameClient;
-  children: JSX.Element;
+const LINKED_PUZZLE_PARAM_KEY = 'puzzle';
+
+const PUZZLE_FEED_SCREENS: ReadonlySet<string> = new Set([
+  SHARED_GAME_SCREEN.puzzleFeedHome,
+  SHARED_GAME_SCREEN.puzzleSprint,
+  SHARED_GAME_SCREEN.puzzleSurvival,
+  SHARED_GAME_SCREEN.puzzleStats,
+  SHARED_GAME_SCREEN.puzzleReview,
+]);
+
+function isPuzzleFeedScreen(
+  game: Pick<GameClient, 'puzzleFeed' | 'shared'>,
+  screen: string
+): boolean {
+  if (game.puzzleFeed === undefined) return false;
+  if (PUZZLE_FEED_SCREENS.has(screen)) return true;
+  return (
+    screen === SHARED_GAME_SCREEN.puzzleDaily &&
+    dailyPuzzleGameOf(game.shared)?.source === 'puzzle-feed'
+  );
+}
+
+function GameMenuActiveScreen(props: {
+  readonly activeScreen: () => (() => JSX.Element) | undefined;
 }): JSX.Element {
   return (
-    <Show when={props.game.puzzleFeed} keyed fallback={props.children}>
+    <Show when={props.activeScreen()} keyed>
+      {(Screen) => <Screen />}
+    </Show>
+  );
+}
+
+function GameMenuScreenSlot(props: {
+  readonly game: GameClient;
+  readonly inPuzzleFeed: () => boolean;
+  readonly activeScreen: () => (() => JSX.Element) | undefined;
+}): JSX.Element {
+  const activePuzzleFeed = createMemo(() =>
+    props.inPuzzleFeed() ? props.game.puzzleFeed : undefined
+  );
+  return (
+    <Show
+      when={activePuzzleFeed()}
+      keyed
+      fallback={<GameMenuActiveScreen activeScreen={props.activeScreen} />}
+    >
       {(puzzleFeed: PuzzleFeedClient) => (
         <PuzzleFrame gameId={props.game.shared.id} puzzleFeed={puzzleFeed}>
-          {props.children}
+          <GameMenuActiveScreen activeScreen={props.activeScreen} />
         </PuzzleFrame>
       )}
     </Show>
@@ -300,6 +346,7 @@ type GameMenuProps = {
 };
 
 function GameMenuDeck(props: {
+  presets: PresetChoices;
   readonly game: GameClient;
   readonly offers: Offers;
   readonly navigation: VisitedGameScreen;
@@ -308,15 +355,32 @@ function GameMenuDeck(props: {
   readonly openAfterShowing: (choice: string, open: () => void) => void;
   readonly onBackToGames: () => void;
   readonly opening: string | undefined;
+  readonly hasLinkedPuzzle: () => boolean;
 }): JSX.Element {
   const atChoices = createMemo(() => props.activeScreen() === undefined);
+  const inPuzzleFeed = createMemo(() =>
+    isPuzzleFeedScreen(props.game, props.navigation.screen())
+  );
+  const redirectPuzzleFeed = createMemo(() =>
+    !inPuzzleFeed() && props.hasLinkedPuzzle()
+      ? props.game.puzzleFeed
+      : undefined
+  );
   return (
     <GameDestination route={props.navigation.screen()}>
+      <Show when={redirectPuzzleFeed()} keyed>
+        {(puzzleFeed: PuzzleFeedClient) => (
+          <PuzzleFrame gameId={props.game.shared.id} puzzleFeed={puzzleFeed}>
+            {null}
+          </PuzzleFrame>
+        )}
+      </Show>
       <GameHubDeck
         paneId={`game-choices-${props.game.shared.id}`}
         showingHub={atChoices}
         hub={() => (
           <GameChoices
+            presets={props.presets}
             active={atChoices()}
             onChoose={props.onChoose}
             openAfterShowing={props.openAfterShowing}
@@ -328,68 +392,104 @@ function GameMenuDeck(props: {
           />
         )}
       >
-        <Show when={props.activeScreen()} keyed>
-          {(Screen) => <Screen />}
-        </Show>
+        <GameMenuScreenSlot
+          game={props.game}
+          inPuzzleFeed={inPuzzleFeed}
+          activeScreen={props.activeScreen}
+        />
       </GameHubDeck>
     </GameDestination>
   );
 }
 
-function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
+function useGameMenuNavigation(game: () => GameClient) {
   const navigation = useVisitedGameScreen();
-  useNeedForPlacedPieces(() => props.menu.game.shared.id);
+  useNeedForPlacedPieces(() => game().shared.id);
   const offers: Offers = (capability) =>
-    props.menu.game.shared.registration?.capabilities[capability] !== undefined;
+    game().shared.registration?.capabilities[capability] !== undefined;
   useOpenLinkedMultiplayer(
-    () => props.menu.game.shared.id,
+    () => game().shared.id,
     navigation,
     () => offers('matchmaking')
   );
   const quickStart = useQuickStartVisit({
-    gameId: () => props.menu.game.shared.id,
-    screenFor: (kind) => quickStartScreen(props.menu.game, offers, kind),
+    gameId: () => game().shared.id,
+    screenFor: (kind) => quickStartScreen(game(), offers, kind),
     startsOnceShown,
     navigation,
   });
-  useOpenLinkedPuzzlePackDaily(() => props.menu.game, navigation);
+  useOpenLinkedPuzzlePackDaily(game, navigation);
   const { opening, openAfterShowing } = useOpeningChoice(navigation.screen);
+  const presets = useSetupPresets({
+    game,
+    screen: navigation.screen,
+    linked: quickStart,
+    action: usePresetAction(),
+    open: (start) =>
+      openAfterShowing(SHARED_GAME_SCREEN.vsBot, () => {
+        start();
+        navigation.show(SHARED_GAME_SCREEN.vsBot);
+      }),
+  });
   const onChoose = (screen: string) =>
     openAfterShowing(screen, () => navigation.show(screen));
   const screens = createMemo(
     () =>
       new Map(
-        sharedScreens(props.menu.game, offers, navigation).map((entry) => [
+        sharedScreens(game(), offers, navigation).map((entry) => [
           entry.screen,
           entry.Screen,
         ])
       )
   );
   const activeScreen = createMemo(() => screens().get(navigation.screen()));
+  return {
+    opening,
+    openAfterShowing,
+    offers,
+    navigation,
+    presets,
+    onChoose,
+    activeScreen,
+  };
+}
+
+function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
+  const {
+    opening,
+    openAfterShowing,
+    offers,
+    navigation,
+    presets,
+    onChoose,
+    activeScreen,
+  } = useGameMenuNavigation(() => props.menu.game);
+  const params = useLocalSearchParams<{ puzzle?: string | undefined }>();
+  const hasLinkedPuzzle = () => Boolean(params()[LINKED_PUZZLE_PARAM_KEY]);
   return (
     <GameSubject gameId={props.menu.game.shared.id}>
-      <GameFrame game={props.menu.game}>
-        <GameSessionSeatsNote />
-        <Section purpose="stage">
-          <SpaceOffer />
-          <GameChoicesName name={props.menu.game.title}>
-            <QuickStartContext value={quickStart}>
-              <LessonBesidePlay game={props.menu.game}>
-                <GameMenuDeck
-                  game={props.menu.game}
-                  offers={offers}
-                  navigation={navigation}
-                  activeScreen={activeScreen}
-                  onChoose={onChoose}
-                  openAfterShowing={openAfterShowing}
-                  opening={opening()}
-                  onBackToGames={props.menu.onBackToGames}
-                />
-              </LessonBesidePlay>
-            </QuickStartContext>
-          </GameChoicesName>
-        </Section>
-      </GameFrame>
+      <GameSessionSeatsNote />
+      <Section purpose="stage">
+        <SpaceOffer />
+        <GameChoicesName name={props.menu.game.title}>
+          <QuickStartContext value={presets.quick}>
+            <LessonBesidePlay game={props.menu.game}>
+              <GameMenuDeck
+                presets={presets.choices}
+                game={props.menu.game}
+                offers={offers}
+                navigation={navigation}
+                activeScreen={activeScreen}
+                onChoose={onChoose}
+                openAfterShowing={openAfterShowing}
+                opening={opening()}
+                hasLinkedPuzzle={hasLinkedPuzzle}
+                onBackToGames={props.menu.onBackToGames}
+              />
+            </LessonBesidePlay>
+          </QuickStartContext>
+        </GameChoicesName>
+      </Section>
     </GameSubject>
   );
 }

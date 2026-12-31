@@ -135,3 +135,12 @@ test('the daily check in production lets the forecast growth pass up to 100k and
 test('cost model is explicitly versioned', () => {
   expect(COST_MODEL_VERSION).toMatch(/^\d{4}-\d{2}-v\d+$/);
 });
+
+test('limits are ratcheted tight so a 1% regression at 4M MAU fails CI', () => {
+  const actual4m = forecastAt(4_000_000).bill.totalUsd;
+  expect(MONTHLY_LIMITS_USD[4_000_000]).toBeLessThanOrEqual(5_850);
+  expect(actual4m * 1.01).toBeGreaterThan(MONTHLY_LIMITS_USD[4_000_000]);
+  expect(MONTHLY_LIMITS_USD[1_000]).toBeLessThanOrEqual(10.22);
+  expect(ACTION_LIMITS_USD.openSpace).toBeLessThanOrEqual(0.09);
+  expect(ACTION_LIMITS_USD.stopSpace).toBeLessThanOrEqual(0.05);
+});
