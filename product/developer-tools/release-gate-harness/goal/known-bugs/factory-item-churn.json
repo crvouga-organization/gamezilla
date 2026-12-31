@@ -1,4 +1,4 @@
 {
   "summary": "An issue whose worker failed was started again every sweep with no limit, so one broken issue could use every run. An issue the model cannot solve now leaves the queue for triage after one attempt.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory/tests/work.test.ts"
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/factory-worker.test.ts"
 }

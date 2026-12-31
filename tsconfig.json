@@ -105,6 +105,20 @@
       "@platform/exploratory-testing-shared/*": [
         "./platform/testing/exploratory-testing-shared/src/*"
       ],
+      "@platform/factory-adapter-agent-shared/*": [
+        "./platform/factory/factory-adapter-agent-shared/src/*"
+      ],
+      "@platform/factory-adapter-docker-server/*": [
+        "./platform/factory/factory-adapter-docker-server/src/*"
+      ],
+      "@platform/factory-adapter-github-shared/*": [
+        "./platform/factory/factory-adapter-github-shared/src/*"
+      ],
+      "@platform/factory-adapter-memory-shared/*": [
+        "./platform/factory/factory-adapter-memory-shared/src/*"
+      ],
+      "@platform/factory-server/*": ["./platform/factory/factory-server/src/*"],
+      "@platform/factory-shared/*": ["./platform/factory/factory-shared/src/*"],
       "@platform/formal-tools-server/*": [
         "./platform/spec-languages/formal-tools-server/src/*"
       ],

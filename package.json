@@ -460,6 +460,7 @@
       "platform/build/workspace-cli-harness": {
         "entry": [
           "reorg/gen-registry.ts",
+          "scripts/factory/entry/console-worker.ts",
           "scripts/semantic-audit.ts",
           "scripts/verify-consumers.ts"
         ]
