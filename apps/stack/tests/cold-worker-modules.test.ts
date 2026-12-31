@@ -18,9 +18,6 @@ const COLD_READINESS_BYTE_CEILING = 135_000;
 const COLD_READINESS_GZIP_CEILING = 50_000;
 const COLD_READINESS_MODULE_CEILING = 30;
 const COLD_API_BYTE_CEILING = 1_990_000;
-// The app composition is loaded on first use, so esbuild splits the cold
-// graph into a few more shared chunks than a static import would; the byte
-// ceiling above remains the binding guard on cold load cost.
 const COLD_API_MODULE_CEILING = 63;
 const FIRST_USE_PACKAGES = ['obscenity', 'node-sql-parser/build/postgresql'];
 const TOTAL_WORKER_BYTE_CEILING = 4_500_000;
