@@ -53,7 +53,10 @@ function strokeOf(width: number | undefined, bold: boolean): number {
   return width ?? (bold ? STROKE_BOLD : STROKE_DEFAULT);
 }
 
-export function createIcon(pathData: string): IconComponent {
+export function createIcon(
+  pathData: string,
+  directional = false
+): IconComponent {
   return function Icon(props: IconProps): JSX.Element {
     const tokens = useThemeTokens();
     const color = (): string => inkOf(props, tokens.colors);
@@ -62,6 +65,7 @@ export function createIcon(pathData: string): IconComponent {
       <span
         class="box inline-flex items-center justify-center shrink-0"
         data-icon-family="system"
+        data-directional={directional ? 'true' : undefined}
         role={props.label === undefined ? undefined : 'img'}
         aria-label={props.label}
         aria-hidden={props.label === undefined ? 'true' : undefined}
@@ -187,10 +191,12 @@ export const PlusIcon = /* @__PURE__ */ createIcon(
   'M10 2.5c.28 0 .5.22.5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3c0-.28.22-.5.5-.5'
 );
 export const ChevronRightIcon = /* @__PURE__ */ createIcon(
-  'M7.65 4.15c.2-.2.5-.2.7 0l5.49 5.46c.21.22.21.57 0 .78l-5.49 5.47a.5.5 0 0 1-.7-.71L12.8 10 7.65 4.85a.5.5 0 0 1 0-.7'
+  'M7.65 4.15c.2-.2.5-.2.7 0l5.49 5.46c.21.22.21.57 0 .78l-5.49 5.47a.5.5 0 0 1-.7-.71L12.8 10 7.65 4.85a.5.5 0 0 1 0-.7',
+  true
 );
 export const ChevronLeftIcon = /* @__PURE__ */ createIcon(
-  'M12.35 15.85a.5.5 0 0 1-.7 0L6.16 10.4a.55.55 0 0 1 0-.78l5.49-5.46a.5.5 0 1 1 .7.7L7.2 10l5.16 5.15c.2.2.2.5 0 .7'
+  'M12.35 15.85a.5.5 0 0 1-.7 0L6.16 10.4a.55.55 0 0 1 0-.78l5.49-5.46a.5.5 0 1 1 .7.7L7.2 10l5.16 5.15c.2.2.2.5 0 .7',
+  true
 );
 export const ClockIcon = /* @__PURE__ */ createIcon(
   'M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14m-.5 2a.5.5 0 0 1 .5.41V10h2.5a.5.5 0 0 1 .09 1H9.5a.5.5 0 0 1-.5-.41V5.5c0-.28.22-.5.5-.5'
