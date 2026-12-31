@@ -1,8 +1,4 @@
 import sql from '@platform/sql-shared/sql';
-import {
-  blockBetweenSql,
-  filterBlockedHostsSql,
-} from '@product/spaces-shared/host-block-sql';
 import type { MultiplayerGame } from './game-state';
 
 const MATCH_WATCH_LIMIT = 8;
@@ -71,20 +67,7 @@ function audience<T>(
     LEFT JOIN admitted_people v ON v.person = ${viewer}`;
 }
 
-function visibleMatchHost(spaceId: string, actor: string) {
-  const seats = sql`(game.white_id,game.black_id,game.red_id,game.blue_id)`;
-  return sql`INNER JOIN spaces AS s ON s.id = ${spaceId} AND p.owner_id = s.host_member_id
-      AND NOT EXISTS (
-        SELECT 1 FROM chess_multiplayer_players AS host
-        JOIN chess_multiplayer_games AS game ON game.id=host.game_id
-        WHERE host.owner_id=s.host_member_id AND ${blockBetweenSql(actor, seats)}
-          AND COALESCE(${actor} IN ${seats}, FALSE) = FALSE
-      )
-    ${filterBlockedHostsSql(actor)}`;
-}
-
-export function matchSpaceSql(spaceId: string, viewer: string) {
-  const hostJoin = visibleMatchHost(spaceId, viewer);
+export function matchSpaceSql(hostJoin: ReturnType<typeof sql>) {
   return {
     players: sql`
 SELECT p.* FROM chess_multiplayer_players AS p

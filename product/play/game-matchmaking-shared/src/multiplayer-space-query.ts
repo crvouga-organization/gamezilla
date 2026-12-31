@@ -1,7 +1,7 @@
 import { unlistedModule } from '@platform/async-shared/deferred';
 import { parseJsonValue } from '@platform/matchmaking-sql-shared/matchmaker-internals';
 import { propagateRequestMeta } from '@platform/sql-client-shared/statement-cache';
-import type { Sql } from '@platform/sql-shared/sql';
+import sql, { type Sql } from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
@@ -11,6 +11,10 @@ import {
   readSpaceMembership,
 } from '@product/space-membership-shared/stored-space-presence';
 import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
+import {
+  blockBetweenSql,
+  filterBlockedHostsSql,
+} from '@product/spaces-shared/host-block-sql';
 import * as z from 'zod';
 
 function isRecordRow<T extends Record<string, unknown>>(
@@ -31,6 +35,18 @@ async function queryRecordRows<T extends Record<string, unknown>>(
 }
 
 const audienceSql = unlistedModule(() => import('./match-audience'));
+
+function visibleMatchHost(spaceId: string, actor: string) {
+  const seats = sql`(game.white_id,game.black_id,game.red_id,game.blue_id)`;
+  return sql`INNER JOIN spaces AS s ON s.id = ${spaceId} AND p.owner_id = s.host_member_id
+      AND NOT EXISTS (
+        SELECT 1 FROM chess_multiplayer_players AS host
+        JOIN chess_multiplayer_games AS game ON game.id=host.game_id
+        WHERE host.owner_id=s.host_member_id AND ${blockBetweenSql(actor, seats)}
+          AND COALESCE(${actor} IN ${seats}, FALSE) = FALSE
+      )
+    ${filterBlockedHostsSql(actor)}`;
+}
 
 function currentOrDeleted(players: readonly Record<string, unknown>[]) {
   const current = new Set(
@@ -88,7 +104,8 @@ export const multiplayerSpaceQuery = defineQuery({
   },
   async run(ctx, params) {
     const { matchSpaceSql } = audienceSql.peek() ?? (await audienceSql.load());
-    const queries = matchSpaceSql(params.spaceId, ctx.env.actorId);
+    const hostJoin = visibleMatchHost(params.spaceId, ctx.env.actorId);
+    const queries = matchSpaceSql(hostJoin);
     const [players, games, searches, profiles] = await Promise.all([
       ctx.db.query(queries.players),
       ctx.db.query(queries.games),
