@@ -19,10 +19,11 @@ test('a local_ prefix is forbidden', () => {
 });
 
 test('a framework table listed as a domain table is rejected', () => {
-  const reserved = FRAMEWORK_TABLE_NAMES[0];
+  const reserved = FRAMEWORK_TABLE_NAMES.find((name) => name.length > 0);
   expect(reserved).toBeDefined();
+  if (reserved === undefined) return;
   expect(() =>
-    assertDomainTablesAvoidFrameworkNames([reserved as string])
+    assertDomainTablesAvoidFrameworkNames([reserved])
   ).toThrow('framework table listed as domain');
 });
 

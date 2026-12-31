@@ -108,9 +108,11 @@ export type QueryDefInput<
   | 'authority'
   | 'sharedCacheTopic'
   | 'sharedCacheTopicFor'
+  | 'hydrates'
 > & {
   readonly sharedCacheTopic?: never;
   readonly sharedCacheTopicFor?: never;
+  readonly hydrates?: readonly string[];
 };
 
 export type ReadableQueryDef<

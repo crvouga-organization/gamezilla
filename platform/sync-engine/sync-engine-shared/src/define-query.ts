@@ -107,6 +107,20 @@ function validateQueryScope(q: EntityQueryInput): void {
   );
 }
 
+function validateDeclaredHydrates(
+  q: EntityQueryInput
+): readonly string[] | undefined {
+  const declared = q.hydrates;
+  if (declared === undefined) return undefined;
+  const sorted = Object.freeze([...declared].sort());
+  assert.ok(
+    sorted.length > 0 &&
+      sorted.every((key, i) => key.length > 0 && key !== sorted[i - 1]),
+    `Query ${q.name}: declare distinct non-empty table names`
+  );
+  return sorted;
+}
+
 function defineEntityQuery(q: EntityQueryInput): QueryDef<unknown> {
   const limitIsDefault = q.limit === undefined;
   const limit = q.limit ?? DEFAULT_QUERY_LIMIT;
@@ -115,17 +129,7 @@ function defineEntityQuery(q: EntityQueryInput): QueryDef<unknown> {
     `Query ${q.name}: hard limit must be a positive number`
   );
   validateQueryScope(q);
-  const declared = q.hydrates;
-  if (declared !== undefined) {
-    const sorted = Object.freeze([...declared].sort());
-    assert.ok(
-      sorted.length > 0 &&
-        sorted.every((key, i) => key.length > 0 && key !== sorted[i - 1]),
-      `Query ${q.name}: declare distinct non-empty table names`
-    );
-  }
-  let resolvedHydrates: readonly string[] | undefined =
-    declared === undefined ? undefined : Object.freeze([...declared].sort());
+  let resolvedHydrates = validateDeclaredHydrates(q);
   const baseParams = q.params ?? emptyObjectSchema;
   const checkTableKeys = (tables: QueryTables): void => {
     const keys = Object.keys(tables).sort();
