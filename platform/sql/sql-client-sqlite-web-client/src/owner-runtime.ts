@@ -5,6 +5,7 @@ import type { Logger } from '@platform/logger-shared/logger';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { applySqliteSessionPragmas } from '@platform/sql-client-sqlite-shared/connection-pragmas';
 import { createLaneQueue } from '@platform/sql-client-sqlite-shared/sql-lanes';
+import { openSqlOwnerWithRecovery } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import type {
   ActiveTx,
   OwnerHandlerDeps,
@@ -27,7 +28,6 @@ import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner'
 import { sqlFromWire } from '@platform/sql-client-sqlite-web-shared/sql-wire';
 import { directWorkerSqlClient } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-client';
 import { createSqliteWorkerSqlOwner } from '@platform/sql-client-sqlite-web-shared/sqlite-worker-sql-owner';
-import { openSqlOwnerWithRecovery } from './recover-in-process';
 import { spawnSqliteWorker } from './spawn-sqlite-worker';
 
 export type OwnerRuntime = {

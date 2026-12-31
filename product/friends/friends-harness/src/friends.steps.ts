@@ -5,7 +5,7 @@ import {
   inboxAsksToSignIn,
   openInbox,
 } from '@product/notifications-harness/notifications-actions';
-import { standInNameOf } from '@product/profile-harness/profile-ui-reads';
+import { standInNameOf } from '@product/profile-harness/identity-reads';
 import { rememberedUsername } from '@product/profile-harness/remembered-username';
 import { searchUsername } from '@product/search-harness/search-actions';
 import {

@@ -1,9 +1,9 @@
 import sql from '@platform/sql-shared/sql';
 import {
   confirmDeletion,
-  privacyTimePasses,
   proveAccount,
 } from '@product/account-privacy-harness/privacy-actions';
+import { privacyTimePasses } from '@product/account-privacy-harness/retention-jobs';
 import { AppRecovery } from '@product/app-shell-server/app-recovery';
 import {
   InvestigationTrails,

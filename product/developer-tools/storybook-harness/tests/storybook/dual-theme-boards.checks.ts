@@ -117,7 +117,7 @@ const BUTTON_FACE_TOKENS: readonly ButtonFaceToken[] = [
   ['reward', '--ui-color-on-amber'],
   ['danger', '--ui-color-on-destructive'],
   ['neutral', '--ui-color-text'],
-  ['primary-outline', '--ui-color-tint'],
+  ['primary-outline', '--ui-color-on-primary-soft'],
   ['danger-outline', '--ui-color-destructive'],
   ['primary-ghost', '--ui-color-tint'],
   ['disabled', '--ui-color-text-secondary'],

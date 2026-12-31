@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process environment
 import { appendFileSync } from 'node:fs';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import {
   GitHubRateLimited,
   ghAccess,

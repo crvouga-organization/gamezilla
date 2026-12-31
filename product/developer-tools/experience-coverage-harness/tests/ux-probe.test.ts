@@ -119,3 +119,21 @@ test('a layout that never rests does not hold the capture', async () => {
   );
   expect(still).toBe(false);
 });
+
+test('identical frames between height changes do not mean the layout is still', async () => {
+  const still = await onPage(
+    growingRow('2s steps(1, end) infinite alternate'),
+    waitForStillLayout
+  );
+  expect(still).toBe(false);
+});
+
+test('paused layout changes and paint-only motion allow capture', async () => {
+  const still = await onPage(
+    growingRow('2s linear infinite paused') +
+      '<style>@keyframes fade{from{opacity:0}to{opacity:1}}</style>' +
+      '<div style="animation:fade 1s linear infinite">Loading</div>',
+    waitForStillLayout
+  );
+  expect(still).toBe(true);
+});

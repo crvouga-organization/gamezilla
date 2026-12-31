@@ -1,3 +1,15 @@
+const HOST_LIMIT = Symbol.for('gherkin.host-limit');
+
+export function hostLimit(reason: string): Error {
+  return Object.assign(new Error(`host limit: ${reason}`), {
+    [HOST_LIMIT]: true,
+  });
+}
+
+export function isHostLimit(error: unknown): boolean {
+  return typeof error === 'object' && error !== null && HOST_LIMIT in error;
+}
+
 export type StepOutcome = {
   readonly keyword: string;
   readonly text: string;

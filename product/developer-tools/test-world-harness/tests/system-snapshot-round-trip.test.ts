@@ -58,6 +58,8 @@ async function whatPeopleSee(s: OpenHarness) {
     account: await s.read(signedInAccountOf, 'alice'),
     signInMethods: await s.read(signInMethodsOf),
     aliceMaySignOut: await s.read(visible, 'alice', [Handles.accountSignOut]),
+    offersExport: await s.read(visible, 'alice', ['account-privacy']),
+    offersDeletion: await s.read(visible, 'alice', ['account-delete']),
     bobMaySignIn: await s.read(visible, 'bob', [Handles.accountSignIn]),
   };
 }
@@ -72,6 +74,8 @@ test(
       account: expect.any(String),
       signInMethods: expect.stringContaining('@'),
       aliceMaySignOut: true,
+      offersExport: false,
+      offersDeletion: false,
       bobMaySignIn: true,
     });
     await original.apply(captureSnapshot, ['alice', 'bob']);
