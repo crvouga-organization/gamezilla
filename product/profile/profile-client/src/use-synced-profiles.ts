@@ -80,10 +80,6 @@ function askPageAgain({ engine }: PoolState, ids: Page) {
 }
 
 function keepPages(state: PoolState, pages: readonly Page[]) {
-  assert.nonNegativeInteger(
-    pages.length,
-    'synced profile chunk count must be a nonnegative integer'
-  );
   const { active, settled, unsure } = state;
   const next = new Set(pages);
   for (const [ids, unsubscribe] of active) {
@@ -122,7 +118,13 @@ function createProfilePool(
   }, MAX_SYNCED_PROFILES);
   createEffect(
     () => ({ pages: pages(), revision: revision() }),
-    ({ pages }) => keepPages(state, pages)
+    ({ pages }) => {
+      assert.nonNegativeInteger(
+        pages.length,
+        'synced profile chunk count must be a nonnegative integer'
+      );
+      keepPages(state, pages);
+    }
   );
   onCleanup(() => {
     for (const unsubscribe of state.active.values()) unsubscribe();
