@@ -56,6 +56,21 @@ test('compact player-only stages reserve a fixed status row height so multi-line
 });
 
 // regression: health-4038-game-stage-layout-shifts
+test('a spectator keeps the help menu on the result screen without move controls', () => {
+  render(() => (
+    <ThemeProvider fixedLayout={{ width: 390, height: 757 }}>
+      <CurrentGame value={() => 'quoridor'}>
+        <GameActivity activity="result" name="Quoridor" facts="Game over">
+          <div>Board</div>
+        </GameActivity>
+      </CurrentGame>
+    </ThemeProvider>
+  ));
+  const help = screen.getByTestId('board-help');
+  expect(help.closest('[data-board-menu]')).toBeTruthy();
+});
+
+// regression: health-4038-game-stage-layout-shifts
 test('match heading keeps board help mounted when the game finishes so heading tools do not shift', () => {
   const [stage, setStage] = createSignal<'playing' | 'finished'>('playing');
   render(() => (

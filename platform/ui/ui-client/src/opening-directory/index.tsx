@@ -3,13 +3,13 @@ import {
   dataAttrs,
 } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { dynamicComponent, For, Show } from 'solid-js';
 import barStyles from '../app-bar/bar-surface.module.css';
 import { Bar } from '../app-frame-chrome/index';
 import { AppLogo } from '../app-logo/index';
 import { BottomTabBar, type BottomTabBarItem } from '../bottom-tab-bar/index';
 import { Button } from '../button/index';
+import { SdkButton } from '../button-parts/index';
 import edgeStyles from '../content-edge-padding/content-edge-padding.module.css';
 import { type IconComponent, iconPixels, PlusIcon } from '../create-icon/index';
 import screenStyles from '../screen-layouts.module.css';
@@ -40,7 +40,7 @@ type OpeningNavItem = {
 
 export type OpeningTopic = TabItem;
 
-export type OpeningPart = 'body' | 'panel' | 'action' | 'navigation';
+type OpeningPart = 'body' | 'panel' | 'action' | 'navigation';
 
 export type DrawOpeningPart = (
   part: OpeningPart,

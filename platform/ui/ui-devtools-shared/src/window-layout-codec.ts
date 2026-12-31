@@ -1,14 +1,16 @@
-import { foldTree } from './tree-walk';
 import {
-  applyWindowLayoutCommand,
-  createWindowLayout,
   type WindowGroup,
   type WindowLayout,
-  type WindowLayoutSpec,
   type WindowNode,
   type WindowSplit,
   windowById,
   windowChildren,
+} from './layout-tree';
+import { foldTree } from './tree-walk';
+import {
+  applyWindowLayoutCommand,
+  createWindowLayout,
+  type WindowLayoutSpec,
 } from './window-layout';
 
 type PackedWindow = { readonly t: readonly string[]; readonly a?: number };

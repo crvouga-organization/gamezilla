@@ -13,7 +13,7 @@ import {
 } from '@product/game-session-harness/game-session-clocks';
 import { gameSessionView } from '@product/game-session-harness/game-session-probe';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
-import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import {
@@ -23,7 +23,12 @@ import {
   current,
   toldOf,
 } from './game-session-set-up-world';
-import { hostOf, setupGameSession, sideOf } from './game-world';
+import {
+  AT_THE_DEADLINE,
+  hostOf,
+  setupGameSession,
+  sideOf,
+} from './game-world';
 
 const SECOND_MS = 1000;
 
@@ -60,6 +65,7 @@ Given(
     await w.s.advanceTime(
       gameSessionTimeLeft(game, side, await w.s.read(readGameSessionTime))
     );
+    w.memo.set(AT_THE_DEADLINE, true);
   }
 );
 

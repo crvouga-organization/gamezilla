@@ -1,5 +1,4 @@
 import type { SqlClient } from '@platform/sql-client-shared/interface';
-import { reconcileOptimisticPeerMarkers } from '@platform/sync-engine-client/optimistic-peer-rows';
 import type { Scheduler as VirtualScheduler } from '@platform/test-runtime-shared/scheduler';
 import { recordBestEffortFailure } from './best-effort-failure';
 import type { HarnessClient } from './client';
@@ -139,21 +138,6 @@ async function settleOnce(
   await drainScheduler(ctx);
   const domain = await checkDomainOnly(ctx);
   if (domain !== null) return domain;
-  const nowIso = new Date(ctx.now()).toISOString();
-  for (const client of ctx.clients.values()) {
-    try {
-      await client.db.transaction(async (tx) => {
-        await reconcileOptimisticPeerMarkers(tx, nowIso);
-      });
-    } catch (error) {
-      if (isClosedDatabaseError(error))
-        return {
-          invariant: 'convergence',
-          detail: 'closed client ' + client.id,
-        };
-      throw error;
-    }
-  }
   await drainScheduler(ctx);
   return checkDomainInSync(ctx);
 }

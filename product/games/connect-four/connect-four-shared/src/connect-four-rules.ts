@@ -1,3 +1,4 @@
+import { BOT_DIFFICULTIES } from '@platform/turn-game-shared/game-capabilities';
 import type {
   GameBots,
   GameRecordMetadata,
@@ -6,18 +7,18 @@ import type {
 import {
   type ConnectFour,
   canStillConnect,
-  connectFourEndingReason,
   decodeConnectFour,
   encodeConnectFour,
   newConnectFour,
   playStep,
 } from './connect-four';
-import { BOT_DIFFICULTIES, chooseConnectFourStep } from './connect-four-bot';
+import { chooseConnectFourStep } from './connect-four-bot';
 import {
   applyConfigChoice,
   encodeConfigTag,
   isDefaultConfig,
 } from './connect-four-config';
+import { connectFourEndingReason } from './connect-four-notice-text';
 import {
   configFromAction,
   formatRulesAction,

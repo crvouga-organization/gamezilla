@@ -106,15 +106,7 @@ function formatClientHeader(hasSounds: boolean): readonly string[] {
         '  SoundThemeId,',
         "} from './sound-presets';",
       ];
-  return [
-    ...importLines,
-    '',
-    'export const SOUNDS_GENERATED_META = {',
-    "  command: 'bun run sounds:warm',",
-    "  catalog: 'platform/sounds/sounds-shared/sounds.yaml',",
-    '} as const;',
-    '',
-  ];
+  return [...importLines, ''];
 }
 
 function formatClientFooter(): readonly string[] {

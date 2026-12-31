@@ -1,8 +1,11 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createSignal,
   useContext,
 } from 'solid-js';
@@ -22,10 +25,7 @@ export const SPACE_SETTINGS_HOME: Readonly<
 };
 
 function managementState(spaceId: () => string) {
-  return createSignal<SpaceManagementPage | null>(() => {
-    spaceId();
-    return null;
-  });
+  return createSteadySignal(spaceId, (): SpaceManagementPage | null => null);
 }
 
 const Management = createContext<ReturnType<typeof managementState>>();
@@ -66,7 +66,7 @@ export function useOfferGameInvites(offer: Accessor<GameInvites | null>) {
   const state = useContext(Invites);
   if (!state) return;
   const [, set] = state;
-  createEffect(offer, (current) => {
+  createSteadyEffect(offer, (current) => {
     set(current);
     return () => {
       set((previous) => (previous === current ? null : previous));

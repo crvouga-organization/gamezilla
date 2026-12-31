@@ -70,7 +70,12 @@ export function availableEnPassant(setup: Setup): readonly string[] {
     .map((file) => file + rank)
     .filter(
       (enPassant) =>
-        !fenConsistencyError({ ...position, castling: '-', enPassant })
+        !fenConsistencyError({
+          ...position,
+          castling: '-',
+          enPassant,
+          halfmoveClock: 0,
+        })
     );
 }
 

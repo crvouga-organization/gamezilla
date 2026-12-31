@@ -11,9 +11,12 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function openStalled(alreadyReloaded = false) {
+function openStalled(
+  alreadyReloaded = false,
+  shown: 'freshLandingShell' | 'startupShell' = 'startupShell'
+) {
   const shell = document.createElement('div');
-  shell.dataset['startupShell'] = '';
+  shell.dataset[shown] = '';
   document.body.append(shell);
   const time = createHarnessClock();
   const events: string[] = [];
@@ -54,6 +57,19 @@ test('a startup that has not opened offers Reload without removing the splash', 
   expect(shell.classList.contains('startup-shell-slow')).toBe(true);
   expect(shell.textContent).toContain('Taking longer than usual');
   shell.querySelector<HTMLButtonElement>('button')?.click();
+  expect(events).toEqual(['reload']);
+});
+
+// regression: a-stuck-first-visit-said-nothing
+test('a first visit that does not get on says so instead of showing a page that does nothing', () => {
+  const { shell, time, events } = openStalled(true, 'freshLandingShell');
+  shell.append(document.createElement('button'));
+  time.clock.advance(STARTUP_SLOW_MS);
+  expect(shell.isConnected).toBe(true);
+  expect(shell.textContent).toContain('Taking longer than usual');
+  const [reload, ...others] = shell.querySelectorAll('button');
+  expect(others).toEqual([]);
+  reload?.click();
   expect(events).toEqual(['reload']);
 });
 

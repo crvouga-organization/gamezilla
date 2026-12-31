@@ -16,7 +16,7 @@ import {
   playLastHeartsCard,
 } from '@product/hearts-harness/hearts-actions';
 import { southVictory } from '@product/hearts-harness/hearts-later-deals';
-import { DEAL_POINTS } from '@product/hearts-shared/hearts-cards';
+import { DEAL_POINTS } from '@product/hearts-shared/card-values';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';

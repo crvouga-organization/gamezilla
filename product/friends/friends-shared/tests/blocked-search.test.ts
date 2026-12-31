@@ -39,15 +39,7 @@ test('the server withholds a blocker from search while preserving the unblock ro
     ).toEqual({ profile: [] });
     expect(
       (await profilesByIds.run(context('bob'), { ids: ['alice'] }))['profile']
-    ).toEqual([
-      expect.objectContaining({
-        id: 'alice',
-        username: '',
-        username_norm: null,
-        avatar_config: null,
-        account_kind: null,
-      }),
-    ]);
+    ).toEqual([]);
     expect(
       (await profilesByIds.run(context('alice'), { ids: ['bob'] }))['profile']
     ).toHaveLength(1);
@@ -112,7 +104,7 @@ test('two people who block each other can each find the person they blocked', as
     );
     expect(await namesShownTo('alice', 'bob')).toEqual({
       found: [],
-      opened: [''],
+      opened: [],
     });
     expect(await namesShownTo('bob', 'alice')).toEqual({
       found: ['alice'],

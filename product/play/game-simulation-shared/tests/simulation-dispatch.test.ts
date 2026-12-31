@@ -283,3 +283,31 @@ test('dispatch ignores unready and obsolete work, and accepts relays after a sna
   ]);
   expect(Number(dispatch.samplePosition())).toBeGreaterThan(5);
 });
+
+const EVERY_MS = 1000 / 60;
+const PARTS = 8;
+const SETTLED = 90;
+
+// regression: a-worker-that-rested-held-up-the-picture
+test('the picture moves on at every refresh, also when the worker is late with it', async () => {
+  using session = setup();
+  const { dispatch, replica, clock } = session;
+  const ticks: number[] = [];
+  dispatch.receive(snapshot(1));
+  await deliver();
+  for (let refresh = 1; refresh < 2 * SETTLED; refresh += 1) {
+    const isWorkerLate = refresh > SETTLED && refresh % 5 > 2;
+    for (let part = 0; part < PARTS; part += 1) {
+      clock.advance(EVERY_MS / PARTS);
+      if (!isWorkerLate) await deliver();
+    }
+    const at = clock.now();
+    dispatch.samplePosition(at, { at, everyMs: EVERY_MS });
+    ticks.push(replica.sampledTick() ?? Number.NaN);
+    if (refresh % 3 === 0) dispatch.receive(snapshot(1 + refresh));
+    await deliver();
+  }
+  const settled = ticks.slice(SETTLED);
+  const [first = Number.NaN] = settled;
+  expect(settled).toEqual(settled.map((_, refresh) => first + refresh));
+});

@@ -127,7 +127,7 @@ function renderFriends(size: { width: number; height: number }): HTMLElement {
               }
               onOpenFriend={() => undefined}
               onFindFriends={() => undefined}
-              onRetry={() => undefined}
+              onRetry={() => Promise.resolve()}
             />
           </TaskSession>
         </ModerationProvider>

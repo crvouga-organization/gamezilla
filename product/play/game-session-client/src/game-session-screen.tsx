@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { HintMarks } from '@product/game-companion-client/guidance';
 import type { CompanionFacts } from '@product/game-companion-shared/companion-session';
 import {
@@ -16,14 +17,7 @@ import {
 } from '@product/spaces-client/spaces-nav-context';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  dynamicComponent,
-  merge,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, dynamicComponent, merge, Show, untrack } from 'solid-js';
 import {
   FrameBoardMount,
   useBoardLineStatus,
@@ -43,10 +37,13 @@ import { GameSessionSetupBoard } from './game-session-private-setup';
 import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
 import { LIVE_PEOPLE } from './live-people';
-import { PlayBotsScreenView } from './play-bots-screen-view';
-import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
-import { framePlays, SessionDenial } from './session-screen-view';
+import {
+  framePlays,
+  PlayBotsScreenView,
+  PlayFriendScreenView,
+  SessionDenial,
+} from './session-screen-view';
 import { createLossAfterFirstConnection } from './settled-connection-loss';
 import { useBotDraft } from './use-bot-draft';
 import { useBotSettingsMemory } from './use-bot-settings-memory';
@@ -203,7 +200,7 @@ function useFrameNavigation(
 
 function useBoardConfirm(model: GameSessionScreenModel) {
   const confirm = createFrameConfirm();
-  createEffect(
+  createSteadyEffect(
     () =>
       model.current()?.mode === 'vs-bot' &&
       model.aftermath.rematch()?.total === 1,
@@ -212,7 +209,7 @@ function useBoardConfirm(model: GameSessionScreenModel) {
         confirm.close();
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const game = model.current();
       return [game?.id, game?.revision, game?.status] as const;

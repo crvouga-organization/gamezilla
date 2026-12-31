@@ -1,3 +1,7 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import type { Keyword } from '@platform/keyword-shared/keyword';
 import { useKvOptional } from '@platform/kv-client/solid';
 import type { Kv } from '@platform/kv-shared/interface';
@@ -8,7 +12,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createSignal,
   flush,
   untrack,
@@ -75,10 +78,7 @@ type PaletteState = {
 function createPaletteState(): PaletteState {
   const [isOpen, setIsOpen] = createSignal(false);
   const [query, setQuery] = createSignal('');
-  const [selectedIndex, setSelected] = createSignal(() => {
-    query();
-    return 0;
-  });
+  const [selectedIndex, setSelected] = createSteadySignal(query, () => 0);
   const [runningId, setRunningId] = createSignal<string | null>(null);
   const [errors, setErrorsRaw] = createSignal<ReadonlyMap<string, string>>(
     new Map()
@@ -225,7 +225,7 @@ export function CommandRegistryProvider(
     invoke: value.invoke,
   });
   const scopeActive = useKeyboardShortcutsEnabled(() => true);
-  createEffect(
+  createSteadyEffect(
     () => !scopeActive() && value.isOpen(),
     (overtaken) => {
       if (overtaken) value.close();

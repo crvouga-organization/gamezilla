@@ -7,7 +7,8 @@ import {
 import type { SqlDataDump } from '@platform/sql-client-shared/types';
 import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-bun-sqlite';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import { DECLARED_SCHEMAS } from '@product/app-shell-server/reconcile-declared-schemas';
+
+type Schema = Parameters<typeof reconcileSqliteSchema>[1];
 
 export type ServerDatabases = {
   readonly open: (session: Session) => Promise<SqlClient>;
@@ -19,12 +20,12 @@ type Beginning = {
 };
 
 async function prepare(
+  schemas: readonly Schema[],
   furnish: (db: SqlClient) => Promise<void>
 ): Promise<Beginning> {
   const db = SqlClientImplBunSqlite.openMemory();
   await db.connect();
-  for (const schema of DECLARED_SCHEMAS)
-    await reconcileSqliteSchema(db, schema);
+  for (const schema of schemas) await reconcileSqliteSchema(db, schema);
   await furnish(db);
   const beginning = {
     bytes: db.serializeBytes(),
@@ -41,13 +42,14 @@ async function openCopy(bytes: Uint8Array): Promise<SqlClient> {
 }
 
 export function serverDatabases(
+  schemas: readonly Schema[],
   furnish: (db: SqlClient) => Promise<void>
 ): ServerDatabases {
   const free: SqlClient[] = [];
   let prepared: Promise<Beginning> | null = null;
   return {
     open: async (session) => {
-      prepared ??= prepare(furnish);
+      prepared ??= prepare(schemas, furnish);
       const { bytes, data } = await prepared;
       const db = free.pop() ?? (await openCopy(bytes));
       session.onDispose(async () => {

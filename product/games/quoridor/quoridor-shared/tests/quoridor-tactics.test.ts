@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import {
   legalQuoridorActions,
-  pawnMoves,
   playQuoridor,
-  quoridorCellName,
   replayQuoridor,
 } from '../src/quoridor';
+import { quoridorCellName } from '../src/quoridor-geometry';
+import { pawnMoves } from '../src/quoridor-movement';
 import { collectReview } from '../src/quoridor-review';
 import { tryTactic } from '../src/quoridor-tactics';
 

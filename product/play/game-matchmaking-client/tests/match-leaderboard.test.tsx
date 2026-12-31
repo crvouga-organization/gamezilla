@@ -19,7 +19,7 @@ test('shared places show ties, your own row as You, and more players on request'
       state={{ kind: 'ready', notice: null, values: { entries, games: [] } }}
       name={(person) => person}
       myId="avery"
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   const assertStanding = (player: string, expected: readonly string[]) => {
@@ -75,7 +75,7 @@ function mountTwoGames() {
             },
           })}
           name={(person) => person}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </TaskContext>
     </ClockProvider>
@@ -130,7 +130,7 @@ test('another profile keeps the viewer identity distinct from the owner rank', (
       ownerId="sam"
       myId="alex"
       name={(id) => id}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   expect(view.getByText(/#31 of 31/).textContent).toContain('sam');
@@ -166,7 +166,7 @@ test('an unknown viewer sees no You label and each filter shows the profile owne
           ownerId="sam"
           myId=""
           name={(id) => id}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       </TaskContext>
     </ClockProvider>

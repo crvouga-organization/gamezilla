@@ -9,7 +9,7 @@ import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import * as z from 'zod';
 import { NOTES_ALL_TOPIC } from './topics';
 
-export const exampleAppSchemaExtraColumn = registerTables([
+const exampleAppSchemaExtraColumn = registerTables([
   defineTable({
     domain: 'folders',
     name: 'folders',
@@ -52,7 +52,7 @@ export const exampleAppSchemaExtraColumn = registerTables([
   }),
 ]);
 
-export const EXAMPLE_APP_TABLES_EXTRA_COLUMN = [
+const EXAMPLE_APP_TABLES_EXTRA_COLUMN = [
   'folders',
   'notes',
   'spaces',
@@ -65,7 +65,7 @@ export const exampleLocalSchemaExtraColumn: LocalDomainSchema = {
   cacheTableNames: EXAMPLE_APP_TABLES_EXTRA_COLUMN,
 };
 
-export const exampleAppSchemaExtraTable = registerTables([
+const exampleAppSchemaExtraTable = registerTables([
   defineTable({
     domain: 'folders',
     name: 'folders',
@@ -112,7 +112,7 @@ export const exampleAppSchemaExtraTable = registerTables([
   }),
 ]);
 
-export const EXAMPLE_APP_TABLES_EXTRA_TABLE = [
+const EXAMPLE_APP_TABLES_EXTRA_TABLE = [
   'folders',
   'notes',
   'tags',
@@ -126,69 +126,8 @@ export const exampleLocalSchemaExtraTable: LocalDomainSchema = {
   cacheTableNames: EXAMPLE_APP_TABLES_EXTRA_TABLE,
 };
 
-export const exampleAppSchemaExtraColumnAndTable = registerTables([
-  defineTable({
-    domain: 'folders',
-    name: 'folders',
-    columns: { title: 'text', owner_id: 'text' },
-  }),
-  defineTable({
-    domain: 'notes',
-    name: 'notes',
-    columns: {
-      folder_id: 'text',
-      space_id: 'text',
-      title: 'text',
-      body: 'text',
-      color: 'text',
-      owner_id: 'text',
-    },
-  }),
-  defineTable({
-    domain: 'tags',
-    name: 'tags',
-    columns: { label: 'text', owner_id: 'text' },
-  }),
-  defineTable({
-    domain: 'spaces',
-    name: 'spaces',
-    columns: { title: 'text', owner_id: 'text' },
-  }),
-  defineTable({
-    domain: 'spaces',
-    name: 'spaces_users',
-    columns: { space_id: 'text', user_id: 'text' },
-
-    uniqueIndexes: [['space_id', 'user_id']],
-  }),
-  defineTable({
-    domain: 'spaces',
-    name: 'spaces_open_sessions',
-    columns: {
-      space_id: 'text',
-      device_id: 'text',
-      opened_at: 'timestamp',
-    },
-
-    uniqueIndexes: [['device_id', 'space_id']],
-  }),
-]);
-
-export const EXAMPLE_APP_TABLES_EXTRA_COLUMN_AND_TABLE = [
-  'folders',
-  'notes',
-  'tags',
-  'spaces',
-  'spaces_users',
-  'spaces_open_sessions',
-] as const;
-
-export const exampleLocalSchemaExtraColumnAndTable: LocalDomainSchema = {
-  domainSchema: exampleAppSchemaExtraColumnAndTable,
-  cacheTableNames: EXAMPLE_APP_TABLES_EXTRA_COLUMN_AND_TABLE,
-};
-
-export const notesAllV2Query = defineQuery({
+const notesAllV2Query = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesAllV2',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -218,6 +157,7 @@ export const notesAllV2Query = defineQuery({
 });
 
 export const notesAllWithColorQuery = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesAllWithColor',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -248,7 +188,8 @@ export const notesAllWithColorQuery = defineQuery({
   },
 });
 
-export const notesByFolderQuery = defineQuery({
+const notesByFolderQuery = defineQuery({
+  hydrates: ['notes'],
   name: 'notesByFolder',
   params: z.object({
     folderId: z.string(),
@@ -274,7 +215,8 @@ export const notesByFolderQuery = defineQuery({
   },
 });
 
-export const notesAuthorizeThrowQuery = defineQuery({
+const notesAuthorizeThrowQuery = defineQuery({
+  hydrates: ['folders', 'notes'],
   name: 'notesAuthorizeThrow',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -287,6 +229,7 @@ export const notesAuthorizeThrowQuery = defineQuery({
 });
 
 export const tagsAllQuery = defineQuery({
+  hydrates: ['tags'],
   name: 'tagsAll',
   limit: 500,
   entryChannel: () => [NOTES_ALL_TOPIC],
@@ -304,22 +247,7 @@ export const tagsAllQuery = defineQuery({
   },
 });
 
-export const ghostMutation = defineMutation({
-  name: 'ghostMutation',
-  args: z.object({ id: z.string(), body: z.string() }),
-  async run({ tx, env }, { id, body }) {
-    await tx.run(sql`
-      INSERT INTO notes (id, folder_id, title, body, owner_id)
-      VALUES (${id}, ${null}, ${''}, ${body}, ${env.actorId})
-      ON CONFLICT (id) DO UPDATE SET
-        body = excluded.body,
-        owner_id = excluded.owner_id,
-        deleted_at = NULL
-    `);
-  },
-});
-
-export const setNoteArgsTight = defineMutation({
+const setNoteArgsTight = defineMutation({
   name: 'setNoteArgsTight',
   args: z.object({
     id: z.string(),
@@ -337,25 +265,7 @@ export const setNoteArgsTight = defineMutation({
   },
 });
 
-export const setNoteArgsLoose = defineMutation({
-  name: 'setNoteArgsTight',
-  args: z.object({
-    id: z.string(),
-    body: z.string(),
-  }),
-  async run({ tx, env }, { id, body }) {
-    await tx.run(sql`
-      INSERT INTO notes (id, folder_id, title, body, owner_id)
-      VALUES (${id}, ${null}, ${''}, ${body}, ${env.actorId})
-      ON CONFLICT (id) DO UPDATE SET
-        body = excluded.body,
-        owner_id = excluded.owner_id,
-        deleted_at = NULL
-    `);
-  },
-});
-
-export const setNoteUniqueSlug = defineMutation({
+const setNoteUniqueSlug = defineMutation({
   name: 'setNoteUniqueSlug',
   args: z.object({
     id: z.string(),
@@ -391,7 +301,7 @@ export const setNoteUniqueSlug = defineMutation({
   },
 });
 
-export const setNoteUndeclaredFolderWrite = defineMutation({
+const setNoteUndeclaredFolderWrite = defineMutation({
   name: 'setNoteUndeclaredFolderWrite',
   args: z.object({
     noteId: z.string(),
@@ -420,7 +330,7 @@ export const setNoteUndeclaredFolderWrite = defineMutation({
   },
 });
 
-export const setNoteWrongTopic = defineMutation({
+const setNoteWrongTopic = defineMutation({
   name: 'setNoteWrongTopic',
   args: z.object({ id: z.string(), body: z.string() }),
   async run({ tx, env }, { id, body }) {
@@ -470,7 +380,7 @@ export const setTag = defineMutation({
   },
 });
 
-export const setNoteStrictExists = defineMutation({
+const setNoteStrictExists = defineMutation({
   name: 'setNoteStrictExists',
   args: z.object({ id: z.string(), body: z.string() }),
   async run({ tx, env }, { id, body }) {
@@ -503,3 +413,17 @@ export const retouchNotes = defineMutation({
     });
   },
 });
+
+export const hardeningMutations = [
+  setNoteArgsTight,
+  setNoteUniqueSlug,
+  setNoteUndeclaredFolderWrite,
+  setNoteWrongTopic,
+  setNoteStrictExists,
+] as const;
+
+export const hardeningQueries = [
+  notesAllV2Query,
+  notesByFolderQuery,
+  notesAuthorizeThrowQuery,
+] as const;

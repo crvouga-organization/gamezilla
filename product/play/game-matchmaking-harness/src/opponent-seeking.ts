@@ -145,17 +145,19 @@ function wayBackIn(
   );
 }
 
+type SearchRequirement = 'required' | 'optional';
+
 export function findingAnOpponentStep(
   visible: ReadonlySet<string>,
   gameId: string,
-  whereverItCan: boolean
+  requirement: SearchRequirement
 ): 'arrived' | 'nowhere' | string | null {
   if (visible.has(Handles.spaceLoading)) return null;
   if (visible.has('game-back-stay')) return 'game-back-stay';
   if (FINDING_SURFACES.some((surface) => visible.has(surface)))
     return 'arrived';
   if (NOWHERE_TO_FIND.some((surface) => visible.has(surface)))
-    return whereverItCan ? 'arrived' : 'nowhere';
+    return requirement === 'optional' ? 'arrived' : 'nowhere';
   if (visible.has(Handles.spaceJoinPrompt)) return joinStepOf(visible);
   if (visible.has(GAME_SESSION_CONTENT) && !visible.has(Handles.navBack))
     return 'arrived';
@@ -195,7 +197,7 @@ type LookNode = {
 export async function lookTowardsFindingAnOpponent(
   ui: { get(testId: string): LookNode },
   gameId: string,
-  whereverItCan: boolean
+  requirement: SearchRequirement
 ): Promise<FindingAnOpponentLook> {
   const visible = new Set<string>();
   for (const handle of findingAnOpponentHandles(gameId))
@@ -207,7 +209,7 @@ export async function lookTowardsFindingAnOpponent(
   return {
     visible,
     stage,
-    step: findingAnOpponentStep(visible, gameId, whereverItCan),
+    step: findingAnOpponentStep(visible, gameId, requirement),
   };
 }
 
@@ -257,7 +259,7 @@ type FindingLookContext = {
   readonly ui: HarnessActor['ui'];
   readonly gameId: string;
   readonly family: string;
-  readonly whereverItCan: boolean;
+  readonly requirement: SearchRequirement;
   readonly log: LookLog;
 };
 
@@ -268,7 +270,7 @@ async function towardsFindingStep(
   const look = await lookTowardsFindingAnOpponent(
     c.ui,
     c.family,
-    c.whereverItCan
+    c.requirement
   );
   const { step } = look;
   c.log.saw(
@@ -301,12 +303,12 @@ async function towardsFindingStep(
 async function enterSpaceOf(
   s: ProductHarness,
   actor: string,
-  whereverItCan: boolean
+  requirement: SearchRequirement
 ): Promise<boolean> {
   const spaceId = await multiplayerSpaceId(s, actor);
   if (spaceId === null) {
     if (await isInSpaceOnlyItsDeviceKnows(s, actor)) return true;
-    if (whereverItCan) return false;
+    if (requirement === 'optional') return false;
     throw new Error(`${actor} has no space to play in`);
   }
   const device = present(s.actors.get(actor), 's.actors.get(actor)');
@@ -320,11 +322,11 @@ async function reachFindingAnOpponent(
   s: ProductHarness,
   actor: string,
   gameId: string,
-  whereverItCan: boolean
+  requirement: SearchRequirement
 ): Promise<void> {
   await holdOpponentPool(s);
   await ensureActor(s, actor);
-  if (!(await enterSpaceOf(s, actor, whereverItCan))) return;
+  if (!(await enterSpaceOf(s, actor, requirement))) return;
   await s.session.waitForIdle();
   const context: FindingLookContext = {
     s,
@@ -332,7 +334,7 @@ async function reachFindingAnOpponent(
     ui: await actorUi(s, actor),
     gameId,
     family: gameFamilyOf(s, gameId),
-    whereverItCan,
+    requirement,
     log: lookLogFor(s),
   };
   await pollUntil(s, () => towardsFindingStep(context), {
@@ -347,7 +349,7 @@ async function reachFindingAnOpponent(
 export const openFindingAnOpponent = scenarioAction({
   name: 'openFindingAnOpponent',
   act: (s, actor: string, gameId: string) =>
-    reachFindingAnOpponent(s, actor, gameId, false),
+    reachFindingAnOpponent(s, actor, gameId, 'required'),
 });
 
 export const openMatchedGame = scenarioAction({
@@ -359,14 +361,14 @@ export const openMatchedGame = scenarioAction({
     const finished =
       (await screen.isVisible()) &&
       (await screen.attribute('data-stage')) === 'finished';
-    if (!finished) await reachFindingAnOpponent(s, actor, gameId, false);
+    if (!finished) await reachFindingAnOpponent(s, actor, gameId, 'required');
   },
 });
 
 export const openFindingAnOpponentIfAny = scenarioAction({
   name: 'openFindingAnOpponentIfAny',
   act: (s, actor: string, gameId: string) =>
-    reachFindingAnOpponent(s, actor, gameId, true),
+    reachFindingAnOpponent(s, actor, gameId, 'optional'),
 });
 
 async function seekFromFindingAnOpponent(
@@ -375,7 +377,7 @@ async function seekFromFindingAnOpponent(
   gameId: string,
   timeControl: string
 ) {
-  await reachFindingAnOpponent(s, actor, gameId, true);
+  await reachFindingAnOpponent(s, actor, gameId, 'optional');
   const ui = await actorUi(s, actor);
   if (await ui.get('multiplayer-access-denial').isVisible()) return;
   const choice = ui.get(

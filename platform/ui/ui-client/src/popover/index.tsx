@@ -1,9 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import { collectTabbable } from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
 import { PopoverContent, Popover as SdkPopover } from '@ui-sdk/solid/popover';
 import {
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -17,7 +17,7 @@ import { observeElementResize } from '../observe-element-resize';
 import { OnColorReset } from '../on-color-context/index';
 import type { LayoutRect } from '../portal-host-frame';
 import { measureHostFrame, windowRectToHostLocal } from '../portal-host-frame';
-import { createPresence, endingStyleAttr } from '../presence';
+import { createPresence, type Presence } from '../presence';
 import {
   SurfaceStackSlot,
   useSurfaceStackHostFrame,
@@ -71,7 +71,7 @@ function usePopoverLifecycle(args: {
   anchor: () => HTMLElement | undefined;
   close: (reason: CloseReason) => void;
 }): void {
-  createEffect(args.panel, (panel) => {
+  createSteadyEffect(args.panel, (panel) => {
     if (panel === undefined) return undefined;
     if (!panel.contains(document.activeElement))
       (collectTabbable(panel)[0] ?? panel).focus();
@@ -100,9 +100,8 @@ type PopoverPanelProps = {
   anchor: LayoutRect;
   placement: FloatingMenuPlacement;
   testId: string | undefined;
-  ending: boolean;
+  presence: Presence;
   ref: (el: HTMLElement | undefined) => void;
-  presenceRef: (el: HTMLElement) => void;
   children: JSX.Element;
 };
 
@@ -136,9 +135,9 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
   return (
     <div
       class="box absolute inset-0 boxNone"
-      ref={props.presenceRef}
-      data-ending-style={endingStyleAttr(props.ending)}
-      inert={props.ending}
+      ref={props.presence.ref}
+      data-ending-style={props.presence.endingStyle()}
+      inert={props.presence.ending()}
     >
       <OnColorReset>
         <PopoverContent
@@ -171,9 +170,8 @@ function PopoverPanelSlot(props: {
   anchorWidth: PopoverProps['anchorWidth'];
   placement: FloatingMenuPlacement | undefined;
   testId: string | undefined;
-  ending: boolean;
+  presence: Presence;
   setPanel: (el: HTMLElement | undefined) => void;
-  presenceRef: (el: HTMLElement) => void;
   children: JSX.Element;
 }): JSX.Element {
   return (
@@ -189,9 +187,8 @@ function PopoverPanelSlot(props: {
         anchor={props.rect}
         placement={props.placement ?? 'bottom-start'}
         testId={props.testId}
-        ending={props.ending}
+        presence={props.presence}
         ref={props.setPanel}
-        presenceRef={props.presenceRef}
       >
         {props.children}
       </PopoverPanel>
@@ -287,9 +284,8 @@ export function Popover(props: PopoverProps): JSX.Element {
             anchorWidth={props.anchorWidth}
             placement={props.placement}
             testId={props.testId}
-            ending={presence.ending()}
+            presence={presence}
             setPanel={setPanel}
-            presenceRef={presence.ref}
           >
             {props.children}
           </PopoverPanelSlot>

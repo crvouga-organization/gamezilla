@@ -8,7 +8,8 @@ import type {
   HandsResolution,
   PlayedPosition,
 } from '@platform/turn-game-shared/game-rules';
-import { plainWinner } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
+import { TWO_OF_CLUBS } from './card-values';
 import {
   replayHearts,
   replayStart,
@@ -20,7 +21,6 @@ import {
   DECK,
   isCard,
   parseCards,
-  TWO_OF_CLUBS,
   writeCards,
 } from './hearts-cards';
 import {
@@ -38,30 +38,25 @@ import {
   configureHearts,
   decodeHearts,
   encodeHearts,
-  HEARTS_SIDES,
   type HeartsPosition,
   INITIAL_HEARTS,
   initialHearts,
+  positionRules,
+} from './hearts-position';
+import { moonShot, seatToPlay } from './hearts-tricks';
+import { MATCHED_HEARTS_RULES } from './hearts-variants';
+import { canClaimRemainingTricks, cardRefusal, legalCards } from './legal-play';
+import { computeDealScores, type MoonChoice, matchOver } from './scoring';
+import {
+  HEARTS_SIDES,
   passDirection,
   passTarget,
-  positionRules,
   SEATS,
   type Seat,
   seatAfter,
   seatOfSide,
   sideOfSeat,
-} from './hearts-position';
-import {
-  canClaimRemainingTricks,
-  cardRefusal,
-  computeDealScores,
-  legalCards,
-  type MoonChoice,
-  matchOver,
-  moonShot,
-  seatToPlay,
-} from './hearts-tricks';
-import { MATCHED_HEARTS_RULES } from './hearts-variants';
+} from './seating';
 
 const HEARTS_ID = 'hearts';
 export const HEARTS_REASON = 'lowest score';

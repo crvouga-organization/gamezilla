@@ -25,6 +25,7 @@
       ],
       "faults": ["duplicateInput", "startAgain"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "input-queue.drained-inputs-are-acknowledged",
         "input-queue.inputs-are-taken-by-the-rules",
         "input-queue.overtaken-inputs-free-their-room",
@@ -69,8 +70,10 @@
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
         "arcade.impossible-inputs-are-refused",
+        "arcade.play-goes-on",
         "arcade.rollback-equals-straight-play",
         "arcade.same-inputs-give-the-same-game",
+        "code.nothing-fails-unseen",
         "light-cycles.crashed-riders-stay-crashed",
         "light-cycles.riders-follow-the-rules",
         "light-cycles.the-last-rider-wins-the-round"
@@ -100,6 +103,7 @@
       ],
       "faults": ["travel"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "online.everybody-ends-up-in-the-same-game",
         "online.predictions-come-true",
         "online.steering-counts-in-order",
@@ -144,8 +148,10 @@
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
         "arcade.impossible-inputs-are-refused",
+        "arcade.play-goes-on",
         "arcade.rollback-equals-straight-play",
         "arcade.same-inputs-give-the-same-game",
+        "code.nothing-fails-unseen",
         "light-cycles.crashed-riders-stay-crashed",
         "light-cycles.riders-follow-the-rules",
         "light-cycles.the-last-rider-wins-the-round"
@@ -175,6 +181,7 @@
       ],
       "faults": ["travel"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "online.everybody-ends-up-in-the-same-game",
         "online.predictions-come-true",
         "online.steering-counts-in-order",
@@ -219,8 +226,10 @@
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
         "arcade.impossible-inputs-are-refused",
+        "arcade.play-goes-on",
         "arcade.rollback-equals-straight-play",
         "arcade.same-inputs-give-the-same-game",
+        "code.nothing-fails-unseen",
         "light-cycles.crashed-riders-stay-crashed",
         "light-cycles.riders-follow-the-rules",
         "light-cycles.the-last-rider-wins-the-round"
@@ -250,6 +259,7 @@
       ],
       "faults": ["travel"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "online.everybody-ends-up-in-the-same-game",
         "online.predictions-come-true",
         "online.steering-counts-in-order",
@@ -273,6 +283,7 @@
       "actions": ["interruptScreens", "playRoomLifecycle"],
       "faults": ["interruptScreens"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "light-cycles.room-resources",
         "light-cycles.screens-resume"
       ]
@@ -314,8 +325,10 @@
         "arcade.every-moment-can-be-stored",
         "arcade.finished-matches-stay-finished",
         "arcade.impossible-inputs-are-refused",
+        "arcade.play-goes-on",
         "arcade.rollback-equals-straight-play",
         "arcade.same-inputs-give-the-same-game",
+        "code.nothing-fails-unseen",
         "pong.a-countdown-ends-with-a-serve",
         "pong.mirrored-play-mirrors-the-result",
         "pong.paddles-follow-their-players",
@@ -348,6 +361,7 @@
       ],
       "faults": ["travel"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "online.everybody-ends-up-in-the-same-game",
         "online.predictions-come-true",
         "online.steering-counts-in-order",
@@ -375,7 +389,11 @@
         "interruptPongConnection"
       ],
       "faults": ["impairPongDelivery", "interruptPongConnection"],
-      "invariants": ["pong-room.interruptions", "pong-room.recovery"]
+      "invariants": [
+        "code.nothing-fails-unseen",
+        "pong-room.interruptions",
+        "pong-room.recovery"
+      ]
     },
     "light-cycles-quad-network": {
       "title": "Four Light Cycles riders over ordered room connections",
@@ -413,6 +431,7 @@
       "invariants": [
         "absent-riders",
         "authoritative-arena",
+        "code.nothing-fails-unseen",
         "devices-converge",
         "devices-stay-valid"
       ]
@@ -491,6 +510,18 @@
       "needs": [],
       "trust": "proven"
     },
+    "arcade.play-goes-on": {
+      "contract": "However a match is played on, once everybody lets go of the controls it comes to its next decision before long: a return, a point or the end of a round.",
+      "domain": "gameplay",
+      "guarantee": "liveness",
+      "scope": "one match: its server, a resumed server and every player’s device",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the moment after which nothing is decided any more",
+      "basis": "product/games/pong/pong-shared/tests/pong-caught-ball.test.ts and product/games/light-cycles/specs/light-cycles-rounds.feature",
+      "needs": [],
+      "trust": "proven"
+    },
     "arcade.rollback-equals-straight-play": {
       "contract": "A device that heard inputs late and re-simulated them shows exactly the moments the server had.",
       "domain": "multiplayer",
@@ -525,6 +556,18 @@
       "evidence": "published snapshots, commands, refusals and device presentations",
       "basis": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-network.property.test.ts",
       "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
       "trust": "proven"
     },
     "devices-converge": {
@@ -946,6 +989,12 @@
       "invariant": "absent-riders",
       "replays": "386a10bd41137116",
       "minimumSteps": 22
+    },
+    "pong-pause-commit-lost-alone": {
+      "target": "games/pong/room",
+      "invariant": "pong-room.interruptions",
+      "replays": "139b64e9dcc62866",
+      "minimumSteps": 1
     },
     "pong-showed-an-unconfirmed-point": {
       "target": "games/pong/room",

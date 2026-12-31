@@ -1,11 +1,11 @@
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   type GamePositionRules,
   type GameRules,
   gameSides,
-  isTurnRules,
-  plainWinner,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import { gameSessionOutcomeReason } from '@product/game-session-shared/game-session-outcome';
 import { replayTime } from './replay-time';
 import type { GameHistoryRecord } from './use-game-records';

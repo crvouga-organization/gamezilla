@@ -1,0 +1,4 @@
+{
+  "summary": "A part of the screen that began to listen before a space was shared kept receiving the messages of its room after it was closed.",
+  "regressionTest": "product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts"
+}

@@ -1,6 +1,8 @@
 import type { AttributeState } from '@platform/attribute-shared/attribute';
 import { createAttrNamespace } from '@platform/attribute-shared/attribute';
 
+export const ANON_ID_HEADER = 'x-anon-id';
+
 const authNs = createAttrNamespace('auth');
 
 function readNonEmptyString(v: unknown): string {
@@ -113,12 +115,12 @@ export function localSyncActor(args: {
   readonly userId: string;
   readonly sessionToken: string | null;
 }): SyncActor {
-  return {
-    actorId: args.accountId ?? args.userId,
-    deviceId: args.deviceId,
-    accountId: args.accountId,
-    isAnon: args.sessionToken === null,
-  };
+  const { accountId, deviceId, userId, sessionToken } = args;
+  if (accountId === null || accountId.length === 0)
+    return { actorId: userId, deviceId, accountId: null, isAnon: true };
+  if (sessionToken === null || sessionToken.length === 0)
+    return { actorId: accountId, deviceId, accountId, isAnon: true };
+  return accountSyncActor({ accountId, deviceId });
 }
 
 export type BuildAppAuthContextArgs = {

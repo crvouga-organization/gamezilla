@@ -1,6 +1,5 @@
 import { present } from '@platform/assert-shared/present';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
-import type { LiveRoomPorts } from '@platform/room-shared/runtime';
 import type { RoomState } from '@platform/room-shared/types';
 import type { RaceRoomModule } from '@product/game-session-harness/live-network-system';
 import type { RaceState } from '@product/game-session-harness/network-race';
@@ -9,11 +8,14 @@ import {
   defineRace,
   networkRace,
 } from '@product/game-session-harness/network-race';
-import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
 import {
-  SimulationStateChanged,
-  SubmitSimulationInput,
-} from '@product/game-simulation-shared/simulation-messages';
+  passingOn,
+  withPorts,
+  withRuntime,
+  withSnapshots,
+} from '@product/game-session-harness/room-module-changes';
+import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import {
   SpaceDeviceCommand,
   SpaceDeviceControlAttr,
@@ -21,23 +23,12 @@ import {
 import { RACE_PLAYERS } from '../src/race-record';
 import { LIVE_GAMES_TARGET, raceTarget } from '../src/race-target';
 import type { RaceParts } from '../src/race-world';
-import { passingOn, withRuntime } from '../src/race-world';
 
 type FaultyRace = {
   readonly name: string;
   readonly breaks: string;
   readonly parts: RaceParts;
 };
-
-function withPorts(
-  module: RaceRoomModule,
-  faulty: (ports: LiveRoomPorts) => Partial<LiveRoomPorts>
-): RaceRoomModule {
-  return withRuntime(
-    module,
-    (start) => (ports) => start({ ...ports, ...faulty(ports) })
-  );
-}
 
 function ownerOf(side: string): string | null {
   return side === 'white' || side === 'black' ? RACE_PLAYERS[side] : null;
@@ -86,26 +77,16 @@ const { codec } = present(
   'the race runs on its own'
 );
 
-function sendingAnother(
+export function sendingAnother(
   module: RaceRoomModule,
   change: (race: RaceState, epoch: string) => RaceState
 ): RaceRoomModule {
-  return withPorts(module, ({ broadcast }) => ({
-    broadcast: (payload, audience) => {
-      const race = SimulationStateChanged.is(payload)
-        ? decode(payload.payload.state)
-        : null;
-      if (race === null || !SimulationStateChanged.is(payload))
-        return broadcast(payload, audience);
-      broadcast(
-        SimulationStateChanged({
-          ...payload.payload,
-          state: codec.encode(change(race, payload.payload.epoch)),
-        }),
-        audience
-      );
-    },
-  }));
+  return withSnapshots(module, (snapshot) => {
+    const race = decode(snapshot.state);
+    return race === null
+      ? snapshot
+      : { ...snapshot, state: codec.encode(change(race, snapshot.epoch)) };
+  });
 }
 
 function repeatsAfterARestart(module: RaceRoomModule): RaceRoomModule {

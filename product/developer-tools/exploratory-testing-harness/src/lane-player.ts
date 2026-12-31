@@ -1,19 +1,17 @@
 // @io-wall-ok process platform
-import { test } from 'bun:test';
 import { wallClock, wallTimers } from '@platform/clock-shared/wall';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { PlannedBatch } from '@platform/exploratory-testing-shared/exploratory-campaign';
 import { regressionStarts } from '@product/scenario-catalog-harness/catalog-files';
 import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
-import { refuseOutsideNetwork } from '@product/scenario-player-harness/outside-network';
 import { playerRequest } from '@product/scenario-player-harness/player-process';
+import { runPlayer } from '@product/scenario-player-harness/run-player';
 import { selected } from './catalog-targets';
 import type { LaneRequest } from './exploration-input';
 import { readExplorationInput, readLaneRequest } from './exploration-input';
 import { exploreLane } from './exploration-lane';
 import { readJsonFile, writeJsonFile } from './json-files';
 
-const NO_TIMEOUT = 0x7fffffff;
 const TURN_EVERY_MS = 1_000;
 
 function eventLoopTurn(): Promise<void> {
@@ -84,11 +82,6 @@ async function explore(request: LaneRequest): Promise<void> {
   writeJsonFile(request.report, report);
 }
 
-test(
-  'explores one lane',
-  async () => {
-    refuseOutsideNetwork();
-    await explore(readLaneRequest(await playerRequest()));
-  },
-  NO_TIMEOUT
-);
+await runPlayer(async () => {
+  await explore(readLaneRequest(await playerRequest()));
+});

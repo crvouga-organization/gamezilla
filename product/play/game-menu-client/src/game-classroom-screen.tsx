@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
@@ -57,16 +58,15 @@ function removeId(prev: ReadonlySet<string>, id: string): ReadonlySet<string> {
 }
 
 function usePendingLessonIds(myId: Accessor<string>, gameId: Accessor<string>) {
-  const [optimistic, setOptimistic] = createSignal<ReadonlySet<string>>(() => {
-    gameId();
-    myId();
-    return new Set<string>();
-  });
-  const [failed, setFailed] = createSignal<ReadonlySet<string>>(() => {
-    gameId();
-    myId();
-    return new Set<string>();
-  });
+  const learner = () => [gameId(), myId()];
+  const [optimistic, setOptimistic] = createSteadySignal(
+    learner,
+    (): ReadonlySet<string> => new Set<string>()
+  );
+  const [failed, setFailed] = createSteadySignal(
+    learner,
+    (): ReadonlySet<string> => new Set<string>()
+  );
   return {
     optimistic,
     failed,

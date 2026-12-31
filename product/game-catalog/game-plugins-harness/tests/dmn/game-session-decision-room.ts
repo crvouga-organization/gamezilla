@@ -17,13 +17,11 @@ import {
   OperationRefused,
   type ServerCase,
 } from '@product/permissions-shared/server';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
+import { SPACE_ID } from '@product/space-server-harness/space-tables';
 import { answerOfRoomCommand } from '@product/spaces-harness/room-command-probe';
 import { roomHistoryDisclosed } from '@product/spaces-harness/room-history-observation';
-import {
-  memberIdOf,
-  SPACE_ID,
-} from '@product/spaces-harness/space-decision-world';
+import { memberIdOf } from '@product/spaces-harness/space-decision-world';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
 import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 

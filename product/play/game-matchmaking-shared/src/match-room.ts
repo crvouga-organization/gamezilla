@@ -8,6 +8,7 @@ import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import type { RoomState } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
+import { stakesOf } from './match-choice';
 import { applyPgnDelta, multiplayerGameFromRoom } from './match-intent';
 import {
   MATCH_PRESENCE_KEY,
@@ -159,11 +160,73 @@ function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
   );
 }
 
+const SETTLED_IMMUTABLE_KEYS = [
+  'outcome',
+  'reason',
+  'winners',
+  'fen',
+  'pgn',
+  'turn',
+  'white_ms',
+  'black_ms',
+  'red_ms',
+  'blue_ms',
+  'clock_at_ms',
+  'paused_at_ms',
+] as const;
+
+const RATING_DIFF_KEYS = [
+  'white_rating_diff',
+  'black_rating_diff',
+  'red_rating_diff',
+  'blue_rating_diff',
+] as const;
+
+const SEAT_KEYS = [
+  ['white', 'white_id'],
+  ['black', 'black_id'],
+  ['red', 'red_id'],
+  ['blue', 'blue_id'],
+] as const;
+
+function ratingDiffChanged(
+  current: MatchRoomGame,
+  game: MatchRoomGame
+): boolean {
+  const allowFirstDiff = stakesOf(current) === 'rated';
+  return RATING_DIFF_KEYS.some((key) => {
+    const before = current[key] ?? null;
+    const after = game[key] ?? null;
+    if (before === after) return false;
+    return before !== null || !allowFirstDiff;
+  });
+}
+
+function settledCoreChanged(
+  current: MatchRoomGame,
+  game: MatchRoomGame
+): boolean {
+  const immutableDiff = SETTLED_IMMUTABLE_KEYS.some(
+    (key) => (current[key] ?? null) !== (game[key] ?? null)
+  );
+  if (
+    immutableDiff ||
+    stakesOf(current) !== stakesOf(game) ||
+    ratingDiffChanged(current, game)
+  )
+    return true;
+  return SEAT_KEYS.some(([side, key]) => {
+    const before = current[key] ?? null;
+    const after = game[key] ?? null;
+    return before !== after && after !== `deleted:${current.id}:${side}`;
+  });
+}
+
 function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
   return (
     current.id !== game.id ||
     current.revision > game.revision ||
-    (current.outcome !== 'ongoing' && game.outcome === 'ongoing') ||
+    (current.outcome !== 'ongoing' && settledCoreChanged(current, game)) ||
     readinessWithdrawn(current, game) ||
     seatChangesLost(current, game)
   );
@@ -205,12 +268,21 @@ function turnTimesAfterMove(
     : { turn_times: `${before.turn_times ?? ''}${reading}` };
 }
 
+function canApplyMoveDelta(
+  current: MatchRoomGame | null,
+  deltaId: string
+): current is MatchRoomGame {
+  return (
+    current !== null && current.id === deltaId && current.outcome === 'ongoing'
+  );
+}
+
 function applyMatchMoveDelta(
   state: RoomState,
   delta: MatchMoveAppliedPayload
 ): RoomState {
   const current = matchRoomGame(state);
-  if (current === null || current.id !== delta.id) return state;
+  if (!canApplyMoveDelta(current, delta.id)) return state;
   const next: MatchRoomGame = {
     ...current,
     revision: delta.revision,
@@ -266,20 +338,27 @@ function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
 
+function presenceAfter(
+  state: RoomState,
+  present: readonly string[],
+  nowMs: number
+): MatchPresence | null {
+  const game = matchRoomGame(state);
+  return game === null
+    ? null
+    : notedPresence(matchPresence(state), {
+        present,
+        people: multiplayerPeople(rosterOf(game)),
+        nowMs,
+      });
+}
+
 function decidePresence(
   state: RoomState,
   present: readonly string[],
   nowMs: number
 ) {
-  const game = matchRoomGame(state);
-  const next =
-    game === null
-      ? null
-      : notedPresence(matchPresence(state), {
-          present,
-          people: multiplayerPeople(rosterOf(game)),
-          nowMs,
-        });
+  const next = presenceAfter(state, present, nowMs);
   return {
     ok: true as const,
     events: next === null ? [] : [MatchPresenceChanged(next)],
@@ -352,7 +431,9 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     knowsItsPeople: (state) => matchRoomGame(state) !== null,
     presenceCommand(state, present) {
       const game = matchRoomGame(state);
-      return game !== null && watchesPresence(game)
+      return game !== null &&
+        watchesPresence(game) &&
+        presenceAfter(state, present, 0) !== null
         ? MatchPeopleConnected({ present })
         : null;
     },

@@ -42,9 +42,7 @@ function renderResults(failed = false) {
             searching: false,
             needsConnection: false,
             failed,
-            retry: () => {
-              retries++;
-            },
+            retry: () => Promise.resolve(retries++),
             results: [
               {
                 userId: 'u1',

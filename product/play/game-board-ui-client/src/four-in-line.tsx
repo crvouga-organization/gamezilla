@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, Show } from 'solid-js';
+import { For, Show } from 'solid-js';
 import ratings from './column-ratings.module.css';
 import { DiscDropBoard } from './disc-drop-board';
 
@@ -157,13 +158,10 @@ function createColumnChoice(args: {
   readonly onDrop: (column: number) => void;
   readonly onChoose?: ((column: number) => void) | undefined;
 }) {
-  const revision = createMemo(() =>
-    args.interactive() && args.confirming() ? args.position() : null
+  const [chosen, setPick] = createSteadySignal(
+    () => (args.interactive() && args.confirming() ? args.position() : null),
+    (): number | null => null
   );
-  const [chosen, setPick] = createSignal<number | null>(() => {
-    revision();
-    return null;
-  });
   const drop = (column: number): void => {
     if (args.confirming() && chosen() !== column) {
       setPick(column);

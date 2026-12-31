@@ -5,6 +5,7 @@ import {
   useOptionalVisibilityPort,
   useTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import type { GameSimulationControls } from '@platform/turn-game-shared/game-presentation';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
@@ -20,13 +21,7 @@ import {
 } from '@product/spaces-client/space-open-rooms-store';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useTurnRules } from '@product/turn-game-client/turn-games-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { connectRoomSimulation } from './room-simulation-session';
 import { createSettledConnectionLoss } from './settled-connection-loss';
 
@@ -134,7 +129,7 @@ export function useRoomSimulation(
   );
   const rules = useTurnRules();
   const key = useSimulationKey(current, myId, rules);
-  createEffect(
+  createSteadyEffect(
     () => ({
       attempt: signals.attempt(),
       entry: entry(),

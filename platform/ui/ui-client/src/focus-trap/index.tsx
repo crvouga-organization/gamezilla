@@ -1,3 +1,7 @@
+import {
+  createSteadyEffect,
+  createSteadyRenderEffect,
+} from '@platform/clock-client/steady';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import {
   collectTabbable,
@@ -6,13 +10,7 @@ import {
 import type { JSX } from '@solidjs/web';
 import { definePrimitive } from '@ui-sdk/core';
 import { createParts } from '@ui-sdk/solid/primitive';
-import {
-  createEffect,
-  createMemo,
-  createRenderEffect,
-  flush,
-  untrack,
-} from 'solid-js';
+import { createMemo, flush, untrack } from 'solid-js';
 import {
   cancelFocusWithin,
   focusedElement,
@@ -92,13 +90,13 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
   const active = createMemo(() => props.active);
   const moveFocus = useMoveFocusAfterPaint();
   let returnFocus = true;
-  createRenderEffect(
+  createSteadyRenderEffect(
     () => props.returnFocus ?? true,
     (value) => {
       returnFocus = value;
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => (active() ? untrack(() => props.autoFocus ?? true) : undefined),
     (autoFocus) => {
       if (autoFocus === undefined) return undefined;
@@ -113,7 +111,11 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
         const target =
           stops.length === 0
             ? el
-            : nextTabStop(stops, document.activeElement, ev.shiftKey);
+            : nextTabStop(
+                stops,
+                document.activeElement,
+                ev.shiftKey ? 'backward' : 'forward'
+              );
         if (target === null) return;
         ev.preventDefault();
         target.focus();
@@ -128,7 +130,7 @@ function useTrapLifecycle(props: FocusTrapProps, host: () => HTMLElement) {
     }
   );
 
-  createEffect(
+  createSteadyEffect(
     () => (active() ? props.onEscape : undefined),
     (onEscape) =>
       onEscape === undefined

@@ -1,4 +1,5 @@
 import { ClockProvider } from '@platform/clock-client/solid';
+import { createSteadyRenderEffect } from '@platform/clock-client/steady';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { TableDef } from '@platform/db-schema-shared/define-table';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
@@ -7,7 +8,6 @@ import type { DecisionLayer } from '@platform/dmn-shared/registry';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { createInMemorySecureStorage } from '@platform/secure-storage-shared/impl-memory';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
-import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import sql from '@platform/sql-shared/sql';
 import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
 import { migrateLocalSchema } from '@platform/sync-engine-client/local-schema-migrate';
@@ -42,13 +42,7 @@ import {
   seedAccess,
   uniqueTables,
 } from '@product/permissions-shared/world';
-import type { JSX } from '@solidjs/web';
-import {
-  children,
-  createComponent,
-  createRenderEffect,
-  createRoot,
-} from 'solid-js';
+import { children, createComponent, createRoot } from 'solid-js';
 
 type ClientProbe = () => DecisionOutput | Promise<DecisionOutput>;
 
@@ -148,7 +142,7 @@ function mount(
   const { clock, timers } = createHarnessClock({ startMs: c.nowMs });
   const ids = createHarnessIds(20_260_919);
   let read: ClientProbe | null = null;
-  const probe = (): JSX.Element => {
+  const probe = (): null => {
     read = device.options.probe(c.input);
     return null;
   };
@@ -191,7 +185,7 @@ function mount(
         },
       })
     );
-    createRenderEffect(rendered, () => undefined);
+    createSteadyRenderEffect(rendered, () => undefined);
     return disposeRoot;
   });
   if (read === null) throw new Error('conformance: the probe never mounted');
@@ -237,7 +231,9 @@ export function clientGatingLayer(options: ClientLayerOptions): DecisionLayer {
   };
 }
 
-function caseAuthClient(c: ServerCase): AuthClientPort {
+function caseAuthClient(
+  c: ServerCase
+): Parameters<typeof AuthClientProvider>[0]['port'] {
   const outsideFixture = () =>
     Promise.reject(new Error('Auth flows are outside this decision fixture'));
   const snapshot = {

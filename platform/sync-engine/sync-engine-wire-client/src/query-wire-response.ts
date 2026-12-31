@@ -21,14 +21,6 @@ export type PostQueries = (
   requests: readonly QueryRequestItem[]
 ) => Promise<readonly SyncQueryResponse[]>;
 
-const QUERY_RESPONSE_STATUSES: ReadonlySet<unknown> = new Set([
-  'ok',
-  'unsupported',
-  'retry_later',
-  'not_modified',
-  'denied',
-]);
-
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
@@ -48,14 +40,51 @@ export function isPackedTables(value: unknown): value is PackedTables {
   );
 }
 
-function isQueryResponse(value: unknown): value is QueryResponse {
-  if (!record(value) || !QUERY_RESPONSE_STATUSES.has(value['status']))
-    return false;
-  if (value['status'] !== 'ok') return true;
+function validStamp(value: Record<string, unknown>): boolean {
+  return value['stamp'] === undefined || typeof value['stamp'] === 'string';
+}
+
+function validResult(value: unknown): boolean {
+  if (!record(value) || !('value' in value)) return false;
+  const { sources, sourceAsOf, period } = value;
+  return (
+    Array.isArray(sources) &&
+    sources.every((source) => typeof source === 'string') &&
+    (sourceAsOf === null || typeof sourceAsOf === 'string') &&
+    (period === null || typeof period === 'string')
+  );
+}
+
+function validSnapshot(value: Record<string, unknown>): boolean {
   const { checkpoint, hash, tables } = value;
   if (typeof checkpoint !== 'string' || typeof hash !== 'string') return false;
-  if ('result' in value) return !('tables' in value);
-  return record(tables) && Object.values(tables).every(Array.isArray);
+  if ('result' in value)
+    return !('tables' in value) && validResult(value['result']);
+  return (
+    validStamp(value) &&
+    record(tables) &&
+    Object.values(tables).every(
+      (rows) => Array.isArray(rows) && rows.every(record)
+    )
+  );
+}
+
+function isQueryResponse(value: unknown): value is QueryResponse {
+  if (!record(value)) return false;
+  switch (value['status']) {
+    case 'denied':
+      return true;
+    case 'not_modified':
+      return validStamp(value);
+    case 'unsupported':
+      return count(value['supportedVersion']);
+    case 'retry_later':
+      return typeof value['code'] === 'string' && count(value['retryAfterMs']);
+    case 'ok':
+      return validSnapshot(value);
+    default:
+      return false;
+  }
 }
 
 function isClientResponse(value: unknown): value is SyncQueryResponse {
@@ -65,6 +94,7 @@ function isClientResponse(value: unknown): value is SyncQueryResponse {
       value['status'] === 'ok' &&
       typeof value['checkpoint'] === 'string' &&
       typeof value['hash'] === 'string' &&
+      validStamp(value) &&
       !('result' in value) &&
       isPackedTables(value['tables']))
   );

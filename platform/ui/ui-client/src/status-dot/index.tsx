@@ -19,37 +19,24 @@ export type StatusDotProps = {
    */
   color?: string | undefined;
   /** Diameter: a named step. Defaults to `md` (10). */
-  size?: StatusDotSize | StatusDotPixels | undefined;
+  size?: StatusDotSize | undefined;
   /** Accessible name; omitted dots are decorative (`aria-hidden`). */
   label?: string | undefined;
   /** DOM `data-*` identifiers (`data-component`, `data-src`, …). */
   dataSet?: ComponentDataSet | undefined;
 };
 
-export const STATUS_DOT_SIZES = {
+const STATUS_DOT_SIZES = {
   xs: 6,
   sm: 8,
   md: 10,
   lg: 12,
 } as const;
 
-export type StatusDotSize = keyof typeof STATUS_DOT_SIZES;
-
-declare const dotPixelBrand: unique symbol;
-
-export type StatusDotPixels = number & { readonly [dotPixelBrand]: true };
-
-function isStatusDotPixels(value: number): value is StatusDotPixels {
-  return Number.isFinite(value);
-}
-
-export function statusDotPixels(value: number): StatusDotPixels {
-  if (isStatusDotPixels(value)) return value;
-  throw new RangeError(`status dot diameter must be finite, got ${value}`);
-}
+type StatusDotSize = keyof typeof STATUS_DOT_SIZES;
 
 function dotEdge(size: StatusDotProps['size']): number {
-  return typeof size === 'number' ? size : STATUS_DOT_SIZES[size ?? 'md'];
+  return STATUS_DOT_SIZES[size ?? 'md'];
 }
 
 /**

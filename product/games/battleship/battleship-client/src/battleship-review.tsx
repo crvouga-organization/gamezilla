@@ -7,7 +7,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
-import { cellLabel } from '@product/battleship-shared/battleship-board';
+import { cellLabel } from '@product/battleship-shared/battleship-grid';
 import type {
   BattleshipPosition,
   BattleshipSide,

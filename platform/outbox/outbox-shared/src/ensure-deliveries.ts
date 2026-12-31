@@ -53,21 +53,6 @@ export function outboxScopePredicate(
   return sql`${kind === 'window' ? sql`AND e.created_at >= ${sinceIso}` : empty}${events ? sql`AND e.id IN (${join(eventIds)})` : empty}${causes ? sql`AND e.causation_id IN (${join(causationIds)})` : empty}`;
 }
 
-export function reconciledEvents(scope: ReconcileScope) {
-  const eventIds: readonly string[] = scope.eventIds ?? [];
-  const causationIds: readonly string[] = scope.causationIds ?? [];
-  const sinceIso = new Date(
-    scope.reconcileSinceMs ??
-      scope.clock.now() - OUTBOX_RECONCILIATION_WINDOW_MS
-  ).toISOString();
-  return outboxScopePredicate(
-    eventIds,
-    causationIds,
-    sinceIso,
-    outboxScopeKind(scope.eventIds, scope.causationIds)
-  );
-}
-
 type RawDeliveryRow = {
   readonly event_id: string;
   readonly type: string;
@@ -115,33 +100,6 @@ export function groupMissingFromRows(
     }
   }
   return missing;
-}
-
-export function matchingConsumerPredicate(
-  registry: DrainOutboxDeps['registry'],
-  types: readonly string[]
-) {
-  return join(
-    types.map(
-      (type) =>
-        sql`(e.type = ${type} AND d.consumer_id IN (${join(
-          registry.consumersForType(type).map((consumer) => consumer.id)
-        )}))`
-    ),
-    ' OR '
-  );
-}
-
-export function expectedCountCase(
-  registry: DrainOutboxDeps['registry'],
-  types: readonly string[]
-) {
-  return sql`CASE e.type ${join(
-    types.map(
-      (type) => sql`WHEN ${type} THEN ${registry.consumersForType(type).length}`
-    ),
-    ' '
-  )} ELSE 0 END`;
 }
 
 async function findMissingDeliveries(

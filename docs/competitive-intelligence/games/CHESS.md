@@ -10,23 +10,23 @@
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 11 |
 | Puzzle library | incomplete | [partial 2/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 12 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 16 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 10 |
-| Graded computer difficulty | incomplete | [partial 2/5](../OURS.md#ourscomputer-difficultychess) | [crazygames.computer-difficulty.chess](../rivals/CRAZYGAMES.md#crazygamescomputer-difficultychess) 4/5 | 11 |
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](../rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 10 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 11 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](../rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 9 |
 | Fallback when nobody is there | incomplete | [partial 3/5](../OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](../rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 8 |
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
+| Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 16 |
 
 ## Every feature
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 16 |
-| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
+| Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 9 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 14 |
 | Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](../rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 10 |
@@ -38,8 +38,8 @@
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionschess) | [chess-com.game-setup-options](../rivals/CHESS_COM.md#chess-comgame-setup-options) 4/5 | 10 |
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
 | Computer opponent | level | [present 4/5](../OURS.md#ourscomputer-opponent) | [cardgames-io.computer-opponent.chess](../rivals/CARDGAMES_IO.md#cardgames-iocomputer-opponentchess) 4/5 | 16 |
-| Graded computer difficulty | incomplete | [partial 2/5](../OURS.md#ourscomputer-difficultychess) | [crazygames.computer-difficulty.chess](../rivals/CRAZYGAMES.md#crazygamescomputer-difficultychess) 4/5 | 11 |
-| Computer characters | missing | [absent 1/5](../OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](../rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 11 |
+| Graded computer difficulty | level | [present 4/5](../OURS.md#ourscomputer-difficultychess) | [crazygames.computer-difficulty.chess](../rivals/CRAZYGAMES.md#crazygamescomputer-difficultychess) 4/5 | 11 |
+| Computer characters | behind | [present 4/5](../OURS.md#ourscomputer-personalitieschess) | [chess-com.computer-personalities.chess](../rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 11 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 9 |
 | Hints and take-back | level | [present 4/5](../OURS.md#oursmove-help-in-playchess) | [chess-com.move-help-in-play](../rivals/CHESS_COM.md#chess-commove-help-in-play) 4/5 | 13 |
 | Invite by link | behind | [present 3/5](../OURS.md#oursinvite-by-link) | [poki.invite-by-link.chess](../rivals/POKI.md#pokiinvite-by-linkchess) 4/5 | 12 |

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   Activity,
   useSpaceSessionStatus,
@@ -8,9 +9,9 @@ import {
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import { useResultReveal } from '@product/game-ui-client/game-activity';
+import { KeepBoardInView } from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import {
-  createEffect,
   createSignal,
   Match,
   merge,
@@ -99,29 +100,31 @@ function SessionPlay(props: {
   });
   const active = merge(props.session, { onOpenMoves: () => showMoves(true) });
   return (
-    <Switch>
-      <Match when={moves() ? props.session.record : null}>
-        {(record) => {
-          const review = merge(props.session, {
-            get record() {
-              return record();
-            },
-          });
-          return <FrameMovesPlace session={review} onClose={closeMoves} />;
-        }}
-      </Match>
-      <Match
-        when={
-          props.session.phase === 'active' ||
-          (props.session.phase === 'completed' && !reveal())
-        }
-      >
-        <props.pages.Stage session={active} />
-      </Match>
-      <Match when={framePlays(props.session.phase)}>
-        <FrameResultPlace session={active} confirming={props.confirming} />
-      </Match>
-    </Switch>
+    <KeepBoardInView>
+      <Switch>
+        <Match when={moves() ? props.session.record : null}>
+          {(record) => {
+            const review = merge(props.session, {
+              get record() {
+                return record();
+              },
+            });
+            return <FrameMovesPlace session={review} onClose={closeMoves} />;
+          }}
+        </Match>
+        <Match
+          when={
+            props.session.phase === 'active' ||
+            (props.session.phase === 'completed' && !reveal())
+          }
+        >
+          <props.pages.Stage session={active} />
+        </Match>
+        <Match when={framePlays(props.session.phase)}>
+          <FrameResultPlace session={active} confirming={props.confirming} />
+        </Match>
+      </Switch>
+    </KeepBoardInView>
   );
 }
 
@@ -175,7 +178,7 @@ function useSessionPlace(props: ScreenProps) {
         menu: () => props.session.onBack(),
       });
   const device = useSpaceSessionStatus();
-  createEffect(
+  createSteadyEffect(
     () => device?.readOnly,
     (locked) => {
       if (locked) confirm.close();
@@ -196,8 +199,7 @@ function useSessionPlace(props: ScreenProps) {
   return { session, confirm, exit };
 }
 
-/** Setup or Play, from the game's phase alone, with shared denial and confirmation controls. */
-export function SessionScreenView(props: ScreenProps): JSX.Element {
+export function SessionFrameView(props: ScreenProps): JSX.Element {
   const { session, confirm, exit } = useSessionPlace(props);
   return (
     <>
@@ -229,4 +231,18 @@ export function SessionScreenView(props: ScreenProps): JSX.Element {
       </Show>
     </>
   );
+}
+
+/** Choose a game and bot opponent, then play the resulting session. */
+export function PlayBotsScreenView(
+  props: GameSessionScreenViewProps
+): JSX.Element {
+  return <SessionFrameView session={props} mode="vs-bot" />;
+}
+
+/** Choose a game to play with another person, then play the resulting session. */
+export function PlayFriendScreenView(
+  props: GameSessionScreenViewProps
+): JSX.Element {
+  return <SessionFrameView session={props} mode="vs-human" />;
 }

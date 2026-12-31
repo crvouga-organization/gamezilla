@@ -36,7 +36,10 @@ import { freshLandingHtml } from '@product/app-shell-vite-server/fresh-landing';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
 import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
-import { runFilesInTurns } from '@product/app-shell-vite-server/run-files-in-turns';
+import {
+  filesArriveFirst,
+  runFilesInTurns,
+} from '@product/app-shell-vite-server/run-files-in-turns';
 import { skipLoadedPreloads } from '@product/app-shell-vite-server/skip-loaded-preloads';
 import { splitIllustrations } from '@product/app-shell-vite-server/split-illustrations';
 import { stageDynamicEntry } from '@product/app-shell-vite-server/stage-dynamic-entry';
@@ -192,6 +195,7 @@ function devPlugins(): PluginOption[] {
     devFastReload({ preloadEntry: '/src/main.tsx' }),
     workspaceExportsResolver({ repoRoot }),
     skipLoadedPreloads(),
+    filesArriveFirst(),
     runFilesInTurns(),
     stageDynamicEntry('/src/main.tsx', [], WEB_STAGES),
     openingChunks({

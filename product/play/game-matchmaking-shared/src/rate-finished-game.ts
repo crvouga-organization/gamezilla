@@ -165,10 +165,9 @@ export async function rateFinishedGame(
     );
     return game;
   }
-  const priorByOwner = await ratings.readMany(owners, control.ratingPool);
-  const prior = owners.map((ownerId) =>
-    present(priorByOwner.get(ownerId), 'priorByOwner.get(ownerId)')
-  );
+  const pool = control.ratingPool;
+  const priorByOwner = await ratings.readManyForUpdate(owners, pool, nowMs);
+  const prior = owners.map((id) => present(priorByOwner.get(id), 'prior'));
   const deltas: Partial<MultiplayerGame> = {};
   const updates: RatingUpdate[] = [];
   for (const [index, side] of sides.entries()) {
@@ -183,23 +182,22 @@ export async function rateFinishedGame(
     const next = rateMultiplayerRound(player, results);
     updates.push({
       ownerId: present(owners[index], 'owners[index]'),
-      speed: control.ratingPool,
+      speed: pool,
       rating: next,
     });
     Object.assign(deltas, {
       [`${side}_rating_diff`]: next.rating - player.rating,
     });
   }
-  await finishRatingPersist(
-    () =>
-      persistRatedUpdates(tx, {
-        ratings,
-        updates,
-        ratingPool: control.ratingPool,
-        waitingOwners: options?.waitingOwners ?? [],
-        nowMs,
-      }),
-    options?.deferPersist
-  );
+  const waitingOwners = options?.waitingOwners ?? [];
+  const persist = () =>
+    persistRatedUpdates(tx, {
+      ratings,
+      updates,
+      ratingPool: pool,
+      waitingOwners,
+      nowMs,
+    });
+  await finishRatingPersist(persist, options?.deferPersist);
   return { ...game, ...deltas };
 }

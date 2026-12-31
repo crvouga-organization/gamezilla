@@ -43,7 +43,7 @@ export async function readPuzzleBoardProbe(
   }
 }
 
-export async function readPuzzleBoardFen(
+async function readPuzzleBoardFen(
   s: ProductHarness,
   actorId: string
 ): Promise<string | null> {

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql, { idents } from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
@@ -10,12 +11,15 @@ import {
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
+import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useOptionalLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useShownInMode } from '@product/spaces-client/use-mode-visit';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import {
   awaitsMatchRoom,
   lastShownInRoom,
@@ -31,7 +35,6 @@ import {
   type OptimisticMatchmaking,
 } from './optimistic-matchmaking';
 import { useMatchRoom } from './use-match-room';
-import { useMatchedGameToday } from './use-matched-game-today';
 
 export type MultiplayerSearchRow = {
   readonly search_id: string;
@@ -40,6 +43,7 @@ export type MultiplayerSearchRow = {
   readonly time_control: string | null;
   readonly stakes?: string | null;
   readonly joined_at_ms: number | null;
+  readonly lease_until_ms?: number | null;
 };
 
 export type MultiplayerRatingRow = {
@@ -83,7 +87,7 @@ function useMatchRows(
   );
   const searches = createQuery(
     () => sql<MultiplayerSearchRow>`
-    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms
+    SELECT c.search_id, c.match_id, c.standing, c.time_control, c.stakes, c.joined_at_ms, c.lease_until_ms
     FROM chess_opponent_searches AS c
     JOIN spaces AS s ON s.host_member_id = c.owner_id
     WHERE s.id = ${spaceId() ?? ''} AND s.deleted_at IS NULL AND (s.stopped_at IS NULL AND s.ended_at IS NULL)
@@ -105,13 +109,24 @@ export function useMultiplayerHost() {
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const canWatch = useSpaceCan(
     () => spaceId() ?? '',
     PERMISSION.gameMultiplayerWatch
   );
   const spaces = useMatchHost(spaceId);
-  createEffect(
-    () => (canWatch() ? spaceId() : null),
+  createSteadyEffect(
+    () => {
+      const id = spaceId();
+      if (!canWatch() || !id) return null;
+      if (
+        localSoloSpaces !== null &&
+        (!localSoloSpaces.ready() || localSoloSpaces.isLocal(id))
+      ) {
+        return null;
+      }
+      return id;
+    },
     (id) => {
       if (!id) return;
       const held = sync.subscribeQueries([
@@ -128,7 +143,7 @@ function useSpaceSubscription(
   spaceId: Accessor<string | null | undefined>,
   sync: ReturnType<typeof useSyncEngineInstance>
 ): void {
-  createEffect(spaceId, (id) => {
+  createSteadyEffect(spaceId, (id) => {
     if (!id) return;
     const held = sync.subscribeQueries([
       { name: 'chessMultiplayerSpace', params: { spaceId: id } },
@@ -160,7 +175,7 @@ function useOptimisticReconcile(
   optimistic: OptimisticMatchmaking | undefined
 ): void {
   if (optimistic === undefined) return;
-  createEffect(
+  createSteadyEffect(
     () => {
       const current = optimistic.search();
       return isOptimisticSearchSettled(rawSearch(), rawGame(), current)
@@ -171,7 +186,7 @@ function useOptimisticReconcile(
       if (token !== null) optimistic.settleSearch(token);
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => isOptimisticGameSettled(rawGame(), optimistic.game()),
     (settled) => {
       if (settled) optimistic.settleGame();
@@ -291,3 +306,17 @@ export function useMultiplayerData(
 }
 
 export type MultiplayerData = ReturnType<typeof useMultiplayerData>;
+
+export function useMatchedGameToday() {
+  const myId = useMyId();
+  const begun = createQuery(() => begunGamesSql(myId()));
+  const allowance = useMatchedGameAllowance(() =>
+    begun.rows().map((row) => row.created_at)
+  );
+  const isLoading = () => begun.isLoading() || allowance.isLoading();
+  return {
+    decision: allowance.decision,
+    left: () => (isLoading() ? null : allowance.left()),
+    isLoading,
+  };
+}

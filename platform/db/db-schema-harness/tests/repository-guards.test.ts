@@ -79,7 +79,7 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
       'the isolated PostgreSQL emulator removes its query statistics extension before taking the fixture snapshot',
     statement: 'DROP EXTENSION IF EXISTS pg_stat_statements',
   },
-  'product/app-shell/command-scenarios-harness/src/recipes.ts': {
+  'product/app-shell/product-server-harness/src/recipes.ts': {
     reason: 'literal hostile text supplied as a command argument',
     statement: "`'; DROP TABLE spaces; -- ${mark}`",
   },
@@ -87,6 +87,10 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     reason: 'SQLite leases for running local verification tasks',
     statement:
       'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
+  },
+  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts': {
+    reason: 'known exception: ownership repair; not covered',
+    statement: 'ALTER TABLE %I.%I OWNER TO %I',
   },
   'platform/matchmaking/matchmaking-formal-harness/src/lobby-rows.ts':
     'formal harness fixture table for recording matched games',
@@ -113,6 +117,8 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'harness fixture',
   'product/spaces/space-scenarios-harness/src/space-database.ts':
     'harness fixture',
+  'product/spaces/solo-spaces-scenarios-harness/src/work.ts':
+    'not SQL: a scenario step label that reads "rename to <title>"',
   'platform/sql/sql-client-shared/src/postgres.ts':
     'test database reset helper',
   'platform/sync-engine/sync-engine-harness/src/client-factory-parts.ts':

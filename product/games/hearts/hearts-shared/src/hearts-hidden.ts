@@ -6,8 +6,8 @@ import {
   parseCards,
   sortCards,
 } from './hearts-cards';
-import { HEARTS_SIDES, type Seat, seatAt } from './hearts-position';
 import { RememberedReads } from './hearts-read-cache';
+import { HEARTS_SIDES, type Seat, seatAt } from './seating';
 
 export type Shuffler = readonly [number, number, number, number];
 export type HeartsHidden = {

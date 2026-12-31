@@ -13,6 +13,7 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import type {
   DurableObjectInstanceState,
   DurableObjectTelemetry,
+  RoomUsageSink,
 } from './types';
 import type { EntryHolders } from './unsaved-tail';
 
@@ -53,4 +54,5 @@ export type ResolvedAdapterConfig<
   onAuthorityChange:
     | ((env: Env, topic: string, online: boolean) => Promise<void>)
     | undefined;
+  onUsageSummary: RoomUsageSink | undefined;
 };

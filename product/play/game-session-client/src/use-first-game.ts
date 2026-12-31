@@ -3,18 +3,14 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { deviceChoices } from '@platform/kv-client/device-choices';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import { useLessonOffer } from '@product/quick-play-client/lesson-offer-context';
 import { useGamesRegistry } from '@product/spaces-client/games-registry-context';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import type { GameSessionScreenModel } from './use-game-session-screen';
 
 const KEY = asKeyword('game-session.play-bots/first-games');
@@ -51,7 +47,7 @@ function useDrawnGame(
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
   const [drawn, setDrawn] = createSignal<string | undefined>(undefined);
-  createEffect(playing, (gameId) => {
+  createSteadyEffect(playing, (gameId) => {
     if (gameId === undefined || timers === undefined) return undefined;
     if (!frame?.synchronizedWithPaint) return undefined;
     return afterPaint(frame, timers, () => {
@@ -95,7 +91,7 @@ export function useFirstGameLesson(
       drawn: drawn() === now.gameId,
     });
   });
-  createEffect(
+  createSteadyEffect(
     () => {
       const now = played();
       if (now === null || offered()?.gameId !== now.gameId) return null;

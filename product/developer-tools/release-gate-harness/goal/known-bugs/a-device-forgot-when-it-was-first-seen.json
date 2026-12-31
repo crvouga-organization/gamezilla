@@ -1,0 +1,4 @@
+{
+  "summary": "Every time somebody opened the app, the server overwrote when that device was first seen with the current time, and wrote the device's record even when nothing had changed. The first time is now kept, and a device that returns within five minutes writes nothing.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/device-seen.test.ts"
+}

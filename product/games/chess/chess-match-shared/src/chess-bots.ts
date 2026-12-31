@@ -8,7 +8,7 @@ import {
 import { chooseChessMove } from './automated-move';
 import { readChessPosition } from './chess-position';
 
-const LIMITS = {
+export const CHESS_BOT_LIMITS = {
   medium: { depth: 3, nodes: 900 },
   hard: { depth: 8, nodes: 4_000 },
 } as const;
@@ -43,7 +43,7 @@ export function searchChessReply(
   vary: () => boolean
 ): ChessReply | null {
   const engine = new EngineSearch(position);
-  const limits = LIMITS[difficulty];
+  const limits = CHESS_BOT_LIMITS[difficulty];
   const best = engine.best({ ...limits, without: 0 });
   if (!best || best.move === 0) return null;
   const move = moveUci(best.move);
@@ -53,7 +53,10 @@ export function searchChessReply(
 }
 
 function varyMedium(engine: EngineSearch, best: EngineRun): string {
-  const alternative = engine.best({ ...LIMITS.medium, without: best.move });
+  const alternative = engine.best({
+    ...CHESS_BOT_LIMITS.medium,
+    without: best.move,
+  });
   if (
     alternative &&
     alternative.move !== 0 &&

@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import {
   applyLessonChange,
   type LessonAttempt,
@@ -38,11 +39,11 @@ type LocalCourse = {
 export function localClassroom(source: LocalCourse): Classroom {
   const [round, restart] = createSignal(0);
   const activeId = createMemo(() => source.activeId);
-  const [board, setBoard] = createSignal<LessonAttempt | null>(() => {
-    const id = activeId();
-    const run = round();
-    return id ? startLesson(id, `${id}:${run}`) : null;
-  });
+  const [board, setBoard] = createSteadySignal(
+    () => ({ id: activeId(), run: round() }),
+    ({ id, run }): LessonAttempt | null =>
+      id ? startLesson(id, `${id}:${run}`) : null
+  );
   const [completed, setCompleted] = createSignal<readonly string[]>([]);
   const saved = () => source.progress;
   return {

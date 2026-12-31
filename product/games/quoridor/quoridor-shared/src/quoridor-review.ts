@@ -1,5 +1,6 @@
 import type { RecordedMove } from '@platform/turn-game-shared/game-rules';
-import { newQuoridor, playQuoridor, type Quoridor } from './quoridor';
+import { newQuoridor, playQuoridor } from './quoridor';
+import type { Quoridor } from './quoridor-geometry';
 import { missedTactic, type QuoridorTactic } from './quoridor-tactics';
 import { type WallChange, wallChange } from './quoridor-wall-review';
 

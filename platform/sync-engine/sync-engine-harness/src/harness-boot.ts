@@ -14,6 +14,7 @@ import { HARNESS_SERVER_NODE_ID } from './clock-skew';
 import { createDurableCrashPointController } from './durable-crash-points';
 import type { EdgeFaultController } from './edge-faults';
 import { createBoundaryFaultController } from './edge-faults';
+import { serverChannel } from './harness-domain-pack';
 import { bindHarnessHttpLoadBalancer } from './http-bridge';
 import { abandonKilledClient, fireCrashIfArmed } from './lifecycle';
 import type { SyncNetwork } from './network';
@@ -70,7 +71,7 @@ function openBootServerCluster(deps: ServerBootDeps): Promise<ServerNodes> {
   return openHarnessServerCluster({
     now: () => runtime.nowFor(HARNESS_SERVER_NODE_ID),
     createId: deps.nextId,
-    pubsub: deps.serverPub,
+    pubsub: serverChannel(domain, deps.serverPub),
     resolveAuth: (clientId) => resolveAuthForDevice(authByDevice, clientId),
     rowImageFanout: deps.clientOpts.rowImageFanout !== false,
     localSchema: domain.localSchema,

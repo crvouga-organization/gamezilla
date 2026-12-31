@@ -6,21 +6,7 @@ export const MAX_BLOB_RANGE_BYTES = 32 * 1024 * 1024;
 
 export const MAX_BLOB_CHUNKS = MAX_BLOB_BYTES / BLOB_CHUNK_BYTES;
 
-export const MAX_ACTOR_BLOB_BYTES = 2 * MAX_BLOB_BYTES;
-
-export const MAX_ACTOR_BLOBS = 32;
-
-export const MAX_STAGED_BLOB_BYTES = 2 * MAX_BLOB_BYTES;
-
 export const UPLOAD_CONCURRENCY = 3;
-
-export const UNREFERENCED_BLOB_TTL_MS = 24 * 60 * 60 * 1000;
-
-export const SETTLED_BLOB_RETENTION_MS = 24 * 60 * 60 * 1000;
-
-export const STAGED_ORPHAN_TTL_MS = 24 * 60 * 60 * 1000;
-
-export const PRUNE_BLOB_BATCH = 20;
 
 export function chunkCountOf(size: number): number {
   return Math.ceil(size / BLOB_CHUNK_BYTES);

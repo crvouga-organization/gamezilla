@@ -23,6 +23,7 @@
         "@product/infra-observability-shared#src",
         "@product/moderation-shared#src",
         "@product/permissions-shared#src",
+        "@product/space-membership-shared#src",
         "@product/spaces-device-shared#src"
       ]
     }

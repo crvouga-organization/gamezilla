@@ -37,13 +37,15 @@ export function FriendProfileHeader(props: {
   readonly joinedAt: string | null | undefined;
   /** What they are doing now, under the name. */
   readonly status?: JSX.Element | undefined;
+  /** True until every line is known, so the words arrive at their final height. */
+  readonly held?: boolean | undefined;
 }): JSX.Element {
   const label = usePersonLabel();
   const handle = createMemo(() => label(props.profile));
   const joined = useMonthLabel(() => props.joinedAt ?? null);
 
   return (
-    <>
+    <Show when={props.held !== true}>
       <Heading
         purpose="identity"
         testId={Handles.friendUserUsername}
@@ -57,6 +59,6 @@ export function FriendProfileHeader(props: {
         </Narrative>
       </Show>
       {props.status}
-    </>
+    </Show>
   );
 }

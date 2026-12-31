@@ -3,10 +3,12 @@ import type { SystemScript } from '@platform/deterministic-scenario-shared/syste
 import {
   confirmPendingLink,
   declinePendingLink,
-  openEmailLinkNumber,
   requestEmailLink,
   requestEmailLinkAsProof,
   signIn,
+} from '@platform/sign-in-harness/authentication-attempts';
+import {
+  openEmailLinkNumber,
   signOut,
   stealBearer,
   unlinkProvider,

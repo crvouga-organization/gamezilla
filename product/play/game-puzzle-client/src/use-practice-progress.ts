@@ -1,14 +1,10 @@
 import { useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { useKv } from '@platform/kv-client/solid';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
 import type { PuzzleGameLogEntry } from '@product/game-puzzle-shared/stats';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { nextRetry, type PracticeRetry } from './puzzle-practice-schedule';
 
 type Progress = {
@@ -113,7 +109,7 @@ function useProgressSnapshot(
     owner: string;
     rows: Progress[];
   }>();
-  createEffect(owner, (current) => {
+  createSteadyEffect(owner, (current) => {
     if (!current) return;
     let pending = true;
     void kv

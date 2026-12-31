@@ -68,7 +68,8 @@ test("one person's devices in a space show the same open pack", () => {
   expect(contentTrailOf(closed.state, 'alice', 'pack-game')).toBeNull();
 });
 
-test('showing the trail already open changes nothing', () => {
+// regression: puzzle-trail-jumped-back
+test('showing the trail already open is recorded and changes nothing', () => {
   const opened = show(
     {},
     'alice',
@@ -79,7 +80,8 @@ test('showing the trail already open changes nothing', () => {
     'alice',
     ShowContentTrail({ game: 'pack-game', trail: PACK })
   );
-  expect(again.events).toEqual([]);
+  expect(again.events).toEqual(opened.events);
+  expect(again.state).toEqual(opened.state);
 });
 
 test('trail messages refuse malformed games and oversized trails', () => {

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
 import { FocusTrap } from '@platform/ui-client/focus-trap';
 import {
@@ -30,7 +31,6 @@ import type {
 } from '@product/feedback-shared/types';
 import type { JSX } from '@solidjs/web';
 import {
-  createEffect,
   createSignal,
   createUniqueId,
   For,
@@ -570,7 +570,7 @@ export function ElementPickerOverlay(
   const initial = untrack(() => props.initialAnnotations);
   const list = usePinList(initial, cue);
   let canvas: HTMLCanvasElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => [hovered(), list.pins()] as const,
     ([target, pins]) => canvas && renderPickerCanvas(canvas, target, pins)
   );

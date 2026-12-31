@@ -1,11 +1,13 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { GamesMainMenu } from './games-main-menu';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceStartedHere } from './space-admissions-in-flight';
 import {
   type SpaceOpenRoomEntry,
@@ -65,10 +67,10 @@ function useHostLocalReady(args: {
   const runsRoom = useSpaceCan(args.spaceId, PERMISSION.spacesRunRoom);
   const timers = useTimers();
   const [readyFor, setReadyFor] = createSignal<string | null>(null);
-  createEffect(args.synced, (synced) => {
+  createSteadyEffect(args.synced, (synced) => {
     if (synced) setReadyFor(null);
   });
-  createEffect(
+  createSteadyEffect(
     () => (runsRoom() && args.waiting() ? args.spaceId() : null),
     (id) => {
       if (id === null) return;
@@ -81,11 +83,19 @@ function useHostLocalReady(args: {
   return () => runsRoom() && readyFor() === args.spaceId();
 }
 
+function useSpaceOnline(spaceId: string): () => boolean {
+  const engine = useSyncEngine();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  return () =>
+    reachesServer(engine.status()) &&
+    !(localSoloSpaces?.isLocal(spaceId) ?? false);
+}
+
 function useSpaceStageStatus(
   props: ActiveSpaceBodyProps,
   browse: StoredBrowse
 ): () => 'loading' | 'ready' {
-  const engine = useSyncEngine();
+  const online = useSpaceOnline(props.spaceId);
   const entry = useSpaceOpenRoomEntry(() => props.spaceId);
   const hasSyncedState = useSpaceRoomStatusField('hasSyncedState');
   const isSynced = useSpaceRoomStatusField('isSynced');
@@ -116,7 +126,7 @@ function useSpaceStageStatus(
       props.live &&
       roomHydrated() &&
       browse.ready() &&
-      reachesServer(engine.status()) &&
+      online() &&
       !startedHere() &&
       (!hasSyncedState() || !roomCurrent()),
   });
@@ -125,7 +135,7 @@ function useSpaceStageStatus(
       live: props.live,
       roomHydrated: roomHydrated(),
       roomCurrent: roomCurrent(),
-      online: reachesServer(engine.status()),
+      online: online(),
       hasSyncedState: hasSyncedState(),
       startedHere: startedHere(),
       browseReady: browse.ready(),
@@ -133,7 +143,7 @@ function useSpaceStageStatus(
     });
     return loading ? 'loading' : 'ready';
   };
-  createEffect(
+  createSteadyEffect(
     () => (status() === 'ready' ? (entry()?.room ?? null) : null),
     (room) => {
       if (room !== null) setShownRoom(() => room);

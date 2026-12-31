@@ -50,3 +50,52 @@ test('a device whose cache tables lack their unique indexes boots and rebuilds t
     await db.disconnect();
   }
 });
+
+async function triggerCount(db: SqlClient): Promise<number> {
+  const rows = await db.query(
+    unsafe<{ name: string }>(
+      "SELECT name FROM sqlite_master WHERE type = 'trigger'"
+    )
+  );
+  return rows.length;
+}
+
+test('a device whose cache table carries a trigger rebuilds that table instead of refusing to boot', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await db.connect();
+  try {
+    await migrateLocalSchema(db, exampleLocalSchema, { schemaEpoch: EPOCH });
+    await db.run(
+      unsafe(
+        'CREATE TRIGGER foreign_wipe AFTER INSERT ON sync_engine_scope_meta BEGIN DELETE FROM sync_engine_scope_meta; END'
+      )
+    );
+    const replay = await migrateLocalSchema(db, exampleLocalSchema, {
+      schemaEpoch: EPOCH,
+    });
+    expect(replay).toBe(true);
+    expect(await triggerCount(db)).toBe(0);
+    expect(await uniqueIndexCount(db, 'sync_engine_scope_meta')).toBe(1);
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a device whose durable table carries a trigger is refused, and the table and trigger stay', async () => {
+  const db = SqlClientImplBunSqlite.openMemory();
+  await db.connect();
+  try {
+    await migrateLocalSchema(db, exampleLocalSchema, { schemaEpoch: EPOCH });
+    await db.run(
+      unsafe(
+        'CREATE TRIGGER foreign_wipe AFTER INSERT ON sync_engine_mutations BEGIN SELECT 1; END'
+      )
+    );
+    await expect(
+      migrateLocalSchema(db, exampleLocalSchema, { schemaEpoch: EPOCH })
+    ).rejects.toThrow('sync_engine_mutations.foreign_wipe: a trigger');
+    expect(await triggerCount(db)).toBe(1);
+  } finally {
+    await db.disconnect();
+  }
+});

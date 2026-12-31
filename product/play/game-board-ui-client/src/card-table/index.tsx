@@ -1,4 +1,6 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import {
   emitCue,
   type UiCueChoice,
@@ -15,8 +17,7 @@ import {
   type PlayingSuit,
 } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
+import { createMemo, For, Show, untrack } from 'solid-js';
 import styles from './card-table.module.css';
 import componentStyles from './card-table-details.module.css';
 
@@ -28,6 +29,7 @@ import {
   handSpan,
   NARROW_ROW,
   ONE_ROW_MAX,
+  sameList,
 } from './hand-focus';
 import {
   CardTableContext,
@@ -357,13 +359,6 @@ function HandCard(props: HandCardProps): JSX.Element {
   );
 }
 
-function sameList(previous: readonly string[], next: readonly string[]) {
-  return (
-    previous.length === next.length &&
-    next.every((item, i) => item === previous[i])
-  );
-}
-
 function Hand(props: HandProps): JSX.Element {
   let row: HTMLDivElement | undefined;
   const ids = createMemo(() => props.hand.map((card) => card.id), {
@@ -554,10 +549,10 @@ function HandGuidance(
 }
 
 function HandTray(props: CardTableProps): JSX.Element {
-  const [refusal, setRefusal] = createSignal(() => {
-    void props.center;
-    return '';
-  });
+  const [refusal, setRefusal] = createSteadySignal(
+    () => props.center,
+    () => ''
+  );
   const reasons = createMemo(
     () => [
       ...new Set(

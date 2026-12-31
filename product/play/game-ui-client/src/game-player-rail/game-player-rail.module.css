@@ -123,12 +123,6 @@
 .chipFacts[tabindex="0"] {
   z-index: 2;
 }
-.chipLines {
-  min-width: 0;
-}
-.chipFacts:empty {
-  display: none;
-}
 .playerRail .chipFacts:empty {
   display: flex;
 }
@@ -469,6 +463,16 @@
     & [data-active="true"] > .chipFrame {
       background: var(--ui-color-tint-subtle);
       border-color: var(--ui-color-primary-strong);
+    }
+    & .chipAvatar {
+      display: flex;
+    }
+    & .chipFrame[data-has-trailing] {
+      flex-wrap: wrap;
+      & .chipLines {
+        flex-basis: max-content;
+        max-inline-size: calc(100% - var(--ui-space-10));
+      }
     }
     & .chipLines {
       display: flex;

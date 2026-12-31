@@ -2,15 +2,17 @@ import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Boundary, Square } from '@product/quoridor-board-client/position';
 import {
-  pawnMoves,
-  type Quoridor,
   type QuoridorBoardSize,
-  type QuoridorWallRefusal,
+  quoridorGoalDirection,
+} from '@product/quoridor-shared/quoridor-config';
+import {
+  type Quoridor,
   quoridorCellName,
   quoridorGoal,
-  quoridorGoalDirection,
   quoridorWall,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
+import type { QuoridorWallRefusal } from '@product/quoridor-shared/quoridor-walls';
 
 export type QuoridorTool = 'move' | 'h' | 'v';
 
@@ -208,7 +210,7 @@ function previewEdge(
 export function withWallPreview(
   cells: readonly Square[],
   action: string | null,
-  refused: boolean,
+  proposal: NonNullable<Square['proposal']>,
   size: QuoridorBoardSize = 9
 ): readonly Square[] {
   const wall = action === null ? null : quoridorWall(action, size);
@@ -228,7 +230,7 @@ export function withWallPreview(
         ...cell,
         previewEdges: walled ? [] : [edge],
         previewWall: offset === 0 ? wall.direction : undefined,
-        proposal: refused ? 'refused' : 'allowed',
+        proposal,
       };
   }
   return next;

@@ -232,7 +232,7 @@ test('on a desktop the friends list column carries no Join: each live friend has
       }
       onOpenFriend={() => undefined}
       onFindFriends={() => undefined}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   const aside = container.querySelector('[data-component="CollectionAside"]');
@@ -266,7 +266,7 @@ test('the friends list puts who is playing, by room, above everyone else', () =>
       )}
       onOpenFriend={() => undefined}
       onFindFriends={() => undefined}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   const text = container.textContent ?? '';
@@ -295,7 +295,7 @@ test('with nobody playing the friends list is one untitled panel', () => {
       playing={() => false}
       onOpenFriend={() => undefined}
       onFindFriends={() => undefined}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   expect(container.querySelector('[data-testid^="friends-group-"]')).toBeNull();
@@ -342,7 +342,7 @@ test('a long friends list checks presence once per friend and only mounts nearby
       }}
       onOpenFriend={() => undefined}
       onFindFriends={() => undefined}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   ));
   expect(

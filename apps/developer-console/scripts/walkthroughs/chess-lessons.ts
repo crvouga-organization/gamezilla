@@ -153,6 +153,54 @@ export const chessLessons: Plan[] = [
   })),
   {
     spec: journey({
+      id: 'chess-practice',
+      title: 'Choose a chess practice opponent',
+      description:
+        'Try the highest level with Kit and see how the attacking opponent responds to e4.',
+      roles: ['Player'],
+      features: ['games', 'chess'],
+      routes: spaceRoutes,
+      states: ['setup', 'playing'],
+      sources: ['chess/computer-practice'],
+    }),
+    async perform(d) {
+      await hosting(d);
+      const a = d.actor('A');
+      await d.step(
+        ['setup', 'Chess Study', 'A'],
+        'Open Study and choose Play the computer',
+        'The picker shows the first and last levels with Steady selected',
+        async () => {
+          await a.hit(H.gameMenu('chess'), H.gameChoice('study'));
+          await a.see('chess-study-board');
+          if (!(await a.loc('study-computer').isVisible()))
+            await a.hit('game-command-more');
+          await a.hit('study-computer');
+          await a.see('level-first', 'First steps');
+          await a.see('level-summit', 'Summit');
+          await a.attribute('level-steady', 'aria-checked', 'true');
+        }
+      );
+      await d.step(
+        ['playing', 'Chess Study', 'A'],
+        'Select Summit and Kit, play White and move the pawn to e4',
+        'The board names Kit and Summit with a rating estimate. Kit replies with c5.',
+        async () => {
+          await a.hit('level-summit', 'opponent-kit', 'study-play-white');
+          await a.see('study-opponent', 'Kit · Summit · ~');
+          await a.loc('chess-study-board-square-e2').press('Enter');
+          await a.loc('chess-study-board-square-e4').press('Enter');
+          await a.attribute(
+            'chess-study-board-square-c5',
+            'aria-label',
+            'c5, Black pawn'
+          );
+        }
+      );
+    },
+  },
+  {
+    spec: journey({
       id: 'learn-stalemate',
       title: 'Tell checkmate from stalemate in a chess lesson',
       description:

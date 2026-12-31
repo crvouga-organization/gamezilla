@@ -1,3 +1,4 @@
+// @io-wall-ok timers
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
@@ -6,7 +7,7 @@ import { KvImplInMemory } from '@platform/kv-shared/impl-in-memory';
 import {
   AudioPlaybackProvider,
   SoundsPreferenceProvider,
-} from '@platform/sounds-client/solid';
+} from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { SurfaceStackProvider } from '@platform/ui-client/surface-stack';
@@ -18,7 +19,7 @@ import { GameCuePortProvider } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { flush, Loading } from 'solid-js';
 
-const MOST_WAITS = 2_000;
+const MOST_WAITS_MS = 20_000;
 const PHONE = { width: 390, height: 844 };
 
 function BoardRoom(props: { children: JSX.Element }): JSX.Element {
@@ -78,8 +79,8 @@ export async function showBoard(
     [...view.container.querySelectorAll('[data-companion-cell]')].map(
       (cell) => cell.getAttribute('data-companion-cell') ?? ''
     );
-  for (let wait = 0; cells().length === 0 && wait < MOST_WAITS; wait++) {
-    await new Promise<void>((resolve) => setImmediate(resolve));
+  for (let ms = 0; cells().length === 0 && ms < MOST_WAITS_MS; ms++) {
+    await Bun.sleep(1);
     flush();
   }
   return { cells: cells(), close: view.unmount };

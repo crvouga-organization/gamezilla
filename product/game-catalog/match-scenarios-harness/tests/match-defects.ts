@@ -1,7 +1,6 @@
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
 import sql from '@platform/sql-shared/sql';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
-import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
@@ -28,7 +27,7 @@ import {
   roomsHearing,
   roomsKeepingAlarms,
   roomsMaking,
-  roomsWithoutAnswer,
+  roomsTrippingOver,
   running,
   sendingToRooms,
   withDeliveryThatFails,
@@ -114,7 +113,7 @@ const countsTwoOffersAsAgreement = roomsHearing((command, game) => {
     : command;
 });
 
-const isSilentAboutASecondOffer = roomsWithoutAnswer(
+const tripsOverASecondOffer = roomsTrippingOver(
   ({ payload }, { draw_offer_by }) =>
     DecideMultiplayerGame.is(payload) &&
     payload.payload.kind === 'offer-draw' &&
@@ -190,19 +189,24 @@ const pairsTwice: MatchParts = {
            AND created_at = ${new Date(clock.now()).toISOString()}`);
       const [game] = begun;
       if (game === undefined || begun.length > 1) return;
-      const { id, white_id, black_id, time_control } = game;
-      await createMultiplayerGame(
-        tx,
-        {
-          id: `${id}-again`,
-          whiteId: white_id,
-          blackId: black_id,
-          timeControl: time_control ?? '',
-          rematchOf: null,
-          nowMs: clock.now(),
-        },
-        games
-      );
+      const { id, white_id, black_id } = game;
+      const dupId = `${id}-again`;
+      const iso = new Date(clock.now()).toISOString();
+      await tx.run(sql`INSERT INTO chess_multiplayer_games
+        (id, match_id, white_id, black_id, red_id, blue_id, fen, pgn, turn_times, revision, turn, outcome, winners, reason,
+          time_control, white_ms, black_ms, red_ms, blue_ms, clock_at_ms, paused_at_ms, draw_offer_by, rematch_offer_by,
+          draw_votes, rematch_votes, rematch_of, white_rating, black_rating, red_rating, blue_rating,
+          white_rating_diff, black_rating_diff, red_rating_diff, blue_rating_diff, setup_ready,
+          turn_due_ms, turn_due_revision, stand_ins, seat_changes, stakes, created_at, updated_at, deleted_at)
+        SELECT ${dupId}, ${dupId}, white_id, black_id, red_id, blue_id, fen, pgn, turn_times, revision, turn, outcome, winners, reason,
+          time_control, white_ms, black_ms, red_ms, blue_ms, clock_at_ms, paused_at_ms, draw_offer_by, rematch_offer_by,
+          draw_votes, rematch_votes, rematch_of, white_rating, black_rating, red_rating, blue_rating,
+          white_rating_diff, black_rating_diff, red_rating_diff, blue_rating_diff, setup_ready,
+          turn_due_ms, turn_due_revision, stand_ins, seat_changes, stakes, ${iso}, ${iso}, ${null}
+        FROM chess_multiplayer_games WHERE id = ${id}`);
+      await tx.run(sql`UPDATE chess_multiplayer_players
+        SET game_id = ${dupId}, updated_at = ${iso}
+        WHERE id IN (${white_id}, ${black_id})`);
     }).services(rooms, games),
 };
 
@@ -346,9 +350,9 @@ export const RECORD_DEFECTS = defectsIn('pairs', [
   ['a record that keeps its own clock', 'record', recordsItsOwnClock],
   ['a room that believes old news', 'oldNews', believesOldNews],
   [
-    'a room without an answer to a second draw offer',
+    'a room that trips over a second draw offer',
     'rooms',
-    isSilentAboutASecondOffer,
+    tripsOverASecondOffer,
   ],
   ['a screen that only shows the record', 'shownAlike', showsOnlyTheRecord],
   [

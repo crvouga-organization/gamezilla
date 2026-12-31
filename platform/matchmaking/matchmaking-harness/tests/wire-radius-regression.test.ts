@@ -1,11 +1,10 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { httpStatus } from '@platform/matchmaking-harness/http';
+import { httpStatus, lastHttp } from '@platform/matchmaking-harness/http';
 import {
   pairUp,
   wait,
 } from '@platform/matchmaking-harness/matchmaking-actions';
-import { lastHttp } from '@platform/matchmaking-harness/observations';
 import {
   expectHttp,
   isJoinResult,

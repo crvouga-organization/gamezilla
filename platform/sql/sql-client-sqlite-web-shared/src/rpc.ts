@@ -17,12 +17,12 @@ export type SerializedError = {
   readonly message: string;
   readonly stack?: string;
   readonly code?: string;
+  readonly wasUntouched?: boolean;
 };
 
 const RPC_ERROR_LEADER_LOST = 'E_LEADER_LOST';
 export const RPC_ERROR_TX_TIMEOUT = 'E_TX_TIMEOUT';
 export const RPC_ERROR_TX_ABORTED = 'E_TX_ABORTED';
-export const RPC_ERROR_TX_PREEMPTED = 'E_TX_PREEMPTED';
 export const RPC_ERROR_TIMEOUT = 'E_TIMEOUT';
 
 const DEFAULT_RPC_TIMEOUT_MS = 30_000;
@@ -32,6 +32,7 @@ export const TX_IDLE_TIMEOUT_MS = 10_000;
 export const HEARTBEAT_INTERVAL_MS = 5_000;
 export const HEARTBEAT_REAP_MS = 15_000;
 export const OWNER_CLOSE_GRACE_MS = 5_000;
+export const LAST_LETTERS_MS = 250;
 
 export type RpcOp =
   | 'connect'
@@ -39,10 +40,6 @@ export type RpcOp =
   | 'heartbeat'
   | 'query'
   | 'run'
-  | 'prepare'
-  | 'stmtQuery'
-  | 'stmtRun'
-  | 'finalize'
   | 'beginTx'
   | 'txQuery'
   | 'txRun'
@@ -61,23 +58,35 @@ export type ConnectResult = {
   readonly role: 'owner' | 'proxy';
 };
 
+type Goodbye = { readonly unsettled: readonly string[] };
+
 export type DbChangedNotify = {
   readonly type: 'db-changed';
   readonly dbName: string;
   readonly txId?: string;
   readonly origin?: string;
+  readonly goodbye?: Goodbye;
+};
+
+export type OwnerReady = {
+  readonly type: 'owner-ready';
+  readonly dbName: string;
+  readonly owner: string;
+};
+
+export type OwnerLeft = {
+  readonly type: 'owner-left';
+  readonly dbName: string;
+  readonly owner: string;
+  readonly unsettled: readonly string[];
 };
 
 type OpPayloadMap = {
   connect: { readonly liveness?: string };
-  disconnect: Record<string, never>;
+  disconnect: Partial<Goodbye>;
   heartbeat: Record<string, never>;
   query: SqlWire | ProjectedQuery;
   run: SqlWire;
-  prepare: SqlWire;
-  stmtQuery: { readonly stmtId: string; readonly params: readonly Value[] };
-  stmtRun: { readonly stmtId: string; readonly params: readonly Value[] };
-  finalize: { readonly stmtId: string };
   beginTx: { readonly priority?: 'foreground' | 'read' };
   txQuery: { readonly txId: string; readonly sql: SqlWire };
   txRun: { readonly txId: string; readonly sql: SqlWire };
@@ -108,10 +117,6 @@ type OpResultMap = {
   heartbeat: null;
   query: ProjectionResult | readonly Record<string, unknown>[];
   run: RunResult;
-  prepare: { readonly stmtId: string };
-  stmtQuery: readonly Record<string, unknown>[];
-  stmtRun: RunResult;
-  finalize: null;
   beginTx: BeginTxResult;
   txQuery: readonly Record<string, unknown>[];
   txRun: RunResult;
@@ -133,20 +138,18 @@ export type RpcRequest<O extends RpcOp = RpcOp> = {
   readonly op: O;
   readonly payload: OpPayloadMap[O];
   readonly from?: string;
+  readonly to?: string;
   readonly origin?: string;
+  readonly liveness?: string;
 };
 
-export type RpcResponse<O extends RpcOp = RpcOp> =
-  | {
-      readonly id: string;
-      readonly ok: true;
-      readonly result: OpResultMap[O];
-    }
-  | {
-      readonly id: string;
-      readonly ok: false;
-      readonly error: SerializedError;
-    };
+export type RpcResponse<O extends RpcOp = RpcOp> = {
+  readonly id: string;
+  readonly from?: string;
+} & (
+  | { readonly ok: true; readonly result: OpResultMap[O] }
+  | { readonly ok: false; readonly error: SerializedError }
+);
 
 export type OwnerChangedNotify = {
   readonly type: 'owner-changed';
@@ -187,6 +190,7 @@ export function serializeError(error: unknown): SerializedError {
       message: error.message,
       ...(error.stack !== undefined ? { stack: error.stack } : {}),
       ...(code !== undefined ? { code } : {}),
+      ...(wasUntouched(error) ? { wasUntouched: true } : {}),
     };
   }
   return {
@@ -204,7 +208,7 @@ export function rehydrateError(serialized: SerializedError): Error {
   if (serialized.code !== undefined) {
     withErrorCode(error, serialized.code);
   }
-  return error;
+  return serialized.wasUntouched === true ? untouched(error) : error;
 }
 
 export function unwrapRpcResponse(response: RpcResponse): unknown {
@@ -226,6 +230,18 @@ export function leaderLostError(message = 'Database owner lost'): Error {
   return withErrorCode(error, RPC_ERROR_LEADER_LOST);
 }
 
+export function untouched(error: Error): Error {
+  return Object.assign(error, { wasUntouched: true });
+}
+
+export function wasUntouched(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    'wasUntouched' in error &&
+    error.wasUntouched === true
+  );
+}
+
 function rpcTimeoutError(op: string): Error {
   const error = new Error(`RPC timed out for op "${op}"`);
   error.name = 'RpcTimeoutError';
@@ -234,20 +250,6 @@ function rpcTimeoutError(op: string): Error {
 
 export function isRpcTimeoutError(error: unknown): boolean {
   return error instanceof Error && errorCode(error) === RPC_ERROR_TIMEOUT;
-}
-
-export function isRetryableTxAbort(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null || !('code' in error))
-    return false;
-  return error.code === RPC_ERROR_TX_PREEMPTED;
-}
-
-export function txPreemptedError(
-  message = 'Transaction preempted by a foreground write'
-): Error {
-  const error = new Error(message);
-  error.name = 'TxPreemptedError';
-  return withErrorCode(error, RPC_ERROR_TX_PREEMPTED);
 }
 
 export type PendingRpc = {

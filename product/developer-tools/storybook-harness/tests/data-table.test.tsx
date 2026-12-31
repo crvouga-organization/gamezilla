@@ -74,7 +74,7 @@ describe('DataTable', () => {
 
   test('failed: replaces missing rows, or sits above the last rows, with a retry', async () => {
     const user = userEvent.setup();
-    const retry = mock(() => undefined);
+    const retry = mock(() => Promise.resolve());
     const failure = {
       title: 'Workers could not be loaded',
       onRetry: retry,

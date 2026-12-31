@@ -1,8 +1,9 @@
-import { isTurnRules } from '@platform/turn-game-shared/game-rules';
+import { createSteadyEffect } from '@platform/clock-client/steady';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import { useContentGame } from '@product/puzzle-draft-client/game-context';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 
 export function useDailyRules(allowed: () => boolean) {
   const game = useContentGame();
@@ -18,7 +19,7 @@ export function useDailyRules(allowed: () => boolean) {
   const [status, setStatus] = createSignal<'loading' | 'ready' | 'failed'>(
     'loading'
   );
-  createEffect(
+  createSteadyEffect(
     () => [prepare(), attempt()] as const,
     ([load]) => {
       if (!load) return;

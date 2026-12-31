@@ -8,7 +8,7 @@ import type {
   GameSide,
 } from '@platform/turn-game-shared/game-rules';
 import type { PuzzleGame } from '@product/game-puzzle-shared/puzzle-setup';
-import { PUZZLE_RATING_DEFAULT } from '@product/game-puzzle-shared/rating';
+import { DEFAULT_PUZZLE_RATING_STATE } from '@product/game-puzzle-shared/rating';
 
 export function extraPuzzleRating(index: number): number {
   return 1300 + (index % 21) * 20;
@@ -223,9 +223,9 @@ function assertMoves(
 
 function assertEasierThanNewSolver(fixture: PuzzleFixture, fail: Fail): void {
   const { id, rating } = fixture.record;
-  if (rating >= PUZZLE_RATING_DEFAULT)
+  if (rating >= DEFAULT_PUZZLE_RATING_STATE.rating)
     fail(
-      `the known puzzle ${id} is rated ${String(rating)}, not below the ${String(PUZZLE_RATING_DEFAULT)} a solver starts with (a wrong move earns half credit, so on a harder puzzle it raises the rating)`
+      `the known puzzle ${id} is rated ${String(rating)}, not below the ${String(DEFAULT_PUZZLE_RATING_STATE.rating)} a solver starts with (a wrong move earns half credit, so on a harder puzzle it raises the rating)`
     );
 }
 

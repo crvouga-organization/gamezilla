@@ -17,7 +17,8 @@ import { ActionNotEnabled } from './probe';
 import type { RuntimeOption, SystemCore as System } from './registry';
 import { getSystemRegistry, resolveRuntime } from './registry';
 import type { Run, RunInternal } from './run-types';
-import type { Capability, Session } from './runtime-types';
+import type { Capability, Moment, Session } from './runtime-types';
+import { CapabilityError } from './runtime-types';
 
 type ArgsOption<Args> = [Args] extends [void]
   ? { readonly args?: undefined }
@@ -34,6 +35,7 @@ export type OpenRunRequest = {
   readonly runtime: RuntimeOption | undefined;
   readonly args: unknown;
   readonly decisions?: DecisionPlan | undefined;
+  readonly moment?: Moment | undefined;
   readonly propertiesFor?: (
     caps: ReadonlySet<Capability>
   ) => ReadonlySet<string>;
@@ -177,6 +179,7 @@ export async function applyRecordedAction<S>(
   applyArgs: readonly unknown[]
 ): Promise<void> {
   const resolved = resolveApplyArgs(action, applyArgs);
+  await internal.session.beforeAct?.();
   const enabled = await action.enabled(internal.surface);
 
   if (!enabled) throw new ActionNotEnabled(action.name);
@@ -232,13 +235,26 @@ function buildRun<S>(internal: RunInternal<S>): RunHandle<S> {
   return { run: s, internal };
 }
 
+function requireStart(session: Session, startsAt: number | undefined): void {
+  if (startsAt !== undefined && session.scheduler.clock.now() < startsAt)
+    throw new CapabilityError(
+      'virtualTime',
+      'this runtime starts where it likes, not at the requested instant'
+    );
+}
+
 export async function openRun<S>(
   system: System<S, unknown>,
   request: OpenRunRequest
 ): Promise<RunHandle<S>> {
   const resolved = await resolveRuntime(system, request.runtime);
-  const session = await resolved.runtime.open(request.seed, request.decisions);
+  const session = await resolved.runtime.open(
+    request.seed,
+    request.decisions,
+    request.moment
+  );
   return initializeSession(session, async () => {
+    requireStart(session, request.moment?.startsAt);
     const systemArgs = mergeArgs(system.args, request.args);
     const surface: S = await system.create(session, systemArgs);
 

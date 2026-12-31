@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Badge } from '@platform/ui-client/badge';
 import { Button } from '@platform/ui-client/button';
@@ -17,21 +18,16 @@ import { StackVertical } from '@platform/ui-client/stack';
 import { P } from '@platform/ui-client/text';
 import type { RoomPuzzlePack } from '@platform/ui-semantic-client/semantic-session';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createSignal,
-  dynamicComponent,
-  For,
-  onSettled,
-  Show,
-} from 'solid-js';
+import { createSignal, dynamicComponent, For, onSettled, Show } from 'solid-js';
 import { GameBoardStage } from './game-board-stage/index';
 import { BoardHelp, GameScreen } from './game-screen/index';
 import { FixedGameSession } from './game-session-layout/index';
 
 function EditorStartsAtSheetTop(): JSX.Element {
   let top: HTMLSpanElement | undefined;
-  onSettled(() => top?.scrollIntoView({ block: 'start' }));
+  onSettled(() => {
+    top?.scrollIntoView({ block: 'start' });
+  });
   return <span ref={top} aria-hidden="true" />;
 }
 
@@ -153,7 +149,7 @@ function useRoomPrompt(props: RoomStageProps) {
     complete: props.pack.complete,
     movement: props.pack.activity,
   });
-  createEffect(moment, (now, before) => {
+  createSteadyEffect(moment, (now, before) => {
     const query = roomQuery(now, before, props.gameId);
     if (query)
       setPrompt({ scope: 'room-puzzle', key: `${now.id}:${++event}`, query });

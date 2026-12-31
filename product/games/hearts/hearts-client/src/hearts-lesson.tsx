@@ -1,21 +1,20 @@
 import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import {
-  type Card,
-  cardLabel,
-  parseCards,
-} from '@product/hearts-shared/hearts-cards';
+import { cardLabel } from '@product/hearts-shared/card-values';
+import { type Card, parseCards } from '@product/hearts-shared/hearts-cards';
 import { practiceEnding } from '@product/hearts-shared/hearts-ending';
 import {
   decodeHearts,
   encodeHearts,
-  type HeartsSide,
-  seatOfSide,
-  sideOfSeat,
 } from '@product/hearts-shared/hearts-position';
 import { trickResponses } from '@product/hearts-shared/hearts-responses';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
+import {
+  type HeartsSide,
+  seatOfSide,
+  sideOfSeat,
+} from '@product/hearts-shared/seating';
 import {
   type GameLesson,
   type LessonStep,

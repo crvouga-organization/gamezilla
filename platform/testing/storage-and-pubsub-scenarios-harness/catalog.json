@@ -56,7 +56,8 @@
         "broadcast.connected-means-nothing-is-missed",
         "broadcast.everybody-comes-back",
         "broadcast.messages-keep-their-order",
-        "broadcast.only-guests-hear-a-topic"
+        "broadcast.only-guests-hear-a-topic",
+        "code.nothing-fails-unseen"
       ]
     },
     "infrastructure/key-value": {
@@ -99,6 +100,7 @@
         "statementFails"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "key-value.a-failure-blocks-nobody",
         "key-value.a-key-holds-its-newest-value",
         "key-value.a-refused-write-leaves-nothing",
@@ -149,6 +151,7 @@
         "storeIsBusy"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "objects.a-cache-shows-its-own-writes",
         "objects.a-failure-blocks-nobody",
         "objects.a-listing-names-what-is-there",
@@ -230,6 +233,18 @@
       "evidence": "the person and the topic",
       "basis": "platform/pubsub/pubsub-websocket-harness/tests/hub.test.ts",
       "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
       "trust": "proven"
     },
     "key-value.a-failure-blocks-nobody": {

@@ -74,10 +74,11 @@
   }
 }
 
-@container game-column (width < 550px) and (height < 32rem) {
+@container game-column (width < 550px) and (height < 440px) {
   .compactFixed[data-game-fixed][data-game-replay]:has([data-game-players]):not(
     :has([data-companion-figures])
   ) {
+    --status-room: 4.75rem;
     grid-template-columns: minmax(12.5rem, 60%) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto var(--status-room) var(
         --controls-room
@@ -121,6 +122,12 @@
     & [data-game-information] {
       grid-area: 3 / 2;
       padding-inline: var(--ui-space-1);
+      & [data-stage-status] [data-shown-position] {
+        flex-direction: column;
+        & p {
+          line-height: var(--ui-space-4);
+        }
+      }
     }
     & > [data-game-slot="controls"] {
       grid-area: 4 / 1 / -1 / -1;
@@ -342,13 +349,6 @@
   }
 }
 
-@container game-column (width < 880px) and (aspect-ratio > 0.58) {
-  .compactFixed[data-game-fixed][data-game-replay]:has([data-game-players])
-    > [data-game-slot="companion"]:has(> p) {
-    block-size: auto;
-  }
-}
-
 @container game-column (width < 880px) and (height < 440px) and (
   aspect-ratio > 0.58
 ) {
@@ -370,7 +370,7 @@
     .compactFixed:is([data-component="PlayBotsContent"], [data-bot-result]) {
     --rail-min: 13.5rem;
     --rail-share: 38cqb;
-    @container game-column (height >= 440px) and (aspect-ratio > 0.58) {
+    @container game-column (height >= 440px) {
       &[data-component="PlayBotsContent"]:has([data-game-players]):has(
           [data-component="CompanionLine"]
         ) {
@@ -426,7 +426,7 @@
       ):not(:has([data-game-slot="companion"])) {
       --rail-limit: 11rem;
     }
-    &:has([data-board-workspace]):not(
+    &:not([data-puzzle-attempt]):has([data-board-workspace]):not(
         :has([data-game-players], [data-game-slot="companion"])
       ) {
       --rail-limit: 8rem;
@@ -453,6 +453,7 @@
           minmax(var(--board-room), 1fr) var(--controls-room);
       }
     }
+    &[data-puzzle-attempt]:has([data-game-players]),
     &:not(:has([data-game-slot="companion"])):has([data-game-players]) {
       grid-template-rows: 0 minmax(0, auto) var(--status-room) minmax(0, 1fr) var(
           --controls-room

@@ -233,7 +233,11 @@ describe('pick-up', () => {
     const c = centerOf('g1');
     const avatar = board.avatar();
     expect(avatar.style.transform).toBe(
-      avatarTransform(c.x, c.y, dragGeometry(BOARD_PX / 8, true))
+      avatarTransform(
+        c.x,
+        c.y,
+        dragGeometry({ cellPx: BOARD_PX / 8, touch: true })
+      )
     );
     expect(avatar.style.width).toBe(`${(BOARD_PX / 8) * TOUCH_ZOOM}px`);
   });

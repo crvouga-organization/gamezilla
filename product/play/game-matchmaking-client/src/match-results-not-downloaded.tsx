@@ -11,24 +11,25 @@ import { Match, Switch } from 'solid-js';
  */
 export function MatchResultsNotDownloaded(props: {
   readonly sync: 'offline' | 'failed';
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 }): JSX.Element {
   return (
     <Switch>
       <Match when={props.sync === 'offline'}>
         <Failure
+          read="absent"
           scope="section"
           title={<Trans>Your match results aren’t on this device yet</Trans>}
-          body={<Trans>Reconnect and they will download automatically.</Trans>}
-          retry={{ onClick: () => props.onRetry() }}
+          offline
+          retry={props.onRetry}
         />
       </Match>
       <Match when={props.sync === 'failed'}>
         <Failure
+          read="absent"
           scope="section"
           title={<Trans>Match results couldn’t load</Trans>}
-          body={<Trans>Try again to download your results.</Trans>}
-          retry={{ onClick: () => props.onRetry() }}
+          retry={props.onRetry}
         />
       </Match>
     </Switch>

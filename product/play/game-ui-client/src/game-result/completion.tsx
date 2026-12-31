@@ -23,7 +23,10 @@ import {
   GameStandings,
 } from './index';
 
-export { useLessonResult } from '../game-session-layout/game-result-dialog';
+export {
+  KeepBoardInView,
+  useLessonResult,
+} from '../game-session-layout/game-result-dialog';
 
 export type Competitor = GameResultPlayer;
 export type LessonResult = GameResultDialogState;
@@ -396,7 +399,9 @@ export function GameListEmpty(props: {
   title: JSX.Element;
   body: JSX.Element;
   pending?: boolean;
-  failure?: { title: string; retry: () => void; offline?: boolean } | undefined;
+  failure?:
+    | { title: string; retry: () => Promise<unknown>; offline?: boolean }
+    | undefined;
   action?: { label: JSX.Element; onClick: () => void } | undefined;
   testId?: string;
 }): JSX.Element {

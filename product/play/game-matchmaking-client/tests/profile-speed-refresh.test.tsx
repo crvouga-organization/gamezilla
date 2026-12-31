@@ -55,7 +55,7 @@ function mount() {
           state={board()}
           myId="alex"
           name={(person) => person}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           readSpeed={({ speed }) => (speed === 'blitz' ? fast : slow)}
         />
       </TaskContext>

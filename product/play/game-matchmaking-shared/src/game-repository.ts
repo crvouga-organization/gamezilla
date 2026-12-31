@@ -4,6 +4,7 @@ import {
   changeAvailabilities,
   lockOwners,
 } from '@platform/matchmaking-sql-shared/owner-repository';
+import { emitTamperRefusal } from '@platform/room-shared/types';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
@@ -12,6 +13,7 @@ import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
 import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import { stakesOf } from './match-choice';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
 import { stopMultiplayerClock } from './multiplayer-clock';
 import { scheduleMultiplayerDeadline } from './multiplayer-deadline';
@@ -99,8 +101,65 @@ function publishedStates(
   return ended ? [announce, game] : [announce];
 }
 
+const SETTLED_CORE_FIELDS = [
+  'outcome',
+  'reason',
+  'winners',
+  'white_rating_diff',
+  'black_rating_diff',
+  'red_rating_diff',
+  'blue_rating_diff',
+  'fen',
+  'pgn',
+  'turn',
+  'white_ms',
+  'black_ms',
+  'red_ms',
+  'blue_ms',
+  'clock_at_ms',
+  'paused_at_ms',
+] as const;
+
+function settledCoreDiffers(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): boolean {
+  return (
+    stakesOf(before) !== stakesOf(after) ||
+    SETTLED_CORE_FIELDS.some(
+      (field) => (before[field] ?? null) !== (after[field] ?? null)
+    )
+  );
+}
+
+function assertMutableOrSettledAgreement(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): void {
+  if (before.outcome === 'ongoing' || !settledCoreDiffers(before, after))
+    return;
+  emitTamperRefusal({
+    code: 'settled_match_mutation_blocked',
+    layer: 'matchmaking',
+    reason: 'blocked mutation of settled multiplayer game state',
+  });
+  throw new MutationError(
+    'CHESS_GAME_OVER',
+    'A settled multiplayer game cannot be altered.'
+  );
+}
+
+function assertRowUpdated(changes: number): void {
+  if (changes === 0)
+    throw new MutationError(
+      'CHESS_GAME_CONFLICT',
+      'The multiplayer game changed concurrently.'
+    );
+}
+
 function updateGameRow(
   game: MultiplayerGame,
+  expectedRevision: number,
   nowMs: number,
   turnTime?: string
 ) {
@@ -116,7 +175,23 @@ function updateGameRow(
       red_rating_diff = ${game.red_rating_diff ?? null}, blue_rating_diff = ${game.blue_rating_diff ?? null},
       draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
       turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns}, seat_changes = ${seatChanges},
-      setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()} WHERE id = ${game.id}`;
+      setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()}
+      WHERE id = ${game.id} AND outcome = 'ongoing' AND revision = ${expectedRevision}`;
+}
+
+function updateSettledGameAgreements(
+  game: MultiplayerGame,
+  expectedRevision: number,
+  nowMs: number
+) {
+  return sql`UPDATE chess_multiplayer_games SET
+      revision = ${game.revision},
+      draw_offer_by = ${game.draw_offer_by},
+      rematch_offer_by = ${game.rematch_offer_by},
+      draw_votes = ${game.draw_votes ?? null},
+      rematch_votes = ${game.rematch_votes ?? null},
+      updated_at = ${new Date(nowMs).toISOString()}
+      WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision}`;
 }
 
 function holdsSeat(row: SeatedGame, ownerId: string): boolean {
@@ -131,6 +206,29 @@ function wholeNumber(value: unknown): number {
     value,
   });
   return counted;
+}
+
+type SaveGameWrite = {
+  readonly server: boolean;
+  readonly decidedInRoom?: boolean;
+  readonly turnTime?: string | undefined;
+  readonly announce?: MultiplayerGame;
+  readonly publish?: {
+    readonly createId: () => string;
+    readonly serverNow?: () => Date;
+    readonly synthetic?: boolean;
+  };
+};
+
+function pinGameFacts(
+  before: MultiplayerGame,
+  after: MultiplayerGame
+): MultiplayerGame {
+  return {
+    ...after,
+    stakes: before.stakes ?? null,
+    time_control: before.time_control,
+  };
 }
 
 export class MultiplayerGameRepository {
@@ -248,25 +346,30 @@ export class MultiplayerGameRepository {
     return game;
   }
 
+  private async persistUpdate(
+    before: MultiplayerGame,
+    game: MultiplayerGame,
+    nowMs: number,
+    turnTime?: string
+  ): Promise<void> {
+    assertMutableOrSettledAgreement(before, game);
+    const res = await this.tx.run(
+      before.outcome === 'ongoing'
+        ? updateGameRow(game, before.revision, nowMs, turnTime)
+        : updateSettledGameAgreements(game, before.revision, nowMs)
+    );
+    assertRowUpdated(res.changes);
+  }
+
   async save(
     before: MultiplayerGame,
     after: MultiplayerGame,
     nowMs: number,
-    write: {
-      readonly server: boolean;
-      readonly decidedInRoom?: boolean;
-      readonly turnTime?: string | undefined;
-      readonly announce?: MultiplayerGame;
-      readonly publish?: {
-        readonly createId: () => string;
-        readonly serverNow?: () => Date;
-        readonly synthetic?: boolean;
-      };
-    }
+    write: SaveGameWrite
   ): Promise<MultiplayerGame> {
     const { server, publish } = write;
     const ended = endsGame(before, after);
-    const decided = { ...after, stakes: before.stakes ?? null };
+    const decided = pinGameFacts(before, after);
     const stopped =
       ended && write.decidedInRoom !== true
         ? stopMultiplayerClock(before, decided, nowMs)
@@ -285,7 +388,7 @@ export class MultiplayerGameRepository {
         : stopped;
     const turnTime = write.turnTime ?? unsavedTurnTimes(before, decided);
     const ratingWrite = persistRating?.();
-    const written = this.tx.run(updateGameRow(game, nowMs, turnTime));
+    const written = this.persistUpdate(before, game, nowMs, turnTime);
     if (!server) {
       await written;
       return game;

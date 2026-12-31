@@ -17,11 +17,14 @@ import {
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import { PUBLIC_ANSWERS_PATH } from '@platform/sync-engine-results-shared/public-answers-path';
+import { UntoldNumbers } from '@platform/sync-engine-server/allocate-topic-push-seq';
+import { tellUntoldNumbers } from '@platform/sync-engine-server/notify-channels';
 import { queryBatchSize } from '@platform/sync-engine-server/parse-batch-body';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 import type { DesiredClientConfig } from '@product/app-config-server/ensure-client-config-materialized';
 import { EnsureClientConfigMaterialized } from '@product/app-config-server/ensure-client-config-materialized';
 import type { OpenSqlClient } from '@product/app-module-shared/sync';
+import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
 import type { DeploymentProtection } from '@product/app-root-shared/env';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
 import { ApiSecretName } from '@product/app-root-shared/secret-names';
@@ -34,7 +37,13 @@ import { assertNonProdDatabaseUrl } from '@product/infra-storage-shared/database
 import type { MiddlewareHandler } from 'hono';
 import { BUG_REPORTER_TRUST_PATH } from './bug-reporter-trust-path';
 import { notifyClientConfigChannels } from './notify-client-config-channels';
-import { requestWaitUntil, type WaitUntil } from './outlive-request';
+import {
+  type FollowOns,
+  followOnWork,
+  releaseAfterwards,
+  requestWaitUntil,
+  type WaitUntil,
+} from './outlive-request';
 
 const DB_URL_CACHE_TTL_MS = 60_000;
 const resolvedDbUrlCache = new WeakMap<
@@ -264,6 +273,7 @@ function defersClientConfigMaterialization(
     pathname === MUTATIONS_PATH ||
     pathname === QUERY_PATH ||
     pathname === PUBLIC_ANSWERS_PATH ||
+    pathname === PUBSUB_PATH ||
     pathname === ROOM_PATH ||
     pathname === ROOM_TICKET_PATH ||
     isBlobsPath(pathname)
@@ -287,6 +297,7 @@ const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
   READINESS_PATH,
   MUTATIONS_PATH,
   PUBLIC_ANSWERS_PATH,
+  PUBSUB_PATH,
   ROOM_PATH,
   ROOM_TICKET_PATH,
   AUTH_SESSION_PATH,
@@ -295,17 +306,11 @@ const SINGLE_CONNECTION_PATHS: ReadonlySet<string> = new Set([
 ]);
 
 async function requestConnections(
-  request: Request,
-  clientConfigMaterialized: boolean
+  request: Request
 ): Promise<RequestConnections | undefined> {
   const { pathname } = new URL(request.url);
   if (SINGLE_CONNECTION_PATHS.has(pathname)) {
     return { connections: 1 };
-  }
-  if (pathname === PUBSUB_PATH) {
-    return clientConfigMaterialized
-      ? { connections: 2, expectedReads: 1 }
-      : { connections: 1 };
   }
   if (pathname === IDENTITY_REFRESH_PATH) {
     return { connections: 2, expectedReads: 1 };
@@ -338,48 +343,12 @@ async function requestConnections(
   };
 }
 
-function afterResponseWork() {
-  const started: Promise<PromiseSettledResult<void>[]>[] = [];
-  const deferred: (() => Promise<void>)[] = [];
-  return {
-    start: (work: () => Promise<void>): void => {
-      started.push(Promise.allSettled([work()]));
-    },
-    defer: (work: () => Promise<void>): void => {
-      deferred.push(work);
-    },
-    settled: async (): Promise<void> => {
-      const first = await Promise.all(started);
-      const later = await Promise.all(
-        deferred.map((work) => Promise.allSettled([(async () => work())()]))
-      );
-      for (const [outcome] of [...first, ...later])
-        if (outcome?.status === 'rejected') throw outcome.reason;
-    },
-  };
-}
-
-async function releaseRequestSqlClient(
-  waitUntil: WaitUntil | undefined,
-  sqlClient: SqlClient,
-  followOns: ReturnType<typeof afterResponseWork>
-): Promise<void> {
-  const closing = followOns
-    .settled()
-    .finally(() => disconnectRequestSqlClient(sqlClient));
-  if (waitUntil === undefined) {
-    await closing;
-    return;
-  }
-  waitUntil(closing);
-}
-
 function deferClientConfigIfNeeded(args: {
   readonly defer: boolean;
   readonly sqlClient: SqlClient;
   readonly options: RequestDbMiddlewareOptions;
   readonly clientConfigLatch: ClientConfigLatch;
-  readonly followOns: ReturnType<typeof afterResponseWork>;
+  readonly followOns: FollowOns;
 }): void {
   if (
     !args.defer ||
@@ -403,7 +372,7 @@ function buildRequestStore(args: {
   readonly sqlClient: SqlClient;
   readonly sessionAuth: ObservedSessionAuth;
   readonly waitUntil: WaitUntil | undefined;
-  readonly followOns: ReturnType<typeof afterResponseWork>;
+  readonly followOns: FollowOns;
 }) {
   const { options, secretStore, sqlClient, sessionAuth, waitUntil, followOns } =
     args;
@@ -423,6 +392,25 @@ function buildRequestStore(args: {
   };
 }
 
+function requestScope(store: ReturnType<typeof buildRequestStore>) {
+  const untold = new UntoldNumbers();
+  return {
+    run: <T>(work: () => Promise<T>): Promise<T> =>
+      untold.during(() =>
+        withRememberedOutboxEvents(() =>
+          apiRequestAsyncLocalStorage.run(store, work)
+        )
+      ),
+    tellUntold: (): Promise<void> =>
+      tellUntoldNumbers({
+        untold,
+        pubsub: store.pubsub ?? serverPubSub() ?? null,
+        db: store.sqlClient,
+        openFreshSqlClient: store.openFreshSqlClient,
+      }),
+  };
+}
+
 async function attachRequestDatabase(
   args: AttachRequestDatabaseArgs
 ): Promise<Response | void> {
@@ -433,13 +421,10 @@ async function attachRequestDatabase(
   const skipConfig = skipsClientConfigMaterialization(pathname, deferConfig);
   const sqlClient = await openRequestSqlClient(
     options,
-    await requestConnections(
-      c.req.raw,
-      clientConfigLatch.done || options.desiredClientConfig === null
-    )
+    await requestConnections(c.req.raw)
   );
   const sessionAuth = createSessionAuth(options);
-  const followOns = afterResponseWork();
+  const followOns = followOnWork();
   const store = buildRequestStore({
     options,
     secretStore,
@@ -448,33 +433,37 @@ async function attachRequestDatabase(
     waitUntil,
     followOns,
   });
-  return await withRememberedOutboxEvents(() =>
-    apiRequestAsyncLocalStorage.run(store, async () => {
-      c.set('sqlClient', sqlClient);
-      c.set('sessionAuth', sessionAuth);
-      c.set('authServer', options.authServer);
-      try {
-        if (!skipConfig) {
-          await materializeClientConfigIfNeeded(
-            sqlClient,
-            options,
-            clientConfigLatch
-          );
-        }
-        const response = await next();
-        deferClientConfigIfNeeded({
-          defer: deferConfig,
+  const scope = requestScope(store);
+  return await scope.run(async () => {
+    c.set('sqlClient', sqlClient);
+    c.set('sessionAuth', sessionAuth);
+    c.set('authServer', options.authServer);
+    try {
+      if (!skipConfig) {
+        await materializeClientConfigIfNeeded(
           sqlClient,
           options,
-          clientConfigLatch,
-          followOns,
-        });
-        return response;
-      } finally {
-        await releaseRequestSqlClient(waitUntil, sqlClient, followOns);
+          clientConfigLatch
+        );
       }
-    })
-  );
+      const response = await next();
+      deferClientConfigIfNeeded({
+        defer: deferConfig,
+        sqlClient,
+        options,
+        clientConfigLatch,
+        followOns,
+      });
+      return response;
+    } finally {
+      await releaseAfterwards({
+        waitUntil,
+        followOns,
+        tellUntold: scope.tellUntold,
+        disconnect: () => disconnectRequestSqlClient(sqlClient),
+      });
+    }
+  });
 }
 
 export function createRequestDbMiddleware(

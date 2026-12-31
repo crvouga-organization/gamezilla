@@ -14,13 +14,15 @@ import {
 import { boardFor } from '@product/battleship-shared/battleship-board';
 import { parseFleet } from '@product/battleship-shared/battleship-fleet';
 import {
-  BATTLESHIP_PREFIX,
   decodeBattleshipPosition,
-  otherSide,
   readBattleshipPosition,
 } from '@product/battleship-shared/battleship-position';
 import { hasPowers } from '@product/battleship-shared/battleship-rounds';
 import { clearedHaloForShots } from '@product/battleship-shared/position-helpers';
+import {
+  BATTLESHIP_PREFIX,
+  otherSide,
+} from '@product/battleship-shared/shot-codec';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Show, untrack } from 'solid-js';

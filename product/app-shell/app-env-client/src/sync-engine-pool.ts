@@ -1,4 +1,5 @@
 import { deferredModule } from '@platform/async-shared/deferred';
+import { onceItWorked } from '@platform/async-shared/until-it-works';
 import { createSyncEnginePool } from '@platform/sync-engine-client/sync-engine-pool';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
@@ -16,14 +17,6 @@ export type AppSyncEnginePool = {
 
 const LOCAL_ENGINE = deferredModule(() => import('./create-local-sync-engine'));
 
-function once<T>(load: () => Promise<T>): () => Promise<T> {
-  let pending: Promise<T> | null = null;
-  return () => {
-    pending ??= load();
-    return pending;
-  };
-}
-
 export function createAppSyncEnginePool(options: {
   readonly useAppReplay?: boolean;
   readonly globalKey?: string | undefined;
@@ -32,7 +25,7 @@ export function createAppSyncEnginePool(options: {
   const pool = createSyncEnginePool(
     options.globalKey === undefined ? {} : { globalKey: options.globalKey }
   );
-  const loadMutations = once(() =>
+  const loadMutations = onceItWorked(() =>
     traceBrowserStartup('client.boot.registry', options.loadMutations)
   );
   return {

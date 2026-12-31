@@ -1,5 +1,6 @@
 // @sql-vendor-ok
 
+import { catalogHazardTables } from '@platform/db-schema-shared/catalog-hazards';
 import { uniqueIndexDriftTables } from '@platform/db-schema-shared/compatibility';
 import { asPhysicalIdent } from '@platform/db-schema-shared/index-fingerprint';
 import { planClient } from '@platform/db-schema-shared/plan-client';
@@ -43,7 +44,7 @@ import {
   VERSION_STRIDE,
 } from '@platform/sync-engine-snapshots-client/local-schema-version';
 import { transactionView } from './merge-batch';
-import { bindTxToDb, invalidateTableColumnsCache } from './merge-upsert';
+import { bindTxToDb, invalidateTableShapes } from './merge-upsert';
 import { invalidateOptimisticPeerCache } from './optimistic-peer-rows';
 import { forgetBookmarks } from './scope-progress';
 
@@ -78,7 +79,7 @@ async function dropSqliteTables(
       .map((table) => raw(`DROP TABLE IF EXISTS "${asPhysicalIdent(table)}"`));
   });
   await runSqlStatements(client, statements);
-  invalidateTableColumnsCache(client);
+  invalidateTableShapes(client);
   invalidateOptimisticPeerCache(client);
 }
 
@@ -104,12 +105,12 @@ function rebuildableTableNames(schema: LocalDomainSchema): ReadonlySet<string> {
   ]);
 }
 
-function tablesMissingUniqueIndexesFromCatalog(
+function unsoundCacheTablesFromCatalog(
   catalog: IntrospectedCatalog,
   schema: LocalDomainSchema
 ): readonly string[] {
   const rebuildable = rebuildableTableNames(schema);
-  const drifted: string[] = [];
+  const unsound = new Set<string>();
   for (const declared of [
     syncEngineLocalSchema._declared,
     schema.domainSchema._declared,
@@ -118,13 +119,14 @@ function tablesMissingUniqueIndexesFromCatalog(
       catalog,
       new Set(Object.keys(declared.tables))
     );
-    drifted.push(
-      ...uniqueIndexDriftTables(declared, slice).filter((name) =>
-        rebuildable.has(name)
-      )
-    );
+    for (const name of [
+      ...uniqueIndexDriftTables(declared, slice),
+      ...catalogHazardTables(declared, slice),
+    ]) {
+      if (rebuildable.has(name)) unsound.add(name);
+    }
   }
-  return drifted;
+  return [...unsound];
 }
 
 function schemaUpToDate(
@@ -203,7 +205,7 @@ async function createCurrentSchema(
       schema.domainSchema,
     ]));
   if (!installed) await reconcileExistingSchema(db, schema, tables);
-  invalidateTableColumnsCache(db);
+  invalidateTableShapes(db);
   invalidateOptimisticPeerCache(db);
 }
 
@@ -238,9 +240,7 @@ async function repairLocalCaches(args: {
     if (wiped) await onPhase?.('afterCacheWipe');
     return false;
   }
-  const unindexed = wiped
-    ? []
-    : tablesMissingUniqueIndexesFromCatalog(catalog, schema);
+  const unindexed = wiped ? [] : unsoundCacheTablesFromCatalog(catalog, schema);
   const repair =
     wiped ||
     unindexed.length > 0 ||

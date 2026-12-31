@@ -1,10 +1,10 @@
 import { actorEntry, openRemoteActor } from '@platform/actor-shared/actor';
 import type { Timers } from '@platform/clock-shared/types';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   GAME_SIDES,
   type GamePositionRules,
   type GameSide,
-  isTurnRules,
   type RecordedMove,
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';

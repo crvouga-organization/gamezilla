@@ -4,12 +4,12 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -57,7 +57,7 @@ function ExitDialog(props: {
   confirm: () => Promise<void>;
 }) {
   const { t } = useLingui();
-  const [action] = createSignal<ExitAction | undefined>(
+  const action = createMemo<ExitAction | undefined>(
     (previous) => props.state.context.action ?? previous
   );
   const visible = () => props.state.hasTag('dialog');
@@ -131,7 +131,7 @@ function useNavigationState(board: Accessor<PlayBoard>) {
       returning = false;
     }
   };
-  createEffect(
+  createSteadyEffect(
     () => {
       const command = pending();
       if (!command) return null;

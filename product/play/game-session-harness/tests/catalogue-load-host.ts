@@ -8,8 +8,8 @@ import { reconcileOutboxPostgres } from '@platform/outbox-shared/reconcile';
 import { openConcurrentPostgres } from '@platform/sql-client-harness/open-concurrent-postgres';
 import sql from '@platform/sql-shared/sql';
 import type {
-  Mutation,
   MutationEnv,
+  ReplicatedMutationInput,
 } from '@platform/sync-engine-shared/mutations-types';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
@@ -20,15 +20,13 @@ import { authorizeAppMutation } from '@product/permissions-shared/authorize-app-
 import { permissionPolicyForAdmins } from '@product/permissions-shared/permission-policy';
 import { uniqueTables } from '@product/permissions-shared/world';
 import { catalogueLoadServers } from '@product/puzzle-catalogue-server/catalogue-load-server';
-import {
-  catalogueLoadId,
-  catalogueSourcePartKey,
-} from '@product/puzzle-import-shared/catalogue-load';
+import { catalogueLoadId } from '@product/puzzle-import-shared/catalogue-load';
 import {
   startCatalogueLoad,
   stopCatalogueLoad,
 } from '@product/puzzle-import-shared/catalogue-load-mutations';
 import { PUZZLE_CATALOGUE_SUB } from '@product/puzzle-import-shared/catalogue-load-sub';
+import { catalogueSourcePartKey } from '@product/puzzle-import-shared/source-storage';
 import { PILE_GAMES, PILE_HEADER, PILE_OFFER } from './pile-catalogue-game';
 
 const AT = '2026-10-14T12:00:00.000Z';
@@ -86,7 +84,11 @@ function catalogueRunner(
   postgres: ConcurrentPostgres,
   env: ReturnType<typeof catalogueEnv>
 ) {
-  return <A>(mutation: Mutation<A>, args: A, actorId = 'manager') =>
+  return <A>(
+    mutation: ReplicatedMutationInput<A>,
+    args: A,
+    actorId = 'manager'
+  ) =>
     postgres.db.transaction(async (tx) => {
       const mutationEnv = env(actorId);
       const wrapped = wrapMutationDb(tx, mutationEnv).tx;
