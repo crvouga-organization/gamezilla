@@ -26,6 +26,7 @@ const JOURNEY_FEATURES_BY_WORKSPACE: readonly (readonly [
   readonly string[],
   readonly string[],
 ])[] = [
+  [['chess'], ['@product/chess-history-client']],
   [
     ['games', 'matchmaking'],
     [

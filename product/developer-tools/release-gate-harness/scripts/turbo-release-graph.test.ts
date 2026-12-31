@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { parseChecked } from '@platform/workspace-cli-harness/checked-shape';
 import { MAX_CONTRACT_PARTS } from '@platform/workspace-cli-harness/test-parts';
-import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-catalog';
 import { loadTasks, readText, SPEC_PART_TASKS } from './turbo-task-graph';
 import { PACKAGE_SCRIPTS, PACKAGE_TURBO } from './turbo-task-shapes';
 

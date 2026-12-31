@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import {
   MAX_UNSAVED_ENTRIES,
+  MAX_UNSAVED_READ_ENTRIES,
   returnedEntries,
 } from '@platform/room-shared/unsaved';
 import {
@@ -36,7 +37,7 @@ const nonsense: readonly (readonly [string, unknown])[] = [
   ['a place before the start', { ...unsaved, after: -1 }],
   ['half a place', { ...unsaved, after: 4.5 }],
   ['no place', { ...unsaved, after: '4' }],
-  ['too many entries', { ...unsaved, ids: ids(MAX_UNSAVED_ENTRIES + 1) }],
+  ['too many entries', { ...unsaved, ids: ids(MAX_UNSAVED_READ_ENTRIES + 1) }],
 ];
 
 describe('a room says which entries it has not saved yet', () => {
@@ -72,11 +73,17 @@ describe('a room says which entries it has not saved yet', () => {
       ).toEqual(frame);
   });
 
-  test('up to as many as may wait at once', () => {
-    const most = { ...unsaved, ids: ids(MAX_UNSAVED_ENTRIES) };
+  test('keeps writer cap at 20 while readers accept up to 80', () => {
+    expect(MAX_UNSAVED_ENTRIES).toBe(20);
+    expect(MAX_UNSAVED_READ_ENTRIES).toBe(80);
+    const most = { ...unsaved, ids: ids(MAX_UNSAVED_READ_ENTRIES) };
     expect<unknown>(
       parseServerToClientWire({ ...told, unsaved: most })
     ).toEqual({ ...told, unsaved: most });
+    const tooMany = { ...unsaved, ids: ids(MAX_UNSAVED_READ_ENTRIES + 1) };
+    expect<unknown>(
+      parseServerToClientWire({ ...told, unsaved: tooMany })
+    ).toEqual(told);
   });
 });
 
@@ -99,6 +106,27 @@ describe('a phone that asks what it missed', () => {
       ...ask,
       returns,
     });
+  });
+
+  test('accepts 80 returned entries and drops 81', () => {
+    const eighty = {
+      after: 4,
+      ids: ids(MAX_UNSAVED_READ_ENTRIES),
+      seal: 'sealed',
+      entries: entries(5, MAX_UNSAVED_READ_ENTRIES),
+    };
+    expect<unknown>(
+      parseClientToServerWire({ ...ask, returns: eighty })
+    ).toEqual({ ...ask, returns: eighty });
+    const eightyOne = {
+      after: 4,
+      ids: ids(MAX_UNSAVED_READ_ENTRIES + 1),
+      seal: 'sealed',
+      entries: entries(5, MAX_UNSAVED_READ_ENTRIES + 1),
+    };
+    expect<unknown>(
+      parseClientToServerWire({ ...ask, returns: eightyOne })
+    ).toEqual(ask);
   });
 
   test.each([

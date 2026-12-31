@@ -12,6 +12,7 @@ import {
   PGN_LIMIT,
   type PgnGame,
   parseGames,
+  pgnHeader,
 } from './study-pgn';
 import { visitStudy } from './study-pgn-export';
 
@@ -20,7 +21,23 @@ export type PgnJob =
   | { kind: 'export'; book: readonly Entry[]; names: 'include' | 'private' }
   | { kind: 'writeVariant'; line: ChessLine };
 
-type Result = PgnGame[] | ChessLine | number | null;
+type Job = PgnJob | { kind: 'validateStandard'; source: string };
+type Result = PgnGame[] | ChessLine | number | boolean | null;
+
+function standardGame(source: string) {
+  const line = readNotation(source, MAX_PLIES);
+  return line && !line.variant && line.actions.length ? line : null;
+}
+
+function openPgnValidation() {
+  const worker = openActor(studyPgn);
+  return {
+    validate: async (source: string, signal: AbortSignal) =>
+      (await worker.ask({ kind: 'validateStandard', source }, { signal })) ===
+      true,
+    stop: worker.stop,
+  };
+}
 
 function boundedText(value: unknown, limit: number): value is string {
   return typeof value === 'string' && value.length <= limit;
@@ -62,13 +79,17 @@ function validExport(value: object) {
   );
 }
 
-function validJob(value: unknown): value is PgnJob {
+function readsPgn(kind: unknown) {
+  return kind === 'parse' || kind === 'variant' || kind === 'validateStandard';
+}
+
+function validJob(value: unknown): value is Job {
   if (!value || typeof value !== 'object' || !('kind' in value)) return false;
   if (value.kind === 'export') return validExport(value);
   if (value.kind === 'writeVariant')
     return 'line' in value && variantLine(value.line);
   return (
-    (value.kind === 'parse' || value.kind === 'variant') &&
+    readsPgn(value.kind) &&
     'source' in value &&
     boundedText(value.source, PGN_LIMIT)
   );
@@ -97,8 +118,10 @@ function validEntries(entries: unknown) {
   );
 }
 
-function execute(job: PgnJob, emit: (game: string) => void): Result {
+function execute(job: Job, emit: (game: string) => void): Result {
   switch (job.kind) {
+    case 'validateStandard':
+      return standardGame(job.source) !== null;
     case 'parse':
       return parseGames(job.source);
     case 'variant': {
@@ -123,13 +146,14 @@ function validGames(value: unknown): value is PgnGame[] {
   );
 }
 
-export const studyPgn: ActorDefinition<PgnJob, Result, string> = {
+export const studyPgn: ActorDefinition<Job, Result, string> = {
   name: 'study-pgn',
   input: validJob,
   event: (value): value is string =>
     typeof value === 'string' && !!value && value.length <= PGN_LIMIT,
   output: (value): value is Result =>
     value === null ||
+    typeof value === 'boolean' ||
     (typeof value === 'number' &&
       Number.isInteger(value) &&
       value > 0 &&
@@ -188,3 +212,5 @@ export function createPgnRunner() {
   }
   return { run, cancel: () => cancel() };
 }
+
+export const studyPgnReader = { pgnHeader, standardGame, openPgnValidation };

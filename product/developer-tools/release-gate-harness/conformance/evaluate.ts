@@ -100,7 +100,7 @@ function indexSpecRecords(
   return { fresh, stale, staleIds };
 }
 
-export function indexEvidence(
+function indexEvidence(
   specs: readonly ReportSpec[],
   records: readonly EvidenceRecord[]
 ): ReadonlyMap<string, SpecEvidence> {
