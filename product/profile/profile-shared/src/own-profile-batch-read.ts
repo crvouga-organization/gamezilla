@@ -41,7 +41,7 @@ function ownProfileBundleSql(actor: string) {
     ),
     d AS (
       SELECT id, owner_id, city, region, country, timezone, latitude_micros,
-        longitude_micros, play_style, show_badge, profile_theme, profile_pet,
+        longitude_micros, play_style, show_badge, profile_theme, profile_pet, setup_presets,
         created_at, updated_at, deleted_at
       FROM profile_details
       WHERE owner_id = ${actor}
@@ -71,7 +71,7 @@ function ownProfileBundleSql(actor: string) {
       COALESCE(d.owner_id, ps.owner_id) AS owner_id,
       p.username, p.username_norm, p.avatar_config, p.username_changed_at, p.account_kind,
       d.city, d.region, d.country, d.timezone, d.latitude_micros, d.longitude_micros, d.play_style,
-      d.show_badge, d.profile_theme, d.profile_pet,
+      d.show_badge, d.profile_theme, d.profile_pet, d.setup_presets,
       ps.account_private, ps.profile_visibility, ps.location_visibility,
       ps.activity_visibility, ps.friends_visibility, ps.matches_visibility,
       ps.stats_visibility, ps.presence_visibility, ps.friend_requests_policy,
@@ -119,6 +119,7 @@ function projectDetailsRows(rows: readonly Row[]): Row[] {
       show_badge: row['show_badge'],
       profile_theme: row['profile_theme'],
       profile_pet: row['profile_pet'],
+      setup_presets: row['setup_presets'],
       created_at: row['created_at'],
       updated_at: row['updated_at'],
       deleted_at: row['deleted_at'],

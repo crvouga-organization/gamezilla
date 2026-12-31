@@ -20,6 +20,7 @@ import {
 import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { updateProfileAppearanceMutation } from '@product/profile-shared/update-profile-appearance-mutation';
+import { updateProfileDetailsMutation } from '@product/profile-shared/update-profile-details-mutation';
 
 test('only one approved choice may be changed and callers cannot supply an owner', async () => {
   for (const change of [
@@ -82,6 +83,20 @@ async function saveBoardChoices(
   }
 }
 
+async function savePresets(
+  mutation: Parameters<typeof updateProfileDetailsMutation.run>[0]
+) {
+  for (const [game, preset] of [
+    ['tiles', '1+0'],
+    ['race', 'chill'],
+    ['tiles', '5+3'],
+  ] as const) {
+    await updateProfileDetailsMutation.run(mutation, {
+      setupPreset: { game, preset },
+    });
+  }
+}
+
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
   const db = SqlClientImplEmulatesSqlite.open();
   await db.connect();
@@ -101,6 +116,7 @@ test('only the owner syncs saved preferences, including when the profile reads a
       },
     };
     await saveBoardChoices(mutation);
+    await savePresets(mutation);
     const standalone = await ownProfileDetails.run(ctx, {});
     requestReadSharing.setBatchQueryNames(
       ctx.db,
@@ -108,6 +124,9 @@ test('only the owner syncs saved preferences, including when the profile reads a
     );
     const batched = await ownProfileDetails.run(ctx, {});
     expect(batched).toEqual(standalone);
+    expect(batched['profile_details']?.[0]?.['setup_presets']).toBe(
+      JSON.stringify({ race: 'chill', tiles: '5+3' })
+    );
     const [local] = await db.query(profileDetailsByOwnerSql('alice'));
     for (const row of [batched['profile_details']?.[0], local]) {
       expect(JSON.parse(String(row?.['profile_theme']))).toEqual({

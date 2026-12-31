@@ -11,7 +11,7 @@ export const ownProfileDetails = defineQuery({
       ctx.db.query(sql`
         SELECT
           id, owner_id, city, region, country, timezone, latitude_micros,
-          longitude_micros, play_style, show_badge, profile_theme, profile_pet,
+          longitude_micros, play_style, show_badge, profile_theme, profile_pet, setup_presets,
           created_at, updated_at, deleted_at
         FROM profile_details
         WHERE owner_id = ${ctx.env.actorId}
