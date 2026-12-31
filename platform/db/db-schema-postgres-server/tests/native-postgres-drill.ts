@@ -280,8 +280,8 @@ async function run(root: string) {
   });
   await withCluster(root, 'recovered', async (cmd) => {
     cmd('createdb', '-w', '--template=template0', 'boundary');
-    cmd('createuser', '-w', 'runtime');
-    cmd('createuser', '-w', 'delivery');
+    cmd('createuser', '-w', 'r_9370fe');
+    cmd('createuser', '-w', 'd_8620bc');
     await using boundary = await connect(root, 'boundary');
     await boundary.sqlClient.run(
       sql`CREATE VIEW delivery_session AS SELECT current_setting('unix_socket_directories') AS socket WHERE current_database()='boundary' AND current_user='drill' AND inet_client_addr() IS NULL`

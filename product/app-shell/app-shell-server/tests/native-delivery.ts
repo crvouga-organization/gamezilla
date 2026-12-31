@@ -12,11 +12,12 @@ import { installDelivery } from '@product/app-shell-server/install-delivery';
 import { deliverTables } from '@product/app-shell-server/reconcile-declared-schemas';
 import { appPostgresDbScope } from '@product/infra-storage-shared/scope';
 
+const roles = { runtime: 'r_9370fe', delivery: 'd_8620bc' };
 async function role(root: string, user: 'drill' | 'runtime' | 'delivery') {
   const { sqlClient } = await openPgClient({
     connectionString:
       'postgresql://' +
-      user +
+      (user === 'drill' ? user : roles[user]) +
       '@' +
       encodeURIComponent(root) +
       ':5432/boundary?sslmode=disable',
@@ -57,12 +58,12 @@ async function verify(root: string | undefined) {
   expect(location).toEqual([{ socket: root }]);
   expect(await requiresAdditiveDelivery(owner.db)).toBe(false);
   await owner.db.run(sql`CREATE SEQUENCE public.delivery_counter`);
-  await owner.db.run(sql`GRANT CREATE ON SCHEMA public TO runtime`);
-  await expect(installDelivery(owner.db)).rejects.toThrow(
+  await owner.db.run(sql`GRANT CREATE ON SCHEMA public TO r_9370fe`);
+  await expect(installDelivery(owner.db, roles)).rejects.toThrow(
     'Unexpected administrative privileges'
   );
-  await owner.db.run(sql`REVOKE CREATE ON SCHEMA public FROM runtime`);
-  await installDelivery(owner.db);
+  await owner.db.run(sql`REVOKE CREATE ON SCHEMA public FROM r_9370fe`);
+  await installDelivery(owner.db, roles);
   await using delivery = await role(root, 'delivery');
   await using runtime = await role(root, 'runtime');
   expect(await requiresAdditiveDelivery(delivery.db)).toBe(true);
@@ -70,7 +71,7 @@ async function verify(root: string | undefined) {
   await delivery.db.transaction((tx) =>
     deliverTables(tx, appPostgresDbScope())
   );
-  await installDelivery(owner.db);
+  await installDelivery(owner.db, roles);
   await delivery.db.transaction((tx) =>
     deliverTables(tx, appPostgresDbScope())
   );
@@ -80,6 +81,9 @@ async function verify(root: string | undefined) {
   await delivery.db.run(
     sql`DO $$ BEGIN PERFORM nextval('public.delivery_counter'); END $$`
   );
+  await expect(
+    delivery.db.run(sql`DELETE FROM delivery_api.principals`)
+  ).rejects.toThrow();
   await forbidden(runtime.db);
   await forbidden(delivery.db);
   await durableHistory(runtime.db, delivery.db);

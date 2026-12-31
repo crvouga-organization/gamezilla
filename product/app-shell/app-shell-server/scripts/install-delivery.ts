@@ -13,15 +13,20 @@ async function assertPrincipal(expected: string, url: string | undefined) {
   });
   try {
     const { principal } = await deliverySession(sqlClient);
-    if (principal !== expected)
+    const login = decodeURIComponent(new URL(url).username);
+    if (
+      !principal ||
+      (principal !== login && principal !== login.split('.')[0])
+    )
       throw new Error('Unexpected PostgreSQL session for ' + expected);
+    return principal;
   } finally {
     await sqlClient.disconnect();
   }
 }
 
-await assertPrincipal('runtime', process.env['RUNTIME_URL']);
-await assertPrincipal('delivery', process.env['DELIVERY_URL']);
+const runtime = await assertPrincipal('runtime', process.env['RUNTIME_URL']);
+const delivery = await assertPrincipal('delivery', process.env['DELIVERY_URL']);
 const connectionString = process.env['DATABASE_MAINTENANCE_URL'];
 if (!connectionString)
   throw new Error('Missing database provisioning credential');
@@ -31,7 +36,7 @@ const { sqlClient } = await openPgClient({
 });
 try {
   await installPostgresSqliteCompat({ sqlClient });
-  await installDelivery(sqlClient);
+  await installDelivery(sqlClient, { runtime, delivery });
 } finally {
   await sqlClient.disconnect();
 }
