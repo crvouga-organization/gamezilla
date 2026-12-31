@@ -3,7 +3,7 @@ import { useProfilePreferenceOwner } from '@product/permissions-client/use-can';
 import { profileDetailsByOwnerSql } from '@product/profile-shared/social-row-sql';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useHasProfileProvider } from './profile-provider';
-import { useSaveProfileAppearance } from './use-profile-appearance';
+import { useSaveProfileAppearance } from './use-save-profile-appearance';
 
 function readChoice(raw: unknown, key: string): unknown {
   if (typeof raw !== 'string') return undefined;

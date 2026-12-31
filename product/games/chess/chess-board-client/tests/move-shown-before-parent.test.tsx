@@ -95,22 +95,35 @@ function squaresLayerOf(host: HTMLElement): readonly string[] {
   return parseChessBoardPaint(node?.textContent ?? '');
 }
 
-type BoardOptions = { readonly synchronized?: boolean; readonly fen?: string };
+type BoardOptions = {
+  readonly synchronized?: boolean;
+  readonly fen?: string;
+  readonly waiting?: boolean;
+};
+
+function paintedHost(container: HTMLElement) {
+  const host = container.querySelector<HTMLElement>(
+    `[data-testid="${TEST_ID}"]`
+  );
+  if (host === null) throw new Error('board did not mount');
+  const rect = new DOMRect(0, 0, BOARD_PX, BOARD_PX);
+  host.getBoundingClientRect = () => rect;
+  return host;
+}
 
 function mountPaintedBoard(options: BoardOptions = {}) {
   const { clock, timers } = createHarnessClock();
   const screen = paintedScreen();
+  const frame = options.synchronized === false ? undefined : screen.port;
+  const [fen, setFen] = createSignal(options.fen);
+  const [active, setActive] = createSignal(true);
   const [parent, setParent] = createSignal<{
     revision: number;
     focus: string | null;
   }>({ revision: 0, focus: null });
   const moves: string[] = [];
   const view = renderWithI18n(() => (
-    <ClockProvider
-      clock={clock}
-      timers={timers}
-      frame={options.synchronized === false ? undefined : screen.port}
-    >
+    <ClockProvider clock={clock} timers={timers} frame={frame}>
       <ThemeProvider>
         <AudioPlaybackProvider value={noopAudio()}>
           <BoardMotionProvider value={staticMotion()}>
@@ -119,7 +132,9 @@ function mountPaintedBoard(options: BoardOptions = {}) {
             >
               <ChessBoard
                 size={BOARD_PX}
-                fen={options.fen}
+                fen={fen()}
+                interactive={active()}
+                premoves={options.waiting && active() ? 'white' : false}
                 fenSyncKey={parent().revision}
                 onSelectionChange={(focus) => {
                   setParent((state) => ({ ...state, focus }));
@@ -134,16 +149,13 @@ function mountPaintedBoard(options: BoardOptions = {}) {
     </ClockProvider>
   ));
   cleanups.push(view.unmount);
-  const host = view.container.querySelector<HTMLElement>(
-    `[data-testid="${TEST_ID}"]`
-  );
-  if (host === null) throw new Error('board did not mount');
-  const rect = new DOMRect(0, 0, BOARD_PX, BOARD_PX);
-  host.getBoundingClientRect = () => rect;
+  const host = paintedHost(view.container);
 
   return {
     host,
     moves,
+    setFen,
+    setActive,
     ...createPointerHelpers(host),
     paintThenRun: () => {
       screen.paint();
@@ -235,4 +247,55 @@ test('onMove runs immediately where no frame port is synchronized with paint', (
   board.tap('e4');
 
   expect(board.moves).toEqual(['e2e4']);
+});
+
+const WAITING = '4k1n1/4p3/8/8/8/8/3P3r/4K1N1 b - - 0 1';
+const REPLY = '4k1n1/8/8/4p3/8/8/3P3r/4K1N1 w - - 0 2';
+
+function queuedBoard() {
+  const board = mountPaintedBoard({ fen: WAITING, waiting: true });
+  board.tap('d2');
+  board.tap('d4');
+  expect(board.moves).toEqual([]);
+  return board;
+}
+
+test('the legal premove reaches the ordinary callback before the first paint and only once', () => {
+  const board = queuedBoard();
+  board.setFen(REPLY);
+  flush();
+  expect(board.moves).toEqual(['d2d4']);
+  board.paintThenRun();
+  expect(board.moves).toEqual(['d2d4']);
+});
+
+test('a captured premove source cancels the line without playing its next move', () => {
+  const board = queuedBoard();
+  board.tap('g1');
+  board.tap('f3');
+  board.setFen('4k1n1/4p3/8/8/8/8/3r4/4K1N1 w - - 0 2');
+  flush();
+  board.paintThenRun();
+  expect(board.moves).toEqual([]);
+  expect(board.host.textContent).not.toContain('premove-ghost');
+});
+
+test('a timeout removes the preview and a late position cannot execute it', () => {
+  const board = queuedBoard();
+  expect(board.host.textContent).toContain('premove-ghost');
+  board.setActive(false);
+  flush();
+  expect(board.host.textContent).not.toContain('premove-ghost');
+  board.setFen(REPLY);
+  board.paintThenRun();
+  expect(board.moves).toEqual([]);
+});
+
+test('a check that must be answered invalidates the queued move', () => {
+  const board = queuedBoard();
+  board.setFen('4k1n1/4p3/8/8/8/8/3Pr3/4K1N1 w - - 0 2');
+  flush();
+  board.paintThenRun();
+  expect(board.moves).toEqual([]);
+  expect(board.host.textContent).toContain('Premove queue empty.');
 });

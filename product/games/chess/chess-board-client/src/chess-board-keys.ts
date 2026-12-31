@@ -16,6 +16,7 @@ export type BoardKeysArgs = {
   readonly session: PointerSession;
   readonly cursor: Accessor<Square>;
   readonly setCursor: (square: Square) => void;
+  readonly mark: (square: Square) => void;
   readonly clearAnnotations: () => void;
   readonly cancel: () => void;
 };
@@ -51,6 +52,10 @@ export function createBoardKeyHandler(
       args.clearAnnotations();
       args.session.down(at);
       args.session.up(at);
+      return;
+    }
+    if (event.key.toLowerCase() === 'm' && !event.repeat) {
+      args.mark(at);
       return;
     }
     if (event.key === 'Escape') {
