@@ -74,6 +74,11 @@ export async function shownMultiplayerBoard(
   };
 }
 
+export async function multiplayerPosition(s: ProductHarness, actor: string) {
+  await bringToFront(s, actor);
+  return new ChessBoardFlows(await actorUi(s, actor), BOARD).readProbe();
+}
+
 async function movePly(
   s: ProductHarness,
   actor: string,

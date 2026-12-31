@@ -26,6 +26,15 @@ const tap = scenarioAction({
     (await actorUi(s, actor)).get(handle).tap(),
 });
 
+const find = scenarioAction({
+  name: 'findOnceAllowed',
+  act: async (s, actor: string = 'alice') => {
+    const button = (await actorUi(s, actor)).get('multiplayer-find');
+    await button.wait('enabled');
+    await button.tap();
+  },
+});
+
 async function openGameMenu(game: string) {
   const s = await openConformanceHarness();
   try {
@@ -154,7 +163,7 @@ test('Light Cycles searches in the selected four-rider queue', async () => {
   await using s = await openGameMenu('light-cycles');
   await s.apply(openGameChoice, 'alice', 'multiplayer');
   await s.apply(tap, Handles.gameMode('light-cycles-4'));
-  await s.apply(tap, 'multiplayer-find');
+  await s.apply(find);
   const found = await s.read(multiplayerView, 'alice');
   expect(found.search?.time_control).toStartWith('light-cycles-4/');
 }, 120_000);
@@ -163,7 +172,7 @@ test('Pong starts a rated search from setup without choosing a clock', async () 
   await using s = await openGameMenu('pong');
   const ui = await s.read((world) => actorUi(world, 'alice'));
   await s.apply(tap, Handles.gameChoice('multiplayer'));
-  await s.apply(tap, 'multiplayer-find');
+  await s.apply(find);
   await ui.get('multiplayer-waiting').expect.visible();
   const found = await s.read((world) => multiplayerView(world, 'alice'));
   expect(found.search?.time_control).toStartWith('pong/');
@@ -171,7 +180,7 @@ test('Pong starts a rated search from setup without choosing a clock', async () 
   await s.apply(startSpace, 'bob');
   await s.apply(pickGame, 'bob', 'pong');
   await s.apply(tap, Handles.gameChoice('multiplayer'), 'bob');
-  await s.apply(tap, 'multiplayer-find', 'bob');
+  await s.apply(find, 'bob');
   const other = await s.read((world) => actorUi(world, 'bob'));
   await other.get(Handles.multiplayerBoard).expect.visible();
   await ui.get(Handles.multiplayerBoard).expect.visible();
@@ -226,7 +235,7 @@ test('Back stops the search and returns to the menu with match settings saved', 
   await s.apply(tap, Handles.gameChoice('multiplayer'));
   await ui.get('multiplayer-clock-select').tap();
   await ui.get('multiplayer-time-control-5-3').tap();
-  await s.apply(tap, 'multiplayer-find');
+  await s.apply(find);
   await ui.get('multiplayer-waiting').expect.visible();
   await ui.get('multiplayer-stop').expect.hidden();
   await s.apply(goBackInGame, 'alice');

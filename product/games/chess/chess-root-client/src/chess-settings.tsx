@@ -53,8 +53,8 @@ export const chessSettings: GameSettings = {
   caption: () => <Trans>Board, pieces, confirmation and promotion</Trans>,
   subtitle: () => (
     <Trans>
-      Board theme, pieces and move confirmation sync when signed in. Other
-      settings stay on this device.
+      Board theme, pieces, move confirmation, premoves and highlights sync when
+      signed in. Other chess settings stay on this device.
     </Trans>
   ),
   rows: [

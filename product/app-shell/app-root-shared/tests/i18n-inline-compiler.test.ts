@@ -57,3 +57,24 @@ describe('compileInlineMessage', () => {
     expect(compileInlineMessage('a {unclosed')).toEqual(['a ', '{unclosed']);
   });
 });
+
+test('keeps literal hashes outside counts and named values inside plural cases', () => {
+  expect(
+    compileInlineMessage(
+      'Game #{id}: {n, plural, one {{name} has # move} other {{name} has # moves}}.'
+    )
+  ).toEqual([
+    'Game #',
+    ['id'],
+    ': ',
+    [
+      'n',
+      'plural',
+      {
+        one: [['name'], ' has ', '#', ' move'],
+        other: [['name'], ' has ', '#', ' moves'],
+      },
+    ],
+    '.',
+  ]);
+});

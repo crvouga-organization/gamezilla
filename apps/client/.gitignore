@@ -7,3 +7,4 @@ test-results/
 
 public/sql-workers/worker
 public/sql-workers/*.wasm
+public/assets/chess-book-*.json

@@ -11,6 +11,7 @@ import type {
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import * as z from 'zod';
+import { bothHaveMoved } from './game-state';
 import { stakesOf } from './match-choice';
 import {
   applyPgnDelta,
@@ -367,6 +368,18 @@ function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
 
+function peopleGone(
+  game: MatchRoomGame,
+  present: readonly string[],
+  details?: RoomPresenceDetails
+): readonly string[] {
+  return present.length > 0 && bothHaveMoved(multiplayerGameFromRoom(game))
+    ? multiplayerPeople(rosterOf(game)).filter(
+        (person) => !present.includes(person)
+      )
+    : (details?.departed ?? []);
+}
+
 function presenceAfter(
   state: RoomState,
   present: readonly string[],
@@ -380,9 +393,7 @@ function presenceAfter(
         present,
         people: multiplayerPeople(rosterOf(game)),
         nowMs,
-        ...(details?.departed === undefined
-          ? {}
-          : { departed: details.departed }),
+        departed: peopleGone(game, present, details),
         ...(details?.connectedAt === undefined
           ? {}
           : { connectedAt: details.connectedAt }),

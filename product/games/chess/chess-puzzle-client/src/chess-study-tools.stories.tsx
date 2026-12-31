@@ -1,5 +1,11 @@
-import { START } from '@product/chess-study-client/study-lines';
+import { StudyExplorer } from '@product/chess-study-client/opening-explorer';
+import {
+  type Lookup,
+  openingLookup,
+} from '@product/chess-study-client/opening-lookup';
+import { START, trace } from '@product/chess-study-client/study-lines';
 import { withScreenFrame } from '@product/game-puzzle-client/puzzle-screen-story.example';
+import { createSignal } from 'solid-js';
 import { expect } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessPuzzleBoardContext } from './chess-puzzle-story.example';
@@ -180,5 +186,57 @@ export const SaveFailed: Story = {
     await expect(
       await page.findByRole('button', { name: 'Leave without saving' })
     ).toBeInTheDocument();
+  },
+};
+
+function explorer(lookup: Lookup) {
+  const [path, set] = createSignal<string[]>([]);
+  const line = () => trace(START, path());
+  return (
+    <StudyExplorer
+      position={line().at(-1)?.fen ?? START}
+      lookup={lookup}
+      play={(uci) => set([...path(), uci])}
+      back={() => set(path().slice(0, -1))}
+      line={line()
+        .map((move) => move.san)
+        .join(' ')}
+    />
+  );
+}
+
+/** Popularity and score can favor different moves. */
+export const PublicOpenings: Story = {
+  render: () =>
+    explorer(
+      openingLookup(async () =>
+        Response.json({
+          [START.split(' ', 4).join(' ')]: [
+            ['e2e4', 120, 20, 110],
+            ['d2d4', 60, 10, 30],
+          ],
+        })
+      )
+    ),
+  play: async ({ canvasElement }) => {
+    const { page, press } = studyPage(canvasElement);
+    await press('Opening explorer');
+    await expect(await page.findByText(/e4 was played most/)).toBeVisible();
+    await press(/Play e4/);
+    await expect(await page.findByText(/No sample here/)).toBeVisible();
+    await press('Undo move');
+    await expect(await page.findByText(/65% with d4/)).toBeVisible();
+  },
+};
+
+/** A missing file has a retry, distinct from an opening outside the sample. */
+export const OpeningUnavailable: Story = {
+  render: () => explorer(async () => null),
+  play: async ({ canvasElement }) => {
+    const { page, press } = studyPage(canvasElement);
+    await press('Opening explorer');
+    await expect(
+      await page.findByRole('button', { name: 'Retry opening explorer' })
+    ).toBeEnabled();
   },
 };

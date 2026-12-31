@@ -388,7 +388,7 @@ export const chessCourse: readonly [
     turns: [
       {
         action: 'g5f7',
-        reply: 'd8f6',
+        reply: 'd8e7',
         retry: () =>
           t`Work backward from the rook on h8. Which jump from g5 puts it within reach?`,
       },
