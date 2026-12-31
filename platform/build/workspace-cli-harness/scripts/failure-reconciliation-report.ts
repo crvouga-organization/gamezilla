@@ -6,8 +6,6 @@ import {
 } from './failure-workflow-history';
 import { type Job, origin, type Run } from './workflow-evidence';
 
-type Result = { job: string; reason: string; pass: boolean; key: string };
-
 function plain(value: string) {
   return sanitized(value)
     .replace(/[^\p{L}\p{N} ._:,()/-]/gu, ' ')
@@ -33,34 +31,23 @@ function evidence(run: Run) {
   );
 }
 
-function issueReport(run: Run, { job, reason, key }: Result) {
+function issueReport(run: Run, job: string, reason: string, key: string) {
   const file = run.path.split('/').at(-1) ?? run.path;
   const title = ('[CI] ' + plain(file) + ' · ' + plain(job)).slice(0, 220);
-  const seed = /^(?:fuzz|pbt-random) replay_seed (-?\d+) /.exec(job)?.[1];
-  const scope = /^([A-Za-z ]+) \/ Run the task graph$/.exec(job)?.[1];
+  const source = origin(run)?.[1];
+  const order = source ? source + '.' + sourceAttempt(run) : '-';
+  const sha = /^[a-f0-9]{40}$/.test(run.head_sha) ? run.head_sha : '-';
   const body = [
     '`' + plain(job) + '` · ' + plain(reason),
     evidence(run),
-    origin(run)
-      ? 'Source run ' + origin(run)?.[1] + ' attempt ' + sourceAttempt(run)
-      : '',
-    seed && file === 'verify-randomized-tests.yml'
-      ? '`gh workflow run verify-randomized-tests.yml --ref main -f replay_seed=' +
-        seed +
-        '`'
-      : '',
-    scope && file === 'verify-source.yml'
-      ? '`./mise-tasks/verify-source "' + scope + '"`'
-      : '',
-    '<!-- ci-result:' + key + ' ' + run.id + ' ' + run.run_attempt + ' -->',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
+    `<!-- ci-result:${key} ${run.id} ${run.run_attempt} ${sha} ${order} -->`,
+  ].join('\n\n');
   return { title, body };
 }
 
 export type Issue = { number: number; body: string | null; state?: string };
-export const metadata = /<!-- ci-result:(\S+) (\d+) (\d+) -->/;
+export const metadata =
+  /<!-- ci-result:(\S+) (\d+) (\d+)(?: ([a-f0-9]{40}|-) (\d+\.\d+|-))? -->/;
 export const red = (result: string) =>
   !['success', 'neutral', 'skipped'].includes(result);
 export const scope = (run: Run) => resultScope(run.path, run.event);
@@ -73,21 +60,26 @@ export type Change = {
   state: 'open' | 'closed';
 };
 
-export const sourceOrder = /^Source run (\d+) attempt (\d+)$/m;
+export function sourceOrder(body: string) {
+  const order = body.match(metadata)?.[5];
+  if (order) return order;
+  const legacy = body.match(/^Source run (\d+) attempt (\d+)$/m);
+  return legacy ? legacy[1] + '.' + legacy[2] : '-';
+}
 
-function olderSource(run: Run, prior: Issue | undefined) {
+function olderSource(run: Run, body: string) {
   const source = origin(run);
-  const previous = prior?.body?.match(sourceOrder);
-  if (!source || !previous) return false;
-  return previous[1] === source[1]
-    ? Number(previous[2]) > sourceAttempt(run)
-    : Number(previous[1]) > Number(source[1]);
+  if (!source) return false;
+  const [id, attempt] = sourceOrder(body).split('.');
+  return id === source[1]
+    ? Number(attempt) > sourceAttempt(run)
+    : Number(id) > Number(source[1]);
 }
 
 function alreadyReported(run: Run, prior: Issue | undefined, pass: boolean) {
   const marker = prior?.body?.match(metadata);
   if (!marker) return false;
-  if (olderSource(run, prior)) return true;
+  if (olderSource(run, prior?.body ?? '')) return true;
   if (Number(marker[2]) !== run.id) return Number(marker[2]) > run.id;
   if (Number(marker[3]) !== run.run_attempt)
     return Number(marker[3]) > run.run_attempt;
@@ -104,7 +96,7 @@ function addResult(
   const prior = known.get(key);
   if (alreadyReported(run, prior, pass)) return;
   if (pass && (!prior || prior.state === 'closed' || changes.has(key))) return;
-  const { title, body } = issueReport(run, { job, pass, reason, key });
+  const { title, body } = issueReport(run, job, reason, key);
   changes.set(key, {
     run,
     key,

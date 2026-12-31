@@ -132,16 +132,13 @@ async function persist(change: Change, prior?: Issue) {
   const marker = identity(body);
   const opening = body.match(/^Opening regression v1: .+$/m)?.[0];
   const extra = opening && !old.includes(opening) ? '\n\n' + opening : '';
-  const source = body.match(sourceOrder)?.[0];
-  if (state === 'open' && !extra && source === old.match(sourceOrder)?.[0])
+
+  if (state === 'open' && !extra && sourceOrder(body) === sourceOrder(old))
     return;
   const current = await freshIssue(prior);
   return api('issues/' + prior.number, issueShape, {
     ...(state === 'closed' ? { state } : {}),
-    body:
-      current.body
-        ?.replace(metadata, marker)
-        .replace(sourceOrder, (line) => source ?? line) + extra,
+    body: current.body?.replace(metadata, marker) + extra,
   });
 }
 
@@ -354,6 +351,12 @@ async function results(
   return runs;
 }
 
+function revision(body: string | null | undefined) {
+  return (
+    body?.match(metadata)?.[4] ?? body?.match(/commit `([a-f0-9]{40})`/)?.[1]
+  );
+}
+
 async function applicable(
   change: Change,
   previous: Issue | undefined,
@@ -365,7 +368,8 @@ async function applicable(
     (previous?.state === 'closed' || run.event !== 'workflow_run')
   )
     return true;
-  const prior = previous?.body?.match(/commit `([a-f0-9]{40})`/)?.[1];
+  const prior = revision(previous?.body);
+  if (prior === '-') return false;
   if (!prior) return change.state === 'open';
   if (!/^[a-f0-9]{40}$/.test(run.head_sha)) return false;
   if (prior === run.head_sha) return true;

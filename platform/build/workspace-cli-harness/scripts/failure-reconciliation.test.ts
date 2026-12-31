@@ -243,7 +243,7 @@ ${issueApi}
  await sweep().then(()=>{throw Error('expected error')},e=>{if(!e.message.includes('403'))throw e});
  reject=false;
  await sweep().then(()=>{throw Error('expected lost response')},e=>{if(e.message!=='response lost')throw e});
- issues[0].body+=' human notes';
+ issues[0].body=issues[0].body.slice(issues[0].body.indexOf('<!--'))+' human notes';
  later=[{...failed,id:12}];
  await sweep();
  await sweep();
@@ -344,7 +344,7 @@ test('reports include the revision, failing job and step without embedding logs 
     ],
     new Map()
   );
-  expect(failure?.body).toContain('Run 10, attempt 2');
+  expect(failure?.body).toContain(run.html_url);
   expect(failure?.body).toContain('failure during Build');
   expect(failure?.body).toContain(run.head_sha);
   expect(failure?.body).not.toMatch(
@@ -532,6 +532,9 @@ test('only an exact live observation clears a smoke issue and reduced incident d
   const known = new Map(
     failed.map(({ key, body }) => [key, { number: 10, body }])
   );
+  for (const issue of known.values())
+    issue.body =
+      'Source run 1 attempt 1\n' + issue.body.slice(issue.body.indexOf('<!--'));
   const green = { ...smoke, id: 12, conclusion: 'success' };
   const passed = {
     name,
