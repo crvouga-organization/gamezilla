@@ -83,17 +83,31 @@ export function swissPairings(
   rounds: readonly SwissRound[],
   points: ReadonlyMap<string, number>
 ): SwissRound {
+  if (players.length < 2 * seats)
+    throw new RangeError('Invalid Swiss roster or round');
+  return present(
+    remainingSwissPairings(players, seats, rounds, points),
+    'a fresh Swiss pairing'
+  );
+}
+
+export function remainingSwissPairings(
+  players: readonly string[],
+  seats: number,
+  rounds: readonly SwissRound[],
+  points: ReadonlyMap<string, number>
+): SwissRound | null {
   if (
     ![2, 3, 4].includes(seats) ||
-    players.length < 2 * seats ||
     players.length > 8 ||
     new Set(players).size !== players.length ||
     rounds.length >= 3
   )
     throw new RangeError('Invalid Swiss roster or round');
   assert.inRange(seats, 2, 4, 'Swiss seat count must be between 2 and 4');
+  if (players.length < seats) return null;
   const count = Math.floor(players.length / seats);
-  assert.inRange(count, 2, 4, 'Swiss table count must be between 2 and 4');
+  assert.inRange(count, 1, 4, 'Swiss table count must be between 1 and 4');
   if (
     !rounds.length &&
     new Set(players.map((p) => points.get(p) ?? 0)).size === 1
@@ -131,6 +145,6 @@ export function swissPairings(
       a.spread - b.spread ||
       a.repeatedSeats - b.repeatedSeats
   );
-  const { groups, byes } = present(ranked[0], 'a fresh Swiss pairing');
-  return { groups, byes };
+  const best = ranked[0];
+  return best ? { groups: best.groups, byes: best.byes } : null;
 }

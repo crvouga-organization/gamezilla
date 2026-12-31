@@ -85,8 +85,8 @@ function FormatRules(props: { arena: boolean; swiss: boolean; seats: number }) {
       {props.arena
         ? t`One game at a time. Players with fewer games go first. Start before time runs out to count, even if a game finishes later.`
         : props.swiss
-          ? t`Three rounds. Finish each round to get new opponents based on points. Play in the listed seat order. A bye earns 3 points.`
-          : t`Each group of ${props.seats} plays once. The first qualifying game after the host starts the tournament counts.`}
+          ? t`Up to three rounds. Finish each round to get new opponents based on points. Play in the listed seat order. A bye earns 3 points.`
+          : t`Each group of ${props.seats} plays once. Finish the current round before inviting the next players. A bye earns no points.`}
     </Narrative>
   );
 }
@@ -136,6 +136,7 @@ export function TournamentRules(props: {
             starts play after the wait.
           </Trans>
         </Narrative>
+        <DepartureRules arena={props.arena} />
         <EligibleGames arena={props.arena} />
         <Show when={props.arena && props.seats > 2}>
           <Narrative purpose="metadata">
@@ -184,5 +185,19 @@ function EligibleGames(props: { arena: boolean }) {
         </Trans>
       </Show>
     </Narrative>
+  );
+}
+
+function DepartureRules(props: { arena: boolean }) {
+  return (
+    <Show when={!props.arena}>
+      <Narrative purpose="metadata">
+        <Trans>
+          If someone withdraws or leaves the space, completed games still count.
+          Unplayed games with them are skipped. Nobody scores for a skipped
+          game.
+        </Trans>
+      </Narrative>
+    </Show>
   );
 }

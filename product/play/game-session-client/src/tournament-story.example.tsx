@@ -214,21 +214,23 @@ export type TournamentStoryArgs = {
   readonly error: string;
   readonly onSend: (request: TournamentRequest) => void;
   readonly onSelect: () => void;
+  readonly onShare?: () => void;
 };
 
 function storyActions(args: TournamentStoryArgs): Actions {
-  const [pending] = createSignal(args.pending);
-  const [error] = createSignal(args.error);
-  const live = args.current?.status === 'active';
+  const live = createMemo(() => args.current?.status === 'active');
   return {
     host: () => args.host,
     previous: () => args.current?.id ?? null,
-    fixture: createMemo(() => (live ? args.current?.tournamentId : undefined)),
-    canPair: () => args.host && !live && args.synced && !args.pending,
-    playing: createMemo(() => live),
+    fixture: createMemo(() =>
+      live() ? args.current?.tournamentId : undefined
+    ),
+    share: () => args.onShare?.(),
+    canPair: () => args.host && !live() && args.synced && !args.pending,
+    playing: live,
     send: async (request) => args.onSend(request),
-    pending,
-    error,
+    pending: createMemo(() => args.pending),
+    error: createMemo(() => args.error),
     synced: createMemo(() => args.synced),
     disabled: () => !args.synced || args.pending,
   };
@@ -251,7 +253,9 @@ function TournamentPage(props: {
         get view() {
           return view();
         },
-        myId: args.me,
+        get myId() {
+          return args.me;
+        },
         model: {
           spaceGames,
           spaceRecord: () => {
@@ -273,10 +277,15 @@ export function TournamentStory(props: {
 }): JSX.Element {
   const args = untrack(() => props.args);
   const room: AnyRoomClient = {
-    state: fixed({
-      ...TournamentsAttr([...args.entries]),
-      ...GameSessionsAttr({ current: args.current, history: [...args.games] }),
-    }),
+    state: untrack(() =>
+      fixed({
+        ...TournamentsAttr([...args.entries]),
+        ...GameSessionsAttr({
+          current: args.current,
+          history: [...args.games],
+        }),
+      })
+    ),
     status: fixed(OFFLINE_STATUS),
     history: fixed([]),
     roster: fixed([]),

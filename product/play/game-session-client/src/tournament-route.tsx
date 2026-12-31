@@ -32,7 +32,7 @@ import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import {
   ArenaTime,
-  ArenaWithdrawal,
+  TournamentWithdrawal,
   useArenaExpired,
 } from './tournament-arena';
 import { TournamentLobby } from './tournament-lobby';
@@ -234,10 +234,12 @@ function Standings(props: {
           />
           <Show
             when={
-              model.arena() && !model.expired() && props.entry.limit === null
+              !scores().finished &&
+              !model.expired() &&
+              props.entry.limit === null
             }
           >
-            <ArenaWithdrawal
+            <TournamentWithdrawal
               entry={props.entry}
               me={props.me}
               actions={props.actions}
@@ -284,7 +286,11 @@ function ActiveCompetition(props: {
           />
         }
       >
-        <Registration entry={props.entry} me={props.me} />
+        <Registration
+          entry={props.entry}
+          me={props.me}
+          share={props.actions.share}
+        />
       </Show>
       <CloseTournament
         entry={props.entry}
@@ -356,7 +362,9 @@ function LiveFixture(page: {
   const { route: props, model, actions } = page;
   const configuring = useSpaceRoomSelector((state) => {
     const game = GameSessionsAttr.from(state).current;
-    return game?.status === 'configuring' ? game.tournamentId : undefined;
+    return game?.status === 'configuring'
+      ? (game.tournamentPairing ?? game.tournamentId)
+      : undefined;
   });
   const setup = () => !!configuring() && configuring() === model.entry()?.id;
   return (

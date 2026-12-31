@@ -98,6 +98,8 @@ function fixture(players: string[], canWin = true) {
   const { deliver, send, current, cup } = room;
   deliver('alice', ChangeTournament({ operation: 'create', game: rules.id }));
   const { id } = cup();
+  if (!players.includes('alice'))
+    deliver('alice', ChangeTournament({ operation: 'leave', id }));
   for (const person of players)
     if (person !== 'alice')
       deliver(person, ChangeTournament({ operation: 'join', id }));
@@ -161,9 +163,15 @@ test('a playing creator leaving a multiplayer fixture follows the withdrawal rul
     outcome: 'draw',
     outcomeReason: 'participant withdrew',
   });
-  expect(
-    tournamentResults(room.cup(), room.games(), () => rules.id).finished
-  ).toBe(false);
+  const table = tournamentResults(room.cup(), room.games(), () => rules.id);
+  expect(table.finished).toBe(true);
+  expect(table.fixtures).toEqual([]);
+  expect(table.players.every((p) => p.points === 0 && !p.results.length)).toBe(
+    true
+  );
+  expect(table.players.filter((p) => p.withdrawn).map((p) => p.person)).toEqual(
+    ['alice']
+  );
 });
 
 for (const players of [

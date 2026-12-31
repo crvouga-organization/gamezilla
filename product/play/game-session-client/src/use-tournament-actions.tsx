@@ -8,6 +8,7 @@ import {
   type TournamentRequest,
 } from '@product/game-session-shared/space-tournament';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useSpaceManagement } from '@product/spaces-client/space-management-context';
 import { useSpaceOpenRooms } from '@product/spaces-client/space-open-rooms-store';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
@@ -26,6 +27,7 @@ function refusal(operation: TournamentRequest['operation']) {
 
 export function useTournamentActions(props: StandingsProps) {
   const space = useSpaceRoomSessionId();
+  const [, navigate] = useSpaceManagement();
   const rooms = useSpaceOpenRooms();
   const synced = useSpaceRoomStatusField('isSynced');
   const host = useGameSessionCan(
@@ -33,15 +35,7 @@ export function useTournamentActions(props: StandingsProps) {
     () => null,
     PERMISSION.gameSessionCreate
   );
-  const sessions = useSpaceRoomSelector(GameSessionsAttr.from);
-  const playing = createMemo(() => {
-    const game = sessions().current;
-    return game !== null && !gameSessionTerminal(game);
-  });
-  const fixture = createMemo(() => {
-    const game = sessions().current;
-    return game?.status === 'active' ? game.tournamentId : undefined;
-  });
+  const { sessions, playing, fixture } = useTournamentGame();
   let left = false;
   onCleanup(() => {
     left = true;
@@ -75,6 +69,9 @@ export function useTournamentActions(props: StandingsProps) {
     host,
     previous: () => sessions().current?.id ?? null,
     fixture,
+    share: () => {
+      navigate({ area: 'people', tab: 'people' });
+    },
     canPair: () => !!props.onPlayFriends && host() && !playing() && !disabled(),
     playing,
     send,
@@ -85,3 +82,16 @@ export function useTournamentActions(props: StandingsProps) {
   };
 }
 export type Actions = ReturnType<typeof useTournamentActions>;
+
+function useTournamentGame() {
+  const sessions = useSpaceRoomSelector(GameSessionsAttr.from);
+  const playing = createMemo(() => {
+    const game = sessions().current;
+    return game !== null && !gameSessionTerminal(game);
+  });
+  const fixture = createMemo(() => {
+    const game = sessions().current;
+    return game?.status === 'active' ? game.tournamentId : undefined;
+  });
+  return { sessions, playing, fixture };
+}
