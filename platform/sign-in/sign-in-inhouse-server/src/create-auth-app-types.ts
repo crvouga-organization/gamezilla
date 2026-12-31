@@ -9,6 +9,14 @@ import type { SyntheticMonitorConfig } from './synthetic-monitor';
 
 type CreateAuthAppProviders = OauthProvidersConfig;
 
+export type SignOutEvent = {
+  readonly scope: 'session' | 'all';
+  readonly userId: string | null;
+  readonly token: string | null;
+};
+
+export type SignOutCallback = (event: SignOutEvent) => void | Promise<void>;
+
 export type CreateAuthAppDeps = {
   readonly getSql: () => SqlClient;
   readonly clock: Clock;
@@ -24,6 +32,7 @@ export type CreateAuthAppDeps = {
   readonly syntheticMonitor?: SyntheticMonitorConfig;
   readonly emailLinks?: EmailLinkDelivery;
   readonly onUserChanged?: AuthProviderEnv['onUserChanged'];
+  readonly onSignedOut?: SignOutCallback;
   readonly onProviderTokenReleased?: AuthProviderEnv['onProviderTokenReleased'];
 };
 
