@@ -8,7 +8,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { createMemo } from 'solid-js';
 import { FriendProfileAvatar } from './friend-profile-avatar';
-import { personLabel } from './person-label';
+import { usePersonLabel } from './use-person-label';
 
 export type FriendUserRowProps = {
   readonly profile: FriendProfile;
@@ -41,7 +41,8 @@ export type FriendUserRowProps = {
  */
 export function FriendUserRow(props: FriendUserRowProps): JSX.Element {
   const moderation = useModeration();
-  const label = createMemo(() => personLabel(moderation(), props.profile));
+  const personLabel = usePersonLabel();
+  const label = createMemo(() => personLabel(props.profile));
   const shownName = createMemo(() =>
     usernameText(moderation(), props.profile.username, props.profile.userId)
   );

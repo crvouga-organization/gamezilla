@@ -8,8 +8,6 @@ import {
   type PlayMode,
 } from '@product/game-session-shared/game-session-state';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
-import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
-import { UserUsername } from '@product/profile-client/user-username';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useSpaceScreenChrome } from '@product/spaces-client/space-screen-chrome';
@@ -29,7 +27,6 @@ import { useFrameResult } from './game-frame-result';
 import { createFrameConfirm, FrameConfirmDialog } from './game-frame-shell';
 import type {
   FrameConnection,
-  FramePeople,
   FramePhase,
   FramePlaySetup,
 } from './game-frame-view-types';
@@ -39,6 +36,7 @@ import { useOtherGame } from './game-session-other-game';
 import { GameSessionSetupBoard } from './game-session-private-setup';
 import { frameConnection, useFrameStatus } from './game-session-status';
 import { GameSessionTest } from './game-session-test';
+import { LIVE_PEOPLE } from './live-people';
 import { PlayBotsScreenView } from './play-bots-screen-view';
 import { PlayFriendScreenView } from './play-friend-screen-view';
 import { sessionCompanionFacts } from './session-companion-facts';
@@ -71,19 +69,6 @@ export { useLeavePlay } from './use-leave-play';
 const views = {
   'vs-human': PlayFriendScreenView,
   'vs-bot': PlayBotsScreenView,
-};
-
-const PEOPLE: FramePeople = {
-  name: (person, player) => (
-    <UserUsername
-      profileId={person}
-      withAt={false}
-      purpose={player ? 'player' : 'account'}
-    />
-  ),
-  avatar: (person, purpose) => (
-    <UserProfileAvatar profileId={person} purpose={purpose} />
-  ),
 };
 
 type FrameProps = {
@@ -388,7 +373,7 @@ function FrameScreenView(props: FrameScreenViewProps): JSX.Element {
       boardState={frame.boardState()}
       playfield={frame.shown.playfield()}
       canFlip={frame.shown.canFlip()}
-      people={PEOPLE}
+      people={LIVE_PEOPLE}
       onChoose={frame.draft.choose}
       onReady={model.ready}
       onStartTable={model.startTable()}

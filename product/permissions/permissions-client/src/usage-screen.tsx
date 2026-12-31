@@ -5,13 +5,9 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { ACTION, LIMIT } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { type UsageQuotaRow, UsageScreenView } from './usage-screen-view';
-import {
-  useLimitRead,
-  useMatchedGameAllowance,
-  useQuotaShown,
-} from './use-can';
+import { useLimitRead, useMatchedGameAllowance } from './use-can';
 import { usePermissions } from './use-permissions';
 
 type HostedCountRow = { readonly hosted: number | string };
@@ -32,15 +28,15 @@ type LedgerUsageQuota =
   | typeof ACTION.puzzleRatedSolve
   | typeof ACTION.puzzleHintUse;
 
-function useLedgerQuotaRow(
+function readLedgerQuotaRow(
   permissions: ReturnType<typeof usePermissions>,
   quota: LedgerUsageQuota
-): Accessor<UsageQuotaRow> {
-  const shown = useQuotaShown(permissions, quota);
-  return createMemo(() => ({
-    remaining: shown().remaining,
-    limit: shown().decision.limit ?? null,
-  }));
+): UsageQuotaRow {
+  const decision = permissions.can(quota);
+  return {
+    remaining: permissions.remaining(quota),
+    limit: decision.limit ?? null,
+  };
 }
 
 function useUsageQuotas(me: () => string) {
@@ -66,10 +62,18 @@ function useUsageQuotas(me: () => string) {
   const matchedGames = createMemo(() =>
     quotaRowFromDecision(matched.decision())
   );
-  const onlineGames = useLedgerQuotaRow(permissions, ACTION.onlineGameStart);
-  const puzzlesPlayed = useLedgerQuotaRow(permissions, ACTION.puzzlePlayStart);
-  const ratedPuzzles = useLedgerQuotaRow(permissions, ACTION.puzzleRatedSolve);
-  const puzzleHints = useLedgerQuotaRow(permissions, ACTION.puzzleHintUse);
+  const onlineGames = createMemo(() =>
+    readLedgerQuotaRow(permissions, ACTION.onlineGameStart)
+  );
+  const puzzlesPlayed = createMemo(() =>
+    readLedgerQuotaRow(permissions, ACTION.puzzlePlayStart)
+  );
+  const ratedPuzzles = createMemo(() =>
+    readLedgerQuotaRow(permissions, ACTION.puzzleRatedSolve)
+  );
+  const puzzleHints = createMemo(() =>
+    readLedgerQuotaRow(permissions, ACTION.puzzleHintUse)
+  );
   const hostedSpaces = createMemo(() => ({
     active: hostedCount(),
     limit: hostedLimit.decision().limit ?? null,

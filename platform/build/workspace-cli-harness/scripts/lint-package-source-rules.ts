@@ -15,6 +15,7 @@ import {
   isSolidScope,
   type PackageManifest,
 } from './lint-package-shapes';
+import { liveMarkViolations } from './live-marks';
 import { notificationIndependenceViolations } from './notification-independence';
 import { tsconfigViolations } from './p10-config-policy';
 import {
@@ -78,8 +79,15 @@ export function designVocabularyOk(
   const ui = sources.some((source) => /\.(tsx|css)$/.test(source.path));
   return clean(
     pkg,
-    'UI speaks the design vocabulary — screens compose @platform/ui-client components, and every type role, surface, step and color is a token (platform/build/workspace-cli-harness/scripts/design-vocabulary.ts)',
-    profile === null || !ui ? [] : designVocabularyViolations(sources, profile)
+    'UI speaks the design vocabulary — screens compose @platform/ui-client components, every type role, surface, step and color is a token, and nothing waits for a mark only test builds write (platform/build/workspace-cli-harness/scripts/design-vocabulary.ts, live-marks.ts)',
+    [
+      ...(profile === null || !ui
+        ? []
+        : designVocabularyViolations(sources, profile)),
+      ...liveMarkViolations(
+        sources.map((s) => ({ path: `${pkg}/${s.path}`, text: s.text }))
+      ),
+    ]
   );
 }
 

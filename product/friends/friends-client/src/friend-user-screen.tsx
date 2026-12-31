@@ -6,7 +6,6 @@ import { useOptionalClientEnv } from '@product/app-env-client/client-env-context
 import type { ReportReason } from '@product/friends-shared/block-user-mutation';
 import type { FriendActionMutations } from '@product/friends-shared/friend-action-types';
 import type { FriendProfile } from '@product/friends-shared/friends-types';
-import { useModeration } from '@product/moderation-client/moderation-context';
 import { markWritten } from '@product/moderation-shared/user-written';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
@@ -30,7 +29,6 @@ import {
   FriendUserScreenView,
 } from './friend-user-screen-view';
 import { FriendsRefusedChangeNotice } from './friends-refused-change-notice';
-import { personLabel } from './person-label';
 import { PlayWithFriend, PlayWithFriendView } from './play-with-friend';
 import { useBlockUser } from './use-block-user';
 import { useFriendActionMutations } from './use-friend-action-mutations';
@@ -40,6 +38,7 @@ import {
   useFriendUserProfile,
 } from './use-friend-user-profile';
 import { useFriendshipRelation } from './use-friendship-status';
+import { usePersonLabel } from './use-person-label';
 import { useRemoveFriend } from './use-remove-friend';
 
 function useFriendUserPresence(
@@ -102,8 +101,8 @@ function FriendUserPlay(props: {
   readonly profile: FriendProfile;
   readonly mayInvite: boolean | undefined;
 }): JSX.Element {
-  const moderation = useModeration();
-  const name = () => personLabel(moderation(), props.profile);
+  const label = usePersonLabel();
+  const name = () => label(props.profile);
   const held = () => (
     <Show when={props.mayInvite !== false}>
       <PlayWithFriendView name={name()} play={null} />

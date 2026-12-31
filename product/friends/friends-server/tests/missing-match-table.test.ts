@@ -30,6 +30,8 @@ const spaces = defineTable({
     host_id: 'text',
     host_member_id: 'text',
     host_account_id: 'text',
+    visibility: 'text',
+    discoverable: 'boolean',
   },
 });
 

@@ -36,7 +36,7 @@ import {
 } from './content-policy';
 
 const identities = {
-  mention: { variant: 'body' },
+  mention: { variant: 'inherit' },
   profile: {},
   player: { variant: 'label' },
   guest: { variant: 'caption' },

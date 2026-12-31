@@ -6,8 +6,6 @@ import { useMyId } from '@product/auth-client/use-current-user';
 import { GameListVisit } from '@product/game-ui-client/return-to-game';
 import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
-import { UserUsername } from '@product/profile-client/user-username';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import {
   DefineBackButton,
@@ -29,7 +27,6 @@ import {
   untrack,
 } from 'solid-js';
 import { browsePly } from './browse-ply';
-import type { FramePeople } from './game-frame-view-types';
 import {
   createHistoryControls,
   GameHistoryScreenView,
@@ -45,6 +42,7 @@ import { explorePosition } from './history-explorer';
 import { useHistoryMode } from './history-mode';
 import { HistoryPractice } from './history-practice';
 import { historyPublicLog, playedThrough } from './history-public-log';
+import { LIVE_PEOPLE } from './live-people';
 import { replayNotation } from './replay-notation';
 import { useReplayPace } from './replay-pace';
 import { ReplayProfiles } from './replay-profiles';
@@ -66,13 +64,6 @@ import {
 import { useReplayMoves } from './use-replay-moves';
 import { WeeklyRoute } from './weekly-route';
 import type { WeeklyView } from './weekly-standings-view';
-
-const PEOPLE: FramePeople = {
-  name: (person) => <UserUsername profileId={person} withAt={false} />,
-  avatar: (person, purpose) => (
-    <UserProfileAvatar profileId={person} purpose={purpose} />
-  ),
-};
 
 type GamePresentationAt = ReturnType<ReturnType<typeof useGamePresentation>>;
 
@@ -289,7 +280,7 @@ function RecordReview(props: RecordReviewProps): JSX.Element {
             moves={r.replay()}
             moveHeading={r.game().moveHeading?.() ?? ''}
             position={r.position()}
-            people={PEOPLE}
+            people={LIVE_PEOPLE}
             onSeek={r.companion.seek}
             review={r.companion.review()}
             boardTip={r.game().companionTip?.(r.position(), r.side())}
@@ -396,7 +387,7 @@ function useHistoryList(
         effectiveQuery={effective}
         names={names()}
         namePages={names.groups()}
-        people={PEOPLE}
+        people={LIVE_PEOPLE}
         onSelect={(id, ply) => {
           const record = model.records().find((row) => row.id === id);
           if (record) open(record, ply);

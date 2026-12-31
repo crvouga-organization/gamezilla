@@ -1,5 +1,4 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
-import { componentId } from '@platform/ui-shared/component-id';
 import { pushEscapeDismissHandler } from '@platform/ui-shared/escape-dismiss-stack';
 import { collectTabbable } from '@platform/ui-shared/focus-trap-logic';
 import type { JSX } from '@solidjs/web';
@@ -153,7 +152,7 @@ function PopoverPanel(props: PopoverPanelProps): JSX.Element {
           style={popoverStyle(geometry())}
           id={props.id}
           data-testid={props.testId}
-          data-component={componentId('Popover')}
+          data-component="Popover"
           aria-label={props.label}
           tabindex={-1}
         >

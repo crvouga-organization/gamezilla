@@ -206,7 +206,7 @@ async function screenInSpace(
   return (await gameSessionScreen(s, actor)) ?? UNKNOWN_SCREEN;
 }
 
-async function confirmClosingSetup(
+export async function confirmClosingSetup(
   ui: Awaited<ReturnType<typeof actorUi>>
 ): Promise<boolean> {
   const close = ui.get('game-back-confirm');

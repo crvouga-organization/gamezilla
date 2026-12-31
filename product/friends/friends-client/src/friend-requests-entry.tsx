@@ -25,11 +25,16 @@ import { NoFriendRequests } from './no-friend-requests';
 export function FriendRequestsEntryView(props: {
   /** Who asked to be friends, by account id, newest first. */
   readonly incomingIds: readonly string[];
+  /** The requests are not read yet, so nobody waiting is not known either. */
+  readonly loading?: boolean | undefined;
   /** One asker's row. */
   readonly request: (userId: string) => JSX.Element;
 }): JSX.Element {
   return (
-    <Show when={props.incomingIds.length > 0} fallback={<NoFriendRequests />}>
+    <Show
+      when={props.incomingIds.length > 0}
+      fallback={<NoFriendRequests loading={props.loading} />}
+    >
       <WaitingRequests
         incomingIds={props.incomingIds}
         request={props.request}
@@ -79,6 +84,7 @@ export function FriendRequestsEntry(): JSX.Element {
   return (
     <FriendRequestsEntryView
       incomingIds={rows.incomingIds()}
+      loading={rows.loading()}
       request={rows.request}
     />
   );

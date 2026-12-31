@@ -139,7 +139,7 @@ export function FloatingPanel(props: FloatingPanelProps): JSX.Element {
       class={`box fixed right-4 bottom-4 rounded-sheet border border-border bg-surface shadow-float pointer-events-auto overflow-hidden ${SIZE[size()]}`}
       style={panelStyle(props)}
       data-testid={props.testId}
-      data-component={componentId('FloatingPanel')}
+      data-component="FloatingPanel"
     >
       <Show when={size() === 'window'} fallback={props.children}>
         {props.header}
