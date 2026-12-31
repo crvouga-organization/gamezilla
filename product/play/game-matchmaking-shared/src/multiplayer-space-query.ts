@@ -78,6 +78,7 @@ ORDER BY g.id
       ctx.db.query(sql`
 SELECT p.* FROM chess_opponent_searches AS p
 ${hostJoin}
+WHERE (p.deleted_at IS NOT NULL OR p.standing IS NULL OR p.standing <> 'waiting' OR p.space_id = ${params.spaceId})
 ORDER BY p.id
 `),
       ctx.db.query(sql`
@@ -111,14 +112,10 @@ ORDER BY p.id
       profile: profiles,
       chess_multiplayer_players: players,
       chess_multiplayer_games: games,
-      chess_opponent_searches: searches
-        .filter(
-          (row) =>
-            row['deleted_at'] != null ||
-            row['standing'] !== 'waiting' ||
-            row['space_id'] === params.spaceId
-        )
-        .map((row) => ({ ...row, formulas: parseJsonValue(row['formulas']) })),
+      chess_opponent_searches: searches.map((row) => ({
+        ...row,
+        formulas: parseJsonValue(row['formulas']),
+      })),
     };
   },
 });
