@@ -3,6 +3,7 @@ import {
   DeferredFallback,
   deferredComponent,
   setDeferredMountYield,
+  setMissingNotice,
 } from '@platform/async-client/deferred-component';
 import {
   prefetchDeferred,
@@ -354,6 +355,97 @@ describe('a dialog someone asked for', () => {
     const { attempts } = dialogModule();
     attempts[0]?.reject(new Error('Boom'));
     expect(await screen.findByText('Crashed: Boom')).toBeInTheDocument();
+  });
+});
+
+function sharedNotice(props: {
+  readonly visible?: boolean | undefined;
+  readonly onClose: () => void;
+  readonly onRetry: () => void;
+}): JSX.Element {
+  return (
+    <Show when={props.visible}>
+      <Observation>Could not open this</Observation>
+      <SampleAction run={() => props.onRetry()}>Try again</SampleAction>
+      <SampleAction run={() => props.onClose()}>Close</SampleAction>
+    </Show>
+  );
+}
+
+function Refusal(props: {
+  readonly visible: boolean;
+  readonly onDismiss: () => void;
+}): JSX.Element {
+  return <SampleAction run={() => props.onDismiss()}>Understood</SampleAction>;
+}
+
+function refusalModule(visible = true) {
+  const attempts: PromiseWithResolvers<{
+    readonly Refusal: typeof Refusal;
+  }>[] = [];
+  const Dialog = deferredComponent(
+    () => {
+      const attempt = Promise.withResolvers<{
+        readonly Refusal: typeof Refusal;
+      }>();
+      attempts.push(attempt);
+      return attempt.promise;
+    },
+    'Refusal',
+    {
+      fallback: () => <Observation>Waiting</Observation>,
+      whenMissing: 'say-so',
+    }
+  );
+  const heard: string[] = [];
+  render(() => (
+    <Boundary>
+      <Dialog visible={visible} onDismiss={() => heard.push('dismiss')} />
+    </Boundary>
+  ));
+  return { attempts, heard };
+}
+
+// regression: one-missing-part-takes-the-app-down
+describe('a dialog that leaves the answer to the app', () => {
+  afterEach(() => setMissingNotice(undefined));
+
+  test('shows the notice of the app, which can ask again', async () => {
+    setMissingNotice(sharedNotice);
+    const { attempts } = refusalModule();
+    attempts[0]?.reject(lost());
+    expect(await screen.findByText('Could not open this')).toBeInTheDocument();
+    screen.getByRole('button', { name: 'Try again' }).click();
+    await waitFor(() => expect(attempts).toHaveLength(2));
+    attempts[1]?.resolve({ Refusal });
+    expect(
+      await screen.findByRole('button', { name: 'Understood' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Could not open this')).toBeNull();
+  });
+
+  test('closing the notice dismisses the dialog', async () => {
+    setMissingNotice(sharedNotice);
+    const { attempts, heard } = refusalModule();
+    attempts[0]?.reject(lost());
+    (await screen.findByRole('button', { name: 'Close' })).click();
+    expect(heard).toEqual(['dismiss']);
+  });
+
+  test('says nothing while nobody asked for the dialog', async () => {
+    setMissingNotice(sharedNotice);
+    const { attempts } = refusalModule(false);
+    attempts[0]?.reject(lost());
+    await waitFor(() => expect(screen.queryByText('Waiting')).toBeNull());
+    expect(screen.queryByText('Could not open this')).toBeNull();
+  });
+
+  test('keeps its placeholder where the app has no notice', async () => {
+    const { attempts } = refusalModule();
+    attempts[0]?.reject(lost());
+    for (let turn = 0; turn < 20; turn++) await Promise.resolve();
+    expect(screen.getByText('Waiting')).toBeInTheDocument();
+    expect(screen.queryByText(/Crashed/)).toBeNull();
   });
 });
 

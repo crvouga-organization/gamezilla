@@ -1,12 +1,11 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { UnopenedDialog } from '@product/app-env-client/refused-change-notice';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
 
 const ConnectedLeaveSpaceConfirmModal = deferredComponent(
   () => import('./leave-space-confirm-modal'),
   'ConnectedLeaveSpaceConfirmModal',
-  { fallback: () => null, whenMissing: UnopenedDialog }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 
 export function prefetchLeaveSpaceConfirmModal(): Promise<unknown> {

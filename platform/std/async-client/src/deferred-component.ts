@@ -45,6 +45,19 @@ export function setDeferredMountYield(
   mountYield.current = yieldTurn;
 }
 
+type MissingNotice = Component<{
+  readonly visible?: boolean | undefined;
+  readonly onClose: () => void;
+  readonly onRetry: () => void;
+}>;
+const missingNotice: { current: MissingNotice | undefined } = {
+  current: undefined,
+};
+
+export function setMissingNotice(notice: MissingNotice | undefined): void {
+  missingNotice.current = notice;
+}
+
 type AnyComponent = Component<Record<string, unknown>>;
 type Preload = {
   readonly preload: () => Promise<unknown>;
@@ -116,7 +129,32 @@ type AnyProps = Record<string, unknown>;
 type WhenMissing<Props> =
   | 'arrive-later'
   | 'reach-the-boundary'
+  | 'say-so'
   | Component<Props & { readonly onRetry: () => void }>;
+
+function closes(props: AnyProps): () => void {
+  const close = props['onClose'] ?? props['onDismiss'];
+  return typeof close === 'function' ? () => close() : () => undefined;
+}
+
+function renderMissing(
+  props: AnyProps,
+  whenMissing: WhenMissing<AnyProps>,
+  onRetry: () => void
+): (() => JSX.Element) | undefined {
+  if (typeof whenMissing === 'function')
+    return () => createComponent(whenMissing, merge(props, { onRetry }));
+  const notice = missingNotice.current;
+  if (whenMissing !== 'say-so' || notice === undefined) return undefined;
+  return () =>
+    createComponent(notice, {
+      get visible() {
+        return props['visible'] !== false;
+      },
+      onClose: () => closes(props)(),
+      onRetry,
+    });
+}
 
 function renderNonBlocking(
   cache: ModuleCache,
@@ -163,9 +201,11 @@ function renderNonBlocking(
       return current.kind === 'ready' ? current.component : undefined;
     },
     get fallback() {
-      return typeof whenMissing === 'function' && state().kind === 'missing'
-        ? createComponent(whenMissing, merge(props, { onRetry: retry }))
-        : fallback();
+      const missing =
+        state().kind === 'missing'
+          ? renderMissing(props, whenMissing, retry)
+          : undefined;
+      return (missing ?? fallback)();
     },
     children: (component) => createComponent(component, props),
   });

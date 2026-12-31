@@ -1,4 +1,8 @@
-import { DeferredFallback } from '@platform/async-client/deferred-component';
+import {
+  DeferredFallback,
+  deferredComponent,
+  setMissingNotice,
+} from '@platform/async-client/deferred-component';
 import {
   deferredModule,
   setDeferredReachable,
@@ -72,6 +76,12 @@ export type ProductAppProps = {
 };
 
 const POST_REVEAL_PREFETCH_IDLE_MS = 60_000;
+
+const UnopenedDialog = deferredComponent(
+  () => import('@product/app-env-client/refused-change-notice'),
+  'UnopenedDialog',
+  { fallback: () => null, whenMissing: 'arrive-later' }
+);
 
 const DEV_PERF_GUARDS = deferredModule(() => import('./long-frame-assertion'));
 
@@ -220,6 +230,7 @@ function useOriginAvailabilityLifecycle(
 ): void {
   onSettled(() => {
     availability.start();
+    setMissingNotice(UnopenedDialog);
     setDeferredReachable((signal) => availability.waitUntilAvailable(signal));
     return () => {
       setDeferredReachable(undefined);

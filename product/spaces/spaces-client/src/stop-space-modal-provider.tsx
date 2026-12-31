@@ -1,5 +1,4 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { UnopenedDialog } from '@product/app-env-client/refused-change-notice';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, Show, useContext } from 'solid-js';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
@@ -7,7 +6,7 @@ import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 const ConnectedStopSpaceConfirmModal = deferredComponent(
   () => import('./stop-space-confirm-modal'),
   'ConnectedStopSpaceConfirmModal',
-  { fallback: () => null, whenMissing: UnopenedDialog }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 
 export function prefetchStopSpaceConfirmModal(): Promise<unknown> {
