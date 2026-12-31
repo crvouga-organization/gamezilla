@@ -732,6 +732,12 @@
       "replays": "6554eaa5c826ce90",
       "minimumSteps": 1
     },
+    "overlapping-export-keeps-game-order": {
+      "target": "commands/everybody",
+      "invariant": "commands.overlapping-saves-act-in-turn",
+      "replays": "4689b3cc6e7f8431",
+      "minimumSteps": 4
+    },
     "overlapping-export-keeps-notification-order": {
       "target": "commands/everybody",
       "invariant": "commands.overlapping-saves-act-in-turn",
