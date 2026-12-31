@@ -270,7 +270,7 @@ export const RefuseACrossingWall: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-action-e5v'));
     await expect(
       canvas.getByTestId('game-session-board-wall-status')
-    ).toHaveTextContent('crosses another wall');
+    ).toHaveTextContent('Crosses another wall');
     await expect(
       canvasElement.ownerDocument.body.querySelector(
         '[data-component="ToastStack"]'
@@ -326,7 +326,7 @@ export const KeepAPathOpen: Story = {
     await userEvent.click(canvas.getByTestId('game-session-board-action-e1v'));
     await expect(
       canvas.getByTestId('game-session-board-wall-status')
-    ).toHaveTextContent('last path to the goal for South red circle');
+    ).toHaveTextContent('last path for South red circle');
     await expect(
       canvas.getByTestId('game-session-board-action-e1v')
     ).toHaveAttribute('data-edge-right', 'false');
