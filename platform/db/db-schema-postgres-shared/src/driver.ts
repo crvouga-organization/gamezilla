@@ -43,6 +43,7 @@ import {
   TABLE_PHASE_LOCK_TIMEOUT_MS,
   tableSteps,
 } from './locked-table-phase';
+import { expansionComments } from './schema-release';
 
 export type PostgresDriverOptions = {
   readonly skipAdvisoryLock?: boolean;
@@ -148,7 +149,8 @@ async function runIndexOp(
 
 async function executeTablePlan(
   tx: SqlClient,
-  plan: SealedPlan
+  plan: SealedPlan,
+  declared: ReadonlyDeclaredSchema
 ): Promise<void> {
   assertSealedPlan(plan, 'postgres');
   await assertLockBudget(tx, plan.operations);
@@ -170,6 +172,8 @@ async function executeTablePlan(
     }
     await runServerSql(tx, emitServerOperation(op, { concurrently: false }));
   });
+  for (const statement of expansionComments(plan.operations, declared))
+    await runServerSql(tx, statement);
 }
 
 async function executeIndexPlan(
@@ -297,7 +301,7 @@ export function postgres(
       reusableCatalog = catalog;
       return;
     }
-    await executeTablePlan(tx, plan);
+    await executeTablePlan(tx, plan, declared);
     const reached = await readPostgresCatalog(
       { query: (q) => tx.query(q), dbScope: client.dbScope },
       declared
