@@ -36,7 +36,7 @@ import {
 } from '@product/game-session-shared/game-session-times';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createMemo } from 'solid-js';
+import { createEffect, createMemo, untrack } from 'solid-js';
 import { useArchiveBookmarks } from './archive-bookmarks';
 import { sameEntries, sameItems } from './history-identity';
 import {
@@ -54,6 +54,7 @@ export { finishedTurnTimes } from './history-replays';
 export { createFinishedMatches };
 
 export type GameHistoryRecord = {
+  readonly fromFile?: true;
   readonly id: string;
   readonly spaceId?: string | undefined;
   readonly position: string;
@@ -237,7 +238,38 @@ function withKeptSessions(
   return { elsewhere, games: [...games.reverse(), ...here] };
 }
 
+function sortedRecords(
+  owned: () => readonly GameHistoryRecord[],
+  remote: () => readonly GameHistoryRecord[],
+  bookmarks?: ReturnType<typeof useSpaceRecords>['space']['bookmarks']
+) {
+  const dates = new WeakMap<GameHistoryRecord, Dated<GameHistoryRecord>>();
+  return createMemo(
+    () => {
+      const all = [...owned(), ...remote()];
+      return sortByDate(
+        bookmarks?.active() ? all.filter(bookmarks.has) : all,
+        dates
+      );
+    },
+    { equals: sameItems }
+  );
+}
+
+export function useDeviceGameRecords(gameId: () => string) {
+  const local = useRecords(gameId, true);
+  createEffect(
+    () => !local.isLoading() && local.hasMore(),
+    (more) => {
+      if (more) untrack(local.loadMore);
+    }
+  );
+  return local;
+}
 export function useGameRecords(gameId: () => string) {
+  return useRecords(gameId, false);
+}
+function useRecords(gameId: () => string, deviceOnly: boolean) {
   const { myId, rules, space } = useSpaceRecords(gameId);
   const { bookmarks } = space;
   const matches = createFinishedMatches(
@@ -245,13 +277,16 @@ export function useGameRecords(gameId: () => string) {
     gameId,
     {
       namespace: () => rules.capability(gameId(), 'matchmaking')?.namespace,
-      saved: bookmarks.matched,
+      saved: deviceOnly ? () => null : bookmarks.matched,
     },
     createQuery
   );
   const selected = () => rules.byId(gameId());
-  const privateData = usePrivateMatchData(myId, matches.rows);
-  const kept = useKeptSessions(myId, gameId);
+  const privateData = usePrivateMatchData(
+    myId,
+    deviceOnly ? () => [] : matches.rows
+  );
+  const kept = useKeptSessions(myId, gameId, deviceOnly);
   const sessions = createMemo(() =>
     withKeptSessions(finishedSessions(space.spaceGames()), kept.rows())
   );
@@ -267,16 +302,10 @@ export function useGameRecords(gameId: () => string) {
     () => project(matched.replays(), myId(), privateData.byGame()),
     { equals: sameItems }
   );
-  const dates = new WeakMap<GameHistoryRecord, Dated<GameHistoryRecord>>();
-  const records = createMemo(
-    () => {
-      const all = [...owned(), ...remote()];
-      return sortByDate(
-        bookmarks.active() ? all.filter(bookmarks.has) : all,
-        dates
-      );
-    },
-    { equals: sameItems }
+  const records = sortedRecords(
+    owned,
+    remote,
+    deviceOnly ? undefined : bookmarks
   );
   const isLoading = createMemo(
     () =>

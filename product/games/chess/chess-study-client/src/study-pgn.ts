@@ -19,7 +19,7 @@ export {
   MAX_MOVES,
   PGN_LIMIT,
 } from './study-pgn-export';
-export { canonicalPosition, FEN_LIMIT } from './study-position';
+export { canonicalPosition } from './study-position';
 
 const { withNotes } = branchNotes;
 
@@ -102,11 +102,13 @@ function movetext(
     if (/^(?:1-0|0-1|1\/2-1\/2|\*)$/.test(token)) {
       if (result !== undefined && result !== token) return null;
       const next = followingGame(body.slice(match.index + token.length));
-      return next === null ? null : { moves, next };
+      return next === null ? null : { moves, next, result: token };
     }
     moves.push(moveToken(match));
   }
-  return requireResult || result !== undefined ? null : { moves, next: '' };
+  return requireResult || result !== undefined
+    ? null
+    : { moves, next: '', result: '*' };
 }
 
 function sanMove(
@@ -285,4 +287,31 @@ function parseLines(
   if (!tokens.every(readToken)) return null;
   if (parents.length || numbered || !line.moves.length) return null;
   return lines;
+}
+
+export function readReplayPgn(source: string) {
+  if (source.length > PGN_LIMIT) return null;
+  const game = readTags(source.trim());
+  if (!game) return null;
+  const parsed = movetext(game.body, game.result, false);
+  if (!parsed || parsed.next) return null;
+  const line =
+    parsed.moves.length === 0 && game.result
+      ? []
+      : parseLines(game.position, parsed.moves, { moves: 2048 })?.[0]?.moves;
+  if (!line) return null;
+  let position = game.position;
+  const moves = line.map(({ uci, san, fen }) => {
+    const before = position;
+    position = fen;
+    return {
+      action: uci,
+      label: san,
+      before,
+      after: fen,
+      side:
+        before.split(' ')[1] === 'w' ? ('white' as const) : ('black' as const),
+    };
+  });
+  return { position, moves, result: parsed.result };
 }

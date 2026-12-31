@@ -65,3 +65,18 @@ Feature: History and review of every game
       And Bob sees that he won 0 and Alice won 1 of their games
       And Alice sees 1 finished game, 0 wins and 0 draws on Bob's profile
       And Bob sees 1 finished game, 1 win and 0 draws on Alice's profile
+
+  Rule: Players can take their own games with them
+
+    Scenario: A player can download a finished game from history
+      Given Alice has won a game session
+      When Alice opens the game's history
+      And Alice opens the history menu
+      Then Alice can download her game history on this device
+
+    Scenario: A guest can open a game file with no games of their own
+      Given Carol watched Alice's victory over Bob
+      And Carol has left the space
+      When Carol opens the game's history in another space
+      And Carol opens the history menu
+      Then Carol can open a game file without a history download

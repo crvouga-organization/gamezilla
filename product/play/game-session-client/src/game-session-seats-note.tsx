@@ -131,6 +131,12 @@ export function GameSessionSeatsNote(): null {
         return;
       }
       sendWaiting();
+      if (
+        next.when === 'soon' &&
+        !next.note.underWay &&
+        next.note.people.length > 1
+      )
+        return tell(next);
       const wait = next.when === 'soon' ? SOON_MS : PAUSE_MS;
       const handle = timers?.setTimeout(() => tell(next), wait);
       return () => timers?.clearTimeout(handle);

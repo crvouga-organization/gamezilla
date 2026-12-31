@@ -6,14 +6,9 @@ import {
 } from '@product/chess-rules-shared/notation';
 import { parseUci } from '@product/chess-rules-shared/uci';
 import { type Entry, isBook, LIMIT, MAX_PLIES } from './study-entries';
-import {
-  FEN_LIMIT,
-  MAX_MOVES,
-  PGN_LIMIT,
-  type PgnGame,
-  parseGames,
-} from './study-pgn';
+import { MAX_MOVES, PGN_LIMIT, type PgnGame, parseGames } from './study-pgn';
 import { visitStudy } from './study-pgn-export';
+import { FEN_LIMIT } from './study-position';
 
 export type PgnJob =
   | { kind: 'parse' | 'variant'; source: string }

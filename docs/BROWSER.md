@@ -36,3 +36,20 @@ bun run --cwd platform/system/browser-contract-harness real --engine firefox --o
 4. Fix the product, and keep the scenario that broke it as a regression case.
 
 Playwright's WebKit is not Safari on an iPhone. A case that holds there says nothing certain about a phone.
+
+## Game files
+
+In History and stats download all your games for this game and mode on this device, or download one from its replay menu. Load older games first to sync other devices' records. The bulk file excludes watched games and ignores search and Saved filters. Files omit identities, private hands, setup choices and revealed fleets. Dates and moves may still identify a game.
+
+Guests can open a file in the same game's history or paste chess PGN. Choose a game number and replay without uploading or saving. Files allow 8 MiB and 50,000 games. Each entry allows 262,144 characters and 2,048 moves.
+
+- Chess uses anonymous seven-tag PGN, SAN, result and optional SetUp/FEN. Separate games with a blank line before the next Event tag. Replay keeps the main line. Bare moves work too.
+- Other games use UTF-8 JSON Lines, one object per line. Fields are version (1), game (rules ID), endedAt (UTC ISO string or null), result (won, draw or aborted), winners (side keys), position (final public board text) and moves (ordered objects with label and optional public action string). Reconstruct moves from position and actions with the matching rules. Real-time games carry just the final state.
+
+## Proposed public reads
+
+Design only. Keep access disabled until the existing edge can reject strangers and enforce a global hard cap before any metered work, including retries, logging and cache hits. Regional limits and billing alerts alone cannot guarantee that.
+
+- GET /v1/players/{handle} returns only the opted-in handle and display name. GET /v1/players/{handle}/games returns up to ten anonymous game files, newest first, with an expiring opaque cursor. Require public finished games and every player's explicit consent. Exclude restricted accounts and private spaces. Use identical 404s for hidden and absent profiles.
+- Require manually issued short-lived client certificates at ingress. Block direct origins. Limit each developer to 10/minute and 1,000/day across keys, globally 100,000/month. Recheck grants and reserve quotas atomically in existing Postgres. Fail closed. Revoke scrapers. Use indexed bounded scans and timeouts. Private caches must revalidate consent and deletion before any ETag 304.
+- At [Workers](https://developers.cloudflare.com/workers/platform/pricing/) overages ($0.30/M calls and $0.02/M CPU ms), 5 ms costs $0.0000004 including invocation. Add 32 KiB database traffic at [PlanetScale US East](https://planetscale.com/pricing?region=us-east) $0.06/GB for about $0.00000237 total per call or $0.24/month at cap beyond fixed plans. Verify CPU, wire bytes, capacity and enforcement costs before launch.

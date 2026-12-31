@@ -30,6 +30,7 @@ import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-clien
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
+import { historyPgn } from './history-pgn';
 
 export function loadChessBoard() {
   return preloadMatchPosition();
@@ -136,6 +137,7 @@ function chessTurnStatus(
 }
 
 export const chessPresentation: GameClientPresentation = {
+  historyPgn,
   historyNumberedMoves: true,
   historyPositionKey: chessGameShared.capabilities.history.positionKey,
   Study: ChessStudy,

@@ -814,13 +814,13 @@ Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [so
 
 present · 4/5
 
-Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in.
+Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. Players can download a single replay or all their games for the current game and mode on this device. Chess uses PGN and other games use documented JSON Lines.
 
 **Why.** One list per game holds matched games and games with friends, with search and review from every row. Solo games against bots still stay behind in their space, and no list covers all ten games at once.
 
 **Limits.** Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
-Proof: [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-game-records.ts), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [source](../../product/play/game-session-app-module-shared/src/finished-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts), [source](../../product/play/game-session-client/src/game-history.tsx), [source](../../product/play/game-session-client/src/use-game-records.ts), [source](../../product/play/game-session-client/src/use-kept-sessions.ts), [test](../../product/play/game-session-server/tests/finished-sessions.test.ts), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-session-client/tests/history-pagination.test.ts), [test](../../product/play/game-session-client/tests/history-search.test.tsx), [spec](../../product/play/specs/game-history.feature), [spec](../../product/play/specs/matched-game-record.feature), [ours.finished-games-desktop.history](OURS.md#oursfinished-games-desktophistory), [ours.finished-games-desktop.profile-matches](OURS.md#oursfinished-games-desktopprofile-matches)
 
 #### ours.game-setup-options
 
@@ -2288,11 +2288,11 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-remat
 
 present · 4/5
 
-Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them.
+Finished turn games open from history and step move by move with buttons, keyboard and autoplay, time per move, bookmarks, a companion review with verdicts, notation to copy and a way to continue from any position. The review opened straight from a result answers the arrow keys as well. Games with other people stay with everyone who played them after the space is gone; games against bots last as long as their space holds them. Guests can open local game files or pasted PGN, choose a game in an archive and review it without adding it to their account.
 
 **Why.** The replay is deep, the same across six turn games and one press away from the result; only games against bots are lost with their space.
 
-Proof: [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [source](../../product/play/game-session-client/src/game-history.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
+Proof: [test](../../product/game-catalog/game-plugins-harness/tests/history-file-replay.test.ts), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-session-client/tests/replay-playback.test.tsx), [test](../../product/play/game-session-client/tests/replay-keyboard.test.tsx), [test](../../product/play/game-session-client/tests/companion-review.test.tsx), [spec](../../product/play/specs/matched-game-review.feature), [source](../../product/play/game-ui-client/src/game-move-steps/index.tsx), [spec](../../product/play/specs/game-history.feature), [ours.chess-computer-desktop.review-arrow-keys](OURS.md#ourschess-computer-desktopreview-arrow-keys), [ours.chess-computer-desktop.review-step](OURS.md#ourschess-computer-desktopreview-step), [ours.finished-games-desktop.review-summary](OURS.md#oursfinished-games-desktopreview-summary), [ours.finished-games-desktop.replay](OURS.md#oursfinished-games-desktopreplay)
 
 #### ours.replay-viewer.light-cycles
 
@@ -2612,13 +2612,13 @@ Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-
 
 partial · 2/5
 
-A puzzle has a link that opens the same puzzle, and the notation of a finished game can be copied. A finished game has no public link, image, summary card or ready-made text for a chat.
+A puzzle has a link that opens the same puzzle, and the notation of a finished game can be copied. A finished game has no public link, image, summary card or ready-made text for a chat. Players can send a downloaded anonymous PGN or JSON Lines game file to someone else for local replay.
 
 **Why.** A proud winner has nothing attractive to send, so results do not bring new players the way daily-game rivals achieve.
 
 **Limits.** Searched for result images, toBlob, og:image, share cards and clipboard use; only links and notation were found.
 
-Proof: [source](../../product/play/game-puzzle-client/src/use-puzzle-share.tsx), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-share-says-so.test.tsx), [spec](../../product/play/specs/puzzle-link.feature)
+Proof: [source](../../product/play/game-session-client/src/history-file-controls.tsx), [test](../../product/game-catalog/game-plugins-harness/tests/history-files.property.test.ts), [source](../../product/play/game-puzzle-client/src/use-puzzle-share.tsx), [source](../../product/play/game-session-client/src/game-replay-screen-view.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-share-says-so.test.tsx), [spec](../../product/play/specs/puzzle-link.feature)
 
 #### ours.shared-room
 

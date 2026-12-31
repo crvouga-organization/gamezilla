@@ -46,6 +46,7 @@ function turnLabel(mode?: string) {
 }
 
 export const battleshipPresentation: GameClientPresentation = {
+  publicHistoryPosition: (position) => position.split('~', 1)[0] ?? '',
   canFlip: false,
   companionTip: battleshipCompanionTip,
   companion: async () =>
