@@ -36,7 +36,9 @@ function changedFiles(root: string): readonly string[] {
   );
 }
 
-function withoutLint(biome: object): object {
+function withoutLint(biome: unknown): object {
+  if (!biome || typeof biome !== 'object' || Array.isArray(biome))
+    throw new Error('Expected a Biome configuration object');
   return { ...biome, plugins: [], linter: { enabled: false } };
 }
 
