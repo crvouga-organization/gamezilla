@@ -116,7 +116,10 @@ describe('who a match room says is there', () => {
     ).toBeNull();
     const state = await holding(ROOM_GAME);
     expect(knowsItsPeople?.(state)).toBe(true);
-    expect(presenceCommand?.(state, ['alice'], [], [])).toBeNull();
+    const opening = await holding({ ...ROOM_GAME, revision: 1 });
+    expect(presenceCommand?.(opening, ['alice'], [], [])).toBeNull();
+    expect(presenceCommand?.(state, [], [], [])).toBeNull();
+    expect(presenceCommand?.(state, ['alice'], [], [])).not.toBeNull();
     expect(
       presenceCommand?.(state, ['alice'], [], [], {
         departed: ['bob'],

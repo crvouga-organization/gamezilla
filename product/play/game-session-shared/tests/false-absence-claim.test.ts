@@ -304,17 +304,25 @@ test('leaving again and again uses the wait up instead of starting it over', () 
     });
   }));
 
-test('a restart with no recorded departure gives neither claim to the first player back', () =>
+test('after a restart the first player back must wait for a newly missing opponent', () =>
   whileUnderWay(async ({ f, alice, bob, claim }) => {
     await f.coldRestart();
     close(alice);
     close(bob);
-    await f.connect('alice');
     f.time.clock.advance(2 * MATCH_AWAY_MS.grace);
-    expect(matchPresence(room(f))).toEqual({});
+    await comeBack(f, 'alice');
+    expect(matchPresence(room(f))).toMatchObject({
+      bob: { here: false, since: f.time.clock.now() },
+    });
+    f.time.clock.advance(MATCH_AWAY_MS.grace - 1);
     for (const kind of ['claim-win', 'claim-draw'] as const) {
       await expect(claim(kind, 'alice', kind)).rejects.toThrow(MAY_RETURN);
     }
+    f.time.clock.advance(1);
+    expect(await claim('claim-draw', 'alice', 'after-the-wait')).toMatchObject({
+      outcome: 'draw',
+      reason: DRAWN_BY_ABSENCE,
+    });
   }));
 
 test('a server that starts again after both departures gives the first player back a fresh wait', () =>

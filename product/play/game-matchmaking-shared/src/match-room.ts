@@ -366,6 +366,18 @@ function watchesPresence(game: MatchRoomGame): boolean {
   return game.outcome === 'ongoing' && !isDailyTimeControl(game.time_control);
 }
 
+function peopleGone(
+  game: MatchRoomGame,
+  present: readonly string[],
+  details?: RoomPresenceDetails
+): readonly string[] {
+  return present.length > 0 && bothHaveMoved(multiplayerGameFromRoom(game))
+    ? multiplayerPeople(rosterOf(game)).filter(
+        (person) => !present.includes(person)
+      )
+    : (details?.departed ?? []);
+}
+
 function presenceAfter(
   state: RoomState,
   present: readonly string[],
@@ -380,9 +392,7 @@ function presenceAfter(
         people: multiplayerPeople(rosterOf(game)),
         nowMs,
         counted: countsWaiting(game),
-        ...(details?.departed === undefined
-          ? {}
-          : { departed: details.departed }),
+        departed: peopleGone(game, present, details),
         ...(details?.connectedAt === undefined
           ? {}
           : { connectedAt: details.connectedAt }),

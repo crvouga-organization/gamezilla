@@ -344,6 +344,7 @@ async function phonesIn(
 }
 
 async function prepareStartingPoint(): Promise<StartingPoint> {
+  await import('@product/game-matchmaking-shared/match-audience');
   const session = await virtualTimeRuntime({
     startTime: FIRST_SIGN_IN_MS,
   }).open('starting-point');

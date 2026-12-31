@@ -5357,6 +5357,7 @@
         "@product/app-shell-server": "workspace:*",
         "@product/app-shell-shared": "workspace:*",
         "@product/command-contents-harness": "workspace:*",
+        "@product/game-matchmaking-shared": "workspace:*",
         "@product/moderation-shared": "workspace:*",
         "@product/observatory-shared": "workspace:*",
         "@product/permissions-shared": "workspace:*",
