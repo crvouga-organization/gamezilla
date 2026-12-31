@@ -32,6 +32,7 @@
     "@platform/turn-game-shared": "workspace:*",
     "@product/game-matchmaking-search-shared": "workspace:*",
     "@product/infra-observability-shared": "workspace:*",
+    "@product/match-history-shared": "workspace:*",
     "@product/notifications-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",

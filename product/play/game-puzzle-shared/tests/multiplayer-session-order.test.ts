@@ -111,11 +111,20 @@ test("from a bookmark a person's matches are looked up by when they began", asyn
     };
     const bookmark = { mark: CREATED_AT, open: ['a'], changedBehind: false };
     await multiplayerSessionQuery.run({ db: { query }, env, bookmark }, {});
-    for (const seat of ['white_id', 'black_id', 'red_id', 'blue_id'])
+    for (const seat of ['white_id', 'black_id'])
+      expect(
+        steps.filter((step) => step.includes(`(${seat}=? AND created_at>?)`))
+          .length
+      ).toBe(4);
+    for (const seat of ['red_id', 'blue_id'])
       expect(
         steps.filter((step) => step.includes(`(${seat}=? AND created_at>?)`))
           .length
       ).toBe(2);
+    expect(
+      steps.filter((step) => step.includes('(owner_id=? AND ended_at>?)'))
+        .length
+    ).toBe(2);
   } finally {
     await db.disconnect();
   }
