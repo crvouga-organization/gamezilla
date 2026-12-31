@@ -22,7 +22,7 @@ import {
   optional,
   recordOf,
 } from './checked-shape';
-import { knipFindings } from './verify-knip';
+import { compareKnip, knipFindings } from './verify-knip';
 
 isolateGitFixtures();
 
@@ -241,6 +241,33 @@ test('Knip reports every finding, including duplicates and relocated exports', (
     'a.ts types T',
     'dir/b.ts exports x',
   ]);
+});
+
+test('Knip rejects replacement, relocation and duplicates at unchanged totals', () => {
+  const issue = {
+    file: 'a.ts',
+    exports: [{ name: 'x', line: 4 }],
+    files: [],
+    types: [],
+    cycles: [],
+  };
+  const before = compareKnip({ issues: [issue] }, []).current;
+  const moved = { ...issue, file: 'b.ts' };
+  expect(compareKnip({ issues: [moved] }, before).added).toEqual([
+    'b.ts exports x',
+  ]);
+  expect(
+    compareKnip({ issues: [{ ...issue, exports: [{ name: 'y' }] }] }, before)
+      .added
+  ).toEqual(['a.ts exports y']);
+  expect(compareKnip({ issues: [issue, issue] }, before).added).toEqual(before);
+  expect(
+    compareKnip(
+      { issues: [{ ...issue, exports: [{ name: 'x', line: 42 }] }] },
+      before
+    ).added
+  ).toEqual([]);
+  expect(() => compareKnip({}, before)).toThrow();
 });
 
 test('malformed Knip results cannot pass the unused-code gate', () => {
