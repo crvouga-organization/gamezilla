@@ -2098,9 +2098,7 @@
                         "confidence": "assumed",
                         "source": [
                           "product/profile/specs/profile-edit.feature#scenario-a-guest-changes-their-username",
-                          "product/profile/specs/profile-edit.feature#scenario-a-signed-in-person-changes-their-username",
-                          "product/profile/specs/profile-edit.feature#scenario-a-guest-changes-and-saves-their-avatar",
-                          "product/profile/specs/profile-edit.feature#scenario-a-signed-in-person-changes-and-saves-their-avatar"
+                          "product/profile/specs/profile-edit.feature#scenario-a-signed-in-person-changes-their-username"
                         ],
                         "events": []
                       },
@@ -2209,6 +2207,7 @@
                     "source": [
                       "product/auth/specs/at-google-and-apple.feature",
                       "product/auth/specs/matching-accounts.feature",
+                      "product/auth/specs/passkey.feature",
                       "product/auth/specs/provider-trouble.feature",
                       "product/auth/specs/sign-in-ends.feature",
                       "product/auth/specs/sign-in-link.feature",
@@ -2235,6 +2234,7 @@
                         "snapshot": "Available sign-in methods are offered with the current profile preserved.",
                         "confidence": "assumed",
                         "source": [
+                          "product/auth/specs/passkey.feature",
                           "product/auth/specs/sign-in-ends.feature#rule-signing-out-everywhere-signs-out-every-device-of-one-s-own-account-and-only-those",
                           "product/auth/specs/sign-in-ends.feature#rule-a-sign-in-lapses-30-days-after-it-starts",
                           "product/auth/specs/sign-in-link.feature",
@@ -8109,6 +8109,7 @@
                       "product/play/specs/matched-game-ready.openslo.yaml",
                       "product/play/specs/matched-game-recovery.feature",
                       "product/play/specs/matched-game-rematch.feature",
+                      "product/play/specs/matched-game-report.feature",
                       "product/play/specs/matched-game-result-notices.feature",
                       "product/play/specs/finding-an-opponent-clock-choices.feature",
                       "product/play/specs/matched-game-turn-notices.feature",

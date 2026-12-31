@@ -68,6 +68,9 @@ export const multiplayerRatings = defineTable({
     casual_games: 'integer',
   },
   uniqueIndexes: [['owner_id', 'speed']],
+  partialIndexes: [
+    { columns: ['speed', 'rating', 'owner_id'], whereNull: ['deleted_at'] },
+  ],
 });
 
 const multiplayerPlayers = defineTable({
@@ -194,6 +197,34 @@ export const MATCH_HISTORY_TABLES = [
   matchHistorySpaces,
 ] as const;
 
+const multiplayerThinkingTimes = defineTable({
+  domain: GAME_PLATFORM_NAMESPACE,
+  name: 'chess_multiplayer_thinking_times',
+  columns: {
+    game_id: 'text',
+    owner_id: 'text',
+    side: 'text',
+    turns: 'integer',
+    median_ms: 'integer',
+    spread_permille: 'integer',
+    quick_permille: 'integer',
+  },
+  uniqueIndexes: [['game_id', 'side']],
+  indexes: ['owner_id'],
+});
+
+const multiplayerReports = defineTable({
+  domain: GAME_PLATFORM_NAMESPACE,
+  name: 'chess_multiplayer_reports',
+  columns: {
+    game_id: 'text',
+    reporter_id: 'text',
+    subject_id: 'text',
+  },
+  uniqueIndexes: [['reporter_id', 'game_id', 'subject_id']],
+  indexes: [['reporter_id', 'created_at'], 'subject_id'],
+});
+
 export const MULTIPLAYER_TABLES = [
   multiplayerGames,
   multiplayerSetups,
@@ -204,4 +235,6 @@ export const MULTIPLAYER_TABLES = [
   multiplayerCommands,
   multiplayerRatings,
   ...MATCH_HISTORY_TABLES,
+  multiplayerThinkingTimes,
+  multiplayerReports,
 ] as const;

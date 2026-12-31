@@ -22,6 +22,7 @@
         "@product/game-plugins-client#src",
         "@product/game-plugins-shared#src",
         "@product/game-puzzle-client#src",
+        "@product/game-session-client#src",
         "@product/moderation-shared#src",
         "@product/notifications-client#src",
         "@product/observatory-client#src",

@@ -9,10 +9,10 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
 | Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [unblock-me.board-appearance](../rivals/UNBLOCK_ME.md#unblock-meboard-appearance) | 1 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
 | Hints and take-back | incomplete | [partial 3/5](../OURS.md#oursmove-help-in-play) | [unblock-me.move-help-in-play](../rivals/UNBLOCK_ME.md#unblock-memove-help-in-play) | 1 |
 | Installable or native app | incomplete | [partial 3/5](../OURS.md#oursnative-app) | [unblock-me.native-app](../rivals/UNBLOCK_ME.md#unblock-menative-app) | 1 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [unblock-me.primary-navigation](../rivals/UNBLOCK_ME.md#unblock-meprimary-navigation) | 1 |
@@ -24,11 +24,11 @@
 | Play without an account | unrated | [present 4/5](../OURS.md#oursguest-play) | [unblock-me.guest-play](../rivals/UNBLOCK_ME.md#unblock-meguest-play) | 1 |
 | Short path to the first move | unmatched | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 1 |
 | First-run guidance | unrated | [partial 3/5](../OURS.md#oursonboarding-guidance) | [unblock-me.onboarding-guidance](../rivals/UNBLOCK_ME.md#unblock-meonboarding-guidance) | 1 |
-| Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [unblock-me.sign-in-methods](../rivals/UNBLOCK_ME.md#unblock-mesign-in-methods) | 1 |
+| Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [unblock-me.sign-in-methods](../rivals/UNBLOCK_ME.md#unblock-mesign-in-methods) | 1 |
 | Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [unblock-me.cross-device-sync](../rivals/UNBLOCK_ME.md#unblock-mecross-device-sync) | 1 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [unblock-me.primary-navigation](../rivals/UNBLOCK_ME.md#unblock-meprimary-navigation) | 1 |
-| Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
+| Search | unknown | [present 4/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-options) |  | 0 |
@@ -37,15 +37,15 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [unblock-me.friends-list](../rivals/UNBLOCK_ME.md#unblock-mefriends-list) | 1 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unknown | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
+| Friend activity | unknown | [present 4/5](../OURS.md#oursactivity-feed) |  | 0 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
-| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
+| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unknown | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
 | Teaching the rules | level | [present 4/5](../OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](../rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
 | Lessons | unknown | [partial 2/5](../OURS.md#oursstructured-lessonssokoban) |  | 0 |
@@ -62,7 +62,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [unblock-me.board-appearance](../rivals/UNBLOCK_ME.md#unblock-meboard-appearance) | 1 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [unblock-me.sound-and-haptics](../rivals/UNBLOCK_ME.md#unblock-mesound-and-haptics) | 1 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
 | Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |

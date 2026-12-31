@@ -408,3 +408,10 @@ test('losing the connection during the pause tells it after the connection is ba
   space.wait(5_000);
   expect(space.sent).toEqual([UNDER_WAY]);
 });
+
+test('the first player reports a completed shared game before navigating away', () => {
+  using space = openSpace('alice');
+  space.change(over(PLAYING));
+  space.leave();
+  expect(space.sent).toEqual([OVER]);
+});

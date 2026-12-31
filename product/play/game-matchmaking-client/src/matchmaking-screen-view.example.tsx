@@ -84,6 +84,7 @@ export const STORY_GAME: MultiplayerGameView = {
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
+  reportable: [],
   flip: null,
   moves: storyMoves(),
   record: null,
@@ -95,6 +96,7 @@ export const STORY_FINISHED_GAME: MultiplayerGameView = {
   draw: 'none',
   rematch: 'offer',
   newOpponent: true,
+  reportable: [{ id: 'bob', side: 'black', name: 'Bob' }],
   record: {
     record: '1. 4 4 2. 5 3 3. 5 1-0',
     finalPosition: 'connect-four:3,3,4,2,4',
@@ -110,6 +112,7 @@ export function storyCommands(): MultiplayerGameCommands {
     acceptRematch: resolved(),
     declineRematch: resolved(),
     newOpponent: resolved(),
+    report: resolved(),
     takeSeatBack: resolved(),
     claimWin: resolved(),
     ask: fn(),

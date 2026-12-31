@@ -11,7 +11,6 @@
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 4 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [playok.in-game-chat](../rivals/PLAYOK.md#playokin-game-chat) 4/5 | 6 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 5 |
 | Play over days | missing | [absent 1/5](../OURS.md#ourscorrespondence-playhearts) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
 | Hints and take-back | missing | [absent 2/5](../OURS.md#oursmove-help-in-playhearts) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) 3/5 | 5 |
@@ -20,6 +19,7 @@
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 6 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
 | Absent opponent handling | incomplete | [partial 1/5](../OURS.md#oursdisconnect-handlinghearts) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 5 |
+| Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [cardgames-io.invite-by-link.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioinvite-by-linkhearts) | 3 |
 
 ## Every feature
 
@@ -28,11 +28,11 @@
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 7 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 5 |
-| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 5 |
+| Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 5 |
 | Guest progress carries over | incomplete | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [plato.guest-to-account-carryover](../rivals/PLATO.md#platoguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](../rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 7 |
-| Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 3 |
+| Search | unrated | [present 4/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 3 |
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 6 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 4 |
 | Configurable game setup | ahead | [present 4/5](../OURS.md#oursgame-setup-optionshearts) | [cardgames-io.game-setup-options.hearts](../rivals/CARDGAMES_IO.md#cardgames-iogame-setup-optionshearts) 3/5 | 6 |
@@ -57,7 +57,7 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [cardgames-io.friends-list](../rivals/CARDGAMES_IO.md#cardgames-iofriends-list) | 4 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [cardgames-io.player-profile](../rivals/CARDGAMES_IO.md#cardgames-ioplayer-profile) | 5 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [plato.clubs-or-groups](../rivals/PLATO.md#platoclubs-or-groups) | 4 |
-| Friend activity | unrated | [partial 2/5](../OURS.md#oursactivity-feed) | [plato.activity-feed](../rivals/PLATO.md#platoactivity-feed) | 4 |
+| Friend activity | unrated | [present 4/5](../OURS.md#oursactivity-feed) | [plato.activity-feed](../rivals/PLATO.md#platoactivity-feed) | 4 |
 | Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [playok.safety-controls](../rivals/PLAYOK.md#playoksafety-controls) 4/5 | 5 |
 | Shared room | ahead | [present 4/5](../OURS.md#oursshared-room) | [playok.shared-room](../rivals/PLAYOK.md#playokshared-room) 3/5 | 2 |
 | Presence | ahead | [present 4/5](../OURS.md#oursroom-presence) | [playok.room-presence](../rivals/PLAYOK.md#playokroom-presence) 3/5 | 4 |
@@ -66,11 +66,11 @@
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
 | Share a result | unrated | [partial 4/5](../OURS.md#oursshareable-result) | [cardgames-io.shareable-result](../rivals/CARDGAMES_IO.md#cardgames-ioshareable-result) | 1 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 5 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [plato.leaderboards](../rivals/PLATO.md#platoleaderboards) 3/5 | 4 |
+| Leaderboards | ahead | [present 4/5](../OURS.md#oursleaderboards) | [plato.leaderboards](../rivals/PLATO.md#platoleaderboards) 3/5 | 4 |
 | Casual or rated choice | incomplete | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 4 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 3 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [playok.game-history](../rivals/PLAYOK.md#playokgame-history) | 2 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [playok.game-history](../rivals/PLAYOK.md#playokgame-history) | 2 |
 | Personal statistics | level | [present 4/5](../OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](../rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 7 |
 | Teaching the rules | level | [present 3/5](../OURS.md#oursrules-teachinghearts) | [cardgames-io.rules-teaching](../rivals/CARDGAMES_IO.md#cardgames-iorules-teaching) 3/5 | 6 |
 | Lessons | level | [present 4/5](../OURS.md#oursstructured-lessonshearts) | [board-game-arena.structured-lessons](../rivals/BOARD_GAME_ARENA.md#board-game-arenastructured-lessons) 4/5 | 5 |
@@ -83,7 +83,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 6 |
 | Sound and vibration | ahead | [present 4/5](../OURS.md#ourssound-and-haptics) | [cardgames-io.sound-and-haptics](../rivals/CARDGAMES_IO.md#cardgames-iosound-and-haptics) 3/5 | 5 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [cardgames-io.dark-appearance](../rivals/CARDGAMES_IO.md#cardgames-iodark-appearance) 3/5 | 4 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [playok.in-game-chat](../rivals/PLAYOK.md#playokin-game-chat) 4/5 | 6 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 4 |
 | Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [cardgames-io.keyboard-play](../rivals/CARDGAMES_IO.md#cardgames-iokeyboard-play) | 2 |

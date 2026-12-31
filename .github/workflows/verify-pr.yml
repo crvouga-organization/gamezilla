@@ -1,13 +1,15 @@
 name: Verify PR
-run-name: "Verify PR · ${{ format('pr #{0}', github.event.pull_request.number) }}"
+run-name: "Verify PR · ${{ github.event_name == 'merge_group' && format('queue {0}', github.event.merge_group.head_sha) || format('pr #{0}', github.event.pull_request.number) }}"
 on:
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, ready_for_review]
+  merge_group:
+    types: [checks_requested]
 
 concurrency:
-  group: verify-pr-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  group: verify-pr-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -21,8 +23,8 @@ env:
   GOMAXPROCS: 2
   SECRETS_ENV: dev
   GH_EVENT: ${{ github.event_name }}
-  PR_BASE: ${{ github.event.pull_request.base.sha }}
-  PR_HEAD: ${{ github.event.pull_request.head.sha }}
+  PR_BASE: ${{ github.event.merge_group.base_sha || github.event.pull_request.base.sha }}
+  PR_HEAD: ${{ github.event.merge_group.head_sha || github.event.pull_request.head.sha }}
   VERIFY_PROFILE: release
   VERIFY_CI_STAGE: pr
 
@@ -59,14 +61,16 @@ jobs:
           if [[ "${SHARED_STARTED:-}" == "$GITHUB_RUN_ATTEMPT/"* ]]; then
             created=${SHARED_STARTED#*/}
           else
-            if [[ "${GITHUB_JOB:-}" == verify-size && "$COUNT" -le 100 ]]; then
+            if [[ "${GITHUB_JOB:-}" == verify-size && ( "${GH_EVENT:-}" == merge_group || "$COUNT" -le 100 ) ]]; then
               # Hide the file list and dependency graph latency behind admission.
               prefetch() {
                 local target="$RUNNER_TEMP/$1"
                 timeout 3 gh api "repos/$GITHUB_REPOSITORY/$2" -H 'Accept: application/vnd.github.raw+json' > "$target.tmp" &&
                   mv "$target.tmp" "$target"
               }
-              prefetch pr-files "pulls/$NUMBER/files?per_page=100" &
+              files="pulls/$NUMBER/files?per_page=100"
+              if [[ "${GH_EVENT:-}" == merge_group ]]; then files="compare/$PR_BASE...$PR_HEAD?per_page=1"; fi
+              prefetch pr-files "$files" &
               files_pid=$!
               prefetch pr-lock "contents/bun.lock?ref=$PR_HEAD" &
               lock_pid=$!
@@ -125,9 +129,10 @@ jobs:
           node --input-type=module <<'JS'
           import { execFile } from 'node:child_process';
           import { appendFileSync, readFileSync } from 'node:fs';
-          import { promisify } from 'node:util';
+          import { isDeepStrictEqual, promisify } from 'node:util';
 
-          const { COUNT, NUMBER, PR_HEAD, GITHUB_REPOSITORY, GITHUB_OUTPUT } = process.env;
+          const { COUNT, NUMBER, PR_BASE, PR_HEAD, GITHUB_REPOSITORY, GITHUB_OUTPUT } = process.env;
+          const queue = process.env.GH_EVENT === 'merge_group';
           const count = Number(COUNT);
           async function read(path, timeout = 6000) {
             const args = ['api', 'repos/' + GITHUB_REPOSITORY + '/' + path, '-H', 'Accept: application/vnd.github.raw+json'];
@@ -150,10 +155,24 @@ jobs:
             }
           }
 
-          let workspacesPromise;
-          function readWorkspaces() {
-            return workspacesPromise ??= prefetched('pr-lock', 'contents/bun.lock?ref=' + PR_HEAD)
-              .then(lock => JSON.parse(lock.replace(/,(?=\s*[}\]])/g, '')).workspaces);
+          function parseLock(raw) {
+            return JSON.parse(raw.replace(/,(?=\s*[}\]])/g, ''));
+          }
+
+          // Placement only. Narrower than pr-lock-scope.ts: require identical
+          // package resolutions, root and workspace membership on both sides.
+          async function manifestOnly(files, head) {
+            try {
+              const { workspaces: before, ...oldRest } = parseLock(await read('contents/bun.lock?ref=' + PR_BASE, 2000));
+              const { workspaces: after, ...newRest } = head;
+              if (head.lockfileVersion !== 2 || !isDeepStrictEqual(oldRest, newRest) ||
+                  !isDeepStrictEqual(Object.keys(before).sort(), Object.keys(after).sort())) return false;
+              const changed = Object.keys(after).filter(dir => !isDeepStrictEqual(before[dir], after[dir]));
+              return changed.length > 0 && changed.every(dir => dir && before[dir].name === after[dir].name &&
+                files.some(file => file.filename === dir + '/package.json'));
+            } catch {
+              return false;
+            }
           }
 
           let lintInputsPromise;
@@ -217,17 +236,28 @@ jobs:
           async function size() {
             // Broad changes can leave hundreds of edited packages outside the shared type check.
             if (count > 100) return 32;
-            const files = JSON.parse(await prefetched('pr-files', 'pulls/' + NUMBER + '/files?per_page=100'));
-            if (files.length !== count) return 32;
+            const path = queue ? 'compare/' + PR_BASE + '...' + PR_HEAD + '?per_page=1' : 'pulls/' + NUMBER + '/files?per_page=100';
+            const data = JSON.parse(await prefetched('pr-files', path));
+            if (queue && (data.status !== 'ahead' || data.merge_base_commit?.sha !== PR_BASE)) return 32;
+            const files = queue ? data.files : data;
+            if (!Array.isArray(files) || !files.length || files.length > 100 || (!queue && files.length !== count)) return 32;
             // This hint only controls placement. The checkout still classifies
             // the merge-base diff and runs the complete gate on a mismatch.
             const docs = new Set(['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md']);
-            if (count > 0 && files.every(file => docs.has(file.filename) &&
+            if (files.every(file => docs.has(file.filename) &&
                 (!file.previous_filename || docs.has(file.previous_filename)))) {
               appendFileSync(GITHUB_OUTPUT, 'solo=true\n');
               return 1;
             }
-            const workspaces = await readWorkspaces();
+            const lockChanged = files.some(file => file.filename === 'bun.lock');
+            let head;
+            try {
+              head = parseLock(await prefetched('pr-lock', 'contents/bun.lock?ref=' + PR_HEAD));
+              if (!head?.workspaces) return 32;
+            } catch {
+              return 32;
+            }
+            const workspaces = head.workspaces;
             const direct = new Set(), sources = new Set();
             for (const { filename, previous_filename, status: fileStatus } of files) {
               for (const path of [filename, previous_filename].filter(Boolean)) {
@@ -243,6 +273,7 @@ jobs:
                 ) {
                   if (await isGlobalLintInput(path)) return 32;
                 }
+                if (path === 'bun.lock' && fileStatus === 'modified' && !previous_filename) continue;
                 if (!path.includes('/') && !path.endsWith('.md')) return 32;
                 const dir = workspaceOwner(path, workspaces);
                 if (!dir) {
@@ -252,30 +283,38 @@ jobs:
                 direct.add(dir);
                 if (path === previous_filename || fileStatus === 'removed' ||
                     path.startsWith('product/infrastructure/infra-shared/policy/') ||
-                    /^(src\/|scripts\/|tofu\/(?!modules\/repository\/)|(?:package|turbo)\.json$)/.test(path.slice(dir.length + 1))) sources.add(dir);
+                    (/^(src\/|scripts\/|regressions\/|tofu\/(?!modules\/repository\/)|(?:catalog|package|turbo)\.json$)/.test(path.slice(dir.length + 1)) &&
+                     !path.endsWith('.test.ts') && !path.endsWith('.test.tsx'))) sources.add(dir);
               }
             }
+            if (lockChanged && !sources.size) return 32;
             if (!sources.size) return direct.size <= 3 ? 1 : Math.min(12, direct.size);
             expand(sources, workspaces);
             const reached = new Set([...direct, ...sources]);
             const reach = reached.size;
             const harnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-harness')).length;
             const scenarioHarnesses = [...reached].filter(dir => workspaces[dir].name.endsWith('-scenarios-harness')).length;
-            console.log(count, 'changed files reach', reach, 'workspaces');
-            if (reach > 80 || harnesses >= 36) return 32;
+            console.log(files.length, 'changed files reach', reach, 'workspaces');
+            // Avoid the cliff from 10 to 32 runners for medium-sized graphs.
+            // Global inputs, incomplete comparisons and large graphs stay wide.
+            if (reach > 100 || harnesses > 54 || (harnesses >= 36 && harnesses * 4 >= reach * 3)) return 32;
+            if (lockChanged && !(await manifestOnly(files, head))) return 32;
+            if (reach > 80 || harnesses > 48) return 24;
+            if (harnesses >= 36) return 16;
+            if (reach > 12 && scenarioHarnesses >= 6) return 16;
             if (reach > 64) return 10;
+            if (lockChanged) return 8;
             if (reach > 48 || harnesses >= 30) return 8;
-            if (reach > 12 && scenarioHarnesses >= 6) return 8;
             if (reach > 32 || harnesses >= 20) return 6;
             if (reach > 12) return 4;
-            return reach > 5 || harnesses >= 4 || count > 6 ? 2 : 1;
+            return reach > 5 || harnesses >= 4 || files.length > 6 ? 2 : 1;
           }
 
           // Only the runner count uses the push delta. The gate below always
           // plans the full merge-base diff and verifies each task hash.
           async function followUpLimit() {
             const previous = process.env.PREVIOUS;
-            if (count <= 6 || !/^[a-f0-9]{40}$/.test(previous ?? '')) return Infinity;
+            if (queue || count <= 6 || !/^[a-f0-9]{40}$/.test(previous ?? '')) return Infinity;
             const [delta, history] = await Promise.all([
               read('compare/' + previous + '...' + PR_HEAD + '?per_page=1', 2000).then(JSON.parse),
               read('actions/workflows/verify-pr.yml/runs?head_sha=' + previous + '&per_page=1', 2000).then(JSON.parse)
@@ -302,7 +341,7 @@ jobs:
           const limit = followUpLimit().catch(() => Infinity);
           const width = await size().catch(() => {
             console.log('::warning::Workspace estimate unavailable, sizing by file count');
-            return count > 40 ? 32 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
+            return queue || count > 40 ? 32 : count > 20 ? 8 : count > 10 ? 4 : count > 6 ? 2 : 1;
           });
           const runners = Math.min(width, await limit);
           console.log('PR verification runners:', runners);
@@ -329,19 +368,23 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: ${{ github.event.pull_request.commits >= 14 && 64 || 16 }}
+          fetch-depth: ${{ (github.event_name == 'merge_group' || github.event.pull_request.commits >= 14) && 64 || 16 }}
       - &scope
         name: Classify the checked-out pull request
         if: env.VERIFY_PR_SHARD != ''
         id: scope
         run: |
           set -euo pipefail
+          if [[ "${GH_EVENT:-}" == merge_group ]]; then
+            [[ "$PR_BASE" =~ ^[a-f0-9]{40}$ && "$PR_HEAD" =~ ^[a-f0-9]{40}$ && "$PR_BASE" != "$PR_HEAD" ]]
+            [[ "$GITHUB_SHA" == "$PR_HEAD" && "$(git rev-parse HEAD)" == "$PR_HEAD" ]]
+          fi
           if [[ -s .git/shallow ]]; then
-            git rev-list "$PR_BASE...$PR_HEAD" > "$RUNNER_TEMP/divergent"
-            if ! git merge-base "$PR_BASE" "$PR_HEAD" >/dev/null || grep -Fxqf .git/shallow "$RUNNER_TEMP/divergent"; then
+            if ! git rev-list "$PR_BASE...$PR_HEAD" > "$RUNNER_TEMP/divergent" || ! git merge-base "$PR_BASE" "$PR_HEAD" >/dev/null || grep -Fxqf .git/shallow "$RUNNER_TEMP/divergent"; then
               git fetch --unshallow --no-tags --filter=blob:none origin "$PR_BASE" "$PR_HEAD"
             fi
           fi
+          if [[ "${GH_EVENT:-}" == merge_group ]]; then git merge-base --is-ancestor "$PR_BASE" "$PR_HEAD"; fi
           git diff --no-renames --name-only -z "$PR_BASE...$PR_HEAD" -- > "$RUNNER_TEMP/changed"
           docs=true
           infra=false

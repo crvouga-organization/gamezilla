@@ -29,7 +29,7 @@ What does an account unlock, and what works without one?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Sign-in methods | incomplete | [partial 2/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
+| Sign-in methods | level | [present 4/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
 | Guest progress carries over | incomplete | [partial 3/5](OURS.md#oursguest-to-account-carryover) | [chess-universe.guest-to-account-carryover](rivals/CHESS_UNIVERSE.md#chess-universeguest-to-account-carryover) | 22 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 
@@ -40,7 +40,7 @@ Can a player find what they want and get back again?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
-| Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
+| Search | ahead | [present 4/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Return to unfinished play | level | [present 4/5](OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 24 |
 
 ## Game discovery and setup
@@ -100,7 +100,7 @@ How do people find, keep and return to each other?
 | Friends list | ahead | [present 4/5](OURS.md#oursfriends-list) | [chess-com.friends-list](rivals/CHESS_COM.md#chess-comfriends-list) 3/5 | 25 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Clubs and groups | missing | [absent 1/5](OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](rivals/CHESS_COM.md#chess-comclubs-or-groups) | 20 |
-| Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
+| Friend activity | level | [present 4/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 24 |
 
 ## Shared rooms
@@ -130,7 +130,7 @@ How is skill measured, shown and compared?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Skill rating | level | [present 4/5](OURS.md#oursskill-rating) | [board-game-arena.skill-rating](rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 24 |
-| Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
+| Leaderboards | behind | [present 4/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 
 ## Tournaments
@@ -148,7 +148,7 @@ What does a player keep after a game ends?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
+| Game history | level | [present 4/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Personal statistics | level | [present 4/5](OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 26 |
 
 ## Learning and analysis
@@ -241,7 +241,7 @@ What can a player adjust about look, sound and control?
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
 | Sound and vibration | level | [present 4/5](OURS.md#ourssound-and-haptics) | [crazygames.sound-and-haptics](rivals/CRAZYGAMES.md#crazygamessound-and-haptics) 4/5 | 28 |
 | Dark appearance | level | [present 4/5](OURS.md#oursdark-appearance) | [papergames.dark-appearance](rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 23 |
-| Languages | missing | [absent 1/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
+| Languages | incomplete | [partial 2/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
 
 ## Communication and notices
 
@@ -340,7 +340,7 @@ How does moving, placing or steering actually feel?
 | Motion and feedback (quoridor) | unrated | [present](OURS.md#oursmotion-and-feedbackquoridor) | [board-game-arena.motion-and-feedback](rivals/BOARD_GAME_ARENA.md#board-game-arenamotion-and-feedback) | 1 |
 | Motion and feedback (sokoban) | unknown | [present](OURS.md#oursmotion-and-feedbacksokoban) |  | 0 |
 | Motion and feedback (word-tiles) | unrated | [present](OURS.md#oursmotion-and-feedbackword-tiles) | [scrabble-go.motion-and-feedback](rivals/SCRABBLE_GO.md#scrabble-gomotion-and-feedback) 4/5 | 5 |
-| Marking the board (chess) | incomplete | [partial 3/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
+| Marking the board (chess) | unrated | [present 4/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 | Marking the board (quoridor) | unknown | [absent](OURS.md#oursboard-annotationquoridor) |  | 0 |
 | Moving ahead of the turn (battleship) | unmatched | [present 4/5](OURS.md#ourspremove-or-queuebattleship) |  | 2 |
 | Moving ahead of the turn (chess) | unrated | [present 4/5](OURS.md#ourspremove-or-queuechess) | [chess-com.premove-or-queue.chess](rivals/CHESS_COM.md#chess-compremove-or-queuechess) | 7 |
@@ -376,7 +376,7 @@ Which rules, variants and options does each game carry?
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
 | More than two players (quoridor) | behind | [present 3/5](OURS.md#oursplayer-countsquoridor) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 1 |
 | More than two players (word-tiles) | unrated | [present 4/5](OURS.md#oursplayer-countsword-tiles) | [classic-words.player-counts.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsplayer-countsword-tiles) | 5 |
-| Opening explorer (chess) | incomplete | [partial 2/5](OURS.md#ourschess-opening-explorerchess) | [lichess.chess-opening-explorer.chess](rivals/LICHESS.md#lichesschess-opening-explorerchess) 3/5 | 10 |
+| Opening explorer (chess) | level | [present 3/5](OURS.md#ourschess-opening-explorerchess) | [lichess.chess-opening-explorer.chess](rivals/LICHESS.md#lichesschess-opening-explorerchess) 3/5 | 10 |
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 8 |
 | Shot rules (battleship) | behind | [present 4/5](OURS.md#oursbattleship-turn-rulesbattleship) | [cardgames-io.battleship-turn-rules.battleship](rivals/CARDGAMES_IO.md#cardgames-iobattleship-turn-rulesbattleship) 5/5 | 9 |
 | Forgiving path drawing (numberlink) | unrated | [present 4/5](OURS.md#ourspath-drawing-tolerancenumberlink) | [connect-balls.path-drawing-tolerance.numberlink](rivals/CONNECT_BALLS.md#connect-ballspath-drawing-tolerancenumberlink) | 3 |

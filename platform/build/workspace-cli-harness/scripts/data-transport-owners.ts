@@ -128,6 +128,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
       'serves static application assets through the asset binding it is handed; carries no feature data',
   },
   {
+    path: 'product/games/chess/chess-study-client/src/wall-opening.ts',
+    category: 'BINARY_TRANSFER',
+    reason:
+      'reads immutable opening reference files shipped with the app from /assets/ without credentials or player data',
+  },
+  {
     path: 'product/app-shell/app-root-client/src/release-files-url.ts',
     category: 'BINARY_TRANSFER',
     reason:
@@ -256,6 +262,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: TOOLING,
   },
   {
+    path: 'product/play/game-matchmaking-client/src/use-watched-match.ts',
+    category: 'ROOM_BOUNDARY',
+    reason:
+      'reads unsaved public room positions without granting spectators a player socket',
+  },
+  {
     path: 'product/spaces/spaces-client/src/space-room-admission.ts',
     category: 'ROOM_BOUNDARY',
     reason: ROOM,
@@ -297,6 +309,11 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
   },
   {
     path: 'platform/sign-in/sign-in-inhouse-client/src/in-process-open-auth-session.ts',
+    category: 'AUTH_BOOTSTRAP',
+    reason: AUTH_PORT,
+  },
+  {
+    path: 'platform/sign-in/sign-in-inhouse-client/src/passkey-requests.ts',
     category: 'AUTH_BOOTSTRAP',
     reason: AUTH_PORT,
   },

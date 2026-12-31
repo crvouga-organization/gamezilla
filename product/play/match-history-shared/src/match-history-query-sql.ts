@@ -32,23 +32,20 @@ function namedGamesSql(actor: string, ids: readonly string[]) {
   WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
 }
 
+function namedGameIdsSql(actor: string, ids: readonly string[]) {
+  if (ids.length === 0) return sql``;
+  return sql`UNION
+  SELECT id FROM chess_multiplayer_games
+  WHERE id IN (${join([...ids])}) AND ${actor} IN (white_id, black_id, red_id, blue_id)`;
+}
+
 const MH_EXTRA_JOINS = sql`LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3`;
 const MH_VIEW_COLS = sql`mh.id, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id`;
 const MH_ONLINE = sql`((mh.meta / 268435456) % 2) = 0`;
 const MH_ERASED = sql`((mh.meta / 1073741824) % 16) <> 0`;
 
 function mhViewSql(actor: string, bookmark: Bookmark | undefined) {
-  if (bookmark === undefined)
-    return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.white_id = ${actor} AND ${MH_ONLINE}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.black_id = ${actor} AND ${MH_ONLINE}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_EXTRA_JOINS} WHERE es.owner_id = ${actor} AND ${MH_ONLINE}`;
-  return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.white_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.black_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_EXTRA_JOINS} WHERE es.owner_id = ${actor} AND ${MH_ONLINE} AND es.ended_at >= ${bookmark.mark}`;
+  return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.id IN (${mhIdsSql(actor, bookmark)})`;
 }
 
 function mhIdsSql(actor: string, bookmark: Bookmark | undefined) {
@@ -90,6 +87,24 @@ function gamesInViewSql(actor: string, bookmark: Bookmark | undefined) {
   ${mhNamedViewSql(actor, bookmark?.open ?? [])}`;
 }
 
+function legacyGameIdsSql(actor: string, bookmark: Bookmark | undefined) {
+  return sql`
+  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
+  UNION
+  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
+  ${namedGameIdsSql(actor, bookmark?.open ?? [])}`;
+}
+
+function gameIdsInViewSql(actor: string, bookmark: Bookmark | undefined) {
+  return sql`${legacyGameIdsSql(actor, bookmark)}
+  UNION ${mhIdsSql(actor, bookmark)}
+  ${mhNamedIdsSql(actor, bookmark?.open ?? [])}`;
+}
+
 function withDeletedPlayerSql() {
   return sql`AND COALESCE(white_id, '') || ' ' || COALESCE(black_id, '') || ' '
     || COALESCE(red_id, '') || ' ' || COALESCE(blue_id, '') LIKE '%deleted:%'`;
@@ -97,13 +112,13 @@ function withDeletedPlayerSql() {
 
 function gamesWithDeletedPlayersSql(actor: string) {
   return sql`UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()}
+  SELECT id FROM chess_multiplayer_games WHERE white_id = ${actor} ${withDeletedPlayerSql()}
   UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()}
+  SELECT id FROM chess_multiplayer_games WHERE black_id = ${actor} ${withDeletedPlayerSql()}
   UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()}
+  SELECT id FROM chess_multiplayer_games WHERE red_id = ${actor} ${withDeletedPlayerSql()}
   UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()}`;
+  SELECT id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${withDeletedPlayerSql()}`;
 }
 
 function mhErasedIdsSql(actor: string) {
@@ -124,14 +139,7 @@ const OWN_GAMES_MH_SELECT = sql`mh.id, mh.created_at, mh.updated_at, mh.deleted_
 export function ownGamesSql(actor: string, bookmark?: Bookmark) {
   return sql`
 WITH user_games AS (
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${actor} ${sinceMarkSql(bookmark)}
-  UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE black_id = ${actor} ${sinceMarkSql(bookmark)}
-  UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${actor} ${sinceMarkSql(bookmark)}
-  UNION
-  SELECT id, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${actor} ${sinceMarkSql(bookmark)}
-  ${namedGamesSql(actor, bookmark?.open ?? [])}
+  ${legacyGameIdsSql(actor, bookmark)}
   ${bookmark?.changedBehind === true ? gamesWithDeletedPlayersSql(actor) : sql``}
 ),
 user_mh AS (
@@ -177,7 +185,7 @@ rt AS (
     speed, rating, rating_deviation, volatility_micros, games
   FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
 ),
-user_games AS (${gamesInViewSql(actor, bookmark)}),
+user_games AS (${gameIdsInViewSql(actor, bookmark)}),
 st AS (
   SELECT s.id, s.created_at, s.updated_at, s.deleted_at, s.owner_id, s.game_id, s.side, s.setup
   FROM user_games INNER JOIN chess_multiplayer_setups AS s ON s.game_id = user_games.id

@@ -27,6 +27,7 @@ function notificationsClients(unread: number): ComposedSubClients {
     Session: Passthrough,
     tabsDocks: [],
     tabsDockPlaces: [],
+    useOwnName: () => () => '',
     prefetch: () => Promise.resolve(),
   };
 }

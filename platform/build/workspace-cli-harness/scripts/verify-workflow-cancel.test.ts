@@ -207,7 +207,18 @@ function expectPullRequestGate(workflow: unknown): void {
     'verify-shards',
     'verify-end',
   ]);
-  expect(Object.keys(recordAt(prWorkflow, 'on'))).toEqual(['pull_request']);
+  expect(Object.keys(recordAt(prWorkflow, 'on'))).toEqual([
+    'pull_request',
+    'merge_group',
+  ]);
+  expect(at(prWorkflow, 'on', 'merge_group')).toEqual({
+    types: ['checks_requested'],
+  });
+  expect(at(prWorkflow, 'concurrency')).toEqual({
+    group:
+      'verify-pr-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}',
+    'cancel-in-progress': "${{ github.event_name == 'pull_request' }}",
+  });
   expect(at(workflow, 'on', 'pull_request')).toBeUndefined();
   expect(at(prWorkflow, 'on', 'pull_request')).toEqual({
     branches: ['main'],

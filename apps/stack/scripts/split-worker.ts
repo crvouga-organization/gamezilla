@@ -8,6 +8,7 @@ import {
   hybridNodePlugin,
   nativeBigIntegerPlugin,
   packageResolvePlugin,
+  passkeysWithoutCertificatesPlugin,
   zodWithoutJsonSchemasPlugin,
 } from './worker-module-plugins';
 
@@ -145,6 +146,7 @@ function buildOptions(
       firstUsePackagePlugin(),
       nativeBigIntegerPlugin(),
       zodWithoutJsonSchemasPlugin((path) => readFileSync(path, 'utf8')),
+      passkeysWithoutCertificatesPlugin((path) => readFileSync(path, 'utf8')),
       hybridNodePlugin(),
       packageResolvePlugin(),
     ],

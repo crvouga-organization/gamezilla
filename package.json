@@ -205,6 +205,7 @@
   "overrides": {
     "adm-zip": "^0.6.1",
     "browserslist": "4.28.8",
+    "glob": "^15.0.19",
     "hono": "catalog:",
     "micromatch": "file:./platform/std/glob-match-shared",
     "parse5": "8.1.1",
@@ -212,7 +213,7 @@
     "tar": "^8.2.3",
     "undici": "7.30.1",
     "vite-plugin-solid": "npm:@solidjs/vite-plugin@^3.0.1",
-    "ws": "^8.23.1"
+    "ws": "^8.23.4"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
@@ -273,6 +274,7 @@
     "@opentelemetry/sdk-trace-node": "^2.12.0",
     "@opentelemetry/sdk-trace-web": "^2.12.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
+    "@simplewebauthn/server": "14.2.1",
     "@solidjs/babel-plugin": "2.0.2",
     "@solidjs/router": "^2.0.1",
     "@solidjs/testing-library": "1.0.0-rc.2",
@@ -381,6 +383,9 @@
       ],
       "apps/review-console/vite.config.mts": [
         "exports"
+      ],
+      "apps/factory-console/vite.config.mts": [
+        "exports"
       ]
     },
     "workspaces": {
@@ -416,6 +421,13 @@
           "scripts/dev-reuse.ts",
           "scripts/fresh-landing-css-preload.ts",
           "scripts/serve-max-web.ts"
+        ]
+      },
+      "apps/factory-console": {
+        "vite": false,
+        "entry": [
+          "src/main.tsx",
+          "vite.config.mts"
         ]
       },
       "apps/review-console": {

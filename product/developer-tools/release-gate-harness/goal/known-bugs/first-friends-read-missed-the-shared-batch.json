@@ -1,0 +1,4 @@
+{
+  "summary": "The first read of friends on a freshly started server was asked for too late to share the batch of the request and cost a database statement of its own.",
+  "regressionTest": "product/friends/friends-shared/tests/friendships-join-the-first-batch.test.ts"
+}

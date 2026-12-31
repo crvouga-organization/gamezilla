@@ -15,11 +15,11 @@ _Nothing recorded._
 | Play without an account | unknown | [present 4/5](../OURS.md#oursguest-play) |  | 0 |
 | Short path to the first move | unknown | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 0 |
 | First-run guidance | unknown | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | unknown | [partial 2/5](../OURS.md#ourssign-in-methods) |  | 0 |
+| Sign-in methods | unknown | [present 4/5](../OURS.md#ourssign-in-methods) |  | 0 |
 | Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unknown | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
 | Primary navigation | unknown | [partial 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
-| Search | unknown | [partial 3/5](../OURS.md#oursglobal-search) |  | 0 |
+| Search | unknown | [present 4/5](../OURS.md#oursglobal-search) |  | 0 |
 | Return to unfinished play | unknown | [present 4/5](../OURS.md#oursresume-prompt) |  | 0 |
 | Game catalog | unknown | [partial 2/5](../OURS.md#oursgame-catalog) |  | 0 |
 | Configurable game setup | unknown | [present 4/5](../OURS.md#oursgame-setup-optionslight-cycles) |  | 0 |
@@ -43,7 +43,7 @@ _Nothing recorded._
 | Friends list | unknown | [present 4/5](../OURS.md#oursfriends-list) |  | 0 |
 | Player profile | unknown | [present 4/5](../OURS.md#oursplayer-profile) |  | 0 |
 | Clubs and groups | unknown | [absent 1/5](../OURS.md#oursclubs-or-groups) |  | 0 |
-| Friend activity | unknown | [partial 2/5](../OURS.md#oursactivity-feed) |  | 0 |
+| Friend activity | unknown | [present 4/5](../OURS.md#oursactivity-feed) |  | 0 |
 | Block, report and moderation | unknown | [present 3/5](../OURS.md#ourssafety-controls) |  | 0 |
 | Shared room | unknown | [present 4/5](../OURS.md#oursshared-room) |  | 0 |
 | Presence | unknown | [present 4/5](../OURS.md#oursroom-presence) |  | 0 |
@@ -52,11 +52,11 @@ _Nothing recorded._
 | Replay a finished game | unknown | [partial 3/5](../OURS.md#oursreplay-viewerlight-cycles) |  | 0 |
 | Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
 | Casual or rated choice | unknown | [partial 3/5](../OURS.md#oursunrated-choice) |  | 0 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 0 |
 | Player-made tournaments | unknown | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 0 |
-| Game history | unknown | [partial 3/5](../OURS.md#oursgame-history) |  | 0 |
+| Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unknown | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 0 |
 | Teaching the rules | unknown | [partial 2/5](../OURS.md#oursrules-teachinglight-cycles) |  | 0 |
 | Lessons | unknown | [present 3/5](../OURS.md#oursstructured-lessonslight-cycles) |  | 0 |
@@ -67,7 +67,7 @@ _Nothing recorded._
 | Board and piece appearance | unknown | [partial 2/5](../OURS.md#oursboard-appearance) |  | 0 |
 | Sound and vibration | unknown | [present 4/5](../OURS.md#ourssound-and-haptics) |  | 0 |
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
-| Languages | unknown | [absent 1/5](../OURS.md#ourslanguage-support) |  | 0 |
+| Languages | unknown | [partial 2/5](../OURS.md#ourslanguage-support) |  | 0 |
 | Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
 | Turn and invite notices | unknown | [absent 1/5](../OURS.md#oursturn-notifications) |  | 0 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |

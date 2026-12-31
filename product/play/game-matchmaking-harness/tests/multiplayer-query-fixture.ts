@@ -1,4 +1,5 @@
 import sql from '@platform/sql-shared/sql';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
@@ -13,6 +14,7 @@ export const TOMBSTONE = '2026-10-05T11:42:24.881Z';
 export async function openMultiplayerQueryFixture() {
   const db = await openConformanceDb([
     ...SPACES_TABLES,
+    ...FRIENDS_TABLES,
     ...PROFILE_TABLES,
     ...MULTIPLAYER_TABLES,
   ]);

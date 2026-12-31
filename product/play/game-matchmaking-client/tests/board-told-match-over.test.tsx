@@ -30,8 +30,9 @@ function ownView(): OwnBoard {
   };
 }
 
-test('an online match tells its board that the game is over when the rival resigns', () => {
+function mountMatch(myId = 'alice') {
   const [game, setGame] = createSignal<MultiplayerGame>(MATCH);
+  const [moving, setMoving] = createSignal(false);
   const { clock, timers } = createHarnessClock();
   const boards: GameFrameBoardProps[] = [];
   const frame = frameFixture({
@@ -49,9 +50,9 @@ test('an online match tells its board that the game is over when the rival resig
           <MultiplayerBoard
             game={game()}
             room={null}
-            myId="alice"
+            myId={myId}
             connected
-            moving={false}
+            moving={moving()}
             syncKey={0}
             arrival={null}
             view={view}
@@ -64,9 +65,38 @@ test('an online match tells its board that the game is over when the rival resig
     },
     { alice: 'alice', bob: 'bob' }
   );
+  return { boards, setGame, setMoving };
+}
+
+test('an online match tells its board that the game is over when the rival resigns', () => {
+  const { boards, setGame } = mountMatch();
   expect(boards.at(-1)?.finalPosition).toBeUndefined();
   setGame({ ...MATCH, outcome: 'white', reason: 'resignation', turn: '' });
   flush();
   expect(boards.at(-1)?.position).toBe(MATCH.fen);
   expect(boards.at(-1)?.finalPosition).toBe(MATCH.fen);
+});
+
+test('a waiting seat can plan without submitting until the clock runs out', () => {
+  const { boards, setGame } = mountMatch('bob');
+  expect(boards.at(-1)?.interactive).toBe(false);
+  expect(boards.at(-1)?.livePlayer).toBe('black');
+  setGame({ ...MATCH, outcome: 'black', reason: 'timeout', turn: '' });
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBeNull();
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a seat keeps planning, without playing, while its own move is being sent', () => {
+  const { boards, setMoving } = mountMatch();
+  expect(boards.at(-1)?.interactive).toBe(true);
+  setMoving(true);
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBe('white');
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a watcher never receives a planning seat', () => {
+  const { boards } = mountMatch('carol');
+  expect(boards.at(-1)?.livePlayer).toBeNull();
 });

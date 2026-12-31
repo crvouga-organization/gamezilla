@@ -2,12 +2,17 @@ import { expect, test } from 'bun:test';
 import { attachRequestReadScope } from '@platform/sql-client-shared/statement-cache';
 import sql, { type Sql } from '@platform/sql-shared/sql';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
+import { FRIENDS_TABLES } from '@product/friends-shared/tables';
+import {
+  multiplayerSessionQuery,
+  readSharedUserMultiplayerGames,
+} from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import { billing } from './find-local-fixture';
 
 function createWaveCountingCtx(options?: {
   readonly onQuery?: (db: QueryCtx['db'], q: Sql<unknown>) => void;
@@ -51,6 +56,31 @@ test('chessMultiplayerSession runs all statements including participant profiles
   expect(tracker.getWaves()).toBe(1);
 });
 
+test('a spectator refreshes on both room updates and their own block changes', () => {
+  const { entryChannel } = multiplayerSpaceQuery;
+  if (!entryChannel) throw new Error('Missing spectator channels');
+  expect(entryChannel({ spaceId: 'space-1' }, { actorId: 'alice' })).toEqual([
+    'room:space-1',
+    'user:alice',
+  ]);
+});
+
+test('readSharedUserMultiplayerGames loads via fallback and shares the promise per user', async () => {
+  let gameQueries = 0;
+  const tracker = createWaveCountingCtx({
+    onQuery: (_db, q) => {
+      if (q.sql.includes('chess_multiplayer_games')) gameQueries += 1;
+    },
+  });
+  await multiplayerSessionQuery.authorize?.(tracker.ctx, {});
+  const first = readSharedUserMultiplayerGames(tracker.ctx.db, 'alice');
+  const second = readSharedUserMultiplayerGames(tracker.ctx.db, 'alice');
+  expect(first).toBeDefined();
+  expect(second).toBe(first);
+  expect(await first).toEqual([]);
+  expect(gameQueries).toBe(1);
+});
+
 test('chessMultiplayerSpace runs all statements in a single wave', async () => {
   const tracker = createWaveCountingCtx();
   await multiplayerSpaceQuery.run(tracker.ctx, { spaceId: 'space-1' });
@@ -87,6 +117,8 @@ async function seedMultiplayerSessionDb() {
     ...MULTIPLAYER_TABLES,
     ...PROFILE_TABLES,
     ...SPACES_TABLES,
+    ...FRIENDS_TABLES,
+    billing,
   ]);
   await db.run(sql`
     INSERT INTO profile (id, username, username_norm, created_at, updated_at)
@@ -265,3 +297,50 @@ test('chessMultiplayerSession bookmark keeps only the newest settled game and op
     await db.disconnect();
   }
 });
+
+test.each([
+  ['watcher', 'alice'],
+  ['alice', 'watcher'],
+  ['bob', 'watcher'],
+  ['watcher', 'bob'],
+])(
+  'a space snapshot hides live games after %s blocks %s',
+  async (one, other) => {
+    const db = await seedMultiplayerSessionDb();
+    try {
+      await db.run(
+        sql`INSERT INTO spaces(id,host_id,host_member_id) VALUES ('first','alice','alice')`
+      );
+      const ctx: QueryCtx = {
+        env: {
+          ...createWaveCountingCtx().ctx.env,
+          actorId: 'watcher',
+          accountId: 'watcher',
+        },
+        db: { query: (q) => db.query(sql<Record<string, unknown>>`${q}`) },
+      };
+      await db.run(sql`UPDATE chess_opponent_searches SET space_id='first'`);
+      await db.run(sql`UPDATE chess_multiplayer_games SET stakes='casual'`);
+      await db.run(sql`INSERT INTO spaces_users(id,space_id,user_id,joined)
+        VALUES ('guest','first','watcher',${true})`);
+      const admitted = () =>
+        multiplayerSpaceQuery.authorize?.(ctx, { spaceId: 'first' });
+      const snapshot = () =>
+        multiplayerSpaceQuery.run(ctx, { spaceId: 'first' });
+      expect(await admitted()).toBe(true);
+      expect((await snapshot())['chess_multiplayer_games']).toHaveLength(1);
+      expect((await snapshot())['chess_opponent_searches']).toHaveLength(1);
+      await db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('x',${one},${other})`
+      );
+      expect(await admitted()).toBe(false);
+      const hidden = await snapshot();
+      expect(hidden['chess_multiplayer_games']).toEqual([]);
+      expect(hidden['chess_multiplayer_players']).toEqual([]);
+      expect(hidden['profile']).toEqual([]);
+      expect(hidden['chess_opponent_searches']).toEqual([]);
+    } finally {
+      await db.disconnect();
+    }
+  }
+);

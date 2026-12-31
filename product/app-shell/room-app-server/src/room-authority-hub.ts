@@ -1,11 +1,15 @@
 import type { RoomAuthorityIndex } from '@product/room-app-shared/create-room-service';
-import {
-  ROOM_AUTHORITY_HUB_NAME,
-  ROOM_AUTHORITY_QUERY_PATH,
-  ROOM_AUTHORITY_SET_PATH,
-} from './room-authority-paths';
 
-export { ROOM_AUTHORITY_HUB_NAME } from './room-authority-paths';
+export const ROOM_AUTHORITY_HUB_NAME = 'hub';
+const ROOM_AUTHORITY_SET_PATH = '/__room-authority/set';
+const ROOM_AUTHORITY_QUERY_PATH = '/__room-authority/query';
+
+export function isRoomAuthorityPath(pathname: string): boolean {
+  return (
+    pathname === ROOM_AUTHORITY_SET_PATH ||
+    pathname === ROOM_AUTHORITY_QUERY_PATH
+  );
+}
 
 const ROOM_AUTHORITY_KEY_PREFIX = 'room-authority:';
 const HUB_ORIGIN = 'https://pubsub-hub';

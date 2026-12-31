@@ -12,8 +12,10 @@ import type {
 } from '@platform/pubsub-websocket-server/durable-object-hub';
 import type { PositionsSource } from '@platform/pubsub-websocket-server/shared-reading';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
-import type { createRoomAuthorityStore } from '@product/room-app-server/room-authority-hub';
-import { isRoomAuthorityPath } from '@product/room-app-server/room-authority-paths';
+import {
+  createRoomAuthorityStore,
+  isRoomAuthorityPath,
+} from '@product/room-app-server/room-authority-hub';
 import type { HubTelemetryArgs, HubTelemetryBatcher } from './hub-telemetry';
 
 const METRICS_INGEST_PATH = '/__metrics/ingest';
@@ -32,7 +34,7 @@ export class PubSubHub {
   private hubHostPromise: Promise<HubHost> | undefined;
   private metricsAggregatorPromise: Promise<HubMetricsAggregator> | undefined;
   private telemetryBatcherPromise: Promise<HubTelemetryBatcher> | undefined;
-  private roomAuthorityPromise: Promise<RoomAuthorityStore> | undefined;
+  private roomAuthority: RoomAuthorityStore | undefined;
 
   constructor(ctx: HubDurableObjectState, env: ApiWorkerEnv = {}) {
     crash(ctx !== null && ctx !== undefined, 'pubsub hub durable object state');
@@ -79,21 +81,14 @@ export class PubSubHub {
     };
   }
 
-  private getRoomAuthority(): Promise<RoomAuthorityStore> {
+  private getRoomAuthority(): RoomAuthorityStore {
     crash(
       this.ctx.storage !== null && this.ctx.storage !== undefined,
       'pubsub hub storage for room authority'
     );
     const storage = this.ctx.storage;
-    this.roomAuthorityPromise ??= import(
-      '@product/room-app-server/room-authority-hub'
-    )
-      .then(({ createRoomAuthorityStore: build }) => build(storage))
-      .catch((error: unknown) => {
-        this.roomAuthorityPromise = undefined;
-        throw error;
-      });
-    return this.roomAuthorityPromise;
+    this.roomAuthority ??= createRoomAuthorityStore(storage);
+    return this.roomAuthority;
   }
 
   private hubTelemetryArgs(
@@ -162,7 +157,7 @@ export class PubSubHub {
   async fetch(request: Request): Promise<Response> {
     const path = new URL(request.url).pathname;
     if (isRoomAuthorityPath(path)) {
-      return (await this.getRoomAuthority()).fetch(request);
+      return this.getRoomAuthority().fetch(request);
     }
     if (path === METRICS_INGEST_PATH) {
       return (await this.getAggregator()).fetch(request);

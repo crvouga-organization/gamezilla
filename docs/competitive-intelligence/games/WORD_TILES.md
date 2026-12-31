@@ -11,8 +11,6 @@
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [nyt-crossplay.quick-pairing.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayquick-pairingword-tiles) | 5 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [words-with-friends.phone-layout](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsphone-layout) 4/5 | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
@@ -20,6 +18,8 @@
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [scrabble-go.correspondence-play.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocorrespondence-playword-tiles) | 5 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [scrabble-go.disconnect-handling.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godisconnect-handlingword-tiles) | 5 |
 | One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
+| Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
+| Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [scrabble-go.low-population-fallback.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-golow-population-fallbackword-tiles) | 5 |
 
 ## Every feature
 
@@ -28,11 +28,11 @@
 | Play without an account | ahead | [present 4/5](../OURS.md#oursguest-play) | [scrabble-go.guest-play](../rivals/SCRABBLE_GO.md#scrabble-goguest-play) 3/5 | 5 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [classic-words.onboarding-guidance](../rivals/CLASSIC_WORDS.md#classic-wordsonboarding-guidance) | 5 |
-| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [scrabble-go.sign-in-methods](../rivals/SCRABBLE_GO.md#scrabble-gosign-in-methods) | 5 |
+| Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [scrabble-go.sign-in-methods](../rivals/SCRABBLE_GO.md#scrabble-gosign-in-methods) | 5 |
 | Guest progress carries over | unrated | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [scrabble-go.guest-to-account-carryover](../rivals/SCRABBLE_GO.md#scrabble-goguest-to-account-carryover) | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [scrabble-go.primary-navigation](../rivals/SCRABBLE_GO.md#scrabble-goprimary-navigation) 3/5 | 5 |
-| Search | unrated | [partial 3/5](../OURS.md#oursglobal-search) | [scrabble-go.global-search](../rivals/SCRABBLE_GO.md#scrabble-goglobal-search) | 4 |
+| Search | unrated | [present 4/5](../OURS.md#oursglobal-search) | [scrabble-go.global-search](../rivals/SCRABBLE_GO.md#scrabble-goglobal-search) | 4 |
 | Return to unfinished play | level | [present 4/5](../OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 5 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [scrabble-go.game-catalog](../rivals/SCRABBLE_GO.md#scrabble-gogame-catalog) | 5 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |
@@ -57,7 +57,7 @@
 | Friends list | unrated | [present 4/5](../OURS.md#oursfriends-list) | [scrabble-go.friends-list](../rivals/SCRABBLE_GO.md#scrabble-gofriends-list) | 5 |
 | Player profile | unrated | [present 4/5](../OURS.md#oursplayer-profile) | [scrabble-go.player-profile](../rivals/SCRABBLE_GO.md#scrabble-goplayer-profile) | 5 |
 | Clubs and groups | missing | [absent 1/5](../OURS.md#oursclubs-or-groups) | [words-with-friends.clubs-or-groups](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsclubs-or-groups) | 5 |
-| Friend activity | unmatched | [partial 2/5](../OURS.md#oursactivity-feed) |  | 5 |
+| Friend activity | unmatched | [present 4/5](../OURS.md#oursactivity-feed) |  | 5 |
 | Block, report and moderation | unrated | [present 3/5](../OURS.md#ourssafety-controls) | [scrabble-go.safety-controls](../rivals/SCRABBLE_GO.md#scrabble-gosafety-controls) | 5 |
 | Shared room | unrated | [present 4/5](../OURS.md#oursshared-room) | [words-with-friends.shared-room](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsshared-room) | 5 |
 | Presence | unrated | [present 4/5](../OURS.md#oursroom-presence) | [scrabble-go.room-presence](../rivals/SCRABBLE_GO.md#scrabble-goroom-presence) | 5 |
@@ -66,11 +66,11 @@
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [nyt-crossplay.replay-viewer.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayreplay-viewerword-tiles) | 5 |
 | Share a result | unrated | [partial 4/5](../OURS.md#oursshareable-result) | [scrabble-go.shareable-result](../rivals/SCRABBLE_GO.md#scrabble-goshareable-result) | 5 |
 | Skill rating | ahead | [present 4/5](../OURS.md#oursskill-rating) | [scrabble-go.skill-rating](../rivals/SCRABBLE_GO.md#scrabble-goskill-rating) 3/5 | 5 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
+| Leaderboards | unrated | [present 4/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
 | Casual or rated choice | unmatched | [partial 3/5](../OURS.md#oursunrated-choice) |  | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
 | Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [classic-words.personal-statistics](../rivals/CLASSIC_WORDS.md#classic-wordspersonal-statistics) | 5 |
 | Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingword-tiles) | [classic-words.rules-teaching](../rivals/CLASSIC_WORDS.md#classic-wordsrules-teaching) | 5 |
 | Lessons | unmatched | [partial 2/5](../OURS.md#oursstructured-lessonsword-tiles) |  | 5 |
@@ -83,7 +83,7 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [scrabble-go.board-appearance](../rivals/SCRABBLE_GO.md#scrabble-goboard-appearance) | 5 |
 | Sound and vibration | unrated | [present 4/5](../OURS.md#ourssound-and-haptics) | [scrabble-go.sound-and-haptics](../rivals/SCRABBLE_GO.md#scrabble-gosound-and-haptics) | 4 |
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [scrabble-go.dark-appearance](../rivals/SCRABBLE_GO.md#scrabble-godark-appearance) 3/5 | 4 |
-| Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
+| Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Keyboard play | level | [present 4/5](../OURS.md#ourskeyboard-play) | [scrabble-go.keyboard-play](../rivals/SCRABBLE_GO.md#scrabble-gokeyboard-play) 4/5 | 4 |

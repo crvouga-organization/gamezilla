@@ -103,6 +103,33 @@ export const signInWithGoogle = scenarioAction({
   },
 });
 
+export const createAccountWithPasskey = scenarioAction({
+  name: 'createAccountWithPasskey',
+  act: async (s, actorId: string) => {
+    const ui = await actorUi(s, actorId);
+    await openSignInModal(ui);
+    await ui.get(Handles.authPasskeyCreate).tap({ timeoutMs: WAIT_MS });
+    await keepRecoveryCode(ui);
+  },
+});
+
+export const signInWithPasskey = scenarioAction({
+  name: 'signInWithPasskey',
+  act: async (s, actorId: string) => {
+    const ui = await actorUi(s, actorId);
+    await openSignInModal(ui);
+    await ui.get(Handles.authPasskeySignIn).tap({ timeoutMs: WAIT_MS });
+    await dismissSignedIn(ui);
+  },
+});
+
+async function keepRecoveryCode(ui: Driver): Promise<void> {
+  await ui.get(Handles.authRecoveryCodeSaved).tap({ timeoutMs: WAIT_MS });
+  await ui
+    .get(Handles.authRecoveryCodeSaved)
+    .expect.hidden({ timeoutMs: WAIT_MS });
+}
+
 async function reachProfileEditor(ui: Driver): Promise<void> {
   await expectShellShown(ui, WAIT_MS);
   for (let step = 0; step < 4; step += 1) {

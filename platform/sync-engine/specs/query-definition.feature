@@ -10,10 +10,10 @@ Feature: Query definition rules
     Scenario: A bookmarked query may not declare runMany or a shared-cache topic
       Given a query with a bookmark
       Then it may not declare runMany
-      And it may not declare a shared-cache topic
+      And it may not be shared by everyone
 
     Scenario: A shared-cache query may not declare a bookmark
-      Given a query with a shared-cache topic
+      Given a query shared by everyone
       Then it may not declare a bookmark
 
   Rule: Changes also with requires the owner

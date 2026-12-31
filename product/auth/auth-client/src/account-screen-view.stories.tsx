@@ -27,6 +27,7 @@ const ONE_METHOD: SignInMethodsView = {
   syncFailed: false,
   identities: [GOOGLE],
   providers: ['google', 'apple'],
+  passkeysOffered: true,
 };
 
 function methods(patch: Partial<SignInMethodsView>): SignInMethodsView {
@@ -56,6 +57,8 @@ const meta = {
     onSignOut: fn(),
     onConnectMethod: fn(async () => undefined),
     onRemoveMethod: fn(),
+    onConnectPasskey: fn(async () => undefined),
+    onRenewRecoveryCode: fn(async () => undefined),
     onCancelRemoveMethod: fn(),
     onConfirmRemoveMethod: fn(async () => undefined),
     onSignOutEverywhere: fn(),

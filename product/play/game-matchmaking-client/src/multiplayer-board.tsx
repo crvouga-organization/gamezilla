@@ -15,6 +15,7 @@ import {
 import { isDailyTimeControl } from '@product/game-matchmaking-shared/time-control';
 import { Playfield } from '@product/game-ui-client/game-activity';
 import { Players } from '@product/game-ui-client/participants';
+import type { SafetySubmission } from '@product/spaces-client/player-safety';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For } from 'solid-js';
@@ -35,6 +36,7 @@ const otherSide = (side: MultiplayerSide): MultiplayerSide =>
   side === 'white' ? 'black' : 'white';
 
 type BoardProps = {
+  readonly onSafety?: SafetySubmission | undefined;
   readonly game: MultiplayerGame;
   readonly room: MatchRoomClient | null;
   readonly myId: string;
@@ -58,6 +60,8 @@ type BoardProps = {
 };
 
 function Seats(props: {
+  readonly onSafety: SafetySubmission | undefined;
+  readonly seats: GameFrameBoardProps['seats'];
   readonly game: MultiplayerGame;
   readonly position: string;
   readonly near: MultiplayerSide;
@@ -74,6 +78,8 @@ function Seats(props: {
       <For each={sides()}>
         {(side) => (
           <MultiplayerSeat
+            onSafety={props.onSafety}
+            seatName={props.seats.find((seat) => seat.side === side)?.name}
             game={props.game}
             position={props.position}
             side={side}
@@ -141,6 +147,16 @@ function useBoardSeats(props: StageProps) {
     }));
 }
 
+function planningSeat(props: StageProps) {
+  if (
+    props.simulation.active() ||
+    props.view.earlier() !== null ||
+    !isBeingPlayed(props)
+  )
+    return null;
+  return multiplayerSideOf(props.game, props.myId);
+}
+
 function useStageBoardProps(
   props: StageProps,
   nearSide: () => MultiplayerSide
@@ -158,6 +174,9 @@ function useStageBoardProps(
     },
     get orientation() {
       return nearSide();
+    },
+    get livePlayer() {
+      return planningSeat(props);
     },
     get interactive() {
       return props.canMove && props.view.earlier() === null;
@@ -221,6 +240,8 @@ function BoardStage(props: StageProps): JSX.Element {
       state={gameMark(props, shown())}
       players={
         <Seats
+          onSafety={props.onSafety}
+          seats={board.seats}
           game={props.game}
           position={board.position}
           near={nearSide()}
@@ -239,11 +260,10 @@ function BoardStage(props: StageProps): JSX.Element {
   );
 }
 
-function canPlayTurn(props: BoardProps): boolean {
+function isBeingPlayed(props: BoardProps): boolean {
   return (
     !props.reviewing &&
     props.connected &&
-    !props.moving &&
     props.game.outcome === 'ongoing' &&
     props.game.paused_at_ms === null &&
     !awaitingSetups(props.game) &&
@@ -283,17 +303,20 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
   );
   const canMove = () =>
     participant() &&
-    canPlayTurn(props) &&
+    isBeingPlayed(props) &&
+    !props.moving &&
     (simulation.active()
       ? !simulation.controls().paused && !simulation.controls().stale
       : props.game.turn === props.myId);
   return (
     <BoardStage
+      onSafety={props.onSafety}
       game={props.game}
       room={props.room}
       myId={props.myId}
       connected={props.connected}
       moving={props.moving}
+      reviewing={props.reviewing}
       syncKey={props.syncKey}
       arrival={props.arrival}
       view={props.view}

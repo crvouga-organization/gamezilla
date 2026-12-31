@@ -13,7 +13,12 @@ export const reportTarget = z
   })
   .strict();
 export type ReportTarget = z.infer<typeof reportTarget>;
-export const reportReason = z.enum(['content', 'harassment', 'spam']);
+export const reportReason = z.enum([
+  'content',
+  'harassment',
+  'spam',
+  'cheating',
+]);
 export type ReportReason = z.infer<typeof reportReason>;
 
 export async function reportEvidence(

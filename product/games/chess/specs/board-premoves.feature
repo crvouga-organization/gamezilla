@@ -94,6 +94,13 @@ Feature: Queue moves while waiting for the other side
       And Alice sees no queued premoves
       And Alice's activity receives one move
 
+    Scenario: Losing the first queued piece cancels the line instead of playing the second move
+      Given Alice has premoves from d2 to d4 then g1 to f3 queued while waiting for Black
+      When Alice's activity supplies a reply that invalidates the premove
+      Then Alice sees no queued premoves
+      And Alice sees the White knight remaining on g1
+      And Alice's activity receives no moves
+
     Scenario: An invalidated premove disappears without offering another move
       Given Alice has the premove from d2 to d4 queued while waiting for Black
       When Alice's activity supplies a reply that invalidates the premove

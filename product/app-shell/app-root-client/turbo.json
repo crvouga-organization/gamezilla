@@ -68,6 +68,7 @@
         "@product/app-module-shared#src",
         "@product/app-root-shared#src",
         "@product/auth-client#src",
+        "@product/auth-passkey-client#src",
         "@product/auth-shared#src",
         "@product/feedback-client#src",
         "@product/game-companion-shared#src",

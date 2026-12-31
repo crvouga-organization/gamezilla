@@ -58,11 +58,13 @@ test('gates room transport until promote succeeds and replays queued rename', as
     gated.subscribe((raw) => received.push(raw));
     const connecting = gated.connect();
     gated.sendJson({ hello: true });
+    gated.sendWaiting?.();
     gated.probeLiveness?.();
     gated.reconnect?.();
     expect(opens()).toBe(0);
     expect(inner.connects()).toBe(0);
     expect(inner.sends()).toBe(0);
+    expect(inner.flushes()).toBe(0);
     expect(inner.probes()).toBe(0);
 
     const promotedEvents: string[] = [];
@@ -93,6 +95,8 @@ test('gates room transport until promote succeeds and replays queued rename', as
     expect(store.isLocal('space-solo')).toBe(false);
     expect(opens()).toBe(1);
     expect(inner.connects()).toBe(1);
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(1);
     inner.emit('welcome');
     expect(received).toEqual(['welcome']);
     gated.destroy();
@@ -129,6 +133,22 @@ test('opens immediately for existing server-saved spaces', async () => {
     await gated.connect();
     expect(opens()).toBe(1);
     expect(inner.connects()).toBe(1);
+  });
+});
+
+// regression: solo-host-commands-held-back
+test('lets what waits go out as soon as somebody asks for it', async () => {
+  const kv = new KvImplInMemory();
+  const inner = spyTransport();
+  await withRoot(async () => {
+    const [accountId] = createSignal<string | null>('acct-1');
+    const store = createLocalSoloSpaces(kv, accountId);
+    const { gated } = countedGated(store, 'existing-server-space', inner);
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(0);
+    await gated.connect();
+    gated.sendWaiting?.();
+    expect(inner.flushes()).toBe(1);
   });
 });
 

@@ -16,8 +16,31 @@ export function secretsScanRange(
   env: NodeJS.ProcessEnv,
   git: Git = wallGit
 ): string {
-  const isPullRequest =
-    (env['GH_EVENT'] ?? env['GITHUB_EVENT_NAME']) === 'pull_request';
+  const event = env['GH_EVENT'] ?? env['GITHUB_EVENT_NAME'];
+  return event === 'merge_group'
+    ? mergeGroupRange(env, git)
+    : revisionRange(env, git, event === 'pull_request');
+}
+
+function mergeGroupRange(env: NodeJS.ProcessEnv, git: Git): string {
+  const base = env['PR_BASE'] ?? '';
+  const head = env['PR_HEAD'] ?? '';
+  if (
+    !/^[0-9a-f]{40}$/.test(base) ||
+    !/^[0-9a-f]{40}$/.test(head) ||
+    head !== env['GITHUB_SHA'] ||
+    head === base ||
+    git(['merge-base', base, head]) !== base
+  )
+    throw new Error('Missing or inconsistent merge group range');
+  return `${base}..${head}`;
+}
+
+function revisionRange(
+  env: NodeJS.ProcessEnv,
+  git: Git,
+  isPullRequest: boolean
+): string {
   const prHead = isPullRequest ? refOverride(env['PR_HEAD']) : undefined;
   const prBase = isPullRequest ? refOverride(env['PR_BASE']) : undefined;
   const head = prHead ?? git(['rev-parse', 'HEAD']);

@@ -463,6 +463,7 @@ const taskSymbols = {
   create: PlusIcon,
   send: SendIcon,
   email: MailIcon,
+  passkey: KeyRoundIcon,
   billing: CreditCardIcon,
   invite: UserPlusIcon,
   'new-game': Gamepad2Icon,
