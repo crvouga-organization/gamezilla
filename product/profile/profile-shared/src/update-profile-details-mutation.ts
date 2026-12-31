@@ -13,7 +13,7 @@ const optionalPlace = userTextArg('placeName', z.string().trim().max(80))
   .optional()
   .transform(emptyAsNull);
 
-const updateProfileDetailsArgs = z.object({
+const updateProfileDetailsArgs = z.strictObject({
   city: optionalPlace,
   region: optionalPlace,
   country: optionalPlace,
@@ -53,11 +53,11 @@ export const updateProfileDetailsMutation = defineMutation({
   concerns: 'owner',
   args: z.union([
     z.strictObject({ setupPreset: setupPreference }),
-    updateProfileDetailsArgs.extend({ setupPreset: z.never().optional() }),
+    updateProfileDetailsArgs,
   ]),
   async run({ tx, env }, args) {
     const id = env.actorId;
-    if (args.setupPreset !== undefined) {
+    if ('setupPreset' in args) {
       const [row] = await tx.query(sql<{ setup_presets: string | null }>`
         SELECT setup_presets FROM profile_details WHERE owner_id = ${id} AND deleted_at IS NULL
       `);

@@ -20,7 +20,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
       tx.query(
         sql<
           Record<string, unknown>
-        >`SELECT display_name, bio, street_address, city, region, postal_code, country, timezone, latitude_micros, longitude_micros, languages, favorite_games, interests, play_style, show_badge, profile_theme, profile_pet, setup_presets FROM profile_details WHERE owner_id = ${env.actorId} AND deleted_at IS NULL`
+        >`SELECT display_name, bio, street_address, city, region, postal_code, country, timezone, latitude_micros, longitude_micros, languages, favorite_games, interests, play_style, setup_presets, show_badge, profile_theme, profile_pet FROM profile_details WHERE owner_id = ${env.actorId} AND deleted_at IS NULL`
       ),
       tx.query(
         sql<

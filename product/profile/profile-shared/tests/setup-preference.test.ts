@@ -12,6 +12,7 @@ test('an invalid preset cannot clear profile details or name another owner', asy
     { setupPreset: { game: 'tiles', preset: 'x'.repeat(33) } },
     { setupPreset: { game: 'tiles', preset: '5+3', minutes: 42 } },
     { setupPreset: null },
+    { setupPreset: { game: 'tiles', preset: '5+3' }, city: 'Paris' },
   ]) {
     expect(
       (await parseStandardSchema(updateProfileDetailsMutation.args, change)).ok
