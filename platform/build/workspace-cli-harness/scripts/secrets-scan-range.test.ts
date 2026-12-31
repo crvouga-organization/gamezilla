@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
-import { secretsScanRange } from './secrets-scan-range';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { countScannedCommits, secretsScanRange } from './secrets-scan-range';
 
 const HEAD = 'h'.repeat(40);
 const BASE = 'b'.repeat(40);
@@ -61,4 +63,24 @@ test('a queue revision scans the complete group and never falls back to its tip'
     expect(() => secretsScanRange({ ...env, ...override }, run)).toThrow();
   for (const base of [undefined, MAIN_TIP, head])
     expect(() => secretsScanRange(env, git(base).run)).toThrow();
+});
+
+// regression: a-release-scanned-no-commit-for-secrets
+test('a range without a commit to scan is refused instead of passing', () => {
+  expect(countScannedCommits('base..head', () => '3')).toBe(3);
+  for (const answer of [undefined, '0', 'fatal: ambiguous argument'])
+    expect(() => countScannedCommits('head~1..head', () => answer)).toThrow(
+      'holds no commit to scan'
+    );
+});
+
+test('the release fetches the commit before the one it scans', () => {
+  const workflow = readFileSync(
+    join(import.meta.dirname, '../../../../.github/workflows/deploy.yml'),
+    'utf8'
+  );
+  const start = workflow.indexOf('  release-integrity:');
+  const scan = workflow.indexOf('verify-secrets.ts', start);
+  expect(start).toBeGreaterThan(0);
+  expect(workflow.slice(start, scan)).toContain('--depth=2 origin');
 });
