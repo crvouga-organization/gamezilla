@@ -2546,7 +2546,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/chess/chess-history-client/src/lichess-history.tsx"
+          "path": "product/games/chess/chess-puzzle-client/src/lichess-history.tsx"
         },
         {
           "kind": "source",

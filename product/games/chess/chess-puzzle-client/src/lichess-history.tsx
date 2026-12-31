@@ -11,32 +11,25 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Field } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Activity } from '@platform/ui-semantic-client/semantic-session';
-import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
 import {
   type Copies,
   oneExport,
   openCopies,
   PAGE_SIZE,
-} from './lichess-copies';
-import { useLichessDownload } from './lichess-download';
+} from '@product/chess-history-client/lichess-copies';
+import { useLichessDownload } from '@product/chess-history-client/lichess-download';
 import {
   type ImportResult,
   importLichess,
   type LocalGame,
-  type PgnReader,
   parseLichessGame,
-} from './lichess-import';
+} from '@product/chess-history-client/lichess-import';
+import { studyPgnReader } from '@product/chess-study-client/study-pgn-jobs';
+import type { JSX } from '@solidjs/web';
+import { createMemo, createSignal, For, onCleanup, Show } from 'solid-js';
+import { ChessStudy } from './chess-study';
 
-type ReviewProps = {
-  readonly reader: PgnReader;
-  readonly Review: (props: {
-    review: PracticeLine;
-    onExit: () => void;
-  }) => JSX.Element;
-};
-
-type ViewProps = ReviewProps & {
+type ViewProps = {
   readonly request: (user: string, signal: AbortSignal) => Promise<Response>;
   readonly open: () => Promise<Copies>;
 };
@@ -101,10 +94,9 @@ function Report(props: { result: ImportResult }) {
 
 function GameRow(props: {
   game: LocalGame;
-  reader: PgnReader;
   review: (game: LocalGame) => void;
 }) {
-  const tags = createMemo(() => props.reader.pgnHeader(props.game.pgn)?.tags);
+  const tags = createMemo(() => studyPgnReader.pgnHeader(props.game.pgn)?.tags);
   const white = () => tags()?.get('White');
   const black = () => tags()?.get('Black');
   const result = () => tags()?.get('Result');
@@ -185,7 +177,7 @@ function useDownload(props: ViewProps, copies: ReturnType<typeof useCopies>) {
         importLichess(
           {
             ...db,
-            reader: props.reader,
+            reader: studyPgnReader,
             now: () => clock.now(),
             request: (signal) => props.request(name, signal),
           },
@@ -236,7 +228,6 @@ function useImport(props: ViewProps) {
   }
   return {
     ...task,
-    reader: props.reader,
     user,
     setUser,
     review,
@@ -345,7 +336,7 @@ function HistoryTools(props: { history: History }) {
 function DeviceGames(props: { history: History }) {
   const { copies, show } = props.history;
   function replay(game: LocalGame) {
-    const parsed = parseLichessGame(props.history.reader, game.pgn);
+    const parsed = parseLichessGame(studyPgnReader, game.pgn);
     if (typeof parsed === 'string') {
       copies.fail();
       return;
@@ -368,13 +359,7 @@ function DeviceGames(props: { history: History }) {
         }
       >
         <For each={copies.games()} keyed={(game) => game.id}>
-          {(game) => (
-            <GameRow
-              reader={props.history.reader}
-              game={game()}
-              review={replay}
-            />
-          )}
+          {(game) => <GameRow game={game()} review={replay} />}
         </For>
       </Collection>
       <HistoryTools history={props.history} />
@@ -428,18 +413,13 @@ export function LichessHistoryView(props: ViewProps): JSX.Element {
         </Activity>
       }
     >
-      {(line) => <props.Review review={line} onExit={() => show(undefined)} />}
+      {(line) => <ChessStudy review={line} onExit={() => show(undefined)} />}
     </Show>
   );
 }
 
-export function LichessHistory(props: ReviewProps): JSX.Element {
+export function LichessHistory(): JSX.Element {
   return (
-    <LichessHistoryView
-      Review={props.Review}
-      reader={props.reader}
-      open={openCopies}
-      request={useLichessDownload()}
-    />
+    <LichessHistoryView open={openCopies} request={useLichessDownload()} />
   );
 }

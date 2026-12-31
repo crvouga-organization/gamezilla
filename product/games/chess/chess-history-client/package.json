@@ -15,17 +15,11 @@
     "test": "bun test --tsconfig-override ../../../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload tests"
   },
   "dependencies": {
-    "@lingui/core": "catalog:",
     "@platform/assert-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
-    "@platform/clock-client": "workspace:*",
     "@platform/http-context-client": "workspace:*",
-    "@platform/lingui-solid-client": "workspace:*",
     "@platform/turn-game-shared": "workspace:*",
-    "@platform/ui-semantic-client": "workspace:*",
-    "@product/auth-client": "workspace:*",
-    "@solidjs/web": "catalog:",
-    "solid-js": "catalog:"
+    "@product/auth-client": "workspace:*"
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
