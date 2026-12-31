@@ -7,7 +7,7 @@
   "issue": 3851,
   "failedAt": "62b4a8c315d531f2e0283bd1e312f22eb3cb59eb",
   "minimumSteps": 2,
-  "supersededBy": null,
+  "supersededBy": "overlapping-export-keeps-game-order",
   "replay": {
     "schema": "scenario-replay",
     "version": 1,

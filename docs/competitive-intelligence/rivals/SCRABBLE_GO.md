@@ -45,7 +45,7 @@ The challenge has no resign or skip before a word is laid and needs five valid w
 
 #### scrabble-go.guest-play
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 The browser version lets a visitor play the computer, invite a friend and open the daily challenge without an account, but the guest option is small plain text under two filled sign-in buttons and must be pressed twice.
 
@@ -55,7 +55,7 @@ Evidence: [scrabble-go.web-computer-desktop.sign-in-choice](../rivals/SCRABBLE_G
 
 #### scrabble-go.time-to-first-move
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 From the browser landing a computer game takes four presses: play the computer, guest, guest again, and start, with word list, 45 minute clock and Easy strength already filled in; the computer then moved first within nine seconds.
 
@@ -65,7 +65,7 @@ Evidence: [scrabble-go.web-computer-desktop.landing](../rivals/SCRABBLE_GO.md#sc
 
 #### scrabble-go.onboarding-guidance
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 A new app player may first be invited to a game against a bot, which can be declined; the browser puzzles instead open on a short rules card before the first board.
 
@@ -73,7 +73,7 @@ Evidence: [scrabble-go.help.5414](../rivals/SCRABBLE_GO.md#scrabble-gohelp5414),
 
 #### scrabble-go.sign-in-methods
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The app connects to Facebook, Apple or Google Play, while an email address cannot be linked directly; the browser version offers email with a one-time code, Facebook or guest.
 
@@ -81,7 +81,7 @@ Evidence: [scrabble-go.help.8433](../rivals/SCRABBLE_GO.md#scrabble-gohelp8433),
 
 #### scrabble-go.guest-to-account-carryover
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+partial · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 App progress is kept when a guest connects a login, but a guest who loses the device has to ask support to recover the account; the browser dialog promises saved progress only for email or Facebook.
 
@@ -97,7 +97,7 @@ Evidence: [scrabble-go.help.2880](../rivals/SCRABBLE_GO.md#scrabble-gohelp2880),
 
 #### scrabble-go.primary-navigation
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-01-20
 
 The browser version keeps a narrow icon rail on the left that expands into labelled entries for play, news, dictionary, word finder and three puzzles, plus sign-in, appearance, volume and language.
 
@@ -115,7 +115,7 @@ Evidence: [scrabble-go.help.3584](../rivals/SCRABBLE_GO.md#scrabble-gohelp3584),
 
 #### scrabble-go.resume-prompt
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 The app lobby keeps an Active Games section with yellow cards for games waiting on you and blue cards for games waiting on the opponent; a browser game returns by itself when its page is opened again.
 
@@ -123,7 +123,7 @@ Evidence: [scrabble-go.help.5393](../rivals/SCRABBLE_GO.md#scrabble-gohelp5393),
 
 #### scrabble-go.game-catalog
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 One word game is sold as many modes: classic games, duels, arena tournaments, solo adventures, word search and swipe or rack mini games, some behind player level; the browser landing lists three ways to play and three puzzles.
 
@@ -131,7 +131,7 @@ Evidence: [scrabble-go.doc.app-store](../rivals/SCRABBLE_GO.md#scrabble-godocapp
 
 #### scrabble-go.game-setup-options
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 Browser setup has only three fields in one panel, word list, minutes per player and, against software, strength, plus an overtime switch; there is no choice of colour, side or who starts.
 
@@ -141,7 +141,7 @@ Evidence: [scrabble-go.web-computer-desktop.setup-difficulty](../rivals/SCRABBLE
 
 #### scrabble-go.setup-presets
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 Setup opens with US English, 45 minutes and Easy already chosen so a game can start in one press, but it offers no named presets or quick sizes in the panel.
 
@@ -151,7 +151,7 @@ Evidence: [scrabble-go.web-computer-desktop.setup-difficulty](../rivals/SCRABBLE
 
 #### scrabble-go.computer-opponent.word-tiles
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 A computer opponent called Zoey is available as Practice Mode in the app and as a full clocked game in the browser version, where she made the opening move in the captured game.
 
@@ -161,7 +161,7 @@ Evidence: [scrabble-go.help.6360](../rivals/SCRABBLE_GO.md#scrabble-gohelp6360),
 
 #### scrabble-go.computer-difficulty.word-tiles
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 Five named strengths run from Easy through Medium, Hard and Master to Grand Master; the help says lower levels use more common words and higher levels rarer ones.
 
@@ -171,7 +171,7 @@ Evidence: [scrabble-go.web-computer-desktop.setup-difficulty](../rivals/SCRABBLE
 
 #### scrabble-go.computer-personalities.word-tiles
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+partial · claim, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 A single character with a portrait plays every strength in practice; the app adds a bot tower event with four levels of opponents.
 
@@ -187,7 +187,7 @@ Evidence: [scrabble-go.help.6134](../rivals/SCRABBLE_GO.md#scrabble-gohelp6134)
 
 #### scrabble-go.move-help-in-play
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Classic app games sell help as boosts: one plays a word from the rack, one swaps tiles without losing the turn and one shows where words can go, and the opponent is not told; a classic mode turns them off. The browser best-word puzzle gives a new clue for each attempt spent.
 
@@ -197,7 +197,7 @@ Evidence: [scrabble-go.help.4205](../rivals/SCRABBLE_GO.md#scrabble-gohelp4205),
 
 #### scrabble-go.invite-by-link.word-tiles
 
-available · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 2/5 · observed 2026-12-28 · review by 2027-02-11
 
 The browser version creates a challenge link with a Copy button and Facebook, Twitter and email sharing; the friend who opens it gets an ordinary sign-in dialog that names neither the inviter nor the game, and the host then has to accept a second time.
 
@@ -207,7 +207,7 @@ Evidence: [scrabble-go.web-friend-desktop.friend-link](../rivals/SCRABBLE_GO.md#
 
 #### scrabble-go.invite-without-account.word-tiles
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-02-11
 
 Two guests completed the whole link invitation and reached a shared board without either creating an account.
 
@@ -217,7 +217,7 @@ Evidence: [scrabble-go.web-friend-desktop.friend-arrives](../rivals/SCRABBLE_GO.
 
 #### scrabble-go.private-game.word-tiles
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 A friend game is reached by link, by typing a username, or from favourite and recent opponents, and starts only after the host accepts the request.
 
@@ -227,7 +227,7 @@ Evidence: [scrabble-go.web-friend-desktop.friend-invite](../rivals/SCRABBLE_GO.m
 
 #### scrabble-go.public-open-games.word-tiles
 
-not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The browser play menu offers an automatic match, a friend or the computer, and the opponent help describes matchmaking and direct challenges; neither shows a list of open games to join.
 
@@ -243,7 +243,7 @@ Evidence: [scrabble-go.help.5394](../rivals/SCRABBLE_GO.md#scrabble-gohelp5394),
 
 #### scrabble-go.rematch.word-tiles
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The browser result has a Rematch button on the page behind the dialog and three buttons for an online, friend or computer game inside it; in the app a rematch request posts the last scores into chat.
 
@@ -253,7 +253,7 @@ Evidence: [scrabble-go.web-computer-desktop.result](../rivals/SCRABBLE_GO.md#scr
 
 #### scrabble-go.draw-resign-abort.word-tiles
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Resign, Skip and Swap are always visible under the browser board, and Resign asks for confirmation with a red button; the help says every browser resignation lowers Elo, while an app game left before four full turns is not a loss.
 
@@ -271,7 +271,7 @@ Evidence: [scrabble-go.help.5394](../rivals/SCRABBLE_GO.md#scrabble-gohelp5394),
 
 #### scrabble-go.quick-pairing.word-tiles
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 The browser landing puts Find a Match first, and the app start screen can find an opponent automatically; browser help says the search looks worldwide for someone with a similar Elo.
 
@@ -289,7 +289,7 @@ Evidence: [scrabble-go.help.4386](../rivals/SCRABBLE_GO.md#scrabble-gohelp4386),
 
 #### scrabble-go.waiting-experience.word-tiles
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-01-20
 
 While a friend has not accepted, the browser shows both initials joined by dots, the link again, sharing buttons and Cancel Challenge, but no timer or other thing to do.
 
@@ -309,7 +309,7 @@ Evidence: [scrabble-go.help.6141](../rivals/SCRABBLE_GO.md#scrabble-gohelp6141)
 
 #### scrabble-go.friends-list
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The app finds people through Facebook, name search or phone contacts after a phone number check, and keeps favourites; browser invitations list favourites and recent opponents.
 
@@ -367,7 +367,7 @@ Evidence: [scrabble-go.help.8427](../rivals/SCRABBLE_GO.md#scrabble-gohelp8427)
 
 #### scrabble-go.voice-or-video
 
-not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+not-observed · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 The two chat articles describe emoji, ready phrases and typed text only, and the browser friend game shows a chat switch without a call button.
 
@@ -375,7 +375,7 @@ Evidence: [scrabble-go.help.4235](../rivals/SCRABBLE_GO.md#scrabble-gohelp4235),
 
 #### scrabble-go.skill-rating
 
-available · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The browser version shows an Elo on every score panel, starting a guest at 1500 and kept per dictionary; the app has its own Scrabble Score from player level ten, updated once a day.
 
@@ -441,7 +441,7 @@ Evidence: [scrabble-go.help.6079](../rivals/SCRABBLE_GO.md#scrabble-gohelp6079),
 
 #### scrabble-go.shareable-result
 
-partial · fact, verified · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · fact, verified · not rated · observed 2026-12-28 · review by 2027-02-11
 
 The daily challenge rules invite sharing a score with friends, while the result dialog of a computer game has no share control.
 
@@ -459,7 +459,7 @@ Evidence: [scrabble-go.help.4204](../rivals/SCRABBLE_GO.md#scrabble-gohelp4204),
 
 #### scrabble-go.rules-teaching
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 Rules live in help articles on tiles, premium squares and endings, and each browser puzzle opens with a short card; the captured computer game itself starts without any explanation.
 
@@ -467,7 +467,7 @@ Evidence: [scrabble-go.help.2816](../rivals/SCRABBLE_GO.md#scrabble-gohelp2816),
 
 #### scrabble-go.structured-lessons
 
-not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The help centre index offers rules, modes and boosts but no course, and the browser menu links news and puzzles; the only teaching tool named is the after-turn best word.
 
@@ -485,7 +485,7 @@ Evidence: [scrabble-go.help.5408](../rivals/SCRABBLE_GO.md#scrabble-gohelp5408),
 
 #### scrabble-go.plain-language-review.word-tiles
 
-not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+not-observed · claim, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 The browser result compares best word, score, penalties and leftover tiles as numbers, and the Scholar article mentions only a best word, with no sentence explaining a mistake.
 
@@ -501,7 +501,7 @@ Evidence: [scrabble-go.help.5408](../rivals/SCRABBLE_GO.md#scrabble-gohelp5408),
 
 #### scrabble-go.daily-puzzle
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 The browser version has a numbered daily challenge of five turns with one attempt, open to guests, and a daily best-word puzzle with six attempts that asks for a guest or account login; the app adds timed word search events.
 
@@ -511,7 +511,7 @@ Evidence: [scrabble-go.web-daily-desktop.daily-rules](../rivals/SCRABBLE_GO.md#s
 
 #### scrabble-go.streaks
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-01-20
 
 One move a day keeps an app streak that shows as a flame at the top and pays growing rewards, and a missed day resets it to zero; the browser best-word puzzle has a day streak and month calendar.
 
@@ -527,7 +527,7 @@ Evidence: [scrabble-go.help.3578](../rivals/SCRABBLE_GO.md#scrabble-gohelp3578),
 
 #### scrabble-go.board-appearance
 
-partial · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+partial · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 App players change the look of their tiles and portrait frame from collected sets, and can switch off tile trails; the captured browser menu offers only dark or light.
 
@@ -535,7 +535,7 @@ Evidence: [scrabble-go.help.3578](../rivals/SCRABBLE_GO.md#scrabble-gohelp3578),
 
 #### scrabble-go.sound-and-haptics
 
-available · fact, verified · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The browser menu has a volume slider that starts at zero, and the app menu can switch sounds off; vibration is not mentioned.
 
@@ -543,7 +543,7 @@ Evidence: [scrabble-go.web-dark-desktop.menu-open](../rivals/SCRABBLE_GO.md#scra
 
 #### scrabble-go.dark-appearance
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-03-28
 
 The browser version has a dark and light switch in its side menu and changes the page at once, while the help says the app has no dark mode.
 
@@ -553,7 +553,7 @@ Evidence: [scrabble-go.web-dark-desktop.menu-open](../rivals/SCRABBLE_GO.md#scra
 
 #### scrabble-go.language-support
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 App word lists cover English, French, Italian, German, Spanish, Brazilian Portuguese and Turkish; the browser menu has its own site language list.
 
@@ -563,7 +563,7 @@ Evidence: [scrabble-go.help.5383](../rivals/SCRABBLE_GO.md#scrabble-gohelp5383),
 
 #### scrabble-go.in-game-chat
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-02-11
 
 App chat accepts typed text, emoji and phrases; browser chat is for registered players only, sits beside the turn history and starts switched off.
 
@@ -579,7 +579,7 @@ Evidence: [scrabble-go.help.8413](../rivals/SCRABBLE_GO.md#scrabble-gohelp8413),
 
 #### scrabble-go.keyboard-play
 
-partial · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+partial · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 On the browser board a square is clicked, letters are typed straight from the rack along a direction arrow, and the help says Enter submits; choosing the square was done with the pointer.
 
@@ -599,7 +599,7 @@ Evidence: [scrabble-go.help.8169](../rivals/SCRABBLE_GO.md#scrabble-gohelp8169),
 
 #### scrabble-go.colour-independence
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Every premium square carries a two-letter label as well as a colour, and tiles print their value, on the browser board and in the store pictures.
 
@@ -625,7 +625,7 @@ Evidence: [scrabble-go.help.6227](../rivals/SCRABBLE_GO.md#scrabble-gohelp6227),
 
 #### scrabble-go.reconnect-recovery
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Loading the browser page again during a computer game brought back the same board, rack and scores without a prompt; loose tiles returned to the rack and the clock had kept running.
 
@@ -635,7 +635,7 @@ Evidence: [scrabble-go.web-computer-desktop.live-game](../rivals/SCRABBLE_GO.md#
 
 #### scrabble-go.error-clarity
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-02-05
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-02-11
 
 Submitting a word that touches nothing raises a red message saying new tiles must touch existing tiles, and the tiles stay on the board for correction.
 
@@ -645,7 +645,7 @@ Evidence: [scrabble-go.web-computer-desktop.placement-error](../rivals/SCRABBLE_
 
 #### scrabble-go.phone-layout
 
-partial · fact, verified · 3/5 · observed 2026-12-22 · review by 2027-01-14
+partial · fact, verified · 3/5 · observed 2026-12-28 · review by 2027-01-20
 
 The phone browser fits both scores, the board, rack and one row of buttons without scrolling, but leaves about a third of the height empty above the board while the privacy badge covers the more and shuffle buttons.
 
@@ -655,7 +655,7 @@ Evidence: [scrabble-go.web-computer-phone.phone-landing](../rivals/SCRABBLE_GO.m
 
 #### scrabble-go.wide-layout
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-01-20
 
 A wide browser puts the board left and a panel right with scores, clocks, every unseen letter and the turn history, though a good quarter of a 1280 pixel window stays empty on the far right.
 
@@ -699,7 +699,7 @@ Evidence: [scrabble-go.help.3583](../rivals/SCRABBLE_GO.md#scrabble-gohelp3583),
 
 #### scrabble-go.board-direct-manipulation
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Browser tiles can be dragged from the rack or typed after clicking a square; a double arrow then recalls everything and a shuffle button reorders the rack.
 
@@ -711,7 +711,7 @@ Evidence: [scrabble-go.web-computer-desktop.typed-tiles](../rivals/SCRABBLE_GO.m
 
 #### scrabble-go.legal-move-guidance
 
-not-offered · fact, verified · 2/5 · observed 2026-12-22 · review by 2027-03-22
+not-offered · fact, verified · 2/5 · observed 2026-12-28 · review by 2027-03-28
 
 With tiles laid down illegally the browser board shows no score, no valid mark and a fully lit Submit button; the problem is reported only after submitting.
 
@@ -723,7 +723,7 @@ Evidence: [scrabble-go.web-computer-desktop.typed-tiles](../rivals/SCRABBLE_GO.m
 
 #### scrabble-go.move-confirmation
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Tiles stay loose until Submit is pressed, swapping opens a dialog with a selection count and Cancel, and skipping and resigning ask again.
 
@@ -733,7 +733,7 @@ Evidence: [scrabble-go.web-computer-desktop.typed-tiles](../rivals/SCRABBLE_GO.m
 
 #### scrabble-go.motion-and-feedback
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-01-14
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-01-20
 
 The latest word is outlined in blue with a score bubble on its corner and repeated as small tiles in the turn history.
 
@@ -743,7 +743,7 @@ Evidence: [scrabble-go.web-computer-desktop.live-game](../rivals/SCRABBLE_GO.md#
 
 #### scrabble-go.premove-or-queue.word-tiles
 
-not-observed · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+not-observed · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 The article on basic turns and the captured friend board, where Skip, Swap and Submit are greyed during the opponent turn, show no way to queue a word.
 
@@ -751,7 +751,7 @@ Evidence: [scrabble-go.web-friend-desktop.friend-board](../rivals/SCRABBLE_GO.md
 
 #### scrabble-go.clock-options.word-tiles
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Browser games offer 3, 15, 25 or 45 minutes per player; time either ends the game or, with overtime on, costs ten points and ten more for each further minute, and games cannot be paused.
 
@@ -787,7 +787,7 @@ Evidence: [scrabble-go.help.5403](../rivals/SCRABBLE_GO.md#scrabble-gohelp5403),
 
 #### scrabble-go.dictionary-choice.word-tiles
 
-available · claim, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · claim, documented · not rated · observed 2026-12-28 · review by 2027-03-28
 
 Eight licensed lists cover seven languages, with separate US and UK English; the list is chosen per game by a flag in the app match-up screen and as the first setup field in the browser.
 
@@ -795,7 +795,7 @@ Evidence: [scrabble-go.help.5383](../rivals/SCRABBLE_GO.md#scrabble-gohelp5383),
 
 #### scrabble-go.rack-tools.word-tiles
 
-available · fact, verified · 4/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 4/5 · observed 2026-12-28 · review by 2027-03-28
 
 Shuffle and recall sit at the two ends of the browser rack, and Swap opens a dialog with large tiles to pick; swapping needs at least seven tiles in the bag.
 
@@ -805,7 +805,7 @@ Evidence: [scrabble-go.web-computer-desktop.live-game](../rivals/SCRABBLE_GO.md#
 
 #### scrabble-go.tile-tracking.word-tiles
 
-available · fact, verified · 5/5 · observed 2026-12-22 · review by 2027-03-22
+available · fact, verified · 5/5 · observed 2026-12-28 · review by 2027-03-28
 
 A panel beside the wide browser board lists every unseen letter with its count plus vowel and consonant totals; on a phone and in the app the bag opens from the bottom bar.
 
@@ -1843,7 +1843,7 @@ Four side modes in one collage: a letter grid swiped for words, a rack game with
 
 **Game after reloading the page**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:31:22Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:20:19Z · [source](https://playscrabble.com/play/ai)
 
 The same unfinished game returned by itself after the page was loaded again: same word on the board, same rack, same scores and a clock that kept running. The loose tiles are back in the rack.
 
@@ -1853,7 +1853,7 @@ The same unfinished game returned by itself after the page was loaded again: sam
 
 **Second guest confirmation**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:31Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:19:28Z · [source](https://playscrabble.com/)
 
 After choosing guest the same dialog stays open, adds an orange line asking to confirm going on as a guest and turns the guest option into an outlined button that must be pressed again.
 
@@ -1863,7 +1863,7 @@ After choosing guest the same dialog stays open, adds an orange line asking to c
 
 **Browser landing**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:25Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:19:21Z · [source](https://playscrabble.com/)
 
 Browser landing on a wide screen: a decorative 15 by 15 board on the left, the official logo and three stacked buttons for finding a match, playing a friend and playing the computer on the right, with puzzle cards starting below, and a narrow icon rail on the left edge.
 
@@ -1873,7 +1873,7 @@ Browser landing on a wide screen: a decorative 15 by 15 board on the left, the o
 
 **Live game against the computer**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:52Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:19:49Z · [source](https://playscrabble.com/play/ai)
 
 The live game: lettered and numbered board, seven-tile rack between shuffle and recall buttons, Resign, Skip, Swap and Submit below, and a side panel with word list, both scores and clocks, a per-letter list of every unseen tile with vowel and consonant counts, and a turn history. The computer has moved first and its word is outlined with its score.
 
@@ -1883,7 +1883,7 @@ The live game: lettered and numbered board, seven-tile rack between shuffle and 
 
 **Rejected placement**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:31:05Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:20:01Z · [source](https://playscrabble.com/play/ai)
 
 Submitting tiles that touch nothing raises a red message at the top of the board that says new tiles must touch existing ones; the tiles stay where they were put.
 
@@ -1893,7 +1893,7 @@ Submitting tiles that touch nothing raises a red message at the top of the board
 
 **Resign confirmation**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:31:30Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:20:26Z · [source](https://playscrabble.com/play/ai)
 
 A dialog asks whether the player is sure about resigning, with a red Resign button above a neutral Cancel button.
 
@@ -1903,7 +1903,7 @@ A dialog asks whether the player is sure about resigning, with a red Resign butt
 
 **Result after resigning**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:31:36Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:20:33Z · [source](https://playscrabble.com/play/ai)
 
 The result dialog names the computer as winner and compares both players in rows: best word, game score, time penalties, leftover tiles and total. Buttons for an online, friend or computer game follow, and Rematch waits below the fold on the page behind.
 
@@ -1913,7 +1913,7 @@ The result dialog names the computer as winner and compares both players in rows
 
 **Computer game setup with difficulty list open**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:39Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:19:36Z · [source](https://playscrabble.com/play/ai)
 
 Setup beside the board: word list set to US English, a time limit per player set to 45 minutes, an overtime switch that is off, and an open list of five strengths from Easy to Grand Master, above one start button.
 
@@ -1923,7 +1923,7 @@ Setup beside the board: word list set to US English, a time limit per player set
 
 **Sign-in choice before a computer game**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:30:28Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:19:25Z · [source](https://playscrabble.com/)
 
 A dialog over the landing asks how to continue before any setup: two filled buttons for email and Facebook, and a plain small text option to continue as a guest.
 
@@ -1933,7 +1933,7 @@ A dialog over the landing asks how to continue before any setup: two filled butt
 
 **Swap dialog**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:31:25Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:20:21Z · [source](https://playscrabble.com/play/ai)
 
 The board is dimmed behind a dialog that asks which tiles to swap, counts the selection, shows the rack as large tiles and offers one button to swap and pass and one to cancel; the side panel stays readable.
 
@@ -1943,7 +1943,7 @@ The board is dimmed behind a dialog that asks which tiles to swap, counts the se
 
 **Tiles typed onto the board**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:31:02Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:19:58Z · [source](https://playscrabble.com/play/ai)
 
 After clicking an empty square, letters typed on the keyboard have moved from the rack onto the board in a darker yellow, with a direction arrow after the last one and the recall button changed to a double arrow. No tentative score or validity is shown.
 
@@ -1953,7 +1953,7 @@ After clicking an empty square, letters typed on the keyboard have moved from th
 
 **Phone browser game**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:27:18Z · [source](https://playscrabble.com/play/ai)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:21:11Z · [source](https://playscrabble.com/play/ai)
 
 A phone game with both scores and clocks across the top, the whole board at full width in the lower half, a thumb-sized rack and one row of buttons: more, shuffle, a wide Submit, recall and the tile bag. The round privacy badge covers part of the more and shuffle buttons, and about a third of the screen above the board is empty.
 
@@ -1963,7 +1963,7 @@ A phone game with both scores and clocks across the top, the whole board at full
 
 **Phone browser landing**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T04:26:48Z · [source](https://playscrabble.com/)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:20:41Z · [source](https://playscrabble.com/)
 
 On a phone the page starts with a menu button carrying a red dot, an empty band, the logo and the same three large play buttons stacked at full width; the decorative board is gone and puzzles follow below.
 
@@ -1973,7 +1973,7 @@ On a phone the page starts with a menu button carrying a red dot, an empty band,
 
 **Daily challenge rules**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:27:27Z · [source](https://playscrabble.com/daily-challenge)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:21:21Z · [source](https://playscrabble.com/daily-challenge)
 
 A rules card covers the daily challenge on arrival: score as much as possible in five turns, the rack and tile order change every day, one attempt a day, and results are meant to be shared with friends.
 
@@ -1983,7 +1983,7 @@ A rules card covers the daily challenge on arrival: score as much as possible in
 
 **Daily challenge board**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:27:34Z · [source](https://playscrabble.com/daily-challenge)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:21:29Z · [source](https://playscrabble.com/daily-challenge)
 
 The daily challenge opened without an account: numbered challenge and word list, a score of zero and five turns left, an empty board with a starred centre, a seven-tile rack, the per-letter list of unseen tiles and an empty turn history. Resign, Skip and Swap are greyed.
 
@@ -1993,7 +1993,7 @@ The daily challenge opened without an account: numbered challenge and word list,
 
 **Dark board in a running game**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T07:18:10Z · [source](https://playscrabble.com/play/ai)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:22:06Z · [source](https://playscrabble.com/play/ai)
 
 The side menu switched a running game to dark without leaving it: page, frame, panel and controls turn near black, while board squares, premium colours and tan tiles keep their light look.
 
@@ -2003,7 +2003,7 @@ The side menu switched a running game to dark without leaving it: page, frame, p
 
 **Dark appearance**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:27:50Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:22:21Z · [source](https://playscrabble.com/)
 
 The landing in its dark appearance: near-black page and rail with light text, while the decorative board keeps a light frame and tan tiles.
 
@@ -2013,7 +2013,7 @@ The landing in its dark appearance: near-black page and rail with light text, wh
 
 **Expanded side menu**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:27:44Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:22:16Z · [source](https://playscrabble.com/)
 
 Pointing at the icon rail opens it into a labelled menu over a dimmed page: play, news, dictionary, word finder, three puzzle modes, a sign-in button, a dark and light switch, a volume slider that starts at zero and a site language list. The privacy badge covers part of the language field.
 
@@ -2033,7 +2033,7 @@ The public dictionary answers a search for one word with a short definition and 
 
 **Turn history on a phone**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T07:17:14Z · [source](https://playscrabble.com/play/ai)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:23:10Z · [source](https://playscrabble.com/play/ai)
 
 Turn history opens as a sheet from the more button of the running game: each turn has the player, date and time, number of words, points and the tiles laid, with premium letters tinted.
 
@@ -2043,7 +2043,7 @@ Turn history opens as a sheet from the more button of the running game: each tur
 
 **Phone result**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T07:17:30Z · [source](https://playscrabble.com/play/ai)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:23:27Z · [source](https://playscrabble.com/play/ai)
 
 The phone result fills the screen as one card: winner, best word, game score, time penalties, leftover tiles and total for both sides, then buttons for an online, friend or computer game; another button lies below the fold.
 
@@ -2053,7 +2053,7 @@ The phone result fills the screen as one card: winner, best word, game score, ti
 
 **Phone computer game setup**
 
-web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-22T07:16:44Z · [source](https://playscrabble.com/play/ai)
+web-mobile · 390×844 · anonymous · guest · browser-automation · 2026-12-28T22:22:41Z · [source](https://playscrabble.com/play/ai)
 
 Phone setup in one card: word list, time limit per player, an overtime switch, strength of the computer and one start button, all as full-width controls that fit on the screen.
 
@@ -2063,7 +2063,7 @@ Phone setup in one card: word list, time limit per player, an overtime switch, s
 
 **Invited person arrives**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:28:43Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-28T22:24:08Z · [source](https://playscrabble.com/)
 
 The invited person lands on the ordinary home page behind the sign-in dialog with email, Facebook and guest options. Nothing names the person who invited them or the game that is waiting.
 
@@ -2073,7 +2073,7 @@ The invited person lands on the ordinary home page behind the sign-in dialog wit
 
 **Friend game board**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:29:07Z · [source](https://playscrabble.com/play/friend)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-28T22:24:31Z · [source](https://playscrabble.com/play/friend)
 
 The friend game as the host sees it: an empty lettered board, a full rack, both guests at 1500 Elo with a clock each and only the active clock running, the unseen tile list, and a chat switch that starts off beside the empty turn history. Skip, Swap and Submit are greyed while the friend is on turn; Resign is not.
 
@@ -2083,7 +2083,7 @@ The friend game as the host sees it: an empty lettered board, a full rack, both 
 
 **Invite step**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:28:29Z · [source](https://playscrabble.com/play/friend)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-28T22:23:52Z · [source](https://playscrabble.com/play/friend)
 
 The invite step offers a button for sending a challenge link, a username field for inviting directly, and two short lists for favourite and recent opponents, both empty for a new guest.
 
@@ -2093,7 +2093,7 @@ The invite step offers a button for sending a challenge link, a username field f
 
 **Challenge link**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:28:34Z · [source](https://playscrabble.com/play/friend)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-28T22:23:57Z · [source](https://playscrabble.com/play/friend)
 
 The generated link sits in a read-only field with a Copy button, with Facebook, Twitter and email as alternatives, and a line asks the host to wait until the friend accepts.
 
@@ -2103,7 +2103,7 @@ The generated link sits in a read-only field with a Copy button, with Facebook, 
 
 **Friend game setup**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:28:24Z · [source](https://playscrabble.com/play/friend)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-28T22:23:47Z · [source](https://playscrabble.com/play/friend)
 
 Setup for a friend game beside the decorative board: word list set to US English, 45 minutes per player and an overtime switch that is off, above one Continue button. There is no choice of who starts.
 
@@ -2113,7 +2113,7 @@ Setup for a friend game beside the decorative board: word list set to US English
 
 **Invited person is told to wait**
 
-web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-22T04:28:56Z · [source](https://playscrabble.com/)
+web-desktop · 1280×800 · anonymous · friend · browser-automation · 2026-12-28T22:24:20Z · [source](https://playscrabble.com/)
 
 After entering as a guest the invited person sees a waiting panel with both initials joined by dots, a note to wait for the friend to accept, the link again, sharing buttons and a button to cancel the challenge.
 
@@ -2123,7 +2123,7 @@ After entering as a guest the invited person sees a waiting panel with both init
 
 **Host must accept again**
 
-web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-22T04:28:56Z · [source](https://playscrabble.com/play/friend)
+web-desktop · 1280×800 · anonymous · host · browser-automation · 2026-12-28T22:24:21Z · [source](https://playscrabble.com/play/friend)
 
 Meanwhile the host still sees the link page, now with a small invitations panel over the side rail: one received invitation with word list and time limit and buttons to accept, decline or decline all.
 
@@ -2133,7 +2133,7 @@ Meanwhile the host still sees the link page, now with a small invitations panel 
 
 **Word Summit hint**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:29:54Z · [source](https://playscrabble.com/word-summit)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:25:19Z · [source](https://playscrabble.com/word-summit)
 
 After Get hint the ladder has moved to the second attempt, which now says six rack tiles are needed; the rack gains a purple frame with the same number and the button reads Next hint.
 
@@ -2143,7 +2143,7 @@ After Get hint the ladder has moved to the second attempt, which now says six ra
 
 **Word Summit puzzle**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:29:50Z · [source](https://playscrabble.com/word-summit)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:25:15Z · [source](https://playscrabble.com/word-summit)
 
 A mid-game board full of words with one seven-tile rack and Get hint and Submit under it. The side panel numbers the puzzle and lists six attempts as a ladder, each naming the hint it unlocks: tiles to use, row or column, target score, Word Spy and tile place. A zero day streak and a month calendar follow.
 
@@ -2153,7 +2153,7 @@ A mid-game board full of words with one seven-tile rack and Get hint and Submit 
 
 **Word Summit rules**
 
-web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-22T04:29:16Z · [source](https://playscrabble.com/word-summit)
+web-desktop · 1280×800 · anonymous · guest · browser-automation · 2026-12-28T22:24:41Z · [source](https://playscrabble.com/word-summit)
 
 A rules card says to find the highest scoring word with the given tiles, and that attempts are limited because each submitted word or hint uses one. The dimmed page behind shows an attempt counter, a day streak and a month calendar.
 

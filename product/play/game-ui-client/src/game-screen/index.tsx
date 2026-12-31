@@ -17,8 +17,8 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
-  createContext,
   createEffect,
+  createMemo,
   createSignal,
   Show,
   untrack,
@@ -26,7 +26,7 @@ import {
 } from 'solid-js';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
-import { useReviewOffer } from '../game-watching/index';
+import { ReplayHost, useReviewOffer } from '../game-watching/index';
 import componentStyles from './game-screen.module.css';
 
 /** Gives a board workspace a full-width container for responsive controls. */
@@ -81,9 +81,12 @@ export type GameScreenProps = {
   children: JSX.Element;
 };
 
-function HeadingTools(props: { menu: ScreenSlot }): JSX.Element {
+function HeadingTools(props: {
+  menu: ScreenSlot;
+  roomTaken: boolean;
+}): JSX.Element {
   return (
-    <Show when={props.menu.present()}>
+    <Show when={props.roomTaken}>
       <div class={componentStyles['tools']} data-board-menu="">
         {props.menu.content()}
       </div>
@@ -96,6 +99,9 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
   const menu = createScreenSlot(() => props.boardMenu);
+  const menuRoomTaken = createMemo<boolean>(
+    (before) => before === true || menu.present()
+  );
   return (
     <EmbeddedScreen
       screenId={props.screenId}
@@ -107,7 +113,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       <GameColumn headingRoom={props.headingRoom}>
         <Show
           when={
-            menu.present() ||
+            menuRoomTaken() ||
             facts.present() ||
             props.headingComponent !== undefined
           }
@@ -141,7 +147,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             <div class={componentStyles['facts']} data-game-facts="">
               {facts.content()}
             </div>
-            <HeadingTools menu={menu} />
+            <HeadingTools menu={menu} roomTaken={menuRoomTaken()} />
           </div>
         </Show>
         {props.children}
@@ -296,11 +302,6 @@ export function GameLayout(props: GameLayoutProps): JSX.Element {
     </Show>
   );
 }
-
-export const ReplayHost = createContext<{
-  readonly active: () => boolean;
-  readonly register: () => () => void;
-} | null>(null);
 
 export function useReplayHost() {
   const host = useContext(ReplayHost);

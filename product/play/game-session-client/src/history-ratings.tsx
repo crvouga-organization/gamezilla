@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { RatingHistory } from '@product/game-companion-client/review';
@@ -172,7 +172,9 @@ function ReviewChanges(props: {
 }
 
 function RatingSummary(props: { summary: Summary }) {
-  const date = dateTimeFormat(undefined, { dateStyle: 'medium' });
+  const { i18n } = useLingui();
+  const day = (at: number) =>
+    dateTimeFormat(i18n().locale, { dateStyle: 'medium' }).format(at);
   const net = () =>
     props.summary.net > 0 ? '+' + props.summary.net : String(props.summary.net);
   return (
@@ -191,8 +193,7 @@ function RatingSummary(props: { summary: Summary }) {
       <Narrative purpose="metadata">
         <Trans>
           Ratings at the start of matching games, oldest first.{' '}
-          {date.format(props.summary.first.time)} –{' '}
-          {date.format(props.summary.latest.time)}
+          {day(props.summary.first.time)} – {day(props.summary.latest.time)}
         </Trans>
       </Narrative>
       <Show when={props.summary.provisional}>

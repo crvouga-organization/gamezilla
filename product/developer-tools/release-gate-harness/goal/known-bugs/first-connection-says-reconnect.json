@@ -1,0 +1,4 @@
+{
+  "summary": "A guest who opened a space read “Waiting to reconnect. Game choices will update when the space reconnects.” until the very first connection stood, on every visit. A space that is being reached for the first time now says that it is connecting. The words about reconnecting are kept for a connection that was lost.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-first-connection.test.tsx"
+}

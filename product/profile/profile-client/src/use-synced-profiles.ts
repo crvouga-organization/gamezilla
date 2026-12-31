@@ -24,6 +24,7 @@ type Caller = {
 type ProfilePool = {
   readonly callers: Set<Caller>;
   readonly refresh: () => void;
+  readonly askAgain: (ids: readonly string[]) => void;
   readonly dispose: () => void;
 };
 
@@ -39,39 +40,82 @@ function poolFor(engine: ProfileSubscriber): ProfilePool {
   return created;
 }
 
+type PoolState = {
+  readonly engine: ProfileSubscriber;
+  readonly callers: Set<Caller>;
+  readonly active: Map<Page, () => void>;
+  readonly settled: Set<string>;
+  readonly unsure: Set<string>;
+};
+
+function notify({ callers, settled }: PoolState) {
+  for (const { ids, settle } of callers) {
+    if (ids.length && ids.every((id) => settled.has(id))) settle(ids);
+  }
+}
+
+function isUnsure({ unsure }: PoolState, ids: Page): boolean {
+  return ids.some((id) => unsure.has(id));
+}
+
+function openPage(state: PoolState, ids: Page) {
+  const { engine, active, settled } = state;
+  const handle = engine.subscribeQuery(
+    PROFILES_BY_IDS_QUERY_NAME,
+    { ids },
+    { asksAgain: isUnsure(state, ids) }
+  );
+  active.set(ids, handle.unsubscribe);
+  void handle.waitForFirstSync().then(() => {
+    if (!active.has(ids)) return;
+    for (const id of ids) settled.add(id);
+    notify(state);
+  });
+}
+
+function askPageAgain({ engine }: PoolState, ids: Page) {
+  engine
+    .subscribeQuery(PROFILES_BY_IDS_QUERY_NAME, { ids }, { asksAgain: true })
+    .unsubscribe();
+}
+
+function keepPages(state: PoolState, pages: readonly Page[]) {
+  const { active, settled, unsure } = state;
+  const next = new Set(pages);
+  for (const [ids, unsubscribe] of active) {
+    if (next.has(ids)) continue;
+    unsubscribe();
+    active.delete(ids);
+    for (const id of ids) settled.delete(id);
+  }
+  for (const ids of pages) {
+    if (!active.has(ids)) openPage(state, ids);
+    else if (isUnsure(state, ids)) askPageAgain(state, ids);
+  }
+  unsure.clear();
+  notify(state);
+}
+
 function createProfilePool(
   engine: ProfileSubscriber,
   dispose: () => void
 ): ProfilePool {
-  const callers = new Set<Caller>();
-  const active = new Map<Page, () => void>();
-  const settled = new Set<string>();
+  const state: PoolState = {
+    engine,
+    callers: new Set(),
+    active: new Map(),
+    settled: new Set(),
+    unsure: new Set(),
+  };
   const [revision, update] = createSignal(0);
   const pages = createIdPages(() => {
     revision();
     const ids: string[] = [];
-    for (const caller of callers) {
+    for (const caller of state.callers) {
       for (const id of caller.ids) ids.push(id);
     }
     return ids;
   }, MAX_SYNCED_PROFILES);
-
-  function notify() {
-    for (const { ids, settle } of callers) {
-      if (ids.length && ids.every((id) => settled.has(id))) settle(ids);
-    }
-  }
-
-  function subscribe(ids: Page) {
-    const handle = engine.subscribeQuery(PROFILES_BY_IDS_QUERY_NAME, { ids });
-    active.set(ids, handle.unsubscribe);
-    void handle.waitForFirstSync().then(() => {
-      if (!active.has(ids)) return;
-      for (const id of ids) settled.add(id);
-      notify();
-    });
-  }
-
   createEffect(
     () => ({ pages: pages(), revision: revision() }),
     ({ pages }) => {
@@ -79,28 +123,27 @@ function createProfilePool(
         pages.length,
         'synced profile chunk count must be a nonnegative integer'
       );
-      const next = new Set(pages);
-      for (const [ids, unsubscribe] of active) {
-        if (next.has(ids)) continue;
-        unsubscribe();
-        active.delete(ids);
-        for (const id of ids) settled.delete(id);
-      }
-      for (const ids of pages) {
-        if (!active.has(ids)) subscribe(ids);
-      }
-      notify();
+      keepPages(state, pages);
     }
   );
   onCleanup(() => {
-    for (const unsubscribe of active.values()) unsubscribe();
-    active.clear();
+    for (const unsubscribe of state.active.values()) unsubscribe();
+    state.active.clear();
   });
-  return { callers, refresh: () => update((n) => n + 1), dispose };
+  return {
+    callers: state.callers,
+    refresh: () => update((n) => n + 1),
+    askAgain: (ids) => {
+      for (const id of ids) state.unsure.add(id);
+      update((n) => n + 1);
+    },
+    dispose,
+  };
 }
 
 export function useSyncedProfiles(
-  ids: Accessor<readonly string[]>
+  ids: Accessor<readonly string[]>,
+  options: { readonly asksAgain?: boolean } = {}
 ): Accessor<boolean> {
   const engine = useSyncEngineInstance();
   const pool = poolFor(engine);
@@ -124,7 +167,8 @@ export function useSyncedProfiles(
   });
   createEffect(wanted, (list) => {
     caller.ids = list;
-    pool.refresh();
+    if (options.asksAgain === true) pool.askAgain(list);
+    else pool.refresh();
   });
   return () => {
     const list = wanted();

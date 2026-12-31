@@ -1,0 +1,4 @@
+{
+  "summary": "A retried outbox publication of a matched game's opening state reached its room after the game had ended and the room was emptied, began the room again at revision 0 and confirmed a stale move there before the room was emptied again. Opening news now never begins a room by itself; the consumer begins an empty room only after reading that the stored game is still at its opening.",
+  "regressionTest": "product/play/game-session-server/tests/match-room-news.test.ts"
+}
