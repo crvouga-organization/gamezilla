@@ -67,11 +67,19 @@ jobs:
             });
             const succeededNames = new Set(jobs.filter(job => job.conclusion === 'success').map(job => job.name));
             const trackedJobs = parseTrackedJobs(existing?.body);
+            const shardBase = name => name.replace(/ \(\d+\/\d+\)$/, '');
+            const passed = name => {
+              if (succeededNames.has(name)) return true;
+              const base = shardBase(name);
+              if (base === name || jobs.some(job => job.name === name)) return false;
+              const siblings = jobs.filter(job => shardBase(job.name) === base);
+              return siblings.length > 0 && siblings.every(job => job.conclusion === 'success');
+            };
             if (run.conclusion === 'success') {
               if (!existing) return;
               if ((run.name || '').includes(' · diagnostic')) return;
               if (trackedJobs.length > 0) {
-                const remaining = trackedJobs.filter(name => !succeededNames.has(name));
+                const remaining = trackedJobs.filter(name => !passed(name));
                 if (remaining.length > 0) {
                   if (remaining.length < trackedJobs.length) {
                     const nextBody = (existing.body || '').replace(
@@ -120,7 +128,7 @@ jobs:
             const neverRan = job => job.conclusion === 'cancelled' && (job.steps || []).length === 0;
             const failed = jobs.filter(job => redConclusions.includes(job.conclusion) && !neverRan(job));
             const nextTracked = [...new Set([
-              ...trackedJobs.filter(name => !succeededNames.has(name)),
+              ...trackedJobs.filter(name => !passed(name)),
               ...failed.map(job => job.name)
             ])].sort();
             const sig = `<!-- ci-failure:sig=${run.head_sha}:${nextTracked.join(',')} -->`;
