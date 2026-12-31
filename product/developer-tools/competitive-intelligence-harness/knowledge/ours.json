@@ -336,10 +336,10 @@
       "feature": "board-appearance",
       "game": null,
       "status": "partial",
-      "statement": "Only chess has a choice of looks. The other games offer switches such as coordinates, last-move marks or animation, and Hearts has one alternative card look called Diamond deck. No game has backgrounds, and looks are saved per device.",
+      "statement": "Games can opt into account-based board and piece choices. Chess previews and syncs both. Hearts offers a local Diamond deck. Other games still have fixed art and device settings.",
       "quality": {
         "rating": 2,
-        "reason": "Nine of ten games look the same for everyone, while themes are a standard and well-loved feature at rivals."
+        "reason": "Only chess uses the account preference and shows a live sample. Most games have no choice of board colors."
       },
       "proof": [
         {
@@ -359,8 +359,12 @@
           "path": "product/play/game-menu-client/tests/game-settings-screen-view.test.tsx"
         },
         {
-          "kind": "observed",
-          "path": "ours.settings-desktop.board-settings"
+          "kind": "test",
+          "path": "product/profile/profile-shared/tests/profile-appearance.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-preferences.ts"
         }
       ],
       "limitations": []
@@ -369,10 +373,10 @@
       "feature": "board-appearance",
       "game": "chess",
       "status": "present",
-      "statement": "Chess offers 4 board themes, paper, tournament green, walnut and ocean, and 4 piece sets, carved, neo, classic and high contrast, plus coordinates, highlights and animation speed.",
+      "statement": "Chess previews Maple, Orchard, Biscuit and Harbor with four piece styles. The two choices follow the signed-in player. Guests keep them on this device. Coordinates, highlights and animation remain local.",
       "quality": {
         "rating": 3,
-        "reason": "The set is tasteful and includes high contrast, but it is small beside rivals with dozens of boards and pieces."
+        "reason": "The preview shows both sides and all six pieces before play, with a high contrast option. The library is small and has no custom backgrounds."
       },
       "proof": [
         {
@@ -389,20 +393,27 @@
         },
         {
           "kind": "test",
-          "path": "product/games/chess/chess-root-client/tests/chess-preferences.test.tsx"
+          "path": "product/games/chess/chess-board-client/tests/appearance-contrast.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-board-client/src/chess-board/appearance-preview.tsx"
         },
         {
           "kind": "test",
           "path": "product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx"
         },
         {
-          "kind": "observed",
-          "path": "ours.settings-desktop.board-settings"
+          "kind": "test",
+          "path": "product/profile/profile-shared/tests/profile-appearance.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-preferences.ts"
         }
       ],
       "limitations": [
-        "A fifth theme, slate, is defined in source but is not offered in settings.",
-        "Choices are listed as text without a picture of the board."
+        "Only four flat board palettes are offered. No uploaded backgrounds or 3D pieces."
       ]
     },
     {
@@ -2121,12 +2132,24 @@
       "feature": "error-clarity",
       "game": null,
       "status": "present",
-      "statement": "The app tells apart a device without internet, a server that cannot be reached and a chosen offline mode, and says whether the person can do something. A crash screen confirms what is kept, offers Try again, Reload or Go to Spaces and gives a reference. Refusals name their reason.",
+      "statement": "The app distinguishes a disconnected device, an unreachable server and a choice to work offline. A full device gets steps to free space without erasing saved moves. Temporary sessions warn before leaving. A failed or stalled update offers another try and keeps the current screen open.",
       "quality": {
         "rating": 4,
-        "reason": "Connection notices distinguish an offline device from an unreachable service. Recovery offers an action and explains what persists. The unknown-space page gives a way back."
+        "reason": "Connection notices distinguish an offline device from an unreachable service. Recovery offers an action and explains what persists. The unknown-space page gives a way back. A browser can still close a temporary session without warning."
       },
       "proof": [
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/boot-recovery-actions.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/update-recovery.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "platform/sql/sql-client-sqlite-web-client/tests/full-store-keeps-unsent-work.test.ts"
+        },
         {
           "kind": "source",
           "path": "product/app-shell/app-root-client/src/connection-copy.tsx"
@@ -2165,6 +2188,7 @@
         }
       ],
       "limitations": [
+        "When the browser cannot keep files, closing the tab can lose changes that have not synced.",
         "An unknown address shows a clear page but is served with HTTP status 200 and not 404."
       ]
     },

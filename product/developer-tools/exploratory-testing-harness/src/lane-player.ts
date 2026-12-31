@@ -1,5 +1,6 @@
 // @io-wall-ok process platform
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import type { PlannedBatch } from '@platform/exploratory-testing-shared/exploratory-campaign';
 import { regressionStarts } from '@product/scenario-catalog-harness/catalog-files';

@@ -1,32 +1,32 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
-import { reloadApp } from '@product/app-root-shared/reload-app';
+import { askBeforeLeaving } from '@platform/browser-client/web-page-lifecycle';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import { createSignal, Show } from 'solid-js';
+import { Show } from 'solid-js';
+import { useAppHost } from './embedded-app-context';
 import { useSyncStatus } from './sync-status-context';
-import { applyGameUpdate } from './wall-offline-play';
 
-const AppUpdateRequiredBannerView = deferredComponent(
-  () => import('./app-update-required-view'),
-  'AppUpdateRequiredBannerView',
+const AppRecoveryNotices = deferredComponent(
+  () => import('./app-recovery-notices'),
+  'AppRecoveryNotices',
   { fallback: () => null, whenMissing: 'reach-the-boundary' }
 );
 
-export function AppUpdateRequiredBanner(): JSX.Element {
-  const env = useOptionalClientEnv();
+export function AppUpdateRequiredBanner(props: {
+  readonly temporaryStorage: boolean;
+}): JSX.Element {
   const syncStatus = useSyncStatus();
-  const [dismissed, setDismissed] = createSignal(false);
-  const visible = (): boolean => syncStatus().upgradeRequired && !dismissed();
+  const host = useAppHost();
+
+  createSteadyEffect(
+    () => props.temporaryStorage && host.documentHistory,
+    (temporary) => (temporary ? askBeforeLeaving(() => true) : undefined)
+  );
   return (
-    <Show when={visible()}>
-      <AppUpdateRequiredBannerView
-        visible
-        onDismiss={() => setDismissed(true)}
-        onUpdate={() =>
-          void applyGameUpdate(() =>
-            env !== undefined ? env.hardReload('/') : reloadApp()
-          )
-        }
+    <Show when={props.temporaryStorage || syncStatus().upgradeRequired}>
+      <AppRecoveryNotices
+        temporaryStorage={props.temporaryStorage}
+        upgradeRequired={syncStatus().upgradeRequired}
       />
     </Show>
   );

@@ -1,7 +1,7 @@
 // @io-wall-ok storage
 
 import { present } from '@platform/assert-shared/present';
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import type { Message } from '@platform/message-shared/message';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 import type { SimulationInput } from '@platform/turn-game-shared/simulation';

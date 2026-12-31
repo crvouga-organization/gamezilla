@@ -56,7 +56,7 @@ export function useAnswerFromInbox() {
     try {
       await actions.performAction(notificationId, answer);
     } catch (error) {
-      if (inboxChoiceFailure(error, true) === 'connection-missing')
+      if (inboxChoiceFailure(error) === 'connection-missing')
         throw explained(failureText('connection-missing'));
       throw error instanceof InboxChoiceRefused ? refused(error) : error;
     }

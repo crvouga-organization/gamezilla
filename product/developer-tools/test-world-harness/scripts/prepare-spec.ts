@@ -1,5 +1,4 @@
-// @io-wall-ok filesystem process environment dynamic
-import { readFileSync } from 'node:fs';
+// @io-wall-ok process environment dynamic
 import { basename, join, resolve } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
@@ -13,7 +12,11 @@ import {
   modelDrawBatches,
   parseModelDraws,
 } from './spec-parts';
-import { packageSpecs } from './spec-sources';
+import {
+  packageSpecs,
+  quintBindingPaths,
+  readSpecSource,
+} from './spec-sources';
 
 type DrawWorker = {
   readonly exited: Promise<number>;
@@ -22,11 +25,7 @@ type DrawWorker = {
 };
 
 async function loadBindings(dir: string): Promise<void> {
-  const bindings = join(dir, 'tests/quint');
-  for (const file of [
-    ...new Bun.Glob('**/*.binding.ts').scanSync(bindings),
-  ].sort())
-    await import(join(bindings, file));
+  for (const path of quintBindingPaths(dir)) await import(path);
 }
 
 function modelDraws(models: readonly string[]): ModelDraw[] {
@@ -114,7 +113,7 @@ async function drawBatch(draws: readonly ModelDraw[]): Promise<void> {
   ]);
   const output = join(process.cwd(), '.cache/prepared-spec-traces');
   for (const draw of draws) {
-    const source = readFileSync(draw.path, 'utf8');
+    const source = readSpecSource(draw.path);
     const cases = modelParameterCases(source, quintModuleName(draw.path));
     for (const parameters of cases) {
       const id = modelParameterId(parameters);

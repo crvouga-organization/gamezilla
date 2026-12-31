@@ -1,4 +1,4 @@
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import type { HarnessRoomNode } from '@product/test-world-harness/composition';
 import {
   type ProductHarness,

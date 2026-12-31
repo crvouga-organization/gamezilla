@@ -1,9 +1,9 @@
 import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
+import { createTimerAnimationFramePort } from '@platform/clock-shared/frame-scheduler';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { ColdSpacesShell } from '@product/app-root-client/cold-spaces-shell';
-import { createTimerAnimationFramePort } from '@product/app-root-client/in-memory-client-ports';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import { BrowserOpening } from '@product/ui-shell-client/opening';
 import { cleanup } from '@solidjs/testing-library';

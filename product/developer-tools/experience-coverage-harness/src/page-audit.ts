@@ -15,17 +15,8 @@ const STILL_LAYOUT_LIMIT_MS = 500;
 
 export async function buildAuditTreeInitScript(): Promise<string> {
   const auditEntry = resolve(import.meta.dirname, 'browser-audit.ts');
-  const probe = JSON.stringify(resolve(import.meta.dirname, 'ux-probe.ts'));
   const built = await Bun.build({
     entrypoints: [auditEntry],
-    files: {
-      [auditEntry]: `
-        import { auditTree } from '@platform/a11y-shared/audit';
-        import { collectUxStructure } from ${probe};
-        Object.defineProperty(window, '__uiQualityAuditTree__', { value: auditTree });
-        Object.defineProperty(window, '__uiQualityStructure__', { value: collectUxStructure });
-      `,
-    },
     target: 'browser',
     format: 'iife',
     minify: true,
@@ -93,7 +84,27 @@ function layoutIsStillInPage(watch: LayoutWatch): boolean {
   ).join(' ');
   watch.still = layout === watch.last ? watch.still + 1 : 0;
   watch.last = layout;
-  return watch.still >= 2;
+  if (watch.still < 2) return false;
+
+  const layoutProperty =
+    /^(?:(?:min|max)?(?:width|height|inlineSize|blockSize)|top|right|bottom|left|(?:margin|padding|inset|gridTemplate).*|border.*Width|(?:row|column)?gap|flexBasis|flexGrow|flexShrink|fontSize|lineHeight|letterSpacing)$/i;
+  return !document.getAnimations().some((animation) => {
+    const { effect, playState, playbackRate } = animation;
+    if (
+      playState !== 'running' ||
+      playbackRate === 0 ||
+      !(effect instanceof KeyframeEffect)
+    )
+      return false;
+    const frames = effect.getKeyframes();
+    const keys = new Set(frames.flatMap((frame) => Object.keys(frame)));
+    return Array.from(keys).some(
+      (key) =>
+        layoutProperty.test(key) &&
+        (frames.length === 1 ||
+          new Set(frames.map((frame) => frame[key])).size > 1)
+    );
+  });
 }
 
 export async function waitForStillLayout(page: Page): Promise<boolean> {

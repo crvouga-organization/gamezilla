@@ -11,8 +11,8 @@ describe('why an inbox choice did not happen', () => {
       'NOTIFICATIONS_NOT_FOUND',
       'Notification not found'
     );
-    expect(inboxChoiceFailure(refusal, true)).toBe('refused');
-    expect(inboxChoiceFailure(refusal, false)).toBe('refused');
+    expect(inboxChoiceFailure(refusal, () => true)).toBe('refused');
+    expect(inboxChoiceFailure(refusal, () => false)).toBe('refused');
   });
 
   test('a choice that needs a connection and had none is a missing connection', () => {
@@ -20,15 +20,17 @@ describe('why an inbox choice did not happen', () => {
       'OFFLINE',
       'This action needs a connection.'
     );
-    expect(inboxChoiceFailure(offline, true)).toBe('connection-missing');
-    expect(inboxChoiceFailure(offline, false)).toBe('connection-missing');
+    expect(inboxChoiceFailure(offline, () => true)).toBe('connection-missing');
+    expect(inboxChoiceFailure(offline, () => false)).toBe('connection-missing');
   });
 
   test('an unexplained failure is a missing connection only while offline', () => {
     const unexplained = new Error(
       'Notification action accept ended unresolved'
     );
-    expect(inboxChoiceFailure(unexplained, true)).toBe('failed');
-    expect(inboxChoiceFailure(unexplained, false)).toBe('connection-missing');
+    expect(inboxChoiceFailure(unexplained, () => true)).toBe('failed');
+    expect(inboxChoiceFailure(unexplained, () => false)).toBe(
+      'connection-missing'
+    );
   });
 });

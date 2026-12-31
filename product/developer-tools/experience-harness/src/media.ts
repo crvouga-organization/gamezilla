@@ -1,6 +1,8 @@
 // @io-wall-ok process filesystem
+
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import * as z from 'zod';
 import type { Manifest, Recording } from './contracts';
 import { type InputMark, inputs } from './input-contracts';
 import { annotations } from './inputs';
@@ -48,32 +50,39 @@ export function decodeVideos(dir: string, m: Manifest) {
     failed,
   };
 }
+const videoMetadata = z.object({
+  format: z.object({ duration: z.coerce.number().positive() }),
+  streams: z.array(
+    z.object({
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+    })
+  ),
+});
+
 function probe(dir: string, file: string) {
-  const data = JSON.parse(
-    execFileSync(
-      'ffprobe',
-      [
-        '-v',
-        'error',
-        '-select_streams',
-        'v:0',
-        '-show_entries',
-        'stream=width,height:format=duration',
-        '-of',
-        'json',
-        file,
-      ],
-      { cwd: dir, encoding: 'utf8' }
+  const metadata = videoMetadata.safeParse(
+    JSON.parse(
+      execFileSync(
+        'ffprobe',
+        [
+          '-v',
+          'error',
+          '-select_streams',
+          'v:0',
+          '-show_entries',
+          'stream=width,height:format=duration',
+          '-of',
+          'json',
+          file,
+        ],
+        { cwd: dir, encoding: 'utf8' }
+      )
     )
   );
-  const duration = Number(data.format.duration);
-  if (!(duration > 0) || !data.streams[0])
-    throw Error('No decodable video: ' + file);
-  return {
-    width: Number(data.streams[0].width),
-    height: Number(data.streams[0].height),
-    duration,
-  };
+  const stream = metadata.data?.streams[0];
+  if (!metadata.success || !stream) throw Error('No decodable video: ' + file);
+  return { ...stream, duration: metadata.data.format.duration };
 }
 
 function isPulsePixel(r: number, g: number, b: number, end: boolean): boolean {

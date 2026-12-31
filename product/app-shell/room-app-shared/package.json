@@ -27,8 +27,5 @@
     "typescript": "catalog:"
   },
   "category": "shared",
-  "language": "typescript",
-  "wallModules": {
-    "src/wall-room-server-env.ts": "Production room server environment: supplies entropy at the process entry."
-  }
+  "language": "typescript"
 }

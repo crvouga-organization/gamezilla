@@ -232,7 +232,11 @@ describe('a browser that keeps no files, such as a private window', () => {
     boot(world(() => Promise.reject(noStorageError())));
 
   test('opens the app on a disposable database', async () => {
-    await expectUsable(await openInPrivateWindow());
+    const engine = await openInPrivateWindow();
+    await expectUsable(engine);
+    expect(engine).toHaveProperty('temporaryStorage', true);
+    const durable = await boot(world(openEmulates));
+    expect(durable).not.toHaveProperty('temporaryStorage', true);
   });
 
   test('has nothing left to delete when the sign-in is withdrawn', async () => {

@@ -241,11 +241,6 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: TOOLING,
   },
   {
-    path: 'product/infrastructure/infra-secrets-shared/src/cloudflare.ts',
-    category: 'PROVIDER_INGRESS',
-    reason: TOOLING,
-  },
-  {
     path: 'product/infrastructure/infra-secrets-shared/src/feedback-secrets.ts',
     category: 'PROVIDER_INGRESS',
     reason: TOOLING,
