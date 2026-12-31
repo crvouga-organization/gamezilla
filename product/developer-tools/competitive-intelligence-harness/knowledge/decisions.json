@@ -217,15 +217,6 @@
       "decidedAt": "2026-12-22"
     },
     {
-      "feature": "game-history",
-      "game": null,
-      "choice": "fix",
-      "reason": "A player needs to remember the game and sometimes the space to find an old result. Provide a single route to previous games across spaces and titles.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-31"
-    },
-    {
       "feature": "game-setup-options",
       "game": null,
       "choice": "leave",
@@ -233,15 +224,6 @@
       "revisit": "When people often build the same custom setup by hand.",
       "pullRequests": [],
       "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "global-search",
-      "game": null,
-      "choice": "fix",
-      "reason": "Game names and puzzle searches work. Finding an individual puzzle, a space or a past match still requires a separate route.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-31"
     },
     {
       "feature": "guest-play",
@@ -634,7 +616,7 @@
       "feature": "safety-controls",
       "game": null,
       "choice": "fix",
-      "reason": "Cheating is not a reason to choose when reporting, and reactions need a mute that lasts.",
+      "reason": "Unfair play can be reported after a matched game. A place to record decisions and appeals is missing, and reactions need a mute that lasts.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"

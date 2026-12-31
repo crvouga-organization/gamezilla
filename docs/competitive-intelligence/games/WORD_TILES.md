@@ -12,7 +12,6 @@
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [nyt-crossplay.quick-pairing.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayquick-pairingword-tiles) | 5 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [words-with-friends.phone-layout](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsphone-layout) 4/5 | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [scrabble-go.invite-by-link.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goinvite-by-linkword-tiles) 2/5 | 5 |
@@ -20,6 +19,7 @@
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [scrabble-go.disconnect-handling.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godisconnect-handlingword-tiles) | 5 |
 | One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
+| Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [scrabble-go.low-population-fallback.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-golow-population-fallbackword-tiles) | 5 |
 
 ## Every feature
 
@@ -32,7 +32,7 @@
 | Guest progress carries over | unrated | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [scrabble-go.guest-to-account-carryover](../rivals/SCRABBLE_GO.md#scrabble-goguest-to-account-carryover) | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [scrabble-go.primary-navigation](../rivals/SCRABBLE_GO.md#scrabble-goprimary-navigation) 3/5 | 5 |
-| Search | unrated | [partial 3/5](../OURS.md#oursglobal-search) | [scrabble-go.global-search](../rivals/SCRABBLE_GO.md#scrabble-goglobal-search) | 4 |
+| Search | unrated | [present 4/5](../OURS.md#oursglobal-search) | [scrabble-go.global-search](../rivals/SCRABBLE_GO.md#scrabble-goglobal-search) | 4 |
 | Return to unfinished play | level | [present 4/5](../OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](../rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 5 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [scrabble-go.game-catalog](../rivals/SCRABBLE_GO.md#scrabble-gogame-catalog) | 5 |
 | Configurable game setup | behind | [present 3/5](../OURS.md#oursgame-setup-optionsword-tiles) | [scrabble-go.game-setup-options](../rivals/SCRABBLE_GO.md#scrabble-gogame-setup-options) 4/5 | 5 |
@@ -70,7 +70,7 @@
 | Casual or rated choice | unmatched | [partial 3/5](../OURS.md#oursunrated-choice) |  | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 5 |
-| Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
+| Game history | unrated | [present 4/5](../OURS.md#oursgame-history) | [classic-words.game-history](../rivals/CLASSIC_WORDS.md#classic-wordsgame-history) | 5 |
 | Personal statistics | unrated | [present 4/5](../OURS.md#ourspersonal-statistics) | [classic-words.personal-statistics](../rivals/CLASSIC_WORDS.md#classic-wordspersonal-statistics) | 5 |
 | Teaching the rules | unrated | [present 3/5](../OURS.md#oursrules-teachingword-tiles) | [classic-words.rules-teaching](../rivals/CLASSIC_WORDS.md#classic-wordsrules-teaching) | 5 |
 | Lessons | unmatched | [partial 2/5](../OURS.md#oursstructured-lessonsword-tiles) |  | 5 |

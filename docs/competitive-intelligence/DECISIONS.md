@@ -22,7 +22,6 @@ Being built, or next to be built.
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | One slow game blocks all other matched play, and friends cannot play over days at all. Several daily games will be allowed, and a challenge to a friend can use days per move. |  |  |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | Games follow the account but looks and preferences do not, so every device has to be set up again. |  |  |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win. |  |  |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | A player needs to remember the game and sometimes the space to find an old result. Provide a single route to previous games across spaces and titles. |  |  |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | A nearby clock is offered only when someone else is waiting. Give a player with no alternative queue a way to practise while waiting. |  |  |
 | One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | One press on a game starts it with the last settings, so nobody rebuilds a setup to play again. |  |  |
 | Play without an account | behind | [present 4/5](OURS.md#oursguest-play) | Guests can already do nearly everything. What holds them back is having to open a space first, which the play section removes. |  |  |
@@ -48,7 +47,7 @@ Being built, or next to be built.
 | Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | Search already finds games and puzzle packs by name. Give play and puzzles visible entry points for someone who does not know what to type. |  |  |
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs. |  |  |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | Three variants are built and can only be tried alone. They belong in games with friends and the computer. |  |  |
-| Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Cheating is not a reason to choose when reporting, and reactions need a mute that lasts. |  |  |
+| Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Unfair play can be reported after a matched game. A place to record decisions and appeals is missing, and reactions need a mute that lasts. |  |  |
 | Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | A casual request already protects the rating. Make it clear before searching that a rated request can still result in a casual game. |  |  |
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |
@@ -62,7 +61,6 @@ Being built, or next to be built.
 | Timed and streak modes (chess) | behind | [present 2/5](OURS.md#ourspuzzle-modeschess) | Sprint and survival exist, but scores stay on one device. A table among friends is what makes people return. |  |  |
 | Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | News about friends has to be collected by opening profiles one by one. One list of all friends replaces that. |  |  |
 | Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | Three identical opponents called Bot give nobody a reason to come back. Each step on the ladder gets a name, a style and a stated strength. |  |  |
-| Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | Game names and puzzle searches work. Finding an individual puzzle, a space or a past match still requires a separate route. |  |  |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | The result of a tournament game hides the points and gives no way back to the standings. That is repaired first; larger fields come later. |  |  |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | Being found by strangers becomes a clear choice of the host, and a challenge can be left open for others to take. |  |  |
 | Slip prevention (hearts) | behind | [partial 2/5](OURS.md#oursmove-confirmationhearts) | One tap plays a card for good by default. Confirmation will be on for the first rated games on a phone. |  |  |

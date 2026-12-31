@@ -93,10 +93,14 @@
         {
           "kind": "test",
           "path": "product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "apps/developer-console/tests/walkthroughs/privacy-network.ts"
         }
       ],
       "limitations": [
-        "The checks cover the source and mobile dependencies. They do not inspect installed store builds."
+        "The browser check allows only the app and API while a guest browses the main screens and opens a game. Mobile coverage checks source and dependencies, not installed store builds."
       ]
     },
     {
@@ -2537,24 +2541,24 @@
     {
       "feature": "game-history",
       "game": null,
-      "status": "partial",
-      "statement": "Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. Chess History also opens device copies of public Lichess games for replay and analysis.",
+      "status": "present",
+      "statement": "Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in. My games and stats brings together finished games available on this device. Chess History separately opens device copies of public Lichess games for replay and analysis.",
       "quality": {
-        "rating": 3,
-        "reason": "A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games."
+        "rating": 4,
+        "reason": "One list across games can be searched offline. Replay still starts in the individual game’s history."
       },
       "proof": [
         {
           "kind": "source",
+          "path": "product/play/game-session-client/src/personal-games.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/game-catalog/game-plugins-harness/tests/personal-history.test.ts"
+        },
+        {
+          "kind": "source",
           "path": "product/games/chess/chess-puzzle-client/src/lichess-history.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/game-history.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/use-kept-sessions.ts"
         },
         {
           "kind": "source",
@@ -2893,13 +2897,29 @@
     {
       "feature": "global-search",
       "game": null,
-      "status": "partial",
-      "statement": "The Search page finds games by title or by words such as puzzle, and people by username, user number or public profile details such as location. Guests may search too. It keeps the last 20 searches, and too many searches make the person wait a minute. Single puzzles, spaces and finished matches are not found.",
+      "status": "present",
+      "statement": "Search finds games to start and people by public profile details. My games and stats searches finished games on this device by player, game, result, local date, clock and named opening. Combine terms offline without sending them to people search or saving them in recent searches.",
       "quality": {
-        "rating": 3,
-        "reason": "Typing the name of a game or a friend leads somewhere useful, which is what most people try first; puzzles and past games still need their own screens."
+        "rating": 4,
+        "reason": "One place covers starting a game, finding a friend and looking up past results. A separate field keeps private history searches local."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-games-view.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-records.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-client/tests/personal-history.property.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/app-shell/specs/personal-history.feature"
+        },
         {
           "kind": "source",
           "path": "product/search/search-client/src/search-screen-view.tsx"
@@ -2934,7 +2954,7 @@
         }
       ],
       "limitations": [
-        "Puzzle libraries and game history have separate search fields inside their own screens."
+        "Single puzzles and spaces have their own screens. Only records and names already on this device are searchable."
       ]
     },
     {
@@ -5092,10 +5112,10 @@
       "feature": "native-app",
       "game": null,
       "status": "partial",
-      "statement": "The web app can be installed through its manifest and icons, though it never invites the person to do so. Capacitor projects for iOS and Android and a separate Swift client exist in source with haptics and sharing. None has push notifications.",
+      "statement": "Once games are saved, Settings offers a browser install or Safari Home Screen instructions. After a browser restart, the installed web app reopens locally for offline computer play, starter puzzles and review of saved moves. The Capacitor projects support haptics and sharing.",
       "quality": {
         "rating": 3,
-        "reason": "Installable web and two mobile projects are a sound base, but without push a mobile app loses much of its point."
+        "reason": "A player can return without a connection, finish local play and review it. Store distribution and delivery of notifications on physical devices remain unverified."
       },
       "proof": [
         {
@@ -5117,11 +5137,35 @@
         {
           "kind": "test",
           "path": "apps/client/scripts/mobile-html.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/app-shell/app-root-client/src/wall-install-offer.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-root-client/tests/install-offer.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/developer-tools/storybook-harness/scripts/offline-play.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/app-shell/specs/offline-open.feature"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.bot"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.puzzle"
         }
       ],
       "limitations": [
-        "Whether the apps are published in a store cannot be proven from source.",
-        "Searched for beforeinstallprompt and found no install invitation."
+        "No signed store build was tested. Web push exists behind deployment configuration.",
+        "The install dialog was simulated. Native gestures, keyboard behavior and tactile output still need device checks."
       ]
     },
     {
@@ -5169,10 +5213,10 @@
       "feature": "onboarding-guidance",
       "game": null,
       "status": "partial",
-      "statement": "Each game has a How to play course of interactive board lessons with a prompt, a Show hint action, retries and a completion dialog. In a bot game a companion shows tips, and a Learn button stands beside Hint. Nothing asks about skill or intent on the first visit, and the course is a row in the game menu that the newcomer has to find.",
+      "statement": "A first computer game can offer Learn. In chess the first pawn lesson also offers an easy game. Learn can open a lesson on check, castling, promotion or en passant when the position calls for it, or the next unfinished lesson.",
       "quality": {
         "rating": 3,
-        "reason": "Playable lessons in all ten games are solid and one press away during a bot game, but they are never offered on arrival and never adapt to whether the person already knows the game."
+        "reason": "Players can go straight from making a move to trying a game and return to that game after a lesson."
       },
       "proof": [
         {
@@ -5188,16 +5232,8 @@
           "path": "product/play/game-menu-client/src/game-classroom-screen.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/play/game-menu-client/src/game-menu-choices.tsx"
-        },
-        {
           "kind": "test",
           "path": "product/play/game-menu-client/tests/game-classroom.test.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "product/play/how-to-play-client/tests/navigation.test.ts"
         },
         {
           "kind": "observed",
@@ -5208,12 +5244,32 @@
           "path": "ours.first-visit-desktop.game-menu"
         },
         {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-menu.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/use-first-game.ts"
+        },
+        {
           "kind": "observed",
-          "path": "ours.chess-computer-desktop.mid-game"
+          "path": "ours.first-chess-game-desktop.easy-game"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.first-chess-game-mobile.first-game"
         }
       ],
       "limitations": [
-        "Searched for onboarding, tour, skill questions and first-run code; only the lesson tour and a profile-completion prompt were found."
+        "Position-based lesson selection is currently available in chess. The app does not ask about prior skill."
       ]
     },
     {
@@ -5513,7 +5569,7 @@
       "feature": "perceived-load-speed",
       "game": null,
       "status": "present",
-      "statement": "On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.",
+      "statement": "In six fresh Chromium visits, New space was visible and enabled after 434–983 ms and Discover worked at both widths. On a prepared 390 × 844 profile with 4× CPU slowdown and 400 ms document latency, median time to a usable Search tab fell from 1,013 to 762 ms. A separate Chromium benchmark measures the first board, a saved game, moves and four tab switches with offline installation enabled.",
       "quality": {
         "rating": 3,
         "reason": "New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds."
@@ -5553,7 +5609,7 @@
         },
         {
           "kind": "source",
-          "path": "product/app-shell/app-shell-vite-server/src/fresh-landing.ts"
+          "path": "product/app-shell/app-shell-harness/installed-app-audit.json"
         },
         {
           "kind": "test",
@@ -5571,19 +5627,36 @@
       "limitations": [
         "Nine alternating Chromium visits per build on 5c6dddbf2b, 2026-12-31. The throttled phone fetched a median 3.42 MB through the first Chess board, down from 6.61 MB, with zero repeat script reads instead of 257. First board took 17.53 s, up from 14.37 s. Return fell from 8.21 to 6.55 s and move feedback from 603 to 382 ms. Desktop first board took 2.58 s. Shared loopback host without a sync backend. Timing varied with load.",
         "Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms.",
-        "After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target."
+        "After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target.",
+        "The installed launch test used five fresh processes per build with a prepared profile. Two runs exceeded 1.7 seconds on the shared host. Its Search timing and the fresh-visit New space timings measure different actions under different conditions."
       ]
     },
     {
       "feature": "personal-statistics",
       "game": null,
       "status": "present",
-      "statement": "History shows rating trends, the latest 10 games compared with the 10 before, results by side, opponent, clock and hour, runs, longest turns and openings from the own games. Puzzles have accuracy, best streak and themes.",
+      "statement": "My games and stats shows wins, draws, losses and losses on time by game, friend, colour, named opening, clock and relative opponent rating. A friend’s record breaks down by game. Each rating pool has its own trend and net change. Individual histories also compare recent form, time use and runs.",
       "quality": {
         "rating": 4,
-        "reason": "The breakdowns are unusually deep and free of charge, though dense and available mainly for matched games."
+        "reason": "A player can compare results across games with a friend and narrow the list to a specific result or opening without a connection."
       },
       "proof": [
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-games-view.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-session-client/src/personal-records.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-client/tests/personal-history.property.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/app-shell/specs/personal-history.feature"
+        },
         {
           "kind": "source",
           "path": "product/play/game-session-client/src/history-performance.tsx"
@@ -5613,13 +5686,15 @@
           "path": "product/play/specs/puzzle-stats.feature"
         }
       ],
-      "limitations": []
+      "limitations": [
+        "Totals cover the history on the device. Relative strength uses the highest rated opponent when all starting ratings are known."
+      ]
     },
     {
       "feature": "phone-layout",
       "game": null,
       "status": "present",
-      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.",
+      "statement": "On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place. The installed shell requests keyboard resizing and safe area insets. The offline recording shows Connect Four and its history at 420 × 860.",
       "quality": {
         "rating": 3,
         "reason": "At 390 by 844 the whole chessboard fits above the action bar. The board starts about 334 pixels down and some commands sit behind an overflow menu. The top bar relies on icons."
@@ -5632,10 +5707,6 @@
         {
           "kind": "source",
           "path": "product/play/game-ui-client/src/game-session-layout/index.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/app-shell/app-root-client/src/app-tab-bar-view.tsx"
         },
         {
           "kind": "test",
@@ -5672,6 +5743,10 @@
         {
           "kind": "observed",
           "path": "ours.returning-guest-phone.home"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.offline-return.bot"
         }
       ],
       "limitations": [
@@ -5982,10 +6057,10 @@
       "feature": "player-made-tournaments",
       "game": null,
       "status": "partial",
-      "statement": "A host can run a tournament for people in the space in all eight opponent games: everyone meets everyone with up to 6 players, or Swiss or Arena with up to 8. An Arena lasts 5, 15, 30 or 60 minutes. Clock and rules can be fixed or free, and the start delayed by up to 7 days. The result of each game names the points and the place and leads to the standings.",
+      "statement": "Friends join by space link and register for round robin (up to 6), Swiss or Arena (up to 8) across eight opponent games. The host can fix rules and clock or delay play up to 7 days. Standings show rounds, byes, points and replays. Players can withdraw and watch. Leaving skips unplayed games and preserves settled results.",
       "quality": {
         "rating": 3,
-        "reason": "Three formats across eight games suit a family evening, but a limit of 6 or 8 people excludes any club, class or stream."
+        "reason": "A small group can finish even if friends leave. One table at a time and small rosters still limit larger events."
       },
       "proof": [
         {
@@ -5998,7 +6073,7 @@
         },
         {
           "kind": "source",
-          "path": "product/play/game-session-client/src/tournament-options.tsx"
+          "path": "product/play/game-session-shared/src/competition-results.ts"
         },
         {
           "kind": "source",
@@ -6010,11 +6085,11 @@
         },
         {
           "kind": "test",
-          "path": "product/play/game-session-client/tests/arena-setup.test.tsx"
+          "path": "product/play/game-session-shared/tests/tournament-rounds.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-session-shared/tests/arena-rotation.test.ts"
+          "path": "product/play/game-session-shared/tests/tournament-rounds.property.test.ts"
         },
         {
           "kind": "observed",
@@ -6038,7 +6113,7 @@
         }
       ],
       "limitations": [
-        "The host must stay online, and there is no knockout format."
+        "The space needs a host online. Friends still have to register after following the link. There is no knockout format."
       ]
     },
     {
@@ -8071,10 +8146,10 @@
       "feature": "rules-teaching",
       "game": "chess",
       "status": "present",
-      "statement": "Fourteen short tasks on the real board teach by doing: advance a pawn, capture, develop a knight, open a diagonal, castle, activate a rook, use the queen, escape check, trap the king, avoid stalemate, promote, fork, take en passant and save a draw by repetition. A wrong move gets a named explanation and the task can be retried.",
+      "statement": "Nineteen short board lessons cover all six pieces, escaping check, mate with a rook or queen, stalemate, castling, promotion, en passant, forks, pins, skewers and repetition. The companion explains common detours and the player can try again on the same board.",
       "quality": {
         "rating": 4,
-        "reason": "A true beginner finishes with every rule that decides games, special moves and draws included; king and bishop moves have no plain step of their own."
+        "reason": "Learners move every piece, get feedback on common mistakes and can win with different mating moves. Practice still starts from set positions as White."
       },
       "proof": [
         {
@@ -8092,9 +8167,27 @@
         {
           "kind": "observed",
           "path": "ours.learn-chess-desktop.first-lesson"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.first-chess-game-desktop.short-push"
         }
       ],
-      "limitations": ["The fourteen step titles were read in full."]
+      "limitations": [
+        "The examples are from White’s side. The course teaches finishes from prepared positions."
+      ]
     },
     {
       "feature": "rules-teaching",
@@ -8338,10 +8431,10 @@
       "feature": "safety-controls",
       "game": null,
       "status": "present",
-      "statement": "A person can block, or report and block, with reasons content, harassment or spam. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review.",
+      "statement": "A person can block, or report and block, with reasons content, harassment or spam. After a matched game they can report an opponent for unfair play, at most ten times a day, and the opponent is not told. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review. The server measures how evenly each person used their time in rated matches, and a script lists the people a moderator should look at.",
       "quality": {
         "rating": 3,
-        "reason": "The essentials are complete and tested; nothing in source shows how fast reports are handled, and cheating is not a reason to choose."
+        "reason": "The essentials are complete and tested, and unfair play can be reported. Nothing in source shows how fast reports are handled, engine agreement runs only in a script, and there is no place to record a decision or an appeal."
       },
       "proof": [
         {
@@ -8371,6 +8464,22 @@
         {
           "kind": "spec",
           "path": "product/play/specs/matched-game-blocking.feature"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-matchmaking-client/src/report-opponent-view.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/fair-play-server/src/fair-play-queue.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-fair-play-shared/tests/engine-agreement.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/play/specs/matched-game-report.feature"
         }
       ],
       "limitations": []
@@ -8964,10 +9073,10 @@
       "feature": "structured-lessons",
       "game": null,
       "status": "present",
-      "statement": "All ten games share one course screen: guided steps first, then skill checks whose hint stays hidden until asked for. It has search and filters, progress counts, retry, course reset, and a host-led classroom mode for groups in a shared space.",
+      "statement": "The games share a course with guided moves, skill checks, search, progress, review filters and a host-led classroom. Chess includes a nineteen-lesson beginner path and a shortcut into a computer game.",
       "quality": {
         "rating": 3,
-        "reason": "The shell is consistent and polished across ten games, but each course is only 4 to 14 steps, so nobody can build skill here for more than one sitting."
+        "reason": "Players can learn at their own pace and revisit missed skills across games. Course length and depth vary by game."
       },
       "proof": [
         {
@@ -9009,11 +9118,17 @@
         {
           "kind": "observed",
           "path": "ours.learn-connect-four-desktop.lesson-complete"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
         }
       ],
-      "limitations": [
-        "No levels, no recommended order across topics and no video or long-form curriculum were found."
-      ]
+      "limitations": ["There is no multi-level curriculum across games."]
     },
     {
       "feature": "structured-lessons",
@@ -9044,10 +9159,10 @@
       "feature": "structured-lessons",
       "game": "chess",
       "status": "partial",
-      "statement": "One flat course of fourteen steps, five of them skill checks. A separate study area adds saved lines with spaced review at 1, 3, 7, 14 and 30 days, but there are no taught topics beyond the fourteen steps.",
+      "statement": "The first pawn move leads to an optional easy game. Nineteen lessons progress from moving pieces through simple mates and special moves to tactics and a drawn ending. Seven skill checks start with the guide hidden.",
       "quality": {
-        "rating": 2,
-        "reason": "Fourteen steps are a taster; market leaders offer hundreds of lessons on openings, endgames and strategy, so a learner leaves for them after a quarter of an hour."
+        "rating": 4,
+        "reason": "The same board supports guided play and independent checks. A player can leave to play, ask for help that fits the position and return to the game."
       },
       "proof": [
         {
@@ -9065,10 +9180,30 @@
         {
           "kind": "source",
           "path": "product/games/chess/chess-study-client/src/study-book.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-course.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-client/tests/chess-course.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/play/game-menu-client/src/game-menu.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-root-harness/tests/steps/chess-lesson.steps.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.first-chess-game-desktop.first-move"
         }
       ],
       "limitations": [
-        "Searched lesson, course, curriculum and study in the chess libraries: no endgame, opening or strategy course."
+        "This is a beginner course. There is no long opening or strategy curriculum."
       ]
     },
     {
@@ -13101,6 +13236,108 @@
       "limitations": []
     },
     {
+      "id": "ours.first-chess-game-desktop.short-push",
+      "title": "The shorter pawn move",
+      "description": "The companion acknowledges that one step is legal and asks for two. The pawn is still on e2.",
+      "url": "ours:/space/57aa2b9e-d050-4925-a11a-488312870dae",
+      "capturedAt": "2026-12-31T07:30:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Advance a pawn", "Restart lesson"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-0f3642ca67b97c8f.webp",
+        "sha256": "0f3642ca67b97c8f70a7ad25ec05447d5911a6345c1043da3d137c8cff9ac811",
+        "dhash": "620e2f2d2c1c2c2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-desktop.first-move",
+      "title": "A game after the first move",
+      "description": "After e4 the learner can play an easy game or continue to the next lesson.",
+      "url": "ours:/space/57aa2b9e-d050-4925-a11a-488312870dae",
+      "capturedAt": "2026-12-31T07:30:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Lesson complete", "Easy game", "Next lesson"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-99147750003d8717.webp",
+        "sha256": "99147750003d871749ee4709b809bdd9af6cc8ccd3b434d3ff57ab7d1ce941ba",
+        "dhash": "620e2d2d1c1c192c"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-desktop.easy-game",
+      "title": "The first computer game",
+      "description": "The player returned from a capture lesson to play e4 against the easy bot. Learn remains beside Hint.",
+      "url": "ours:/space/57aa2b9e-d050-4925-a11a-488312870dae",
+      "capturedAt": "2026-12-31T07:30:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Bot (easy)", "Hint", "Learn"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-ff80eeccd448e534.webp",
+        "sha256": "ff80eeccd448e534478dea1e1e1388f3e55c7bc2d2ff9f31fe75d4d7b41ea1d7",
+        "dhash": "620e2f2d1f1c1d2e"
+      },
+      "limitations": []
+    },
+    {
+      "id": "ours.first-chess-game-mobile.first-game",
+      "title": "From the first lesson to playing chess",
+      "description": "The phone walkthrough shows a retry, an easy game, a visit to the next lesson and a move in the game.",
+      "url": "ours:/space/86be0a1d-0a0c-439e-9eb3-2ea5447df8e9",
+      "capturedAt": "2026-12-31T07:29:03Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "learn",
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": ["Advance a pawn", "Easy game", "Learn", "Back to game"],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-dbf1f384dfc9d703.mp4",
+        "sha256": "dbf1f384dfc9d703e96cf99db3c182884378d03f3bd24562b21c2ddb6642e95d",
+        "dhash": null
+      },
+      "limitations": [
+        "Chromium with keyboard activation. The clip starts at the game picker and runs at 1/2.4 speed."
+      ]
+    },
+    {
       "id": "ours.learn-connect-four-desktop.first-lesson",
       "title": "First Connect Four lesson",
       "description": "The first of thirteen lessons asks for one disc in a named column on a full empty board. The task is written beside the board and the target column is not marked.",
@@ -17036,6 +17273,60 @@
       },
       "limitations": [
         "Captured the Study screen in a local Vite fixture with test storage."
+      ]
+    },
+    {
+      "id": "ours.offline-return.bot",
+      "title": "Reopen offline and review a computer game",
+      "description": "A guest starts Connect Four offline, restarts Chromium, rotates the board and plays another turn. After a third offline launch the guest opens the finished game and reviews both moves.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-31T08:13:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 420,
+        "height": 860
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-5138ace3803623fe.mp4",
+        "sha256": "5138ace3803623fe581ab9e79ef635da1182ffdd22086e941c0de18b25b550b0",
+        "dhash": null
+      },
+      "limitations": [
+        "Three visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
+      ]
+    },
+    {
+      "id": "ours.offline-return.puzzle",
+      "title": "Resume a starter puzzle without a connection",
+      "description": "The first warehouse move survives a full browser restart. The guest pushes the crate onto its goal and opens the next puzzle offline.",
+      "url": "ours:/",
+      "capturedAt": "2026-12-31T08:13:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 420,
+        "height": 860
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": "board",
+      "game": "sokoban",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-39a963ff09d4ffd2.mp4",
+        "sha256": "39a963ff09d4ffd2f033b86ad22c6570a1a54c45a01492dc3eef0453991f703f",
+        "dhash": null
+      },
+      "limitations": [
+        "Two visits joined across Chromium restarts using one clean phone profile with fixture branding. The test reconnects after the offline checks."
       ]
     },
     {

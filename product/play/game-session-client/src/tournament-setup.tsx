@@ -116,7 +116,7 @@ export function CreateTournamentStep(props: {
           task="create"
           label={t`Create tournament`}
           dataSet={{ testid: 'tournament-create' }}
-          disabled={props.actions.disabled() || props.draft.invalid()}
+          disabled={props.actions.disabled('create') || props.draft.invalid()}
           run={props.draft.create}
         />
       </PreparationStep>
