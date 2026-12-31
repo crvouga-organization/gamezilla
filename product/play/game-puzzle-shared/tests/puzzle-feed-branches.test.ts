@@ -1,14 +1,16 @@
 import { expect, test } from 'bun:test';
-import { DEFAULT_PUZZLE_RATING_STATE } from '@product/game-puzzle-shared/rating';
-import { clampPuzzleFeedRating } from '@product/game-puzzle-shared/puzzle-feed-config';
-import { DEFAULT_PUZZLE_FEED_CONFIG } from '@product/game-puzzle-shared/puzzle-feed-config';
-import { resolveEffectivePuzzleRating } from '@product/game-puzzle-shared/puzzle-feed-config';
+import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/profile-query';
+import {
+  clampPuzzleFeedRating,
+  DEFAULT_PUZZLE_FEED_CONFIG,
+  resolveEffectivePuzzleRating,
+} from '@product/game-puzzle-shared/puzzle-feed-config';
 import {
   buildPuzzleBandCountSql,
   buildPuzzlePoolArrivalReadSql,
   buildPuzzleTotalCountSql,
 } from '@product/game-puzzle-shared/puzzle-feed-sql';
-import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/profile-query';
+import { DEFAULT_PUZZLE_RATING_STATE } from '@product/game-puzzle-shared/rating';
 import { createDeferredGamePuzzleSub } from '@product/game-puzzle-shared/sub';
 
 test('a non-finite feed rating falls back to the default', () => {
@@ -23,26 +25,35 @@ test('a non-finite feed rating falls back to the default', () => {
 test('a custom feed rating is clamped to the published limits', () => {
   expect(
     resolveEffectivePuzzleRating({
-      config: { ...DEFAULT_PUZZLE_FEED_CONFIG, mode: 'custom', customRating: 9999 },
+      config: {
+        ...DEFAULT_PUZZLE_FEED_CONFIG,
+        mode: 'custom',
+        customRating: 9999,
+      },
       profileRating: 1500,
     })
   ).toBe(clampPuzzleFeedRating(9999));
 });
 
 test('feed count builders produce their queries', () => {
-  expect(buildPuzzleTotalCountSql('chess').strings.join(' ')).toContain(
+  expect(buildPuzzleTotalCountSql('chess/').strings.join(' ')).toContain(
     'chess_puzzles'
   );
   expect(
-    buildPuzzleBandCountSql({ namespace: 'chess', rating: 1500, halfWindow: null })
-      .strings.join(' ')
+    buildPuzzleBandCountSql({
+      namespace: 'chess/',
+      rating: 1500,
+      halfWindow: null,
+    }).strings.join(' ')
   ).toContain('chess_puzzles');
   expect(
-    buildPuzzlePoolArrivalReadSql({ namespace: 'chess', poolArrived: true })
-      .strings.join(' ')
+    buildPuzzlePoolArrivalReadSql({
+      namespace: 'chess/',
+      poolArrived: true,
+    }).strings.join(' ')
   ).toContain('FROM chess_puzzles');
   expect(
-    buildPuzzlePoolArrivalReadSql({ namespace: 'chess', poolArrived: false })
+    buildPuzzlePoolArrivalReadSql({ namespace: 'chess/', poolArrived: false })
       .values
   ).toContain(0);
 });

@@ -10,7 +10,7 @@ test('replaying a server-execution mutation is refused', () => {
     args: z.object({ label: z.string() }),
     run: async () => {},
   };
-  expect(() => replayOperation(serverMutation, () => ({ label: 'ok' }))).toThrow(
-    'Replay requires a replicated mutation'
-  );
+  expect(() =>
+    replayOperation(serverMutation, () => ({ label: 'ok' }))
+  ).toThrow('Replay requires a replicated mutation');
 });
