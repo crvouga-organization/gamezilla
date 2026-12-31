@@ -6,6 +6,7 @@ export type WorkQueue = {
   readonly done: (id: string) => Promise<void>;
   readonly triage: (id: string, reason: string) => Promise<void>;
   readonly failed: (id: string, note: string) => Promise<number>;
+  readonly notes: (id: string) => Promise<readonly string[]>;
 };
 
 export type Branches = {
@@ -32,4 +33,7 @@ export type Source = {
   readonly search: (text: string) => Promise<readonly string[]>;
 };
 
-export type QueueWorker = (item: WorkItem) => Promise<readonly Change[]>;
+export type QueueWorker = (
+  item: WorkItem,
+  notes: readonly string[]
+) => Promise<readonly Change[]>;

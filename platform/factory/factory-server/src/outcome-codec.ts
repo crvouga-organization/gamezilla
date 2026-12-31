@@ -69,6 +69,7 @@ export function parseOutcome(raw: string): Outcome {
       kind,
       job: job(value['job']),
       reason: text(value['reason'], 2000),
+      ...(value['final'] === true ? { final: true as const } : {}),
     };
   if (kind === 'proposal')
     return {

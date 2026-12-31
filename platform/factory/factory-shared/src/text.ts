@@ -1,7 +1,7 @@
-export function plain(text: unknown): string {
+export function plain(text: unknown, limit = 200): string {
   return String(text)
     .replace(/[^\x20-\x7e]+/g, ' ')
     .replace(/#{2,}|:{2,}/g, ' ')
     .replace(/ {2,}/g, ' ')
-    .slice(0, 200);
+    .slice(0, limit);
 }

@@ -108,6 +108,8 @@ function tracker({ state, commit }: Context) {
       commit();
       return attempt;
     },
+    notes: async (id) =>
+      state.failures.filter((row) => row.id === id).map(({ note }) => note),
   };
   const waiting = () =>
     state.items.filter(({ id }) => state.triaged.some((row) => row.id === id));

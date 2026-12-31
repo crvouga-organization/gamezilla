@@ -7,6 +7,8 @@ import {
   type Job,
   jobFor,
   jobKey,
+  MAX_ATTEMPTS,
+  NOTE_LENGTH,
   type Outcome,
   reworded,
   type WorkItem,
@@ -20,7 +22,7 @@ import type {
 } from './work-ports';
 
 export type WorkPorts = {
-  readonly queue: Omit<WorkQueue, 'failed'>;
+  readonly queue: WorkQueue;
   readonly pause: Pick<Pause, 'active'>;
   readonly source: Pick<Source, 'revision'>;
   readonly branches: Branches;
@@ -28,8 +30,12 @@ export type WorkPorts = {
   readonly select: (items: readonly WorkItem[]) => WorkItem | undefined;
   readonly validate: (changes: readonly Change[]) => void | Promise<void>;
   readonly worker: QueueWorker;
+  readonly started: (outcome: Outcome) => void;
   readonly report: Report;
 };
+
+const STOPPED = 'The worker was stopped before it finished';
+const WITHDRAWN = 'A prior pull request was closed';
 
 async function stale(f: WorkPorts, job: Job): Promise<boolean> {
   const latest = await f.queue.get(job.item.id);
@@ -53,12 +59,12 @@ async function finish(f: WorkPorts, item: WorkItem, request: string) {
   await f.reviews.mark(request);
   await f.queue.done(item.id);
 }
-async function saved(f: WorkPorts, job: Job): Promise<boolean> {
+async function earlier(f: WorkPorts, job: Job): Promise<Outcome | undefined> {
   const reference = await f.branches.existing(job);
-  if (reference === undefined) return false;
+  if (reference === undefined) return undefined;
   if (await f.reviews.withdrawn(reference))
-    throw new InvalidProposal('A prior pull request was closed');
-  return true;
+    return { kind: 'triage', job, reason: WITHDRAWN, final: true };
+  return { kind: 'saved', job };
 }
 
 export async function candidate(f: WorkPorts): Promise<WorkItem | undefined> {
@@ -75,13 +81,16 @@ export async function prepare(f: WorkPorts): Promise<Outcome> {
   const job = await jobFor(item, await f.source.revision());
   f.report(`Processing #${item.id}`);
   try {
-    if (await saved(f, job)) return { kind: 'saved', job };
-    const changes = await f.worker(job.item);
+    const kept = await earlier(f, job);
+    if (kept) return kept;
+    f.started({ kind: 'triage', job, reason: STOPPED });
+    const notes = item.attempt ? await f.queue.notes(item.id) : [];
+    const changes = await f.worker(job.item, notes);
     await f.validate(changes);
     return { kind: 'proposal', job, changes };
   } catch (error) {
     if (!(error instanceof InvalidProposal)) throw error;
-    return { kind: 'triage', job, reason: error.message };
+    return { kind: 'triage', job, reason: plain(error.message, NOTE_LENGTH) };
   }
 }
 
@@ -102,11 +111,21 @@ async function saveBranch(
   if (await dropped(f, outcome.job)) return undefined;
   return f.branches.save(outcome.job, outcome.changes);
 }
-async function reject(f: WorkPorts, job: Job, reason: string) {
-  if (await dropped(f, job)) return undefined;
-  await f.queue.triage(job.item.id, plain(reason));
-  await f.queue.done(job.item.id);
+async function giveUp(f: WorkPorts, id: string, reason: string) {
+  await f.queue.triage(id, plain(reason));
+  await f.queue.done(id);
   return reason;
+}
+async function reject(f: WorkPorts, job: Job, reason: string, final = false) {
+  if (await dropped(f, job)) return undefined;
+  const { id } = job.item;
+  if (final) return giveUp(f, id, reason);
+  const attempts = await f.queue.failed(id, plain(reason, NOTE_LENGTH));
+  if (attempts >= MAX_ATTEMPTS) return giveUp(f, id, reason);
+  f.report(
+    `#${id} failed attempt ${attempts} of ${MAX_ATTEMPTS} and stays queued.`
+  );
+  return undefined;
 }
 
 export async function publish(
@@ -116,7 +135,8 @@ export async function publish(
   await settle(f);
   if (outcome.kind === 'idle') return undefined;
   const { job } = outcome;
-  if (outcome.kind === 'triage') return reject(f, job, outcome.reason);
+  if (outcome.kind === 'triage')
+    return reject(f, job, outcome.reason, outcome.final);
   try {
     const reference = await saveBranch(f, outcome);
     if (reference === undefined || (await dropped(f, job))) return undefined;

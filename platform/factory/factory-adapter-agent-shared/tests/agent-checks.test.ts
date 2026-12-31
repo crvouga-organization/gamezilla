@@ -29,6 +29,8 @@ function talk(answers: readonly string[], checks: (string | undefined)[]) {
       check: () => checks.shift(),
       tidy: (changes) =>
         changes.map((c) => ({ ...c, content: c.content.replace('  ', ' ') })),
+      notes: [],
+      expired: () => false,
     },
     async (messages) => {
       heard.push(messages.at(-1)?.content ?? '');
@@ -68,9 +70,12 @@ test('checks that keep failing send the issue to a person instead of opening a p
       edit('b', 'c'),
       edit('c', 'd'),
     ],
-    ['bad', 'bad', 'bad', 'bad']
+    ['bad', 'bad', 'bad', `${'x'.repeat(2000)} lint: assertion`]
   );
-  await expect(result).rejects.toThrow('Checks failed 4 times');
+  const failure = await result.catch((error: unknown) => String(error));
+  expect(failure).toContain('Checks failed 4 times. Last failure: x');
+  expect(failure).toEndWith('lint: assertion');
+  expect(failure.length).toBeLessThan(1100);
 });
 
 test('edits sent on the last turn still get turns to pass the checks', async () => {

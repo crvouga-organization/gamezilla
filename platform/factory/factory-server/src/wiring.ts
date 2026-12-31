@@ -35,6 +35,7 @@ export type Wiring = ConsolePorts &
 export type WorkParts = {
   readonly source: Pick<Source, 'revision'>;
   readonly worker: QueueWorker;
+  readonly started: WorkPorts['started'];
   readonly report: Report;
   readonly allow: Allow;
 };
@@ -78,6 +79,7 @@ export function workPorts(wiring: Wiring, parts: WorkParts): WorkPorts {
     select: (items) => items.find((item) => inReach(item, allow)),
     validate: (changes) => validate(changes, allow),
     worker: parts.worker,
+    started: parts.started,
     report: parts.report,
   };
 }

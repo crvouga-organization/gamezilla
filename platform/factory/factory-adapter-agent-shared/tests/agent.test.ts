@@ -36,6 +36,8 @@ function talk(
       run: (changes, command) => `ran ${command} on ${changes.length}`,
       check: () => checks.shift(),
       tidy: (changes) => changes,
+      notes: [],
+      expired: () => false,
     },
     async (messages) => {
       heard.push(messages.at(-1)?.content ?? '');
@@ -103,6 +105,8 @@ test('the worker reads configuration it may not edit, and nothing outside the pr
       run: () => '',
       check: () => undefined,
       tidy: (changes) => changes,
+      notes: [],
+      expired: () => false,
     },
     async (messages) => {
       asked.push(messages.at(-1)?.content ?? '');
@@ -220,6 +224,8 @@ test('search, inspect and replace exact text', async () => {
       run: () => '',
       check: () => undefined,
       tidy: (changes) => changes,
+      notes: [],
+      expired: () => false,
     },
     async () => JSON.stringify(answers.shift()),
     rules
