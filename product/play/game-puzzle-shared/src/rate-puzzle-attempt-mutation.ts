@@ -562,6 +562,10 @@ async function writeSinglePuzzleRating(
   if (created && !won) await orderAfterWinner(ctx.tx, args);
 }
 
+export async function preloadBatchedPuzzleRatings(): Promise<void> {
+  await import('./rate-puzzle-batch');
+}
+
 export const ratePuzzleAttemptMutation = defineMutation({
   name: 'ratePuzzleAttempt',
   concerns: 'owner',
