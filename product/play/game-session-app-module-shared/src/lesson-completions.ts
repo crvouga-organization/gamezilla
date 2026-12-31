@@ -77,6 +77,7 @@ export const resetGameLessonProgress = defineMutation({
 });
 
 export const myLessonCompletions = defineQuery({
+  hydrates: ['game_lesson_completions'],
   name: 'myLessonCompletions',
   changesWith: 'owner',
   async run({ db, env }) {

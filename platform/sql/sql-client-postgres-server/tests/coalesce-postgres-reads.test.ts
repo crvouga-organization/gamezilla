@@ -17,10 +17,6 @@ import sql, { join, raw } from '@platform/sql-shared/sql';
 
 const dbScope = createPostgresDbScope('public');
 
-function isDateValue(value: unknown): value is Date {
-  return value instanceof Date;
-}
-
 function isRowOf<T extends Record<string, unknown>>(
   value: unknown
 ): value is T {
@@ -134,17 +130,9 @@ test('coalesces a large wave across lanes into one combined statement per lane a
   ).toBe(true);
   expect(seen.reduce((sum, entry) => sum + entry.values.length, 0)).toBe(28);
   const first = results[0]?.[0];
-  const createdAt = first?.['created_at'];
-  expect(isDateValue(createdAt)).toBe(true);
-  if (isDateValue(createdAt)) {
-    expect(createdAt.toISOString()).toBe('2026-12-18T12:34:56.789Z');
-  }
-  const pubAt = first?.['__pub_published_at'];
-  expect(isDateValue(pubAt)).toBe(true);
-  if (isDateValue(pubAt)) {
-    expect(pubAt.toISOString()).toBe('2026-12-18T10:00:00.000Z');
-  }
-  expect(isDateValue(first?.['watched_until'])).toBe(true);
+  expect(first?.['created_at']).toBe('2026-12-18T12:34:56.789Z');
+  expect(first?.['__pub_published_at']).toBe('2026-12-18T10:00:00.000Z');
+  expect(first?.['watched_until']).toBe('2026-12-18T13:00:00.000Z');
   expect(first?.['note']).toBe('2026-12-18T12:34:56.789+00:00');
   expect(first?.['iso_text']).toBe('2026-12-18T12:34:56.789Z');
   expect(first?.['deleted_at']).toBeNull();

@@ -123,12 +123,6 @@
 .chipFacts[tabindex="0"] {
   z-index: 2;
 }
-.chipLines {
-  min-width: 0;
-}
-.chipFacts:empty {
-  display: none;
-}
 .playerRail .chipFacts:empty {
   display: flex;
 }

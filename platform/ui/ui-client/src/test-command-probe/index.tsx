@@ -1,7 +1,7 @@
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button } from '@ui-sdk/solid/button';
 import { Input } from '@ui-sdk/solid/input';
+import { SdkButton } from '../button-parts/index';
 
 export type TestCommandProbeProps = {
   /** Accessible name of the command field. */
@@ -66,14 +66,14 @@ export function TestCommandProbe(props: TestCommandProbeProps): JSX.Element {
         tabindex={-1}
         data-testid={props.commandTestId}
       />
-      <Button
+      <SdkButton
         type="button"
         tabindex={-1}
         onClick={() => props.onSend()}
         data-testid={props.sendTestId}
       >
         {props.sendLabel}
-      </Button>
+      </SdkButton>
       <pre data-testid={props.readoutTestId}>{props.readout}</pre>
     </div>
   );

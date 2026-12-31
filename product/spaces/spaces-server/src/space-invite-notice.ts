@@ -5,11 +5,11 @@ import { Notifications } from '@product/notifications-server/notifications-servi
 import { findNotificationBySource } from '@product/notifications-server/publish';
 import type { Notification } from '@product/notifications-shared/notification';
 import { ProfileReadRepository } from '@product/profile-shared/read-profile';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import {
   spaceInviteNoticeSource,
   spaceInviteSent,
 } from '@product/spaces-shared/add-space-user-mutation';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 
 const STILL_THE_SAME_INVITE_MS = 10 * 60_000;
 

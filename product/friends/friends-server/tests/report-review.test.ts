@@ -15,9 +15,6 @@ async function seedReports(db: Awaited<ReturnType<typeof openFriendsDb>>) {
     sql`CREATE TABLE matchmaking_owners(id TEXT PRIMARY KEY,current_id TEXT,available BOOLEAN,created_at TEXT,updated_at TEXT,deleted_at TEXT)`
   );
   await db.run(
-    sql`CREATE TABLE profile(id TEXT PRIMARY KEY,username TEXT,username_norm TEXT,username_changed_at TEXT,avatar_config TEXT,deleted_at TEXT,updated_at TEXT)`
-  );
-  await db.run(
     sql`INSERT INTO profile(id,username) VALUES ('bob','bob'),('alice','alice')`
   );
   await db.run(

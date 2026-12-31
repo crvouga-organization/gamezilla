@@ -65,7 +65,7 @@ async function expectCausalWriteAfterRebuild(
       await client.query(
         sql<{ value: unknown }>`SELECT value FROM kv WHERE key = ${'canonical'}`
       )
-    ).toEqual([{ value: '"current-canonical-value"' }]);
+    ).toEqual([{ value: 'current-canonical-value' }]);
     const indexes = await client.query(
       sql<{
         indexdef: string;

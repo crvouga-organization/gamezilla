@@ -1,13 +1,9 @@
-import {
-  FRAMEWORK_CACHE_TABLE_NAMES,
-  FRAMEWORK_DURABLE_TABLE_NAMES,
-} from './framework-server-ddl';
+import { FRAMEWORK_TABLE_NAMES } from './framework-server-ddl';
 
 export function assertDomainTablesAvoidFrameworkNames(
   domainTableNames: readonly string[]
 ): void {
-  const durable = new Set<string>(FRAMEWORK_DURABLE_TABLE_NAMES);
-  const cache = new Set<string>(FRAMEWORK_CACHE_TABLE_NAMES);
+  const reserved = new Set<string>(FRAMEWORK_TABLE_NAMES);
   const violations: string[] = [];
 
   for (const name of domainTableNames) {
@@ -16,14 +12,8 @@ export function assertDomainTablesAvoidFrameworkNames(
         `${name}: local_ prefix forbidden (use CACHE domain tables)`
       );
     }
-    if (durable.has(name)) {
-      violations.push(`${name}: durable framework table listed as domain`);
-    }
-  }
-
-  for (const name of durable) {
-    if (cache.has(name)) {
-      violations.push(`${name}: cannot be both DURABLE and FRAMEWORK_CACHE`);
+    if (reserved.has(name)) {
+      violations.push(`${name}: framework table listed as domain`);
     }
   }
 

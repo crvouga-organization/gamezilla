@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { RelayFloor } from '@product/sokoban-board-client/warehouse';
 import {
   type RelayAction,
@@ -17,7 +18,7 @@ import {
 import type { SokobanDirection } from '@product/sokoban-shared/sokoban-types';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 
-import { createEffect, createMemo } from 'solid-js';
+import { createMemo } from 'solid-js';
 
 export type Controls = { repeat: boolean; tap: boolean };
 export type RelayProps = Controls & {
@@ -47,7 +48,7 @@ function nearby(
 function useRelayCues(props: RelayProps, board: () => Depot) {
   const cue = useGameCuePort();
 
-  createEffect(
+  createSteadyEffect(
     () => ({ run: props.run, identity: props.identity, depot: board() }),
     ({ run, identity, depot }, prior) => {
       if (identity !== prior?.identity) return;

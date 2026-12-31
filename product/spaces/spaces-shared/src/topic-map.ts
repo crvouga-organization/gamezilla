@@ -8,80 +8,8 @@ import type {
 } from '@platform/sync-engine-shared/topic-map';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import type { ForeignTopicMap } from '@product/app-module-shared/manifest';
-import { isSpaceRowStopped } from './space-participation-policy';
-
-function hostTopics(row: Record<string, unknown>): Topic[] {
-  const out: Topic[] = [];
-  for (const key of ['host_member_id', 'host_account_id'] as const) {
-    const v = row[key];
-    if (typeof v === 'string' && v.length > 0) out.push(`user:${v}`);
-  }
-  return out;
-}
-
-async function spaceHostTopics(
-  db: MutationDb,
-  spaceId: string
-): Promise<Topic[]> {
-  const [host] = await db.query(
-    sql<{
-      readonly host_member_id: string | null;
-      readonly host_account_id: string | null;
-    }>`SELECT host_member_id,host_account_id FROM spaces WHERE id=${spaceId} LIMIT 1`
-  );
-  return host === undefined ? [] : hostTopics(host);
-}
-
-async function partyUserTopics(
-  db: MutationDb,
-  spaceId: string
-): Promise<Topic[]> {
-  const [rows, hosts] = await Promise.all([
-    db.query(
-      sql<{
-        readonly user_id: string | null;
-      }>`SELECT DISTINCT user_id FROM spaces_users WHERE space_id=${spaceId}`
-    ),
-    spaceHostTopics(db, spaceId),
-  ]);
-  return [
-    ...rows.flatMap(({ user_id: id }): Topic[] => (id ? [`user:${id}`] : [])),
-    ...hosts,
-  ];
-}
-
-async function hostFriendTopics(
-  db: MutationDb,
-  hostAccountId: string,
-  hostMemberId: string
-): Promise<Topic[]> {
-  const hostIds = [
-    ...new Set([hostAccountId, hostMemberId].filter((id) => id.length > 0)),
-  ];
-  if (hostIds.length === 0) {
-    return [];
-  }
-  const [hostA, hostB] = hostIds;
-  const rows = await db.query(
-    sql<{
-      readonly user_low: string;
-      readonly user_high: string;
-    }>`SELECT user_low,user_high FROM friends_friendships WHERE deleted_at IS NULL AND (user_low IN (${hostA},${hostB ?? hostA}) OR user_high IN (${hostA},${hostB ?? hostA}))`
-  );
-  const topics = new Set<Topic>();
-  for (const row of rows) {
-    for (const hostId of hostIds) {
-      const friendId =
-        row.user_low === hostId
-          ? row.user_high
-          : row.user_high === hostId
-            ? row.user_low
-            : '';
-      if (friendId) topics.add(`user:${friendId}`);
-    }
-  }
-  return [...topics];
-}
+import { isSpaceRowStopped } from '@product/space-membership-shared/space-participation-policy';
+import { seatAudience, spaceAudience, spaceHosts } from './space-audience';
 
 function spaceHasStopped(held: HeldRows, spaceId: string): boolean {
   return (held['spaces'] ?? []).some(
@@ -93,27 +21,14 @@ export const SPACES_TOPIC_MAP = {
   spaces: {
     async topics(row, ctx, db) {
       const id = String(row['id'] ?? '');
-      const base: Topic[] = [
-        ...(id.length > 0 ? [`room:${id}`] : []),
-        `user:${ctx.actorId}`,
-        ...hostTopics(row),
+      return [
+        ...new Set([
+          ...(id.length > 0 ? [`room:${id}`] : []),
+          `user:${ctx.actorId}`,
+          ...spaceHosts(row).map((host) => `user:${host}`),
+          ...(db === undefined ? [] : await spaceAudience(row, db)),
+        ]),
       ];
-      if (db === undefined) {
-        return [...new Set(base)];
-      }
-      const friendPromise = hostFriendTopics(
-        db,
-        String(row['host_account_id'] ?? ''),
-        String(row['host_member_id'] ?? '')
-      );
-      if (isSpaceRowStopped(row)) {
-        const [friendTopics, party] = await Promise.all([
-          friendPromise,
-          partyUserTopics(db, id),
-        ]);
-        return [...new Set([...base, ...party, ...friendTopics])];
-      }
-      return [...new Set([...base, ...(await friendPromise)])];
     },
     subscribeTopics(row, ctx, held) {
       const id = String(row['id'] ?? '');
@@ -137,15 +52,9 @@ export const SPACES_TOPIC_MAP = {
   },
   spaces_users: {
     async topics(row, _ctx, db) {
-      const spaceId = String(row['space_id'] ?? '');
-      const userId = String(row['user_id'] ?? '');
-      const out: Topic[] = [];
-      if (spaceId.length > 0) out.push(`room:${spaceId}`);
-      if (userId.length > 0) out.push(`user:${userId}`);
-      else if (db !== undefined && spaceId.length > 0)
-        out.push(...(await spaceHostTopics(db, spaceId)));
-      return out;
+      return (await seatAudience([row], db))[0] ?? [];
     },
+    topicsByRow: (rows, _ctx, db) => seatAudience(rows, db),
     reachesBehindBookmarks: (row) => row['user_id'] === null,
     subscribeTopics(row, ctx, held) {
       if (row['user_id'] !== ctx.actorId) return [];

@@ -72,7 +72,7 @@ experienceGoals:
 fundingExample:
   status: Illustrative US mix and budget. Replace assumptions with actual settlements and expenses.
   model: product/infrastructure/infra-cost-shared/src/infra-cost-projection.ts
-  modelVersion: 2026-12-v10
+  modelVersion: 2026-12-v11
   monthlyPriceUsd: 7
   yearlyPriceUsd: 60
   annualShare: 0.5
@@ -84,9 +84,9 @@ fundingExample:
     of paying accounts. Deduct fees and losses. Divide hosting plus the work budget
     by the resulting monthly net amount and round up to whole subscribers.
   scenarios:
-    - { monthlyPlayers: 10000, hostingUsd: 18.01, hostingOnly: 4, includingWork: 984 }
-    - { monthlyPlayers: 100000, hostingUsd: 134.23, hostingOnly: 27, includingWork: 1007 }
-    - { monthlyPlayers: 1000000, hostingUsd: 1656.58, hostingOnly: 325, includingWork: 1306 }
+    - { monthlyPlayers: 10000, hostingUsd: 17.08, hostingOnly: 4, includingWork: 984 }
+    - { monthlyPlayers: 100000, hostingUsd: 124.89, hostingOnly: 25, includingWork: 1005 }
+    - { monthlyPlayers: 1000000, hostingUsd: 1416.79, hostingOnly: 278, includingWork: 1259 }
   interpretation: >-
     These are scale scenarios. Offline and guest players may be unable to subscribe.
     The required share of eligible accounts can be much higher. Separate cash

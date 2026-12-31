@@ -13,6 +13,7 @@ Feature: Hear friends go live and stop being live
       Given Alice has turned sounds on
       And Alice is viewing their friends list with Bob in it
       When Bob starts a space
+      And Bob takes the link to the space
       Then Alice hears Bob go live
 
     Scenario: A friend who is already live when Alice opens her friends list is not heard
@@ -38,5 +39,6 @@ Feature: Hear friends go live and stop being live
       Given Alice has turned sounds off
       And Alice is viewing their friends list with Bob in it
       When Bob starts a space
+      And Bob takes the link to the space
       Then Alice's friends list shows Bob as live within 15 seconds
       And Alice's app stays silent

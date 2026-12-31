@@ -1,12 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import {
-  createContext,
-  createEffect,
-  createSignal,
-  useContext,
-} from 'solid-js';
+import { createContext, createSignal, useContext } from 'solid-js';
 import styles from './preview-thumbnail.module.css';
 
 type SetPreviewLabel = (label: string | undefined) => void;
@@ -15,7 +11,7 @@ const PreviewLabel = createContext<SetPreviewLabel | null>(null);
 export function usePreviewLabel(label: () => string): void {
   const setLabel = useContext(PreviewLabel);
   if (setLabel === null) return;
-  createEffect(label, (value) => {
+  createSteadyEffect(label, (value) => {
     setLabel(value);
     return () => setLabel(undefined);
   });

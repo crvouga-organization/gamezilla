@@ -50,24 +50,25 @@ test('only a change of abstract state counts as a new edge', () => {
   ]);
 });
 
+const span = { from: 0, to: 0 };
+const entry = (step: number, action: string) => ({
+  step,
+  action,
+  args: [],
+  fromMs: 0,
+  toMs: 0,
+  changed: [],
+  messages: span,
+  choices: span,
+});
+const fault = {
+  fault: 'process-restart',
+  boundary: 'server',
+  level: 'harsh',
+  contract: 'A server can restart.',
+} as const;
+
 test('a fault is a feature with where it was injected and what followed', () => {
-  const span = { from: 0, to: 0 };
-  const entry = (step: number, action: string) => ({
-    step,
-    action,
-    args: [],
-    fromMs: 0,
-    toMs: 0,
-    changed: [],
-    messages: span,
-    choices: span,
-  });
-  const fault = {
-    fault: 'process-restart',
-    boundary: 'server',
-    level: 'harsh',
-    contract: 'A server can restart.',
-  } as const;
   expect(
     faultFeatures(
       [entry(0, 'join'), entry(1, 'crash'), entry(2, 'move')],
@@ -78,4 +79,21 @@ test('a fault is a feature with where it was injected and what followed', () => 
     'inject:process-restart@join',
     'recover:process-restart>move',
   ]);
+});
+
+test('the ordinary step that passes the place of a fault is remembered', () => {
+  const specs = new Map([
+    ['save', { name: 'save', fault: null, overlaps: false }],
+    ['look', { name: 'look', fault: null, overlaps: false }],
+    ['refuse', { name: 'refuse', fault, overlaps: false }],
+  ]);
+  const met = faultFeatures(
+    [
+      { ...entry(0, 'look'), sites: { refuse: [] } },
+      { ...entry(1, 'refuse'), sites: { refuse: [{ args: [] }] } },
+      { ...entry(2, 'save'), sites: { refuse: [{ args: [], fired: true }] } },
+    ],
+    specs
+  ).filter((feature) => feature.startsWith('meets:'));
+  expect(met).toEqual(['meets:save>refuse']);
 });

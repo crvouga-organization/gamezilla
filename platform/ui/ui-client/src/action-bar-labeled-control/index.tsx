@@ -2,8 +2,8 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import { cssPx } from '@platform/ui-shared/css-px';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { untrack } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import { emitCue, type UiCue, useUiCue } from '../theme-context/index';
 
 const MIN_HIT_TARGET = 44;

@@ -1,7 +1,7 @@
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Show } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import type { DataSetProps } from '../data-set-binding';
 import { bindDataSet } from '../data-set-binding';
 import type { ElementTargetProps } from '../element-targets';

@@ -2,8 +2,14 @@ import { runOutboxDrainRound } from '@platform/outbox-shared/drain-round';
 import { hasDueOutboxWork } from '@platform/outbox-shared/due-work';
 import { ensureRecurringOutboxEvents } from '@platform/outbox-shared/recurring';
 import { syncOutboxSubscriptions } from '@platform/outbox-shared/subscriptions';
+import {
+  type ConflictBackoff,
+  retryingConflicts,
+} from '@platform/sql-client-shared/conflict-retry';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
+import { UntoldNumbers } from '@platform/sync-engine-server/allocate-topic-push-seq';
+import { tellUntoldNumbers } from '@platform/sync-engine-server/notify-channels';
 import { createMonotonicCheckpoint } from '@platform/sync-engine-shared/commit-checkpoint';
 import { LIVE_ONLINE_WINDOW_MS } from '@product/observatory-shared/live-reporting';
 import { reconcileConfirmedChanges } from './change-reconciliation';
@@ -15,8 +21,13 @@ import {
   prepareOutboxConsumers,
   requestOutboxRegistry,
 } from './outbox-drain';
+import { drainPubSub } from './outbox-drain-notify';
 import { longestReadyAgeReporter } from './outbox-health';
 import { backgroundOutboxRegistry } from './outbox-registry';
+import {
+  ROUND_DELIVERY_BATCH_SIZE,
+  withRoundConnection,
+} from './round-connection';
 import type { ServerHosts } from './server-hosts';
 
 type ScheduledRoundArgs = Omit<
@@ -25,6 +36,7 @@ type ScheduledRoundArgs = Omit<
 > & {
   readonly hosts?: ServerHosts;
   readonly pause: (ms: number) => Promise<void>;
+  readonly openFreshSqlClient?: () => Promise<SqlClient>;
 };
 
 const SCHEDULED_DELIVERIES_PER_BATCH = 6;
@@ -138,8 +150,52 @@ async function sweepThroughTheMinute(args: {
 }
 
 export async function runScheduledOutboxRound(
-  roundArgs: ScheduledRoundArgs
+  args: ScheduledRoundArgs
 ): Promise<number> {
+  const untold = new UntoldNumbers();
+  try {
+    return await untold.during(() => runRound(args));
+  } finally {
+    await tellUntoldNumbers({
+      untold,
+      pubsub: drainPubSub(args),
+      db: args.db,
+      openFreshSqlClient: args.openFreshSqlClient,
+    });
+  }
+}
+
+export function runRoundOver(
+  connections: Pick<
+    Parameters<typeof withRoundConnection>[0],
+    'open' | 'dbScope' | 'now'
+  > & { readonly backoff: ConflictBackoff },
+  args: Omit<
+    ScheduledRoundArgs,
+    'db' | 'pause' | 'openFreshSqlClient' | 'afterBatch' | 'limit'
+  >
+): Promise<number> {
+  const { backoff, ...opening } = connections;
+  return withRoundConnection(
+    { ...opening, wait: backoff.wait },
+    (connected, pause, afterBatch) => {
+      const db = retryingConflicts(connected, backoff);
+      return runScheduledOutboxRound({
+        ...args,
+        db,
+        openFreshSqlClient: async () => {
+          await connected.disconnect();
+          return db;
+        },
+        pause,
+        afterBatch,
+        limit: ROUND_DELIVERY_BATCH_SIZE,
+      });
+    }
+  );
+}
+
+async function runRound(roundArgs: ScheduledRoundArgs): Promise<number> {
   await prepareOutboxConsumers();
   const { hosts, pause, ...args } = roundArgs;
   const registry = args.consumerRegistry ?? getOutboxConsumerRegistry();

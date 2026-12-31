@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import {
   ClientConfigContext,
   useClientConfig,
 } from '@product/app-config-client/use-client-config';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { AppSignInCapabilities } from './app-sign-in-capabilities';
 
 /**
@@ -19,7 +20,7 @@ export function AppClientConfig(props: {
   const pubsubUrl = createMemo(
     () => clientConfig.config().pubsub_url?.trim() ?? ''
   );
-  createEffect(
+  createSteadyEffect(
     () => pubsubUrl().length > 0,
     (hydrated) => {
       if (hydrated) engine.ensurePush();

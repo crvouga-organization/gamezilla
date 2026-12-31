@@ -75,7 +75,7 @@ function OwnFriendsTab(props: {
       usernameChange={null}
       profileView={props.view}
       friendsCount={<StoryFriendsCount count={props.friendCount} />}
-      onSelectTab={setTab}
+      tabs={{ active: tab(), choose: setTab }}
       onOpenFriends={fn()}
       onShareProfile={fn()}
       tabsContent={

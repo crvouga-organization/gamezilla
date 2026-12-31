@@ -1,7 +1,4 @@
-import { OUTBOX_TABLES } from '@platform/outbox-shared/tables';
 import sql from '@platform/sql-shared/sql';
-import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { FRIENDS_TABLES } from '@product/friends-shared/tables';
 import {
   countInput,
   DMN_INPUT,
@@ -11,17 +8,8 @@ import type { ServerCase } from '@product/permissions-shared/server';
 import {
   spaceOpenSessionEntityId,
   spaceUserEntityId,
-} from '@product/spaces-shared/participation-ids';
-import { SPACES_TABLES } from '@product/spaces-shared/tables';
-
-export const SPACE_TABLES = [
-  ...BILLING_TABLES,
-  ...FRIENDS_TABLES,
-  ...SPACES_TABLES,
-  ...OUTBOX_TABLES,
-];
-
-export const SPACE_ID = 'the-space';
+} from '@product/space-membership-shared/participation-ids';
+import { SPACE_ID } from '@product/space-server-harness/space-tables';
 
 const OTHER_HOST = 'someone-else';
 

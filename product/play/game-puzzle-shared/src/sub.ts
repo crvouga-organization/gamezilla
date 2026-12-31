@@ -12,9 +12,11 @@ import { createContentMutations } from './content-mutations';
 import { CONTENT_QUERIES } from './content-query-registry';
 import { puzzleFeedInteractionsQuery } from './interactions-query';
 import { puzzleFeedNearestQuery, puzzleFeedPoolQuery } from './pool-query';
-import { puzzleFeedProfileQuery } from './profile-query';
+import {
+  puzzleFeedProfileQuery,
+  puzzleFeedSettingsQuery,
+} from './profile-query';
 import { PUZZLE_PRIVACY } from './puzzle-account-privacy';
-import { puzzleFeedSettingsQuery } from './puzzle-feed-settings-query';
 import { PUZZLE_TABLES } from './puzzle-tables';
 import { PUZZLE_TOPIC_MAP } from './puzzle-topic-map';
 import {
@@ -69,7 +71,7 @@ export type PuzzleGameOffering = Pick<
 
 export function gamePuzzleSubs(
   games: readonly PuzzleGameOffering[]
-): readonly SubManifest[] {
+): readonly SubManifest<'game-puzzle'>[] {
   if (!offersPuzzles(games)) return [];
   const puzzlePacksCatalog = games.flatMap((game) =>
     game.puzzlePacks === undefined
@@ -93,6 +95,7 @@ function withDeferredCatalog(
   mutation: Mutation<unknown>,
   ensureCatalog: () => Promise<void>
 ): Mutation<unknown> {
+  if (mutation.execution === 'server') return mutation;
   return {
     ...mutation,
     run: async (ctx, args) => {
@@ -105,7 +108,7 @@ function withDeferredCatalog(
 export function createDeferredGamePuzzleSub(args: {
   readonly catalog: PuzzlePacksCatalog;
   readonly ensureCatalog: () => Promise<void>;
-}): SubManifest {
+}): SubManifest<'game-puzzle'> {
   return defineSub({
     ...GAME_PUZZLE_SUB,
     mutations: async () => {

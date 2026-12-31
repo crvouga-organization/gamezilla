@@ -14,6 +14,7 @@ import {
   puzzleContentPublished,
 } from '@product/game-puzzle-shared/content-queries';
 import { PUBLISHED_PAGE_START } from '@product/game-puzzle-shared/content-query-scope';
+import { CONTENT_TABLES } from '@product/game-puzzle-shared/content-tables';
 import { puzzleContentTopic } from '@product/game-puzzle-shared/content-topic-map';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
@@ -23,6 +24,7 @@ import {
 } from './example-query-references';
 
 export const exampleContentBootstrapQuery = defineQuery({
+  hydrates: ['client_config'],
   name: 'puzzleContentBootstrap',
   authorize: queryRequires(PERMISSION.puzzlesPlay),
   async run(ctx) {
@@ -82,6 +84,7 @@ export async function exampleContentSnapshot(
 export function contentSessionQuery(gameIds: readonly string[]) {
   const first = gameIds[0] ?? '';
   return defineQuery({
+    hydrates: CONTENT_TABLES.map((table) => table.name),
     name: 'puzzleContentExample',
     entryChannel: (_params, ctx) => [`user:${ctx.actorId}`, puzzleContentTopic],
     authorize: async (ctx) =>
@@ -109,8 +112,3 @@ export function contentSessionQuery(gameIds: readonly string[]) {
     run: (ctx) => exampleContentSnapshot(ctx, gameIds),
   });
 }
-
-export const exampleContentQuery = contentSessionQuery([
-  'counting',
-  'other-counting',
-]);

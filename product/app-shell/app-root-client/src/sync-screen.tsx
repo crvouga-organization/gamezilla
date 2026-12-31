@@ -19,9 +19,7 @@ export function SyncScreen(): JSX.Element {
       status={status()}
       refusedCount={changes.refusals().length}
       refusedChanges={<OtherRefusedChanges changes={changes} />}
-      onRetry={() => {
-        void engine.refreshQueries();
-      }}
+      onRetry={() => engine.refreshQueries().then(() => engine.getStatus())}
     />
   );
 }

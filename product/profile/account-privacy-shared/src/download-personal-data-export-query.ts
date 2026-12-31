@@ -9,6 +9,7 @@ import { decideInQuery } from '@product/permissions-shared/query-permission';
 import * as z from 'zod';
 
 export const downloadPersonalDataExport = defineQuery({
+  hydrates: ['profile_account_privacy'],
   name: 'downloadPersonalDataExport',
   params: z.object({ accountId: z.string().min(1) }),
   sampleParams: { accountId: 'account' },

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type {
   MultiplayerGame,
   MultiplayerSide,
@@ -16,7 +17,7 @@ import {
   clockCountdownCue,
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import { useGameMark, WARNED_GAME } from './use-game-mark';
 import { useOfflineSince } from './use-offline-since';
 
@@ -69,7 +70,7 @@ export function useLowOnTimeWarning(args: {
     const owner = multiplayerOwner(game, low.side);
     return owner === args.myId() ? game.id : null;
   });
-  createEffect(due, (gameId) => {
+  createSteadyEffect(due, (gameId) => {
     if (gameId === null) return;
     warned.mark(gameId, true);
     untrack(() => cues.play('low-on-time'));
@@ -122,7 +123,7 @@ export function useClockCountdown(args: {
   const shown = createMemo(tick, {
     equals: (before, after) => before.key === after.key,
   });
-  createEffect(shown, (current, before) => {
+  createSteadyEffect(shown, (current, before) => {
     if (current.key === '' || current.key === before?.key) return;
     const cue = current.sec === null ? null : clockCountdownCue(current.sec);
     if (cue !== null) untrack(() => cues.play(cue));

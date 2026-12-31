@@ -259,6 +259,52 @@ function positionQuestions(played: Play, values: AssumptionValues): number {
 
 type Load = { readonly usage: MonthlyUsage; readonly statements: number };
 
+function spaceFileCount(
+  known: number,
+  values: AssumptionValues,
+  side: MeasuredSide
+): number {
+  return side === 'now'
+    ? known * Math.min(values.spaces, values.friendGames / 2)
+    : known * values.spaces;
+}
+
+function billedObjectMetrics(args: {
+  readonly played: ActionUsage;
+  readonly values: AssumptionValues;
+  readonly roomCalls: number;
+  readonly hubCalls: number;
+  readonly telemetryCalls: number;
+  readonly questions: number;
+  readonly shards: number;
+}) {
+  const {
+    played,
+    values,
+    roomCalls,
+    hubCalls,
+    telemetryCalls,
+    questions,
+    shards,
+  } = args;
+  const objectRequests =
+    roomCalls +
+    hubCalls +
+    telemetryCalls +
+    (played.roomMessages + questions) / MESSAGES_PER_BILLED_CALL;
+  const objectGbSeconds = gigabyteSeconds(
+    roomCalls * values.objectMsPerCall +
+      played.roomMessages * values.objectMsPerMessage +
+      awakeAtMost(
+        hubCalls * values.objectMsPerCall +
+          questions * values.objectMsPerMessage,
+        shards
+      ) +
+      awakeAtMost(telemetryCalls * TELEMETRY_AWAKE_MS_PER_CALL, 1)
+  );
+  return { objectRequests, objectGbSeconds };
+}
+
 function peopleLoad(
   mau: number,
   values: AssumptionValues,
@@ -283,34 +329,31 @@ function peopleLoad(
       questions,
       shards * SECONDS_PER_MONTH * POSITION_READS_PER_HUB_SECOND
     );
-  const stopped = known * values.spaces * monthsOfPlay;
+  const spaceFiles = spaceFileCount(known, values, side);
+  const { objectRequests, objectGbSeconds } = billedObjectMetrics({
+    played,
+    values,
+    roomCalls,
+    hubCalls,
+    telemetryCalls,
+    questions,
+    shards,
+  });
   return {
     statements,
     usage: {
       ...NO_USAGE,
       workerRequests: requests,
       workerCpuMs: requests * values.cpuMsPerRequest,
-      objectRequests:
-        roomCalls +
-        hubCalls +
-        telemetryCalls +
-        (played.roomMessages + questions) / MESSAGES_PER_BILLED_CALL,
-      objectGbSeconds: gigabyteSeconds(
-        roomCalls * values.objectMsPerCall +
-          played.roomMessages * values.objectMsPerMessage +
-          awakeAtMost(
-            hubCalls * values.objectMsPerCall +
-              questions * values.objectMsPerMessage,
-            shards
-          ) +
-          awakeAtMost(telemetryCalls * TELEMETRY_AWAKE_MS_PER_CALL, 1)
-      ),
+      objectRequests,
+      objectGbSeconds,
       objectRowsWritten: played.roomRows,
       objectStoredGb:
         (known * values.accountsPerActive * values.roomBytesPerAccount) /
         BYTES_PER_GB,
-      fileWrites: known * values.spaces,
-      filesStoredGb: (stopped * values.fileBytesPerSpace) / BYTES_PER_GB,
+      fileWrites: spaceFiles,
+      filesStoredGb:
+        (spaceFiles * monthsOfPlay * values.fileBytesPerSpace) / BYTES_PER_GB,
       logGb: (requests * values.logBytesPerRequest) / BYTES_PER_GB,
       databaseStoredGb: databaseGb(played, values, monthsOfPlay),
       databaseSentGb:

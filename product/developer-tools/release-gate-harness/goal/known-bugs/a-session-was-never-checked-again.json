@@ -1,0 +1,4 @@
+{
+  "summary": "When the server was in trouble right after somebody signed in, the app asked about the new session once and never again, so the person stayed a guest although the sign-in had worked.",
+  "regressionTest": "product/auth/auth-client/tests/identity-asked-again.test.ts"
+}

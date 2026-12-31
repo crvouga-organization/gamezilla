@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useKvOptional } from '@platform/kv-client/solid';
 import type { Kv } from '@platform/kv-shared/interface';
@@ -13,13 +14,7 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { useAnalysisNotebook } from './analysis-notebook';
 import { NotebookError } from './analysis-notebook-view';
 import type { AnalysisSource } from './companion-analysis';
@@ -84,7 +79,7 @@ function PracticeGame(props: PracticeGameProps) {
     scope.owner,
     JSON.stringify([scope.gameId, record.id])
   );
-  createEffect(
+  createSteadyEffect(
     () => book.ready() && book.pending(),
     (pending) => {
       props.saving(pending);
@@ -154,7 +149,7 @@ function useQueue(scope: Scope) {
   const [refresh, change] = createSignal(0);
   const [queue, update] = createSignal<Queue>();
   const retry = () => change((version) => version + 1);
-  createEffect(refresh, () => {
+  createSteadyEffect(refresh, () => {
     let cancelled = false;
     let clear = () => {};
     update(undefined);

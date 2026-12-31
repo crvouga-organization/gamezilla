@@ -20,6 +20,7 @@ import {
   ensureActor,
   scenarioAction,
 } from '@product/test-world-harness/actor-ui';
+import { deliverAppParts } from '@product/test-world-harness/app-parts';
 import { clientIdGenerator } from '@product/test-world-harness/client-env';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { productExtra } from '@product/test-world-harness/harness';
@@ -27,13 +28,15 @@ import { prepareOpenHarness } from '@product/test-world-harness/open-harness';
 import { productInvariants } from '@product/test-world-harness/product-invariants';
 import fc from 'fast-check';
 import { signInOn } from './account-commands';
+import type { Member, Person } from './cast';
 import { DEVICES, withoutNames } from './cast';
 import { takeTurn } from './errands';
 import { aliceAsksBob, bobAccepts } from './friend-commands';
 import { startGameOn } from './game-commands';
-import type { SpaceFacts } from './journey-model';
+import type { JourneyModel, SpaceFacts } from './journey-model';
+import { mayBeInside } from './journey-model';
 import type { JourneyWorld } from './journey-world';
-import { openWorld, worldOf } from './journey-world';
+import { mayBeBack, openWorld, worldOf } from './journey-world';
 import { waitPatiently } from './patient-driver';
 import { PLAYABLE_GAMES } from './playable-games';
 import { joinSpaceOn, startSpaceOn } from './space-commands';
@@ -48,7 +51,13 @@ export const START_STATES = [
 ] as const;
 export type StartState = (typeof START_STATES)[number];
 
-type Start = { readonly state: number; readonly game: number };
+export const FILES_ARE = ['here', 'on their way'] as const;
+
+type Start = {
+  readonly state: number;
+  readonly game: number;
+  readonly files: number;
+};
 
 export function startingAs(
   states: readonly StartState[]
@@ -60,10 +69,12 @@ export function startingAs(
 }
 
 function readStart(input: unknown): Start {
-  if (typeof input !== 'object' || input === null) return { state: 0, game: 0 };
-  const state = 'state' in input ? Number(input.state) : 0;
-  const game = 'game' in input ? Number(input.game) : 0;
-  return { state, game };
+  const given = typeof input === 'object' && input !== null ? input : {};
+  return {
+    state: 'state' in given ? Number(given.state) : 0,
+    game: 'game' in given ? Number(given.game) : 0,
+    files: 'files' in given ? Number(given.files) : 0,
+  };
 }
 
 type Arrival = (
@@ -148,8 +159,12 @@ export const JOURNEY_SYSTEM: SystemCore<ProductHarness, unknown> = {
       await s.harness.spawnServer();
       await handOutNewDevices(s);
     }
-    openWorld(s, input);
+    const { faults, files } = openWorld(s, input);
     waitPatiently(s);
+    if (FILES_ARE[readStart(input).files] === 'on their way')
+      files.delivery = deliverAppParts(session, (lost) =>
+        faults.visit('filesGetLost', [], lost)
+      );
     return s;
   },
 };
@@ -203,4 +218,29 @@ const reachStart = scenarioAction({
 export async function prepareJourney(run: Run<ProductHarness>): Promise<void> {
   await prepareOpenHarness(run, {});
   await run.apply(reachStart);
+}
+
+export function isOwedTheSpace(
+  world: JourneyWorld,
+  space: SpaceFacts,
+  member: Member
+): boolean {
+  return (
+    space.status.known() === 'open' &&
+    (member === space.host || space.visitors.get(member)?.known() === 'in') &&
+    mayBeBack(world, space.host)
+  );
+}
+
+export function maySeeInTheLobby(
+  model: JourneyModel,
+  member: Member,
+  host: Person
+): boolean {
+  return model.spaces.some(
+    (space) =>
+      space.host === host &&
+      mayBeInside(space, member) &&
+      space.status.possible().includes('open')
+  );
 }

@@ -51,17 +51,29 @@ function registerCallerErrorTransactionTests(): void {
 }
 
 function registerBodyTransactionTests(): void {
-  test('a body that handles a statement error carries on', async () => {
+  test('a body that hides a statement error is told that nothing was saved', async () => {
     const { client } = await world();
-    const result = await client.transaction(async (tx) => {
-      try {
-        await tx.run(insert('a', 'dup'));
-      } catch {
-        await tx.run(sql`UPDATE client_kv SET v = 'merged' WHERE k = 'a'`);
-      }
+    const saving = client.transaction(async (tx) => {
+      await tx.run(insert('b', 'half'));
+      await Promise.allSettled([tx.run(insert('a', 'dup'))]);
+      return 'saved';
+    });
+    await expect(saving).rejects.toThrow('rolled back');
+    expect(client.failedOver()).toBe(false);
+    expect(await client.query(READ_ALL)).toEqual([{ k: 'a', v: 'stored' }]);
+  });
+
+  test('a body that goes back before a failed statement carries on', async () => {
+    const { client } = await world();
+    const rows = await client.transaction(async (tx) => {
+      await tx.run(sql`SAVEPOINT before`);
+      await Promise.allSettled([tx.run(insert('a', 'dup'))]);
+      await tx.run(sql`ROLLBACK TO SAVEPOINT before`);
+      await tx.run(sql`UPDATE client_kv SET v = 'merged' WHERE k = 'a'`);
       return tx.query(READ_ALL);
     });
-    expect(result).toEqual([{ k: 'a', v: 'merged' }]);
+    expect(rows).toEqual([{ k: 'a', v: 'merged' }]);
+    expect(client.failedOver()).toBe(false);
   });
 
   test('a body runs again on the fresh database when storage fails first', async () => {

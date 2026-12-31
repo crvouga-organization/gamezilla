@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import type { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import { createHarnessFrames } from '@platform/clock-shared/harness-frames';
 import {
   connectSimulationPresentation,
   type SimulationPresentation,
@@ -9,7 +10,6 @@ import {
   SubmitSimulationInput,
 } from '@product/game-simulation-shared/simulation-messages';
 import { raceGame } from './reference-race-game';
-import { virtualFrames } from './virtual-frames';
 
 type Options = Parameters<typeof connectSimulationPresentation>[0];
 type Receive = Parameters<Options['subscribeSignal']>[0];
@@ -35,7 +35,7 @@ export function connectRaceCourt(time: HarnessTime, options: RaceCourtOptions) {
     roomChanged: () => {},
   };
   let frameRequests = 0;
-  const frames = virtualFrames(time);
+  const frames = createHarnessFrames(time);
   const countedFrames = {
     ...frames,
     request: (callback: (at: number) => void) => {

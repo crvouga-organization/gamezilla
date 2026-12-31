@@ -1,9 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { LINKED_DAILY_PARAM } from '@product/game-puzzle-daily-shared/daily-puzzle-link';
 import { spaceGameHref } from '@product/spaces-client/space-routes';
 import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 import { type PuzzleLinkOpening, useOwnSpace } from './use-puzzle-link-opening';
 
 export function usePuzzlePackDailyOpening(
@@ -20,7 +21,7 @@ export function usePuzzlePackDailyOpening(
     kind: 'opening',
   });
   const [tries, setTries] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => [hosted.ready(), tries()] as const,
     ([ready]) => {
       if (!ready) return;

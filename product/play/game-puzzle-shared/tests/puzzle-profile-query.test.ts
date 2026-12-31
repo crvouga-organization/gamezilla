@@ -9,18 +9,20 @@ import {
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
 import { BILLING_TABLES } from '@product/billing-shared/tables';
-import { puzzleFeedProfileQuery } from '@product/game-puzzle-shared/profile-query';
-import { puzzleFeedSettingsQuery } from '@product/game-puzzle-shared/puzzle-feed-settings-query';
+import {
+  puzzleFeedProfileQuery,
+  puzzleFeedSettingsQuery,
+} from '@product/game-puzzle-shared/profile-query';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
 import {
   puzzleMovesAfterOpponentSetup,
   ratePuzzleAttemptMutation,
 } from '@product/game-puzzle-shared/rate-puzzle-attempt-mutation';
 import {
-  applyPuzzleAttemptRating,
   DEFAULT_PUZZLE_RATING_STATE,
   PUZZLE_SCORE_PERMILLE,
 } from '@product/game-puzzle-shared/rating';
+import { applyPuzzleAttemptRating } from '@product/game-puzzle-shared/rating-change';
 import { PUZZLE_QUERIES } from '@product/game-puzzle-shared/sub';
 import { uniqueTables } from '@product/permissions-shared/world';
 import { rowQuery } from './query-rows';

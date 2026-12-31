@@ -7,7 +7,7 @@ import type {
   SimulationRelayedInputPayload,
   SimulationSnapshotPayload,
 } from './simulation-messages';
-import { SimulationPlayhead } from './simulation-playhead';
+import { SimulationPlayhead, simulationStride } from './simulation-playhead';
 import {
   replicaAuthorityTick,
   replicaInputLead,
@@ -39,6 +39,7 @@ export function insertReplicaInput(
 export class SimulationPlayerPlayback {
   private readonly clock: SimulationAuthorityClock;
   private readonly pace: SimulationPlayhead;
+  private readonly stride;
   private shown: unknown = null;
   private shownTick = 0;
   private settling: Settling | null = null;
@@ -58,6 +59,7 @@ export class SimulationPlayerPlayback {
     assert.positive(tickRate, 'player tick rate must be positive');
     this.clock = new SimulationAuthorityClock(tickRate);
     this.pace = new SimulationPlayhead(tickRate);
+    this.stride = simulationStride(tickRate);
     this.lead = replicaInputLead({ simulation, onDevice });
   }
 
@@ -80,6 +82,7 @@ export class SimulationPlayerPlayback {
   follow(tick: number, now: number): void {
     assert.number(tick, 'displayed player tick must be finite');
     this.tick = tick;
+    this.stride.drew(now);
     this.pace.reset();
     this.pace.advance(tick, now);
     this.resetCorrection();
@@ -129,16 +132,17 @@ export class SimulationPlayerPlayback {
     request?: (target: number) => void
   ): unknown | null {
     assert.number(now, 'predicted sample timestamp must be finite');
-    const advanced = this.pace.advance(target, now);
-    const nearest = Math.round(advanced);
+    const playhead = this.pace.advance(target, now);
+    const paced = this.stride.next(this.tick, playhead, now);
     const at = Math.max(
       timeline.confirmedTick(),
       this.tick ?? Number.NEGATIVE_INFINITY,
-      Math.abs(advanced - nearest) < 1e-9 ? nearest : advanced
+      paced
     );
     if (!timeline.advancePrediction(at, request)) return null;
     const tick = Math.min(at, timeline.presentTick());
-    this.pace.hold(tick);
+    if (tick !== paced) this.pace.hold(tick);
+    this.stride.drew(now);
     this.through = tick;
     const state =
       redrawnAt(this.simulation, timeline, tick) ?? timeline.present();

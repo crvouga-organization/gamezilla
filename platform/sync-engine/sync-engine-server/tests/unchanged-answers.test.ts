@@ -9,7 +9,6 @@ import { createSyncApp } from '@platform/sync-engine-server/create-sync-app';
 import { notifyChannels } from '@platform/sync-engine-server/notify-channels';
 import type { SyncAppAuth } from '@platform/sync-engine-server/sync-app-auth';
 import { STAMP_MAX_AGE_MS } from '@platform/sync-engine-server/unchanged-answers';
-import { markBefore } from '@platform/sync-engine-shared/bookmark';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { mutationRegistry } from '@platform/sync-engine-shared/mutations-registry';
@@ -25,53 +24,14 @@ import {
 } from '@platform/sync-engine-shared/v2';
 import * as z from 'zod';
 import { readQueryResponses } from './result-query-fixture';
+import {
+  everyNote,
+  myFolders,
+  myNotes,
+  recentNotes,
+} from './unchanged-queries.fixture';
 
 const START_MS = Date.UTC(2026, 0, 1);
-
-const myNotes = defineQuery({
-  name: 'myNotes',
-  changesWith: 'owner',
-  params: z.object({ folder: z.string().optional() }),
-  run: async ({ db, env }) => ({
-    notes: await db.query(
-      sql`SELECT * FROM notes WHERE owner_id = ${env.actorId} ORDER BY id`
-    ),
-  }),
-});
-
-const myFolders = defineQuery({
-  name: 'myFolders',
-  changesWith: 'owner',
-  run: async ({ db, env }) => ({
-    folders: await db.query(
-      sql`SELECT * FROM folders WHERE owner_id = ${env.actorId} ORDER BY id`
-    ),
-  }),
-});
-
-const recentNotes = defineQuery({
-  name: 'recentNotes',
-  changesWith: 'owner',
-  bookmark: {
-    next: ({ notes = [] }, isWhole) =>
-      isWhole ? markBefore({ settled: notes, keep: 1 }) : null,
-    open: async () => [],
-  },
-  run: async ({ db, env, bookmark }) => ({
-    notes: await db.query(
-      sql`SELECT * FROM notes
-        WHERE owner_id = ${env.actorId} AND created_at >= ${bookmark?.mark ?? ''}
-        ORDER BY id`
-    ),
-  }),
-});
-
-const everyNote = defineQuery({
-  name: 'everyNote',
-  run: async ({ db }) => ({
-    notes: await db.query(sql`SELECT * FROM notes ORDER BY id`),
-  }),
-});
 
 const writeNote = defineMutation({
   name: 'writeNote',
@@ -356,6 +316,7 @@ test('a release that changes what a query reads ignores older stamps', async () 
   const world = await openWorld();
   const held = await open(world);
   const rewritten = defineQuery({
+    hydrates: ['notes'],
     name: 'myNotes',
     changesWith: 'owner',
     run: async ({ db, env }) => ({
@@ -371,10 +332,10 @@ test('a release that changes what a query reads ignores older stamps', async () 
 
 test('a person who lost access is refused although nothing changed', async () => {
   let allowed = true;
-  const guarded = defineQuery({
+  const guarded = {
     ...myNotes,
     authorize: async () => allowed,
-  });
+  };
   const world = await openWorld([guarded]);
   const held = await open(world);
   expect((await ask(world, held))[0]?.status).toBe('not_modified');
@@ -421,6 +382,7 @@ test('a row saved early for someone else is announced to that person', async () 
 test('a query that looks further once it found something hears of changes there, also as the first one of a new server', async () => {
   const world = await openWorld([
     defineQuery({
+      hydrates: ['notes', 'folders'],
       name: 'myNotes',
       changesWith: 'owner',
       run: async ({ db, env }) => {
@@ -453,6 +415,7 @@ test('a query that looks further once it found something hears of changes there,
 test('a list that shows what others made is read again once the number it names moved, and not for any other change of theirs', async () => {
   const world = await openWorld([
     defineQuery({
+      hydrates: ['notes'],
       name: 'myNotes',
       changesWith: 'owner',
       changesAlsoWith: ['system:authors-left'],
@@ -511,7 +474,7 @@ test.each([
   async (_case, held) => {
     const world = await openWorld([
       recentNotes,
-      defineQuery({ ...recentNotes, name: 'latestNotes' }),
+      { ...recentNotes, name: 'latestNotes' },
     ]);
     await save(world, 'writeNote', { id: 'first' });
     const names = ['recentNotes', 'latestNotes'];

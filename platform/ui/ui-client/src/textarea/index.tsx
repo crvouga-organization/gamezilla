@@ -1,7 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { componentId } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { Textarea as SdkTextarea } from '@ui-sdk/solid/textarea';
-import { createEffect, createUniqueId, Show } from 'solid-js';
+import { createUniqueId, Show } from 'solid-js';
 import { fieldDescription, useFormField } from '../form-field/index';
 import { spaced } from '../layout-classes';
 import { useValidationCue } from '../theme-context/index';
@@ -76,7 +77,7 @@ export function Textarea(props: TextareaProps): JSX.Element {
   const field = useFormField();
   const countId = `textarea-count-${createUniqueId()}`;
   let element: HTMLTextAreaElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => [props.value, props.autoGrow] as const,
     ([, autoGrow]) => {
       if (autoGrow && element) {

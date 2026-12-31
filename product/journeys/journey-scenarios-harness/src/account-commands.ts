@@ -24,7 +24,7 @@ import { carryOut, mayForgetUnsent } from './errands';
 import type { JourneyModel } from './journey-model';
 import { holderOf, personOn } from './journey-model';
 import type { JourneyWorld } from './journey-world';
-import { bePatient, isDisturbed, isOnline } from './journey-world';
+import { bePatient, isDisturbed, isInUse, isOnline } from './journey-world';
 
 const SIGNED_OUT_ELSEWHERE_WITHIN_MS = 150_000;
 
@@ -43,7 +43,7 @@ function isUnoccupied(world: JourneyWorld, device: Device): boolean {
   return (
     world.model.devices[device].at === null &&
     !guestIsInASpace(world.model, device) &&
-    world.model.devices[device].app !== 'closed'
+    isInUse(world, device)
   );
 }
 

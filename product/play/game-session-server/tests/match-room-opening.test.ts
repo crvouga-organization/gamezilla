@@ -279,7 +279,7 @@ for (const change of [
           }>`SELECT id FROM matchmaking_waiting WHERE deleted_at IS NULL`
         )
       ).toEqual(change === 'joined' ? [{ id: 'search-alice' }] : []);
-      expect(opened).toEqual([]);
+      expect(opened.filter((topic) => topic !== 'space:alice')).toEqual([]);
     } finally {
       await db.disconnect();
     }

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Decision } from '@platform/policy-shared/decision';
 import sql from '@platform/sql-shared/sql';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
@@ -10,13 +11,7 @@ import { spaceGameHref } from '@product/spaces-client/space-routes';
 import { useCheckConnection } from '@product/spaces-client/use-check-connection';
 import { useHostedSpaceId } from '@product/spaces-client/use-hosted-space-id';
 import { useStartSpace } from '@product/spaces-client/use-start-space';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 import { usePuzzleInteractions } from './puzzle-feed-play-queries';
 import { type LinkHold, waitForLinkedPuzzle } from './puzzle-link-answer';
 
@@ -147,7 +142,7 @@ export function usePuzzleLinkOpening(
   const localReady = createMemo<boolean>(
     (was) => was === true || (hosted.ready() && attempts.ready())
   );
-  createEffect(
+  createSteadyEffect(
     () => [puzzleId(), localReady(), tries()] as const,
     ([id, ready]) => {
       if (id.length === 0) {

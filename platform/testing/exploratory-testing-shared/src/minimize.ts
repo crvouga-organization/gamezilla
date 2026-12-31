@@ -10,18 +10,19 @@ import type {
 } from '@platform/deterministic-scenario-shared/target';
 import { checkSeededProperty } from '@platform/property-shared/check-property';
 import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
-import type { JsonValue } from '@platform/test-runtime-shared/json';
-import type { Arbitrary } from 'fast-check';
-import fc from 'fast-check';
-import type { JsonLeaf } from './json-leaves';
+import {
+  listBelow,
+  scalarBelow,
+} from '@platform/test-runtime-shared/fast-check';
+import type { JsonLeaf, JsonValue } from '@platform/test-runtime-shared/json';
 import {
   isShorterList,
   isSmallerScalar,
   jsonLeaves,
-  listBelow,
-  scalarBelow,
   withLeaves,
-} from './json-leaves';
+} from '@platform/test-runtime-shared/json';
+import type { Arbitrary } from 'fast-check';
+import fc from 'fast-check';
 import { keepingSteps, withoutOverlap } from './step-removal';
 
 export type MinimizeRequest = {
@@ -132,6 +133,20 @@ async function dropSteps(search: Search): Promise<void> {
   );
 }
 
+async function dropMoment(search: Search): Promise<void> {
+  const { startsAt, zone, ...plain } = search.best.scenario;
+  if (startsAt === undefined && zone === undefined) return;
+  await tryFirst(search, [
+    plain,
+    ...(startsAt === undefined || zone === undefined
+      ? []
+      : [
+          { ...plain, startsAt },
+          { ...plain, zone },
+        ]),
+  ]);
+}
+
 async function calmDecisions(search: Search): Promise<void> {
   const { scenario } = search.best;
   await tryFirst(search, [
@@ -227,6 +242,7 @@ export async function minimize(request: MinimizeRequest): Promise<Minimized> {
   const passes = 3;
   for (let pass = 0; pass < passes; pass++) {
     const before = size(search.best.scenario);
+    await dropMoment(search);
     await calmDecisions(search);
     await dropActors(search);
     await dropSteps(search);

@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { readFinishedGamesLost } from '@product/game-session-harness/finished-games-lost';
 import type { GameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { deviceControlStatus } from '@product/spaces-harness/space-device-control-ui';
@@ -15,6 +16,8 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   accountIdOf,
   deviceMemberIdOf,
+  serverKnowsDeviceAs,
+  unmetGuestOn,
 } from '@product/test-world-harness/identity';
 import { nodeText, visible } from '@product/test-world-harness/observations';
 import { actorUsername } from '@product/test-world-harness/run-scope';
@@ -29,8 +32,8 @@ import type { JourneyWorld } from './journey-world';
 import { worldOf } from './journey-world';
 import type { GameState } from './playable-games';
 import { movesIn, stageOf } from './playable-games';
-import type { Tie, TieShown } from './tie-rules';
-import { tieShownTo } from './tie-rules';
+import type { TieSeen, TieShown } from './standing-rules';
+import { tieShownTo } from './standing-rules';
 
 const PROFILE_WAIT_MS = 10_000;
 const LOOKS_BEFORE_SURE = 10;
@@ -60,6 +63,8 @@ type NameShown = {
 export type DeviceView = {
   readonly device: Device;
   readonly memberId: string | null;
+  readonly knownAs: string | null;
+  readonly unmetGuest: string | null;
   readonly connected: boolean;
   readonly space: SpaceView | null;
   readonly wayBackLedTo: string | null;
@@ -68,12 +73,9 @@ export type DeviceView = {
   readonly namesShown: readonly NameShown[];
 };
 
-export type Survey = { readonly views: readonly DeviceView[] };
-
-export type TieSeen = {
-  readonly device: Device;
-  readonly allowed: (tie: Tie) => readonly TieShown[];
-  readonly shown: TieView['shown'];
+export type Survey = {
+  readonly views: readonly DeviceView[];
+  readonly gamesLost: readonly string[];
 };
 
 export function tiesSeen(
@@ -328,6 +330,8 @@ async function readDevice(
   return {
     device,
     memberId: await deviceMemberIdOf(s, device),
+    knownAs: await serverKnowsDeviceAs(s, device),
+    unmetGuest: await unmetGuestOn(s, device),
     connected,
     space,
     wayBackLedTo,
@@ -351,5 +355,5 @@ export async function lookAround(s: ProductHarness): Promise<Survey> {
   const views: DeviceView[] = [];
   for (const device of used)
     views.push(await readDevice(s, world, device, spaces.get(device) ?? null));
-  return { views };
+  return { views, gamesLost: await readFinishedGamesLost(s) };
 }

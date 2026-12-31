@@ -1,7 +1,9 @@
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
+import type { SystemDefinition } from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import { ROOM_VIRTUAL_RUNTIME } from '@platform/room-harness/boot';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
+import type { SimulationRoomParts } from '@product/game-session-harness/room-module-changes';
 import {
   simulationRoomGame,
   simulationRoomResult,
@@ -238,13 +240,15 @@ const LIGHT_CYCLES_NETWORK_ACTIONS = [
   settleArena,
 ] as const;
 
-const lightCyclesNetworkSystem = defineSystem({
-  name: 'light-cycles-quad-network',
-  runtimes: [ROOM_VIRTUAL_RUNTIME],
-  create: createLightCyclesWorld,
-  actions: LIGHT_CYCLES_NETWORK_ACTIONS,
-  properties: [authoritativeArena, absentRiders, devicesStayValid],
-});
+export function lightCyclesNetworkSystem(parts: SimulationRoomParts = {}) {
+  return defineSystem({
+    name: 'light-cycles-quad-network',
+    runtimes: [ROOM_VIRTUAL_RUNTIME],
+    create: (session) => createLightCyclesWorld(session, parts),
+    actions: LIGHT_CYCLES_NETWORK_ACTIONS,
+    properties: [authoritativeArena, absentRiders, devicesStayValid],
+  });
+}
 
 function readLightCyclesTimeline(world: LightCyclesWorld) {
   return {
@@ -308,8 +312,8 @@ const ARENA_RULE = {
   trust: 'proven',
 } as const;
 
-export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
-  id: lightCyclesNetworkSystem.name,
+export const LIGHT_CYCLES_NETWORK: SystemDefinition<LightCyclesWorld> = {
+  id: 'light-cycles-quad-network',
   title: 'Four Light Cycles riders over ordered room connections',
   domain: 'multiplayer',
   sources: [
@@ -320,7 +324,7 @@ export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
   mechanisms: ['invariant', 'fault-injection', 'model-based'],
   simulation:
     'Real rooms and device replicas use virtual time and ordered links. A steering policy stands in for each rider.',
-  system: lightCyclesNetworkSystem,
+  system: lightCyclesNetworkSystem(),
   actions: LIGHT_CYCLES_NETWORK_ACTIONS,
   watchFaults: watchArenaFaults,
   faults: {
@@ -397,4 +401,6 @@ export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget<LightCyclesWorld>({
       await run.apply(settleArena);
   },
   maxSteps: 32,
-});
+};
+
+export const LIGHT_CYCLES_NETWORK_TARGET = systemTarget(LIGHT_CYCLES_NETWORK);

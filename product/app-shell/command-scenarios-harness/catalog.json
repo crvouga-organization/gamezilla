@@ -50,8 +50,12 @@
         "applyEnsuredUsername",
         "archiveNotification",
         "arrivesAgain",
+        "backgroundAnswerIsLost",
+        "backgroundCommitIsRefused",
         "backgroundRound",
         "backgroundRoundStops",
+        "backgroundStatementMeetsDeadlock",
+        "backgroundStatementTakesTooLong",
         "blockUser",
         "cancelFriendRequest",
         "changePuzzleAttempt",
@@ -79,19 +83,23 @@
         "endSpace",
         "ensureDevice",
         "ensureProfile",
+        "entersRoom",
         "findChessOpponent",
         "findNewChessOpponent",
         "goesOffline",
         "joinSpace",
         "leaveSpace",
+        "leavesRoom",
         "markAllNotificationsRead",
         "markNotificationRead",
         "markSpaceJoinAnnounced",
+        "meetsForALiveMatch",
         "modifiedClientSends",
         "nextAnswerIsLost",
         "nextCommitIsRefused",
         "nextRequestArrivesTwice",
         "nextStatementMeetsDeadlock",
+        "nextStatementTakesTooLong",
         "nextWorkerStops",
         "noteGameSessionSeats",
         "observatory.watchLiveSession",
@@ -146,14 +154,20 @@
       ],
       "faults": [
         "arrivesAgain",
+        "backgroundAnswerIsLost",
+        "backgroundCommitIsRefused",
         "backgroundRoundStops",
+        "backgroundStatementMeetsDeadlock",
+        "backgroundStatementTakesTooLong",
         "nextAnswerIsLost",
         "nextCommitIsRefused",
         "nextRequestArrivesTwice",
         "nextStatementMeetsDeadlock",
+        "nextStatementTakesTooLong",
         "nextWorkerStops"
       ],
       "invariants": [
+        "code.nothing-fails-unseen",
         "commands.a-puzzle-moves-the-rating-once-and-fairly",
         "commands.a-puzzle-result-is-earned",
         "commands.accepted-work-finishes",
@@ -162,6 +176,7 @@
         "commands.bystanders-stay-untouched",
         "commands.deleted-person-leaves-nothing",
         "commands.every-change-moves-a-number",
+        "commands.every-number-is-announced",
         "commands.every-save-gets-a-declared-answer",
         "commands.export-holds-what-was-written",
         "commands.follow-up-work-never-crashes",
@@ -297,6 +312,7 @@
       ],
       "faults": ["asksWithASignInFromTheFuture"],
       "invariants": [
+        "code.nothing-fails-unseen",
         "commands.only-the-entitled-have-an-effect",
         "commands.private-requests-need-a-recent-proof",
         "commands.refusals-reach-the-sender",
@@ -306,6 +322,18 @@
     }
   },
   "invariants": {
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    },
     "commands.a-puzzle-moves-the-rating-once-and-fairly": {
       "contract": "The first result of a puzzle moves the puzzle rating once, by the rules of Glicko-2 and by the strength that the catalogue gives, not the request. Full credit never lowers the rating and anything less never raises it. Nothing else moves it.",
       "domain": "persistence",
@@ -399,6 +427,18 @@
       "severity": "critical",
       "evidence": "the entries that changed without a number",
       "basis": "product/app-shell/app-shell-shared/tests/owner-queries.test.ts",
+      "needs": ["virtualTime"],
+      "trust": "proven"
+    },
+    "commands.every-number-is-announced": {
+      "contract": "Once a save has its answer, everybody whose number it raised was told a number at least as high, whatever went wrong on the way. When the worker stopped, this holds for the person whose device had to send the save again, unless that person is gone. Everybody else finds the change at the next look.",
+      "domain": "persistence",
+      "guarantee": "recovery",
+      "scope": "every save and every background round",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the topics, their numbers and what was announced",
+      "basis": "platform/sync-engine/sync-engine-server/tests/repeated-saves.test.ts",
       "needs": ["virtualTime"],
       "trust": "proven"
     },
@@ -599,11 +639,39 @@
       "contract": "The clock that dates a sign-in can run ahead of the clock that checks it."
     },
     {
+      "action": "backgroundAnswerIsLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "server to database",
+      "level": "ordinary",
+      "contract": "The connection of a background round can break after a commit and before its answer."
+    },
+    {
+      "action": "backgroundCommitIsRefused",
+      "fault": "transaction-failure",
+      "boundary": "server to database",
+      "level": "ordinary",
+      "contract": "The database can refuse a commit of a background round because of another transaction, which has to be repeated."
+    },
+    {
       "action": "backgroundRoundStops",
       "fault": "process-restart",
       "boundary": "server",
       "level": "harsh",
       "contract": "The platform can stop a background round whenever it waits for the database, and a later round goes on."
+    },
+    {
+      "action": "backgroundStatementMeetsDeadlock",
+      "fault": "transaction-failure",
+      "boundary": "server to database",
+      "level": "harsh",
+      "contract": "The database can end a transaction of a background round at any statement to resolve a deadlock."
+    },
+    {
+      "action": "backgroundStatementTakesTooLong",
+      "fault": "timeout",
+      "boundary": "server to database",
+      "level": "ordinary",
+      "contract": "The database can give up on any statement of a background round that takes too long, and a later round goes on."
     },
     {
       "action": "nextAnswerIsLost",
@@ -632,6 +700,13 @@
       "boundary": "server to database",
       "level": "harsh",
       "contract": "The database can end a transaction at any statement to resolve a deadlock."
+    },
+    {
+      "action": "nextStatementTakesTooLong",
+      "fault": "timeout",
+      "boundary": "server to database",
+      "level": "ordinary",
+      "contract": "The database can give up on any statement that takes too long while a command is handled. The app sends the request again."
     },
     {
       "action": "nextWorkerStops",

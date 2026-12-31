@@ -8,6 +8,7 @@ private enum NativeSqliteError: Error, LocalizedError {
     case databaseNotOpen(String)
     case invalidParam(String)
     case sqlite(String)
+    case transactionFailed
 
     var errorDescription: String? {
         switch self {
@@ -19,6 +20,8 @@ private enum NativeSqliteError: Error, LocalizedError {
             return message
         case .sqlite(let message):
             return message
+        case .transactionFailed:
+            return "An earlier statement of this transaction failed"
         }
     }
 }
@@ -41,7 +44,7 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         qos: .userInitiated
     )
     private var databases: [String: OpaquePointer] = [:]
-    private var rollbackInsteadOfCommit: Set<String> = []
+    private var failedTransactions: Set<String> = []
     private var lifecycleObservers: [NSObjectProtocol] = []
 
     public override func load() {
@@ -163,7 +166,15 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         return opened
     }
 
+    private func isInTransaction(_ dbName: String) -> Bool {
+        guard let handle = databases[dbName] else {
+            return false
+        }
+        return sqlite3_get_autocommit(handle) == 0
+    }
+
     private func closeHandle(for dbName: String) {
+        failedTransactions.remove(dbName)
         guard let handle = databases.removeValue(forKey: dbName) else {
             return
         }
@@ -445,16 +456,22 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
         let isQuery = call.getString("mode") == "query"
         let paramsJson = call.getString("paramsJson")
         queue.async {
+            let verb = sql
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .uppercased()
+            let endsTransaction = verb == "COMMIT" || verb == "ROLLBACK"
+            let goesBack = verb.hasPrefix("ROLLBACK TO ")
+            let wasInTransaction = self.isInTransaction(dbName)
             do {
                 let params = try self.decodeParams(paramsJson)
                 guard let handle = self.databases[dbName] else {
                     throw NativeSqliteError.databaseNotOpen(dbName)
                 }
-                let verb = sql
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
-                    .uppercased()
-                if verb == "COMMIT" && self.rollbackInsteadOfCommit.contains(dbName) {
-                    self.rollbackInsteadOfCommit.remove(dbName)
+                if !endsTransaction && !goesBack && self.failedTransactions.contains(dbName) {
+                    throw NativeSqliteError.transactionFailed
+                }
+                if verb == "COMMIT" && self.failedTransactions.contains(dbName) {
+                    self.failedTransactions.remove(dbName)
                     let result = try self.executeStatement(
                         handle,
                         sql: "ROLLBACK",
@@ -464,8 +481,8 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
                     call.resolve(result)
                     return
                 }
-                if verb == "BEGIN" || verb == "ROLLBACK" {
-                    self.rollbackInsteadOfCommit.remove(dbName)
+                if verb == "ROLLBACK" {
+                    self.failedTransactions.remove(dbName)
                 }
                 let result = try self.executeStatement(
                     handle,
@@ -473,13 +490,16 @@ public final class NativeSqlitePlugin: CAPPlugin, CAPBridgedPlugin {
                     params: params,
                     isQuery: isQuery
                 )
-                if verb == "COMMIT" {
-                    self.rollbackInsteadOfCommit.remove(dbName)
+                if verb == "COMMIT" || goesBack {
+                    self.failedTransactions.remove(dbName)
                 }
                 call.resolve(result)
             } catch {
-                if let handle = self.databases[dbName], sqlite3_get_autocommit(handle) == 0 {
-                    self.rollbackInsteadOfCommit.insert(dbName)
+                let hasFailed = endsTransaction
+                    ? self.isInTransaction(dbName)
+                    : wasInTransaction
+                if hasFailed {
+                    self.failedTransactions.insert(dbName)
                 }
                 call.reject(error.localizedDescription)
             }

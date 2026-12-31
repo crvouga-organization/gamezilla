@@ -139,7 +139,9 @@ test('noting seats loads the game rules on the server and never on a device', as
   };
   const tx = createInMemorySqlClient();
   const device = coldPrepareEnv();
-  await note?.run({ tx, env: device }, args);
+  if (note === undefined || note.execution === 'server')
+    throw new Error('Noting seats must be available on both device and server');
+  await note.run({ tx, env: device }, args);
   expect(loads).toBe(0);
   const unavailable = () => {
     throw new Error('noting seats only reads the space');
@@ -157,6 +159,6 @@ test('noting seats loads the game rules on the server and never on a device', as
       eraseIdentity: unavailable,
     },
   };
-  await note?.run({ tx, env: server }, args);
+  await note.run({ tx, env: server }, args);
   expect(loads).toBe(1);
 });
