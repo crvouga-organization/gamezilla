@@ -148,7 +148,13 @@ function createHarness() {
   const waitUntilWork: Promise<unknown>[] = [];
   const savedWhenConfirmed: number[] = [];
   const ws = makeSocket((raw) => {
-    if (JSON.parse(raw).kind === ROOM_WIRE_KIND.committed)
+    const frame: unknown = JSON.parse(raw);
+    if (
+      frame &&
+      typeof frame === 'object' &&
+      'kind' in frame &&
+      frame.kind === ROOM_WIRE_KIND.committed
+    )
       savedWhenConfirmed.push(kv.eventPuts);
   });
   const state: DurableObjectInstanceState = {

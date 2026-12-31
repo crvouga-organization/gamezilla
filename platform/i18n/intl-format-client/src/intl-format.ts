@@ -4,13 +4,11 @@ const CAPACITY_PER_KIND = 32;
 
 type Locale = string | undefined;
 
-function stableOptions(options: object | undefined): string {
-  if (options === undefined) return '';
-  return JSON.stringify(
-    Object.entries(options)
-      .filter(([, value]) => value !== undefined)
-      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-  );
+function formatterKey(locale: Locale, options: object | undefined): string {
+  const entries = Object.entries(options ?? {})
+    .filter(([, value]) => value !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return JSON.stringify([locale, entries]);
 }
 
 function formatterCache<Options extends object, Formatter>(
@@ -18,7 +16,7 @@ function formatterCache<Options extends object, Formatter>(
 ): (locale: Locale, options?: Options) => Formatter {
   const cache = createBoundedCache<string, Formatter>(CAPACITY_PER_KIND);
   return (locale, options) => {
-    const key = `${locale ?? ''}\u0000${stableOptions(options)}`;
+    const key = formatterKey(locale, options);
     const cached = cache.get(key);
     if (cached !== undefined) return cached;
     const created = create(locale, options);

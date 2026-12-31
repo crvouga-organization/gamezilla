@@ -89,11 +89,25 @@ test('the page says where each file is, before it loads the first one', async ()
     const files = await release(root, [steadyChunkNames()]);
     const page = readFileSync(join(root, 'dist/index.html'), 'utf8');
     const source = /<script type="importmap">([^<]*)<\/script>/.exec(page)?.[1];
-    const { imports } = JSON.parse(source ?? '{}');
+    const map = JSON.parse(source ?? '{}');
+    if (
+      typeof map !== 'object' ||
+      map === null ||
+      !('imports' in map) ||
+      map.imports === null ||
+      typeof map.imports !== 'object' ||
+      Array.isArray(map.imports)
+    )
+      throw new Error('Expected an import map');
+    const imports: readonly unknown[] = Object.values(map.imports);
 
     expect(
-      Object.values<string>(imports)
-        .map((path) => path.replace('/assets/', ''))
+      imports
+        .map((path) => {
+          if (typeof path !== 'string')
+            throw new Error('Expected a module path');
+          return path.replace('/assets/', '');
+        })
         .sort()
     ).toEqual([...files]);
     expect(page.indexOf('importmap')).toBeLessThan(

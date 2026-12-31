@@ -466,10 +466,12 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/conformance-shared": "workspace:*",
+        "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
+        "@platform/factory-adapter-agent-shared": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/notification-adapter-shared": "workspace:*",
         "@platform/observability-shared": "workspace:*",
@@ -878,6 +880,83 @@
         "typescript": "catalog:",
       },
     },
+    "platform/factory/factory-adapter-agent-shared": {
+      "name": "@platform/factory-adapter-agent-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-adapter-docker-server": {
+      "name": "@platform/factory-adapter-docker-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-adapter-github-shared": {
+      "name": "@platform/factory-adapter-github-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-adapter-memory-shared": {
+      "name": "@platform/factory-adapter-memory-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-server": {
+      "name": "@platform/factory-server",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/factory-adapter-agent-shared": "workspace:*",
+        "@platform/factory-adapter-docker-server": "workspace:*",
+        "@platform/factory-adapter-github-shared": "workspace:*",
+        "@platform/factory-adapter-memory-shared": "workspace:*",
+        "@platform/factory-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
+    "platform/factory/factory-shared": {
+      "name": "@platform/factory-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "platform/i18n/i18n-shared": {
       "name": "@platform/i18n-shared",
       "version": "0.0.0",
@@ -1025,6 +1104,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/matchmaking-harness": "workspace:*",
         "@platform/matchmaking-shared": "workspace:*",
         "@platform/matchmaking-sql-server": "workspace:*",
@@ -1340,8 +1420,6 @@
         "@opentelemetry/instrumentation": "catalog:",
         "@opentelemetry/instrumentation-fetch": "catalog:",
         "@opentelemetry/otlp-transformer": "catalog:",
-        "@opentelemetry/sdk-logs": "catalog:",
-        "@opentelemetry/sdk-metrics": "catalog:",
         "@opentelemetry/sdk-trace-base": "catalog:",
         "@opentelemetry/sdk-trace-web": "catalog:",
         "@platform/assert-shared": "workspace:*",
@@ -1969,6 +2047,7 @@
       "dependencies": {
         "@platform/assert-shared": "workspace:*",
         "@platform/clock-shared": "workspace:*",
+        "@platform/formal-tools-server": "workspace:*",
         "@platform/fs-server": "workspace:*",
         "@platform/keyword-shared": "workspace:*",
         "@platform/message-shared": "workspace:*",
@@ -4202,7 +4281,6 @@
       "name": "@platform/ui-catalog-client",
       "version": "0.0.0",
       "dependencies": {
-        "@lingui/core": "catalog:",
         "@platform/i18n-shared": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/ui-client": "workspace:*",
@@ -4875,12 +4953,14 @@
       "version": "0.0.0",
       "dependencies": {
         "@platform/async-client": "workspace:*",
+        "@platform/clock-client": "workspace:*",
         "@platform/lingui-solid-client": "workspace:*",
         "@platform/sounds-shared": "workspace:*",
         "@platform/sync-engine-client": "workspace:*",
         "@platform/sync-engine-results-shared": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/sync-engine-snapshots-client": "workspace:*",
+        "@platform/ui-semantic-client": "workspace:*",
         "@product/account-privacy-client": "workspace:*",
         "@product/app-env-client": "workspace:*",
         "@product/app-module-client": "workspace:*",
@@ -4908,14 +4988,12 @@
       },
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
-        "@platform/clock-client": "workspace:*",
         "@platform/clock-shared": "workspace:*",
         "@platform/design-system-client": "workspace:*",
         "@platform/sign-in-inhouse-client": "workspace:*",
         "@platform/sql-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
-        "@platform/ui-semantic-client": "workspace:*",
         "@product/app-root-shared": "workspace:*",
         "@product/auth-client": "workspace:*",
         "@product/game-sensory-client": "workspace:*",
@@ -11792,6 +11870,18 @@
     "@platform/equal-shared": ["@platform/equal-shared@workspace:platform/std/equal-shared"],
 
     "@platform/exploratory-testing-shared": ["@platform/exploratory-testing-shared@workspace:platform/testing/exploratory-testing-shared"],
+
+    "@platform/factory-adapter-agent-shared": ["@platform/factory-adapter-agent-shared@workspace:platform/factory/factory-adapter-agent-shared"],
+
+    "@platform/factory-adapter-docker-server": ["@platform/factory-adapter-docker-server@workspace:platform/factory/factory-adapter-docker-server"],
+
+    "@platform/factory-adapter-github-shared": ["@platform/factory-adapter-github-shared@workspace:platform/factory/factory-adapter-github-shared"],
+
+    "@platform/factory-adapter-memory-shared": ["@platform/factory-adapter-memory-shared@workspace:platform/factory/factory-adapter-memory-shared"],
+
+    "@platform/factory-server": ["@platform/factory-server@workspace:platform/factory/factory-server"],
+
+    "@platform/factory-shared": ["@platform/factory-shared@workspace:platform/factory/factory-shared"],
 
     "@platform/formal-tools-server": ["@platform/formal-tools-server@workspace:platform/spec-languages/formal-tools-server"],
 
