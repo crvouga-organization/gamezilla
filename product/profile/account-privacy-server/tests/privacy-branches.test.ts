@@ -13,8 +13,8 @@ import {
   queueLegacyExportCleanup,
 } from '@product/account-privacy-server/export-cleanup';
 import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
-import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
+import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
 
 const ASKED = Date.parse('2026-10-01T00:00:00.000Z');
@@ -91,9 +91,9 @@ test('a preparation with no request time is rejected', async () => {
     registerPrivacyConsumers(registry, [contribution()], NO_ROOMS);
     const handler = registry.get('profile-prepare-export')?.handler;
     expect(handler).toBeDefined();
-    await expect(
-      handler?.(ctxFor(db), { accountId: ACCOUNT })
-    ).rejects.toThrow('Missing personal export request time');
+    await expect(handler?.(ctxFor(db), { accountId: ACCOUNT })).rejects.toThrow(
+      'Missing personal export request time'
+    );
   } finally {
     await db.disconnect();
   }
@@ -127,7 +127,9 @@ test('a claim lost before marking Ready stops the upload quietly', async () => {
     const tx = {
       query: db.query.bind(db),
       run: async (query: { readonly values: readonly unknown[] }) =>
-        query.values.includes('Ready') ? { changes: 0 } : db.run(query as never),
+        query.values.includes('Ready')
+          ? { changes: 0 }
+          : db.run(query as never),
     };
     const registry = new OutboxConsumerRegistry();
     registerPrivacyConsumers(registry, [contribution()], NO_ROOMS);
@@ -185,10 +187,9 @@ test('immediate withdrawals complete and export deletion precedes them', async (
     const registry = new OutboxConsumerRegistry();
     registerPrivacyConsumers(registry, [contribution()], NO_ROOMS);
     const handler = registry.get('profile-withdraw-account')?.handler;
-    const result = await handler?.(
-      ctxFor(db, { objectStore: store }),
-      { accountId: ACCOUNT }
-    );
+    const result = await handler?.(ctxFor(db, { objectStore: store }), {
+      accountId: ACCOUNT,
+    });
     expect(result).toEqual({ notifyUserIds: [ACCOUNT] });
     expect(await store.get(`privacy/exports/${ACCOUNT}.json`)).toBeNull();
   } finally {
@@ -236,7 +237,9 @@ test('expiring a Ready export whose row moved on leaves it alone', async () => {
     const tx = {
       query: db.query.bind(db),
       run: async (query: { readonly values: readonly unknown[] }) =>
-        query.values.includes('Expired') ? { changes: 0 } : db.run(query as never),
+        query.values.includes('Expired')
+          ? { changes: 0 }
+          : db.run(query as never),
     };
     await expect(
       expireReadyExport(ctxFor(db, { tx: tx as never }), ACCOUNT)
