@@ -46,3 +46,9 @@ export const chessGameShared = defineGame({
 export const chessTurnGame = chessGameShared.turnGame;
 
 export const CHESS_TURN_GAMES = createTurnGames([chessTurnGame]);
+
+export function loadChessHistoryCodec() {
+  return import(
+    '@product/chess-history-shared/chess-history-codec-adapter'
+  ).then((mod) => mod.chessHistoryCodecAdapter);
+}

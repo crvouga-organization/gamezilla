@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { chessHistoryCodecAdapter } from '@product/game-plugins-shared/chess-history-codec-adapter';
+import { chessHistoryCodecAdapter } from '@product/chess-history-shared/chess-history-codec-adapter';
 import {
   base64UrlDecode,
   decodeMatchHistoryPayload,

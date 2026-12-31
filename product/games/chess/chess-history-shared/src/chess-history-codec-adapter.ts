@@ -1,9 +1,9 @@
+import type { ChessHistoryCodecPort } from '@product/match-history-shared/match-history-codec';
 import {
   CHESS_HISTORY_FORMAT_VERSION,
   decodeChessHistory,
   encodeChessHistory,
-} from '@product/chess-history-shared/history-codec';
-import type { ChessHistoryCodecPort } from '@product/match-history-shared/match-history-codec';
+} from './history-codec';
 
 export const chessHistoryCodecAdapter: ChessHistoryCodecPort = {
   version: CHESS_HISTORY_FORMAT_VERSION,
