@@ -86,7 +86,7 @@ test('AEST?RN at j8 explains the covered triple-letter square beside the rack', 
   fireEvent.click(view.getByTestId('word-tiles-puzzle-rack-98'));
   expect(bonus().textContent).toContain('2L/3L');
   expect(bonus().textContent).not.toContain('j8:');
-  fireEvent.click(view.getByRole('button', { name: 'S, 1 points' }));
+  fireEvent.click(view.getByRole('button', { name: 'S, 1 point' }));
   fireEvent.click(view.getByTestId('word-tiles-puzzle-cell-j8'));
   expect(bonus().textContent).toBe('j8: 3L triples this letter.');
 });

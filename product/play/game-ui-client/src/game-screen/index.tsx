@@ -19,6 +19,7 @@ import type { JSX } from '@solidjs/web';
 import {
   createContext,
   createEffect,
+  createMemo,
   createSignal,
   Show,
   untrack,
@@ -81,9 +82,12 @@ export type GameScreenProps = {
   children: JSX.Element;
 };
 
-function HeadingTools(props: { menu: ScreenSlot }): JSX.Element {
+function HeadingTools(props: {
+  menu: ScreenSlot;
+  roomTaken: boolean;
+}): JSX.Element {
   return (
-    <Show when={props.menu.present()}>
+    <Show when={props.roomTaken}>
       <div class={componentStyles['tools']} data-board-menu="">
         {props.menu.content()}
       </div>
@@ -96,6 +100,9 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
   const scroll = createScrollStop();
   const facts = createScreenSlot(() => props.facts);
   const menu = createScreenSlot(() => props.boardMenu);
+  const menuRoomTaken = createMemo<boolean>(
+    (before) => before === true || menu.present()
+  );
   return (
     <EmbeddedScreen
       screenId={props.screenId}
@@ -107,7 +114,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
       <GameColumn headingRoom={props.headingRoom}>
         <Show
           when={
-            menu.present() ||
+            menuRoomTaken() ||
             facts.present() ||
             props.headingComponent !== undefined
           }
@@ -141,7 +148,7 @@ export function GameScreen(props: GameScreenProps): JSX.Element {
             <div class={componentStyles['facts']} data-game-facts="">
               {facts.content()}
             </div>
-            <HeadingTools menu={menu} />
+            <HeadingTools menu={menu} roomTaken={menuRoomTaken()} />
           </div>
         </Show>
         {props.children}

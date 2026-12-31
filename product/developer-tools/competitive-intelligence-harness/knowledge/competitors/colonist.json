@@ -43,7 +43,7 @@
       "title": "Bot game presets",
       "description": "A Bots, Casual and Ranked switch over preset cards that show turn timer, one human and three bots, and an easy, medium or hard selector, above a single start button.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T03:55:26Z",
+      "capturedAt": "2026-12-28T22:25:40Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -360,7 +360,7 @@
       "title": "Desktop landing",
       "description": "A live game board beside two buttons, play with friends first and play online second, with counts of players online and games played today.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T03:55:36Z",
+      "capturedAt": "2026-12-28T22:25:48Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -385,7 +385,7 @@
       "title": "Open room list",
       "description": "Open rooms listed by mode, map and turn timer with seat icons showing filled places, above create and join by identifier buttons; no player names are shown.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T03:55:43Z",
+      "capturedAt": "2026-12-28T22:25:55Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -422,7 +422,7 @@
       "title": "Membership tiers",
       "description": "Three membership tiers with annual discount, listing no ads, matchmaking, replay, hosting of expansions and player colours, with a note that one member is enough for a group of friends.",
       "url": "https://colonist.io/store",
-      "capturedAt": "2026-12-22T03:56:23Z",
+      "capturedAt": "2026-12-28T22:26:34Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -507,7 +507,7 @@
       "title": "Questions and answers",
       "description": "The question page has a search field over a list of articles, starting with a general one and refund topics, with a chat bubble in the corner.",
       "url": "https://colonist.io/faq",
-      "capturedAt": "2026-12-22T04:47:07Z",
+      "capturedAt": "2026-12-28T22:31:12Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -521,8 +521,8 @@
       "manifestStep": "more.faq",
       "landmarks": ["Leaderboards", "Login", "More", "Play", "Rooms", "Store"],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-ecd0c4c8ec0bf0f9.webp",
-        "sha256": "ecd0c4c8ec0bf0f98f005bf56859f555c549fe11bd72ae3fde535abb5ba272e7",
+        "path": "docs/competitive-intelligence/images/colonist-d8e8ee40a35834f6.webp",
+        "sha256": "d8e8ee40a35834f6642b428e88268369ab8c6639a7f566fab37b71a7120e8071",
         "dhash": "c1c0c2c2d0d0ecda"
       },
       "limitations": []
@@ -532,7 +532,7 @@
       "title": "Language choice",
       "description": "Choosing Language opens a small dialog with one list and a confirm button. A note admits that translation is still going on, covers only some pages and may lack a language.",
       "url": "https://colonist.io/more",
-      "capturedAt": "2026-12-22T04:47:27Z",
+      "capturedAt": "2026-12-28T22:31:31Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -545,8 +545,13 @@
       "method": "browser-automation",
       "manifestStep": "more.language",
       "landmarks": [
+        "English (English)",
+        "Leaderboards",
         "Login",
-        "heading: #",
+        "More",
+        "Play",
+        "Rooms",
+        "Store",
         "heading: Change Language",
         "heading: Community",
         "heading: Company",
@@ -554,9 +559,9 @@
         "heading: Game"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-71ef338ca947b2bc.webp",
-        "sha256": "71ef338ca947b2bca129ae6666ef3613f74522b539020ddcdc2687f3c069fc68",
-        "dhash": "8988b3b0b0328898"
+        "path": "docs/competitive-intelligence/images/colonist-c5c4499bf882b43f.webp",
+        "sha256": "c5c4499bf882b43fb17361d6e580fcce1250d0b64bdc5f75bbc2e94dbb635cc3",
+        "dhash": "8988b1b0b2328888"
       },
       "limitations": []
     },
@@ -565,7 +570,7 @@
       "title": "Leaderboards",
       "description": "The leaderboard has modes at the left, tabs for friends, the world, the continent, the country and the state, a player search and columns for division, rating, win share and games. A bar shows when the season ends and one large button starts a game in the chosen mode.",
       "url": "https://colonist.io/leaderboards",
-      "capturedAt": "2026-12-22T04:47:00Z",
+      "capturedAt": "2026-12-28T22:31:06Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -584,16 +589,20 @@
         "Colonist Rush",
         "Friends",
         "Global",
+        "Leaderboards",
         "Login",
+        "More",
         "North America",
+        "Play",
         "Play Base",
-        "United States",
-        "heading: #"
+        "Rooms",
+        "Store",
+        "United States"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-5b05ed666469ce51.webp",
-        "sha256": "5b05ed666469ce5181d74f7bcc2245b3bac2aafc1d13146c3c71c9b1deb94f0e",
-        "dhash": "9313939393939390"
+        "path": "docs/competitive-intelligence/images/colonist-496732dd21687fa5.webp",
+        "sha256": "496732dd21687fa5ad806b838623db9f1d04e59dd16176fd085f6ee915dbb0f0",
+        "dhash": "9313939393d39390"
       },
       "limitations": []
     },
@@ -602,7 +611,7 @@
       "title": "More menu",
       "description": "The More page groups links under Game, Community and Company: patch notes with a version number, language, rules, questions, a championship, suggestions and a player hub. A panel shows how many people are online and how many games were played today.",
       "url": "https://colonist.io/more",
-      "capturedAt": "2026-12-22T04:47:24Z",
+      "capturedAt": "2026-12-28T22:31:28Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -615,17 +624,21 @@
       "method": "browser-automation",
       "manifestStep": "more.more",
       "landmarks": [
+        "Leaderboards",
         "Login",
-        "heading: #",
+        "More",
+        "Play",
+        "Rooms",
+        "Store",
         "heading: Community",
         "heading: Company",
         "heading: Follow us",
         "heading: Game"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-bc54c4522b5bc9de.webp",
-        "sha256": "bc54c4522b5bc9dee573e0f40f884976769f81f3877c959f9b0078e7ad8e06cb",
-        "dhash": "999a9b9898189898"
+        "path": "docs/competitive-intelligence/images/colonist-f9c289576f03b91d.webp",
+        "sha256": "f9c289576f03b91d94947d8d0602c4a1856f63f673323ce65f188b42f8cc06f3",
+        "dhash": "899a9b9898189898"
       },
       "limitations": []
     },
@@ -634,7 +647,7 @@
       "title": "Rules page",
       "description": "The rules page has five tabs for the base game, larger tables, two expansions and the fast mode. Beside a six minute video stands a numbered contents list from how to win to trading, and the text below is broken up with game pictures.",
       "url": "https://colonist.io/catan-rules",
-      "capturedAt": "2026-12-22T04:46:52Z",
+      "capturedAt": "2026-12-28T22:30:57Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -667,9 +680,9 @@
         "heading: Discard to the bank"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-6c833539a97bfbea.webp",
-        "sha256": "6c833539a97bfbea2a61640c84c0721997ecd989670e756865ea277126b4ffd7",
-        "dhash": "a1adc3b0f8d0f2d8"
+        "path": "docs/competitive-intelligence/images/colonist-264146955c06590f.webp",
+        "sha256": "264146955c06590f010dbbc856ea31eb82b8b488fe79f52042e31b09cd871c1a",
+        "dhash": "a1adc3b0f8d0f2da"
       },
       "limitations": []
     },
@@ -678,7 +691,7 @@
       "title": "Sign-in gate with guest option",
       "description": "Before the web lobby a full screen offers Google, Discord and Apple sign-in under three benefit icons, with continue as guest as small text below.",
       "url": "https://colonist.io/mobile",
-      "capturedAt": "2026-12-22T03:56:40Z",
+      "capturedAt": "2026-12-28T22:27:30Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -725,7 +738,7 @@
       "title": "Phone landing",
       "description": "The phone landing leads with App Store and Google Play badges plus an open-in-app banner; playing in the browser is a plain text link underneath.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T03:56:33Z",
+      "capturedAt": "2026-12-28T22:27:24Z",
       "platform": "web-mobile",
       "viewport": {
         "width": 390,
@@ -751,9 +764,9 @@
     {
       "id": "colonist.spectate-list.championship",
       "title": "Championship page",
-      "description": "The championship page names the yearly event, links to a live video broadcast and lists results and replays by round from round one to the grand final, each marked completed. Player names in the table are masked.",
+      "description": "The championship page says that the yearly event is complete and points to the finalists, results and replays below. One button starts a game, another opens the video recordings. A panel gives the number of qualifiers and players and the date of every round from the qualifiers to the grand final.",
       "url": "https://colonist.io/championship2026",
-      "capturedAt": "2026-12-22T07:29:12Z",
+      "capturedAt": "2026-12-28T22:32:02Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -775,20 +788,22 @@
         "View all partners",
         "heading: Assets",
         "heading: Colonist Championship #",
-        "heading: Colonist Championship # Finals",
         "heading: Documentation",
+        "heading: Event Details",
+        "heading: Finalists",
+        "heading: Grand Final",
         "heading: Partners (#)",
+        "heading: Playoffs",
         "heading: Prizes",
         "heading: Results & Replays",
         "heading: Rules and Support",
-        "heading: Schedule",
-        "heading: Stay Updated",
-        "heading: The best Colonist players in the world compete for the # title."
+        "heading: Semifinals",
+        "heading: VODs & Streams"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-e2dfddb977e97b84.webp",
-        "sha256": "e2dfddb977e97b8467b0e8db88ca8b4c37166be5cc88b92308f1458e026ddded",
-        "dhash": "f17878707292d6c6"
+        "path": "docs/competitive-intelligence/images/colonist-104a426af4acd12f.webp",
+        "sha256": "104a426af4acd12fe6128ede1b36c9e166659f86dca0c4326af7e082d3e36bf2",
+        "dhash": "c1b1f9e6e6d3aaca"
       },
       "limitations": []
     },
@@ -797,7 +812,7 @@
       "title": "Games open for watching",
       "description": "The rooms page has a Spectate tab beside Open Rooms: running games with mode, turn timer and seat icons and a refresh button, for a visitor without an account. A mask covers the map column.",
       "url": "https://colonist.io/",
-      "capturedAt": "2026-12-22T07:29:01Z",
+      "capturedAt": "2026-12-28T22:31:52Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -820,12 +835,12 @@
         "Rooms",
         "Spectate",
         "Store",
-        "heading: Gift Colonist this Christmas"
+        "heading: Colonist without Turns"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-9e46f62505d3fc13.webp",
-        "sha256": "9e46f62505d3fc137ecea0b02f1b77b8f954552e06f18b1ba49f757b5c8f7691",
-        "dhash": "b13926a6a7a7a6d3"
+        "path": "docs/competitive-intelligence/images/colonist-59ec2ade6963cba4.webp",
+        "sha256": "59ec2ade6963cba4dbe2b5f176fbc92003027572b36b459a47270363e8eec72b",
+        "dhash": "b13b27a6a6a6a5d3"
       },
       "limitations": [
         "Pressing a row twice on two visits did not open a game for the guest and gave no message."
@@ -835,8 +850,8 @@
       "id": "colonist.spectate-list.missing",
       "title": "Unknown address",
       "description": "An unknown address keeps the site rail and says page not found with a short line and a text link back to the home page.",
-      "url": "https://colonist.io/no-such-page-here",
-      "capturedAt": "2026-12-22T07:29:18Z",
+      "url": "https://colonist.io/wrong-address-here",
+      "capturedAt": "2026-12-28T22:32:09Z",
       "platform": "web-desktop",
       "viewport": {
         "width": 1280,
@@ -858,8 +873,8 @@
         "heading: # Error: Page Not Found"
       ],
       "image": {
-        "path": "docs/competitive-intelligence/images/colonist-6a3e2a80fd8018c6.webp",
-        "sha256": "6a3e2a80fd8018c62efb3e004fe67c21747568846e917aaac7b6e89bf17c1aba",
+        "path": "docs/competitive-intelligence/images/colonist-cf55b12afbdea3a3.webp",
+        "sha256": "cf55b12afbdea3a3920136b4272336026bb5f540cdd667c35be677c91dfc485f",
         "dhash": "c1c0c0c0c0c0c0c0"
       },
       "limitations": []
@@ -1028,16 +1043,23 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, a language entry below, Login at the top left and the coin balance at the top right.",
+      "statement": "A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, Login at the top left and the coin balance at the top right.",
       "quality": {
         "rating": 4,
         "reason": "Five plain entries that never move."
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.rooms", "colonist.more.more"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
-      "history": []
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "available",
+          "statement": "A left bar holds Leaderboards, Rooms, Play, Store and More with large pictures, a language entry below, Login at the top left and the coin balance at the top right.",
+          "reason": "The language entry left the foot of the side bar."
+        }
+      ]
     },
     {
       "id": "colonist.public-open-games",
@@ -1052,7 +1074,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.rooms"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1086,7 +1108,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.bots-preset.bots"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["No bot game was started."],
       "history": []
     },
@@ -1103,7 +1125,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.bots-preset.bots", "colonist.doc.cheats"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1120,7 +1142,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.bots-preset.bots"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "The Casual and Ranked tabs were not opened and Start Game did not proceed."
       ],
@@ -1139,7 +1161,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.store"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1153,7 +1175,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.phone-entry.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1170,7 +1192,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.phone-entry.gate"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1191,7 +1213,7 @@
         "colonist.phone-entry.landing",
         "colonist.phone-entry.gate"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1208,7 +1230,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.landing"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1228,7 +1250,7 @@
         "colonist.guest-desktop.landing",
         "colonist.bots-preset.bots"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1242,7 +1264,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.rooms", "colonist.bots-preset.bots"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": ["No account was created."],
       "history": []
     },
@@ -1273,7 +1295,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.more.leaderboards", "colonist.more.faq"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1287,7 +1309,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["colonist.store.6444831129.screen-5", "colonist.more.rules"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1304,7 +1326,7 @@
         "colonist.store.6444831129.screen-5",
         "colonist.guest-desktop.rooms"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1322,7 +1344,7 @@
         "colonist.more.rules",
         "colonist.store.6444831129.screen-3"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1336,7 +1358,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["colonist.more.leaderboards", "colonist.doc.summary"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1364,7 +1386,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.more.more"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1378,7 +1400,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.more.more", "colonist.guest-desktop.rooms"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1455,7 +1477,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.more.leaderboards", "colonist.doc.basics"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1472,7 +1494,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.more.leaderboards"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1486,7 +1508,7 @@
       "quality": null,
       "verification": "documented",
       "evidence": ["colonist.doc.timers", "colonist.guest-desktop.store"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1503,7 +1525,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.more.leaderboards"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1520,7 +1542,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.more.rules", "colonist.doc.basics"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1566,7 +1588,7 @@
         "colonist.bots-preset.bots",
         "colonist.doc.summary"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1584,7 +1606,7 @@
         "colonist.more.more",
         "colonist.doc.summary"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1602,7 +1624,7 @@
         "colonist.more.more",
         "colonist.store.6444831129.screen-4"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1619,7 +1641,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.store", "colonist.doc.store"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1637,7 +1659,7 @@
         "colonist.more.leaderboards",
         "colonist.guest-desktop.rooms"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1647,10 +1669,10 @@
       "game": null,
       "kind": "fact",
       "availability": "partial",
-      "statement": "A language entry sits at the foot of the side bar and in the More page and opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions.",
+      "statement": "The More page has a language entry that opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions.",
       "quality": {
         "rating": 3,
-        "reason": "Always in view and broad, but openly incomplete."
+        "reason": "Broad, but openly incomplete and no longer in view on every page."
       },
       "verification": "verified",
       "evidence": [
@@ -1658,9 +1680,16 @@
         "colonist.more.language",
         "colonist.doc.languages"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
-      "history": []
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "A language entry sits at the foot of the side bar and in the More page and opens a dialog with one list. Its note says that translation is unfinished and covers only some pages, although the site publishes about thirty language versions.",
+          "reason": "The entry at the foot of the side bar is gone; the More page keeps one."
+        }
+      ]
     },
     {
       "id": "colonist.in-game-chat",
@@ -1722,7 +1751,7 @@
         "colonist.spectate-list.missing",
         "colonist.spectate-list.list"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": [
         {
@@ -1750,7 +1779,7 @@
         "colonist.guest-desktop.rooms",
         "colonist.more.more"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1768,7 +1797,7 @@
         "colonist.doc.ranked",
         "colonist.doc.store"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1785,7 +1814,7 @@
       },
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.store"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1848,7 +1877,7 @@
         "colonist.doc.rush",
         "colonist.doc.summary"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1866,7 +1895,7 @@
         "colonist.doc.rush",
         "colonist.store.6444831129.screen-5"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1894,7 +1923,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.guest-desktop.rooms", "colonist.bots-preset.bots"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
       "history": []
     },
@@ -1908,7 +1937,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": ["colonist.spectate-list.list"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [
         "Automated visits are held back on this site, so a real guest may get further."
       ],
@@ -1920,16 +1949,23 @@
       "game": null,
       "kind": "fact",
       "availability": "partial",
-      "statement": "One yearly championship has its own page with a link to the live video broadcast and results and replays for every round. No regular events with a start time were seen for ordinary players.",
+      "statement": "One yearly championship has its own page. It says that this year's event is complete and gives the date of every round, points to the finalists, results and replays, and links the recordings on video. No regular events with a start time were seen for ordinary players.",
       "quality": {
         "rating": 3,
         "reason": "Clear and complete for following the event, but not something a normal player can enter."
       },
       "verification": "verified",
       "evidence": ["colonist.spectate-list.championship", "colonist.more.more"],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": [],
-      "history": []
+      "history": [
+        {
+          "at": "2026-12-22",
+          "availability": "partial",
+          "statement": "One yearly championship has its own page with a link to the live video broadcast and results and replays for every round. No regular events with a start time were seen for ordinary players.",
+          "reason": "The page was rewritten once the event was over: dates and recordings replaced the link to the live broadcast."
+        }
+      ]
     }
   ],
   "flows": [
@@ -2035,7 +2071,7 @@
         "colonist.more.leaderboards",
         "colonist.more.more"
       ],
-      "observedAt": "2026-12-22",
+      "observedAt": "2026-12-28",
       "limitations": []
     },
     {

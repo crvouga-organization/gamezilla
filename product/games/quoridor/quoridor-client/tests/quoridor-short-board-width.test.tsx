@@ -9,12 +9,11 @@ import { fireEvent } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
 import { routeTrial } from '../src/quoridor-trials';
 
-const board = join(
-  dirname(
-    Bun.resolveSync('@product/quoridor-board-client/position', import.meta.dir)
-  ),
-  'board.css'
+const styles = dirname(
+  Bun.resolveSync('@product/quoridor-board-client/position', import.meta.dir)
 );
+const board = join(styles, 'board.css');
+const lessons = join(styles, 'board-lessons.css');
 
 test('a height-fitted board is not capped narrower than the width its padding assumes', async () => {
   const css = await Bun.file(board).text();
@@ -66,5 +65,41 @@ test('comparing either route keeps the pawn, legal moves and lesson actions avai
   }
   fireEvent.click(view.getByTestId('practice-board-action-e3'));
   expect(actions).toEqual(['e3']);
+  view.unmount();
+});
+
+// regression: quoridor-example-moves-the-board
+test('the worked example keeps the board where the trial has it', async () => {
+  const css = (await Bun.file(lessons).text()).replaceAll(/\s+/g, ' ');
+  expect(css).toContain(
+    '[data-quoridor-mode]:has(> [data-quoridor-turn]):has( > [data-quoridor-routes] > p )'
+  );
+  const step = routeTrial('classic', 'race');
+  const { clock, timers } = createHarnessClock();
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext>
+        <step.Board
+          position={step.initial()}
+          moveCount={0}
+          syncKey={0}
+          complete={false}
+          readOnly={false}
+          showGuide
+          onAction={() => {}}
+          onGuide={() => {}}
+          onLeave={() => {}}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const besideTheBoard = (part: string) =>
+    view.container.querySelectorAll('[data-quoridor-mode] > ' + part).length;
+  for (const control of ['trial-example', 'trial-next', 'trial-return']) {
+    expect(besideTheBoard('[data-quoridor-turn]')).toBe(1);
+    expect(besideTheBoard('[data-quoridor-routes] > p')).toBe(1);
+    fireEvent.click(await view.findByTestId(control));
+    flush();
+  }
   view.unmount();
 });

@@ -1,4 +1,4 @@
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import type { CourseLayoutName } from '@product/light-cycles-shared/light-cycles-course';
 import type { LightCyclesState } from '@product/light-cycles-shared/light-cycles-state';
 
@@ -11,6 +11,10 @@ export const LAYOUT_LABEL: Readonly<Record<CourseLayoutName, () => string>> = {
   speedway: () => t`Speedway`,
   storm: () => t`Storm Zone`,
 };
+
+export function winsText(wins: number): string {
+  return plural(wins, { one: '# win', other: '# wins' });
+}
 
 export function courseModifiers(state: LightCyclesState): string[] {
   const parts: string[] = [];
@@ -26,7 +30,7 @@ export function courseLabel(state: LightCyclesState): string {
   const parts = [
     t`${state.seats.length} riders`,
     state.overtime
-      ? t`${state.targetScore} wins · lead by two`
+      ? t`${winsText(state.targetScore)} · lead by two`
       : t`First to ${state.targetScore}`,
     t`${state.width}×${state.height}`,
   ];

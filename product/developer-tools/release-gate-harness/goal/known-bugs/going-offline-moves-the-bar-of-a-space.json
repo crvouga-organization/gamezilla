@@ -1,0 +1,4 @@
+{
+  "summary": "On phones up to about 367 px wide, losing the connection gave the bar of a space a second line, so the whole page dropped and every button in the bar moved to the left.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/space-session-notice/integration.checks.ts"
+}
