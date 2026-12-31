@@ -82,9 +82,6 @@ export function createSoloGatedRoomTransport(
     probeLiveness: () => {
       state.inner?.probeLiveness?.();
     },
-    sendWaiting: () => {
-      state.inner?.sendWaiting?.();
-    },
     reconnect: () => {
       if (state.inner !== null) state.inner.reconnect?.();
       else void connect().catch(() => undefined);
