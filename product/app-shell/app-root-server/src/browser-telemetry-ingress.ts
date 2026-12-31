@@ -131,11 +131,7 @@ function admitRequest(
     state.global.count >= TELEMETRY_GLOBAL_RATE_LIMIT
   )
     return null;
-  const key = resolveClientBucketKey(
-    state.clients,
-    requestClientKey(c),
-    nowMs
-  );
+  const key = resolveClientBucketKey(state.clients, requestClientKey(c), nowMs);
   assert.ok(key !== TELEMETRY_GLOBAL_KEY, 'reserved telemetry bucket key');
   const existing = state.clients.get(key);
   if (

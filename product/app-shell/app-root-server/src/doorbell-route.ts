@@ -112,13 +112,14 @@ export async function allowEdgeRateLimit(
   }
 }
 
-async function checkRateLimit(
-  c: Context<ApiHonoEnv>,
-  limits: DoorbellLimits,
-  scope: 'doorbell:listen' | 'doorbell:ring',
-  door: string,
-  nowMs: number
-): Promise<Response | null> {
+async function checkRateLimit(input: {
+  readonly c: Context<ApiHonoEnv>;
+  readonly limits: DoorbellLimits;
+  readonly scope: 'doorbell:listen' | 'doorbell:ring';
+  readonly door: string;
+  readonly nowMs: number;
+}): Promise<Response | null> {
+  const { c, limits, scope, door, nowMs } = input;
   const clientKey = requestClientKey(c);
   const allowed =
     limits.global.allow('global', nowMs) &&
@@ -139,13 +140,13 @@ async function listenAtDoor(
   if (door === null) return c.json({ error: 'unknown_door' }, 400);
   if (c.req.header('upgrade')?.toLowerCase() !== 'websocket')
     return c.json({ error: 'upgrade_required' }, 426);
-  const limited = await checkRateLimit(
+  const limited = await checkRateLimit({
     c,
     limits,
-    'doorbell:listen',
+    scope: 'doorbell:listen',
     door,
-    now()
-  );
+    nowMs: now(),
+  });
   if (limited !== null) return limited;
   const hub = c.env?.PUBSUB_HUB;
   if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
@@ -175,13 +176,13 @@ export function createDoorbellApp(
     .post(ROUTE, async (c) => {
       const door = askedDoor(c.req.url);
       if (door === null) return c.json({ error: 'unknown_door' }, 400);
-      const limited = await checkRateLimit(
+      const limited = await checkRateLimit({
         c,
-        ringLimits,
-        'doorbell:ring',
+        limits: ringLimits,
+        scope: 'doorbell:ring',
         door,
-        now()
-      );
+        nowMs: now(),
+      });
       if (limited !== null) return limited;
       if (pubsub === null) return c.json({ error: 'unavailable' }, 503);
       try {
