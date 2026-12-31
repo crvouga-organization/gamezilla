@@ -1,6 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
-import { hasErasedMatchHistorySeat } from './match-history-tables';
 
 export const MATCH_HISTORY_META_VERSION = 1;
 export const DELETED_ACCOUNT_LABEL = 'Deleted account';
@@ -361,10 +360,17 @@ export const META_FLAGS = {
   erasedSeats: erasedSeatsFromFlags,
 } as const;
 
+const META_ERASED_MASK = 0x3c0000000n;
+
+function hasErasedSeat(raw: unknown): boolean {
+  const packed = parseBigIntMeta(raw);
+  return packed !== null && (packed & META_ERASED_MASK) !== 0n;
+}
+
 export const MATCH_HISTORY_META = {
   pack: packMatchHistoryMeta,
   unpack: unpackMatchHistoryMeta,
-  hasErasedSeat: hasErasedMatchHistorySeat,
+  hasErasedSeat,
   seatLabel: seatLabelOrDeleted,
 } as const;
 

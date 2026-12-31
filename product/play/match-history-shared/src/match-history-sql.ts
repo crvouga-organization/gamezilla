@@ -1,5 +1,4 @@
 import sql, { join } from '@platform/sql-shared/sql';
-import { runSqlChunks } from '@platform/sql-shared/sql-batches';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
 import {
   type ChessHistoryCodecPort,
@@ -14,9 +13,6 @@ import {
   META_FLAG,
   META_FLAGS,
 } from './match-history-meta';
-
-export { matchHistoryOnlinePredicate } from './match-history-sql-exprs';
-export { MATCH_HISTORY_TOPIC_MAP } from './match-history-tables';
 
 function stringOrNull(value: unknown): string | null {
   return typeof value === 'string' && value.length > 0 ? value : null;
@@ -168,7 +164,8 @@ async function eraseSeatIds(
   iso: string
 ): Promise<void> {
   if (matchIds.length === 0) return;
-  await runSqlChunks(matchIds, 200, async (chunk: readonly string[]) => {
+  for (let offset = 0; offset < matchIds.length; offset += 200) {
+    const chunk: readonly string[] = matchIds.slice(offset, offset + 200);
     await ctx.tx.run(
       seat === 'red'
         ? sql`UPDATE match_history
@@ -182,7 +179,7 @@ async function eraseSeatIds(
                 updated_at = ${iso}
             WHERE id IN (${join(chunk)})`
     );
-  });
+  }
 }
 
 export async function eraseMatchHistory(ctx: MutationCtx): Promise<void> {

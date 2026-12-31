@@ -8,6 +8,10 @@ import {
   matchHistoryWinnersSql,
 } from './match-history-sql-exprs';
 
+export { exportMatchHistoryRecord } from './match-history-codec';
+export { eraseMatchHistory } from './match-history-sql';
+export { MATCH_HISTORY_SQL_EXPRS } from './match-history-sql-exprs';
+
 type Row = Record<string, unknown>;
 
 type FriendSessionsCursor = {

@@ -20,10 +20,12 @@ import {
 } from '@product/match-history-shared/match-history-meta';
 import {
   eraseMatchHistory,
-  MATCH_HISTORY_TOPIC_MAP,
   normalizeMatchHistoryRow,
 } from '@product/match-history-shared/match-history-sql';
-import { MATCH_HISTORY_TABLES } from '@product/match-history-shared/match-history-tables';
+import {
+  MATCH_HISTORY_TABLES,
+  MATCH_HISTORY_TOPIC_MAP,
+} from '@product/match-history-shared/match-history-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 
 const NOW_ISO = '2026-12-30T12:00:00.000Z';

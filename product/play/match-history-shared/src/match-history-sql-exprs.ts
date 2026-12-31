@@ -81,3 +81,14 @@ export function matchHistoryOnlinePredicate(): Sql<unknown> {
 export function matchHistoryFriendPredicate(): Sql<unknown> {
   return sql`((mh.meta / 268435456) % 2) <> 0`;
 }
+
+export const MATCH_HISTORY_SQL_EXPRS = {
+  matchHistoryOutcomeSql,
+  matchHistoryWinnersSql,
+  matchHistoryStandInsSql,
+  matchHistoryGameKindSql,
+  matchHistoryTimeControlSql,
+  matchHistoryFinishedPredicate,
+  matchHistoryOnlinePredicate,
+  matchHistoryFriendPredicate,
+} as const;

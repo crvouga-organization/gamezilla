@@ -6,11 +6,7 @@ import {
   eraseMultiplayer,
   withdrawMultiplayer,
 } from '@product/game-matchmaking-shared/account-privacy';
-import {
-  type ChessHistoryCodecPort,
-  exportMatchHistoryRecord,
-} from '@product/match-history-shared/match-history-codec';
-import { eraseMatchHistory } from '@product/match-history-shared/match-history-sql';
+import type { ChessHistoryCodecPort } from '@product/match-history-shared/match-history-codec';
 import { eraseFinishedSessions } from './finished-sessions';
 import { seatedIn } from './finished-sessions-query';
 import { snapshotGameSessions } from './game-session-export';
@@ -66,10 +62,12 @@ async function snapshotMatchHistory(
     LEFT JOIN match_history_spaces AS sp ON sp.match_id = mh.id
     ORDER BY mh.created_at DESC, mh.id ASC`);
   if (rows.length === 0) return [];
-  const codec =
+  const [{ exportMatchHistoryRecord }, codec] = await Promise.all([
+    import('@product/match-history-shared/match-history-query-sql'),
     deps?.loadChessCodec === undefined
-      ? undefined
-      : await deps.loadChessCodec();
+      ? Promise.resolve(undefined)
+      : deps.loadChessCodec(),
+  ]);
   const ids = rows.map((row) => String(row['id'] ?? ''));
   const extras =
     ids.length === 0
@@ -152,6 +150,9 @@ export function gameSessionPrivacy(
       const iso = ctx.env.now().toISOString();
       await eraseMultiplayer(ctx);
       await eraseFinishedSessions(ctx);
+      const { eraseMatchHistory } = await import(
+        '@product/match-history-shared/match-history-query-sql'
+      );
       await eraseMatchHistory(ctx);
       await ctx.tx.run(
         sql`UPDATE game_lesson_completions SET deleted_at = ${iso} WHERE owner_id = ${ctx.env.actorId} AND deleted_at IS NULL`
