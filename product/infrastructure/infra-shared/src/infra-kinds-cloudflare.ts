@@ -77,6 +77,20 @@ export const CLOUDFLARE_KINDS: Readonly<Record<string, Kind>> = {
       return link('DNS', zone === null ? null : cf(c, `/${zone}/dns/records`));
     },
   },
+  cloudflare_ruleset: {
+    title: 'WAF ruleset',
+    logo: 'cloudflare',
+    category: 'Networking',
+    links: (c) => {
+      const zone = zoneName(c);
+      return link(
+        'Rate limits',
+        zone === null
+          ? null
+          : cf(c, `/${zone}/security/waf/rate-limiting-rules`)
+      );
+    },
+  },
   cloudflare_zone: {
     title: 'DNS zone',
     logo: 'cloudflare',

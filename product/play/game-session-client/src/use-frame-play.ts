@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { frameOffersDraws } from '@platform/turn-game-shared/game-frame';
-import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
+import { rulesChooseTurn } from '@platform/turn-game-shared/matched-turns';
 import {
   gameSessionAwayClaimAt,
   gameSessionCancelRefusal,

@@ -1,4 +1,5 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { waitUntil } from '@platform/ui-testing-shared/wait';
 import type { ContentJourneyDevice } from './content-journey-device';
 import {

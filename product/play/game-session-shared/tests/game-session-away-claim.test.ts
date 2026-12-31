@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertRoomModuleName } from '@platform/room-shared/types';
+import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { gameSessionAwaySince } from '@product/game-session-shared/game-session-absence';
 import { ChangeGameSession } from '@product/game-session-shared/game-session-commands';
@@ -8,12 +9,16 @@ import {
   gameSessionAwayClaimAt,
   gameSessionRefusal,
 } from '@product/game-session-shared/game-session-refusal';
+import { reactGameSessionToSpaceEvent } from '@product/game-session-shared/game-session-space-events';
 import {
   type GameSession,
   GameSessionsAttr,
   newGameSession,
 } from '@product/game-session-shared/game-session-state';
-import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
+import {
+  SpaceAwayChanged,
+  SpaceMembersRoomAttr,
+} from '@product/spaces-shared/space-members-messages';
 import { createSpaceModule } from '@product/spaces-shared/space-module';
 import { rules } from './reference-game';
 
@@ -67,17 +72,21 @@ test('a legacy game without a start time counts from the departure', () => {
   expect(claim(60_000, 0, legacy)).toBe('');
 });
 
-function claimRoom(current: GameSession) {
+function claimModule() {
   const definition = defineGame({
     rules,
     capabilities: { 'vs-human': {} },
     turnAutomation: { choose: () => null, perform: async () => {} },
   });
-  const room = createSpaceModule(
-    assertRoomModuleName('away-claim'),
-    [definition],
-    { now: () => 0, random: () => 0, authority: true }
-  );
+  return createSpaceModule(assertRoomModuleName('away-claim'), [definition], {
+    now: () => 0,
+    random: () => 0,
+    authority: true,
+  });
+}
+
+function claimRoom(current: GameSession) {
+  const room = claimModule();
   let state = {
     ...room.initial(),
     ...SpaceMembersRoomAttr.seats({
@@ -115,7 +124,24 @@ function claimRoom(current: GameSession) {
       gameSessionAwaySince(state, person)
     );
   }
-  return { availability, away, send, deadline };
+  function presence(away: Record<string, number>, ts: number) {
+    const event = SpaceAwayChanged({ away });
+    state = room.reduce(state, event);
+    const result = reactGameSessionToSpaceEvent(
+      state,
+      {
+        identity: 'alice',
+        ts,
+        commandId: String(ts),
+        authority: true,
+        random: () => 0,
+      },
+      event,
+      createTurnGames([{ rules, capabilities: { 'vs-human': {} } }])
+    );
+    if (result?.ok) state = result.events.reduce(room.reduce, state);
+  }
+  return { availability, away, send, deadline, presence };
 }
 
 test.each([
@@ -165,3 +191,39 @@ test('claims still require a participant with an absent opponent in an active tw
     'may still return'
   );
 });
+
+test.each([
+  { first: 'empty space', resumed: 'service' },
+  { first: 'empty space', resumed: 'player' },
+  { first: 'outage', resumed: 'service' },
+  { first: 'outage', resumed: 'player' },
+])(
+  'overlapping pauses count once when the $first starts first and the $resumed returns first',
+  ({ first, resumed }) => {
+    const room = claimRoom(game);
+    room.presence({ bob: start }, start);
+    const everyoneAway = (ts: number) =>
+      room.presence({ bob: start, alice: ts }, ts);
+    if (first === 'empty space') {
+      everyoneAway(start + 10_000);
+      room.availability(false, start + 20_000);
+    } else {
+      room.availability(false, start + 10_000);
+      everyoneAway(start + 20_000);
+    }
+    if (resumed === 'service') {
+      room.availability(true, start + 40_000);
+      room.presence({ bob: start }, start + 55_000);
+    } else {
+      room.presence({ bob: start }, start + 40_000);
+      room.availability(true, start + 55_000);
+    }
+    const due = start + 105_000;
+    expect(room.deadline()).toBe(due);
+    expect(room.send('claimWin', due - 1)).toMatchObject({
+      ok: false,
+      error: { reason: 'may still return' },
+    });
+    expect(room.send('claimWin', due).ok).toBe(true);
+  }
+);

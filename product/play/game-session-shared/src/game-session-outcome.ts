@@ -1,10 +1,12 @@
 import { present } from '@platform/assert-shared/present';
-import {
-  GAME_SIDES,
-  type GameSide,
-  type GameWinner,
-  plainWinner,
+import type {
+  GameSide,
+  GameWinner,
 } from '@platform/turn-game-shared/game-rules';
+import {
+  declaredWinners,
+  plainWinner,
+} from '@platform/turn-game-shared/game-winner';
 import type { GameSession, GameSessionSide } from './game-session-state';
 
 export function gameSessionOutcome(
@@ -30,19 +32,14 @@ export function gameSessionWinners(
   if (game.outcome === 'draw') return game.sides;
   const single = SINGLE.exec(game.outcome);
   if (single !== null)
-    return [
-      present(
-        GAME_SIDES.find((side) => side === single[1]),
-        'the single winner side'
-      ),
-    ];
+    return declaredWinners([present(single[1], 'single[1]')], game.sides);
   const joint = JOINT.exec(game.outcome);
   if (joint === null) return [];
   const named = [
     ...present(joint[1], 'joint[1]').split(', '),
     present(joint[2], 'joint[2]'),
   ];
-  return game.sides.filter((side) => named.includes(side));
+  return declaredWinners(named, game.sides);
 }
 
 export const PARTICIPANT_WITHDREW = 'participant withdrew';

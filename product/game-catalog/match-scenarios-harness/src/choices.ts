@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import type {
   GamePositionRules,
   GameRules,
@@ -7,7 +8,6 @@ import type {
 import {
   createTurnGames,
   gameSides,
-  isTurnRules,
   prepareTurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { APP } from '@product/app-shell-shared/app-subs';

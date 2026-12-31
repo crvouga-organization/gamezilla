@@ -1,26 +1,18 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { BUG_REPORT_PATH } from '@product/feedback-shared/bug-report-path';
 import type { Plugin } from 'vite';
 
-const BUG_REPORT_PATH = '/api/bug-reports';
+import type { createDevReportDispatcher } from './vite-handler';
 
-type DevDispatcher = (
-  request: IncomingMessage,
-  response: ServerResponse
-) => Promise<void>;
-
+type DevDispatcher = ReturnType<typeof createDevReportDispatcher>;
 type DevReportModule = {
-  readonly BUG_REPORT_PATH: string;
-  createDevReportDispatcher: (repoRoot: string) => DevDispatcher;
+  createDevReportDispatcher: typeof createDevReportDispatcher;
 };
 
 function isDevReportModule(
   loaded: Record<string, unknown>
 ): loaded is DevReportModule {
-  return (
-    typeof loaded['BUG_REPORT_PATH'] === 'string' &&
-    typeof loaded['createDevReportDispatcher'] === 'function'
-  );
+  return typeof loaded['createDevReportDispatcher'] === 'function';
 }
 
 export function feedbackDevPlugin(options: {

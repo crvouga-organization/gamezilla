@@ -8,6 +8,7 @@ deletable := {
 	"cloudflare_hyperdrive_config",
 	"cloudflare_r2_bucket_lifecycle",
 	"cloudflare_r2_custom_domain",
+	"cloudflare_ruleset",
 	"cloudflare_workers_custom_domain",
 	"github_actions_environment_secret",
 	"github_actions_environment_variable",

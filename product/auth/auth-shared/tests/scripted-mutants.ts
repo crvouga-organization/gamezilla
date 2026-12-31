@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const file = 'product/auth/auth-shared/src/sign-in-pending-parse.ts';
@@ -39,7 +40,9 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) .*return paths/,
   },
 ];
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  poolId: 'auth-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'auth-shared-ts';

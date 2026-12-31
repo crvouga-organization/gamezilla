@@ -7,7 +7,7 @@ import { SetupDecision } from '@product/game-ui-client/game-subject';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { dynamicComponent, Show } from 'solid-js';
-import type { MultiplayerPrivateSetup } from './use-multiplayer-private-setup';
+import type { MultiplayerPrivateSetup } from './use-multiplayer-private-data';
 
 type SetupProps = {
   readonly game: MultiplayerGame;

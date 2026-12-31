@@ -1,9 +1,5 @@
 import { expect } from 'bun:test';
 import {
-  describeBug,
-  listenToApp,
-  moveKeyboardThroughBugReport,
-  readHeardAttachments,
   readHeardControls,
   readHeardNotice,
   readHeardScreenshots,
@@ -13,8 +9,14 @@ import {
   readKeyboardPlace,
   readKeyboardStops,
   readKeyboardVisits,
+} from '@product/feedback-harness/accessibility-observations';
+import { describeBug } from '@product/feedback-harness/draft-edits';
+import {
+  listenToApp,
+  moveKeyboardThroughBugReport,
   useKeyboardAlone,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/opening-gestures';
+import { readHeardAttachments } from '@product/feedback-harness/report-observations';
 import { Given, Then, When } from './world';
 
 Given('Alice is using the keyboard alone', (w) => w.apply(useKeyboardAlone));

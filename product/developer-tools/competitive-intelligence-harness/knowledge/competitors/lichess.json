@@ -15,7 +15,7 @@
   },
   "access": {
     "automation": "manual-only",
-    "note": "The site answers automated browsers with a challenge page. Its published source code and store listings are studied instead."
+    "note": "Use manual review only. Earlier automated browsers encountered a challenge. Public page text was readable signed out. Stop at any challenge or sign-in wall."
   },
   "strengths": [
     "Guests reach play in one press: pool tiles, computer and friend link all work without an account.",
@@ -32,6 +32,166 @@
     "Review labels mistakes without explaining them in words in the code read."
   ],
   "evidence": [
+    {
+      "id": "lichess.web.home",
+      "title": "Signed-out home",
+      "description": "The header groups play, puzzles, learning, watching, community and tools. I followed links from it to the theme index, practice, openings and tournaments. The same destinations appeared on those pages.",
+      "url": "https://lichess.org/",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.themes",
+      "title": "Puzzle Themes",
+      "description": "The mixed set displays over six million puzzles. The directory groups links by phase, opening, motif, mate, goal, length and origin. The fork entry gives a count and explains the tactic.",
+      "url": "https://lichess.org/training/themes",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.practice",
+      "title": "Practice",
+      "description": "A progress indicator and a prompt to register to save progress precede five sections. Basic mates lead to tactical topics and pawn and rook endings. The first basic mates link opened its titled lesson page.",
+      "url": "https://lichess.org/practice",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.openings",
+      "title": "Chess openings",
+      "description": "The first moves have names, notation, frequency and result percentages. Speed and rating selections appear above the list. The starting position shows e4 more often than d4.",
+      "url": "https://lichess.org/opening",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.events",
+      "title": "Arena directory",
+      "description": "Calendar and history links, recurring competitions, winners and finished events are visible together. Entries include speed, clock, duration, attendance and restrictions such as a rating ceiling.",
+      "url": "https://lichess.org/tournament",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.players",
+      "title": "Player rankings",
+      "description": "An online roster precedes separate numbered tables. The leaderboard restarts at first place for each group and shows the rating beside each entry. No player details were retained.",
+      "url": "https://lichess.org/player",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.variants",
+      "title": "Variant directory",
+      "description": "Eight linked alternatives are grouped on a dedicated chess variants page. I found no direct link to this index in the main navigation on the home page.",
+      "url": "https://lichess.org/variant",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
+    {
+      "id": "lichess.web.faq",
+      "title": "Frequently asked questions",
+      "description": "The help page describes optional turn popups, sound blocked until a tap on some mobile browsers, the rating system and treatment of disconnect losses. These are explanations, not tests of delivery or recovery.",
+      "url": "https://lichess.org/faq",
+      "capturedAt": "2026-12-31",
+      "platform": "document",
+      "viewport": null,
+      "auth": "anonymous",
+      "role": "visitor",
+      "screen": null,
+      "game": "chess",
+      "method": "public-document",
+      "manifestStep": null,
+      "landmarks": [],
+      "image": null,
+      "limitations": [
+        "Signed-out page text and links only. No screenshot, script interaction or timing."
+      ]
+    },
     {
       "id": "lichess.doc.store",
       "title": "App Store listing",
@@ -2639,13 +2799,24 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "The home lobby has tabs for quick pairing, lobby seeks, correspondence and games in play, beside three start buttons and live player and game counts.",
-      "quality": null,
+      "statement": "The same navigation groups took me straight from home to puzzle themes, practice, opening statistics and arena events. The earlier audit also identified lobby tabs for quick pairing, open games, correspondence and current games.",
+      "quality": {
+        "rating": 4,
+        "reason": "I could move between play, training and analysis without returning to the lobby. The difference between learning basics, practice and studies takes some exploring."
+      },
       "verification": "verified",
-      "evidence": ["lichess.src.lobby-tabs", "lichess.src.lobby-table"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "lichess.web.home",
+        "lichess.web.themes",
+        "lichess.web.practice",
+        "lichess.web.openings",
+        "lichess.web.events",
+        "lichess.src.lobby-tabs",
+        "lichess.src.lobby-table"
+      ],
+      "observedAt": "2026-12-31",
       "limitations": [
-        "Read from source; behaviour was not performed in the running product."
+        "Rated the destinations reached from the public header. Lobby tabs, touch menus and member navigation were not exercised."
       ],
       "history": []
     },
@@ -2926,6 +3097,7 @@
       "quality": null,
       "verification": "verified",
       "evidence": [
+        "lichess.web.faq",
         "lichess.src.gone-timeout",
         "lichess.src.round-actor",
         "lichess.src.round-buttons",
@@ -2934,7 +3106,8 @@
       ],
       "observedAt": "2026-12-21",
       "limitations": [
-        "Read from source; behaviour was not performed in the running product."
+        "Read from source; behaviour was not performed in the running product.",
+        "The public FAQ describes this behaviour. I did not exercise it."
       ],
       "history": []
     },
@@ -3106,17 +3279,23 @@
       "game": "chess",
       "kind": "fact",
       "availability": "account-required",
-      "statement": "Arena events pair continuously until a timer ends (win 2, draw 1, doubled after two straight wins, berserk halves your clock for +1); Swiss events run fixed rounds with byes and tie-breaks; team battles add team totals.",
-      "quality": null,
+      "statement": "The arena directory shows recurring events and results. The home page also linked to an event in progress. The earlier audit distinguished timed arenas, fixed-round Swiss events and team competitions.",
+      "quality": {
+        "rating": 4,
+        "reason": "Clock, duration, eligibility and turnout make it easy to compare events. Scheduled dates need a separate calendar view."
+      },
       "verification": "verified",
       "evidence": [
+        "lichess.web.events",
+        "lichess.web.home",
         "lichess.src.arena-strings",
         "lichess.src.swiss-strings",
         "lichess.src.team-strings",
         "lichess.src.drawable"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-31",
       "limitations": [
+        "Rated finding events and reading results only. Joining, pairing and play were not tested.",
         "Account requirement for joining is assumed from account-based standings; join conditions were not traced."
       ],
       "history": []
@@ -3198,13 +3377,20 @@
       "game": "chess",
       "kind": "fact",
       "availability": "partial",
-      "statement": "Explorer filters by database (masters, all games, one player), speed, rating bucket and dates, switching to endgame tablebases with few pieces; the large databases need sign-in.",
-      "quality": null,
+      "statement": "The public opening list showed move frequencies and result splits even before sign-in. The earlier audit described filters for masters, all games and individual players, with sign-in restrictions on some databases.",
+      "quality": {
+        "rating": 3,
+        "reason": "The starting moves are easy to compare by name and frequency. The percentages in the text view give little guidance about what to try next."
+      },
       "verification": "verified",
-      "evidence": ["lichess.src.explorer", "lichess.src.explorer-ctrl"],
-      "observedAt": "2026-12-21",
+      "evidence": [
+        "lichess.web.openings",
+        "lichess.src.explorer",
+        "lichess.src.explorer-ctrl"
+      ],
+      "observedAt": "2026-12-31",
       "limitations": [
-        "Read from source; behaviour was not performed in the running product."
+        "Rated the public opening statistics only. No filters were submitted and no analysis database or tablebase was queried."
       ],
       "history": []
     },
@@ -3214,17 +3400,21 @@
       "game": "chess",
       "kind": "fact",
       "availability": "available",
-      "statement": "Puzzles are filtered by 69 named themes, and the mobile app can download a queue for offline solving.",
-      "quality": null,
+      "statement": "The signed-out directory offers a mixed set of over six million and explains individual tactics alongside their counts. The earlier audit also identified a mobile offline queue.",
+      "quality": {
+        "rating": 4,
+        "reason": "A learner can pick a concrete goal such as a short mate or a rook ending and see the size of the set before starting. The long list takes scanning."
+      },
       "verification": "verified",
       "evidence": [
+        "lichess.web.themes",
         "lichess.src.puzzle-themes",
         "lichess.src.mobile-puzzle-queue",
         "lichess.doc.store"
       ],
-      "observedAt": "2026-12-21",
+      "observedAt": "2026-12-31",
       "limitations": [
-        "Read from source; behaviour was not performed in the running product."
+        "Rated browsing and selection information only. Counts are displayed totals. Solving, grading, repeats and the mobile queue were not tested."
       ],
       "history": []
     },
@@ -3343,10 +3533,15 @@
       "statement": "Twelve sound sets including silent and spoken moves, with low-time and first-move warnings. Haptic move feedback in the mobile app was not traced.",
       "quality": null,
       "verification": "verified",
-      "evidence": ["lichess.src.sounds", "lichess.src.expiration-view"],
+      "evidence": [
+        "lichess.web.faq",
+        "lichess.src.sounds",
+        "lichess.src.expiration-view"
+      ],
       "observedAt": "2026-12-21",
       "limitations": [
-        "Read from source; behaviour was not performed in the running product."
+        "Read from source; behaviour was not performed in the running product.",
+        "The public FAQ describes this behaviour. I did not exercise it."
       ],
       "history": []
     },
@@ -3405,10 +3600,15 @@
       "statement": "Per-event preferences choose bell, push, web or device delivery for turns, challenges, messages, tournament reminders and broadcasts, plus a daily correspondence email.",
       "quality": null,
       "verification": "verified",
-      "evidence": ["lichess.src.pref-strings", "lichess.src.service-worker"],
+      "evidence": [
+        "lichess.web.faq",
+        "lichess.src.pref-strings",
+        "lichess.src.service-worker"
+      ],
       "observedAt": "2026-12-21",
       "limitations": [
-        "Read from source; behaviour was not performed in the running product."
+        "Read from source; behaviour was not performed in the running product.",
+        "The public FAQ describes this behaviour. I did not exercise it."
       ],
       "history": []
     },
@@ -3738,12 +3938,22 @@
       "game": "chess",
       "kind": "fact",
       "availability": "partial",
-      "statement": "There is no browsing screen for games: variants are picked from a menu inside the setup dialog, and a separate variant index page links to the rules of each.",
-      "quality": null,
+      "statement": "The separate variants page groups eight alternatives. The earlier audit placed the variant picker inside game setup.",
+      "quality": {
+        "rating": 2,
+        "reason": "The index brings alternatives together, but I had to go to the dedicated page. The main navigation gave me no direct route to it."
+      },
       "verification": "documented",
-      "evidence": ["lichess.src.variant-picker", "lichess.src.routes"],
-      "observedAt": "2026-12-22",
-      "limitations": [],
+      "evidence": [
+        "lichess.web.variants",
+        "lichess.web.home",
+        "lichess.src.variant-picker",
+        "lichess.src.routes"
+      ],
+      "observedAt": "2026-12-31",
+      "limitations": [
+        "Rated discovery from home and the public index. The setup picker and starting a game were not tested."
+      ],
       "history": []
     },
     {
@@ -3853,12 +4063,21 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "Learn is a fixed ladder of 18 board stages in four groups: pieces, fundamentals, intermediate and advanced. Practice adds five sections of interactive studies, from checkmate patterns through tactics to pawn and rook endgames.",
-      "quality": null,
+      "statement": "Practice showed a sequence of five sections and my starting progress. I opened the first basic mates lesson from the list. A separate Learn path with 18 stages was recorded in the earlier audit.",
+      "quality": {
+        "rating": 4,
+        "reason": "The progression from basic mates to advanced tactics and two kinds of endgame gives a clear next topic. Saving progress calls for registration."
+      },
       "verification": "documented",
-      "evidence": ["lichess.src.learn", "lichess.src.practice"],
-      "observedAt": "2026-12-22",
-      "limitations": [],
+      "evidence": [
+        "lichess.web.practice",
+        "lichess.src.learn",
+        "lichess.src.practice"
+      ],
+      "observedAt": "2026-12-31",
+      "limitations": [
+        "Rated the visible curriculum and entry to a lesson. The board, completion tracking and separate Learn stages were not exercised."
+      ],
       "history": []
     },
     {
@@ -3989,13 +4208,20 @@
       "game": null,
       "kind": "fact",
       "availability": "available",
-      "statement": "A players page shows who is online, top tens per speed and variant, most active players and tournament winners; each rating has a longer paged ranking and a rating distribution, open without an account.",
-      "quality": null,
+      "statement": "The public players directory separates its online list from numbered rating tables. The arena directory also lists winners. The earlier audit also identified longer rankings and rating distributions.",
+      "quality": {
+        "rating": 3,
+        "reason": "Places and ratings are easy to compare within each group. The first ranked group comes after a long list of online players in reading order."
+      },
       "verification": "documented",
-      "evidence": ["lichess.src.rankings"],
-      "observedAt": "2026-12-22",
+      "evidence": [
+        "lichess.web.players",
+        "lichess.web.events",
+        "lichess.src.rankings"
+      ],
+      "observedAt": "2026-12-31",
       "limitations": [
-        "Read in published source; not performed in the running product."
+        "Rated reading the public tables only. Ranking eligibility, updates and personal placement were not checked."
       ],
       "history": []
     },
@@ -4008,10 +4234,15 @@
       "statement": "Each speed, variant and the puzzles have a separate rating that starts at 1500 with an uncertainty value. Only sufficiently certain ratings rank, with a slightly stricter limit for variants.",
       "quality": null,
       "verification": "documented",
-      "evidence": ["lichess.src.glicko", "lichess.src.perf-stat"],
+      "evidence": [
+        "lichess.web.faq",
+        "lichess.src.glicko",
+        "lichess.src.perf-stat"
+      ],
       "observedAt": "2026-12-22",
       "limitations": [
-        "Read in published source; not performed in the running product."
+        "Read in published source; not performed in the running product.",
+        "The public FAQ describes this behaviour. I did not exercise it."
       ],
       "history": []
     },
@@ -4802,9 +5033,9 @@
   "gaps": [
     {
       "id": "lichess.gap.live-product",
-      "subject": "The running website, its layout, speed and visual quality were never observed.",
-      "reason": "automation-refused",
-      "detail": "The site serves a challenge page to automated browsers, so no page was requested; all behaviour comes from published source and the store listing and carries no quality rating.",
+      "subject": "Page text leaves layout, speed, first-run behaviour and error recovery untested.",
+      "reason": "not-yet-explored",
+      "detail": "Signed-out links and lists were readable, but the text view gives neither viewport geometry nor elapsed time. No failed action or new account was created. These need device captures, a timed visit or a recoverable error.",
       "features": [
         "perceived-load-speed",
         "error-clarity",
@@ -4812,7 +5043,7 @@
         "wide-layout",
         "onboarding-guidance"
       ],
-      "recordedAt": "2026-12-21"
+      "recordedAt": "2026-12-31"
     },
     {
       "id": "lichess.gap.native-app",
@@ -4844,6 +5075,14 @@
         "skill-rating"
       ],
       "recordedAt": "2026-12-21"
+    },
+    {
+      "id": "lichess.gap.calls",
+      "subject": "Player calls during a game remain unverified.",
+      "reason": "opponent-required",
+      "detail": "Public pages do not establish whether players can speak to each other. A private game with a consenting partner would allow checking both ends without contacting strangers.",
+      "features": ["voice-or-video"],
+      "recordedAt": "2026-12-31"
     }
   ],
   "audience": {

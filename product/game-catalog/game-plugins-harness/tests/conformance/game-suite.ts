@@ -2,13 +2,11 @@ import { test as bunTest, describe } from 'bun:test';
 import { basename, dirname, join } from 'node:path';
 import type {
   ConformanceArea,
-  ConformanceNeed,
   PlannedCodeSuite,
 } from '@product/game-plugins-harness/game-conformance';
-import {
-  CONFORMANCE_AREAS,
-  offersAll,
-} from '@product/game-plugins-harness/game-conformance';
+import { CONFORMANCE_AREAS } from '@product/game-plugins-harness/game-conformance';
+import type { ConformanceNeed } from '@product/game-plugins-harness/shared-specifications';
+import { offersAll } from '@product/game-plugins-harness/shared-specifications';
 import type {
   HarnessGame,
   SimulationHarnessGame,

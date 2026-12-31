@@ -3,7 +3,7 @@ import { readGameSessionTime } from '@product/game-session-harness/game-session-
 import type { GameSessionLineup } from '@product/game-session-harness/game-session-lineup';
 import { makeGameSessionMove } from '@product/game-session-harness/game-session-moves';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
-import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import { Given } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { cannotWinLine, matchedTimeLeft } from './cannot-win-world';

@@ -63,8 +63,11 @@ function openServer(
       headers: Record<string, string> = { upgrade: 'websocket' },
       bindings: object = hub.bindings
     ) => app.request(at(path), { headers }, bindings),
-    ring: (path: string, headers: Record<string, string> = {}) =>
-      app.request(at(path), { method: 'POST', headers }),
+    ring: (
+      path: string,
+      headers: Record<string, string> = {},
+      bindings: object = {}
+    ) => app.request(at(path), { method: 'POST', headers }, bindings),
   };
 }
 
@@ -168,4 +171,59 @@ test('a ring that cannot be passed on says so', async () => {
   closed.close();
   expect((await openServer(closed).ring(doorbellUrl(DOOR))).status).toBe(503);
   expect((await openServer(null).ring(doorbellUrl(DOOR))).status).toBe(503);
+});
+
+test('edge rate limit binding rejects doorbell listen and ring with hashed keys', async () => {
+  const server = openServer();
+  const seenKeys: string[] = [];
+  const deny = {
+    limit: ({ key }: { readonly key: string }) => {
+      seenKeys.push(key);
+      return Promise.resolve({ success: false });
+    },
+  };
+  const ip = '203.0.113.42';
+  const forwardedIp = '198.51.100.7';
+
+  const deniedListen = await server.listen(
+    doorbellUrl(DOOR),
+    { upgrade: 'websocket', 'cf-connecting-ip': ip },
+    { ...server.bindings, DOORBELL_LIMITER: deny }
+  );
+  expect(deniedListen.status).toBe(429);
+  expect(deniedListen.headers.get('retry-after')).toBe('60');
+  expect(await deniedListen.json()).toEqual({ error: 'rate_limited' });
+  expect(server.visits).toEqual([]);
+
+  const deniedRing = await server.ring(
+    doorbellUrl(DOOR),
+    { 'x-forwarded-for': `${forwardedIp}, 10.0.0.1` },
+    { DOORBELL_LIMITER: deny }
+  );
+  expect(deniedRing.status).toBe(429);
+  expect(deniedRing.headers.get('retry-after')).toBe('60');
+  expect(seenKeys).toHaveLength(2);
+  expect(seenKeys[0]).toMatch(/^doorbell:listen:[0-9a-f]{32}$/);
+  expect(seenKeys[1]).toMatch(/^doorbell:ring:[0-9a-f]{32}$/);
+  expect(seenKeys[0]).not.toContain(ip);
+  expect(seenKeys[1]).not.toContain(forwardedIp);
+});
+
+test('doorbell fails open when the edge rate limit binding throws', async () => {
+  const server = openServer();
+  const broken = {
+    limit: () => Promise.reject(new Error('limiter unavailable')),
+  };
+  const listen = await server.listen(
+    doorbellUrl(DOOR),
+    { upgrade: 'websocket' },
+    { ...server.bindings, DOORBELL_LIMITER: broken }
+  );
+  expect(listen.status).toBe(200);
+  const ring = await server.ring(
+    doorbellUrl(DOOR),
+    {},
+    { DOORBELL_LIMITER: broken }
+  );
+  expect(ring.status).toBe(204);
 });

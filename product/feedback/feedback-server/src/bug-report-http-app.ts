@@ -1,15 +1,19 @@
 import type { Clock } from '@platform/clock-shared/types';
 import {
+  MAX_ATTACHMENT_BYTES,
+  MAX_ATTACHMENTS,
+  UNKNOWN_ATTACHMENT_TYPE,
+} from '@product/feedback-shared/attachments';
+import {
   BUG_REPORT_ID,
   BUG_REPORT_PATH,
   DAILY_BUG_REPORT_LIMIT,
   type DailyBugReportLimit,
-  MAX_ATTACHMENT_BYTES,
-  MAX_ATTACHMENTS,
+} from '@product/feedback-shared/bug-report';
+import {
   MAX_SCREENSHOT_BYTES,
   MAX_SCREENSHOTS,
-  UNKNOWN_ATTACHMENT_TYPE,
-} from '@product/feedback-shared/bug-report';
+} from '@product/feedback-shared/screenshots';
 import type { BugReportStore } from '@product/feedback-shared/types';
 import { boundedBodyStream } from './bounded-body';
 import { createBugReportIntake } from './bug-report-intake';

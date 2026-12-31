@@ -4,9 +4,8 @@ import type { RoomModule, RoomState } from '@platform/room-shared/types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
 import {
-  changeGameSessionAbsence,
   GameSessionAbsenceAttr,
-  updateGameSessionStandInPause,
+  updateGameSessionAbsence,
 } from './game-session-absence';
 import {
   GameSessionAvailabilityChanged,
@@ -16,7 +15,8 @@ import { gameSessionEffects } from './game-session-effects';
 import { soloGameSession } from './game-session-local';
 import { expireGameSession } from './game-session-play';
 import { gameSessionStandInEffects } from './game-session-stand-in';
-import { GameSessionsAttr, gameSessionRemaining } from './game-session-state';
+import { GameSessionsAttr } from './game-session-state';
+import { gameSessionRemaining } from './game-session-times';
 
 const ns = createAttrNamespace(GAME_PLATFORM_NAMESPACE, 'custom');
 export const GameSessionAvailableAttr = ns.boolean(
@@ -52,9 +52,9 @@ export function createGameSessionAvailabilityChange(
         };
     }
     const previous = GameSessionAbsenceAttr.from(state);
-    const absence = updateGameSessionStandInPause(state, {
+    const absence = updateGameSessionAbsence(state, {
       previous,
-      absence: changeGameSessionAbsence(state, available, now, previous),
+      available,
       game,
       now,
     });

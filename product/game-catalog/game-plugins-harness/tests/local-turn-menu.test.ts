@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
+import { connectFourView } from '@product/connect-four-harness/board-reads';
 import {
   clickConnectFourColumn,
   connectFourColumn,
-  connectFourView,
 } from '@product/connect-four-harness/connect-four-actions';
 import {
   openGameChoice,

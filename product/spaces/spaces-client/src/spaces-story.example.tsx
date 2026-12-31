@@ -37,8 +37,6 @@ export const CASEY = person('09', 'casey');
 export const RILEY = person('10', 'riley.k');
 export const TAYLOR = person('11', 'taylor_moves');
 
-export const GUESTS: readonly SpacePerson[] = [JORDAN, MORGAN, ROBIN, SAM];
-
 function space(
   suffix: string,
   host: SpacePerson,
@@ -83,23 +81,17 @@ export const SECOND_HOSTED_SPACE = space('05', AVERY, {
   guests: [ROBIN],
 });
 
-export const SPACES: readonly SpaceCardData[] = [
-  HOSTED_SPACE,
-  FRIEND_SPACE,
-  JOINED_SPACE,
-];
-
-export const CHESS_NIGHT_SPACE = space('06', JORDAN, {
+const CHESS_NIGHT_SPACE = space('06', JORDAN, {
   title: 'Friday chess',
   guests: [ROBIN, CASEY],
 });
 
-export const QUICK_GAME_SPACE = space('07', SAM, {
+const QUICK_GAME_SPACE = space('07', SAM, {
   title: 'Quick connect four',
   guests: [MORGAN, RILEY, TAYLOR, PLAYBOT],
 });
 
-export const WORD_GAME_SPACE = space('08', MORGAN, {
+const WORD_GAME_SPACE = space('08', MORGAN, {
   title: 'Word tiles after work',
   guests: [CASEY],
 });

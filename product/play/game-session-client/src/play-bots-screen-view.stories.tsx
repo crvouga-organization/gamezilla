@@ -15,7 +15,7 @@ import {
   YOUR_TURN_MOVES,
   YOUR_TURN_RECORD,
 } from './game-frame-story.example';
-import { PlayBotsScreenView } from './play-bots-screen-view';
+import { PlayBotsScreenView } from './session-screen-view';
 
 const meta = {
   id: 'screens-game-sessions-play-bots',

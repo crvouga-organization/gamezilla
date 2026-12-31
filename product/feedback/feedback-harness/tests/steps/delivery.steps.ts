@@ -1,18 +1,20 @@
 import { expect } from 'bun:test';
 import {
-  connection,
-  describeBug,
-  passDay,
-  readNotice,
-  readTeamBugReportsSaying,
   reopenApp,
+  useAnotherDevice,
+} from '@product/feedback-harness/app-controls';
+import {
+  connection,
+  passDay,
   sendBugReport,
   sendBugReportSaying,
   sendBugReports,
   teamReceivesAgain,
   teamStopsReceiving,
-  useAnotherDevice,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/delivery';
+import { describeBug } from '@product/feedback-harness/draft-edits';
+import { readTeamBugReportsSaying } from '@product/feedback-harness/issue-observations';
+import { readNotice } from '@product/feedback-harness/report-observations';
 import { DAILY_BUG_REPORT_LIMIT } from '@product/feedback-shared/bug-report';
 import { Given, Then, When } from './world';
 

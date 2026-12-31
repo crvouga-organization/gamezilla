@@ -1,4 +1,5 @@
 import { crash } from '@platform/assert-shared/crash';
+import type { RateLimiterBinding } from '@product/auth-shared/api-worker-bindings';
 
 export type RoomNamespace = {
   idFromName(name: string): object;
@@ -37,6 +38,9 @@ export type ApiWorkerEnv = {
   FEEDBACK_GITHUB_API_ORIGIN?: string;
   ROOM?: RoomNamespace;
   PUBSUB_HUB?: RoomNamespace;
+  DOORBELL_LIMITER?: RateLimiterBinding;
+  TELEMETRY_LIMITER?: RateLimiterBinding;
+  ROOM_LIMITER?: RateLimiterBinding;
   HYPERDRIVE?: HyperdriveBinding;
   ASSETS?: WorkerAssets;
   SELF?: ServiceBinding;
@@ -45,6 +49,7 @@ export type ApiWorkerEnv = {
     | RoomNamespace
     | HyperdriveBinding
     | WorkerAssets
+    | RateLimiterBinding
     | undefined;
 };
 

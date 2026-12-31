@@ -198,11 +198,11 @@ const fixtureRules: GamePositionRules = {
 const fixtureTurnGames: TurnGames = {
   games: [],
   forPosition: () => fixtureRules,
-  byId: unused('byId'),
-  turnsForPosition: unused('turnsForPosition'),
-  simulation: unused('simulation'),
+  byId: () => fixtureRules,
+  turnsForPosition: () => undefined,
+  simulation: () => undefined,
   forControl: unused('forControl'),
-  offers: unused('offers'),
+  offers: () => false,
   capability: () => undefined,
 };
 

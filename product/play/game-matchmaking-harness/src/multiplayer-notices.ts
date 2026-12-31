@@ -147,7 +147,7 @@ export const openMultiplayerNotice = scenarioAction({
           if (await ui.get(surface).isVisible()) return true;
         return null;
       },
-      { maxMs: 5000, description: 'finding an opponent from the notice' }
+      { maxMs: 5000, actor, description: 'finding an opponent from the notice' }
     );
   },
 });

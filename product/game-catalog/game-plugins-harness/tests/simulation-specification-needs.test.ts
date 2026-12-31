@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { specificationGames } from '@product/game-plugins-harness/game-conformance';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+import { specificationGames } from '@product/game-plugins-harness/shared-specifications';
 import { measuredChoice } from './openslo/game-session-choice-measure';
 import { present } from './present-value';
 

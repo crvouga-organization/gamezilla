@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const authority =
@@ -57,15 +58,15 @@ const mutants: readonly Mutant[] = [
   {
     id: 'a-late-command-begins-the-room-of-a-finished-match',
     file: `${matches}/live-match-command.ts`,
-    find: 'if (await seedMatchRoom(rooms, game, false)) return true;',
-    replace: 'if (await seedMatchRoom(rooms, game, true)) return true;',
+    find: "if (saved?.outcome !== 'ongoing') return false;",
+    replace: 'if (saved === null) return false;',
     test: finished,
     evidence: /\(fail\) a command that still took the match for unfinished/,
   },
   {
     id: 'nobody-looks-again-after-starting-a-room',
     file: `${matches}/live-match-command.ts`,
-    find: 'return isSeeded && !(await emptyMatchRoomIfOver({ rooms, games }, game.id));',
+    find: 'return isSeeded && !(await emptyMatchRoomIfOver(at, gameId));',
     replace: 'return isSeeded;',
     test: finished,
     evidence: /\(fail\) a command whose match ends while it starts the room/,
@@ -105,7 +106,9 @@ const mutants: readonly Mutant[] = [
   },
 ];
 
-export const sessionCampaign = {
+export const campaign = {
+  poolId: 'game-session-harness-ts',
+
   entry: import.meta,
   flags: [
     '--tsconfig-override',
@@ -116,7 +119,5 @@ export const sessionCampaign = {
     '@platform/bun-test-solid-client/preload',
   ],
   mutants,
-};
-runMutations(sessionCampaign);
-
-export const poolId = 'game-session-harness-ts';
+} satisfies ScriptedCampaign;
+runMutations(campaign);

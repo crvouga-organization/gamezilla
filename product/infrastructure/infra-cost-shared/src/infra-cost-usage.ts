@@ -10,6 +10,7 @@ const DAYS_PER_MONTH = 30;
 const BYTES_PER_GB = 1_000_000_000;
 const QUIET_MONTH_REQUESTS = 3_000_000;
 
+export const HOURS_PER_MONTH = DAYS_PER_MONTH * 24;
 export const MEASURED_COST_DAYS = 7;
 export const PRODUCTION_DATABASE_TIER: PlanetScaleTierId = 'PS_DEV_AWS_ARM';
 export const PRODUCTION_DATABASE_CONNECTIONS = 10;
@@ -196,6 +197,186 @@ export function judgeMeasuredCost(usage: MeasuredUsage): MeasuredCost {
     passed: checks.every((check) => check.passed),
     fixedUsd: bill.plansUsd,
     overageUsd: bill.meteredUsd,
+    checks,
+  };
+}
+
+export type HourlyUsage = {
+  readonly workerRequests: number;
+  readonly workerCpuMs: number;
+  readonly objectRequests: number;
+  readonly objectGbSeconds: number;
+  readonly objectRowsRead: number;
+  readonly objectRowsWritten: number;
+  readonly busiestObjectAwakeShare: number;
+  readonly databaseBusiestMinuteMs: number;
+  readonly r2ClassAOps: number;
+  readonly r2ClassBOps: number;
+};
+
+export type HourlyCostLimits = {
+  readonly projectedMonthlyOverageUsd: number;
+  readonly workerRequests: number;
+  readonly workerCpuMs: number;
+  readonly objectRequests: number;
+  readonly objectGbSeconds: number;
+  readonly objectRowsRead: number;
+  readonly objectRowsWritten: number;
+  readonly busiestObjectAwakeShare: number;
+  readonly databaseBusyShare: number;
+  readonly r2ClassAOps: number;
+  readonly r2ClassBOps: number;
+};
+
+export const HOURLY_COST_LIMITS: HourlyCostLimits = {
+  projectedMonthlyOverageUsd: 50,
+  workerRequests: 50_000,
+  workerCpuMs: 1_000_000,
+  objectRequests: 50_000,
+  objectGbSeconds: 5_000,
+  objectRowsRead: 10_000_000,
+  objectRowsWritten: 100_000,
+  busiestObjectAwakeShare: 0.5,
+  databaseBusyShare: MEASURED_COST_LIMITS.databaseBusyShare,
+  r2ClassAOps: 10_000,
+  r2ClassBOps: 100_000,
+};
+
+export type HourlyCost = {
+  readonly passed: boolean;
+  readonly projectedMonthlyOverageUsd: number;
+  readonly hourlyOverageRunRateUsd: number;
+  readonly checks: readonly MeasuredCostCheck[];
+};
+
+function assertHourlyLimits(limits: HourlyCostLimits): void {
+  for (const [name, value] of Object.entries(limits))
+    assert.ok(
+      Number.isFinite(value) && value >= 0,
+      `hourly cost limit ${name} must be a non-negative number`
+    );
+  assert.ok(
+    limits.busiestObjectAwakeShare <= 1,
+    'hourly cost limit busiestObjectAwakeShare must be at most 1'
+  );
+  assert.ok(
+    limits.databaseBusyShare <= 1,
+    'hourly cost limit databaseBusyShare must be at most 1'
+  );
+}
+
+function projectedMonthFromHour(usage: HourlyUsage): MonthlyUsage {
+  return {
+    ...NO_USAGE,
+    workerRequests: usage.workerRequests * HOURS_PER_MONTH,
+    workerCpuMs: usage.workerCpuMs * HOURS_PER_MONTH,
+    objectRequests: usage.objectRequests * HOURS_PER_MONTH,
+    objectGbSeconds: usage.objectGbSeconds * HOURS_PER_MONTH,
+    objectRowsRead: usage.objectRowsRead * HOURS_PER_MONTH,
+    objectRowsWritten: usage.objectRowsWritten * HOURS_PER_MONTH,
+    fileWrites: usage.r2ClassAOps * HOURS_PER_MONTH,
+    fileReads: usage.r2ClassBOps * HOURS_PER_MONTH,
+  };
+}
+
+function hourlyWorkerAndObjectChecks(
+  usage: HourlyUsage,
+  limits: HourlyCostLimits,
+  projectedMonthlyOverageUsd: number
+): readonly MeasuredCostCheck[] {
+  return [
+    atMost(
+      'projected monthly overage run-rate (USD)',
+      projectedMonthlyOverageUsd,
+      limits.projectedMonthlyOverageUsd
+    ),
+    atMost(
+      'Worker requests in the hour',
+      usage.workerRequests,
+      limits.workerRequests
+    ),
+    atMost(
+      'Worker CPU in the hour (ms)',
+      usage.workerCpuMs,
+      limits.workerCpuMs
+    ),
+    atMost(
+      'Durable Object requests in the hour',
+      usage.objectRequests,
+      limits.objectRequests
+    ),
+    atMost(
+      'Durable Object active duration in the hour (GB-s)',
+      usage.objectGbSeconds,
+      limits.objectGbSeconds
+    ),
+    atMost(
+      'Durable Object rows read in the hour',
+      usage.objectRowsRead,
+      limits.objectRowsRead
+    ),
+    atMost(
+      'Durable Object rows written in the hour',
+      usage.objectRowsWritten,
+      limits.objectRowsWritten
+    ),
+  ];
+}
+
+function hourlyStorageAndDbChecks(
+  usage: HourlyUsage,
+  limits: HourlyCostLimits
+): readonly MeasuredCostCheck[] {
+  return [
+    atMost(
+      'share of the hour the busiest Durable Object stayed awake',
+      usage.busiestObjectAwakeShare,
+      limits.busiestObjectAwakeShare
+    ),
+    atMost(
+      'share of database connections busy in the busiest minute',
+      databaseBusyShare(usage.databaseBusiestMinuteMs),
+      limits.databaseBusyShare
+    ),
+    atMost(
+      'R2 Class A operations in the hour',
+      usage.r2ClassAOps,
+      limits.r2ClassAOps
+    ),
+    atMost(
+      'R2 Class B operations in the hour',
+      usage.r2ClassBOps,
+      limits.r2ClassBOps
+    ),
+  ];
+}
+
+function hourlyChecks(
+  usage: HourlyUsage,
+  limits: HourlyCostLimits,
+  projectedMonthlyOverageUsd: number
+): readonly MeasuredCostCheck[] {
+  return [
+    ...hourlyWorkerAndObjectChecks(usage, limits, projectedMonthlyOverageUsd),
+    ...hourlyStorageAndDbChecks(usage, limits),
+  ];
+}
+
+export function judgeHourlyCost(
+  usage: HourlyUsage,
+  limits: HourlyCostLimits = HOURLY_COST_LIMITS
+): HourlyCost {
+  assertMeasured(usage);
+  assertHourlyLimits(limits);
+  const bill = monthlyBill(
+    projectedMonthFromHour(usage),
+    PRODUCTION_DATABASE_TIER
+  );
+  const checks = hourlyChecks(usage, limits, bill.meteredUsd);
+  return {
+    passed: checks.every((check) => check.passed),
+    projectedMonthlyOverageUsd: bill.meteredUsd,
+    hourlyOverageRunRateUsd: bill.meteredUsd / HOURS_PER_MONTH,
     checks,
   };
 }

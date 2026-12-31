@@ -1,19 +1,20 @@
 import { present } from '@platform/assert-shared/present';
-import { assert } from '@platform/assert-shared/singleton';
+import { assert, validation } from '@platform/assert-shared/singleton';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type {
   GameRules,
   GameSide,
   GameWinner,
 } from '@platform/turn-game-shared/game-rules';
-import { gameSides, plainWinner } from '@platform/turn-game-shared/game-rules';
+import { gameSides } from '@platform/turn-game-shared/game-rules';
+import { plainWinner } from '@platform/turn-game-shared/game-winner';
 import {
   matchDrawn,
   matchedResult,
   matchWinners,
 } from '@product/game-matchmaking-shared/match-winners';
 import fc from 'fast-check';
-import { type GameLaw, law, must, mustBe } from './game-law-framework';
+import { type GameLaw, law, mustBe } from './game-law-framework';
 import { offered, seat } from './game-rules-hands';
 import { dealtHandsLaws, privateSetupLaws } from './game-rules-setup-laws';
 import {
@@ -41,7 +42,7 @@ function knownVictory(game: TurnHarnessGame): void {
       `the known move ${action} was refused`
     );
     const last = index === victory.length - 1;
-    must(
+    validation.ok(
       played.winner === (last ? 'white' : null),
       last ? 'the known victory did not win' : `${action} ended the game early`
     );
@@ -54,11 +55,11 @@ function knownVictory(game: TurnHarnessGame): void {
     ...victory,
     ...game.fixtures.refusedOpenings,
   ])
-    must(
+    validation.ok(
       rules.play(position, action, history, actions) === null,
       `a won game accepted ${action}`
     );
-  must(
+  validation.ok(
     rules.replay(actions, actions.length) === position,
     'replaying the known victory reached another position'
   );
@@ -82,7 +83,7 @@ function takesTurns(game: TurnHarnessGame): void {
       for (const [ply, step] of played.steps.entries()) {
         if (step.winner !== null) return;
         const other = sideAfter(gameSides(rules), mover);
-        must(
+        validation.ok(
           step.turn === other,
           `after ${mover}'s ${String(played.actions[ply])} at ply ${String(ply + 1)} it is ${String(step.turn)}'s turn, not ${other}'s`
         );
@@ -149,16 +150,16 @@ function namesItsSeats(game: TurnHarnessGame): void {
     `${game.label}: turns and results name its seats`,
     fc.property(picks, (drawn) => {
       for (const step of walk(rules, drawn).steps) {
-        must(
+        validation.ok(
           sides.includes(step.turn),
           `the turn at ${step.position} goes to ${step.turn}, not a seat of the game`
         );
         if (step.winner === null) continue;
-        must(
+        validation.ok(
           resultOfSeats(step.winner, sides),
           `the result at ${step.position} names ${JSON.stringify(step.winner)}, not seats of the game`
         );
-        must(
+        validation.ok(
           !matched || namesItsWinners(step.winner, sides),
           `the matched result at ${step.position} does not name exactly the winners ${JSON.stringify(step.winner)}`
         );
@@ -171,11 +172,14 @@ function cannotWinOnlyWhereKnown(game: TurnHarnessGame): void {
   const rules = playedRulesOf(game);
   const both = (position: string) =>
     gameSides(rules).every((side) => rules.canWin(position, side));
-  must(both(rules.initial()), 'a side cannot win from the starting position');
+  validation.ok(
+    both(rules.initial()),
+    'a side cannot win from the starting position'
+  );
   const line = game.fixtures.secondSideCannotWin;
   if (line !== undefined) {
     const end = rules.replay(line, line.length);
-    must(
+    validation.ok(
       !rules.canWin(end, 'black') && rules.canWin(end, 'white'),
       'the known line leaves the second side able to win, or the first not'
     );
@@ -185,7 +189,7 @@ function cannotWinOnlyWhereKnown(game: TurnHarnessGame): void {
     `${game.label}: every side can win`,
     fc.property(picks, (drawn) => {
       for (const step of walk(rules, drawn).steps)
-        must(
+        validation.ok(
           step.winner !== null || both(step.position),
           `a side cannot win at ${step.position}, which the game names no line to`
         );
@@ -202,7 +206,7 @@ function drawnOnlyWhereKnown(game: TurnHarnessGame): void {
     plainWinner(winner, sides) === 'draw';
   const line = game.fixtures.drawByRules;
   if (line !== undefined) {
-    must(
+    validation.ok(
       isDraw(walkLine(rules, line)),
       'the known line its rules draw does not draw'
     );
@@ -212,7 +216,7 @@ function drawnOnlyWhereKnown(game: TurnHarnessGame): void {
     `${game.label}: never drawn by its rules`,
     fc.property(picks, (drawn) => {
       for (const step of walk(rules, drawn).steps)
-        must(
+        validation.ok(
           !isDraw(step.winner),
           `its rules drew at ${step.position}, which the game names no line to`
         );
@@ -223,11 +227,11 @@ function drawnOnlyWhereKnown(game: TurnHarnessGame): void {
 function refusedOpeningsLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
   return law(game, 'the known refused openings are refused', () => {
     for (const action of game.fixtures.refusedOpenings) {
-      must(
+      validation.ok(
         rules.play(rules.initial(), action, '', []) === null,
         `the opening ${action} was accepted`
       );
-      must(
+      validation.ok(
         !rules.legal(rules.initial()).includes(action),
         `the opening ${action} is offered as legal`
       );
@@ -257,7 +261,7 @@ function recognitionLaw(
     () => {
       for (const other of others)
         for (const position of knownGamePositions(other))
-          must(
+          validation.ok(
             !rules.recognizes(position),
             `it claims ${other.label}'s ${position}`
           );
@@ -268,9 +272,12 @@ function recognitionLaw(
             rules.initial(),
             ...walk(rules, drawn).steps.map((step) => step.position),
           ]) {
-            must(rules.recognizes(position), `${position} is not recognized`);
+            validation.ok(
+              rules.recognizes(position),
+              `${position} is not recognized`
+            );
             for (const other of others)
-              must(
+              validation.ok(
                 !other.shared.registration.rules.recognizes(position),
                 `${other.label} claims ${position}`
               );
@@ -291,16 +298,16 @@ function replayLaws(game: TurnHarnessGame, rules: GameRules): GameLaw[] {
           `${game.label}: replay`,
           fc.property(picks, (drawn) => {
             const first = walk(rules, drawn);
-            must(
+            validation.ok(
               same(walk(rules, drawn), first),
               'the same actions played differently'
             );
-            must(
+            validation.ok(
               rules.replay(first.actions, 0) === rules.initial(),
               'replaying nothing is not the start'
             );
             for (const [ply, step] of first.steps.entries())
-              must(
+              validation.ok(
                 rules.replay(first.actions, ply + 1) === step.position,
                 `replay to ply ${ply + 1} reached another position`
               );
@@ -320,7 +327,7 @@ function replayLaws(game: TurnHarnessGame, rules: GameRules): GameLaw[] {
               played.history,
               played.actions
             );
-            must(
+            validation.ok(
               same(
                 moves.map((move) => [move.label, move.before, move.after]),
                 played.steps.map((step, ply) => [
@@ -357,7 +364,7 @@ function authorityLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
                 ? misspellings(legal)
                 : [];
             for (const action of [...sent, ...near, ...(finished ? legal : [])])
-              must(
+              validation.ok(
                 (rules.play(
                   played.position,
                   action,
@@ -368,7 +375,7 @@ function authorityLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
                   (!finished && legal.includes(action)),
                 `${action} was ${finished ? 'accepted after the game finished' : 'accepted against its legality'} at ${played.position}`
               );
-            must(
+            validation.ok(
               same(rules.legal(played.position), legal) &&
                 rules.replay(history, history.length) === played.position,
               'attempted actions changed the starting position or legal choices'
@@ -396,7 +403,7 @@ function automationLaw(game: TurnHarnessGame, rules: GameRules): GameLaw {
             () => r,
             own.hand
           );
-          must(
+          validation.ok(
             legal.length === 0
               ? chosen === null
               : chosen !== null &&

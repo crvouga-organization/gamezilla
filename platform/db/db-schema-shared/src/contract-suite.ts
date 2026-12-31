@@ -266,6 +266,7 @@ function registerRenameBackfillTests(factory: DbSchemaContractFactory): void {
 
   registerRenameBesideOldColumnTest(factory);
   registerBackfillRerunTest(factory);
+  registerBackfillTextTest(factory);
 }
 
 function registerRenameBesideOldColumnTest(
@@ -340,6 +341,45 @@ function registerBackfillRerunTest(factory: DbSchemaContractFactory): void {
         raw<{ label: string }>(`SELECT label FROM notes WHERE id = '1'`)
       );
       expect(rows[0]?.label).toBe('bob');
+    } finally {
+      await close();
+    }
+  });
+}
+
+function registerBackfillTextTest(factory: DbSchemaContractFactory): void {
+  test('a backfill writes every character a schema may declare', async () => {
+    const { client, reconcile, close } = await factory.open();
+    const everyCharacter = Array.from({ length: 95 }, (_, i) =>
+      String.fromCharCode(0x20 + i)
+    )
+      .filter((ch) => !';$\\'.includes(ch))
+      .join('');
+    try {
+      await reconcile(
+        registerTables([
+          defineTable({ domain: 'notes', name: 'notes', columns: {} }),
+        ])
+      );
+      await client.run(raw(`INSERT INTO notes (id) VALUES ('1')`));
+      const labelled = registerTables([
+        defineTable({
+          domain: 'notes',
+          name: 'notes',
+          columns: {
+            label: {
+              type: 'text',
+              backfill: { sql: `'${everyCharacter.replaceAll("'", "''")}'` },
+            },
+          },
+        }),
+      ]);
+      await reconcile(labelled);
+      await reconcile(labelled);
+      const rows = await client.query<{ label: string }>(
+        raw<{ label: string }>(`SELECT label FROM notes WHERE id = '1'`)
+      );
+      expect(rows[0]?.label).toBe(everyCharacter);
     } finally {
       await close();
     }

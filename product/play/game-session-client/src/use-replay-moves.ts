@@ -1,4 +1,4 @@
-import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
+import { rulesChooseTurn } from '@platform/turn-game-shared/matched-turns';
 import {
   useGamePresentation,
   useTurnGames,
