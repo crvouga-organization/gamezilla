@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
 import { openTab } from '@product/app-shell-harness/journey-gestures';
-import { providerOutage } from '@product/billing-harness/billing-provider-driver';
 import { journey, socialRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
+import { providerOutage } from '@product/test-world-harness/stack-billing';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
 import { blockContact, fromSpaces } from './actions/account-actions';
 import { accounts, friends, open, search } from './actions/people';

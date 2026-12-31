@@ -1,9 +1,11 @@
 import { subscriptionStatusOf } from '@platform/payments-stripe-shared/subscription-status';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
-import { readLastSyncedAtMs } from '@platform/sync-engine-client/subscription-runtime-sweep';
+import { readLastSyncedAtMs } from '@platform/sync-engine-shared/push-applied';
 import { defineProperty } from '@platform/test-runtime-shared/define-property';
 import type { CheckpointAction } from '@platform/test-runtime-shared/effect';
+import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
+import { subscriptionsEverywhere } from '@product/billing-harness/subscriber-accounts';
 import {
   governingRow,
   rowGrantsEntitlement,
@@ -21,8 +23,6 @@ import {
   billingDeviceOffline,
   billingStimulus,
 } from './billing-lifecycle-stimuli';
-import { subscriptionsEverywhere } from './billing-provider-driver';
-import { subscriptionEntitlement } from './billing-reads';
 
 const DEFAULT_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
 

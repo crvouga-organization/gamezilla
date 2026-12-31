@@ -4,7 +4,8 @@ import { createBrowserNavigation } from '@product/test-world-harness/browser-nav
 
 import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import { createLogger } from '@platform/logger-shared/logger';
 import { createNodeFsObjectStore } from '@platform/object-store-node-fs-server/impl-node-fs';
@@ -39,6 +40,7 @@ export type Device = {
     screenshot(options: { encoding: 'buffer' }): Promise<Buffer>;
   };
   readonly driver: Driver;
+  beginFailureCleanup(): Promise<void>;
   readonly console: string[];
   readonly network: string[];
   close(): Promise<void>;

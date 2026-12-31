@@ -31,13 +31,3 @@ export const SIM_SPEC = [
     runtime: IOS_26_0,
   },
 ] as const satisfies readonly SimSpecEntry[];
-
-export type SimSpecId = (typeof SIM_SPEC)[number]['id'];
-
-export function simSpecById(id: SimSpecId): SimSpecEntry {
-  const entry = SIM_SPEC.find((row) => row.id === id);
-  if (entry === undefined) {
-    throw new Error(`Unknown simulator spec id "${id}".`);
-  }
-  return entry;
-}

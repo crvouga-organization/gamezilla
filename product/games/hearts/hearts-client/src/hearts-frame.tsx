@@ -97,6 +97,19 @@ export const heartsFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   playfield: cardTablePlayfield(),
   players: fixedPlayers(4),
+  presets: [
+    { id: 'classic', label: () => t`Classic · 100` },
+    {
+      id: 'quick',
+      label: () => t`Quick · 50`,
+      option: { group: 'format', value: 'quick' },
+    },
+    {
+      id: 'single',
+      label: () => t`One deal`,
+      option: { group: 'format', value: 'single' },
+    },
+  ],
   options: [
     {
       kind: 'choice',

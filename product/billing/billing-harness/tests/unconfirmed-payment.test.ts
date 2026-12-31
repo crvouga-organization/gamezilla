@@ -1,12 +1,10 @@
 import '@product/test-world-harness/preload';
 
 import { expect, test } from 'bun:test';
-import {
-  openBilling,
-  paymentConfirmationsHeld,
-} from '@product/billing-harness/billing-actions';
+import { openBilling } from '@product/billing-harness/billing-actions';
 import { subscriptionEntitlement } from '@product/billing-harness/billing-reads';
 import { payAtCheckoutUnconfirmed } from '@product/billing-harness/checkout-actions';
+import { paymentConfirmationsHeld } from '@product/billing-harness/provider-scenarios';
 import { letTimePass } from '@product/test-world-harness/actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { PRODUCT_HARNESS_TIMEOUT_MS } from '@product/test-world-harness/product-harness-timeout';

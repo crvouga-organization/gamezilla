@@ -1,6 +1,7 @@
 // @io-wall-ok random
 
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { createBrowserObjectStore } from '@platform/object-store-opfs-client/wall-browser-fs';
 import { i18n } from '@product/app-root-shared/i18n';

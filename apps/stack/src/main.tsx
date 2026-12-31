@@ -1,11 +1,9 @@
 // @io-wall-ok network
 
 import { assert } from '@platform/assert-shared/singleton';
-import {
-  monotonicClock,
-  wallClock,
-  wallTimers,
-} from '@platform/clock-shared/wall';
+import { createBrowserFramePort } from '@platform/clock-shared/frame-scheduler';
+import { monotonicClock, wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import {
   AfterFirstScreenIdle,
   AfterFirstScreenShown,
@@ -31,7 +29,6 @@ import {
 } from '@product/ui-shell-client/opening';
 import type { JSX } from '@solidjs/web';
 import { type Component, createSignal, onCleanup, Show } from 'solid-js';
-import { createBrowserFramePort } from './browser-frame-port';
 import {
   type ColdRuntimeBridge,
   createColdRuntimeBridge,
@@ -336,7 +333,6 @@ function renderAppBoot(container: HTMLElement): void {
   const frames = createBrowserFramePort({
     view: window,
     timers: wallTimers,
-    now: wallClock.now,
     monotonicNow: monotonicClock.now,
   });
   const dispose = renderApplication(

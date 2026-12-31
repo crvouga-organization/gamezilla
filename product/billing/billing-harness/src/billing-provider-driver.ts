@@ -1,33 +1,20 @@
-// @io-wall-ok clock
-
-import sql from '@platform/sql-shared/sql';
-import { HARNESS_FIRST_BILLING_PROVIDER } from '@product/app-module-shared/harness-constants';
-import { billingCustomerLinkProvider } from '@product/auth-shared/external-account-providers';
-import { ExternalAccountRepository } from '@product/auth-shared/external-account-repository';
+import { BILLING_FIXTURE_DAY_MS } from '@product/app-module-shared/billing-fixtures';
 import { letTimePass } from '@product/test-world-harness/actions';
 import {
   type HarnessBillingProvider,
-  type HarnessBillingProviders,
   renewalChargedMs,
 } from '@product/test-world-harness/billing';
-import {
-  type ProductHarness,
-  productExtra,
-} from '@product/test-world-harness/harness';
-import { providerFaults } from '@product/test-world-harness/stack-billing';
-import {
-  type LocalFixtureStack,
-  withFixtureDatabase,
-} from '@product/test-world-harness/stack-fixtures';
+import type { ProductHarness } from '@product/test-world-harness/harness';
 import type Stripe from 'stripe';
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const ENDED_STATUSES: ReadonlySet<string> = new Set([
-  'canceled',
-  'unpaid',
-  'incomplete_expired',
-]);
+import {
+  billingProviders,
+  customerAt,
+  customerOf,
+  ENDED_STATUSES,
+  providerSubscriptions,
+  subscriptionProviderOf,
+  subscriptionStripe,
+} from './subscriber-accounts';
 
 const TEST_CARDS = {
   visa: 'pm_card_visa',
@@ -48,100 +35,6 @@ export const BILLING_OBSERVE_KINDS = [
 ] as const;
 
 export type BillingObserveKind = (typeof BILLING_OBSERVE_KINDS)[number];
-
-export function billingProviders(s: ProductHarness): HarnessBillingProviders {
-  const providers = s.harness.billing;
-  if (providers === null) {
-    throw new Error('billing: this harness composes no payment provider');
-  }
-  return providers;
-}
-
-export function subscriptionStripe(
-  s: ProductHarness,
-  provider: HarnessBillingProvider
-): Stripe {
-  return provider.id === HARNESS_FIRST_BILLING_PROVIDER
-    ? (productExtra(s).stackStripe ?? provider.stripe)
-    : provider.stripe;
-}
-
-export async function customerAt(
-  s: ProductHarness,
-  accountId: string,
-  provider: HarnessBillingProvider
-): Promise<string | null> {
-  return await new ExternalAccountRepository(
-    s.harness.serverSql.sqlClient
-  ).readExternalAccountId(accountId, billingCustomerLinkProvider(provider.id));
-}
-
-export async function subscriptionProviderOf(
-  s: ProductHarness,
-  accountId: string
-): Promise<HarnessBillingProvider> {
-  const providers = billingProviders(s);
-  for (const provider of providers.all()) {
-    const customer = await customerAt(s, accountId, provider);
-    if (customer === null) continue;
-    const latest = (
-      await providerSubscriptions(customer, subscriptionStripe(s, provider))
-    )[0];
-    if (latest !== undefined && !ENDED_STATUSES.has(latest.status)) {
-      return provider;
-    }
-  }
-  return providers.checkout();
-}
-
-export async function customerOf(
-  s: ProductHarness,
-  accountId: string,
-  provider?: HarnessBillingProvider
-): Promise<string> {
-  const at = provider ?? (await subscriptionProviderOf(s, accountId));
-  const customer = await customerAt(s, accountId, at);
-  if (customer === null) {
-    throw new Error(`billing: ${accountId} has no customer at ${at.id}`);
-  }
-  return customer;
-}
-
-export async function providerSubscriptions(
-  customer: string,
-  stripe: Stripe
-): Promise<readonly Stripe.Subscription[]> {
-  const list = await stripe.subscriptions.list({
-    customer,
-    status: 'all',
-    limit: 100,
-  });
-  return list.data;
-}
-
-export async function subscriptionsEverywhere(
-  s: ProductHarness,
-  accountId: string
-): Promise<
-  readonly {
-    readonly provider: HarnessBillingProvider;
-    readonly subscriptions: readonly Stripe.Subscription[];
-  }[]
-> {
-  const found = [];
-  for (const provider of billingProviders(s).all()) {
-    const customer = await customerAt(s, accountId, provider);
-    if (customer === null) continue;
-    found.push({
-      provider,
-      subscriptions: await providerSubscriptions(
-        customer,
-        subscriptionStripe(s, provider)
-      ),
-    });
-  }
-  return found;
-}
 
 type At = {
   readonly provider: HarnessBillingProvider;
@@ -233,7 +126,10 @@ const STEPS: Readonly<Record<BillingObserveKind, Step>> = {
   },
   payment_recovered: recoverPayment,
   payment_retries_exhausted: async (at) => {
-    await runProviderClockTo(at, at.provider.now() + 8 * DAY_MS);
+    await runProviderClockTo(
+      at,
+      at.provider.now() + 8 * BILLING_FIXTURE_DAY_MS
+    );
     const subscription = await latestSubscription(at);
     if (!ENDED_STATUSES.has(subscription.status)) {
       await at.stripe.subscriptions.cancel(subscription.id);
@@ -446,33 +342,5 @@ export async function localSubscriber(origin: string) {
     },
     recover: () => recoverPayment(at),
     refund: () => refundAndCancel(at),
-  };
-}
-
-export function providerOutage(stack: LocalFixtureStack) {
-  const control = (method: 'POST' | 'GET' | 'DELETE') =>
-    providerFaults(stack.billing, method);
-  return {
-    start: () => control('POST'),
-    stop: () => control('DELETE'),
-    hits: () => control('GET'),
-    agePeriod: (days: 6 | 8) =>
-      withFixtureDatabase(stack, (db) =>
-        db.transaction(async (tx) => {
-          const now = Date.now();
-          const end = now - days * DAY_MS;
-          const period = new Date(end).toISOString();
-          const previous = new Date(end - 30 * DAY_MS).toISOString();
-          const changed = await tx.query(sql<{
-            id: string;
-          }>`UPDATE billing_subscriptions SET
-       current_period_end=${period}, confirmed_at=${previous}, read_at=${previous},
-       updated_at=${new Date(now).toISOString()}
-       WHERE status='active' AND deleted_at IS NULL AND provider='stripe'
-       RETURNING id`);
-          if (changed.length !== 1)
-            throw Error('Expected one paid local subscription');
-        })
-      ),
   };
 }
