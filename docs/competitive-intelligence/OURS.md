@@ -42,7 +42,7 @@ Games, results and navigation are ad-free for everyone. Players never need to wa
 
 **Limits.** The browser check allows only the app and API while a guest browses the main screens and opens a game. Mobile coverage checks source and dependencies, not installed store builds.
 
-Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx), [test](../../apps/developer-console/tests/walkthroughs/privacy-network.ts)
+Proof: [spec](../../product/billing/specs/subscription-offer-details.feature), [test](../../product/developer-tools/release-gate-harness/scripts/ads-only-on-request.test.ts), [test](../../apps/stack/tests/worker-adsense.test.ts), [test](../../product/app-shell/app-root-client/tests/settings-ad-privacy.test.tsx), [test](../../apps/developer-console/tests/walkthroughs/privacy-network-smoke.ts)
 
 #### ours.arcade-controls.light-cycles
 

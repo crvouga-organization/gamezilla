@@ -101,7 +101,7 @@
         },
         {
           "kind": "test",
-          "path": "apps/developer-console/tests/walkthroughs/privacy-network.ts"
+          "path": "apps/developer-console/tests/walkthroughs/privacy-network-smoke.ts"
         }
       ],
       "limitations": [
