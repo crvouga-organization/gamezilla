@@ -9,10 +9,15 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql, { idents, join } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
 import { sqlWindowStartIso } from '@product/permissions-shared/ledger-time';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import type { MultiplayerGame } from './game-state';
-import { MULTIPLAYER_GAME_COLUMNS } from './game-state';
+import {
+  MULTIPLAYER_GAME_COLUMNS,
+  RATING_DIFF_KEYS,
+  SETTLED_IMMUTABLE_KEYS,
+} from './game-state';
 import { stakesOf } from './match-choice';
 import { computerPlays, standInSides, stayedPeople } from './match-turn-limit';
 import { stopMultiplayerClock } from './multiplayer-clock';
@@ -101,25 +106,7 @@ function publishedStates(
   return ended ? [announce, game] : [announce];
 }
 
-const SETTLED_CORE_FIELDS = [
-  'outcome',
-  'reason',
-  'winners',
-  'white_rating_diff',
-  'black_rating_diff',
-  'red_rating_diff',
-  'blue_rating_diff',
-  'fen',
-  'pgn',
-  'turn',
-  'white_ms',
-  'black_ms',
-  'red_ms',
-  'blue_ms',
-  'clock_at_ms',
-  'paused_at_ms',
-] as const;
-
+const SETTLED_CORE_FIELDS = [...SETTLED_IMMUTABLE_KEYS, ...RATING_DIFF_KEYS];
 function settledCoreDiffers(
   before: MultiplayerGame,
   after: MultiplayerGame
@@ -159,7 +146,7 @@ function assertRowUpdated(changes: number): void {
 
 function updateGameRow(
   game: MultiplayerGame,
-  expectedRevision: number,
+  before: MultiplayerGame,
   nowMs: number,
   turnTime?: string
 ) {
@@ -176,7 +163,7 @@ function updateGameRow(
       draw_votes = ${game.draw_votes ?? null}, rematch_votes = ${game.rematch_votes ?? null},
       turn_due_ms = ${dueMs}, turn_due_revision = ${dueRevision}, stand_ins = ${standIns}, seat_changes = ${seatChanges},
       setup_ready = ${game.setup_ready}, updated_at = ${new Date(nowMs).toISOString()}
-      WHERE id = ${game.id} AND outcome = 'ongoing' AND revision = ${expectedRevision}`;
+      WHERE id = ${game.id} AND outcome = 'ongoing' AND revision = ${before.revision} AND fen = ${before.fen} AND pgn = ${before.pgn} AND deleted_at IS NULL`;
 }
 
 function updateSettledGameAgreements(
@@ -191,7 +178,7 @@ function updateSettledGameAgreements(
       draw_votes = ${game.draw_votes ?? null},
       rematch_votes = ${game.rematch_votes ?? null},
       updated_at = ${new Date(nowMs).toISOString()}
-      WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision}`;
+      WHERE id = ${game.id} AND outcome <> 'ongoing' AND revision = ${expectedRevision} AND deleted_at IS NULL`;
 }
 
 function holdsSeat(row: SeatedGame, ownerId: string): boolean {
@@ -224,6 +211,15 @@ function pinGameFacts(
   before: MultiplayerGame,
   after: MultiplayerGame
 ): MultiplayerGame {
+  if (
+    before.id !== after.id ||
+    before.revision > after.revision ||
+    positionEdition(before.fen) !== positionEdition(after.fen)
+  )
+    throw new MutationError(
+      'CHESS_GAME_CONFLICT',
+      'The match identity changed.'
+    );
   return {
     ...after,
     stakes: before.stakes ?? null,
@@ -370,7 +366,7 @@ export class MultiplayerGameRepository {
     assertMutableOrSettledAgreement(before, game);
     const res = await this.tx.run(
       before.outcome === 'ongoing'
-        ? updateGameRow(game, before.revision, nowMs, turnTime)
+        ? updateGameRow(game, before, nowMs, turnTime)
         : updateSettledGameAgreements(game, before.revision, nowMs)
     );
     assertRowUpdated(res.changes);

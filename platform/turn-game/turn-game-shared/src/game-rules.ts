@@ -5,6 +5,7 @@ import {
   GAME_CAPABILITIES,
   isTurnRules,
   positionReaders,
+  recognizesEdition,
 } from './game-capabilities';
 import type { BotSearch } from './game-companion';
 import type { PuzzleFeedCapability } from './game-puzzle-feed';
@@ -113,6 +114,7 @@ export function pendingCommitments(
   );
 }
 export type GamePositionRules = {
+  readonly edition?: string;
   readonly matchedInitial?: () => string;
   readonly turnRejection?: (turn: GameSide, player: GameSide | null) => string;
   readonly id: string;
@@ -330,7 +332,7 @@ function assertMatchedTurns(rules: GameRules): void {
   const opening = rules.matchedInitial?.();
   if (opening !== undefined) {
     if (
-      !rules.recognizes(opening) ||
+      !recognizesEdition(rules, opening) ||
       rules.hands?.commit?.sides(opening).length
     )
       throw new Error(
@@ -470,7 +472,7 @@ export function createTurnGames(games: readonly RegisteredGame[]): TurnGames {
     return present(matches[0], 'matches[0]');
   };
   const forPosition = (position: string) =>
-    one(readers.filter((rules) => rules.recognizes(position)));
+    one(readers.filter((rules) => recognizesEdition(rules, position)));
   const registered = (id: string) => games.find((game) => game.rules.id === id);
   return {
     games,

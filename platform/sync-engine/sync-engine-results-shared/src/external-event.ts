@@ -8,6 +8,7 @@ export type ExternalEvent = {
 
 export type ExternalEventOutcome =
   | { readonly kind: 'done' }
+  | { readonly kind: 'unsupported' }
   | { readonly kind: 'defer'; readonly retryAfterMs: number };
 
 export type ExternalEventHandler = (

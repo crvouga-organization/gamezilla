@@ -291,13 +291,13 @@ function useRecords(gameId: () => string, deviceOnly: boolean) {
   const sessions = createMemo(() =>
     withKeptSessions(finishedSessions(space.spaceGames()), kept.rows())
   );
-  const local = useHistoryReplays(() => sessions().games, selected);
+  const local = useHistoryReplays(() => sessions().games, selected, rules);
   const owned = createMemo(
     () =>
       localRecords(local.replays(), sessions().elsewhere, space.spaceRecord),
     { equals: sameItems }
   );
-  const matched = useHistoryReplays(matches.rows, selected);
+  const matched = useHistoryReplays(matches.rows, selected, rules);
   const project = matchedRecords();
   const remote = createMemo(
     () => project(matched.replays(), myId(), privateData.byGame()),

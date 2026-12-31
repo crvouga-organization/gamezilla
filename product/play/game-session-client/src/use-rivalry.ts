@@ -3,6 +3,7 @@ import {
   drawRegion,
   queryRegion,
 } from '@platform/sync-engine-snapshots-client/query-region';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   type HeadToHead,
   headToHead,
@@ -55,9 +56,7 @@ export function useRivalry(
     if (finished.status !== 'completed' || finished.endedAt === null)
       return null;
     const side = gameSessionPersonSide(finished, person);
-    const rules = known.games.find((each) =>
-      each.rules.recognizes(finished.fen)
-    )?.rules;
+    const rules = findPositionRules(known, finished.fen);
     if (side === null || rules === undefined) return null;
     const before = headToHeadTotal(games);
     const counted =

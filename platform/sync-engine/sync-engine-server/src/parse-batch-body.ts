@@ -139,7 +139,8 @@ function parseQueryItem(value: unknown): QueryBatchItem | null {
 
 export function parseQueryBatchBody(value: unknown): QueryBatchBody | null {
   if (!isPlainObject(value)) return null;
-  const queries = value['queries'];
+  if ('queries' in value && 'lookups' in value) return null;
+  const queries = 'lookups' in value ? value['lookups'] : value['queries'];
   if (
     !Array.isArray(queries) ||
     queries.length < 1 ||
@@ -311,7 +312,9 @@ export function parseMutationsBatchBody(
   value: unknown
 ): MutationsBatchBody | null {
   if (!isPlainObject(value)) return null;
-  const mutations = value['mutations'];
+  if ('mutations' in value && 'commands' in value) return null;
+  const mutations =
+    'commands' in value ? value['commands'] : value['mutations'];
   if (!Array.isArray(mutations)) return null;
   if (mutations.length > MAX_MUTATIONS_BATCH) return null;
   const items: MutationBatchItem[] = [];

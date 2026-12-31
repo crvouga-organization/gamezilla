@@ -21,19 +21,22 @@ const deliver = defineMutation({
   serializeBy: ({ to }) => to,
 });
 const deliverWithNote = defineMutation({
-  name: 'deliverWithNote',
+  name: 'deliverWithNote@v2',
   execution: 'server',
   args: z.object({ to: z.string(), note: z.string() }),
   result: z.object({ delivered: z.boolean() }),
   serializeBy: ({ to }) => to,
 });
 type App = ReturnType<typeof createSyncApp>;
-async function post(app: App, path: string, body: object): Promise<unknown> {
-  const response = await app.request('http://test/' + path, {
+function request(app: App, path: string, body: object) {
+  return app.request('http://test/' + path, {
     method: 'POST',
     headers: { 'x-sync-protocol': '4', 'content-type': 'application/json' },
     body: JSON.stringify(body),
   });
+}
+async function post(app: App, path: string, body: object): Promise<unknown> {
+  const response = await request(app, path, body);
   expect(response.status).toBe(200);
   return response.json();
 }
@@ -93,6 +96,7 @@ function fixture() {
       limit: 1,
     });
     return {
+      request: (path: string, body: object) => request(app, path, body),
       run: async () => (await worker.runDue()).processed,
       upload: (row: object) => upload(app, row),
       read: (mutationId: string) =>
@@ -116,7 +120,7 @@ const v4Upload = {
 const next = {
   ...v4Upload,
   id: 'new',
-  name: 'deliverWithNote',
+  name: 'deliverWithNote@v2',
   args: '{"to":"bob","note":"hello"}',
   seq: 2,
   queueId: 'q',
@@ -179,6 +183,40 @@ test('v4 uploads and accepted work survive A → B → A → B without erasing n
       status: 'succeeded',
       attempts: 1,
     });
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('a mixed batch negotiates every version before any effects and retries the original identities', async () => {
+  const { db, effects, release } = fixture();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, syncEngineServerSchema);
+    const a = release('A');
+    const batch = { commands: [v4Upload, next] };
+    const response = await a.request('mutations', batch);
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: 'contract_unavailable' });
+    expect(await readOperation(db, v4Upload.id)).toBeUndefined();
+    expect(await readOperation(db, next.id)).toBeUndefined();
+    expect(
+      (
+        await a.request('query', {
+          lookups: [{ name: 'future@v1', params: {} }],
+        })
+      ).status
+    ).toBe(503);
+    expect(
+      (await a.request('mutations', { ...batch, mutations: [v4Upload] })).status
+    ).toBe(400);
+    const b = release('B');
+    expect((await b.request('mutations', batch)).status).toBe(200);
+    expect((await a.request('mutations', batch)).status).toBe(503);
+    expect((await b.request('mutations', batch)).status).toBe(200);
+    expect(await b.run()).toBe(1);
+    expect(await b.run()).toBe(1);
+    expect(effects).toEqual(['bob', 'bob:hello']);
   } finally {
     await db.disconnect();
   }

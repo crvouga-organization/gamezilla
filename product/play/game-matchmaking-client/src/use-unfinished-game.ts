@@ -1,6 +1,7 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { useMyId } from '@product/auth-client/use-current-user';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
@@ -243,7 +244,7 @@ export function useUnfinishedGame(options?: {
       return { kind: 'custom', spaceId, href: spaceDetailHref(spaceId) };
     const row = matched.rows()[0];
     if (row === undefined) return null;
-    if (!rules.games.some((entry) => entry.rules.recognizes(row.fen))) {
+    if (findPositionRules(rules, row.fen) === undefined) {
       return null;
     }
     return matchedGame(row, { me: myId(), rules, presentation });

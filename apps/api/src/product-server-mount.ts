@@ -12,6 +12,13 @@ import {
 } from '@product/app-shell-server/app-sub-servers-core';
 import { createDeferredGameServers } from '@product/app-shell-server/deferred-game-servers';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
+import published from '../contract-manifest.json';
+import {
+  assertRetainedContracts,
+  publishedContracts,
+  readerInventory,
+  requireEditions,
+} from './published-contracts';
 
 function pushDelivery(env: ServerEnv): AppSubServerDeps['push'] {
   const overrides = env.featureFlags ?? {};
@@ -36,7 +43,13 @@ export async function mountProductApp(
     ...deps,
     push: pushDelivery(deps.serverEnv),
   });
-  const deferred = createDeferredGameServers(deps);
+  const deferred = createDeferredGameServers(deps, {
+    loadModule: async () => {
+      const loaded = await import('@product/app-shell-server/app-sub-servers');
+      requireEditions(published.editions, readerInventory(loaded.TURN_GAMES));
+      return loaded;
+    },
+  });
   const composed = composeSubServers([
     ...core.beforeGames,
     deferred.server,
@@ -57,8 +70,13 @@ export async function mountProductApp(
   const { APP: BOOT_APP } = await import(
     '@product/app-shell-shared/app-subs-boot'
   );
+  const app = productServerApp(BOOT_APP);
+  assertRetainedContracts(
+    published,
+    publishedContracts(await app.mutations(), app.queries)
+  );
   return {
-    app: productServerApp(BOOT_APP),
+    app,
     servers: deferred.wrap(composed),
   };
 }

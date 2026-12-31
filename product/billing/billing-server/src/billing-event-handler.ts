@@ -60,10 +60,16 @@ export function billingEventHandler(
     const provider = deps.billing?.byId.get(
       event.source.slice(event.source.indexOf(':') + 1)
     );
-    if (provider === undefined) return DONE;
-    const { change, readAtMs } = billingEventPayloadSchema.parse(
-      JSON.parse(event.payload)
-    );
+    if (provider === undefined) return { kind: 'unsupported' };
+    const payload: unknown = JSON.parse(event.payload);
+    if (
+      payload &&
+      typeof payload === 'object' &&
+      'contractVersion' in payload &&
+      payload.contractVersion !== 1
+    )
+      return { kind: 'unsupported' };
+    const { change, readAtMs } = billingEventPayloadSchema.parse(payload);
     if (change.kind === 'unverified' || change.kind === 'ignored') return DONE;
     const outcome = await reconcileVerifiedChange(deps, log, {
       provider,

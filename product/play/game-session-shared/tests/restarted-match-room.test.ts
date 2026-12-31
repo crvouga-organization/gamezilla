@@ -144,8 +144,15 @@ test('a match that ended in a room that restarted behind the saved match is save
     const { outcome, revision } = inRoom(f);
     expect(outcome).toBe('aborted');
     expect(revision).toBeLessThan((await savedGame(f)).revision);
+    const saved = await savedGame(f);
     await saveWhatTheRoomKnows(f, 'after-the-end');
-    expect(await savedGame(f)).toMatchObject({ outcome: 'aborted' });
+    expect(await savedGame(f)).toMatchObject({
+      outcome: 'aborted',
+      fen: saved.fen,
+      pgn: saved.pgn,
+      revision: saved.revision,
+    });
+    expect((await savedGame(f)).turn_times).toBe(saved.turn_times);
   } finally {
     await f.dispose();
   }

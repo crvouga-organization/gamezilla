@@ -1,9 +1,20 @@
 import { describe, expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import {
+  createTurnGames,
+  type GameRules,
+} from '@platform/turn-game-shared/game-rules';
 import { GameSessionsChanged } from '@product/game-session-shared/game-session-commands';
 import { gameSessionFeedProjector } from '@product/game-session-shared/game-session-feed';
+import { playGameSessionMove } from '@product/game-session-shared/game-session-play';
+import { gameSessionPositionAt } from '@product/game-session-shared/game-session-position';
+import {
+  preservesSessionHistory,
+  progressedGameSessions,
+} from '@product/game-session-shared/game-session-progress';
 import {
   GameSessionsAttr,
+  gameSessionSchema,
   newGameSession,
   validateGameSessions,
 } from '@product/game-session-shared/game-session-state';
@@ -99,4 +110,104 @@ describe('a space with a long shared history', () => {
     ])
       expect(validateGameSessions(withMove(move))).toBe(false);
   });
+});
+
+test('replay cannot replace completed history, restore an earlier result or change editions mid-game', () => {
+  const base = newGameSession({
+    id: 'earlier',
+    creator: 'alice',
+    position: 'counter:1',
+  });
+  const earlier = {
+    ...base,
+    status: 'completed' as const,
+    endedAt: 123,
+    outcome: 'draw',
+  };
+  const current = { ...base, id: 'playing', status: 'active' as const };
+  const games = { current, history: [earlier] };
+  const switched = { ...current, fen: '@rules/counter/v2:2' };
+  expect(preservesSessionHistory(games, { current, history: [] })).toBe(false);
+  expect(
+    preservesSessionHistory(games, {
+      current,
+      history: [{ ...earlier, outcome: 'white wins' }],
+    })
+  ).toBe(false);
+  expect(preservesSessionHistory(games, { ...games, current: switched })).toBe(
+    false
+  );
+  expect(
+    preservesSessionHistory({ current: earlier, history: [] }, games)
+  ).toBe(true);
+  expect(
+    progressedGameSessions(games, {
+      game: switched,
+      base: 0,
+      moves: [{ uci: 'step', san: 'step' }],
+      commandId: 'id',
+      reason: '',
+    })
+  ).toBe(games);
+});
+
+function playableEdition(edition?: string): GameRules {
+  const prefix = edition ? '@rules/count/' + edition + ':' : 'count:';
+  const position = (ply: number) => prefix + String(ply * (edition ? 2 : 1));
+  return {
+    id: 'count',
+    ...(edition ? { edition } : {}),
+    initial: () => position(0),
+    recognizes: (fen) => fen.startsWith(prefix),
+    play: (_fen, action, _history, actions) => ({
+      position: action === 'escape' ? 'count:99' : position(actions.length + 1),
+      label: 'step',
+      history: '',
+      turn: actions.length % 2 === 0 ? 'black' : 'white',
+      winner: null,
+      reason: null,
+    }),
+    legal: () => ['step'],
+    moves: () => [],
+    canWin: () => true,
+    replay: (_actions, ply) => position(ply),
+  };
+}
+
+test('serialized space play and replay stay on their original edition across A to B to A to B', () => {
+  const a = playableEdition();
+  const b = playableEdition('second');
+  for (const original of [a, b]) {
+    let game = newGameSession({
+      id: 'match',
+      creator: 'alice',
+      position: original.initial(),
+    });
+    game.status = 'active';
+    for (const current of [a, b, a, b]) {
+      const catalogue = createTurnGames([
+        {
+          rules: current,
+          retainedRules: [current === a ? b : a],
+          capabilities: {},
+        },
+      ]);
+      const restored = gameSessionSchema.parse(
+        JSON.parse(JSON.stringify(game))
+      );
+      game = present(
+        playGameSessionMove(restored, 'step', 0, catalogue),
+        'legal move'
+      );
+      expect(gameSessionPositionAt(game, 0, catalogue)).toBe(
+        original.initial()
+      );
+      expect(gameSessionPositionAt(game, game.moves.length, catalogue)).toBe(
+        game.fen
+      );
+      if (original === b)
+        expect(playGameSessionMove(game, 'escape', 0, catalogue)).toBeNull();
+    }
+    expect(game.fen).toBe(original === a ? 'count:4' : '@rules/count/second:8');
+  }
 });

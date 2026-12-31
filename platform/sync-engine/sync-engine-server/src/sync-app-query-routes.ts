@@ -9,7 +9,10 @@ import {
 import type { ResultRunnerRegistry } from '@platform/sync-engine-results-shared/result-runner';
 import type { QueryRegistry } from '@platform/sync-engine-shared/queries-types';
 import type { AuthErrorBody } from '@platform/sync-engine-shared/v2';
-import { MAX_QUERY_BODY_BYTES } from '@platform/sync-engine-shared/v2';
+import {
+  MAX_QUERY_BODY_BYTES,
+  versionedContract,
+} from '@platform/sync-engine-shared/v2';
 import type { Context, Hono } from 'hono';
 import { isAuthErrorBody } from './auth-error';
 import { syncBodyCap } from './body-cap';
@@ -496,6 +499,16 @@ export function mountQueryRoutes(
     const cached = takeParsedQueryBatch(c.req.raw);
     const parsed =
       cached ?? parseQueryBatchBody(await c.req.json().catch(() => null));
+    if (
+      parsed?.queries.some(
+        ({ name }) =>
+          versionedContract(name) && !Object.hasOwn(deps.queries, name)
+      )
+    ) {
+      const auth = await deps.resolveAuth(c.req.raw);
+      if (isAuthErrorBody(auth)) return c.json(auth, 401);
+      return c.json({ error: 'contract_unavailable' }, 503);
+    }
     const outcome = await executeQueryPost(c, deps, now, parsed);
     if (outcome.kind === 'error') return c.json(outcome.body, outcome.status);
     const { responses } = outcome;

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { installActorHost } from '@platform/actor-shared/actor';
 import { envelope, localPorts } from '@platform/actor-shared/actor-protocol';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
+import sql from '@platform/sql-shared/sql';
 import { MutationUploadQueue } from '@platform/sync-engine-client/mutation-upload-queue';
 import { createSyncHttpClient } from '@platform/sync-engine-client/sync-http-client';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
@@ -209,4 +210,61 @@ test('valid result values, rows and refusals pass the wire boundary', () => {
     { status: 'unsupported', supportedVersion: 4 },
   ] as const;
   expect(validateWireQueryBatch(batch, batch.length)).toBe(batch);
+});
+
+test('an older server cannot settle a versioned command and a restarted uploader retries unchanged', async () => {
+  const db = await queueWith(['{"x":1}']);
+  const { clock, timers } = createHarnessClock({ startMs: 10_000 });
+  const sent = new Set<string>();
+  let legacy = true;
+  const client = createSyncHttpClient({
+    getBaseUrl: () => 'https://sync.test',
+    fetchFn: async (_, init) => {
+      const body = String(init?.body);
+      sent.add(body);
+      if (legacy)
+        return Response.json({ error: 'invalid_batch' }, { status: 400 });
+      return Response.json({
+        ok: true,
+        serverTimeMs: 10000,
+        ackSeq: 1,
+        verdicts: [{ mutationId: 'm-1', status: 'applied' }],
+      });
+    },
+    auth: {
+      getAccountId: () => 'a',
+      getDeviceId: () => 'd',
+      getSessionToken: () => 'token',
+    },
+    now: clock.now,
+    timers,
+  });
+  try {
+    await db.run(sql`UPDATE sync_engine_mutations SET name = 'save@v2'`);
+    const failure = await drain(db, client.postMutations);
+    expect(failure.errors.length).toBeGreaterThan(0);
+    expect(failure.refused).toEqual([]);
+    expect(
+      await db.query(
+        sql<{
+          name: string;
+        }>`SELECT name FROM sync_engine_mutations WHERE deleted_at IS NULL`
+      )
+    ).toEqual([{ name: 'save@v2' }]);
+    legacy = false;
+    expect(await drain(db, client.postMutations)).toEqual({
+      errors: [],
+      refused: [],
+    });
+    expect(sent.size).toBe(1);
+    expect([...sent][0]).toStartWith('{"commands":[');
+  } finally {
+    await db.disconnect();
+  }
+});
+
+test('query negotiation keeps legacy batches readable', async () => {
+  const { client, sent, query } = wireClient(() => {});
+  await client.postQueries([{ ...query, name: 'notes@v2' }]);
+  expect(sent[0]).toStartWith('{"lookups":[');
 });

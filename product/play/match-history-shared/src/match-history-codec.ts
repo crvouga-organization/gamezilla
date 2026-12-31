@@ -246,6 +246,15 @@ export function decodeGenericHistoryPayload(
       message: 'unsupported generic history version',
     };
   }
+  try {
+    assertNoEmbeddedPlayerIds(parsed);
+  } catch {
+    return {
+      kind: 'error',
+      code: 'invalid-envelope',
+      message: 'unsafe history payload',
+    };
+  }
   if (typeof parsed['g'] !== 'string' || !isStringArray(parsed['m'])) {
     return {
       kind: 'error',
@@ -312,6 +321,12 @@ export function decodeMatchHistoryPayload(
       };
     return decoded;
   }
+  if (meta.gameKind !== 'chess' && meta.gameKind !== 'chess960')
+    return {
+      kind: 'error',
+      code: 'game-mismatch',
+      message: 'binary history belongs to a different game',
+    };
   return decodeChessReplay(row.payload, chessCodec);
 }
 

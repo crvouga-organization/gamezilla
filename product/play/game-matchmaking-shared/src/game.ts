@@ -138,6 +138,8 @@ function movedGame(
   rules: TurnGames
 ): MultiplayerGame {
   const turns = requireTurns(game, rules);
+  if (rules.forPosition(played.position) !== turns)
+    throw new Error('Multiplayer move changed rules edition');
   if (turns.matchedInitial) assertMatchedMove(turns, game.revision, played);
   const offerWasMine = game.draw_offer_by === input.actorId;
   const moved: MultiplayerGame = {

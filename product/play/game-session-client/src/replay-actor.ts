@@ -1,6 +1,11 @@
 import { actorEntry, openRemoteActor } from '@platform/actor-shared/actor';
 import type { Timers } from '@platform/clock-shared/types';
-import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
+import {
+  findPositionRules,
+  isTurnRules,
+  positionEdition,
+  recognizesEdition,
+} from '@platform/turn-game-shared/game-capabilities';
 import {
   GAME_SIDES,
   type GamePositionRules,
@@ -202,12 +207,26 @@ export function openContinuationActor() {
 
 function replayMoves(
   rules: GamePositionRules,
-  game: ReplaySource
+  game: ReplaySource,
+  catalogue?: TurnGames
 ): ReplayMoves {
-  if (!rules.recognizes(game.fen)) return null;
-  return isTurnRules(rules)
-    ? rules.moves(game.fen, game.pgn, game.actions)
-    : [];
+  try {
+    const selected = catalogue ? findPositionRules(catalogue, game.fen) : rules;
+    if (selected?.id !== rules.id || !recognizesEdition(selected, game.fen))
+      return null;
+    if (!isTurnRules(selected)) return [];
+    const moves = selected.moves(game.fen, game.pgn, game.actions);
+    const edition = positionEdition(game.fen);
+    return moves.every(
+      (move) =>
+        positionEdition(move.before) === edition &&
+        positionEdition(move.after) === edition
+    )
+      ? moves
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 export function sessionSource(game: GameSession): ReplaySource {
@@ -229,7 +248,7 @@ export function replayActorEntry(rules: TurnGames) {
           const selected = rules.byId(request.gameId);
           return request.games.map((game) => {
             signal.throwIfAborted();
-            return replayMoves(selected, game);
+            return replayMoves(selected, game, rules);
           });
         }
         const { fen, actions } = request.game;
@@ -255,6 +274,7 @@ export function replayActorEntry(rules: TurnGames) {
 const BATCH_SIZE = 8;
 
 type ReplayDelivery = {
+  readonly catalogue?: TurnGames | undefined;
   readonly done: (moves: readonly ReplayMoves[]) => void;
   readonly failed: (error: unknown) => void;
   readonly timers?: Timers | undefined;
@@ -265,7 +285,7 @@ function finishLocally(
   rules: GamePositionRules,
   games: readonly ReplaySource[],
   moves: ReplayMoves[],
-  { timers, now, done, failed }: ReplayDelivery
+  { timers, now, done, failed, catalogue }: ReplayDelivery
 ) {
   function resume(): boolean {
     const start = now?.();
@@ -274,7 +294,7 @@ function finishLocally(
       for (let i = first; i < games.length; i++) {
         const game = games[i];
         if (!game) throw new Error('Missing replay source');
-        moves.push(replayMoves(rules, game));
+        moves.push(replayMoves(rules, game, catalogue));
         if (!timers || moves.length === games.length) continue;
         const elapsed = start === undefined || !now ? 0 : now() - start;
         if (moves.length - first >= BATCH_SIZE || elapsed >= 2) return false;
