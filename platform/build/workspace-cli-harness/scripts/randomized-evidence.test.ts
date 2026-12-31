@@ -95,3 +95,29 @@ test('fuzz failures keep seed zero and missing evidence keeps the shard failure'
     'verify-nightly:random (1/4)'
   );
 });
+
+test('unavailable artifacts preserve failures and never certify a replay', () => {
+  const missing = () => {
+    throw new Error('artifact expired');
+  };
+  const shard = {
+    name: 'verify-nightly:random (1/4)',
+    conclusion: 'failure',
+    steps: [
+      { name: 'verify-nightly:random', conclusion: 'failure' },
+      { name: 'Retain randomized evidence', conclusion: 'success' },
+    ],
+  };
+  const otherJob = { name: 'setup', conclusion: 'failure' };
+  expect(randomizedEvidence(run, [shard, otherJob], missing)).toEqual([
+    shard,
+    otherJob,
+  ]);
+  const replay = { ...run, event: 'workflow_dispatch', conclusion: 'success' };
+  const green = {
+    ...shard,
+    conclusion: 'success',
+    steps: shard.steps.map((step) => ({ ...step, conclusion: 'success' })),
+  };
+  expect(randomizedEvidence(replay, [green], missing)).toEqual([]);
+});

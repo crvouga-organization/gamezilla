@@ -83,7 +83,7 @@ function shardCases(
   shard: RegExpExecArray,
   replay: boolean,
   download: typeof downloadArtifact
-): Job[] {
+): Job[] | undefined {
   if (!disposable(fs))
     throw new Error('Disposable temporary directory required');
   const scratch = fs.mkdtempDisposableSync(join(tmpdir(), 'randomized-'));
@@ -95,7 +95,12 @@ function shardCases(
       run.run_attempt,
       shard[1],
     ].join('-');
-    download(run, name, directory);
+    try {
+      download(run, name, directory);
+    } catch {
+      console.warn('Randomized evidence unavailable for ' + name);
+      return;
+    }
     const cases: Job[] = [];
     for (const suite of ['fuzz', 'pbt-random'] as const) {
       const path = join(
@@ -118,6 +123,12 @@ function shardCases(
   }
 }
 
+function retained(job: Job) {
+  return job.steps?.some(
+    (s) => s.name === 'Retain randomized evidence' && s.conclusion === 'success'
+  );
+}
+
 export function randomizedEvidence(
   run: Run,
   jobs: Job[],
@@ -135,16 +146,10 @@ export function randomizedEvidence(
       run.event === 'workflow_dispatch' &&
       job.conclusion === 'success' &&
       test?.conclusion === 'success';
-    if (
-      !shard ||
-      (!replay && job.conclusion !== 'failure') ||
-      !job.steps?.some(
-        (s) =>
-          s.name === 'Retain randomized evidence' && s.conclusion === 'success'
-      )
-    )
+    if (!shard || (!replay && job.conclusion !== 'failure') || !retained(job))
       return [job];
     const cases = shardCases(run, shard, replay, download);
+    if (!cases) return replay ? [] : [job];
     return cases.some((c) => c.conclusion === 'failure') &&
       test?.conclusion === 'failure'
       ? cases
