@@ -22,15 +22,15 @@ Proof: [source](../../product/profile/profile-client/src/profile-achievements.ts
 
 #### ours.activity-feed
 
-partial · 2/5
+present · 4/5
 
-Each profile has a feed of up to 30 recent entries such as lessons, puzzles, matched games and new friendships, subject to privacy. There is no combined feed of all friends, and reacting to an entry is switched off.
+Friends puts joinable live spaces first, then each friend's latest shared win, draw, finished game or lesson across games. Play invites that friend to a space in one press when they allow it. Profiles still show a longer history.
 
-**Why.** You have to open friends one by one to see news, so the feed does little to bring anyone back.
+**Why.** Two friends can discover each other's games even if they play at different times, then invite each other from the same list. Activity, match and invitation settings apply independently.
 
-**Limits.** Searched the friends and notification source for a combined feed; only a playing-now list exists.
+**Limits.** Recent activity covers stored space games and lessons in the last 30 days. It checks the first 32 friends by ID and returns up to 12, so a larger circle may miss a recent game. Rated matches, puzzle solves and new friendships stay on profiles. There are no posts or reactions.
 
-Proof: [source](../../product/profile/profile-client/src/social-activity-feed-view.tsx), [source](../../product/friends/friends-server/src/social-activity-runners.ts), [test](../../product/friends/friends-server/tests/comprehensive-activity-feed.test.ts), [test](../../product/profile/profile-client/tests/social-activity-feed-view.test.tsx)
+Proof: [source](../../product/friends/friends-server/src/friend-activity-runner.ts), [source](../../product/friends/friends-client/src/friends-list-screen-view.tsx), [spec](../../product/friends/specs/friend-activity.feature), [test](../../product/app-shell/app-shell-server/tests/friend-activity.test.ts), [test](../../product/friends/friends-client/tests/friends-playing-now.test.tsx)
 
 #### ours.ad-interruption
 
