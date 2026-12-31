@@ -73,8 +73,8 @@ describe('a room says which entries it has not saved yet', () => {
       ).toEqual(frame);
   });
 
-  test('keeps writer cap at 20 while readers accept up to 80', () => {
-    expect(MAX_UNSAVED_ENTRIES).toBe(20);
+  test('writer cap and reader cap are both 80', () => {
+    expect(MAX_UNSAVED_ENTRIES).toBe(80);
     expect(MAX_UNSAVED_READ_ENTRIES).toBe(80);
     const most = { ...unsaved, ids: ids(MAX_UNSAVED_READ_ENTRIES) };
     expect<unknown>(

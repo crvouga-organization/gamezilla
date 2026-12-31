@@ -36,7 +36,6 @@ import {
 } from '@product/game-matchmaking-shared/match-presence';
 import {
   MATCH_GAME_KEY,
-  MatchMoveApplied,
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomGame,
@@ -68,7 +67,7 @@ import {
   matchReactionRuntime,
 } from './simulation-match-control';
 import {
-  buildMoveApplied,
+  buildMoveEvent,
   createMatchRoomModule,
   SubmitMatchSimulationInput,
 } from './simulation-match-input';
@@ -130,7 +129,7 @@ function submitDoTurnMove(
     );
     return {
       ok: true,
-      events: [MatchMoveApplied(buildMoveApplied(current, moved.game))],
+      events: [buildMoveEvent(current, moved.game, uci, rules)],
     };
   } catch (error) {
     if (!(error instanceof MutationError)) throw error;
@@ -174,7 +173,7 @@ function decideDoTurnMatch(
     if (intent.kind === 'move')
       return {
         ok: true,
-        events: [MatchMoveApplied(buildMoveApplied(current, decided))],
+        events: [buildMoveEvent(current, decided, intent.uci, rules)],
       };
     const stopped = stopMultiplayerClock(settled, decided, nowMs);
     const next =

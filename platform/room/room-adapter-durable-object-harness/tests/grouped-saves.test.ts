@@ -23,15 +23,24 @@ const saved = async (world: Parameters<typeof savedLog>[0]) =>
   (await savedLog(world)).length;
 
 describe('moves of two phones are saved in groups', () => {
-  test('forty moves cost three rows', async () => {
+  test('forty moves cost two rows and eighty-two flush once at eighty', async () => {
     const { world, bob, phones } = await twoPhones();
     await playInTurn(world, phones, 40);
     expect(phones.map(confirmed)).toEqual([40, 40]);
-    expect(world.kv.rowsWritten).toBe(2);
+    expect(world.kv.rowsWritten).toBe(1);
     await world.leave(bob);
     expect(await saved(world)).toBe(40);
-    expect(world.kv.rowsWritten).toBe(3);
+    expect(world.kv.rowsWritten).toBe(2);
     expect(world.failures).toEqual([]);
+
+    const longMatch = await twoPhones();
+    await playInTurn(longMatch.world, longMatch.phones, 81);
+    expect(await saved(longMatch.world)).toBe(1);
+    expect(longMatch.world.kv.rowsWritten).toBe(1);
+    await play(longMatch.world, longMatch.bob);
+    expect(await saved(longMatch.world)).toBe(82);
+    expect(longMatch.world.kv.rowsWritten).toBe(2);
+    expect(longMatch.world.failures).toEqual([]);
   });
 
   test('a room that sleeps between the moves goes on and saves no more often', async () => {

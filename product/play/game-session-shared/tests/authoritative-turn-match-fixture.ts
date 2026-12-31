@@ -34,7 +34,6 @@ import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-cre
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import {
   MultiplayerGameChanged,
-  matchRoomModule,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -43,6 +42,7 @@ import {
   type TurnGameDefinition,
 } from '@product/game-session-shared/game-definition';
 import { simulationMatchRoom } from '@product/game-session-shared/simulation-match-definition';
+import { createMatchRoomModule } from '@product/game-session-shared/simulation-match-input';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
@@ -271,6 +271,7 @@ export async function sendRawWireCommand(
 
 function createConnector(args: {
   readonly topic: string;
+  readonly rules: TurnGames;
   readonly time: ReturnType<typeof createHarnessClock>;
   readonly createId: () => string;
   readonly getServer: () => MatchServer;
@@ -293,7 +294,7 @@ function createConnector(args: {
     });
     const client = await RoomClient.open({
       topic: args.topic,
-      module: matchRoomModule,
+      module: createMatchRoomModule(args.rules),
       identity,
       storage: new InMemoryClientStorage(),
       transport,
@@ -378,7 +379,13 @@ export async function createAuthoritativeFixture(
   let server = await startServer();
   const seeded = await seedAuthoritativeServer({ server, db, gameId });
   const getServer = () => server;
-  const connector = createConnector({ topic, time, createId, getServer });
+  const connector = createConnector({
+    topic,
+    rules,
+    time,
+    createId,
+    getServer,
+  });
   const env = buildMutationEnv({ getServer, rules, time, createId });
   return {
     db,

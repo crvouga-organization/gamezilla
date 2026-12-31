@@ -8,13 +8,14 @@ import {
 import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   MATCH_GAME_KEY,
-  MatchMoveApplied,
   type MatchRoomGame,
   MultiplayerGameChanged,
+  matchRoomGame,
   matchRoomModule,
   SubmitMatchMove,
 } from '@product/game-matchmaking-shared/match-room';
 import { simulationMatchRoom } from '@product/game-session-shared/simulation-match-definition';
+import { MatchMoveCompact } from '@product/game-session-shared/simulation-match-input';
 import { MINI_CHESS, PGN_HEADER } from './authoritative-turn-match-fixture';
 
 const RULES = createTurnGames([MINI_CHESS.registration]);
@@ -152,9 +153,11 @@ test('submitDoTurnMove clears draw offer on move and rethrows unexpected engine 
   expect(applied.ok).toBe(true);
   if (applied.ok) {
     const event = applied.events[0];
-    expect(event !== undefined && MatchMoveApplied.is(event)).toBe(true);
-    if (event !== undefined && MatchMoveApplied.is(event)) {
-      expect(event.payload.draw_offer_by).toBe('');
+    expect(event !== undefined && MatchMoveCompact.is(event)).toBe(true);
+    if (event !== undefined && MatchMoveCompact.is(event)) {
+      const reduced = matchRoomGame(MODULE.reduce(stateWith(withOffer), event));
+      expect(reduced?.draw_offer_by).toBe('');
+      expect(reduced?.draw_revision).toBe(0);
     }
   }
 
@@ -195,7 +198,14 @@ test('decideLiveMatch handles DO move and timeout sync', () => {
   expect(moved.ok).toBe(true);
   if (moved.ok) {
     const event = moved.events[0];
-    expect(event !== undefined && MatchMoveApplied.is(event)).toBe(true);
+    expect(event !== undefined && MatchMoveCompact.is(event)).toBe(true);
+    if (event !== undefined && MatchMoveCompact.is(event)) {
+      const reduced = matchRoomGame(
+        MODULE.reduce(stateWith(makeMatchGame()), event)
+      );
+      expect(reduced?.revision).toBe(1);
+      expect(reduced?.fen).toBe('mc:1');
+    }
   }
 
   const afterWhite = makeMatchGame({

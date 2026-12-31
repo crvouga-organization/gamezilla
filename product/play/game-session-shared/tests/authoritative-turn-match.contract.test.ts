@@ -13,6 +13,7 @@ import {
 import { matchWinners } from '@product/game-matchmaking-shared/match-winners';
 import { reconcileLiveGames } from '@product/game-matchmaking-shared/reconcile-live-games';
 import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
+import { MatchMoveCompact } from '@product/game-session-shared/simulation-match-input';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   createAuthoritativeFixture,
@@ -150,14 +151,17 @@ test('authoritative chess match runs with 0 SQL writes, O(1) deltas, dedup, cold
     );
     expect(beforeFinalize).toMatchObject({ revision: 0, outcome: 'ongoing' });
 
-    const moveEvents = (await f.storage.loadEventsAfter(f.topic, 0))
-      .map((entry) => entry.event)
-      .filter(MatchMoveApplied.is);
-    expect(moveEvents.map((e) => e.payload.pgnDelta).slice(1)).toEqual([
-      'e5 *',
-      '2. g4 *',
-      'Qh4# *',
+    const logEvents = (await f.storage.loadEventsAfter(f.topic, 0)).map(
+      (entry) => entry.event
+    );
+    const compactMoves = logEvents.filter(MatchMoveCompact.is);
+    const fullMoves = logEvents.filter(MatchMoveApplied.is);
+    expect(compactMoves.map((e) => e.payload[1])).toEqual([
+      'f2f3',
+      'e7e5',
+      'g2g4',
     ]);
+    expect(fullMoves.map((e) => e.payload.pgnDelta)).toEqual(['Qh4# *']);
 
     const expectedPgn = `${PGN_HEADER}1. f3 e5 2. g4 Qh4# *`;
     const restarted = await f.coldRestart();
@@ -239,6 +243,22 @@ test('two of three players finishing level both win, for everyone watching and i
   }
 });
 
+async function expectSplitMoveEvents(
+  f: Fixture,
+  expectedCompact: string[],
+  expectedFull: string[]
+) {
+  const events = (await f.storage.loadEventsAfter(f.topic, 0)).map(
+    (entry) => entry.event
+  );
+  expect(events.filter(MatchMoveCompact.is).map((e) => e.payload[1])).toEqual(
+    expectedCompact
+  );
+  expect(
+    events.filter(MatchMoveApplied.is).map((e) => e.payload.pgnDelta)
+  ).toEqual(expectedFull);
+}
+
 test('compact concatenated history games cold-restore and auto-reconcile via reconcileLiveGames', async () => {
   const f = await createAuthoritativeFixture(MINI_C4, 'c4-live-1');
   try {
@@ -268,12 +288,7 @@ test('compact concatenated history games cold-restore and auto-reconcile via rec
       'c4-live-1'
     );
     expect(beforeReconcile).toMatchObject({ revision: 0, outcome: 'ongoing' });
-
-    const deltas = (await f.storage.loadEventsAfter(f.topic, 0))
-      .map((entry) => entry.event)
-      .filter(MatchMoveApplied.is)
-      .map((event) => event.payload.pgnDelta);
-    expect(deltas).toEqual(['4', '4', '3', '3']);
+    await expectSplitMoveEvents(f, ['4', '4', '3'], ['3']);
 
     const restarted = await f.coldRestart();
     expect(matchRoomGame(restarted.getCommittedState())).toMatchObject({
@@ -311,13 +326,7 @@ async function expectMixedMatchFinished(f: Fixture) {
     outcome: 'black',
     reason: 'checkmate',
   });
-  const entries = await f.storage.loadEventsAfter(f.topic, 0);
-  expect(
-    entries
-      .map((entry) => entry.event)
-      .filter(MatchMoveApplied.is)
-      .map((move) => move.payload.revision)
-  ).toEqual([2, 4]);
+  await expectSplitMoveEvents(f, ['e7e5'], ['Qh4# *']);
 }
 
 test('a match survives alternating snapshot and delta writers, retries and a late opening projection', async () => {

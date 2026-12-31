@@ -1,5 +1,14 @@
 import { expect, spyOn, test } from 'bun:test';
+import { serialize } from 'node:v8';
+import { asKeyword } from '@platform/keyword-shared/keyword';
 import { sealOf } from '@platform/room-adapter-durable-object-shared/seal';
+import { encodeHeldEntriesV2 } from '@platform/room-adapter-durable-object-shared/socket-attachment';
+import { DurableObjectRoomStorage } from '@platform/room-adapter-durable-object-shared/storage';
+import type {
+  EntryHolders,
+  HeldEntries,
+} from '@platform/room-adapter-durable-object-shared/unsaved-tail';
+import { TransactionalKv } from '@platform/room-formal-harness/transactional-kv';
 import { ROOM_SCHEDULER_IDENTITY } from '@platform/room-shared/builtin';
 import { emitTamperRefusal } from '@platform/room-shared/room-server-types';
 import {
@@ -364,21 +373,114 @@ test('tamper refusal log emits non-PII match.tamper_refused JSON', () => {
   }
 });
 
-test('MAX_UNSAVED_ENTRIES (20) flushes on entry 21', async () => {
+test('full-snapshot moves flush under MAX_HELD_BYTES before 80 entries without losing moves', async () => {
   const world = await createMatchCrashWorld();
   await startCasual(world);
   await playPlies(world, 0, 1);
   expect(await world.savedLog()).toHaveLength(2);
   await playPlies(world, 1, MAX_UNSAVED_ENTRIES);
-  expect(world.storage().hasPending()).toBe(true);
-  expect(await world.savedLog()).toHaveLength(2);
-  await playPlies(world, MAX_UNSAVED_ENTRIES + 1, 1);
-  expect(await world.savedLog()).toHaveLength(MAX_UNSAVED_ENTRIES + 3);
-  expect(world.state()?.rev).toBe(MAX_UNSAVED_ENTRIES + 2);
+  expect(world.metrics.rejectedHolds).toBeGreaterThanOrEqual(1);
   expect(world.metrics.maxHeldBytes).toBeLessThanOrEqual(MAX_HELD_BYTES);
   expect(world.metrics.maxAttachmentBytes).toBeLessThanOrEqual(
     MAX_ATTACHMENT_BYTES
   );
+  const saved = await world.savedLog();
+  expect(saved).toHaveLength(MAX_UNSAVED_ENTRIES + 2);
+  expect(saved.map((e) => e.seq)).toEqual(
+    Array.from({ length: MAX_UNSAVED_ENTRIES + 2 }, (_, i) => i + 1)
+  );
+  expect(world.state()?.rev).toBe(MAX_UNSAVED_ENTRIES + 1);
+});
+
+const COMPACT_WHITE_ID = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
+const COMPACT_BLACK_ID = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
+const COMPACT_TOPIC = 'chess-match:compact-cap';
+const COMPACT_MOVE_TYPE = asKeyword('chess-match/mv');
+
+function createCompactHolders() {
+  const metrics = { maxHeldBytes: 0, maxAttachmentBytes: 0, rejectedHolds: 0 };
+  let held: HeldEntries | null = null;
+  const hold: EntryHolders['hold'] = (next) => {
+    const bytes = encodeHeldEntriesV2(next);
+    const note = {
+      connId: 'conn-alice',
+      identityRaw: COMPACT_WHITE_ID,
+      clientId: 'client-white',
+      moduleName: 'chess-match',
+      topic: COMPACT_TOPIC,
+      traceparent: null,
+      grants: [],
+      keepsEntries: true,
+      held: { v: 2, bytes },
+    };
+    const attached = serialize(note).byteLength;
+    if (bytes.byteLength > MAX_HELD_BYTES || attached > MAX_ATTACHMENT_BYTES) {
+      metrics.rejectedHolds += 1;
+      return false;
+    }
+    metrics.maxHeldBytes = Math.max(metrics.maxHeldBytes, bytes.byteLength);
+    metrics.maxAttachmentBytes = Math.max(metrics.maxAttachmentBytes, attached);
+    held = structuredClone(next);
+    return true;
+  };
+  const release = () => {
+    held = null;
+  };
+  const getHeld = () => (held === null ? null : structuredClone(held));
+  return { metrics, holders: { hold, release, held: getHeld } };
+}
+
+function compactEntry(seq: number) {
+  const ts = 1_800_000_000_000 + seq * 1_500;
+  const even = seq % 2 === 0;
+  const id = even ? COMPACT_WHITE_ID : COMPACT_BLACK_ID;
+  const clientId = even ? 'client-white' : 'client-black';
+  const clock = [300_000 - seq * 1_000, 300_000 - seq * 800, ts];
+  const payload = [2, even ? 'e2e4' : 'e7e5', clock];
+  return {
+    seq,
+    ts,
+    actor: { id, clientId },
+    event: { type: COMPACT_MOVE_TYPE, payload },
+  };
+}
+
+function expectCompactWithinCaps(metrics: {
+  maxHeldBytes: number;
+  maxAttachmentBytes: number;
+  rejectedHolds: number;
+}) {
+  expect(metrics.rejectedHolds).toBe(0);
+  expect(metrics.maxHeldBytes).toBeLessThanOrEqual(MAX_HELD_BYTES);
+  expect(metrics.maxAttachmentBytes).toBeLessThanOrEqual(MAX_ATTACHMENT_BYTES);
+}
+
+test('compact moves hold MAX_UNSAVED_ENTRIES (80) under 12k B and flush on entry 81', async () => {
+  const kv = new TransactionalKv();
+  const { holders, metrics } = createCompactHolders();
+  const opts = { holders, createKey: () => 'seal-key-compact' };
+  const storage = new DurableObjectRoomStorage(kv, undefined, opts);
+  const cmdId = (seq: number) =>
+    `7c9e6679-7425-40de-944b-${seq.toString(16).padStart(12, '0')}`;
+  const readSaved = () =>
+    new DurableObjectRoomStorage(kv).loadEventsAfter(COMPACT_TOPIC, 0);
+  const commit = (seq: number, mayWait: boolean) =>
+    storage.commitCommands(
+      COMPACT_TOPIC,
+      [{ commandId: cmdId(seq), entries: [compactEntry(seq)] }],
+      { mayWait }
+    );
+  await commit(1, false);
+  await commit(2, true);
+  expect(await readSaved()).toHaveLength(2);
+  for (let seq = 3; seq <= MAX_UNSAVED_ENTRIES + 2; seq += 1)
+    await commit(seq, true);
+  expect(storage.hasPending()).toBe(true);
+  expect(await readSaved()).toHaveLength(2);
+  expectCompactWithinCaps(metrics);
+  await commit(MAX_UNSAVED_ENTRIES + 3, true);
+  expect(await readSaved()).toHaveLength(MAX_UNSAVED_ENTRIES + 3);
+  expectCompactWithinCaps(metrics);
 });
 
 test('UTF-8 cap (12k B) flushes multi-byte below 16k B', async () => {
