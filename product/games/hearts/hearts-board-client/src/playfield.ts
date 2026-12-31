@@ -1,3 +1,5 @@
 import './table-room.css';
 
-export const HEARTS_PLAYFIELD = 'card-table';
+export function cardTablePlayfield(): 'card-table' {
+  return 'card-table';
+}

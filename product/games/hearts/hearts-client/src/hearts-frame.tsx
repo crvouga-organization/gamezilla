@@ -7,7 +7,7 @@ import {
   standingsByScore,
 } from '@platform/turn-game-shared/game-frame';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
-import { HEARTS_PLAYFIELD } from '@product/hearts-board-client/playfield';
+import { cardTablePlayfield } from '@product/hearts-board-client/playfield';
 import { cardsPerPass, scoreLimit } from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,
@@ -95,7 +95,7 @@ function targetSummary(text: string): string {
 
 export const heartsFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
-  playfield: HEARTS_PLAYFIELD,
+  playfield: cardTablePlayfield(),
   players: fixedPlayers(4),
   options: [
     {
