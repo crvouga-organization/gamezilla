@@ -67,6 +67,12 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
     'ratePuzzleAttempt earlier.*.startedAt',
     'ratePuzzleAttempt startedAt',
   ],
+  'keys of a fixed shape for a saved choice of board or setup': [
+    'updateProfileAppearance board.key',
+    'updateProfileAppearance board.value',
+    'updateProfileDetails setupPreset.game',
+    'updateProfileDetails setupPreset.preset',
+  ],
   'read only by the person who sent it': [
     'savePuzzleFeedSettings config',
     'updateProfileDetails timezone',

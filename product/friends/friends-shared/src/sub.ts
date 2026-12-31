@@ -1,5 +1,6 @@
 import { defineSub } from '@product/app-module-shared/manifest';
 import { FRIENDS_PRIVACY } from './account-privacy';
+import { preloadFriendshipRows } from './friendships-query';
 import { FRIENDS_MUTATIONS } from './mutations';
 import { FRIENDS_QUERIES } from './queries';
 import { FRIENDS_TABLES } from './tables';
@@ -14,5 +15,8 @@ export const FRIENDS_SUB = defineSub({
   readsForeign: ['profile', 'profile_privacy_settings'],
   sessionQueries: ['friendships', 'friendRequests', 'userBlocks'],
   queries: FRIENDS_QUERIES,
-  mutations: async () => FRIENDS_MUTATIONS,
+  mutations: async () => {
+    await preloadFriendshipRows();
+    return FRIENDS_MUTATIONS;
+  },
 });

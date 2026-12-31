@@ -90,6 +90,7 @@
     "withdrawPuzzleContent"
   ],
   "queries": [
+    "accessRulePreview",
     "billingSummary",
     "chessMultiplayerSession",
     "chessMultiplayerSpace",
@@ -113,7 +114,6 @@
     "matchLeaderboard",
     "matchRecord",
     "matchmakingStats",
-    "accessRulePreview",
     "myCancellationFeedback",
     "myLessonCompletions",
     "mySpaceUsers",
@@ -155,6 +155,7 @@
     "searchPeople",
     "searchProfiles",
     "spaceByLink",
+    "userAchievements",
     "userActivityFeed",
     "userBlocks",
     "userFriendsList",
