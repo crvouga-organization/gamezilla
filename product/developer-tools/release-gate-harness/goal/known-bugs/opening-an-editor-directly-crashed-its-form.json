@@ -1,0 +1,4 @@
+{
+  "summary": "Opening an editor directly, such as the dinosaur studio after a reload, crashed the page when its form had to wait to learn whether people may save.",
+  "regressionTest": "platform/ui/ui-semantic-client/tests/edit-waits-for-its-state.test.tsx"
+}

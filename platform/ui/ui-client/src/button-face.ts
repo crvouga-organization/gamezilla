@@ -1,4 +1,5 @@
-import { type Accessor, createMemo } from 'solid-js';
+import { createAnsweredMemo } from '@platform/clock-client/steady';
+import type { Accessor } from 'solid-js';
 import type { UiCue, UiCueChoice } from './theme-context/index';
 
 export type ButtonIntent = 'primary' | 'reward' | 'danger' | 'neutral';
@@ -110,10 +111,7 @@ export function buttonInteraction(input: ButtonRenderInput): ButtonInteraction {
 export function createButtonInteraction(
   input: Accessor<ButtonRenderInput>
 ): Accessor<ButtonInteraction> {
-  const drawn = createMemo<ButtonInteraction | undefined>(() =>
-    buttonInteraction(input())
-  );
-  return () => drawn() ?? buttonInteraction(input());
+  return createAnsweredMemo(() => buttonInteraction(input()));
 }
 
 const PRESS_CUE = {

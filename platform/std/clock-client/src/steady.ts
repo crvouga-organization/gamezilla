@@ -18,6 +18,13 @@ export function createSteadyMemo<T>(
   return createMemo<T>(read, { equals: isEqual });
 }
 
+export function createAnsweredMemo<T extends object>(
+  read: Accessor<T>
+): Accessor<T> {
+  const answered = createMemo<T | undefined>(read);
+  return () => answered() ?? read();
+}
+
 type EffectOptions<T> = {
   readonly defer?: boolean;
   readonly equals?: (before: T, after: T) => boolean;

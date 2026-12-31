@@ -1,8 +1,9 @@
+import { createAnsweredMemo } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { children, createMemo, Show } from 'solid-js';
+import { children, Show } from 'solid-js';
 import { Button } from '../button/index';
 import type { ButtonIntent } from '../button-face';
 import { ValidationMessage } from '../form-field/index';
@@ -49,7 +50,7 @@ export type FormActionsFooterProps = {
 export function useFormActions(
   props: FormActionsFooterProps
 ): UseMutationButtonResult {
-  const submit = createMemo(() => props.submit);
+  const submit = createAnsweredMemo(() => props.submit);
   return useMutationButton({
     operation: () => submit().operation(),
     inlineError: true,

@@ -1,3 +1,4 @@
+import { createAnsweredMemo } from '@platform/clock-client/steady';
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import {
   type ClipboardCopy,
@@ -11,15 +12,7 @@ import { Text } from '@platform/ui-client/text';
 import { TextInput } from '@platform/ui-client/text-input';
 import { Textarea } from '@platform/ui-client/textarea';
 import type { JSX } from '@solidjs/web';
-import {
-  createMemo,
-  For,
-  Match,
-  onSettled,
-  Show,
-  Switch,
-  untrack,
-} from 'solid-js';
+import { For, Match, onSettled, Show, Switch, untrack } from 'solid-js';
 import {
   type FieldMeaning,
   fieldPlan,
@@ -244,8 +237,8 @@ type EditProps = {
 };
 
 export function Edit(props: EditProps): JSX.Element {
-  const save = createMemo(() => props.save);
-  const cancel = createMemo(() => props.cancel);
+  const save = createAnsweredMemo(() => props.save);
+  const cancel = createAnsweredMemo(() => props.cancel);
   return (
     <FormScreen
       screenId={props.route}

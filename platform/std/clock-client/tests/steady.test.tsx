@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { ClockProvider, useTimers } from '@platform/clock-client/solid';
 import {
+  createAnsweredMemo,
   createSteadyEffect,
   createSteadyProps,
   createSteadyRenderEffect,
@@ -321,4 +322,23 @@ describe('createSteadyProps', () => {
       'onAction',
     ]);
   });
+});
+
+test('an answered memo reads its source once for every change', () => {
+  const [name, rename] = createSignal('Ada');
+  let reads = 0;
+  const [person, dispose] = createRoot((end) => {
+    const answered = createAnsweredMemo(() => {
+      reads += 1;
+      return { name: name() };
+    });
+    return [answered, end] as const;
+  });
+  expect([person(), person()]).toEqual([{ name: 'Ada' }, { name: 'Ada' }]);
+  expect(reads).toBe(1);
+  rename('Bea');
+  flush();
+  expect([person(), person()]).toEqual([{ name: 'Bea' }, { name: 'Bea' }]);
+  expect(reads).toBe(2);
+  dispose();
 });
