@@ -43,6 +43,13 @@ Feature: Chess960 in a game session
       And Alice has an active Chess960 game session with Bob where White can castle
       When Alice picks White's king and then its own rook
       Then Alice can confirm the castle and it has not been sent
+
+    Scenario: White sends a checked castle
+      Given Alice opens chess settings
+      And Alice chooses to confirm every chess move
+      And Alice returns to the game's choices
+      And Alice has an active Chess960 game session with Bob where White can castle
+      And Alice picks White's king and then its own rook
       When Alice confirms the castle
       Then White has castled to the usual squares
       And Black is to move in the game session

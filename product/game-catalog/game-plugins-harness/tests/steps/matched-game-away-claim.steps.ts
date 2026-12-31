@@ -130,7 +130,7 @@ const restartMatchServer = scenarioAction({
 });
 
 Given(
-  'the matched game server restarted after {int} seconds with both people away',
+  'the matched game restarted after {int} seconds with both people away',
   async (w, seconds: number) => {
     await bothThere(w);
     const [first, second] = pairOf(w);

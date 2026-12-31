@@ -43,8 +43,8 @@ Feature: History and review of every game
     Scenario: A victory and its achievement outlive the space they were earned in
       Given Alice has won a game session
       And Alice has stopped the space
-      When Alice opens the game's history in another space
-      Then Alice sees her victory and its participants
+      And Alice opens the game's history in another space
+      And Alice sees her victory and its participants
       When Alice opens their profile after playing
       Then Alice sees Better together among their earned achievements
 
@@ -52,16 +52,16 @@ Feature: History and review of every game
       Given Alice and Bob are friends
       And Alice has won a game session
       And Alice has stopped the space
-      When Alice reviews her victory in another space
-      Then Alice sees the board as it was when she won
+      And Alice reviews her victory in another space
+      And Alice sees the board as it was when she won
       When Alice and Bob open each other's profile after playing
       Then Alice sees Better together among Bob's earned achievements
 
     Scenario: A person who only watched keeps no game
       Given Carol watched Alice's victory over Bob
       And Carol has left the space
-      When Carol opens the game's history in another space
-      Then Carol sees an empty history
+      And Carol opens the game's history in another space
+      And Carol sees an empty history
       When Carol opens their profile after playing
       Then Carol sees Better together as a goal
 

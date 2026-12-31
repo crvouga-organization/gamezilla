@@ -12,8 +12,8 @@ Feature: Friendly reactions in a matched game
 
   Scenario: A player wants quiet
     Given Alice has the first side against Bob in a new matched game
-    When Alice sends the Well played reaction
-    Then Bob sees the reaction "Well played"
+    And Alice sends the Well played reaction
+    And Bob sees the reaction "Well played"
     When Bob mutes reactions
     Then Bob sees only the option to unmute reactions
     And it is Alice's turn

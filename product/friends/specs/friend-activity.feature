@@ -10,8 +10,8 @@ Feature: Recent play in the friends list
       And Bob has completed a lesson
 
     Scenario: A lesson leads to a game together
-      When Alice opens their friends list
-      Then Alice sees Bob's completed lesson in recent activity
+      Given Alice opens their friends list
+      And Alice sees Bob's completed lesson in recent activity
       When Alice asks Bob to play from recent activity
       Then Alice is in the space
       And Bob's inbox shows that Alice asked them to play within 15 seconds

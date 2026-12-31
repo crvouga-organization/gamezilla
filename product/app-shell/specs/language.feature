@@ -6,15 +6,15 @@ Feature: Read Settings in a familiar language
 
     Scenario: Read about offline play in Polish
       Given Alice has opened Settings
-      When Alice chooses Polish in Settings
-      Then Alice sees the connection link in Polish
+      And Alice chooses Polish in Settings
+      And Alice sees the connection link in Polish
       When Alice opens Connection in Settings
       Then Alice sees what works offline in Polish
 
     Scenario: Return to the device language
       Given Alice has opened Settings
-      When Alice chooses Arabic in Settings
-      Then Alice sees the connection link in Arabic
+      And Alice chooses Arabic in Settings
+      And Alice sees the connection link in Arabic
       When Alice chooses the device language in Settings
       Then Alice sees the connection link in English on their English device
 
@@ -23,7 +23,7 @@ Feature: Read Settings in a familiar language
     Scenario: Open Settings on a second device after saving a choice
       Given Alice is signed in on her phone and laptop
       And Alice has opened Settings
-      When Alice chooses Polish in Settings
-      Then Alice sees the connection link in Polish
+      And Alice chooses Polish in Settings
+      And Alice sees the connection link in Polish
       When Alice opens Settings on her laptop
       Then Alice sees the connection link in Polish on her laptop

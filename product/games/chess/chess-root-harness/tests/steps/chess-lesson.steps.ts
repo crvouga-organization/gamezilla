@@ -7,6 +7,7 @@ import {
   practiceQueen,
 } from '@product/chess-root-harness/chess-lesson-actions';
 import {
+  answerGameBack,
   goBackInGame,
   openGameChoice,
   pickGame,
@@ -63,8 +64,10 @@ Then(
 );
 
 When(
-  '{actor} returns from bot setup to the chess choices',
+  '{actor} leaves that practice board for the chess choices',
   async (w, actor: Actor) => {
+    await w.s.apply(goBackInGame, actor);
+    await w.s.apply(answerGameBack, actor, 'confirm');
     const ui = await w.s.read(actorUi, actor);
     await ui.get('game-session-start').expect.visible();
     await w.s.apply(goBackInGame, actor);
