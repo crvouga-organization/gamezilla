@@ -2,6 +2,8 @@ import { assert } from '@platform/assert-shared/singleton';
 import type { Message } from '@platform/message-shared/message';
 import type { LiveRoomPorts } from '@platform/room-shared/runtime';
 import type { RoomState } from '@platform/room-shared/types';
+import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import { readMatchSeatControls } from '@product/game-matchmaking-shared/simulation-execution';
 import { decideResourceGrant } from '@product/permissions-shared/decide-for-actor';
 import type { SpacePresenceRole } from '@product/permissions-shared/permission-catalog';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
@@ -62,9 +64,32 @@ function sameControl(
   );
 }
 
+function standaloneEntryMatches(
+  state: RoomState,
+  identity: string,
+  clientId: string,
+  tokenHash: string
+): boolean {
+  const controls = readMatchSeatControls(state);
+  const stored = Object.hasOwn(controls, identity)
+    ? controls[identity]
+    : undefined;
+  return (
+    stored !== undefined &&
+    stored.clientId === clientId &&
+    stored.tokenHash === tokenHash
+  );
+}
+
+type TrackedEntry = {
+  readonly proof: ControlProof;
+  readonly tokenHash?: string;
+};
+
 export class MatchSimulationControl {
-  private readonly tracked = new Map<string, ControlProof>();
+  private readonly tracked = new Map<string, TrackedEntry>();
   private readonly pendingReads = new Map<() => void, unknown>();
+  private latestState: RoomState = {};
   private timer: unknown;
   private disposed = false;
   private refreshing = false;
@@ -73,6 +98,40 @@ export class MatchSimulationControl {
     private readonly ports: LiveRoomPorts<Message>,
     private readonly reset: () => void
   ) {}
+
+  stateChanged(state: RoomState): void {
+    assert.defined(
+      this.ports,
+      'match simulation control requires room ports on state change'
+    );
+    this.latestState = state;
+    if (this.disposed) return;
+    let changed = false;
+    for (const [identity, entry] of this.tracked) {
+      if (entry.proof.spaceId !== undefined) continue;
+      if (
+        entry.tokenHash !== undefined &&
+        standaloneEntryMatches(
+          state,
+          identity,
+          entry.proof.clientId,
+          entry.tokenHash
+        )
+      )
+        continue;
+      this.tracked.delete(identity);
+      changed = true;
+    }
+    if (changed) this.reset();
+    if (!this.hasSpaceTracked()) this.stopTimer();
+  }
+
+  private hasSpaceTracked(): boolean {
+    for (const entry of this.tracked.values()) {
+      if (entry.proof.spaceId !== undefined) return true;
+    }
+    return false;
+  }
 
   private async valid(identity: string, proof: ControlProof): Promise<boolean> {
     if (this.disposed || this.ports.readRoom === undefined) return false;
@@ -101,20 +160,63 @@ export class MatchSimulationControl {
     }
   }
 
+  private async acceptStandalone(
+    identity: string,
+    proof: ControlProof
+  ): Promise<boolean> {
+    if (
+      this.disposed ||
+      proof.clientId.length === 0 ||
+      proof.token.length === 0
+    ) {
+      return false;
+    }
+    const tokenHash = await hashControlToken(proof.token);
+    if (this.disposed) return false;
+    const previous = this.tracked.get(identity);
+    const valid = standaloneEntryMatches(
+      this.latestState,
+      identity,
+      proof.clientId,
+      tokenHash
+    );
+    if (!valid) {
+      if (sameControl(previous?.proof, proof)) {
+        this.tracked.delete(identity);
+        this.reset();
+        if (!this.hasSpaceTracked()) this.stopTimer();
+      }
+      return false;
+    }
+    if (previous !== undefined && !sameControl(previous.proof, proof)) {
+      this.reset();
+    }
+    this.tracked.set(identity, {
+      proof: { clientId: proof.clientId, token: proof.token },
+      tokenHash,
+    });
+    if (!this.hasSpaceTracked()) this.stopTimer();
+    return true;
+  }
+
   async accept(identity: string, proof: ControlProof): Promise<boolean> {
+    if (proof.spaceId === undefined) {
+      return this.acceptStandalone(identity, proof);
+    }
     const valid = await this.valid(identity, proof);
     if (this.disposed) return false;
     const previous = this.tracked.get(identity);
     if (!valid) {
-      if (sameControl(previous, proof)) {
+      if (sameControl(previous?.proof, proof)) {
         this.tracked.delete(identity);
         this.reset();
       }
       return false;
     }
-    if (previous !== undefined && !sameControl(previous, proof)) this.reset();
+    if (previous !== undefined && !sameControl(previous.proof, proof))
+      this.reset();
     const { spaceId, clientId, token } = proof;
-    this.tracked.set(identity, { spaceId, clientId, token });
+    this.tracked.set(identity, { proof: { spaceId, clientId, token } });
     this.schedule();
     return true;
   }
@@ -124,11 +226,20 @@ export class MatchSimulationControl {
       this.ports.timers,
       'match simulation control requires timers to schedule refresh'
     );
-    if (this.disposed || this.timer !== undefined || this.tracked.size === 0)
+    if (this.disposed || this.timer !== undefined || !this.hasSpaceTracked())
       return;
     this.timer = this.ports.timers.setInterval(() => {
       void this.refresh();
     }, MATCH_CONTROL_REFRESH_MS);
+  }
+
+  private stopTimer(): void {
+    assert.defined(
+      this.ports.timers,
+      'match simulation control requires timers to stop refresh'
+    );
+    if (this.timer !== undefined) this.ports.timers.clearInterval(this.timer);
+    this.timer = undefined;
   }
 
   private async refresh(): Promise<void> {
@@ -138,24 +249,27 @@ export class MatchSimulationControl {
     );
     if (this.refreshing || this.disposed) return;
     this.refreshing = true;
+    const spaceEntries = [...this.tracked].filter(
+      ([, entry]) => entry.proof.spaceId !== undefined
+    );
     const checked = await Promise.all(
-      [...this.tracked].map(async ([identity, proof]) => ({
+      spaceEntries.map(async ([identity, entry]) => ({
         identity,
-        proof,
-        valid: await this.valid(identity, proof),
+        entry,
+        valid: await this.valid(identity, entry.proof),
       }))
     );
     this.ports.enqueue(() => {
       this.refreshing = false;
       if (this.disposed) return;
       let changed = false;
-      for (const { identity, proof, valid } of checked) {
-        if (valid || this.tracked.get(identity) !== proof) continue;
+      for (const { identity, entry, valid } of checked) {
+        if (valid || this.tracked.get(identity) !== entry) continue;
         this.tracked.delete(identity);
         changed = true;
       }
       if (changed) this.reset();
-      if (this.tracked.size === 0) this.clear();
+      if (!this.hasSpaceTracked()) this.stopTimer();
     });
   }
 
@@ -169,8 +283,7 @@ export class MatchSimulationControl {
       expire();
     }
     this.pendingReads.clear();
-    if (this.timer !== undefined) this.ports.timers.clearInterval(this.timer);
-    this.timer = undefined;
+    this.stopTimer();
     this.tracked.clear();
   }
 

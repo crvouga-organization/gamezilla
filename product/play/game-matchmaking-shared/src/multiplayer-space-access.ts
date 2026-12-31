@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import sql, { idents } from '@platform/sql-shared/sql';
 import { rememberRead } from '@platform/sync-engine-shared/define-mutation';
 import type {
@@ -24,9 +25,27 @@ function isMultiplayerGameRows(value: unknown): value is MultiplayerGame[] {
 
 export function readParticipantGameRow(
   tx: MutationDb,
-  spaceId: string,
-  gameId: string
+  spaceId: string | undefined,
+  gameId: string,
+  actorId?: string
 ): Promise<MultiplayerGame[]> {
+  if (spaceId === undefined) {
+    const ownerId = present(
+      actorId,
+      'actorId is required for standalone participant lookup'
+    );
+    return rememberRead(
+      tx,
+      `multiplayer-participant-game:standalone:${ownerId}:${gameId}`,
+      () =>
+        tx.query(sql<MultiplayerGame>`
+          SELECT ${QUALIFIED_GAME_COLUMNS} FROM chess_multiplayer_games AS g
+          JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+          WHERE g.id = ${gameId} AND p.owner_id = ${ownerId}
+            AND g.deleted_at IS NULL AND p.deleted_at IS NULL`),
+      isMultiplayerGameRows
+    );
+  }
   return rememberRead(
     tx,
     `multiplayer-participant-game:${spaceId}:${gameId}`,
@@ -77,22 +96,60 @@ type AuthorizedMultiplayerParticipant = {
   readonly people: readonly string[];
 };
 
+type SeatRow = {
+  readonly white_id: string;
+  readonly black_id: string;
+  readonly red_id?: string | null | undefined;
+  readonly blue_id?: string | null | undefined;
+};
+
+function requireSeatedActor(game: SeatRow | undefined, actorId: string) {
+  if (game === undefined)
+    throw new MutationError(
+      'CHESS_GAME_UNAVAILABLE',
+      'No multiplayer game is available to you.'
+    );
+  const people = [
+    game.white_id,
+    game.black_id,
+    game.red_id,
+    game.blue_id,
+  ].filter((id): id is string => typeof id === 'string' && id.length > 0);
+  if (!people.includes(actorId))
+    throw new MutationError(
+      'CHESS_MATCHED_ONLY',
+      'Only the matched people can move multiplayer pieces.'
+    );
+  return people;
+}
+
 async function readMultiplayerParticipant(
   ctx: MutationCtx,
-  args: { spaceId: string; gameId: string },
+  args: { spaceId?: string | undefined; gameId: string },
   existingPermissions?: MutationPermissionSnapshot
 ): Promise<AuthorizedMultiplayerParticipant> {
-  const [scope, permissions, rows] = await Promise.all([
-    multiplayerSpaceScope(ctx, args.spaceId),
+  const permissionsP =
     existingPermissions === undefined
       ? readMutationPermissionSnapshot(ctx)
-      : Promise.resolve(existingPermissions),
-    ctx.tx.query(sql<{
-      white_id: string;
-      black_id: string;
-      red_id: string | null;
-      blue_id: string | null;
-    }>`
+      : Promise.resolve(existingPermissions);
+  if (args.spaceId === undefined) {
+    const [permissions, rows] = await Promise.all([
+      permissionsP,
+      ctx.tx.query(sql<SeatRow>`
+        SELECT g.white_id, g.black_id, g.red_id, g.blue_id FROM chess_multiplayer_games AS g
+        JOIN chess_multiplayer_players AS p ON p.game_id = g.id
+        WHERE g.id = ${args.gameId} AND p.owner_id = ${ctx.env.actorId}
+          AND g.deleted_at IS NULL AND p.deleted_at IS NULL`),
+    ]);
+    return {
+      permissions,
+      people: requireSeatedActor(rows[0], ctx.env.actorId),
+    };
+  }
+  const [scope, permissions, rows] = await Promise.all([
+    multiplayerSpaceScope(ctx, args.spaceId),
+    permissionsP,
+    ctx.tx.query(sql<SeatRow>`
       SELECT g.white_id, g.black_id, g.red_id, g.blue_id FROM chess_multiplayer_games AS g
       JOIN chess_multiplayer_players AS p ON p.game_id = g.id
       JOIN spaces AS s ON s.host_member_id = p.owner_id
@@ -109,29 +166,15 @@ async function readMultiplayerParticipant(
       'CHESS_GAME_UNAVAILABLE',
       'No multiplayer game is available to you.'
     );
-  const game = rows[0];
-  if (game === undefined)
-    throw new MutationError(
-      'CHESS_GAME_UNAVAILABLE',
-      'No multiplayer game is available to you.'
-    );
-  const people = [
-    game.white_id,
-    game.black_id,
-    game.red_id,
-    game.blue_id,
-  ].filter((id): id is string => typeof id === 'string' && id.length > 0);
-  if (!people.includes(ctx.env.actorId))
-    throw new MutationError(
-      'CHESS_MATCHED_ONLY',
-      'Only the matched people can move multiplayer pieces.'
-    );
-  return { permissions, people };
+  return {
+    permissions,
+    people: requireSeatedActor(rows[0], ctx.env.actorId),
+  };
 }
 
 export async function requireMultiplayerParticipant(
   ctx: MutationCtx,
-  args: { spaceId: string; gameId: string },
+  args: { spaceId?: string | undefined; gameId: string },
   existingPermissions?: MutationPermissionSnapshot
 ): Promise<MutationPermissionSnapshot> {
   return (await readMultiplayerParticipant(ctx, args, existingPermissions))
@@ -140,17 +183,31 @@ export async function requireMultiplayerParticipant(
 
 export async function requireMultiplayerParticipantGame(
   ctx: MutationCtx,
-  args: { spaceId: string; gameId: string },
+  args: { spaceId?: string | undefined; gameId: string },
   existingPermissions?: MutationPermissionSnapshot
 ): Promise<{
   readonly permissions: MutationPermissionSnapshot;
   readonly game: MultiplayerGame;
 }> {
-  const [scope, permissions, rows] = await Promise.all([
-    multiplayerSpaceScope(ctx, args.spaceId),
+  const permissionsP =
     existingPermissions === undefined
       ? readMutationPermissionSnapshot(ctx)
-      : Promise.resolve(existingPermissions),
+      : Promise.resolve(existingPermissions);
+  if (args.spaceId === undefined) {
+    const [permissions, rows] = await Promise.all([
+      permissionsP,
+      readParticipantGameRow(ctx.tx, undefined, args.gameId, ctx.env.actorId),
+    ]);
+    const game = rows[0];
+    requireSeatedActor(game, ctx.env.actorId);
+    return {
+      permissions,
+      game: present(game, 'standalone multiplayer game'),
+    };
+  }
+  const [scope, permissions, rows] = await Promise.all([
+    multiplayerSpaceScope(ctx, args.spaceId),
+    permissionsP,
     readParticipantGameRow(ctx.tx, args.spaceId, args.gameId),
   ]);
   const watch = decideInMutationSnapshot(
@@ -164,19 +221,9 @@ export async function requireMultiplayerParticipantGame(
       'No multiplayer game is available to you.'
     );
   const game = rows[0];
-  if (game === undefined)
-    throw new MutationError(
-      'CHESS_GAME_UNAVAILABLE',
-      'No multiplayer game is available to you.'
-    );
-  if (
-    ![game.white_id, game.black_id, game.red_id, game.blue_id].includes(
-      ctx.env.actorId
-    )
-  )
-    throw new MutationError(
-      'CHESS_MATCHED_ONLY',
-      'Only the matched people can move multiplayer pieces.'
-    );
-  return { permissions, game };
+  requireSeatedActor(game, ctx.env.actorId);
+  return {
+    permissions,
+    game: present(game, 'multiplayer game'),
+  };
 }

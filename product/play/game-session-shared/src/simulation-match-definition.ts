@@ -475,6 +475,7 @@ function createControlledMatchSession(
     recoverCommand: (state, payload) => session.recoverCommand(state, payload),
     projectState: (state) => session.projectState(state),
     stateChanged: (state) => {
+      control.stateChanged(state);
       const view = selectMatchSimulation(state, rules);
       controllers = view?.controllers ?? new Map<GameSide, string>();
       if (view?.active !== true) control.clear();

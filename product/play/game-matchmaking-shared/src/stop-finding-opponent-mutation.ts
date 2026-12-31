@@ -21,6 +21,7 @@ import * as z from 'zod';
 import {
   multiplayerSpaceControl,
   requireOwnedMultiplayerDeviceControl,
+  verifyStandaloneDeviceControl,
 } from './multiplayer-device-control';
 import { projectOpponentSearch } from './search-projection';
 
@@ -78,6 +79,46 @@ function assertValidPendingFind(
   }
 }
 
+async function requireStopAuthority(
+  ctx: MutationCtx,
+  args: {
+    readonly searchId: string;
+    readonly spaceId?: string | undefined;
+    readonly spaceControl?: z.infer<typeof multiplayerSpaceControl> | undefined;
+  }
+): Promise<void> {
+  const waiting = await ctx.tx.query(sql<{ readonly space_id: string | null }>`
+    SELECT space_id FROM chess_opponent_searches
+    WHERE owner_id = ${ctx.env.actorId} AND search_id = ${args.searchId}
+      AND standing = 'waiting' AND deleted_at IS NULL
+    LIMIT 1`);
+  const row = waiting[0];
+  if (row === undefined) {
+    await requireOwnedMultiplayerDeviceControl(ctx, args);
+    return;
+  }
+  if (row.space_id !== null) {
+    if (
+      (args.spaceId !== undefined && args.spaceId !== row.space_id) ||
+      (args.spaceId === undefined && args.spaceControl !== undefined)
+    ) {
+      throw new MutationError(
+        'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
+        'Use this device before changing the game.'
+      );
+    }
+    await requireOwnedMultiplayerDeviceControl(ctx, args);
+    return;
+  }
+  if (args.spaceId !== undefined) {
+    throw new MutationError(
+      'MULTIPLAYER_DEVICE_CONTROL_CHANGED',
+      'Use this device before changing the game.'
+    );
+  }
+  await verifyStandaloneDeviceControl(ctx, args.spaceControl);
+}
+
 async function stopServerSearch(
   ctx: MutationCtx,
   args: {
@@ -89,7 +130,7 @@ async function stopServerSearch(
   }
 ): Promise<void> {
   const now = () => present(ctx.env.serverNow, 'ctx.env.serverNow')().getTime();
-  await requireOwnedMultiplayerDeviceControl(ctx, args);
+  await requireStopAuthority(ctx, args);
   const result = await new SearchCommands(ctx.tx, {
     now,
     schema: OPPONENT_SEARCH_SCHEMA,

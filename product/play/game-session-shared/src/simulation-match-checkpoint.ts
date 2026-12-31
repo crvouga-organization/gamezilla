@@ -43,11 +43,13 @@ import {
   settleMultiplayerClock,
   stopMultiplayerClock,
 } from '@product/game-matchmaking-shared/multiplayer-clock';
+import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
 import {
   multiplayerSideOf,
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import {
+  readMatchSeatControls,
   SubmitMatchDecision,
   type SubmitMatchDecisionPayload,
 } from '@product/game-matchmaking-shared/simulation-execution';
@@ -72,18 +74,18 @@ import {
   type SimulationExpiry,
 } from './simulation-session-state';
 
+function refusal(reason: string, code?: string): RoomError {
+  return {
+    type: ROOM_ERROR_TYPE.conflict,
+    reason,
+    ...(code === undefined ? {} : { code }),
+  };
+}
 export function refuseMatchSimulation(
   reason: string,
   code?: string
 ): HandleResult {
-  return {
-    ok: false,
-    error: {
-      type: ROOM_ERROR_TYPE.conflict,
-      reason,
-      ...(code === undefined ? {} : { code }),
-    },
-  };
+  return { ok: false, error: refusal(reason, code) };
 }
 
 export function simulationMatchEffects(
@@ -250,14 +252,6 @@ type DecisionCheck =
   | { readonly error: RoomError }
   | { readonly current: MatchRoomGame };
 
-function conflictError(reason: string, code?: string): RoomError {
-  return {
-    type: ROOM_ERROR_TYPE.conflict,
-    reason,
-    ...(code === undefined ? {} : { code }),
-  };
-}
-
 function checkGamePlayable(
   state: RoomState,
   payload: SubmitMatchDecisionPayload,
@@ -265,24 +259,20 @@ function checkGamePlayable(
 ): DecisionCheck {
   const current = matchRoomGame(state);
   if (current === null || current.id !== payload.gameId)
-    return {
-      error: conflictError('this game is unavailable', MATCH_NOT_IN_ROOM),
-    };
+    return { error: refusal('this game is unavailable', MATCH_NOT_IN_ROOM) };
   if (current.outcome !== 'ongoing')
     return {
-      error: conflictError('The multiplayer game is over.', 'CHESS_GAME_OVER'),
+      error: refusal('The multiplayer game is over.', 'CHESS_GAME_OVER'),
     };
   if (current.paused_at_ms !== null)
     return {
-      error: conflictError(
+      error: refusal(
         'Multiplayer game is temporarily unavailable.',
         'CHESS_PLAY_UNAVAILABLE'
       ),
     };
   if (!isDoAuthoritativeTurnGame(current, rules))
-    return {
-      error: conflictError('this game cannot run decisions in the room'),
-    };
+    return { error: refusal('this game cannot run decisions in the room') };
   return { current };
 }
 
@@ -294,9 +284,9 @@ function checkSeatDecisionAllowed(
 ): RoomError | null {
   const roster = multiplayerGameFromRoom(current);
   if (multiplayerSideOf(roster, identity) === null)
-    return conflictError('Only matched people can play.', 'CHESS_MATCHED_ONLY');
+    return refusal('Only matched people can play.', 'CHESS_MATCHED_ONLY');
   if (computerPlays(roster, identity))
-    return conflictError(
+    return refusal(
       'A computer player is already playing your side.',
       'CHESS_SEAT_LEFT'
     );
@@ -305,7 +295,7 @@ function checkSeatDecisionAllowed(
     matchTurnLimit(roster, rules) !== null &&
     bothHaveMoved(roster)
   )
-    return conflictError(
+    return refusal(
       'this game leaves seats outside the room',
       MATCH_NOT_IN_ROOM
     );
@@ -335,20 +325,15 @@ async function readSpaceState(
   spaceId: string
 ): Promise<RoomState | null> {
   if (readRoom === undefined) return null;
-  if (timers === undefined) {
-    try {
-      return await readRoom(`space:${spaceId}`);
-    } catch {
-      return null;
-    }
-  }
+  const read = readRoom(`space:${spaceId}`);
+  if (timers === undefined) return read.catch(() => null);
   const deadline = Promise.withResolvers<null>();
   let active = true;
   const timer = timers.setTimeout(() => {
     if (active) deadline.resolve(null);
   }, MATCH_DECISION_CONTROL_TIMEOUT_MS);
   try {
-    return await Promise.race([readRoom(`space:${spaceId}`), deadline.promise]);
+    return await Promise.race([read, deadline.promise]);
   } catch {
     return null;
   } finally {
@@ -371,15 +356,15 @@ function matchesControl(
   commandClientId: string | undefined
 ): RoomError | null {
   if (
-    control === undefined ||
-    provided === undefined ||
+    !control ||
+    !provided ||
     control.clientId !== provided.clientId ||
     control.token !== provided.token
   )
     return refuseDeviceControl('match decision device control mismatch');
-  if (commandClientId !== undefined && commandClientId !== provided.clientId)
-    return refuseDeviceControl('match decision socket client mismatch');
-  return null;
+  return commandClientId !== undefined && commandClientId !== provided.clientId
+    ? refuseDeviceControl('match decision socket client mismatch')
+    : null;
 }
 
 function checkSpaceDeviceControl(
@@ -402,6 +387,28 @@ function checkSpaceDeviceControl(
   return matchesControl(control, provided, commandClientId);
 }
 
+async function checkStandaloneDeviceControl(
+  state: RoomState,
+  payload: SubmitMatchDecisionPayload,
+  identity: string,
+  commandClientId: string | undefined
+): Promise<RoomError | null> {
+  const controls = readMatchSeatControls(state);
+  const stored = Object.hasOwn(controls, identity)
+    ? controls[identity]
+    : undefined;
+  const provided = payload.spaceControl;
+  if (!stored || !provided)
+    return refuseDeviceControl('match decision standalone control missing');
+  if (stored.clientId !== provided.clientId)
+    return refuseDeviceControl('match decision device control mismatch');
+  if (commandClientId !== undefined && commandClientId !== provided.clientId)
+    return refuseDeviceControl('match decision socket client mismatch');
+  return (await hashControlToken(provided.token)) !== stored.tokenHash
+    ? refuseDeviceControl('match decision device control mismatch')
+    : null;
+}
+
 export async function admitMatchDecision(
   admission: RoomCommandAdmission<RoomState, Message, string>,
   rules: TurnGames
@@ -415,6 +422,13 @@ export async function admitMatchDecision(
     rules
   );
   if ('error' in checked) return checked.error;
+  if (payload.spaceId === undefined)
+    return checkStandaloneDeviceControl(
+      admission.state,
+      payload,
+      admission.identity,
+      admission.command.clientId
+    );
   const spaceState = await readSpaceState(
     admission.readRoom,
     admission.timers,

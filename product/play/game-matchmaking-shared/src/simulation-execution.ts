@@ -42,7 +42,7 @@ const submitMatchDecisionSchema = z
   .object({
     gameId: z.string().min(1),
     kind: z.enum(CLIENT_MATCH_DECISION_KINDS),
-    spaceId: z.string().min(1),
+    spaceId: z.string().min(1).optional(),
     spaceControl: spaceControlSchema.optional(),
   })
   .strict();
@@ -73,7 +73,7 @@ const seatControlEntrySchema = z
   })
   .strict();
 
-type SeatControlEntry = z.infer<typeof seatControlEntrySchema>;
+export type SeatControlEntry = z.infer<typeof seatControlEntrySchema>;
 
 const matchSeatControlsSchema = z.record(
   z.string().min(1),
@@ -89,7 +89,9 @@ const seatControlChangedSchema = seatControlEntrySchema
   })
   .strict();
 
-type SeatControlChangedPayload = z.infer<typeof seatControlChangedSchema>;
+export type SeatControlChangedPayload = z.infer<
+  typeof seatControlChangedSchema
+>;
 
 export const SeatControlChanged = createMessageNamespace('chess-match')(
   'seat-control-changed',

@@ -15,10 +15,18 @@ import {
   matchRoomGame,
   matchRoomTopic,
 } from './match-room';
+import { multiplayerPeople } from './multiplayer-roster';
+import {
+  SeatControlChanged,
+  type SeatControlChangedPayload,
+} from './simulation-execution';
 
 export type MatchRooms = {
   readonly rooms: RoomServicePort;
   readonly games: Pick<MultiplayerGameRepository, 'byId'>;
+  readonly readSeatControls?: (
+    ownerIds: readonly string[]
+  ) => Promise<readonly SeatControlChangedPayload[]>;
 };
 
 type SentDecision = MatchDecision & {
@@ -102,7 +110,23 @@ async function seedMissingMatchRoom(
   const saved = await at.games.byId(gameId);
   if (saved?.outcome !== 'ongoing') return false;
   const isSeeded = await seedMatchRoom(at.rooms, saved, true);
-  return isSeeded && !(await emptyMatchRoomIfOver(at, gameId));
+  if (!isSeeded) return false;
+  if (at.readSeatControls !== undefined) {
+    const controls = await at.readSeatControls(multiplayerPeople(saved));
+    await Promise.all(
+      controls.map(async (control) => {
+        const receipt = await at.rooms.send(
+          matchRoomTopic(saved.id),
+          `chess.seat-control:${JSON.stringify([control.ownerId, control.epoch])}`,
+          SeatControlChanged(control),
+          { mayBegin: false }
+        );
+        if (!receipt.ok)
+          throw new Error('could not restore seat control for matched room');
+      })
+    );
+  }
+  return !(await emptyMatchRoomIfOver(at, gameId));
 }
 
 async function decideCaughtUp(

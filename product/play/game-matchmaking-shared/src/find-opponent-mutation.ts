@@ -10,17 +10,17 @@ export const findOpponentMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: z.object({
-    spaceId: z.string().min(1),
+    spaceId: z.string().min(1).optional(),
     spaceControl: multiplayerSpaceControl.optional(),
     requestId: z.string().min(1),
     timeControl: z.string().min(1).max(32),
     stakes: z.enum(PLAY_STAKES).optional(),
   }),
-  prefetchTopics: (_args, auth) => [
+  prefetchTopics: (args, auth) => [
     {
       table: 'chess_opponent_searches',
       row: { owner_id: auth.actorId },
-      dependsOnTables: ['spaces'],
+      ...(args.spaceId === undefined ? {} : { dependsOnTables: ['spaces'] }),
       match: (row) => row['owner_id'] === auth.actorId,
     },
   ],
@@ -32,7 +32,7 @@ export const findNewOpponentMutation = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: z.object({
-    spaceId: z.string().min(1),
+    spaceId: z.string().min(1).optional(),
     spaceControl: multiplayerSpaceControl.optional(),
     requestId: z.string().min(1),
     gameId: z.string().min(1),

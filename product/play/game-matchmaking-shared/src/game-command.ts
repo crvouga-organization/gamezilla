@@ -42,7 +42,7 @@ import {
 } from './prepare-game-command';
 
 export const gameCommandArgs = z.object({
-  spaceId: z.string().min(1),
+  spaceId: z.string().min(1).optional(),
   gameId: z.string().min(1),
   requestId: z.string().min(1),
   spaceControl: multiplayerSpaceControl.optional(),
@@ -56,6 +56,12 @@ export function readGameCommandAhead(
   args: Pick<GameCommandArgs, 'spaceId' | 'gameId' | 'requestId'>,
   auth: MutationReadAheadAuth | undefined
 ): void {
+  if (args.spaceId === undefined) {
+    if (auth === undefined) return;
+    void readParticipantGameRow(tx, undefined, args.gameId, auth.actorId);
+    void readMultiplayerCommandReceipt(tx, auth.actorId, args.requestId);
+    return;
+  }
   void readParticipantGameRow(tx, args.spaceId, args.gameId);
   if (auth === undefined) return;
   void readSpaceMembership(tx, args.spaceId, {
@@ -67,14 +73,17 @@ export function readGameCommandAhead(
 }
 
 export function gameCommandPrefetchTopics(
-  args: Pick<GameCommandArgs, 'gameId'>,
+  args: Pick<GameCommandArgs, 'gameId' | 'spaceId'>,
   auth: MutationReadAheadAuth
 ) {
   return [
     {
       table: 'chess_multiplayer_games',
       row: { id: args.gameId },
-      dependsOnTables: ['spaces', 'chess_multiplayer_players'],
+      dependsOnTables:
+        args.spaceId === undefined
+          ? (['chess_multiplayer_players'] as const)
+          : (['spaces', 'chess_multiplayer_players'] as const),
       match: (row: Readonly<Record<string, unknown>>) =>
         row['id'] === args.gameId,
     },
