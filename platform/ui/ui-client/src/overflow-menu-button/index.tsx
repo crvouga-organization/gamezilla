@@ -243,6 +243,23 @@ function TriggerFace(props: {
   );
 }
 
+function useNotifyingMenu(
+  props: Pick<OverflowMenuButtonProps, 'defaultOpen' | 'onOpenChange'>
+): AnchoredMenuController {
+  const menu = useAnchoredMenu();
+  if (untrack(() => props.defaultOpen) === true) {
+    onSettled(() => menu.openMenu());
+  }
+  createSteadyEffect(
+    menu.open,
+    (open) => {
+      props.onOpenChange?.(open);
+    },
+    { defer: true }
+  );
+  return menu;
+}
+
 /**
  * `OverflowMenuButton` -- icon (or custom) trigger for a "more actions" menu.
  *
@@ -268,17 +285,7 @@ function TriggerFace(props: {
 export function OverflowMenuButton(
   props: OverflowMenuButtonProps
 ): JSX.Element {
-  const menu = useAnchoredMenu();
-  if (untrack(() => props.defaultOpen) === true) {
-    onSettled(() => menu.openMenu());
-  }
-  createSteadyEffect(
-    menu.open,
-    (open) => {
-      props.onOpenChange?.(open);
-    },
-    { defer: true }
-  );
+  const menu = useNotifyingMenu(props);
   const content = (): OverflowMenuContent =>
     buildOverflowMenuContent(props.actions, menu.close, props.header);
   const onOpen = (): void => {
