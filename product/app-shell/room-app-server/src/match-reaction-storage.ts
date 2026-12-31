@@ -10,7 +10,7 @@ import type {
 import type {
   ReactionBudget,
   ReactionStore,
-} from '@product/game-matchmaking-shared/match-reactions';
+} from '@product/game-matchmaking-shared/match-room';
 import { MATCH_ROOM_MODULE } from '@product/game-matchmaking-shared/match-room';
 
 type Module = RoomModule<RoomState, RoomCommandPayload, RoomEvent, string>;

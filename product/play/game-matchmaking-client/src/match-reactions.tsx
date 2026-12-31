@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { deviceChoices } from '@platform/kv-client/device-choices';
 import { jsonKvCodec } from '@platform/kv-shared/kv-state-codec';
@@ -20,9 +21,9 @@ import {
   REACTION_LIMIT,
   type ReactionId,
   ReactToMatch,
-} from '@product/game-matchmaking-shared/match-reactions';
+} from '@product/game-session-shared/simulation-match-input';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import type { MatchRoomClient } from './use-match-room';
 import type { MultiplayerData } from './use-multiplayer-data';
 import { useUnavailableOpponent } from './use-unavailable-opponent';
@@ -74,7 +75,7 @@ function useReactions(props: Props) {
   >(null);
   const [sent, count] = createSignal(0);
   const [waiting, wait] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => props.live,
     (live) =>
       live.watch((message) => {
@@ -82,7 +83,7 @@ function useReactions(props: Props) {
           show(message.payload);
       })
   );
-  createEffect(
+  createSteadyEffect(
     () => props.phase === 'finished',
     (finished) => {
       if (finished) {
@@ -91,12 +92,12 @@ function useReactions(props: Props) {
       }
     }
   );
-  createEffect(shown, (value) => {
+  createSteadyEffect(shown, (value) => {
     if (!value) return;
     const timer = timers.setTimeout(() => show(null), 4_000);
     return () => timers.clearTimeout(timer);
   });
-  createEffect(waiting, (active) => {
+  createSteadyEffect(waiting, (active) => {
     if (!active) return;
     const timer = timers.setTimeout(() => wait(false), REACTION_INTERVAL_MS);
     return () => timers.clearTimeout(timer);

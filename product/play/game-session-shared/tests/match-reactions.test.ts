@@ -8,16 +8,16 @@ import {
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
 import {
-  MatchReaction,
-  type ReactionBudget,
-  type ReactionStore,
-  ReactToMatch,
-} from '@product/game-matchmaking-shared/match-reactions';
-import {
   MATCH_GAME_KEY,
   MultiplayerGameChanged,
+  type ReactionBudget,
+  type ReactionStore,
 } from '@product/game-matchmaking-shared/match-room';
-import { matchReactionRuntime } from '@product/game-session-shared/match-reaction-runtime';
+import { matchReactionRuntime } from '@product/game-session-shared/simulation-match-control';
+import {
+  MatchReaction,
+  ReactToMatch,
+} from '@product/game-session-shared/simulation-match-input';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import {
   createAuthoritativeFixture,

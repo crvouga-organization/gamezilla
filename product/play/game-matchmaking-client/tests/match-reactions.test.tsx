@@ -9,7 +9,7 @@ import { usePlayingRoom } from '@product/game-matchmaking-client/use-multiplayer
 import {
   MatchReaction,
   ReactToMatch,
-} from '@product/game-matchmaking-shared/match-reactions';
+} from '@product/game-session-shared/simulation-match-input';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 

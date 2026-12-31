@@ -9,10 +9,10 @@ import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
 } from '@product/game-matchmaking-shared/game-state';
-import { SIGN_OFF_MS } from '@product/game-matchmaking-shared/match-reactions';
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
+import { SIGN_OFF_MS } from '@product/game-session-shared/simulation-match-input';
 import { useMatchedGameAllowance } from '@product/permissions-client/use-can';
 import { begunGamesSql } from '@product/permissions-shared/matched-game-allowance';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';

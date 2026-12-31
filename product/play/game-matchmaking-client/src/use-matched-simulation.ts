@@ -10,7 +10,6 @@ import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { MatchReaction } from '@product/game-matchmaking-shared/match-reactions';
 import { matchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import {
   multiplayerOwner,
@@ -22,6 +21,7 @@ import {
   type SimulationPresentation,
   samePresentation,
 } from '@product/game-session-client/simulation-presentation-session';
+import { MatchReaction } from '@product/game-session-shared/simulation-match-input';
 import {
   simulationFrameMeasures,
   simulationReplicaMeasures,

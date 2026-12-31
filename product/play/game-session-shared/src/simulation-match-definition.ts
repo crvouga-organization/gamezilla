@@ -54,14 +54,16 @@ import {
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
-import { matchReactionRuntime } from './match-reaction-runtime';
 import {
   checkpointMatchSimulation,
   expireMatchSimulation,
   refuseMatchSimulation,
   simulationMatchEffects,
 } from './simulation-match-checkpoint';
-import { MatchSimulationControl } from './simulation-match-control';
+import {
+  MatchSimulationControl,
+  matchReactionRuntime,
+} from './simulation-match-control';
 import { SubmitMatchSimulationInput } from './simulation-match-input';
 import { SessionSimulation } from './simulation-session-runtime';
 import {

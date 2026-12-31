@@ -6,12 +6,12 @@ import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync
 import { IdProvider } from '@platform/uuid-client/solid';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import { connectFourAfter } from '@product/game-session-client/connect-four-story-game.example';
+import { READY_FLEET } from '@product/game-session-client/game-session-setup-board.example';
 import {
   MatchReaction,
   ReactToMatch,
-} from '@product/game-matchmaking-shared/match-reactions';
-import { connectFourAfter } from '@product/game-session-client/connect-four-story-game.example';
-import { READY_FLEET } from '@product/game-session-client/game-session-setup-board.example';
+} from '@product/game-session-shared/simulation-match-input';
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';

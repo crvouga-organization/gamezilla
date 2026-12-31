@@ -26,6 +26,13 @@ export const MATCH_GAME_KEY = asKeyword('chess-match/game');
 
 export const MATCH_ROOM_MODULE = 'chess-match';
 const matchRoomMessages = createMessageNamespace(MATCH_ROOM_MODULE);
+
+export type ReactionBudget = { readonly count: number; readonly next: number };
+export type ReactionStore = {
+  read(player: string): Promise<ReactionBudget | undefined>;
+  save(player: string, budget: ReactionBudget): Promise<void>;
+};
+
 export const matchRoomTopic = (gameId: string): string =>
   `${MATCH_ROOM_MODULE}:${gameId}`;
 export const matchRoomGameSchema = z.object({

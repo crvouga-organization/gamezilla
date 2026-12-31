@@ -1108,7 +1108,7 @@ Players in a matched game can send six fixed phrases with Fluent emoji, includin
 
 **Limits.** No free text, spectator chat or private-space chat. Sign-offs are live only and can disappear on a room restart.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/match-reactions.tsx), [source](../../product/play/game-session-shared/src/match-reaction-runtime.ts), [test](../../product/play/game-session-shared/tests/match-reactions.test.ts), [test](../../product/play/game-matchmaking-client/tests/match-reactions.test.tsx), [spec](../../product/play/specs/match-reactions.feature), [ours.match-reactions-phone.picker](OURS.md#oursmatch-reactions-phonepicker), [ours.match-reactions-wide.board](OURS.md#oursmatch-reactions-wideboard), [ours.match-reactions-phone.result](OURS.md#oursmatch-reactions-phoneresult), [ours.match-reactions-wide.last](OURS.md#oursmatch-reactions-widelast)
+Proof: [source](../../product/play/game-matchmaking-client/src/match-reactions.tsx), [source](../../product/play/game-session-shared/src/simulation-match-control.ts), [test](../../product/play/game-session-shared/tests/match-reactions.test.ts), [test](../../product/play/game-matchmaking-client/tests/match-reactions.test.tsx), [spec](../../product/play/specs/match-reactions.feature), [ours.match-reactions-phone.picker](OURS.md#oursmatch-reactions-phonepicker), [ours.match-reactions-wide.board](OURS.md#oursmatch-reactions-wideboard), [ours.match-reactions-phone.result](OURS.md#oursmatch-reactions-phoneresult), [ours.match-reactions-wide.last](OURS.md#oursmatch-reactions-widelast)
 
 #### ours.invite-by-link
 

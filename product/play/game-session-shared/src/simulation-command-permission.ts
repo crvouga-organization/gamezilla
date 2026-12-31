@@ -1,7 +1,6 @@
 import type { Message } from '@platform/message-shared/message';
 import { ROOM_SERVICE_GRANT } from '@platform/room-shared/service-identity';
 import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
-import { ReactToMatch } from '@product/game-matchmaking-shared/match-reactions';
 import {
   MATCH_ROOM_MODULE,
   SubmitMatchMove,
@@ -13,7 +12,10 @@ import {
 } from '@product/game-simulation-shared/simulation-messages';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { GameDefinition } from '@product/spaces-shared/game';
-import { SubmitMatchSimulationInput } from './simulation-match-input';
+import {
+  ReactToMatch,
+  SubmitMatchSimulationInput,
+} from './simulation-match-input';
 import {
   CheckpointLocalSimulation,
   CheckpointSimulation,

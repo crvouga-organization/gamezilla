@@ -14,14 +14,16 @@ import { useConfigService } from '@product/auth-client/config-service-context';
 import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
 import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
 import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
-import { ReactToMatch } from '@product/game-matchmaking-shared/match-reactions';
 import {
   MATCH_ROOM_MODULE,
   matchRoomGame,
   matchRoomModule,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
-import { SubmitMatchSimulationInput } from '@product/game-session-shared/simulation-match-input';
+import {
+  ReactToMatch,
+  SubmitMatchSimulationInput,
+} from '@product/game-session-shared/simulation-match-input';
 import {
   RequestSimulationSnapshot,
   SubmitSimulationInput,
