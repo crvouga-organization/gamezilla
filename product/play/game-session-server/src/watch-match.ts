@@ -77,7 +77,7 @@ export async function watchedPosition(
   );
 }
 
-export function watchMatchRoutes(deps: {
+function watchMatchRoutes(deps: {
   readonly getDb: () => Pick<SqlClient, 'query'>;
   readonly identify: (request: Request) => Promise<string | null>;
   readonly rooms: Pick<RoomServicePort, 'read'>;

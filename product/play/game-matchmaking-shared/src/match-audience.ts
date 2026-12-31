@@ -1,7 +1,7 @@
 import sql from '@platform/sql-shared/sql';
 import type { MultiplayerGame } from './game-state';
 
-export const MATCH_WATCH_LIMIT = 8;
+const MATCH_WATCH_LIMIT = 8;
 
 export function matchAudienceSql(spaceId: string, viewer: string) {
   return audience<MultiplayerGame>(spaceId, viewer, sql`g.*`);
