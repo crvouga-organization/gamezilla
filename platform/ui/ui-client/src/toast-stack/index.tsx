@@ -355,6 +355,7 @@ function StackPortal(props: {
         aria-live="polite"
         data-reduced-motion={reducedMotion?.() ? 'true' : undefined}
         data-placement={props.stackProps.placement ?? 'bottom'}
+        data-holds-place={props.stackProps.reserve === true ? '' : undefined}
         data-docked-pill={hasDockedPill() ? '' : undefined}
         data-bottom-chrome={chrome().chrome}
         data-bottom-actions={chrome().bottomActions ? '' : undefined}

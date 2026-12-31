@@ -1,0 +1,50 @@
+{
+  "id": "20261228221041-skribbl-327332",
+  "startedAt": "2026-12-28T22:10:41Z",
+  "finishedAt": "2026-12-28T22:17:57Z",
+  "scope": "captures for competitor skribbl",
+  "units": [
+    {
+      "id": "skribbl.full-game",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.landing-lower",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.phone-game",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.phone-room",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.private-round",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.reload-mid-game",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    },
+    {
+      "id": "skribbl.settings",
+      "status": "done",
+      "attempts": 1,
+      "detail": ""
+    }
+  ]
+}

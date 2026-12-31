@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { managedInsertColumns } from '@platform/sync-engine-shared/managed-columns';
@@ -185,6 +186,46 @@ export class ExternalAccountRepository {
       );
     }
     return ownerId;
+  }
+
+  async claimExternalAccount(
+    args: ExternalAccountWriteArgs
+  ): Promise<{ readonly ownerId: string; readonly claimed: boolean }> {
+    const id = `${args.provider}:${args.externalId}`;
+    const managed = managedInsertColumns(args.createId, args.now, id);
+    const metadataJson = JSON.stringify(args.metadata ?? {});
+    const inserted = await this.db.query(sql<UserIdRow>`
+      INSERT INTO auth_external_accounts (
+        id,
+        created_at,
+        updated_at,
+        user_id,
+        provider,
+        external_id,
+        metadata
+      )
+      VALUES (
+        ${managed.id},
+        ${managed.created_at},
+        ${managed.updated_at},
+        ${args.userId},
+        ${args.provider},
+        ${args.externalId},
+        ${metadataJson}
+      )
+      ON CONFLICT (provider, external_id) DO NOTHING
+      RETURNING user_id
+    `);
+    if (inserted.length > 0) return { ownerId: args.userId, claimed: true };
+    const found = await this.findUserIdByProviderExternalId(
+      args.provider,
+      args.externalId
+    );
+    const ownerId = present(
+      found,
+      'auth_external_accounts row after a conflicting insert'
+    );
+    return { ownerId, claimed: false };
   }
 
   async insertExternalAccountIfAbsent(
