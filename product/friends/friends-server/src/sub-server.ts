@@ -15,6 +15,7 @@ import {
   userFriendsListRunner,
 } from './social-activity-runners';
 import { userProfileViewRunner } from './social-profile-runners';
+import { userAchievementsRunner } from './user-achievements-runner';
 
 function registerFriendsInboxActions(): void {
   registerNotificationActionHandler('friends', async (ctx) => {
@@ -47,6 +48,7 @@ export const FRIENDS_SERVER = defineSubServer({
   queryRunners: [
     reportQueueRunner,
     userProfileViewRunner,
+    userAchievementsRunner,
     userActivityFeedRunner,
     userFriendsListRunner,
     recommendedFriendsRunner,

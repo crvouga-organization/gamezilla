@@ -1,7 +1,9 @@
-// @io-wall-ok filesystem process environment platform
+// @io-wall-ok filesystem process environment
+
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { hostRuntime } from '@platform/os-server/host';
 import { currentHost } from './package-hosts';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
@@ -176,7 +178,7 @@ export function resolveSwift(
         : undefined;
   if (invocation === undefined)
     throw new ToolchainError(
-      `Swift tasks run on Linux or macOS; this host is ${process.platform}.`
+      `Swift tasks run on Linux or macOS; this host is ${hostRuntime.platform}.`
     );
   const probe = run(
     invocation.command,

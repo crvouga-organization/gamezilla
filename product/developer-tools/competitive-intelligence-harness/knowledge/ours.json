@@ -5,24 +5,36 @@
     {
       "feature": "achievements",
       "game": null,
-      "status": "absent",
-      "statement": "There are no badges, trophies, levels or experience points. The only marks of progress are completed lessons, solved puzzles in a pack and ratings.",
+      "status": "present",
+      "statement": "The Badges tab on a profile shows twelve achievements for scored games. Players can see their next goal and browse every badge. Friends who can view the profile, matches and stats see earned badges only.",
       "quality": {
-        "rating": 1,
-        "reason": "After the first few sessions nothing celebrates a milestone or suggests a next goal outside the rating."
+        "rating": 4,
+        "reason": "A first game counts even in defeat. The next goal encourages playing together and trying different games. The collection takes a visit to the profile to discover."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/how-to-play-client/src/syllabus.tsx"
+          "path": "product/profile/profile-client/src/profile-achievements.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/how-to-play-client/src/lesson-complete-dialog.tsx"
+          "path": "product/friends/friends-server/src/user-achievements-runner.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/profile/profile-client/tests/profile-achievements.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/friends/friends-server/tests/user-achievements.test.ts"
+        },
+        {
+          "kind": "spec",
+          "path": "product/play/specs/game-history.feature"
         }
       ],
       "limitations": [
-        "Searched for achievement, badge, trophy, xp, level up and medal; matches were count badges and lesson completion."
+        "Only scored multiplayer results count. The collection has no solo badges, levels or award dates."
       ]
     },
     {

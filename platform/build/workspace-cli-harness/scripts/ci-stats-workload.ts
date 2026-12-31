@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type LoadReport, loadReport, readLoadInput } from './ci-load';
 import { deploymentTasks, isBlockingCiTask, PR_TASKS } from './ci-stage';
-import { MAIN_VERIFY_TASKS } from './turbo-ci-run';
+import { MAIN_VERIFY_TASKS } from './turbo-ci-catalog';
 import { createTaskEstimator } from './verify-task-estimates';
 
 export type TaskRow = {
@@ -22,7 +22,7 @@ export type ProfileSplit = {
   readonly longestPr: readonly TaskRow[];
 };
 
-export type WorkflowJobDefinition = {
+type WorkflowJobDefinition = {
   readonly id: string;
   readonly runsOn: string;
   readonly timeoutMinutes: number | undefined;

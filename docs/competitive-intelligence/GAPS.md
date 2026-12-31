@@ -18,7 +18,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
 | More than two players (pong) | missing | [absent](OURS.md#oursplayer-countspong) | [crazygames.player-counts](rivals/CRAZYGAMES.md#crazygamesplayer-counts) 4/5 | 4 |
 | Timed and streak modes (numberlink) | missing | [absent](OURS.md#ourspuzzle-modesnumberlink) | [dot-knot.puzzle-modes.numberlink](rivals/DOT_KNOT.md#dot-knotpuzzle-modesnumberlink) | 3 |
-| Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
 | Clubs and groups | missing | [absent 1/5](OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](rivals/CHESS_COM.md#chess-comclubs-or-groups) | 20 |
 | Voice or video | missing | [absent 1/5](OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 18 |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
