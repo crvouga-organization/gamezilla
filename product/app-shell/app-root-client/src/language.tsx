@@ -18,7 +18,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
-import { deviceLanguages } from './wall-languages';
+import { useDeviceLanguages } from './wall-languages';
 
 export function resolveLanguage(
   choice: LanguageChoice,
@@ -70,6 +70,7 @@ function activateLanguage(
   const instance = untrack(runtime.i18n);
   const [failed, setFailed] = createSignal(false);
   const [attempt, setAttempt] = createSignal(0);
+  const deviceLanguages = useDeviceLanguages();
   const desired = createMemo(() => {
     if (props.active === false) return undefined;
     const choice = preference ? preference.choice() : 'device';

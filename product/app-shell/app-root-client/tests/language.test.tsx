@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
+import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { Application } from '@platform/ui-semantic-client/semantic-page';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
@@ -166,3 +167,48 @@ test.each<[LanguageChoice, string, string]>([
     expect((await screen.findByTestId('toast')).textContent).toContain(result);
   }
 );
+
+test('an open page follows changes to the device language unless the player chose an override', async () => {
+  const [choice, setChoice] = createSignal<LanguageChoice>('device');
+  const original = Object.getOwnPropertyDescriptor(navigator, 'languages');
+  const WindowEvent = eventConstructor(window);
+  const change = (language: string) => {
+    Object.defineProperty(navigator, 'languages', {
+      value: ['de', language],
+      configurable: true,
+    });
+    window.dispatchEvent(new WindowEvent('languagechange'));
+    flush();
+  };
+  try {
+    change('pl-PL');
+    renderChrome(() => (
+      <LanguagePreferenceSlot
+        value={({ children }) => children({ choice, save: async () => true })}
+      >
+        <LanguageHost>
+          <Application scope="administration">
+            <LanguageScope>
+              <ConnectionLabels />
+            </LanguageScope>
+          </Application>
+        </LanguageHost>
+      </LanguagePreferenceSlot>
+    ));
+    await screen.findByText(/Połączono z/);
+    change('ar-EG');
+    const label = await screen.findByText(/تم الاتصال بتطبيق/);
+    expect(label.closest('[lang="ar"][dir="rtl"]')).toBeTruthy();
+    setChoice('en');
+    flush();
+    await screen.findByText(/can be reached/);
+    change('pl-PL');
+    expect(screen.getByText(/can be reached/)).toBeTruthy();
+    setChoice('device');
+    flush();
+    await screen.findByText(/Połączono z/);
+  } finally {
+    if (original) Object.defineProperty(navigator, 'languages', original);
+    else Reflect.deleteProperty(navigator, 'languages');
+  }
+});

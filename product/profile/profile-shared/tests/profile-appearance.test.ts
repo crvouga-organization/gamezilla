@@ -12,6 +12,7 @@ import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schem
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import { FIRST_PET } from '@product/permissions-shared/dinosaur';
 import { ownProfileDetails } from '@product/profile-shared/own-profile-details-query';
+import { ownProfile } from '@product/profile-shared/own-profile-query';
 import {
   DEFAULT_PROFILE_APPEARANCE,
   dinosaurFromAvatar,
@@ -50,6 +51,57 @@ test('only one approved choice may be changed and callers cannot supply an owner
       profile_pet: 'unknown',
     })
   ).toEqual(DEFAULT_PROFILE_APPEARANCE);
+});
+
+test('an avatar and a private language share one startup read without widening the rows', async () => {
+  const db = SqlClientImplEmulatesSqlite.open();
+  await db.connect();
+  try {
+    await reconcileSqliteSchema(db, registerTables(PROFILE_TABLES));
+    const avatar = JSON.stringify({ style: 'dinosaur', seed: 'abc' });
+    const language = JSON.stringify({ ui: 'ar' });
+    await db.run(
+      sql`INSERT INTO profile (id, avatar_config) VALUES ('alice', ${avatar})`
+    );
+    await db.run(sql`
+      INSERT INTO profile_details (id, owner_id, languages)
+      VALUES ('alice', 'alice', ${language})
+    `);
+    const widths: number[][] = [];
+    const ctx: QueryCtx = {
+      db: attachRequestReadScope({
+        query: async (q) => {
+          const rows = await db.query(sql<Record<string, unknown>>`${q}`);
+          widths.push(rows.map((row) => Object.keys(row).length));
+          return rows;
+        },
+      }),
+      env: {
+        actorId: 'alice',
+        deviceId: 'phone',
+        accountId: 'alice',
+        isAnon: false,
+        now: () => new Date('2026-12-01T12:00:00.000Z'),
+      },
+    };
+    requestReadSharing.setBatchQueryNames(
+      ctx.db,
+      new Set(['ownProfile', 'ownProfileDetails'])
+    );
+    const [profile, details] = await Promise.all([
+      ownProfile.run(ctx, {}),
+      ownProfileDetails.run(ctx, {}),
+    ]);
+    expect(profile['profile']?.[0]).toMatchObject({ avatar_config: avatar });
+    expect(profile['profile']?.[0]).not.toHaveProperty('languages');
+    expect(details['profile_details']?.[0]).toMatchObject({
+      languages: language,
+    });
+    expect(details['profile_details']?.[0]).not.toHaveProperty('avatar_config');
+    expect(widths).toEqual([[32, 32]]);
+  } finally {
+    await db.disconnect();
+  }
 });
 
 test('only the owner syncs saved preferences, including when the profile reads are batched at startup', async () => {
