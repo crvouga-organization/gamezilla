@@ -1,0 +1,4 @@
+{
+  "summary": "When a space took a moment to connect, the room made for its connection notice stayed empty under the top bar for the whole visit and cut the games list off below it.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-notice-room.test.tsx"
+}
