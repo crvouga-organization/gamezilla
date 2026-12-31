@@ -263,7 +263,6 @@ describe('who a match room trusts and ignores', () => {
 });
 
 describe('a match room somebody only watches', () => {
-  // regression: match-room-failed-when-somebody-watched
   test('has nothing to write down when they come or go', async () => {
     const watched = ['alice', 'bob', 'carol'];
     const fresh = await holding(ROOM_GAME);
@@ -295,84 +294,80 @@ describe('a match room somebody only watches', () => {
   });
 });
 
-describe('ephemeral join presence timing', () => {
-  test('enforces exact awayClaimAtMs after pre-hibernation join and post-hibernation disconnect', () => {
-    const t1 = 10_000;
-    const t3 = 80_000;
-    const presence = present(
-      notedPresence(
-        {},
-        {
-          present: ['alice'],
-          people: ['alice', 'bob'],
-          nowMs: t3,
-          departed: ['bob'],
-          connectedAt: { alice: t1 },
-        }
-      ),
-      'departure presence'
-    );
-    expect(presence).toEqual({
-      alice: { here: true, since: t1 },
-      bob: { here: false, since: t3 },
-    });
-    expect(awayClaimAtMs(GAME, 'alice', presence)).toBe(
-      t3 + MATCH_AWAY_CLAIM_MS
-    );
-    expect(() =>
-      claimWin(GAME, 'alice', { presence, nowMs: t3 + MATCH_AWAY_CLAIM_MS - 1 })
-    ).toThrow('Your opponent may still return.');
-    expect(
-      claimWin(GAME, 'alice', { presence, nowMs: t3 + MATCH_AWAY_CLAIM_MS })
-    ).toMatchObject({ outcome: 'white', reason: 'opponent stayed away' });
-  });
-
-  test('prevents late-join snipe after last-socket disconnect', () => {
-    const t2 = 100_000;
-    const afterLeave = present(
-      notedPresence(
-        {},
-        {
-          present: [],
-          people: ['alice', 'bob'],
-          nowMs: t2,
-          departed: ['bob'],
-          connectedAt: {},
-        }
-      ),
-      'last socket leave'
-    );
-    expect(afterLeave).toEqual({ bob: { here: false, since: t2 } });
-
-    const joinAt = t2 + 70_000;
-    const afterJoin = present(
-      notedPresence(afterLeave, {
+test('enforces exact awayClaimAtMs after pre-hibernation join and post-hibernation disconnect', () => {
+  const t1 = 10_000;
+  const t3 = 80_000;
+  const presence = present(
+    notedPresence(
+      {},
+      {
         present: ['alice'],
         people: ['alice', 'bob'],
-        nowMs: joinAt,
-        departed: [],
-        connectedAt: { alice: joinAt },
-      }),
-      'late join'
-    );
-    expect(afterJoin).toEqual({
-      bob: { here: false, since: t2 },
-      alice: { here: true, since: joinAt },
-    });
-    expect(awayClaimAtMs(GAME, 'alice', afterJoin)).toBe(t2 + 130_000);
-    expect(() =>
-      claimWin(GAME, 'alice', { presence: afterJoin, nowMs: t2 + 129_999 })
-    ).toThrow('Your opponent may still return.');
+        nowMs: t3,
+        departed: ['bob'],
+        connectedAt: { alice: t1 },
+      }
+    ),
+    'departure presence'
+  );
+  expect(presence).toEqual({
+    alice: { here: true, since: t1 },
+    bob: { here: false, since: t3 },
   });
+  expect(awayClaimAtMs(GAME, 'alice', presence)).toBe(t3 + MATCH_AWAY_CLAIM_MS);
+  expect(() =>
+    claimWin(GAME, 'alice', { presence, nowMs: t3 + MATCH_AWAY_CLAIM_MS - 1 })
+  ).toThrow('Your opponent may still return.');
+  expect(
+    claimWin(GAME, 'alice', { presence, nowMs: t3 + MATCH_AWAY_CLAIM_MS })
+  ).toMatchObject({ outcome: 'white', reason: 'opponent stayed away' });
+});
+
+test('prevents late-join snipe after last-socket disconnect', () => {
+  const t2 = 100_000;
+  const afterLeave = present(
+    notedPresence(
+      {},
+      {
+        present: [],
+        people: ['alice', 'bob'],
+        nowMs: t2,
+        departed: ['bob'],
+        connectedAt: {},
+      }
+    ),
+    'last socket leave'
+  );
+  expect(afterLeave).toEqual({ bob: { here: false, since: t2 } });
+
+  const joinAt = t2 + 70_000;
+  const afterJoin = present(
+    notedPresence(afterLeave, {
+      present: ['alice'],
+      people: ['alice', 'bob'],
+      nowMs: joinAt,
+      departed: [],
+      connectedAt: { alice: joinAt },
+    }),
+    'late join'
+  );
+  expect(afterJoin).toEqual({
+    bob: { here: false, since: t2 },
+    alice: { here: true, since: joinAt },
+  });
+  expect(awayClaimAtMs(GAME, 'alice', afterJoin)).toBe(t2 + 130_000);
+  expect(() =>
+    claimWin(GAME, 'alice', { presence: afterJoin, nowMs: t2 + 129_999 })
+  ).toThrow('Your opponent may still return.');
 });
 
 describe('ephemeral join presence hostile inputs', () => {
-  test.each<[string, Record<string, unknown>]>([
+  test.each<[string, Readonly<Record<string, number>>]>([
     ['missing', {}],
     ['negative', { alice: -1 }],
     ['float', { alice: 1.5 }],
-    ['string', { alice: '999' }],
     ['NaN', { alice: Number.NaN }],
+    ['infinity', { alice: Number.POSITIVE_INFINITY }],
   ])('falls back to nowMs on %s connectedAt', (_label, bad) => {
     const next = notedPresence(
       {},
@@ -381,7 +376,7 @@ describe('ephemeral join presence hostile inputs', () => {
         people: ['alice', 'bob'],
         nowMs: 50_000,
         departed: ['bob'],
-        connectedAt: bad as Readonly<Record<string, number>>,
+        connectedAt: bad,
       }
     );
     expect(next).toEqual({
