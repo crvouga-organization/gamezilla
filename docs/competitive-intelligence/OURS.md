@@ -10,15 +10,15 @@ Each record comes from source code, tests or live captures of the deployed produ
 
 #### ours.achievements
 
-absent · 1/5
+present · 4/5
 
-There are no badges, trophies, levels or experience points. The only marks of progress are completed lessons, solved puzzles in a pack and ratings.
+The Badges tab on a profile shows twelve achievements for scored games. Players can see their next goal and browse every badge. Friends who can view the profile, matches and stats see earned badges only.
 
-**Why.** After the first few sessions nothing celebrates a milestone or suggests a next goal outside the rating.
+**Why.** A first game counts even in defeat. The next goal encourages playing together and trying different games. The collection takes a visit to the profile to discover.
 
-**Limits.** Searched for achievement, badge, trophy, xp, level up and medal; matches were count badges and lesson completion.
+**Limits.** Only scored multiplayer results count. The collection has no solo badges, levels or award dates.
 
-Proof: [source](../../product/play/how-to-play-client/src/syllabus.tsx), [source](../../product/play/how-to-play-client/src/lesson-complete-dialog.tsx)
+Proof: [source](../../product/profile/profile-client/src/profile-achievements.tsx), [source](../../product/friends/friends-server/src/user-achievements-runner.ts), [test](../../product/profile/profile-client/tests/profile-achievements.test.tsx), [test](../../product/friends/friends-server/tests/user-achievements.test.ts), [spec](../../product/play/specs/game-history.feature)
 
 #### ours.activity-feed
 
