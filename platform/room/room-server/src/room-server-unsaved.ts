@@ -15,7 +15,7 @@ import type {
   RoomState,
 } from '@platform/room-shared/types';
 import {
-  MAX_UNSAVED_ENTRIES,
+  MAX_UNSAVED_READ_ENTRIES,
   type ReturnedEntries,
   type TakenBack,
   type Unsaved,
@@ -88,7 +88,7 @@ export async function takeBackEntries(
     !Number.isSafeInteger(returned.after) ||
     returned.after < 0 ||
     returned.after > room.lastSeq ||
-    room.lastSeq - returned.after > MAX_UNSAVED_ENTRIES
+    room.lastSeq - returned.after > MAX_UNSAVED_READ_ENTRIES
   ) {
     emitTamperRefusal(
       {

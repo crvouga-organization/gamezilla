@@ -29,6 +29,7 @@ import {
   MATCH_NOT_IN_ROOM,
   multiplayerGameFromRoom,
 } from '@product/game-matchmaking-shared/match-intent';
+import { createMatchRoomModule } from '@product/game-matchmaking-shared/match-move-compact';
 import {
   type MatchPresence,
   matchPresence,
@@ -391,11 +392,12 @@ function simulationMatchDecision(
 export function simulationMatchRoom(
   rules: TurnGames
 ): RoomModule<RoomState, Message, Message, string> {
+  const base = createMatchRoomModule(rules);
   const hasSimulation = rules.games.some(
     (game) => game.simulation !== undefined
   );
   return {
-    ...matchRoomModule,
+    ...base,
     authorizeCommand: (admission) => admitMatchDecision(admission, rules),
     decide: simulationMatchDecision(rules),
     ...(hasSimulation
