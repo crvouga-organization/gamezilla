@@ -112,6 +112,7 @@ test('a page that is turned away leaves no answer', async () => {
   expect(desk.unsettled()).toEqual([]);
 });
 
+// regression: a-leaving-tab-called-waiting-saves-begun
 test('a page that leaves names only what it may have carried out', async () => {
   const { desk, ask, begin } = openDesk();
   ask('run', 'begun');
