@@ -167,34 +167,28 @@ test('resubmitting a report cannot clear an active restriction', async () => {
   ).toEqual([{ decision: 'restrict' }]);
 });
 
-test('a server-confirmed violation is removed and purged without a reviewer', async () => {
-  const { db, report, review } = await setup();
+test('even flagged evidence stays in the private queue until a moderator acts', async () => {
+  const { db, report, review, context } = await setup();
   await db.run(sql`UPDATE profile SET username='send_nudes' WHERE id='bob'`);
   expect(await report()).toBe('ok');
-  const [profile] = await db.query(
-    sql<{ username: string }>`SELECT username FROM profile WHERE id='bob'`
-  );
-  expect(profile?.username).not.toBe('send_nudes');
-  expect(profile?.username.length).toBeGreaterThan(2);
   expect(
     await db.query(
-      sql<
-        Record<string, unknown>
-      >`SELECT decision,evidence,detail,review_key FROM friends_reports`
+      sql<Record<string, unknown>>`SELECT username FROM profile WHERE id='bob'`
     )
-  ).toEqual([
-    { decision: 'remove', evidence: null, detail: null, review_key: null },
-  ]);
-  expect(await review('restrict')).toBe('REPORT_STALE');
+  ).toEqual([{ username: 'send_nudes' }]);
+  expect(await reportQueueRunner.run(context('admin'), {})).toMatchObject({
+    reports: [{ evidence: 'send_nudes' }],
+  });
+  expect(await review('dismiss')).toBe('ok');
 });
 
-test('legacy room titles and published puzzle descriptions are rechecked automatically', async () => {
+test('legacy room titles and published puzzle descriptions are preserved for review', async () => {
   const room = await setup();
   await room.db.run(sql`UPDATE spaces SET title='https://example.org'`);
   expect(await room.report({ kind: 'space', contentId: 'room' })).toBe('ok');
   expect(
     await room.db.query(sql<{ title: string | null }>`SELECT title FROM spaces`)
-  ).toEqual([{ title: null }]);
+  ).toEqual([{ title: 'https://example.org' }]);
   const puzzle = await setup();
   await puzzle.db.run(
     sql`UPDATE puzzle_content_revisions SET description='message me on discord'`
@@ -206,5 +200,5 @@ test('legacy room titles and published puzzle descriptions are rechecked automat
         status: string;
       }>`SELECT status FROM puzzle_content_publications UNION ALL SELECT status FROM puzzle_content_documents`
     )
-  ).toEqual([{ status: 'withdrawn' }, { status: 'withdrawn' }]);
+  ).toEqual([{ status: 'published' }, { status: 'published' }]);
 });
