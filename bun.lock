@@ -464,6 +464,7 @@
         "@platform/factory-server": "workspace:*",
       },
       "devDependencies": {
+        "@platform/clock-shared": "workspace:*",
         "@platform/conformance-server": "workspace:*",
         "@platform/dev-owner-server": "workspace:*",
         "@platform/factory-adapter-agent-shared": "workspace:*",

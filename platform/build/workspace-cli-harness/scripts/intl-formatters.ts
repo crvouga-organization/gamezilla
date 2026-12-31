@@ -22,7 +22,7 @@ export type IntlFormatterException = {
   readonly reason: string;
 };
 
-export const INTL_FORMATTER_EXCEPTIONS: readonly IntlFormatterException[] = [
+const INTL_FORMATTER_EXCEPTIONS: readonly IntlFormatterException[] = [
   {
     path: 'product/profile/profile-client/src/social-activity-timeline.ts',
     reason:
