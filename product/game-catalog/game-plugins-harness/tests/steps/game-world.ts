@@ -124,6 +124,8 @@ export async function rememberGameSession(w: HarnessWorld): Promise<void> {
   w.memo.set('game-session-before', await view(w, hostOf(w)));
 }
 
+export const AT_THE_DEADLINE = 'at-the-deadline';
+
 export function hostOf(w: HarnessWorld): string {
   return String(w.memo.get('game-session-host') ?? 'alice');
 }

@@ -11,8 +11,8 @@ import type {
 } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
 import { registerSpaceWithdrawal } from '@product/spaces-server/space-withdrawal-consumer';
 import { SPACES_PRIVACY } from '@product/spaces-shared/account-privacy';

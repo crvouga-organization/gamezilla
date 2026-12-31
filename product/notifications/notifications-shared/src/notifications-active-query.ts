@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { pushSetup } from '@product/notifications-push-shared/push-setup-query';
 
 const notificationsActive = defineQuery({
+  hydrates: ['notifications'],
   name: 'notificationsActive',
   changesWith: 'owner',
   limit: 500,

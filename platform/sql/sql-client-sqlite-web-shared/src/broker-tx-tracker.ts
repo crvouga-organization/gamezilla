@@ -83,10 +83,10 @@ function consumeOrphanedResponse(
   response: RpcResponse
 ): boolean {
   const orphaned = state.orphanedTxRequests.get(response.id);
-  if (orphaned === undefined) return false;
+  if (orphaned?.ownerPortId !== ownerPortId) return false;
   state.orphanedTxRequests.delete(response.id);
   const txId = responseTxId(response);
-  if (orphaned.ownerPortId === ownerPortId && txId !== undefined) {
+  if (txId !== undefined) {
     rollbackOrphaned(state.postToPort, ownerPortId, orphaned.dbName, txId);
   }
   return true;

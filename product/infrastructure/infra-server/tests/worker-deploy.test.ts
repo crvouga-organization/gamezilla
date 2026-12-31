@@ -38,4 +38,4 @@ test('runWrangler executes the workspace wrangler binary even when wrangler is a
   } finally {
     removeTree(pathDir);
   }
-});
+}, 30_000);

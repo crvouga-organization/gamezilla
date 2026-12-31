@@ -8,7 +8,7 @@ import { syncCommands } from './device-actions';
 import { isDown, thePushService, theServer } from './device-faults';
 import { insertCatalogNote } from './insert-catalog-note';
 import { SPACE_MEMBERSHIP_SESSION } from './membership-query';
-import { setNote } from './mutations';
+import { setFolder, setNote } from './mutations';
 import {
   oweRestart,
   resetClockSkews,
@@ -16,7 +16,7 @@ import {
   restoreNetworkForIdle,
 } from './pool-support';
 import { notesAllQuery } from './queries';
-import { liveNotes } from './reads';
+import { liveFolders, liveNotes } from './reads';
 import { recoverAll } from './regression-actions';
 import { clientIds, clock, inSync, queuedEdits } from './sync-observations';
 import type { SyncWorld } from './sync-writes';
@@ -44,7 +44,7 @@ export const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
       'every device that kept running and connected with an undamaged database, within 90 seconds after the last trouble',
     severity: 'critical',
     evidence:
-      'the device, and what it still has to send or how its notes differ',
+      'the device, and what it still has to send or how its notes and folders differ',
     basis: `${SPECS}/notes-offline.feature`,
     check: ({ surface: { record } }) => {
       if (record.stuck !== null)
@@ -118,7 +118,7 @@ export const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
     scope:
       'one device, hidden for 3 seconds after recovery while another one writes a note and the server announces one',
     severity: 'high',
-    evidence: 'how the notes of the device differ from the server',
+    evidence: 'how the notes and folders of the device differ from the server',
     basis: 'product/friends/specs/relationships-after-time-away.feature',
     check: ({ surface: { record } }) => {
       if (record.outdated !== null)
@@ -136,9 +136,9 @@ export const RECOVERY: readonly SystemInvariant<SyncWorld>[] = [
     domain: 'realtime',
     guarantee: 'eventual',
     scope:
-      'every device, for two notes somebody else writes after recovery, the first of them without a notice',
+      'every device, for a folder and then a note somebody else makes after recovery, the folder without a notice',
     severity: 'high',
-    evidence: 'how the notes of a device differ from the server',
+    evidence: 'how the notes and folders of a device differ from the server',
     basis: `${SPECS}/notes-across-devices.feature`,
     check: ({ surface: { record } }) => {
       if (record.missed !== null)
@@ -196,12 +196,24 @@ async function visibleNotes(
   return new Set(rows.map(({ id }) => id));
 }
 
+async function contentOf(
+  world: SyncWorld,
+  nodeId: string,
+  ids?: ReadonlySet<string>
+): Promise<string> {
+  const notes = await liveNotes(world, nodeId);
+  return JSON.stringify(
+    ids === undefined
+      ? { notes, folders: await liveFolders(world, nodeId) }
+      : notes.filter(({ id }) => ids.has(id))
+  );
+}
+
 async function whatIsLeft(
   world: SyncWorld,
   devices: readonly string[],
   beforeRecovery = false
 ): Promise<string | null> {
-  const onServer = await liveNotes(world, 'server');
   for (const device of devices) {
     const waiting = await queuedEdits(world, device);
     if (waiting === null) return `${device} is gone`;
@@ -211,12 +223,8 @@ async function whatIsLeft(
       beforeRecovery && membershipOnly(world, device)
         ? await visibleNotes(world, device)
         : undefined;
-    const visible = ({ id }: { id: string }) =>
-      ids === undefined || ids.has(id);
-    const shown = JSON.stringify(
-      (await liveNotes(world, device)).filter(visible)
-    );
-    const expected = JSON.stringify(onServer.filter(visible));
+    const shown = await contentOf(world, device, ids);
+    const expected = await contentOf(world, 'server', ids);
     if (shown !== expected)
       return `${device} shows ${shown}, the server holds ${expected}`;
   }
@@ -265,11 +273,11 @@ async function recover({
 }
 
 export async function devicesBehind(world: SyncWorld): Promise<number> {
-  const onServer = JSON.stringify(await liveNotes(world, 'server'));
+  const onServer = await contentOf(world, 'server');
   const onDevices = await Promise.all(
-    clientIds(world).map((device) => liveNotes(world, device))
+    clientIds(world).map((device) => contentOf(world, device))
   );
-  return onDevices.filter((notes) => JSON.stringify(notes) !== onServer).length;
+  return onDevices.filter((content) => content !== onServer).length;
 }
 
 const PAUSES_AFTER_NEWS_MS = [250, 750, 2_000] as const;
@@ -317,19 +325,22 @@ async function leaveAndReturn(world: SyncWorld): Promise<void> {
   }
 }
 
-const WRITTEN_ELSEWHERE = ['missed', 'noticed'] as const;
+const WRITTEN_ELSEWHERE = [
+  [setFolder, { id: 'missed', title: 'made elsewhere' }],
+  [setNote, { id: 'noticed', body: 'written elsewhere' }],
+] as const;
 
 async function missOneNotice(world: SyncWorld): Promise<void> {
   const { record, server } = world;
   if (record.unsettled !== null || record.late !== null) return;
   if (record.outdated !== null) return;
   world.node('server').publishFault(1);
-  for (const [index, id] of WRITTEN_ELSEWHERE.entries())
+  for (const [index, [{ name }, args]] of WRITTEN_ELSEWHERE.entries())
     await server.handlers.handleMutations([
       {
-        id: `elsewhere-${id}`,
-        name: setNote.name,
-        args: JSON.stringify({ id, body: 'written elsewhere' }),
+        id: `elsewhere-${args.id}`,
+        name,
+        args: JSON.stringify(args),
         clientId: 'elsewhere',
         seq: index + 1,
         createdAt: new Date(clock(world)).toISOString(),

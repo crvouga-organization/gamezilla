@@ -1,3 +1,7 @@
+import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
@@ -5,13 +9,7 @@ import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { type Accessor, Show, untrack } from 'solid-js';
 import { EmailSignInSurface } from './email-sign-in-surface';
 import { useSignInCapabilities } from './sign-in-capabilities-context';
 import { linkRequiredOf, SignInModalView } from './sign-in-modal-view';
@@ -46,7 +44,7 @@ function useResetOnClose(args: {
   reset: () => void;
 }): void {
   const wasVisibleRef = { current: false };
-  createEffect(
+  createSteadyEffect(
     () => args.visible(),
     (visible) => {
       if (visible) {
@@ -65,10 +63,7 @@ function useEmailSurface(args: {
   visible: () => boolean;
   start: (runner: () => Promise<void>) => Promise<void>;
 }) {
-  const [open, setOpen] = createSignal<boolean>(() => {
-    args.visible();
-    return false;
-  });
+  const [open, setOpen] = createSteadySignal(args.visible, () => false);
   return {
     visible: () => args.visible() && open(),
     open: () => setOpen(true),
@@ -127,7 +122,7 @@ function useSignedInToast(args: {
     </Phrase>
   );
   let told = false;
-  createEffect(args.phase, (phase) => {
+  createSteadyEffect(args.phase, (phase) => {
     if (phase === 'loading') told = false;
     if (phase !== 'success' || told) return;
     told = true;

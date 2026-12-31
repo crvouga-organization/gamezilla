@@ -1,7 +1,7 @@
 import { present } from '@platform/assert-shared/present';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { MUTATION_ACTIONS } from '@product/permissions-shared/mutation-actions';
-import { startingPoint } from '../src/starting-point';
+import { startingPoint } from '@product/product-server-harness/starting-point';
 
 export type Rights = Readonly<Record<string, string>>;
 

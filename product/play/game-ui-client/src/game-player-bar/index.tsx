@@ -1,10 +1,10 @@
 import { Avatar } from '@platform/ui-client/avatar';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import { useUiCue } from '@platform/ui-client/theme-context';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Show } from 'solid-js';
 import {
   type GamePlayerState,

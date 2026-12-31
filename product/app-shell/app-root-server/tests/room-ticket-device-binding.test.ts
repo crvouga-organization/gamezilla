@@ -1,9 +1,10 @@
 import { expect, test } from 'bun:test';
+import { startAfresh } from '@platform/cache-shared/fresh-start';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { createRoomApp } from '@product/app-root-server/room-route';
 import { apiRequestAsyncLocalStorage } from '@product/app-root-shared/request-scope';
-import { ANON_ID_HEADER } from '@product/auth-shared/session-middleware';
+import { ANON_ID_HEADER } from '@product/auth-shared/auth-context';
 import {
   ACCOUNT_ID,
   INSTALL_ID,
@@ -165,6 +166,32 @@ test('minting retains issued bindings for one lifetime after expiry', async () =
       time.clock.advance(1);
       await issueTicket();
       expect(await originalBinding()).toEqual([]);
+    });
+  });
+});
+
+test('a server that has just started knows nothing of the cleanups of another', async () => {
+  await withTicketFixture(async ({ store, time }) => {
+    const expiry = new Date(time.clock.now() + 60_000).toISOString();
+    const firstBinding = () =>
+      store.sqlClient.query(sql<{ id: string }>`
+      SELECT id FROM auth_issued_room_tickets WHERE expires_at = ${expiry}
+    `);
+    await apiRequestAsyncLocalStorage.run(store, async () => {
+      await issueTicket();
+      time.clock.advance(60_000);
+      const leave = startAfresh();
+      try {
+        await issueTicket();
+        time.clock.advance(60_000);
+        await issueTicket();
+        expect(await firstBinding()).toHaveLength(1);
+        time.clock.advance(60_000);
+        await issueTicket();
+        expect(await firstBinding()).toEqual([]);
+      } finally {
+        leave();
+      }
     });
   });
 });

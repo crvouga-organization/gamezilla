@@ -54,7 +54,7 @@ type Review = {
 };
 type RulesProps = {
   readonly observe: (target: Target) => Accessor<ObservedRead<Preview>>;
-  readonly onRefresh: () => void;
+  readonly onRefresh: () => Promise<unknown>;
   readonly onPublish: (args: Publish) => Promise<void>;
 };
 
@@ -329,7 +329,7 @@ function ReviewRules(props: ReviewProps): JSX.Element {
 function CurrentRules(props: {
   current: Preview | undefined;
   failed: boolean;
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown>;
   draft: string | undefined;
   onEdit: (draft: string) => void;
   onReview: (review: Review) => void;

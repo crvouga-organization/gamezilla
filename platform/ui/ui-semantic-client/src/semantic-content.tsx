@@ -4,6 +4,11 @@ import { DisclosureCard } from '@platform/ui-client/disclosure-card';
 import { PlacedHeading } from '@platform/ui-client/heading';
 import { HelpPopover } from '@platform/ui-client/help-popover';
 import { IconButton } from '@platform/ui-client/icon-button';
+import {
+  explainedError,
+  explanationOf,
+  failureMark,
+} from '@platform/ui-client/mutation-outcome-unknown-error';
 import { Code, P, SwapText, Text } from '@platform/ui-client/text';
 import { useLayoutMode } from '@platform/ui-client/use-layout-mode';
 import type { JSX } from '@solidjs/web';
@@ -29,6 +34,8 @@ type ContentProps = {
   update?: 'event' | 'urgent';
   repeated?: boolean;
   liveValue?: boolean;
+  /** What went wrong. Its reason, when it tells one, follows the words. */
+  failure?: Error | undefined;
 } & (
   | {
       purpose: ContentPurpose;
@@ -42,11 +49,20 @@ type ContentProps = {
     }
 );
 
+function Failed(props: { failure: Error; children: JSX.Element }): JSX.Element {
+  return (
+    <>
+      {props.children} {explanationOf(props.failure)}
+    </>
+  );
+}
+
 function content(props: ContentProps, Host: typeof Text): JSX.Element {
   const plan = () => copyPolicy(props.purpose);
   const meaning = () =>
     props.movement ? changeMeaning(props.movement) : props.meaning;
   const words = () => {
+    if (props.failure) return <Failed {...props} failure={props.failure} />;
     if (props.liveValue) return <SwapText>{props.children}</SwapText>;
     return props.children;
   };
@@ -73,7 +89,11 @@ function content(props: ContentProps, Host: typeof Text): JSX.Element {
       aria-hidden={props.repeated}
       id={props.id}
       testId={props.testId}
-      dataSet={props.dataSet}
+      dataSet={
+        props.failure
+          ? { ...failureMark(props.failure), ...props.dataSet }
+          : props.dataSet
+      }
     >
       {words()}
     </Host>
@@ -260,15 +280,17 @@ export function AccountTaskTitle(props: {
 import { TextLink } from '@platform/ui-client/text-link';
 
 type DestinationProps = {
-  href: string;
   testId?: string;
   children: JSX.Element;
 } & (
-  | { purpose: 'reference' | 'recovery'; file?: never }
-  | { purpose: 'download'; file: string }
+  | { purpose: 'reference' | 'recovery'; href: string; file?: never }
+  | { purpose: 'download'; href: string | null; file: string }
 );
 
-/** A reference belongs to the surrounding text. Recovery and downloads are independent actions. */
+/**
+ * A reference belongs to the surrounding text. Recovery and downloads are independent actions.
+ * A download without an `href` keeps its place until its file is there.
+ */
 export function Destination(props: DestinationProps): JSX.Element {
   return (
     <TextLink
@@ -281,8 +303,6 @@ export function Destination(props: DestinationProps): JSX.Element {
     </TextLink>
   );
 }
-
-import { explainedError } from '@platform/ui-client/mutation-outcome-unknown-error';
 
 export function explained(reason: string): Error {
   return explainedError(reason);

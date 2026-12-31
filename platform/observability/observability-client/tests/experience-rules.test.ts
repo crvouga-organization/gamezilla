@@ -1,10 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  busyShare,
-  createHeartbeat,
-  createIdleWatch,
-  createOnScreenMinutes,
-  createResizeFrames,
   createScreenTiming,
   inputDelay,
   launchStage,
@@ -13,23 +8,32 @@ import {
   startupCodeBytes,
   unreportedInputs,
 } from '@platform/observability-client/experience-rules';
+import {
+  busyShare,
+  createHeartbeat,
+  createIdleWatch,
+  createOnScreenMinutes,
+  createResizeFrames,
+} from '@platform/observability-client/frame-timing';
 
 describe('request outcome', () => {
   test('any answer below 500 is an answer, a refusal included', () => {
-    expect(requestOutcome({ kind: 'response', status: 200 }, true)).toBe(true);
-    expect(requestOutcome({ kind: 'response', status: 404 }, false)).toBe(true);
-    expect(requestOutcome({ kind: 'response', status: 429 }, true)).toBe(true);
-    expect(requestOutcome({ kind: 'response', status: 503 }, true)).toBe(false);
+    expect(requestOutcome({ kind: 'response', status: 200 })).toBe(true);
+    expect(requestOutcome({ kind: 'response', status: 404 })).toBe(true);
+    expect(requestOutcome({ kind: 'response', status: 429 })).toBe(true);
+    expect(requestOutcome({ kind: 'response', status: 503 })).toBe(false);
   });
 
   test('a request that never got an answer counts only while online', () => {
-    expect(requestOutcome({ kind: 'failed', aborted: false }, true)).toBe(
-      false
-    );
     expect(
-      requestOutcome({ kind: 'failed', aborted: false }, false)
+      requestOutcome({ kind: 'failed', aborted: false, online: true })
+    ).toBe(false);
+    expect(
+      requestOutcome({ kind: 'failed', aborted: false, online: false })
     ).toBeNull();
-    expect(requestOutcome({ kind: 'failed', aborted: true }, true)).toBeNull();
+    expect(
+      requestOutcome({ kind: 'failed', aborted: true, online: true })
+    ).toBeNull();
   });
 });
 

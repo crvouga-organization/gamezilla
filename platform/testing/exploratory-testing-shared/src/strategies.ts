@@ -1,9 +1,15 @@
 import type { FaultSearch } from '@platform/deterministic-scenario-shared/fault-exploration';
-import { performedFeature } from '@platform/deterministic-scenario-shared/features';
+import {
+  meetsFeature,
+  performedFeature,
+} from '@platform/deterministic-scenario-shared/features';
 import { deliveryChanges } from '@platform/deterministic-scenario-shared/network-exploration';
 import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import type { Scenario } from '@platform/deterministic-scenario-shared/scenario';
-import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
+import type {
+  ActionSpec,
+  ScenarioTarget,
+} from '@platform/deterministic-scenario-shared/target';
 import type { FaultLevel } from '@platform/deterministic-scenario-shared/taxonomy';
 import { FAULT_LEVELS } from '@platform/deterministic-scenario-shared/taxonomy';
 import { FAULT_PHASES } from '@platform/test-runtime-shared/fault-sites';
@@ -33,6 +39,7 @@ export type ExplorationPlan = {
   readonly faults: FaultLevel;
   readonly schedule: 'seeded' | 'first';
   readonly boundary: boolean;
+  readonly moments: number;
   readonly base: Scenario | null;
   readonly regression?: boolean;
 };
@@ -52,6 +59,8 @@ type Shape = Omit<
   readonly muted: number;
 };
 
+const MOST_STARTS = 0.9;
+
 const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
   baseline: {
     length: 1,
@@ -61,6 +70,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'none',
     schedule: 'first',
     boundary: false,
+    moments: 0,
   },
   broad: {
     length: 1,
@@ -70,6 +80,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'ordinary',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   stateful: {
     length: 1,
@@ -79,6 +90,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'ordinary',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   boundary: {
     length: 0.5,
@@ -88,6 +100,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'none',
     schedule: 'seeded',
     boundary: true,
+    moments: MOST_STARTS,
   },
   rare: {
     length: 1,
@@ -97,6 +110,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'harsh',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   faults: {
     length: 1,
@@ -106,6 +120,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'extreme',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   races: {
     length: 0.6,
@@ -115,6 +130,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'harsh',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   marathon: {
     length: 5,
@@ -124,6 +140,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'ordinary',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   sprint: {
     length: 0.3,
@@ -133,6 +150,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'harsh',
     schedule: 'seeded',
     boundary: false,
+    moments: MOST_STARTS,
   },
   mutation: {
     length: 0.6,
@@ -142,6 +160,7 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'harsh',
     schedule: 'seeded',
     boundary: false,
+    moments: 0,
   },
   systematic: {
     length: 0.3,
@@ -151,11 +170,38 @@ const SHAPES: Readonly<Record<ExplorationStrategy, Shape>> = {
     faults: 'none',
     schedule: 'first',
     boundary: false,
+    moments: MOST_STARTS,
   },
 };
 
 export function allowsFault(level: FaultLevel, needed: FaultLevel): boolean {
   return FAULT_LEVELS.indexOf(needed) <= FAULT_LEVELS.indexOf(level);
+}
+
+export function timesTried(
+  { name, fault }: ActionSpec,
+  actions: readonly ActionSpec[],
+  seen: ReadonlyMap<string, number>
+): number {
+  if (fault === null) return seen.get(performedFeature(name)) ?? 0;
+  const followed = actions
+    .filter((next) => next.fault === null)
+    .reduce(
+      (sum, next) => sum + (seen.get(`pair:${name}>${next.name}`) ?? 0),
+      0
+    );
+  if (!seen.has(`watch:${name}`)) return followed;
+  return Math.min(followed, seen.get(`fired:${name}`) ?? 0);
+}
+
+export function workThatMeets(
+  faults: ReadonlySet<string>,
+  work: readonly string[],
+  seen: ReadonlyMap<string, number>
+): readonly string[] {
+  return work.filter((action) =>
+    [...faults].some((fault) => seen.has(meetsFeature(action, fault)))
+  );
 }
 
 function actionWeights(
@@ -171,11 +217,11 @@ function actionWeights(
     (heard.length === 0 ? allowed : heard).map(({ name }) => name)
   );
   return Object.fromEntries(
-    target.actions.map(({ name }) => {
-      const rarity =
-        strategy === 'rare'
-          ? 100 / (10 + (seen.get(performedFeature(name)) ?? 0))
-          : 1;
+    target.actions.map((action) => {
+      const { name } = action;
+      const times = timesTried(action, target.actions, seen);
+      const isRare = strategy === 'rare' || times === 0;
+      const rarity = isRare ? 100 / (10 + times) : 1;
       return [name, usable.has(name) ? Math.max(1, Math.round(rarity)) : 0];
     })
   );

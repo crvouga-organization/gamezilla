@@ -9,6 +9,7 @@ export type SpaceAdmissionsInFlight = {
   readonly get: (spaceId: string) => string | null;
   readonly forget: (spaceId: string) => void;
   readonly recordStart: (spaceId: string, mutationId: string) => void;
+  readonly recordLocalStart: (spaceId: string) => void;
   readonly startedHere: (spaceId: string) => boolean;
 };
 
@@ -22,6 +23,9 @@ export function createSpaceAdmissionsInFlight(): SpaceAdmissionsInFlight {
     recordStart: (spaceId, mutationId) => {
       started.add(spaceId);
       inFlight.set(spaceId, mutationId);
+    },
+    recordLocalStart: (spaceId) => {
+      started.add(spaceId);
     },
     startedHere: (spaceId) => started.has(spaceId),
     get: (spaceId) => inFlight.get(spaceId) ?? null,

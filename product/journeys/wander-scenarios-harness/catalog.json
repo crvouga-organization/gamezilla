@@ -1,0 +1,314 @@
+{
+  "schema": "scenario-catalog",
+  "version": 1,
+  "targets": {
+    "journeys/anywhere": {
+      "title": "Several people tap, type and go anywhere in the app",
+      "domain": "multiplayer",
+      "system": "journeys",
+      "sources": [
+        "product/app-shell/app-shell-harness",
+        "product/app-shell/app-root-client"
+      ],
+      "mechanisms": ["property-based", "invariant", "fault-injection"],
+      "fidelities": ["in-process"],
+      "gaps": {
+        "in-process": {
+          "actions": {},
+          "observations": {},
+          "noise": {},
+          "network": null,
+          "time": "The database runs one transaction after the other and answers each statement at once. With several connections Postgres aborts one of two transactions that conflict, and refuses its statements that were already on their way."
+        }
+      },
+      "simulation": "One window shows one person at a time, so their gestures take turns. HTTP and rooms are in memory, and time is virtual.",
+      "networks": [],
+      "actions": [
+        "answersGetLost",
+        "connectionRecovers",
+        "enter",
+        "filesGetLost",
+        "goBack",
+        "leave",
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "openPage",
+        "personReturns",
+        "phoneFallsAsleep",
+        "phoneGetsSlow",
+        "phoneGetsVerySlow",
+        "press",
+        "putAppAway",
+        "reload",
+        "requestsFail",
+        "requestsWait",
+        "resize",
+        "tap",
+        "tapTwice",
+        "tapTwoAtOnce",
+        "touchBoard",
+        "type"
+      ],
+      "faults": [
+        "answersGetLost",
+        "filesGetLost",
+        "loseConnection",
+        "loseRoomConnection",
+        "loseServer",
+        "phoneFallsAsleep",
+        "phoneGetsSlow",
+        "phoneGetsVerySlow",
+        "putAppAway",
+        "requestsFail",
+        "requestsWait"
+      ],
+      "invariants": [
+        "accounts.server-knows-who-is-here",
+        "app.account-menu-stays-in-reach",
+        "app.failures-are-explained",
+        "app.leaves-without-being-asked",
+        "app.loading-ends",
+        "app.no-error-screen",
+        "app.search-answers",
+        "app.taps-are-answered",
+        "app.text-is-readable",
+        "app.trying-again-helps",
+        "code.nothing-fails-unseen"
+      ]
+    }
+  },
+  "invariants": {
+    "accounts.server-knows-who-is-here": {
+      "contract": "The server knows each device by the person the device itself goes by, guests included. Only a new guest who has not needed the server yet is unknown to it, and the device says so.",
+      "domain": "auth",
+      "guarantee": "quiescent",
+      "scope": "every device in use, once every outage is over",
+      "timing": "settled",
+      "severity": "critical",
+      "evidence": "the person a device goes by and the one the server has for it",
+      "basis": "product/auth/specs/sign-in-ends.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.account-menu-stays-in-reach": {
+      "contract": "The account menu, or the top bar of a space, is always on screen.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "the device in use, after every step",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the device and where it is",
+      "basis": "product/developer-tools/test-world-harness/src/define-product-system.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.failures-are-explained": {
+      "contract": "When nothing disturbs a device, an action that fails there tells the person why.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "forms, dialogs and buttons of every open device, after every step",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the screen and what it says instead",
+      "basis": "product/journeys/specs/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.leaves-without-being-asked": {
+      "contract": "When the app itself takes people to another page, the browser does not ask them whether to leave, unless something else they did is still under way.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "every gesture on a device where nothing was under way before",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the screen and where the device was",
+      "basis": "product/journeys/specs/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.loading-ends": {
+      "contract": "Once the connection works again, every screen stops loading and shows content or a reason.",
+      "domain": "ui",
+      "guarantee": "quiescent",
+      "scope": "every open device, after everything had time to settle",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the screen and what it still waits for",
+      "basis": "product/journeys/specs/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.no-error-screen": {
+      "contract": "No device ever falls back to the fatal error screen.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "every device, after every step",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the device and the error it shows",
+      "basis": "product/developer-tools/test-world-harness/src/define-product-system.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.search-answers": {
+      "contract": "A search always ends in results, nobody, or a reason.",
+      "domain": "ui",
+      "guarantee": "liveness",
+      "scope": "the device in use, after every step",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the device whose search is still loading",
+      "basis": "product/search/search-harness/src/search-properties.ts",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.taps-are-answered": {
+      "contract": "A control that can be tapped does something people notice, unless it is already chosen.",
+      "domain": "ui",
+      "guarantee": "liveness",
+      "scope": "every tap on a device that nothing disturbs",
+      "timing": "step",
+      "severity": "high",
+      "evidence": "the screen, the control and where the device was",
+      "basis": "product/journeys/specs/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.text-is-readable": {
+      "contract": "No screen shows people a missing value, a failed calculation or an object of the code.",
+      "domain": "ui",
+      "guarantee": "safety",
+      "scope": "the visible text of every open device, after every step",
+      "timing": "step",
+      "severity": "medium",
+      "evidence": "the screen and the text",
+      "basis": "product/journeys/specs/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "app.trying-again-helps": {
+      "contract": "Once everything works again, what could not be loaded is there, at the latest after the person tries again.",
+      "domain": "ui",
+      "guarantee": "quiescent",
+      "scope": "every open device that does not work offline by choice, after everything had time to settle",
+      "timing": "settled",
+      "severity": "high",
+      "evidence": "the screen and what it still cannot show",
+      "basis": "product/journeys/specs/critical-journeys.feature",
+      "needs": [],
+      "trust": "proven"
+    },
+    "code.nothing-fails-unseen": {
+      "contract": "No assertion fails, no promise is rejected unheard and no error escapes a callback, even when other code hides it.",
+      "domain": "recovery",
+      "guarantee": "safety",
+      "scope": "all code that runs from opening the system to closing it",
+      "timing": "step",
+      "severity": "critical",
+      "evidence": "the error and where it was thrown",
+      "basis": "platform/ui/ui-recovery-client/src/recovery.ts",
+      "needs": [],
+      "trust": "proven"
+    }
+  },
+  "faults": [
+    {
+      "action": "answersGetLost",
+      "fault": "delayed-acknowledgement",
+      "boundary": "device and API",
+      "level": "ordinary",
+      "contract": "A change takes effect on the server and its answer never arrives, so the app sends it again."
+    },
+    {
+      "action": "filesGetLost",
+      "fault": "failed-request",
+      "boundary": "device and the files of the app",
+      "level": "ordinary",
+      "contract": "While a phone changes networks, files of the app that a screen needs are lost on their way. The app asks for them again until they arrive."
+    },
+    {
+      "action": "loseConnection",
+      "fault": "disconnect",
+      "boundary": "device and network",
+      "level": "ordinary",
+      "contract": "A phone loses its signal at any moment and finds it again."
+    },
+    {
+      "action": "loseRoomConnection",
+      "fault": "disconnect",
+      "boundary": "device and room",
+      "level": "ordinary",
+      "contract": "A WebSocket dies while HTTP still works, and reconnecting takes a while."
+    },
+    {
+      "action": "loseServer",
+      "fault": "process-restart",
+      "boundary": "API server",
+      "level": "ordinary",
+      "contract": "One of two servers goes away for a release. It finishes what it was answering, and the next request reaches the other, which remembers none of it."
+    },
+    {
+      "action": "phoneFallsAsleep",
+      "fault": "lifecycle-race",
+      "boundary": "phone and app",
+      "level": "ordinary",
+      "contract": "A phone in a pocket stops the app and drops its connections. When it wakes up, everything the app was waiting for is overdue at once."
+    },
+    {
+      "action": "phoneGetsSlow",
+      "fault": "latency",
+      "boundary": "page and the worker that owns its database",
+      "level": "ordinary",
+      "contract": "Every statement is a message to the worker that owns the database of the browser, so the page is drawn before the answer arrives."
+    },
+    {
+      "action": "phoneGetsVerySlow",
+      "fault": "latency",
+      "boundary": "page and the worker that owns its database",
+      "level": "harsh",
+      "contract": "A phone that is busy or short of memory answers every statement late, and opening the app takes well over a hundred of them, one after the other."
+    },
+    {
+      "action": "putAppAway",
+      "fault": "lifecycle-race",
+      "boundary": "person and app",
+      "level": "ordinary",
+      "contract": "A person looks at another app or another tab for a while. The page behind it draws nothing and its timers run once a second, as browsers do it."
+    },
+    {
+      "action": "requestsFail",
+      "fault": "failed-request",
+      "boundary": "device and API",
+      "level": "ordinary",
+      "contract": "The API answers 503 for a while before a request takes effect."
+    },
+    {
+      "action": "requestsWait",
+      "fault": "latency",
+      "boundary": "device and API",
+      "level": "ordinary",
+      "contract": "A change sent over a slow connection arrives late, perhaps after the app gave up on it and sent it again."
+    }
+  ],
+  "regressions": {
+    "a-person-at-the-provider-was-told-of-a-failure": {
+      "target": "journeys/anywhere",
+      "invariant": "app.failures-are-explained",
+      "replays": "ab1d4a9321e6e57f",
+      "minimumSteps": 4
+    },
+    "connecting-asked-whether-to-leave": {
+      "target": "journeys/anywhere",
+      "invariant": "app.leaves-without-being-asked",
+      "replays": "099c59702038db66",
+      "minimumSteps": 3
+    },
+    "leaving-a-seat-with-a-piece-picked-up": {
+      "target": "journeys/anywhere",
+      "invariant": "code.nothing-fails-unseen",
+      "replays": "990702e6ea474a4a",
+      "minimumSteps": 14
+    }
+  }
+}

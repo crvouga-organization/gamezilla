@@ -1,0 +1,37 @@
+{
+  "name": "@platform/factory-adapter-github-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./api": "./src/api.ts",
+    "./api-fetch": "./src/api-fetch.ts",
+    "./api-gh": "./src/api-gh.ts",
+    "./branches": "./src/branches.ts",
+    "./github": "./src/github.ts",
+    "./github-config": "./src/github-config.ts",
+    "./merge-queue": "./src/merge-queue.ts",
+    "./naming": "./src/naming.ts",
+    "./pause": "./src/pause.ts",
+    "./pipelines": "./src/pipelines.ts",
+    "./requests": "./src/requests.ts",
+    "./reviews": "./src/reviews.ts",
+    "./settings": "./src/settings.ts",
+    "./tracker": "./src/tracker.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "dependencies": {
+    "@platform/assert-shared": "workspace:*",
+    "@platform/factory-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

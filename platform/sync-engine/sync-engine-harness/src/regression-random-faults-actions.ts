@@ -1,13 +1,10 @@
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { Action } from '@platform/test-runtime-shared/effect';
-import { AUTH_STATUSES, CRASH_EVENTS, HOLD_TRAFFIC } from './catalog';
-import type { HarnessPubsubFault } from './edge-fault-pubsub';
+import { AUTH_STATUSES, HOLD_TRAFFIC } from './catalog';
 import type { HarnessHttpFault } from './edge-faults';
 import type { RestartClientOpts } from './lifecycle';
 import type { NetState } from './net-effect';
-import { requireClient } from './regression-support';
 import type { SyncHarness } from './scenario-system';
-import type { StoragePressureKind } from './storage-pressure';
 
 const HARNESS_AUTH_STATUSES = [...AUTH_STATUSES, 'upgrade_required'] as const;
 
@@ -30,8 +27,6 @@ export const netSet = defineAction({
   },
 });
 
-export const net = netSet;
-
 function netStatePin(
   name: string,
   state: NetState
@@ -44,30 +39,13 @@ function netStatePin(
   });
 }
 
-export const pauseNetwork = netStatePin('pauseNetwork', 'hold');
 export const resumeNetwork = netStatePin('resumeNetwork', 'ok');
 export const partition = netStatePin('partition', 'down');
-
-export const restoreNetwork = defineAction({
-  name: 'restoreNetwork',
-  act: (s: SyncHarness) => {
-    for (const id of s.clients.keys()) s.net(id, 'all').set('ok');
-  },
-});
 
 export const crash = defineAction({
   name: 'crash',
   act: async (s: SyncHarness, nodeId: string) => {
     await s.node(nodeId).crash();
-  },
-});
-
-export const crashAt = defineAction({
-  name: 'crashAt',
-  act: (s: SyncHarness, clientId: string, event: string) => {
-    void s.node(clientId).crash({
-      at: narrowTo(CRASH_EVENTS, event, 'crash event'),
-    });
   },
 });
 
@@ -102,101 +80,10 @@ export const httpFault = defineAction({
   },
 });
 
-export const publishFault = defineAction({
-  name: 'publishFault',
-  act: (s: SyncHarness, count: number | 'next') => {
-    s.node('server').publishFault(count);
-  },
-});
-
-export const pubsubFault = defineAction({
-  name: 'pubsubFault',
-  act: (s: SyncHarness, fault: HarnessPubsubFault) => {
-    s.node('server').pubsubFault(fault);
-  },
-});
-
-export const brokerCrash = defineAction({
-  name: 'brokerCrash',
-  act: (s: SyncHarness) => {
-    s.brokerCrash();
-  },
-});
-
-export const brokerRestart = defineAction({
-  name: 'brokerRestart',
-  act: async (s: SyncHarness) => {
-    await s.brokerRestart();
-  },
-});
-
-export const armStoragePressure = defineAction({
-  name: 'armStoragePressure',
-  act: (
-    s: SyncHarness,
-    clientId: string,
-    pressure: StoragePressureKind | { kind: StoragePressureKind; after: number }
-  ) => {
-    if (typeof pressure === 'string') {
-      s.armStoragePressure(clientId, pressure);
-      return;
-    }
-    s.armStoragePressure(clientId, pressure.kind, pressure.after);
-  },
-});
-
-export const clearStoragePressure = defineAction({
-  name: 'clearStoragePressure',
-  act: (s: SyncHarness, clientId: string) => {
-    s.clearStoragePressure(clientId);
-  },
-});
-
-export const tamperLocalStorage = defineAction({
-  name: 'tamperLocalStorage',
-  act: async (
-    s: SyncHarness,
-    clientId: string,
-    tamper: Parameters<SyncHarness['tamperLocalStorage']>[1]
-  ) => {
-    await s.tamperLocalStorage(clientId, tamper);
-  },
-});
-
-export const failNextOpen = defineAction({
-  name: 'failNextOpen',
-  act: (s: SyncHarness, clientId: string) => {
-    s.armFailNextOpen(clientId);
-  },
-});
-
 export const serverPrune = defineAction({
   name: 'serverPrune',
   act: async (s: SyncHarness, olderThanMs: number) => {
     await s.server.pruneArtifacts(olderThanMs);
-  },
-});
-
-export const addPeerEngine = defineAction({
-  name: 'addPeerEngine',
-  act: async (s: SyncHarness, clientId: string, donorId: string) => {
-    const donor = requireClient(s, donorId);
-    await s.addClient({
-      id: clientId,
-      actorId: donor.actorId,
-      existingDb: donor.dbBundle,
-    });
-  },
-});
-
-export const serverOp = defineAction({
-  name: 'serverOp',
-  act: async (s: SyncHarness, name: string, args: Record<string, unknown>) => {
-    const handler = s.runtime.app.serverOps?.[name];
-    if (handler === undefined) {
-      throw new Error(`sync pin: unknown server op '${name}'`);
-    }
-    await handler(s, args);
   },
 });
 

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { decodePackDefinition } from '@product/game-puzzle-shared/puzzle-pack';
 import { useContentText } from '@product/moderation-client/use-content-text';
@@ -11,7 +12,7 @@ import {
 import type { useContentDraftSave } from '@product/puzzle-draft-client/use-content-draft-save';
 import { useContentAuthorPublication } from '@product/puzzle-publication-client/author-publication';
 import { BuilderWorkspace } from '@product/puzzle-workspace-client/builder-workspace';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createMemo, createSignal, untrack } from 'solid-js';
 import { type PackPuzzle, packContents } from './pack-contents';
 import { PuzzlePackEditor } from './puzzle-pack-editor';
 import { PuzzlePackRemoval } from './puzzle-pack-items';
@@ -23,7 +24,7 @@ function useAdoption(
   writer: ReturnType<typeof useContentDraftSave>
 ) {
   const [adopting, setAdopting] = createSignal<string | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => data.content().drafts.find((entry) => entry.id === adopting()),
     (draft) => {
       if (draft === undefined) return;

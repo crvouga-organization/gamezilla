@@ -59,7 +59,7 @@ test('command metadata is stamped from connection, never wire or payload clientI
     },
     handle: (command) => {
       seen.push(command);
-      return { ok: true, events: [] };
+      return { ok: true, events: [message({ clientId: 'server' })] };
     },
     reject: async () => {
       throw new Error('unexpected rejection');

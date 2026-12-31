@@ -1,7 +1,10 @@
+import type { TimeZone } from '@platform/clock-shared/time-zones';
+import { TIME_ZONES } from '@platform/clock-shared/time-zones';
 import type { DecisionPlan } from '@platform/test-runtime-shared/decisions';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type { NetworkFaults } from '@platform/test-runtime-shared/network-state';
+import type { Moment } from '@platform/test-runtime-shared/runtime-types';
 import { digestJson } from './digest';
 import type { Fidelity } from './taxonomy';
 import { FIDELITIES } from './taxonomy';
@@ -11,7 +14,7 @@ export type ScenarioStep = {
   readonly args: readonly JsonValue[];
 };
 
-export type Scenario = {
+export type Scenario = Moment & {
   readonly target: string;
   readonly fidelity: Fidelity;
   readonly seed: number;
@@ -22,6 +25,8 @@ export type Scenario = {
 };
 
 export type ScenarioSetup = Omit<Scenario, 'target' | 'steps'>;
+
+export const HOME_ZONE: TimeZone = 'UTC';
 
 type JsonRecord = { readonly [key: string]: JsonValue };
 
@@ -66,6 +71,20 @@ function choice<const T extends string>(
   if (found === undefined)
     throw new TypeError(`${path} must be one of ${allowed.join(', ')}`);
   return found;
+}
+
+export function momentOf({ startsAt, zone }: Moment): Moment {
+  return {
+    ...(startsAt === undefined ? {} : { startsAt }),
+    ...(zone === undefined ? {} : { zone }),
+  };
+}
+
+function parseMoment({ startsAt = null, zone = null }: JsonRecord): Moment {
+  return {
+    ...(startsAt === null ? {} : { startsAt: count(startsAt, 'startsAt') }),
+    ...(zone === null ? {} : { zone: choice(zone, TIME_ZONES, 'zone') }),
+  };
 }
 
 function parseNetwork(value: JsonValue | undefined): NetworkFaults | null {
@@ -148,6 +167,7 @@ export function parseScenario(value: unknown): Scenario {
     fidelity: choice(source['fidelity'], FIDELITIES, 'fidelity'),
     seed: count(source['seed'], 'seed'),
     input: source['input'] ?? null,
+    ...parseMoment(source),
     network: parseNetwork(source['network']),
     steps: list(source['steps'], 'steps').map((entry) => {
       const step = record(entry, 'step');

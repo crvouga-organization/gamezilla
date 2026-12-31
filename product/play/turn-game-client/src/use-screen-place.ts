@@ -1,10 +1,8 @@
 import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import {
   isStageOf,
   type OpenedPlace,
@@ -57,11 +55,9 @@ export function useScreenPlace<Stage extends string, Place extends ScreenPlace>(
   store?: ScreenPlaceStore
 ): ScreenPlaceNavigation<Place> {
   const current = createMemo(stage);
-  const [remembered, remember] = createSignal<OpenedPlace<Stage, Place> | null>(
-    () => {
-      current();
-      return null;
-    }
+  const [remembered, remember] = createSteadySignal(
+    current,
+    (): OpenedPlace<Stage, Place> | null => null
   );
   const stored = createMemo(() => decodeOpened(places, store?.value()));
   const opened = (): OpenedPlace<Stage, Place> | null =>
@@ -71,7 +67,7 @@ export function useScreenPlace<Stage extends string, Place extends ScreenPlace>(
     else store.set(next === null ? undefined : JSON.stringify(next));
   };
   if (store !== undefined)
-    createEffect(current, (now, before) => {
+    createSteadyEffect(current, (now, before) => {
       if (
         before !== undefined &&
         before !== now &&

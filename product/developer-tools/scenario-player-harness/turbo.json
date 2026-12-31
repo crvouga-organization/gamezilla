@@ -10,6 +10,7 @@
         "@platform/deterministic-scenario-shared#src",
         "@platform/fs-server#src",
         "@platform/regression-testing-harness#src",
+        "@platform/test-runtime-shared#src",
         "@product/scenario-catalog-harness#src"
       ]
     }

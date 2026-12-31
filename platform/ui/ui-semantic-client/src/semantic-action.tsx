@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
 import type { IconComponent } from '@platform/ui-client/create-icon';
 import { createFocusTarget, type FocusTarget } from '@platform/ui-client/focus';
@@ -69,7 +70,7 @@ import {
 } from '@platform/ui-client/use-mutation-button';
 import { VisuallyHidden } from '@platform/ui-client/visually-hidden';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, untrack } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import {
   type ActionPurpose,
   type ActionScope,
@@ -82,6 +83,8 @@ import {
 } from './action-policy';
 import { commandCue, resolveActionCue } from './interaction-policy';
 import type { Tracking } from './structure-policy';
+
+export type { WhilePersonDecides } from '@platform/ui-client/mutation-lifecycle';
 
 export type OperationLabels = UseMutationButtonParams['labels'];
 
@@ -106,7 +109,7 @@ type OperationRequest = Omit<
 export function useOperation(params: OperationRequest): Operation {
   const lifecycle = useMutationButton({
     inlineError: params.inlineError,
-    operation: (allowDeparture) => params.operation(allowDeparture),
+    operation: (...steps) => params.operation(...steps),
     get labels() {
       return params.labels;
     },
@@ -152,7 +155,7 @@ export function useContinuation(): Continuation {
 function createContinuation(initial: 'idle' | 'pending'): Continuation {
   const entry = createFocusTarget();
   const [waiting, request] = createSignal(initial === 'pending');
-  createEffect(
+  createSteadyEffect(
     () => waiting() && entry.mounted(),
     (ready) => {
       if (ready && entry.focus({ preventScroll: true })) request(false);
@@ -189,10 +192,11 @@ type ActionSource =
   | {
       operation: Operation;
       disabled?: boolean | undefined;
+      /** The same work is under way without this button having started it. */
+      pending?: boolean;
       label?: never;
       run?: never;
       submit?: never;
-      pending?: never;
       pendingLabel?: never;
     };
 
@@ -243,7 +247,7 @@ export function Action(props: ActionProps): JSX.Element {
       flex={capacity().flex}
       icon={props.task === undefined ? undefined : taskSymbols[props.task]}
       disabled={props.disabled === true || source()?.disabled === true}
-      loading={source()?.loading ?? props.pending}
+      loading={source()?.loading === true || props.pending}
       loadingLabel={source()?.loadingLabel ?? props.pendingLabel}
       aria-label={props.name}
       aria-describedby={props.describedBy}
@@ -356,12 +360,10 @@ type Activation = {
       children?: never;
       continuation?: Continuation;
     }
-  | {
-      intent: 'review-move';
-      name: string;
-      selected: boolean;
-      children: JSX.Element;
-    }
+  | ({ selected: boolean; children: JSX.Element } & (
+      | { intent: 'review-move'; name: string }
+      | { intent: 'inspect-statistic'; name?: never }
+    ))
   | {
       intent: 'inspect-performance';
       name: string;
@@ -371,7 +373,7 @@ type Activation = {
   | {
       intent: Exclude<
         ActivationIntent,
-        Control | 'review-move' | 'inspect-performance'
+        Control | 'review-move' | 'inspect-statistic' | 'inspect-performance'
       >;
       name?: string;
       children: JSX.Element;
@@ -398,8 +400,7 @@ export function Activate(props: Activation): JSX.Element {
     props.intent === 'visit-space' ||
     props.intent === 'browse-friends' ||
     props.intent === 'resume-space';
-  const selected = () =>
-    props.intent === 'review-move' ? props.selected : undefined;
+  const selected = () => ('selected' in props ? props.selected : undefined);
   return (
     <Pressable
       {...activationPolicy(props.intent, selected())}

@@ -11,7 +11,7 @@ import { useFriendActionMutations } from './use-friend-action-mutations';
  */
 export function FriendActionPills(props: FriendActionPillsProps): JSX.Element {
   const moderation = useModeration();
-  const actions = useFriendActionMutations({
+  const mutations = useFriendActionMutations({
     userId: () => props.userId,
     incomingRequestId: () => props.incomingRequestId,
     outgoingRequestId: () => props.outgoingRequestId,
@@ -19,8 +19,7 @@ export function FriendActionPills(props: FriendActionPillsProps): JSX.Element {
   return (
     <FriendActionPillsForStatus
       status={props.status}
-      mutations={actions.mutations}
-      addFailureCode={actions.addFailureCode}
+      mutations={mutations}
       onChanged={props.onChanged}
       compact
       username={props.username}

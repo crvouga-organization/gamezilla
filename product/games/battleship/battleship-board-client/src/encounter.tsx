@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { PairedPanels } from '@platform/ui-client/paired-panels';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
@@ -17,7 +18,7 @@ import { BoardRefusal } from '@product/game-ui-client/game-board-stage';
 import { useGameBoardPreview } from '@product/game-ui-client/game-board-stage/board-presentation';
 import { GameActions } from '@product/game-ui-client/game-section';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show, untrack } from 'solid-js';
+import { createSignal, Show, untrack } from 'solid-js';
 import type { Vessel } from './waters';
 import { type Water, Waters, WatersKey } from './waters';
 
@@ -482,7 +483,7 @@ function createView(props: PanelProps) {
     if (props.onSelectView !== undefined) props.onSelectView(next);
     else setLocalView(next);
   };
-  createEffect(
+  createSteadyEffect(
     () => (props.view === undefined ? props.interactive || props.won : false),
     (targeting) => {
       if (targeting) setLocalView('target');

@@ -81,6 +81,7 @@ function notesQuery(
   >
 ) {
   return defineQuery({
+    hydrates: ['notes'],
     name: 'notes',
     params: anyParams,
     limit: 1,

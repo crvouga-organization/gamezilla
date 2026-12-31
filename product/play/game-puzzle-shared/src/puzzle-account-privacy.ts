@@ -13,6 +13,22 @@ const PERSONAL_TABLES = [
 
 export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
   name: 'puzzle progress and preferences',
+  tables: [
+    'puzzle_content_attempts',
+    'puzzle_content_positions',
+    'puzzle_content_completions',
+    'puzzle_content_daily_results',
+    'puzzle_content_documents',
+    'puzzle_content_publications',
+    'puzzle_content_drafts',
+    'puzzle_content_revisions',
+    'puzzle_content_pack_items',
+    'chess_puzzles',
+    'chess_puzzle_profiles',
+    'chess_puzzle_feed_settings',
+    'chess_puzzle_rating_events',
+    'chess_puzzle_interactions',
+  ],
   snapshot: async (ctx) => {
     const { tx, env } = ctx;
     const entries = await mapSqlPerTable(
@@ -34,6 +50,7 @@ export const PUZZLE_PRIVACY: AccountPrivacyContribution = {
     );
     return { ...Object.fromEntries(entries), puzzle_imports: imports };
   },
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const deletedAt = (env.serverNow ?? env.now)().toISOString();
     await mapSqlPerTable(PERSONAL_TABLES, async (table) => {

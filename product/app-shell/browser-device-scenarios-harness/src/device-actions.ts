@@ -1,4 +1,8 @@
-import { AWAKE, tabAt } from '@platform/browser-model-harness/browser-tabs';
+import {
+  AWAKE,
+  tabAt,
+  tabsIn,
+} from '@platform/browser-model-harness/browser-tabs';
 import {
   tabFaults,
   watchBrowserEffects,
@@ -8,7 +12,6 @@ import {
   LONGEST_PAUSE_MS,
   pause,
   tabAction,
-  tabsIn,
   tabTroubles,
   visitingActions,
 } from '@platform/browser-model-harness/tab-actions';
@@ -34,6 +37,13 @@ const onTab = tabAction<DeviceApp, DeviceWorld>;
 
 const isEverythingClosed = ({ tabs }: DeviceWorld): boolean =>
   tabs.every(({ state }) => state === 'closed');
+
+const valuesKept = ({ browser }: DeviceWorld): number =>
+  browser.deviceArea.values().size;
+
+function closeEverything(world: DeviceWorld): void {
+  for (const { at } of world.tabs) killTab(world, at);
+}
 
 const signing = (how: 'in' | 'out') => (world: DeviceWorld, at: number) => {
   const { app } = tabAt(world, at);
@@ -67,7 +77,7 @@ export const DEVICE_ACTIONS: readonly CatalogAction<DeviceWorld>[] = [
     name: 'endBrowser',
     enabled: (world) => !isEverythingClosed(world),
     act: (world) => {
-      for (const { at } of world.tabs) killTab(world, at);
+      closeEverything(world);
       forgetUnsaved(world);
     },
   }),
@@ -85,22 +95,21 @@ export const DEVICE_ACTIONS: readonly CatalogAction<DeviceWorld>[] = [
   }),
   browserAction<DeviceWorld>({
     name: 'areaIsEvicted',
-    weight: 8,
-    enabled: isEverythingClosed,
-    act: forgetEverything,
+    enabled: (world) => valuesKept(world) > 0,
+    act: (world) => {
+      closeEverything(world);
+      forgetEverything(world);
+    },
   }),
 ];
 
 export const watchDeviceFaults = combineFaults<DeviceWorld>(
   watchBrowserEffects(() => ['areaIsFull'], GENTLY),
   directFaults<DeviceWorld>((world) => {
-    const count = world.browser.deviceArea.values().size;
+    const count = valuesKept(world);
     return {
       ...tabFaults(world),
-      areaIsEvicted: {
-        choices: isEverythingClosed(world) && count > 0 ? [[0]] : [],
-        evidence: count,
-      },
+      areaIsEvicted: { choices: count > 0 ? [[0]] : [], evidence: count },
     };
   })
 );
@@ -114,6 +123,13 @@ export const DEVICE_FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'a browser tab',
     level: 'ordinary',
     contract: `A browser may discard a tab without telling the page (${PAGE_LIFECYCLE}). Its locks are released and what it wrote stays.`,
+  },
+  killOtherTabs: {
+    fault: 'process-restart',
+    boundary: 'the process of several browser tabs',
+    level: 'harsh',
+    contract:
+      'Above its process limit Chromium runs the tabs of a site in one process, and all of them end with it at the same moment (Chromium, Process Model and Site Isolation).',
   },
   freezeTab: {
     fault: 'lifecycle-race',
@@ -153,7 +169,7 @@ export const DEVICE_FAULTS: Readonly<Record<string, FaultSpec>> = {
     boundary: 'device area',
     level: 'extreme',
     contract:
-      'Without a promise to keep it, a browser may remove the storage of a site that is not open (https://storage.spec.whatwg.org/#usage-and-quota). Safari does so after seven days without a visit.',
+      'Without a promise to keep it, a browser may remove the storage of a site once all of its tabs are closed (https://storage.spec.whatwg.org/#usage-and-quota). Safari does so after seven days without a visit.',
   },
 };
 

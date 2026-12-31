@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { duration } from '@platform/ui-shared/motion';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { useOptionalReducedMotion } from '../theme-context/index';
 import {
   type CompanionMood,
@@ -96,7 +97,7 @@ function useIdleReaction(args: {
   readonly hasTimedSpeech: () => boolean;
   readonly onNod: () => void;
 }) {
-  createEffect(
+  createSteadyEffect(
     () => ({
       element: args.face(),
       words: args.props.saying,
@@ -126,7 +127,7 @@ function useSpeechChoreography(args: {
   readonly setChoreographed: (value: boolean) => void;
 }) {
   let resume: { key: string; atMs: number } | null = null;
-  createEffect(
+  createSteadyEffect(
     () => ({
       faceEl: args.reduced?.() ? undefined : args.face(),
       mouthEl: args.reduced?.() ? undefined : args.mouth(),

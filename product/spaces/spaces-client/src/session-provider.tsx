@@ -1,8 +1,9 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useLocalDbReady } from '@product/app-env-client/local-db-ready-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { LeaveSpaceModalProvider } from './leave-space-modal-provider';
 import { AppSpaceRoomsProvider } from './space-rooms-provider';
 import { StopSpaceModalProvider } from './stop-space-modal-provider';
@@ -48,7 +49,7 @@ export default function SpacesSession(props: {
   const engine = useSyncEngine();
   const dbReady = useLocalDbReady();
   const [effectsReady, setEffectsReady] = createSignal(false);
-  createEffect(
+  createSteadyEffect(
     () => engine.paintReady() && dbReady(),
     (ready) => {
       if (ready) setEffectsReady(true);

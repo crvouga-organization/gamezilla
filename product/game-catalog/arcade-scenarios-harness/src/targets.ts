@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import type { SimulationHarnessGame } from '@product/game-session-harness/harness-game';
@@ -8,22 +9,28 @@ import { PONG_NETWORK_TARGET } from '@product/pong-harness/pong-network-system';
 import type { ArcadeLaw } from './arcade-invariants';
 import { arcadeTarget } from './arcade-target';
 import { inputQueueTarget } from './input-queue-target';
-import { LIGHT_CYCLES_LAWS } from './light-cycles-rules';
+import { LIGHT_CYCLES_LAWS, roundsStarted } from './light-cycles-rules';
 import { onlineTarget } from './online-target';
+import { playGoesOn } from './play-goes-on';
+import { returnsAndPoints } from './pong-court';
 import { PONG_LAWS } from './pong-rules';
 
 export const REAL_TIME_GAMES: readonly SimulationHarnessGame[] =
   HARNESS_GAMES.filter((game) => isSimulationHarnessGame(game));
 
 const LAWS: Readonly<Record<string, readonly ArcadeLaw[]>> = {
-  pong: PONG_LAWS,
-  'light-cycles': LIGHT_CYCLES_LAWS,
+  pong: [...PONG_LAWS, playGoesOn({ count: returnsAndPoints, withinS: 30 })],
+  'light-cycles': [
+    ...LIGHT_CYCLES_LAWS,
+    playGoesOn({ count: roundsStarted, withinS: 150 }),
+  ],
 };
 
 export function lawsOf({
   shared,
 }: SimulationHarnessGame): readonly ArcadeLaw[] {
-  return LAWS[shared.registration.rules.family ?? shared.id] ?? [];
+  const family = shared.registration.rules.family ?? shared.id;
+  return present(LAWS[family], `the rules play in ${family} has to keep to`);
 }
 
 export const MATCH_TARGETS = REAL_TIME_GAMES.map((game) =>

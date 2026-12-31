@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { actionUsage } from '../src/infra-cost-actions';
 import {
   ASSUMPTION_IDS,
   assumptionValues,
@@ -217,13 +218,15 @@ test('total allocated app opens stay capped at opens when activities exceed open
     signIns: 0.001,
     firstVisits: 0.001,
   };
-  const extraBotGameRequests = 20 * 1;
+  const extraBotGameRequests = 20 * actionUsage('botGame', 'now').requests;
   const withMoreBotGames = forecastAt(100, { ...base, botGames: 30 });
   const deltaPerPerson =
     withMoreBotGames.requestsPerPerson -
     forecastAt(100, base).requestsPerPerson;
   expect(deltaPerPerson).toBeCloseTo(extraBotGameRequests, 1);
-  const extraPuzzleAndFeedRequests = 80 * 1 + 16 * 3;
+  const extraPuzzleAndFeedRequests =
+    80 * actionUsage('puzzle', 'now').requests +
+    16 * actionUsage('puzzleFeed', 'now').requests;
   const withMorePuzzles = forecastAt(100, { ...base, puzzles: 100 });
   const puzzleDelta =
     withMorePuzzles.requestsPerPerson - forecastAt(100, base).requestsPerPerson;

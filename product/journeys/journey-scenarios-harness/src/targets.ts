@@ -2,10 +2,14 @@ import { present } from '@platform/assert-shared/present';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioSetup } from '@platform/deterministic-scenario-shared/scenario';
-import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
+import type {
+  SystemDefinition,
+  SystemInvariant,
+} from '@platform/deterministic-scenario-shared/system-definition';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
 import type {
   ExecutionLimits,
+  FidelityGaps,
   GapsByFidelity,
   ScenarioTarget,
 } from '@platform/deterministic-scenario-shared/target';
@@ -131,16 +135,17 @@ function rehearsedOnce(target: ScenarioTarget): ScenarioTarget {
 
 type Command = CatalogAction<ProductHarness>;
 
-type Part = {
+export type JourneyPart = {
   readonly id: string;
   readonly title: string;
   readonly commands: readonly JourneyCommand[];
   readonly outages: readonly JourneyCommand[];
   readonly starts: readonly StartState[];
   readonly invariants: readonly SystemInvariant<ProductHarness>[];
+  readonly differs?: Partial<SystemDefinition<ProductHarness>>;
 };
 
-const WHOLE_APP: Part = {
+const WHOLE_APP: JourneyPart = {
   id: 'journeys/app',
   title: 'Several people use the whole app at once, through its screens',
   commands: PERSONAL_COMMANDS,
@@ -169,7 +174,7 @@ function claimsAbout(
   );
 }
 
-const PEOPLE_PART: Part = {
+const PEOPLE_PART: JourneyPart = {
   id: 'journeys/people',
   title: 'Several people sign in and out, and become and stop being friends',
   commands: [
@@ -187,13 +192,16 @@ const PEOPLE_PART: Part = {
     'requestsWait',
     'answersGetLost',
     'connectionRecovers',
+    'putAppAway',
+    'phoneFallsAsleep',
+    'personReturns',
     'phoneGetsSlow',
   ]),
   starts: ['guests', 'asked', 'friends'],
   invariants: claimsAbout(['app', 'accounts', 'friends']),
 };
 
-const SPACES_PART: Part = {
+const SPACES_PART: JourneyPart = {
   id: 'journeys/spaces',
   title: 'Several people meet in spaces and play games and puzzles there',
   commands: [
@@ -210,11 +218,33 @@ const SPACES_PART: Part = {
     'loseConnection',
     'loseRoomConnection',
     'connectionRecovers',
+    'putAppAway',
+    'phoneFallsAsleep',
+    'personReturns',
     'loseServer',
     'phoneGetsSlow',
   ]),
   starts: ['together', 'playing'],
   invariants: claimsAbout(['app', 'accounts', 'spaces', 'games']),
+  differs: {
+    sources: [
+      'product/app-shell/app-shell-harness',
+      'product/app-shell/app-root-client',
+      'product/play/game-session-server',
+      'product/spaces/spaces-client',
+    ],
+  },
+};
+
+const NOTHING_IS_ABORTED =
+  'The database runs one transaction after the other and answers each statement at once. With several connections Postgres aborts one of two transactions that conflict, and refuses its statements that were already on their way.';
+
+export const WHEN_SIMULATED: FidelityGaps = {
+  actions: {},
+  observations: {},
+  noise: {},
+  network: null,
+  time: NOTHING_IS_ABORTED,
 };
 
 type Reasons = Readonly<Record<string, string>>;
@@ -225,7 +255,13 @@ const NEEDS_THE_SIMULATED_NETWORK =
 const TAKES_THE_TIME_IT_TAKES =
   'the database worker of a real browser takes the time it takes, and nobody can slow it down from outside';
 
+const ALWAYS_SHOWS_THE_PAGE =
+  'the real browser of the stack always shows its page, and nobody can put it away from outside';
+
 const CANNOT_BE_DONE: Reasons = {
+  putAppAway: ALWAYS_SHOWS_THE_PAGE,
+  phoneFallsAsleep: ALWAYS_SHOWS_THE_PAGE,
+  personReturns: ALWAYS_SHOWS_THE_PAGE,
   loseRoomConnection:
     'a real browser cannot drop its room socket and keep its other requests',
   requestsFail: NEEDS_THE_SIMULATED_NETWORK,
@@ -236,38 +272,21 @@ const CANNOT_BE_DONE: Reasons = {
   phoneGetsVerySlow: TAKES_THE_TIME_IT_TAKES,
 };
 
-const CANNOT_BE_SEEN: Reasons = {
-  'app.no-error-screen':
-    'a real browser shows the text of the error screen but lists no errors',
-};
-
 function about(reasons: Reasons, names: readonly string[]): Reasons {
   return Object.fromEntries(
     Object.entries(reasons).filter(([name]) => names.includes(name))
   );
 }
 
-const NOTHING_IS_ABORTED =
-  'The database runs one transaction after the other and answers each statement at once. With several connections Postgres aborts one of two transactions that conflict, and refuses its statements that were already on their way.';
-
 const NOTHING_IS_SIMULATED =
   'Waits, elapsed time and outages take as long as they say, because no clock is simulated. The Postgres of the stack is an emulation that finishes one statement before it starts the next, so a slow one holds up everybody.';
 
-function gapsAmong(
-  commands: readonly string[],
-  claims: readonly string[]
-): GapsByFidelity {
+function gapsAmong(commands: readonly string[]): GapsByFidelity {
   return {
-    'in-process': {
-      actions: {},
-      observations: {},
-      noise: {},
-      network: null,
-      time: NOTHING_IS_ABORTED,
-    },
+    'in-process': WHEN_SIMULATED,
     localhost: {
       actions: about(CANNOT_BE_DONE, commands),
-      observations: about(CANNOT_BE_SEEN, claims),
+      observations: {},
       noise: DEPENDS_ON_THE_MACHINE,
       network: null,
       time: NOTHING_IS_SIMULATED,
@@ -275,14 +294,14 @@ function gapsAmong(
   };
 }
 
-type Alterations = {
+export type Alterations = {
   readonly id?: string;
   readonly alter?: (command: Command) => Command;
   readonly look?: Look;
 };
 
-function targetFor(
-  part: Part,
+export function targetFor(
+  part: JourneyPart,
   { id = part.id, alter = (command) => command, look = lookAround }: Alterations
 ): ScenarioTarget {
   const commands = [...part.commands, ...part.outages];
@@ -310,10 +329,7 @@ function targetFor(
         'One window shows one person at a time, so their gestures take turns. HTTP and rooms are in memory, and time is virtual.',
       system: JOURNEY_SYSTEM,
       runtimes: { 'in-process': 'in-process', localhost: 'bun-webview' },
-      gaps: gapsAmong(
-        commands.map(({ name }) => name),
-        part.invariants.map((invariant) => invariant.id)
-      ),
+      gaps: gapsAmong(commands.map(({ name }) => name)),
       actions: untriedFirst(commands).map(alter),
       overlapping: part.commands.map(({ name }) => name),
       faults,
@@ -326,6 +342,7 @@ function targetFor(
       accepts: ({ args }) => args.every(isKnownArgument),
       elapse: { minMs: 1_000, maxMs: 90_000 },
       maxSteps: MOST_STEPS,
+      ...part.differs,
     })
   );
 }

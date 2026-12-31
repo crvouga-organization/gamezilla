@@ -8,7 +8,7 @@ import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { NOTIFICATIONS_TABLES } from '@product/notifications-shared/tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { spaceInviteNoticeConsumer } from '@product/spaces-server/space-invite-notice';
 import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
 import { removeSpaceUserMutation } from '@product/spaces-shared/remove-space-user-mutation';

@@ -1,0 +1,95 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "leaving-a-seat-with-a-piece-picked-up",
+  "summary": "The chess board fell to the error screen when its seat ended while a piece was picked up.",
+  "invariant": "code.nothing-fails-unseen",
+  "issue": null,
+  "failedAt": "c430db4615b4bbbae3e44938b7d022770e2b9bc5",
+  "minimumSteps": 14,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "14fc9260762c6041",
+    "scenario": {
+      "target": "journeys/anywhere",
+      "fidelity": "in-process",
+      "seed": 2147483644,
+      "input": {
+        "files": 0,
+        "game": 0,
+        "state": 4
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "touchBoard",
+          "args": ["bob", "game-session-board", "2 7"]
+        },
+        {
+          "action": "press",
+          "args": ["bob", "enter"]
+        },
+        {
+          "action": "type",
+          "args": ["bob", "space-active", "a long text"]
+        },
+        {
+          "action": "answersGetLost",
+          "args": ["bob"]
+        },
+        {
+          "action": "openPage",
+          "args": ["bob", "/daily/sample/sample"]
+        },
+        {
+          "action": "phoneGetsVerySlow",
+          "args": ["bob"]
+        },
+        {
+          "action": "goBack",
+          "args": ["bob", ""]
+        },
+        {
+          "action": "touchBoard",
+          "args": ["bob", "game-session-board", "7 2"]
+        },
+        {
+          "action": "loseServer",
+          "args": []
+        },
+        {
+          "action": "type",
+          "args": ["bob", "space-active", "a move"]
+        },
+        {
+          "action": "touchBoard",
+          "args": ["bob", "game-session-board", "7 7"]
+        },
+        {
+          "action": "type",
+          "args": ["bob", "game-session-command-input", "signs of markup"]
+        },
+        {
+          "action": "resize",
+          "args": ["bob", "a phone"]
+        },
+        {
+          "action": "tap",
+          "args": ["bob", "space-flip-board"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

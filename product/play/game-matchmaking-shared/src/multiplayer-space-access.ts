@@ -11,7 +11,7 @@ import {
   readMutationPermissionSnapshot,
 } from '@product/permissions-shared/mutation-permission-snapshot';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { storedSpacePresence } from '@product/spaces-shared/stored-space-presence';
+import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
 import { MULTIPLAYER_GAME_COLUMNS, type MultiplayerGame } from './game-state';
 
 const QUALIFIED_GAME_COLUMNS = idents(

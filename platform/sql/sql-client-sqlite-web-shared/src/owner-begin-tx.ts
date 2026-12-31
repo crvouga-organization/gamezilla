@@ -1,8 +1,8 @@
 import { transactionPrograms } from '@platform/sql-client-shared/statements';
+import { txPreemptedError } from '@platform/sql-client-sqlite-shared/preemption';
+import type { SqlLane } from '@platform/sql-client-sqlite-shared/sql-lanes';
 import type { ActiveTx, OwnerHandlerDeps } from './owner-handlers';
-import type { OwnerLane } from './owner-queue';
 import type { BeginTxResult, RpcRequest, RpcResponse } from './rpc';
-import { txPreemptedError } from './rpc';
 import { sqlFromWire } from './sql-wire';
 
 function hasField<K extends string>(
@@ -16,7 +16,7 @@ function requestOrigin(request: RpcRequest): string | undefined {
   return request.origin ?? request.from;
 }
 
-function beginTxLane(payload: unknown): OwnerLane {
+function beginTxLane(payload: unknown): SqlLane {
   if (!hasField(payload, 'priority')) return 'transaction';
   if (payload.priority === 'foreground') return 'foreground-transaction';
   if (payload.priority === 'read') return 'read';
@@ -36,7 +36,7 @@ async function preemptBackgroundTx(deps: OwnerHandlerDeps): Promise<void> {
 function queueBeginTx(
   deps: OwnerHandlerDeps,
   request: RpcRequest,
-  lane: OwnerLane
+  lane: SqlLane
 ): Promise<BeginTxResult> {
   return new Promise<BeginTxResult>((resolveBegin, rejectBegin) => {
     void deps
@@ -86,7 +86,7 @@ export async function handleBeginTx(
   deps: OwnerHandlerDeps,
   request: RpcRequest
 ): Promise<RpcResponse> {
-  const lane: OwnerLane = beginTxLane(request.payload);
+  const lane: SqlLane = beginTxLane(request.payload);
   if (lane === 'foreground-transaction') {
     deps.beginForegroundTxWait();
     try {

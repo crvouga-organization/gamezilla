@@ -1,4 +1,3 @@
-import { assert } from '@platform/assert-shared/singleton';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import type { SimulationInput } from '@platform/turn-game-shared/simulation';
@@ -18,11 +17,11 @@ import {
   synchronize,
 } from './arcade-match';
 import { arcadeInputs } from './arcade-words';
+import { BOT_LEVELS, botValue } from './bot-play';
 
 const AFTER_THE_END_TICKS = 90;
 const LONG_RALLY_TICKS = 1_500;
 const LONG_RALLIES = 0.1;
-const LEVELS = ['easy', 'medium', 'hard'] as const;
 const JUNK: readonly unknown[] = [
   null,
   '',
@@ -130,18 +129,14 @@ const everyoneSteers = defineAction<ArcadeMatch, [number, number]>({
 });
 
 function botInput(match: ArcadeMatch, side: GameSide, level: number): void {
-  const { simulation, authority } = match;
-  const { bots, timing } = simulation;
-  if (bots === undefined) return;
+  const { simulation, authority, random } = match;
   const tick = authority.committedTick() + 1;
-  const { tickRate } = timing;
-  assert.positive(tickRate, 'a match runs at a tick rate');
-  const deltaMs = 1000 / tickRate;
-  const value = bots.input(authority.current(), side, chosen(LEVELS, level), {
+  const value = botValue(simulation, {
+    state: authority.current(),
+    side,
+    level: chosen(BOT_LEVELS, level),
     tick,
-    deltaMs,
-    elapsedMs: tick * deltaMs,
-    random: match.random,
+    random,
   });
   if (value === null) return;
   const parsed = simulation.parseInput(value);

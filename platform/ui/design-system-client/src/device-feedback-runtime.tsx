@@ -2,12 +2,11 @@ import {
   useClock,
   useOptionalVisibilityPort,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalHaptics } from '@platform/device-client/solid';
 import type { HapticsPort } from '@platform/device-shared/haptics';
-import {
-  SoundEngineProvider,
-  useOptionalSoundEngine,
-} from '@platform/sounds-client/solid';
+import { useOptionalSoundEngine } from '@platform/sounds-client/contexts';
+import { SoundEngineProvider } from '@platform/sounds-client/solid';
 import type { SoundEngine } from '@platform/sounds-shared/sound-engine';
 import {
   type UiCuePort,
@@ -15,7 +14,7 @@ import {
   useOptionalReducedMotion,
 } from '@platform/ui-client/theme-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
+import { createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { createPolicedCuePort } from './ui-sound-theme';
 
 export function useForegroundState(): () => boolean {
@@ -56,7 +55,7 @@ function CueBinder(props: {
   const engine = attach === undefined ? undefined : useOptionalSoundEngine();
   const port = useDeviceCues(() => engine?.(), useOptionalHaptics());
   if (attach !== undefined) {
-    createEffect(() => engine?.(), attach);
+    createSteadyEffect(() => engine?.(), attach);
     onCleanup(() => attach(undefined));
   }
   untrack(() => props.onCuePort)(port);

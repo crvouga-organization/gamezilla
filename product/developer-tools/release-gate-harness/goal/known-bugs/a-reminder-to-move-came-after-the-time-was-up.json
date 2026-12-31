@@ -1,0 +1,4 @@
+{
+  "summary": "When the background work of the server had stood still for so long that both the reminder and the deadline of a daily game were overdue, somebody was still told \"You're low on time\" with \"0 minutes left to move\" about a game that was already lost on time. A reminder that comes after the time is up is now dropped.",
+  "regressionTest": "product/play/game-session-server/tests/turn-reminder-too-late.test.ts"
+}

@@ -186,12 +186,10 @@ export function registerMultiplayerNoticeActions(): void {
             ),
         }
       );
-      if (rows.length === 0) return { notifyUserIds: [], numbers, tables: [] };
       return {
         notifyUserIds: [ctx.actorId],
         numbers,
-        tables,
-        rows: { notifications: rows },
+        ...(rows.length === 0 ? {} : { tables, rows: { notifications: rows } }),
       };
     }
   );

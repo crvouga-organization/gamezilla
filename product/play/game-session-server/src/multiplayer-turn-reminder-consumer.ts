@@ -25,7 +25,8 @@ export function createMultiplayerTurnReminderConsumer(rules: TurnGames) {
       if (game === null || game.revision !== payload.revision) return;
       const side = sideToMove(game);
       const nowMs = clock.now();
-      if (!clockLowOnTime(game, side, nowMs)) return;
+      const leftMs = clockLeftMs(game, side, nowMs);
+      if (leftMs === 0 || !clockLowOnTime(game, side, nowMs)) return;
       const person = multiplayerNotices(game).find((p) => p.turn);
       if (person === undefined) return;
       const profiles = new ProfileReadRepository(tx);
@@ -39,7 +40,7 @@ export function createMultiplayerTurnReminderConsumer(rules: TurnGames) {
           person,
           opponent: await noticeOpponent(profiles, person),
         },
-        timeLeftText(clockLeftMs(game, side, nowMs))
+        timeLeftText(leftMs)
       );
       return { notifyUserIds: [person.userId] };
     },

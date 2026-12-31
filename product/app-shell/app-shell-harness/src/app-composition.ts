@@ -20,7 +20,7 @@ import { createBuiltInAnswers } from '@product/puzzle-import-shared/built-in-ans
 import { SEARCH_HARNESS_ACTIONS } from '@product/search-harness/search-actions';
 import { searchDoesNotHang } from '@product/search-harness/search-properties';
 import { seedSokobanJourneyPacks } from '@product/sokoban-harness/sokoban-journey-packs';
-import { createInProcessRoomNode } from '@product/spaces-harness/in-process-room-node';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
 import { SPACES_HARNESS_ACTIONS } from '@product/spaces-harness/space-actions';
 import type { HarnessComposition } from '@product/test-world-harness/composition';
 import { defineProductSystem } from '@product/test-world-harness/define-product-system';
@@ -44,6 +44,7 @@ const STARTER_PACKS = GAME_PUZZLE_PACKS.flatMap(({ gameId }) => {
 
 export const APP_COMPOSITION: HarnessComposition = {
   name: 'app',
+  host: { opensDatabaseBehindScreen: true, prewarmTabs: true },
   authProvider: APP_AUTH_PROVIDER,
   app: APP,
   clients: APP_SUB_CLIENTS,

@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import { Change } from '@platform/ui-semantic-client/semantic-surface';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, createSignal, Show } from 'solid-js';
 import {
   type EndSpaceCopy,
   StopSpaceTitle,
@@ -61,7 +62,7 @@ export function LeaveSpaceConfirmModal(
   props: LeaveSpaceConfirmModalProps
 ): JSX.Element {
   const [confirmedAsHost, setConfirmedAsHost] = createSignal<boolean>();
-  createEffect(
+  createSteadyEffect(
     () => props.visible,
     (visible) => {
       if (!visible) setConfirmedAsHost(undefined);

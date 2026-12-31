@@ -16,7 +16,7 @@ type StoredRecord = {
   readonly topics: Readonly<Record<string, string>>;
 };
 
-export type StoredPositions = {
+type StoredPositions = {
   readonly schemaVersion: string;
   readonly lists: readonly RecalledList[];
   readonly onDevice: readonly ListOnDevice[];
@@ -62,9 +62,7 @@ async function readListsOnDevice(
   }));
 }
 
-export async function readStoredPositions(
-  db: SqlClient
-): Promise<StoredPositions> {
+async function readStoredPositions(db: SqlClient): Promise<StoredPositions> {
   const [schemaVersion, onDevice, rows] = await Promise.all([
     readSchemaVersion(db),
     readListsOnDevice(db),
@@ -93,7 +91,7 @@ function storedForm(record: RecalledList): string {
   return JSON.stringify({ name, code, at, topics } satisfies StoredRecord);
 }
 
-export async function writeStoredPositions(
+async function writeStoredPositions(
   db: SqlClient,
   records: readonly RecalledList[]
 ): Promise<void> {

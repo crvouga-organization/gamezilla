@@ -4,12 +4,12 @@ import { join } from 'node:path';
 import {
   field,
   items,
-  readFormalManifest,
   text,
   texts,
-} from '@platform/matchmaking-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
+import { ALLOWED_LEAN_AXIOMS } from '@platform/formal-tools-server/lean';
+import { readFormalManifest } from '@platform/matchmaking-formal-harness/formal-json';
 import {
-  ALLOWED_LEAN_AXIOMS,
   buildLean,
   leanAxioms,
 } from '@platform/matchmaking-formal-harness/lean';

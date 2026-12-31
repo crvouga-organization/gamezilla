@@ -35,6 +35,10 @@ function mount(initial: ExportDownloadState) {
   };
 }
 
+function target(testId: string): string | null {
+  return screen.getByTestId(testId).getAttribute('href');
+}
+
 function objectUrls() {
   const blobs: Blob[] = [];
   const create = spyOn(URL, 'createObjectURL').mockImplementation((part) => {
@@ -73,14 +77,10 @@ test('authorized downloads preserve UTF-8 across part boundaries and expire toge
     })
   );
   const update = mount(ready);
-  expect(screen.queryByTestId('privacy-export-detail')).toBeNull();
-  await waitFor(() =>
-    expect(screen.getByTestId('privacy-export-detail')).toBeDefined()
-  );
+  expect(target('privacy-export-detail')).toBeNull();
+  await waitFor(() => expect(target('privacy-export-detail')).not.toBeNull());
   expect(parts).toEqual([ready.summary.length, 256 * 1024 - 1, 4]);
-  expect(
-    screen.getByTestId('privacy-export-summary').getAttribute('href')
-  ).toBe('blob:export-1');
+  expect(target('privacy-export-summary')).toBe('blob:export-1');
   const link = screen.getByTestId('privacy-export-detail');
   expect(link.getAttribute('href')).toBe('blob:export-2');
   expect(link.getAttribute('download')).toBe('personal-data.json');
@@ -120,13 +120,33 @@ test('losing access cancels an unfinished download without local encoding or sta
 
 test('small exports stay inline and the worker rejects oversized parts', () => {
   const update = mount({ ...ready, detail: '{"a":"b"}' });
-  expect(
-    screen.getByTestId('privacy-export-summary').getAttribute('href')
-  ).toBe('data:text/plain;charset=utf-8,' + encodeURIComponent(ready.summary));
+  expect(target('privacy-export-summary')).toBe(
+    'data:text/plain;charset=utf-8,' + encodeURIComponent(ready.summary)
+  );
   update({ kind: 'none' });
   expect(screen.queryByTestId('privacy-export-summary')).toBeNull();
   expect(exportPart.input(ready.detail)).toBe(false);
   expect(exportPart.output(new Blob([]))).toBe(false);
+});
+
+// regression: the-request-button-moved-when-the-downloads-arrived
+test('the links have their place before their files are there, so that nothing moves', () => {
+  const update = mount({ kind: 'arriving' });
+  const block = screen.getByTestId('privacy-export-arriving');
+  const summary = screen.getByTestId('privacy-export-summary');
+  const detail = screen.getByTestId('privacy-export-detail');
+  for (const link of [summary, detail]) {
+    expect(link.getAttribute('href')).toBeNull();
+    expect(link.getAttribute('aria-disabled')).toBe('true');
+  }
+  const pieces = block.querySelectorAll('*').length;
+  update({ ...ready, detail: '{}' });
+  expect(screen.getByTestId('privacy-export-ready')).toBe(block);
+  expect(screen.getByTestId('privacy-export-summary')).toBe(summary);
+  expect(screen.getByTestId('privacy-export-detail')).toBe(detail);
+  expect(block.querySelectorAll('*')).toHaveLength(pieces);
+  expect(detail.getAttribute('href')).toStartWith('data:application/json');
+  expect(detail.getAttribute('aria-disabled')).toBeNull();
 });
 
 test('an invalid worker reply falls back to complete files', async () => {

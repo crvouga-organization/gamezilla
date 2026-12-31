@@ -23,7 +23,7 @@ import {
 
 const CLIENT = 'client-1';
 
-export type Sent = {
+type Sent = {
   readonly name: string;
   readonly id: string;
   readonly args: Mark;
