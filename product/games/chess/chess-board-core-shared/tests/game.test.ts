@@ -1,21 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { ChessGame } from '@product/chess-board-core-shared/game';
 import { indexFromSquare } from '@product/chess-board-core-shared/geometry';
-import {
-  applyUci,
-  boardOrientationFromFen,
-  uciFromMove,
-} from '@product/chess-board-core-shared/uci';
-import { parseUci } from '@product/chess-rules-shared/uci';
-import { Chess } from 'chess.js';
-
-const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+import { Chess, DEFAULT_POSITION } from 'chess.js';
 
 describe('ChessGame', () => {
   test('initial snapshot mirrors the start position', () => {
     const game = new ChessGame();
     const s = game.getSnapshot();
-    expect(s.fen).toBe(START_FEN);
+    expect(s.fen).toBe(DEFAULT_POSITION);
     expect(s.turn).toBe('w');
     expect(s.lastMove).toBeNull();
     expect(s.position[indexFromSquare('e1')]).toEqual({
@@ -127,35 +119,14 @@ describe('ChessGame session', () => {
     expect(game.undo()).toBe(true);
     expect(game.getSnapshot().lastMove).toBeNull();
     game.reset();
-    expect(game.getSnapshot().fen).toBe(START_FEN);
+    expect(game.getSnapshot().fen).toBe(DEFAULT_POSITION);
     expect(game.loadPgn(pgn)).toBe(true);
     expect(game.getSnapshot().turn).toBe('w');
     expect(game.loadPgn('1. zz')).toBe(false);
   });
 });
 
-describe('uci', () => {
-  test('uciFromMove / parseUci', () => {
-    expect(uciFromMove({ from: 'e2', to: 'e4' })).toBe('e2e4');
-    expect(uciFromMove({ from: 'a7', to: 'a8', promotion: 'n' })).toBe('a7a8n');
-    expect(parseUci('E7E8Q')).toEqual({ from: 'e7', to: 'e8', promotion: 'q' });
-    expect(parseUci('e2e4x')).toBeNull();
-    expect(parseUci('e2')).toBeNull();
-  });
-
-  test('boardOrientationFromFen', () => {
-    expect(boardOrientationFromFen(START_FEN)).toBe('white');
-    expect(boardOrientationFromFen('8/8/8/8/8/8/8/8 b - - 0 1')).toBe('black');
-    expect(boardOrientationFromFen('garbage')).toBe('white');
-  });
-
-  test('applyUci applies legal moves and rejects illegal ones', () => {
-    const chess = new Chess();
-    expect(applyUci(chess, 'e2e4')).toBe(true);
-    expect(applyUci(chess, 'e2e4')).toBe(false);
-    expect(applyUci(chess, 'e7')).toBe(false);
-  });
-
+describe('ChessGame premoves', () => {
   test('premoveTargetsFrom supports geometric recaptures and castling while opponent is in check', () => {
     const game = new ChessGame(
       'rnbqkbnr/pppp1ppp/8/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3'

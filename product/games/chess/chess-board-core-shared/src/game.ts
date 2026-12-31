@@ -1,16 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { castlingFromRookInput } from '@product/chess-rules-shared/moves';
+import { castlingFromRookInput } from '@product/chess-rules-shared/castling';
 import { Chess, type Move as ChessJsMove, validateFen } from 'chess.js';
 import { moveFromChessJs } from './chess-js-move';
 import type { Destination } from './destinations';
 import { allDestinationsFrom } from './destinations';
 import {
-  fileAt,
   fileOf,
   indexFromSquare,
-  rankAt,
   rankOf,
-  squareOf,
+  squareFromCoordinates,
 } from './geometry';
 import { inferLastMoveFromPositionDiff } from './infer-move';
 import { positionFromChess } from './position';
@@ -96,7 +94,7 @@ function pushSquare(
   rankIndex: number
 ): void {
   if (fileIndex < 0 || fileIndex > 7 || rankIndex < 0 || rankIndex > 7) return;
-  const sq = squareOf(fileAt(fileIndex), rankAt(rankIndex));
+  const sq = squareFromCoordinates(fileIndex, rankIndex);
   if (sq !== from && !targets.includes(sq)) targets.push(sq);
 }
 
@@ -332,7 +330,7 @@ export class ChessGame {
     for (const d of this.destinationsOf(from)) {
       out.push(d.to);
       if (d.castle !== null) {
-        const rook = squareOf(d.castle === 'k' ? 'h' : 'a', rankOf(from));
+        const rook: Square = `${d.castle === 'k' ? 'h' : 'a'}${rankOf(from)}`;
         if (!out.includes(rook)) out.push(rook);
       }
     }

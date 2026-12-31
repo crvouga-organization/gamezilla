@@ -6,11 +6,9 @@ import {
   letStandInPlay,
   stayOffline,
   takeBackHeartsSide,
-} from '@product/hearts-harness/hearts-actions';
-import {
-  STAND_IN_FIRST_TWO_TRICKS,
-  TRICK_TABLE,
-} from '@product/hearts-harness/hearts-tables';
+} from '@product/hearts-harness/hearts-stand-ins';
+import { STAND_IN_FIRST_TWO_TRICKS } from '@product/hearts-harness/hearts-tables';
+import { TRICK_TABLE } from '@product/hearts-harness/hearts-trick-tables';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   held,

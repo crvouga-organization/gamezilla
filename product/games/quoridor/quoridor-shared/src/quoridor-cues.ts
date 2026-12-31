@@ -3,7 +3,8 @@ import type {
   GameCueTransition,
   TableCue,
 } from '@platform/turn-game-shared/game-cue';
-import { decodeQuoridor, quoridorCell, quoridorWall } from './quoridor';
+import { decodeQuoridor } from './quoridor';
+import { quoridorCell, quoridorWall } from './quoridor-geometry';
 
 function isPawnJump(
   game: ReturnType<typeof decodeQuoridor>,

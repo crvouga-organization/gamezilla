@@ -1,11 +1,9 @@
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import {
-  connectFourEndingReason,
-  decodeConnectFour,
-} from '@product/connect-four-shared/connect-four';
+import { decodeConnectFour } from '@product/connect-four-shared/connect-four';
 import { connectFourCues } from '@product/connect-four-shared/connect-four-cues';
 import { connectFourGameShared } from '@product/connect-four-shared/connect-four-game';
+import { connectFourEndingReason } from '@product/connect-four-shared/connect-four-notice-text';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import { connectFourCompanionTip } from './connect-four-companion';
 import {

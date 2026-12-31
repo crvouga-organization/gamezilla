@@ -8,7 +8,8 @@ import {
   wordTilesPuzzlePacks,
 } from '@product/word-tiles-shared/word-tiles-puzzle';
 import { BLANK, tileSymbol } from '@product/word-tiles-shared/word-tiles-tiles';
-import { challengeSolved, type WordTilesTable } from './word-tiles-table';
+import type { WordTilesTable } from './seating';
+import { challengeSolved } from './table-reads';
 
 function checkTable(s: WordTilesTable): void {
   const position = decodePosition(s.position);

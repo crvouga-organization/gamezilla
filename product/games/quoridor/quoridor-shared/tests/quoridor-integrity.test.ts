@@ -6,16 +6,18 @@ import {
   encodeQuoridor,
   legalQuoridorActions,
   newQuoridor,
-  pawnMoves,
   playQuoridor,
+  replayQuoridor,
+} from '@product/quoridor-shared/quoridor';
+import { chooseQuoridorAction } from '@product/quoridor-shared/quoridor-bot';
+import {
   type Quoridor,
   quoridorCell,
   quoridorCellName,
   quoridorDistance,
-  replayQuoridor,
-  wallRefusal,
-} from '@product/quoridor-shared/quoridor';
-import { chooseQuoridorAction } from '@product/quoridor-shared/quoridor-bot';
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
+import { wallRefusal } from '@product/quoridor-shared/quoridor-walls';
 import fc from 'fast-check';
 
 function checkCellCodec(): void {

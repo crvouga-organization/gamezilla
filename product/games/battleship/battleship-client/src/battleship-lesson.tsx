@@ -1,13 +1,11 @@
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
-import {
-  orthogonalNeighbours,
-  SHIPS,
-} from '@product/battleship-shared/battleship-board';
+import { CLASSIC } from '@product/battleship-shared/battleship-board';
 import {
   allPlacements,
   type PlacedShip,
 } from '@product/battleship-shared/battleship-fleet';
+import { orthogonalNeighbours } from '@product/battleship-shared/battleship-grid';
 import {
   availableRound,
   decodeBattleshipPosition,
@@ -111,7 +109,7 @@ function forcedBeforeFirstSinking(
   const misses = new Set(
     shots.filter((s) => s.outcome === 'miss').map((s) => s.cell)
   );
-  const placements = [...new Set(SHIPS.map((s) => s.length))]
+  const placements = [...new Set(CLASSIC.ships.map((s) => s.length))]
     .flatMap((length) => allPlacements(length))
     .filter(
       ({ cells }) =>
