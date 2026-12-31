@@ -174,6 +174,42 @@ function signalUnavailable(signal: Signal, env: BrowserTelemetryEnv): boolean {
   return !aggregatesMetrics && env.telemetryExport === undefined;
 }
 
+async function admitTelemetryRateLimits(
+  c: IngressContext,
+  env: BrowserTelemetryEnv,
+  signal: Signal
+): Promise<
+  | {
+      readonly ok: true;
+      readonly buckets: {
+        readonly client: TelemetryRateBucket;
+        readonly global: TelemetryRateBucket;
+      };
+    }
+  | { readonly ok: false; readonly response: Response }
+> {
+  const buckets = admitRequest(c, env);
+  if (buckets === null) {
+    return {
+      ok: false,
+      response: c.json({ error: 'observability_rate_limited' }, 429),
+    };
+  }
+  const edgeAllowed = await allowEdgeRateLimit(
+    c.env?.TELEMETRY_LIMITER,
+    `telemetry:${signal}`,
+    requestClientKey(c)
+  );
+  if (!edgeAllowed) {
+    c.header('retry-after', String(EDGE_RATE_LIMIT_PERIOD_SECONDS));
+    return {
+      ok: false,
+      response: c.json({ error: 'observability_rate_limited' }, 429),
+    };
+  }
+  return { ok: true, buckets };
+}
+
 async function handleTelemetryPost(
   c: IngressContext,
   env: BrowserTelemetryEnv
@@ -185,24 +221,14 @@ async function handleTelemetryPost(
     return c.json({ error: 'observability_unavailable' }, 503);
   const denied = preflightDenied(c, env);
   if (denied !== undefined) return denied;
-  const buckets = admitRequest(c, env);
-  if (buckets === null)
-    return c.json({ error: 'observability_rate_limited' }, 429);
-  const edgeAllowed = await allowEdgeRateLimit(
-    c.env?.TELEMETRY_LIMITER,
-    `telemetry:${signal}`,
-    requestClientKey(c)
-  );
-  if (!edgeAllowed) {
-    c.header('retry-after', String(EDGE_RATE_LIMIT_PERIOD_SECONDS));
-    return c.json({ error: 'observability_rate_limited' }, 429);
-  }
+  const admitted = await admitTelemetryRateLimits(c, env, signal);
+  if (!admitted.ok) return admitted.response;
   const body = await readBoundedBody(c.req.raw, MAX_BROWSER_TELEMETRY_BYTES);
   if (body === null)
     return c.json({ error: 'observability_payload_too_large' }, 413);
   if (body.byteLength === 0)
     return c.json({ error: 'observability_schema_denied' }, 422);
-  if (!admitBytes(buckets, body.byteLength))
+  if (!admitBytes(admitted.buckets, body.byteLength))
     return c.json({ error: 'observability_rate_limited' }, 429);
   const outgoingBody = diagnosticBody(body, signal, env);
   if (outgoingBody === undefined)
