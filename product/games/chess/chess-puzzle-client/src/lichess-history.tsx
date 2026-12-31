@@ -419,7 +419,6 @@ export function LichessHistoryView(props: ViewProps): JSX.Element {
 }
 
 export function LichessHistory(): JSX.Element {
-  return (
-    <LichessHistoryView open={openCopies} request={useLichessDownload()} />
-  );
+  const request = useLichessDownload();
+  return <LichessHistoryView open={openCopies} request={request} />;
 }

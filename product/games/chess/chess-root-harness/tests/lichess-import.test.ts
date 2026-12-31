@@ -105,6 +105,14 @@ test('a variant and a damaged record do not hide the next standard game', async 
   expect(await d.run()).toMatchObject({ added: 1, invalid: 1, unsupported: 1 });
 });
 
+test('a request that throws before returning a response reports a connection failure', async () => {
+  const d = device(() => {
+    throw new Error('Could not start the request');
+  });
+  expect(await d.run()).toMatchObject({ outcome: 'interrupted', added: 0 });
+  expect(d.writes).toEqual([]);
+});
+
 test('storage failure cancels the download and leaves the failed game out of the count', async () => {
   let cancelled = false;
   const d = device(
