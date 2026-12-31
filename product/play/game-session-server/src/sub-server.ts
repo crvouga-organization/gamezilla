@@ -36,7 +36,6 @@ import {
 } from './multiplayer-notices-consumer';
 import {
   multiplayerRoomGrants,
-  openWaitingMatchRooms,
   registerMatchRoomConsumers,
 } from './multiplayer-room-server';
 import { createMultiplayerTurnReminderConsumer } from './multiplayer-turn-reminder-consumer';
@@ -60,13 +59,8 @@ async function gameSessionRoomGrants(
   });
 }
 
-async function formWaitingMatches(
-  ctx: OutboxConsumerCtx,
-  rules: TurnGames,
-  rooms: RoomServicePort
-) {
+async function formWaitingMatches(ctx: OutboxConsumerCtx, rules: TurnGames) {
   const expired: string[] = [];
-  let waiting: readonly string[] = [];
   let retry: Promise<readonly string[]> | undefined;
   const [ids, initialWaiting] = await Promise.all([
     formGameMatches(
@@ -78,39 +72,33 @@ async function formWaitingMatches(
         onExpired: (owners) => expired.push(...owners),
         duringWrites: (tx) => {
           retry ??= scheduleFormationRetry(tx, ctx.clock.now());
-          return retry.then((searchIds) => {
-            waiting = searchIds;
-          });
+          return retry;
         },
       },
       rules
     ),
     readWaitingSearches(ctx.tx),
   ]);
-  waiting =
-    retry !== undefined
-      ? await retry
-      : expired.length
-        ? await scheduleFormationRetry(ctx.tx, ctx.clock.now())
-        : await scheduleFormationRetryFor(
-            ctx.tx,
-            ctx.clock.now(),
-            initialWaiting
-          );
+  if (retry !== undefined) {
+    await retry;
+  } else if (expired.length) {
+    await scheduleFormationRetry(ctx.tx, ctx.clock.now());
+  } else {
+    await scheduleFormationRetryFor(ctx.tx, ctx.clock.now(), initialWaiting);
+  }
   return {
     notifyUserIds: [...ids, ...expired],
-    afterCommit: () => openWaitingMatchRooms(rooms, waiting),
   };
 }
 
-function formOpponentMatchConsumer(rules: TurnGames, rooms: RoomServicePort) {
+function formOpponentMatchConsumer(rules: TurnGames) {
   return defineOutboxConsumer({
     id: 'chess.form-opponent-match',
     on: OpponentRequested,
     erases: EARLIER_SEARCH_TABLES,
     async handler(ctx, { ownerId }) {
       const nowMs = ctx.clock.now();
-      const forming = formWaitingMatches(ctx, rules, rooms);
+      const forming = formWaitingMatches(ctx, rules);
       const forgetting = forgetEarlierSearches(ctx.tx, { ownerId, nowMs });
       await Promise.allSettled([forming, forgetting]);
       await forgetting;
@@ -119,12 +107,12 @@ function formOpponentMatchConsumer(rules: TurnGames, rooms: RoomServicePort) {
   });
 }
 
-function retryOpponentMatchConsumer(rules: TurnGames, rooms: RoomServicePort) {
+function retryOpponentMatchConsumer(rules: TurnGames) {
   return defineOutboxConsumer({
     id: 'chess.retry-opponent-match',
     on: OpponentRetryDue,
     delivery: 'background',
-    handler: (ctx) => formWaitingMatches(ctx, rules, rooms),
+    handler: (ctx) => formWaitingMatches(ctx, rules),
   });
 }
 
@@ -190,8 +178,8 @@ export function createGameSessionServer(
       registry.register(createMultiplayerNoticesConsumer(rules));
       registry.register(createMultiplayerTurnReminderConsumer(rules));
       registry.register(createMultiplayerAvailabilityConsumer(rules));
-      registry.register(formOpponentMatchConsumer(rules, rooms));
-      registry.register(retryOpponentMatchConsumer(rules, rooms));
+      registry.register(formOpponentMatchConsumer(rules));
+      registry.register(retryOpponentMatchConsumer(rules));
       registry.register(settleMultiplayerDeadlineConsumer(rules, rooms));
     },
   });

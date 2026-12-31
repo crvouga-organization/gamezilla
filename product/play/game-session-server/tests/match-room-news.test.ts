@@ -30,7 +30,6 @@ test('news never begins a match room by itself, and only a final result is the l
   const passOn = registry.get('chess.match-room-state')?.prepareAndBind;
   if (!passOn) throw new Error('Missing room consumer');
   const news = [
-    { outcome: 'ongoing', revision: 0 },
     { outcome: 'ongoing', revision: 1 },
     { outcome: 'white', revision: 2 },
     { outcome: 'draw', revision: 3 },
@@ -47,7 +46,6 @@ test('news never begins a match room by itself, and only a final result is the l
       { ...DAILY_GAME_ROW, ...change }
     );
   expect(told).toEqual([
-    { isLast: false, mayBegin: false },
     { isLast: false, mayBegin: false },
     { isLast: true, mayBegin: false },
     { isLast: true, mayBegin: false },
@@ -96,10 +94,13 @@ function rowsOf<T>(...rows: readonly unknown[]): T[] {
   return rows;
 }
 
-async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
+async function tellEmptyRoom(
+  saved: readonly (Record<string, unknown> | undefined)[],
+  initialRoom: RoomState = {}
+) {
   const told: unknown[] = [];
   const reads = [...saved];
-  let room: RoomState = {};
+  let room: RoomState = initialRoom;
   const registry = new OutboxConsumerRegistry();
   registerMatchRoomConsumers(registry, {
     ...testRooms([]),
@@ -121,7 +122,10 @@ async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
     {
       db: {
         ...unreadSqlClient(),
-        query: async <T>() => rowsOf<T>(reads.shift() ?? OPENING),
+        query: async <T>() => {
+          const row = reads.shift();
+          return row === undefined ? [] : rowsOf<T>(row);
+        },
       },
       clock: { now: () => 0 },
       createId: () => 'unused',
@@ -133,19 +137,23 @@ async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
 }
 
 // regression: late-opening-news-reopens-ended-match-room
-test('news of the opening begins an empty room only while its game is still at its opening', async () => {
+test('news of the opening sends one tell(true) only while its game is still at its opening', async () => {
   const topic = matchRoomTopic(OPENING.id);
-  const asked = { topic, outcome: 'ongoing', isLast: false, mayBegin: false };
-  const begins = { ...asked, mayBegin: true };
+  const begins = { topic, outcome: 'ongoing', isLast: false, mayBegin: true };
   const opened = await tellEmptyRoom([OPENING, OPENING]);
-  expect(opened.told).toEqual([asked, begins]);
+  expect(opened.told).toEqual([begins]);
   expect(opened.room).not.toEqual({});
+  const updatedExisting = await tellEmptyRoom([OPENING], {
+    [MATCH_GAME_KEY]: OPENING,
+  });
+  expect(updatedExisting.told).toEqual([begins]);
   for (const saved of [
+    undefined,
     { ...OPENING, revision: 3 },
     { ...OPENING, revision: 5, outcome: 'white' },
   ]) {
     const late = await tellEmptyRoom([saved]);
-    expect(late.told).toEqual([asked]);
+    expect(late.told).toEqual([]);
     expect(late.room).toEqual({});
   }
 });
@@ -155,7 +163,6 @@ test('a room begun just as its match ended is emptied again', async () => {
   const ended = { ...OPENING, revision: 2, outcome: 'white' };
   const { told, room } = await tellEmptyRoom([OPENING, ended]);
   expect(told).toEqual([
-    { topic, outcome: 'ongoing', isLast: false, mayBegin: false },
     { topic, outcome: 'ongoing', isLast: false, mayBegin: true },
     { topic, outcome: 'white', isLast: true },
   ]);

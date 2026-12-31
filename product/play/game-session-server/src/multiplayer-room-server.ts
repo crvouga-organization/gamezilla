@@ -8,17 +8,12 @@ import type { RoomServicePort } from '@platform/room-shared/room-service';
 import { emitTamperRefusal } from '@platform/room-shared/types';
 import sql from '@platform/sql-shared/sql';
 import type { RoomGrantsCtx } from '@product/app-module-shared/server';
-import {
-  matchIdForSearch,
-  rematchIdForGame,
-} from '@product/game-matchmaking-shared/durable-names';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { emptyMatchRoomIfOver } from '@product/game-matchmaking-shared/live-match-command';
 import {
   MATCH_ROOM_MODULE,
   type MatchRoomGame,
   MultiplayerGameChanged,
-  matchRoomGame,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
@@ -86,20 +81,6 @@ export async function multiplayerRoomGrants(
   );
 }
 
-async function openMatchRooms(
-  rooms: RoomServicePort,
-  gameIds: readonly string[]
-): Promise<void> {
-  await Promise.all(gameIds.map((id) => rooms.read(matchRoomTopic(id))));
-}
-
-export async function openWaitingMatchRooms(
-  rooms: RoomServicePort,
-  searchIds: readonly string[]
-): Promise<void> {
-  await openMatchRooms(rooms, searchIds.map(matchIdForSearch));
-}
-
 const endSpaceSearchesConsumer = defineOutboxConsumer({
   id: 'chess.end-space-searches',
   on: spaceRoomMembershipChanged,
@@ -141,9 +122,10 @@ async function tellMatchRoom(
     if (!receipt.ok) throw new Error('matched room refused its SQL projection');
     return receipt;
   };
-  const told = await tell(false);
-  if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null)
+  if (isLast || game.revision !== 0) {
+    await tell(false);
     return;
+  }
   const games = new MultiplayerGameRepository(db);
   if (!(await isStillTheOpening(games, game.id))) return;
   const begun = await tell(true);
@@ -161,9 +143,6 @@ export function registerMatchRoomConsumers(
       on: MultiplayerGameChanged,
       passOn: async (ctx, game) => {
         await tellMatchRoom(rooms, ctx, game);
-        if (!game.rematch_offer_by) return;
-        const offered = rematchIdForGame(game.id);
-        return { afterCommit: () => openMatchRooms(rooms, [offered]) };
       },
     })
   );
