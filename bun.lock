@@ -8519,7 +8519,6 @@
         "zod": "catalog:",
       },
       "devDependencies": {
-        "@huggingface/jinja": "catalog:",
         "@platform/property-shared": "workspace:*",
         "@platform/resource-naming-shared": "workspace:*",
         "@product/product-brand-shared": "workspace:*",
@@ -8534,9 +8533,7 @@
       "name": "@product/infra-storage-shared",
       "version": "0.0.0",
       "dependencies": {
-        "@platform/clock-shared": "workspace:*",
         "@platform/database-url-policy-shared": "workspace:*",
-        "@platform/http-client-shared": "workspace:*",
         "@platform/sql-client-shared": "workspace:*",
         "@product/product-identity-shared": "workspace:*",
       },
@@ -9433,6 +9430,7 @@
         "@product/permissions-client": "workspace:*",
         "@product/permissions-shared": "workspace:*",
         "@product/profile-client": "workspace:*",
+        "@product/profile-shared": "workspace:*",
         "@product/quick-play-client": "workspace:*",
         "@product/spaces-client": "workspace:*",
         "@product/spaces-shared": "workspace:*",
@@ -9451,7 +9449,6 @@
         "@product/auth-shared": "workspace:*",
         "@product/billing-shared": "workspace:*",
         "@product/friends-shared": "workspace:*",
-        "@product/profile-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "fast-check": "catalog:",
@@ -11530,8 +11527,6 @@
     "@hexagon/base64": ["@hexagon/base64@1.1.28", "", {}, "sha512-lhqDEAvWixy3bZ+UOYbPwUbBkwBq5C1LAJ/xPC8Oi+lL54oyakv/npbA0aU2hgCsx/1NUd4IBvV03+aUBWxerw=="],
 
     "@hono/zod-validator": ["@hono/zod-validator@0.7.6", "", { "peerDependencies": { "hono": ">=3.9.0", "zod": "^3.25.0 || ^4.0.0" } }, "sha512-Io1B6d011Gj1KknV4rXYz4le5+5EubcWEU/speUjuw9XMMIaP3n78yXLhjd2A3PXaXaUwEAluOiAyLqhBEJgsw=="],
-
-    "@huggingface/jinja": ["@huggingface/jinja@0.5.11", "", {}, "sha512-YzEzwM5oQf4r0vs7ifWQ+yuVR1YkAHrjERQ+a8WRsStHHp4NRBg+NesjiFc+X2AFUpRvvrIeHDS1xFy9jY/IjQ=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
