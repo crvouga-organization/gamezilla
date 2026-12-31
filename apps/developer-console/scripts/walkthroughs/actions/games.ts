@@ -241,9 +241,12 @@ export const games: Plan[] = [
             const col = p.loc(`multiplayer-board-column-${(i % 2) + 1}`);
             await expect(col).toBeEnabled();
             await col.press('Enter');
-            await d.together(d.all, (q) =>
-              withBoardMoves(q.ui, () => q.see(`multiplayer-move-${i + 1}`))
-            );
+            await d.together(d.all, async (q) => {
+              if (i === 6) await q.see('game-result-close');
+              await withBoardMoves(q.ui, () =>
+                q.see(`multiplayer-move-${i + 1}`)
+              );
+            });
           }
         );
       }
