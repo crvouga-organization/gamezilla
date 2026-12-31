@@ -1,0 +1,4 @@
+{
+  "summary": "The first sync scenario of a process took another path than every later run of the same scenario, because parts of the engine were still being loaded, so replays disagreed and engine tests failed alone or on a busy machine.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/first-run.test.ts"
+}

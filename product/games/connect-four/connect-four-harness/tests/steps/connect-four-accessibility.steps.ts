@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
+import { connectFourStatus } from '@product/connect-four-harness/board-reads';
 import {
   connectFourColumn,
-  connectFourStatus,
   dropConnectFour,
   preferConnectFourReducedMotion,
   previewConnectFour,

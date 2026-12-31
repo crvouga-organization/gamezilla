@@ -1,26 +1,29 @@
 import { present } from '@platform/assert-shared/present';
 import {
-  ALL_CELLS,
   type BoardSpec,
   CLASSIC,
-  cellCoordinates,
   isShipId,
-  offsetCell,
   type ShipId,
-  setupBoard,
   shipLength,
 } from './battleship-board';
 import {
+  ALL_CELLS,
+  MAX_SIZE,
+  ORIENTATIONS,
+  type Orientation,
+  type Placement,
+  placementCells,
+} from './battleship-grid';
+import {
   fleetHasTouchingShips,
   isNoTouchPosition,
+  setupBoard,
   shipHalo,
 } from './battleship-spacing';
 
 export const FLEET_PREFIX = 'fleet:';
 const MAX_SETUP_LENGTH = 200;
 const ENTRY_PATTERN = /^([a-z]+)@([a-l](?:1[0-2]|[1-9]))([hv])$/;
-export type Orientation = 'h' | 'v';
-export const ORIENTATIONS: readonly Orientation[] = ['h', 'v'];
 export type PlacedShip = {
   readonly ship: ShipId;
   readonly length: number;
@@ -29,25 +32,6 @@ export type PlacedShip = {
   readonly cells: readonly string[];
 };
 export type Fleet = readonly PlacedShip[];
-export type Placement = {
-  readonly bow: string;
-  readonly orientation: Orientation;
-};
-
-export function placementCells(
-  placement: Placement,
-  length: number
-): readonly string[] | null {
-  const delta =
-    placement.orientation === 'h' ? { dc: 1, dr: 0 } : { dc: 0, dr: 1 };
-  const cells: string[] = [];
-  for (let step = 0; step < length; step++) {
-    const cell = offsetCell(placement.bow, delta, step);
-    if (cell === null) return null;
-    cells.push(cell);
-  }
-  return cells;
-}
 function buildPlacements(
   length: number,
   size: number
@@ -55,19 +39,24 @@ function buildPlacements(
   return ALL_CELLS.flatMap((bow) =>
     ORIENTATIONS.flatMap((orientation) => {
       if (length === 1 && orientation === 'v') return [];
-      const cells = placementCells({ bow, orientation }, length);
-      return cells === null ||
-        !cells.every((cell) => {
-          const at = cellCoordinates(cell);
-          return at && at.column < size && at.row < size;
-        })
-        ? []
-        : [{ bow, orientation, cells }];
+      const cells = placementCells({ bow, orientation }, length, size);
+      return cells === null ? [] : [{ bow, orientation, cells }];
     })
   );
 }
 const FLEET_PLACEMENTS = new Map<string, ReturnType<typeof buildPlacements>>();
-export function allPlacements(length: number, size = 10) {
+export function allPlacements(
+  length: number,
+  size = CLASSIC.size
+): ReturnType<typeof buildPlacements> {
+  if (
+    !Number.isInteger(size) ||
+    size > MAX_SIZE ||
+    !Number.isInteger(length) ||
+    length < 1 ||
+    length > size
+  )
+    return [];
   const key = size + ':' + length;
   const known = FLEET_PLACEMENTS.get(key);
   if (known) return known;

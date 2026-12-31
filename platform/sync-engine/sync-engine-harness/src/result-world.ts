@@ -41,6 +41,7 @@ import { exampleResultRunners } from './result-runners';
 import type { HarnessServer } from './server';
 import { openHarnessServer } from './server';
 import { exampleDefaultEntryChannel, exampleTopicMap } from './topic-map';
+import { warmEngine } from './warm-engine';
 import { createPushFabric, settleTurns } from './world-push-fabric';
 
 type HeldDelivery = { readonly deliver: () => void };
@@ -185,6 +186,7 @@ function openWorldServer(args: {
 export async function openResultWorld(
   options: WorldOptions = {}
 ): Promise<ResultWorld> {
+  await warmEngine();
   const extension = options.extension ?? {};
   const registries: WorldRegistries = {
     mutations: { ...exampleMutationRegistry, ...extension.mutations },

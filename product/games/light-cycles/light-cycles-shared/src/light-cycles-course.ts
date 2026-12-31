@@ -90,8 +90,6 @@ const STORM_WARNING_TICKS = 15;
 const FINITE_TRAIL_LIMIT = 24;
 const PRESETS = ['labyrinth', 'portals', 'storm', 'speedway', 'tour'] as const;
 
-export const GATES = arenaGates(LIGHT_CYCLES_CONFIG);
-
 function scaleX(value: number, w: number): number {
   return w === BASE_W ? value : Math.round((value * w) / BASE_W);
 }

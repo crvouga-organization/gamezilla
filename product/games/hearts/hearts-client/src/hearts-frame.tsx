@@ -10,10 +10,9 @@ import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import { cardsPerPass, scoreLimit } from '@product/hearts-shared/hearts-limits';
 import {
   decodeHearts,
-  passDirection,
   positionRules,
-  seatOfSide,
 } from '@product/hearts-shared/hearts-position';
+import { passDirection, seatOfSide } from '@product/hearts-shared/seating';
 import type { JSX } from '@solidjs/web';
 import { passHeading } from './hearts-copy';
 import { tableCenter } from './hearts-table-view';
@@ -228,7 +227,7 @@ export const heartsFrame: GameFrame<JSX.Element> = {
           positionRules(decoded).passing === 'none'
             ? 'hold'
             : passDirection(decoded.deal),
-          false
+          viewer !== null && committed.includes(viewer) ? 'sent' : 'choosing'
         )
       : tableCenter(
           {

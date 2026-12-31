@@ -5,28 +5,23 @@ import {
 } from '@platform/clock-client/steady';
 import type { GamePlayerName } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
+import { cardLabel, cardPoints } from '@product/hearts-shared/card-values';
 import { stepHearts } from '@product/hearts-shared/hearts-actions';
-import {
-  type Card,
-  cardLabel,
-  cardPoints,
-  suitOf,
-} from '@product/hearts-shared/hearts-cards';
+import { type Card, suitOf } from '@product/hearts-shared/hearts-cards';
 import {
   decodeHearts,
   encodeHearts,
   type HeartsPosition,
   type HeartsRulesConfig,
   positionRules,
-  seatAfter,
-  sideOfSeat,
 } from '@product/hearts-shared/hearts-position';
 import {
   currentTrick,
-  trickPoints,
   tricksOf,
   trickWinner,
 } from '@product/hearts-shared/hearts-tricks';
+import { trickPoints } from '@product/hearts-shared/scoring';
+import { seatAfter, sideOfSeat } from '@product/hearts-shared/seating';
 import { createMemo } from 'solid-js';
 import { cardName, heartsSeatName, suitName } from './hearts-copy';
 import { useEndingPractice } from './hearts-ending';

@@ -19,6 +19,7 @@ export type Direction = 'vertical' | 'horizontal';
 
 export type MinHeight =
   | 'none'
+  | 'compact'
   | 'control'
   | 'row'
   | 'lead'

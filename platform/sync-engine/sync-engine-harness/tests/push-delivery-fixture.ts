@@ -7,6 +7,7 @@ import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local
 import { exampleLocalSchema } from '@platform/sync-engine-harness/local-schema';
 import { notesAllQuery } from '@platform/sync-engine-harness/queries';
 import { NOTES_ALL_TOPIC } from '@platform/sync-engine-harness/topics';
+import { warmEngine } from '@platform/sync-engine-harness/warm-engine';
 import { recordPushApplied } from '@platform/sync-engine-shared/push-applied';
 import type { QueryResponse } from '@platform/sync-engine-shared/v2';
 
@@ -71,6 +72,7 @@ async function createPushEngine(args: {
 }
 
 export async function pushHost(writes: Writes = {}) {
+  await warmEngine();
   const raw = new Database(':memory:');
   const db = new SqlClientImplBunSqlite(raw);
   const time = createHarnessClock();

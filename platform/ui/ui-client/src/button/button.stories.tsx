@@ -47,7 +47,7 @@ export const Interactive: StoryObj<typeof meta> = {
   parameters: { layout: 'padded' },
   args: { title: 'Save', intent: 'primary', size: 'md', variant: 'solid' },
   render: (args) => (
-    <StackHorizontal>
+    <StackHorizontal self="start">
       <Button {...args} />
     </StackHorizontal>
   ),

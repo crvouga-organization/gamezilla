@@ -3,20 +3,22 @@ import {
   boardLetters,
   challengePublished,
   challengeSolved,
-  disputePlay,
-  exchangeTiles,
   lastRefusal,
   lastScore,
   lettersBetween,
   openChallenge,
+  rackLetters,
+  viewOf,
+} from '@product/word-tiles-harness/table-reads';
+import {
+  disputePlay,
+  exchangeTiles,
   type Placement,
   passTurn,
   placeTiles,
   placeWord,
   publishChallenge,
-  rackLetters,
   startTable,
-  viewOf,
 } from '@product/word-tiles-harness/word-tiles-table';
 import { Given, Then, When } from './world';
 

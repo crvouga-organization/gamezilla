@@ -3,10 +3,8 @@ import {
   establishHearts,
   playHeartsCard,
 } from '@product/hearts-harness/hearts-actions';
-import {
-  lineAt,
-  WEST_LEADS_FOURTH_TABLE,
-} from '@product/hearts-harness/hearts-tables';
+import { lineAt } from '@product/hearts-harness/hearts-tables';
+import { WEST_LEADS_FOURTH_TABLE } from '@product/hearts-harness/hearts-trick-tables';
 import {
   heartsHeard,
   heartsTrickWinnerShown,

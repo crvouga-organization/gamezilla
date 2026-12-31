@@ -1,4 +1,5 @@
-import { Assert } from '@platform/assert-shared/assert';
+import type { Assert } from '@platform/assert-shared/assert';
+import { validation } from '@platform/assert-shared/singleton';
 import { ValidationError } from '@platform/assert-shared/validation-error';
 import type { AttributeState } from '@platform/attribute-shared/attribute';
 import { assertKeywordRecord } from '@platform/keyword-shared/keyword';
@@ -237,7 +238,7 @@ function parseJoinFormulas(v: Assert, raw: unknown): FormulaWire[] {
 }
 
 function parseJoinBody(raw: unknown): Omit<JoinInputRaw, 'ownerId'> {
-  const v: Assert = Assert.validation();
+  const v: Assert = validation;
   v.record(raw, 'body must be a JSON object');
   const data = parseJoinData(v, raw['data']);
   const formulas = parseJoinFormulas(v, raw['formulas']);
@@ -260,7 +261,7 @@ function parseUpdateFormulasBody(raw: unknown): {
   readonly formulas: readonly FormulaWire[];
   readonly requestId: string;
 } {
-  const v: Assert = Assert.validation();
+  const v: Assert = validation;
   v.record(raw, 'body must be a JSON object');
   const formulasRaw: unknown = raw['formulas'];
   v.array(formulasRaw, 'formulas must be an array');
@@ -277,7 +278,7 @@ function parseUpdateFormulasBody(raw: unknown): {
 }
 
 function parseLeaveBody(raw: unknown): LeaveBody {
-  const v: Assert = Assert.validation();
+  const v: Assert = validation;
   v.record(raw, 'body must be a JSON object');
   const participantId: unknown = raw['participantId'];
   v.nonEmptyString(participantId, 'participantId must be a non-empty string');

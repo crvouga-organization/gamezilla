@@ -4,7 +4,7 @@ import {
   type WindowGroup,
   windowById,
   windowSplits,
-} from '@platform/ui-devtools-shared/window-layout';
+} from '@platform/ui-devtools-shared/layout-tree';
 import { windowNeighbor } from '@platform/ui-devtools-shared/window-layout-geometry';
 import type { Option } from '@platform/ui-semantic-client/semantic-collection';
 import {
