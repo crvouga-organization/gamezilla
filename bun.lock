@@ -5086,6 +5086,7 @@
         "@platform/sync-engine-server": "workspace:*",
         "@platform/sync-engine-shared": "workspace:*",
         "@platform/test-runtime-shared": "workspace:*",
+        "@playwright/test": "catalog:",
         "@product/app-config-shared": "workspace:*",
         "@product/infra-cost-shared": "workspace:*",
         "@types/bun": "catalog:",
