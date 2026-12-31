@@ -64,7 +64,7 @@
 | Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 1 |
 | Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [board-game-arena.live-spectating](../rivals/BOARD_GAME_ARENA.md#board-game-arenalive-spectating) | 1 |
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
-| Share a result | unknown | [partial 2/5](../OURS.md#oursshareable-result) |  | 0 |
+| Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 1 |
 | Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
 | Casual or rated choice | ahead | [present 4/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 1 |

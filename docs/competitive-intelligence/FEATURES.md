@@ -121,7 +121,7 @@ Can other people follow a game as it happens or afterwards?
 | --- | --- | --- | --- | --- |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
 | Replay a finished game | level | [present 4/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
 
 ## Ratings and rankings
 
@@ -321,7 +321,7 @@ How does moving, placing or steering actually feel?
 | Legal move guidance (sokoban) | unknown | [present 4/5](OURS.md#ourslegal-move-guidancesokoban) |  | 0 |
 | Legal move guidance (word-tiles) | unrated | [present 4/5](OURS.md#ourslegal-move-guidanceword-tiles) | [classic-words.legal-move-guidance](rivals/CLASSIC_WORDS.md#classic-wordslegal-move-guidance) | 5 |
 | Slip prevention (battleship) | ahead | [present 4/5](OURS.md#oursmove-confirmationbattleship) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 4 |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
+| Slip prevention (chess) | ahead | [present 4/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
 | Slip prevention (connect-four) | level | [present 3/5](OURS.md#oursmove-confirmationconnect-four) | [papergames.move-confirmation.connect-four](rivals/PAPERGAMES.md#papergamesmove-confirmationconnect-four) 3/5 | 4 |
 | Slip prevention (hearts) | behind | [partial 2/5](OURS.md#oursmove-confirmationhearts) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 2 |
 | Slip prevention (light-cycles) | unknown | [partial](OURS.md#oursmove-confirmationlight-cycles) |  | 0 |

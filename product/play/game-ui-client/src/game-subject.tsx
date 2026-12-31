@@ -8,6 +8,7 @@ import { createMemo } from 'solid-js';
 import styles from './game-lobby/game-lobby.module.css';
 import { CurrentGame, gameMotif } from './game-tile/index';
 
+export { MoveReview } from './game-action-bar/index';
 export {
   type ReplayPace,
   type ReplaySpeed,

@@ -42,6 +42,13 @@ export function createPuzzleLinkClient(
   return defineSubClient({
     name: 'puzzle-link',
     routes: [
+      {
+        path: '/result/:board',
+        component: deferredComponent(
+          () => import('./result-link-screen'),
+          'ResultLinkScreen'
+        ),
+      },
       { path: PUZZLE_LINK_ROUTE, component: Screen },
       { path: DAILY_PUZZLES_PATH, component: DailyPuzzlesScreen },
       { path: DAILY_PUZZLE_ARCHIVE_ROUTE, component: DailyPuzzleArchiveScreen },
