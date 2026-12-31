@@ -36,6 +36,7 @@ import { NEWEST_ONE_IS_THE_STATE } from '@product/product-server-harness/rooms';
 import { START_MS } from '@product/product-server-harness/starting-point';
 import { acceptsStep } from '../src/accepted-steps';
 import { COMMAND_STEPS } from '../src/actions';
+import { argumentsAsOf } from '../src/envelopes';
 import { HOUSEKEEPING } from '../src/housekeeping';
 import { COMMAND_INVARIANTS } from '../src/invariants';
 import { OTHERS_DECIDE } from '../src/rights-invariants';
@@ -378,13 +379,19 @@ async function letTimeRunOut(script: Commands, at: number): Promise<void> {
       recipe: { sessionId: { '#known live_session_id': 0 } },
     });
   }
-  await answerTo(script, 'visitor', {
+  const cleosFinishedGameId = await script.read((world) =>
+    argumentsAsOf(world, deviceNamed(world, 'visitor'), {
+      recipe: gameNumber(FINISHED_GAME_OF_SOMEBODY_GONE),
+    })
+  );
+  const sync = {
     name: 'synchronizeLiveMatch',
-    recipe: {
-      gameId: gameNumber(FINISHED_GAME_OF_SOMEBODY_GONE),
-      requestId: { '#fresh': 0 },
-    },
-  });
+    recipe: { gameId: cleosFinishedGameId, requestId: { '#fresh': 0 } },
+  };
+  expect(await answerTo(script, 'visitor', sync)).toBe(
+    'CHESS_GAME_UNAVAILABLE'
+  );
+  expect(await answerTo(script, 'cleo', sync)).toBe('applied');
   await bothSearchAgain(script, ['guest', 'visitor']);
   await oneGivesUp(script, ['cleo', 'moderator']);
 }

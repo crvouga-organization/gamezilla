@@ -52,6 +52,7 @@ export type SpyTransport = {
   readonly connects: () => number;
   readonly destroys: () => number;
   readonly sends: () => number;
+  readonly flushes: () => number;
   readonly probes: () => number;
   readonly reconnects: () => number;
   readonly emit: (raw: unknown) => void;
@@ -61,6 +62,7 @@ export function spyTransport(): SpyTransport {
   let connects = 0;
   let destroys = 0;
   let sends = 0;
+  let flushes = 0;
   let probes = 0;
   let reconnects = 0;
   const listeners = new Set<(raw: unknown) => void>();
@@ -76,6 +78,9 @@ export function spyTransport(): SpyTransport {
       },
       sendJson: () => {
         sends += 1;
+      },
+      sendWaiting: () => {
+        flushes += 1;
       },
       subscribe: (handler) => {
         listeners.add(handler);
@@ -96,6 +101,7 @@ export function spyTransport(): SpyTransport {
     connects: () => connects,
     destroys: () => destroys,
     sends: () => sends,
+    flushes: () => flushes,
     probes: () => probes,
     reconnects: () => reconnects,
     emit: (raw) => {

@@ -27,6 +27,7 @@ export type RoomSocketAttachment = {
   readonly traceparent: string | null;
   readonly grants: readonly string[];
   readonly keepsEntries?: true;
+  readonly connectedAt?: number;
   readonly held?: HeldEntries;
 };
 
@@ -100,6 +101,15 @@ function readHeld(held: unknown): { readonly held?: HeldEntries } {
   return entries.every(isHeldEntry) ? { held: { after, entries } } : {};
 }
 
+export function readConnectedAt(raw: Record<string, unknown>): {
+  readonly connectedAt?: number;
+} {
+  const value = raw['connectedAt'];
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+    ? { connectedAt: value }
+    : {};
+}
+
 function readAddress(
   raw: Record<string, unknown>
 ): Pick<
@@ -134,6 +144,7 @@ export function readRoomSocketAttachment(
     traceparent,
     grants: readGrants(raw),
     ...(raw['keepsEntries'] === true ? { keepsEntries: true } : {}),
+    ...readConnectedAt(raw),
     ...readHeld(raw['held']),
   };
 }

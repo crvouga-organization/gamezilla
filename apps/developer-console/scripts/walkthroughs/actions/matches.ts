@@ -52,12 +52,12 @@ export async function opening(
     async () => {
       await PLAY_E4(white.ui);
       await PLAY_E5(black.ui);
-      await d.together(d.all, async (p) => {
-        await withBoardMoves(p.ui, async () => {
+      await d.together(d.all, (p) =>
+        withBoardMoves(p.ui, async () => {
           await p.see('multiplayer-move-1', 'e4');
           await p.see('multiplayer-move-2', 'e5');
-        });
-      });
+        })
+      );
     }
   );
   return { white, black };
