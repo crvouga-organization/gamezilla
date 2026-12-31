@@ -1,7 +1,8 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLogger } from '@platform/logger-client/solid';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, type ParentProps } from 'solid-js';
+import type { ParentProps } from 'solid-js';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
 /**
@@ -13,7 +14,7 @@ export function AuthSyncBridge(props: ParentProps): JSX.Element {
   const token = useFreshAuthToken();
   const engine = useSyncEngineInstance();
   const log = useLogger('auth-sync');
-  createEffect(
+  createSteadyEffect(
     () => token(),
     () => {
       void engine.refreshQueries().catch((error: unknown) =>

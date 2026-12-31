@@ -3,6 +3,7 @@ export { ArcadeEffects } from '../paddle-court/pong-effects';
 
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   createMediaQuery,
@@ -14,14 +15,7 @@ import { Heading, Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Supplement } from '@platform/ui-semantic-client/semantic-status';
 import type { JSX } from '@solidjs/web';
-import {
-  createMemo,
-  createSignal,
-  createUniqueId,
-  Match,
-  Show,
-  Switch,
-} from 'solid-js';
+import { createMemo, createUniqueId, Match, Show, Switch } from 'solid-js';
 import {
   type CourtObstacles,
   type CourtSide,
@@ -151,7 +145,7 @@ function PaddleSlider(props: {
   const visible = createMemo(
     () => mode() !== 'wide' && props.controls?.sides.includes(props.side)
   );
-  const [target, setTarget] = createSignal(() =>
+  const [target, setTarget] = createSteadySignal(() =>
     visible() && props.enabled ? paddle() : undefined
   );
 

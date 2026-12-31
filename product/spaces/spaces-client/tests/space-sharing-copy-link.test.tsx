@@ -24,7 +24,7 @@ afterEach(cleanup);
 async function triggerShare(
   onShare: () => Promise<void>,
   shareMode: SpaceShareMode = 'copy'
-): Promise<void> {
+): Promise<(ms: number) => Promise<void>> {
   const time = createHarnessClock();
   renderWithI18n(() => (
     <ClockProvider clock={time.clock} timers={time.timers}>
@@ -39,8 +39,13 @@ async function triggerShare(
     </ClockProvider>
   ));
   fireEvent.click(screen.getByTestId(Handles.spaceCopyLink));
-  for (let turn = 0; turn < 5; turn++) await Promise.resolve();
-  flush();
+  const pass = async (ms: number) => {
+    time.clock.advance(ms);
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    flush();
+  };
+  await pass(0);
+  return pass;
 }
 
 test('Copy link copies the link with a toast when no built-in share API is available', async () => {
@@ -72,6 +77,16 @@ test('Share link uses the built-in share API without showing a Link copied toast
   expect(screen.getByTestId(Handles.spaceCopyLink).textContent).toContain(
     'Share link'
   );
+});
+
+test('somebody may look for the right friend for ten minutes before anything is called unanswered', async () => {
+  const chosen = Promise.withResolvers<undefined>();
+  const pass = await triggerShare(() => chosen.promise, 'native');
+  await pass(600_000);
+  expect(screen.queryByTestId('toast')).toBeNull();
+  chosen.resolve(undefined);
+  await pass(0);
+  expect(screen.queryByTestId('toast')).toBeNull();
 });
 
 test('a built-in share failure reports Couldn’t share with a retry action', async () => {

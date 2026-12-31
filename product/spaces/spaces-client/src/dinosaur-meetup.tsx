@@ -1,4 +1,5 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
@@ -21,14 +22,7 @@ import {
   responseWindow,
 } from '@product/spaces-device-shared/dinosaur-meetup';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, For, Show, untrack } from 'solid-js';
 import { useSpaceOpenRoomEntry } from './space-open-rooms-store';
 import { useSpaceInControl } from './space-room-context';
 import { useSpaceScreenChrome } from './space-screen-chrome';
@@ -54,7 +48,7 @@ function useAvailability(p: Lobby, ready: () => boolean) {
   const available = createMemo(() =>
     p.controls && ready() ? connection() : null
   );
-  createEffect(available, (client) => {
+  createSteadyEffect(available, (client) => {
     if (!client) return;
     client.send(LobbyDinosaur({ ready: true }));
     return () => {
@@ -86,7 +80,7 @@ function useInvitation(p: Lobby) {
     if (p.controls)
       connection()?.send(AnswerDinosaur({ request: event.request, accept }));
   };
-  createEffect(
+  createSteadyEffect(
     () => (muted() ? null : connection()),
     (client) => {
       receive(undefined);
@@ -103,7 +97,7 @@ function useInvitation(p: Lobby) {
       });
     }
   );
-  createEffect(moment, (event) => {
+  createSteadyEffect(moment, (event) => {
     if (!event) return;
     const wait =
       event.phase === 'ambient'
@@ -146,7 +140,7 @@ function useMeetup(p: Lobby) {
     if (!event || !find(event.from) || !find(event.to)) return;
     return event;
   };
-  createEffect(
+  createSteadyEffect(
     () => !!moment() && !current(),
     (gone) => {
       if (gone) receive(undefined);

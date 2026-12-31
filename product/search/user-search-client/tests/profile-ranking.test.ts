@@ -52,6 +52,29 @@ test('the picker replaces the current ranking when rows, typed text or team rule
   }
 });
 
+test('the same people under new objects keep their ranking', () => {
+  const [list, replace] = createSignal(rows);
+  const { ranked, dispose } = createRoot((dispose) => ({
+    ranked: useRankedProfiles(
+      list,
+      () => 'player_1',
+      () => policy,
+      20
+    ),
+    dispose,
+  }));
+  try {
+    flush();
+    expect(ranked.isLoading()).toBe(false);
+    replace(rows.map((row) => ({ ...row })));
+    flush();
+    expect(ranked.isLoading()).toBe(false);
+    expect(ranked.profiles()[0]?.userId).toBe('user-1');
+  } finally {
+    dispose();
+  }
+});
+
 test('only the current settled picker search owns a ranking and its subscriptions', () => {
   const [open, toggle] = createSignal(false);
   const [query, type] = createSignal('');

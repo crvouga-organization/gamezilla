@@ -19,7 +19,7 @@ import {
   describeQueryStatements,
   queryCodeOf,
 } from '@platform/sync-engine-snapshots-client/query-statements';
-import { prefetchTableColumns } from './merge-upsert';
+import { prefetchTableShapes } from './merge-upsert';
 import { hasUnprovenRows } from './optimistic-peer-rows';
 
 const BETWEEN = '|';
@@ -38,13 +38,15 @@ async function contentsCodeOf(
   await describeQueryStatements(query);
   const code = queryCodeOf(query);
   if (code === null) return null;
-  const columns = await prefetchTableColumns(db, query.hydrates);
+  const shapes = await prefetchTableShapes(db, query.hydrates);
   const { accountId, actorId, deviceId, isAnon } = env;
   return sha256Hex(
     canonicalJson([
       code,
       [accountId, actorId, deviceId, isAnon],
-      [...columns].map(([table, names]) => [table, [...names].sort()]).sort(),
+      [...shapes]
+        .map(([table, { columns }]) => [table, [...columns].sort()])
+        .sort(),
     ])
   );
 }

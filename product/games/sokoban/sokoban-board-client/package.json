@@ -15,6 +15,7 @@
     "@platform/actor-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
+    "@platform/clock-client": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/ui-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",

@@ -9,6 +9,11 @@ import {
   setupBoard,
 } from '@product/chess-board-harness/chess-board';
 import { finishEarlierAnimation } from '@product/chess-board-harness/lifecycle-actions';
+import {
+  moveSeparatePiece,
+  preparePair,
+} from '@product/chess-board-harness/pair-actions';
+import { pairOf } from '@product/chess-board-harness/pair-world';
 import { INITIAL } from '@product/chess-board-harness/positions';
 
 function lateReset(world: BoardWorld) {
@@ -36,7 +41,64 @@ const delayedRollback: typeof movePiece.act = (world, from, to, keyboard) => {
   });
 };
 
+function pieceOn(host: HTMLElement, square: string): HTMLElement | null {
+  return host.querySelector(`[data-piece-square="${square}"]`);
+}
+
+const leavesAPieceBehind: typeof movePiece.act = async (
+  world,
+  from,
+  to,
+  keyboard
+) => {
+  const { app } = world;
+  const { fen } = app.probe();
+  const left = pieceOn(app.host, from)?.cloneNode(true);
+  await Promise.resolve(movePiece.act(world, from, to, keyboard));
+  if (left && app.probe().fen !== fen) app.host.append(left);
+};
+
+const movesOnBothBoards: typeof moveSeparatePiece.act = async (
+  world,
+  side,
+  from = 'e2',
+  to = 'e4'
+) => {
+  await Promise.resolve(moveSeparatePiece.act(world, side, from, to));
+  const neighbour = pieceOn(pairOf(world).second.host, from);
+  if (side === 'first' && neighbour) neighbour.dataset['pieceSquare'] = to;
+};
+
 export const BOARD_DEFECTS: readonly KnownDefect[] = [
+  {
+    name: 'a board that still shows a piece where it stood before its move',
+    breaks: 'chess-board.paint',
+    faulty: systemTarget({
+      ...CHESS_BOARD,
+      id: 'games/chess/board@leaves-a-piece-behind',
+      actions: [
+        { ...movePiece, act: leavesAPieceBehind },
+        refuseOfferedMove,
+        finishEarlierAnimation,
+      ],
+    }),
+    correct: CHESS_BOARD_TARGET,
+  },
+  {
+    name: 'two boards that share what they paint',
+    breaks: 'chess-board.independence',
+    faulty: systemTarget({
+      ...CHESS_BOARD,
+      id: 'games/chess/board@paints-both-boards',
+      actions: [
+        preparePair,
+        { ...moveSeparatePiece, act: movesOnBothBoards },
+        refuseOfferedMove,
+        finishEarlierAnimation,
+      ],
+    }),
+    correct: CHESS_BOARD_TARGET,
+  },
   {
     name: 'an animation that restores its starting position on completion',
     breaks: 'chess-board.motion-settles',

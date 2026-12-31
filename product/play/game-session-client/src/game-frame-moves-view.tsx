@@ -392,7 +392,8 @@ function MovesCompanion(props: {
 /**
  * The moves, over the Play screen: the board at one position of the
  * record, the four steps under it, and every move beside it. It never
- * plays: closing it returns the board to the game as it stands.
+ * plays: closing it returns the board to the game as it stands. A device that
+ * only watches may use it too, so the space keeps its stage open meanwhile.
  */
 export function FrameMovesPlace(
   props: { readonly session: RecordProps } & { readonly onClose: () => void }

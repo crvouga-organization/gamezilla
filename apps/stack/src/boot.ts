@@ -60,7 +60,7 @@ function replayClickAfterReveal(
   const shell = document.querySelector('[data-fresh-landing-shell]');
   if (shell === null) return;
   const observer = new MutationObserver(() => {
-    if (document.querySelector('[data-fresh-landing-shell]') !== null) return;
+    if (shell.isConnected) return;
     observer.disconnect();
     const pending = getPendingClick();
     if (pending === null) return;
@@ -124,15 +124,13 @@ export function bootProductApp(
     });
   }
 
-  if (document.querySelector('[data-startup-shell]') !== null) {
-    watchStartupStallOnWall({
-      document,
-      reload: reloadWithCurrentModules,
-      autoReloadAttempted: STALL_RELOAD.isSet,
-      markAutoReloadAttempted: STALL_RELOAD.set,
-      clearAutoReloadAttempted: STALL_RELOAD.clear,
-    });
-  }
+  watchStartupStallOnWall({
+    document,
+    reload: reloadWithCurrentModules,
+    autoReloadAttempted: STALL_RELOAD.isSet,
+    markAutoReloadAttempted: STALL_RELOAD.set,
+    clearAutoReloadAttempted: STALL_RELOAD.clear,
+  });
 
   bootBrowserBugReports({
     build: import.meta.env.VITE_COMMIT_HASH ?? 'unknown',

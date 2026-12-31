@@ -1,9 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createComponent,
   createContext,
-  createEffect,
   createSignal,
   onCleanup,
   useContext,
@@ -36,7 +36,7 @@ export function useServerNeed(
 ): void {
   const demand = useOptionalClientEnv()?.serverDemand;
   const sink = useContext(ServerNeedSinkContext);
-  createEffect(isNeeded, (needed) => {
+  createSteadyEffect(isNeeded, (needed) => {
     if (!needed) return;
     demand?.need(reason);
     sink?.(reason);

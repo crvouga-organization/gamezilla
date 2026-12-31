@@ -82,6 +82,7 @@ function openPage(
     }),
     onChanged: () => () => undefined,
     resetDatabase: async () => undefined,
+    settled: () => Promise.resolve(),
     hasActiveTx: () => false,
   };
   const client = createWebSqlClient('app', {

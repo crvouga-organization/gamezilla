@@ -5,6 +5,7 @@
     "src": {
       "dependsOn": [
         "@platform/assert-shared#src",
+        "@platform/policy-shared#src",
         "@product/app-module-shared#src"
       ]
     }

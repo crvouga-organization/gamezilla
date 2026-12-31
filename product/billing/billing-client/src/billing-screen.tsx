@@ -1,4 +1,5 @@
 import { createTimedValue, useClock } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useLingui as useLinguiRuntime } from '@platform/lingui-solid-client/runtime';
@@ -9,6 +10,7 @@ import {
 import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
 import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
+import type { WhilePersonDecides } from '@platform/ui-semantic-client/semantic-action';
 import {
   useLocalSearchParams,
   useOpenExternalUrl,
@@ -24,19 +26,23 @@ import { useUnlock } from '@product/permissions-client/unlock';
 import { useCan, useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createMemo, untrack } from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import { BillingScreenView } from './billing-screen-view';
 import type { BillingView, BillingViewInput } from './billing-view-model';
 import { billingViewChangesAtMs, buildBillingView } from './billing-view-model';
 import { CancellationFeedbackSection } from './cancellation-feedback-section';
 import { type CheckoutReturn, useCheckoutReturn } from './checkout-return';
 import { confirmCheckoutReturn } from './confirm-checkout-return';
-import { manageSubscription } from './manage-subscription';
+import {
+  buyInStore,
+  manageSubscription,
+  restoreFromStore,
+} from './manage-subscription';
 import { useOfferWelcome } from './offer-welcome';
 import { OfferWelcomeModal } from './offer-welcome-modal';
 import { offerWelcomeDue } from './offer-welcome-state';
 import { openCheckout } from './open-checkout';
-import type { SubscribeOptions } from './subscription-actions';
+import type { BillingActions, SubscribeOptions } from './subscription-actions';
 import {
   useConfirmCheckout,
   useManageSubscription,
@@ -101,7 +107,7 @@ function useCheckoutReturnTracking(): CheckoutReturn {
   const clock = useClock();
   const confirm = useConfirmCheckout();
   const engine = useSyncEngine();
-  createEffect(
+  createSteadyEffect(
     () => isPaidCheckoutReturn(params()[CHECKOUT_RETURN_PARAM]),
     (paidReturn) => {
       if (!paidReturn) return;
@@ -124,7 +130,7 @@ function useClearShownCheckoutReturn(
   view: Accessor<BillingView>,
   checkoutReturn: CheckoutReturn
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => {
       const state = view().state;
       if (checkoutReturn.returnedAtMs() === null) return false;
@@ -145,48 +151,12 @@ function dateFormatterFor(readLocale: () => string): (ms: number) => string {
     }).format(new Date(ms));
 }
 
-type CheckoutActions = {
-  readonly startCheckout: (
-    allowDeparture: () => void,
-    options?: SubscribeOptions
-  ) => Promise<void>;
-  readonly manage: (allowDeparture: () => void) => Promise<void>;
-  readonly checkAgain: () => void;
-  readonly restore?: () => Promise<void>;
+type CheckoutActions = Pick<
+  BillingActions,
+  'manage' | 'checkAgain' | 'restore'
+> & {
+  readonly startCheckout: BillingActions['subscribe'];
 };
-
-async function verifyStorePurchase(args: {
-  readonly storeBilling: StoreBillingPort;
-  readonly confirm: (sessionId: string, provider?: string) => Promise<boolean>;
-  readonly refresh: () => void;
-  readonly accountId: string;
-  readonly priceKey: string;
-}): Promise<void> {
-  const proof = await args.storeBilling.purchase({
-    priceKey: args.priceKey,
-    accountId: args.accountId,
-  });
-  if (proof === null) return;
-  const confirmed = await args.confirm(proof.token, args.storeBilling.provider);
-  if (confirmed) await args.storeBilling.finishTransaction(proof);
-  args.refresh();
-}
-
-async function restoreStorePurchases(args: {
-  readonly storeBilling: StoreBillingPort;
-  readonly confirm: (sessionId: string, provider?: string) => Promise<boolean>;
-  readonly refresh: () => void;
-}): Promise<void> {
-  const purchases = await args.storeBilling.restore();
-  for (const proof of purchases) {
-    const confirmed = await args.confirm(
-      proof.token,
-      args.storeBilling.provider
-    );
-    if (confirmed) await args.storeBilling.finishTransaction(proof);
-  }
-  args.refresh();
-}
 
 function runSubscribeAction(args: {
   readonly storeBilling: StoreBillingPort | undefined;
@@ -202,22 +172,24 @@ function runSubscribeAction(args: {
   readonly openExternalUrl: (url: string) => Promise<void>;
   readonly refresh: () => void;
   readonly allowDeparture: () => void;
-  readonly options?: SubscribeOptions | undefined;
+  readonly options: SubscribeOptions;
+  readonly whilePersonDecides: WhilePersonDecides;
 }): Promise<void> {
-  const priceKey = args.options?.priceKey ?? SUBSCRIPTION_OFFER.defaultPriceKey;
+  const priceKey = args.options.priceKey ?? SUBSCRIPTION_OFFER.defaultPriceKey;
   if (args.storeBilling !== undefined) {
     if (args.accountId.length === 0) {
       return Promise.reject(new Error(args.signInRequiredMessage));
     }
-    return verifyStorePurchase({
+    return buyInStore({
       storeBilling: args.storeBilling,
       confirm: args.confirm,
       refresh: args.refresh,
       accountId: args.accountId,
       priceKey,
+      whilePersonDecides: args.whilePersonDecides,
     });
   }
-  const currency = args.options?.currency;
+  const { currency } = args.options;
   return openCheckout({
     start: () =>
       args.subscribe({
@@ -249,10 +221,11 @@ function useCheckoutActions(
   const clock = useClock();
   const subscription = useMySubscriptionRow();
   const refresh = (): void => void engine.refreshQueries();
-  const startCheckout = (
-    allowDeparture: () => void,
-    options?: SubscribeOptions
-  ): Promise<void> =>
+  const startCheckout: BillingActions['subscribe'] = (
+    allowDeparture,
+    options,
+    whilePersonDecides
+  ) =>
     runSubscribeAction({
       storeBilling,
       accountId: currentUser.id,
@@ -264,6 +237,7 @@ function useCheckoutActions(
       refresh,
       allowDeparture,
       options,
+      whilePersonDecides,
     });
   const manage = (allowDeparture: () => void): Promise<void> =>
     manageSubscription({
@@ -278,17 +252,10 @@ function useCheckoutActions(
     refresh();
     void checkWithProvider();
   };
-  return {
-    startCheckout,
-    manage,
-    checkAgain,
-    ...(storeBilling !== undefined
-      ? {
-          restore: () =>
-            restoreStorePurchases({ storeBilling, confirm, refresh }),
-        }
-      : {}),
-  };
+  if (storeBilling === undefined) return { startCheckout, manage, checkAgain };
+  const restore: BillingActions['restore'] = (whilePersonDecides) =>
+    restoreFromStore({ storeBilling, confirm, refresh, whilePersonDecides });
+  return { startCheckout, manage, checkAgain, restore };
 }
 
 function useBillingRefresh(
@@ -344,9 +311,9 @@ export function BillingScreen(): JSX.Element {
       onRetryStorePrices={storePrices.retry}
       onRefresh={refresh}
       actions={{
-        subscribe: (allowDeparture, options) =>
+        subscribe: (allowDeparture, options, whilePersonDecides) =>
           view().primary === 'subscribe'
-            ? startCheckout(allowDeparture, options)
+            ? startCheckout(allowDeparture, options, whilePersonDecides)
             : Promise.resolve(),
         manage,
         unlock: () => unlock.run(subscribeDecision()),

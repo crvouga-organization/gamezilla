@@ -218,6 +218,7 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
           )
         : openInner();
     },
+    timers: deps.timers,
     logger: deps.logger,
   });
 }

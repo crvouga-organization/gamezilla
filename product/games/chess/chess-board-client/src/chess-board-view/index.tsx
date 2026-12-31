@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
@@ -20,7 +21,6 @@ import type { ChessBoardProps } from '@product/chess-board-shared/chess-board-ty
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -49,7 +49,7 @@ function findKingSquare(position: Position, color: 'w' | 'b'): Square | null {
 
 function useSpokenLastMove(getCtrl: () => BoardController): Accessor<string> {
   const [liveMessage, setLiveMessage] = createSignal('');
-  createEffect(
+  createSteadyEffect(
     () => getCtrl().model.game(),
     (g) => {
       const move = g.lastMove;

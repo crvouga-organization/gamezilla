@@ -1,10 +1,10 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useConfirmNavigation } from '@platform/ui-semantic-client/semantic-action';
 import { useDeviceBack } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -132,7 +132,7 @@ export function useSpacesNavTitle(): Accessor<string | undefined> {
 export function DefineSpaceTitle(props: { readonly title: string }): null {
   const nav = useContext(SpacesNavContext);
   const id = createUniqueId();
-  createEffect(
+  createSteadyEffect(
     () => props.title,
     (title) => {
       nav?.setTitle(id, title);
@@ -153,7 +153,7 @@ export function DefineBackButton(props: DefineBackButtonProps): null {
   const confirmNavigation = useConfirmNavigation();
   const id = createUniqueId();
 
-  createEffect(
+  createSteadyEffect(
     () => props.label,
     (label) => {
       setHandler(id, () => confirmNavigation(() => props.onPress()), label);
@@ -181,7 +181,7 @@ export function GameChoicesName(props: {
 }): JSX.Element {
   const nav = useContext(SpacesNavContext);
   const id = createUniqueId();
-  createEffect(
+  createSteadyEffect(
     () => props.name,
     (name) => {
       nav?.setPlace(id, name);

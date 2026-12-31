@@ -23,7 +23,7 @@ import {
 import { SimulationReplica } from '@product/game-simulation-shared/simulation-replica';
 import { decoded } from './arcade-match';
 import type { MatchChoice } from './arcade-words';
-import { arcadeInputs, startingPosition } from './arcade-words';
+import { arcadeInputs, passCountdown, startingPosition } from './arcade-words';
 import type { OrderedLine } from './ordered-line';
 import { orderedLine } from './ordered-line';
 
@@ -75,6 +75,7 @@ const EPOCH = 'online';
 const FRAME_MS = [1000 / 60, 1000 / 120, 1000 / 30, 1000 / 60, 1000 / 60];
 const REMEMBERED_TICKS = 120;
 const SELF_HEALING_MS = 2_000;
+const COUNTDOWN_LOOK_MS = 50;
 const FIRST_NEWS_MS = 500;
 const MOST_TIMERS = 100_000;
 const NEAR = 1e-6;
@@ -355,6 +356,11 @@ export function openOnlineMatch(
     join(match, side, seat);
   match.authority.publish();
   letTimePass(match, FIRST_NEWS_MS);
+  if (choice.underway)
+    passCountdown(simulation, {
+      current: () => engine.current(),
+      tick: () => letTimePass(match, COUNTDOWN_LOOK_MS),
+    });
   return match;
 }
 

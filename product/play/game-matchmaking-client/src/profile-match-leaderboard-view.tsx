@@ -122,7 +122,7 @@ type RankingProps = {
   readonly myId: string;
   readonly ownerId?: string | undefined;
   readonly name: (person: string) => JSX.Element;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
   readonly onFindMatch?: (() => void) | undefined;
 };
 
@@ -224,7 +224,7 @@ function Ranking(props: { profile: RankingProps; board: Places }) {
 function BoardRegion<T extends Places>(props: {
   state: QueryRegion<T>;
   filtered?: boolean;
-  onRetry: () => void;
+  onRetry: () => Promise<unknown>;
   children: (values: T) => JSX.Element;
 }) {
   return (

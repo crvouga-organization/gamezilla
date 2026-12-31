@@ -10,10 +10,10 @@ import { SessionAuth } from '@product/auth-shared/session-middleware';
 import {
   ACCOUNT_ID,
   INSTALL_ID,
+  knowsNobody,
   NO_BEARER_AUTH_SERVER,
   recordingRoomHost,
   requestStore,
-  unusedSqlClient,
 } from './room-gateway.fixture';
 
 const SPACE_TOPIC = 'space:the-space';
@@ -24,7 +24,7 @@ function plainStore() {
   const time = createHarnessAdapters({ seed: 1, startMs: 1_000 });
   return requestStore(
     time,
-    unusedSqlClient,
+    knowsNobody,
     new SessionAuth(NO_BEARER_AUTH_SERVER, time)
   );
 }

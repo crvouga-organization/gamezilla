@@ -1,10 +1,13 @@
+import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
+import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 import type { ButtonProps } from '../button/index';
 import type { ButtonPhase } from '../button-face';
+import { raise } from '../button-parts/index';
 import type {
-  MutationCompletion,
+  MutationOperation,
   MutationPhase,
   MutationStateTransition,
   UseMutationLifecycleResult,
@@ -12,6 +15,7 @@ import type {
 import { useMutationLifecycle } from '../mutation-lifecycle';
 import {
   explanationOf,
+  failureMark,
   MutationOutcomeUnknownError,
 } from '../mutation-outcome-unknown-error';
 import type { UiCue } from '../theme-context/index';
@@ -28,7 +32,7 @@ export type MutationButtonLabels = {
 };
 
 export type UseMutationButtonParams = {
-  operation: (allowDeparture: () => void) => MutationCompletion;
+  operation: MutationOperation;
   labels: MutationButtonLabels;
   inlineError?: boolean | undefined;
   onSuccess?: (() => void) | undefined;
@@ -126,6 +130,7 @@ function reportFailure(
   const dismiss = toast.error(what, {
     cue: 'none',
     reason: explanationOf(error),
+    dataSet: failureMark(error),
     retry: {
       label: unknown ? texts.checkAgain : texts.tryAgain,
       onClick: () => {
@@ -153,7 +158,7 @@ function useOutcomeToasts(args: OutcomeArgs): void {
     failure = undefined;
   };
   onCleanup(clearFailure);
-  createEffect(
+  createSteadyEffect(
     () => args.lifecycle.phase(),
     (phase) => {
       untrack(() => {
@@ -231,7 +236,8 @@ export function useMutationButton(
   params: UseMutationButtonParams
 ): UseMutationButtonResult {
   const lifecycle = useMutationLifecycle({
-    operation: (allowDeparture) => params.operation(allowDeparture),
+    operation: (allowDeparture, whilePersonDecides) =>
+      params.operation(allowDeparture, whilePersonDecides),
     onError: (error) => params.onError?.(error),
     onPhaseChange: (transition) => params.onPhaseChange?.(transition),
     get successCue() {
@@ -267,5 +273,61 @@ export function useMutationButton(
     reset: lifecycle.reset,
     buttonProps: mutationButtonProps(bindings),
     fabProps: mutationFabProps(bindings),
+  };
+}
+
+export type ReadAgain = () => Promise<unknown>;
+
+const SHOWN_WITHIN_MS = 500;
+
+export type ReadingAgain = {
+  readonly isSlow: Accessor<boolean>;
+  readonly readAgain: () => void;
+};
+
+export function useReadAdvice(isOffline: () => boolean): Accessor<string> {
+  const { t } = useLingui();
+  return () =>
+    isOffline()
+      ? t`You're offline. Connect to the internet, then try again.`
+      : t`Check your connection and try again.`;
+}
+
+export function useReadAgain(
+  read: () => ReadAgain,
+  advice: Accessor<string>
+): ReadingAgain {
+  const { t } = useLingui();
+  const toast = useToast();
+  const timers = useTimers();
+  const [phase, setPhase] = createSignal<MutationPhase>('idle');
+  let isGone = false;
+  let settling: unknown;
+  let takeBack: ToastDismiss | undefined;
+
+  const failedAgain = (): void => {
+    setPhase('idle');
+    takeBack = toast.error(t`Still couldn't load`, { reason: advice() });
+  };
+  const attempt = async (): Promise<void> => {
+    try {
+      await read()();
+    } finally {
+      if (!isGone) settling = timers.setTimeout(failedAgain, SHOWN_WITHIN_MS);
+    }
+  };
+  onCleanup(() => {
+    isGone = true;
+    timers.clearTimeout(settling);
+    takeBack?.();
+  });
+  return {
+    isSlow: useSlowLoading(phase),
+    readAgain: () => {
+      if (phase() === 'loading') return;
+      takeBack?.();
+      setPhase('loading');
+      void attempt().catch(raise);
+    },
   };
 }

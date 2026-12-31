@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import { ownerTopic } from '@platform/sync-engine-shared/owner-changes';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { JsonValue } from '@platform/test-runtime-shared/json';
 import { createRng } from '@platform/test-runtime-shared/rng';
@@ -21,21 +22,24 @@ import {
   keptOn,
   openPhone,
 } from '@product/command-contents-harness/phones';
-import { oneOf } from './arguments';
+import { oneOf } from '@product/product-server-harness/arguments';
+import { post, tokenOf } from '@product/product-server-harness/requests';
+import { nowOn, onStage } from '@product/product-server-harness/stage';
+import { SESSION_LASTS_MS } from '@product/product-server-harness/starting-point';
+import { onThePhone } from '@product/product-server-harness/surroundings';
 import type { CommandInvariant } from './cases';
-import { firstOf, inTheEnd } from './cases';
-import { post, tokenOf } from './product-server';
-import { nowOn, onStage } from './stage';
-import { THIS_APP } from './surroundings';
-import type { World } from './world';
+import { atEveryMoment, firstOf, inTheEnd } from './cases';
+import type { Moment } from './moments';
+import { signInAt } from './personal-data';
+import type { SignIn, World } from './world';
 import { deviceNamed, signInOf } from './world';
 
 async function phoneOf(world: World, name: string): Promise<Phone> {
-  const { phones, point, stage } = world;
+  const { parts, phones, point, stage } = world;
   const known = phones.get(name);
   if (known !== undefined) return known;
   const phone = await openPhone(
-    THIS_APP,
+    onThePhone(parts.app),
     present(point.phones.get(name), `the lists kept on the device of ${name}`)
   );
   phones.set(name, phone);
@@ -44,10 +48,21 @@ async function phoneOf(world: World, name: string): Promise<Phone> {
   return phone;
 }
 
-async function opensApp(world: World, name: string): Promise<Answer> {
-  const { phones, stage, unannounced } = world;
-  const device = deviceNamed(world, name);
+async function lastingSignIn(
+  world: World,
+  device: Device
+): Promise<SignIn | null> {
   const signIn = signInOf(world, device);
+  const now = nowOn(world.stage);
+  if (signIn === null || now < signIn.atMs + SESSION_LASTS_MS) return signIn;
+  await signInAt(world, device.person, now);
+  return signInOf(world, device);
+}
+
+async function opensApp(world: World, name: string): Promise<Answer> {
+  const { parts, phones, stage, unannounced } = world;
+  const device = deviceNamed(world, name);
+  const signIn = await lastingSignIn(world, device);
   const token = signIn === null ? null : tokenOf(device.person, signIn.session);
   const phone = await phoneOf(world, name);
   const ask = async (queries: JsonValue): Promise<Answer> => {
@@ -65,7 +80,7 @@ async function opensApp(world: World, name: string): Promise<Answer> {
   });
   if (answer.status !== 200) return answer;
   const { heard, hidden } = await hearLists({
-    app: THIS_APP,
+    app: onThePhone(parts.app),
     db: phone.inFull.db,
     actorId: device.member,
     heard: phone.heard,
@@ -233,4 +248,40 @@ const ANNOUNCED_CHANGES: CommandInvariant = {
   ),
 };
 
-export const KEPT_LIST_INVARIANTS = [KEPT_LISTS, ANNOUNCED_CHANGES];
+function isToldAtOnce(
+  { trouble, struck, askedAgain, reactions, goneAfter }: Moment,
+  topic: string
+): boolean {
+  if (trouble !== 'worker stops' || !struck) return true;
+  return (
+    askedAgain &&
+    reactions.some(
+      ({ delivery: { device } }) =>
+        topic === ownerTopic(device.member) && !goneAfter.has(device.person)
+    )
+  );
+}
+
+const HEARD_NUMBERS: CommandInvariant = {
+  id: 'commands.every-number-is-announced',
+  domain: 'persistence',
+  timing: 'step',
+  needs: ['virtualTime'],
+  contract:
+    'Once a save has its answer, everybody whose number it raised was told a number at least as high, whatever went wrong on the way. When the worker stopped, this holds for the person whose device had to send the save again, unless that person is gone. Everybody else finds the change at the next look.',
+  guarantee: 'recovery',
+  scope: 'every save and every background round',
+  severity: 'high',
+  evidence: 'the topics, their numbers and what was announced',
+  basis: 'platform/sync-engine/sync-engine-server/tests/repeated-saves.test.ts',
+  trust: 'proven',
+  ...atEveryMoment('a change was announced to nobody', (moment) =>
+    firstOf(moment.unheard.filter(({ topic }) => isToldAtOnce(moment, topic)))
+  ),
+};
+
+export const KEPT_LIST_INVARIANTS = [
+  KEPT_LISTS,
+  ANNOUNCED_CHANGES,
+  HEARD_NUMBERS,
+];

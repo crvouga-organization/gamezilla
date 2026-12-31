@@ -36,7 +36,7 @@ export type ReportQueueViewProps = {
   readonly read: ReportQueueRead;
   /** The decision waiting for confirmation; opens the confirmation. */
   readonly review: ReportReview | null;
-  readonly onRefresh: () => void;
+  readonly onRefresh: () => Promise<unknown>;
   readonly onReview: (review: ReportReview) => void;
   /** Applies the decision under review; rejects when it could not be saved. */
   readonly onConfirm: () => Promise<void>;
@@ -144,7 +144,7 @@ function ReportItem(props: {
 
 function QueueStatus(props: {
   read: ReportQueueRead;
-  onRefresh: () => void;
+  onRefresh: () => Promise<unknown>;
 }): JSX.Element {
   const { t } = useLingui();
   const open = () =>

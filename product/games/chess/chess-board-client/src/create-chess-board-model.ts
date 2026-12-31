@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
 import { chessGameRules } from '@product/chess-board-core-shared/board-rules';
@@ -28,7 +29,6 @@ import type {
 import type { ChessBoardArrival } from '@product/chess-board-shared/chess-board-types';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -74,7 +74,7 @@ function createExternalFenSync(
   let prevFenProp: string | undefined;
   let prevKey: number | undefined;
   let seen = false;
-  createEffect(
+  createSteadyEffect(
     () => [args.fen(), args.fenSyncKey()] as const,
     ([fen, key]) => {
       if (fen === undefined || fen.length === 0) return;
@@ -105,7 +105,7 @@ function createArrivalSound(
   args: ChessBoardModelArgs,
   playMove: (move: Move, post: PostMoveAudio, slides: boolean) => void
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => [args.arrival(), args.fen()] as const,
     ([arrival, fen]) => {
       if (arrival === null || arrival === undefined) return;
@@ -228,7 +228,7 @@ function createCaptureGhost(
       show(null);
     }, durationMs);
   };
-  createEffect(
+  createSteadyEffect(
     () =>
       ({
         snapshot: game(),
@@ -277,7 +277,7 @@ function createMoveSounds(args: ChessBoardModelArgs): MoveSounds {
     args.sounds.cancel();
   };
   onCleanup(cancelSound);
-  createEffect(
+  createSteadyEffect(
     () => args.soundEnabled(),
     (enabled) => {
       if (!enabled) cancelSound();
@@ -306,7 +306,7 @@ function createBoardActions(
   sounds: MoveSounds
 ): BoardInteraction {
   const actions = new BoardInteraction(
-    chessGameRules(args.game, args.seat),
+    chessGameRules(args.game, () => untrack(() => args.seat?.() ?? null)),
     {
       onApplied: (result) => {
         sounds.playMove(result.move, result);
@@ -319,16 +319,16 @@ function createBoardActions(
     },
     untrack(args.interactive)
   );
-  createEffect(args.interactive, (value) => {
+  createSteadyEffect(args.interactive, (value) => {
     actions.setInteractive(value);
   });
-  createEffect(args.premoves, (value) => {
+  createSteadyEffect(args.premoves, (value) => {
     actions.setPremovesEnabled(value);
   });
-  createEffect(args.autoPromoteQueen, (value) => {
+  createSteadyEffect(args.autoPromoteQueen, (value) => {
     actions.setAutoPromoteQueen(value);
   });
-  createEffect(args.playerColor, (value) => {
+  createSteadyEffect(args.playerColor, (value) => {
     actions.setPlayerColor(value);
   });
   return actions;
@@ -338,7 +338,7 @@ function createPremoveFlush(
   game: Accessor<ChessGameSnapshot>,
   actions: BoardInteraction
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => game().turn,
     () => {
       actions.flushPremmove();

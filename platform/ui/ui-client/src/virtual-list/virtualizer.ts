@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import {
   defaultRangeExtractor,
@@ -12,7 +13,6 @@ import {
 } from '@tanstack/virtual-core';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   merge,
@@ -135,7 +135,7 @@ function useListMeasurements(
   report: () => void
 ): ListVirtualizer['measureElement'] {
   const pending = new Set<HTMLDivElement>();
-  createEffect(active, (visible) => {
+  createSteadyEffect(active, (visible) => {
     if (!visible) return undefined;
     const unmount = instance._didMount();
     const resuming = instance.elementsCache.size > 0;
@@ -160,6 +160,23 @@ function useListMeasurements(
   };
 }
 
+const LIST_HABITS = {
+  observeElementRect,
+  observeElementOffset,
+  scrollToFn: elementScroll,
+  useAnimationFrameWithResizeObserver: true,
+  measureElement: measureKeptRow,
+} satisfies Partial<VirtualizerOptions<HTMLElement, HTMLDivElement>>;
+
+function emptyVirtualizer(): Virtualizer<HTMLElement, HTMLDivElement> {
+  return new Virtualizer({
+    ...LIST_HABITS,
+    count: 0,
+    estimateSize: () => 0,
+    getScrollElement: () => null,
+  });
+}
+
 export function createListVirtualizer(
   options: Accessor<ListVirtualizerOptions>
 ): ListVirtualizer {
@@ -171,11 +188,7 @@ export function createListVirtualizer(
   let deriving = false;
   const resolved = createMemo<VirtualizerOptions<HTMLElement, HTMLDivElement>>(
     () => ({
-      observeElementRect,
-      observeElementOffset,
-      scrollToFn: elementScroll,
-      useAnimationFrameWithResizeObserver: true,
-      measureElement: measureKeptRow,
+      ...LIST_HABITS,
       ...base(),
       rangeExtractor: includeFocus(focused()),
       onChange: () => {
@@ -183,9 +196,7 @@ export function createListVirtualizer(
       },
     })
   );
-  const instance = new Virtualizer<HTMLElement, HTMLDivElement>(
-    untrack(resolved)
-  );
+  const instance = emptyVirtualizer();
   const items = createMemo<readonly VirtualItem[]>(
     (previous) => {
       if (!active()) return previous ?? [];
@@ -205,9 +216,15 @@ export function createListVirtualizer(
     items();
     return instance.getTotalSize();
   });
-  createEffect(items, () => {
-    if (instance.scrollElement !== null) instance._willUpdate();
-  });
+  createSteadyEffect(
+    (derived?: number) => {
+      items();
+      return (derived ?? 0) + 1;
+    },
+    () => {
+      if (instance.scrollElement !== null) instance._willUpdate();
+    }
+  );
   const measureElement = useListMeasurements(instance, active, report);
   return { items, totalSize, focus, measureElement };
 }

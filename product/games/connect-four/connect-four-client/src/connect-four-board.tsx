@@ -3,6 +3,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import {
   type ConnectFour,
   decodeConnectFour,
@@ -13,7 +14,7 @@ import { poppableColumns } from '@product/connect-four-shared/connect-four-varia
 import { FourInLine } from '@product/game-board-ui-client/four-in-line';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
+import { createMemo, onCleanup, untrack } from 'solid-js';
 import {
   animateDrops,
   confirmDrop,
@@ -48,14 +49,10 @@ type BoardProps = {
 function createOptimisticDrop(props: BoardProps, baseGame: () => ConnectFour) {
   const frame = useOptionalFramePort();
   const timers = useOptionalTimers();
-  const syncKey = createMemo(() => props.syncKey);
-  const interactive = createMemo(() => props.interactive);
-  const [optimistic, setPending] = createSignal<ConnectFour | null>(() => {
-    baseGame();
-    syncKey();
-    interactive();
-    return null;
-  });
+  const [optimistic, setPending] = createSteadySignal(
+    () => [props.position, props.syncKey, props.interactive],
+    (): ConnectFour | null => null
+  );
   let stop = (): void => undefined;
   onCleanup(() => stop());
   const game = createMemo(() => optimistic() ?? baseGame());
@@ -87,7 +84,8 @@ export function ConnectFourBoard(props: BoardProps): JSX.Element {
   const confirming = confirmDrop.use();
   const recent = markLastDisc.use();
   const follow = animateDrops.use();
-  const baseGame = createMemo(() => decodeConnectFour(props.position));
+  const position = createMemo(() => props.position);
+  const baseGame = createMemo(() => decodeConnectFour(position()));
   const { optimistic, game, drop } = createOptimisticDrop(props, baseGame);
   const latest = createMemo(() => lastCellOf(game()));
   const poppable = createMemo(() => poppableColumns(game()));

@@ -52,6 +52,43 @@ test('failed initialization releases every session resource exactly once', async
   expect(released).toEqual([1, 2]);
 });
 
+test('what a world still owes is done before the next action begins', async () => {
+  const order: string[] = [];
+  const owing = defineRuntime({
+    default: true,
+    name: 'owing',
+    create: () =>
+      virtualTimeRuntime({
+        beforeAct: async () => {
+          order.push('owed');
+        },
+      }),
+  });
+  const act = defineAction({
+    name: 'act',
+    enabled: () => {
+      order.push('may it');
+      return true;
+    },
+    act() {
+      order.push('acted');
+    },
+  });
+  const system = defineSystem({
+    name: 'owes',
+    runtimes: [owing],
+    create: () => ({}),
+    observe: () => ({}),
+    actions: [act],
+    properties: [],
+  });
+  await using run = await system.run({ seed: 1 });
+
+  await run.apply(act);
+
+  expect(order).toEqual(['owed', 'may it', 'acted']);
+});
+
 test('the failing transition keeps its draw, seed type and property check', async () => {
   const draw = defineAction({
     name: 'draw',

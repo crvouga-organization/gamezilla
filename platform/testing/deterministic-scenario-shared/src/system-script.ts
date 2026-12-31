@@ -4,6 +4,7 @@ import type { Action } from '@platform/test-runtime-shared/effect';
 import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import { runNever, runUntil } from '@platform/test-runtime-shared/run';
 import type { Run } from '@platform/test-runtime-shared/run-types';
+import { isTestInfrastructureFrame, type ScenarioFailure } from './failure';
 import type { ScenarioOutcome } from './outcome';
 import { IncompatibleReplay, scenarioReplay } from './replay';
 import type { ScenarioSetup, ScenarioStep } from './scenario';
@@ -25,6 +26,15 @@ export type SystemScript<S> = {
   readonly finish: () => Promise<ScenarioOutcome>;
 };
 
+const FRAMES_SHOWN = 6;
+
+function wayTo({ kind, frames }: ScenarioFailure): string {
+  const own = frames.filter((frame) => !isTestInfrastructureFrame(frame));
+  return kind === 'crash' && own.length > 0
+    ? `\nThrown at ${own.slice(0, FRAMES_SHOWN).join(', from ')}`
+    : '';
+}
+
 export class ScenarioError extends Error {
   readonly outcome: ScenarioOutcome;
 
@@ -33,7 +43,7 @@ export class ScenarioError extends Error {
     const replay = scenarioReplay(outcome.scenario, failure.fingerprint);
     const prefix = failure.kind === 'invariant' ? 'Counterexample: ' : '';
     super(
-      `${prefix}${failure.invariant ?? failure.kind} during ${failure.phase}: ${failure.message}\n${JSON.stringify(replay)}`
+      `${prefix}${failure.invariant ?? failure.kind} during ${failure.phase}: ${failure.message}${wayTo(failure)}\n${JSON.stringify(replay)}`
     );
     this.name = 'ScenarioError';
     this.outcome = outcome;

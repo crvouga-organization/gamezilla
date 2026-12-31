@@ -1,20 +1,16 @@
-import { registerTables } from '@platform/db-schema-shared/register-tables';
 import sql from '@platform/sql-shared/sql';
 import type { HarnessSqliteBundle } from '@platform/sync-engine-harness/open-harness-sqlite';
 import { openHarnessSqliteServer } from '@platform/sync-engine-harness/open-harness-sqlite';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import { uniqueTables } from '@product/permissions-shared/world';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { SPACE_SCHEMA } from '@product/space-server-harness/space-tables';
 
 export type SpaceDatabase = HarnessSqliteBundle['sqlClient'];
-
-const SCHEMA = registerTables(uniqueTables(SPACE_TABLES));
 
 export async function openSpaceDatabase(
   session: Session
 ): Promise<SpaceDatabase> {
   const { sqlClient, close } = await openHarnessSqliteServer({
-    domainSchema: SCHEMA,
+    domainSchema: SPACE_SCHEMA,
     cacheTableNames: [],
   });
   session.onDispose(close);

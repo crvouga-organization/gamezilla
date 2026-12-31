@@ -1,10 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { useDenialView } from '@product/permissions-client/denial-surface';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { decidePrivacyExportOwner } from '@product/permissions-shared/privacy-permission';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import type { ExportDownloadState, ExportPhase } from './privacy-export-state';
 import type { AccountPrivacyRow } from './use-account-privacy';
 
@@ -27,7 +28,7 @@ export function useExportDownload(
   const downloadAccount = createMemo(() =>
     decision().allowed && fresh() ? ownerId() : null
   );
-  createEffect(
+  createSteadyEffect(
     () => downloadAccount(),
     (accountId) => {
       if (accountId === null) return;

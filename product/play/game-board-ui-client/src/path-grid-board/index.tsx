@@ -1,14 +1,14 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   PATH_ART,
   pathColor,
 } from '@product/game-ui-client/game-tile/board-art';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import {
-  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
@@ -165,7 +165,7 @@ function createBoardKeyEntry(
   const playable = (): boolean =>
     board.disabled !== true &&
     (board.onActivate !== undefined || board.onTraceStart !== undefined);
-  createEffect(playable, (enabled) => {
+  createSteadyEffect(playable, (enabled) => {
     const document = host()?.ownerDocument;
     if (!enabled || document === undefined) return undefined;
     const listener = (event: KeyboardEvent): void => {
@@ -187,14 +187,14 @@ function boardControls(
   let root: HTMLDivElement | undefined;
   const host = () => root;
   const pointer = createPathGridPointer(props, host);
-  createEffect(
+  createSteadyEffect(
     () => [props.columns, props.rows, props.terrain?.hex] as const,
     ([columns, rows]) => {
       untrack(pointer.cancel);
       resizeFocus(columns * rows);
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => props.disabled,
     () => untrack(pointer.cancel)
   );
@@ -267,7 +267,7 @@ function PathPlane(props: {
   onKey: (event: KeyboardEvent, index: number) => void;
 }): JSX.Element {
   let canvas: HTMLCanvasElement | undefined;
-  createEffect(
+  createSteadyEffect(
     () => props.board.liveStroke,
     (port) => {
       if (!port || !canvas) return undefined;
@@ -355,7 +355,7 @@ function createPathSurface(props: PathGridBoardProps) {
   const controls = boardControls(props, (size) =>
     setFocus((cell) => (cell >= size ? 0 : cell))
   );
-  createEffect(
+  createSteadyEffect(
     () => [tracing(), props.onNativeBoard] as const,
     ([enabled, native]) => {
       const board = controls.host();

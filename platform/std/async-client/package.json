@@ -16,12 +16,15 @@
   },
   "dependencies": {
     "@platform/async-shared": "workspace:*",
+    "@platform/cache-shared": "workspace:*",
+    "@platform/clock-client": "workspace:*",
     "@platform/solid-context-client": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
     "@platform/ui-evidence-client": "workspace:*",
     "@solidjs/testing-library": "catalog:",
     "@types/bun": "catalog:",

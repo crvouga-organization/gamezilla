@@ -169,8 +169,11 @@ export async function stageTabImports(
   }
 }
 
-export async function yieldForPrewarm(signal: AbortSignal): Promise<void> {
-  await yieldMacrotask();
+export async function yieldForPrewarm(
+  signal: AbortSignal,
+  timers?: Timers
+): Promise<void> {
+  await (timers === undefined ? yieldMacrotask() : delayTurn(timers));
   if (signal.aborted) return;
   return new Promise<void>((resolve) => {
     function cancel() {

@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSecureStorageStore } from '@platform/secure-storage-client/solid';
 import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
@@ -16,7 +17,7 @@ import {
   resolveSignInReturnHref,
   SignInPendingStore,
 } from '@product/auth-shared/sign-in-pending-parse';
-import { type Accessor, createEffect, createSignal, untrack } from 'solid-js';
+import { type Accessor, createSignal, untrack } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { useFreshAuthToken } from './use-fresh-auth-token';
 
@@ -47,7 +48,7 @@ function useResumePendingEffect(args: {
   setError: (error: Error | null) => void;
 }): void {
   const timers = useTimers();
-  createEffect(
+  createSteadyEffect(
     () => args.resumePending(),
     (resumePending) => {
       if (!resumePending || args.startInFlightRef.current) return;
@@ -109,7 +110,7 @@ function useSignInOutcomeEffect(args: {
   setError: (error: Error | null) => void;
   setPhase: (phase: SignInPhase) => void;
 }): void {
-  createEffect(
+  createSteadyEffect(
     () => ({
       authState: args.authState(),
       localToken: args.localToken(),

@@ -52,28 +52,44 @@ export async function playOnGameSessionBoard(
   return waitGameSessionSettled(s, actor, before.settled);
 }
 
+async function sendsMove(
+  s: ProductHarness,
+  actor: string,
+  move: { readonly uci: string; readonly ply: number }
+): Promise<void> {
+  await chooseGameSession(s, actor, { operation: 'move', ...move });
+}
+
+async function currentMove(
+  s: ProductHarness,
+  actor: string,
+  gameId: string,
+  move?: string
+) {
+  const game = turnHarnessGameOf(s, gameId);
+  const probe = await readGameSessionProbe(s, actor);
+  const current = probe?.current ?? probe?.cancelled;
+  if (probe === null || current === null || current === undefined)
+    throw new Error(`${game.label}: ${actor} sees no game session`);
+  const uci = move ?? firstLegalMove(game, current.fen);
+  return { game, probe, uci, ply: current.moves.length };
+}
+
 export const makeGameSessionMove = scenarioAction({
   name: 'makeGameSessionMove',
   act: async (s, actor: string, gameId: string, move?: string) => {
-    const game = turnHarnessGameOf(s, gameId);
-    const probe = await readGameSessionProbe(s, actor);
-    const current = probe?.current ?? probe?.cancelled;
-    if (probe === null || current === null || current === undefined)
-      throw new Error(`${game.label}: ${actor} sees no game session`);
-    const action = move ?? firstLegalMove(game, current.fen);
-    if (probe.gates['move'] === true) {
-      await game.shared.automation.turns.perform(
-        await actorUi(s, actor),
-        GAME_SESSION_BOARD,
-        action
-      );
-      await waitGameSessionSettled(s, actor, probe.settled);
-      return;
-    }
-    await chooseGameSession(s, actor, {
-      operation: 'move',
-      uci: action,
-      ply: current.moves.length,
-    });
+    const { game, probe, uci, ply } = await currentMove(s, actor, gameId, move);
+    if (probe.gates['move'] !== true) return sendsMove(s, actor, { uci, ply });
+    const { turns } = game.shared.automation;
+    await turns.perform(await actorUi(s, actor), GAME_SESSION_BOARD, uci);
+    await waitGameSessionSettled(s, actor, probe.settled);
+  },
+});
+
+export const makeGameSessionMoveAtOnce = scenarioAction({
+  name: 'makeGameSessionMoveAtOnce',
+  act: async (s, actor: string, gameId: string) => {
+    const { uci, ply } = await currentMove(s, actor, gameId);
+    await sendsMove(s, actor, { uci, ply });
   },
 });

@@ -45,7 +45,7 @@ function NoActivityShown(props: { readonly feed: FeedViewProps }): JSX.Element {
             : {
                 title: <Trans>Activity could not be loaded</Trans>,
                 offline: props.feed.notDownloaded === 'offline',
-                retry: () => props.feed.onRetry?.(),
+                retry: () => Promise.resolve(props.feed.onRetry?.()),
                 dataSet: { testid: 'profile-activity-unavailable' },
               },
       }}
@@ -72,7 +72,7 @@ type FeedViewProps = {
   readonly items: readonly ActivityFeedItem[];
   readonly art?: ActivityArt | undefined;
   readonly notDownloaded?: 'offline' | 'failed' | undefined;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
 };
 
 export function SocialActivityFeedView(props: FeedViewProps): JSX.Element {

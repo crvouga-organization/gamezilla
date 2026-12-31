@@ -76,7 +76,7 @@ function renderList(
             }
             onOpenFriend={onOpenFriend}
             onFindFriends={() => undefined}
-            onRetry={() => undefined}
+            onRetry={() => Promise.resolve()}
           />
         </ModerationProvider>
       </TaskContext>
