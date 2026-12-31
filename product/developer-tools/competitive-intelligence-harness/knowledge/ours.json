@@ -3822,44 +3822,36 @@
     {
       "feature": "leaderboards",
       "game": null,
-      "status": "partial",
-      "statement": "The leaderboard on a profile ranks that person and the opponents they met, by wins in their finished matched games, up to 25 places and 16 game boards, with a speed filter. A space also has weekly standings among its people. There is no global, national or friends ranking by rating.",
+      "status": "present",
+      "statement": "On your profile, compare settled ratings among friends first or switch to everyone. Pick a game, speed or rated puzzle feed. Equal ratings share a place. See your progress while provisional, your own rating and the points to a higher player. Stats privacy and blocks apply before ranking. The separate wins board still compares opponents you met.",
       "quality": {
-        "rating": 2,
-        "reason": "A board made of your own opponents and sorted by wins does not answer how good you are or who is best."
+        "rating": 4,
+        "reason": "Friends need not have met in a match to compare. A small group can see who is level and the gap to the next player. The public board shows leaders without an exact place for every player."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-session-server/src/profile-match-runners.ts"
+          "path": "product/play/game-matchmaking-client/src/rating-leaderboard-view.tsx"
         },
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/profile-match-standings.ts"
+          "path": "product/play/game-session-server/src/rating-leaderboard.ts"
         },
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-client/src/profile-match-leaderboard.tsx"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/weekly-standings-view.tsx"
+          "path": "product/play/game-matchmaking-shared/src/profile-match-queries.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-matchmaking-shared/tests/profile-match-standings.test.ts"
+          "path": "product/play/game-session-server/tests/rating-leaderboard.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/play/game-session-client/tests/weekly-standings.test.ts"
-        },
-        {
-          "kind": "observed",
-          "path": "ours.guest-record-desktop.stats"
+          "path": "product/play/game-matchmaking-client/tests/rating-leaderboard.test.tsx"
         }
       ],
       "limitations": [
-        "Searched leaderboard, ranking and standings across client and server source."
+        "Signed-in profiles only. Up to 25 leaders from a bounded selection of friends or the highest 256 rating rows. Hidden and provisional players can shorten the list. No national rankings, distribution or full public pagination."
       ]
     },
     {
