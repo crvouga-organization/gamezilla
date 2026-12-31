@@ -1,6 +1,5 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
-import { parseSquareName } from '@product/sokoban-shared/coordinates';
 import {
   eraseSokobanSquare,
   paintSokobanSquare,
@@ -14,6 +13,7 @@ import {
   decodeSokobanBoard,
   encodeSokobanBoard,
 } from '@product/sokoban-shared/sokoban-definition';
+import { parseSquareName } from '@product/sokoban-shared/sokoban-notation';
 import type {
   Cell,
   SokobanBoard,

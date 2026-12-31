@@ -1,5 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { squareName } from '@product/sokoban-shared/coordinates';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import { walkingRoute } from '@product/sokoban-shared/sokoban-position';
 import type { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
 import {

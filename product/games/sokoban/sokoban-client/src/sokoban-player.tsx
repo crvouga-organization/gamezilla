@@ -15,12 +15,12 @@ import {
   WarehousePreview,
   WarehouseRun,
 } from '@product/sokoban-board-client/warehouse';
-import { squareName } from '@product/sokoban-shared/coordinates';
 import {
   reviewSokobanDeadlock,
   type SokobanDeadlockReview,
 } from '@product/sokoban-shared/sokoban-cues';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import {
   decodeSokobanPosition,
   sokobanComplete,

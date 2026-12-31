@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { battleshipAutomation } from '@product/battleship-shared/battleship-automation';
 import type { ShipId } from '@product/battleship-shared/battleship-board';
 import {
@@ -23,7 +24,6 @@ import {
   chooseBattleshipTarget,
   type DriverNode,
   listenToBattleship,
-  preferBattleshipReducedMotion,
   shootBattleship,
 } from './battle-actions';
 import { BATTLESHIP_SETUP_BOARD } from './battleship-view';
@@ -203,6 +203,16 @@ export const startBattleship = scenarioAction({
   name: 'startBattleship',
   act: (s, actor: string) =>
     operateGameSessionControls(s, actor, { operation: 'start' }),
+});
+
+export const preferBattleshipReducedMotion = scenarioAction({
+  name: 'preferBattleshipReducedMotion',
+  act: async (s, actor: string) => {
+    await present(
+      s.actors.get(actor),
+      's.actors.get(actor)'
+    ).device.setReducedMotion(true);
+  },
 });
 
 export const BATTLESHIP_ACTIONS = [

@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { squareName } from '@product/sokoban-shared/coordinates';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import type { SokobanSquare } from '@product/sokoban-shared/sokoban-types';
 
 export function useSokobanWords() {

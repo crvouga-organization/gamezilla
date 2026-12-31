@@ -6,8 +6,8 @@ import {
   createDeadlockAnalyzer,
   type SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
-import { squareName, stepCell } from './coordinates';
 import { validateSokobanDefinition } from './sokoban-definition';
+import { squareName, stepCell } from './sokoban-notation';
 import {
   applySokobanMove,
   decodeSokobanPosition,

@@ -18,8 +18,8 @@ import {
   deviceLibrary,
   devicePlay,
 } from '@product/sokoban-harness/sokoban-screen';
-import { parseSquareName } from '@product/sokoban-shared/coordinates';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { parseSquareName } from '@product/sokoban-shared/sokoban-notation';
 import {
   type Cell,
   type SokobanDirection,

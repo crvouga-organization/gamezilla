@@ -4,7 +4,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import {
   parseSquareName,
   squareName,
-} from '@product/sokoban-shared/coordinates';
+} from '@product/sokoban-shared/sokoban-notation';
 import {
   applySokobanMove,
   decodeSokobanAction,

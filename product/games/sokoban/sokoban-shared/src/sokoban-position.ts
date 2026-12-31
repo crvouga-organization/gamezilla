@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import * as z from 'zod';
-import { stepCell } from './coordinates';
 import { sokobanCorrections } from './sokoban-definition';
+import { stepCell } from './sokoban-notation';
 import {
   type Cell,
   isStandable,

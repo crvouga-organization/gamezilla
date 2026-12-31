@@ -1,4 +1,3 @@
-import { present } from '@platform/assert-shared/present';
 import { LOCK_ON_MS } from '@product/battleship-client/battleship-board';
 import {
   GAME_SESSION_BOARD,
@@ -65,16 +64,6 @@ export const chooseBattleshipTarget = scenarioAction({
     const ui = await actorUi(s, actor);
     await ui.get(`${GAME_SESSION_BOARD}-target-${cell}`).key('enter');
     await s.session.waitForIdle();
-  },
-});
-
-export const preferBattleshipReducedMotion = scenarioAction({
-  name: 'preferBattleshipReducedMotion',
-  act: async (s, actor: string) => {
-    await present(
-      s.actors.get(actor),
-      's.actors.get(actor)'
-    ).device.setReducedMotion(true);
   },
 });
 

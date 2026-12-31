@@ -11,8 +11,8 @@ import type {
   SokobanDeadlockKind,
   SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
-import { squareName } from '@product/sokoban-shared/coordinates';
 import type { SokobanDeadlockReview } from '@product/sokoban-shared/sokoban-cues';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import type {
   SokobanDirection,
   SokobanPosition,

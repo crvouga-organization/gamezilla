@@ -3,9 +3,9 @@ import { present } from '@platform/assert-shared/present';
 import {
   chooseBattleshipTarget,
   listenToBattleship,
-  preferBattleshipReducedMotion,
   shootBattleship,
 } from '@product/battleship-harness/battle-actions';
+import { preferBattleshipReducedMotion } from '@product/battleship-harness/battleship-actions';
 import {
   battleshipHeard,
   shotCells,

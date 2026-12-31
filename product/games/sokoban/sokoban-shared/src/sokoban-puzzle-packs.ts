@@ -11,11 +11,11 @@ import {
   analyzeSokobanDeadlock,
   type SokobanDeadlockReport,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
-import { squareName, stepCell } from './coordinates';
 import {
   sokobanCorrections,
   validateSokobanDefinition,
 } from './sokoban-definition';
+import { squareName, stepCell } from './sokoban-notation';
 import {
   applySokobanMove,
   decodeSokobanAction,

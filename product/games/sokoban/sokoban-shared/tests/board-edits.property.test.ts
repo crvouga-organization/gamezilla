@@ -1,7 +1,6 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { parseSquareName } from '@product/sokoban-shared/coordinates';
 import {
   eraseSokobanSquare,
   initialSokobanDefinition,
@@ -18,6 +17,7 @@ import {
   sokobanBoardRows,
   sokobanCorrections,
 } from '@product/sokoban-shared/sokoban-definition';
+import { parseSquareName } from '@product/sokoban-shared/sokoban-notation';
 import { solveSokoban } from '@product/sokoban-shared/sokoban-solver';
 import {
   type Cell,
