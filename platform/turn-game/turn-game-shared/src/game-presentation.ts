@@ -164,6 +164,7 @@ export type GamePresentation<View = unknown> = {
   readonly refusalDescription?: (reason: string) => string | undefined;
   readonly historyNumberedMoves?: boolean;
   readonly historyPositionKey?: (position: string) => string | undefined;
+  /** The rules a finished game used: undefined for the game's standard rules, `''` when the position cannot be read. */
   readonly historyVariant?: (position: string) => string | undefined;
   readonly moveHeading?: () => string;
   readonly cues: GameCues;
