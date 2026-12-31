@@ -18,7 +18,6 @@
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [dot-knot.achievements](../rivals/DOT_KNOT.md#dot-knotachievements) | 3 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Moves and best solution | incomplete | [partial 2/5](../OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](../rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
 | Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 
 ## Every feature
@@ -48,7 +47,7 @@
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Share a result | incomplete | [partial 2/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
+| Leaderboards | unrated | [present 4/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
 | Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 4/5](../OURS.md#oursrules-teachingnumberlink) | [connect-balls.rules-teaching](../rivals/CONNECT_BALLS.md#connect-ballsrules-teaching) | 3 |

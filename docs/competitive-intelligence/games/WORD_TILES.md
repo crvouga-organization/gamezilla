@@ -66,7 +66,7 @@
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [nyt-crossplay.replay-viewer.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayreplay-viewerword-tiles) | 5 |
 | Share a result | unrated | [partial 2/5](../OURS.md#oursshareable-result) | [scrabble-go.shareable-result](../rivals/SCRABBLE_GO.md#scrabble-goshareable-result) | 5 |
 | Skill rating | ahead | [present 4/5](../OURS.md#oursskill-rating) | [scrabble-go.skill-rating](../rivals/SCRABBLE_GO.md#scrabble-goskill-rating) 3/5 | 5 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
+| Leaderboards | unrated | [present 4/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
 | Casual or rated choice | unmatched | [partial 2/5](../OURS.md#oursunrated-choice) |  | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 5 |

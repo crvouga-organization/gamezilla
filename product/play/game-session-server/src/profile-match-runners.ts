@@ -67,6 +67,7 @@ import type {
   MatchControlCatalog,
   OfferedMatchControl,
 } from './match-control-catalog';
+import { ratingLeaderboardRunner } from './rating-leaderboard';
 
 type OwnParams = { readonly userId: string };
 type BoardFilter = { readonly gameId: string; readonly speed: ClockSpeed };
@@ -467,6 +468,7 @@ export function profileMatchRunners(rules: TurnGames) {
     makeActivityRunner(gamesOf, controls),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
+    ratingLeaderboardRunner(async () => rules),
   ] as const;
 }
 
@@ -502,5 +504,6 @@ export function lazyProfileMatchRunners(source: LazyMatchRulesSource) {
     makeActivityRunner(gamesOf, controls),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
+    ratingLeaderboardRunner(source.loadRules),
   ] as const;
 }

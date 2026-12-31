@@ -39,7 +39,6 @@ Being built, or next to be built.
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | Rivals open with a fleet already placed, so one press starts the game. Ours has better tools but starts empty. |  |  |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | The games exist but nobody can browse them before creating a space. All ten get a place on the home screen. |  |  |
 | Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | The first hint is often a general line that points at nothing. Computed clues will always be shown, with or without a recording. |  |  |
-| Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating. |  |  |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position. |  |  |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | Someone who watches has to be told so in every game and on a phone. |  |  |
 | Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful. |  |  |
@@ -56,6 +55,7 @@ Being built, or next to be built.
 | Completion feedback (chess) | behind | [present 3/5](OURS.md#ourspuzzle-completion-feedbackchess) | A failed puzzle can be praised as solved and can raise the rating. Feedback has to match what the player just experienced. |  |  |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |
 | Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | A shared challenge exists without a streak, a number or a result to share. It joins the common daily format. |  |  |
+| Leaderboards | behind | [present 4/5](OURS.md#oursleaderboards) | Friends and public ratings now cover the leaders. A player below the public window still needs a way to compare with nearby players without counting the whole pool. |  |  |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | Passing with one tap gives away a turn without a question. It will ask first by default. |  |  |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | The record between two people, the Play button and one record for matched and space games are built. The activity feed still leaves out games in a space. |  |  |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | Playing and solving puzzles are two levels down behind spaces. The play section brings both to the first screen. |  |  |

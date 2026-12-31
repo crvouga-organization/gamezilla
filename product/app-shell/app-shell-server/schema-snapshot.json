@@ -1,5 +1,5 @@
 {
-  "release": 54,
+  "release": 55,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -784,6 +784,16 @@
       ["spaces_users", "space_id", "user_id"]
     ],
     "partialIndexes": [
+      {
+        "table": "chess_multiplayer_ratings",
+        "columns": ["speed", "rating", "owner_id"],
+        "whereNull": ["deleted_at"]
+      },
+      {
+        "table": "chess_puzzle_profiles",
+        "columns": ["rating", "owner_id"],
+        "whereNull": ["deleted_at"]
+      },
       {
         "table": "population_live_sessions",
         "columns": ["heartbeat_at", "account_id"],

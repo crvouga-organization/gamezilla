@@ -1,5 +1,6 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import * as z from 'zod';
+import { ratingLeaderboard } from './rating-leaderboard';
 import { MULTIPLAYER_SPEEDS } from './time-control';
 
 const count = z.number().int().min(0);
@@ -158,4 +159,5 @@ export const PROFILE_MATCH_QUERIES = [
   matchActivity,
   matchLeaderboard,
   headToHead,
+  ratingLeaderboard,
 ] as const;

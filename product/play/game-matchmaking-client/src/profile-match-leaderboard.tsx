@@ -12,12 +12,13 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { AccountAutomationBadge } from '@product/profile-client/account-automation-badge';
 import { useProfileColumn } from '@product/profile-client/use-profile-column';
 import type { JSX } from '@solidjs/web';
-import { createMemo, Match, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 import {
   type MatchLeaderboardState,
   ProfileMatchLeaderboardView,
 } from './profile-match-leaderboard-view';
 import { MatchLeaderboardSectionPlaceholder } from './profile-match-placeholders';
+import { RatingLeaderboard } from './rating-leaderboard';
 import { useProfileMatchGame } from './use-profile-match-game';
 import { useShownName } from './use-shown-name';
 
@@ -97,6 +98,9 @@ export function ProfileMatchLeaderboard(props: {
         <MatchLeaderboardSectionPlaceholder />
       </Match>
       <Match when={permission.decision().allowed && targetId() !== ''}>
+        <Show when={targetId() === myId()}>
+          <RatingLeaderboard />
+        </Show>
         <SyncedMatchLeaderboard
           userId={targetId()}
           viewerId={myId()}

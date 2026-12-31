@@ -1152,15 +1152,15 @@ Proof: [source](../../product/app-shell/app-root-shared/src/i18n-boot.ts), [test
 
 #### ours.leaderboards
 
-partial · 2/5
+present · 4/5
 
-The leaderboard on a profile ranks that person and the opponents they met, by wins in their finished matched games, up to 25 places and 16 game boards, with a speed filter. A space also has weekly standings among its people. There is no global, national or friends ranking by rating.
+On your profile, compare settled ratings among friends first or switch to everyone. Pick a game, speed or rated puzzle feed. Equal ratings share a place. See your progress while provisional, your own rating and the points to a higher player. Stats privacy and blocks apply before ranking. The separate wins board still compares opponents you met.
 
-**Why.** A board made of your own opponents and sorted by wins does not answer how good you are or who is best.
+**Why.** Friends need not have met in a match to compare. A small group can see who is level and the gap to the next player. The public board shows leaders without an exact place for every player.
 
-**Limits.** Searched leaderboard, ranking and standings across client and server source.
+**Limits.** Signed-in profiles only. Up to 25 leaders from a bounded selection of friends or the highest 256 rating rows. Hidden and provisional players can shorten the list. No national rankings, distribution or full public pagination.
 
-Proof: [source](../../product/play/game-session-server/src/profile-match-runners.ts), [source](../../product/play/game-matchmaking-shared/src/profile-match-standings.ts), [source](../../product/play/game-matchmaking-client/src/profile-match-leaderboard.tsx), [source](../../product/play/game-session-client/src/weekly-standings-view.tsx), [test](../../product/play/game-matchmaking-shared/tests/profile-match-standings.test.ts), [test](../../product/play/game-session-client/tests/weekly-standings.test.ts), [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats)
+Proof: [source](../../product/play/game-matchmaking-client/src/rating-leaderboard-view.tsx), [source](../../product/play/game-session-server/src/rating-leaderboard.ts), [source](../../product/play/game-matchmaking-shared/src/rating-leaderboard.ts), [test](../../product/play/game-session-server/tests/rating-leaderboard.test.ts), [test](../../product/play/game-matchmaking-client/tests/rating-leaderboard.test.tsx)
 
 #### ours.legal-move-guidance.battleship
 
