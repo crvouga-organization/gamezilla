@@ -70,8 +70,6 @@ type CachedTicket = {
   readonly bearer: string;
 };
 
-export type HeldTicket = { current: CachedTicket | null };
-
 type LinkTicketBody = {
   readonly ticket: string;
   readonly expiresAt: string;
@@ -93,17 +91,14 @@ type TicketCache = {
   spend(): void;
 };
 
-function createTicketCache(
-  ctx: SignInCtx,
-  clock: Clock,
-  held: HeldTicket
-): TicketCache {
+function createTicketCache(ctx: SignInCtx, clock: Clock): TicketCache {
+  let ticket: CachedTicket | null = null;
   return {
     fresh: (bearer) =>
-      held.current !== null &&
-      held.current.bearer === bearer &&
-      held.current.expiresAtMs - TICKET_MARGIN_MS > clock.now()
-        ? held.current.value
+      ticket !== null &&
+      ticket.bearer === bearer &&
+      ticket.expiresAtMs - TICKET_MARGIN_MS > clock.now()
+        ? ticket.value
         : null,
     async mint(bearer) {
       const res = await postJson(
@@ -113,7 +108,7 @@ function createTicketCache(
         bearer
       );
       const body = linkTicketOf(await jsonOrThrow(res));
-      held.current = {
+      ticket = {
         value: body.ticket,
         expiresAtMs: Date.parse(body.expiresAt),
         bearer,
@@ -121,7 +116,7 @@ function createTicketCache(
       return body.ticket;
     },
     spend() {
-      held.current = null;
+      ticket = null;
     },
   };
 }
@@ -203,12 +198,8 @@ async function signOutAllSessions(ctx: SignInCtx): Promise<void> {
   await jsonOrThrow(res);
 }
 
-export function createLinkingOps(
-  ctx: SignInCtx,
-  clock: Clock,
-  held: HeldTicket
-): LinkingOps {
-  const tickets = createTicketCache(ctx, clock, held);
+export function createLinkingOps(ctx: SignInCtx, clock: Clock): LinkingOps {
+  const tickets = createTicketCache(ctx, clock);
   return {
     listIdentities: () => fetchIdentities(ctx),
     async prepareLink() {

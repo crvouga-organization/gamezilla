@@ -2098,9 +2098,7 @@
                         "confidence": "assumed",
                         "source": [
                           "product/profile/specs/profile-edit.feature#scenario-a-guest-changes-their-username",
-                          "product/profile/specs/profile-edit.feature#scenario-a-signed-in-person-changes-their-username",
-                          "product/profile/specs/profile-edit.feature#scenario-a-guest-changes-and-saves-their-avatar",
-                          "product/profile/specs/profile-edit.feature#scenario-a-signed-in-person-changes-and-saves-their-avatar"
+                          "product/profile/specs/profile-edit.feature#scenario-a-signed-in-person-changes-their-username"
                         ],
                         "events": []
                       },

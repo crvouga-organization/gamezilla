@@ -13,7 +13,7 @@ import type {
 } from '@platform/sign-in-shared/auth-session-state';
 import { AUTH_SESSION_INITIAL } from '@platform/sign-in-shared/auth-session-state';
 import { apiUrl, sessionBodyOf, toVerified } from './auth-client-http';
-import type { HeldTicket } from './auth-client-linking';
+import type { LinkingOps } from './auth-client-linking';
 import type { AuthClientAdapterConfig, SignInCtx } from './auth-client-oauth';
 import {
   codeOrThrow,
@@ -30,10 +30,10 @@ import {
 } from './sign-out-revocations';
 import { watchedValue } from './watched-value';
 
-const SESSION_CAPTURE_RESUME_MS = 500;
-
 const LINKING = deferredModule(() => import('./auth-client-linking'));
 const EMAIL_LINKS = deferredModule(() => import('./email-link-auth-client'));
+
+const SESSION_CAPTURE_RESUME_MS = 500;
 
 async function loadSessionState(args: {
   readonly fetch: HttpFetch;
@@ -188,9 +188,11 @@ export function createInhouseAuthClient(
   });
   void revocations.flush();
   const ctx: SignInCtx = { config, bearerStore, callbackUrl, session };
-  const held: HeldTicket = { current: null };
-  const linking = async () =>
-    (await LINKING.load()).createLinkingOps(ctx, config.clock, held);
+  let linking: LinkingOps | undefined;
+  const linkingOps = async () => {
+    const { createLinkingOps } = await LINKING.load();
+    return (linking ??= createLinkingOps(ctx, config.clock));
+  };
   const signOut = createSignOut({
     bearerStore,
     session,
@@ -211,16 +213,17 @@ export function createInhouseAuthClient(
     },
     signOut,
     async signOutEverywhere() {
-      await (await linking()).signOutEverywhere();
+      await (await linkingOps()).signOutEverywhere();
       await signOut();
     },
-    listIdentities: async () => (await linking()).listIdentities(),
-    prepareLink: async () => (await linking()).prepareLink(),
-    linkProvider: async (provider) => (await linking()).linkProvider(provider),
+    listIdentities: async () => (await linkingOps()).listIdentities(),
+    prepareLink: async () => (await linkingOps()).prepareLink(),
+    linkProvider: async (provider) =>
+      (await linkingOps()).linkProvider(provider),
     unlinkProvider: async (provider) =>
-      (await linking()).unlinkProvider(provider),
+      (await linkingOps()).unlinkProvider(provider),
     createSeparateAccount: async (pendingLinkToken) =>
-      (await linking()).createSeparateAccount(pendingLinkToken),
+      (await linkingOps()).createSeparateAccount(pendingLinkToken),
     async getFreshToken(options?: GetFreshTokenOptions) {
       if (options?.skipCache === true) await session.refresh();
       return bearerStore.read();

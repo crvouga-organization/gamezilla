@@ -114,10 +114,40 @@ function wallPasskeys(args: WallClientEnvArgs): LoadPasskeys | undefined {
     : undefined;
 }
 
-function pageHasBeenActivated(): boolean {
-  return (
-    !('userActivation' in navigator) || navigator.userActivation.hasBeenActive
-  );
+function cueActivation(): () => boolean {
+  if ('audioSession' in navigator) {
+    const session = navigator.audioSession;
+    if (
+      session &&
+      typeof session === 'object' &&
+      'type' in session &&
+      session.type === 'auto'
+    ) {
+      try {
+        session.type = 'ambient';
+      } catch {
+        return () => false;
+      }
+    }
+  }
+  if ('userActivation' in navigator)
+    return () => navigator.userActivation.hasBeenActive;
+  let active = false;
+  if (typeof document !== 'undefined') {
+    const events = ['keydown', 'pointerup', 'touchend', 'click'] as const;
+    const listeners = new AbortController();
+    const activate = (event: Event) => {
+      if (!event.isTrusted) return;
+      active = true;
+      listeners.abort();
+    };
+    for (const name of events)
+      document.addEventListener(name, activate, {
+        capture: true,
+        signal: listeners.signal,
+      });
+  }
+  return () => active;
 }
 
 export function wallWebAudioPort(
@@ -128,7 +158,7 @@ export function wallWebAudioPort(
   > = createWallFramePort(browserRuntime.timers, monotonicClock)
 ): AudioPlaybackPort {
   return createLazyWebAudioPlaybackPort({
-    canPlayCues: pageHasBeenActivated,
+    canPlayCues: cueActivation(),
     afterLoad: () => afterNextPaint(browserRuntime.timers, frame),
     loadPort: () =>
       WEB_AUDIO_PLAYBACK_PORT.load().then((mod) =>

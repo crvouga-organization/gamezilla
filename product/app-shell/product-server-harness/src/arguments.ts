@@ -359,7 +359,8 @@ function drawOne(argument: Argument, source: Source): readonly Argument[] {
   const { kind, fields } = definitionOf(argument.schema);
   const hint = ARGUMENT_HINTS.get(path) ?? QUESTION_HINTS.get(path);
   const isWrapped = 'innerType' in fields;
-  if (hint !== undefined && !isWrapped) {
+  const fixedChoices = kind === 'enum' || kind === 'literal';
+  if (hint !== undefined && !isWrapped && !fixedChoices) {
     argument.place(fromHint(source, { path, fields }, hint));
     return [];
   }

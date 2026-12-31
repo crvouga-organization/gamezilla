@@ -340,7 +340,7 @@ How does moving, placing or steering actually feel?
 | Motion and feedback (quoridor) | unrated | [present](OURS.md#oursmotion-and-feedbackquoridor) | [board-game-arena.motion-and-feedback](rivals/BOARD_GAME_ARENA.md#board-game-arenamotion-and-feedback) | 1 |
 | Motion and feedback (sokoban) | unknown | [present](OURS.md#oursmotion-and-feedbacksokoban) |  | 0 |
 | Motion and feedback (word-tiles) | unrated | [present](OURS.md#oursmotion-and-feedbackword-tiles) | [scrabble-go.motion-and-feedback](rivals/SCRABBLE_GO.md#scrabble-gomotion-and-feedback) 4/5 | 5 |
-| Marking the board (chess) | incomplete | [partial 3/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
+| Marking the board (chess) | unrated | [present 4/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 | Marking the board (quoridor) | unknown | [absent](OURS.md#oursboard-annotationquoridor) |  | 0 |
 | Moving ahead of the turn (battleship) | unmatched | [present 4/5](OURS.md#ourspremove-or-queuebattleship) |  | 2 |
 | Moving ahead of the turn (chess) | unrated | [present 4/5](OURS.md#ourspremove-or-queuechess) | [chess-com.premove-or-queue.chess](rivals/CHESS_COM.md#chess-compremove-or-queuechess) | 7 |
