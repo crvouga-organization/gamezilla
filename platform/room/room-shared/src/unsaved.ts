@@ -3,6 +3,8 @@ import type { LogEntry } from './types';
 
 export const MAX_UNSAVED_ENTRIES = 20;
 
+export const MAX_UNSAVED_READ_ENTRIES = 80;
+
 export type Unsaved = {
   readonly after: number;
   readonly ids: readonly string[];
@@ -40,7 +42,7 @@ function areNames(value: unknown): value is readonly string[] {
   return (
     Array.isArray(value) &&
     value.length > 0 &&
-    value.length <= MAX_UNSAVED_ENTRIES &&
+    value.length <= MAX_UNSAVED_READ_ENTRIES &&
     value.every((name) => typeof name === 'string')
   );
 }
