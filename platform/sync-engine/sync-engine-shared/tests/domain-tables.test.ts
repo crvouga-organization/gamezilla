@@ -13,9 +13,9 @@ test('domain tables that avoid framework names pass', () => {
 });
 
 test('a local_ prefix is forbidden', () => {
-  expect(() =>
-    assertDomainTablesAvoidFrameworkNames(['local_notes'])
-  ).toThrow('local_ prefix forbidden');
+  expect(() => assertDomainTablesAvoidFrameworkNames(['local_notes'])).toThrow(
+    'local_ prefix forbidden'
+  );
 });
 
 test('a framework table listed as a domain table is rejected', () => {
