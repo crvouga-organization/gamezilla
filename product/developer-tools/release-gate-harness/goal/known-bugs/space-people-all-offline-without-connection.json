@@ -1,0 +1,4 @@
+{
+  "summary": "While a phone was connecting or had no connection, its list of the people in a space called everybody offline, also the host who was there. A guest whose host had left was even told that they were offline themselves. The list now says only what this device can know.",
+  "regressionTest": "product/spaces/spaces-client/tests/people-offline-when-known.test.tsx"
+}

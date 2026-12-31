@@ -30,6 +30,7 @@ export type OpenSpacePresence = OpenSpacePeople & {
   readonly idle: Accessor<ReadonlySet<string>>;
   readonly ownActivity: Accessor<string>;
   readonly ownIdle: Accessor<boolean>;
+  readonly online: Accessor<boolean>;
 };
 
 function useOpenSpaceRoom(spaceId: Accessor<string>) {
@@ -140,5 +141,6 @@ export function useOpenSpacePresence(
     idle,
     ownActivity,
     ownIdle,
+    online,
   };
 }
