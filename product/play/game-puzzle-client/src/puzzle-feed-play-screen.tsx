@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { AttemptPosition } from '@product/game-companion-client/review';
@@ -12,7 +13,7 @@ import {
 } from '@product/spaces-client/mode-screens';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, dynamicComponent, Show } from 'solid-js';
+import { type Accessor, dynamicComponent, onCleanup, Show } from 'solid-js';
 import { PuzzleFeedDailyView } from './puzzle-feed-daily-view';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 import type { PuzzleShownRatingChange } from './puzzle-feed-play-screen-model';
@@ -320,6 +321,10 @@ type PuzzlePlayProps = { readonly mode?: PuzzlePlayMode };
 
 /** Shows the board, hints and result for a Puzzle Feed or Daily Puzzle attempt. */
 export function PuzzleFeedPlayScreen(props: PuzzlePlayProps = {}): JSX.Element {
+  const sync = useSyncEngineInstance();
+  onCleanup(() => {
+    void sync.shareWaitingChanges?.();
+  });
   const label = usePuzzleModeLabel();
   const mode = props.mode ?? PUZZLE_SCREEN.puzzleFeed;
   const daily = mode === PUZZLE_SCREEN.daily;
