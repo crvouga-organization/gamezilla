@@ -1,7 +1,0 @@
-{
-  "name": "@pkgs/clock-shared-swift",
-  "version": "0.0.0",
-  "private": true,
-  "category": "isomorphic",
-  "language": "swift"
-}

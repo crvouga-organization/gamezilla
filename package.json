@@ -92,9 +92,6 @@
     "proof": "turbo run //#task:proof --",
     "puzzles:seed-packs": "bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- turbo run @product/app-shell-server#migrate:packs --only --",
     "regression": "bun run --silent product/developer-tools/regression-corpus-harness/scripts/regression.ts",
-    "reorg": "turbo run //#task:reorg --",
-    "reorg:assemble": "turbo run //#task:reorg:assemble --",
-    "reorg:rehearse": "turbo run //#task:reorg:rehearse --",
     "scenario": "bun run --silent product/developer-tools/scenario-player-harness/scripts/scenario.ts",
     "sounds:check": "turbo run //#task:sounds:check --",
     "sounds:generate": "turbo run //#task:sounds:generate",
@@ -150,9 +147,6 @@
     "task:p10:coverage": "bun run platform/build/workspace-cli-harness/scripts/p10-coverage.ts --measure",
     "task:prod:sql": "bun run platform/sql/sql-cli-prod-server/src/cli-io.ts",
     "task:proof": "bun run product/developer-tools/release-gate-harness/scripts/proof-bundle.ts",
-    "task:reorg": "bun run platform/build/workspace-cli-harness/reorg/reorg.ts",
-    "task:reorg:assemble": "bun run platform/build/workspace-cli-harness/reorg/assemble.ts",
-    "task:reorg:rehearse": "bun run platform/build/workspace-cli-harness/reorg/rehearse.ts",
     "task:sounds:check": "bun run product/play/sounds-catalog-server/scripts/sounds-cli.ts check",
     "task:sounds:generate": "bun run product/play/sounds-catalog-server/scripts/sounds-cli.ts check",
     "task:sounds:plan": "bun run product/play/sounds-catalog-server/scripts/sounds-cli.ts plan",
@@ -485,7 +479,6 @@
       },
       "platform/build/workspace-cli-harness": {
         "entry": [
-          "reorg/gen-registry.ts",
           "scripts/semantic-audit.ts",
           "scripts/local-verify-process-fixture.ts"
         ]
