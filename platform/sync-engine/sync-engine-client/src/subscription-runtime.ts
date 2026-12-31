@@ -347,6 +347,7 @@ export class SubscriptionRuntime {
     const isUnasked = !entry.firstDone || entry.leftUnasked;
     this.checks.somethingHappened();
     if (this.running && isUnasked) this.checks.check([entry.scope]);
+    else if (spec.asksAgain === true) this.enqueue([entry.scope]);
     this.changes.emit();
     const stopNotice =
       spec.onQueryNotice === undefined

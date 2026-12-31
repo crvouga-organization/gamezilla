@@ -24,6 +24,7 @@ type Caller = {
 type ProfilePool = {
   readonly callers: Set<Caller>;
   readonly refresh: () => void;
+  readonly askAgain: (ids: readonly string[]) => void;
   readonly dispose: () => void;
 };
 
@@ -46,6 +47,7 @@ function createProfilePool(
   const callers = new Set<Caller>();
   const active = new Map<Page, () => void>();
   const settled = new Set<string>();
+  const unsure = new Set<string>();
   const [revision, update] = createSignal(0);
   const pages = createIdPages(() => {
     revision();
@@ -62,8 +64,22 @@ function createProfilePool(
     }
   }
 
+  function isUnsure(ids: Page): boolean {
+    return ids.some((id) => unsure.has(id));
+  }
+
+  function askAgain(ids: Page) {
+    engine
+      .subscribeQuery(PROFILES_BY_IDS_QUERY_NAME, { ids }, { asksAgain: true })
+      .unsubscribe();
+  }
+
   function subscribe(ids: Page) {
-    const handle = engine.subscribeQuery(PROFILES_BY_IDS_QUERY_NAME, { ids });
+    const handle = engine.subscribeQuery(
+      PROFILES_BY_IDS_QUERY_NAME,
+      { ids },
+      { asksAgain: isUnsure(ids) }
+    );
     active.set(ids, handle.unsubscribe);
     void handle.waitForFirstSync().then(() => {
       if (!active.has(ids)) return;
@@ -88,7 +104,9 @@ function createProfilePool(
       }
       for (const ids of pages) {
         if (!active.has(ids)) subscribe(ids);
+        else if (isUnsure(ids)) askAgain(ids);
       }
+      unsure.clear();
       notify();
     }
   );
@@ -96,11 +114,20 @@ function createProfilePool(
     for (const unsubscribe of active.values()) unsubscribe();
     active.clear();
   });
-  return { callers, refresh: () => update((n) => n + 1), dispose };
+  return {
+    callers,
+    refresh: () => update((n) => n + 1),
+    askAgain: (ids) => {
+      for (const id of ids) unsure.add(id);
+      update((n) => n + 1);
+    },
+    dispose,
+  };
 }
 
 export function useSyncedProfiles(
-  ids: Accessor<readonly string[]>
+  ids: Accessor<readonly string[]>,
+  options: { readonly asksAgain?: boolean } = {}
 ): Accessor<boolean> {
   const engine = useSyncEngineInstance();
   const pool = poolFor(engine);
@@ -124,7 +151,8 @@ export function useSyncedProfiles(
   });
   createEffect(wanted, (list) => {
     caller.ids = list;
-    pool.refresh();
+    if (options.asksAgain === true) pool.askAgain(list);
+    else pool.refresh();
   });
   return () => {
     const list = wanted();
