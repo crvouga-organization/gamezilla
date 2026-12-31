@@ -1,0 +1,4 @@
+{
+  "summary": "On most phones held upright the companion's words and its bubble moved by a few pixels each time it started or stopped naming a move, because less room was held for the move's name than the name needs.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/speech-bubble-steady/integration.checks.ts"
+}
