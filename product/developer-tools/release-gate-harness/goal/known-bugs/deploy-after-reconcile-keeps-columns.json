@@ -1,0 +1,4 @@
+{
+  "summary": "The reconcile model mis-tracked which versions were deployed, so deploying a version right after a reconcile looked as if it lost its columns. The model now tracks deployed versions the way the schema does.",
+  "regressionTest": "platform/db/storage-scenarios-harness/regressions/deploy-after-reconcile-keeps-columns.json"
+}
