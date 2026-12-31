@@ -198,9 +198,9 @@ export class RoomPresenceSync<S extends RoomState, Identity> {
       this.seq,
       'presence sync sequence must be a nonnegative integer'
     );
-    assert.nonNegativeInteger(
+    assert.nonNegative(
       nowMs,
-      'presence publish timestamp must be a nonnegative integer'
+      'presence publish timestamp must be non-negative'
     );
     if (payload === null || payload === undefined) return;
     this.seq += 1;

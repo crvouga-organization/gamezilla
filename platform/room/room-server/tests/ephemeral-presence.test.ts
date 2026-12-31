@@ -344,3 +344,29 @@ test('clears pendingDeparted when knowsItsPeople is false or on startOver', asyn
   await queue.awaitPending();
   expect(seen).toEqual([]);
 });
+
+test('publishes presence sync when clock returns a fractional millisecond timestamp', async () => {
+  const injectedIds: string[] = [];
+  const queue = createQueue();
+  const fractionalNow = 1000 / 60;
+  const sync = new RoomPresenceSync({
+    module: {
+      presenceCommand: () => Note({ tag: 'tick' }),
+    },
+    state: () => ({}),
+    roster: () => [],
+    participatingConnections: () => [],
+    now: () => fractionalNow,
+    identity: 'presence',
+    enqueue: queue.enqueue,
+    inject: async ({ id }) => {
+      injectedIds.push(id);
+      return { ok: true, state: {} };
+    },
+  });
+
+  sync.noteDeparted('bob');
+  sync.note();
+  await queue.awaitPending();
+  expect(injectedIds).toEqual([`presence:${String(fractionalNow)}:1`]);
+});
