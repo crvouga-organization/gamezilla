@@ -16,7 +16,7 @@ import {
 } from './game-frame-story.example';
 import type { FrameTable } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { SessionScreenView } from './session-screen-view';
+import { SessionFrameView } from './session-screen-view';
 
 type Opponent = 'vs-human' | 'vs-bot';
 
@@ -34,7 +34,7 @@ export function FrameStory(props: {
   );
   return (
     <GameSubject gameId={props.gameId ?? games.connectFour}>
-      <SessionScreenView session={session} mode={props.mode ?? 'vs-human'} />
+      <SessionFrameView session={session} mode={props.mode ?? 'vs-human'} />
     </GameSubject>
   );
 }

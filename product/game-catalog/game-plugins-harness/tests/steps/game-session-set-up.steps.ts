@@ -2,7 +2,7 @@ import { expect } from 'bun:test';
 import { inMatchedGame } from '@product/game-matchmaking-harness/matched-game-world';
 import { joinMultiplayerSpace } from '@product/game-matchmaking-harness/multiplayer-board';
 import { openFindingAnOpponent } from '@product/game-matchmaking-harness/opponent-seeking';
-import { sharedSpecificationNeeds } from '@product/game-plugins-harness/game-conformance';
+import { sharedSpecificationNeeds } from '@product/game-plugins-harness/shared-specifications';
 import { readGameSessionProbe } from '@product/game-session-harness/game-session-probe';
 import type { GameSessionSide } from '@product/game-session-shared/game-session-state';
 import { Given, Then } from '@product/test-world-harness/define';

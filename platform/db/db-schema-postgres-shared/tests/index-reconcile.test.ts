@@ -19,7 +19,11 @@ import type {
 } from '@platform/db-schema-shared/types';
 import { createPostgresDbScope } from '@platform/sql-client-shared/postgres-db-scope';
 import type { Sql, Value } from '@platform/sql-shared/sql';
-import { notesDatabase } from './notes-database';
+import {
+  notesCatalogRows,
+  notesDatabase,
+  scriptedRows,
+} from './notes-database';
 
 const notesTable: IntrospectedTable = {
   name: 'notes',
@@ -154,6 +158,8 @@ function legacyNotes(db: Database) {
   );
   return createRecordingPostgresClient(createPostgresDbScope('public'), {
     async query<T extends Record<string, unknown>>(q: Sql<T>) {
+      const catalog = notesCatalogRows(q.sql, [['copied', 'text']]);
+      if (catalog !== null) return scriptedRows<T>(catalog);
       return db
         .query<T, SQLQueryBindings[]>(q.sql.replace('::int', ''))
         .all(...q.values.map(scalar));
@@ -195,7 +201,10 @@ test('a locked computed rewrite advances past a NULL source and updates only the
     expect(writes).toHaveLength(1);
     expect(writes[0]?.values).toEqual(['a', 'c']);
     expect(writes[0]?.sql).toContain('AND copied IS NULL');
-    expect(client.calls.at(-1)?.values).toEqual(['c', 1000]);
+    expect(
+      client.calls.findLast((call) => call.sql.startsWith('SELECT id FROM'))
+        ?.values
+    ).toEqual(['c', 1000]);
     expect(db.query('SELECT id,copied FROM notes ORDER BY id').all()).toEqual([
       { id: 'a', copied: null },
       { id: 'b', copied: 'draft' },
@@ -297,6 +306,11 @@ test('a lock retry reenters the transaction and adds a constant without rewritin
   const scope = createPostgresDbScope('public');
   let locks = 0;
   const client = createRecordingPostgresClient(scope, {
+    async query<T extends Record<string, unknown>>(q: Sql<T>) {
+      return scriptedRows<T>(
+        notesCatalogRows(q.sql, [['pinned', 'bool']]) ?? []
+      );
+    },
     async run(q) {
       if (q.sql.includes('pg_advisory_xact_lock') && ++locks === 1)
         throw Object.assign(new Error('busy'), { code: '55P03' });

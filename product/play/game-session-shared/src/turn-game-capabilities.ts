@@ -1,9 +1,9 @@
-import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
-import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
 import {
   BOT_DIFFICULTIES,
   GAME_CAPABILITIES,
-} from '@platform/turn-game-shared/game-rules';
+} from '@platform/turn-game-shared/game-capabilities';
+import { puzzleLineLayout } from '@platform/turn-game-shared/game-puzzle-feed';
+import type { TurnGameCapabilities } from '@platform/turn-game-shared/game-rules';
 import type { RegisteredSimulation } from '@platform/turn-game-shared/game-simulation';
 
 const CAPABILITY_NAMES: readonly string[] = GAME_CAPABILITIES;

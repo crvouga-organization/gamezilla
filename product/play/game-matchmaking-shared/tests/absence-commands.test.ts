@@ -47,6 +47,7 @@ import {
   openConformanceDb,
 } from '@product/permissions-shared/world';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+import * as z from 'zod';
 import { countingRules } from './counting-rules';
 import { billing } from './find-local-fixture';
 import { MULTISEAT_RULES } from './multiseat-fixture';
@@ -469,9 +470,11 @@ test('finishing a rated game updates an active waiting search of a prior stand-i
   expect(waitingRow?.primary_bucket).toBe(
     Math.floor((ratingRow?.rating ?? 0) / 50)
   );
-  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(
-    ratingRow?.rating
-  );
+  expect(
+    z
+      .record(z.string(), z.unknown())
+      .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
+  ).toBe(ratingRow?.rating);
 });
 
 test('finishing a rated game leaves a prior stand-in waiting search in another rating pool unchanged', async () => {
@@ -488,5 +491,9 @@ test('finishing a rated game leaves a prior stand-in waiting search in another r
     }>`SELECT data, primary_rating FROM matchmaking_waiting WHERE id = ${'search-1'}`
   );
   expect(waitingRow?.primary_rating).toBe(1500);
-  expect(JSON.parse(waitingRow?.data ?? '{}')[OPPONENT_RATING_KEY]).toBe(1500);
+  expect(
+    z
+      .record(z.string(), z.unknown())
+      .parse(JSON.parse(waitingRow?.data ?? '{}'))[OPPONENT_RATING_KEY]
+  ).toBe(1500);
 });

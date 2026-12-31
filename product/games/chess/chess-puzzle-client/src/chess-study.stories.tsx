@@ -275,6 +275,20 @@ export const EngineAtCheckmate: Story = {
   },
 };
 
+export const ComputerPicker: Story = {
+  render: () => <StoryStudy kv={studyKv()} fen={START} />,
+  play: async ({ canvasElement }) => {
+    const { page, press, choose } = studyPage(canvasElement);
+    await press('Play from here');
+    await choose('Kit');
+    await expect(page.getByText(/Kit looks for checks/)).toBeVisible();
+    await expect(page.getByRole('radio', { name: /^Steady/ })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+  },
+};
+
 /** A practice game against the computer, with the moves played so far. */
 export const ComputerGameMoves: Story = {
   render: () => <StoryStudy kv={studyKv()} fen={START} />,

@@ -3,12 +3,14 @@ import { present } from '@platform/assert-shared/present';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import {
   type CpuPerInvocation,
+  type HourlyUsage,
   MEASURED_COST_DAYS,
   type MeasuredUsage,
 } from '@product/infra-cost-shared/infra-cost-usage';
 import * as z from 'zod';
 
 const DAY_MS = 86_400_000;
+const HOUR_MS = 3_600_000;
 const GRAPHQL_URL = 'https://api.cloudflare.com/client/v4/graphql';
 
 export type UsageWindow = { readonly from: string; readonly to: string };
@@ -17,6 +19,13 @@ export function lastCompleteDays(nowMs: number): UsageWindow {
   const day = (daysAgo: number) =>
     new Date(nowMs - daysAgo * DAY_MS).toISOString().slice(0, 10);
   return { from: day(MEASURED_COST_DAYS), to: day(1) };
+}
+
+export function lastCompleteHour(nowMs: number): UsageWindow {
+  const isoSecond = (ms: number) =>
+    new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const endMs = Math.floor(nowMs / HOUR_MS) * HOUR_MS;
+  return { from: isoSecond(endMs - HOUR_MS), to: isoSecond(endMs) };
 }
 
 type R2Class = 'a' | 'b' | 'free';
@@ -142,8 +151,70 @@ const USAGE_QUERY = `query($account:string!,$from:Date!,$to:Date!,$script:string
   }}
 }`;
 
+const hourlyUsageSchema = z.object({
+  worker: z.array(
+    z.object({
+      sum: z.object({ requests: count, cpuTimeUs: count }),
+    })
+  ),
+  database: z
+    .array(z.object({ sum: z.object({ queryLatency: count }) }))
+    .max(1),
+  r2: z.array(
+    z.object({
+      sum: requests,
+      dimensions: z.object({ actionType: z.string() }),
+    })
+  ),
+});
+
+const hourlyObjectsSchema = z.object({
+  duration: z.array(
+    z.object({
+      sum: z.object({ duration: count, rowsRead: count, rowsWritten: count }),
+    })
+  ),
+  busiest: z.array(z.object({ sum: z.object({ activeTime: count }) })),
+});
+
+const HOURLY_NAMESPACES_QUERY = `query($account:string!,$from:Time!,$to:Time!,$script:string!){
+  viewer{accounts(filter:{accountTag:$account}){
+    objects:durableObjectsInvocationsAdaptiveGroups(limit:100,filter:{datetime_geq:$from,datetime_lt:$to,scriptName:$script}){sum{requests} dimensions{namespaceId}}
+  }}
+}`;
+
+const HOURLY_USAGE_QUERY = `query($account:string!,$from:Time!,$to:Time!,$script:string!,$bucket:string!,$database:string!){
+  viewer{accounts(filter:{accountTag:$account}){
+    worker:workersInvocationsAdaptive(limit:100,filter:{datetime_geq:$from,datetime_lt:$to,scriptName:$script}){sum{requests cpuTimeUs}}
+    database:hyperdriveQueriesAdaptiveGroups(limit:1,filter:{datetime_geq:$from,datetime_lt:$to,configId:$database},orderBy:[sum_queryLatency_DESC]){sum{queryLatency} dimensions{datetimeMinute}}
+    r2:r2OperationsAdaptiveGroups(limit:100,filter:{datetime_geq:$from,datetime_lt:$to,bucketName:$bucket}){sum{requests} dimensions{actionType}}
+  }}
+}`;
+
+const HOURLY_OBJECTS_QUERY = `query($account:string!,$from:Time!,$to:Time!,$namespaces:[string!]){
+  viewer{accounts(filter:{accountTag:$account}){
+    duration:durableObjectsPeriodicGroups(limit:1,filter:{datetime_geq:$from,datetime_lt:$to,namespaceId_in:$namespaces}){sum{duration rowsRead rowsWritten}}
+    busiest:durableObjectsPeriodicGroups(limit:1,filter:{datetime_geq:$from,datetime_lt:$to,namespaceId_in:$namespaces},orderBy:[sum_activeTime_DESC]){sum{activeTime} dimensions{objectId}}
+  }}
+}`;
+
 function sumOf<T>(rows: readonly T[], read: (row: T) => number): number {
   return rows.reduce((total, row) => total + read(row), 0);
+}
+
+function r2Operations(
+  rows: readonly {
+    readonly sum: { readonly requests: number };
+    readonly dimensions: { readonly actionType: string };
+  }[],
+  wanted: R2Class
+): number {
+  return sumOf(
+    rows.filter(
+      (row) => r2OperationClass(row.dimensions.actionType) === wanted
+    ),
+    (row) => row.sum.requests
+  );
 }
 
 function cpuPerInvocation(rows: z.infer<typeof cpuSchema>): CpuPerInvocation {
@@ -178,9 +249,9 @@ const envelopeSchema = z.object({
 });
 
 async function queryAccount(
-  request: UsageRequest,
+  request: Pick<UsageRequest, 'fetch' | 'accountId' | 'token'>,
   query: string,
-  extra: Readonly<Record<string, unknown>>
+  variables: Readonly<Record<string, unknown>>
 ): Promise<unknown> {
   const response = await request.fetch(GRAPHQL_URL, {
     method: 'POST',
@@ -192,9 +263,7 @@ async function queryAccount(
       query,
       variables: {
         account: request.accountId,
-        ...request.window,
-        script: request.script,
-        ...extra,
+        ...variables,
       },
     }),
   });
@@ -287,13 +356,6 @@ function toMeasuredUsage(
   objects: z.infer<typeof namespacesSchema>['objects'],
   usage: z.infer<typeof usageSchema>
 ): MeasuredUsage {
-  const r2 = (wanted: R2Class) =>
-    sumOf(
-      usage.r2.filter(
-        (row) => r2OperationClass(row.dimensions.actionType) === wanted
-      ),
-      (row) => row.sum.requests
-    );
   return {
     days: new Set(usage.worker.map((row) => row.dimensions.date)).size,
     workerRequests: sumOf(usage.worker, (row) => row.sum.requests),
@@ -309,8 +371,8 @@ function toMeasuredUsage(
       usage.database,
       (row) => row.sum.queryLatency
     ),
-    r2ClassAOps: r2('a'),
-    r2ClassBOps: r2('b'),
+    r2ClassAOps: r2Operations(usage.r2, 'a'),
+    r2ClassBOps: r2Operations(usage.r2, 'b'),
     r2StoredBytes: sumOf(
       usage.r2Storage,
       (row) => row.max.payloadSize + row.max.metadataSize
@@ -327,10 +389,15 @@ export async function readCloudflareUsageReport(
   request: UsageRequest
 ): Promise<CloudflareUsageReport> {
   const { objects } = namespacesSchema.parse(
-    await queryAccount(request, NAMESPACES_QUERY, {})
+    await queryAccount(request, NAMESPACES_QUERY, {
+      ...request.window,
+      script: request.script,
+    })
   );
   const usage = usageSchema.parse(
     await queryAccount(request, USAGE_QUERY, {
+      ...request.window,
+      script: request.script,
       bucket: request.bucket,
       database: request.database,
       namespaces: objects.map((row) => row.dimensions.namespaceId),
@@ -351,4 +418,53 @@ export async function readCloudflareUsage(
   request: UsageRequest
 ): Promise<MeasuredUsage> {
   return (await readCloudflareUsageReport(request)).usage;
+}
+
+export async function readCloudflareHourlyUsage(
+  request: UsageRequest
+): Promise<HourlyUsage> {
+  const { objects } = namespacesSchema.parse(
+    await queryAccount(request, HOURLY_NAMESPACES_QUERY, {
+      ...request.window,
+      script: request.script,
+    })
+  );
+  const usage = hourlyUsageSchema.parse(
+    await queryAccount(request, HOURLY_USAGE_QUERY, {
+      ...request.window,
+      script: request.script,
+      bucket: request.bucket,
+      database: request.database,
+    })
+  );
+  const namespaces = objects.map((row) => row.dimensions.namespaceId);
+  const objectUsage =
+    namespaces.length === 0
+      ? { duration: [], busiest: [] }
+      : hourlyObjectsSchema.parse(
+          await queryAccount(request, HOURLY_OBJECTS_QUERY, {
+            ...request.window,
+            namespaces,
+          })
+        );
+  return {
+    workerRequests: sumOf(usage.worker, (row) => row.sum.requests),
+    workerCpuMs: sumOf(usage.worker, (row) => row.sum.cpuTimeUs) / 1_000,
+    objectRequests: sumOf(objects, (row) => row.sum.requests),
+    objectGbSeconds: sumOf(objectUsage.duration, (row) => row.sum.duration),
+    objectRowsRead: sumOf(objectUsage.duration, (row) => row.sum.rowsRead),
+    objectRowsWritten: sumOf(
+      objectUsage.duration,
+      (row) => row.sum.rowsWritten
+    ),
+    busiestObjectAwakeShare:
+      sumOf(objectUsage.busiest, (row) => row.sum.activeTime) /
+      (HOUR_MS * 1_000),
+    databaseBusiestMinuteMs: sumOf(
+      usage.database,
+      (row) => row.sum.queryLatency
+    ),
+    r2ClassAOps: r2Operations(usage.r2, 'a'),
+    r2ClassBOps: r2Operations(usage.r2, 'b'),
+  };
 }

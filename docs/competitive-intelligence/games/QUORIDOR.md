@@ -39,7 +39,7 @@
 | One-press presets | unrated | [partial 3/5](../OURS.md#ourssetup-presets) | [board-game-arena.setup-presets](../rivals/BOARD_GAME_ARENA.md#board-game-arenasetup-presets) | 1 |
 | Computer opponent | unmatched | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 1 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultyquoridor) |  | 0 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 0 |
+| Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [board-game-arena.pass-and-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenapass-and-play) | 1 |
 | Hints and take-back | unrated | [present 4/5](../OURS.md#oursmove-help-in-playquoridor) | [board-game-arena.move-help-in-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenamove-help-in-play) | 1 |
 | Invite by link | unknown | [present 3/5](../OURS.md#oursinvite-by-link) |  | 0 |

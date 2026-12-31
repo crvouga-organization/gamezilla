@@ -17,7 +17,7 @@ Being built, or next to be built.
 | Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer. |  |  |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | One deal for everybody against the same computer players lets friends compare points. It follows once the common daily format exists. |  |  |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | A position to win in a set number of moves can be generated and proven by the solver we already have. |  |  |
-| Graded computer difficulty | incomplete | [partial 2/5](OURS.md#ourscomputer-difficulty) | Three steps leave large gaps, so a player who beats medium and loses to hard has nowhere to go. |  |  |
+| Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | Three steps leave large gaps, so a player who beats medium and loses to hard has nowhere to go. |  |  |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | One slow game blocks all other matched play, and friends cannot play over days at all. Several daily games will be allowed, and a challenge to a friend can use days per move. |  |  |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | Games follow the account but looks and preferences do not, so every device has to be set up again. |  |  |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | In a matched game a player may have to sit out the whole clock of someone who left. The player who stayed will be able to claim the win. |  |  |
@@ -33,7 +33,6 @@ Being built, or next to be built.
 | Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | After the first sessions nothing marks progress or suggests a next goal besides the rating. |  |  |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | Nine of ten games look the same for everyone. A small set of looks for every board will follow the account. |  |  |
 | Direct manipulation (hearts) | behind | [present 3/5](OURS.md#oursboard-direct-manipulationhearts) | Whether thirteen cards are comfortable to hit on a small phone was never measured. It will be measured, then corrected. |  |  |
-| Computer characters | missing | [absent 1/5](OURS.md#ourscomputer-personalities) | Three identical opponents called Bot give nobody a reason to come back. Each step on the ladder gets a name, a style and a stated strength. |  |  |
 | Daily puzzle (chess) | behind | [present 3/5](OURS.md#oursdaily-puzzlechess) | Two friends get different puzzles, so nobody can compare. Everybody gets the same numbered puzzle each day. |  |  |
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | Rivals open with a fleet already placed, so one press starts the game. Ours has better tools but starts empty. |  |  |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | The games exist but nobody can browse them before creating a space. All ten get a place on the home screen. |  |  |
@@ -63,6 +62,7 @@ Being built, or next to be built.
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | Once a board is filled there is nothing to improve. Moves, time, personal best and the least possible count will be shown. |  |  |
 | Timed and streak modes (chess) | behind | [present 2/5](OURS.md#ourspuzzle-modeschess) | Sprint and survival exist, but scores stay on one device. A table among friends is what makes people return. |  |  |
 | Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | News about friends has to be collected by opening profiles one by one. One list of all friends replaces that. |  |  |
+| Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | Three identical opponents called Bot give nobody a reason to come back. Each step on the ladder gets a name, a style and a stated strength. |  |  |
 | Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | A search tab that answers a game name with no people found feels broken. It will find games first. |  |  |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | The result of a tournament game hides the points and gives no way back to the standings. That is repaired first; larger fields come later. |  |  |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | Being found by strangers becomes a clear choice of the host, and a challenge can be left open for others to take. |  |  |

@@ -9,8 +9,8 @@ import {
 import {
   type GameSession,
   gameSessionPlayingSide,
-  gameSessionTimeLeft,
 } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import { gameSessionEarlyEndOf } from '@product/game-session-shared/game-session-withdrawal';
 import {
   type GameCueEnding,

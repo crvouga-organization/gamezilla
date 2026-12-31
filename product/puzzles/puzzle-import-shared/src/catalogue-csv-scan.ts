@@ -93,16 +93,35 @@ export function verifiedCatalogueHeader(
   return header;
 }
 
-export type HeaderRead =
-  | { readonly state: 'more' }
-  | { readonly state: 'ready'; readonly record: string | undefined };
+type HeaderPrefix = {
+  readonly bytes: Uint8Array;
+  readonly record: string | undefined;
+};
 
-export function readCsvHeader(bytes: Uint8Array, final: boolean): HeaderRead {
-  const end = bytes.indexOf(NEWLINE);
-  if (end < 0 && !final) {
-    if (bytes.length > MAX_RECORD_BYTES) throw oversized();
-    return { state: 'more' };
-  }
-  const record = decodeRecord(bytes, 0, end < 0 ? bytes.length : end);
-  return { state: 'ready', record: record ?? undefined };
+export function createCsvHeaderReader() {
+  let pending: Uint8Array | undefined;
+  let length = 0;
+  return (chunk: Uint8Array | undefined): HeaderPrefix | undefined => {
+    const room = MAX_RECORD_BYTES - length;
+    const end = chunk?.subarray(0, room + 1).indexOf(NEWLINE) ?? -1;
+    if (chunk !== undefined && end < 0) {
+      if (chunk.length > room) throw oversized();
+      pending ??= new Uint8Array(MAX_RECORD_BYTES);
+      pending.set(chunk, length);
+      length += chunk.length;
+      return undefined;
+    }
+    const prefix = pending?.subarray(0, length) ?? new Uint8Array(0);
+    const bytes = chunk === undefined ? prefix : appendChunk(prefix, chunk);
+    const record = decodeRecord(bytes, 0, length + Math.max(end, 0));
+    return { bytes, record: record ?? undefined };
+  };
+}
+
+function appendChunk(prefix: Uint8Array, chunk: Uint8Array): Uint8Array {
+  if (prefix.length === 0) return chunk;
+  const bytes = new Uint8Array(prefix.length + chunk.length);
+  bytes.set(prefix);
+  bytes.set(chunk, prefix.length);
+  return bytes;
 }

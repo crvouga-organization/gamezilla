@@ -14,6 +14,8 @@ import { DenialModal } from '@product/permissions-client/denial-modal';
 import { useDenialView } from '@product/permissions-client/denial-surface';
 import { useDecisionRead } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
+import { UserUsername } from '@product/profile-client/user-username';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
@@ -41,7 +43,7 @@ import {
 } from './multiplayer-private-setup';
 import { useMultiplayerRatings } from './multiplayer-ratings';
 import { useMatchmakingSearchExtras } from './multiplayer-search-board';
-import { searchYou } from './multiplayer-search-you';
+import type { MultiplayerSearchYou } from './multiplayer-waiting';
 import { createOptimisticMatchmaking } from './optimistic-matchmaking';
 import { useReturnInsteadOfSeeking } from './return-to-game-offer';
 import { useGameDeadline } from './use-game-deadline';
@@ -64,8 +66,10 @@ import {
   useMultiplayerGameCommands,
   useMultiplayerGameView,
 } from './use-multiplayer-game-view';
-import { useMultiplayerHand } from './use-multiplayer-hand';
-import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
+import {
+  useMultiplayerHand,
+  useMultiplayerPrivateSetup,
+} from './use-multiplayer-private-data';
 import { useMultiplayerSearch } from './use-multiplayer-search';
 import {
   useMultiplayerConfirm,
@@ -521,4 +525,11 @@ export default function MultiplayerScreen(props: {
       onBackFromBoard={props.onBackFromBoard}
     />
   );
+}
+
+function searchYou(profileId: () => string): MultiplayerSearchYou {
+  return {
+    avatar: <UserProfileAvatar profileId={profileId()} purpose="player" />,
+    name: <UserUsername profileId={profileId()} withAt={false} />,
+  };
 }

@@ -48,7 +48,7 @@ import {
   SetupStatusLine,
 } from './multiplayer-private-setup';
 import { useMultiplayerGameView } from './use-multiplayer-game-view';
-import { useMultiplayerPrivateSetup } from './use-multiplayer-private-setup';
+import { useMultiplayerPrivateSetup } from './use-multiplayer-private-data';
 import { useOwnBoard } from './use-own-board';
 
 export const STORY_NOW = 1_700_000_000_000;
