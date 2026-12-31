@@ -17,7 +17,6 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import {
-  createContext,
   createEffect,
   createSignal,
   Show,
@@ -28,6 +27,7 @@ import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
 import { useReviewOffer } from '../game-watching/index';
 import componentStyles from './game-screen.module.css';
+import { ReplayHost } from './replay-host';
 
 /** Gives a board workspace a full-width container for responsive controls. */
 export function GameColumn(props: {
@@ -296,11 +296,6 @@ export function GameLayout(props: GameLayoutProps): JSX.Element {
     </Show>
   );
 }
-
-export const ReplayHost = createContext<{
-  readonly active: () => boolean;
-  readonly register: () => () => void;
-} | null>(null);
 
 export function useReplayHost() {
   const host = useContext(ReplayHost);

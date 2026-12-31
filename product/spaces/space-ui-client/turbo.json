@@ -1,9 +1,12 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": [
+        "@platform/async-client#src",
         "@platform/clock-client#src",
         "@platform/lingui-solid-client#src",
         "@platform/ui-client#src",
