@@ -181,7 +181,7 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
   return createSpaceRoomSession({
     session: args.bootstrap,
     clientId: args.clientId,
-    open: (session, transport) =>
+    open: (session, transport, activeClientId) =>
       factory.create({
         spaceId: session.spaceId,
         hostsSpace: session.hostsSpace,
@@ -189,7 +189,7 @@ export function useSpaceRoomConnection(args: UseSpaceRoomConnectionArgs) {
         kv: args.kv,
         module: deps.module,
         transport,
-        clientId: args.clientId,
+        clientId: activeClientId,
         onStorageUnavailable: (cause) => {
           deps.logger.warn('Space state could not be saved on this device', {
             spaceId: session.spaceId,
