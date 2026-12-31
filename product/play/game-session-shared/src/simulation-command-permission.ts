@@ -1,6 +1,7 @@
 import type { Message } from '@platform/message-shared/message';
 import { ROOM_SERVICE_GRANT } from '@platform/room-shared/service-identity';
 import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
+import { ReactToMatch } from '@product/game-matchmaking-shared/match-reactions';
 import {
   MATCH_ROOM_MODULE,
   SubmitMatchMove,
@@ -22,7 +23,10 @@ function participantPermission(
   message: Message,
   matched: boolean
 ): ReturnType<NonNullable<GameDefinition['permissionForCommand']>> {
-  if (SubmitMatchMove.is(message))
+  if (
+    SubmitMatchMove.is(message) ||
+    (matched && message.type === ReactToMatch.type)
+  )
     return {
       key: PERMISSION.gameMultiplayerPlay,
       reason: 'only participants may play',

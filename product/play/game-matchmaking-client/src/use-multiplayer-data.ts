@@ -1,3 +1,4 @@
+import { useTimers } from '@platform/clock-client/solid';
 import sql, { idents } from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
@@ -7,6 +8,7 @@ import {
   isFinished,
   MULTIPLAYER_GAME_COLUMNS,
 } from '@product/game-matchmaking-shared/game-state';
+import { SIGN_OFF_MS } from '@product/game-matchmaking-shared/match-reactions';
 import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room';
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
@@ -15,7 +17,12 @@ import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context
 import { useShownInMode } from '@product/spaces-client/use-mode-visit';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+} from 'solid-js';
 import {
   awaitsMatchRoom,
   lastShownInRoom,
@@ -214,13 +221,38 @@ export function useUnmatchedSearch(
   };
 }
 
+export function usePlayingRoom(
+  game: Accessor<Pick<MultiplayerGame, 'id' | 'outcome'> | null>
+) {
+  const timers = useTimers();
+  const [expired, expire] = createSignal<string>();
+  const finished = createMemo(() => {
+    const row = game();
+    return row && isFinished(row.outcome) ? row.id : undefined;
+  });
+  const id = createMemo<string | undefined>((previous) =>
+    previous && previous === finished() && expired() !== previous
+      ? previous
+      : matchRoomToOpen(game())
+  );
+  createEffect(
+    () => (finished() === id() ? finished() : undefined),
+    (ended) => {
+      if (!ended) return;
+      const timer = timers.setTimeout(() => expire(ended), SIGN_OFF_MS);
+      return () => timers.clearTimeout(timer);
+    }
+  );
+  return id;
+}
+
 function useStoredMatch(
   games: ReturnType<typeof useMultiplayerScopeQueries>['games'],
   gameId: () => string
 ) {
   const rules = useTurnGames();
   const ownGame = useOwnGame(games, gameId);
-  const roomGame = useMatchRoom(() => matchRoomToOpen(ownGame()));
+  const roomGame = useMatchRoom(usePlayingRoom(ownGame));
   const lastShown = createMemo<MatchRoomGame | null>((before = null) =>
     lastShownInRoom(roomGame.game(), before, ownGame()?.id)
   );

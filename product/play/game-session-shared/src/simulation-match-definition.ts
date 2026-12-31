@@ -54,6 +54,7 @@ import {
   multiplayerSides,
 } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { RequestSimulationSnapshot } from '@product/game-simulation-shared/simulation-messages';
+import { matchReactionRuntime } from './match-reaction-runtime';
 import {
   checkpointMatchSimulation,
   expireMatchSimulation,
@@ -407,14 +408,18 @@ export function simulationMatchRoom(
   return {
     ...matchRoomModule,
     decide: simulationMatchDecision(rules),
+    live: {
+      start: (ports) =>
+        matchReactionRuntime(
+          ports,
+          hasSimulation ? createControlledMatchSession(ports, rules) : undefined
+        ),
+    },
     ...(hasSimulation
       ? {
           effects: {
             ...matchRoomModule.effects,
             recover: (state) => simulationMatchEffects(matchRoomGame(state)),
-          },
-          live: {
-            start: (ports) => createControlledMatchSession(ports, rules),
           },
         }
       : {}),

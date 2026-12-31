@@ -25,6 +25,7 @@ import {
 } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
+import { PlayerReactions } from './match-reactions';
 import {
   MatchmakingConfirmView,
   MatchmakingPlayView,
@@ -490,6 +491,7 @@ function MultiplayerContent(props: ScreenProps): JSX.Element {
         board={(slots) => (
           <MatchBoardSlot match={props} screen={screen} slots={slots} />
         )}
+        reactions={<PlayerReactions data={data} />}
         status={<MatchStatus data={data} screen={screen} />}
         result={content.navigation.exiting() ? undefined : screen.result()}
       />

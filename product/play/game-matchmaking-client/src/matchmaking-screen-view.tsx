@@ -106,6 +106,7 @@ export type MatchmakingScreenViewProps = {
   readonly boardPending?: boolean | undefined;
   /** The one line that says where the matched game stands. */
   readonly status?: JSX.Element;
+  readonly reactions?: JSX.Element;
   /** The person's own private setup for the matched game. */
   readonly setup?:
     | {
@@ -432,7 +433,12 @@ function PlayPlace(props: BoardPlace): JSX.Element {
       title={props.match.title}
       board={props.match.board}
       actionFeedback={<MoveFeedback error={props.match.error} />}
-      status={<BoardStatus match={props.match} game={props.game} />}
+      status={
+        <>
+          <BoardStatus match={props.match} game={props.game} />
+          {props.match.reactions}
+        </>
+      }
       game={held()}
       commands={props.match.commands}
       onMenu={props.onMenu}
@@ -455,6 +461,7 @@ function ResultPlace(
       notices={<MatchNotices match={props.match} />}
       title={props.match.title}
       board={props.match.board}
+      reactions={props.match.reactions}
       result={props.match.confirming === null ? props.match.result : undefined}
       game={props.game}
       commands={props.match.commands}

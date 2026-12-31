@@ -5136,6 +5136,7 @@
         "@platform/room-adapter-durable-object-shared": "workspace:*",
         "@platform/room-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
+        "@product/game-matchmaking-shared": "workspace:*",
         "@product/game-plugins-shared": "workspace:*",
         "@product/room-app-shared": "workspace:*",
         "@product/spaces-shared": "workspace:*",

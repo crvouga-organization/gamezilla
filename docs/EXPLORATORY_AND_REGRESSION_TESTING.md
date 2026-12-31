@@ -158,11 +158,12 @@ The issue also stores the replay, classification history and confirmations. Its 
 5. **Look around**: `bun run --silent exploratory run --target <id> --minutes 3`.
 6. Write `Fixes #<N>` in the pull request. Evidence from `main` closes it after the merge.
 
-Not a fix: deleting or weakening an invariant, dropping a scenario, a command or a fault, adding a retry around the symptom, changing how recordings are read, or marking it `false-positive` without a contract that says so. The gates above block most of these.
+Keep invariants, scenarios, commands, faults and recording semantics intact. Avoid retries that mask symptoms. Require a contract for `false-positive`.
 
 ## Extending it
 
-- **Opponent searches** in `matches/search` cover lost replies, disconnects, late renewals and pairing at expiry. In `monitor-search.test.ts`, verify seat cleanup when a player leaves twice, leaves after pairing or stops or ends the space.
+- In `matches/search`, lose replies, disconnect, renew late and pair at expiry. In `monitor-search.test.ts`, check cleanup on duplicate leave, leave after pairing, stop and end.
+- **Match reactions** in `match-reactions.test.ts` flood the room across devices and reloads. Check the cap, unchanged game and one final sign-off.
 - **A new game** joins table, match, live and puzzle exploration on registration. Add an independent referee in `turn-game-scenarios-harness`, `arcade-scenarios-harness` or `puzzle-scenarios-harness`. Never use production rules to judge themselves.
 - **A new target** uses `systemTarget` for commands or `propertyTarget` for one input. Reuse harness actions and reads, export from `src/targets.ts` and run `scenario record`. Register new packages in `scenario-groups.ts` and pass their folder to `regressionSuite` in `regression.test.ts`.
 - Give each invariant a product contract, independent spec or test in `basis`, severity and timing (`step` or `settled`). Throw `BrokenContract(claim, evidence)`. Only the claim enters the fingerprint. Prove detection and corrected replay in `*-defects.ts`.

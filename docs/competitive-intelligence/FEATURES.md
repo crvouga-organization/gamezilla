@@ -249,7 +249,7 @@ How do players talk, and how does the product call them back?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Chat and quick messages | missing | [absent 1/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
+| Chat and quick messages | behind | [present 4/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
 | Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 
 ## Accessibility

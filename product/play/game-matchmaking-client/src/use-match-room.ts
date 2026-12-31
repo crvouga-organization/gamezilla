@@ -13,6 +13,7 @@ import { useConfigService } from '@product/auth-client/config-service-context';
 import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
 import { useGetFreshAuthToken } from '@product/auth-client/use-fresh-auth-token';
 import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
+import { ReactToMatch } from '@product/game-matchmaking-shared/match-reactions';
 import {
   MATCH_ROOM_MODULE,
   matchRoomGame,
@@ -153,6 +154,7 @@ function useMatchSignal() {
   const controls = useSpaceRoomSelector(SpaceDeviceControlAttr.controls.from);
   return (payload: Message) => {
     if (RequestSimulationSnapshot.is(payload)) return payload;
+    if (ReactToMatch.is(payload)) return session?.readOnly ? null : payload;
     const spaceId = sourceSpaceId();
     const clientId = sourceClientId();
     const control = controls()[myId()];

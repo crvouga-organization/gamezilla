@@ -1,6 +1,10 @@
 import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
 import type { RoomServiceReadyContext } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
-import type { DurableObjectTelemetry } from '@platform/room-adapter-durable-object-shared/types';
+import type {
+  DurableObjectInstance,
+  DurableObjectInstanceState,
+  DurableObjectTelemetry,
+} from '@platform/room-adapter-durable-object-shared/types';
 import { ROOM_SERVICE_IDENTITY } from '@platform/room-shared/service-identity';
 import {
   createTurnGames,
@@ -20,6 +24,7 @@ import {
   ApplySpaceRestrictions,
   ObserveSpacePresence,
 } from '@product/spaces-shared/space-service-command';
+import { withReactionStorage } from './match-reaction-storage';
 import {
   type RoomAuthorityHubNamespace,
   reportRoomAuthority,
@@ -57,14 +62,14 @@ export function createRoomServerDurableObject<
   env: RoomServerEnv,
   telemetry: (workerEnv: WorkerEnv) => DurableObjectTelemetry
 ) {
-  return createDurableObjectAdapter({
+  const options = {
     modules: composeRoomModules(
       GAME_DEFINITIONS,
       () => env.clock.now(),
       env.random
     ),
     authorize: createSpaceRoomAuthorizer(GAME_DEFINITIONS),
-    readRoom: (workerEnv: WorkerEnv, topic) =>
+    readRoom: (workerEnv: WorkerEnv, topic: string) =>
       createRoomService(workerEnv.ROOM).read(topic),
     ready: () => prepareTurnGames(TURN_GAMES),
     readyForService: needsTurnGameRulesForService,
@@ -73,7 +78,36 @@ export function createRoomServerDurableObject<
     createId: env.createId,
     telemetry,
     serviceIdentity: ROOM_SERVICE_IDENTITY,
-    onAuthorityChange: (workerEnv, topic, online) =>
+    onAuthorityChange: (workerEnv: WorkerEnv, topic: string, online: boolean) =>
       reportRoomAuthority(workerEnv.PUBSUB_HUB, topic, online),
-  });
+  };
+  return class RoomServer implements DurableObjectInstance {
+    private readonly room: DurableObjectInstance;
+
+    constructor(ctx: DurableObjectInstanceState, worker: WorkerEnv) {
+      const Adapter = createDurableObjectAdapter({
+        ...options,
+        modules: options.modules.map((module) =>
+          withReactionStorage(module, ctx.storage)
+        ),
+      });
+      this.room = new Adapter(ctx, worker);
+    }
+
+    fetch(request: Request) {
+      return this.room.fetch(request);
+    }
+    alarm() {
+      return this.room.alarm?.();
+    }
+    webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
+      return this.room.webSocketMessage?.(ws, message);
+    }
+    webSocketClose(ws: WebSocket, code: number, reason: string) {
+      return this.room.webSocketClose?.(ws, code, reason);
+    }
+    webSocketError(ws: WebSocket, error: unknown) {
+      return this.room.webSocketError?.(ws, error);
+    }
+  };
 }

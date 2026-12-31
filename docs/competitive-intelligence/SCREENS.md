@@ -976,6 +976,22 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard) Word Tiles board on a phone
 
+![Six quick reactions](../../docs/competitive-intelligence/images/ours-cd576fbe8dd20927.webp)
+
+[ours.match-reactions-phone.picker](OURS.md#oursmatch-reactions-phonepicker) Six quick reactions
+
+![Acknowledging a move](../../docs/competitive-intelligence/images/ours-0328b2f155361324.webp)
+
+[ours.match-reactions-wide.board](OURS.md#oursmatch-reactions-wideboard) Acknowledging a move
+
+![A reaction after the game](../../docs/competitive-intelligence/images/ours-2bd1ffc4e530625c.webp)
+
+[ours.match-reactions-phone.result](OURS.md#oursmatch-reactions-phoneresult) A reaction after the game
+
+![One last reaction](../../docs/competitive-intelligence/images/ours-2a433914b0fdef2d.webp)
+
+[ours.match-reactions-wide.last](OURS.md#oursmatch-reactions-widelast) One last reaction
+
 ![Move list beside the board](../../docs/competitive-intelligence/images/cardgames-io-7c8022cfe04a257c.webp)
 
 [cardgames-io.chess-desktop.history](rivals/CARDGAMES_IO.md#cardgames-iochess-desktophistory) Move list beside the board

@@ -255,11 +255,11 @@
     {
       "feature": "in-game-chat",
       "game": null,
-      "choice": "fix",
-      "reason": "Not even good game can be said. A small fixed set of friendly reactions gives most of the warmth with little risk and needs no translation.",
-      "revisit": null,
+      "choice": "leave",
+      "reason": "Matched players have six fixed reactions, a rate limit and one-press mute. Free text between strangers would need abuse reporting and moderation.",
+      "revisit": "When players need more than the six phrases and a moderation plan has an owner.",
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-30"
     },
     {
       "feature": "invite-by-link",

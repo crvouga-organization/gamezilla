@@ -26,7 +26,12 @@ const meta = {
   title: 'Screens/Space/Matchmaking/Live match',
   component: MatchmakingScreenView,
   render: (args) => (
-    <LiveMatch game={args.game} me={args.me} online={args.online} />
+    <LiveMatch
+      game={args.game}
+      me={args.me}
+      online={args.online}
+      reactions={args.reactions}
+    />
   ),
   tags: ['autodocs'],
   parameters: {
@@ -301,5 +306,28 @@ export const WatchingFleetsPlaced: Story = {
       100
     );
     await expect(canvas.queryByTestId('multiplayer-setup')).toBeNull();
+  },
+};
+
+export const QuickReactions: Story = {
+  args: { reactions: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByTestId('match-react'));
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByTestId(
+        'react-thanks'
+      )
+    ).toBeEnabled();
+  },
+};
+export const QuietResult: Story = {
+  args: { reactions: true, game: finishedMatch('white', 'resignation') },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await body.findByTestId('match-mute'));
+    await expect(body.getByTestId('match-mute')).toHaveAccessibleName(
+      'Unmute reactions'
+    );
   },
 };

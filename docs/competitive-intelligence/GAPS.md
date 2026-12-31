@@ -13,7 +13,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
-| Chat and quick messages | missing | [absent 1/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
 | Languages | missing | [absent 1/5](OURS.md#ourslanguage-support) | [playok.language-support](rivals/PLAYOK.md#playoklanguage-support) 5/5 | 37 |
 | Scheduled tournaments | missing | [absent 1/5](OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 21 |
 | Daily puzzle (connect-four) | missing | [absent](OURS.md#oursdaily-puzzleconnect-four) | [papergames.daily-puzzle](rivals/PAPERGAMES.md#papergamesdaily-puzzle) 4/5 | 4 |
@@ -88,6 +87,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Clear errors | behind | [present 4/5](OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 24 |
+| Chat and quick messages | behind | [present 4/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |

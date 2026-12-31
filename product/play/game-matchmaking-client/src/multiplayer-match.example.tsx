@@ -1,3 +1,4 @@
+import type { Message } from '@platform/message-shared/message';
 import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
@@ -5,6 +6,10 @@ import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync
 import { IdProvider } from '@platform/uuid-client/solid';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { awaitingSetups } from '@product/game-matchmaking-shared/game-state';
+import {
+  MatchReaction,
+  ReactToMatch,
+} from '@product/game-matchmaking-shared/match-reactions';
 import { connectFourAfter } from '@product/game-session-client/connect-four-story-game.example';
 import { READY_FLEET } from '@product/game-session-client/game-session-setup-board.example';
 import { GameSubject } from '@product/game-ui-client/game-subject';
@@ -22,6 +27,7 @@ import {
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
+import { MatchReactions } from './match-reactions';
 import type { MatchmakingScreenViewProps } from './matchmaking-screen-view';
 import {
   StoryPlaces,
@@ -202,10 +208,11 @@ export type LiveMatchArgs = {
   readonly game: MultiplayerGame;
   readonly me: string;
   readonly online: boolean;
+  readonly reactions?: boolean | undefined;
 };
 
 function useStoryMatch(match: LiveMatchArgs) {
-  const [game, setGame] = createSignal(match.game);
+  const [game, setGame] = createSignal(untrack(() => match.game));
   const myId = () => match.me;
   const view = useOwnBoard(game);
   const play = async (action: string): Promise<void> => {
@@ -277,6 +284,31 @@ function matchSetup(model: StoryMatch): MatchmakingScreenViewProps['setup'] {
   };
 }
 
+function storyReactions(match: LiveMatchArgs) {
+  if (!match.reactions) return null;
+  let receive: ((message: Message) => void) | undefined;
+  const live = {
+    send(message: Message) {
+      if (!ReactToMatch.is(message)) return null;
+      receive?.(MatchReaction({ from: match.me, id: message.payload }));
+      return 'signal:story';
+    },
+    watch(listener: (message: Message) => void) {
+      receive = listener;
+      return () => {
+        receive = undefined;
+      };
+    },
+  };
+  return (
+    <MatchReactions
+      me={match.me}
+      phase={match.game.outcome === 'ongoing' ? 'turn' : 'finished'}
+      live={live}
+    />
+  );
+}
+
 function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
   const match = untrack(() => props.match);
   const model = useStoryMatch(match);
@@ -293,6 +325,7 @@ function LiveMatchScreen(props: { readonly match: LiveMatchArgs }) {
           title: presentation()?.name() ?? '',
           goal: presentation()?.goal?.() ?? args.goal,
           stage: model.stage(),
+          reactions: storyReactions(match),
           online: match.online,
           game: model.shown(),
           commands,

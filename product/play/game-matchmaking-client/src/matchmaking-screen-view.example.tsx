@@ -419,6 +419,7 @@ export function StoryPlaces(
       ratings={props.ratings}
       game={props.game}
       board={props.board}
+      reactions={props.reactions}
       status={props.status}
       setup={props.setup}
       result={props.result}
