@@ -18,10 +18,8 @@
     "@platform/i18n-shared": "workspace:*",
     "@platform/lingui-solid-client": "workspace:*",
     "@platform/sign-in-shared": "workspace:*",
-    "@platform/sync-engine-client": "workspace:*",
+    "@platform/solid-context-client": "workspace:*",
     "@platform/ui-semantic-client": "workspace:*",
-    "@product/moderation-shared": "workspace:*",
-    "@product/profile-shared": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@solidjs/web": "catalog:",
     "solid-js": "catalog:"

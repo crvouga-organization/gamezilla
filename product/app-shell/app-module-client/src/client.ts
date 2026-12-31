@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import type { Component } from 'solid-js';
+import type { Accessor, Component } from 'solid-js';
 
 export type SubRoute = {
   readonly path: string;
@@ -25,6 +25,8 @@ export type SubTab = {
 
 export type SubProvider = Component<{ readonly children: JSX.Element }>;
 
+export type NameReader = (playerId: Accessor<string>) => Accessor<string>;
+
 export type SubClient = {
   readonly name: string;
   readonly subs?: readonly SubClient[];
@@ -34,6 +36,7 @@ export type SubClient = {
   readonly session?: SubProvider;
   readonly tabsDock?: Component;
   readonly tabsDockPlace?: Component;
+  readonly ownName?: NameReader;
   readonly prefetch?: () => Promise<unknown>;
 };
 

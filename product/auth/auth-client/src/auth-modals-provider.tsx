@@ -18,6 +18,7 @@ export function AuthModalsProvider(props: {
       signInModal={SignInModal}
       signOutModal={SignOutConfirmationModal}
       recoveryCodeDialog={RecoveryCodeDialog}
+      usePasskeyLabel={() => () => ''}
     >
       {props.children}
     </AuthModalsProviderCore>

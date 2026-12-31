@@ -11,7 +11,7 @@ import type {
 } from '@platform/sign-in-shared/sign-in-method';
 import { isOauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { usePasskeyLabel } from '@product/auth-passkey-client/use-passkey-attempts';
+import { usePasskeyLabel } from '@product/auth-passkey-client/passkey-label-context';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { useAuthClientPort } from './auth-client-provider';
 import { explainingAuthFailure } from './auth-flow-messages';

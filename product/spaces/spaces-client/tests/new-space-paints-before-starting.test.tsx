@@ -147,6 +147,7 @@ function mountSpacesScreen(options: { readonly synchronized?: boolean } = {}) {
                         signInModal={() => null}
                         signOutModal={() => null}
                         recoveryCodeDialog={() => null}
+                        usePasskeyLabel={() => () => ''}
                       >
                         <env.Router>
                           {(page) => (

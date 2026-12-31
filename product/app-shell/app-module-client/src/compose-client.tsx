@@ -3,7 +3,13 @@ import { flattenSubs } from '@product/app-module-shared/flatten';
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 
-import type { SubClient, SubProvider, SubRoute, SubTab } from './client';
+import type {
+  NameReader,
+  SubClient,
+  SubProvider,
+  SubRoute,
+  SubTab,
+} from './client';
 
 export type ComposedSubClients = {
   readonly subNames: readonly string[];
@@ -13,6 +19,7 @@ export type ComposedSubClients = {
   readonly Session: SubProvider;
   readonly tabsDocks: readonly Component[];
   readonly tabsDockPlaces: readonly Component[];
+  readonly useOwnName: NameReader;
   readonly prefetch: () => Promise<void>;
 };
 
@@ -59,6 +66,17 @@ function collectTabs(clients: readonly SubClient[]): readonly SubTab[] {
   return [...tabs].sort((a, b) => a.order - b.order);
 }
 
+function nameReader(clients: readonly SubClient[]): NameReader {
+  const [reader, ...others] = clients.flatMap((c) =>
+    c.ownName ? [c.ownName] : []
+  );
+  assert.ok(
+    others.length === 0,
+    'composeSubClients: more than one sub names the player'
+  );
+  return reader ?? (() => () => '');
+}
+
 export function composeSubClients(
   clients: readonly SubClient[]
 ): ComposedSubClients {
@@ -73,6 +91,7 @@ export function composeSubClients(
     tabsDockPlaces: subs.flatMap((c) =>
       c.tabsDockPlace ? [c.tabsDockPlace] : []
     ),
+    useOwnName: nameReader(subs),
     prefetch: async () => {
       const pending = subs.flatMap((client) => {
         const load = client.prefetch;

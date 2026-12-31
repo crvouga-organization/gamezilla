@@ -114,6 +114,7 @@ export default function ReadyEngineTree(
   props: ReadyEngineTreeProps
 ): JSX.Element {
   const ready = untrack(() => props.ready);
+  const { useOwnName } = useAppSubs();
   const dbReady = untrack(() => props.localDbReady ?? (() => true));
   return (
     <LocalDbReadyProvider value={dbReady}>
@@ -133,6 +134,7 @@ export default function ReadyEngineTree(
                         signInModal={DeferredSignInModal}
                         recoveryCodeDialog={DeferredRecoveryCodeDialog}
                         signOutModal={DeferredSignOutConfirmationModal}
+                        usePasskeyLabel={useOwnName}
                       >
                         <SignedOutNoticeBannerGate />
                         <OpeningStep afterReveal>
