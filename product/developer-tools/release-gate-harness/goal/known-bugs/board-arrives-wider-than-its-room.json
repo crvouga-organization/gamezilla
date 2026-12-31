@@ -1,0 +1,4 @@
+{
+  "summary": "A board that arrived in an empty room kept its full width until the next frame, and a browser that looked for the control under the pointer first saw it jump sideways to its real size.",
+  "regressionTest": "product/play/game-ui-client/tests/game-board-stage-fit-on-move.test.tsx"
+}
