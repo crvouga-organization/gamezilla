@@ -2588,13 +2588,13 @@ Proof: [source](../../product/play/game-session-client/src/tournament-schedule.t
 
 partial · 3/5
 
-Board cells, cards and seats have spoken names, chess has a live region that announces moves, and Battleship announces hits, sunk ships and turns. Pong and light cycles are exposed only as a named application with status text, which is not enough to play a real-time game by ear.
+Chess players can type moves, follow named squares in a grid, hear replies and ask for the position, a rank or file, the last move and both clocks. Local games announce low time. Cards and seats have spoken names. Battleship announces hits, sunk ships and turns.
 
-**Why.** Turn games are described with care, but two live games cannot be played by listening and no blind user test is recorded.
+**Why.** Keyboard tests cover a chess game through checkmate. Pong and Light Cycles still lack enough information to play by ear, and a blind player has yet to evaluate the experience.
 
-**Limits.** Labels and specifications were read; no real screen reader was used in this audit. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
+**Limits.** The tests inspect accessible names and live messages. Speech with a real screen reader and a comparison by a blind player remain unverified. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-live-region/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
+Proof: [test](../../product/developer-tools/storybook-harness/tests/storybook/chess/integration.checks.ts), [spec](../../product/app-shell/specs/screen-reader-play.feature), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
 
 #### ours.setup-presets
 

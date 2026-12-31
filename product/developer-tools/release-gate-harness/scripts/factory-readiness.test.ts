@@ -19,9 +19,9 @@ import {
 import { MAIN_VERIFY_TASKS } from '@platform/workspace-cli-harness/turbo-ci-catalog';
 import {
   hasRemoteCreds,
-  resolveCacheFlag,
   turboChildEnv,
 } from '@platform/workspace-cli-harness/turbo-ci-run';
+import { resolveCacheFlag } from '@platform/workspace-cli-harness/turbo-ci-threads';
 import {
   catalogStageViolations,
   verificationStage,

@@ -104,7 +104,7 @@ export function formatPercent(hit: number, found: number): string {
   return `${((hit / found) * 100).toFixed(1)}%`;
 }
 
-export function formatCount(value: number): string {
+function formatCount(value: number): string {
   const text = String(value);
   let out = '';
   for (let i = 0; i < text.length; i += 1) {
