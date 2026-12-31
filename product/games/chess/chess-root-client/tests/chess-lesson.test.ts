@@ -152,3 +152,10 @@ test('a rook sliding from e1 to g1 is not an invitation to castle', () => {
   expect(chessRules.legal(position)).toContain('e1g1');
   expect(lesson('castle-your-king').suggest?.(position)).toBe(false);
 });
+
+test('Learn offers escape from check for either side to move', () => {
+  const escape = lesson('escape-check');
+  expect(escape.suggest?.(escape.initial())).toBe(true);
+  expect(escape.suggest?.('8/5k2/8/5R2/8/8/8/1K6 b - - 0 1')).toBe(true);
+  expect(escape.suggest?.(chessRules.initial())).toBe(false);
+});

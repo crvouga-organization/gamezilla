@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { chessPositionInCheck } from '@product/chess-game-shared/chess-game';
+import { chessSideInCheck } from '@product/chess-game-shared/chess-game';
 import { playablePosition } from '@product/chess-match-shared/chess-position';
 import type { TurnLessonPlan } from '@product/how-to-play-client/lesson';
 
@@ -211,7 +211,7 @@ export const chessCourse: readonly [
     id: 'escape-check',
     before: ['e2e4', 'e7e5', 'f2f4', 'd8h4'],
     title: () => t`Escape check`,
-    suggest: chessPositionInCheck,
+    suggest: (position) => chessSideInCheck(position) !== null,
     objective: () => t`Put a pawn between your king and an attacker.`,
     explanation: () =>
       t`Check means your king is under attack. You must make it safe right away. Move the king, take the attacker or put a piece in the way. A knight jumps, so you can’t block its check.`,
