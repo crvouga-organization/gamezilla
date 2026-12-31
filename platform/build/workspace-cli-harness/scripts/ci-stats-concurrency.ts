@@ -29,7 +29,7 @@ type Interval = {
   readonly to: string | null;
 };
 
-export function intervalEdges(intervals: readonly Interval[]): Edge[] {
+function intervalEdges(intervals: readonly Interval[]): Edge[] {
   const edges: Edge[] = [];
   for (const interval of intervals) {
     if (secondsBetween(interval.from, interval.to) === undefined) continue;
