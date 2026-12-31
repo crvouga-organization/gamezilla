@@ -326,7 +326,7 @@
   }
 }
 
-@media (min-width: 33rem) and (max-width: 639px) and (max-height: 30rem) {
+@media (min-width: 33rem) and (max-height: 30rem) {
   :global(div.box):has(> .layout[data-task="puzzle"]:not([data-fill])):not(
     [data-component="ModalContent"] :global(.box)
   ) {
@@ -347,6 +347,8 @@
     }
     & .board {
       grid-area: 1 / 1 / -1;
+      --word-tile-fitted-size: var(--board-span);
+      --word-tile-fitted-margin: auto;
     }
     & .board [role="region"][data-enlarged="true"] {
       height: var(--board-span);

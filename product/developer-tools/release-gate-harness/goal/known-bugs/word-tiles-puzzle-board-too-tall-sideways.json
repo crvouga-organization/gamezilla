@@ -1,0 +1,4 @@
+{
+  "summary": "On phones held sideways wider than 639px (667x375, 844x390, 932x430) a Word Tiles puzzle stacked its whole board above the rack, so the board ran 58 to 109px past the top of the screen; the letters, the target and Play word now stand beside a board that shows seven rows of full-size squares, as they already did at 600x360.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/word-tiles-sideways/integration.checks.ts"
+}

@@ -285,7 +285,16 @@ export const ReachTarget: Story = {
       .getBoundingClientRect().left;
     await expect(next.getBoundingClientRect().left).toBe(left);
     const board = canvas.getByTestId('word-tiles-puzzle');
-    if (board.getAttribute('data-enlarged') === 'false') {
+    const squares = canvas.getByRole('region', {
+      name: 'Scrollable word board',
+    });
+    await assertClear(squares, false);
+    const besideBoard = left >= squares.getBoundingClientRect().right;
+    if (besideBoard) {
+      await expect(next.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        squares.getBoundingClientRect().right
+      );
+    } else if (board.getAttribute('data-enlarged') === 'false') {
       const a1 = canvas.getByTestId('word-tiles-puzzle-cell-a1');
       const edge = board.getBoundingClientRect().left === 0 ? a1 : board;
       await expect(edge.getBoundingClientRect().left).toBe(left);

@@ -3,6 +3,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createMediaQuery } from '@platform/ui-client/media-query';
 import {
   createFrameResizeObserver,
   settleBeforePaint,
@@ -27,6 +28,7 @@ const WIDE_REM = 38;
 const SIDEWAYS_LEAST_WIDTH = 550;
 const SIDEWAYS_HEIGHT_BELOW = 440;
 const BESIDE_REM_BELOW = 33;
+const PUZZLE_BESIDE_QUERY = '(min-width: 33rem) and (max-height: 30rem)';
 
 const MAX_DOM_WALK = 256;
 
@@ -380,7 +382,14 @@ export function WordTileWorkspace(props: WorkspaceProps): JSX.Element {
   let root: HTMLDivElement | undefined;
   const { wide, room, lettersBeside } = createWorkspaceMeasure(() => root);
   const boardReady = useBoardStageReady(() => root);
-  const regions = createWorkspaceRegions(props, { boardReady, lettersBeside });
+  const shortAndWide = createMediaQuery(PUZZLE_BESIDE_QUERY);
+  const boardBeside = (): boolean =>
+    lettersBeside() ||
+    (props.task === 'puzzle' && room() === undefined && shortAndWide());
+  const regions = createWorkspaceRegions(props, {
+    boardReady,
+    lettersBeside: boardBeside,
+  });
   return (
     <div
       ref={root}

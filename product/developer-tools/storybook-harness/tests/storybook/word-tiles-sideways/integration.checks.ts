@@ -113,3 +113,34 @@ test('storybook integration: word-tiles sideways keeps a finished board readable
     await expect(page.getByText('Final scoring')).toBeInViewport();
   }
 });
+
+// regression: word-tiles-puzzle-board-too-tall-sideways
+for (const [width, height] of [
+  [600, 360],
+  [667, 375],
+  [740, 360],
+  [844, 390],
+  [932, 430],
+] as const) {
+  test(`storybook integration: word-tiles sideways ${width}x${height} puzzle keeps the board and the rack on the screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(
+      '/iframe.html?id=screens-games-word-tiles-puzzle--enlarged-blank&viewMode=story'
+    );
+    const root = page.locator('#storybook-root');
+    await expect(root).toHaveAttribute('data-story-ready', 'true');
+    await expect(root).not.toHaveAttribute('data-story-status', 'error');
+    const board = await boxOf(
+      page.getByRole('region', { name: 'Scrollable word board' })
+    );
+    const screen = { x: 0, y: 0, width, height };
+    expect(inside(board, screen)).toBe(true);
+    for (const id of ['target', 'rack', 'submit']) {
+      const part = await boxOf(page.getByTestId(`word-tiles-puzzle-${id}`));
+      expect(inside(part, screen), id).toBe(true);
+      expect(part.x, id).toBeGreaterThanOrEqual(board.x + board.width);
+    }
+  });
+}
