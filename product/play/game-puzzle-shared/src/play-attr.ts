@@ -1,7 +1,9 @@
 import { createAttrNamespace } from '@platform/attribute-shared/attribute';
+import type { RoomState } from '@platform/room-shared/types';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import { GAME_SIDES } from '@platform/turn-game-shared/game-rules';
 import { GAME_PLATFORM_NAMESPACE } from '@product/game-matchmaking-shared/durable-names';
+import type { PuzzleGame } from './puzzle-setup';
 import { parseRecommendations } from './recommendations';
 
 export const DAILY_PUZZLE_SCREEN = 'puzzle-daily';
@@ -126,4 +128,16 @@ export function isSide(v: unknown): v is GameSide {
 
 export function isStatus(v: unknown): v is PuzzlePlayStatus {
   return typeof v === 'string' && ALL_STATUSES.has(v);
+}
+
+export type PuzzleGameLookup = (
+  position: string
+) => PuzzleGame | null | 'unoffered';
+
+export function gameInPlay(
+  state: RoomState,
+  lookup: PuzzleGameLookup
+): PuzzleGame | null {
+  const game = lookup(PuzzlePlayAttr.position.from(state));
+  return game === 'unoffered' ? null : game;
 }
