@@ -34,6 +34,9 @@ const puzzleFeedProfilesTable = defineTable({
     volatility_micros: 'integer',
     last_interaction_at: 'timestamp',
   },
+  partialIndexes: [
+    { columns: ['rating', 'owner_id'], whereNull: ['deleted_at'] },
+  ],
 });
 
 const puzzleFeedRatingEventsTable = defineTable({

@@ -150,6 +150,10 @@ describe('a workflow that tries to escape its budget', () => {
     const source = repository()[file] ?? '';
     for (const unsafe of [
       source.replace("== 'pull_request'", "== 'push'"),
+      source.replace(
+        " || github.event.workflow_run.event == 'merge_group'",
+        ''
+      ),
       source.replace('on:\n', 'on:\n  pull_request:\n'),
       source.replace('    if:', '    needs: optional\n    if:'),
     ]) {
@@ -178,7 +182,10 @@ describe('a workflow that tries to escape its budget', () => {
       violations(
         withWorkflow(
           'verify-pr.yml',
-          pr.replace('cancel-in-progress: true', 'cancel-in-progress: false')
+          pr.replace(
+            "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+            'cancel-in-progress: false'
+          )
         )
       )
     ).toContain('a newer push must cancel the superseded run');
