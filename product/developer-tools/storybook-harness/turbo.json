@@ -1,20 +1,28 @@
 {
   "$schema": "https://v2-11-3.turborepo.dev/schema.json",
-  "extends": ["//"],
+  "extends": [
+    "//"
+  ],
   "tasks": {
     "src": {
       "dependsOn": []
     },
     "dev:storybook": {
-      "dependsOn": ["@apps/stack#dev:prepare"],
+      "dependsOn": [
+        "@apps/stack#dev:prepare"
+      ],
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["STORYBOOK_*"]
+      "passThroughEnv": [
+        "STORYBOOK_*"
+      ]
     },
     "storybook:dev": {
       "cache": false,
       "persistent": true,
-      "passThroughEnv": ["STORYBOOK_*"]
+      "passThroughEnv": [
+        "STORYBOOK_*"
+      ]
     },
     "storybook:build": {
       "dependsOn": [
@@ -123,14 +131,20 @@
         "$TURBO_ROOT$/product/spaces/{collab-ui-client,space-ui-client,spaces-client}/src/**/*.stories.tsx",
         "$TURBO_ROOT$/product/spaces/{space-ui-client,spaces-client}/src/**/*.example.tsx"
       ],
-      "outputs": [".cache/storybook/**"]
+      "outputs": [
+        ".cache/storybook/**"
+      ]
     },
     "storybook:coverage": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "cache": false
     },
     "storybook:test": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "cache": false,
       "passThroughEnv": [
         "STORYBOOK_TEST_PORT",
@@ -146,14 +160,20 @@
       "cache": false
     },
     "storybook:partition": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/.github/actions/visual-renderer/action.yml",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
-      "env": ["STORYBOOK_SHARD", "PWTEST_SHARD_WEIGHTS", "BUN_CHROME_PATH"],
+      "env": [
+        "STORYBOOK_SHARD",
+        "PWTEST_SHARD_WEIGHTS",
+        "BUN_CHROME_PATH"
+      ],
       "outputs": []
     },
     "test": {
@@ -167,158 +187,243 @@
       ]
     },
     "ci:storybook:0": {
-      "dependsOn": ["storybook:build", "storybook:coverage"],
+      "dependsOn": [
+        "storybook:build",
+        "storybook:coverage"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:1": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:2": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:3": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:4": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:5": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:6": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:7": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:8": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:9": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:10": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:11": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:12": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     },
     "ci:storybook:13": {
-      "dependsOn": ["storybook:build"],
+      "dependsOn": [
+        "storybook:build"
+      ],
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/turbo-platform-key.json",
         "$TURBO_ROOT$/mise.toml"
       ],
       "outputs": [],
-      "env": ["BUN_CHROME_PATH"],
-      "passThroughEnv": ["STORYBOOK_TEST_PORT"]
+      "env": [
+        "BUN_CHROME_PATH"
+      ],
+      "passThroughEnv": [
+        "STORYBOOK_TEST_PORT"
+      ]
     }
   }
 }
