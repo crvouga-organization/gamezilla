@@ -48,6 +48,11 @@ export async function ensureAnonAuth(
       `auth/anon/ensure response was not JSON (status ${String(res.status)}): ${text}`
     );
   }
+  if (json === null || typeof json !== 'object' || Array.isArray(json)) {
+    throw new Error(
+      `auth/anon/ensure empty/non-object body (status ${String(res.status)}, bytes ${String(text.length)}): ${text}`
+    );
+  }
   if (!res.ok) {
     assert.record(json, 'auth/anon/ensure error body');
     const err = json['error'];
@@ -55,11 +60,6 @@ export async function ensureAnonAuth(
       typeof err === 'string'
         ? err
         : `auth/anon/ensure failed (${String(res.status)}): ${text}`
-    );
-  }
-  if (json === null || typeof json !== 'object' || Array.isArray(json)) {
-    throw new Error(
-      `auth/anon/ensure empty/non-object body (status ${String(res.status)}, bytes ${String(text.length)}): ${text}`
     );
   }
   assert.record(json, 'auth/anon/ensure success body');

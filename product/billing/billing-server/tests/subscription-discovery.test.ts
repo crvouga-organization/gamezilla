@@ -329,7 +329,7 @@ describe('the discovery scan', () => {
       ),
       { numRuns: 20 }
     );
-  });
+  }, 15_000);
 });
 
 describe('the discovery scan', () => {

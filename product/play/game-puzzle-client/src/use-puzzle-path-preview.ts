@@ -41,6 +41,46 @@ function samePosition(a: Scope, b: Scope): boolean {
 type Timers = ReturnType<typeof useTimers>;
 type ShowPath = NonNullable<PuzzlePackPlayerProps['pathPreview']>['show'];
 
+type Target = {
+  readonly room: Room | undefined;
+  readonly scope: Scope;
+  readonly following: boolean;
+};
+type SharingPort = Target & {
+  readonly turn: symbol;
+  readonly show: ShowPath;
+};
+
+function samePort(port: SharingPort, next: Target): boolean {
+  return (
+    port.following === next.following &&
+    samePosition(port.scope, next.scope) &&
+    (port.room === undefined ||
+      next.room === undefined ||
+      port.room === next.room)
+  );
+}
+
+function createSharingPort(
+  target: () => Target,
+  send: ShowPath
+): () => SharingPort {
+  const open =
+    (turn: symbol): ShowPath =>
+    (read) => {
+      if (port().turn === turn) send(read);
+    };
+  const port = createMemo<SharingPort>((previous) => {
+    const next = target();
+    if (!previous || !samePort(previous, next)) {
+      const turn = Symbol('path sharing');
+      return { ...next, turn, show: open(turn) };
+    }
+    return { ...previous, room: next.room ?? previous.room };
+  });
+  return port;
+}
+
 function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
   let staged: (() => string) | undefined;
   let sent: Preview | undefined;
@@ -135,7 +175,7 @@ export function createPuzzlePathPreview(
   scope: () => Scope
 ): NonNullable<PuzzlePackPlayerProps['pathPreview']> {
   const timers = useTimers();
-  const target = createMemo(
+  const target = createMemo<Target>(
     () => ({ room: room(), scope: scope(), following: following() }),
     {
       equals: (a, b) =>
@@ -150,6 +190,7 @@ export function createPuzzlePathPreview(
       ? createPreviewSender(current.room, current.scope, timers)
       : undefined;
   });
+  const port = createSharingPort(target, (read) => sender()?.show(read));
   let active: ReturnType<typeof createPreviewSender> | undefined;
   createEffect(sender, (next) => {
     active?.dispose(active.room === next?.room);
@@ -167,14 +208,13 @@ export function createPuzzlePathPreview(
       setRemote(action === null ? null : { target: current, action });
     });
   });
-  const ignore: ShowPath = () => {};
   return {
     get action() {
       const value = remote();
       return value?.target === target() ? value.action : null;
     },
     get show() {
-      return sender()?.show ?? ignore;
+      return port().show;
     },
   };
 }

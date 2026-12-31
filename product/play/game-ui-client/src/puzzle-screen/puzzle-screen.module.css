@@ -29,7 +29,7 @@
   & > * {
     flex-shrink: 0;
   }
-  & [data-component="StackHorizontal"] {
+  & :global(div.box.flex-row) {
     flex-wrap: nowrap;
     flex-shrink: 0;
   }
@@ -38,7 +38,7 @@
   (width >= 550px) and (height < 440px)
 ) {
   .info,
-  .info [data-component="StackHorizontal"] {
+  .info :global(div.box.flex-row) {
     flex-shrink: 1;
     flex-wrap: wrap;
     min-width: 0;

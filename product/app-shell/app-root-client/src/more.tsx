@@ -23,7 +23,10 @@ export function SettingsLoading(): JSX.Element {
 export const DeferredSettings = deferredComponent(
   () => import('./settings-screen'),
   'SettingsScreen',
-  { fallback: () => createComponent(SettingsLoading, {}) }
+  {
+    fallback: () => createComponent(SettingsLoading, {}),
+    whenMissing: 'reach-the-boundary',
+  }
 );
 
 export default function MoreRoute(): JSX.Element {

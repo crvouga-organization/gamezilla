@@ -1,0 +1,55 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-move-in-a-group-game-arrived-again-after-the-game-left-the-room",
+  "summary": "A refused move that arrived twice in a group game was called answered differently, because the finished game had left its room in between.",
+  "invariant": "matched-command.answer-says-what-happened",
+  "issue": 4221,
+  "failedAt": "3ae82714e928eb1a52646434490b0e67b723246b",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "4cde4a4dfb2f0d47",
+    "scenario": {
+      "target": "matches/groups",
+      "fidelity": "in-process",
+      "seed": 2,
+      "input": {
+        "begins": "under way",
+        "choices": ["quoridor-four/5+0"],
+        "opening": {
+          "from": null,
+          "line": 0,
+          "played": 0
+        }
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "nextRequestArrivesAgain",
+          "args": ["cat-phone", 1]
+        },
+        {
+          "action": "moveInMatchRoom",
+          "args": ["cat-phone", "d6v", 0]
+        },
+        {
+          "action": "resignMultiplayer",
+          "args": ["bob-phone"]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

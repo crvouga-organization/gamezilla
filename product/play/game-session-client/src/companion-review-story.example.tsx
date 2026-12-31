@@ -81,6 +81,7 @@ export type CompanionReviewStoryArgs = {
 export type CompanionReviewStoryGame = {
   readonly companion: GameCompanion;
   readonly moves: readonly RecordedMove[];
+  readonly scored?: boolean | undefined;
   readonly board: (shown: {
     readonly position: string;
     readonly lastAction: string | null;
@@ -126,6 +127,16 @@ function replayMoves(moves: readonly RecordedMove[]) {
     },
   }));
 }
+
+function pointedAt(
+  ply: number,
+  better: MoveVerdict['better']
+): CompanionReview['pointed'] {
+  return better === null
+    ? null
+    : { ply, label: better.label, reason: better.reason };
+}
+
 export function renderCompanionReview(
   game: CompanionReviewStoryGame,
   args: CompanionReviewStoryArgs
@@ -141,14 +152,7 @@ export function renderCompanionReview(
       verdicts: verdicts.slice(0, args.read ?? game.moves.length),
       summary: summaryOf(game, verdicts.slice(0, args.read)),
       sides: SIDES,
-      pointed:
-        better() === null
-          ? null
-          : {
-              ply: ply(),
-              label: better()?.label ?? '',
-              reason: better()?.reason ?? '',
-            },
+      pointed: pointedAt(ply(), better()),
       onPoint: (verdict) => {
         point(verdict);
         if (verdict !== null) setPly(verdict.ply - 1);
@@ -164,6 +168,7 @@ export function renderCompanionReview(
       ply={ply()}
       moves={replayMoves(game.moves)}
       moveHeading=""
+      scored={game.scored}
       position={position()}
       review={review()}
       reportOpen={args.report}

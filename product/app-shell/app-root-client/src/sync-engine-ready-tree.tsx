@@ -27,12 +27,12 @@ import { SyncStatusLiveBridge } from './sync-status-context';
 const DeferredSignInModal = deferredComponent(
   () => import('@product/auth-client/sign-in-modal'),
   'SignInModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 const DeferredSignOutConfirmationModal = deferredComponent(
   () => import('@product/auth-client/sign-out-confirmation-modal'),
   'SignOutConfirmationModal',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'say-so' }
 );
 const DeferredSignedOutNoticeBanner = deferredComponent(
   () => import('@product/auth-client/signed-out-notice-banner'),

@@ -6,6 +6,7 @@ import type { WordTilesPosition } from '@product/word-tiles-shared/word-tiles-po
 import { seatOf } from '@product/word-tiles-shared/word-tiles-ruleset';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show } from 'solid-js';
+import { pointsText } from './word-tiles-counts';
 import type { WordTilesDraft } from './word-tiles-draft';
 import { playerName } from './word-tiles-panels';
 import { ScoringReview } from './word-tiles-scoring-review';
@@ -38,10 +39,10 @@ function settlement(score: Settled): string {
   const { before, total } = score;
   const points = Math.abs(score.adjustment);
   if (score.adjustment > 0)
-    return t`${before} + ${points} from the other racks = ${total} points`;
+    return t`${before} + ${points} from the other racks = ${pointsText(total)}`;
   if (score.adjustment < 0)
-    return t`${before} − ${points} left on the rack = ${total} points`;
-  return t`${total} points`;
+    return t`${before} − ${points} left on the rack = ${pointsText(total)}`;
+  return pointsText(total);
 }
 
 function rule(position: WordTilesPosition): string {

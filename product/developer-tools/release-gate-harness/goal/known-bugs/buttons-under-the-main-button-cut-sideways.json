@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone held sideways the small buttons under the main one, such as Start, Back, Next and End or New game and Review, were cut off by the edge of the screen. The browser regression steps back in two games, closes a result card and requires every button to be whole on ten sideways phones.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "After a game against the computer on a phone held sideways the two player cards stood below each other and took the room of the buttons, so the row with Done and Game settings was cut off or out of sight. The browser regression opens a finished game on four sideways phones and requires every button to be whole.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/bot-game-result/integration.checks.ts"
+}

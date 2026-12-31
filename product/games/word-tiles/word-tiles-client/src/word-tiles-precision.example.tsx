@@ -1,6 +1,7 @@
 import { expect, waitFor, within } from 'storybook/test';
 import {
   assertClear,
+  leastBoard,
   precisionBoardHeight,
 } from './word-tiles-geometry.example';
 
@@ -10,27 +11,27 @@ export async function expectPrecisionDefault(
 ) {
   const canvas = within(canvasElement);
   const board = canvas.getByTestId(testId);
-  const phone =
-    canvasElement.ownerDocument.defaultView?.matchMedia(
-      '(max-width: 639px)'
-    ).matches;
-  await expect(board).toHaveAttribute('data-enlarged', String(phone));
-  if (!phone) return;
+  const least = leastBoard(board);
+  const enlarged =
+    least.lettersBeside ||
+    canvasElement.ownerDocument.defaultView?.matchMedia('(max-width: 639px)')
+      .matches;
+  await expect(board).toHaveAttribute('data-enlarged', String(enlarged));
+  if (!enlarged) return;
   const viewport = canvas.getByRole('region', {
     name: 'Scrollable word board',
   });
   await assertClear(viewport, false);
   const bounds = viewport.getBoundingClientRect();
-  await expect(bounds.width).toBeGreaterThanOrEqual(308);
+  await expect(bounds.width).toBeGreaterThanOrEqual(least.width);
   await expect(bounds.height).toBeGreaterThanOrEqual(
     precisionBoardHeight(canvasElement.ownerDocument)
   );
   const center = canvas.getByTestId(`${testId}-cell-h8`);
   await waitFor(() => assertClear(center));
-  await expect(center.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
-  await expect(center.getBoundingClientRect().height).toBeGreaterThanOrEqual(
-    44
-  );
+  const square = center.getBoundingClientRect();
+  await expect(square.width).toBeGreaterThanOrEqual(least.cell);
+  await expect(square.height).toBeGreaterThanOrEqual(least.cell);
 }
 export function scrollPuzzleTo(canvasElement: HTMLElement, id: string) {
   const target = within(canvasElement).getByTestId(

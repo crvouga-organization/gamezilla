@@ -19,6 +19,7 @@ import {
   RematchAction,
   RematchClosed,
   RematchLead,
+  useConnectionPause,
 } from './game-frame-rematch-readiness';
 import { FrameStage } from './game-frame-stage';
 import {
@@ -51,9 +52,11 @@ function NewGameButton(props: {
   readonly session: Pick<Props, 'mode' | 'onChoose' | 'next'>;
   readonly quiet?: boolean | undefined;
 }): JSX.Element {
+  const paused = useConnectionPause();
   return (
     <GameCommand
       intent="new-game"
+      disabled={paused()}
       cancelled={props.quiet !== true}
       label={
         <Show
@@ -97,9 +100,10 @@ function soloBotReplay(session: Pick<Props, 'mode' | 'next'>): boolean {
 
 function useNextGame(props: Props) {
   const session = useSpaceSessionStatus();
-  const plays = () => !session?.readOnly && props.next.plays;
-  const standings = () =>
-    session?.readOnly ? undefined : props.next.standings;
+  const paused = useConnectionPause();
+  const watches = () => session?.readOnly === true && !paused();
+  const plays = () => !watches() && props.next.plays;
+  const standings = () => (watches() ? undefined : props.next.standings);
   const creates = () => plays() && props.next.canCreate;
   const rematch = () =>
     plays() && standings() === undefined ? props.next.rematch : null;

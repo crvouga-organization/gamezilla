@@ -1,0 +1,4 @@
+{
+  "summary": "In Battleship on a phone the letters of the columns stood on the lines between the squares and the edge of the board cut the letter J. The browser regression measures the distance between every column letter and the line at its right on eleven phones.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/sideways-phones/integration.checks.ts"
+}
