@@ -358,7 +358,7 @@
     "SRP-MOD-EXPORTS": 0
   },
   "product/developer-tools/release-gate-harness": {
-    "SRP-MOD-IO-CAPS": 4,
+    "SRP-MOD-IO-CAPS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -427,8 +427,8 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/build/workspace-cli-harness": {
-    "SRP-MOD-EXPORTS": 13,
-    "SRP-MOD-IO-CAPS": 15,
+    "SRP-MOD-EXPORTS": 10,
+    "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -609,7 +609,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/spec-languages/quint-shared": {
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-formal-harness": {

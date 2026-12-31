@@ -3,7 +3,7 @@ import { workspace } from './workspace-tools';
 
 const STAGES = new Set(['pr', 'release', 'nightly']);
 
-export const PR_ROOT_TASKS: readonly string[] = [
+const PR_ROOT_TASKS: readonly string[] = [
   '@platform/workspace-cli-harness#verify:root-lint',
   '@platform/workspace-cli-harness#ci:syncpack',
   '@platform/workspace-cli-harness#ci:workspace-lifecycle',

@@ -6,7 +6,7 @@ import {
   type VerifyLease,
   withLocalVerifySlot,
 } from './local-verify-queue';
-import { verifyCacheConcurrency } from './verify-cache-concurrency';
+import { verifyCacheConcurrency } from './turbo-ci-threads';
 
 function admission() {
   let held = false;
