@@ -10,6 +10,11 @@ import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
 import type { AuthContext } from '@product/auth-shared/types';
 import { serviceName } from '@product/product-identity-shared/technical-names';
 import type { Context, Hono } from 'hono';
+import {
+  allowEdgeRateLimit,
+  EDGE_RATE_LIMIT_PERIOD_SECONDS,
+  requestClientKey,
+} from './doorbell-route';
 
 const BROWSER_SERVICE_NAME = serviceName('client');
 
@@ -46,14 +51,6 @@ const telemetryRateState = new WeakMap<
   BrowserTelemetryEnv,
   TelemetryLimiterState
 >();
-
-function clientRateKey(c: IngressContext): string {
-  const cfIp = c.req.header('cf-connecting-ip')?.trim() ?? '';
-  if (cfIp.length > 0) return cfIp;
-  const forwarded =
-    c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
-  return forwarded.length > 0 ? forwarded : 'anonymous';
-}
 
 function getLimiterState(env: BrowserTelemetryEnv): TelemetryLimiterState {
   let state = telemetryRateState.get(env);
@@ -134,7 +131,11 @@ function admitRequest(
     state.global.count >= TELEMETRY_GLOBAL_RATE_LIMIT
   )
     return null;
-  const key = resolveClientBucketKey(state.clients, clientRateKey(c), nowMs);
+  const key = resolveClientBucketKey(
+    state.clients,
+    requestClientKey(c),
+    nowMs
+  );
   assert.ok(key !== TELEMETRY_GLOBAL_KEY, 'reserved telemetry bucket key');
   const existing = state.clients.get(key);
   if (
@@ -187,6 +188,15 @@ async function handleTelemetryPost(
   const buckets = admitRequest(c, env);
   if (buckets === null)
     return c.json({ error: 'observability_rate_limited' }, 429);
+  const edgeAllowed = await allowEdgeRateLimit(
+    c.env?.TELEMETRY_LIMITER,
+    `telemetry:${signal}`,
+    requestClientKey(c)
+  );
+  if (!edgeAllowed) {
+    c.header('retry-after', String(EDGE_RATE_LIMIT_PERIOD_SECONDS));
+    return c.json({ error: 'observability_rate_limited' }, 429);
+  }
   const body = await readBoundedBody(c.req.raw, MAX_BROWSER_TELEMETRY_BYTES);
   if (body === null)
     return c.json({ error: 'observability_payload_too_large' }, 413);

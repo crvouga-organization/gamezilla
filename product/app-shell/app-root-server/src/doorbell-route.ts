@@ -7,10 +7,13 @@ import {
   doorbellTopic,
 } from '@product/app-module-shared/doorbell';
 import type { ApiHonoEnv } from '@product/auth-shared/api-hono-env';
+import type { RateLimiterBinding } from '@product/auth-shared/api-worker-bindings';
 import { type Context, Hono } from 'hono';
 
 const ROUTE = '/pubsub/doorbell';
-const RATE_WINDOW_MS = 60_000;
+export const EDGE_RATE_LIMIT_PERIOD_SECONDS = 60;
+const EDGE_RATE_LIMIT_KEY_BYTES = 16;
+const RATE_WINDOW_MS = EDGE_RATE_LIMIT_PERIOD_SECONDS * 1_000;
 const MAX_BUCKETS = 1_000;
 const OVERFLOW_KEY = '__overflow__';
 const LISTEN_IP_LIMIT = 30;
@@ -71,7 +74,7 @@ function createDoorbellLimits(
   };
 }
 
-function clientIpKey(c: Context<ApiHonoEnv>): string {
+export function requestClientKey(c: Context<ApiHonoEnv>): string {
   const cfIp = c.req.header('cf-connecting-ip')?.trim() ?? '';
   if (cfIp.length > 0) return cfIp;
   const forwarded =
@@ -79,16 +82,49 @@ function clientIpKey(c: Context<ApiHonoEnv>): string {
   return forwarded.length > 0 ? forwarded : 'anonymous';
 }
 
-function checkRateLimit(
+async function hashRateLimitIdentity(raw: string): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    'SHA-256',
+    new TextEncoder().encode(raw)
+  );
+  const bytes = new Uint8Array(digest, 0, EDGE_RATE_LIMIT_KEY_BYTES);
+  let hex = '';
+  for (const byte of bytes) {
+    hex += byte.toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+export async function allowEdgeRateLimit(
+  limiter: RateLimiterBinding | undefined,
+  scope: string,
+  identity: string
+): Promise<boolean> {
+  assert.nonEmptyString(scope, 'edge rate limit scope must be non-empty');
+  assert.nonEmptyString(identity, 'edge rate limit identity must be non-empty');
+  if (limiter === undefined) return true;
+  const key = `${scope}:${await hashRateLimitIdentity(identity)}`;
+  try {
+    const result = await limiter.limit({ key });
+    return result.success;
+  } catch {
+    return true;
+  }
+}
+
+async function checkRateLimit(
   c: Context<ApiHonoEnv>,
   limits: DoorbellLimits,
+  scope: 'doorbell:listen' | 'doorbell:ring',
   door: string,
   nowMs: number
-): Response | null {
+): Promise<Response | null> {
+  const clientKey = requestClientKey(c);
   const allowed =
     limits.global.allow('global', nowMs) &&
-    limits.ip.allow(clientIpKey(c), nowMs) &&
-    limits.door.allow(door, nowMs);
+    limits.ip.allow(clientKey, nowMs) &&
+    limits.door.allow(door, nowMs) &&
+    (await allowEdgeRateLimit(c.env?.DOORBELL_LIMITER, scope, clientKey));
   if (allowed) return null;
   c.header('retry-after', String(Math.ceil(RATE_WINDOW_MS / 1_000)));
   return c.json({ error: 'rate_limited' }, 429);
@@ -103,7 +139,13 @@ async function listenAtDoor(
   if (door === null) return c.json({ error: 'unknown_door' }, 400);
   if (c.req.header('upgrade')?.toLowerCase() !== 'websocket')
     return c.json({ error: 'upgrade_required' }, 426);
-  const limited = checkRateLimit(c, limits, door, now());
+  const limited = await checkRateLimit(
+    c,
+    limits,
+    'doorbell:listen',
+    door,
+    now()
+  );
   if (limited !== null) return limited;
   const hub = c.env?.PUBSUB_HUB;
   if (hub === undefined) return c.json({ error: 'unavailable' }, 503);
@@ -133,7 +175,13 @@ export function createDoorbellApp(
     .post(ROUTE, async (c) => {
       const door = askedDoor(c.req.url);
       if (door === null) return c.json({ error: 'unknown_door' }, 400);
-      const limited = checkRateLimit(c, ringLimits, door, now());
+      const limited = await checkRateLimit(
+        c,
+        ringLimits,
+        'doorbell:ring',
+        door,
+        now()
+      );
       if (limited !== null) return limited;
       if (pubsub === null) return c.json({ error: 'unavailable' }, 503);
       try {
