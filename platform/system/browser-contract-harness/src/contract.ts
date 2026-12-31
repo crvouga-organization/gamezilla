@@ -30,7 +30,7 @@ export type ContractBrowser = {
 
 type Difference = {
   readonly expected: JsonValue;
-  readonly or?: JsonValue;
+  readonly or?: readonly JsonValue[];
   readonly because: string;
 };
 
@@ -52,9 +52,7 @@ export function answersOf(
 ): readonly JsonValue[] {
   const difference = differs?.[engine];
   if (difference === undefined) return [expected];
-  return difference.or === undefined
-    ? [difference.expected]
-    : [difference.expected, difference.or];
+  return [difference.expected, ...(difference.or ?? [])];
 }
 
 const PATIENCE = 150;

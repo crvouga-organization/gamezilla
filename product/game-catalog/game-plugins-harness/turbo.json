@@ -761,6 +761,9 @@
     "test:spec:179": {
       "inputs": ["$TURBO_EXTENDS$"]
     },
+    "test:spec:180": {
+      "inputs": ["$TURBO_EXTENDS$"]
+    },
     "test:contract": {
       "dependsOn": ["^src"],
       "inputs": [

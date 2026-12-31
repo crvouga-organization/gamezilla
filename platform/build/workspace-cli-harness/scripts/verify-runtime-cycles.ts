@@ -130,7 +130,7 @@ export function verifyRuntimeCycles(root: string): string {
   }
   const summary = [
     `${packages.size} workspace packages, ${packageCycles.length} package cycle groups`,
-    `${files} tracked modules, ${edges} intra-package edges, ${moduleCycles.length} module cycle groups`,
+    `${files} workspace modules, ${edges} intra-package edges, ${moduleCycles.length} module cycle groups`,
     `${missing.length} unresolved relative or self-package references`,
     ...missing,
   ].join('\n');

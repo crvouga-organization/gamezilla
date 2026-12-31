@@ -4,7 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { verifyDeadlineMs } from '@platform/quint-shared/options';
-import { wallStopwatch } from '@platform/quint-shared/wall';
+import { wallStopwatch } from '@platform/quint-shared/timers';
 import {
   APALACHE_VERSION,
   privateQuintHome,
