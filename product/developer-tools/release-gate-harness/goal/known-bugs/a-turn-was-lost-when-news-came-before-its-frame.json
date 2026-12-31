@@ -1,0 +1,4 @@
+{
+  "summary": "A turn in Word Tiles is shown first and sent after the next painted frame. When any news of the game arrived in between, the screen forgot the turn and never sent it. It is now kept until the position itself changes.",
+  "regressionTest": "product/games/word-tiles/word-tiles-client/tests/action-paints-before-committing.test.tsx"
+}

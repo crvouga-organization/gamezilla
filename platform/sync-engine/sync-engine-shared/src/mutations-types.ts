@@ -119,9 +119,8 @@ export type ServerMutationAction = {
   readonly audience: 'device' | 'account';
 };
 
-export type Mutation<A> = {
+type MutationContract<A> = {
   readonly name: string;
-  readonly execution?: 'replicated' | 'server';
   readonly args: StandardSchemaV1<unknown, A>;
   readonly constraintErrors?: Readonly<
     Record<string, { readonly code: string; readonly message: string }>
@@ -138,8 +137,11 @@ export type Mutation<A> = {
   readonly prepare?: MutationPrepare<A>;
   readonly prepareRequiresRooms?: boolean;
   readonly sealsAtWrite?: boolean;
-  readonly run: MutationRun<A>;
 };
+
+export type Mutation<A> =
+  | ReplicatedMutationInput<A>
+  | ServerMutation<string, A, unknown>;
 
 export type MutationRegistry = Readonly<Record<string, Mutation<unknown>>>;
 
@@ -178,7 +180,8 @@ export type ServerMutationInput<N extends string, A, R> = {
   readonly sharedLater?: never;
 };
 
-export type ServerMutation<N extends string, A, R> = Mutation<A> & {
+export type ServerMutation<N extends string, A, R> = MutationContract<A> & {
+  readonly run?: never;
   readonly name: N;
   readonly execution: 'server';
   readonly result: StandardSchemaV1<unknown, R>;
@@ -187,7 +190,8 @@ export type ServerMutation<N extends string, A, R> = Mutation<A> & {
   readonly expiresAfterMs: number;
 };
 
-export type ReplicatedMutationInput<A> = Mutation<A> & {
+export type ReplicatedMutationInput<A> = MutationContract<A> & {
+  readonly run: MutationRun<A>;
   readonly execution?: 'replicated';
 };
 

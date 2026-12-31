@@ -8,6 +8,7 @@ import type { DailyResultRow } from './daily-results';
 const DAILY_RESULTS_LIMIT = DEFAULT_QUERY_LIMIT;
 
 export const puzzleDailyResultsOwned = defineQuery({
+  hydrates: ['puzzle_content_daily_results'],
   name: 'puzzleDailyResultsOwned',
   changesWith: 'owner',
   limit: DAILY_RESULTS_LIMIT,

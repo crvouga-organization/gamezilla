@@ -14,7 +14,7 @@ type StoredEventBatch = {
 };
 export type StoredEventRow = StoredLogEntry | StoredEventBatch;
 
-export const MAX_ROW_CHARACTERS = 512 * 1_024;
+const MAX_ROW_CHARACTERS = 512 * 1_024;
 
 function isStoredEventBatch(row: StoredEventRow): row is StoredEventBatch {
   return '_batch' in row && Array.isArray(row._batch);

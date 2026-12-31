@@ -13,6 +13,7 @@ const DISPLAY_FRAME_MS = 1000 / 60;
 test(
   'between two display frames nobody reads a fraction of a millisecond, like in production',
   async () => {
+    // regression: test-servers-read-fractions-of-a-millisecond
     await using harness = await openHarness(SYSTEM);
     await harness.advanceTime(DISPLAY_FRAME_MS);
     const read = await harness.read(async (s: ProductHarness) => {

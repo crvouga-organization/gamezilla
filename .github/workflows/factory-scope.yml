@@ -121,7 +121,7 @@ jobs:
               'mise-tasks/', 'mise.toml', 'oxlint.config.mts', 'tsconfig.base.json', 'turbo.json',
               'product/infrastructure/infra-cost-', 'product/infrastructure/infra-report-', 'product/infrastructure/infra-secrets-',
               'product/infrastructure/infra-server/', 'product/infrastructure/infra-shared/', 'platform/secrets/secret-', 'platform/secrets/secrets-',
-              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/', 'product/developer-tools/release-gate-harness/',
+              'platform/build/srp-lint-harness/', 'platform/build/workspace-cli-harness/', 'platform/factory/', 'product/developer-tools/release-gate-harness/',
               'workspace-tools.json'
             ];
             const isRestricted = path => path.endsWith('.tf') || restricted.some(entry =>

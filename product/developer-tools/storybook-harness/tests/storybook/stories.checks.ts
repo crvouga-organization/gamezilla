@@ -96,6 +96,7 @@ test('screens-matchmaking-result--open-moves dark', async ({ page }, info) => {
     'screens-matchmaking-result--open-moves',
     390
   );
+  await page.getByTestId('multiplayer-open-record').click();
   await expect(
     page.getByTestId('multiplayer-copy-final-position')
   ).toBeVisible();

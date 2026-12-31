@@ -1,4 +1,4 @@
-import { useSoundsPreference } from '@platform/sounds-client/solid';
+import { useSoundsPreference } from '@platform/sounds-client/contexts';
 import {
   SEMANTIC_COMPARISON_PAIRS,
   type SemanticComparisonPair,

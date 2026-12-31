@@ -1,0 +1,4 @@
+{
+  "summary": "Rows that a device had already added for a change stayed on it after the server refused the change, unless an open question looked at them. They now go away with the refusal.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/refused-rows.test.ts"
+}

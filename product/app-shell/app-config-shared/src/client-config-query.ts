@@ -6,6 +6,7 @@ import { readStoredClientConfig } from './stored-client-config';
 import { clientConfigChannels } from './sync-topics';
 
 export const clientConfig = defineQuery({
+  hydrates: ['client_config'],
   name: 'clientConfig',
   changesWith: 'followed',
   entryChannel: () => clientConfigChannels(),

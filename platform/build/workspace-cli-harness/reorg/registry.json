@@ -277,6 +277,12 @@
       "specsFrom": null
     },
     {
+      "id": "factory",
+      "tier": "platform",
+      "test": "It turns queued work items into pull requests and merges the approved ones.",
+      "specsFrom": null
+    },
+    {
       "id": "build",
       "tier": "platform",
       "test": "It runs only at build or development time.",

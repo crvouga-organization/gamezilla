@@ -262,6 +262,13 @@ async function attemptsOwnedMany(
 }
 
 export const puzzleContentAttemptsOwned = defineQuery({
+  hydrates: [
+    'puzzle_content_attempts',
+    'puzzle_content_completions',
+    'puzzle_content_drafts',
+    'puzzle_content_positions',
+    'puzzle_content_revisions',
+  ],
   name: 'puzzleContentAttemptsOwned',
   changesWith: 'owner',
   changesAlsoWith: [puzzleAuthorsLeftTopic],
@@ -281,6 +288,7 @@ export const puzzleContentAttemptsOwned = defineQuery({
 });
 
 export const puzzleContentPositionsOwned = defineQuery({
+  hydrates: ['puzzle_content_positions'],
   name: 'puzzleContentPositionsOwned',
   changesWith: 'owner',
   heldByNewOwner: true,
@@ -303,6 +311,7 @@ export const puzzleContentPositionsOwned = defineQuery({
 });
 
 export const puzzleContentCompletionsOwned = defineQuery({
+  hydrates: ['puzzle_content_completions'],
   name: 'puzzleContentCompletionsOwned',
   changesWith: 'owner',
   heldByNewOwner: true,
@@ -324,6 +333,13 @@ export const puzzleContentCompletionsOwned = defineQuery({
 export const PACK_PROGRESS_LIMIT = DEFAULT_QUERY_LIMIT * 2;
 
 export const puzzleContentPackProgress = defineQuery({
+  hydrates: [
+    'puzzle_content_attempts',
+    'puzzle_content_completions',
+    'puzzle_content_drafts',
+    'puzzle_content_positions',
+    'puzzle_content_revisions',
+  ],
   name: 'puzzleContentPackProgress',
   changesWith: 'owner',
   heldByNewOwner: true,

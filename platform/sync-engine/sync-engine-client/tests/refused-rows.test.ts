@@ -7,10 +7,7 @@ import { createLocalSyncEngine } from '@platform/sync-engine-client/create-local
 import { createMutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { hashQueryTables } from '@platform/sync-engine-shared/canonical';
 import { defineMutation } from '@platform/sync-engine-shared/define-mutation';
-import {
-  defineQuery,
-  resolveQueryHydrates,
-} from '@platform/sync-engine-shared/define-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { MutationRegistry } from '@platform/sync-engine-shared/mutations-types';
 import type { QueryRow } from '@platform/sync-engine-shared/v2';
 import { createPhone, type EngineOptions, settle } from './alices-phone';
@@ -27,6 +24,7 @@ const seats = defineTable({
 const mySeats = defineQuery({
   name: 'mySeats',
   changesWith: 'owner',
+  hydrates: ['crew_seats'],
   run: async ({ db, env }) => ({
     crew_seats: await db.query(sql<QueryRow>`
       SELECT * FROM crew_seats
@@ -143,7 +141,6 @@ function pushOver(line: Line): Pick<EngineOptions, 'push'> {
 }
 
 async function openPhone(line: Line, answers: { refuses: boolean }) {
-  await resolveQueryHydrates(mySeats);
   const { db, clock, env, options } = await createPhone(
     '2026-12-17T10:00:00.000Z'
   );
@@ -205,6 +202,7 @@ describe.each<Line>(['a live connection', 'no live connection'])(
       await phone.close();
     });
 
+    // regression: a-refused-change-left-rows-behind
     test('is gone when no open question looks at it', async () => {
       const phone = await openPhone(line, { refuses: true });
       await phone.seat(['bob', 'carol'], 'go');

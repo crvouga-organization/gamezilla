@@ -26,9 +26,10 @@ export type AccountPrivacyContribution = {
   ) => Promise<unknown>;
   readonly withdraw: (ctx: MutationCtx) => Promise<void>;
   readonly erase: (ctx: MutationCtx, rooms: RoomServicePort) => Promise<void>;
-  readonly withdrawalStatus?: (
-    ctx: MutationCtx
-  ) => Promise<'pending' | 'complete'>;
+  readonly tables: readonly string[];
+  readonly withdrawalStatus:
+    | 'immediate'
+    | ((ctx: MutationCtx) => Promise<'pending' | 'complete'>);
 };
 
 export type AccountPrivacyGuard = (

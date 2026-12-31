@@ -9011,10 +9011,10 @@
       "feature": "time-to-first-move",
       "game": null,
       "status": "partial",
-      "statement": "The home screen lists spaces, not games. A newcomer presses New space and the shortcut for a game against bots, then moves a piece: four presses to a first chess move, or six through the tile of the game. When alone, a new space limits quick actions to puzzle packs and games against bots.",
+      "statement": "A link such as /play/chess opens a board that is ready for the first move, with no press on the way, and Play now on the icon of the installed app opens the game played last. The home screen lists spaces, not games: from there a newcomer presses New space and the shortcut for a game against bots, so a chess board is two presses away. A game that was left is one press from home.",
       "quality": {
-        "rating": 3,
-        "reason": "Two presses open a chess board without any setting, but the home screen shows no game, so a newcomer has to create a space before knowing why; single-game rivals open directly on a board."
+        "rating": 4,
+        "reason": "A link or the app icon needs no decision at all and home needs two presses without any setting, but the home screen still asks a newcomer to create a space before they see a game."
       },
       "proof": [
         {
@@ -9030,16 +9030,20 @@
           "path": "product/spaces/spaces-client/src/space-home-screen-view.tsx"
         },
         {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/play-bots-setup-view.tsx"
-        },
-        {
           "kind": "test",
           "path": "product/spaces/spaces-client/tests/space-home-actions.test.tsx"
         },
         {
           "kind": "test",
           "path": "product/spaces/spaces-client/tests/space-quick-actions.test.ts"
+        },
+        {
+          "kind": "source",
+          "path": "product/app-shell/app-shell-client/src/play-link-screen.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-shell-harness/tests/first-move-presses.test.ts"
         },
         {
           "kind": "observed",
@@ -9063,7 +9067,8 @@
         }
       ],
       "limitations": [
-        "Presses were counted in one live run and not measured with real people.",
+        "Presses are counted by a test in the simulated app and were not measured with real people.",
+        "Only browsers that support shortcuts of installed apps show Play now on the icon; iPhone and iPad do not.",
         "Shortcuts exist only for four of the ten games."
       ]
     },

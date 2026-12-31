@@ -88,6 +88,7 @@ const changeForEverybody = (db: SqlClient): Promise<unknown> =>
     changed: () => changesTo(EVERYBODY, ['friends_friendships']),
   });
 
+// regression: a-commit-without-an-answer-was-announced-to-nobody
 test('a request whose connection is cut while it saves still tells everybody', async () => {
   const { db } = await openScheduledOutbox();
   opened.push(db);

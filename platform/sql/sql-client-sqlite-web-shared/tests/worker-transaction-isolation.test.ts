@@ -90,6 +90,7 @@ function oneAtATime(host: SqliteWorkerHost): SqliteWorkerHost {
   };
 }
 
+// regression: a-full-disk-saved-half-a-transaction
 test('nothing more of a transaction is carried out after SQLite ended it on its own', async () => {
   const db = SqlClientImplEmulatesSqlite.open({ seed: 1 });
   let refusesNext = false;

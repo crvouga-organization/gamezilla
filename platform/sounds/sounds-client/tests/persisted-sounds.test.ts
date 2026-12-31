@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
-import { readPersistedSoundsOn } from '@platform/sounds-client/solid';
+import { readPersistedSoundsOn } from '@platform/sounds-client/contexts';
 
 // regression: sounds-preference-observed-on-wrong-device
 test('sound reads belong to the supplied device store', async () => {

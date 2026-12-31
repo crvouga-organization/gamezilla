@@ -8,14 +8,15 @@ import * as z from 'zod';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-  PUZZLE_POOL_BAND_ROW_LIMIT,
-  PUZZLE_POOL_NEAREST_ROW_LIMIT,
   PUZZLE_POOL_RATING_CEILING,
-} from './puzzle-feed-config';
+} from './pool-ratings';
 import {
   isPuzzleNamespace,
   puzzleNamespaceCondition,
 } from './puzzle-namespace';
+
+export const PUZZLE_POOL_BAND_ROW_LIMIT = 1500;
+const PUZZLE_POOL_NEAREST_ROW_LIMIT = 100;
 
 const namespaceParam = z
   .string()
@@ -23,6 +24,7 @@ const namespaceParam = z
   .default('');
 
 export const puzzleFeedPoolQuery = defineQuery({
+  hydrates: ['chess_puzzles'],
   name: 'chessPuzzlePool',
   changesWith: 'followed',
   params: z
@@ -88,6 +90,7 @@ function nearestRank(
 }
 
 export const puzzleFeedNearestQuery = defineQuery({
+  hydrates: ['chess_puzzles'],
   name: 'chessPuzzleNearest',
   changesWith: 'followed',
   params: z.object({

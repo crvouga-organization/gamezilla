@@ -3,6 +3,7 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { ResultQueryInput } from '@platform/sync-engine-shared/result-query';
 
 export const openSpaceSessions = defineQuery({
+  hydrates: ['spaces_open_sessions'],
   name: 'openSpaceSessions',
   changesWith: 'owner',
   heldByNewOwner: true,

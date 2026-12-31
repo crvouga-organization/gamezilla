@@ -1,11 +1,13 @@
 import { expect, test } from 'bun:test';
 import {
   parseTlcOutput,
+  type TlcRun,
+} from '@platform/formal-tools-server/tlc-output';
+import {
   readTlcManifest,
   runTlcPool,
-  type TlcRun,
   tlcPassed,
-} from '@platform/sync-engine-harness/formal-tools';
+} from '../scripts/formal-tools';
 
 const manifest = readTlcManifest();
 

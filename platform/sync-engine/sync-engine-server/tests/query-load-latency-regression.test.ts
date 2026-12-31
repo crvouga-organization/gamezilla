@@ -62,6 +62,7 @@ test('runQuery pipelines authorize and sharedCacheTopic topic-seq check in a sin
   const TOPIC = 'topic:shared-fast';
   let runCalls = 0;
   const sharedDef = defineQuery({
+    hydrates: ['games'],
     name: 'sharedFast',
     sharedCacheTopic: TOPIC,
     authorize: async (ctx) => {
@@ -129,6 +130,7 @@ test('operationOutcome runner declares singleStatement to avoid snapshot transac
 });
 
 const entitySlow = defineQuery({
+  hydrates: ['games'],
   name: 'entitySlow',
   async run(ctx) {
     return {
@@ -232,6 +234,7 @@ test('runBatch starts composed queries concurrently with parallel queries', asyn
 
 function buildScopeQueries(seen: Array<readonly [string, object | undefined]>) {
   const entityScopeQuery = defineQuery({
+    hydrates: ['games'],
     name: 'entityScopeQuery',
     async authorize(ctx) {
       seen.push(['entity.authorize', getRequestReadScope(ctx.db)]);
@@ -335,6 +338,7 @@ test('POST /query passes the request-scoped SqlClient and batch query names to r
   let batchNamesAtAuth: ReadonlySet<string> | undefined;
   try {
     const scopeProbeQuery = defineQuery({
+      hydrates: ['games'],
       name: 'scopeProbe',
       async run(ctx) {
         queryScope = getRequestReadScope(ctx.db);
@@ -396,6 +400,7 @@ async function openPrefetchedSharedApp(topic: `system:${string}`) {
     INSERT INTO sync_engine_topic_seq (id, n) VALUES (${topic}, ${3})
   `);
   const sharedQuery = defineQuery({
+    hydrates: ['games'],
     name: 'prefetchedShared',
     sharedCacheTopic: topic,
     async run(ctx) {
@@ -485,6 +490,7 @@ test('runQuery runs a cold sharedCacheTopic miss in parallel with the topic-seq 
       INSERT INTO sync_engine_topic_seq (id, n) VALUES (${TOPIC}, ${9})
     `);
     const sharedQuery = defineQuery({
+      hydrates: ['games'],
       name: 'coldParallel',
       sharedCacheTopic: TOPIC,
       async run(ctx) {

@@ -22,7 +22,7 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | unrated | [present 4/5](../OURS.md#oursguest-play) | [unblock-me.guest-play](../rivals/UNBLOCK_ME.md#unblock-meguest-play) | 1 |
-| Short path to the first move | unmatched | [partial 3/5](../OURS.md#ourstime-to-first-move) |  | 1 |
+| Short path to the first move | unmatched | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 1 |
 | First-run guidance | unrated | [partial 3/5](../OURS.md#oursonboarding-guidance) | [unblock-me.onboarding-guidance](../rivals/UNBLOCK_ME.md#unblock-meonboarding-guidance) | 1 |
 | Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [unblock-me.sign-in-methods](../rivals/UNBLOCK_ME.md#unblock-mesign-in-methods) | 1 |
 | Guest progress carries over | unknown | [present 4/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |

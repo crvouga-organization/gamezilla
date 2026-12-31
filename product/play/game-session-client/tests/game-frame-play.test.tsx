@@ -155,6 +155,7 @@ function boardOfTouchedRow(access?: 'active') {
   return { setRow, seen, endings: () => endings };
 }
 
+// regression: boards-started-over-for-every-piece-of-news
 for (const access of ['active', undefined] as const)
   test(`what a board has begun goes on when its game is only written again (${access ? 'in a space' : 'alone'})`, () => {
     const board = boardOfTouchedRow(access);
