@@ -19,6 +19,8 @@ import {
   Indicator,
   ValueExplanation,
 } from '@platform/ui-semantic-client/semantic-status';
+import { isolateName } from '@product/app-root-shared/i18n-boot';
+import { PRODUCT_NAME } from '@product/product-identity-shared/product-identity';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -27,15 +29,39 @@ import {
   connectionAvailability,
   connectionStateOf,
 } from './connection-cause';
-import {
-  useConnectionExplanation,
-  useConnectionStatusLabel,
-  useLastSyncedLabel,
-} from './connection-copy';
+import { useLastSyncedLabel } from './connection-copy';
 import {
   DiagnosticsSection,
   type DiagnosticsSectionProps,
 } from './diagnostics-section';
+
+function useConnectionStatusLabel(): (cause: ConnectionCause) => string {
+  const { t } = useLingui();
+  const productName = isolateName(PRODUCT_NAME);
+  return (cause) => {
+    if (cause === 'connected') return t`Connected`;
+    if (cause === 'checking') return t`Checking…`;
+    if (cause === 'workingOffline') return t`Working offline`;
+    if (cause === 'deviceOffline') return t`This device is offline`;
+    return t`Can’t reach ${productName}`;
+  };
+}
+
+export function useConnectionExplanation(): (cause: ConnectionCause) => string {
+  const { t } = useLingui();
+  const productName = isolateName(PRODUCT_NAME);
+  return (cause) => {
+    if (cause === 'connected')
+      return t`${productName} can be reached. What you do is shared with everyone else.`;
+    if (cause === 'checking')
+      return t`Checking whether ${productName} can be reached.`;
+    if (cause === 'workingOffline')
+      return t`You chose to work offline. What you do stays on this device until you work online again.`;
+    if (cause === 'deviceOffline')
+      return t`This device has no internet connection. Check Wi-Fi or mobile data. The app keeps trying on its own.`;
+    return t`This device is online, but ${productName} can’t be reached right now. This isn’t something you did. The app keeps trying on its own.`;
+  };
+}
 
 const CONNECTION_CAUSES: readonly ConnectionCause[] = [
   'checking',

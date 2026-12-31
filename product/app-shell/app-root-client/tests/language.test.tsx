@@ -6,11 +6,11 @@ import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { LanguagePreferenceSlot } from '@product/app-module-client/client';
 import type { LanguageChoice } from '@product/app-module-shared/language';
 import { LanguageHost } from '@product/app-root-client/app-shell-provider';
+import { useLastSyncedLabel } from '@product/app-root-client/connection-copy';
 import {
+  ConnectionScreenView,
   useConnectionExplanation,
-  useLastSyncedLabel,
-} from '@product/app-root-client/connection-copy';
-import { ConnectionScreenView } from '@product/app-root-client/connection-screen-view';
+} from '@product/app-root-client/connection-screen-view';
 import {
   LanguageScope,
   resolveLanguage,
