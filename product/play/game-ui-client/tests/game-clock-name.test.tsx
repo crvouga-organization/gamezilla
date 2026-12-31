@@ -3,7 +3,9 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import {
   createPlayClock,
   GameClock,
+  GameReadingsProvider,
   PlayClock,
+  useBoardReader,
   usePlayClock,
 } from '@product/game-ui-client/game-clock';
 import { render, screen } from '@solidjs/testing-library';
@@ -27,39 +29,44 @@ test('a clock names its timer, and no generic element carries aria-label', () =>
   }
 });
 
-test('the board sees the starting control and expiry of the running clock', () => {
+test('the board hears a warning before the running clock expires', () => {
   const [left, setLeft] = createSignal('0:01');
   const clock = createPlayClock(() => undefined);
   function Board() {
+    useBoardReader();
     const time = usePlayClock();
     return <span>{time.expired() ? 'expired' : time.control()}</span>;
   }
   const view = renderWithI18n(() => (
     <PlayClock value={clock}>
-      <SessionTerms status={{ minutes: 30, increment: 20 }} />
-      <TimeLeft
-        scope="session"
-        side="white"
-        name="White"
-        running
-        remaining={left()}
-      />
-      <TimeLeft
-        scope="session"
-        side="black"
-        name="Black"
-        running={false}
-        remaining="0:00"
-      />
-      <Board />
+      <GameReadingsProvider>
+        <SessionTerms status={{ minutes: 30, increment: 20 }} />
+        <TimeLeft
+          scope="session"
+          side="white"
+          name="White"
+          running
+          remaining={left()}
+        />
+        <TimeLeft
+          scope="session"
+          side="black"
+          name="Black"
+          running={false}
+          remaining="0:00"
+        />
+        <Board />
+      </GameReadingsProvider>
     </PlayClock>
   ));
   try {
     flush();
     expect(view.container.lastElementChild?.textContent).toBe('30+20');
+    expect(screen.getByText('White has ten seconds or less.')).toBeDefined();
     setLeft('0:00');
     flush();
     expect(view.container.lastElementChild?.textContent).toBe('expired');
+    expect(screen.queryByText('White has ten seconds or less.')).toBeNull();
   } finally {
     view.unmount();
   }

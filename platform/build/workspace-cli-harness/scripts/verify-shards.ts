@@ -85,7 +85,7 @@ function cost(group: readonly VerifyTask[]): number {
   return group.reduce((sum, task) => sum + taskWeight(task), 0);
 }
 
-export function shardWidth(
+function shardWidth(
   ordered: readonly (readonly VerifyTask[])[],
   count: number,
   targetSeconds: number | undefined
@@ -399,11 +399,6 @@ export function validatePlan(plan: VerifyPlan): void {
     assertShardDependencies(shard, owners, plan, byId);
 }
 
-export function imbalance(values: readonly number[]): number {
-  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
-  return mean > 0 ? Math.max(...values) / mean - 1 : 0;
-}
-
 export function validateShardResult(
   shard: VerifyShard,
   results: readonly {
@@ -437,7 +432,7 @@ export function validateShardResult(
     );
 }
 
-export function taskWeight(task: VerifyTask): number {
+function taskWeight(task: VerifyTask): number {
   return task.hit ? 0 : task.seconds;
 }
 function unknown(task: VerifyTask): boolean {
