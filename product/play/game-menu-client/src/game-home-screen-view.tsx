@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { GameCues } from '@platform/turn-game-shared/game-cue';
+import type { GameSetupPreset } from '@platform/turn-game-shared/game-frame';
 import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
 import {
   Details,
@@ -49,6 +50,7 @@ const destination: Readonly<Record<string, GameMenuChoice['destination']>> = {
 };
 
 export type GameHomeScreenViewProps = {
+  readonly presets?: GameMenuChoice['presets'];
   readonly Study?: ((props: GameStudyProps) => JSX.Element) | undefined;
   /** The game's name. */
   readonly title: string;
@@ -142,6 +144,8 @@ function GameMenuHub(props: {
     let settings: GameMenuChoice | undefined;
     for (const choice of props.game.choices) {
       const row = menuChoice(choice, () => props.game.onChoose(choice.screen));
+      if (choice.screen === SHARED_GAME_SCREEN.vsBot)
+        row.presets = props.game.presets;
       if (choice.screen === SHARED_GAME_SCREEN.settings) settings = row;
       else if (choice.screen === SHARED_GAME_SCREEN.puzzleBuildHome)
         builder = row;
@@ -239,4 +243,14 @@ export function GameHomeScreenView(
       </Show>
     </GameHubDeck>
   );
+}
+
+export function usePresetAction() {
+  const { t } = useLingui();
+  return (preset: GameSetupPreset) => {
+    const clock = preset.clock;
+    if (!clock) return t`Start against bots`;
+    const { minutes, increment } = clock;
+    return t`Start against bots with ${minutes} min per side, ${increment} sec added per move`;
+  };
 }

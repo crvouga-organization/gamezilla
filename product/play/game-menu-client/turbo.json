@@ -32,6 +32,7 @@
         "@product/permissions-client#src",
         "@product/permissions-shared#src",
         "@product/profile-client#src",
+        "@product/profile-shared#src",
         "@product/quick-play-client#src",
         "@product/spaces-client#src",
         "@product/spaces-shared#src",
