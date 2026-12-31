@@ -1,0 +1,78 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "other-saves-slipped-into-a-broken-off-transaction",
+  "summary": "When the tab that owned the database closed, a waiting save was sent again although it had already taken effect, so its second copy landed between the parts of other work.",
+  "invariant": "browser-database.nobody-slips-into-a-transaction",
+  "issue": 4729,
+  "failedAt": "32ffc879ef2db6f085109bb43184808f0c09ba0d",
+  "minimumSteps": 7,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "54cac24744949a59",
+    "scenario": {
+      "target": "browser-database/leader-election",
+      "fidelity": "in-process",
+      "seed": 1896113113,
+      "input": {
+        "announcesClosing": false,
+        "announcesFreezing": false,
+        "isLoaded": false,
+        "pace": "even",
+        "spareBytes": null,
+        "tabs": 3
+      },
+      "network": null,
+      "steps": [
+        {
+          "action": "closeOtherTabs",
+          "args": [2, 0, 0, 1]
+        },
+        {
+          "action": "openTab",
+          "args": [1, 29]
+        },
+        {
+          "action": "save",
+          "args": [2, 0]
+        },
+        {
+          "action": "save",
+          "args": [1, 0]
+        },
+        {
+          "action": "save",
+          "args": [1, 0]
+        },
+        {
+          "action": "breakOff",
+          "args": [
+            0,
+            2,
+            {
+              "how": "batch",
+              "parts": 2,
+              "pauseMs": 0
+            }
+          ]
+        },
+        {
+          "action": "closeTab",
+          "args": [2, 0, 1, 0]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

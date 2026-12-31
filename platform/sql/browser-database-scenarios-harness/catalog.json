@@ -644,6 +644,12 @@
       "replays": "2c3542a24131f25a",
       "minimumSteps": 3
     },
+    "a-repeated-save-slipped-into-a-transaction": {
+      "target": "browser-database/shared-worker",
+      "invariant": "browser-database.nobody-slips-into-a-transaction",
+      "replays": "985fe27bbe2aec4f",
+      "minimumSteps": 8
+    },
     "a-rollback-waited-for-an-ended-worker": {
       "target": "browser-database/leader-election",
       "invariant": "browser-database.every-request-is-answered",
@@ -691,6 +697,12 @@
       "invariant": "browser-database.every-tab-works-again",
       "replays": "a9fccf6741d7a88b",
       "minimumSteps": 37
+    },
+    "other-saves-slipped-into-a-broken-off-transaction": {
+      "target": "browser-database/leader-election",
+      "invariant": "browser-database.nobody-slips-into-a-transaction",
+      "replays": "ae0f99929dda4d36",
+      "minimumSteps": 7
     },
     "refrozen-busy-tab-stayed-hidden": {
       "target": "browser-database/leader-election",
