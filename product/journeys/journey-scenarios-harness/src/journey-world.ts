@@ -3,6 +3,7 @@ import {
   createFaultRecorder,
   type FaultRecorder,
 } from '@platform/test-runtime-shared/fault-sites';
+import type { AppParts } from '@product/test-world-harness/app-parts';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import type { Begun } from './belief';
 import { MOST_UNDER_WAY } from './belief';
@@ -26,10 +27,13 @@ export type OutageKind =
   | 'room lost'
   | 'requests fail'
   | 'requests wait'
-  | 'answers get lost';
+  | 'answers get lost'
+  | 'files get lost'
+  | 'put away'
+  | 'asleep';
 
 type Outage = {
-  readonly device: Device;
+  readonly device: Device | 'everyone';
   readonly kind: OutageKind;
   readonly lift: () => Promise<void>;
 };
@@ -49,6 +53,7 @@ export type JourneyWorld = {
   readonly outages: Map<string, Outage>;
   readonly slowPhones: Set<Device>;
   readonly servers: { running: number };
+  readonly files: { delivery: AppParts | null };
   readonly trouble: Trouble[];
   readonly seen: { survey: Survey | null; patienceMs: number };
   readonly hands: {
@@ -70,6 +75,7 @@ export function openWorld(s: ProductHarness, start: unknown): JourneyWorld {
     outages: new Map(),
     slowPhones: new Set(),
     servers: { running: s.harness.serverIds().length },
+    files: { delivery: null },
     trouble: [],
     seen: { survey: null, patienceMs: EVERYONE_HEARS_WITHIN_MS },
     hands: {
@@ -99,7 +105,9 @@ export function outagesOf(
   { outages }: Pick<JourneyWorld, 'outages'>,
   device: Device
 ): readonly Outage[] {
-  return [...outages.values()].filter((outage) => outage.device === device);
+  return [...outages.values()].filter(
+    (outage) => outage.device === device || outage.device === 'everyone'
+  );
 }
 
 export function isDisturbed(
@@ -112,9 +120,17 @@ export function isDisturbed(
   );
 }
 
+export function isInUse(
+  { model }: Pick<JourneyWorld, 'model'>,
+  device: Device
+): boolean {
+  const { app } = model.devices[device];
+  return app !== 'closed' && app !== 'away';
+}
+
 export function isOnline(world: JourneyWorld, device: Device): boolean {
   return (
-    world.model.devices[device].app !== 'closed' &&
+    isInUse(world, device) &&
     outagesOf(world, device).every(({ kind }) => kind !== 'offline')
   );
 }

@@ -7,8 +7,8 @@ import {
 import {
   SPACE_ID,
   SPACE_TABLES,
-  seedPlaceInSpace,
-} from '@product/spaces-harness/space-decision-world';
+} from '@product/space-server-harness/space-tables';
+import { seedPlaceInSpace } from '@product/spaces-harness/space-decision-world';
 import { renameSpaceMutation } from '@product/spaces-shared/space-settings-mutations';
 
 test.each(['guest', 'account without a subscription', 'subscriber'])(

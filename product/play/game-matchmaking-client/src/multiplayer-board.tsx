@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
 import type {
@@ -16,7 +17,7 @@ import { Playfield } from '@product/game-ui-client/game-activity';
 import { Players } from '@product/game-ui-client/participants';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, For } from 'solid-js';
+import { createMemo, For } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
 import type { MultiplayerGameView } from './multiplayer-game-view';
 import type { MultiplayerViewer } from './multiplayer-seat';
@@ -270,7 +271,7 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
   const position = createMemo(() =>
     simulation.active() ? simulation.position() : null
   );
-  createEffect(
+  createSteadyEffect(
     () => ({
       report: props.onSimulation,
       gameId: gameId(),

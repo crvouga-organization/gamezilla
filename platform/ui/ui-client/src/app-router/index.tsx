@@ -4,6 +4,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Href, HrefObject } from '@platform/ui-shared/href';
 import { hrefToPath, normalizePath } from '@platform/ui-shared/href';
@@ -20,7 +21,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -100,7 +100,7 @@ function createAddressNavigationState(
   scrollMemory: ScrollMemory
 ): NavigationStateStore {
   let pendingSearch: string | null = null;
-  createEffect(
+  createSteadyEffect(
     () => address.search,
     () => {
       pendingSearch = null;
@@ -340,7 +340,7 @@ function createRouterRuntime(props: AppRouterProviderProps) {
     moveDepth: () => undefined,
   };
   const go = createScreenGo(navigate, cursor, location);
-  createEffect(
+  createSteadyEffect(
     () => location.pathname,
     () => {
       cursor.poppingFromApp = false;

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import sql from '@platform/sql-shared/sql';
 import { createQuery } from '@platform/sync-engine-client/create-query';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
@@ -22,7 +23,7 @@ import {
   useGamePresentation,
   useTurnGames,
 } from '@product/turn-game-client/turn-games-context';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import { timeControlText } from './time-control-name';
 
 export type DailyMatchPreview = {
@@ -227,7 +228,7 @@ export function useUnfinishedGame(options?: {
       matched.rows()[0] !== undefined &&
       rules.games.length === 0
   );
-  createEffect(needsRules, (pending) => {
+  createSteadyEffect(needsRules, (pending) => {
     if (pending) ensureGamesLoaded();
   });
   const isLoading = createMemo(

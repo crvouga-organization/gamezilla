@@ -1,6 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@platform/clock-client/solid';
 import {
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
+import {
   type BotDifficulty,
   type GameBotChoices,
   type GameSide,
@@ -11,7 +15,7 @@ import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useRandom } from '@platform/uuid-client/solid';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For, Show, untrack } from 'solid-js';
+import { createSignal, For, Show, untrack } from 'solid-js';
 import type { AnalysisLine } from './companion-analysis';
 
 export function usePracticeLine(
@@ -78,19 +82,21 @@ function useComputerReplies(practice: Practice, bots: GameBotChoices) {
       ? 'medium'
       : (bots.difficulties[0] ?? 'easy')
   );
+  const path = createSteadyMemo(practice.line.path);
   const pending = () =>
     practice.waiting()
       ? {
-          path: practice.line.path(),
+          path: path(),
           position: practice.line.position(),
           strength: level(),
         }
       : null;
-  createEffect(pending, (request) => {
+  createSteadyEffect(pending, (request) => {
     if (!request) return undefined;
     let stop: (() => void) | null = null;
+    const standing = () => practice.waiting() && request.path === path();
     const timer = timers.setTimeout(() => {
-      if (!practice.waiting() || request.path !== practice.line.path()) return;
+      if (!standing()) return;
       let move: string | null;
       try {
         stop =
@@ -99,11 +105,7 @@ function useComputerReplies(practice: Practice, bots: GameBotChoices) {
             request.strength,
             random,
             (action) => {
-              if (
-                practice.waiting() &&
-                request.path === practice.line.path() &&
-                request.strength === level()
-              )
+              if (standing() && request.strength === level())
                 practice.reply(action);
             }
           ) ?? null;

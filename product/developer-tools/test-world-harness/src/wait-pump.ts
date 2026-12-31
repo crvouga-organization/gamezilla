@@ -1,5 +1,6 @@
 // @io-wall-ok scheduling
 
+import { partsUnderWay } from '@platform/async-shared/deferred';
 import { createLogger, type Logger } from '@platform/logger-shared/logger';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type { WaitPump } from '@platform/ui-testing-shared/wait';
@@ -9,6 +10,8 @@ type UnderlyingScheduler = Session['scheduler']['underlying'];
 const HARNESS_WAIT_STEP_MS = 500;
 
 const SETTLE_STEP_LIMIT = 1_000_000;
+
+const TURNS_WHILE_OTHERS_ARE_ON_THEIR_WAY = 4;
 
 async function flushMicrotasks(): Promise<void> {
   for (let i = 0; i < 32; i += 1) await Promise.resolve();
@@ -31,6 +34,16 @@ function yieldEventLoop(): Promise<void> {
     }
     queueMicrotask(resolve);
   });
+}
+
+async function partsLoaded(): Promise<void> {
+  let patience = TURNS_WHILE_OTHERS_ARE_ON_THEIR_WAY;
+  for (let turn = 0; turn < SETTLE_STEP_LIMIT && patience > 0; turn += 1) {
+    const { loading, onTheWay } = partsUnderWay();
+    if (loading === 0) return;
+    if (onTheWay > 0) patience -= 1;
+    await yieldEventLoop();
+  }
 }
 
 export function createSerializedRunFor(
@@ -78,6 +91,7 @@ async function settleTick(
   await scheduler.runFor(durationMs);
   await flushMicrotasks();
   await yieldEventLoop();
+  await partsLoaded();
   await after?.();
   await yieldEventLoop();
   await flushMicrotasks();

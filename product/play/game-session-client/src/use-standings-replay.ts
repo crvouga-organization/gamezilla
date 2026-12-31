@@ -1,13 +1,17 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { useTurnGames } from '@product/turn-game-client/turn-games-context';
-import { createEffect, createSignal, untrack } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import { loadReplays, sessionSource } from './replay-actor';
 import type { StandingsProps } from './weekly-route';
 
 export function useStandingsReplay(props: StandingsProps) {
   const rules = useTurnGames();
+  let requests = 0;
   function request(game: GameSession) {
+    requests += 1;
     return {
+      number: requests,
       game,
       view: props.view,
       rules: rules.forPosition(game.fen),
@@ -15,7 +19,7 @@ export function useStandingsReplay(props: StandingsProps) {
     };
   }
   const [selection, select] = createSignal<ReturnType<typeof request>>();
-  createEffect(
+  createSteadyEffect(
     () => ({ selected: selection(), view: props.view }),
     ({ selected, view }) => {
       if (!selected || selected.view !== view) return;

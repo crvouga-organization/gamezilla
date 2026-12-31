@@ -1,7 +1,8 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyDeviceId } from '@product/auth-client/use-current-user';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, For } from 'solid-js';
+import { createMemo, For } from 'solid-js';
 import {
   SpaceOpenRoomsStoreProvider,
   useSpaceOpenRooms,
@@ -54,7 +55,7 @@ function SpaceRoomCandidates(props: {
   const viewedIds = createMemo(() =>
     Array.from(new Set([...props.spaceIds, ...rooms.viewingIds()]))
   );
-  createEffect(
+  createSteadyEffect(
     () => ({
       currentIds: new Set(props.spaceIds),
       viewingIds: rooms.viewingIds(),

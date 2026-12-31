@@ -156,7 +156,7 @@ function MatchFigures(props: {
 
 function MatchRecordPending(props: {
   readonly sync: 'downloading' | 'offline' | 'failed';
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 }): JSX.Element {
   return (
     <Show
@@ -175,7 +175,7 @@ function MatchRecordPending(props: {
 /** A person's all-time match record and recent finishes across their games. */
 export function ProfileMatchActivityView(props: {
   readonly state: MatchActivityState;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
 }): JSX.Element {
   return (
     <>

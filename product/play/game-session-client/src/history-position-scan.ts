@@ -1,8 +1,12 @@
 import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { useOptionalFramePort, useTimers } from '@platform/clock-client/solid';
+import {
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
-import { createEffect, createMemo, createSignal, untrack } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import type { GameHistoryRow } from './game-history-screen-view';
 import {
   type Choice,
@@ -262,12 +266,12 @@ export function usePositionScan(request: () => Scan | undefined) {
   const timers = untrack(useTimers);
   const now = untrack(useOptionalFramePort)?.monotonicNow;
   const cache: Cache = new WeakMap();
-  const active = createMemo(request);
+  const active = createSteadyMemo(request);
   const [complete, setComplete] = createSignal<{
     scan: Scan;
     result: Results;
   }>();
-  createEffect(active, (scan) => {
+  createSteadyEffect(active, (scan) => {
     if (!scan) {
       setComplete(undefined);
       return;

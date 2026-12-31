@@ -1,8 +1,9 @@
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useAppLifecycle } from '@platform/device-client/solid';
 import { onAppResume } from '@platform/device-shared/web-app-lifecycle';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
-import { type Accessor, createEffect } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import {
   AuthBridgeRefresh,
   type AuthBridgeRefreshDeps,
@@ -39,7 +40,7 @@ async function refreshWhenDue(args: RefreshWhenDueArgs): Promise<void> {
 export function useRefreshWhenDue(args: RefreshWhenDueArgs): void {
   const lifecycle = useAppLifecycle();
   const timers = useTimers();
-  createEffect(
+  createSteadyEffect(
     () => args.enabled(),
     (enabled) => {
       if (!enabled) return;

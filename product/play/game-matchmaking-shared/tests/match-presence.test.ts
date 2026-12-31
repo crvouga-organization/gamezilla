@@ -209,3 +209,24 @@ describe('who a match room says is there', () => {
     expect(await connectedNow(state, ['alice'], 1_000)).toBe(state);
   });
 });
+
+describe('a match room somebody only watches', () => {
+  test('has nothing to write down when they come or go', async () => {
+    const watched = ['alice', 'bob', 'carol'];
+    const fresh = await holding(ROOM_GAME);
+    const playing = await connectedNow(fresh, ['alice', 'bob'], 1_000);
+    const { presenceCommand } = matchRoomModule.connections;
+    expect(presenceCommand?.(playing, watched, [], [])).toBeNull();
+    const payload = present(
+      presenceCommand?.(fresh, watched, [], []),
+      'a presence command'
+    );
+    expect(
+      await matchRoomModule.decide(
+        playing,
+        { id: 'late', ts: 2_000, payload },
+        ROOM_PRESENCE_IDENTITY
+      )
+    ).toEqual({ ok: true, events: [] });
+  });
+});

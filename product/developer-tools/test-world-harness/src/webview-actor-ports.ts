@@ -97,7 +97,10 @@ export function webviewPageActions(
     await view.navigate(`${webOrigin}${path}`);
     await appBuild.apply();
   };
+  const goBack = async () => {
+    await view.evaluate('window.history.back()');
+  };
   const setViewport = (size: { width: number; height: number }) =>
     view.resize(size.width, size.height);
-  return { openLink, currentPath, setViewport };
+  return { openLink, goBack, currentPath, setViewport };
 }

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import {
   BOOT_GLOBAL_MENU_IDENTITY,
   useGlobalMenuIdentityPublisher,
@@ -8,13 +9,7 @@ import { usernameLabel } from '@product/moderation-shared/display';
 import type { UserWritten } from '@product/moderation-shared/user-written';
 import { parseAvatarConfig } from '@product/profile-shared/avatar-config';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  onCleanup,
-  Show,
-} from 'solid-js';
+import { type Accessor, createMemo, onCleanup, Show } from 'solid-js';
 import { DeviceAvatar } from './device-avatar';
 import { useMyProfileId } from './public-use-my-profile-id';
 import { useProfileFields } from './use-profile-column';
@@ -31,7 +26,7 @@ function PublishIdentity(props: {
   const avatarConfig = createMemo(() =>
     parseAvatarConfig(props.avatarConfigRaw())
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const profileId = props.profileId;
       return {

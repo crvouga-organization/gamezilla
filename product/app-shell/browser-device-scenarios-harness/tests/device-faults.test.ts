@@ -6,6 +6,7 @@ import { deviceTarget } from '../src/targets';
 
 const target = deviceTarget();
 const open = { action: 'openTab', args: [0, 2_000] };
+const openAnother = { action: 'openTab', args: [1, 2_000] };
 const signIn = { action: 'signIn', args: [0, 2_000] };
 
 async function play(steps: readonly ScenarioStep[], engine = 'chromium') {
@@ -27,7 +28,8 @@ async function play(steps: readonly ScenarioStep[], engine = 'chromium') {
 }
 
 test('the device sweep offers and fires every fault at an eligible boundary', async () => {
-  const base = await play([open, signIn, { action: 'killTab', args: [0, 5] }]);
+  const kill = { action: 'killTab', args: [0, 5] };
+  const base = await play([open, openAnother, signIn, kill]);
   const faults = target.actions
     .filter(({ fault }) => fault !== null)
     .map(({ name }) => name)

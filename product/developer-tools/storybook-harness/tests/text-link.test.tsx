@@ -1,6 +1,7 @@
 import { describe, expect, mock, test } from 'bun:test';
 import { TextLink } from '@platform/ui-client/text-link';
 import { fireEvent, screen } from '@solidjs/testing-library';
+import { createSignal, flush } from 'solid-js';
 import { renderUi } from './render';
 
 describe('TextLink', () => {
@@ -64,5 +65,30 @@ describe('TextLink', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     fireEvent.click(link, { ctrlKey: true });
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('TextLink without a target', () => {
+  test('keeps its place while the target is on its way, and cannot be followed yet', () => {
+    const onPress = mock();
+    const [href, setHref] = createSignal<string | null>(null);
+    renderUi(() => (
+      <TextLink href={href()} variant="standalone" onPress={onPress}>
+        {'Your games'}
+      </TextLink>
+    ));
+    const link = screen.getByRole('link', { name: 'Your games' });
+    expect(link).not.toHaveAttribute('href');
+    expect(link).toHaveAttribute('aria-disabled', 'true');
+    expect(link).toHaveAttribute('aria-busy', 'true');
+    fireEvent.click(link);
+    expect(onPress).not.toHaveBeenCalled();
+    setHref('/games.csv');
+    flush();
+    expect(screen.getByRole('link', { name: 'Your games' })).toBe(link);
+    expect(link).toHaveAttribute('href', '/games.csv');
+    expect(link).not.toHaveAttribute('aria-disabled');
+    expect(link).not.toHaveAttribute('aria-busy');
+    expect(link.className).toMatch(/\bmin-h-ui-control-md\b/);
   });
 });

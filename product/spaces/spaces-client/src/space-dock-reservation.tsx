@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import { createKvState } from '@platform/kv-client/solid';
 import { booleanKvCodec } from '@platform/kv-shared/kv-state-codec';
@@ -5,7 +6,7 @@ import { defineContext } from '@platform/solid-context-client/define-context';
 import { ResumePlace } from '@platform/ui-semantic-client/semantic-collection';
 import { usePathname } from '@platform/ui-semantic-client/semantic-navigation';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal } from 'solid-js';
 
 const LIVE_SPACES_ROW_KEY = asKeyword('spaces.prefs/had-live-spaces');
 const LIVE_SPACES_VALUE_ATTR = asKeyword('spaces.prefs/value');
@@ -32,7 +33,7 @@ export function SpaceDockReservationProvider(props: {
   const [liveSpaces, setLiveSpaces] = createSignal<boolean | undefined>(
     undefined
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const live = liveSpaces();
       return live === hadLiveSpaces() ? undefined : live;

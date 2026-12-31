@@ -1,3 +1,4 @@
+import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type { LocalDomainSchema } from '@platform/sync-engine-client/local-schema-migrate';
@@ -46,7 +47,15 @@ export type HarnessDomainPack = {
   ) => readonly Topic[];
   readonly tamperDomainRow?: StorageChange;
   readonly fuzzDropTopic?: Topic;
+  readonly announceThrough?: (channel: PubSub) => PubSub;
 };
+
+export function serverChannel(
+  { announceThrough }: HarnessDomainPack,
+  channel: PubSub
+): PubSub {
+  return announceThrough?.(channel) ?? channel;
+}
 
 export function emptyHarnessPushChannels(actorId: string): HarnessPushChannels {
   return {

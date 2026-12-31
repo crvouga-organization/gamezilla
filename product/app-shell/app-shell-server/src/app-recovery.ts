@@ -218,6 +218,17 @@ function isRecoveryCopy(
   );
 }
 
+function storedValue(
+  table: string,
+  column: string,
+  value: Value | undefined
+): Value {
+  if (value === undefined || value === null) return null;
+  return SCHEMA.tables[table]?.[column] === 'json'
+    ? JSON.stringify(value)
+    : value;
+}
+
 async function restoreTable(
   tx: SqlTx,
   table: string,
@@ -234,7 +245,9 @@ async function restoreTable(
       ? sql`DO NOTHING`
       : sql`DO UPDATE SET ${join(updates)}`;
   await runSqlChunks(rows, RESTORE_BATCH_SIZE, async (chunk) => {
-    const values = chunk.map((row) => columns.map((column) => row[column]));
+    const values = chunk.map((row) =>
+      columns.map((column) => storedValue(table, column, row[column]))
+    );
     await tx.run(
       sql`INSERT INTO ${ident(table)} (${join(columns.map(ident))}) VALUES ${bulk(values)} ON CONFLICT (id) ${conflict}`
     );

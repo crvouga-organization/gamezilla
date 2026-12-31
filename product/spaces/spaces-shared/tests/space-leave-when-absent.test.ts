@@ -6,8 +6,8 @@ import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
 import { openConformanceDb } from '@product/permissions-shared/world';
+import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { leaveSpaceMutation } from '@product/spaces-shared/leave-space-mutation';
-import { spaceUserEntityId } from '@product/spaces-shared/participation-ids';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
 
 const SPACE_ID = 'space-1';

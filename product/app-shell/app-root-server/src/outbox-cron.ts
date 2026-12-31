@@ -2,7 +2,6 @@ import type { Clock } from '@platform/clock-shared/types';
 import type { HttpClient } from '@platform/http-client-shared/types';
 import type { PubSub } from '@platform/pubsub-shared/interface';
 import type { ConflictBackoff } from '@platform/sql-client-shared/conflict-retry';
-import { retryingConflicts } from '@platform/sql-client-shared/conflict-retry';
 import { serverPubSub } from '@product/app-pubsub-server/server-pubsub';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';
 import {
@@ -25,11 +24,7 @@ import { lazyObjectStore } from './lazy-object-store';
 import { createApiObjectStore } from './object-store';
 import { openRequestDb } from './open-request-db-postgres';
 import type { drainAndNotifyOutbox } from './outbox-drain';
-import {
-  ROUND_DELIVERY_BATCH_SIZE,
-  withRoundConnection,
-} from './round-connection';
-import { runScheduledOutboxRound } from './scheduled-outbox-round';
+import { runRoundOver } from './scheduled-outbox-round';
 import type { ServerHosts } from './server-hosts';
 
 async function resolveCronDbUrl(
@@ -96,33 +91,28 @@ export async function drainOutboxOnCron(
     clock.now
   );
   const dbUrl = await resolveCronDbUrl(env, secretStore, secretsEnv);
-  return withRoundConnection(
+  return runRoundOver(
     {
       open: (onStatement) =>
         openRoundDb(postgresConnectionString(env, dbUrl), clock, onStatement),
       dbScope: appPostgresDbScope(),
-      wait: backoff.wait,
+      backoff,
       now: clock.now,
     },
-    async (connected, pause, afterBatch) =>
-      runScheduledOutboxRound({
-        ...ports.consumers,
-        ...(hosts === undefined ? {} : { hosts }),
-        pubsub:
-          ports.pubsub !== undefined ? ports.pubsub : (serverPubSub() ?? null),
-        objectStore: lazyObjectStore(() =>
-          createApiObjectStore(secretStore, {
-            secretsEnv,
-            now: clock.now,
-            http,
-          })
-        ),
-        db: retryingConflicts(connected, backoff),
-        clock,
-        createId,
-        pause,
-        afterBatch,
-        limit: ROUND_DELIVERY_BATCH_SIZE,
-      })
+    {
+      ...ports.consumers,
+      ...(hosts === undefined ? {} : { hosts }),
+      pubsub:
+        ports.pubsub !== undefined ? ports.pubsub : (serverPubSub() ?? null),
+      objectStore: lazyObjectStore(() =>
+        createApiObjectStore(secretStore, {
+          secretsEnv,
+          now: clock.now,
+          http,
+        })
+      ),
+      clock,
+      createId,
+    }
   );
 }

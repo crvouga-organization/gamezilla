@@ -63,8 +63,9 @@ export function unannouncedChanges(
   const missed = new Map<Topic, ReadonlySet<string>>();
   for (const [topic, tables] of happened) {
     const known = announced.get(topic);
-    const left = known === undefined ? tables : tables.difference(known);
-    if (known === undefined || left.size > 0) missed.set(topic, left);
+    const left = [...tables].filter((table) => known?.has(table) !== true);
+    if (known === undefined || left.length > 0)
+      missed.set(topic, new Set(left));
   }
   return missed;
 }

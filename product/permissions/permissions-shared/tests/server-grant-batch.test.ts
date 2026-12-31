@@ -263,6 +263,17 @@ test('readPersonScope caches within a request scope and skips friendship/block s
   expect(calls).toHaveLength(3);
 });
 
+test('privacy settings that cannot be read are never taken for open ones', async () => {
+  const db: AccessReader = {
+    query: () =>
+      Promise.reject(new Error('no such table: profile_privacy_settings')),
+  };
+  for (const targetId of ['alice', 'bob'])
+    await expect(
+      readPersonScope(db, { viewerId: 'alice', targetId })
+    ).rejects.toThrow('no such table');
+});
+
 test('mightAllowDefaultGrant evaluates signed-in and guest grants against the default policy without DB reads', () => {
   const scope = {
     person: {

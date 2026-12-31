@@ -1,19 +1,21 @@
 import {
-  askAgainLater,
+  bringPart,
   deferredModule,
-  downloadDeferred,
+  expectSoon,
   isDeferredDownloadError,
   registerDeferred,
 } from '@platform/async-shared/deferred';
+import { askAgainLater } from '@platform/async-shared/retry-pause';
+import { perInstall } from '@platform/cache-shared/fresh-start';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 
-export { deferredModule, isDeferredDownloadError };
+export { deferredModule, expectSoon, isDeferredDownloadError };
 
 import type { JSX } from '@solidjs/web';
 import {
   type Component,
   createComponent,
   createContext,
-  createEffect,
   createSignal,
   lazy,
   merge,
@@ -93,7 +95,7 @@ function createModuleCache(
     if (resolved !== undefined) {
       return Promise.resolve({ [key]: resolved });
     }
-    pending ??= downloadDeferred(load).then(
+    pending ??= bringPart(load).then(
       async (mod) => {
         const loaded = mod[key];
         if (!isComponent(loaded)) {
@@ -116,7 +118,6 @@ function createModuleCache(
   };
 
   const lazyComponent = lazy(ensureLoaded, { export: key });
-  registerDeferred(() => lazyComponent.preload());
   return {
     getResolved: () => resolved,
     ensureLoaded,
@@ -189,7 +190,7 @@ function renderNonBlocking(
     void load();
   };
   if (initial === undefined) void load();
-  createEffect(
+  createSteadyEffect(
     () => whenMissing === 'arrive-later' && state().kind === 'missing',
     (missing) => (missing ? askAgainLater(load) : undefined)
   );
@@ -246,8 +247,10 @@ export function deferredComponent(
     typeof exportNameOrOptions === 'string'
       ? maybeOptions
       : exportNameOrOptions;
-  const cache = createModuleCache(load, exportName);
+  const part = perInstall(() => createModuleCache(load, exportName));
+  registerDeferred(() => part().lazyComponent.preload());
   const render = (props: AnyProps): JSX.Element => {
+    const cache = part();
     const resolved = cache.getResolved();
     if (resolved !== undefined) {
       return createComponent(resolved, props);
@@ -266,7 +269,7 @@ export function deferredComponent(
       : renderNonBlocking(cache, props, fallback, 'reach-the-boundary');
   };
   return Object.assign(render, {
-    preload: cache.ensureLoaded,
-    isLoaded: () => cache.getResolved() !== undefined,
+    preload: () => part().ensureLoaded(),
+    isLoaded: () => part().getResolved() !== undefined,
   });
 }

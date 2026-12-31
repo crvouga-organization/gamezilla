@@ -106,6 +106,49 @@ test('large history builds one index across typing, preserves exact plies and re
   }
 });
 
+test('an archive read again as new objects is indexed again and becomes ready', async () => {
+  const host = actorHost();
+  const { clock, timers } = createHarnessClock();
+  const [records, replace] = createSignal(archive());
+  const seen: { find?: ReturnType<typeof useHistorySearch> } = {};
+  function Probe() {
+    seen.find = useHistorySearch(
+      {
+        controls: createHistoryControls(),
+        loading: false,
+        get records() {
+          return records();
+        },
+        onSelect() {},
+        statistics: { wins: 0, losses: 0, draws: 200 },
+      },
+      () => 'a word'
+    );
+    return null;
+  }
+  const view = renderWithI18n(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <Probe />
+    </ClockProvider>
+  ));
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) await host.turn();
+  };
+  try {
+    await host.turn();
+    for (const when of ['during the first reading', 'after it']) {
+      replace(archive());
+      flush();
+      await settle();
+      expect([when, seen.find?.ready()]).toEqual([when, true]);
+      expect(seen.find?.matches().map(({ id }) => id)).toEqual(['1']);
+    }
+  } finally {
+    view.unmount();
+    host.stop();
+  }
+});
+
 function load(lines: readonly MoveLine[]) {
   const { timers, clock } = createHarnessClock();
   let finished = 0;

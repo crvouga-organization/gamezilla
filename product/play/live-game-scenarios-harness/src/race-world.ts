@@ -1,13 +1,8 @@
 import { present } from '@platform/assert-shared/present';
 import type { Clock, Timers } from '@platform/clock-shared/types';
-import type { Message } from '@platform/message-shared/message';
 import { NEARBY } from '@platform/room-harness/connection-faults';
 import type { RoomHarness } from '@platform/room-harness/harness';
-import type {
-  LiveRoomPorts,
-  LiveRoomRuntime,
-} from '@platform/room-shared/runtime';
-import type { RoomState } from '@platform/room-shared/types';
+import type { LiveRoomPorts } from '@platform/room-shared/runtime';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
 import type {
   DisplayFrames,
@@ -15,6 +10,10 @@ import type {
   RaceRoomModule,
 } from '@product/game-session-harness/live-network-system';
 import { createNetworkSurface } from '@product/game-session-harness/live-network-system';
+import {
+  passingOn,
+  withRuntime,
+} from '@product/game-session-harness/room-module-changes';
 import type { GameRegistration } from '@product/game-session-shared/game-definition';
 import type { GameSession } from '@product/game-session-shared/game-session-state';
 import { GameSessionsAttr } from '@product/game-session-shared/game-session-state';
@@ -36,35 +35,12 @@ export type RaceWorld = RoomHarness & {
 
 const UNDER_WAY_MS = 400;
 
-type Runtime = LiveRoomRuntime<RoomState, Message, string>;
-type StartRuntime = NonNullable<RaceRoomModule['live']>['start'];
 export type RaceParts = {
   readonly game?: GameRegistration;
   readonly module?: (production: RaceRoomModule) => RaceRoomModule;
   readonly alarmTimers?: (production: Timers) => Timers;
   readonly framesOf?: (production: DisplayFrames) => DisplayFrames;
 };
-
-export function withRuntime(
-  module: RaceRoomModule,
-  change: (start: StartRuntime) => StartRuntime
-): RaceRoomModule {
-  const { start } = present(module.live, 'a live game runs in its room');
-  return { ...module, live: { start: change(start) } };
-}
-
-export function passingOn(runtime: Runtime): Required<Runtime> {
-  return {
-    recoverCommand: (state, payload) =>
-      runtime.recoverCommand?.(state, payload) ?? null,
-    projectState: (state) => runtime.projectState?.(state) ?? state,
-    receiveSignal: (signal, identity, actor) =>
-      runtime.receiveSignal(signal, identity, actor),
-    stateChanged: (state) => runtime.stateChanged(state),
-    presenceChanged: (actors) => runtime.presenceChanged?.(actors),
-    dispose: () => runtime.dispose(),
-  };
-}
 
 function listening(
   broadcast: LiveRoomPorts['broadcast'],

@@ -1,6 +1,7 @@
 import type { Arbitrary } from 'fast-check';
 import fc from 'fast-check';
 import type { Gen } from './gen';
+import type { JsonValue } from './json';
 import type { Rng } from './rng';
 
 type RandomGenOver = {
@@ -39,4 +40,16 @@ export function gen<T>(arbitrary: Arbitrary<T>): Gen<T> {
     const random = new fc.Random(randomGeneratorOver(rng));
     return arbitrary.generate(random, undefined).value;
   };
+}
+
+export function scalarBelow(value: JsonValue): Arbitrary<JsonValue> {
+  if (typeof value === 'number')
+    return fc.integer({ min: Math.min(0, value), max: Math.max(0, value) });
+  return value === true ? fc.boolean() : fc.constant(value);
+}
+
+export function listBelow(value: JsonValue): Arbitrary<JsonValue> {
+  return Array.isArray(value)
+    ? fc.oneof(fc.subarray(value))
+    : fc.constant(value);
 }

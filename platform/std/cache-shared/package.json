@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./bounded-cache": "./src/bounded-cache.ts"
+    "./bounded-cache": "./src/bounded-cache.ts",
+    "./fresh-start": "./src/fresh-start.ts"
   },
   "scripts": {
     "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",

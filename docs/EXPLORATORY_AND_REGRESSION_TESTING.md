@@ -1,6 +1,6 @@
 # Exploratory and regression testing
 
-Exploration generates deterministic scenarios and minimizes failures. Regressions replay counterexamples and block recurring defects.
+Exploration generates deterministic scenarios and minimizes failures. Regressions replay counterexamples and block recurrences. [Making bugs findable](MAKING_BUGS_FINDABLE.md) explains aim, injection and rules.
 
 ## Architecture
 
@@ -125,7 +125,7 @@ Targets declare unsupported actions, observations and environmental noise in `ga
 - Use `seed` to repeat a generation, including shard and lane seeds.
 - Prioritize changed, novel or neglected targets.
 - Each generation replaces the corpus, coverage and statistics artifact. It expires after three days.
-- Long GitHub queues reduce runner use and stop active generations early.
+- Long GitHub queues reduce runners and stop generations early.
 - Exploration runs read-only without tokens or production access. Only the last job can write issues, from a validated file.
 - **Pause**: set the repository variable `EXPLORATORY_TESTING` to `paused`. `EXPLORATORY_TESTING_SHARDS` changes the number of runners.
 
@@ -188,7 +188,7 @@ Limit issues to 5 per run, 2 per target and 20 open. Health reports queued findi
 
 ## Measuring it
 
-Health summaries and `bun run --silent exploratory report` show coverage, confidence, bugs per million scenarios and runner-hour, time to verified fix and runner use. Unclassified findings are listed separately and excluded from rates. Add `--out <file>` for JSON with all fault gaps.
+Health summaries and `bun run --silent exploratory report` show coverage, confidence, bugs per million scenarios and runner-hour, time to verified fix and runner use. Unclassified findings are listed apart and not in rates. Add `--out <file>` for JSON with all fault gaps.
 
 | Question | Search |
 |---|---|
@@ -214,7 +214,7 @@ GITHUB_REPOSITORY=<owner/name> bun product/developer-tools/exploratory-findings-
 
 ## What it cannot show
 
-- The catalog lists tested targets. `participation.json` lists exclusions.
+- `participation.json` lists exclusions.
 - Database models cover documented PostgreSQL and SQLite isolation. Adapter contracts run on real engines.
 - Order varies at each `await`, timer and message. Synchronous JavaScript runs to completion.
 - Check layout separately. Local browser and socket samples omit phone operating systems and third parties.

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Trans } from '@platform/lingui-solid-client/macro';
 import type {
   GameBoardProps,
@@ -44,13 +45,7 @@ import {
   useGameCuePort,
 } from '@product/turn-game-client/game-cue-port';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  Show,
-  untrack,
-} from 'solid-js';
+import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { decodeLightCycles, sameArena } from './light-cycles-decode';
 import {
   lightCyclesCameraPreference,
@@ -188,7 +183,7 @@ function useArenaCues(
   cues: GameCuePort,
   live: () => LightCyclesState
 ): void {
-  createEffect(
+  createSteadyEffect(
     () =>
       props.state.phase === 'countdown' && !isAway(props.board.simulation)
         ? Math.max(
@@ -203,7 +198,7 @@ function useArenaCues(
       if (cue !== null) untrack(() => cues.play(cue));
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => {
       const state = live();
       if (state.phase !== 'running') return null;

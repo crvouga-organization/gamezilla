@@ -106,7 +106,7 @@ test('concurrent reads and disjoint writes coalesce into one Postgres WITH state
     await sqlClient.run(
       sql`CREATE TABLE txb_locks (id TEXT PRIMARY KEY, count INT NOT NULL)`
     );
-    const createdAt = new Date('2026-12-24T06:00:00.000Z');
+    const createdAt = '2026-12-24T06:00:00.123Z';
     await sqlClient.run(
       sql`INSERT INTO txb_sessions (id, actor, created_at) VALUES (${'s1'}, ${'alice'}, ${createdAt})`
     );
@@ -118,7 +118,7 @@ test('concurrent reads and disjoint writes coalesce into one Postgres WITH state
     await rec.client.transaction(async (tx) => {
       const batched = withPostgresTransactionBatching(tx);
       const [sessions, claimed, locked] = await Promise.all([
-        batched.query(sql<{ id: string; actor: string; created_at: Date }>`
+        batched.query(sql<{ id: string; actor: string; created_at: string }>`
           SELECT id, actor, created_at FROM txb_sessions WHERE id = ${'s1'}
         `),
         batched.query(sql<{ id: string }>`
@@ -134,9 +134,7 @@ test('concurrent reads and disjoint writes coalesce into one Postgres WITH state
 
       expect(sessions).toHaveLength(1);
       expect(sessions[0]?.actor).toBe('alice');
-      expect(sessions[0]?.created_at.toISOString()).toBe(
-        createdAt.toISOString()
-      );
+      expect(sessions[0]?.created_at).toBe(createdAt);
       expect(claimed).toEqual([{ id: 'm1' }]);
       expect(locked).toEqual({ changes: 1, lastInsertRowid: 0 });
     });

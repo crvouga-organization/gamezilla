@@ -95,3 +95,15 @@ test('live friendship fanout attaches each peer profile row to the other friend 
     await db.disconnect();
   }
 });
+
+test('a friendship that begins or ends changes which old spaces both may see', () => {
+  const { reachesBehindBookmarks, topics } =
+    FRIENDS_TOPIC_MAP.friends_friendships;
+  const begun = { user_low: 'alice', user_high: 'bob', deleted_at: null };
+  const ended = { ...begun, deleted_at: '2026-10-01T00:00:00.000Z' };
+  expect(topics(begun)).toEqual(['user:alice', 'user:bob']);
+  expect([begun, ended].map(() => reachesBehindBookmarks())).toEqual([
+    true,
+    true,
+  ]);
+});

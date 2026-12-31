@@ -267,9 +267,25 @@ export function ValueExplanation<T>(props: {
   );
 }
 
-import { Loading } from './semantic-state';
+import { Trans } from '@platform/lingui-solid-client/macro';
+import { useSlowLoading } from '@platform/ui-client/use-slow-loading';
+import { Alert, Alerts, Loading } from './semantic-state';
+
+function OnItsWay(): JSX.Element {
+  const canBeFelt = useSlowLoading(() => 'loading');
+  return (
+    <Show when={canBeFelt()}>
+      <Alerts scope="page" lifetime="event">
+        <Alert severity="info">
+          <Trans>Opening…</Trans>
+        </Alert>
+      </Alerts>
+    </Show>
+  );
+}
 
 const signals = {
+  opening: () => <OnItsWay />,
   elapsed: () => <ClockIcon size="sm" tone="secondary" />,
   accepted: () => <CheckIcon size="sm" tone="success" />,
   disconnected: () => <WifiOffIcon size="lg" tone="warning" />,
@@ -291,6 +307,10 @@ const solve = {
 type SignalMeaning =
   | { event: keyof typeof signals; attempt?: never }
   | { event: 'attempt'; attempt: keyof typeof solve };
+/**
+ * A sign beside an event. `opening` answers a tap whose dialog is still being
+ * downloaded, once the wait can be felt.
+ */
 export function Signal(props: SignalMeaning): JSX.Element {
   return (
     <>

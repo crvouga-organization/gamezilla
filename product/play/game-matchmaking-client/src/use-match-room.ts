@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useKv } from '@platform/kv-client/solid';
 import type { Message } from '@platform/message-shared/message';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
@@ -32,7 +33,7 @@ import {
 } from '@product/spaces-client/space-room-context';
 import { useSpaceRoomSelector } from '@product/spaces-client/use-space-room-selector';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 
 export type MatchRoomClient = RoomClient<RoomState, Message, Message, string>;
 
@@ -134,7 +135,7 @@ export function useMatchRoom(gameId: Accessor<string | undefined>) {
     kv: useKv(),
     setRoom,
   };
-  createEffect(connectionKey, (key) =>
+  createSteadyEffect(connectionKey, (key) =>
     key === null ? undefined : openMatchRoom(key, ports)
   );
   const state = createRoomSnapshot(room);
