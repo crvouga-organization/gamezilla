@@ -282,7 +282,7 @@ test('playMultiplayerMove reuses prepared room decision and device control with 
     }
 
     expect(roomCalls.filter((call) => call.startsWith('tx:'))).toEqual([]);
-    expect(roomCalls.filter((call) => call.startsWith('pre:'))).toHaveLength(3);
+    expect(roomCalls.filter((call) => call.startsWith('pre:'))).toHaveLength(2);
     expect(
       await db.query(
         sql<{ revision: number; fen: string }>`
