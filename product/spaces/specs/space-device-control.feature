@@ -20,7 +20,8 @@ Feature: One controlling device per person in a space
   can use the keyboard to reach the board, flip it where supported and
   look back through a matched game's moves. These choices affect only that
   device. They never change seats, send moves, or transfer control.
-  Spectating and Take over remain visible.
+  Spectating and Take over remain visible. They appear under the space bar
+  over the page, so the page never moves when control changes hands.
   The bottom bar uses the same icon and label layout for play and spectating,
   including on desktop. Each player name has its own line above seat details.
   Show available actions directly while they fit. Reserve a menu for

@@ -1,0 +1,4 @@
+{
+  "summary": "When another device took control of a space, the Spectating bar was inserted above the space bar and pushed the whole space down about 60 px.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/space-session-notice/integration.checks.ts"
+}
