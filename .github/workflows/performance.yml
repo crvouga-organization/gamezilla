@@ -49,6 +49,7 @@ jobs:
           path: |
             .cache/verify-nightly/performance.log
             .turbo/runs/*.json
+            apps/stack/dist/lighthouse*.json
           retention-days: 3
           overwrite: true
           include-hidden-files: true
