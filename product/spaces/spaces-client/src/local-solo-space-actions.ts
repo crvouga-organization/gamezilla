@@ -1,6 +1,5 @@
 import { deferredModule } from '@platform/async-client/deferred-component';
-import { asKeyword } from '@platform/keyword-shared/keyword';
-import type { Kv, KvRecord } from '@platform/kv-shared/interface';
+import type { Kv } from '@platform/kv-shared/interface';
 import { type Decision, isDecision } from '@platform/policy-shared/decision';
 import { keyValueRoomClientKeywords } from '@platform/room-client/keys';
 import sql from '@platform/sql-shared/sql';
@@ -12,76 +11,12 @@ import {
   spaceUserEntityId,
 } from '@product/space-membership-shared/participation-ids';
 import type {
-  LocalSoloPromotionOutcome,
-  LocalSoloSpaceEntry,
   LocalSoloSpaces,
   PromoteSoloSpaceDeps,
-  SoloSpacesState,
-  SoloWaiterMap,
 } from './local-solo-spaces';
 import type { SpaceAdmissionsInFlight } from './space-admissions-in-flight';
 import { createSpaceRoomStorage } from './space-room-storage';
 import type { StartSpaceResult } from './use-start-space';
-
-const SOLO_SPACES_ATTR = asKeyword('spaces.local-solo/entries');
-
-function readOwnField(value: object, key: string): unknown {
-  return Object.getOwnPropertyDescriptor(value, key)?.value;
-}
-
-function isPlainRecord(value: unknown): value is object {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function parseEntry(value: unknown): LocalSoloSpaceEntry | null {
-  if (!isPlainRecord(value)) return null;
-  const accountId = readOwnField(value, 'accountId');
-  const title = readOwnField(value, 'title');
-  const stopped = readOwnField(value, 'stopped');
-  const validTitle = title === null || typeof title === 'string';
-  const validStopped = stopped === undefined || typeof stopped === 'boolean';
-  if (typeof accountId !== 'string' || accountId.length === 0) return null;
-  if (!validTitle || !validStopped) return null;
-  return {
-    accountId,
-    title,
-    ...(stopped === true ? { stopped: true } : {}),
-  };
-}
-
-export function parseLocalSoloEntries(
-  raw: KvRecord | null
-): ReadonlyMap<string, LocalSoloSpaceEntry> {
-  if (raw === null) return new Map();
-  const payload = raw[SOLO_SPACES_ATTR];
-  if (
-    typeof payload !== 'object' ||
-    payload === null ||
-    Array.isArray(payload)
-  ) {
-    return new Map();
-  }
-  const parsed = new Map<string, LocalSoloSpaceEntry>();
-  for (const [spaceId, rawEntry] of Object.entries(payload)) {
-    const entry = spaceId.length > 0 ? parseEntry(rawEntry) : null;
-    if (entry !== null) parsed.set(spaceId, entry);
-  }
-  return parsed;
-}
-
-function serializeLocalSoloEntries(
-  entries: ReadonlyMap<string, LocalSoloSpaceEntry>
-): KvRecord {
-  const plain: Record<string, LocalSoloSpaceEntry> = {};
-  for (const [spaceId, entry] of entries) {
-    plain[spaceId] = {
-      accountId: entry.accountId,
-      title: entry.title,
-      ...(entry.stopped === true ? { stopped: true } : {}),
-    };
-  }
-  return { [SOLO_SPACES_ATTR]: plain };
-}
 
 const START_SPACE_MUTATION = deferredModule(
   () => import('@product/spaces-shared/start-space-mutation')
@@ -154,6 +89,17 @@ export async function insertLocalSoloSpace(args: {
   });
 }
 
+function isKeptOnDevice(
+  localSoloSpaces: LocalSoloSpaces,
+  spaceId: string,
+  accountId: string
+): Promise<boolean> {
+  return localSoloSpaces.register(spaceId, accountId).then(
+    () => true,
+    () => false
+  );
+}
+
 export async function executeStartSpace(args: {
   readonly spaceId: string;
   readonly localSoloAccountId: string | null;
@@ -168,9 +114,13 @@ export async function executeStartSpace(args: {
   if (
     args.localSoloSpaces !== null &&
     args.localSoloAccountId !== null &&
-    args.localDevice.length > 0
+    args.localDevice.length > 0 &&
+    (await isKeptOnDevice(
+      args.localSoloSpaces,
+      args.spaceId,
+      args.localSoloAccountId
+    ))
   ) {
-    await args.localSoloSpaces.register(args.spaceId, args.localSoloAccountId);
     await insertLocalSoloSpace({
       db: args.db,
       spaceId: args.spaceId,
@@ -242,7 +192,7 @@ export async function stopLocalSoloSpace(args: {
   }
 }
 
-async function promoteLocalSoloEntry(
+export async function promoteLocalSoloEntry(
   spaceId: string,
   title: string | null,
   deps: PromoteSoloSpaceDeps
@@ -265,149 +215,3 @@ async function promoteLocalSoloEntry(
       .catch(() => undefined);
   }
 }
-
-function isOwnedEntry(
-  entry: LocalSoloSpaceEntry | undefined,
-  activeAccount: string | null
-): entry is LocalSoloSpaceEntry {
-  return (
-    entry !== undefined &&
-    (activeAccount === null || entry.accountId === activeAccount)
-  );
-}
-
-function settleWaiters(
-  waiters: SoloWaiterMap,
-  spaceId: string,
-  outcome: LocalSoloPromotionOutcome
-): void {
-  const listeners = waiters.get(spaceId);
-  if (listeners === undefined) return;
-  waiters.delete(spaceId);
-  for (const listener of listeners) listener(outcome);
-}
-
-async function commitSoloEntries(
-  state: SoloSpacesState,
-  next: Map<string, LocalSoloSpaceEntry>
-): Promise<void> {
-  state.currentEntries = next;
-  state.setEntries(new Map(next));
-  if (state.kv !== null) {
-    await state.kv.put(state.storageKey, serializeLocalSoloEntries(next));
-  }
-}
-
-async function updateSoloEntry(
-  state: SoloSpacesState,
-  spaceId: string,
-  updater: (existing: LocalSoloSpaceEntry) => LocalSoloSpaceEntry
-): Promise<void> {
-  await state.hydration;
-  const existing = state.currentEntries.get(spaceId);
-  if (existing === undefined) return;
-  const next = new Map(state.currentEntries);
-  next.set(spaceId, updater(existing));
-  await commitSoloEntries(state, next);
-}
-
-async function promoteSoloEntry(
-  state: SoloSpacesState,
-  spaceId: string,
-  deps: PromoteSoloSpaceDeps
-): Promise<void> {
-  await state.hydration;
-  const entry = state.currentEntries.get(spaceId);
-  if (entry === undefined || entry.stopped === true) return;
-  if (!isOwnedEntry(entry, state.accountId())) return;
-  deps.onPromoting?.();
-  await promoteLocalSoloEntry(spaceId, entry.title, deps);
-  const next = new Map(state.currentEntries);
-  next.delete(spaceId);
-  await commitSoloEntries(state, next);
-  settleWaiters(state.waiters, spaceId, 'promoted');
-}
-
-async function registerSoloEntry(
-  state: SoloSpacesState,
-  spaceId: string,
-  ownerAccountId: string
-): Promise<void> {
-  await state.hydration;
-  const next = new Map(state.currentEntries);
-  next.set(spaceId, { accountId: ownerAccountId, title: null });
-  await commitSoloEntries(state, next);
-}
-
-function setSoloEntryTitle(
-  state: SoloSpacesState,
-  spaceId: string,
-  title: string | null
-): Promise<void> {
-  return updateSoloEntry(state, spaceId, (existing) => ({
-    ...existing,
-    title,
-  }));
-}
-
-async function markSoloEntryStopped(
-  state: SoloSpacesState,
-  spaceId: string
-): Promise<void> {
-  await updateSoloEntry(state, spaceId, (existing) => ({
-    ...existing,
-    stopped: true,
-  }));
-  settleWaiters(state.waiters, spaceId, 'removed');
-}
-
-async function removeSoloEntry(
-  state: SoloSpacesState,
-  spaceId: string
-): Promise<void> {
-  await state.hydration;
-  const next = new Map(state.currentEntries);
-  next.delete(spaceId);
-  await commitSoloEntries(state, next);
-  settleWaiters(state.waiters, spaceId, 'removed');
-}
-
-async function waitForSoloPromotion(
-  state: SoloSpacesState,
-  spaceId: string
-): Promise<LocalSoloPromotionOutcome> {
-  await state.hydration;
-  const entry = state.currentEntries.get(spaceId);
-  if (!isOwnedEntry(entry, state.accountId())) return 'promoted';
-  if (entry.stopped === true) return 'removed';
-  return new Promise((resolve) => {
-    const set =
-      state.waiters.get(spaceId) ??
-      new Set<(outcome: LocalSoloPromotionOutcome) => void>();
-    set.add(resolve);
-    state.waiters.set(spaceId, set);
-  });
-}
-
-function promoteSoloOnce(
-  state: SoloSpacesState,
-  spaceId: string,
-  deps: PromoteSoloSpaceDeps
-): Promise<void> {
-  const existing = state.inFlight.get(spaceId);
-  if (existing !== undefined) return existing;
-  const task = promoteSoloEntry(state, spaceId, deps).finally(() => {
-    state.inFlight.delete(spaceId);
-  });
-  state.inFlight.set(spaceId, task);
-  return task;
-}
-
-export const soloSpaceActions = {
-  register: registerSoloEntry,
-  setTitle: setSoloEntryTitle,
-  markStopped: markSoloEntryStopped,
-  remove: removeSoloEntry,
-  waitUntilPromoted: waitForSoloPromotion,
-  promote: promoteSoloOnce,
-} as const;

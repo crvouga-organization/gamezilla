@@ -134,13 +134,7 @@
     "@product/hearts-client#tc": 34,
     "@product/turn-game-scenarios-harness#tc": 44,
     "@product/game-matchmaking-client#tc": 31,
-    "@platform/browser-database-scenarios-harness#test:unit:4": 174,
-    "@platform/browser-database-scenarios-harness#test:unit:5": 125,
-    "@platform/browser-database-scenarios-harness#test": 144,
-    "@platform/browser-database-scenarios-harness#test:unit:6": 131,
-    "@product/scenario-player-harness#test": 51,
-    "@platform/browser-database-scenarios-harness#test:unit:1": 156,
-    "@platform/browser-database-scenarios-harness#test:unit:7": 119
+    "@product/scenario-player-harness#test": 51
   },
   "verification": {
     "releaseJourneys": [
