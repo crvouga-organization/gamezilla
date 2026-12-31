@@ -64,9 +64,13 @@ function read(file: string): { source: string; workflow: Workflow } {
 
 const TOFU_TASK = /#(apply|plan|drift|unlock):|scripts\/tofu\.ts/;
 
-test('OpenTofu applies when the stacks, the plan policy, the retired provider step or the product identity change, or on dispatch', () => {
+test('infrastructure delivery covers database privileges, stacks, policy, identity and manual dispatch', () => {
   const { workflow } = read('deploy-infrastructure.yml');
   expect(workflow.on.push?.paths).toEqual([
+    'product/app-shell/app-shell-server/scripts/install-delivery.ts',
+    'product/app-shell/app-shell-server/src/install-delivery.ts',
+    'product/app-shell/app-shell-server/src/history-privileges.ts',
+    'platform/db/db-schema-postgres-shared/src/emit.ts',
     'product/infrastructure/infra-shared/tofu/**',
     'product/infrastructure/infra-shared/policy/**',
     'product/infrastructure/infra-shared/src/retired-provider-state.ts',
