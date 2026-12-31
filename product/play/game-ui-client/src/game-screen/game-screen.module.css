@@ -183,6 +183,9 @@
         & .notice {
           grid-column: 2;
         }
+        & .notice {
+          text-align: center;
+        }
       }
     }
     & > .facts {
@@ -200,6 +203,7 @@
     grid-area: 2 / 1;
     position: static;
     transform: none;
+    justify-self: stretch;
     min-width: 0;
     max-width: 100%;
     padding: 0;

@@ -14,6 +14,7 @@ import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 import { BoardMoves } from '../src/game-screen/index';
 
+// regression: move-notice-slides-to-its-new-width
 test('new moves replace the timed notice without replaying the record on entry or undo', () => {
   const pending = new Map<unknown, () => void>();
   const timers: ClockProviderProps['timers'] = {
@@ -48,10 +49,13 @@ test('new moves replace the timed notice without replaying the record on entry o
   advance(2);
   flush();
   expect(notice.textContent).toBe('e5');
+  const first = notice.firstElementChild;
+  expect(first).not.toBeNull();
   expect(notice.hasAttribute('data-announcing')).toBe(true);
   advance(3);
   flush();
   expect(notice.textContent).toBe('Nf3');
+  expect(notice.firstElementChild).not.toBe(first);
   expect(pending.size).toBe(1);
   for (const done of pending.values()) done();
   pending.clear();

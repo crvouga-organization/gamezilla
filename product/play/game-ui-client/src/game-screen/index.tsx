@@ -417,7 +417,9 @@ function MoveMenu(props: LockableMenuProps): JSX.Element {
         aria-hidden={spokenByBoard() ? 'true' : undefined}
         data-announcing={notice() ? '' : undefined}
       >
-        {notice()}
+        <Show when={notice()} keyed>
+          {(move) => <span>{move}</span>}
+        </Show>
       </span>
       <Popover
         label={props.history ? t`Game history` : t`Move history`}
