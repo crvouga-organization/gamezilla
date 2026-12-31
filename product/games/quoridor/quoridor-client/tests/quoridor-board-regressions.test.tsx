@@ -77,7 +77,7 @@ test('an accepted wall clears its preview instead of reporting an overlap', () =
   expect(game().walls).toEqual(['a1h']);
   expect(
     view.getByTestId('wall-preview-wall-status').textContent
-  ).not.toContain('overlaps');
+  ).not.toContain('Overlaps');
   view.unmount();
 });
 
