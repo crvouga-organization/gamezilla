@@ -1,17 +1,12 @@
-import sql, { type Sql } from '@platform/sql-shared/sql';
+import sql from '@platform/sql-shared/sql';
 import { wireInstant } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
-import type { GameSide } from '@platform/turn-game-shared/game-rules';
 import {
   FRIEND_ACTIVITY_LIMIT,
   friendActivity,
   type RecentPlay,
 } from '@product/friends-shared/friend-activity-query';
-import {
-  matchDrawn,
-  matchWinners,
-} from '@product/game-matchmaking-shared/match-winners';
 import {
   type ScopedDecider,
   scopedDeciderForActor,
@@ -22,6 +17,12 @@ import { viewerBlockJoins } from './space-activity-sql';
 
 const FRIENDS_CHECKED = 32;
 const MONTH_MS = 30 * 86_400_000;
+const SEAT_COLUMNS = {
+  white: sql`white_id`,
+  black: sql`black_id`,
+  red: sql`red_id`,
+  blue: sql`blue_id`,
+};
 
 function friendsOf(viewer: string) {
   return sql`below AS (
@@ -45,8 +46,7 @@ function friendsOf(viewer: string) {
 }
 
 function latestGame(
-  side: GameSide,
-  column: Sql<unknown>,
+  side: keyof typeof SEAT_COLUMNS,
   since: string,
   now: string
 ) {
@@ -54,7 +54,7 @@ function latestGame(
     UNION ALL SELECT f.fid, g.game_id, g.ended_at AS played_at, ${side} AS seat, g.outcome, g.winners
     FROM visible AS f INNER JOIN game_finished_sessions AS g ON g.id = (
       SELECT id FROM game_finished_sessions
-      WHERE ${column} = f.fid AND deleted_at IS NULL AND ended_at BETWEEN ${since} AND ${now}
+      WHERE ${SEAT_COLUMNS[side]} = f.fid AND deleted_at IS NULL AND ended_at BETWEEN ${since} AND ${now}
       ORDER BY ended_at DESC, id DESC LIMIT 1
     )`;
 }
@@ -67,10 +67,10 @@ function recentActivity(viewer: string, since: string, now: string) {
       WHERE owner_id = f.fid AND deleted_at IS NULL AND created_at BETWEEN ${since} AND ${now}
       ORDER BY created_at DESC, id DESC LIMIT 1
     )
-    ${latestGame('white', sql`white_id`, since, now)}
-    ${latestGame('black', sql`black_id`, since, now)}
-    ${latestGame('red', sql`red_id`, since, now)}
-    ${latestGame('blue', sql`blue_id`, since, now)}
+    ${latestGame('white', since, now)}
+    ${latestGame('black', since, now)}
+    ${latestGame('red', since, now)}
+    ${latestGame('blue', since, now)}
   )
   SELECT a.fid, a.game_id, a.played_at, a.seat, a.outcome, a.winners,
     f.account_private, f.profile_visibility, f.activity_visibility, f.matches_visibility, f.space_invites_policy
@@ -83,12 +83,13 @@ type Row = Record<string, unknown>;
 function kindOf(row: Row): RecentPlay['kind'] {
   const seat = String(row['seat']);
   if (seat === 'lesson') return 'lesson';
-  const ending = {
-    outcome: String(row['outcome']),
-    winners: typeof row['winners'] === 'string' ? row['winners'] : null,
-  };
-  if (matchWinners(ending).some((side) => side === seat)) return 'won';
-  return matchDrawn(ending) ? 'draw' : 'played';
+  if (row['outcome'] !== 'draw')
+    return row['outcome'] === seat ? 'won' : 'played';
+  const sharedWinners = String(row['winners'] ?? '').split(',');
+  if (sharedWinners.includes(seat)) return 'won';
+  return sharedWinners.some((side) => Object.hasOwn(SEAT_COLUMNS, side))
+    ? 'played'
+    : 'draw';
 }
 
 function sharedPlay(row: Row, decide: ScopedDecider): RecentPlay | null {

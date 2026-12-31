@@ -117,6 +117,30 @@ test('Friends shares configuration and subscription reads across suggestions and
   }
 });
 
+test('recent play distinguishes unscored games, individual wins and shared wins from draws', async () => {
+  await using world = await community();
+  for (const [outcome, winners, red, blue] of [
+    ['unscored', null, 'played', 'played'],
+    ['red', null, 'won', 'played'],
+    ['draw', 'red,blue', 'won', 'won'],
+    ['draw', 'white,black', 'played', 'played'],
+    ['draw', null, 'draw', 'draw'],
+  ] as const) {
+    await world.db.run(sql`UPDATE game_finished_sessions
+      SET outcome = ${outcome}, winners = ${winners} WHERE id = 'secret'`);
+    expect(await openFriends(world.db).activity()).toMatchObject({
+      result: {
+        value: {
+          items: [
+            { ...ALICE, kind: red },
+            { ...ZOE, kind: blue },
+          ],
+        },
+      },
+    });
+  }
+});
+
 test('Friends with a candidate room adds only the existing live check', async () => {
   await using world = await community();
   const screen = openFriends(world.db);
