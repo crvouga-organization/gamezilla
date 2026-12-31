@@ -463,12 +463,14 @@ export const Chess960Castling: Story = {
   parameters: { table: { turn: 'white', moves: CHESS960_MOVES } },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'g1, White king' })
-    );
-    await userEvent.click(
-      canvas.getByRole('button', { name: /^h1, White rook/ })
-    );
+    const king = canvas.getByRole('button', { name: 'g1, White king' });
+    king.focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(king).toHaveAttribute('aria-pressed', 'true');
+    await expect(
+      canvas.getByRole('button', { name: /^h1, White rook, Legal/ })
+    ).toBeVisible();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
     await expect(
       canvas.getByRole('button', { name: 'f1, White rook' })
     ).toBeVisible();
