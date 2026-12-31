@@ -10,7 +10,6 @@
 | --- | --- | --- | --- | --- |
 | Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 11 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [poki.invite-by-link.chess](../rivals/POKI.md#pokiinvite-by-linkchess) 4/5 | 12 |
-| Puzzle library | incomplete | [partial 2/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](../rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 12 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 12 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 16 |
@@ -20,6 +19,7 @@
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](../rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 9 |
 | Game history | incomplete | [partial 3/5](../OURS.md#oursgame-history) | [papergames.game-history](../rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 8 |
 | Fallback when nobody is there | incomplete | [partial 2/5](../OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](../rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 8 |
+| One-press presets | incomplete | [partial 4/5](../OURS.md#ourssetup-presets) | [chess-com.setup-presets](../rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 7 |
 
 ## Every feature
 
@@ -77,7 +77,7 @@
 | Computer analysis | behind | [present 3/5](../OURS.md#oursgame-analysischess) | [chess-com.game-analysis.chess](../rivals/CHESS_COM.md#chess-comgame-analysischess) 4/5 | 12 |
 | Explained review | ahead | [present 4/5](../OURS.md#oursplain-language-reviewchess) | [chess-com.plain-language-review.chess](../rivals/CHESS_COM.md#chess-complain-language-reviewchess) 3/5 | 8 |
 | Guide during play | level | [present 4/5](../OURS.md#oursin-game-assistantchess) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 8 |
-| Puzzle library | incomplete | [partial 2/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
+| Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](../rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Adaptive puzzle difficulty | unrated | [present 4/5](../OURS.md#ourspuzzle-adaptive-difficultychess) | [chess-com.puzzle-adaptive-difficulty.chess](../rivals/CHESS_COM.md#chess-compuzzle-adaptive-difficultychess) | 8 |
 | Timed and streak modes | behind | [present 2/5](../OURS.md#ourspuzzle-modeschess) | [poki.puzzle-modes.chess](../rivals/POKI.md#pokipuzzle-modeschess) 3/5 | 7 |
 | Daily puzzle | behind | [present 3/5](../OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](../rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |

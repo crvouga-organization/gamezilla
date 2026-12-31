@@ -1,12 +1,13 @@
 import type { Clock } from '@platform/clock-shared/types';
-import type { SubscriptionProviders } from '@platform/payments-shared/providers';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import type {
   ExecuteCtx,
   MutationExecutor,
+  OperationHandle,
 } from '@platform/sync-engine-results-shared/mutation-executor';
 import { OperationFault } from '@platform/sync-engine-server/operation-errors';
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { BillingServices } from '@product/billing-server/billing-execution';
 import { checkoutExecutor } from '@product/billing-server/checkout-executor';
 import {
   confirmReturnExecutor,
@@ -19,23 +20,11 @@ export type BillingOperationName =
   | 'checkout/return'
   | 'subscription/refresh';
 
-type Services = {
-  readonly billing: SubscriptionProviders;
-  readonly notifier: (
-    sql: SqlClient,
-    now: () => number
-  ) => (
-    accountId: string,
-    label: string,
-    tables: readonly string[]
-  ) => Promise<void>;
-};
-
 type Operations = {
   readonly accountId: string;
   readonly db: SqlClient;
   readonly clock: Clock;
-  readonly services: Services;
+  readonly services: BillingServices;
 };
 
 const REFUSED = 409;
@@ -56,18 +45,31 @@ function statusOf(error: unknown): number {
 
 function executorFor(
   name: BillingOperationName,
-  services: Services
+  services: BillingServices
 ): MutationExecutor<unknown, unknown> {
   if (name === 'checkout') return checkoutExecutor(services);
   if (name === 'checkout/return') return confirmReturnExecutor(services);
   return refreshExecutor(services);
 }
 
+export function operationHandles() {
+  let run = 0;
+  return (): OperationHandle => {
+    run += 1;
+    const id = `operation-${String(run)}`;
+    return {
+      id,
+      attempt: 1,
+      idempotencyKey: id,
+      step: (key, effect) => effect.run(`${id}:${key}`),
+    };
+  };
+}
+
 export function billingOperations(operations: Operations) {
   const { accountId, db, clock, services } = operations;
-  let run = 0;
+  const next = operationHandles();
   return async (name: BillingOperationName, args: unknown): Promise<number> => {
-    run += 1;
     const executor = executorFor(name, services);
     const env = {
       actorId: accountId,
@@ -84,12 +86,7 @@ export function billingOperations(operations: Operations) {
         open: () => Promise.reject(new Error('no blobs')),
         bytes: () => Promise.reject(new Error('no blobs')),
       },
-      operation: {
-        id: `operation-${String(run)}`,
-        attempt: 1,
-        idempotencyKey: `operation-${String(run)}`,
-        step: (key, effect) => effect.run(`operation-${String(run)}:${key}`),
-      },
+      operation: next(),
     };
     try {
       await executor.authorize?.({ db, env }, args);

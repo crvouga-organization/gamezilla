@@ -4,10 +4,10 @@ import { expect, test } from 'bun:test';
 import {
   confirmDeletion,
   openPrivacy,
-  privacyTimePasses,
   proveAccount,
 } from '@product/account-privacy-harness/privacy-actions';
 import { privacyText } from '@product/account-privacy-harness/privacy-reads';
+import { privacyTimePasses } from '@product/account-privacy-harness/retention-jobs';
 import {
   makeSubscriptionPayment,
   pauseCancellation,

@@ -1,4 +1,5 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createPgPool } from '@platform/sql-client-postgres-server/connect';
 import { connectPostgresProbe } from '@platform/sql-client-postgres-server/ping';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
