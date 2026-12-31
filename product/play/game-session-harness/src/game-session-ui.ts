@@ -132,10 +132,15 @@ export async function chooseGameSession(
   actor: string,
   input: GameSessionInput
 ): Promise<string> {
-  return sendGameSessionChoice(s, actor, {
+  const dbgProbe = await readGameSessionProbe(s, actor);
+  const dbgRef = await gameSessionReference(s, actor, input.operation);
+  const dbgOut = await sendGameSessionChoice(s, actor, {
     ...(await withKnownSetup(s, actor, input)),
-    ...(await gameSessionReference(s, actor, input.operation)),
+    ...dbgRef,
   });
+  const dbgAfter = await readGameSessionProbe(s, actor);
+  require('node:fs').appendFileSync('/home/chris-vouga/.cache/dbg4426.log', `${actor} ${JSON.stringify(input)} ref=${JSON.stringify(dbgRef)} before=${JSON.stringify({c:dbgProbe?.current?.id,st:dbgProbe?.current?.status,x:dbgProbe?.cancelled?.id})} reason=${JSON.stringify(dbgOut)} after=${JSON.stringify({c:dbgAfter?.current?.id,st:dbgAfter?.current?.status,err:dbgAfter?.error})}\n`);
+  return dbgOut;
 }
 
 export async function configureGameSession(
