@@ -258,7 +258,48 @@ export function quoridorSetup(position: string): QuoridorSetupOptions {
   return readQuoridorText(position).setup;
 }
 
+const RECENT_POSITIONS = 8;
+const recentPositions = new Map<string, Quoridor>();
+
+function rememberPosition(position: string, game: Quoridor): Quoridor {
+  recentPositions.delete(position);
+  recentPositions.set(position, game);
+  for (const oldest of recentPositions.keys()) {
+    if (recentPositions.size <= RECENT_POSITIONS) break;
+    recentPositions.delete(oldest);
+  }
+  return game;
+}
+
+function oneMoveBefore(position: string): string {
+  const comma = position.lastIndexOf(',');
+  return comma === -1
+    ? position.slice(0, position.lastIndexOf(':') + 1)
+    : position.slice(0, comma);
+}
+
+function playedFromRecent(
+  position: string,
+  actions: readonly string[]
+): Quoridor | null {
+  const last = actions.at(-1);
+  const before = recentPositions.get(oneMoveBefore(position));
+  if (last === undefined || before === undefined) return null;
+  const game = playQuoridor(before, last);
+  if (game === null) throw new Error('Invalid Quoridor action history');
+  return game;
+}
+
 export function decodeQuoridor(position: string): Quoridor {
+  const known = recentPositions.get(position);
+  if (known !== undefined) return rememberPosition(position, known);
   const { mode, setup, actions } = readQuoridorText(position);
-  return replayQuoridor(mode, actions, undefined, setup);
+  const game =
+    playedFromRecent(position, actions) ??
+    replayQuoridor(mode, actions, undefined, setup);
+  assert.ok(
+    game.actions.length === actions.length,
+    'a decoded position holds every action it names'
+  );
+  return rememberPosition(position, game);
 }
