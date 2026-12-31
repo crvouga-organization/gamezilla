@@ -1,5 +1,5 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Ongoing } from '@platform/ui-semantic-client/semantic-selection';
+import { Ongoing } from '@platform/ui-semantic-client/semantic-surface';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For, mapArray } from 'solid-js';

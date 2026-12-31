@@ -452,104 +452,12 @@ export function Selection<K extends SelectValue>(
   );
 }
 
-import { LiveActivityHost, LiveSpacePill } from '@platform/ui-client/app-bar';
-import { List } from '@platform/ui-client/list';
-import { Popover } from '@platform/ui-client/popover';
 import { createSignal } from 'solid-js';
-import { Region, Section } from './semantic-section';
-import { Surface } from './semantic-surface';
-
-function OngoingBarPopover(props: {
-  title: string;
-  label: string;
-  placement: 'bar' | 'dock';
-  testId?: string | undefined;
-  name: string;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  choices: (close: () => void) => JSX.Element;
-}): JSX.Element {
-  return (
-    <Popover
-      label={props.name}
-      size="lg"
-      placement="bottom-end"
-      open={props.open}
-      onOpenChange={props.onOpenChange}
-      trigger={(trigger) => (
-        <LiveSpacePill
-          title={props.title}
-          label={props.label}
-          placement={props.placement}
-          testId={props.testId}
-          aria-expanded={trigger['aria-expanded']}
-          aria-haspopup={trigger['aria-haspopup']}
-          aria-controls={trigger['aria-controls']}
-          onOpen={trigger.onPress}
-        />
-      )}
-    >
-      <Region purpose="switcher">
-        <List>{props.choices(() => props.onOpenChange(false))}</List>
-      </Region>
-    </Popover>
-  );
-}
-
-export function Ongoing(props: {
-  title: string;
-  label: string;
-  testId?: string;
-  name: string;
-  choices: (close: () => void) => JSX.Element;
-}): JSX.Element {
-  const [open, setOpen] = createSignal(false);
-  return (
-    <LiveActivityHost
-      control={(placement) => (
-        <Show
-          when={placement === 'dock'}
-          fallback={
-            <OngoingBarPopover
-              title={props.title}
-              label={props.label}
-              placement={placement}
-              testId={props.testId}
-              name={props.name}
-              open={open()}
-              onOpenChange={setOpen}
-              choices={props.choices}
-            />
-          }
-        >
-          <>
-            <LiveSpacePill
-              title={props.title}
-              label={props.label}
-              placement={placement}
-              testId={props.testId}
-              aria-expanded={open()}
-              aria-haspopup="dialog"
-              onOpen={() => setOpen(true)}
-            />
-            <Surface
-              purpose="details"
-              visible={open()}
-              title={props.name}
-              onClose={() => setOpen(false)}
-            >
-              <List>{props.choices(() => setOpen(false))}</List>
-            </Surface>
-          </>
-        </Show>
-      )}
-    />
-  );
-}
+import { Section } from './semantic-section';
 
 export { type Topic, Topics } from './semantic-section';
 
-import { Entry } from './semantic-collection';
+import { Entry, type EntryTopic } from './semantic-collection';
 import { Narrative } from './semantic-content';
 
 /**
@@ -593,6 +501,52 @@ export function PreferenceSelection<K extends string>(props: {
             />
           </Section>
         </Section>
+      }
+      dataSet={props.dataSet}
+    />
+  );
+}
+
+import { Switch } from '@platform/ui-client/switch';
+
+export function Setting(props: Named & Value<boolean>): JSX.Element {
+  return (
+    <Switch
+      value={props.value}
+      onValueChange={props.change}
+      label={props.label}
+      aria-label={props.accessibleName}
+      disabled={props.disabled}
+      dataSet={props.dataSet}
+    />
+  );
+}
+
+/** A boolean preference has one visible title and one identically named switch. */
+export function PreferenceToggle(props: {
+  title: LocalizedString;
+  description?: JSX.Element;
+  topic?: EntryTopic;
+  value: boolean;
+  change: (next: boolean) => void;
+  disabled?: boolean | undefined;
+  switchDataSet?: Tracking;
+  dataSet?: Tracking | undefined;
+}): JSX.Element {
+  return (
+    <Entry
+      behavior="read"
+      title={props.title}
+      description={props.description}
+      topic={props.topic}
+      control={
+        <Setting
+          value={props.value}
+          change={props.change}
+          disabled={props.disabled}
+          accessibleName={props.title}
+          dataSet={props.switchDataSet}
+        />
       }
       dataSet={props.dataSet}
     />

@@ -1,12 +1,12 @@
 import type { LocalizedString } from '@platform/i18n-shared/localized-string';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
-import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Edit, Field } from '@platform/ui-semantic-client/semantic-field';
 import { useOptionalRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import type { Ancestor } from '@platform/ui-semantic-client/semantic-page';
 import { Section, Task } from '@platform/ui-semantic-client/semantic-section';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';
 import {

@@ -13,8 +13,8 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Region, Section } from '@platform/ui-semantic-client/semantic-section';
+import { Setting } from '@platform/ui-semantic-client/semantic-selection';
 import { Alert, Loading } from '@platform/ui-semantic-client/semantic-state';
-import { Setting } from '@platform/ui-semantic-client/semantic-status';
 import type { CodeToken } from '@platform/ui-shared/code-editor-types';
 import type { JSX } from '@solidjs/web';
 import { type Accessor, For, Match, Switch } from 'solid-js';

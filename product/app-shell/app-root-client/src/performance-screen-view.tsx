@@ -2,7 +2,6 @@ import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Collection,
   Entry,
-  PreferenceToggle,
 } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Details,
@@ -10,6 +9,7 @@ import {
   Phrase,
 } from '@platform/ui-semantic-client/semantic-content';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import type { PerfSnapshot } from '@product/app-root-shared/types';
 
 import type { JSX } from '@solidjs/web';

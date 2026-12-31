@@ -1,11 +1,11 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
-import {
-  Entry,
-  PreferenceToggle,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Choice } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  Choice,
+  PreferenceToggle,
+} from '@platform/ui-semantic-client/semantic-selection';
 
 import type { JSX } from '@solidjs/web';
 import { type Accessor, createMemo, For, Show, untrack } from 'solid-js';

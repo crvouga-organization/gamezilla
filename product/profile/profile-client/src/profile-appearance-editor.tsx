@@ -3,8 +3,8 @@ import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   Entry,
-  PreferenceToggle,
 } from '@platform/ui-semantic-client/semantic-collection';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 
 import { Alert } from '@platform/ui-semantic-client/semantic-state';
 import { Confirmation } from '@platform/ui-semantic-client/semantic-surface';

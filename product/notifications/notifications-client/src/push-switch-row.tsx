@@ -1,9 +1,7 @@
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import {
-  Entry,
-  PreferenceToggle,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Entry } from '@platform/ui-semantic-client/semantic-collection';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import type { JSX } from '@solidjs/web';
 import { createSignal, Show } from 'solid-js';
 import type { PushSwitch } from './push-switch';

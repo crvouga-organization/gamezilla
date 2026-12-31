@@ -1,12 +1,12 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { useOutcome } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  PreferenceToggle,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
-import { PreferenceSelection } from '@platform/ui-semantic-client/semantic-selection';
+import {
+  PreferenceSelection,
+  PreferenceToggle,
+} from '@platform/ui-semantic-client/semantic-selection';
 import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import type {
   FriendRequestPolicy,

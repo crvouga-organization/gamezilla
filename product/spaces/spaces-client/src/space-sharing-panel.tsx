@@ -3,12 +3,10 @@ import {
   Action,
   useOperation,
 } from '@platform/ui-semantic-client/semantic-action';
-import {
-  Collection,
-  PreferenceToggle,
-} from '@platform/ui-semantic-client/semantic-collection';
+import { Collection } from '@platform/ui-semantic-client/semantic-collection';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
