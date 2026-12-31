@@ -6,6 +6,7 @@
       "@apps/api/worker": ["./apps/api/src/server.ts"],
       "@apps/client/*": ["./apps/client/src/*"],
       "@apps/developer-console/*": ["./apps/developer-console/src/*"],
+      "@apps/factory-console/*": ["./apps/factory-console/src/*"],
       "@apps/review-console/*": ["./apps/review-console/src/*"],
       "@apps/stack/*": ["./apps/stack/src/*"],
       "@platform/a11y-shared/*": ["./platform/ui/a11y-shared/src/*"],
