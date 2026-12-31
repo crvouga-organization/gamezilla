@@ -11,8 +11,13 @@ import {
   offerMultiplayerRematchMutation,
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
-import { CASE_NOW_MS } from '@product/permissions-shared/people';
-import { openConformanceDb } from '@product/permissions-shared/world';
+import { CASE_NOW_MS, DMN_INPUT } from '@product/permissions-shared/people';
+import { buildPermissionPolicy } from '@product/permissions-shared/permission-policy';
+import {
+  openConformanceDb,
+  seedAccess,
+  uniformTestLimit,
+} from '@product/permissions-shared/world';
 import { deviceControlFixture, OLD_CONTROL } from './device-control-fixture';
 
 async function seedFinishedRematchFixture() {
@@ -85,6 +90,19 @@ test('matchmakingFacts caps colour balance at 20 finished games per side for bot
   }
 });
 
+async function seedDailyMatchedLimit(
+  f: Awaited<ReturnType<typeof deviceControlFixture>>,
+  limit: number
+) {
+  await seedAccess(f.db, {
+    input: { [DMN_INPUT.who]: 'account without a subscription' },
+    nowMs: f.env.now().getTime(),
+    policy: buildPermissionPolicy({
+      usageLimits: { matchedGames: uniformTestLimit(limit) },
+    }),
+  });
+}
+
 test('multiplayer rematch refuses blocked, looking, playing, and allowance-exhausted opponents with block precedence', async () => {
   const { f, baseArgs } = await seedFinishedRematchFixture();
   try {
@@ -124,6 +142,7 @@ test('multiplayer rematch refuses blocked, looking, playing, and allowance-exhau
       sql`UPDATE chess_multiplayer_players SET game_id = 'four-people' WHERE owner_id = 'carol'`
     );
 
+    await seedDailyMatchedLimit(f, 20);
     const todayIso = new Date(f.env.now().getTime()).toISOString();
     const extraGames = Array.from({ length: 20 }, (_, i) => [
       `cap-${String(i)}`,

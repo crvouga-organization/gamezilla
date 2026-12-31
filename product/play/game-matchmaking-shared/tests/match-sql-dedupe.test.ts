@@ -138,7 +138,9 @@ test('readReceipt memoizes per scope, isolates keys, rejects kind reuse with CHE
   try {
     const env = {
       ...mutationEnvFor('account without a subscription', CASE_NOW_MS),
+      serverNow: () => new Date(CASE_NOW_MS),
       turnGames: MULTISEAT_GAMES,
+      rooms: endedRoomService('placeholder'),
     };
     const { tx, statements } = recordedScopedTx(db);
     const ctx = { tx, env };
