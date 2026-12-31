@@ -8,7 +8,7 @@ A free, open source chess server without advertising, run by a charity.
 
 Relevance 5, quality 5, popularity 5, innovation 4 (1 to 5). The strongest free chess product and the benchmark for speed and guest access.
 
-**Access.** manual-only. The site answers automated browsers with a challenge page. Its published source code and store listings are studied instead.
+**Access.** manual-only. Use manual review only. Earlier automated browsers encountered a challenge. Public page text was readable signed out. Stop at any challenge or sign-in wall.
 
 ## Strengths
 
@@ -30,9 +30,9 @@ Relevance 5, quality 5, popularity 5, innovation 4 (1 to 5). The strongest free 
 
 #### lichess.gap.live-product
 
-**The running website, its layout, speed and visual quality were never observed.** automation-refused
+**Page text leaves layout, speed, first-run behaviour and error recovery untested.** not-yet-explored
 
-The site serves a challenge page to automated browsers, so no page was requested; all behaviour comes from published source and the store listing and carries no quality rating.
+Signed-out links and lists were readable, but the text view gives neither viewport geometry nor elapsed time. No failed action or new account was created. These need device captures, a timed visit or a recoverable error.
 
 #### lichess.gap.native-app
 
@@ -45,6 +45,12 @@ An owner capture on a device would be needed for first-run, haptics, offline and
 **Signed-in screens were not seen.** account-required
 
 Statements about accounts, saved games and ratings come from published source. How those screens look and feel needs registration.
+
+#### lichess.gap.calls
+
+**Player calls during a game remain unverified.** opponent-required
+
+Public pages do not establish whether players can speak to each other. A private game with a consenting partner would allow checking both ends without contacting strangers.
 
 ## Observations
 
@@ -72,13 +78,15 @@ Evidence: [lichess.src.pool-buttons](../rivals/LICHESS.md#lichesssrcpool-buttons
 
 #### lichess.primary-navigation
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-01-13
+available · fact, verified · 4/5 · observed 2026-12-31 · review by 2027-01-23
 
-The home lobby has tabs for quick pairing, lobby seeks, correspondence and games in play, beside three start buttons and live player and game counts.
+The same navigation groups took me straight from home to puzzle themes, practice, opening statistics and arena events. The earlier audit also identified lobby tabs for quick pairing, open games, correspondence and current games.
 
-**Limits.** Read from source; behaviour was not performed in the running product.
+**Why.** I could move between play, training and analysis without returning to the lobby. The difference between learning basics, practice and studies takes some exploring.
 
-Evidence: [lichess.src.lobby-tabs](../rivals/LICHESS.md#lichesssrclobby-tabs), [lichess.src.lobby-table](../rivals/LICHESS.md#lichesssrclobby-table)
+**Limits.** Rated the destinations reached from the public header. Lobby tabs, touch menus and member navigation were not exercised.
+
+Evidence: [lichess.web.home](../rivals/LICHESS.md#lichesswebhome), [lichess.web.themes](../rivals/LICHESS.md#lichesswebthemes), [lichess.web.practice](../rivals/LICHESS.md#lichesswebpractice), [lichess.web.openings](../rivals/LICHESS.md#lichesswebopenings), [lichess.web.events](../rivals/LICHESS.md#lichesswebevents), [lichess.src.lobby-tabs](../rivals/LICHESS.md#lichesssrclobby-tabs), [lichess.src.lobby-table](../rivals/LICHESS.md#lichesssrclobby-table)
 
 #### lichess.resume-prompt
 
@@ -236,9 +244,9 @@ available · fact, verified · not rated · observed 2026-12-21 · review by 202
 
 When a player leaves, the other sees a countdown then claim victory, call a draw or keep waiting. Delay is 30 s times a speed factor, halved for anonymous leavers and again for those materially behind, 10 s for a deliberate exit, and repeat leavers get shorter limits and timed play bans.
 
-**Limits.** Read from source; behaviour was not performed in the running product.
+**Limits.** Read from source; behaviour was not performed in the running product. The public FAQ describes this behaviour. I did not exercise it.
 
-Evidence: [lichess.src.gone-timeout](../rivals/LICHESS.md#lichesssrcgone-timeout), [lichess.src.round-actor](../rivals/LICHESS.md#lichesssrcround-actor), [lichess.src.round-buttons](../rivals/LICHESS.md#lichesssrcround-buttons), [lichess.src.playban](../rivals/LICHESS.md#lichesssrcplayban), [lichess.src.game-rules](../rivals/LICHESS.md#lichesssrcgame-rules)
+Evidence: [lichess.web.faq](../rivals/LICHESS.md#lichesswebfaq), [lichess.src.gone-timeout](../rivals/LICHESS.md#lichesssrcgone-timeout), [lichess.src.round-actor](../rivals/LICHESS.md#lichesssrcround-actor), [lichess.src.round-buttons](../rivals/LICHESS.md#lichesssrcround-buttons), [lichess.src.playban](../rivals/LICHESS.md#lichesssrcplayban), [lichess.src.game-rules](../rivals/LICHESS.md#lichesssrcgame-rules)
 
 #### lichess.quick-pairing.chess
 
@@ -332,13 +340,15 @@ Evidence: [lichess.src.setup-ctrl](../rivals/LICHESS.md#lichesssrcsetup-ctrl)
 
 #### lichess.scheduled-tournaments.chess
 
-account-required · fact, verified · not rated · observed 2026-12-21 · review by 2027-01-13
+account-required · fact, verified · 4/5 · observed 2026-12-31 · review by 2027-01-23
 
-Arena events pair continuously until a timer ends (win 2, draw 1, doubled after two straight wins, berserk halves your clock for +1); Swiss events run fixed rounds with byes and tie-breaks; team battles add team totals.
+The arena directory shows recurring events and results. The home page also linked to an event in progress. The earlier audit distinguished timed arenas, fixed-round Swiss events and team competitions.
 
-**Limits.** Account requirement for joining is assumed from account-based standings; join conditions were not traced.
+**Why.** Clock, duration, eligibility and turnout make it easy to compare events. Scheduled dates need a separate calendar view.
 
-Evidence: [lichess.src.arena-strings](../rivals/LICHESS.md#lichesssrcarena-strings), [lichess.src.swiss-strings](../rivals/LICHESS.md#lichesssrcswiss-strings), [lichess.src.team-strings](../rivals/LICHESS.md#lichesssrcteam-strings), [lichess.src.drawable](../rivals/LICHESS.md#lichesssrcdrawable)
+**Limits.** Rated finding events and reading results only. Joining, pairing and play were not tested. Account requirement for joining is assumed from account-based standings; join conditions were not traced.
+
+Evidence: [lichess.web.events](../rivals/LICHESS.md#lichesswebevents), [lichess.web.home](../rivals/LICHESS.md#lichesswebhome), [lichess.src.arena-strings](../rivals/LICHESS.md#lichesssrcarena-strings), [lichess.src.swiss-strings](../rivals/LICHESS.md#lichesssrcswiss-strings), [lichess.src.team-strings](../rivals/LICHESS.md#lichesssrcteam-strings), [lichess.src.drawable](../rivals/LICHESS.md#lichesssrcdrawable)
 
 #### lichess.player-made-tournaments.chess
 
@@ -382,23 +392,27 @@ Evidence: [lichess.src.analyse-advice](../rivals/LICHESS.md#lichesssrcanalyse-ad
 
 #### lichess.chess-opening-explorer.chess
 
-partial · fact, verified · not rated · observed 2026-12-21 · review by 2027-03-21
+partial · fact, verified · 3/5 · observed 2026-12-31 · review by 2027-03-31
 
-Explorer filters by database (masters, all games, one player), speed, rating bucket and dates, switching to endgame tablebases with few pieces; the large databases need sign-in.
+The public opening list showed move frequencies and result splits even before sign-in. The earlier audit described filters for masters, all games and individual players, with sign-in restrictions on some databases.
 
-**Limits.** Read from source; behaviour was not performed in the running product.
+**Why.** The starting moves are easy to compare by name and frequency. The percentages in the text view give little guidance about what to try next.
 
-Evidence: [lichess.src.explorer](../rivals/LICHESS.md#lichesssrcexplorer), [lichess.src.explorer-ctrl](../rivals/LICHESS.md#lichesssrcexplorer-ctrl)
+**Limits.** Rated the public opening statistics only. No filters were submitted and no analysis database or tablebase was queried.
+
+Evidence: [lichess.web.openings](../rivals/LICHESS.md#lichesswebopenings), [lichess.src.explorer](../rivals/LICHESS.md#lichesssrcexplorer), [lichess.src.explorer-ctrl](../rivals/LICHESS.md#lichesssrcexplorer-ctrl)
 
 #### lichess.puzzle-library.chess
 
-available · fact, verified · not rated · observed 2026-12-21 · review by 2027-03-21
+available · fact, verified · 4/5 · observed 2026-12-31 · review by 2027-03-31
 
-Puzzles are filtered by 69 named themes, and the mobile app can download a queue for offline solving.
+The signed-out directory offers a mixed set of over six million and explains individual tactics alongside their counts. The earlier audit also identified a mobile offline queue.
 
-**Limits.** Read from source; behaviour was not performed in the running product.
+**Why.** A learner can pick a concrete goal such as a short mate or a rook ending and see the size of the set before starting. The long list takes scanning.
 
-Evidence: [lichess.src.puzzle-themes](../rivals/LICHESS.md#lichesssrcpuzzle-themes), [lichess.src.mobile-puzzle-queue](../rivals/LICHESS.md#lichesssrcmobile-puzzle-queue), [lichess.doc.store](../rivals/LICHESS.md#lichessdocstore)
+**Limits.** Rated browsing and selection information only. Counts are displayed totals. Solving, grading, repeats and the mobile queue were not tested.
+
+Evidence: [lichess.web.themes](../rivals/LICHESS.md#lichesswebthemes), [lichess.src.puzzle-themes](../rivals/LICHESS.md#lichesssrcpuzzle-themes), [lichess.src.mobile-puzzle-queue](../rivals/LICHESS.md#lichesssrcmobile-puzzle-queue), [lichess.doc.store](../rivals/LICHESS.md#lichessdocstore)
 
 #### lichess.puzzle-adaptive-difficulty.chess
 
@@ -466,9 +480,9 @@ available · fact, verified · not rated · observed 2026-12-21 · review by 202
 
 Twelve sound sets including silent and spoken moves, with low-time and first-move warnings. Haptic move feedback in the mobile app was not traced.
 
-**Limits.** Read from source; behaviour was not performed in the running product.
+**Limits.** Read from source; behaviour was not performed in the running product. The public FAQ describes this behaviour. I did not exercise it.
 
-Evidence: [lichess.src.sounds](../rivals/LICHESS.md#lichesssrcsounds), [lichess.src.expiration-view](../rivals/LICHESS.md#lichesssrcexpiration-view)
+Evidence: [lichess.web.faq](../rivals/LICHESS.md#lichesswebfaq), [lichess.src.sounds](../rivals/LICHESS.md#lichesssrcsounds), [lichess.src.expiration-view](../rivals/LICHESS.md#lichesssrcexpiration-view)
 
 #### lichess.dark-appearance
 
@@ -506,9 +520,9 @@ account-required · fact, verified · not rated · observed 2026-12-21 · review
 
 Per-event preferences choose bell, push, web or device delivery for turns, challenges, messages, tournament reminders and broadcasts, plus a daily correspondence email.
 
-**Limits.** Read from source; behaviour was not performed in the running product.
+**Limits.** Read from source; behaviour was not performed in the running product. The public FAQ describes this behaviour. I did not exercise it.
 
-Evidence: [lichess.src.pref-strings](../rivals/LICHESS.md#lichesssrcpref-strings), [lichess.src.service-worker](../rivals/LICHESS.md#lichesssrcservice-worker)
+Evidence: [lichess.web.faq](../rivals/LICHESS.md#lichesswebfaq), [lichess.src.pref-strings](../rivals/LICHESS.md#lichesssrcpref-strings), [lichess.src.service-worker](../rivals/LICHESS.md#lichesssrcservice-worker)
 
 #### lichess.keyboard-play
 
@@ -690,11 +704,15 @@ Evidence: [lichess.src.clinput](../rivals/LICHESS.md#lichesssrcclinput), [liches
 
 #### lichess.game-catalog.chess
 
-partial · fact, documented · not rated · observed 2026-12-22 · review by 2027-01-14
+partial · fact, documented · 2/5 · observed 2026-12-31 · review by 2027-01-23
 
-There is no browsing screen for games: variants are picked from a menu inside the setup dialog, and a separate variant index page links to the rules of each.
+The separate variants page groups eight alternatives. The earlier audit placed the variant picker inside game setup.
 
-Evidence: [lichess.src.variant-picker](../rivals/LICHESS.md#lichesssrcvariant-picker), [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
+**Why.** The index brings alternatives together, but I had to go to the dedicated page. The main navigation gave me no direct route to it.
+
+**Limits.** Rated discovery from home and the public index. The setup picker and starting a game were not tested.
+
+Evidence: [lichess.web.variants](../rivals/LICHESS.md#lichesswebvariants), [lichess.web.home](../rivals/LICHESS.md#lichesswebhome), [lichess.src.variant-picker](../rivals/LICHESS.md#lichesssrcvariant-picker), [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
 
 #### lichess.clubs-or-groups
 
@@ -754,11 +772,15 @@ Evidence: [lichess.src.routes](../rivals/LICHESS.md#lichesssrcroutes)
 
 #### lichess.structured-lessons
 
-available · fact, documented · not rated · observed 2026-12-22 · review by 2027-03-22
+available · fact, documented · 4/5 · observed 2026-12-31 · review by 2027-03-31
 
-Learn is a fixed ladder of 18 board stages in four groups: pieces, fundamentals, intermediate and advanced. Practice adds five sections of interactive studies, from checkmate patterns through tactics to pawn and rook endgames.
+Practice showed a sequence of five sections and my starting progress. I opened the first basic mates lesson from the list. A separate Learn path with 18 stages was recorded in the earlier audit.
 
-Evidence: [lichess.src.learn](../rivals/LICHESS.md#lichesssrclearn), [lichess.src.practice](../rivals/LICHESS.md#lichesssrcpractice)
+**Why.** The progression from basic mates to advanced tactics and two kinds of endgame gives a clear next topic. Saving progress calls for registration.
+
+**Limits.** Rated the visible curriculum and entry to a lesson. The board, completion tracking and separate Learn stages were not exercised.
+
+Evidence: [lichess.web.practice](../rivals/LICHESS.md#lichesswebpractice), [lichess.src.learn](../rivals/LICHESS.md#lichesssrclearn), [lichess.src.practice](../rivals/LICHESS.md#lichesssrcpractice)
 
 #### lichess.in-game-assistant
 
@@ -836,13 +858,15 @@ Evidence: [lichess.src.profile-info](../rivals/LICHESS.md#lichesssrcprofile-info
 
 #### lichess.leaderboards
 
-available · fact, documented · not rated · observed 2026-12-22 · review by 2027-02-05
+available · fact, documented · 3/5 · observed 2026-12-31 · review by 2027-02-14
 
-A players page shows who is online, top tens per speed and variant, most active players and tournament winners; each rating has a longer paged ranking and a rating distribution, open without an account.
+The public players directory separates its online list from numbered rating tables. The arena directory also lists winners. The earlier audit also identified longer rankings and rating distributions.
 
-**Limits.** Read in published source; not performed in the running product.
+**Why.** Places and ratings are easy to compare within each group. The first ranked group comes after a long list of online players in reading order.
 
-Evidence: [lichess.src.rankings](../rivals/LICHESS.md#lichesssrcrankings)
+**Limits.** Rated reading the public tables only. Ranking eligibility, updates and personal placement were not checked.
+
+Evidence: [lichess.web.players](../rivals/LICHESS.md#lichesswebplayers), [lichess.web.events](../rivals/LICHESS.md#lichesswebevents), [lichess.src.rankings](../rivals/LICHESS.md#lichesssrcrankings)
 
 #### lichess.skill-rating
 
@@ -850,9 +874,9 @@ account-required · fact, documented · not rated · observed 2026-12-22 · revi
 
 Each speed, variant and the puzzles have a separate rating that starts at 1500 with an uncertainty value. Only sufficiently certain ratings rank, with a slightly stricter limit for variants.
 
-**Limits.** Read in published source; not performed in the running product.
+**Limits.** Read in published source; not performed in the running product. The public FAQ describes this behaviour. I did not exercise it.
 
-Evidence: [lichess.src.glicko](../rivals/LICHESS.md#lichesssrcglicko), [lichess.src.perf-stat](../rivals/LICHESS.md#lichesssrcperf-stat)
+Evidence: [lichess.web.faq](../rivals/LICHESS.md#lichesswebfaq), [lichess.src.glicko](../rivals/LICHESS.md#lichesssrcglicko), [lichess.src.perf-stat](../rivals/LICHESS.md#lichesssrcperf-stat)
 
 #### lichess.guest-to-account-carryover
 
@@ -1420,6 +1444,86 @@ Be matched with a player of similar strength.
 - Flow reconstructed from published source; no step was performed.
 
 ## Evidence
+
+#### lichess.web.home
+
+**Signed-out home**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/)
+
+The header groups play, puzzles, learning, watching, community and tools. I followed links from it to the theme index, practice, openings and tournaments. The same destinations appeared on those pages.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.themes
+
+**Puzzle Themes**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/training/themes)
+
+The mixed set displays over six million puzzles. The directory groups links by phase, opening, motif, mate, goal, length and origin. The fork entry gives a count and explains the tactic.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.practice
+
+**Practice**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/practice)
+
+A progress indicator and a prompt to register to save progress precede five sections. Basic mates lead to tactical topics and pawn and rook endings. The first basic mates link opened its titled lesson page.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.openings
+
+**Chess openings**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/opening)
+
+The first moves have names, notation, frequency and result percentages. Speed and rating selections appear above the list. The starting position shows e4 more often than d4.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.events
+
+**Arena directory**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/tournament)
+
+Calendar and history links, recurring competitions, winners and finished events are visible together. Entries include speed, clock, duration, attendance and restrictions such as a rating ceiling.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.players
+
+**Player rankings**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/player)
+
+An online roster precedes separate numbered tables. The leaderboard restarts at first place for each group and shows the rating beside each entry. No player details were retained.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.variants
+
+**Variant directory**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/variant)
+
+Eight linked alternatives are grouped on a dedicated chess variants page. I found no direct link to this index in the main navigation on the home page.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
+
+#### lichess.web.faq
+
+**Frequently asked questions**
+
+document · anonymous · visitor · public-document · 2026-12-31 · [source](https://lichess.org/faq)
+
+The help page describes optional turn popups, sound blocked until a tap on some mobile browsers, the rating system and treatment of disconnect losses. These are explanations, not tests of delivery or recovery.
+
+**Limits.** Signed-out page text and links only. No screenshot, script interaction or timing.
 
 #### lichess.doc.store
 

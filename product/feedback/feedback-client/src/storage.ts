@@ -6,15 +6,15 @@ import {
   writeUtf8,
 } from '@platform/object-store-shared/helpers';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
+import type { AttachmentFile } from '@product/feedback-shared/attachments';
+import type { ScreenshotFile } from '@product/feedback-shared/screenshots';
 import type {
-  AttachmentFile,
   BugReportAnnotation,
   BugReportFiles,
   BugReportSubject,
   BugReportSubmission,
   DebugEvent,
   FeedbackCategory,
-  ScreenshotFile,
 } from '@product/feedback-shared/types';
 import { readMediaBatch } from './media-bytes';
 import {

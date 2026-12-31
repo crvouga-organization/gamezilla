@@ -28,6 +28,15 @@
       "decidedAt": "2026-12-22"
     },
     {
+      "feature": "board-annotation",
+      "game": "chess",
+      "choice": "leave",
+      "reason": "Drawing during play needs a secondary mouse button. A touch gesture risks interfering with moves.",
+      "revisit": "When a phone trial can test marking a square and moving a piece on the same board.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-31"
+    },
+    {
       "feature": "board-appearance",
       "game": null,
       "choice": "fix",
@@ -217,6 +226,15 @@
       "decidedAt": "2026-12-22"
     },
     {
+      "feature": "game-history",
+      "game": null,
+      "choice": "fix",
+      "reason": "A player needs to remember the game and sometimes the space to find an old result. Provide a single route to previous games across spaces and titles.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-31"
+    },
+    {
       "feature": "game-setup-options",
       "game": null,
       "choice": "leave",
@@ -229,10 +247,10 @@
       "feature": "global-search",
       "game": null,
       "choice": "fix",
-      "reason": "A search tab that answers a game name with no people found feels broken. It will find games first.",
+      "reason": "Game names and puzzle searches work. Finding an individual puzzle, a space or a past match still requires a separate route.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "guest-play",
@@ -242,6 +260,15 @@
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"
+    },
+    {
+      "feature": "guest-to-account-carryover",
+      "game": null,
+      "choice": "leave",
+      "reason": "Switching to an existing account is different from creating one. Moving guest history across identities needs an explicit choice on a shared device.",
+      "revisit": "When an existing member can review guest progress before switching accounts.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "in-game-assistant",
@@ -274,10 +301,10 @@
       "feature": "invite-without-account",
       "game": null,
       "choice": "fix",
-      "reason": "Joining, accepting and pressing ready are three confirmations. A challenge link needs one press.",
+      "reason": "A guest joins the room and accepts the game, then waits for the host. Combine these steps when the host has already chosen a game.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "language-support",
@@ -319,10 +346,19 @@
       "feature": "low-population-fallback",
       "game": null,
       "choice": "fix",
-      "reason": "An empty queue waits without end. After a while it will offer a nearby clock or a practice game while the search goes on.",
+      "reason": "A nearby clock is offered only when someone else is waiting. Give a player with no alternative queue a way to practise while waiting.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
+    },
+    {
+      "feature": "motion-and-feedback",
+      "game": "chess",
+      "choice": "leave",
+      "reason": "Captures resolve cleanly even during interruptions. More effects need evidence that they help players follow a move.",
+      "revisit": "When reviewing the end of a game on a phone with and without reduced motion.",
+      "pullRequests": [],
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "move-confirmation",
@@ -388,6 +424,15 @@
       "decidedAt": "2026-12-22"
     },
     {
+      "feature": "perceived-load-speed",
+      "game": null,
+      "choice": "fix",
+      "reason": "The lobby appears before the first tab changes. Measure time to a usable tab on cold entry and reduce the wait between the printed page and the interactive controls.",
+      "revisit": null,
+      "pullRequests": [],
+      "decidedAt": "2026-12-31"
+    },
+    {
       "feature": "phone-layout",
       "game": null,
       "choice": "fix",
@@ -445,34 +490,25 @@
       "feature": "primary-navigation",
       "game": null,
       "choice": "fix",
-      "reason": "Playing and solving puzzles are two levels down behind spaces. The play section brings both to the first screen.",
+      "reason": "Search already finds games and puzzle packs by name. Give play and puzzles visible entry points for someone who does not know what to type.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "private-game",
       "game": null,
       "choice": "fix",
-      "reason": "A host who wants to play one friend is listed to strangers and is not told. New spaces will be open only to people with the link.",
+      "reason": "New spaces already stay out of public discovery by default. Make clear who can watch before an invited player starts a game in a shared room.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "public-open-games",
       "game": null,
       "choice": "fix",
       "reason": "Being found by strangers becomes a clear choice of the host, and a challenge can be left open for others to take.",
-      "revisit": null,
-      "pullRequests": [],
-      "decidedAt": "2026-12-22"
-    },
-    {
-      "feature": "puzzle-completion-feedback",
-      "game": "chess",
-      "choice": "fix",
-      "reason": "A failed puzzle can be praised as solved and can raise the rating. Feedback has to match what the player just experienced.",
       "revisit": null,
       "pullRequests": [],
       "decidedAt": "2026-12-22"
@@ -553,10 +589,10 @@
       "feature": "quick-pairing",
       "game": null,
       "choice": "fix",
-      "reason": "A separate queue for every clock spreads few players thinly. Seekers who allow it will be paired across casual and rated and across nearby clocks.",
+      "reason": "A newcomer must open a space and a game before searching. Offer a direct start and make the nearby clock option visible before the wait.",
       "revisit": null,
       "pullRequests": [],
-      "decidedAt": "2026-12-22"
+      "decidedAt": "2026-12-31"
     },
     {
       "feature": "reconnect-recovery",

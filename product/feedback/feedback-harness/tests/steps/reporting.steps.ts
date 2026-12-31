@@ -1,21 +1,29 @@
 import { expect } from 'bun:test';
 import {
-  addToDescription,
   becomeGuest,
+  reopenApp,
+  signIn,
+} from '@product/feedback-harness/app-controls';
+import {
+  sendBugReport,
+  sendBugReportSaying,
+} from '@product/feedback-harness/delivery';
+import {
+  addToDescription,
   describeBug,
   describeBugAtLength,
   discardDraft,
+} from '@product/feedback-harness/draft-edits';
+import {
+  readTeamBugReport,
+  readTeamBugReportCount,
+} from '@product/feedback-harness/issue-observations';
+import {
   readDescription,
   readDescriptionFull,
   readDraft,
   readNotice,
-  readTeamBugReport,
-  readTeamBugReportCount,
-  reopenApp,
-  sendBugReport,
-  sendBugReportSaying,
-  signIn,
-} from '@product/feedback-harness/feedback';
+} from '@product/feedback-harness/report-observations';
 import { Given, Then, When } from './world';
 
 Given('Alice is a guest', (w) => w.apply(becomeGuest));
