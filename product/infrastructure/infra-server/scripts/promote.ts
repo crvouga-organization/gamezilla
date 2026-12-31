@@ -45,6 +45,7 @@ import {
   confirmationDeployments,
   type HealthPorts,
   PROMOTION_SMOKE_POLICY,
+  PROPAGATION_MANIFEST_CONFIRMATIONS,
   RECOVERY_SMOKE_POLICY,
   smokeCheck,
   trafficWindowMs,
@@ -242,7 +243,12 @@ async function judgeCandidate(
 ): Promise<CanaryVerdict> {
   const headers = versionOverride(request.workerName, request.versionId);
   const reached = await ports
-    .probe(candidateManifestUrl(request), policy.propagationTimeoutMs, headers)
+    .probe(
+      candidateManifestUrl(request),
+      policy.propagationTimeoutMs,
+      headers,
+      { confirmations: PROPAGATION_MANIFEST_CONFIRMATIONS }
+    )
     .catch(() => false);
   if (!reached)
     return { ok: false, reason: 'the new version was never reachable' };
