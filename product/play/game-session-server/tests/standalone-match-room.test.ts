@@ -7,7 +7,6 @@ import { readyOpponentPools } from '@product/game-matchmaking-search-shared/read
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import {
   MATCH_GAME_KEY,
-  MultiplayerGameChanged,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
 import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
@@ -170,66 +169,80 @@ test('tellMatchRoom seeds seat controls on opening and pass-on fans out SeatCont
   }
 });
 
-test('tellMatchRoom seeds seat controls when an existing match room has empty seatControls', async () => {
+async function openTrackedEmptyControlRoom(db: SqlClient) {
+  const sent: SentRecord[] = [];
+  const deviceQueries: string[] = [];
+  const registry = registryFor({
+    ...recordingRooms([]),
+    send: async (topic, _id, message, options) => {
+      sent.push({
+        topic,
+        type: message.type,
+        payload: message.payload,
+        options,
+      });
+      return {
+        ok: true,
+        state: {
+          [MATCH_GAME_KEY]: {
+            id: 'standalone-game',
+            white_id: 'alice',
+            black_id: 'bob',
+            fen: 'stub:0',
+            pgn: '',
+            revision: 0,
+            turn: 'alice',
+            outcome: 'ongoing',
+            reason: null,
+            paused_at_ms: null,
+          },
+        },
+      };
+    },
+  });
+  const trackedDb: SqlClient = {
+    ...db,
+    query: (statement) => {
+      if (statement.sql.includes('chess_multiplayer_device_control'))
+        deviceQueries.push(statement.sql);
+      return db.query(statement);
+    },
+  };
+  const passOn = registry.get('chess.match-room-state')?.prepareAndBind;
+  if (!passOn) throw new Error('Missing chess.match-room-state');
+  return { sent, deviceQueries, trackedDb, passOn };
+}
+
+test('tellMatchRoom seeds seat controls at revision 0 for empty seatControls and skips lookup at revision > 0', async () => {
   const db = await openRoomDb();
   try {
-    const tokenHash = await hashControlToken('tok-alice');
-    await seedStandaloneOpening(db, tokenHash);
-    const sent: SentRecord[] = [];
-    const existingRegistry = registryFor({
-      ...recordingRooms([]),
-      send: async (topic, _id, message, options) => {
-        sent.push({
-          topic,
-          type: message.type,
-          payload: message.payload,
-          options,
-        });
-        return {
-          ok: true,
-          state: {
-            [MATCH_GAME_KEY]: {
-              id: 'standalone-game',
-              white_id: 'alice',
-              black_id: 'bob',
-              fen: 'stub:0',
-              pgn: '',
-              revision: 1,
-              turn: 'bob',
-              outcome: 'ongoing',
-              reason: null,
-              paused_at_ms: null,
-            },
-          },
-        };
-      },
-    });
-    await db.transaction((tx) =>
-      insertOutboxEvent(tx, {
-        id: 'rev-1',
-        message: MultiplayerGameChanged({
-          id: 'standalone-game',
-          white_id: 'alice',
-          black_id: 'bob',
-          fen: 'stub:0',
-          pgn: '',
-          revision: 1,
-          turn: 'bob',
-          outcome: 'ongoing',
-          reason: null,
-          paused_at_ms: null,
-        }),
-        nowIso: new Date(NOW_MS).toISOString(),
-        availableAt: new Date(NOW_MS),
-      })
-    );
-    await drainOutbox({
-      db,
+    await seedStandaloneOpening(db, await hashControlToken('tok-alice'));
+    const { sent, deviceQueries, trackedDb, passOn } =
+      await openTrackedEmptyControlRoom(db);
+    const baseGame = {
+      id: 'standalone-game',
+      white_id: 'alice',
+      black_id: 'bob',
+      fen: 'stub:0',
+      pgn: '',
+      turn: 'alice',
+      outcome: 'ongoing' as const,
+      reason: null,
+      paused_at_ms: null,
+    };
+    const ctx = (eventId: string) => ({
+      db: trackedDb,
       clock: { now: () => NOW_MS },
-      createId: () => 'gen-4',
-      registry: existingRegistry,
-      eventIds: ['rev-1'],
+      createId: () => `gen-${eventId}`,
+      eventId,
     });
+    await passOn(ctx('rev-1'), { ...baseGame, revision: 1 });
+    expect(deviceQueries).toEqual([]);
+    expect(
+      sent.filter((call) => call.type === SeatControlChanged.type)
+    ).toEqual([]);
+    await passOn(ctx('rev-0'), { ...baseGame, revision: 0 });
+    expect(deviceQueries).toHaveLength(1);
     expect(
       sent.filter((call) => call.type === SeatControlChanged.type)
     ).toHaveLength(1);

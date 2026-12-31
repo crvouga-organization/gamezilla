@@ -42,7 +42,7 @@ export async function multiplayerRoomGrants(
   if (ctx.actor.accountId !== ctx.actor.memberId) return [];
   const gameId = ctx.topic.slice(MATCH_ROOM_MODULE.length + 1);
   readAccessAhead(ctx.db, ctx);
-  const [memberships, blocks, seated] = await Promise.all([
+  const [memberships, blocks] = await Promise.all([
     ctx.db.query(
       spaceMembershipsSql(
         ctx.actor.memberId,
@@ -61,15 +61,6 @@ export async function multiplayerRoomGrants(
           (b.blocker_id = ${ctx.actor.memberId} AND b.blocked_id = p.owner_id)
           OR (b.blocker_id = p.owner_id AND b.blocked_id = ${ctx.actor.memberId})
         )
-      LIMIT 1`),
-    ctx.db.query(sql<{ readonly game_id: string }>`
-      SELECT p.game_id FROM chess_multiplayer_players AS p
-      JOIN chess_multiplayer_games AS g ON g.id = p.game_id
-      WHERE p.game_id = ${gameId}
-        AND p.owner_id = ${ctx.actor.memberId}
-        AND p.deleted_at IS NULL AND g.deleted_at IS NULL
-        AND ${ctx.actor.memberId} IN (g.white_id, g.black_id, g.red_id, g.blue_id)
-      ORDER BY p.id
       LIMIT 1`),
   ]);
   if (blocks.length > 0) {
@@ -98,6 +89,15 @@ export async function multiplayerRoomGrants(
     grants.includes(PERMISSION.gameMultiplayerWatch)
   );
   if (spaceGrants !== undefined) return spaceGrants;
+  const seated = await ctx.db.query(sql<{ readonly game_id: string }>`
+    SELECT p.game_id FROM chess_multiplayer_players AS p
+    JOIN chess_multiplayer_games AS g ON g.id = p.game_id
+    WHERE p.game_id = ${gameId}
+      AND p.owner_id = ${ctx.actor.memberId}
+      AND p.deleted_at IS NULL AND g.deleted_at IS NULL
+      AND ${ctx.actor.memberId} IN (g.white_id, g.black_id, g.red_id, g.blue_id)
+    ORDER BY p.id
+    LIMIT 1`);
   if (seated.length === 0) return [];
   const standaloneGrants = await decideGrantsOnServer(ctx.db, {
     actor: ctx.actor,
@@ -181,6 +181,7 @@ async function tellMatchRoom(
   if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null) {
     if (
       !isLast &&
+      game.revision === 0 &&
       matchRoomGame(told.state) !== null &&
       Object.keys(readMatchSeatControls(told.state)).length === 0
     ) {
