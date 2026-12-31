@@ -8,14 +8,14 @@ import type {
 } from '@product/battleship-board-client/waters';
 import {
   CLASSIC,
-  cellLabel,
   type ShipId,
   shipLength,
 } from '@product/battleship-shared/battleship-board';
-import type {
-  Orientation,
-  Placement,
-} from '@product/battleship-shared/battleship-fleet';
+import {
+  cellLabel,
+  type Orientation,
+  type Placement,
+} from '@product/battleship-shared/battleship-grid';
 import { shipHalo } from '@product/battleship-shared/battleship-spacing';
 import {
   type GameCuePort,

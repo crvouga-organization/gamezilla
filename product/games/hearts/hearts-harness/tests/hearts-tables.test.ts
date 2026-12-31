@@ -18,44 +18,55 @@ import {
   heartsHandAfter,
   heartsReached,
 } from '@product/hearts-harness/hearts-lines';
+import * as points from '@product/hearts-harness/hearts-point-tables';
 import * as tables from '@product/hearts-harness/hearts-tables';
+import * as tricks from '@product/hearts-harness/hearts-trick-tables';
 import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
 
-function isHeartsTable(value: unknown): value is tables.HeartsTable {
-  return typeof value === 'object' && value !== null && 'stages' in value;
-}
-
-const TABLES = Object.entries(tables).flatMap(([name, value]) =>
-  isHeartsTable(value) ? [[name, value] as const] : []
-);
+const TABLES = [...Object.values(tricks), ...Object.values(points)];
 
 function hand(line: HeartsLine, side: 'white' | 'black' | 'red' | 'blue') {
   return heartsHandAfter(line, side).match(/../g) ?? [];
 }
 
 test('every stage of every table is a legal line', () => {
-  expect(TABLES.length).toBeGreaterThan(10);
-  for (const [, table] of TABLES)
+  expect(TABLES).toHaveLength(13);
+  for (const table of TABLES)
     for (const stage of Object.keys(table.stages))
       expect(() => heartsReached(tables.lineAt(table, stage))).not.toThrow();
 });
 
+test('a stage must name an actual boundary in the recorded history', () => {
+  const { line } = tricks.TRICK_TABLE;
+  expect(() => tables.lineAt(tricks.TRICK_TABLE, 'toString')).toThrow(
+    'no stage'
+  );
+  for (const end of [-1, 0.5, Number.NaN, line.history.length + 1]) {
+    expect(() => tables.lineAt({ line, stages: { end } }, 'end')).toThrow(
+      'end'
+    );
+  }
+  const stages = { start: 0, end: line.history.length };
+  expect(tables.lineAt({ line, stages }, 'start').history).toEqual([]);
+  expect(tables.lineAt({ line, stages }, 'end').history).toEqual(line.history);
+});
+
 test('the hand-written tables give each scenario the hands it names', () => {
-  const trick = tables.lineAt(tables.TRICK_TABLE, 'passed');
+  const trick = tables.lineAt(tricks.TRICK_TABLE, 'passed');
   expect(hand(trick, 'white')).toContain('2C');
   expect(hand(trick, 'black').filter((card) => card[1] === 'C')).toEqual([
     '9C',
   ]);
   expect(hand(trick, 'black')).toContain('AD');
   expect(hand(trick, 'black')).not.toContain('AS');
-  const voidWest = tables.lineAt(tables.WEST_VOID_TABLE, 'south led');
+  const voidWest = tables.lineAt(tricks.WEST_VOID_TABLE, 'south led');
   expect(hand(voidWest, 'black').filter((card) => card[1] === 'C')).toEqual([]);
-  const heartsWest = tables.lineAt(tables.WEST_HEARTS_TABLE, 'south led');
+  const heartsWest = tables.lineAt(tricks.WEST_HEARTS_TABLE, 'south led');
   expect(hand(heartsWest, 'black').filter((card) => card[1] !== 'H')).toEqual([
     'QS',
   ]);
   const onlyHearts = tables.lineAt(
-    tables.SOUTH_HEARTS_TABLE,
+    points.SOUTH_HEARTS_TABLE,
     'south leads fifth'
   );
   expect(new Set(hand(onlyHearts, 'white').map((card) => card[1]))).toEqual(
@@ -69,9 +80,9 @@ test('each scoring table ends its deal with the scores its scenario names', () =
     return heartsReached({ ...line, history: [...line.history, last] }).position
       .scores;
   };
-  expect(ended(tables.SOUTH_SIXTEEN_TABLE, 'AH')).toEqual([16, 0, 10, 0]);
-  expect(ended(tables.NORTH_MOON_TABLE, 'AS')).toEqual([26, 26, 0, 26]);
-  expect(ended(tables.NORTH_TWENTY_FIVE_TABLE, '2H')).toEqual([0, 0, 25, 1]);
+  expect(ended(points.SOUTH_SIXTEEN_TABLE, 'AH')).toEqual([16, 0, 10, 0]);
+  expect(ended(points.NORTH_MOON_TABLE, 'AS')).toEqual([26, 26, 0, 26]);
+  expect(ended(points.NORTH_TWENTY_FIVE_TABLE, '2H')).toEqual([0, 0, 25, 1]);
 });
 
 test('the frozen seeds reach the later deals their scenarios name', () => {

@@ -7,11 +7,9 @@ import {
 } from '@product/game-session-harness/game-session-moves';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { chooseGameSession } from '@product/game-session-harness/game-session-ui';
-import {
-  decodeQuoridor,
-  type QuoridorMode,
-  quoridorCellName,
-} from '@product/quoridor-shared/quoridor';
+import { decodeQuoridor } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import { quoridorCellName } from '@product/quoridor-shared/quoridor-geometry';
 import { QUORIDOR_IDS } from '@product/quoridor-shared/quoridor-rules';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';

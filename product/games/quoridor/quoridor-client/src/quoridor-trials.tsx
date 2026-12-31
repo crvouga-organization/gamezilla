@@ -14,12 +14,14 @@ import { quoridorPlayerName } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
   encodeQuoridor,
-  pawnMoves,
   playQuoridor,
-  type Quoridor,
-  type QuoridorMode,
-  quoridorGoal,
 } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import {
+  type Quoridor,
+  quoridorGoal,
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 import {
   evaluateTrial,

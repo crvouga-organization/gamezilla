@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { withoutClockTags } from '../src/moves';
+import { withoutClockTags } from '../src/move-notation';
 
 test('timing metadata is separate from text on either side and on other lines', () => {
   expect(withoutClockTags('A [%clk 0:05:00] B\nC [%emt 0:00:01.2]\nD')).toBe(

@@ -2,6 +2,7 @@ import { crash } from '@platform/assert-shared/crash';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import { countIn, isWrongHub } from './hub-answers';
 import { encodeHubGrants, HUB_GRANTS_HEADER } from './hub-http';
+import { HUB_LISTEN_ONLY_HEADER } from './hub-listen-only';
 import {
   type HubSeat,
   hubIndexOf,
@@ -40,10 +41,14 @@ export function createHubRing(): HubRing {
 export function hubUpgradeRequest(
   request: Request,
   grants: readonly Topic[],
-  seat: HubSeat | null
+  seat: HubSeat | null,
+  options?: { readonly listenOnly?: boolean }
 ): Request {
   const upgrade = seated(request, seat);
   upgrade.headers.set(HUB_GRANTS_HEADER, encodeHubGrants(grants));
+  if (options?.listenOnly === true)
+    upgrade.headers.set(HUB_LISTEN_ONLY_HEADER, '1');
+  else upgrade.headers.delete(HUB_LISTEN_ONLY_HEADER);
   return upgrade;
 }
 

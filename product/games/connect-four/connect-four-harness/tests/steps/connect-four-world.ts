@@ -1,8 +1,6 @@
+import { connectFourView } from '@product/connect-four-harness/board-reads';
 import type { ConnectFourSetup } from '@product/connect-four-harness/connect-four-actions';
-import {
-  connectFourView,
-  establishConnectFour,
-} from '@product/connect-four-harness/connect-four-actions';
+import { establishConnectFour } from '@product/connect-four-harness/connect-four-actions';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 
 export type FourWorld = Pick<HarnessWorld, 's' | 'memo'>;

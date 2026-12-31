@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { connectFourView } from '@product/connect-four-harness/connect-four-actions';
+import { connectFourView } from '@product/connect-four-harness/board-reads';
 import { establishConnectFourBotPosition } from '@product/connect-four-harness/connect-four-bots';
 import { openHarness } from './open-connect-four-harness';
 

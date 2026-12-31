@@ -5,16 +5,18 @@ import { playHeartsCard } from '@product/hearts-harness/hearts-actions';
 import {
   HEARTS_BROKEN_TABLE,
   HEARTS_UNBROKEN_TABLE,
-  type HeartsTable,
+  SOUTH_HEARTS_TABLE,
+} from '@product/hearts-harness/hearts-point-tables';
+import type { HeartsTable } from '@product/hearts-harness/hearts-tables';
+import {
   NORTH_LEADS_THIRD_TABLE,
   NORTH_TWO_TABLE,
-  SOUTH_HEARTS_TABLE,
   TRICK_TABLE,
   WEST_HEARTS_TABLE,
   WEST_LEADS_FOURTH_TABLE,
   WEST_LEADS_SECOND_TABLE,
   WEST_VOID_TABLE,
-} from '@product/hearts-harness/hearts-tables';
+} from '@product/hearts-harness/hearts-trick-tables';
 import { heartsTrickWinnerShown } from '@product/hearts-harness/hearts-view';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import {

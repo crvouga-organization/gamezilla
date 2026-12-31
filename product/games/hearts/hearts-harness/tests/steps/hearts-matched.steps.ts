@@ -25,8 +25,8 @@ import { heartsGameShared } from '@product/hearts-shared/hearts-game';
 import {
   decodeHearts,
   encodeHearts,
-  HEARTS_SIDES,
 } from '@product/hearts-shared/hearts-position';
+import { HEARTS_SIDES } from '@product/hearts-shared/seating';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';

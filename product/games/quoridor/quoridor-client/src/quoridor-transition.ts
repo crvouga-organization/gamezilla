@@ -11,9 +11,11 @@ import type { BoardMove } from '@product/quoridor-board-client/position';
 import {
   decodeQuoridor,
   playQuoridor,
+} from '@product/quoridor-shared/quoridor';
+import {
   type Quoridor,
   quoridorCellName,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import { type Accessor, createMemo, onCleanup, untrack } from 'solid-js';
 
 function nextMove(

@@ -1,6 +1,6 @@
 import type { GameBoardProps, GameBoardSeat } from './game-presentation';
 import type { GameSide, GameWinner } from './game-rules';
-import { winningSides } from './game-rules';
+import { winningSides } from './game-winner';
 
 export const FRAME_SEAT_LIMIT = 8;
 export type FrameSeatCount = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
