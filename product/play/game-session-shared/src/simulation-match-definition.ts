@@ -29,7 +29,6 @@ import {
   MATCH_NOT_IN_ROOM,
   multiplayerGameFromRoom,
 } from '@product/game-matchmaking-shared/match-intent';
-import { createMatchRoomModule } from '@product/game-matchmaking-shared/match-move-compact';
 import {
   type MatchPresence,
   matchPresence,
@@ -66,6 +65,7 @@ import {
 import { MatchSimulationControl } from './simulation-match-control';
 import {
   buildMoveApplied,
+  createMatchRoomModule,
   SubmitMatchSimulationInput,
 } from './simulation-match-input';
 import { SessionSimulation } from './simulation-session-runtime';

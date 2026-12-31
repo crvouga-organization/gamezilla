@@ -10,18 +10,18 @@ import {
   multiplayerGameFromRoom,
 } from '@product/game-matchmaking-shared/match-intent';
 import {
-  applyCompactMatchMove,
-  createMatchRoomModule,
-  encodeCompactMatchMove,
-  MatchMoveCompact,
-} from '@product/game-matchmaking-shared/match-move-compact';
-import {
   MatchMoveApplied,
   type MatchRoomGame,
   MultiplayerGameChanged,
   matchRoomGame,
 } from '@product/game-matchmaking-shared/match-room';
 import { spendMultiplayerClock } from '@product/game-matchmaking-shared/multiplayer-clock';
+import {
+  applyCompactMatchMove,
+  createMatchRoomModule,
+  encodeCompactMatchMove,
+  MatchMoveCompact,
+} from '../src/simulation-match-input';
 
 const START_MS = 1_800_000_000_000;
 const UUID_GAME = '550e8400-e29b-41d4-a716-446655440000';
@@ -343,12 +343,16 @@ function stepGame(
 test('MatchMoveCompact matches MatchMoveApplied across tactics, clocks, turn_times, draw clear, and mixed replay', () => {
   const rules = makeScriptedRules();
   const mod = createMatchRoomModule(rules);
+  const grouped = present(mod.groupedSaves, 'grouped');
   let legacy = mod.reduce(
     {},
     MultiplayerGameChanged(makeTimedBaseGame(START_FEN, 'tactical-chess/5+2'))
   );
   let compact = legacy;
   let mixed = legacy;
+  expect([...grouped.keepers(legacy)].sort()).toEqual(
+    [UUID_WHITE, UUID_BLACK].sort()
+  );
   for (const [ply, [uci, , , , winner]] of STEPS.entries()) {
     const before = present(matchRoomGame(legacy), 'legacy game');
     const after = stepGame(before, uci, START_MS + (ply + 1) * 1_500, rules);
@@ -356,17 +360,14 @@ test('MatchMoveCompact matches MatchMoveApplied across tactics, clocks, turn_tim
     const packed = encodeCompactMatchMove(before, after, uci, rules);
     if (winner !== null) {
       expect(packed).toBeNull();
-      expect(present(mod.groupedSaves, 'grouped').mayWait(legacyEv)).toBe(
-        false
-      );
+      expect(grouped.mayWait(legacyEv)).toBe(false);
       legacy = mod.reduce(legacy, legacyEv);
       compact = mod.reduce(compact, legacyEv);
       mixed = mod.reduce(mixed, legacyEv);
     } else {
       const compactEv = MatchMoveCompact(present(packed, 'compact payload'));
-      expect(present(mod.groupedSaves, 'grouped').mayWait(compactEv)).toBe(
-        true
-      );
+      expect(grouped.mayWait(compactEv)).toBe(true);
+      expect(grouped.mayWait(legacyEv)).toBe(true);
       legacy = mod.reduce(legacy, legacyEv);
       compact = mod.reduce(compact, compactEv);
       mixed = mod.reduce(mixed, ply % 2 === 0 ? compactEv : legacyEv);
@@ -382,6 +383,51 @@ test('MatchMoveCompact matches MatchMoveApplied across tactics, clocks, turn_tim
     done.draw_revision,
   ]).toEqual(['white', 'checkmate', '', 0]);
   expect(done.turn_times?.length).toBeGreaterThan(0);
+  expect(applyCompactMatchMove(compact, [2, 'e2e4'], rules)).toBe(compact);
+  expect(applyCompactMatchMove({}, [2, 'e2e4'], rules)).toEqual({});
+});
+
+test('MatchMoveCompact validates payloads and handles untimed moves', () => {
+  for (const bad of [
+    [1, 'e2e4'],
+    [2, ''],
+    [2],
+    [2, 'e2e4', null, 1, 0],
+    [2, 'e2e4', [1, 2]],
+    [2, 'e2e4', null, 2],
+  ]) {
+    expect(
+      MatchMoveCompact.is({ type: MatchMoveCompact.type, payload: bad })
+    ).toBe(false);
+  }
+  const rules = makeLongUniqueRules();
+  const untimed: MatchRoomGame = {
+    ...makeTimedBaseGame(
+      rules.forControl('long-chess/5+0').initial(),
+      'long-chess/5+0'
+    ),
+    time_control: null,
+    white_ms: null,
+    black_ms: null,
+    clock_at_ms: null,
+  };
+  const firstAfter = stepGame(untimed, 'g1f3', START_MS + 1_500, rules);
+  expect(encodeCompactMatchMove(untimed, firstAfter, 'g1f3', rules)).toEqual([
+    2,
+    'g1f3',
+    null,
+    1,
+  ]);
+  const mod = createMatchRoomModule(rules);
+  const afterOne = mod.reduce(
+    mod.reduce({}, MultiplayerGameChanged(untimed)),
+    MatchMoveCompact([2, 'g1f3', null, 1])
+  );
+  const beforeTwo = present(matchRoomGame(afterOne), 'after one');
+  const secondAfter = stepGame(beforeTwo, 'f3g1', START_MS + 3_000, rules);
+  expect(encodeCompactMatchMove(beforeTwo, secondAfter, 'f3g1', rules)).toEqual(
+    [2, 'f3g1']
+  );
 });
 
 test('encodeCompactMatchMove rejects ineligible moves and createMatchRoomModule fails loudly without rules', () => {
@@ -391,37 +437,18 @@ test('encodeCompactMatchMove rejects ineligible moves and createMatchRoomModule 
     'long-chess/5+0'
   );
   const after = stepGame(base, 'g1f3', START_MS + 1_500, rules);
-  expect(
-    encodeCompactMatchMove(
-      base,
-      { ...after, outcome: 'white', reason: 'checkmate' },
-      'g1f3',
-      rules
-    )
-  ).toBeNull();
-  expect(
-    encodeCompactMatchMove({ ...base, red_id: 'carol' }, after, 'g1f3')
-  ).toBeNull();
-  expect(
-    encodeCompactMatchMove(base, { ...after, red_ms: 1_000 }, 'g1f3')
-  ).toBeNull();
-  expect(
-    encodeCompactMatchMove(base, { ...after, draw_votes: 'white' }, 'g1f3')
-  ).toBeNull();
-  expect(
-    encodeCompactMatchMove(base, { ...after, pgn: 'replace-history' }, 'g1f3')
-  ).toBeNull();
-  expect(
-    encodeCompactMatchMove(
-      { ...base, setup_ready: 'white' },
-      after,
-      'g1f3',
-      rules
-    )
-  ).toBeNull();
-  expect(
-    encodeCompactMatchMove(base, { ...after, white_ms: null }, 'g1f3')
-  ).toBeNull();
+  for (const args of [
+    [base, { ...after, outcome: 'white' as const, reason: 'checkmate' }],
+    [{ ...base, red_id: 'carol' }, after],
+    [base, { ...after, red_ms: 1_000 }],
+    [base, { ...after, draw_votes: 'white' }],
+    [base, { ...after, pgn: 'replace-history' }],
+    [{ ...base, setup_ready: 'white' }, after],
+    [base, { ...after, white_ms: null }],
+    [base, { ...after, draw_offer_by: UUID_WHITE }],
+  ] as const) {
+    expect(encodeCompactMatchMove(args[0], args[1], 'g1f3', rules)).toBeNull();
+  }
   const noRules = createMatchRoomModule();
   const seeded = noRules.reduce({}, MultiplayerGameChanged(base));
   const payload = present(
