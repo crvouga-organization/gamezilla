@@ -1,0 +1,4 @@
+{
+  "summary": "A long name ran past the edge of the list of people and was cut off there, instead of continuing on the next line.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

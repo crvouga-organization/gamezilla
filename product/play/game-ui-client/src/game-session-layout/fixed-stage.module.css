@@ -150,7 +150,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--ui-space-1) var(--ui-space-3);
-  padding: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--status-padding, var(--ui-space-1) var(--ui-space-3));
   text-align: start;
   overflow-wrap: anywhere;
 }
@@ -449,7 +449,7 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
-    & :global(.btn) {
+    & :global(.btn):has(svg) {
       width: 2.75rem;
       padding-inline: 0;
       & p {

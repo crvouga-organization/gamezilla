@@ -64,7 +64,26 @@ export type SpaceMemberRosterViewProps = {
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 };
 
-function SpaceMemberBadges(props: {
+function InviteMember(props: {
+  readonly name: string;
+  readonly disabled: boolean | undefined;
+  readonly onInvite: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  return (
+    <Action
+      scope="item"
+      purpose="alternative"
+      label={<Trans>Invite</Trans>}
+      name={t`Invite ${props.name} to play`}
+      disabled={props.disabled}
+      run={props.onInvite}
+      dataSet={{ testid: 'play-friend-challenge' }}
+    />
+  );
+}
+
+function RemoveMember(props: {
   readonly member: SpaceMemberRow;
   readonly onRemove?: ((person: SpacePerson) => void) | undefined;
 }): JSX.Element {
@@ -82,25 +101,20 @@ function SpaceMemberBadges(props: {
   const removeTestId = (): string =>
     Handles.spaceRemovePerson(removable()?.id ?? props.member.actor.id);
   return (
-    <Section purpose="attribute">
-      <Show when={props.member.isHost}>
-        <SessionStatus state="host" />
-      </Show>
-      <Show when={removable() !== null}>
-        <Action
-          scope="item"
-          purpose="support"
-          label={<Trans>Remove</Trans>}
-          name={removeName()}
-          opens="dialog"
-          run={() => {
-            const person = removable();
-            if (person !== null) props.onRemove?.(person);
-          }}
-          dataSet={{ testid: removeTestId() }}
-        />
-      </Show>
-    </Section>
+    <Show when={removable() !== null}>
+      <Action
+        scope="item"
+        purpose="support"
+        label={<Trans>Remove</Trans>}
+        name={removeName()}
+        opens="dialog"
+        run={() => {
+          const person = removable();
+          if (person !== null) props.onRemove?.(person);
+        }}
+        dataSet={{ testid: removeTestId() }}
+      />
+    </Show>
   );
 }
 
@@ -161,11 +175,15 @@ function DeviceList(props: { readonly devices: MemberDevices }): JSX.Element {
   );
 }
 
-function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
+function DeviceRoles(props: {
+  readonly devices: MemberDevices;
+  readonly idle: JSX.Element;
+}): JSX.Element {
   const [expanded, setExpanded] = createSignal(false);
   return (
     <>
       <Section purpose="attributes">
+        {props.idle}
         <Section purpose="acknowledgement">
           <Action
             scope="item"
@@ -189,60 +207,79 @@ function DeviceRoles(props: { readonly devices: MemberDevices }): JSX.Element {
   );
 }
 
+function MemberIdle(props: { readonly member: SpaceMemberRow }): JSX.Element {
+  return (
+    <Show when={props.member.idle}>
+      <Phrase purpose="metadata">
+        <Phrase
+          purpose="citation"
+          testId={Handles.spaceMemberIdle(props.member.actor.id)}
+        >
+          <Trans>Idle</Trans>
+        </Phrase>
+      </Phrase>
+    </Show>
+  );
+}
+
+function BotPresence(props: { readonly member: SpaceMemberRow }): JSX.Element {
+  return (
+    <Show
+      when={!props.member.idle}
+      fallback={<MemberIdle member={props.member} />}
+    >
+      <Phrase purpose="metadata">
+        <Trans>Online</Trans>
+      </Phrase>
+    </Show>
+  );
+}
+
 function MemberPresence(props: {
   readonly member: SpaceMemberRow;
 }): JSX.Element {
   const devices = (): MemberDevices | null =>
     props.member.devices === 'unknown' ? null : props.member.devices;
   return (
-    <Switch>
-      <Match when={props.member.devices === 'unknown'}>
-        <Phrase purpose="metadata">–</Phrase>
-      </Match>
-      <Match when={devices() === null}>
-        <Phrase purpose="metadata">
-          <Trans>Offline</Trans>
-        </Phrase>
-      </Match>
-      <Match when={devices()?.connected.length === 0}>
-        <Phrase purpose="metadata">
-          <Trans>In lobby</Trans>
-        </Phrase>
-      </Match>
-      <Match when={devices()}>
-        {(connected) => (
-          <>
-            <Show when={props.member.idle}>
-              <Phrase purpose="metadata">
-                <Phrase
-                  purpose="citation"
-                  testId={Handles.spaceMemberIdle(props.member.actor.id)}
-                >
-                  <Trans>Idle</Trans>
+    <Section
+      purpose={props.member.person?.bot ? 'acknowledgement' : 'attendance'}
+    >
+      <Switch>
+        <Match when={props.member.devices === 'unknown'}>
+          <Phrase purpose="metadata">–</Phrase>
+        </Match>
+        <Match when={devices() === null}>
+          <Phrase purpose="metadata">
+            <Trans>Offline</Trans>
+          </Phrase>
+        </Match>
+        <Match when={devices()?.connected.length === 0}>
+          <Phrase purpose="metadata">
+            <Trans>In lobby</Trans>
+          </Phrase>
+        </Match>
+        <Match when={devices()}>
+          {(connected) => (
+            <>
+              <Show
+                when={!props.member.person?.bot}
+                fallback={<BotPresence member={props.member} />}
+              >
+                <DeviceRoles
+                  devices={connected()}
+                  idle={<MemberIdle member={props.member} />}
+                />
+              </Show>
+              <Show when={connected().controllerAbsent}>
+                <Phrase purpose="annotation" meaning="warning">
+                  <Trans>Controlling device offline</Trans>
                 </Phrase>
-              </Phrase>
-            </Show>
-            <Show
-              when={!props.member.person?.bot}
-              fallback={
-                <Show when={!props.member.idle}>
-                  <Phrase purpose="metadata">
-                    <Trans>Online</Trans>
-                  </Phrase>
-                </Show>
-              }
-            >
-              <DeviceRoles devices={connected()} />
-            </Show>
-            <Show when={connected().controllerAbsent}>
-              <Phrase purpose="annotation" meaning="warning">
-                <Trans>Controlling device offline</Trans>
-              </Phrase>
-            </Show>
-          </>
-        )}
-      </Match>
-    </Switch>
+              </Show>
+            </>
+          )}
+        </Match>
+      </Switch>
+    </Section>
   );
 }
 
@@ -289,7 +326,6 @@ function rosterRow({
   onRemove,
   invites,
 }: RosterRowArgs): PresenceEntry {
-  const { t } = useLingui();
   return {
     get client() {
       return member().actor;
@@ -297,33 +333,24 @@ function rosterRow({
     title: (
       <Section purpose="summary">
         <Section purpose="attributes">
-          <Show when={!member().isYou} fallback={you()}>
-            <Show when={member().person} fallback={unnamed()}>
-              {(person) => (
-                <SpacePersonName
-                  person={person()}
-                  testId={Handles.spaceMemberName(id)}
-                  purpose="participant"
-                />
-              )}
+          <Section purpose="name">
+            <Show when={!member().isYou} fallback={you()}>
+              <Show when={member().person} fallback={unnamed()}>
+                {(person) => (
+                  <SpacePersonName
+                    person={person()}
+                    testId={Handles.spaceMemberName(id)}
+                    purpose="participant"
+                  />
+                )}
+              </Show>
             </Show>
-          </Show>
-          <Section purpose="acknowledgement">
-            <Show when={!member().isYou && invites.players().has(id)}>
-              <Action
-                scope="item"
-                purpose="alternative"
-                label={<Trans>Invite</Trans>}
-                name={t`Invite ${member().person?.name || unnamed()} to play`}
-                disabled={
-                  invites.disabled() || invites.players().get(id)?.disabled
-                }
-                run={() => invites.invite(id)}
-                dataSet={{ testid: 'play-friend-challenge' }}
-              />
-            </Show>
-            <SpaceMemberBadges member={member()} onRemove={onRemove()} />
           </Section>
+          <Show when={member().isHost}>
+            <Section purpose="attribute">
+              <SessionStatus state="host" />
+            </Section>
+          </Show>
         </Section>
         <MemberPresence member={member()} />
       </Section>
@@ -334,6 +361,18 @@ function rosterRow({
       if (devices === null) return 'absent';
       return idle ? 'idle' : 'present';
     },
+    details: (
+      <Section purpose="sequence">
+        <Show when={!member().isYou && invites.players().has(id)}>
+          <InviteMember
+            name={member().person?.name || unnamed()}
+            disabled={invites.disabled() || invites.players().get(id)?.disabled}
+            onInvite={() => invites.invite(id)}
+          />
+        </Show>
+        <RemoveMember member={member()} onRemove={onRemove()} />
+      </Section>
+    ),
     testId: Handles.spaceMemberRow(id),
   };
 }
