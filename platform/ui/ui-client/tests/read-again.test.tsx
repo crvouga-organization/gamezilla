@@ -79,6 +79,7 @@ function show(failure: (retry: Retry) => JSX.Element, read: Retry) {
   };
 }
 
+// regression: trying-again-in-vain-answered-nothing
 test.each(FAILURES)(
   'when %s, trying again in vain is answered every time',
   async (_case, failure) => {

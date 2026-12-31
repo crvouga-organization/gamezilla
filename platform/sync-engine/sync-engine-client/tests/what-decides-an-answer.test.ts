@@ -256,6 +256,7 @@ async function openPhone() {
 }
 
 describe('a message about a table that decides what a question may show', () => {
+  // regression: a-new-friend-did-not-bring-their-spaces
   test('makes the question be asked again when the message brings the changed row along', async () => {
     const phone = await openPhone();
     expect(await phone.roomsShown()).toEqual(['room-of-alice']);
@@ -304,6 +305,7 @@ describe('a message about a table that decides what a question may show', () => 
 });
 
 describe('a row that makes other rows of its own table visible', () => {
+  // regression: joining-a-space-by-link-did-not-show-who-is-there
   test('makes the question be asked again although the message brings the row along', async () => {
     const phone = await openPhone();
     expect(await phone.seatsShown()).toEqual([]);

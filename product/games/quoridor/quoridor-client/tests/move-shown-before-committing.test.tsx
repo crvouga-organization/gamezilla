@@ -125,6 +125,7 @@ test('a tapped Quoridor square paints the moved pawn before committing to the ro
   expect(board.actions).toEqual(['e2']);
 });
 
+// regression: the-own-pawn-stopped-arriving-after-one-frame
 test('the moved pawn keeps arriving after its move was sent', () => {
   const board = mountBoard();
 
@@ -140,6 +141,7 @@ test('the moved pawn keeps arriving after its move was sent', () => {
   expect(board.square('e2').getAttribute('data-arriving')).toBe('pawn');
 });
 
+// regression: a-move-was-lost-when-news-came-before-its-frame
 test('news that changes nothing on the board does not lose a move that waits for its frame', () => {
   const board = mountBoard();
 

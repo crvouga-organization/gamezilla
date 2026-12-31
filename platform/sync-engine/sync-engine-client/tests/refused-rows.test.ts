@@ -202,6 +202,7 @@ describe.each<Line>(['a live connection', 'no live connection'])(
       await phone.close();
     });
 
+    // regression: a-refused-change-left-rows-behind
     test('is gone when no open question looks at it', async () => {
       const phone = await openPhone(line, { refuses: true });
       await phone.seat(['bob', 'carol'], 'go');

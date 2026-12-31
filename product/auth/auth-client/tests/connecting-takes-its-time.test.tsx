@@ -78,6 +78,7 @@ function openSignInMethods(removing: SignInMethodId | null) {
   return { asWorkBegins, provider, pass };
 }
 
+// regression: connecting-a-sign-in-method-asked-to-leave-the-site
 test('connecting takes the person to the provider without the browser asking whether to leave', async () => {
   const { asWorkBegins } = openSignInMethods(null);
   fireEvent.click(screen.getByTestId(Handles.accountLinkProvider('apple')));

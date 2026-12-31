@@ -1,0 +1,4 @@
+{
+  "summary": "Every write to the row of a game touched everything its board was given, so whatever the board had begun started over even when the position was the same. Boards now hear only of properties that say something else.",
+  "regressionTest": "product/play/game-session-client/tests/game-frame-play.test.tsx"
+}

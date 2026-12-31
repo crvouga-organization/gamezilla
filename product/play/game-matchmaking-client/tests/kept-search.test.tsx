@@ -67,6 +67,7 @@ function waitForOpponent(options: {
 }
 
 describe('a search for an opponent', () => {
+  // regression: a-search-ended-while-somebody-waited
   test('stays alive while other news arrives every second', async () => {
     const waiting = waitForOpponent({});
     await waiting.pass(SEARCH_LEASE_MS, waiting.hearNews);

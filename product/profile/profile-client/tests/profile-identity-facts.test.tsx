@@ -350,6 +350,7 @@ test('an empty record takes the place its placeholder held', () => {
   );
 });
 
+// regression: the-number-of-the-open-tab-did-nothing
 test('a number says when the tab it opens is open already', () => {
   const [active, choose] = createSignal<ProfileTabKey>('activity');
   renderWithI18n(() => (
