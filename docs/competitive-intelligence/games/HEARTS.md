@@ -14,7 +14,7 @@
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [playok.language-support](../rivals/PLAYOK.md#playoklanguage-support) 5/5 | 7 |
 | Play over days | missing | [absent 1/5](../OURS.md#ourscorrespondence-playhearts) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
 | Hints and take-back | missing | [absent 2/5](../OURS.md#oursmove-help-in-playhearts) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) 3/5 | 5 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
+| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 7 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 6 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
@@ -26,13 +26,13 @@
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 7 |
-| Short path to the first move | incomplete | [partial 2/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
+| Short path to the first move | incomplete | [partial 3/5](../OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](../rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 4 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [cardgames-io.onboarding-guidance](../rivals/CARDGAMES_IO.md#cardgames-ioonboarding-guidance) 4/5 | 5 |
 | Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 5 |
 | Guest progress carries over | unrated | [present 4/5](../OURS.md#oursguest-to-account-carryover) | [plato.guest-to-account-carryover](../rivals/PLATO.md#platoguest-to-account-carryover) | 3 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
 | Primary navigation | behind | [present 3/5](../OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](../rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 7 |
-| Search | incomplete | [partial 2/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 3 |
+| Search | incomplete | [partial 3/5](../OURS.md#oursglobal-search) | [board-game-arena.global-search](../rivals/BOARD_GAME_ARENA.md#board-game-arenaglobal-search) | 3 |
 | Return to unfinished play | unrated | [present 4/5](../OURS.md#oursresume-prompt) | [board-game-arena.resume-prompt](../rivals/BOARD_GAME_ARENA.md#board-game-arenaresume-prompt) | 6 |
 | Game catalog | incomplete | [partial 2/5](../OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](../rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 4 |
 | Configurable game setup | ahead | [present 4/5](../OURS.md#oursgame-setup-optionshearts) | [cardgames-io.game-setup-options.hearts](../rivals/CARDGAMES_IO.md#cardgames-iogame-setup-optionshearts) 3/5 | 6 |
@@ -44,10 +44,10 @@
 | Hints and take-back | missing | [absent 2/5](../OURS.md#oursmove-help-in-playhearts) | [cardgames-io.move-help-in-play](../rivals/CARDGAMES_IO.md#cardgames-iomove-help-in-play) 3/5 | 5 |
 | Invite by link | unrated | [present 3/5](../OURS.md#oursinvite-by-link) | [cardgames-io.invite-by-link.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioinvite-by-linkhearts) | 3 |
 | Guests can accept an invitation | unrated | [present 3/5](../OURS.md#oursinvite-without-account) | [cardgames-io.invite-without-account.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioinvite-without-accounthearts) | 3 |
-| Private game | unrated | [present 2/5](../OURS.md#oursprivate-game) | [cardgames-io.private-game.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioprivate-gamehearts) | 4 |
+| Private game | unrated | [present 3/5](../OURS.md#oursprivate-game) | [cardgames-io.private-game.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioprivate-gamehearts) | 4 |
 | Open games to join | incomplete | [partial 2/5](../OURS.md#ourspublic-open-games) | [playok.public-open-games.hearts](../rivals/PLAYOK.md#playokpublic-open-gameshearts) 3/5 | 4 |
 | Play over days | missing | [absent 1/5](../OURS.md#ourscorrespondence-playhearts) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
-| Rematch | behind | [present 2/5](../OURS.md#oursrematch) | [cardgames-io.rematch.hearts](../rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 2 |
+| Rematch | level | [present 4/5](../OURS.md#oursrematch) | [cardgames-io.rematch.hearts](../rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 2 |
 | Ending early | unrated | [present 4/5](../OURS.md#oursdraw-resign-abort) | [cardgames-io.draw-resign-abort.hearts](../rivals/CARDGAMES_IO.md#cardgames-iodraw-resign-aborthearts) | 3 |
 | Absent opponent handling | incomplete | [partial 1/5](../OURS.md#oursdisconnect-handlinghearts) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 5 |
 | Quick pairing | unrated | [present 3/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 5 |
@@ -60,10 +60,10 @@
 | Friend activity | unrated | [partial 2/5](../OURS.md#oursactivity-feed) | [plato.activity-feed](../rivals/PLATO.md#platoactivity-feed) | 4 |
 | Block, report and moderation | behind | [present 3/5](../OURS.md#ourssafety-controls) | [playok.safety-controls](../rivals/PLAYOK.md#playoksafety-controls) 4/5 | 5 |
 | Shared room | ahead | [present 4/5](../OURS.md#oursshared-room) | [playok.shared-room](../rivals/PLAYOK.md#playokshared-room) 3/5 | 2 |
-| Presence | level | [present 3/5](../OURS.md#oursroom-presence) | [playok.room-presence](../rivals/PLAYOK.md#playokroom-presence) 3/5 | 4 |
+| Presence | ahead | [present 4/5](../OURS.md#oursroom-presence) | [playok.room-presence](../rivals/PLAYOK.md#playokroom-presence) 3/5 | 4 |
 | Voice or video | missing | [absent 1/5](../OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](../rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 4 |
 | Watch live | incomplete | [partial 3/5](../OURS.md#ourslive-spectating) | [board-game-arena.live-spectating](../rivals/BOARD_GAME_ARENA.md#board-game-arenalive-spectating) | 2 |
-| Replay a finished game | unrated | [present 3/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
+| Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
 | Share a result | unrated | [partial 2/5](../OURS.md#oursshareable-result) | [cardgames-io.shareable-result](../rivals/CARDGAMES_IO.md#cardgames-ioshareable-result) | 1 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 5 |
 | Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [plato.leaderboards](../rivals/PLATO.md#platoleaderboards) 3/5 | 4 |
@@ -78,7 +78,7 @@
 | Explained review | unmatched | [partial 2/5](../OURS.md#oursplain-language-reviewhearts) |  | 1 |
 | Guide during play | incomplete | [partial 3/5](../OURS.md#oursin-game-assistanthearts) | [cardgames-io.in-game-assistant](../rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 3 |
 | Daily puzzle | missing | [absent](../OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](../rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
-| Streaks | incomplete | [partial 2/5](../OURS.md#oursstreaks) | [cardgames-io.streaks](../rivals/CARDGAMES_IO.md#cardgames-iostreaks) 3/5 | 2 |
+| Streaks | level | [present 3/5](../OURS.md#oursstreaks) | [cardgames-io.streaks](../rivals/CARDGAMES_IO.md#cardgames-iostreaks) 3/5 | 2 |
 | Achievements and levels | missing | [absent 1/5](../OURS.md#oursachievements) | [board-game-arena.achievements](../rivals/BOARD_GAME_ARENA.md#board-game-arenaachievements) | 6 |
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](../rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 6 |
 | Sound and vibration | ahead | [present 4/5](../OURS.md#ourssound-and-haptics) | [cardgames-io.sound-and-haptics](../rivals/CARDGAMES_IO.md#cardgames-iosound-and-haptics) 3/5 | 5 |
@@ -117,7 +117,7 @@
 - [cardgames-io.flow.first-hand](../rivals/CARDGAMES_IO.md#cardgames-ioflowfirst-hand) Deal, pass and play a first Hearts hand (5 steps)
 - [cardgames-io.flow.multiplayer-entry](../rivals/CARDGAMES_IO.md#cardgames-ioflowmultiplayer-entry) Reach multiplayer (1 steps)
 - [cardgames-io.flow.finish-hand](../rivals/CARDGAMES_IO.md#cardgames-ioflowfinish-hand) Finish a hand and deal the next (4 steps)
-- [cardgames-io.flow.own-opponent](../rivals/CARDGAMES_IO.md#cardgames-ioflowown-opponent) Draw an own opponent and drop the holiday theme (3 steps)
+- [cardgames-io.flow.own-opponent](../rivals/CARDGAMES_IO.md#cardgames-ioflowown-opponent) Draw an own opponent (2 steps)
 - [cardgames-io.flow.read-rules](../rivals/CARDGAMES_IO.md#cardgames-ioflowread-rules) Read the rules beside the table (2 steps)
 - [cardgames-io.flow.reload-hand](../rivals/CARDGAMES_IO.md#cardgames-ioflowreload-hand) Load the page again in the middle of a hand (2 steps)
 - [cardgames-io.flow.multiplayer-name](../rivals/CARDGAMES_IO.md#cardgames-ioflowmultiplayer-name) Up to the multiplayer lobby (1 steps)

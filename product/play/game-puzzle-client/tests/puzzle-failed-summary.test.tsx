@@ -161,3 +161,35 @@ test('a miss that leaves the rating where it was says so at once', () => {
     'Same rating'
   );
 });
+
+// regression: rating-blinks-in-the-status-row-on-a-solve
+test.each(['solved', 'revealed'] as const)(
+  'a puzzle that is %s leaves its rating change to the result, also while that loads',
+  (status) => {
+    mountPlay({
+      statusKind: 'solved',
+      status,
+      ratingChange: 8,
+      result: {
+        ...present(
+          SOLVED_AFTER_A_WRONG_MOVE.result,
+          'SOLVED_AFTER_A_WRONG_MOVE.result'
+        ),
+        completion: null,
+      },
+    });
+    expect(screen.queryByTestId('puzzle-feed-rating-change')).toBeNull();
+  }
+);
+
+test('someone who watches still sees the rating change of a solve', () => {
+  mountPlay({
+    statusKind: 'solved',
+    status: 'solved',
+    spectator: true,
+    ratingChange: 8,
+  });
+  expect(screen.getByTestId('puzzle-feed-rating-change').textContent).toContain(
+    '8'
+  );
+});

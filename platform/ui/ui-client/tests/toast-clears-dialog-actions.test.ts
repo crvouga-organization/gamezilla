@@ -21,3 +21,19 @@ test('a failure toast keeps its retry beside the message so it stays short', asy
   const toaster = await Bun.file(join(src, 'toaster/index.tsx')).text();
   expect(toaster).toContain('box flex-row flex-wrap items-center gap-2');
 });
+
+// regression: short-phone-alert-reserve-pushes-page-below-the-fold
+test('on a short phone an alert that holds room in the page stays at the top', async () => {
+  const css = await Bun.file(
+    join(src, 'toast-stack/toast-stack.module.css')
+  ).text();
+  const stack = await Bun.file(join(src, 'toast-stack/index.tsx')).text();
+  expect(stack).toContain(
+    "data-holds-place={props.stackProps.reserve === true ? '' : undefined}"
+  );
+  const relocated =
+    /(\.host\[data-placement="top"\][^{]*)\{\s*@media \(max-height: 440px\)\s*\{\s*top: auto;/.exec(
+      css
+    );
+  expect(relocated?.[1]).toContain(':not(:has(> [data-holds-place]))');
+});

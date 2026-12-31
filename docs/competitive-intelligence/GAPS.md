@@ -31,20 +31,17 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
-| Short path to the first move | incomplete | [partial 2/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
+| Short path to the first move | incomplete | [partial 3/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | Graded computer difficulty | incomplete | [partial 2/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
-| Daily puzzle (chess) | incomplete | [partial 2/5](OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 | Fallback when nobody is there | incomplete | [partial 3/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
-| Teaching the rules (battleship) | incomplete | [partial 3/5](OURS.md#oursrules-teachingbattleship) | [fleet-battle.rules-teaching](rivals/FLEET_BATTLE.md#fleet-battlerules-teaching) 4/5 | 9 |
-| Teaching the rules (chess) | incomplete | [partial 2/5](OURS.md#oursrules-teachingchess) | [poki.rules-teaching.chess](rivals/POKI.md#pokirules-teachingchess) 4/5 | 16 |
 | One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 27 |
-| Guide during play | incomplete | [partial 3/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
+| Guide during play | incomplete | [partial 4/5](OURS.md#oursin-game-assistant) | [cardgames-io.in-game-assistant](rivals/CARDGAMES_IO.md#cardgames-ioin-game-assistant) 4/5 | 18 |
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | [colonist.leaderboards](rivals/COLONIST.md#colonistleaderboards) 5/5 | 26 |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | [playok.live-spectating.chess](rivals/PLAYOK.md#playoklive-spectatingchess) 4/5 | 17 |
 | Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 7 |
@@ -55,13 +52,12 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | More than two players (hearts) | incomplete | [partial 3/5](OURS.md#oursplayer-countshearts) | [board-game-arena.player-counts](rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-counts) 4/5 | 7 |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 13 |
 | Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | [playok.shareable-result.chess](rivals/PLAYOK.md#playokshareable-resultchess) 3/5 | 22 |
-| Streaks | incomplete | [partial 2/5](OURS.md#oursstreaks) | [papergames.streaks](rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 23 |
 | Casual or rated choice | incomplete | [partial 2/5](OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 18 |
 | Screen reader play | incomplete | [partial 3/5](OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 25 |
 | Dictionary choice (word-tiles) | incomplete | [partial 2/5](OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
-| Search | incomplete | [partial 2/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
+| Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 15 |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | [colonist.public-open-games](rivals/COLONIST.md#colonistpublic-open-games) 4/5 | 19 |
 | Sign-in methods | incomplete | [partial 2/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
@@ -80,28 +76,25 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Puzzle library (numberlink) | behind | [present 3/5](OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Direct manipulation (hearts) | behind | [present 3/5](OURS.md#oursboard-direct-manipulationhearts) | [cardgames-io.board-direct-manipulation](rivals/CARDGAMES_IO.md#cardgames-ioboard-direct-manipulation) 4/5 | 3 |
 | Clock choices (chess) | behind | [present 4/5](OURS.md#oursclock-optionschess) | [chess-com.clock-options.chess](rivals/CHESS_COM.md#chess-comclock-optionschess) 5/5 | 13 |
+| Daily puzzle (chess) | behind | [present 3/5](OURS.md#oursdaily-puzzlechess) | [poki.daily-puzzle.chess](rivals/POKI.md#pokidaily-puzzlechess) 5/5 | 11 |
 | Fleet placement (battleship) | behind | [present 4/5](OURS.md#oursfleet-placementbattleship) | [cardgames-io.fleet-placement.battleship](rivals/CARDGAMES_IO.md#cardgames-iofleet-placementbattleship) 5/5 | 8 |
 | Computer analysis (chess) | behind | [present 3/5](OURS.md#oursgame-analysischess) | [chess-com.game-analysis.chess](rivals/CHESS_COM.md#chess-comgame-analysischess) 4/5 | 12 |
 | Configurable game setup | behind | [present 4/5](OURS.md#oursgame-setup-options) | [fleet-battle.game-setup-options](rivals/FLEET_BATTLE.md#fleet-battlegame-setup-options) 5/5 | 26 |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | [cardgames-io.legal-move-guidance.chess](rivals/CARDGAMES_IO.md#cardgames-iolegal-move-guidancechess) 4/5 | 13 |
-| Hints and solutions (chess) | behind | [present 3/5](OURS.md#ourspuzzle-hintschess) | [chess-com.puzzle-hints.chess](rivals/CHESS_COM.md#chess-compuzzle-hintschess) 5/5 | 9 |
-| Rematch | behind | [present 2/5](OURS.md#oursrematch) | [cardgames-io.rematch.hearts](rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 17 |
-| Replay a finished game | behind | [present 3/5](OURS.md#oursreplay-viewer) | [cardgames-io.replay-viewer.chess](rivals/CARDGAMES_IO.md#cardgames-ioreplay-viewerchess) 4/5 | 18 |
+| Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | [chess-com.puzzle-hints.chess](rivals/CHESS_COM.md#chess-compuzzle-hintschess) 5/5 | 9 |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 24 |
 | Waiting for an opponent | behind | [present 4/5](OURS.md#ourswaiting-experience) | [skribbl.waiting-experience](rivals/SKRIBBL.md#skribblwaiting-experience) 5/5 | 14 |
 | Completion feedback (chess) | behind | [present 3/5](OURS.md#ourspuzzle-completion-feedbackchess) | [papergames.puzzle-completion-feedback.chess](rivals/PAPERGAMES.md#papergamespuzzle-completion-feedbackchess) 4/5 | 7 |
-| Daily puzzle (word-tiles) | behind | [present 2/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
+| Daily puzzle (word-tiles) | behind | [present 3/5](OURS.md#oursdaily-puzzleword-tiles) | [scrabble-go.daily-puzzle](rivals/SCRABBLE_GO.md#scrabble-godaily-puzzle) 4/5 | 5 |
 | Puzzle library (sokoban) | behind | [present 3/5](OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
 | Clear errors | behind | [present 4/5](OURS.md#ourserror-clarity) | [cardgames-io.error-clarity](rivals/CARDGAMES_IO.md#cardgames-ioerror-clarity) 5/5 | 24 |
 | Slip prevention (word-tiles) | behind | [present 3/5](OURS.md#oursmove-confirmationword-tiles) | [scrabble-go.move-confirmation](rivals/SCRABBLE_GO.md#scrabble-gomove-confirmation) 4/5 | 5 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Primary navigation | behind | [present 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
-| Private game | behind | [present 2/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |
-| Presence | behind | [present 3/5](OURS.md#oursroom-presence) | [skribbl.room-presence](rivals/SKRIBBL.md#skribblroom-presence) 4/5 | 17 |
+| Private game | behind | [present 3/5](OURS.md#oursprivate-game) | [papergames.private-game.connect-four](rivals/PAPERGAMES.md#papergamesprivate-gameconnect-four) 4/5 | 23 |
 | Rule variants (battleship) | behind | [present 4/5](OURS.md#oursrule-variantsbattleship) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 7 |
-| Completion feedback (numberlink) | behind | [present 3/5](OURS.md#ourspuzzle-completion-feedbacknumberlink) | [flow-free.puzzle-completion-feedback.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-completion-feedbacknumberlink) 4/5 | 3 |
+| Streaks | behind | [present 3/5](OURS.md#oursstreaks) | [papergames.streaks](rivals/PAPERGAMES.md#papergamesstreaks) 4/5 | 23 |
 | Timed and streak modes (chess) | behind | [present 2/5](OURS.md#ourspuzzle-modeschess) | [poki.puzzle-modes.chess](rivals/POKI.md#pokipuzzle-modeschess) 3/5 | 7 |
-| Teaching the rules (sokoban) | behind | [present 3/5](OURS.md#oursrules-teachingsokoban) | [unblock-me.rules-teaching](rivals/UNBLOCK_ME.md#unblock-merules-teaching) 4/5 | 1 |
 | Rule variants (connect-four) | behind | [present 4/5](OURS.md#oursrule-variantsconnect-four) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 4 |
 | Rule variants (hearts) | behind | [present 4/5](OURS.md#oursrule-variantshearts) | [board-game-arena.rule-variants](rivals/BOARD_GAME_ARENA.md#board-game-arenarule-variants) 5/5 | 4 |
 | Slip prevention (hearts) | behind | [partial 2/5](OURS.md#oursmove-confirmationhearts) | [cardgames-io.move-confirmation](rivals/CARDGAMES_IO.md#cardgames-iomove-confirmation) 3/5 | 2 |
