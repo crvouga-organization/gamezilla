@@ -14,7 +14,6 @@
     "dev": "vite",
     "lint": "bun run ../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p tsconfig.json",
-    "walkthrough:privacy-network": "bun tests/walkthroughs/privacy-network.ts",
     "test": "bun test --tsconfig-override ../../tsconfig.json --conditions=browser --conditions=development --preload @platform/bun-test-solid-client/preload --preload @product/test-world-harness/preload --timeout 240000 tests"
   },
   "dependencies": {
