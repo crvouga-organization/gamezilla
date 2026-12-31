@@ -18,6 +18,7 @@ import {
   red,
   scheduledSkip,
   scope,
+  sourceOrder,
 } from './failure-reconciliation-report';
 import {
   currentIssueKey,
@@ -115,20 +116,30 @@ async function freshIssue(prior: Issue) {
   return current;
 }
 
+function identity(body: string) {
+  const marker = body.match(metadata)?.[0];
+  if (!marker) throw new Error('Missing result identity');
+  return marker;
+}
+
 async function persist(change: Change, prior?: Issue) {
   const { title, body, state } = change;
   if (!prior || prior.state === 'closed')
     return api('issues', issueShape, { title, body, labels: ['ci-failure'] });
   const old = prior.body ?? '';
-  const marker = body.match(metadata)?.[0];
-  if (!marker) throw new Error('Missing result identity');
+  const marker = identity(body);
   const opening = body.match(/^Opening regression v1: .+$/m)?.[0];
   const extra = opening && !old.includes(opening) ? '\n\n' + opening : '';
-  if (state === 'open' && !extra) return;
+  const source = body.match(sourceOrder)?.[0];
+  if (state === 'open' && !extra && source === old.match(sourceOrder)?.[0])
+    return;
   const current = await freshIssue(prior);
   return api('issues/' + prior.number, issueShape, {
     ...(state === 'closed' ? { state } : {}),
-    body: current.body?.replace(metadata, marker) + extra,
+    body:
+      current.body
+        ?.replace(metadata, marker)
+        .replace(sourceOrder, (line) => source ?? line) + extra,
   });
 }
 

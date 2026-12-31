@@ -73,22 +73,21 @@ export type Change = {
   state: 'open' | 'closed';
 };
 
-export function alreadyReported(
-  run: Run,
-  prior: Issue | undefined,
-  pass: boolean
-) {
+export const sourceOrder = /^Source run (\d+) attempt (\d+)$/m;
+
+function olderSource(run: Run, prior: Issue | undefined) {
+  const source = origin(run);
+  const previous = prior?.body?.match(sourceOrder);
+  if (!source || !previous) return false;
+  return previous[1] === source[1]
+    ? Number(previous[2]) > sourceAttempt(run)
+    : Number(previous[1]) > Number(source[1]);
+}
+
+function alreadyReported(run: Run, prior: Issue | undefined, pass: boolean) {
   const marker = prior?.body?.match(metadata);
   if (!marker) return false;
-  const source = origin(run);
-  const previous = prior?.body?.match(/^Source run (\d+) attempt (\d+)$/m);
-  if (
-    source &&
-    previous &&
-    previous[1] === source[1] &&
-    Number(previous[2]) > sourceAttempt(run)
-  )
-    return true;
+  if (olderSource(run, prior)) return true;
   if (Number(marker[2]) !== run.id) return Number(marker[2]) > run.id;
   if (Number(marker[3]) !== run.run_attempt)
     return Number(marker[3]) > run.run_attempt;

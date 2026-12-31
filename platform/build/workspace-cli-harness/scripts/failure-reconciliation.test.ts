@@ -485,6 +485,12 @@ test('only an exact live observation clears a smoke issue and reduced incident d
       known
     )
   ).toEqual([]);
+  const delayed = {
+    ...green,
+    id: 99,
+    display_title: green.display_title.replace('source run 9', 'source run 8'),
+  };
+  expect(reconcile(delayed, [passed], known)).toEqual([]);
   const closed = reconcile(green, [passed], known);
   expect(closed[0]?.state).toBe('closed');
   expect(failed[0]?.body).toContain('Opening regression v1: compact,module');
