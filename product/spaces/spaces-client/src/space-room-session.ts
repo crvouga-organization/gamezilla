@@ -28,7 +28,11 @@ type SpaceRoomSessionOptions = {
   session: Accessor<Session | null>;
   clientId: Accessor<string>;
   transportFor: (session: Session, clientId: string) => ClientTransport;
-  open: (session: Session, transport: ClientTransport) => Promise<SpaceRoom>;
+  open: (
+    session: Session,
+    transport: ClientTransport,
+    connectedClientId: Accessor<string>
+  ) => Promise<SpaceRoom>;
   timers: Timers;
   logger: Pick<Logger, 'error'>;
 };
@@ -36,6 +40,7 @@ type SpaceRoomSessionOptions = {
 function openUntilLeft(
   args: SpaceRoomSessionOptions,
   session: Session,
+  connectedAs: () => string | undefined,
   done: (opened: Opened) => void
 ): () => void {
   let left = false;
@@ -46,7 +51,11 @@ function openUntilLeft(
     const connection = args.transportFor(session, clientId);
     transport = connection;
     try {
-      const result = await args.open(session, connection);
+      const result = await args.open(
+        session,
+        connection,
+        () => connectedAs() ?? clientId
+      );
       if (left) {
         result.close();
         return;
@@ -128,7 +137,12 @@ export function createSpaceRoomSession(args: SpaceRoomSessionOptions) {
   const [opened, setOpened] = createSignal<Opened | null>(null);
   createSteadyEffect(identity, (session) => {
     if (session === null) return;
-    const leave = openUntilLeft(args, session, setOpened);
+    const leave = openUntilLeft(
+      args,
+      session,
+      () => untrack(opened)?.clientId,
+      setOpened
+    );
     return () => {
       setOpened(null);
       leave();

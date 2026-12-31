@@ -2,6 +2,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useMutationClient } from '@platform/sync-engine-client/mutation-client-context';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 import { addSpaceUserMutation } from '@product/spaces-shared/add-space-user-mutation';
+import { usePromoteSoloSpace } from './local-solo-spaces';
 
 type Refusal = {
   readonly code?: string | undefined;
@@ -27,8 +28,10 @@ function useAdditionRefusal(): (refusal: Refusal | undefined) => Error {
 
 export function useAddSpaceUser() {
   const mutationClient = useMutationClient();
+  const promote = usePromoteSoloSpace();
   const refused = useAdditionRefusal();
   return async (spaceId: string, userId: string) => {
+    await promote(spaceId, 'add-person');
     const result = await mutationClient.mutate(addSpaceUserMutation, {
       spaceId,
       userId,

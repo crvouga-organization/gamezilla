@@ -12,6 +12,7 @@ Feature: Friends in an open space
     Scenario: A friend in an open space shows as live
       Given Bob is viewing their friends list with Alice in it
       When Alice starts a space
+      And Alice takes the link to the space
       Then Bob's friends list shows Alice as live within 15 seconds
 
     @regression:friend-in-another-space-not-shown-as-live

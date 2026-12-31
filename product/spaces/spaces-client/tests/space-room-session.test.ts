@@ -321,6 +321,59 @@ test('an idle mark left when the app closed does not bring a device inside', asy
   expect(open.names).toEqual(['away:tab']);
 });
 
+test('a command sent while leaving with unconfirmed work uses the active viewing clientId', async () => {
+  const [clientId, setClientId] = createSignal('tab');
+  const errors: unknown[] = [];
+  const time = createHarnessClock();
+  let ids = 0;
+  const factory = new SpaceRoomFactory(
+    time.clock,
+    time.timers,
+    () => `command-${String(++ids)}`
+  );
+  const { connection, dispose } = createRoot((dispose) => ({
+    dispose,
+    connection: createSpaceRoomSession({
+      session: () => session,
+      clientId,
+      transportFor: () => transportDouble().transport,
+      open: (identity, transport, activeClientId) =>
+        factory.create({
+          spaceId: identity.spaceId,
+          myId: identity.myId,
+          hostsSpace: identity.hostsSpace,
+          transport,
+          clientId: activeClientId,
+          kv: new KvImplInMemory(),
+          onError: (err) => errors.push(err),
+          module: createSpaceModule(assertRoomModuleName('space'), [], {
+            now: time.clock.now,
+            random: () => 0,
+            authority: false,
+          }),
+        }),
+      timers: time.timers,
+      logger,
+    }),
+  }));
+  try {
+    await waitFor(() => expect(connection.room()).not.toBeNull());
+    const room = connection.room();
+    expect(room).not.toBeNull();
+    room?.command(SelectGame({ game: 'board-game' }));
+    setClientId('away:tab');
+    flush();
+    expect(connection.connectedClientId()).toBe('tab');
+    room?.command(SelectGame({ game: null }));
+    expect(errors).toEqual([]);
+    expect(
+      room !== null && GamesRoomAttr.selected.from(room.state.read())
+    ).toBe(null);
+  } finally {
+    dispose();
+  }
+});
+
 test('a room that finishes opening after switching spaces cannot replace the current room', async () => {
   const [identity, setIdentity] = createSignal(session);
   const delayed = Promise.withResolvers<void>();

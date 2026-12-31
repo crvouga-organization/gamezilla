@@ -134,10 +134,11 @@ function lobbyWaitElapsed(error: unknown): boolean {
 
 export async function shareSpaceLink(
   w: HarnessWorld,
-  host: Actor
+  host: Actor,
+  device: string = host
 ): Promise<string> {
-  const link = await w.s.read(readSpaceLink, host);
-  if (link === null) throw new Error(`${host} is not in a space`);
+  const link = await w.s.read(readSpaceLink, device);
+  if (link === null) throw new Error(`${device} is not in a space`);
   remember(w, SPACE_HOST, host);
   remember(w, hostSpaceLinkKey(host), link);
   return remember(w, SPACE_LINK, link);

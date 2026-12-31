@@ -12,6 +12,7 @@ import type { MatchRoomGame } from '@product/game-matchmaking-shared/match-room'
 import { computerPlays } from '@product/game-matchmaking-shared/match-turn-limit';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
+import { useOptionalLocalSoloSpaces } from '@product/spaces-client/local-solo-spaces';
 import { useSpaceRoomSessionId } from '@product/spaces-client/space-room-context';
 import { useShownInMode } from '@product/spaces-client/use-mode-visit';
 import { useSpaceCan } from '@product/spaces-client/use-space-can';
@@ -107,13 +108,24 @@ export function useMultiplayerHost() {
   const myId = useMyId();
   const spaceId = useSpaceRoomSessionId();
   const sync = useSyncEngineInstance();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const canWatch = useSpaceCan(
     () => spaceId() ?? '',
     PERMISSION.gameMultiplayerWatch
   );
   const spaces = useMatchHost(spaceId);
   createSteadyEffect(
-    () => (canWatch() ? spaceId() : null),
+    () => {
+      const id = spaceId();
+      if (!canWatch() || !id) return null;
+      if (
+        localSoloSpaces !== null &&
+        (!localSoloSpaces.ready() || localSoloSpaces.isLocal(id))
+      ) {
+        return null;
+      }
+      return id;
+    },
     (id) => {
       if (!id) return;
       const held = sync.subscribeQueries([
