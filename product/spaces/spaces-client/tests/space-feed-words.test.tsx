@@ -5,6 +5,7 @@ import type { SpaceFeedEvent } from '@product/spaces-shared/space-feed';
 import { cleanup } from '@solidjs/testing-library';
 import {
   type SpaceFeedLine,
+  type SpaceFeedPerson,
   useSpaceFeedWordsFor,
 } from '../src/use-space-feed-words';
 
@@ -13,15 +14,21 @@ afterEach(cleanup);
 const NAMES: Readonly<Record<string, string>> = {
   alice: 'Alice',
   bob: 'Bob',
-  me: 'You',
 };
+
+function who(id: string | null): SpaceFeedPerson {
+  if (id === 'me') return { acting: 'You', affected: 'you', you: true };
+  const name = id === null ? undefined : NAMES[id];
+  return name === undefined
+    ? { acting: 'Someone', affected: 'someone', you: false }
+    : { acting: name, affected: name, you: false };
+}
 
 function words(event: SpaceFeedEvent, actorId: string | null = null) {
   let line: SpaceFeedLine | undefined;
   const Probe = () => {
-    const describe = useSpaceFeedWordsFor(
-      (id) => (id === null ? 'Someone' : (NAMES[id] ?? 'Someone')),
-      (id) => (id === 'game-a' ? 'Game A' : id)
+    const describe = useSpaceFeedWordsFor(who, (id) =>
+      id === 'game-a' ? 'Game A' : id
     );
     const told = () => {
       line = describe({ id: '1:0', seq: 1, at: null, actorId, event });

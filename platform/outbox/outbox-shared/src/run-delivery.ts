@@ -111,10 +111,14 @@ export function sideBySide(
   const writesNothing = (claim: ClaimRow) =>
     registry.get(claim.consumer_id)?.writesNothing === true;
   const groups: ClaimRow[][] = [];
+  const unordered: ClaimRow[] = [];
   for (const claim of claims) {
     const group = groups.at(-1);
     const previous = group?.at(-1);
-    if (
+    if (writesNothing(claim) && registry.get(claim.consumer_id)?.unordered) {
+      if (unordered.push(claim) === 1) groups.push(unordered);
+    } else if (
+      group !== unordered &&
       previous?.event_id === claim.event_id &&
       writesNothing(previous) &&
       writesNothing(claim)

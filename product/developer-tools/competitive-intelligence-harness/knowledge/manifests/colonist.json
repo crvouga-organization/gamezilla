@@ -358,11 +358,11 @@
           "id": "championship",
           "title": "Championship page",
           "screen": "tournament",
-          "describes": "The championship page names the yearly event, links to a live video broadcast and lists results and replays by round from round one to the grand final, each marked completed. Player names in the table are masked."
+          "describes": "The championship page says that the yearly event is complete and points to the finalists, results and replays below. One button starts a game, another opens the video recordings. A panel gives the number of qualifiers and players and the date of every round from the qualifiers to the grand final."
         },
         {
           "do": "goto",
-          "url": "https://colonist.io/no-such-page-here"
+          "url": "https://colonist.io/wrong-address-here"
         },
         {
           "do": "wait",

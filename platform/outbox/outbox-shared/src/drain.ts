@@ -131,10 +131,11 @@ export async function drainOutboxPass(
   let exhausted = 0;
   let delivered = 0;
   const batch = await claimDeliveries(deps, observe);
-  const claims = batch ?? [];
+  const groups = sideBySide(deps.registry, batch ?? []);
+  const claims = groups.flat();
   try {
     if (batch !== undefined) reportClaims(deps, batch);
-    for (const together of sideBySide(deps.registry, claims)) {
+    for (const together of groups) {
       if (delivered > 0 && deps.shouldYield?.()) {
         await releaseLeases(deps.db, claims.slice(delivered));
         break;

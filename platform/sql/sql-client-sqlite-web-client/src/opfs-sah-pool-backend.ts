@@ -1,5 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { hasExclusiveFileHandles } from '@platform/browser-client/web-private-files';
+import {
+  hasExclusiveFileHandles,
+  keepsPrivateFiles,
+} from '@platform/browser-client/web-private-files';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
 import type { TabLocks } from '@platform/browser-shared/tab-locks';
 import type { Timers } from '@platform/clock-shared/types';
@@ -8,6 +11,7 @@ import type {
   WasmDatabase,
 } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
 import { Oo1SqlClient } from '@platform/sql-client-sqlite-web-shared/oo1-sql-client';
+import { isLikelyOpfsLockError } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import type {
   SqliteWorkerBackend,
   SqliteWorkerOpenedDatabase,
@@ -17,6 +21,7 @@ import {
   type WalFolding,
 } from '@platform/sql-client-sqlite-web-shared/wal-folding';
 import { assertDatabaseName } from '@platform/sql-shared/assert-database-name';
+import { noStorageError } from './no-storage-error';
 
 type SahPoolUtil = Awaited<ReturnType<Sqlite3Static['installOpfsSAHPoolVfs']>>;
 
@@ -99,6 +104,14 @@ function waitForEarlierOwner(
   return taken.promise;
 }
 
+export async function explainPoolFailure(
+  error: unknown,
+  keepsFiles: () => Promise<boolean> = keepsPrivateFiles
+): Promise<never> {
+  if (isLikelyOpfsLockError(error) || (await keepsFiles())) throw error;
+  throw noStorageError(error);
+}
+
 export class OpfsSahPoolBackend implements SqliteWorkerBackend {
   private pools = new Map<string, OpfsSahPool>();
   private readonly held = new Map<string, () => void>();
@@ -130,7 +143,7 @@ export class OpfsSahPoolBackend implements SqliteWorkerBackend {
       initialCapacity: INITIAL_POOL_CAPACITY,
       clearOnInit: false,
       preserveOnInitFailure: true,
-    });
+    }).catch((error: unknown) => explainPoolFailure(error));
     this.pools.set(dbName, util);
     return util;
   }
