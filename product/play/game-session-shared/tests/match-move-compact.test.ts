@@ -442,7 +442,10 @@ test('encodeCompactMatchMove rejects ineligible moves and createMatchRoomModule 
     [{ ...base, red_id: 'carol' }, after],
     [base, { ...after, red_ms: 1_000 }],
     [base, { ...after, draw_votes: 'white' }],
-    [base, { ...after, pgn: 'replace-history' }],
+    [
+      { ...base, pgn: '1. d4' },
+      { ...after, pgn: '1. e4' },
+    ],
     [{ ...base, setup_ready: 'white' }, after],
     [base, { ...after, white_ms: null }],
     [base, { ...after, draw_offer_by: UUID_WHITE }],

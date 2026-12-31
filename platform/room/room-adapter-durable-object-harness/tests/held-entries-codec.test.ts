@@ -64,12 +64,6 @@ function makeCompactHeld(count: number): HeldEntries {
     after: 1,
     entries: Array.from({ length: count }, (_, idx) => ({
       seq: idx + 2,
-      ts: START_MS + idx * 1_500,
-      _cid: makeUuidV4(idx + 1),
-      actor: {
-        id: idx % 2 === 0 ? UUID_WHITE : UUID_BLACK,
-        clientId: idx % 2 === 0 ? 'client-white' : 'client-black',
-      },
       event: {
         type: MOVE_TYPE,
         payload: [
@@ -78,6 +72,12 @@ function makeCompactHeld(count: number): HeldEntries {
           [300_000 - idx * 1_200, 300_000 - idx * 900, START_MS + idx * 1_500],
         ],
       },
+      actor: {
+        id: idx % 2 === 0 ? UUID_WHITE : UUID_BLACK,
+        clientId: idx % 2 === 0 ? 'client-white' : 'client-black',
+      },
+      ts: START_MS + idx * 1_500,
+      _cid: makeUuidV4(idx + 1),
     })),
   };
 }
@@ -101,15 +101,15 @@ function makeEdgeHeld(): HeldEntries {
     after: 4,
     entries: cids.map((cid, idx) => ({
       seq: 5 + idx,
-      ...(idx % 3 === 0 ? {} : { ts: idx === 1 ? 0 : START_MS + idx * 100 }),
-      ...(idx % 2 === 0
-        ? {}
-        : { actor: { id: idx === 1 ? 'a:b' : 'a', clientId: 'b:c' } }),
-      ...(cid === undefined ? {} : { _cid: cid }),
       event: {
         type: idx % 2 === 0 ? MOVE_TYPE : OTHER_TYPE,
         payload: idx === 0 ? [2, 'e2e4'] : { note: `entry-${String(idx)}♟` },
       },
+      ...(idx % 2 === 0
+        ? {}
+        : { actor: { id: idx === 1 ? 'a:b' : 'a', clientId: 'b:c' } }),
+      ...(idx % 3 === 0 ? {} : { ts: idx === 1 ? 0 : START_MS + idx * 100 }),
+      ...(cid === undefined ? {} : { _cid: cid }),
     })),
   };
 }
