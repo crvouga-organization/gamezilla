@@ -67,4 +67,10 @@ Then('devices can ask for the newest version of the app', async (w) => {
   const body: unknown = await response.json();
   expect(response.status).toBe(200);
   expect(isUpdateManifest(body)).toBe(true);
+  if (!isUpdateManifest(body)) throw new Error('Missing update manifest');
+  expect(body.version.startsWith(version + '+')).toBe(true);
+  expect(body.checksum).toMatch(/^[a-f0-9]{64}$/);
+  expect(body.url).toBe(
+    new URL('/assets/mobile-' + body.checksum + '.zip', w.origins.web).href
+  );
 });

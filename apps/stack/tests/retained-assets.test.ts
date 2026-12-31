@@ -464,3 +464,31 @@ test('a failed edge write never fails the asset response', async () => {
   expect(await response?.text()).toBe('board');
   await Promise.all(pending);
 });
+
+test('an old tab recovers after late archival across promotion, rollback and redeployment', async () => {
+  const edge = edgeCacheForTest();
+  const store = new ObjectStoreImplInMemory();
+  const names = ['board-old12345.js', 'board-new12345.js'];
+  const load = (name: string, live: string, time: number) =>
+    serveAsset(
+      oldTabRequest('/assets/' + name),
+      {
+        fetch: async () =>
+          name === live
+            ? new Response(live)
+            : new Response(null, { status: 404 }),
+      },
+      (request) => serveRetainedAsset(request, store, time, edge.cache)
+    );
+  expect(
+    (await load('board-old12345.js', 'board-new12345.js', NOW)).status
+  ).toBe(404);
+  await edge.settled();
+  for (const name of names)
+    await retainReleaseAssets(await release({ [name]: name }), store, NOW);
+  for (const live of [...names, ...names]) {
+    for (const name of names)
+      expect(await (await load(name, live, NOW + 5000)).text()).toBe(name);
+    await edge.settled();
+  }
+});
