@@ -55,6 +55,7 @@ import {
 import type { SpacePersonCapability } from '../space-person-actions';
 import { type SpaceUpdate, spaceDataSet } from '../space-types';
 import styles from './space-shell.module.css';
+import { createSpectatorBarPlace } from './spectator-bar-place';
 
 const GameCommandBar = deferredComponent(
   () => import('@product/game-ui-client/game-action-bar'),
@@ -195,10 +196,7 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
   const blocked = useStageBlocked(session);
   const watching = useOnlyWatching(session);
   const banner = () => session?.following === true && !session.paused;
-  const initialBanner = createMemo(
-    (held: boolean | undefined) => held !== false && banner()
-  );
-  const floatingBanner = () => banner() && !initialBanner();
+  const place = createSpectatorBarPlace(banner);
   const initialNotice = createMemo(
     (held: boolean | undefined) =>
       held !== false && session?.transientNotice === false && !session.paused
@@ -210,15 +208,16 @@ export function SpaceShell(props: SpaceShellProps): JSX.Element {
       class={styles['shell']}
       data-space-session={session ? '' : undefined}
       data-layout={mode()}
+      onPointerUp={place.settle}
       {...dataAttrs({ component: 'SpaceShell', ...props.dataSet })}
     >
-      <SpaceBar {...props} banner={banner()} bannerInBar={initialBanner()} />
+      <SpaceBar {...props} banner={banner()} bannerInBar={place.inBar()} />
       <ToastStack
         persistent
         placement="above-commands"
         dataSet={{ component: 'SpaceSessionBanner' }}
       >
-        <Show when={floatingBanner()}>{session?.toolbar}</Show>
+        <Show when={place.floats()}>{session?.toolbar}</Show>
       </ToastStack>
       <ToastStack
         persistent={session?.readOnly === true}
