@@ -1,6 +1,6 @@
 # Match Tampering Threats (Living Threat Matrix)
 
-> Living security and integrity matrix for Gamezilla's match runtime (`platform/room`, `product/play/game-matchmaking-*`, `product/app-shell/app-root-server`).
+> Living security and integrity matrix for the platform's match runtime (`platform/room`, `product/play/game-matchmaking-*`, `product/app-shell/app-root-server`).
 > Derived from the Item #7a threat specification and the independent blind red-team audit. Keep updated whenever a mode, rule, or defence changes.
 > Policy: preserve the last valid match state, refuse tampered/invalid requests, and emit non-PII structured `match.tamper_refused` records. **Never auto-punish accounts.**
 
