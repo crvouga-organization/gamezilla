@@ -276,12 +276,13 @@ export class BoardInteraction {
     return queued ? { kind: 'premove', premove } : { kind: 'ignored' };
   }
 
-  drop(from: Square, to: Square): DropOutcome {
+  drop(from: Square, to: Square, promotion?: Move['promotion']): DropOutcome {
     if (!this.acceptsGestures()) return { kind: 'ignored' };
+    const move = promotion ? { from, to, promotion } : { from, to };
     if (this.isPremovable(from) && !this.ownsPiece(from)) {
-      return this.queuePremove({ from, to });
+      return this.queuePremove(move);
     }
-    return this.play({ from, to }, 'manual');
+    return this.play(move, 'manual');
   }
 
   private play(move: Move, origin: 'manual' | 'premove'): DropOutcome {

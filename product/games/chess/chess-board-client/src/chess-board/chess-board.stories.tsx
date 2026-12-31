@@ -80,3 +80,7 @@ export const PlanBlackReply: StoryObj<typeof meta> = {
     showGuidance: true,
   },
 };
+
+export const KeyboardGame: StoryObj<typeof meta> = {
+  args: { showGuidance: true, matchInput: true },
+};
