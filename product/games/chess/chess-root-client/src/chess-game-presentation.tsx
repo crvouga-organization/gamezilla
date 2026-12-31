@@ -16,12 +16,6 @@ import {
   preloadMatchPosition,
 } from '@product/chess-board-client/match';
 import {
-  type ActionSquares,
-  actionSquares,
-  boardAction,
-  markedSquares,
-} from '@product/chess-board-core-shared/match-action';
-import {
   capturedPiecesText,
   chessGameShared,
   chessPositionDraw,
@@ -30,6 +24,12 @@ import {
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-game-shared/chess-game';
+import {
+  type ActionSquares,
+  actionSquares,
+  boardAction,
+  markedSquares,
+} from '@product/chess-game-shared/match-action';
 import {
   CLASSROOM_LOOK,
   useChessBoardLook,

@@ -1,6 +1,9 @@
-import { chess960Action, playedSquares } from './chess960-setup';
-import { isSquare } from './geometry';
-import type { Move, Square } from './types';
+import {
+  chess960Action,
+  playedSquares,
+} from '@product/chess-board-core-shared/chess960-setup';
+import { isSquare } from '@product/chess-board-core-shared/geometry';
+import type { Move, Square } from '@product/chess-board-core-shared/types';
 
 const ACTION = /^([a-h][1-8])([a-h][1-8])[qrbn]?$/;
 

@@ -5,8 +5,6 @@ import type { Men, Step } from './chess-men';
 import {
   cannotMate,
   captures,
-  castleReady,
-  homesOf,
   identityOf,
   inCheck,
   legalSteps,
@@ -43,11 +41,16 @@ const STARTS = [
   '8/8/8/4k3/8/4K3/4P3/8 w - - 0 1',
   '8/8/4k3/3b4/8/3B4/2N1K3/8 w - - 0 1',
   'r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1',
-  ...[0, 279, 518, 692, 959].map(castleReady),
+  '5rkr/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/5RKR w HFhf - 0 9 960:0',
+  '1r1k1r2/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/1R1K1R2 w FBfb - 0 9 960:279',
+  'r3k2r/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/R3K2R w HAha - 0 9 960:518',
+  'r3k2r/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/R3K2R w HAha - 0 9 960:692',
+  'rkr5/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/RKR5 w CAca - 0 9 960:959',
 ];
 const UNDECIDED: Verdict = { winner: null, reason: null };
 const REPETITION = 'repetition';
 const FEW_MEN = 2;
+const KING_ON_G = 6;
 
 function judge(
   men: Men,
@@ -146,9 +149,7 @@ function wrongStarts(
   clocks: readonly string[]
 ): readonly string[][] {
   if (start === '') return [];
-  const [other = ''] = ['960:518', '960:0'].filter(
-    (number) => homesOf(number).king !== homes.king
-  );
+  const other = homes.king === KING_ON_G ? '960:518' : '960:0';
   const counted = clocks.slice(0, 2);
   return [
     [...counted, '960:960'],

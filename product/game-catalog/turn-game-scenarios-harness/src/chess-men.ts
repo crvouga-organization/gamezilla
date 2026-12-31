@@ -20,7 +20,7 @@ function setFree(row: string[], nth: number, man: string): void {
   row[present(free[nth], 'a free square')] = man;
 }
 
-export function startRow(number: number): readonly string[] {
+function startRow(number: number): readonly string[] {
   const row = Array.from({ length: 8 }, () => '');
   row[2 * (number % 4) + 1] = 'B';
   row[2 * (Math.floor(number / 4) % 4)] = 'B';
@@ -35,7 +35,7 @@ export type Homes = {
   readonly rooks: Readonly<Record<string, number>>;
 };
 
-export function homesOf(start: string): Homes {
+function homesOf(start: string): Homes {
   const number = START.exec(start)?.[1];
   const row = startRow(number === undefined ? STANDARD : Number(number));
   const long = row.indexOf('R');
@@ -44,27 +44,6 @@ export function homesOf(start: string): Homes {
     king: row.indexOf('K'),
     rooks: { K: short, Q: long, k: 56 + short, q: 56 + long },
   };
-}
-
-function fenRow(row: readonly string[]): string {
-  return row
-    .map((man) => man || '.')
-    .join('')
-    .replace(/\.+/g, (gap) => String(gap.length));
-}
-
-function rightsOf({ rooks }: Homes): string {
-  const files = [rooks['K'], rooks['Q']].map((file) =>
-    String.fromCharCode(65 + present(file, 'a rook'))
-  );
-  return `${files.join('')}${files.join('').toLowerCase()}`;
-}
-
-export function castleReady(number: number): string {
-  const start = `960:${String(number)}`;
-  const row = startRow(number).map((man) => ('KR'.includes(man) ? man : ''));
-  const home = fenRow(row);
-  return `${home.toLowerCase()}/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/${home} w ${rightsOf(homesOf(start))} - 0 9 ${start}`;
 }
 
 export type Men = {

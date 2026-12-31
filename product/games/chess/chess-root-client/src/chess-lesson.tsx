@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
-import { actionSquares } from '@product/chess-board-core-shared/match-action';
 import { chessGameShared } from '@product/chess-game-shared/chess-game';
+import { actionSquares } from '@product/chess-game-shared/match-action';
 import {
   type GameLesson,
   practiceBoard,
