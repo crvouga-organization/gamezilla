@@ -1,0 +1,281 @@
+import { expect, test } from 'bun:test';
+import { assign, assignCI, expired, pending, priority } from '../src/assign';
+import { evidence } from '../src/evidence';
+import { type Api, eligible, history, type Issue } from '../src/github';
+import { lease } from '../src/lease';
+import { publish } from '../src/publish';
+
+const now = Date.parse('2025-08-05T00:00:00Z');
+const base = 'a'.repeat(40);
+const sha = 'b'.repeat(40);
+const run = '33';
+const comment = (body: string, age = 0) => ({
+  body,
+  user: { login: 'github-actions[bot]' },
+  created_at: new Date(now - age).toISOString(),
+});
+function issue(number: number, ...labels: string[]): Issue {
+  return {
+    number,
+    assignees: [],
+    labels: labels.map((name) => ({ name })),
+    state: 'open',
+    body: `<!-- ci-failure:sha=${base} -->`,
+    title: '[CI] verify-lint.yml · lint',
+    created_at: new Date(now).toISOString(),
+  };
+}
+// regression: factory-dispatches-owner-only-planetscale-issues
+test('assignment is bounded and accepts CI failures without triage', async () => {
+  const ci = issue(3, 'ci-failure');
+  const release = {
+    ...issue(4, 'ci-failure'),
+    title: '[CI] deploy-web.yml · Release',
+  };
+  const other = issue(8, 'agent-ready');
+  const writes: string[] = [];
+  const api: Api = async (path, body) => {
+    if (body) {
+      writes.push(path);
+      return [];
+    }
+    if (path.includes('labels=ci-failure'))
+      return [ci, release, issue(6, 'ci-failure', 'triage')];
+    if (path.includes('labels=agent-ready')) return [other];
+    if (path === 'issues/4') return release;
+    return [];
+  };
+  expect(await assign(api, run, now, 1)).toEqual([4]);
+  expect(writes).toEqual(['issues/4/comments', 'issues/4/labels']);
+  expect(priority(ci, now)).toBeLessThan(priority(other, now));
+  for (const workflow of [
+    'verify-production-smoke',
+    'verify-release-integrity',
+    'verify-recovery',
+    'repair-production',
+    'repair-rollback',
+  ]) {
+    expect(
+      priority({ ...ci, title: '[CI] ' + workflow + '.yml · job' }, now)
+    ).toEqual(priority(release, now));
+  }
+  expect(eligible(issue(7, 'planetscale-insight'))).toBeFalse();
+  expect(eligible(issue(3, 'agent-ready', 'needs-human'))).toBeFalse();
+  expect(eligible({ ...other, pull_request: {} })).toBeFalse();
+});
+
+// regression: factory-infra-failure-skips-item
+test('a fresh lease uses capacity, a dead one expires and forged comments are ignored', async () => {
+  const claim = comment(lease(run));
+  const api: Api = async (path) =>
+    path.includes('comments')
+      ? [claim, { ...claim, user: { login: 'stranger' } }]
+      : [issue(2, 'ci-failure', 'claimed')];
+  const notes = await history(api, 2);
+  expect(notes).toEqual([claim]);
+  expect(expired(notes, now)).toBeFalse();
+  expect(expired(notes, now + 3_600_000)).toBeTrue();
+  expect(await assign(api, run, now, 1)).toEqual([]);
+});
+// regression: factory-slo-relaunch-loop
+test('the worker waits for red evidence including the fix', async () => {
+  const ci = issue(2, 'ci-failure');
+  const notes = [comment(`<!-- agent-fix:${sha} -->`)];
+  expect(
+    await pending(async () => ({ status: 'behind' }), ci, notes, now)
+  ).toBeTrue();
+  expect(
+    await pending(async () => ({ status: 'ahead' }), ci, notes, now)
+  ).toBeFalse();
+  expect(
+    await pending(
+      async () => null,
+      { ...ci, body: `<!-- ci-failure:sha=${sha} -->` },
+      notes,
+      now
+    )
+  ).toBeFalse();
+});
+const options = {
+  original: async () => '',
+  now,
+  id: 2,
+  run,
+  base,
+  allow: (path: string) => path === 'app.ts',
+};
+const proposal = { changes: [{ path: 'app.ts', content: 'fix' }] };
+const claimed = issue(2, 'ci-failure', 'claimed');
+// regression: factory-merge-order-thrash
+// regression: factory-merge-lane-livelock
+// regression: factory-clean-pr-never-merges
+test('publish binds the merge to the proposed SHA and leaves the issue open', async () => {
+  const events: unknown[] = [];
+  const api: Api = async (path, body, method) => {
+    if (path.startsWith('pulls?')) return [];
+    if (path === 'issues/2') return claimed;
+    if (path.includes('comments?')) return [comment(lease(run))];
+    events.push({ path, body, method });
+    return {};
+  };
+  const writer: Api = async (path, body, method) => {
+    events.push({ path, body, method });
+    if (path === 'pulls') return { number: 55 };
+    if (path.endsWith('/merge')) return { merged: true, sha };
+    return { sha: base, tree: { sha: base } };
+  };
+  await publish(api, writer, options, proposal);
+  expect(events).toContainEqual({
+    path: 'pulls/55/merge',
+    method: 'PUT',
+    body: { sha: base, merge_method: 'squash' },
+  });
+  expect(events).toHaveLength(8);
+  expect(JSON.stringify(events)).toContain('Refs #2');
+  expect(JSON.stringify(events)).not.toContain('closed');
+  expect(JSON.stringify(events)).toContain(`<!-- agent-fix:${sha} -->`);
+  expect(events.at(-1)).toMatchObject({
+    method: 'DELETE',
+    path: 'issues/2/labels/claimed',
+  });
+});
+test('expired ownership and out-of-scope edits never reach the writer', async () => {
+  const refuse = async () => {
+    throw new Error('writer invoked');
+  };
+  const api: Api = async (path) =>
+    path === 'issues/2' ? claimed : [comment(lease(run))];
+  await publish(api, refuse, { ...options, run: '99' }, proposal);
+  await publish(api, refuse, { ...options, now: now + 3_600_000 }, proposal);
+  await expect(
+    publish(api, refuse, { ...options, allow: () => false }, proposal)
+  ).rejects.toThrow('Invalid changes');
+});
+
+// regression: factory-gave-up-relaunch-loop
+// regression: factory-item-churn
+test('repeated unsuccessful attempts escalate without consuming another worker', async () => {
+  const posts: unknown[] = [];
+  const api: Api = async (path, body) => {
+    if (body) {
+      posts.push(body);
+      return {};
+    }
+    if (path.includes('labels=ci-failure')) return [issue(2, 'ci-failure')];
+    if (path.includes('comments?'))
+      return ['1', '2', '3'].map((n) => comment(`<!-- agent-failed:${n} -->`));
+    return [];
+  };
+  expect(await assign(api, run, now, 1)).toEqual([]);
+  expect(posts).toContainEqual({ labels: ['triage'] });
+});
+
+test('a worker failure cannot recursively start another worker', async () => {
+  const labels: unknown[] = [];
+  const api: Api = async (path, body) => {
+    if (path.includes('labels=ci-failure'))
+      return [
+        {
+          ...issue(1, 'ci-failure'),
+          title: '[CI] ops-agent-assignment.yml · repair (1) / propose',
+        },
+      ];
+    if (path.endsWith('/labels')) labels.push(body);
+    return [];
+  };
+  expect(await assign(api, run, now, 2)).toEqual([]);
+  expect(labels).toEqual([{ labels: ['triage'] }]);
+});
+
+test('manual CI mode targets only the selected eligible failure', async () => {
+  const api: Api = async (path) =>
+    path.startsWith('pulls?')
+      ? []
+      : path === 'issues/2'
+        ? issue(2, 'ci-failure')
+        : issue(3, 'agent-ready');
+  expect(await assignCI(api, run, now, 2)).toEqual([2]);
+  await expect(assignCI(api, run, now, 3)).rejects.toThrow(
+    'unclaimed CI failure'
+  );
+});
+
+test('only locations and diagnostic codes from the linked revision reach the worker', async () => {
+  const item = {
+    ...claimed,
+    body: 'Run 12 · commit `' + base + '`\n<!-- ci-result:example 12 3 -->',
+  };
+  const api: Api = async (path) => {
+    if (path === 'actions/runs/12/attempts/3/jobs?per_page=100')
+      return {
+        jobs: [
+          {
+            name: 'lint',
+            head_sha: base,
+            check_run_url: 'https://api.github.com/repos/a/b/check-runs/9',
+          },
+        ],
+      };
+    if (path === 'check-runs/9/annotations?per_page=50')
+      return [
+        {
+          path: 'product/demo.ts',
+          start_line: 42,
+          annotation_level: 'failure',
+          message: 'TS1234 private details',
+        },
+      ];
+    throw new Error('unexpected request');
+  };
+  expect(
+    await evidence(api, {
+      ...item,
+      body: `Edited · commit \`${sha}\`\n<!-- ci-result:example 12 3 ${base} 4.2 -->`,
+    })
+  ).toBe('Failure locations from the reported run:\nproduct/demo.ts:42 TS1234');
+  expect(await evidence(api, item)).toBe(
+    'Failure locations from the reported run:\nproduct/demo.ts:42 TS1234'
+  );
+  expect(
+    await evidence(api, { ...item, body: item.body.replace(base, sha) })
+  ).toBe('');
+});
+
+test('a proposal cannot bypass published contract policy', async () => {
+  const actions: unknown[] = [];
+  const api: Api = async (path, body) => {
+    if (path.startsWith('pulls?')) return [];
+    if (path === 'issues/2') return claimed;
+    if (path.includes('comments?')) return [comment(lease(run))];
+    actions.push(body);
+    return {};
+  };
+  await publish(
+    api,
+    async () => {
+      throw new Error('unexpected merge');
+    },
+    { ...options, original: async () => 'assert.ok(valid);' },
+    proposal
+  );
+  expect(actions).toContainEqual({ labels: ['triage'] });
+});
+
+test('skip human claims, missed schedules and issues with an open fix', async () => {
+  const bug = issue(42, 'bug');
+  expect(eligible(bug)).toBeTrue();
+  expect(eligible({ ...bug, assignees: [{ login: 'owner' }] })).toBeFalse();
+  expect(
+    eligible({
+      ...issue(10, 'ci-failure'),
+      title: '[CI] deploy-web.yml · schedule',
+    })
+  ).toBeFalse();
+  const api: Api = async (path) => {
+    if (path.startsWith('pulls?')) return [{ title: 'Fix', body: 'Refs #42' }];
+    if (path.includes('labels=bug')) return [bug];
+    if (path.startsWith('issues?')) return [];
+    throw new Error(path);
+  };
+  expect(await assign(api, run, now, 2)).toEqual([]);
+});

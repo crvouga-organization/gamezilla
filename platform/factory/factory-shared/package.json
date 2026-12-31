@@ -1,0 +1,28 @@
+{
+  "name": "@platform/factory-shared",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    "./agent-ports": "./src/agent-ports.ts",
+    "./checked-shape": "./src/checked-shape.ts",
+    "./edit-policy": "./src/edit-policy.ts",
+    "./host-ports": "./src/host-ports.ts",
+    "./invalid-proposal": "./src/invalid-proposal.ts",
+    "./retry": "./src/retry.ts",
+    "./text": "./src/text.ts",
+    "./unavailable": "./src/unavailable.ts",
+    "./work": "./src/work.ts"
+  },
+  "scripts": {
+    "lint": "bun run ../../build/workspace-cli-harness/scripts/lint-package.ts",
+    "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:"
+  },
+  "category": "shared",
+  "language": "typescript"
+}

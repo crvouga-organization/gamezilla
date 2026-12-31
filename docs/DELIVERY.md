@@ -70,6 +70,30 @@ outage if scheduling has stalled.
 Claim the issue by assignment, reproduce, fix and merge. Leave closure to
 matching verification. Keep [security findings](../SECURITY.md) private.
 
+## Automated issue repair
+
+[Ops Agent Assignment](../.github/workflows/ops-agent-assignment.yml) runs on
+issue events, every five minutes and on manual dispatch from main. Set the
+repository variable `FACTORY_ENABLED` to `false` to stop new claims.
+`AGENT_CONCURRENCY` defaults to two parallel repairs. The queue includes
+unassigned `bug`, `ci-failure` and `agent-ready` issues. Missed schedules
+need operational investigation. Assign the issue to take over or add
+`needs-human` to prevent automated publication. The workflow uses a
+`claimed` label and a one-hour Actions lease recorded in a bot comment.
+It skips issues referenced by open PRs. After three unsuccessful attempts
+it adds `triage`. Remove that label to retry after investigating.
+
+[Repair Source](../.github/workflows/repair-source.yml) runs on GitHub-hosted
+runners. Only model requests go to the homelab chat completions endpoint.
+The `factory` environment holds `INFERENCE_TOKEN` and `FACTORY_GITHUB_TOKEN`.
+The model defaults to `muse-glimmer` via `INFERENCE_MODEL`. There is no
+external fallback. Commands run in a network-isolated container. A separate
+job validates the proposal and uses the publication token to open and
+squash-merge a PR, allowing push workflows to run. Verification closes the
+issue. Workflow definitions, infrastructure and credentials remain outside
+automated edits. Only a maintainer listed in `CI_REPAIR_MAINTAINERS` can
+dispatch `ci_issue` to target the limited set of CI tooling files.
+
 ## Operations
 
 Measure merge-to-live time from main commit timestamps and provider traffic records.

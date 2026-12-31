@@ -479,6 +479,7 @@
       },
       "platform/build/workspace-cli-harness": {
         "entry": [
+          "scripts/factory/entry/*.ts",
           "scripts/semantic-audit.ts",
           "scripts/local-verify-process-fixture.ts"
         ]
