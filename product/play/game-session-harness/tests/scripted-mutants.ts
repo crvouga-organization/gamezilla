@@ -58,15 +58,15 @@ const mutants: readonly Mutant[] = [
   {
     id: 'a-late-command-begins-the-room-of-a-finished-match',
     file: `${matches}/live-match-command.ts`,
-    find: 'if (await seedMatchRoom(rooms, game, false)) return true;',
-    replace: 'if (await seedMatchRoom(rooms, game, true)) return true;',
+    find: "if (saved?.outcome !== 'ongoing') return false;",
+    replace: 'if (saved === null) return false;',
     test: finished,
     evidence: /\(fail\) a command that still took the match for unfinished/,
   },
   {
     id: 'nobody-looks-again-after-starting-a-room',
     file: `${matches}/live-match-command.ts`,
-    find: 'return isSeeded && !(await emptyMatchRoomIfOver({ rooms, games }, game.id));',
+    find: 'return isSeeded && !(await emptyMatchRoomIfOver(at, gameId));',
     replace: 'return isSeeded;',
     test: finished,
     evidence: /\(fail\) a command whose match ends while it starts the room/,
