@@ -47,7 +47,7 @@ export const SyncFailed: Story = {
   args: { devices: [PHONE], syncFailed: true },
 };
 
-/** Long device names and versions clamp to one line each. */
+/** A long device name wraps in full; a long version clamps to one line. */
 export const LongNames: Story = {
   args: {
     devices: [
