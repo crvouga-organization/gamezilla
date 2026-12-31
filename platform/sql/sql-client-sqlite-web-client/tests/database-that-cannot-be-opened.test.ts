@@ -30,6 +30,7 @@ function tabsOnAFullDisk({ timers }: FakeBrowser) {
   return { tabs: [openTab(), openTab(), openTab()], opened };
 }
 
+// regression: a-full-disk-started-dozens-of-workers
 test('every request hears why the database cannot be opened, and each tab tried once', async () => {
   using browser = installFakeBrowser();
   const { tabs, opened } = tabsOnAFullDisk(browser);

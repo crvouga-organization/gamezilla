@@ -1,0 +1,4 @@
+{
+  "summary": "Restoring the database from a recovery copy wrote JSON values the way the driver reads them, so lists arrived as lists of the database and texts lost their quotation marks. A restored database now holds the same JSON as the one that was saved.",
+  "regressionTest": "product/app-shell/app-shell-server/tests/app-recovery.test.ts"
+}
