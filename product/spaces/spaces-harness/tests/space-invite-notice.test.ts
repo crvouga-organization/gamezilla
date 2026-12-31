@@ -72,6 +72,10 @@ async function openInviteWorld() {
   await asHost((ctx) => startSpaceMutation.run(ctx, { spaceId: SPACE }));
   return {
     clock,
+    block: () =>
+      db.run(
+        sql`INSERT INTO friends_blocks(id,blocker_id,blocked_id) VALUES ('block',${FRIEND},${HOST})`
+      ),
     add: (userId: string) =>
       asHost((ctx) =>
         addSpaceUserMutation.run(ctx, { spaceId: SPACE, userId })
@@ -166,3 +170,15 @@ test.each([
     }
   }
 );
+
+test('a block before delivery cancels an invitation already in the outbox', async () => {
+  const world = await openInviteWorld();
+  try {
+    await world.add(FRIEND);
+    await world.block();
+    expect([...(await world.deliver())]).toEqual([]);
+    expect(await world.inbox(FRIEND)).toEqual([]);
+  } finally {
+    await world.close();
+  }
+});

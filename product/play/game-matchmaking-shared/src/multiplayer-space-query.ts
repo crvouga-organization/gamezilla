@@ -11,6 +11,10 @@ import {
   readSpaceMembership,
 } from '@product/space-membership-shared/stored-space-presence';
 import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
+import {
+  blockBetweenSql,
+  filterBlockedHostsSql,
+} from '@product/spaces-shared/host-block-sql';
 import * as z from 'zod';
 
 function isRecordRow<T extends Record<string, unknown>>(
@@ -28,6 +32,18 @@ async function queryRecordRows<T extends Record<string, unknown>>(
     throw new Error('multiplayer space query returned a non-record row');
   }
   return rows;
+}
+
+function visibleMatchHost(spaceId: string, actor: string) {
+  const seats = sql`(game.white_id,game.black_id,game.red_id,game.blue_id)`;
+  return sql`INNER JOIN spaces AS s ON s.id = ${spaceId} AND p.owner_id = s.host_member_id
+      AND NOT EXISTS (
+        SELECT 1 FROM chess_multiplayer_players AS host
+        JOIN chess_multiplayer_games AS game ON game.id=host.game_id
+        WHERE host.owner_id=s.host_member_id AND ${blockBetweenSql(actor, seats)}
+          AND COALESCE(${actor} IN ${seats}, FALSE) = FALSE
+      )
+    ${filterBlockedHostsSql(actor)}`;
 }
 
 function currentOrDeleted(players: readonly Record<string, unknown>[]) {
@@ -49,7 +65,10 @@ export const multiplayerSpaceQuery = defineQuery({
   changesWith: 'followed',
   heldByNewOwner: isOwnSpaceHere,
   params: z.object({ spaceId: z.string().min(1) }),
-  entryChannel: (params) => [`room:${params.spaceId}`],
+  entryChannel: (params, ctx) => [
+    `room:${params.spaceId}`,
+    `user:${ctx.actorId}`,
+  ],
   sampleParams: { spaceId: 'friday-chess' },
   async authorize(ctx, params) {
     const db = propagateRequestMeta(ctx.db, {
@@ -81,7 +100,7 @@ export const multiplayerSpaceQuery = defineQuery({
     return match === undefined || match.admitted === 1;
   },
   async run(ctx, params) {
-    const hostJoin = sql`INNER JOIN spaces AS s ON s.id = ${params.spaceId} AND p.owner_id = s.host_member_id`;
+    const hostJoin = visibleMatchHost(params.spaceId, ctx.env.actorId);
     const [players, games, searches, profiles] = await Promise.all([
       ctx.db.query(sql`
 SELECT p.* FROM chess_multiplayer_players AS p

@@ -76,9 +76,9 @@ test('only offered clocks contribute speed choices, grouped by rating speed in d
     row('four-seat-reference/' + control)
   );
   matches.push(row('other/10+5'));
-  expect(gameBoardsOf(matches, gameOf, 'me', speedOf)).toEqual([]);
+  expect(gameBoardsOf(matches, gameOf, 'me', { speedOf })).toEqual([]);
   matches.push(row('four-seat-reference/3d'), row('four-seat-reference/1+0'));
-  expect(gameBoardsOf(matches, gameOf, 'me', speedOf)).toMatchObject([
+  expect(gameBoardsOf(matches, gameOf, 'me', { speedOf })).toMatchObject([
     {
       id: 'four-seat-reference',
       total: 4,

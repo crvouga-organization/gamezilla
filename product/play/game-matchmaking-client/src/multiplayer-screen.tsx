@@ -17,6 +17,7 @@ import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { UserProfileAvatar } from '@product/profile-client/user-profile-avatar';
 import { UserUsername } from '@product/profile-client/user-username';
 import { ModeScreens } from '@product/spaces-client/mode-screens';
+import { usePlayerSafety } from '@product/spaces-client/player-safety';
 import { useHasSpaceRoomSession } from '@product/spaces-client/space-room-context';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
 import { useSpacePermissionScope } from '@product/spaces-client/use-space-can';
@@ -165,10 +166,12 @@ function MatchBoard(
   }
 ): JSX.Element {
   const sync = useSyncEngine();
+  const safety = usePlayerSafety();
   return (
     <Show when={props.match.data.game()}>
       {(game) => (
         <MultiplayerBoard
+          onSafety={safety()}
           ownSetup={props.setup.own()}
           ownHand={props.hand.hand()}
           game={game()}

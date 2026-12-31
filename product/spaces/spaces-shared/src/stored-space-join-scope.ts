@@ -6,6 +6,7 @@ import {
   membershipRole,
   readSpaceMembership,
 } from '@product/space-membership-shared/stored-space-presence';
+import { visibleHostSql } from './host-block-sql';
 
 export async function areSpaceFriends(
   tx: Pick<SqlClient, 'query'>,
@@ -46,25 +47,20 @@ export async function areSpaceFriends(
   return rows.length > 0;
 }
 
-async function isFriendOfHost(
+async function hostRelationship(
   db: Pick<SqlClient, 'query'>,
   spaceId: string,
   memberId: string
-): Promise<boolean> {
-  if (memberId.length === 0) return false;
-  const rows = await db.query(sql<{ readonly id: string }>`
-    SELECT f.id
-    FROM friends_friendships AS f
-    INNER JOIN spaces AS s ON s.id = ${spaceId}
-    WHERE f.deleted_at IS NULL
-      AND (
-        (f.user_low = ${memberId} AND f.user_high IN (s.host_account_id, s.host_member_id))
-        OR (f.user_high = ${memberId} AND f.user_low IN (s.host_account_id, s.host_member_id))
-      )
-    ORDER BY f.id ASC
-    LIMIT 1
-  `);
-  return rows.length > 0;
+) {
+  const [row] = await db.query(sql<{ friend_id: string | null }>`
+    SELECT f.id AS friend_id FROM spaces AS s
+    LEFT JOIN friends_friendships AS f ON f.deleted_at IS NULL AND (
+      (f.user_low = ${memberId} AND f.user_high IN (s.host_account_id, s.host_member_id))
+      OR (f.user_high = ${memberId} AND f.user_low IN (s.host_account_id, s.host_member_id))
+    )
+    WHERE s.id = ${spaceId} AND ${visibleHostSql(memberId)}
+    LIMIT 1`);
+  return row;
 }
 
 export async function storedSpaceJoinScope(
@@ -72,17 +68,17 @@ export async function storedSpaceJoinScope(
   spaceId: string,
   actor: SpaceActor
 ): Promise<AccessScope | null> {
-  const [row, friendOfHost] = await Promise.all([
+  const [row, relationship] = await Promise.all([
     readSpaceMembership(db, spaceId, actor),
-    isFriendOfHost(db, spaceId, actor.memberId),
+    hostRelationship(db, spaceId, actor.memberId),
   ]);
-  if (row === undefined) return null;
+  if (row === undefined || !relationship) return null;
   return {
     spacePresence: membershipRole(row, actor),
     spaceAdmission: {
       visibility: row.visibility ?? 'private',
       listed: row.listed_id != null,
-      friendOfHost,
+      friendOfHost: relationship.friend_id != null,
     },
   };
 }
