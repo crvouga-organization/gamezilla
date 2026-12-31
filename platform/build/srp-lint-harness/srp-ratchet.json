@@ -426,7 +426,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/spaces/spaces-client": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -434,7 +434,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/spaces/spaces-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,

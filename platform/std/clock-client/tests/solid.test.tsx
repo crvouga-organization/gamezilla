@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { useShownChoice } from '@platform/clock-client/shown-choice';
 import {
   afterPaint,
   ClockProvider,
@@ -6,7 +7,6 @@ import {
   useClock,
   useOptionalFramePort,
   useOptionalVisibilityPort,
-  useShownChoice,
   useTimers,
 } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
