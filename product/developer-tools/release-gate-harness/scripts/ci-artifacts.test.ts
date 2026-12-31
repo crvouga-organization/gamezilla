@@ -205,6 +205,7 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
     expect(step.with?.['if-no-files-found']).toBe('error');
     return;
   }
+  const random = file === 'verify-randomized-tests.yml';
   const transfer =
     /^(verify-(plan|results|evidence)|release-verdict|release-version)/.test(
       name
@@ -215,13 +216,14 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
     uses: UPLOAD,
     with: {
       ...step.with,
-      'retention-days': transfer ? 1 : 3,
+      'retention-days': random ? 14 : transfer ? 1 : 3,
       overwrite: true,
       'include-hidden-files': true,
       // regression: throughput-diagnostic-artifact-contract
       'if-no-files-found': [
         'pr-load-${{ matrix.revision }}',
         'release-version',
+        'verify-nightly-random-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
         'ui-quality-bundle-${{ github.run_id }}-${{ github.run_attempt }}',
         'ui-quality-shard-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}',
         'ui-quality-report-${{ github.run_id }}-${{ github.run_attempt }}',

@@ -1,8 +1,8 @@
 name: Verify Behavioral Tests
 
 on:
-  schedule:
-    - cron: '39 6 * * *'
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -44,7 +44,12 @@ jobs:
           tools: bun node gh java http:alloy http:apalache http:lean opentofu conftest ast-grep actionlint zizmor gitleaks
       - uses: ./.github/actions/visual-renderer
         timeout-minutes: 2
+      - uses: ./.github/actions/verification-inputs
+        if: github.event_name == 'push' && github.run_attempt == 1
+        with:
+          scope: behavior-${{ matrix.shard }}
       - run: |
+          export VERIFICATION_IMAGE="${ImageOS:-linux}-${ImageVersion:-$GITHUB_RUN_ID}-$RUNNER_ARCH"
           export QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200 HARNESS_FUZZ_SEEDS=2
           parts=()
           count=$(bun -e "console.log(require('./platform/build/workspace-cli-harness/scripts/test-parts.ts').MAX_SPEC_PARTS)")

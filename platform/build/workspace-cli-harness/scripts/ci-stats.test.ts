@@ -341,7 +341,7 @@ describe('workload accounting', () => {
       expect.arrayContaining([
         'deploy-web.yml',
         'verify-health.yml',
-        'verify-fast-unit-tests.yml',
+        'verify-source.yml',
       ])
     );
   });

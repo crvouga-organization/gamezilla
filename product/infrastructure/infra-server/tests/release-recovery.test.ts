@@ -26,7 +26,10 @@ test('healthy probes cannot clear an empty history or an unattributed traffic sp
 });
 
 import { sha256 } from '@product/infra-server/cloudflare-wire';
-import { openingStatus } from '@product/infra-server/opening';
+import {
+  missingOpeningParts,
+  openingStatus,
+} from '@product/infra-server/opening';
 
 test('only the exact deployed broken opening is eligible for automatic recovery', () => {
   const page =
@@ -49,5 +52,31 @@ test('only the exact deployed broken opening is eligible for automatic recovery'
     expect(openingStatus(broken, sha256(broken))).toBe('broken');
     expect(openingStatus(broken, sha256(page))).toBe('unattributed');
     expect(openingStatus(broken, '')).toBe('unattributed');
+  }
+});
+
+test('every reduced opening incident replays only against its attributed bytes', () => {
+  const parts = [
+    [
+      'compact',
+      '<template id="fresh-landing-compact"><button></button><nav></nav></template>',
+    ],
+    [
+      'wide',
+      '<template id="fresh-landing-wide"><button></button><nav></nav></template>',
+    ],
+    ['module', '<script type="module" src="/app.js"></script>'],
+  ] as const;
+  const complete = parts.map(([, html]) => html).join('');
+  for (let mask = 1; mask < 8; mask++) {
+    const missing = parts.filter((_, i) => (mask & (1 << i)) !== 0);
+    const html = missing.reduce(
+      (page, [, section]) => page.replace(section, ''),
+      complete
+    );
+    const bytes = new TextEncoder().encode(html);
+    expect(missingOpeningParts(bytes)).toEqual(missing.map(([name]) => name));
+    expect(openingStatus(bytes, sha256(bytes))).toBe('broken');
+    expect(openingStatus(bytes, sha256(complete))).toBe('unattributed');
   }
 });

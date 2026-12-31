@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+#MISE description="Run a Verify Source matrix scope locally"
+set -euo pipefail
+cd "${MISE_PROJECT_ROOT:-$PWD}"
+SCOPE=${1:?usage: mise run verify-source -- 'Contracts'}
+export VERIFY_TEST_CONCURRENCY=1 RAYON_NUM_THREADS=1 MODEL_VERIFY_CONCURRENCY=1 VERIFY_SOLVER_SLOTS=1
+export JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 SECRETS_ENV=dev
+if [[ -n "${GITHUB_RUN_ID:-}" ]]; then
+  export VERIFICATION_IMAGE="${ImageOS:-linux}-${ImageVersion:-$GITHUB_RUN_ID}-$RUNNER_ARCH"
+fi
+workspace=('--filter=!*-swift' '--filter=!//')
+case "$SCOPE" in
+  Typecheck) tasks=(tc "${workspace[@]}") ;;
+  Lint) tasks=(lint "${workspace[@]}") ;;
+  'Workflow security') tasks=(@platform/workspace-cli-harness#verify:{actionlint,workflow-security}) ;;
+  Architecture) tasks=(//#task:deps:{cycles,unused} @platform/workspace-cli-harness#verify:root-lint @platform/workspace-cli-harness#ci:{agent-commands,cache-hygiene,technology-footprint,workspace-lifecycle,package-names,syncpack}) ;;
+  Specifications) tasks=(@product/release-gate-harness#ci:{specs,spec-ownership,conformance,goals} @platform/workspace-cli-harness#verify:holdouts @product/storybook-harness#storybook:coverage) ;;
+  Generated) tasks=(verify:generated @product/release-gate-harness#ci:i18n @product/release-gate-harness#verify:{brand-policy,rebrand}) ;;
+  'Worker bundle') tasks=(@apps/stack#verify:{bundle-budget,worker-bundle,rendered-worker,worker-retirement}) ;;
+  'Fast unit tests'|'Game Tests'|'Other unit tests'|Contracts)
+    export QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200 HARNESS_FUZZ_SEEDS=2
+    tasks=(test test:unit:{1..9} "${workspace[@]}")
+    case "$SCOPE" in
+      'Fast unit tests') tasks+=('--filter=@platform/*-shared' '--filter=@product/*-shared' '--filter=!./product/games/**') ;;
+      'Game Tests') tasks+=('--filter=./product/games/**') ;;
+      'Other unit tests') tasks+=('--filter=!@platform/*-shared' '--filter=!@product/*-shared' '--filter=!./product/games/**') ;;
+      Contracts) tasks=(test:contract test:contract:render test:contract:{0..4} verify:board-contract "${workspace[@]}") ;;
+    esac ;;
+  *) echo "Unknown verification scope: $SCOPE" >&2; exit 2 ;;
+esac
+bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run --continue=dependencies-successful --concurrency=2 --output-logs=errors-only "${tasks[@]}"

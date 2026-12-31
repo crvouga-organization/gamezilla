@@ -33,7 +33,6 @@ const previous = new Map([
   ['journeys', 'verify-release-journeys'],
   ['lint', 'verify-lint'],
   ['live-journeys', 'verify-live-journeys'],
-  ['maintenance', 'ops-branch-maintenance'],
   ['mobile-ota', 'deploy-mobile-ota'],
   ['mobile-tests', 'verify-mobile-tests'],
   ['mobile', 'deploy-mobile'],
@@ -49,7 +48,6 @@ const previous = new Map([
   ['release-maintenance', 'deploy-catalog'],
   ['repository-policy', 'verify-repository-policy'],
   ['restore-drill', 'verify-restore-drill'],
-  ['retire-ci-bucket', 'ops-retire-ci-bucket'],
   ['schema', 'verify-schema-evolution'],
   ['secret-scanning', 'verify-secret-scanning'],
   ['security-alerts', 'ops-security-alerts'],
@@ -70,10 +68,26 @@ const dir = '.github/workflows/';
 function currentPath(path: string) {
   const file = /^\.github\/workflows\/([a-z-]+)\.yml$/.exec(path)?.[1];
   const name = file && previous.get(file);
-  return name ? dir + name + '.yml' : path;
+  const current = name ? dir + name + '.yml' : path;
+  return /\/verify-(?:architecture|contracts|fast-unit-tests|full-contracts|full-unit-tests|game-tests|generated-files|lint|specifications|typecheck|typecheck-cache|worker-bundle|workflow-security)\.yml$/.test(
+    current
+  )
+    ? dir + 'verify-source.yml'
+    : current;
 }
+
+function currentEvent(path: string, event: string) {
+  return /\/verify-(?:source|behavioral-tests|schema-evolution|secret-scanning|version-skew)\.yml$/.test(
+    path
+  ) &&
+    (event === 'workflow_dispatch' || event === 'schedule')
+    ? 'push'
+    : event;
+}
+
 export function currentRun(run: Run): Run {
-  return { ...run, path: currentPath(run.path) };
+  const path = currentPath(run.path);
+  return { ...run, path, event: currentEvent(path, run.event) };
 }
 
 const splitJobs = new Map([
@@ -86,10 +100,6 @@ const splitJobs = new Map([
     'ops-regression-findings.yml',
   ],
   ['deploy-web.yml:Roll production back', 'repair-rollback.yml'],
-  [
-    'verify-release-integrity.yml:Retain versioned public assets',
-    'deploy-retained-assets.yml',
-  ],
   ['verify-production-smoke.yml:Recovery', 'repair-production.yml'],
   ['verify-production-smoke.yml:Verify recovery', 'verify-recovery.yml'],
   [
@@ -100,10 +110,16 @@ const splitJobs = new Map([
 const encode = (value: string) =>
   encodeURIComponent(value).replaceAll('-', '%2D');
 export function resultScope(path: string, event: string) {
-  return encode(JSON.stringify([path, event]));
+  return encode(JSON.stringify([path, currentEvent(path, event)]));
 }
 
 export function resultKey(path: string, event: string, job: string) {
+  if (
+    path === dir + 'verify-randomized-tests.yml' &&
+    event === 'schedule' &&
+    /^(?:fuzz|pbt-random) replay_seed /.test(job)
+  )
+    event = 'workflow_dispatch';
   const target = splitJobs.get(path.slice(dir.length) + ':' + job);
   const scope = target
     ? resultScope(
@@ -111,7 +127,11 @@ export function resultKey(path: string, event: string, job: string) {
         target === 'repair-rollback.yml' ? 'workflow_dispatch' : 'workflow_run'
       )
     : resultScope(path, event);
-  return scope + '.' + encode(job);
+  const identifier =
+    sanitized(job) === job && job.length <= 240
+      ? job
+      : 'job-' + new Bun.CryptoHasher('sha256').update(job).digest('hex');
+  return scope + '.' + encode(identifier);
 }
 
 export function currentIssueKey(key: string | undefined) {
@@ -133,4 +153,23 @@ export function currentIssueKey(key: string | undefined) {
   } catch {
     return;
   }
+}
+
+export function sourceAttempt(run: Run): number {
+  return Number(
+    run.display_title?.match(
+      /attempt (\d+) · source run \d+ · [a-f0-9]{40}$/
+    )?.[1] ?? 1
+  );
+}
+
+export function sourceJob(id: string, attempt: number) {
+  return 'source run ' + id + (attempt === 1 ? '' : ' attempt ' + attempt);
+}
+
+export function sanitized(value: string) {
+  return value.replace(
+    /(?:https?:\/\/|github_pat_|gh[pousr]_|AKIA|Bearer\s+|(?:token|password|secret|api[_-]?key)\s*[:=]\s*)\S+/gi,
+    'redacted'
+  );
 }

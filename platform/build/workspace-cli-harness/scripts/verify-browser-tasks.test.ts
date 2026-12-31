@@ -8,7 +8,7 @@ test('hosted browser checks install the pinned renderer', () => {
   for (const name of [
     'verify-component-diagnostics',
     'verify-browser-journeys',
-    'verify-full-unit-tests',
+    'verify-source',
   ]) {
     expect(
       Object.values(workflow(name + '.yml').jobs)[0]?.steps?.some(
@@ -29,7 +29,7 @@ test('auth solver regressions have the pinned model tools', () => {
   expect(solverTask('@platform/quint-server#test')).toBe(true);
   expect(solverTask('@product/auth-client#test')).toBe(false);
   const setup = Object.values(
-    workflow('verify-full-unit-tests.yml').jobs
+    workflow('verify-source.yml').jobs
   )[0]?.steps?.find((step) => step.uses === './.github/actions/setup');
   expect(setup?.with?.['tools']?.split(' ')).toEqual(
     expect.arrayContaining(['http:apalache', 'java'])

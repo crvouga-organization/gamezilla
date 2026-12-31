@@ -44,13 +44,6 @@ const moves = [
   ],
   ['deploy', 'push', 'Build and upload release', 'deploy-web', 'push'],
   [
-    'release-integrity',
-    'workflow_run',
-    'Retain versioned public assets',
-    'deploy-retained-assets',
-    'workflow_run',
-  ],
-  [
     'production-smoke',
     'workflow_run',
     'Recovery',
@@ -137,7 +130,7 @@ test('in-flight web releases only expect their original observers', () => {
   const paths = [
     dir + 'verify-production-smoke.yml',
     dir + 'verify-release-integrity.yml',
-    dir + 'deploy-retained-assets.yml',
+    dir + 'new-observer.yml',
   ];
   const expected = new Map([['Deploy Web', paths]]);
   const now = Date.parse(run.updated_at) + 46 * 60000;
@@ -154,4 +147,38 @@ test('in-flight web releases only expect their original observers', () => {
       now
     ).map((r) => r.path)
   ).toEqual(paths);
+});
+
+test('the retired full unit suite needs every replacement scope to recover', () => {
+  const original = {
+    ...run,
+    path: dir + 'verify-full-unit-tests.yml',
+    event: 'schedule',
+    conclusion: 'failure',
+  };
+  const [failed] = reconcile(
+    original,
+    [{ name: 'Full Unit Tests', conclusion: 'failure' }],
+    new Map()
+  );
+  if (!failed) throw Error('expected an issue');
+  const key = currentIssueKey(failed.key);
+  if (!key) throw Error('expected a migrated issue');
+  const known = new Map([[key, { number: 42, body: failed.body }]]);
+  const source = currentRun({
+    ...run,
+    path: dir + 'verify-source.yml',
+    event: 'workflow_dispatch',
+    id: 15,
+  });
+  const jobs = ['Fast unit tests', 'Other unit tests', 'Game Tests'].map(
+    (name) => ({ name, conclusion: 'success' })
+  );
+  expect(reconcile(source, jobs.slice(0, 2), known)).toEqual([]);
+  expect(reconcile(source, jobs, known)).toMatchObject([
+    { state: 'closed', number: 42 },
+  ]);
+  expect(
+    reconcile(source, [{ name: 'Contracts', conclusion: 'skipped' }], known)
+  ).toMatchObject([{ state: 'open' }]);
 });

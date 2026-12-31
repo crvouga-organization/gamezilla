@@ -12,7 +12,7 @@ import {
   runPbtSuite,
 } from './run-suite';
 import { randomAttemptSeed } from './seed';
-import { recordSeeds } from './seed-record';
+import { recordSeeds, replaySeed } from './seed-record';
 import { PbtSessionUi } from './ui';
 
 type Cli = {
@@ -123,7 +123,8 @@ async function runAttempt(
   context: RunContext,
   attempt: number
 ): Promise<boolean> {
-  const seed = attemptSeed();
+  const replay = replaySeed(process.env['RANDOMIZED_REPLAY_SEED']);
+  const seed = replay ?? attemptSeed();
   context.ui.beginAttempt(attempt, seed);
   const result = await runPbtSuite({
     repoRoot: REPO_ROOT,
@@ -142,6 +143,14 @@ async function runAttempt(
     suiteFiles: context.suiteFiles,
     numRuns: DEFAULT_NUM_RUNS,
     attempts: context.attempts,
+    result: {
+      seed,
+      failedFiles: failed,
+      replayFiles:
+        replay !== undefined && result.ok
+          ? result.results.map((r) => r.file)
+          : [],
+    },
   });
   if (!result.ok) {
     context.ui.stopSession();

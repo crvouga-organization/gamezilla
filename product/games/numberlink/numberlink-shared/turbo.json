@@ -12,6 +12,7 @@
     "import:tsunagi": {
       "cache": false,
       "passThroughEnv": ["*"]
-    }
+    },
+    "verify:generated": { "cache": false }
   }
 }

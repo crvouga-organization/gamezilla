@@ -102,25 +102,13 @@ test('long suites bound concurrent runners and let queued partitions use their e
 
 test('interval checks run independently and keep only the latest pending schedule', () => {
   for (const name of [
-    'typecheck',
-    'lint',
-    'unit-tests',
-    'games',
-    'architecture',
-    'specifications',
-    'generated',
-    'contracts',
     'browser-contracts',
     'journeys',
     'code-scanning',
-    'workflow-security',
     'dependency-security',
     'regression-testing',
     'walkthroughs',
     'ui-quality',
-    'full-unit-tests',
-    'full-contracts',
-    'behavior',
     'postgres',
     'exploratory-testing',
     ...Object.keys(NIGHTLY_SUITES),
@@ -139,41 +127,43 @@ test('interval checks run independently and keep only the latest pending schedul
   }
 });
 
-test('the frequent source checks consult task caches without skipping execution', () => {
+test('push verification has independent budgets, manual recovery and no upstream release', () => {
   for (const name of [
-    'typecheck',
-    'lint',
-    'unit-tests',
-    'games',
-    'contracts',
+    'source',
+    'behavioral-tests',
+    'schema-evolution',
+    'secret-scanning',
+    'version-skew',
   ]) {
-    const suite = workflow(suiteWorkflowFile(name));
-    const steps = present(suite.jobs[name]?.steps, name);
-    const cache = present(
-      steps.find((step) => step.with?.['path'] === '.turbo/cache'),
-      name
-    );
-    expect(cache.with?.['key']).toContain('github.sha');
-    expect(cache.with?.['key']).toContain('github.job');
-    expect(cache.with?.['restore-keys']).toBeUndefined();
-    expect(cache.if).toBe(
-      "github.event_name == 'schedule' && github.run_attempt == 1"
-    );
-    const check = present(steps.at(-1), name);
-    expect(check.run).toContain('bunx turbo run');
-    expect(check.if).toBeUndefined();
+    const suite = workflow('verify-' + name + '.yml');
+    expect(suite.on).toMatchObject({
+      push: { branches: ['main'] },
+      workflow_dispatch: null,
+    });
+    expect(suite.concurrency['cancel-in-progress']).toBe(false);
+    expect(suite.concurrency).not.toHaveProperty('queue');
+    for (const job of Object.values(suite.jobs))
+      expect(job.needs).toBeUndefined();
   }
-});
-
-test('daily unit and contract suites still exercise the full workspace with fresh inputs', () => {
-  for (const name of ['full-unit-tests', 'full-contracts']) {
-    const suite = workflow(suiteWorkflowFile(name));
-    const steps = present(suite.jobs[name]?.steps, name);
-    const command = present(steps.at(-1)?.run, name);
-    expect(command).toContain(
-      'QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200 HARNESS_FUZZ_SEEDS=2'
-    );
-    expect(command).not.toContain('--filter=@');
-    expect(JSON.stringify(steps)).not.toContain('.turbo/cache');
-  }
+  const job = present(workflow('verify-source.yml').jobs['source'], 'source');
+  const scopes = present(job.strategy?.matrix?.include, 'scopes');
+  expect(job.strategy).toMatchObject({ 'fail-fast': false, 'max-parallel': 4 });
+  for (const item of scopes) expect(item.minutes).toBeGreaterThan(0);
+  const steps = present(job.steps, 'source steps');
+  const check = present(
+    steps.find((step) => step.name === 'Run the task graph'),
+    'run graph'
+  );
+  expect(check.if).toBeUndefined();
+  expect(
+    steps.find((step) => step.uses === './.github/actions/verification-inputs')
+      ?.if
+  ).toBe("github.event_name == 'push' && github.run_attempt == 1");
+  expect(check.run).toBe('./mise-tasks/verify-source "$SCOPE"');
+  const script = readFileSync(join(ROOT, 'mise-tasks/verify-source'), 'utf8');
+  expect(script).toContain(
+    'QUINT_REPLAY_TRACES=all PBT_NUM_RUNS=200 HARNESS_FUZZ_SEEDS=2'
+  );
+  expect(script).toContain('test:unit:{1..9}');
+  expect(script).toContain('test:contract:{0..4}');
 });

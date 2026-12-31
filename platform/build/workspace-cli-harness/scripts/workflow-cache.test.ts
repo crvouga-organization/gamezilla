@@ -297,26 +297,27 @@ test('hosted coverage runs three suites with a single test worker each', () => {
   });
 });
 
-test('main publishes the incremental compiler state', () => {
-  const workflow = (file: string) =>
-    Bun.YAML.parse(readFileSync(join(root, '.github/workflows', file), 'utf8'));
-  const warm = workflow('verify-typecheck-cache.yml');
-  const job = jsonField(jsonField(warm, 'jobs'), 'monitors-typecheck-cache');
-  expect(text(job, 'if')).toContain("github.ref == 'refs/heads/main'");
-  const steps = jobSteps(warm, 'monitors-typecheck-cache');
-  const writer = steps.find((step) =>
-    text(step, 'uses').startsWith('actions/cache@')
+test('only Turbo decides whether a task hash is reusable across revisions', () => {
+  const action = readFileSync(
+    join(root, '.github/actions/verification-inputs/action.yml'),
+    'utf8'
   );
-  const paths = [
-    'apps/*/.cache/tc.tsbuildinfo',
-    'product/*/*-harness/.cache/tc.tsbuildinfo',
-    'product/games/*/*-harness/.cache/tc.tsbuildinfo',
-    'product/*/*-client/.cache/tc.tsbuildinfo',
-    'product/games/*/*-client/.cache/tc.tsbuildinfo',
-  ];
-  expect(text(withOf(writer), 'path').trim().split('\n')).toEqual(paths);
-  const prefix = text(withOf(writer), 'restore-keys');
-  expect(prefix).toStartWith('tc-v1-');
-  expect(text(withOf(writer), 'key')).toBe(prefix + '${{ github.sha }}');
-  expect(text(steps.at(-1), 'run')).toContain('turbo run tc ');
+  expect(action).toContain('path: .turbo/cache');
+  expect(action).toContain('inputs.scope');
+  expect(action).not.toMatch(/github.sha|cache-hit|workflow_sha/);
+  expect(readRootTurbo(root).globalDependencies).toContain('mise.toml');
+  const config = JSON.parse(readFileSync(join(root, 'turbo.json'), 'utf8'));
+  expect(jsonField(config, 'globalEnv')).toEqual(
+    expect.arrayContaining([
+      'VERIFICATION_IMAGE',
+      'QUINT_REPLAY_TRACES',
+      'HARNESS_FUZZ_SEEDS',
+    ])
+  );
+  expect(
+    jsonField(
+      jsonField(jsonField(config, 'tasks'), '//#task:test:pbt:random'),
+      'cache'
+    )
+  ).toBe(false);
 });

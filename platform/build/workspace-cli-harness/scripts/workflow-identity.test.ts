@@ -105,7 +105,7 @@ test('configured builds check source spellings after identity materialization', 
 
 test('model checks install the pinned solver', () => {
   expect(
-    readFileSync(join(root, '.github/workflows/verify-contracts.yml'), 'utf8')
+    readFileSync(join(root, '.github/workflows/verify-source.yml'), 'utf8')
   ).toContain('java http:alloy http:apalache');
 });
 test('the focused Storybook diagnostic runs the selected states within the job budget', () => {

@@ -127,13 +127,22 @@ test('automated workflows leave merge-hold labels to the PR owner and maintainer
     }
 });
 
-test('a burst of merges starts only delivery, never routine verification', () => {
+test('a push starts independent source checks on main with no PR or merge queue', () => {
   for (const file of workflowYamlNames()) {
     const workflow = readYamlFixture(join(ROOT, '.github/workflows', file));
     const on = jsonField(workflow, 'on');
     expect(keysOf(on), file).not.toContain('merge_group');
     expect(keysOf(on), file).not.toContain('pull_request');
     if (!keysOf(on).includes('push')) continue;
+    if (file.startsWith('verify-')) {
+      expect(jsonField(on, 'push')).toEqual({ branches: ['main'] });
+      expect(keysOf(on).sort()).toEqual(['push', 'workflow_dispatch']);
+      expect(jsonField(workflow, 'permissions')).not.toHaveProperty(
+        'contents',
+        'write'
+      );
+      continue;
+    }
     if (file === 'deploy-web.yml') continue;
     expect([
       'deploy-infrastructure.yml',

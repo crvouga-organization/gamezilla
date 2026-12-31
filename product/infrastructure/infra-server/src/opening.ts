@@ -6,13 +6,17 @@ function hasControls(html: string, layout: string) {
   return body && /<button\b/.test(body) && /<nav\b/.test(body);
 }
 
-export function openingStatus(bytes: Uint8Array, expected: string) {
+export function missingOpeningParts(bytes: Uint8Array): string[] {
   const html = new TextDecoder().decode(bytes);
-  if (
-    hasControls(html, 'compact') &&
-    hasControls(html, 'wide') &&
-    /<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html)
-  )
-    return 'healthy';
+  const missing = ['compact', 'wide'].filter(
+    (layout) => !hasControls(html, layout)
+  );
+  if (!/<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html))
+    missing.push('module');
+  return missing;
+}
+
+export function openingStatus(bytes: Uint8Array, expected: string) {
+  if (!missingOpeningParts(bytes).length) return 'healthy';
   return sha256(bytes) === expected ? 'broken' : 'unattributed';
 }

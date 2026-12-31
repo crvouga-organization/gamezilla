@@ -18,6 +18,7 @@
     "import:boxoban": {
       "cache": false,
       "passThroughEnv": ["*"]
-    }
+    },
+    "verify:generated": { "cache": false }
   }
 }

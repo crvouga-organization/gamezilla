@@ -9,3 +9,11 @@ export function recordSeeds(name: string, record: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`);
 }
+
+export function replaySeed(raw: string | undefined): number | undefined {
+  if (!raw) return undefined;
+  const seed = Number(raw);
+  if (!/^-?\d+$/.test(raw) || seed < -(2 ** 31) || seed >= 2 ** 31)
+    throw new Error('Replay seed must be a signed 32-bit integer');
+  return seed;
+}

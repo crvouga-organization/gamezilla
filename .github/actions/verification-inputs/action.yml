@@ -1,0 +1,14 @@
+name: Verification inputs
+description: Restore task artifacts for Turbo to validate against individual task hashes
+inputs:
+  scope:
+    description: Independent suite or partition
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: turbo-v2-${{ inputs.scope }}-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}
+        restore-keys: turbo-v2-${{ inputs.scope }}-${{ runner.os }}-${{ runner.arch }}-

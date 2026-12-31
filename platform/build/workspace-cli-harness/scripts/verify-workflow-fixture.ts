@@ -18,7 +18,16 @@ export type Job = {
   name: string;
   strategy?: {
     'fail-fast'?: boolean | string;
-    matrix?: { shard?: number[] | string; revision?: string };
+    matrix?: {
+      shard?: number[] | string;
+      revision?: string;
+      include?: {
+        scope: string;
+        tools?: string;
+        minutes: number;
+        renderer?: boolean;
+      }[];
+    };
   };
   env?: Record<string, string>;
   needs?: string[];
@@ -60,9 +69,6 @@ export function suiteWorkflowFile(suite: string): string {
     coverage: 'verify-coverage-and-formal-models.yml',
     performance: 'verify-performance.yml',
     behavior: 'verify-behavioral-tests.yml',
-    'unit-tests': 'verify-fast-unit-tests.yml',
-    games: 'verify-game-tests.yml',
-    generated: 'verify-generated-files.yml',
     journeys: 'verify-release-journeys.yml',
     walkthroughs: 'verify-experience-walkthroughs.yml',
     postgres: 'verify-database-compatibility.yml',
