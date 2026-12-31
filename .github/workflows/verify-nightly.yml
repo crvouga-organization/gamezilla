@@ -679,17 +679,17 @@ jobs:
 
   verify-nightly-coverage:
     needs: verify-nightly-admission
-    name: verify-nightly:coverage (${{ matrix.shard }}/2)
+    name: verify-nightly:coverage (${{ matrix.shard }}/3)
     if: ${{ github.event_name == 'schedule' || !inputs.group || inputs.group == 'all' || inputs.group == 'coverage' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     env:
-      NIGHTLY_SHARD: ${{ matrix.shard }}/2
+      NIGHTLY_SHARD: ${{ matrix.shard }}/3
     permissions:
       contents: read
       actions: read # read the workflow creation time

@@ -14,6 +14,7 @@ import {
   missingTestResults,
   testBatches,
 } from '@platform/workspace-cli-harness/bun-test-batches';
+import { coveragePackagePart } from '@platform/workspace-cli-harness/verify-profile';
 import {
   type criticalInputs,
   criticalSession,
@@ -24,6 +25,7 @@ import {
   mutationReports,
   requireSameCases,
 } from '@product/test-world-harness/critical-test-history';
+import { coverageQueue, coverageShare } from './coverage-schedule';
 import type { CoverageThreshold } from './coverage-thresholds';
 import {
   branchSummary,
@@ -36,6 +38,7 @@ import {
   mutationCounts,
   THRESHOLD_ENV,
 } from './coverage-thresholds';
+import { failureExcerpt } from './failure-excerpt';
 import type { FileCoverage } from './lcov';
 import { formatLcov, mergeInto, parseLcov } from './lcov';
 import type { PackagePlan } from './packages';
@@ -51,7 +54,6 @@ const REPO_ROOT = join(import.meta.dirname, '../../../..');
 const ARTIFACT_DIR = join(REPO_ROOT, '.cache', 'coverage');
 const ARTIFACT_LABEL = '.cache/coverage';
 const DEFAULT_JOBS = 1;
-const FAILURE_TAIL_CHARS = 4000;
 
 type Options = {
   readonly filters: readonly string[];
@@ -291,35 +293,6 @@ async function drainQueue(context: DrainContext): Promise<void> {
   }
 }
 
-const COVERAGE_SECONDS: Readonly<Record<string, number>> = {
-  '@platform/outbox-formal-harness': 547,
-  '@product/game-plugins-harness': 485,
-  '@product/game-session-formal-harness': 303,
-  '@product/billing-harness': 291,
-  '@product/light-cycles-harness': 239,
-  '@platform/sync-engine-harness': 236,
-  '@platform/matchmaking-formal-harness': 203,
-  '@platform/db-schema-harness': 163,
-  '@product/app-shell-harness': 111,
-  '@platform/room-formal-harness': 88,
-  '@platform/db-indexes-formal-harness': 69,
-  '@product/storybook-harness': 61,
-};
-
-export function coverageQueue<T extends { plan: { name: string } }>(
-  batches: readonly T[][],
-  jobs: number
-): T[][] {
-  const queue = [...batches];
-  if (jobs <= 1) return queue;
-  const seconds = (batch: T[]): number =>
-    batch.reduce(
-      (sum, item) => sum + (COVERAGE_SECONDS[item.plan.name] ?? 0),
-      0
-    );
-  return queue.sort((a, b) => seconds(b) - seconds(a));
-}
-
 async function runSpecs(
   specs: readonly RunSpec[][],
   jobs: number,
@@ -373,8 +346,8 @@ function reportProgress(
     result.exitCode === 0 ? 'ok' : `exit ${String(result.exitCode)}`;
   const header = `[coverage] ${String(done).padStart(3)}/${String(total)} ${status.padEnd(7)} ${result.label} (${formatDuration(result.durationMs)})`;
   if (result.exitCode === 0) return [header];
-  const tail = result.output.slice(-FAILURE_TAIL_CHARS).trim();
-  return [header, tail === '' ? '  (no output)' : tail];
+  const excerpt = failureExcerpt(result.output);
+  return [header, excerpt === '' ? '  (no output)' : excerpt];
 }
 
 function writeArtifacts(
@@ -470,12 +443,21 @@ function fulfilled<T>(result: PromiseSettledResult<T>): T {
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2), process.env);
   const critical = process.argv.includes('--critical');
-  const { selected, skipped } = choosePackages(critical, options);
-  const specs = testBatches(buildSpecs(selected), true);
+  const chosen = choosePackages(critical, options);
+  const part = critical
+    ? { index: 0, count: 1 }
+    : coveragePackagePart(process.env['NIGHTLY_SHARD']);
+  const specs = coverageShare(
+    testBatches(buildSpecs(chosen.selected), true),
+    part
+  );
+  const ran = new Set(specs.flat().map((spec) => spec.plan.name));
+  const selected = chosen.selected.filter((plan) => ran.has(plan.name));
+  const { skipped } = chosen;
   removeTree(ARTIFACT_DIR);
   mkdirSync(ARTIFACT_DIR, { recursive: true });
   process.stdout.write(
-    `[coverage] ${String(specs.length)} test commands across ${String(selected.length)} packages (jobs=${String(options.jobs)})\n`
+    `[coverage] ${String(specs.length)} test commands across ${String(selected.length)} packages (part ${String(part.index + 1)}/${String(part.count)}, jobs=${String(options.jobs)})\n`
   );
   const session = critical
     ? criticalSession(selected.map((plan) => plan.name))

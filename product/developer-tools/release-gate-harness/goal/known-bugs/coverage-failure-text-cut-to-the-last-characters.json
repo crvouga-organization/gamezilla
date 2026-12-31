@@ -1,0 +1,4 @@
+{
+  "summary": "When a package failed under Verify Nightly coverage, the runner printed only the last 4000 characters of its output. Bun prints a test's error just before its (fail) line, so a failure followed by later passing tests showed only those passes, and the nightly could not say why game-plugins-harness, app-shell-harness and others failed. The runner now keeps each failing test's error, then the tail.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/failure-excerpt.test.ts"
+}

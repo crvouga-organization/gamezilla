@@ -172,8 +172,8 @@ test('visual, coverage, and gate matrices start flat with bounded parallelism', 
   });
   expect(nightly.jobs['verify-nightly-coverage']?.strategy).toMatchObject({
     'fail-fast': false,
-    'max-parallel': 2,
-    matrix: { shard: [1, 2] },
+    'max-parallel': 3,
+    matrix: { shard: [1, 2, 3] },
   });
   expect(nightly.jobs['verify-nightly-browser']?.strategy).toMatchObject({
     'fail-fast': false,

@@ -1,0 +1,4 @@
+{
+  "summary": "Verify Nightly coverage ran all 225 package test commands on one runner while the other ran only the formal models. Once game-plugins-harness (23 min), app-shell-harness (13 min) and sync-engine-harness (11 min) had grown, that runner reached its deadline at package 160 and exited 124. Coverage now takes three runners: one for the formal models and two that split the packages by how long each took the last time it was measured.",
+  "regressionTest": "product/developer-tools/release-gate-harness/scripts/coverage-worker-scheduling.test.ts"
+}

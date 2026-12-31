@@ -53,6 +53,8 @@ export type NightlySuite = {
 
 const STORYBOOK_MCP_TEST = '@product/storybook-harness#storybook:mcp:test';
 
+const COVERAGE_TASK = '//#task:verify:coverage';
+
 export const NIGHTLY_SUITES = {
   random: {
     summary:
@@ -86,7 +88,7 @@ export const NIGHTLY_SUITES = {
   coverage: {
     summary: 'Unit coverage, scripted mutants and formal verification',
     tasks: [
-      '//#task:verify:coverage',
+      COVERAGE_TASK,
       '@platform/db-indexes-shared#mutants',
       '@platform/sync-engine-harness#mutation-evidence',
       '@platform/sync-engine-harness#formal-nightly',
@@ -95,7 +97,7 @@ export const NIGHTLY_SUITES = {
       '@platform/db-indexes-formal-harness#formal-nightly',
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
-    shards: 2,
+    shards: 3,
     nightlyScope: 'whole',
     workflow: 'verify-nightly.yml',
     depth: 'release',
@@ -145,17 +147,37 @@ export function activeProfile(
   return PROFILES[name];
 }
 
+/**
+ * The share of coverage packages a coverage shard runs: the first shard
+ * runs only the formal models, the others split the packages between them.
+ */
+export function coveragePackagePart(shard: string | undefined): {
+  readonly index: number;
+  readonly count: number;
+} {
+  if (!shard) return { index: 0, count: 1 };
+  const count = NIGHTLY_SUITES.coverage.shards - 1;
+  const match = /^(\d+)\/(\d+)$/.exec(shard);
+  const place = Number(match?.[1]);
+  if (
+    match === null ||
+    Number(match[2]) !== NIGHTLY_SUITES.coverage.shards ||
+    place < 2 ||
+    place > NIGHTLY_SUITES.coverage.shards
+  )
+    throw new Error(`Unexpected coverage shard: ${shard}`);
+  return { index: place - 2, count };
+}
+
 function coverageTasksForShard(shard: string | undefined): readonly string[] {
-  if (!shard) return NIGHTLY_SUITES.coverage.tasks;
-  if (shard === '1/2')
-    return NIGHTLY_SUITES.coverage.tasks.filter((task) =>
-      task.endsWith('#formal-nightly')
-    );
-  if (shard === '2/2')
-    return NIGHTLY_SUITES.coverage.tasks.filter(
-      (task) => !task.endsWith('#formal-nightly')
-    );
-  throw new Error(`Unexpected coverage shard: ${shard}`);
+  const { tasks, shards } = NIGHTLY_SUITES.coverage;
+  if (!shard) return tasks;
+  if (shard === `1/${String(shards)}`)
+    return tasks.filter((task) => task.endsWith('#formal-nightly'));
+  const { index } = coveragePackagePart(shard);
+  if (index === 0)
+    return tasks.filter((task) => !task.endsWith('#formal-nightly'));
+  return [COVERAGE_TASK];
 }
 
 export function verifyAggregatorTasks(
