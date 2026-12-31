@@ -1,5 +1,5 @@
 @domain:chess
-Feature: Start chess against a bot at a familiar pace
+Feature: Start chess against a bot at a familiar time control
   Alice wants to start a practice game without entering minutes and seconds each time.
 
   Rule: A preset starts play immediately while Custom leaves the board unstarted

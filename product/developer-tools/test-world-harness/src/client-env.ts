@@ -24,10 +24,14 @@ import { createInMemorySecureStorage } from '@platform/secure-storage-shared/imp
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createNamespacedWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
+import { passkeysOn } from '@platform/sign-in-inhouse-client/passkey-requests';
+import { createPasskeyKeychainEmulator } from '@platform/sign-in-inhouse-server/passkey-keychain-emulator';
+import type { PasskeyDevice } from '@platform/sign-in-inhouse-shared/passkey-ceremony';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import { readTopicPositions } from '@platform/sync-engine-server/topic-positions';
 import { createControllableLifecycle } from '@platform/sync-engine-shared/app-lifecycle';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
+import type { CreateId } from '@platform/uuid-shared/create-id';
 import { createSeededCreateId } from '@platform/uuid-shared/seeded-create-id';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
 import { createSessionIdentityPort } from '@platform/uuid-shared/session-identity';
@@ -62,6 +66,7 @@ import { harnessClientServerFetch } from './client-server-fetch';
 import { harnessClientSql } from './client-sql';
 import type { HarnessComposition, HarnessRoomNode } from './composition';
 import type { HarnessDeviceDataDelays } from './device-data-delay';
+import { HARNESS_WEB_ORIGIN } from './harness-auth-provider';
 import { harnessFramePort } from './harness-frame-port';
 import type { HarnessIdps } from './idp';
 import { harnessBrowserFetch } from './idp';
@@ -283,6 +288,7 @@ function harnessAuthClientFactory(args: {
   readonly timers: ClientEnv['timers'];
   readonly secureStorage: ClientEnv['secureStorage'];
   readonly openAuthSession: HarnessBrowser['openAuthSession'];
+  readonly passkeyDevice: PasskeyDevice;
 }): {
   readonly createAuthClient: ClientEnv['createAuthClient'];
   readonly setPendingUsername: (username: string) => void;
@@ -302,6 +308,7 @@ function harnessAuthClientFactory(args: {
           createSecureStoreAuthClientStorage(args.secureStorage)
         ),
         openAuthSession: args.openAuthSession,
+        loadPasskeys: () => Promise.resolve(passkeysOn(args.passkeyDevice)),
         callbackUrl: `${HARNESS_SERVER_URL}/sso-callback`,
       });
       sharePendingSignupUsername(client, usernameOwner);
@@ -387,6 +394,7 @@ async function resetHarnessClientStorage(args: {
 }
 
 function createClientBrowserAndAuth(args: {
+  readonly passkeyIds: CreateId;
   readonly session: Session;
   readonly id: string;
   readonly browserFetch: HarnessBrowser['fetch'];
@@ -402,11 +410,21 @@ function createClientBrowserAndAuth(args: {
     onAuthSuccess: () =>
       setPendingUsername(fixtureSignupName(args.session, args.id)),
   });
+  const passkeys = createPasskeyKeychainEmulator(args.passkeyIds).device(
+    HARNESS_WEB_ORIGIN
+  );
   const authFactory = harnessAuthClientFactory({
     clock: args.clock,
     timers: args.timers,
     secureStorage: args.secureStorage,
     openAuthSession: browser.openAuthSession,
+    passkeyDevice: {
+      create: async (options) => {
+        setPendingUsername(fixtureSignupName(args.session, args.id));
+        return await passkeys.create(options);
+      },
+      get: async (options) => await passkeys.get(options),
+    },
   });
   setPendingUsername = authFactory.setPendingUsername;
   return { browser, createAuthClient: authFactory.createAuthClient };
@@ -447,6 +465,7 @@ export function makeHarnessClientEnv(
   const secureStorage = clientSecureStorage(ns);
   const kv = clientKv(ns);
   const { browser, createAuthClient } = createClientBrowserAndAuth({
+    passkeyIds: clientIdGenerator(seed, `keychain:${ns}`),
     session,
     id,
     browserFetch,

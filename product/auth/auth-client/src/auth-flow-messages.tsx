@@ -7,6 +7,10 @@ import {
   EmailLinkRefusedError,
 } from '@platform/sign-in-client/email-link-refused-error';
 import type { AuthErrorCode } from '@platform/sign-in-shared/auth-error-code';
+import {
+  type PasskeyRefusal,
+  PasskeyRefusedError,
+} from '@platform/sign-in-shared/passkey-client';
 import type { SignInMethodId } from '@platform/sign-in-shared/sign-in-method';
 import { explained } from '@platform/ui-semantic-client/semantic-content';
 
@@ -26,12 +30,20 @@ const EMAIL_LINK_MESSAGES = {
   unavailable: msg`Signing in by email isn't available.`,
 } as const satisfies Record<EmailLinkRefusal, unknown>;
 
+const PASSKEY_MESSAGES = {
+  unknown_passkey: msg`That passkey doesn't open an account here anymore. Sign in another way, or use your recovery code.`,
+  wrong_code: msg`That recovery code didn't work. Check each letter, and use the newest code you saved.`,
+  unavailable: msg`Passkeys don't work in this browser. Try another browser or another way to sign in.`,
+  refused: msg`We couldn't check that passkey. Try again.`,
+} as const satisfies Record<PasskeyRefusal, unknown>;
+
 const NEEDS_CONNECTION = msg`This needs a connection. Check yours, or work online if you chose to work offline.`;
 
 const PROVIDER_NAMES = {
   google: msg`Google`,
   apple: msg`Apple`,
   email: msg`Email`,
+  passkey: msg`Passkey`,
 } as const satisfies Record<SignInMethodId, unknown>;
 
 export function providerName(i18n: I18n, provider: SignInMethodId): string {
@@ -42,6 +54,9 @@ export function authFlowReason(i18n: I18n, error: unknown): string | null {
   if (error instanceof AuthFlowError) return i18n._(MESSAGES[error.code]);
   if (error instanceof EmailLinkRefusedError) {
     return i18n._(EMAIL_LINK_MESSAGES[error.refusal]);
+  }
+  if (error instanceof PasskeyRefusedError) {
+    return i18n._(PASSKEY_MESSAGES[error.refusal]);
   }
   if (error instanceof HttpNetworkError) return i18n._(NEEDS_CONNECTION);
   return null;

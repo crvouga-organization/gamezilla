@@ -29,10 +29,13 @@ test('a narrow account row keeps the full sign-in address beside each removal ac
             syncFailed: false,
             identities: methods,
             providers: ['google'],
+            passkeysOffered: false,
           }}
           removing={null}
           onConnect={() => Promise.resolve()}
           onRemove={() => undefined}
+          onConnectPasskey={() => Promise.resolve()}
+          onRenewRecoveryCode={() => Promise.resolve()}
           onCancelRemove={() => undefined}
           onConfirmRemove={() => Promise.resolve()}
         />
@@ -70,10 +73,13 @@ test('the only-method note is the methods card last row, on phone and desktop', 
                 },
               ],
               providers: ['google', 'apple'],
+              passkeysOffered: false,
             }}
             removing={null}
             onConnect={() => Promise.resolve()}
             onRemove={() => undefined}
+            onConnectPasskey={() => Promise.resolve()}
+            onRenewRecoveryCode={() => Promise.resolve()}
             onCancelRemove={() => undefined}
             onConfirmRemove={() => Promise.resolve()}
           />
@@ -104,10 +110,13 @@ test('Account reserves both captioned rows while the provider configuration sync
             syncFailed: false,
             identities: [],
             providers: ready() ? ['google', 'apple'] : [],
+            passkeysOffered: false,
           }}
           removing={null}
           onConnect={() => Promise.resolve()}
           onRemove={() => undefined}
+          onConnectPasskey={() => Promise.resolve()}
+          onRenewRecoveryCode={() => Promise.resolve()}
           onCancelRemove={() => undefined}
           onConfirmRemove={() => Promise.resolve()}
         />

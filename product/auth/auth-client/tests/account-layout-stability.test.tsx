@@ -31,6 +31,7 @@ function mountAccount(status: 'loading' | 'ready'): void {
             syncFailed: false,
             identities: [],
             providers: status === 'ready' ? ['google'] : [],
+            passkeysOffered: false,
           }}
           removingMethod={null}
           signingOutEverywhere={false}
@@ -41,6 +42,8 @@ function mountAccount(status: 'loading' | 'ready'): void {
           onSignOut={() => undefined}
           onConnectMethod={() => Promise.resolve()}
           onRemoveMethod={() => undefined}
+          onConnectPasskey={() => Promise.resolve()}
+          onRenewRecoveryCode={() => Promise.resolve()}
           onCancelRemoveMethod={() => undefined}
           onConfirmRemoveMethod={() => Promise.resolve()}
           onSignOutEverywhere={() => undefined}

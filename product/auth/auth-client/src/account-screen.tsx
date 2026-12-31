@@ -52,6 +52,8 @@ export function AccountScreen(props: AccountScreenProps): JSX.Element {
       onSignOut={() => signOut.open()}
       onConnectMethod={methods.connect}
       onRemoveMethod={methods.remove}
+      onConnectPasskey={methods.connectPasskey}
+      onRenewRecoveryCode={methods.renewRecoveryCode}
       onCancelRemoveMethod={methods.cancelRemove}
       onConfirmRemoveMethod={methods.confirmRemove}
       onSignOutEverywhere={everywhere.open}

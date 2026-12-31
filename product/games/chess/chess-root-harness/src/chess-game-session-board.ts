@@ -70,6 +70,19 @@ export const changeGameSession = scenarioAction({
   act: changeThroughGameSessionControls,
 });
 
+export const queueGameSessionMove = scenarioAction({
+  name: 'queueGameSessionMove',
+  act: async (s, actor: string, uci: string) => {
+    await bringToFront(s, actor);
+    const ui = await actorUi(s, actor);
+    await ui.get(GAME_SESSION_BOARD).layout();
+    const board = new ChessBoardFlows(ui, GAME_SESSION_BOARD);
+    await board.tapSquare(squareOf(uci.slice(0, 2)));
+    await board.tapSquare(squareOf(uci.slice(2, 4)));
+    await s.session.waitForIdle();
+  },
+});
+
 export async function readGameSessionBoardProbe(
   s: ProductHarness,
   actor: string

@@ -2,6 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import type { AuthClientPort } from '@platform/sign-in-shared/auth-client-port';
 import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-state';
+import type { PasskeyClient } from '@platform/sign-in-shared/passkey-client';
 import { sharePendingSignupUsername } from '@product/auth-shared/pending-signup-username';
 import type { OfflineNetworkController } from './offline-network-controller';
 import { offlineNetworkError } from './offline-network-http';
@@ -17,6 +18,16 @@ function offlineSession(
       offline.isOffline()
         ? Promise.reject(offlineNetworkError())
         : inner.refresh(),
+  };
+}
+
+function onlinePasskeys(
+  passkeys: PasskeyClient,
+  requireOnline: (work: () => Promise<void>) => Promise<void>
+): PasskeyClient {
+  return {
+    ...passkeys,
+    attempt: (asked) => requireOnline(() => passkeys.attempt(asked)),
   };
 }
 
@@ -44,6 +55,7 @@ export function createOfflineAuthClient(
       requireOnline(() => inner.requestEmailLink(email, options)),
     signInWithEmailLink: (link) =>
       requireOnline(() => inner.signInWithEmailLink(link)),
+    passkeys: inner.passkeys && onlinePasskeys(inner.passkeys, requireOnline),
     signOut: () => inner.signOut(),
     signOutEverywhere: () => requireOnline(() => inner.signOutEverywhere()),
     listIdentities: () => requireOnline(() => inner.listIdentities()),

@@ -1,5 +1,6 @@
 // @io-wall-ok network platform
 import { deferredModule } from '@platform/async-shared/deferred';
+import { maybeMissing } from '@platform/browser-client/maybe-missing';
 import { webPageLifecycle } from '@platform/browser-client/web-page-lifecycle';
 import { deviceStorageArea } from '@platform/browser-client/web-storage-area';
 import { webTabLocks } from '@platform/browser-client/web-tab-locks';
@@ -28,6 +29,7 @@ import type { PubSub } from '@platform/pubsub-shared/interface';
 import { createLazyWebSocketPubSub } from '@platform/pubsub-websocket-shared/lazy-websocket-pubsub';
 import { createSecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import { createWebSecureStorage } from '@platform/secure-storage-web-client/impl-web';
+import type { LoadPasskeys } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import { createInhouseAuthClient } from '@platform/sign-in-inhouse-client/create-inhouse-auth-client';
 import { oauthClientCallbackUrl } from '@platform/sign-in-inhouse-shared/oauth-client-callback-url';
 import type { OpenAuthSession } from '@platform/sign-in-shared/auth-client-port';
@@ -98,6 +100,19 @@ const RECOVER_IN_PROCESS = deferredModule(
 const WEB_PUSH = deferredModule(
   () => import('@platform/device-client/wall-web-push')
 );
+
+const WEB_PASSKEYS = deferredModule(
+  () => import('@platform/sign-in-inhouse-client/web-passkey-device')
+);
+
+function wallPasskeys(args: WallClientEnvArgs): LoadPasskeys | undefined {
+  const reachable =
+    args.platform === undefined &&
+    maybeMissing(globalThis.PublicKeyCredential) !== undefined;
+  return reachable
+    ? async () => (await WEB_PASSKEYS.load()).WEB_PASSKEYS
+    : undefined;
+}
 
 function cueActivation(): () => boolean {
   if ('audioSession' in navigator) {
@@ -358,6 +373,7 @@ function wallAuthClientFactory(
       ),
       openAuthSession,
       callbackUrl,
+      loadPasskeys: wallPasskeys(args),
     });
 }
 

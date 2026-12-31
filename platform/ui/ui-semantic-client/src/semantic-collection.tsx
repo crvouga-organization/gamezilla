@@ -183,6 +183,7 @@ const topics = {
   signOut: [LogOutIcon, 'general', undefined],
   deleteAccount: [Trash2Icon, 'general', 'destructive'],
   devices: [SmartphoneIcon, 'help', undefined],
+  recoveryCode: [SaveIcon, 'general', undefined],
   notifications: [BellIcon, 'help', undefined],
   exportData: [DatabaseIcon, 'progress', undefined],
   entitlement: [CheckIcon, 'progress', undefined],

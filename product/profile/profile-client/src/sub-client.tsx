@@ -3,6 +3,7 @@ import { useLingui } from '@platform/lingui-solid-client/macro';
 import { defineSubClient } from '@product/app-module-client/client';
 import { OpeningHandles as Handles } from '@product/test-ids-shared/opening-handles';
 import SessionProvider from './session-provider';
+import { useOwnName } from './use-own-name';
 
 function profileTabLabel(): string {
   const { t } = useLingui();
@@ -47,6 +48,7 @@ export const PROFILE_CLIENT = defineSubClient({
     },
   ],
   session: SessionProvider,
+  ownName: useOwnName,
   prefetch: () =>
     Promise.all([
       ProfileScreen.preload().then(() => ProfileEditScreen.preload()),

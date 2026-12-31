@@ -11,12 +11,12 @@ Feature: Finding my games on this device
 
   Scenario: Searching combines a name and a result
     When Alice searches her games for "Bob won"
-    Then only Alice's victory over Bob matches
+    Then only Alice's victory over Bob is found
 
-  Scenario: No opponent matches both conditions
+  Scenario: No opponent meets both conditions
     When Alice searches her games for "Carol timeout"
-    Then none of Alice's games match
+    Then none of Alice's games is found
 
   Scenario: An imported game is still searchable by opening and time control
     When Alice searches her games for "imported Italian 3+2"
-    Then only the imported Chess win matches
+    Then only the imported Chess win is found
