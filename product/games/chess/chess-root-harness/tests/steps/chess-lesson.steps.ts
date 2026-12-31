@@ -7,11 +7,15 @@ import {
   practiceQueen,
 } from '@product/chess-root-harness/chess-lesson-actions';
 import {
+  goBackInGame,
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
 import { gameSessionSeatName } from '@product/game-session-harness/game-session-reads';
-import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
+import {
+  gameSessionTimeLeftMs,
+  readGameSessionScreen,
+} from '@product/game-session-harness/game-session-screen';
 import { startSpace } from '@product/spaces-harness/space-actions';
 import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
@@ -58,9 +62,15 @@ Then(
   }
 );
 
-Given('{actor} is practising her first pawn move', async (w, actor: Actor) => {
-  await w.s.apply(startSpace, actor);
-  await w.s.apply(pickGame, actor, 'chess');
+When(
+  '{actor} returns from bot setup to the chess menu',
+  async (w, actor: Actor) => {
+    const ui = await w.s.read(actorUi, actor);
+    await ui.get('game-session-start').expect.visible();
+    await w.s.apply(goBackInGame, actor);
+  }
+);
+When('{actor} opens the first pawn lesson', async (w, actor: Actor) => {
   await w.s.apply(openGameChoice, actor, 'how-to-play');
   await w.s.apply(openPracticeLesson, actor, 'advance-a-pawn');
 });
@@ -97,7 +107,6 @@ When(
 Then(
   '{actor} has the first move in an easy chess game',
   async (w, actor: Actor) => {
-    const ui = await w.s.read(actorUi, actor);
     const screen = await w.s.read(readGameSessionScreen, actor);
     const current = screen?.current;
     expect(current?.black.kind).toBe('bot');
@@ -106,8 +115,14 @@ Then(
       'Bot (easy)'
     );
     expect(current?.turn).toBe('white');
-    await ui.get('play-bots-learn').expect.visible();
     expect(current?.moves).toHaveLength(0);
     expect(screen?.mySide).toBe('white');
   }
 );
+Then('{actor} can ask for a lesson from the board', async (w, actor: Actor) => {
+  const ui = await w.s.read(actorUi, actor);
+  await ui.get('play-bots-learn').expect.visible();
+});
+Then('{actor} plays without a clock', async (w, actor: Actor) => {
+  expect(await w.s.read(gameSessionTimeLeftMs, actor)).toBe(0);
+});
