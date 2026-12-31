@@ -252,7 +252,9 @@ test('runHourlyCostAlert opens and updates deduped issues', async () => {
     { dryRun: false }
   );
   expect(created).toEqual({ passed: false, exitCode: 0, action: 'create' });
-  const createCall = createCalls.find((call) => call.args[1] === 'create');
+  const createCall = createCalls.find(
+    (call) => call.args[0] === 'issue' && call.args[1] === 'create'
+  );
   expect(createCall?.args).toContain(HOURLY_COST_LABEL);
   expect(createCall?.args).toContain('--assignee');
   expect(createCall?.input).toContain(HOURLY_COST_MARKER);
