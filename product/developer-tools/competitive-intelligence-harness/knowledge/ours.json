@@ -6900,36 +6900,40 @@
     {
       "feature": "puzzle-library",
       "game": "chess",
-      "status": "partial",
-      "statement": "The starting catalogue loaded at release holds 2,000 puzzles from the open Lichess set, rated 415 to 2909, with 73 themes and opening tags to filter by. An operator screen can load a larger file.",
+      "status": "present",
+      "statement": "The release catalogue has 30,600 chess puzzles rated 400 to 2999, with 73 themes and opening tags. Each visit loads a daily selection near the chosen rating. Downloaded puzzles work offline.",
       "quality": {
-        "rating": 2,
-        "reason": "Leading chess sites serve hundreds of thousands to millions; a keen solver filtering by theme and rating will exhaust 2,000 within weeks, and only three puzzles sit above 2800."
+        "rating": 3,
+        "reason": "Every 200-point band offers at least 2,200 puzzles. A player can keep solving offline, but a rare theme and opening may have few matches in the current selection."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/games/chess/chess-puzzle-server/src/initialize-puzzle-catalog.ts"
+          "path": "product/games/chess/chess-puzzle-server/src/chess-puzzle-load-file-seeder.ts"
         },
         {
           "kind": "source",
-          "path": "product/games/chess/chess-puzzle-server/scripts/fixtures/chess-puzzles.load.csv"
+          "path": "product/games/chess/chess-puzzle-server/src/library-selection.ts"
         },
         {
           "kind": "source",
-          "path": "product/games/chess/chess-puzzle-shared/src/chess-puzzle-themes.ts"
+          "path": "product/puzzles/puzzle-import-shared/src/puzzle-questions.ts"
         },
         {
           "kind": "test",
-          "path": "product/developer-tools/release-gate-harness/scripts/deploy-puzzle-catalog.test.ts"
+          "path": "product/games/chess/chess-puzzle-server/tests/chess-library.property.test.ts"
         },
         {
           "kind": "test",
-          "path": "product/games/chess/chess-puzzle-shared/tests/lichess-puzzle-source.test.ts"
+          "path": "product/app-shell/app-shell-shared/tests/released-questions.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-puzzle-shared/tests/puzzle-catalogue.test.ts"
         }
       ],
       "limitations": [
-        "Code cannot show whether operators loaded a larger set in production."
+        "Counts describe the supplied catalogue. Operators can change the live pool. Only part of each rating band is on the device at once."
       ]
     },
     {

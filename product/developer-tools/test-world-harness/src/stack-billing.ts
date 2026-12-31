@@ -1,6 +1,13 @@
+// @io-wall-ok clock
+
 import { globalHttpFetch } from '@platform/http-client-shared/global';
 import { createStripeClient } from '@platform/payments-stripe-server/stripe-subscription';
-import { STACK_BILLING_TEST_KEY } from '@product/app-module-shared/harness-constants';
+import sql from '@platform/sql-shared/sql';
+import {
+  BILLING_FIXTURE_DAY_MS,
+  STACK_BILLING_TEST_KEY,
+} from '@product/app-module-shared/billing-fixtures';
+import { type LocalFixtureStack, withFixtureDatabase } from './stack-fixtures';
 
 function requireLocalProvider(origin: string) {
   const endpoint = new URL(origin);
@@ -40,7 +47,7 @@ export async function advanceLocalBillingClock(
     );
 }
 
-export async function providerFaults(
+async function providerFaults(
   origin: string,
   method: 'POST' | 'GET' | 'DELETE'
 ) {
@@ -77,4 +84,34 @@ function faultHits(body: unknown) {
   )
     throw Error('Missing simulator fault count');
   return first.hits;
+}
+
+export function providerOutage(stack: LocalFixtureStack) {
+  const control = (method: 'POST' | 'GET' | 'DELETE') =>
+    providerFaults(stack.billing, method);
+  return {
+    start: () => control('POST'),
+    stop: () => control('DELETE'),
+    hits: () => control('GET'),
+    agePeriod: (days: 6 | 8) =>
+      withFixtureDatabase(stack, (db) =>
+        db.transaction(async (tx) => {
+          const now = Date.now();
+          const end = now - days * BILLING_FIXTURE_DAY_MS;
+          const period = new Date(end).toISOString();
+          const previous = new Date(
+            end - 30 * BILLING_FIXTURE_DAY_MS
+          ).toISOString();
+          const changed = await tx.query(sql<{
+            id: string;
+          }>`UPDATE billing_subscriptions SET
+       current_period_end=${period}, confirmed_at=${previous}, read_at=${previous},
+       updated_at=${new Date(now).toISOString()}
+       WHERE status='active' AND deleted_at IS NULL AND provider='stripe'
+       RETURNING id`);
+          if (changed.length !== 1)
+            throw Error('Expected one paid local membership');
+        })
+      ),
+  };
 }

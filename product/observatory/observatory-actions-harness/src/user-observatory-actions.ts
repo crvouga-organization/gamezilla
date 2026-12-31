@@ -14,27 +14,10 @@ import type { ProductHarness } from '@product/test-world-harness/harness';
 import { signedInAccountOf } from '@product/test-world-harness/identity';
 import { bringToFront } from '@product/test-world-harness/observations';
 import { backToTabs } from '@product/test-world-harness/shell-actions';
-import {
-  emailOf,
-  liveSessionOf,
-  onlineNowRow,
-  watchEndedShown,
-  watchedPlace,
-  watchedScreen,
-  watchPageText,
-} from './session-reads';
+import { liveSessionOf } from './session-reads';
 
 const ONLINE_MS = 15_000;
 const OPEN_MS = 10_000;
-
-export {
-  emailOf,
-  onlineNowRow,
-  watchEndedShown,
-  watchedPlace,
-  watchedScreen,
-  watchPageText,
-};
 
 export const openUserObservatory = scenarioAction({
   name: 'openUserObservatory',

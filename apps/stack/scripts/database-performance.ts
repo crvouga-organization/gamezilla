@@ -2,7 +2,8 @@
 
 // @io-wall-ok process environment
 
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import { readUtf8, writeUtf8 } from '@platform/object-store-shared/helpers';

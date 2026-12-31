@@ -1,10 +1,7 @@
 // @io-wall-ok random network
 
-import {
-  monotonicClock,
-  wallClock,
-  wallTimers,
-} from '@platform/clock-shared/wall';
+import { monotonicClock, wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { BUG_REPORTER_TRUST_PATH } from '@product/app-root-server/bug-reporter-trust-path';
 import { createApiObjectStore } from '@product/app-root-server/object-store';
 import type { ApiWorkerEnv } from '@product/app-root-shared/env';

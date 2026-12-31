@@ -1,10 +1,10 @@
 import { expect } from 'bun:test';
 import {
-  observeSubscription,
   openBilling,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import { subscriptionShown } from '@product/billing-harness/billing-reads';
+import { observeSubscription } from '@product/billing-harness/provider-scenarios';
 import { openGameSessions } from '@product/game-session-harness/game-navigation';
 import {
   attemptGameSessionBoundary,
