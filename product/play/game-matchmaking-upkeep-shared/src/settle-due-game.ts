@@ -345,6 +345,58 @@ async function reloadAfterLock(
   return current !== null && current.outcome === 'ongoing' ? current : null;
 }
 
+async function loadPreparedRoomLocked(
+  repository: MultiplayerGameRepository,
+  deadline: DeadlineInput,
+  prepared: Extract<PreparedSettleDueGame, { readonly kind: 'room-synced' }>
+): Promise<LockedDueGame | null> {
+  const [initial, inserted] = await Promise.all([
+    repository.byId(deadline.gameId),
+    repository.lockParticipants(
+      multiplayerPeople(prepared.accepted),
+      deadline.nowMs
+    ),
+  ]);
+  const stored = await reloadAfterLock(repository, initial, inserted);
+  return stored === null ? null : { stored, prepared };
+}
+
+async function resolveDirectPrepared(
+  tx: SqlTx,
+  args: {
+    readonly repository: MultiplayerGameRepository;
+    readonly found: MultiplayerGame;
+    readonly nowMs: number;
+  },
+  rules: TurnGames,
+  rooms: RoomServicePort | undefined
+): Promise<{ readonly prepared: PreparedSettleDueGame | undefined } | null> {
+  const { repository, found, nowMs } = args;
+  if (!(await mayBeOver(found, nowMs, rules, rooms))) {
+    await scheduleEarlyLook(tx, found, nowMs);
+    return null;
+  }
+  const synced = await syncDirectDoGame(
+    { repository, found, nowMs },
+    rules,
+    rooms
+  );
+  if (synced === undefined) return { prepared: undefined };
+  if (synced.kind === 'noop') return null;
+  if (synced.kind === 'reschedule') {
+    await scheduleMultiplayerDeadline(tx, synced.game, nowMs);
+    return null;
+  }
+  return { prepared: synced };
+}
+
+function lockTargetFor(
+  found: MultiplayerGame,
+  prepared: PreparedSettleDueGame | undefined
+): MultiplayerGame {
+  return prepared?.kind === 'room-synced' ? prepared.accepted : found;
+}
+
 async function loadLockedDueGame(
   tx: SqlTx,
   deadline: DeadlineInput,
@@ -353,39 +405,26 @@ async function loadLockedDueGame(
 ): Promise<LockedDueGame | null> {
   const { prepared, gameId, nowMs } = deadline;
   const repository = new MultiplayerGameRepository(tx);
-  if (prepared?.kind === 'room-synced') {
-    const [initial, inserted] = await Promise.all([
-      repository.byId(gameId),
-      repository.lockParticipants(multiplayerPeople(prepared.accepted), nowMs),
-    ]);
-    const stored = await reloadAfterLock(repository, initial, inserted);
-    return stored === null ? null : { stored, prepared };
-  }
+  if (prepared?.kind === 'room-synced')
+    return loadPreparedRoomLocked(repository, deadline, prepared);
   const found = await repository.byId(gameId);
   if (found === null || found.outcome !== 'ongoing') return null;
-  if (
-    prepared === undefined &&
-    !(await mayBeOver(found, nowMs, rules, rooms))
-  ) {
-    await scheduleEarlyLook(tx, found, nowMs);
-    return null;
-  }
-  const synced =
+  const resolved =
     prepared === undefined
-      ? await syncDirectDoGame({ repository, found, nowMs }, rules, rooms)
-      : undefined;
-  if (synced?.kind === 'noop') return null;
-  if (synced?.kind === 'reschedule') {
-    await scheduleMultiplayerDeadline(tx, synced.game, nowMs);
-    return null;
-  }
-  const lockTarget = synced?.kind === 'room-synced' ? synced.accepted : found;
+      ? await resolveDirectPrepared(
+          tx,
+          { repository, found, nowMs },
+          rules,
+          rooms
+        )
+      : { prepared };
+  if (resolved === null) return null;
   const inserted = await repository.lockParticipants(
-    multiplayerPeople(lockTarget),
+    multiplayerPeople(lockTargetFor(found, resolved.prepared)),
     nowMs
   );
   const stored = await reloadAfterLock(repository, found, inserted);
-  return stored === null ? null : { stored, prepared: synced ?? prepared };
+  return stored === null ? null : { stored, prepared: resolved.prepared };
 }
 
 export async function settleDueGame(
