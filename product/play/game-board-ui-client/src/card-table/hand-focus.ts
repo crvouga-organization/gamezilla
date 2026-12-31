@@ -101,3 +101,10 @@ export function handCardStyle(
     '--hand-narrow-step': String(index % NARROW_ROW),
   };
 }
+
+export function sameList(previous: readonly string[], next: readonly string[]) {
+  return (
+    previous.length === next.length &&
+    next.every((item, i) => item === previous[i])
+  );
+}

@@ -29,6 +29,7 @@ import {
   handSpan,
   NARROW_ROW,
   ONE_ROW_MAX,
+  sameList,
 } from './hand-focus';
 import {
   CardTableContext,
@@ -355,13 +356,6 @@ function HandCard(props: HandCardProps): JSX.Element {
         {(_id) => <HandCardFace card={card()} />}
       </Show>
     </SdkButton>
-  );
-}
-
-function sameList(previous: readonly string[], next: readonly string[]) {
-  return (
-    previous.length === next.length &&
-    next.every((item, i) => item === previous[i])
   );
 }
 

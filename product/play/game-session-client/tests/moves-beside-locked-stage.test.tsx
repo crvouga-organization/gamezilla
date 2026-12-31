@@ -57,9 +57,10 @@ const PLACES = [
 
 test.each(PLACES)(
   'a %s watcher at %i px looks back at the moves and returns while the stage is locked',
-  (mode, width) => {
+  async (mode, width) => {
     const { ply } = mountVisit(mode, width);
     expect(screen.queryByTestId('board-moves')).toBeNull();
+    await screen.findByTestId('space-board-moves');
     press('space-board-moves');
     press('game-session-review-move-1');
     expect(ply()).toBe(1);

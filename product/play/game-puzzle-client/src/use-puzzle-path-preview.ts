@@ -15,7 +15,7 @@ import {
   PreviewPuzzlePath,
   SpaceDeviceControlAttr,
 } from '@product/spaces-shared/space-device-control';
-import { createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 
 const UPDATE_INTERVAL_MS = 50;
 const KEEP_ALIVE_MS = 1000;
@@ -69,7 +69,7 @@ function createSharingPort(
   const open =
     (turn: symbol): ShowPath =>
     (read) => {
-      if (port().turn === turn) send(read);
+      if (untrack(port).turn === turn) send(read);
     };
   const port = createMemo<SharingPort>((previous) => {
     const next = target();
@@ -191,7 +191,7 @@ export function createPuzzlePathPreview(
       ? createPreviewSender(current.room, current.scope, timers)
       : undefined;
   });
-  const port = createSharingPort(target, (read) => sender()?.show(read));
+  const port = createSharingPort(target, (read) => untrack(sender)?.show(read));
   let active: ReturnType<typeof createPreviewSender> | undefined;
   createSteadyEffect(sender, (next) => {
     active?.dispose(active.room === next?.room);
