@@ -610,7 +610,7 @@
   },
   "platform/spec-languages/quint-shared": {
     "SRP-MOD-IO-CAPS": 0,
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "platform/room/room-formal-harness": {
     "SRP-MOD-EXPORTS": 0,
