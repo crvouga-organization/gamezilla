@@ -33,6 +33,7 @@ type MultiplayerOfferVotes = {
 export type MultiplayerConfirm = 'resign' | 'abort';
 
 export type MultiplayerGameView = {
+  readonly watching?: boolean;
   readonly timeControl?: string | undefined;
   readonly target?: string | undefined;
   readonly players: number;

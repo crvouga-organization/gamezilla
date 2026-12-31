@@ -12,6 +12,8 @@ The [monetization strategy](../product/billing/specs/monetization-strategy.yaml)
 
 Budget for people as well as infrastructure. At the current US web prices, a hypothetical even mix of monthly and yearly subscribers yields $6 per month on average. Allowing 15% for fees and losses leaves $5.10. At 100,000 monthly Lichess-like players the model projects $124.89 of infrastructure. Twenty-five subscriptions would cover that alone. Funding another $5,000 of work would take 1,005 subscriptions. Replace these assumptions with actual costs and net settlements before committing to recurring work.
 
+At most eight people can watch a match. One visible tab costs about $0.000162 per ten minutes at a three-second refresh, plus room uptime.
+
 ## Cost checks
 
 | Guard | What it holds |

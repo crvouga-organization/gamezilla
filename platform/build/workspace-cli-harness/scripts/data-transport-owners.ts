@@ -260,6 +260,12 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: TOOLING,
   },
   {
+    path: 'product/play/game-matchmaking-client/src/use-watched-match.ts',
+    category: 'ROOM_BOUNDARY',
+    reason:
+      'reads unsaved public room positions without granting spectators a player socket',
+  },
+  {
     path: 'product/spaces/spaces-client/src/space-room-admission.ts',
     category: 'ROOM_BOUNDARY',
     reason: ROOM,
