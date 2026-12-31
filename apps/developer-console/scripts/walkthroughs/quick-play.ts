@@ -79,6 +79,39 @@ async function seeLobby(d: Director) {
   );
 }
 
+async function followResult(d: Director) {
+  const guest = d.actor('A');
+  await d.step(
+    ['board', 'Chess', 'A'],
+    'Open a shared checkmate as a guest',
+    'The final position is read-only and offers a game of Chess',
+    async () => {
+      await guest.goto(
+        '/result/rnbqkbnr-1p1ppQ1p-p1p5-6p1-2B1P3-8-PPPP1PPP-RNB1K1NR_b_KQkq_-_0_4'
+      );
+      await guest.see('shared-final-position');
+      await guest.attribute(
+        'shared-final-position-square-f7',
+        'aria-disabled',
+        'true'
+      );
+      await guest.see('play-shared-game', 'Play Chess');
+      await guest.absent('share-result');
+    }
+  );
+  await d.step(
+    ['play', 'Chess', 'A'],
+    'Press Play Chess',
+    'The guest gets a fresh board with the first move',
+    async () => {
+      await guest.hit('play-shared-game');
+      await readyBoard(guest);
+      await guest.see(pawn);
+      await guest.absent('shared-final-position');
+    }
+  );
+}
+
 async function followPlayLink(d: Director) {
   await open(d);
   const a = d.actor('A');
@@ -187,6 +220,20 @@ export const quickPlay: Plan[] = [
       sources: ['app-shell/play-from-lobby'],
     }),
     perform: seeLobby,
+  },
+  {
+    spec: journey({
+      id: 'shared-result',
+      title: 'Play after opening a shared result',
+      description:
+        'A new guest opens a shared checkmate and starts a game of Chess.',
+      features: ['games', 'navigation', 'chess'],
+      roles: ['Guest'],
+      routes: ['/result/:board', '/play/:gameId', ...spaceRoutes],
+      states: ['final position', 'ready board'],
+      sources: ['play/shareable-result'],
+    }),
+    perform: followResult,
   },
   {
     spec: journey({
