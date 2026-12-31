@@ -6,7 +6,6 @@ import {
   RoomClient,
   type RoomClientConfig,
 } from '@platform/room-client/room-client';
-import type { RoomStateActor } from '@platform/room-client/room-client-protocol';
 import type { ClientTransport } from '@platform/room-shared/transport';
 import type {
   RoomCommandPayload,
@@ -37,6 +36,15 @@ import { cleanup, render } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
 
 afterEach(cleanup);
+
+type RoomStateActor = NonNullable<
+  RoomClientConfig<
+    RoomState,
+    RoomCommandPayload,
+    RoomEvent,
+    string
+  >['stateActor']
+>;
 
 function stubGame(id: string): RegisteredTurnGame {
   const prefix = `${id}:`;

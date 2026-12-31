@@ -1,11 +1,6 @@
 import { serialize } from 'bun:jsc';
 import { expect, test } from 'bun:test';
-import {
-  type Projection,
-  patchRoom,
-  validProjection,
-  type Work,
-} from '@platform/room-client/room-client-protocol';
+import type { Projection, Work } from '@platform/room-client/room-actor';
 import { createTurnGames } from '@platform/turn-game-shared/game-rules';
 import {
   MATCH_GAME_KEY,
@@ -102,6 +97,15 @@ function committedWork(
   };
 }
 
+function isProjection(value: unknown): value is Projection {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'committed' in value &&
+    Array.isArray(value.committed)
+  );
+}
+
 function resultData(reply: unknown): Projection {
   if (
     typeof reply !== 'object' ||
@@ -109,11 +113,50 @@ function resultData(reply: unknown): Projection {
     !('kind' in reply) ||
     reply.kind !== 'result' ||
     !('data' in reply) ||
-    !validProjection(reply.data)
+    !isProjection(reply.data)
   ) {
     throw new Error('expected actor result reply');
   }
   return reply.data;
+}
+
+function applyGameEdit(
+  game: Record<string, unknown>,
+  edit: Projection['committed'][number]
+): Record<string, unknown> {
+  const field = edit[0][1];
+  if (edit[0].length !== 2 || edit[0][0] !== MATCH_GAME_KEY || !field) {
+    throw new Error('unexpected committed edit path');
+  }
+  const next = { ...game };
+  if (edit.length === 1) {
+    Reflect.deleteProperty(next, field);
+    return next;
+  }
+  if (edit.length === 2) {
+    next[field] = edit[1];
+    return next;
+  }
+  const [, suffix, prefix] = edit;
+  const previous = next[field];
+  if (
+    typeof previous === 'string' &&
+    typeof suffix === 'string' &&
+    prefix === previous.length
+  ) {
+    next[field] = previous + suffix;
+    return next;
+  }
+  throw new Error('unexpected prefix edit');
+}
+
+function patchedGame(
+  base: Record<string, unknown>,
+  edits: Projection['committed']
+): Record<string, unknown> {
+  let game = { ...base };
+  for (const edit of edits) game = applyGameEdit(game, edit);
+  return game;
 }
 
 test('the production match actor returns only the new move of a long history', async () => {
@@ -160,7 +203,7 @@ test('the bundled match actor reduces a compact chess move identically to create
   ];
   const reply = await askActor(committedWork(seed, event));
   const result = resultData(reply);
-  const actual = patchRoom(seed, result.committed)[MATCH_GAME_KEY];
+  const actual = patchedGame(chessStartGame, result.committed);
   expect(actual).toEqual(expected);
   expect(actual).toMatchObject({
     revision: 2,
