@@ -72,7 +72,7 @@ async function buildRelease(apiOrigin: string): Promise<void> {
     configFile: join(PACKAGE_DIR, 'vite.config.mts'),
     mode: 'production',
     cacheDir: artifacts.viteCacheDir,
-    build: { outDir: artifacts.distDir, emptyOutDir: true },
+    build: { outDir: artifacts.distDir, emptyOutDir: true, sourcemap: 'hidden' },
   });
 }
 

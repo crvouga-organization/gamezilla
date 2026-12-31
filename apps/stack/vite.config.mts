@@ -294,7 +294,7 @@ export default defineConfig(({ mode }) => ({
     target: 'es2022',
     outDir: resolve(consoleDir, 'dist'),
     emptyOutDir: true,
-    sourcemap: false,
+    sourcemap: "hidden",
     cssCodeSplit: true,
     assetsInlineLimit: 0,
     reportCompressedSize: false,

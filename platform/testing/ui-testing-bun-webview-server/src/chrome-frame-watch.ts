@@ -131,6 +131,9 @@ export async function watchChromeFrames(
   await view.cdp('Page.addScriptToEvaluateOnNewDocument', {
     source: frameMonitorScript(),
   });
+  await view.cdp('Profiler.enable');
+  await view.cdp('Profiler.setSamplingInterval', { interval: 250 });
+  await view.cdp('Profiler.start');
   let settled = false;
   return {
     problems: tally.problems,
@@ -138,6 +141,8 @@ export async function watchChromeFrames(
     settle: async () => {
       if (settled) return;
       settled = true;
+      const prof = await view.cdp('Profiler.stop').catch(() => null);
+      if (prof !== null) await Bun.write(`/tmp/n53/prof/${String(Date.now())}-${String(Math.random()).slice(2,8)}.json`, JSON.stringify({ frames: tally.summary(), problems: tally.problems(), prof }));
       if (originOf(view.url) === appOrigin) {
         const type = await view
           .evaluate(READ_FRAME_MONITOR_SCRIPT)
