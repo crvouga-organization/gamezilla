@@ -62,7 +62,7 @@ const FAST_PR_GOVERNANCE_TASKS: ReadonlySet<string> = new Set([
   '@platform/workspace-cli-harness#verify:workflow-security',
 ]);
 
-export function isFastPrGovernanceTask(taskId: string): boolean {
+function isFastPrGovernanceTask(taskId: string): boolean {
   return (
     FAST_PR_GOVERNANCE_TASKS.has(taskId) ||
     taskId.startsWith('@platform/workspace-cli-harness#ci:')
@@ -156,4 +156,16 @@ export function formatDurations(
     `turbo-ci-run: finished in ${formatSeconds(totalMs)}` +
     (parts.length > 0 ? ` (${parts.join(', ')})` : '')
   );
+}
+
+export function verifyCacheConcurrency(
+  env: NodeJS.ProcessEnv,
+  fallback: number
+): number {
+  const value = env['VERIFY_CACHE_CONCURRENCY']?.trim();
+  if (!value) return fallback;
+  const count = Number(value);
+  if (!Number.isSafeInteger(count) || count < 1)
+    throw new Error('VERIFY_CACHE_CONCURRENCY must be a positive integer');
+  return count;
 }

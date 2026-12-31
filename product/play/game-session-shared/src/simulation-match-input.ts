@@ -3,6 +3,12 @@ import {
   isMessageEnvelope,
   isPlainRecord,
 } from '@platform/message-shared/message';
+import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
+import { encodePgnDelta } from '@product/game-matchmaking-shared/match-intent';
+import type {
+  MatchMoveAppliedPayload,
+  MatchRoomGame,
+} from '@product/game-matchmaking-shared/match-room';
 import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 
 export type MatchSimulationControl = {
@@ -30,3 +36,51 @@ export const SubmitMatchSimulationInput = createMessageNamespace(
     isMessageEnvelope(value['input']) &&
     SubmitSimulationInput.is(value['input'])
 );
+
+function sameOptional<T>(
+  left: T | null | undefined,
+  right: T | null | undefined
+): boolean {
+  return (left ?? null) === (right ?? null);
+}
+
+export function buildMoveApplied(
+  before: MatchRoomGame,
+  after: MultiplayerGame
+): MatchMoveAppliedPayload {
+  const { pgnDelta, pgnMode } = encodePgnDelta(before.pgn, after.pgn);
+  return {
+    id: after.id,
+    revision: after.revision,
+    fen: after.fen,
+    pgnDelta,
+    ...(pgnMode === undefined ? {} : { pgnMode }),
+    turn: after.turn,
+    outcome: after.outcome,
+    ...(sameOptional(after.winners, before.winners)
+      ? {}
+      : { winners: after.winners }),
+    reason: after.reason,
+    ...(sameOptional(after.white_ms, before.white_ms)
+      ? {}
+      : { white_ms: after.white_ms }),
+    ...(sameOptional(after.black_ms, before.black_ms)
+      ? {}
+      : { black_ms: after.black_ms }),
+    ...(sameOptional(after.red_ms, before.red_ms)
+      ? {}
+      : { red_ms: after.red_ms }),
+    ...(sameOptional(after.blue_ms, before.blue_ms)
+      ? {}
+      : { blue_ms: after.blue_ms }),
+    ...(sameOptional(after.clock_at_ms, before.clock_at_ms)
+      ? {}
+      : { clock_at_ms: after.clock_at_ms }),
+    ...(sameOptional(after.draw_offer_by, before.draw_offer_by)
+      ? {}
+      : { draw_offer_by: after.draw_offer_by }),
+    ...(sameOptional(after.draw_votes, before.draw_votes)
+      ? {}
+      : { draw_votes: after.draw_votes }),
+  };
+}

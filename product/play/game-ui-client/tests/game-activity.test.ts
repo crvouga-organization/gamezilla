@@ -63,10 +63,8 @@ test('only square playfields are constrained to a square', () => {
     fit: 'square',
     workspace: false,
   });
-  expect(playfieldPlan(undefined)).toEqual({
-    fit: undefined,
-    workspace: false,
-  });
+  for (const field of [undefined, 'arena'] as const)
+    expect(playfieldPlan(field)).toEqual({ fit: undefined, workspace: false });
   for (const field of [
     'card-table',
     'board-and-rack',

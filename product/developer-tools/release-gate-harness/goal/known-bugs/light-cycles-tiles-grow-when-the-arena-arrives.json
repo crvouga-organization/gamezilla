@@ -1,0 +1,4 @@
+{
+  "summary": "In Light Cycles with three or four players on a phone, the player tiles grew when the arena had loaded, which pushed the board down.",
+  "regressionTest": "product/games/light-cycles/light-cycles-client/tests/light-cycles-frame-commands.test.ts"
+}
