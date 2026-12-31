@@ -4,7 +4,7 @@ import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
-import { readStringField, respondWithSession } from './auth-route-handlers';
+import { readStringField } from './auth-route-handlers';
 import type { CreateAuthAppDeps } from './create-auth-app-types';
 import { normalizeEmailAddress } from './email-link-delivery';
 import { EmailLinkRepository } from './email-link-repository';
@@ -13,6 +13,8 @@ import { fieldOf } from './json-record';
 import { outcomeParams } from './oauth-handlers';
 import { PendingLinkRepository } from './pending-link-repository';
 import type { ProviderIdentity } from './provider-identity';
+import { respondWithSession } from './session-answer';
+import { fromTrustedOrigin } from './trusted-request';
 
 const TOKEN_MAX_LENGTH = 256;
 const BODY_MAX_BYTES = 4096;
@@ -24,11 +26,6 @@ type LinkRequest = {
 };
 
 type Refusal = { readonly error: string };
-
-function fromTrustedOrigin(c: Context, deps: CreateAuthAppDeps): boolean {
-  const origin = c.req.header('origin');
-  return origin === undefined || deps.trustedOrigins.includes(origin);
-}
 
 function optionalField(raw: unknown, key: string): string | null | undefined {
   const value = fieldOf(raw, key);

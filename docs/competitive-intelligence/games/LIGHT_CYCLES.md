@@ -15,7 +15,7 @@ _Nothing recorded._
 | Play without an account | unknown | [present 4/5](../OURS.md#oursguest-play) |  | 0 |
 | Short path to the first move | unknown | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 0 |
 | First-run guidance | unknown | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 0 |
-| Sign-in methods | unknown | [partial 2/5](../OURS.md#ourssign-in-methods) |  | 0 |
+| Sign-in methods | unknown | [present 4/5](../OURS.md#ourssign-in-methods) |  | 0 |
 | Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | unknown | [partial 3/5](../OURS.md#ourscross-device-sync) |  | 0 |
 | Primary navigation | unknown | [partial 3/5](../OURS.md#oursprimary-navigation) |  | 0 |
@@ -52,7 +52,7 @@ _Nothing recorded._
 | Replay a finished game | unknown | [partial 3/5](../OURS.md#oursreplay-viewerlight-cycles) |  | 0 |
 | Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
 | Casual or rated choice | unknown | [partial 3/5](../OURS.md#oursunrated-choice) |  | 0 |
 | Scheduled tournaments | unknown | [absent 1/5](../OURS.md#oursscheduled-tournaments) |  | 0 |
 | Player-made tournaments | unknown | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 0 |

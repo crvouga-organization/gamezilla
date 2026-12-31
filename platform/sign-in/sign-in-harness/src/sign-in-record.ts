@@ -31,6 +31,7 @@ export type Snapshot = {
 export type ActKind =
   | 'prove'
   | 'connect'
+  | 'recover'
   | 'separate'
   | 'remove'
   | 'sign-out'
@@ -51,6 +52,8 @@ export type Act = {
   readonly provider: string | null;
   readonly mail: string | null;
   readonly question: string | null;
+  readonly code: string | null;
+  readonly told: string | null;
 };
 
 export const NO_ACT: Act = {
@@ -62,6 +65,8 @@ export const NO_ACT: Act = {
   provider: null,
   mail: null,
   question: null,
+  code: null,
+  told: null,
 };
 
 function isSet(flag: unknown): boolean {

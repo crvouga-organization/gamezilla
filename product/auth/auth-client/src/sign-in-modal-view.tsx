@@ -1,9 +1,11 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { AuthLinkRequiredError } from '@platform/sign-in-client/auth-link-required-error';
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
+import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { Failure, Loading } from '@platform/ui-semantic-client/semantic-state';
 import { Prompt, Surface } from '@platform/ui-semantic-client/semantic-surface';
+import type { PasskeyWays } from '@product/auth-passkey-client/passkey-method-row';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
@@ -35,6 +37,10 @@ export type SignInModalViewProps = {
   /** Decline a pending link: the new sign-in becomes its own account. */
   readonly onSeparate: (token: string) => void;
   readonly onContinueWithEmail: () => void;
+  /** Null where this device cannot use passkeys. */
+  readonly passkeys: PasskeyWays | null;
+  /** Offered after a passkey could not sign the person in. */
+  readonly onUseRecoveryCode: (() => void) | null;
 };
 
 type SignInFace = 'idle' | 'loading' | 'error';
@@ -67,6 +73,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
         onProveLink={props.onProveLink}
         onSeparate={props.onSeparate}
         onContinueWithEmail={props.onContinueWithEmail}
+        onUseRecoveryCode={props.onUseRecoveryCode}
         idleBody={
           <SignInModalBody
             methodsLoading={props.methodsLoading}
@@ -74,6 +81,7 @@ export function SignInModalView(props: SignInModalViewProps): JSX.Element {
             signInUnavailableReason={props.signInUnavailableReason}
             onContinueWithEmail={props.onContinueWithEmail}
             onPress={props.onSignIn}
+            passkeys={props.passkeys}
           />
         }
       />
@@ -90,6 +98,7 @@ function SignInPhaseContent(props: {
   onProveLink: (provider: OauthProviderId, token: string) => void;
   onSeparate: (token: string) => void;
   onContinueWithEmail: () => void;
+  onUseRecoveryCode: (() => void) | null;
   idleBody: JSX.Element;
 }): JSX.Element {
   const { t } = useLingui();
@@ -115,6 +124,7 @@ function SignInPhaseContent(props: {
           onProveLink={props.onProveLink}
           onSeparate={props.onSeparate}
           onContinueWithEmail={props.onContinueWithEmail}
+          onUseRecoveryCode={props.onUseRecoveryCode}
         />
       </Match>
     </Switch>
@@ -137,6 +147,7 @@ function SignInFailureContent(props: {
   onProveLink: (provider: OauthProviderId, token: string) => void;
   onSeparate: (token: string) => void;
   onContinueWithEmail: () => void;
+  onUseRecoveryCode: (() => void) | null;
 }): JSX.Element {
   return (
     <Show
@@ -146,6 +157,7 @@ function SignInFailureContent(props: {
           error={props.error}
           onClose={props.onClose}
           onRetry={props.onRetry}
+          onUseRecoveryCode={props.onUseRecoveryCode}
         />
       }
     >
@@ -172,6 +184,7 @@ function SignInErrorContent(props: {
   error: () => Error | null;
   onClose: () => void;
   onRetry: () => void;
+  onUseRecoveryCode: (() => void) | null;
 }): JSX.Element {
   const { i18n, t } = useLingui();
   return (
@@ -188,6 +201,16 @@ function SignInErrorContent(props: {
             retry={{ label: t`Try again`, onClick: props.onRetry }}
           />
         </StateArea>
+        <Show when={props.onUseRecoveryCode}>
+          {(use) => (
+            <Action
+              purpose="support"
+              label={t`Use a recovery code`}
+              run={() => use()()}
+              dataSet={{ testid: Handles.authRecoveryCodeUse }}
+            />
+          )}
+        </Show>
       </Prompt>
     </Section>
   );

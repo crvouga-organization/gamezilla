@@ -18,7 +18,6 @@
 | Board and piece appearance | incomplete | [partial 2/5](../OURS.md#oursboard-appearance) | [connect-balls.board-appearance](../rivals/CONNECT_BALLS.md#connect-ballsboard-appearance) | 3 |
 | Languages | incomplete | [partial 2/5](../OURS.md#ourslanguage-support) | [connect-balls.language-support](../rivals/CONNECT_BALLS.md#connect-ballslanguage-support) | 4 |
 | Moves and best solution | incomplete | [partial 2/5](../OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](../rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
 | Share a result | incomplete | [partial 4/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 
 ## Every feature
@@ -28,7 +27,7 @@
 | Play without an account | unrated | [present 4/5](../OURS.md#oursguest-play) | [dot-knot.guest-play](../rivals/DOT_KNOT.md#dot-knotguest-play) | 3 |
 | Short path to the first move | unmatched | [partial 4/5](../OURS.md#ourstime-to-first-move) |  | 3 |
 | First-run guidance | unmatched | [partial 3/5](../OURS.md#oursonboarding-guidance) |  | 1 |
-| Sign-in methods | unrated | [partial 2/5](../OURS.md#ourssign-in-methods) | [dot-knot.sign-in-methods](../rivals/DOT_KNOT.md#dot-knotsign-in-methods) | 2 |
+| Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [dot-knot.sign-in-methods](../rivals/DOT_KNOT.md#dot-knotsign-in-methods) | 2 |
 | Guest progress carries over | unmatched | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 1 |
 | Same state on every device | unrated | [partial 3/5](../OURS.md#ourscross-device-sync) | [flow-free.cross-device-sync](../rivals/FLOW_FREE.md#flow-freecross-device-sync) | 1 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [connect-balls.primary-navigation](../rivals/CONNECT_BALLS.md#connect-ballsprimary-navigation) | 5 |
@@ -48,7 +47,7 @@
 | Voice or video | unknown | [absent 1/5](../OURS.md#oursvoice-or-video) |  | 0 |
 | Share a result | incomplete | [partial 4/5](../OURS.md#oursshareable-result) | [flow-free.shareable-result](../rivals/FLOW_FREE.md#flow-freeshareable-result) | 2 |
 | Skill rating | unknown | [present 4/5](../OURS.md#oursskill-rating) |  | 0 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
+| Leaderboards | unrated | [present 4/5](../OURS.md#oursleaderboards) | [dot-knot.leaderboards](../rivals/DOT_KNOT.md#dot-knotleaderboards) | 2 |
 | Game history | unknown | [present 4/5](../OURS.md#oursgame-history) |  | 0 |
 | Personal statistics | unmatched | [present 4/5](../OURS.md#ourspersonal-statistics) |  | 1 |
 | Teaching the rules | unrated | [present 4/5](../OURS.md#oursrules-teachingnumberlink) | [connect-balls.rules-teaching](../rivals/CONNECT_BALLS.md#connect-ballsrules-teaching) | 3 |

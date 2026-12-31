@@ -89,7 +89,7 @@ test('provider selection defaults to GitHub and rejects anything it does not kno
     );
 });
 
-test('the whole factory runs without GitHub: work, review, auto-merge and merge on the local provider', async () => {
+test('the whole factory runs without GitHub and without a person: work, pull request and merge on the local provider', async () => {
   const { capabilities, calls, saved } = host('all=local', { items: [item] });
   await work(capabilities);
   const opened = saved();
@@ -98,14 +98,43 @@ test('the whole factory runs without GitHub: work, review, auto-merge and merge 
     { item: '12', author: 'factory', autoMerge: false, open: true },
   ]);
   expect(Object.values(opened.saved)).toEqual([[change]]);
-  const wiring = wire(capabilities);
-  expect((await runMergeQueue(wiring)).needsAttention).toMatchObject([
-    { state: 'auto-merge-off' },
-  ]);
-  await wiring.requests.enableAutoMerge(opened.requests[0]?.id ?? '');
   expect((await runMergeQueue(wire(capabilities))).merged).toBe('1');
   expect(saved().requests[0]).toMatchObject({ open: false, merged: true });
   expect(calls).toEqual([]);
+});
+
+test('a factory pull request that fails is closed and tried again, and the third failure goes to triage (regression: factory-failed-pr-waits-forever)', async () => {
+  const { capabilities, saved } = host('all=local', { items: [item] });
+  const fail = () => {
+    const state = saved();
+    const requests = state.requests.map((request) =>
+      request.open
+        ? {
+            ...request,
+            checks: [{ name: 'local', state: 'failed', startedAt: '' }],
+          }
+        : request
+    );
+    capabilities
+      .state('state.json')
+      .write(JSON.stringify({ ...state, requests }));
+  };
+  for (const attempt of [1, 2]) {
+    await work(capabilities);
+    fail();
+    const report = await runMergeQueue(wire(capabilities));
+    expect(report.retried).toEqual([String(attempt)]);
+    expect(saved().items[0]).toMatchObject({ ready: true, attempt });
+  }
+  expect(new Set(saved().requests.map(({ branch }) => branch)).size).toBe(2);
+  await work(capabilities);
+  fail();
+  await runMergeQueue(wire(capabilities));
+  expect(saved().items[0]).toMatchObject({ ready: false, attempt: 3 });
+  expect(saved().triaged).toEqual([
+    { id: '12', reason: '3 pull requests failed' },
+  ]);
+  expect(saved().requests.filter((request) => request.open)).toEqual([]);
 });
 
 test('ports mix: GitHub issues feed a local code host, and the local pause stops both', async () => {

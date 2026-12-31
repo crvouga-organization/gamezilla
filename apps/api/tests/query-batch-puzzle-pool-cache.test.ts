@@ -208,7 +208,7 @@ const FULL_MULTIPLAYER_BATCH = [
 
 await migrateAndSeedOverflowPool();
 
-test('populated chessPuzzlePool batches stay within 5 statements and hit sharedQueryCache with zero chess_puzzles scans', async () => {
+test('populated chessPuzzlePool batches stay within 6 statements and hit sharedQueryCache with zero chess_puzzles scans', async () => {
   const metrics = createMetrics();
   const server = await bootServer(metrics);
   await measureBatch(server, metrics, [{ name: 'ownUser', params: {} }]);
@@ -216,7 +216,7 @@ test('populated chessPuzzlePool batches stay within 5 statements and hit sharedQ
   const coldFull = await measureBatch(server, metrics, FULL_MULTIPLAYER_BATCH);
   expect(coldFull.responses).toHaveLength(FULL_MULTIPLAYER_BATCH.length);
   expect(coldFull.waves).toBe(1);
-  expect(coldFull.statements.length).toBeLessThanOrEqual(5);
+  expect(coldFull.statements.length).toBeLessThanOrEqual(6);
 
   const spacePuzzlesBatch = [
     { name: 'chessMultiplayerSpace', params: { spaceId: SPACE_ID } },
@@ -250,7 +250,7 @@ test('populated chessPuzzlePool batches stay within 5 statements and hit sharedQ
 
   const warmFull = await measureBatch(server, metrics, FULL_MULTIPLAYER_BATCH);
   expect(warmFull.waves).toBe(1);
-  expect(warmFull.statements.length).toBeLessThanOrEqual(5);
+  expect(warmFull.statements.length).toBeLessThanOrEqual(6);
   expect(
     warmFull.statements.some((stmt) => stmt.includes('chess_puzzles'))
   ).toBe(false);

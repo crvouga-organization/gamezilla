@@ -81,6 +81,7 @@
     "@product/observatory-shared": "workspace:*",
     "@product/permissions-server": "workspace:*",
     "@product/permissions-shared": "workspace:*",
+    "@product/product-identity-shared": "workspace:*",
     "@product/profile-shared": "workspace:*",
     "@product/puzzle-catalogue-server": "workspace:*",
     "@product/puzzle-import-shared": "workspace:*",

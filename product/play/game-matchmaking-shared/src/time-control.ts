@@ -1,17 +1,14 @@
-export type ClockSpeed = 'bullet' | 'blitz' | 'rapid' | 'classical' | 'daily';
+import type { ClockSpeed } from '@product/game-matchmaking-search-shared/pool-names';
+
+export {
+  type ClockSpeed,
+  MULTIPLAYER_SPEEDS,
+} from '@product/game-matchmaking-search-shared/pool-names';
 
 export type MultiplayerRatingPool =
   | ClockSpeed
   | 'game'
   | `${string}:${ClockSpeed | 'game'}`;
-
-export const MULTIPLAYER_SPEEDS: readonly ClockSpeed[] = [
-  'bullet',
-  'blitz',
-  'rapid',
-  'classical',
-  'daily',
-];
 
 export type TimeControl = {
   readonly id: string;

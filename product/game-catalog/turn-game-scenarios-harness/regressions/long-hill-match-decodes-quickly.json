@@ -1,0 +1,423 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "long-hill-match-decodes-quickly",
+  "summary": "games/quoridor-hill/matched stops responding: the scenario did not finish within 45000 ms of wall time",
+  "invariant": null,
+  "issue": 4203,
+  "failedAt": "5bd7c5080390483290b23985b871528541ae2019",
+  "minimumSteps": 97,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "0e4f8275f34d8479",
+    "scenario": {
+      "target": "games/quoridor-hill/matched",
+      "fidelity": "in-process",
+      "seed": 2147483643,
+      "input": 201,
+      "network": null,
+      "steps": [
+        {
+          "action": "playOn",
+          "args": [29, 430]
+        },
+        {
+          "action": "retryMove",
+          "args": [732]
+        },
+        {
+          "action": "playOn",
+          "args": [7, 607]
+        },
+        {
+          "action": "retryMove",
+          "args": [252]
+        },
+        {
+          "action": "retryMove",
+          "args": [206]
+        },
+        {
+          "action": "playOn",
+          "args": [39, 304]
+        },
+        {
+          "action": "playOn",
+          "args": [15, 608]
+        },
+        {
+          "action": "playOn",
+          "args": [43, 659]
+        },
+        {
+          "action": "playOn",
+          "args": [16, 153]
+        },
+        {
+          "action": "retryMove",
+          "args": [957]
+        },
+        {
+          "action": "retryMove",
+          "args": [57]
+        },
+        {
+          "action": "playOn",
+          "args": [22, 792]
+        },
+        {
+          "action": "retryMove",
+          "args": [695]
+        },
+        {
+          "action": "retryMove",
+          "args": [728]
+        },
+        {
+          "action": "retryMove",
+          "args": [353]
+        },
+        {
+          "action": "playOn",
+          "args": [26, 351]
+        },
+        {
+          "action": "playOn",
+          "args": [38, 426]
+        },
+        {
+          "action": "playOn",
+          "args": [58, 467]
+        },
+        {
+          "action": "playOn",
+          "args": [20, 762]
+        },
+        {
+          "action": "retryMove",
+          "args": [712]
+        },
+        {
+          "action": "playOn",
+          "args": [35, 301]
+        },
+        {
+          "action": "playOn",
+          "args": [15, 863]
+        },
+        {
+          "action": "retryMove",
+          "args": [82]
+        },
+        {
+          "action": "retryMove",
+          "args": [557]
+        },
+        {
+          "action": "playOn",
+          "args": [7, 713]
+        },
+        {
+          "action": "retryMove",
+          "args": [487]
+        },
+        {
+          "action": "retryMove",
+          "args": [30]
+        },
+        {
+          "action": "playOn",
+          "args": [45, 190]
+        },
+        {
+          "action": "playOn",
+          "args": [55, 166]
+        },
+        {
+          "action": "playOn",
+          "args": [55, 682]
+        },
+        {
+          "action": "retryMove",
+          "args": [666]
+        },
+        {
+          "action": "playOn",
+          "args": [25, 461]
+        },
+        {
+          "action": "playOn",
+          "args": [60, 388]
+        },
+        {
+          "action": "playOn",
+          "args": [28, 845]
+        },
+        {
+          "action": "playOn",
+          "args": [11, 588]
+        },
+        {
+          "action": "retryMove",
+          "args": [968]
+        },
+        {
+          "action": "playOn",
+          "args": [49, 39]
+        },
+        {
+          "action": "retryMove",
+          "args": [602]
+        },
+        {
+          "action": "retryMove",
+          "args": [425]
+        },
+        {
+          "action": "retryMove",
+          "args": [883]
+        },
+        {
+          "action": "playOn",
+          "args": [11, 888]
+        },
+        {
+          "action": "retryMove",
+          "args": [167]
+        },
+        {
+          "action": "playOn",
+          "args": [34, 12]
+        },
+        {
+          "action": "playOn",
+          "args": [55, 901]
+        },
+        {
+          "action": "playOn",
+          "args": [8, 393]
+        },
+        {
+          "action": "playOn",
+          "args": [30, 496]
+        },
+        {
+          "action": "playOn",
+          "args": [34, 453]
+        },
+        {
+          "action": "playOn",
+          "args": [53, 84]
+        },
+        {
+          "action": "playOn",
+          "args": [46, 287]
+        },
+        {
+          "action": "playOn",
+          "args": [7, 109]
+        },
+        {
+          "action": "retryMove",
+          "args": [394]
+        },
+        {
+          "action": "retryMove",
+          "args": [909]
+        },
+        {
+          "action": "retryMove",
+          "args": [710]
+        },
+        {
+          "action": "playOn",
+          "args": [20, 944]
+        },
+        {
+          "action": "retryMove",
+          "args": [444]
+        },
+        {
+          "action": "playOn",
+          "args": [10, 5]
+        },
+        {
+          "action": "retryMove",
+          "args": [901]
+        },
+        {
+          "action": "playOn",
+          "args": [14, 203]
+        },
+        {
+          "action": "retryMove",
+          "args": [51]
+        },
+        {
+          "action": "retryMove",
+          "args": [875]
+        },
+        {
+          "action": "playOn",
+          "args": [27, 538]
+        },
+        {
+          "action": "playOn",
+          "args": [55, 105]
+        },
+        {
+          "action": "playOn",
+          "args": [38, 924]
+        },
+        {
+          "action": "playOn",
+          "args": [2, 238]
+        },
+        {
+          "action": "retryMove",
+          "args": [285]
+        },
+        {
+          "action": "playOn",
+          "args": [26, 612]
+        },
+        {
+          "action": "retryMove",
+          "args": [617]
+        },
+        {
+          "action": "playOn",
+          "args": [1, 294]
+        },
+        {
+          "action": "playOn",
+          "args": [20, 679]
+        },
+        {
+          "action": "playOn",
+          "args": [46, 532]
+        },
+        {
+          "action": "playOn",
+          "args": [59, 643]
+        },
+        {
+          "action": "retryMove",
+          "args": [387]
+        },
+        {
+          "action": "retryMove",
+          "args": [696]
+        },
+        {
+          "action": "retryMove",
+          "args": [813]
+        },
+        {
+          "action": "playOn",
+          "args": [16, 543]
+        },
+        {
+          "action": "retryMove",
+          "args": [481]
+        },
+        {
+          "action": "playOn",
+          "args": [21, 959]
+        },
+        {
+          "action": "retryMove",
+          "args": [350]
+        },
+        {
+          "action": "retryMove",
+          "args": [470]
+        },
+        {
+          "action": "playOn",
+          "args": [40, 275]
+        },
+        {
+          "action": "playOn",
+          "args": [41, 755]
+        },
+        {
+          "action": "playOn",
+          "args": [14, 669]
+        },
+        {
+          "action": "retryMove",
+          "args": [134]
+        },
+        {
+          "action": "retryMove",
+          "args": [699]
+        },
+        {
+          "action": "playOn",
+          "args": [40, 130]
+        },
+        {
+          "action": "playOn",
+          "args": [50, 141]
+        },
+        {
+          "action": "playOn",
+          "args": [5, 684]
+        },
+        {
+          "action": "retryMove",
+          "args": [956]
+        },
+        {
+          "action": "retryMove",
+          "args": [769]
+        },
+        {
+          "action": "playOn",
+          "args": [34, 866]
+        },
+        {
+          "action": "playOn",
+          "args": [38, 104]
+        },
+        {
+          "action": "playOn",
+          "args": [58, 979]
+        },
+        {
+          "action": "playOn",
+          "args": [3, 649]
+        },
+        {
+          "action": "playOn",
+          "args": [26, 349]
+        },
+        {
+          "action": "playOn",
+          "args": [8, 903]
+        },
+        {
+          "action": "playOn",
+          "args": [9, 795]
+        },
+        {
+          "action": "playOn",
+          "args": [52, 395]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

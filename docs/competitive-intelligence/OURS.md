@@ -1158,15 +1158,15 @@ Proof: [source](../../product/app-shell/app-root-client/src/language.tsx), [test
 
 #### ours.leaderboards
 
-partial · 2/5
+present · 4/5
 
-The leaderboard on a profile ranks that person and the opponents they met, by wins in their finished matched games, up to 25 places and 16 game boards, with a speed filter. A space also has weekly standings among its people. There is no global, national or friends ranking by rating.
+On your profile, compare settled ratings among friends first or switch to everyone. Pick a game, speed or rated puzzle feed. Equal ratings share a place. See your progress while provisional, your own rating and the points to a higher player. Stats privacy and blocks apply before ranking. The separate wins board still compares opponents you met.
 
-**Why.** A board made of your own opponents and sorted by wins does not answer how good you are or who is best.
+**Why.** Friends need not have met in a match to compare. A small group can see who is level and the gap to the next player. The public board shows leaders without an exact place for every player.
 
-**Limits.** Searched leaderboard, ranking and standings across client and server source.
+**Limits.** Signed-in profiles only. Up to 25 leaders from a bounded selection of friends or the highest 256 rating rows. Hidden and provisional players can shorten the list. No national rankings, distribution or full public pagination.
 
-Proof: [source](../../product/play/game-session-server/src/profile-match-runners.ts), [source](../../product/play/game-matchmaking-shared/src/profile-match-standings.ts), [source](../../product/play/game-matchmaking-client/src/profile-match-leaderboard.tsx), [source](../../product/play/game-session-client/src/weekly-standings-view.tsx), [test](../../product/play/game-matchmaking-shared/tests/profile-match-standings.test.ts), [test](../../product/play/game-session-client/tests/weekly-standings.test.ts), [ours.guest-record-desktop.stats](OURS.md#oursguest-record-desktopstats)
+Proof: [source](../../product/play/game-matchmaking-client/src/rating-leaderboard-view.tsx), [source](../../product/play/game-session-server/src/rating-leaderboard.ts), [source](../../product/play/game-matchmaking-shared/src/profile-match-queries.ts), [test](../../product/play/game-session-server/tests/rating-leaderboard.test.ts), [test](../../product/play/game-matchmaking-client/tests/rating-leaderboard.test.tsx)
 
 #### ours.legal-move-guidance.battleship
 
@@ -2646,15 +2646,15 @@ Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.ts
 
 #### ours.sign-in-methods
 
-partial · 2/5
+present · 4/5
 
-On the live site the sign-in dialog offers one method, Google. An email link that works once for 10 minutes and Apple sign-in exist in the source but were not offered to a guest. Linked methods can be added or removed later. There is no password, passkey or phone sign-in.
+A guest makes an account with a passkey in one step: the device asks for a fingerprint, face or screen lock, and no email, password or outside company is involved. The passkey signs them in on every device that shares it. A recovery code, shown once, makes a new passkey when the old one is lost and signs out every other device. Google works next to it, and methods can be connected or removed later.
 
-**Why.** Google is quick for those who have it, but a visitor without a Google account, or unwilling to use it, cannot create an account at all.
+**Why.** Creating an account and returning to it each took under a second on a local copy, nothing secret is stored and a lost device has a way back. An account keeps one passkey, and the phone apps cannot use one yet.
 
-**Limits.** Searched the product source for passkey and webauthn and found no sign-in code. The offered methods depend on the server settings and were seen in one browser on a computer on 21 December 2026.
+**Limits.** Seen working on 30 December 2026 on a local copy in Chromium with an emulated authenticator, on a phone size and a wide screen, not yet on the live site. The phone apps and browsers without passkeys offer the other methods and say why. An email link and Apple sign-in exist in the source but need an outside account that the live site does not have.
 
-Proof: [source](../../product/auth/auth-client/src/use-sign-in-methods.tsx), [source](../../product/auth/auth-client/src/email-sign-in-form.tsx), [source](../../product/auth/auth-client/src/sign-in-modal-body.tsx), [test](../../product/auth/auth-client/tests/email-sign-in.test.tsx), [test](../../product/auth/auth-client/tests/sign-in-methods-await-server-config.test.tsx), [ours.returning-guest-desktop.sign-in](OURS.md#oursreturning-guest-desktopsign-in)
+Proof: [source](../../product/auth/auth-client/src/use-sign-in-methods.tsx), [source](../../product/auth/auth-client/src/sign-in-modal-body.tsx), [source](../../platform/sign-in/sign-in-inhouse-server/src/passkey-auth.ts), [spec](../../product/auth/specs/passkey.feature), [test](../../platform/sign-in/sign-in-inhouse-server/tests/passkey-security.test.ts), [test](../../platform/sign-in/sign-in-inhouse-server/tests/passkey-recovery.test.ts), [test](../../product/auth/auth-client/tests/passkey-sign-in.test.tsx)
 
 #### ours.skill-based-pairing
 

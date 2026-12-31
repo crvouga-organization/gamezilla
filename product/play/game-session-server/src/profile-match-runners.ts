@@ -4,7 +4,6 @@ import {
   requestReadSharing,
   requestReadVersion,
 } from '@platform/sql-client-shared/statement-cache';
-import { wireCount } from '@platform/sync-engine-results-shared/result-values';
 import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
@@ -14,12 +13,15 @@ import {
   readSharedUserMultiplayerGames,
 } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import {
+  matchKeptActivity,
+  matchKeptRecord,
+} from '@product/game-matchmaking-shared/profile-kept-games';
+import {
   headToHead,
   type MatchBoard,
   matchActivity,
   matchLeaderboard,
   matchRecord,
-  PROFILE_ACTIVITY_LIMIT,
 } from '@product/game-matchmaking-shared/profile-match-queries';
 import {
   boardOf,
@@ -48,19 +50,17 @@ import {
 } from './finished-game-sql';
 import {
   boardFromRankedRows,
-  compareRecentItems,
-  countsFromRawRows,
   type FinishedSummary,
   finishedGamesFromSession,
   type GameOf,
   type GamesOf,
   gameBoardsFromSql,
+  type HiddenPlayers,
   hiddenPlayers,
   type KeptSummary,
   parseFinishedSummary,
   parseKeptSummary,
   type Row,
-  recentFromRaw,
   summarizeHeadToHead,
 } from './finished-game-summary';
 import type {
@@ -68,6 +68,8 @@ import type {
   MatchControlCatalog,
   OfferedMatchControl,
 } from './match-control-catalog';
+import { wireCounts, wireRecent } from './profile-match-wire';
+import { ratingLeaderboardRunner } from './rating-leaderboard';
 
 type OwnParams = { readonly userId: string };
 type BoardFilter = { readonly gameId: string; readonly speed: ClockSpeed };
@@ -106,14 +108,12 @@ async function canViewUserMatchData(
   key:
     | typeof PERMISSION.profileViewMatches
     | typeof PERMISSION.profileViewStats,
-  controls: readonly OfferedMatchControl[]
+  prefetch: (ctx: QueryCtx, userId: string) => Promise<unknown>
 ): Promise<boolean> {
   const nowMs = ctx.env.now().getTime();
   const isSelf = ctx.env.actorId === params.userId;
   if (!isSelf && getRequestReadScope(ctx.db) !== undefined) {
-    void readFinishedSummary(ctx, params.userId, controls).catch(
-      () => undefined
-    );
+    void prefetch(ctx, params.userId).catch(() => undefined);
   }
   const [person, decide] = await Promise.all([
     isSelf
@@ -145,33 +145,43 @@ function startKeptGamesWhileAuthorizing(
   void readKeptSummary(db, userId).catch(() => undefined);
 }
 
+const prefetchFinished =
+  (controls: readonly OfferedMatchControl[]) =>
+  (ctx: QueryCtx, userId: string) =>
+    readFinishedSummary(ctx, userId, controls);
+
+const prefetchKept = (ctx: QueryCtx, userId: string) =>
+  readKeptSummary(ctx.db, userId);
+
 const makeAuthorizeActivity =
   (controls: readonly OfferedMatchControl[]) =>
-  (ctx: QueryCtx, params: OwnParams) => {
-    startKeptGamesWhileAuthorizing(ctx, params);
-    return canViewUserMatchData(
+  (ctx: QueryCtx, params: OwnParams) =>
+    canViewUserMatchData(
       ctx,
       params,
       PERMISSION.profileViewMatches,
-      controls
+      prefetchFinished(controls)
     );
-  };
 
 const makeAuthorizeStats =
   (controls: readonly OfferedMatchControl[]) =>
   (ctx: QueryCtx, params: OwnParams) =>
-    canViewUserMatchData(ctx, params, PERMISSION.profileViewStats, controls);
-
-const makeAuthorizeRecord =
-  (controls: readonly OfferedMatchControl[]) =>
-  (ctx: QueryCtx, params: OwnParams) => {
-    startKeptGamesWhileAuthorizing(ctx, params);
-    return canViewUserMatchData(
+    canViewUserMatchData(
       ctx,
       params,
       PERMISSION.profileViewStats,
-      controls
+      prefetchFinished(controls)
     );
+
+const authorizeKept =
+  (
+    key:
+      | typeof PERMISSION.profileViewMatches
+      | typeof PERMISSION.profileViewStats
+  ) =>
+  (ctx: QueryCtx, params: OwnParams) => {
+    startKeptGamesWhileAuthorizing(ctx, params);
+    return canViewUserMatchData(ctx, params, key, prefetchKept);
   };
 
 type FinishedSummaryCacheEntry = {
@@ -203,9 +213,7 @@ async function queryFinishedSummary(
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
   return parseFinishedSummary(
-    await ctx.db.query(
-      await finishedSummarySql(userId, ctx.env.actorId, controls)
-    ),
+    await ctx.db.query(finishedSummarySql(userId, ctx.env.actorId, controls)),
     userId
   );
 }
@@ -266,7 +274,7 @@ async function readKeptSummary(
     db,
     KEPT_GAMES,
     `${KEPT_GAMES}_summary:${userId}`,
-    async () => db.query(await keptSummarySql(userId))
+    async () => db.query(keptSummarySql(userId))
   );
   return parseKeptSummary(rows);
 }
@@ -274,25 +282,32 @@ async function readKeptSummary(
 function makeRecordRunner(controls: readonly OfferedMatchControl[]) {
   return implementQuery(matchRecord, {
     singleStatement: true,
-    authorize: makeAuthorizeRecord(controls),
+    authorize: makeAuthorizeStats(controls),
     async run(ctx, { userId }) {
-      const [finished, kept] = await Promise.all([
-        readFinishedSummary(ctx, userId, controls),
-        readKeptSummary(ctx.db, userId),
-      ]);
-      const a =
-        finished.kind === 'sql'
-          ? finished.counts
-          : countsFromRawRows(finished.rows, userId);
-      const b =
-        kept.kind === 'sql'
-          ? kept.counts
-          : countsFromRawRows(kept.rows, userId);
-      return {
-        finished: wireCount(a.finished + b.finished),
-        won: wireCount(a.won + b.won),
-        drawn: wireCount(a.drawn + b.drawn),
-      };
+      return wireCounts(
+        await readFinishedSummary(ctx, userId, controls),
+        userId
+      );
+    },
+  });
+}
+
+function keptRecordRunner() {
+  return implementQuery(matchKeptRecord, {
+    singleStatement: true,
+    authorize: authorizeKept(PERMISSION.profileViewStats),
+    async run({ db }, { userId }) {
+      return wireCounts(await readKeptSummary(db, userId), userId);
+    },
+  });
+}
+
+function keptActivityRunner(gamesOf: GamesOf) {
+  return implementQuery(matchKeptActivity, {
+    singleStatement: true,
+    authorize: authorizeKept(PERMISSION.profileViewMatches),
+    async run({ db }, { userId }) {
+      return wireRecent(await readKeptSummary(db, userId), userId, gamesOf);
     },
   });
 }
@@ -305,50 +320,23 @@ function makeActivityRunner(
     singleStatement: true,
     authorize: makeAuthorizeActivity(controls),
     async run(ctx, { userId }) {
-      const [finished, kept] = await Promise.all([
-        readFinishedSummary(ctx, userId, controls),
-        readKeptSummary(ctx.db, userId),
-      ]);
-      const items = [
-        ...(finished.kind === 'sql'
-          ? finished.recent
-          : recentFromRaw(finished.rows, userId)),
-        ...(kept.kind === 'sql'
-          ? kept.recent
-          : recentFromRaw(kept.rows, userId)),
-      ]
-        .sort(compareRecentItems)
-        .slice(0, PROFILE_ACTIVITY_LIMIT);
-      const gameOf = await gamesOf(
-        items
-          .filter((item) => item.gameId === null)
-          .map((item) => ({
-            white_id: '',
-            black_id: '',
-            outcome: '',
-            time_control: item.timeControl,
-            fen: item.fen,
-          }))
+      return wireRecent(
+        await readFinishedSummary(ctx, userId, controls),
+        userId,
+        gamesOf
       );
-      return {
-        recent: items.map((item) => ({
-          id: item.id,
-          gameId:
-            item.gameId ??
-            gameOf({ time_control: item.timeControl, fen: item.fen }),
-          result: item.result,
-          startedAt: item.startedAt,
-        })),
-      };
     },
   });
 }
 
 async function filterRawRows(
-  ctx: QueryCtx,
   source: LeaderboardSource,
   rows: readonly Row[],
-  { filter, userId }: { filter: BoardFilter; userId: string }
+  {
+    filter,
+    userId,
+    hidden,
+  }: { filter: BoardFilter; userId: string; hidden: HiddenPlayers }
 ) {
   const matches = rows.map(finishedMatchOf);
   const { gameOf, speedOf } = await source.loadResolvers(matches);
@@ -358,7 +346,7 @@ async function filterRawRows(
   );
   return {
     filter,
-    overall: boardOf(selected, userId, await hiddenPlayers(ctx, userId, rows)),
+    overall: boardOf(selected, userId, await hidden()),
     games: [],
   };
 }
@@ -369,13 +357,15 @@ async function runFilteredBoard(
   userId: string,
   filter: BoardFilter
 ) {
+  const hidden = hiddenPlayers(ctx, userId);
   const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
     if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
-      return filterRawRows(ctx, source, finishedGamesFromSession(shared), {
+      return filterRawRows(source, finishedGamesFromSession(shared), {
         filter,
         userId,
+        hidden,
       });
     }
   }
@@ -386,10 +376,10 @@ async function runFilteredBoard(
     return { filter, overall: EMPTY_BOARD, games: [] };
   }
   const rows = await ctx.db.query(
-    await filteredBoardSql(userId, ctx.env.actorId, matchingControls)
+    filteredBoardSql(userId, ctx.env.actorId, matchingControls)
   );
   if (rows.length > 0 && !('p' in (rows[0] ?? {}))) {
-    return filterRawRows(ctx, source, rows, { filter, userId });
+    return filterRawRows(source, rows, { filter, userId, hidden });
   }
   return { filter, overall: boardFromRankedRows(rows, userId), games: [] };
 }
@@ -399,9 +389,10 @@ async function runUnfilteredBoard(
   ctx: QueryCtx,
   userId: string
 ) {
+  const readHidden = hiddenPlayers(ctx, userId);
   const summary = await readFinishedSummary(ctx, userId, source.controls);
   if (summary.kind === 'raw') {
-    const hidden = await hiddenPlayers(ctx, userId, summary.rows);
+    const hidden = await readHidden();
     const matches = summary.rows.map(finishedMatchOf);
     const { gameOf, speedOf } = await source.loadResolvers(matches);
     return {
@@ -452,7 +443,7 @@ function headToHeadRunner(gamesOf: GamesOf) {
     singleStatement: true,
     async run({ db, env }, { userId }) {
       if (userId === env.actorId) return { countedUntil: null, games: [] };
-      const rows = await db.query(await gamesTogetherSql(env.actorId, userId));
+      const rows = await db.query(gamesTogetherSql(env.actorId, userId));
       const gameOf = await gamesOf(rows.map(finishedMatchOf));
       return summarizeHeadToHead({
         rows,
@@ -479,6 +470,9 @@ export function profileMatchRunners(rules: TurnGames) {
     makeActivityRunner(gamesOf, controls),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
+    ratingLeaderboardRunner(async () => rules),
+    keptRecordRunner(),
+    keptActivityRunner(gamesOf),
   ] as const;
 }
 
@@ -514,5 +508,8 @@ export function lazyProfileMatchRunners(source: LazyMatchRulesSource) {
     makeActivityRunner(gamesOf, controls),
     makeLeaderboardRunner(boardSource),
     headToHeadRunner(gamesOf),
+    ratingLeaderboardRunner(source.loadRules),
+    keptRecordRunner(),
+    keptActivityRunner(gamesOf),
   ] as const;
 }

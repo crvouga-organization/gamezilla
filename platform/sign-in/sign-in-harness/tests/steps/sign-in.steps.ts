@@ -208,7 +208,7 @@ Then(
 );
 
 Then(
-  '{actor} is still signed into their own account',
+  '{actor} is (still )signed into their own account',
   async (w, actor: string) => {
     expect(await signedIn(w, actor)).toBe(accountOf(w, actor));
   }

@@ -1,5 +1,9 @@
 import { createRequire, isBuiltin } from 'node:module';
 import { dirname, join } from 'node:path';
+import {
+  CERTIFICATE_CHECKS,
+  refusingCertificates,
+} from './passkeys-without-certificates';
 import { withoutJsonSchemas, ZOD_SCHEMAS } from './zod-without-json-schemas';
 
 const fromHere = createRequire(import.meta.url);
@@ -473,6 +477,23 @@ export function zodWithoutJsonSchemasPlugin(
         contents: withoutJsonSchemas(read(args.path)),
         loader: 'js',
       }));
+    },
+  };
+}
+
+export function passkeysWithoutCertificatesPlugin(
+  read: (path: string) => string
+): WorkerModulePlugin {
+  return {
+    name: 'worker-passkeys-without-certificates',
+    setup(build) {
+      build.onLoad(
+        { filter: CERTIFICATE_CHECKS, namespace: 'file' },
+        (args) => ({
+          contents: refusingCertificates(read(args.path)),
+          loader: 'js',
+        })
+      );
     },
   };
 }

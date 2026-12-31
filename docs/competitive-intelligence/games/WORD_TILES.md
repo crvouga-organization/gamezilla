@@ -28,7 +28,7 @@
 | Play without an account | ahead | [present 4/5](../OURS.md#oursguest-play) | [scrabble-go.guest-play](../rivals/SCRABBLE_GO.md#scrabble-goguest-play) 3/5 | 5 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | First-run guidance | incomplete | [partial 3/5](../OURS.md#oursonboarding-guidance) | [classic-words.onboarding-guidance](../rivals/CLASSIC_WORDS.md#classic-wordsonboarding-guidance) | 5 |
-| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [scrabble-go.sign-in-methods](../rivals/SCRABBLE_GO.md#scrabble-gosign-in-methods) | 5 |
+| Sign-in methods | unrated | [present 4/5](../OURS.md#ourssign-in-methods) | [scrabble-go.sign-in-methods](../rivals/SCRABBLE_GO.md#scrabble-gosign-in-methods) | 5 |
 | Guest progress carries over | unrated | [partial 3/5](../OURS.md#oursguest-to-account-carryover) | [scrabble-go.guest-to-account-carryover](../rivals/SCRABBLE_GO.md#scrabble-goguest-to-account-carryover) | 5 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [classic-words.cross-device-sync](../rivals/CLASSIC_WORDS.md#classic-wordscross-device-sync) | 5 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [scrabble-go.primary-navigation](../rivals/SCRABBLE_GO.md#scrabble-goprimary-navigation) 3/5 | 5 |
@@ -66,7 +66,7 @@
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [nyt-crossplay.replay-viewer.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayreplay-viewerword-tiles) | 5 |
 | Share a result | unrated | [partial 4/5](../OURS.md#oursshareable-result) | [scrabble-go.shareable-result](../rivals/SCRABBLE_GO.md#scrabble-goshareable-result) | 5 |
 | Skill rating | ahead | [present 4/5](../OURS.md#oursskill-rating) | [scrabble-go.skill-rating](../rivals/SCRABBLE_GO.md#scrabble-goskill-rating) 3/5 | 5 |
-| Leaderboards | incomplete | [partial 2/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
+| Leaderboards | unrated | [present 4/5](../OURS.md#oursleaderboards) | [scrabble-go.leaderboards](../rivals/SCRABBLE_GO.md#scrabble-goleaderboards) | 5 |
 | Casual or rated choice | unmatched | [partial 3/5](../OURS.md#oursunrated-choice) |  | 5 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [scrabble-go.scheduled-tournaments.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-goscheduled-tournamentsword-tiles) | 5 |
 | Player-made tournaments | unmatched | [partial 3/5](../OURS.md#oursplayer-made-tournaments) |  | 5 |

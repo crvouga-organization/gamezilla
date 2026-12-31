@@ -1,8 +1,4 @@
 import { expect, test } from 'bun:test';
-import type {
-  Facts,
-  SignInRule,
-} from '@platform/sign-in-harness/sign-in-judge';
 import {
   judge,
   reportPrediction,
@@ -13,6 +9,7 @@ import type {
   Snapshot,
 } from '@platform/sign-in-harness/sign-in-record';
 import { NO_ACT } from '@platform/sign-in-harness/sign-in-record';
+import type { Facts, SignInRule } from '@platform/sign-in-harness/sign-in-turn';
 
 const NOTHING: Snapshot = {
   atMs: 1_700_000_000_000,
@@ -65,6 +62,8 @@ function noFacts(): Facts {
     mailsUsed: new Set(),
     askedAt: new Map(),
     forwarding: new Map(),
+    codes: new Map(),
+    deadCodes: new Set(),
     broken: new Map(),
   };
 }

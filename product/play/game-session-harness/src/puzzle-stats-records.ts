@@ -225,6 +225,13 @@ export const leaveGamePuzzleStats = scenarioAction({
   },
 });
 
+export function parseStatsNumber(
+  text: string | null | undefined
+): number | null {
+  const n = Number.parseInt(stripProbe(text).replaceAll('%', ''), 10);
+  return Number.isFinite(n) ? n : null;
+}
+
 async function readNumber(
   s: ProductHarness,
   actorId: string,
@@ -232,9 +239,7 @@ async function readNumber(
 ): Promise<number | null> {
   try {
     const ui = await actorUi(s, actorId);
-    const raw = stripProbe(await ui.get(handle).text()).replace('%', '');
-    const n = Number.parseInt(raw, 10);
-    return Number.isFinite(n) ? n : null;
+    return parseStatsNumber(await ui.get(handle).text());
   } catch {
     return null;
   }

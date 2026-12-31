@@ -25,15 +25,25 @@ import { useAppHost } from './embedded-app-context';
 import { SyncLocalDataActions } from './local-data-actions';
 import { SyncStatusLiveBridge } from './sync-status-context';
 
+const SAYS_IT_OPENS = {
+  fallback: () => <Signal event="opening" />,
+  whenMissing: 'say-so',
+} as const;
+
 const DeferredSignInModal = deferredComponent(
   () => import('@product/auth-client/sign-in-modal'),
   'SignInModal',
-  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
+  SAYS_IT_OPENS
 );
 const DeferredSignOutConfirmationModal = deferredComponent(
   () => import('@product/auth-client/sign-out-confirmation-modal'),
   'SignOutConfirmationModal',
-  { fallback: () => <Signal event="opening" />, whenMissing: 'say-so' }
+  SAYS_IT_OPENS
+);
+const DeferredRecoveryCodeDialog = deferredComponent(
+  () => import('@product/auth-passkey-client/recovery-code-dialog'),
+  'RecoveryCodeDialog',
+  SAYS_IT_OPENS
 );
 const DeferredSignedOutNoticeBanner = deferredComponent(
   () => import('@product/auth-client/signed-out-notice-banner'),
@@ -104,6 +114,7 @@ export default function ReadyEngineTree(
   props: ReadyEngineTreeProps
 ): JSX.Element {
   const ready = untrack(() => props.ready);
+  const { useOwnName } = useAppSubs();
   const dbReady = untrack(() => props.localDbReady ?? (() => true));
   return (
     <LocalDbReadyProvider value={dbReady}>
@@ -121,7 +132,9 @@ export default function ReadyEngineTree(
                     <AppUiProvider>
                       <AuthModalsProviderCore
                         signInModal={DeferredSignInModal}
+                        recoveryCodeDialog={DeferredRecoveryCodeDialog}
                         signOutModal={DeferredSignOutConfirmationModal}
+                        usePasskeyLabel={useOwnName}
                       >
                         <SignedOutNoticeBannerGate />
                         <OpeningStep afterReveal>

@@ -47,6 +47,7 @@ export type NightlySuite = {
   readonly deadlineSeconds: number;
   readonly shards: number;
   readonly nightlyScope: 'whole' | 'rotating';
+  readonly workflow: 'verify-nightly.yml' | 'verify-nightly-visual.yml';
   readonly depth?: VerifyProfileName;
 };
 
@@ -60,6 +61,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly.yml',
   },
   browser: {
     summary:
@@ -68,6 +70,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
     nightlyScope: 'rotating',
+    workflow: 'verify-nightly.yml',
   },
   visual: {
     summary: 'Every Storybook story rendered and tested in a real browser',
@@ -76,8 +79,9 @@ export const NIGHTLY_SUITES = {
       STORYBOOK_MCP_TEST,
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
-    shards: 8,
+    shards: 12,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly-visual.yml',
   },
   coverage: {
     summary: 'Unit coverage, scripted mutants and formal verification',
@@ -93,6 +97,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 2,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly.yml',
     depth: 'release',
   },
   performance: {
@@ -110,6 +115,7 @@ export const NIGHTLY_SUITES = {
     deadlineSeconds: 1800,
     shards: 1,
     nightlyScope: 'whole',
+    workflow: 'verify-nightly.yml',
   },
 } as const satisfies Readonly<Record<string, NightlySuite>>;
 
