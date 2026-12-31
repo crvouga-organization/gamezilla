@@ -1,0 +1,4 @@
+{
+  "summary": "On tablets in portrait the size fields of the Sokoban editor were 34px wide, so the numbers in them could not be seen and their labels read “Col/um/ns” and “Ro/ws”, because the button beside them kept its full width.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

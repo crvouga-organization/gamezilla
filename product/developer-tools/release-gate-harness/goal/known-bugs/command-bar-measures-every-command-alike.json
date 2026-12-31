@@ -1,0 +1,4 @@
+{
+  "summary": "On phones the command bar measured every command as 44px wide whatever it said, so a long command such as “New opponent · 5+0” was split inside a word and its last line left the screen instead of commands moving behind More.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}
