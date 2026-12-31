@@ -98,8 +98,21 @@
   .row :global(.btn[data-slot="button"]) {
     flex: 1 1 0;
     width: 0;
-    min-width: var(--ui-control-size-md);
+    min-width: max(var(--ui-control-size-md), var(--command-words, 0px));
     container: action-item / inline-size;
+  }
+  .row[data-measuring="true"] {
+    & :global(.btn[data-slot="button"]) {
+      width: min-content !important;
+      min-width: var(--ui-control-size-md);
+      container-type: normal;
+    }
+    & [data-button-label] {
+      padding-inline-end: var(--ui-space-hairline);
+      font-size: var(--ui-font-size-xs);
+      white-space: normal;
+      overflow-wrap: normal;
+    }
   }
 }
 @media (max-height: 560px) {

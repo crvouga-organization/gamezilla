@@ -1,0 +1,4 @@
+{
+  "summary": "On a 320px phone the publish steps read “Playte/st” and “Valida/te”, because the button beside a step took more than half of the row.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}
