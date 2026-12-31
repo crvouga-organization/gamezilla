@@ -208,3 +208,21 @@ test('outbox_deliveries declares a live-rows partial index on (consumer_id, avai
   );
   expect(deliveryIndex).toHaveLength(1);
 });
+
+test('recent activity has a date index for each seat and lesson owner', () => {
+  const active = indexes.filter((ix) => ix.predicate === 'deleted_at IS NULL');
+  for (const seat of ['white', 'black', 'red', 'blue']) {
+    expect(active).toContainEqual(
+      expect.objectContaining({
+        table: 'game_finished_sessions',
+        columns: [`${seat}_id`, 'ended_at'],
+      })
+    );
+  }
+  expect(active).toContainEqual(
+    expect.objectContaining({
+      table: 'game_lesson_completions',
+      columns: ['owner_id', 'created_at'],
+    })
+  );
+});
