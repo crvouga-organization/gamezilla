@@ -1,7 +1,5 @@
 import { FRAMEWORK_TABLE_NAMES } from './framework-server-ddl';
 
-// Durable/cache disjointness of the framework lists is a static invariant,
-// asserted directly in domain-tables.test.ts; this guard checks domain names.
 export function assertDomainTablesAvoidFrameworkNames(
   domainTableNames: readonly string[]
 ): void {

@@ -61,6 +61,17 @@ export function defineQuery(
   return defineEntityQuery(q);
 }
 
+function resultQueryOptionalFields(
+  q: ResultQueryInput<string, unknown, unknown>
+) {
+  return {
+    ...(q.sampleParams === undefined ? {} : { sampleParams: q.sampleParams }),
+    ...(q.period === undefined ? {} : { period: q.period }),
+    ...(q.prewarm === undefined ? {} : { prewarm: q.prewarm }),
+    ...(q.entryChannel === undefined ? {} : { entryChannel: q.entryChannel }),
+  };
+}
+
 function defineResultQuery(
   q: ResultQueryInput<string, unknown, unknown>
 ): ResultQueryDef<string, unknown, unknown> {
@@ -75,10 +86,7 @@ function defineResultQuery(
     staleAfterMs: q.staleAfterMs ?? DEFAULT_RESULT_STALE_AFTER_MS,
     maxBytes: q.maxBytes ?? DEFAULT_RESULT_BYTES,
     sources: [...(q.sources ?? [])].sort(),
-    ...(q.sampleParams === undefined ? {} : { sampleParams: q.sampleParams }),
-    ...(q.period === undefined ? {} : { period: q.period }),
-    ...(q.prewarm === undefined ? {} : { prewarm: q.prewarm }),
-    ...(q.entryChannel === undefined ? {} : { entryChannel: q.entryChannel }),
+    ...resultQueryOptionalFields(q),
   };
   const invalid = resultLimitsAreValid(def);
   assert.ok(invalid === null, invalid ?? '');
