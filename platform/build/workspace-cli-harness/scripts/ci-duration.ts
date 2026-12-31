@@ -1,7 +1,9 @@
-// @io-wall-ok process filesystem environment clock
+// @io-wall-ok process filesystem environment
+
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
 import { parseCiBudgets } from './ci-budgets';
 import { jsonField } from './json-fields';
 
@@ -363,7 +365,7 @@ function fetchRuns(
 function main(): number {
   const repository = process.env['GITHUB_REPOSITORY'];
   if (repository === undefined) throw new Error('GITHUB_REPOSITORY is unset');
-  const now = new Date();
+  const now = new Date(wallClock.now());
   let missed = 0;
   for (const [stage, [workflow]] of Object.entries(WORKFLOW_DURATION_SECONDS)) {
     const runs = historyWindows(workflow, now).flatMap((created) => {

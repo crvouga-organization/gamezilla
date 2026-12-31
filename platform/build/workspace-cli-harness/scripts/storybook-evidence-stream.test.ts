@@ -1,6 +1,6 @@
 // @io-wall-ok random
 import { expect, test } from 'bun:test';
-import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { generateKeyPairSync } from 'node:crypto';
 import { sealEvidence } from './storybook-evidence-crypto';
 import {
   decodeEvidence,
@@ -26,7 +26,7 @@ const last = encodeEvidence(
   )
 );
 function encrypted(record: string): string[] {
-  return sealEvidence(record, keys.publicKey, randomBytes(44)).split('\n');
+  return sealEvidence(record, keys.publicKey).split('\n');
 }
 
 // regression: storybook-evidence-decoder-buffers-whole-run
