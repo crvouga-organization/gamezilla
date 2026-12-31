@@ -1,0 +1,4 @@
+{
+  "summary": "When the database had saved a change but its confirmation got lost, or the server stopped right after saving, nobody was told about the change. The app repeated the save and the server only answered that it was done already. The person's other devices and everybody else kept showing the old state for up to an hour.",
+  "regressionTest": "platform/sync-engine/sync-engine-server/tests/repeated-saves.test.ts"
+}

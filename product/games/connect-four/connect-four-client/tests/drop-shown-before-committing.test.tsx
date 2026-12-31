@@ -123,6 +123,7 @@ test('a tapped Connect Four column paints the dropped disc before committing', a
   expect(board.drops).toEqual([4]);
 });
 
+// regression: a-drop-was-lost-when-news-came-before-its-frame
 test('news that changes nothing on the board does not lose a drop that waits for its frame', async () => {
   const board = await mountPaintedBoard();
 

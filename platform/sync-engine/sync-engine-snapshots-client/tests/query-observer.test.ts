@@ -61,6 +61,7 @@ function expectOnTimeAfter(pauses: readonly number[]): void {
 }
 
 describe('a question that is open on a screen', () => {
+  // regression: every-open-question-was-asked-twice
   test('is asked once, as soon as its answer is out of date', () => {
     const { wait, asks, screen } = openScreen(onlineNow);
     const leave = screen.subscribe(() => undefined);
@@ -111,6 +112,7 @@ describe('a question that is open on a screen', () => {
 });
 
 describe('an open question on a device whose clock is set', () => {
+  // regression: setting-the-clock-back-froze-open-questions
   test('goes on being asked, whether the clock is set back or forward', () => {
     for (const change of [-HOUR_MS, -DAY_MS, HOUR_MS, 40 * DAY_MS]) {
       const { wait, asks, screen, moveClock } = openScreen(

@@ -1,0 +1,4 @@
+{
+  "summary": "When the database saved a change but its connection was cut before the answer arrived, the change was never announced. Other devices and friends saw it minutes later, at their next look. The server now notes every change number it raises and tells those nobody has heard of at the end of the request or background round, over a new connection if the old one is cut.",
+  "regressionTest": "product/app-shell/app-root-server/tests/changes-are-told-in-the-end.test.ts"
+}

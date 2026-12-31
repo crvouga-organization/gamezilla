@@ -1,0 +1,4 @@
+{
+  "summary": "Every open question was sent to the server twice each time its answer was out of date.",
+  "regressionTest": "platform/sync-engine/sync-engine-snapshots-client/tests/query-observer.test.ts"
+}
