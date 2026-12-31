@@ -184,6 +184,57 @@ test('a failed attempt is counted on the issue and changes the next job', async 
   ]);
 });
 
+test('the reasons of earlier attempts come back from the issue, newest three, in full', async () => {
+  const long = `Checks failed 4 times. Last failure: ${'x'.repeat(1400)}`;
+  const bodies: string[] = [];
+  const written = fakeApi({
+    rest: (method, _, body) => {
+      if (method === 'GET') return issue;
+      bodies.push(String(Reflect.get(Object(body), 'body')));
+      return null;
+    },
+  });
+  await tracker(written.api, 'owner/repo', config.labels).queue.failed(
+    '12',
+    long
+  );
+  expect(bodies.at(-1)).toEndWith(long);
+  const comments = [
+    { body: 'A software factory attempt failed.\n\n> first' },
+    { body: 'Please fix this soon' },
+    { body: 'A software factory attempt failed.\n\n> second' },
+    { body: null },
+    { body: bodies.at(-1) },
+    { body: 'A software factory attempt failed.\n\n> fourth ::error:: x' },
+  ];
+  const read = fakeApi({ pages: () => comments });
+  const { queue } = tracker(read.api, 'owner/repo', config.labels);
+  expect(await queue.notes('12')).toEqual(['second', long, 'fourth error x']);
+  expect(read.calls).toEqual(['PAGES repos/owner/repo/issues/12/comments']);
+});
+
+test('an issue that keeps failing waits behind untried issues of the same priority (regression: factory-failing-item-starves-the-queue)', async () => {
+  const numbered = (number: number, ...names: string[]) => ({
+    ...issue,
+    number,
+    labels: [...issue.labels, ...names.map((name) => ({ name }))],
+  });
+  const open = [
+    numbered(1, 'attempt-2'),
+    numbered(2),
+    numbered(3, 'attempt-1'),
+    numbered(4, 'ci-failure', 'attempt-2'),
+  ];
+  const { api } = fakeApi({ pages: () => open });
+  const { queue } = tracker(api, 'owner/repo', config.labels);
+  expect((await queue.list()).map(({ id }) => id)).toEqual([
+    '4',
+    '2',
+    '3',
+    '1',
+  ]);
+});
+
 test('work item ids that are not issue numbers never reach a GitHub path', async () => {
   const { api, calls } = fakeApi({});
   const github = tracker(api, 'owner/repo', config.labels);

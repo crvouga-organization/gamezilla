@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { InvalidProposal } from '../src/invalid-proposal';
 import { retry } from '../src/retry';
 import { Unavailable } from '../src/unavailable';
-import { jobKey, type WorkItem } from '../src/work';
+import { jobKey, type Outcome, type WorkItem } from '../src/work';
 import {
   prepare,
   publish,
@@ -23,9 +23,13 @@ const path = 'product/play/example/tests/a.test.ts';
 function fixture() {
   const calls: string[] = [];
   const reports: string[] = [];
+  const failures: string[] = [];
+  const started: Outcome[] = [];
   return {
     calls,
     reports,
+    failures,
+    started,
     paused: () => false,
     existing: () => false,
     withdrawn: () => false,
@@ -59,6 +63,8 @@ function ports(worker: WorkPorts['worker'], r: Fixture): WorkPorts {
       get: async () => r.get(),
       done: async () => r.done(),
       triage: async (_, reason) => r.triage(reason),
+      failed: async (_, note) => r.failures.push(note),
+      notes: async () => [...r.failures],
     },
     reviews: {
       snapshot: async () => () => r.review(),
@@ -76,6 +82,7 @@ function ports(worker: WorkPorts['worker'], r: Fixture): WorkPorts {
         throw new InvalidProposal('Invalid changes');
     },
     worker,
+    started: (outcome) => r.started.push(outcome),
     report: (message) => r.reports.push(message),
   };
 }
@@ -119,13 +126,57 @@ test('an outage leaves the work item queued (regression: factory-infra-failure-s
   expect(repo.calls).toEqual([]);
 });
 
-test('work the model cannot solve leaves the queue after one attempt (regression: factory-item-churn) (regression: factory-gave-up-relaunch-loop)', async () => {
+test('work the model cannot solve is tried three times, each time told why the last try failed, then leaves the queue (regression: factory-item-churn) (regression: factory-gave-up-relaunch-loop) (regression: factory-one-failure-needs-a-person)', async () => {
   const repo = fixture();
-  const lost = async () => {
-    throw new InvalidProposal('No valid proposal in 35 turns');
+  const reason = 'No valid proposal in 35 turns';
+  const current = () =>
+    repo.failures.length ? { ...item, attempt: repo.failures.length } : item;
+  repo.queue = () => [current()];
+  repo.get = current;
+  const told: string[][] = [];
+  const lost: WorkPorts['worker'] = async (_, notes) => {
+    told.push([...notes]);
+    throw new InvalidProposal(reason);
   };
+  await once(lost, repo);
+  expect(repo.reports.at(-1)).toBe(
+    '#12 failed attempt 1 of 3 and stays queued.'
+  );
+  await once(lost, repo);
+  expect(repo.calls).toEqual([]);
   await expect(once(lost, repo)).rejects.toBeInstanceOf(InvalidProposal);
-  expect(repo.calls).toEqual(['triage No valid proposal in 35 turns', 'done']);
+  expect(told).toEqual([[], [reason], [reason, reason]]);
+  expect(repo.failures).toEqual([reason, reason, reason]);
+  expect(repo.calls).toEqual([`triage ${reason}`, 'done']);
+});
+
+test('a worker stopped mid-work leaves a result that counts as a failed attempt (regression: factory-timed-out-work-is-never-counted)', async () => {
+  const repo = fixture();
+  const killed = ports(async () => {
+    throw new Error('killed');
+  }, repo);
+  await expect(prepare(killed)).rejects.toThrow('killed');
+  const [left] = structuredClone(repo.started);
+  if (left?.kind !== 'triage') throw new Error('Expected a result');
+  expect(left.reason).toBe('The worker was stopped before it finished');
+  expect(await publish(killed, left)).toBeUndefined();
+  expect(repo.failures).toEqual([left.reason]);
+  expect(repo.calls).toEqual([]);
+  const kept = { ...fixture(), existing: () => true };
+  expect((await prepare(ports(fixed, kept))).kind).toBe('saved');
+  expect(kept.started).toEqual([]);
+});
+
+test('a long failure reason is kept short enough to store and to read', async () => {
+  const repo = fixture();
+  const loud = ports(async () => {
+    throw new InvalidProposal('x'.repeat(5000));
+  }, repo);
+  const outcome = await prepare(loud);
+  if (outcome.kind !== 'triage') throw new Error('Expected a failure');
+  expect(outcome.reason).toHaveLength(1500);
+  await publish(loud, outcome);
+  expect(repo.failures).toEqual(['x'.repeat(1500)]);
 });
 
 test('a failing objective leaves the queue with its repair and stays open for its owner (regression: factory-slo-relaunch-loop)', async () => {
@@ -144,7 +195,7 @@ test('a failing objective leaves the queue with its repair and stays open for it
   expect(repo.calls).toEqual(['open', 'label', 'done']);
 });
 
-test('a conflicting or withdrawn saved result needs triage and is never overwritten', async () => {
+test('a withdrawn saved result needs triage at once, a conflicting one is tried again, and neither is overwritten', async () => {
   const never = async () => {
     throw new Error('unexpected inference');
   };
@@ -152,10 +203,12 @@ test('a conflicting or withdrawn saved result needs triage and is never overwrit
   foreign.existing = () => {
     throw new InvalidProposal('foreign branch');
   };
-  await expect(once(never, foreign)).rejects.toBeInstanceOf(InvalidProposal);
-  expect(foreign.calls).toEqual(['triage foreign branch', 'done']);
+  await once(never, foreign);
+  expect(foreign.failures).toEqual(['foreign branch']);
+  expect(foreign.calls).toEqual([]);
   const closed = { ...fixture(), existing: () => true, withdrawn: () => true };
   await expect(once(never, closed)).rejects.toThrow('was closed');
+  expect(closed.failures).toEqual([]);
   expect(closed.calls).toEqual([
     'triage A prior pull request was closed',
     'done',
@@ -254,8 +307,9 @@ test('the job that runs the model writes nothing, and the publishing job checks 
     ...outcome,
     changes: [{ path: '.github/workflows/x.yml', content: 'x' }],
   };
-  expect(await publish(good, forged)).toBe('Invalid changes');
-  expect(repo.calls).toEqual(['triage Invalid changes', 'done']);
+  expect(await publish(good, forged)).toBeUndefined();
+  expect(repo.failures).toEqual(['Invalid changes']);
+  expect(repo.calls).toEqual([]);
 });
 
 test('a monitor rewriting the work item text mid-work does not throw the result away', async () => {
@@ -272,8 +326,9 @@ test('a monitor rewriting the work item text mid-work does not throw the result 
   expect(repo.calls).toEqual([]);
 });
 
-test('a give-up reaches the work item with its reason', async () => {
+test('a third give-up reaches the work item with its reason', async () => {
   const repo = fixture();
+  repo.failures.push('first', 'second');
   const stuck = ports(async () => {
     throw new InvalidProposal('Checks failed 3 times');
   }, repo);

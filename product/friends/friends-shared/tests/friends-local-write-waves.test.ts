@@ -164,6 +164,38 @@ async function assertRequestLifecycleWaves(db: SqlTx): Promise<void> {
   );
 }
 
+test('a repeated block tracks the row it revives before the local writes finish', async () => {
+  const db = await openConformanceDb([
+    ...FRIENDS_TABLES,
+    ...PROFILE_TABLES,
+    ...BILLING_TABLES,
+  ]);
+  const env = envFor(ALICE);
+  try {
+    const now = env.now().toISOString();
+    await db.run(sql`
+      INSERT INTO friends_blocks (id, blocker_id, blocked_id, created_at, updated_at, deleted_at)
+      VALUES ('original', ${ALICE}, ${BOB}, ${now}, ${now}, ${now})
+    `);
+    const batch = createCoalescedTestTx(db);
+    const { tx, getCapture } = wrapMutationDbWithFallback(
+      attachRequestReadScope(batch.tx),
+      env,
+      () => Promise.reject(new Error('unexpected AST fallback'))
+    );
+    await blockUserMutation.run({ tx, env }, { userId: BOB, blockId: 'retry' });
+    const tracked = getCapture().ids['friends_blocks'];
+    await batch.flushWrites();
+    expect(
+      getCapture().images['friends_blocks']?.map((row) => row['id'])
+    ).toEqual(['original']);
+    expect(tracked).toEqual(['original']);
+    expect(batch.waves()).toBeLessThanOrEqual(2);
+  } finally {
+    await db.disconnect();
+  }
+});
+
 test('client-side friend mutations coalesce into at most 2 waves without LocalWriteReplay or outbox writes', async () => {
   const db = await openConformanceDb([
     ...FRIENDS_TABLES,

@@ -5,8 +5,12 @@ import type { CreateId } from '@platform/uuid-shared/create-id';
 import {
   pushDevicesOf,
   sendPushesLater,
+  turnDeviceOf,
 } from '@product/notifications-push-server/push-due';
-import type { Notification } from '@product/notifications-shared/notification';
+import {
+  type Notification,
+  TURN_NOTICE,
+} from '@product/notifications-shared/notification';
 import { buildNotificationId } from '@product/notifications-shared/notification-id';
 import { NotificationsError } from '@product/notifications-shared/notifications-errors';
 import type {
@@ -28,8 +32,11 @@ export async function publishNotification(
 ): Promise<Notification> {
   const id = buildNotificationId(input.source, input.userId);
   const atMs = now();
+  const turn = input.source.type === TURN_NOTICE;
   const [pushDevices] = await Promise.all([
-    pushDevicesOf(db, input.userId),
+    turn && input.payload?.['reminder'] === true
+      ? []
+      : (turn ? turnDeviceOf : pushDevicesOf)(db, input.userId),
     db.run(upsertNotificationSql(input, () => atMs, createId)),
   ]);
 
@@ -41,7 +48,10 @@ export async function publishNotification(
     );
   }
   const notification = rowToNotification(row);
-  if (new Date(notification.createdAt).getTime() === atMs)
+  if (
+    !notification.pushMuted &&
+    new Date(notification.createdAt).getTime() === atMs
+  )
     await sendPushesLater(db, pushDevices, {
       notificationId: id,
       atMs,

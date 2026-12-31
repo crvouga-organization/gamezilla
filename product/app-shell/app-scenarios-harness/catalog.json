@@ -141,7 +141,9 @@
         "savePuzzleFeedSettings",
         "sendFriendRequest",
         "serverWorksInBackground",
+        "setPushQuietHours",
         "setSpaceDiscoverable",
+        "setTurnMuted",
         "settleMultiplayerClock",
         "shareCancellationFeedback",
         "startCheckout",
@@ -388,6 +390,12 @@
     }
   ],
   "regressions": {
+    "a-refused-block-was-left-on-the-phone": {
+      "target": "apps/everybody",
+      "invariant": "apps.invent-nothing",
+      "replays": "be4b08ebecc31dff",
+      "minimumSteps": 3
+    },
     "a-repeated-save-reached-no-other-device": {
       "target": "apps/everybody",
       "invariant": "apps.show-what-is-true",

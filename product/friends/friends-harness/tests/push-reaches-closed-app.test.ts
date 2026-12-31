@@ -3,7 +3,6 @@ import type { HeldPush, PushPort } from '@platform/device-shared/push';
 import { drainOutbox } from '@platform/outbox-shared/drain';
 import { setupFriendRequest } from '@product/friends-harness/setup-friend-request';
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
-import { openInbox } from '@product/notifications-harness/notifications-actions';
 import { NOTIFICATIONS_HARNESS_SLICE } from '@product/notifications-harness/notifications-harness-slice';
 import { createNotificationsServer } from '@product/notifications-server/sub-server';
 import { Handles } from '@product/test-ids-shared/handles';
@@ -129,9 +128,9 @@ async function untilPushIs(
 }
 
 async function openWithPushOn(s: OpenHarness, actorId: string) {
-  const row = Handles.notifyDeviceInInbox;
+  const row = Handles.notifyDeviceInSettings;
   await s.apply(signInWithGoogle, actorId);
-  await s.apply(openInbox, actorId);
+  await s.apply(openSettings, actorId);
   await untilPushIs(s, actorId, row, 'off');
   await s.apply(flipPush, actorId, row);
   await untilPushIs(s, actorId, row, 'on');

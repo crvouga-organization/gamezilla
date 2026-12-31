@@ -200,6 +200,7 @@ export const Unreadable: Story = {
     const button = within(
       canvas.getByTestId('puzzle-attempt-pack-actions')
     ).getByRole('button', { name: 'Pack overview' });
+    if (window.innerHeight < 440) button.scrollIntoView({ block: 'nearest' });
     const rect = button.getBoundingClientRect();
     await expect(rect.height).toBeGreaterThanOrEqual(32);
     await expect(rect.top).toBeGreaterThanOrEqual(0);

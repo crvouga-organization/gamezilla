@@ -93,12 +93,12 @@ Then(
 Then(
   '{actor} is told the Quoridor wall overlaps another wall',
   async (w, actor: string) =>
-    expect((await viewQuoridor(w, actor)).wallStatus).toContain('overlaps')
+    expect((await viewQuoridor(w, actor)).wallStatus).toContain('Overlaps')
 );
 Then(
   '{actor} is told the Quoridor wall crosses another wall',
   async (w, actor: string) =>
-    expect((await viewQuoridor(w, actor)).wallStatus).toContain('crosses')
+    expect((await viewQuoridor(w, actor)).wallStatus).toContain('Crosses')
 );
 Then(
   '{actor} is told the Quoridor wall would block the last path for {string}',

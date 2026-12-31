@@ -89,14 +89,7 @@ jobs:
           created_epoch=$(date -d "$created" +%s)
           deadline=$(( created_epoch + STAGE_SECONDS ))
           remaining=$(( deadline - $(date +%s) ))
-          if (( remaining <= 0 )); then
-            message="UI quality sweep incomplete at job admission: $(( STAGE_SECONDS - remaining ))s elapsed (budget: ${STAGE_SECONDS}s)."
-            echo "::error::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
           echo "CI_STAGE_DEADLINE=$deadline" >> "$GITHUB_ENV"
-          echo "minutes=$(( (remaining + 59) / 60 ))" >> "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/ci-budget"
           cat > "$RUNNER_TEMP/ci-budget/ci-budget-shell" <<'SH'
           #!/usr/bin/env bash
@@ -110,6 +103,13 @@ jobs:
           SH
           chmod +x "$RUNNER_TEMP/ci-budget/ci-budget-shell"
           echo "$RUNNER_TEMP/ci-budget" >> "$GITHUB_PATH"
+          if (( remaining <= 0 )); then
+            message="UI quality sweep incomplete at job admission: $(( STAGE_SECONDS - remaining ))s elapsed (budget: ${STAGE_SECONDS}s)."
+            echo "::error::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "minutes=$(( (remaining + 59) / 60 ))" >> "$GITHUB_OUTPUT"
       - name: Snapshot runner demand before checkout
         id: demand
         env:

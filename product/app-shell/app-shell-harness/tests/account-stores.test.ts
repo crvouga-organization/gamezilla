@@ -36,7 +36,7 @@ async function seedOtherCategories(world: ProductHarness, owner: string) {
     sql`INSERT INTO notifications (id,user_id,title) VALUES (${'notice'},${owner},${'private-notice'})`
   );
   await db.run(
-    sql`INSERT INTO notifications_push_devices (id,user_id,device_id,endpoint,message_secret) VALUES (${'push'},${owner},${'device'},${'https://push.invalid'},${'fixture-only'})`
+    sql`INSERT INTO notifications_push_devices (id,user_id,device_id,endpoint,message_secret,quiet_zone) VALUES (${'push'},${owner},${'device'},${'https://push.invalid'},${'fixture-only'},${'America/Phoenix'})`
   );
   await db.run(
     sql`INSERT INTO chess_puzzle_interactions (id,owner_id,puzzle_id) VALUES (${'puzzle'},${owner},${'private-puzzle'})`
@@ -103,7 +103,7 @@ async function checkErasure(db: SqlClient, owner: string) {
   ).toEqual([]);
   expect(
     await db.query(
-      sql<IdRow>`SELECT id FROM notifications_push_devices WHERE id = ${'push'} AND (user_id IS NOT NULL OR device_id IS NOT NULL OR endpoint IS NOT NULL OR message_secret IS NOT NULL)`
+      sql<IdRow>`SELECT id FROM notifications_push_devices WHERE id = ${'push'} AND (user_id IS NOT NULL OR device_id IS NOT NULL OR endpoint IS NOT NULL OR message_secret IS NOT NULL OR quiet_zone IS NOT NULL)`
     )
   ).toEqual([]);
   expect(

@@ -7,6 +7,8 @@ test('verified product links keep callback parameters, puzzle routes, daily puzz
     '/sso-callback?code=123',
     '/chess/puzzle/abc#board',
     '/profile/user/alice?tab=games',
+    '/chess/multiplayer',
+    '/connect-four/multiplayer',
     '/daily/sokoban',
     '/daily/sokoban/22',
   ]) {
@@ -22,6 +24,9 @@ test('foreign origins, credentials and unsupported paths cannot navigate the bri
     origin + '//evil.test',
     origin + '/daily/sokoban/22/more',
     origin + '/assets/app.js',
+    origin + '/chess/multiplayer/more',
+    origin + '/bad%2Fgame/multiplayer',
+    'https://other.test/chess/multiplayer',
   ]) {
     expect(localLink(url, origin)).toBeNull();
   }

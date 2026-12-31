@@ -13,7 +13,7 @@ import type {
   Ticket,
 } from '@platform/factory-shared/operations-ports';
 import { plain } from '@platform/factory-shared/text';
-import type { WorkItem } from '@platform/factory-shared/work';
+import { NOTE_LENGTH, type WorkItem } from '@platform/factory-shared/work';
 import type { WorkQueue } from '@platform/factory-shared/work-ports';
 import { Declined, type GitHubApi } from './api';
 import type { GitHubLabels } from './github-config';
@@ -30,6 +30,9 @@ const isIssue = objectOf({
   created_at: optional(isString),
 });
 const isIssues = arrayOf(isIssue);
+const isComments = arrayOf(objectOf({ body: optional(isAny) }));
+const FAILED = 'A software factory attempt failed.\n\n> ';
+const SHOWN_NOTES = 3;
 type Issue = GuardedType<typeof isIssue>;
 
 const labeled = (issue: Issue, label: string) =>
@@ -102,7 +105,11 @@ function workQueue({ api, labels, at, issue }: Scope): WorkQueue {
         ),
         'the work queue'
       )
-        .toSorted((a, b) => rank(a, labels) - rank(b, labels))
+        .toSorted(
+          (a, b) =>
+            rank(a, labels) - rank(b, labels) ||
+            attempts(a, labels) - attempts(b, labels)
+        )
         .map((found) => toItem(found, labels)),
     get: async (id) => toItem(await api.rest('GET', issue(id)), labels),
     done: async (id) => {
@@ -125,10 +132,20 @@ function workQueue({ api, labels, at, issue }: Scope): WorkQueue {
         labels: [`${labels.attempt}${attempt}`],
       });
       await api.rest('POST', issue(id, '/comments'), {
-        body: `A software factory attempt failed.\n\n> ${plain(note).replaceAll('@', '')}`,
+        body: `${FAILED}${plain(note, NOTE_LENGTH).replaceAll('@', '')}`,
       });
       return attempt;
     },
+    notes: async (id) =>
+      checked(
+        isComments,
+        await api.pages(issue(id, '/comments')),
+        'the issue comments'
+      )
+        .map(({ body }) => (typeof body === 'string' ? body : ''))
+        .filter((body) => body.startsWith(FAILED))
+        .map((body) => plain(body.slice(FAILED.length), NOTE_LENGTH))
+        .slice(-SHOWN_NOTES),
   };
 }
 

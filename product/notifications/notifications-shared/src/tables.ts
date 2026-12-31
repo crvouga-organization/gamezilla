@@ -26,6 +26,8 @@ const notifications = defineTable({
     archived_at: 'timestamp',
     dismissed_at: 'timestamp',
     active: 'boolean',
+    push_muted: 'boolean',
+    push_attempted_revision: 'integer',
   },
   uniqueIndexes: [['user_id', 'source_namespace', 'source_type', 'source_id']],
 });
@@ -40,6 +42,7 @@ const pushDevices = defineTable({
     message_key: 'text',
     message_secret: 'text',
     server_key: 'text',
+    quiet_zone: 'text',
   },
   indexes: ['user_id'],
   uniqueIndexes: [['device_id']],

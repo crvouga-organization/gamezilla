@@ -7,6 +7,10 @@ import type { SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import type { CreateId } from '@platform/uuid-shared/create-id';
 
+import { pushWindow } from './quiet-hours';
+
+type PushDevice = { readonly id: string; readonly quiet_zone: string | null };
+
 const MOST_DEVICES = 10;
 const SEEN_IN_THE_APP_FIRST_MS = 60_000;
 
@@ -27,24 +31,35 @@ export const PushDue = createMessageNamespace('notifications')(
     typeof p['urgent'] === 'boolean'
 );
 
+export async function turnDeviceOf(
+  tx: Pick<SqlTx, 'query'>,
+  userId: string
+): Promise<readonly PushDevice[]> {
+  return tx.query(sql<PushDevice>`
+      SELECT p.id, p.quiet_zone FROM notifications_push_devices AS p
+      JOIN auth_devices AS d ON d.id = p.device_id AND d.user_id = p.user_id
+       WHERE p.user_id = ${userId} AND p.endpoint IS NOT NULL
+         AND p.deleted_at IS NULL AND d.deleted_at IS NULL
+       ORDER BY p.updated_at DESC, p.id LIMIT 1`);
+}
+
 export async function pushDevicesOf(
   tx: Pick<SqlTx, 'query'>,
   userId: string
-): Promise<readonly string[]> {
-  const rows = await tx.query(sql<{ id: string }>`
-    SELECT id
+): Promise<readonly PushDevice[]> {
+  return tx.query(sql<PushDevice>`
+    SELECT id, quiet_zone
       FROM notifications_push_devices
      WHERE user_id = ${userId}
        AND endpoint IS NOT NULL
        AND deleted_at IS NULL
      ORDER BY updated_at DESC, id
      LIMIT ${MOST_DEVICES}`);
-  return rows.map((row) => row.id);
 }
 
 export async function sendPushesLater(
   tx: SqlTx,
-  devices: readonly string[],
+  devices: readonly PushDevice[],
   raised: {
     readonly notificationId: string;
     readonly atMs: number;
@@ -59,12 +74,14 @@ export async function sendPushesLater(
     env: { now: () => new Date(atMs), createId },
   });
   await Promise.all(
-    devices.map((pushDeviceId) =>
-      outbox.send({
+    devices.map(({ id: pushDeviceId, quiet_zone }) => {
+      const due = atMs + (urgent ? 0 : SEEN_IN_THE_APP_FIRST_MS);
+      const { deferUntil } = pushWindow(quiet_zone, due, 0);
+      return outbox.send({
         id: `notifications.push:${JSON.stringify([notificationId, raisedAt, pushDeviceId])}`,
         message: PushDue({ notificationId, raisedAt, pushDeviceId, urgent }),
-        availableAt: new Date(atMs + (urgent ? 0 : SEEN_IN_THE_APP_FIRST_MS)),
-      })
-    )
+        availableAt: new Date(deferUntil ?? due),
+      });
+    })
   );
 }

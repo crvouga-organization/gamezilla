@@ -17,6 +17,7 @@ test('a result survives the hand-over between the two jobs unchanged', async () 
     { kind: 'idle' },
     { kind: 'saved', job },
     { kind: 'triage', job, reason: 'Checks failed 3 times' },
+    { kind: 'triage', job, reason: 'A pull request was closed', final: true },
     { kind: 'proposal', job, changes: [{ path: 'docs/a.md', content: 'x' }] },
   ];
   for (const outcome of outcomes)

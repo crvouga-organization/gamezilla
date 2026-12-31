@@ -17,6 +17,19 @@ const launch =
   'https://api.example.test/api/auth/oauth/launch?callbackUrl=' +
   encodeURIComponent(callbackUrl);
 
+test('the Capacitor launch and appUrlOpen handler routes a turn to its board', () => {
+  const presented: string[] = [];
+  const state = { pending: undefined, received: false };
+  const { onLink } = createAuthNavigationHandlers(policy, state, {
+    presentRoute: (path) => presented.push(path),
+  });
+  onLink({ url: 'https://elsewhere.test/board/multiplayer' });
+  expect(state.received).toBe(false);
+  onLink({ url: 'https://www.example.test/board/multiplayer' });
+  expect(state.received).toBe(true);
+  expect(presented).toEqual(['/board/multiplayer']);
+});
+
 test('native sign-in delivers the one-time response to the waiting client', async () => {
   const result = { type: 'success', url: callbackUrl + '?code=once' } as const;
   const open = createAuthSessionOpener(

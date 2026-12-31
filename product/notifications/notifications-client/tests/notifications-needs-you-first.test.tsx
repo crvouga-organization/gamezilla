@@ -8,6 +8,7 @@ import { ModerationProvider } from '@product/moderation-client/moderation-contex
 import { shippedModerationRules } from '@product/moderation-shared/moderation-rules';
 import type { InboxChoiceFailure } from '@product/notifications-client/inbox-choice-failure';
 import { NotificationsScreenView } from '@product/notifications-client/notifications-screen-view';
+import type { PushSwitch } from '@product/notifications-client/push-switch';
 import type {
   Notification,
   NotificationFilter,
@@ -79,7 +80,10 @@ function renderInbox(
   size: { width: number; height: number },
   filter: NotificationFilter = 'all',
   failure: () => InboxChoiceFailure | null = () => null,
-  sections: readonly NotificationSection[] = SECTIONS
+  {
+    sections = SECTIONS,
+    offer,
+  }: { sections?: readonly NotificationSection[]; offer?: PushSwitch } = {}
 ): HTMLElement {
   const { container } = renderWithI18n(() => (
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
@@ -92,6 +96,7 @@ function renderInbox(
         <ModerationProvider rules={shippedModerationRules()}>
           <NotificationsScreenView
             sections={sections}
+            pushOffer={offer}
             isLoading={false}
             filter={filter}
             failure={failure()}
@@ -107,12 +112,49 @@ function renderInbox(
   return container;
 }
 
+test('the inbox offers push only after a daily turn, and never requests access on its own', () => {
+  let asks = 0;
+  const offer: PushSwitch = {
+    state: () => 'off',
+    on: () => false,
+    neverAsked: () => true,
+    failed: () => false,
+    look: async () => {},
+    change: async () => {
+      asks += 1;
+    },
+  };
+  for (const sections of [[], SECTIONS]) {
+    renderInbox(PHONE, 'all', undefined, { sections, offer });
+    expect(screen.queryByRole('switch')).toBeNull();
+    cleanup();
+  }
+  const turn = {
+    ...notification('turn', 'Move now'),
+    sourceType: 'multiplayer-turn',
+  };
+  renderInbox(PHONE, 'turns', undefined, {
+    sections: [
+      { key: NEEDS_YOU_SECTION_KEY, title: 'Daily games', items: [turn] },
+    ],
+    offer,
+  });
+  const toggle = screen.getByRole('switch', {
+    name: 'Notify me on this device',
+  });
+  expect(asks).toBe(0);
+  toggle.click();
+  flush();
+  expect(asks).toBe(1);
+});
+
 test.each([
   ['all', "You're all caught up"],
   ['action_required', 'Nothing needs your attention'],
   ['archived', 'Nothing archived'],
+  ['turns', 'No moves waiting'],
 ] as const)('the empty %s inbox announces its result', (filter, heading) => {
-  renderInbox(PHONE, filter, undefined, []);
+  renderInbox(PHONE, filter, undefined, { sections: [] });
   expect(screen.getByRole('status')).toHaveTextContent(heading);
 });
 
@@ -134,7 +176,7 @@ test.each([PHONE, DESKTOP])(
   }
 );
 
-test.each(['action_required', 'archived'] as const)(
+test.each(['turns', 'action_required', 'archived'] as const)(
   'the %s tab cannot mark unseen notifications read',
   (filter) => {
     renderInbox(PHONE, filter);
@@ -197,7 +239,7 @@ test('on a phone every heading starts on the list edge, like the title and chips
 test('no filter chip repeats a heading of the list under it', () => {
   renderInbox(DESKTOP);
   const chips = screen.getAllByRole('tab').map((chip) => chip.textContent);
-  expect(chips).toEqual(['All', 'Action needed', 'Archived']);
+  expect(chips).toEqual(['All', 'Your turn', 'Action needed', 'Archived']);
   const headings = screen
     .getAllByRole('heading')
     .map((heading) => heading.textContent ?? '');

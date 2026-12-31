@@ -105,6 +105,7 @@ test('match-room-state consumer prepares room delivery outside any SQL transacti
     registry.all().map(({ id, writesNothing }) => ({ id, writesNothing }))
   ).toEqual([
     { id: 'chess.match-room-state', writesNothing: true },
+    { id: 'chess.match-room-seat-control', writesNothing: true },
     { id: 'chess.end-space-searches', writesNothing: undefined },
     { id: 'chess.match-room-membership', writesNothing: true },
   ]);

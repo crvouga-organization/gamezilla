@@ -108,10 +108,11 @@ export type ReachedLists = {
 export function listsReached(
   bag: PushSubscriptions,
   topicScopes: ReadonlySet<string>,
-  payload: PushMessage
+  payload: PushMessage,
+  pushTopic: Topic
 ): ReachedLists {
   const { runtime, queryRegistry, getChannelsCtx } = bag.options;
-  const ctx = getChannelsCtx();
+  const ctx = { ...getChannelsCtx(), pushTopic };
   const fed: string[] = [];
   const lacking: string[] = [];
   for (const { scope, name } of runtime.listActive()) {

@@ -17,7 +17,13 @@ import {
   matchRoomGame,
   matchRoomTopic,
 } from '@product/game-matchmaking-shared/match-room';
+import { readStandaloneSeatControls } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import { multiplayerPeople } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { endSpaceSearches } from '@product/game-matchmaking-shared/search-projection';
+import {
+  readMatchSeatControls,
+  SeatControlChanged,
+} from '@product/game-matchmaking-shared/simulation-execution';
 import {
   decideGrantsOnServer,
   readAccessAhead,
@@ -79,11 +85,29 @@ export async function multiplayerRoomGrants(
       })
     )
   );
-  return (
-    grantLists.find((grants) =>
-      grants.includes(PERMISSION.gameMultiplayerWatch)
-    ) ?? []
+  const spaceGrants = grantLists.find((grants) =>
+    grants.includes(PERMISSION.gameMultiplayerWatch)
   );
+  if (spaceGrants !== undefined) return spaceGrants;
+  const seated = await ctx.db.query(sql<{ readonly game_id: string }>`
+    SELECT p.game_id FROM chess_multiplayer_players AS p
+    JOIN chess_multiplayer_games AS g ON g.id = p.game_id
+    WHERE p.game_id = ${gameId}
+      AND p.owner_id = ${ctx.actor.memberId}
+      AND p.deleted_at IS NULL AND g.deleted_at IS NULL
+      AND ${ctx.actor.memberId} IN (g.white_id, g.black_id, g.red_id, g.blue_id)
+    ORDER BY p.id
+    LIMIT 1`);
+  if (seated.length === 0) return [];
+  const standaloneGrants = await decideGrantsOnServer(ctx.db, {
+    actor: ctx.actor,
+    keys: [PERMISSION.gameMultiplayerPlay, PERMISSION.gameMultiplayerResign],
+    nowMs: ctx.nowMs,
+    scope: { spacePresence: null },
+  });
+  return standaloneGrants.includes(PERMISSION.gameMultiplayerPlay)
+    ? [PERMISSION.gameMultiplayerWatch, ...standaloneGrants]
+    : [];
 }
 
 const endSpaceSearchesConsumer = defineOutboxConsumer({
@@ -110,6 +134,32 @@ async function isStillTheOpening(
   return saved?.revision === 0 && saved.outcome === 'ongoing';
 }
 
+async function seedRoomSeatControls(
+  rooms: RoomServicePort,
+  db: OutboxPrepareCtx['db'],
+  game: MatchRoomGame
+): Promise<void> {
+  const ownerIds = multiplayerPeople({
+    white_id: game.white_id,
+    black_id: game.black_id,
+    red_id: game.red_id ?? null,
+    blue_id: game.blue_id ?? null,
+  });
+  const controls = await readStandaloneSeatControls(db, ownerIds);
+  await Promise.all(
+    controls.map(async (control) => {
+      const receipt = await rooms.send(
+        matchRoomTopic(game.id),
+        `chess.seat-control:${JSON.stringify([control.ownerId, control.epoch])}`,
+        SeatControlChanged(control),
+        { mayBegin: false }
+      );
+      if (!receipt.ok)
+        throw new Error('matched room refused its seat control projection');
+    })
+  );
+}
+
 async function tellMatchRoom(
   rooms: RoomServicePort,
   { db, eventId }: OutboxPrepareCtx,
@@ -128,12 +178,22 @@ async function tellMatchRoom(
     return receipt;
   };
   const told = await tell(false);
-  if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null)
+  if (isLast || game.revision !== 0 || matchRoomGame(told.state) !== null) {
+    if (
+      !isLast &&
+      game.revision === 0 &&
+      matchRoomGame(told.state) !== null &&
+      Object.keys(readMatchSeatControls(told.state)).length === 0
+    ) {
+      await seedRoomSeatControls(rooms, db, game);
+    }
     return;
+  }
   const games = new MultiplayerGameRepository(db);
   if (!(await isStillTheOpening(games, game.id))) return;
   const begun = await tell(true);
   if (begun.isFirst !== true) return;
+  await seedRoomSeatControls(rooms, db, game);
   await emptyMatchRoomIfOver({ rooms, games }, game.id);
 }
 
@@ -147,6 +207,34 @@ export function registerMatchRoomConsumers(
       on: MultiplayerGameChanged,
       passOn: async (ctx, game) => {
         await tellMatchRoom(rooms, ctx, game);
+      },
+    })
+  );
+  registry.register(
+    defineOutboxPassOn({
+      id: 'chess.match-room-seat-control',
+      on: SeatControlChanged,
+      passOn: async (ctx, change) => {
+        const games = await ctx.db.query(sql<{ readonly game_id: string }>`
+          SELECT p.game_id
+          FROM chess_multiplayer_players AS p
+          JOIN chess_multiplayer_games AS g ON g.id = p.game_id
+          WHERE p.owner_id = ${change.ownerId}
+            AND p.deleted_at IS NULL
+            AND g.deleted_at IS NULL
+            AND g.outcome = 'ongoing'`);
+        await Promise.all(
+          games.map(async (game) => {
+            const receipt = await rooms.send(
+              matchRoomTopic(game.game_id),
+              `chess.seat-control:${JSON.stringify([change.ownerId, change.epoch])}`,
+              SeatControlChanged(change),
+              { mayBegin: false }
+            );
+            if (!receipt.ok)
+              throw new Error('matched room refused its seat control update');
+          })
+        );
       },
     })
   );

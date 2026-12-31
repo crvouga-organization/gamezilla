@@ -15,6 +15,7 @@ const CHECKS = 4;
 const REPAIR = 3;
 const EXTRA = 15;
 const WINDOW = 16_000;
+const DETAIL = 1000;
 
 export type Tools = {
   readonly files: ReadonlySet<string>;
@@ -24,6 +25,8 @@ export type Tools = {
   readonly run: (changes: readonly Change[], command: string) => Result;
   readonly tidy: (changes: readonly Change[]) => Result<readonly Change[]>;
   readonly check: (changes: readonly Change[]) => Result<string | undefined>;
+  readonly notes: readonly string[];
+  readonly expired: () => boolean;
 };
 type Result<T = string> = T | Promise<T>;
 type Draft = {
@@ -175,7 +178,9 @@ async function submit(
   draft.failures += 1;
   desk.note('Checks failed');
   if (draft.failures >= CHECKS)
-    throw new InvalidProposal(`Checks failed ${CHECKS} times`);
+    throw new InvalidProposal(
+      `Checks failed ${CHECKS} times. Last failure: ${failure.slice(-DETAIL)}`
+    );
   return `Your edits are kept, but the checks fail. Send more edits that fix this:\n${failure}`;
 }
 
@@ -242,6 +247,7 @@ Reply only with one JSON object per turn:
 {"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} saves edits, at most ${MAX_CHANGES} per turn, then runs ${rules.checks}. Passing checks finish the work. Failing checks come back to you: send more edits that fix them. Include a regression test. Use empty before only for new files.
 {"run":"${rules.runExample}"} runs one shell command in the repository with your saved edits, without network. Use it to see your test fail before the fix and pass after it.
 {"skip":"reason"} gives up when the fix needs files you may not edit or facts you cannot find.
+If the issue comes with "failedAttempts", each entry says why an earlier try at it was rejected. Do not repeat that try.
 ${rules.scope} You have ${TURNS} turns to send edits, and each try at edits adds ${REPAIR} more to fix them. Make the smallest correct change.
 ${rules.conventions}`;
 }
@@ -263,6 +269,7 @@ async function opening(
       content: JSON.stringify({
         title: item.title,
         body: item.body?.slice(0, 12000),
+        failedAttempts: desk.notes.length > 0 ? desk.notes : undefined,
         guide:
           rules.guideFile === undefined
             ? undefined
@@ -270,6 +277,11 @@ async function opening(
       }),
     },
   ];
+}
+
+function inTime(desk: Tools, turn: number) {
+  if (desk.expired())
+    throw new InvalidProposal(`Ran out of time after ${turn - 1} turns`);
 }
 
 export async function propose(
@@ -283,6 +295,7 @@ export async function propose(
   let limit = TURNS;
   for (let turn = 1; turn <= TURNS + EXTRA; turn++) {
     if (turn > limit) break;
+    inTime(desk, turn);
     const answer = await ask(recent(messages));
     messages.push({ role: 'assistant', content: answer || '(empty)' });
     let feedback: string;

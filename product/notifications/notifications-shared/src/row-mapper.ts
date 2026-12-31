@@ -149,6 +149,7 @@ export function rowToNotification(row: StoredNotificationRow): Notification {
     isArchived: row.archived_at !== null,
     isDismissed: row.dismissed_at !== null,
     isActive: row.active,
+    ...(row.push_muted ? { pushMuted: true } : {}),
   };
 }
 
@@ -179,6 +180,7 @@ export function clientRowToInteraction(
     archived_at: readNullableString(row, 'archived_at'),
     dismissed_at: readNullableString(row, 'dismissed_at'),
     active: readBoolean(row, 'active'),
+    push_muted: readBoolean(row, 'push_muted'),
     created_at: readString(row, 'created_at'),
     updated_at: readString(row, 'updated_at'),
   });

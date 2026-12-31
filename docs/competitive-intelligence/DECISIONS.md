@@ -71,7 +71,7 @@ The code has changed. The gap stays open until the running app has been looked a
 
 | Feature | Verdict | Ours | Why | Pull requests | Look again |
 | --- | --- | --- | --- | --- | --- |
-| Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices are built and tested, and sending to real people stays off until the owner turns it on. | #4119 |  |
+| Turn and invite notices | incomplete | [partial 2/5](OURS.md#oursturn-notifications) | The largest gap. People lose games on time because nothing reaches them once the app is closed. The notices are built and tested, and sending to real people stays off until the owner turns it on. | #4119 |  |
 
 ## leave
 

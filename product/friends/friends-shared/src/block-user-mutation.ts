@@ -132,6 +132,15 @@ async function applyBlockWrites(args: {
   await Promise.all(writes);
 }
 
+async function existingBlockId(tx: MutationDb, actor: string, other: string) {
+  const rows = await tx.query(sql<{ readonly id: string }>`
+    SELECT id FROM friends_blocks
+    WHERE blocker_id = ${actor} AND blocked_id = ${other}
+    LIMIT 1
+  `);
+  return rows[0]?.id;
+}
+
 async function readBlockContext({
   tx,
   env,
@@ -150,7 +159,7 @@ async function readBlockContext({
     await lockOwners(tx, [env.actorId, userId], now);
   }
   const repo = new FriendshipRepository(tx);
-  const [permissions, friendshipId, pending] = await Promise.all([
+  const [permissions, friendshipId, pending, localBlockId] = await Promise.all([
     readMutationPermissionSnapshot({ tx, env }),
     !changing
       ? Promise.resolve<string | null>(null)
@@ -158,8 +167,11 @@ async function readBlockContext({
     !changing
       ? Promise.resolve<readonly PendingRequestRow[]>([])
       : readPendingRequests(tx, env.actorId, userId),
+    changing && env.serverNow === undefined
+      ? existingBlockId(tx, env.actorId, userId)
+      : undefined,
   ]);
-  return { repo, permissions, friendshipId, pending };
+  return { repo, permissions, friendshipId, pending, localBlockId };
 }
 
 export const blockUserMutation = defineMutation({
@@ -187,9 +199,8 @@ export const blockUserMutation = defineMutation({
     const { userId, report } = args;
     const reportOnly = 'reportOnly' in args;
     const now = (env.serverNow ?? env.now)().toISOString();
-    const { repo, permissions, friendshipId, pending } = await readBlockContext(
-      { tx, env, userId, now, reportOnly }
-    );
+    const { repo, permissions, friendshipId, pending, localBlockId } =
+      await readBlockContext({ tx, env, userId, now, reportOnly });
     const actor = requireFriendsUseInSnapshot(permissions, env);
     if (actor === userId) {
       throw new MutationError(FRIENDS_SELF, 'Cannot block yourself.');
@@ -211,7 +222,7 @@ export const blockUserMutation = defineMutation({
       repo,
       friendshipId,
       pending,
-      blockId: args.blockId,
+      blockId: localBlockId ?? args.blockId,
       actor,
       userId,
       now,

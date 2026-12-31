@@ -79,6 +79,7 @@ function rosterList(props: Roster & WithPortrait): JSX.Element {
               </div>
             }
             trailing={row.details}
+            trailingWraps
             dataSet={
               row.testId === undefined ? undefined : { testid: row.testId }
             }

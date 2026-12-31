@@ -56,6 +56,8 @@ Feature: Turn notices for daily games
       Given Alice has the first side against Bob in a new daily game at 3 days per move
       When Alice makes her first move
       Then Alice's inbox stops showing the turn notice for their daily game with Bob within 15 seconds
+      When Alice chooses Your turn in the inbox
+      Then Alice sees no moves waiting in Your turn
 
     Scenario: A daily game that is over takes the turn notice away
       Given Alice has the first side against Bob in a daily game at 3 days per move after their first moves
@@ -97,6 +99,8 @@ Feature: Turn notices for daily games
       When Alice opens their turn notice
       Then Alice's inbox still shows one turn notice for their daily game with Bob after 15 seconds
       And Alice's turn notice is no longer unread
+      When Alice chooses Your turn in the inbox
+      Then Alice sees her daily game in Your turn
 
     Scenario: Opening a turn notice while offline shows the last known board and leaves it unread
       Given Alice's phone is offline

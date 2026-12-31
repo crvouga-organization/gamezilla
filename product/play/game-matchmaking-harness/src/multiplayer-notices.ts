@@ -124,6 +124,29 @@ export async function shownMultiplayerNotices(
   return shown;
 }
 
+export const openYourTurn = scenarioAction({
+  name: 'openYourTurn',
+  act: async (s, actor: string) => {
+    await Promise.resolve(openInbox.act(s, actor));
+    const ui = await actorUi(s, actor);
+    await ui.get(Handles.notificationsFilterTurns).tap();
+    await s.session.waitForIdle();
+  },
+});
+
+export async function turnBoardListed(
+  s: ProductHarness,
+  actor: string,
+  gameId: string
+) {
+  const ui = await actorUi(s, actor);
+  const tab = ui.get(Handles.notificationsFilterTurns);
+  if ((await tab.attribute('aria-selected')) !== 'true') return null;
+  return ui
+    .get(notificationCardTestId(multiplayerTurnNoticeSource(gameId)))
+    .isVisible();
+}
+
 export const openMultiplayerNotice = scenarioAction({
   name: 'openMultiplayerNotice',
   act: async (s, actor: string, kind: MultiplayerNoticeKind) => {

@@ -19,7 +19,7 @@ type NotificationsFilterBarProps = {
   readonly children: (filter: NotificationFilter) => JSX.Element;
 };
 
-/** The inbox's All / Action needed / Archived tabs: the same tab row as every directory page. */
+/** The inbox's All / Your turn / Action needed / Archived tabs: the same tab row as every directory page. */
 export function NotificationsFilterBar(
   props: NotificationsFilterBarProps
 ): JSX.Element {
@@ -29,6 +29,11 @@ export function NotificationsFilterBar(
       value: NOTIFICATIONS_FILTER_ALL,
       label: t`All`,
       testId: Handles.notificationsFilterAll,
+    },
+    {
+      value: 'turns',
+      label: t`Your turn`,
+      testId: Handles.notificationsFilterTurns,
     },
     {
       value: NOTIFICATIONS_FILTER_ACTION_REQUIRED,

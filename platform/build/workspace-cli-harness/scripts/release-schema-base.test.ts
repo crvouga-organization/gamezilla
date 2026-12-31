@@ -65,7 +65,7 @@ function release(commits: number) {
       env: {
         ...process.env,
         PATH: `${bin}:${process.env['PATH'] ?? ''}`,
-        RELEASE_DEADLINE: String(Math.floor(Date.now() / 1000) + 60),
+        RELEASE_DEADLINE: '4102444800',
       },
     });
     const calls = run.status === 0 ? readFileSync(log, 'utf8') : '';

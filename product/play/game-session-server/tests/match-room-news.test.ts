@@ -39,7 +39,13 @@ test('news never begins a match room by itself, and only a final result is the l
   for (const [eventId, change] of news.entries())
     await passOn(
       {
-        db: unreadSqlClient(),
+        db: {
+          ...unreadSqlClient(),
+          query: async <T>(statement: { readonly sql: string }) =>
+            statement.sql.includes('chess_multiplayer_device_control')
+              ? ([] as T[])
+              : Promise.reject(new Error('reread')),
+        },
         clock: { now: () => 0 },
         createId: () => 'unused',
         eventId: `event-${eventId}`,
@@ -121,7 +127,10 @@ async function tellEmptyRoom(saved: readonly Record<string, unknown>[]) {
     {
       db: {
         ...unreadSqlClient(),
-        query: async <T>() => rowsOf<T>(reads.shift() ?? OPENING),
+        query: async <T>(statement: { readonly sql: string }) =>
+          statement.sql.includes('chess_multiplayer_device_control')
+            ? ([] as T[])
+            : rowsOf<T>(reads.shift() ?? OPENING),
       },
       clock: { now: () => 0 },
       createId: () => 'unused',

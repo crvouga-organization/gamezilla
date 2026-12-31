@@ -1,9 +1,13 @@
 import { expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { RoomState } from '@platform/room-shared/types';
+import { hashControlToken } from '@product/game-matchmaking-shared/multiplayer-device-control';
+import { MATCH_SEAT_CONTROLS_KEY } from '@product/game-matchmaking-shared/simulation-execution';
+import { SubmitSimulationInput } from '@product/game-simulation-shared/simulation-messages';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
 import { MatchSimulationControl } from '../src/simulation-match-control';
+import { SubmitMatchSimulationInput } from '../src/simulation-match-input';
 import { liveSessionRoom } from './reference-live-session-room';
 
 const proof = { spaceId: 'home', clientId: 'alice', token: 'initial:alice' };
@@ -180,6 +184,71 @@ test('a room without a source reader rejects control without scheduling refreshe
     expect(await rig.control.accept('alice', proof)).toBe(false);
     expect(rig.clock.nextDueAt()).toBeNull();
     expect(rig.resets()).toBe(0);
+  } finally {
+    rig.control.dispose();
+  }
+});
+
+test('standalone MatchSimulationControl validates in memory with zero readRoom/timer and resets immediately on stateChanged', async () => {
+  let reads = 0;
+  const rig = controlRig(async () => {
+    reads += 1;
+    return source;
+  });
+  const tokenHash = await hashControlToken('tok-1');
+  const nextHash = await hashControlToken('tok-2');
+  const standaloneProof = { clientId: 'alice-tab1', token: 'tok-1' };
+  const sampleInput = SubmitSimulationInput({
+    version: 1,
+    epoch: 'e1',
+    playerId: 'white',
+    sequence: 1,
+    tick: 1,
+    value: 1,
+  });
+  try {
+    expect(
+      SubmitMatchSimulationInput.is(
+        SubmitMatchSimulationInput({ ...standaloneProof, input: sampleInput })
+      )
+    ).toBe(true);
+    expect(
+      SubmitMatchSimulationInput.is({
+        type: SubmitMatchSimulationInput.type,
+        payload: { spaceId: '', ...standaloneProof, input: sampleInput },
+      })
+    ).toBe(false);
+    rig.control.stateChanged({
+      [MATCH_SEAT_CONTROLS_KEY]: {
+        alice: { clientId: 'alice-tab1', tokenHash, epoch: 1 },
+      },
+    });
+    // Rejects tokenHash replay and spoofed clientId.
+    expect(
+      await rig.control.accept('alice', {
+        clientId: 'alice-tab1',
+        token: tokenHash,
+      })
+    ).toBe(false);
+    expect(
+      await rig.control.accept('alice', {
+        clientId: 'alice-other',
+        token: 'tok-1',
+      })
+    ).toBe(false);
+    expect(await rig.control.accept('alice', standaloneProof)).toBe(true);
+    expect(reads).toBe(0);
+    expect(rig.clock.nextDueAt()).toBeNull();
+    // Superseded seat control immediately evicts and resets without waiting for any timer.
+    rig.control.stateChanged({
+      [MATCH_SEAT_CONTROLS_KEY]: {
+        alice: { clientId: 'alice-tab2', tokenHash: nextHash, epoch: 2 },
+      },
+    });
+    expect(rig.resets()).toBe(1);
+    expect(await rig.control.accept('alice', standaloneProof)).toBe(false);
+    expect(reads).toBe(0);
+    expect(rig.clock.nextDueAt()).toBeNull();
   } finally {
     rig.control.dispose();
   }

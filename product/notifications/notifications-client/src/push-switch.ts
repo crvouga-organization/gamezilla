@@ -6,11 +6,16 @@ import { type Accessor, createMemo, createSignal, untrack } from 'solid-js';
 export type PushState = 'checking' | 'needs-install' | 'blocked' | 'off' | 'on';
 
 export type PushSwitch = {
+  readonly otherDevices?: Accessor<boolean>;
+  readonly quiet?: {
+    readonly zone: Accessor<string | undefined>;
+    readonly change: (zone: string | null) => Promise<void>;
+  };
   readonly state: Accessor<PushState>;
   readonly on: Accessor<boolean>;
   readonly neverAsked: Accessor<boolean>;
   readonly failed: Accessor<boolean>;
-  readonly change: (on: boolean) => Promise<void>;
+  readonly change: (on: boolean, everywhere?: boolean) => Promise<void>;
   readonly look: () => Promise<void>;
 };
 
@@ -18,6 +23,8 @@ export type OfferedPush = {
   readonly serverKey: string;
   readonly endpoint: string | null;
   readonly turnedOn: boolean;
+  readonly otherDevices?: boolean | undefined;
+  readonly quietZone?: string | undefined;
 };
 
 export type PushSwitchDeps = {
@@ -27,7 +34,7 @@ export type PushSwitchDeps = {
   readonly turnOn: (
     address: PushAddress & { readonly renewal: boolean }
   ) => Promise<void>;
-  readonly turnOff: () => Promise<void>;
+  readonly turnOff: (everywhere: boolean) => Promise<void>;
 };
 
 function sameSetup(a: OfferedPush | null, b: OfferedPush | null): boolean {
@@ -91,9 +98,9 @@ function pushSteps(
       facts.setConsent(answer);
       if (answer === 'granted') await register(false);
     },
-    turnOff: async (): Promise<void> => {
+    turnOff: async (everywhere: boolean): Promise<void> => {
       const server = untrack(facts.known);
-      await deps.turnOff();
+      await deps.turnOff(everywhere);
       if (server !== null)
         facts.setTold({ ...server, endpoint: null, turnedOn: false });
       await giveUp();
@@ -110,15 +117,15 @@ export function createPushSwitch(deps: PushSwitchDeps): PushSwitch {
   let changes = 0;
   let renewed = false;
 
-  const change = async (on: boolean): Promise<void> => {
+  const change = async (on: boolean, everywhere = false): Promise<void> => {
     if (wanted() !== null) return;
     changes += 1;
     setFailed(false);
     setWanted(on);
     try {
-      await (on ? turnOn() : turnOff());
+      await (on ? turnOn() : turnOff(everywhere));
     } catch {
-      setFailed(on);
+      setFailed(true);
     } finally {
       setWanted(null);
     }

@@ -27,8 +27,8 @@ export function quoridorWallMessage(
   const maxAnchor = `${String.fromCharCode(96 + size - 1)}${size - 1}`;
   const messages: Readonly<Record<QuoridorWallRefusal, string>> = {
     outside: t`Walls must fit between four squares. Choose a starting square from a1 to ${maxAnchor}.`,
-    overlap: t`This wall overlaps another wall. Try another spot.`,
-    crossing: t`This wall crosses another wall. Try another spot.`,
+    overlap: t`Overlaps another wall. Try another spot.`,
+    crossing: t`Crosses another wall. Try another spot.`,
     'no-walls': t`You have no walls left. Move your pawn, or choose Pass turn when no move is available.`,
     'blocks-path': t`This wall would close a player's last path to the goal. Choose another starting square.`,
     finished: t`This game has finished. Choose a rematch to play again.`,
