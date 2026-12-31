@@ -185,11 +185,6 @@ export const DATA_TRANSPORT_OWNERS: readonly DataTransportOwner[] = [
     reason: 'marks a monitor device synthetic at identity bootstrap',
   },
   {
-    path: 'product/infrastructure/infra-storage-shared/src/cli-io.ts',
-    category: 'PROVIDER_INGRESS',
-    reason: TOOLING,
-  },
-  {
     path: 'product/infrastructure/infra-observability-shared/src/route-groups.ts',
     category: 'OBSERVABILITY',
     reason: 'names the route groups telemetry is aggregated by',

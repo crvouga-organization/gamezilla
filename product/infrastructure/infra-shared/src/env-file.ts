@@ -8,7 +8,7 @@ const hostname = z
   .regex(/^(?=.{1,253}$)([a-z0-9-]+\.)+[a-z]{2,}$/, 'must be a lowercase FQDN');
 const id = z.string().min(1);
 
-export const envFileSchema = z
+const envFileSchema = z
   .object({
     env: slug,
     display_name: z.string().min(1),
@@ -77,9 +77,7 @@ export function envHostnames(env: EnvFile): readonly string[] {
   return Object.values(env.hosts).filter((host) => host !== undefined);
 }
 
-export function statefulIdentities(
-  env: EnvFile
-): Readonly<Record<string, string>> {
+function statefulIdentities(env: EnvFile): Readonly<Record<string, string>> {
   const identities: Record<string, string> = {
     env: env.env,
     suffix: env.suffix,
