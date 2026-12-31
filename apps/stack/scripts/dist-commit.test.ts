@@ -11,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { cachedLinguiMacro } from '@apps/client/cached-lingui-macro';
 import { installedLane } from '@apps/client/native-lane';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
@@ -20,7 +21,6 @@ import {
   materializedFiles,
 } from '@product/app-shell-vite-server/artifact-protection';
 import type { Plugin } from 'vite';
-import { cachedLinguiMacro } from './cached-lingui-macro';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
 import { mobileStamp, prepareMobileUpdate } from './mobile-update';
 import { assertPublicPages } from './public-pages';

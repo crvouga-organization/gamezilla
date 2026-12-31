@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "exports": {
+    "./cached-lingui-macro": "./scripts/cached-lingui-macro.ts",
     "./native-lane": "./scripts/native-lane.ts",
     "./package.json": "./package.json",
     "./static-web-server": "./scripts/static-web-server.ts"

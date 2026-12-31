@@ -1,6 +1,7 @@
 // @io-wall-ok environment
 
 import { resolve } from 'node:path';
+import { cachedLinguiMacro } from '@apps/client/cached-lingui-macro';
 import { getConfig } from '@lingui/conf';
 import {
   findWorkspaceRoot,
@@ -51,7 +52,6 @@ import { feedbackDevPlugin } from '@product/feedback-server/vite';
 import { brandHtmlPlugin } from '@product/product-brand-shared/brand-html';
 import solid from '@solidjs/vite-plugin';
 import { defineConfig, type Plugin, type PluginOption } from 'vite';
-import { cachedLinguiMacro } from './scripts/cached-lingui-macro.ts';
 import { zodWithoutJsonSchemas } from './scripts/zod-without-json-schemas.ts';
 
 const consoleDir = import.meta.dirname;
