@@ -156,7 +156,7 @@ const chessRulesOption: GameOptionGroup<JSX.Element> = {
   encode: (rules) => rules,
 };
 
-function chessVariant(position: string): string | undefined {
+export function chessVariant(position: string): string | undefined {
   return chessRulesOf(position) === CHESS960 ? t`Chess960` : undefined;
 }
 
