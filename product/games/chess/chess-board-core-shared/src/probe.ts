@@ -1,3 +1,4 @@
+import { standardFen } from '@product/chess-rules-shared/chess960-position';
 import { Chess } from 'chess.js';
 
 import { squareCenter, squareFromIndex } from './geometry';
@@ -178,7 +179,7 @@ type ProbeLayout = {
 export function probeForBoardPosition(args: ProbeLayout) {
   const fen =
     args.fen !== undefined && args.fen.length > 0 ? args.fen : START_FEN;
-  const chess = new Chess(fen);
+  const chess = new Chess(standardFen(fen));
   const position = {
     size: args.size,
     orientation: args.orientation,

@@ -1,7 +1,19 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { castlingFromRookInput } from '@product/chess-rules-shared/moves';
-import { Chess, type Move as ChessJsMove, validateFen } from 'chess.js';
+import { standardFen } from '@product/chess-rules-shared/chess960-position';
+import { Chess, type Move as ChessJsMove } from 'chess.js';
 import { moveFromChessJs } from './chess-js-move';
+import {
+  type Chess960Setup,
+  castleMeant,
+  castleMove,
+  castlePremoves,
+  castleTargets,
+  chess960After,
+  chess960Setup,
+  positionWith,
+  validPosition,
+} from './chess960-setup';
 import type { Destination } from './destinations';
 import { allDestinationsFrom } from './destinations';
 import {
@@ -237,14 +249,20 @@ function statusOf(chess: Chess, hasLegalMoves: boolean, variantStudy: boolean) {
   };
 }
 
+type SnapshotConditions = {
+  readonly hasLegalMoves: boolean;
+  readonly variantStudy: boolean;
+  readonly setup: Chess960Setup | null;
+};
+
 function snapshotOf(
   chess: Chess,
   lastMove: Move | null,
-  status: { hasLegalMoves: boolean; variantStudy: boolean },
+  status: SnapshotConditions,
   position: Position = positionFromChess(chess)
 ): ChessGameSnapshot {
   return {
-    fen: chess.fen(),
+    fen: positionWith(status.setup, chess.fen()),
     turn: chess.turn(),
     position,
     lastMove,
@@ -254,6 +272,7 @@ function snapshotOf(
 
 export class ChessGame {
   private readonly chess: Chess;
+  private setup: Chess960Setup | null = null;
   private snapshot: ChessGameSnapshot;
   private readonly listeners = new Set<() => void>();
 
@@ -261,11 +280,9 @@ export class ChessGame {
     initialFen?: string,
     private readonly variantStudy = false
   ) {
-    this.chess = new Chess(
-      initialFen !== undefined && validateFen(initialFen).ok
-        ? initialFen
-        : undefined
-    );
+    this.chess = new Chess();
+    if (initialFen !== undefined && validPosition(initialFen))
+      this.load(initialFen);
     this.destinations = allDestinationsFrom(this.chess);
     this.snapshot = snapshotOf(this.chess, null, this.conditions());
     assert.nonEmptyString(
@@ -283,11 +300,18 @@ export class ChessGame {
     };
   };
 
-  private conditions() {
+  private conditions(): SnapshotConditions {
     return {
-      hasLegalMoves: this.destinations.size > 0,
+      hasLegalMoves:
+        this.destinations.size > 0 || (this.setup?.castles.length ?? 0) > 0,
       variantStudy: this.variantStudy,
+      setup: this.setup,
     };
+  }
+
+  private load(fen: string): void {
+    this.chess.load(standardFen(fen));
+    this.setup = chess960Setup(fen);
   }
 
   private commit(lastMove: Move | null, position?: Position): void {
@@ -336,6 +360,8 @@ export class ChessGame {
         if (!out.includes(rook)) out.push(rook);
       }
     }
+    for (const to of castleTargets(this.setup, from))
+      if (!out.includes(to)) out.push(to);
     return out;
   }
 
@@ -348,24 +374,45 @@ export class ChessGame {
   }
 
   private computePremoveTargets(from: Square): readonly Square[] {
-    return geometricPremoveTargets(
-      this.snapshot.position,
-      this.snapshot.fen,
-      from
-    );
+    const { position, fen } = this.snapshot;
+    const targets = geometricPremoveTargets(position, fen, from);
+    const piece = position[indexFromSquare(from)];
+    if (this.setup === null || piece?.type !== 'k') return targets;
+    const castles = castlePremoves(this.setup, from, piece.color === 'w');
+    return [...new Set([...targets, ...castles])];
   }
 
   moveRequiresPromotion(from: Square, to: Square): boolean {
     return this.destinationsOf(from).some((d) => d.to === to && d.promotion);
   }
 
+  /** Plays a move on a Chess960 board, whose castles chess.js does not know. */
+  private play960(m: MoveInput): Move | null {
+    const before = this.snapshot.fen;
+    const castle = castleMeant(this.setup, m.from, m.to);
+    const move = castle
+      ? castleMove(castle)
+      : moveFromChessJs(playOnChess(this.chess, m));
+    const action =
+      castle?.uci ?? `${move.from}${move.to}${move.promotion ?? ''}`;
+    const after = chess960After(before, action);
+    if (after === null) return null;
+    if (castle) this.load(after);
+    else this.setup = chess960Setup(after);
+    return move;
+  }
+
   tryMove(m: MoveInput): TryMoveResult {
-    let move: Move;
+    let move: Move | null;
     try {
-      move = moveFromChessJs(playOnChess(this.chess, m));
+      move =
+        this.setup === null
+          ? moveFromChessJs(playOnChess(this.chess, m))
+          : this.play960(m);
     } catch {
       return { ok: false };
     }
+    if (move === null) return { ok: false };
     this.commit(move);
     const s = this.snapshot;
     return {
@@ -380,9 +427,10 @@ export class ChessGame {
   }
 
   reset(nextFen?: string): void {
-    if (nextFen !== undefined && nextFen === this.chess.fen()) return;
+    if (nextFen !== undefined && nextFen === this.snapshot.fen) return;
     try {
-      if (nextFen) this.chess.load(nextFen);
+      this.setup = null;
+      if (nextFen) this.load(nextFen);
       else this.chess.reset();
     } finally {
       this.commit(null);
@@ -391,9 +439,10 @@ export class ChessGame {
 
   applyExternalFen(nextFen: string): ApplyExternalFenResult | null {
     if (nextFen === this.snapshot.fen) return null;
-    if (!validateFen(nextFen).ok) return null;
-    if (new Chess(nextFen).fen() === this.snapshot.fen) return null;
-    const next = new Chess(nextFen);
+    if (!validPosition(nextFen)) return null;
+    const next = new Chess(standardFen(nextFen));
+    if (positionWith(chess960Setup(nextFen), next.fen()) === this.snapshot.fen)
+      return null;
     const position = positionFromChess(next);
     const inferred = inferLastMoveFromPositionDiff(
       this.snapshot.position,
@@ -403,14 +452,10 @@ export class ChessGame {
       inferred !== null &&
       !this.snapshot.isGameOver &&
       next.turn() !== this.snapshot.turn &&
-      this.destinationsOf(inferred.from).some(
-        (d) =>
-          d.to === inferred.to &&
-          d.promotion === (inferred.promotion !== undefined)
-      )
+      this.reaches(inferred)
         ? inferred
         : null;
-    this.chess.load(nextFen);
+    this.load(nextFen);
     this.commit(moved, position);
     return {
       moved,
@@ -419,6 +464,17 @@ export class ChessGame {
       isStalemate: this.snapshot.isStalemate,
       isGameOver: this.snapshot.isGameOver,
     };
+  }
+
+  private reaches(move: Move): boolean {
+    if (this.setup !== null && move.castle !== undefined)
+      return this.setup.castles.some(
+        (castle) =>
+          castle.king === move.from && castle.rook === move.castle?.rookFrom
+      );
+    return this.destinationsOf(move.from).some(
+      (d) => d.to === move.to && d.promotion === (move.promotion !== undefined)
+    );
   }
 
   clearLastMove(): void {
