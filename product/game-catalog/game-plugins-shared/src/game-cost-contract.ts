@@ -1,4 +1,4 @@
-import { isTurnRules } from '@platform/turn-game-shared/game-rules';
+import { isTurnRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   type AnyGameRegistration,
   isGameRegistration,

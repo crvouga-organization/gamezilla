@@ -1,4 +1,4 @@
-import { useShownChoice } from '@platform/clock-client/solid';
+import { useShownChoice } from '@platform/clock-client/shown-choice';
 import { defineScreenPlaces } from '@product/turn-game-client/screen-places';
 import { type Accessor, isPending, latest } from 'solid-js';
 

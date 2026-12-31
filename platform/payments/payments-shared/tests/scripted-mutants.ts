@@ -1,6 +1,7 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
 const file = 'platform/payments/payments-shared/src/precedence.ts';
@@ -39,7 +40,9 @@ const mutants: readonly Mutant[] = [
     evidence: /\(fail\) .*nothing grants once/,
   },
 ];
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  poolId: 'billing-root-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'billing-root-shared-ts';

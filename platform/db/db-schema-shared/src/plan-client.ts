@@ -1,6 +1,9 @@
 import { present } from '@platform/assert-shared/present';
-import { resolveBackfill } from './backfill';
-import { backfillColumnReferences } from './backfill-expression';
+import {
+  backfillColumnReferences,
+  resolveBackfill,
+} from './backfill-expression';
+import { catalogHazardDrift, ownedIndexDrift } from './catalog-hazards';
 import {
   classifyDelta,
   desiredColumns,
@@ -200,7 +203,9 @@ function planCore(
   });
   const drift = [
     ...classified.drift,
+    ...catalogHazardDrift(declared, catalog),
     ...uniqueIndexDrift(declared, catalog),
+    ...ownedIndexDrift(declared, catalog),
     ...interruptedRebuildDrift(declared, catalog),
   ];
   if (drift.length > 0) return { ok: false, drift };

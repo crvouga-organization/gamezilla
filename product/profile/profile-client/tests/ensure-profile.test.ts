@@ -1,18 +1,25 @@
 import { expect, test } from 'bun:test';
-import type { MutationClient } from '@platform/sync-engine-client/create-mutation-client';
 import { setPendingSignupUsername } from '@product/auth-shared/pending-signup-username';
+import { markWritten } from '@product/moderation-shared/user-written';
 import { ProfileEnsurer } from '@product/profile-client/ensure-profile';
 
 function deviceWith(username: string | null | undefined) {
-  const rows = JSON.stringify(username === undefined ? [] : [{ username }]);
+  const rows =
+    username === undefined
+      ? []
+      : [
+          {
+            username:
+              username === null ? null : markWritten('username', username),
+          },
+        ];
   const sent: unknown[] = [];
-  const client: MutationClient = {
-    query: async () => JSON.parse(rows),
+  const client: ConstructorParameters<typeof ProfileEnsurer>[0] = {
+    query: async () => rows,
     mutate: async (_mutation, args) => {
       sent.push(args);
       return { ok: true, mutationId: 'm-1' };
     },
-    drain: async () => undefined,
   };
   return { client, sent };
 }

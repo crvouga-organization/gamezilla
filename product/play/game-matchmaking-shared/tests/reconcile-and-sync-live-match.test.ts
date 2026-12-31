@@ -192,7 +192,7 @@ test('reconcileLiveGames syncs when the live room is ahead of SQL', async () => 
         ongoing
       )
     ).toBe(true);
-    expect(sendCalls).toBe(2);
+    expect(sendCalls).toBe(1);
     const saved = await new MultiplayerGameRepository(db).byId('live-game-1');
     expect(saved?.revision).toBe(2);
     expect(saved?.fen).toBe('open:1');

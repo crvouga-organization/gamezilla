@@ -990,6 +990,12 @@
       "replays": "386a10bd41137116",
       "minimumSteps": 22
     },
+    "pong-pause-commit-lost-alone": {
+      "target": "games/pong/room",
+      "invariant": "pong-room.interruptions",
+      "replays": "139b64e9dcc62866",
+      "minimumSteps": 1
+    },
     "pong-showed-an-unconfirmed-point": {
       "target": "games/pong/room",
       "invariant": "pong-room.interruptions",

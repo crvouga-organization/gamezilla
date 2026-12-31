@@ -15,10 +15,8 @@ import {
   screenshotsText,
   waitingText,
 } from '@product/feedback-client/copy';
-import {
-  MAX_ATTACHMENTS,
-  MAX_SCREENSHOTS,
-} from '@product/feedback-shared/bug-report';
+import { MAX_ATTACHMENTS } from '@product/feedback-shared/attachments';
+import { MAX_SCREENSHOTS } from '@product/feedback-shared/screenshots';
 
 const NOTICES: readonly BugReportNotice[] = [
   'describe',

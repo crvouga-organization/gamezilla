@@ -12,7 +12,7 @@ Most used first. Audience is US App Store ratings, Android downloads and the Tra
 | [CardGames.io](rivals/CARDGAMES_IO.md) | hearts, chess, battleship | 52,294 |  | 1,358 | 5 | 4 | 5 | 2 | 104 | 12 | 62 | allowed |
 | [Chess.com](rivals/CHESS_COM.md) | chess | 1,002,254 |  | 718 | 5 | 5 | 5 | 5 | 86 | 16 | 128 | manual-only |
 | [Flow Free](rivals/FLOW_FREE.md) | numberlink | 411,592 | 100,000,000 |  | 5 | 5 | 5 | 3 | 35 | 4 | 20 | allowed |
-| [Lichess](rivals/LICHESS.md) | chess | 983 |  | 1,115 | 5 | 5 | 5 | 4 | 86 | 12 | 125 | manual-only |
+| [Lichess](rivals/LICHESS.md) | chess | 983 |  | 1,115 | 5 | 5 | 5 | 4 | 86 | 12 | 133 | manual-only |
 | [NYT Crossplay](rivals/NYT_CROSSPLAY.md) | word-tiles | 252,430 | 1,000,000 | 169 | 5 | 4 | 5 | 4 | 80 | 3 | 17 | manual-only |
 | [Scrabble GO](rivals/SCRABBLE_GO.md) | word-tiles | 319,054 | 10,000,000 |  | 5 | 3 | 5 | 3 | 86 | 6 | 133 | allowed |
 | [Sea Battle 2](rivals/SEA_BATTLE_2.md) | battleship | 5,849 | 50,000,000 |  | 5 | 4 | 5 | 4 | 37 | 1 | 9 | allowed |

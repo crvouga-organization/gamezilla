@@ -95,6 +95,18 @@ function planFor(
   return plan.plan;
 }
 
+function assertReachedDeclaredTables(
+  declared: ReadonlyDeclaredSchema,
+  catalog: IntrospectedCatalog
+): void {
+  const residual = planFor(declared, catalog, 'table').operations[0];
+  if (residual === undefined) return;
+  const target = 'table' in residual ? residual.table : residual.name;
+  throw new Error(
+    `db-schema postgres reconcile refused to commit: the database still needs ${residual.kind} on ${target} after the plan ran`
+  );
+}
+
 async function fetchBackfillBatch(
   client: SqlClient,
   op: Extract<ServerOperation, { kind: 'backfill' }>,
@@ -281,8 +293,17 @@ export function postgres(
             declared
           );
     const plan = planFor(declared, catalog, 'table');
+    if (plan.operations.length === 0) {
+      reusableCatalog = catalog;
+      return;
+    }
     await executeTablePlan(tx, plan);
-    reusableCatalog = plan.operations.length === 0 ? catalog : undefined;
+    const reached = await readPostgresCatalog(
+      { query: (q) => tx.query(q), dbScope: client.dbScope },
+      declared
+    );
+    assertReachedDeclaredTables(declared, reached);
+    reusableCatalog = reached;
   };
 
   const indexesPhase = async (): Promise<void> => {
