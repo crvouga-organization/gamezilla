@@ -1,9 +1,13 @@
-// @io-wall-ok clock timers network filesystem process environment
+// @io-wall-ok filesystem process environment
+
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 import { storybookNetwork } from '../storybook/network';
+import { probeStorybook } from './probe-storybook';
 
 type Manifest = {
   pid: number;
@@ -94,18 +98,7 @@ async function waitForProductWeb(): Promise<void> {
   );
   for (let attempt = 0; attempt < WEB_WAIT_LIMIT; attempt++) {
     if (existsSync(webServicePath)) return;
-    await Bun.sleep(100);
-  }
-}
-
-async function isStorybookReady(): Promise<boolean> {
-  try {
-    const response = await fetch(`${localUrl}/index.json`, {
-      signal: AbortSignal.timeout(1000),
-    });
-    return response.ok;
-  } catch {
-    return false;
+    await wallSleep(100);
   }
 }
 
@@ -114,8 +107,8 @@ async function pollUntilReady(
   startedAtMs: number
 ): Promise<void> {
   for (let attempt = 0; attempt < READY_POLL_LIMIT && !hasExited(); attempt++) {
-    if (await isStorybookReady()) {
-      const readyAtMs = Date.now();
+    if ((await probeStorybook(`${localUrl}/index.json`, 1000)) === true) {
+      const readyAtMs = wallClock.now();
       record('ready', {
         startedAtMs,
         readyAtMs,
@@ -123,7 +116,7 @@ async function pollUntilReady(
       });
       return;
     }
-    await Bun.sleep(100);
+    await wallSleep(100);
   }
 }
 
@@ -131,7 +124,7 @@ async function main(): Promise<number> {
   assertNoActiveStorybook(manifestPath);
   record('starting');
   await waitForProductWeb();
-  const startedAtMs = Date.now();
+  const startedAtMs = wallClock.now();
   process.stdout.write(`[storybook] Local: ${localUrl}\n`);
   const require = createRequire(import.meta.url);
   const cli = join(

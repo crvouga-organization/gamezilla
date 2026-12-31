@@ -53,11 +53,22 @@ const EXPORTED_HELPER = 'export const __vitePreload =';
 
 const FILES_FIRST = `;
 const partOf = (part) => /import\\(["'\`]([^"'\`]+)["'\`]\\)/.exec(part)?.[1];
+const resolveFile = (href) => {
+  try {
+    const resolved = import.meta.resolve?.(href) ?? href;
+    const url = new URL(resolved, import.meta.url);
+    return url.origin === new URL(import.meta.url).origin
+      ? url.pathname
+      : url.href;
+  } catch {
+    return href;
+  }
+};
 export const __vitePreload = async (part, files = [], from) => {
   const own = partOf(String(part));
-  const wanted = files.map((file) => assetsURL(file, from));
+  const wanted = files.map((file) => resolveFile(assetsURL(file, from)));
   if (own !== undefined && !own.includes('/language-catalogue-'))
-    wanted.push(new URL(own, import.meta.url).pathname);
+    wanted.push(resolveFile(new URL(own, import.meta.url).href));
   await Promise.all(wanted.map(fileArrives));
   return bring(part, files, from);
 };`;

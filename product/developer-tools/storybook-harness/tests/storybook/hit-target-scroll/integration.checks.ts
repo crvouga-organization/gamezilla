@@ -44,12 +44,19 @@ test('storybook integration: compact hit targets never create stray vertical scr
             if (!strip) throw new Error('Missing media actions strip');
             const style = getComputedStyle(strip);
             return {
+              wrap: style.flexWrap,
               overflowY: style.overflowY,
+              horizontal: strip.scrollWidth - strip.clientWidth,
               vertical: strip.scrollHeight - strip.clientHeight,
             };
           })
         )
-        .toEqual({ overflowY: 'hidden', vertical: 0 });
+        .toEqual({
+          wrap: 'wrap',
+          overflowY: 'visible',
+          horizontal: 0,
+          vertical: 0,
+        });
     }
   }
 });

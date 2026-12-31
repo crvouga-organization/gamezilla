@@ -1,4 +1,4 @@
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import { newCommandId } from '@platform/room-shared/ids';
 import type {
   RoomCommandPayload,

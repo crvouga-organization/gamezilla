@@ -57,14 +57,7 @@ export const setWorkOfflineInCommandPalette = scenarioAction({
   name: 'setWorkOfflineInCommandPalette',
   act: async (s, actorId: string, offline: boolean) => {
     await Promise.resolve(openSettings.act(s, actorId));
-    await chooseOfflineCommand(s, actorId, offline);
-  },
-});
-
-export const setWorkOfflineFromCurrentPlace = scenarioAction({
-  name: 'setWorkOfflineFromCurrentPlace',
-  act: async (s, actorId: string, offline: boolean) => {
-    await chooseOfflineCommand(s, actorId, offline);
+    await chooseOfflineCommand(s, actorId, offline ? 'offline' : 'online');
   },
 });
 

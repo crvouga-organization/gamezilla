@@ -1,6 +1,7 @@
+import { validation } from '@platform/assert-shared/singleton';
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { Handles } from '@product/test-ids-shared/handles';
-import { check, JOURNEY_WAIT_MS, tap } from './journey-gestures';
+import { JOURNEY_WAIT_MS, tap } from './journey-gestures';
 
 export async function openMultiplayerFind(ui: Driver): Promise<void> {
   await ui.get('multiplayer-find').wait('visible', {
@@ -26,9 +27,11 @@ export async function chooseMultiplayerTimeControl(
   const option = ui.get(id);
   await option.expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
   await option.key('enter');
-  check(
-    (await ui.get('multiplayer-clock-select').attribute('data-value')) ===
-      timeControl,
+  const selectedControl = await ui
+    .get('multiplayer-clock-select')
+    .attribute('data-value');
+  validation.ok(
+    selectedControl === timeControl,
     `The requested multiplayer time control ${timeControl} was not selected`
   );
 }

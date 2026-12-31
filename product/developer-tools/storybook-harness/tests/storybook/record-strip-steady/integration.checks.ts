@@ -1,4 +1,5 @@
 import { expect, test } from '../../../storybook/browser-test';
+import { checkMoveMenu } from '../move-menu';
 
 test.use({
   video: 'retain-on-failure',
@@ -20,10 +21,7 @@ test('storybook integration: the phone record strip never moves the board betwee
       'data-story-ready',
       'true'
     );
-    await expect(page.getByTestId('game-session-record')).toBeVisible();
-    const board = page.getByTestId('game-session-board');
-    const top = async () => (await board.boundingBox())?.y ?? -1;
-    const tops = [await top()];
+    const tops = [(await checkMoveMenu(page, 2)).boardTop];
     const column = page.getByTestId('game-session-board-column-2');
     for (const [cell, disc] of [
       ['game-session-board-cell-1', '1'],
@@ -31,7 +29,7 @@ test('storybook integration: the phone record strip never moves the board betwee
     ] as const) {
       await column.click();
       await expect(page.getByTestId(cell)).toHaveAttribute('data-disc', disc);
-      tops.push(await top());
+      tops.push((await checkMoveMenu(page, 2 + tops.length)).boardTop);
     }
     shifts.push({ width, tops });
     const path = info.outputPath(`record-strip-${String(width)}.png`);

@@ -43,7 +43,7 @@ function heldAnswers(
   };
 }
 
-export async function takeRelease(
+async function takeRelease(
   { app, release }: Pick<HarnessComposition, 'app' | 'release'>,
   { db, now }: ReleaseSource
 ): Promise<ReleasedAnswers | undefined> {

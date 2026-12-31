@@ -1,3 +1,4 @@
+import { validation } from '@platform/assert-shared/singleton';
 import {
   gameSides,
   prepareTurnGames,
@@ -6,7 +7,6 @@ import {
 import type { Driver } from '@platform/ui-testing-shared/driver';
 import { TURN_GAMES } from '@product/game-catalog-shared/turn-games';
 import {
-  check,
   hostSpace,
   JOURNEY_WAIT_MS,
   openGameSetupInSpace,
@@ -51,7 +51,7 @@ export async function beginMatchCheck(
   another: () => Player
 ) {
   const game = monitoredGames.find((entry) => entry.rules.id === id);
-  check(game !== undefined, 'Unknown matchmaking game ' + id);
+  validation.ok(game !== undefined, 'Unknown matchmaking game ' + id);
   await prepareTurnGames(TURN_GAMES);
   const players = matchmakingSides(game).map((_, index) =>
     index === 0 ? first : another()
@@ -63,10 +63,8 @@ export async function beginMatchCheck(
       await ui
         .get('multiplayer-waiting')
         .expect.visible({ timeoutMs: JOURNEY_WAIT_MS });
-      check(
-        !(await ui.get('multiplayer-game').isVisible()),
-        id + ' matched before the last seat'
-      );
+      const alreadyMatched = await ui.get('multiplayer-game').isVisible();
+      validation.ok(!alreadyMatched, id + ' matched before the last seat');
     });
   }
   const start = await first.now();
@@ -81,7 +79,7 @@ async function ownSide(ui: Driver, game: RegisteredGame) {
     const seat = ui.get('multiplayer-seat-' + key);
     if (await seat.get('multiplayer-colour').isVisible()) {
       const side = await seat.attribute('data-side');
-      check(
+      validation.ok(
         side !== null && sides.some((s) => s === side),
         'Unknown side for ' + game.rules.id
       );
@@ -102,19 +100,15 @@ async function readBoard(
   await ui.get('multiplayer-versus').expect.hidden({ timeoutMs });
   const id = await board.attribute('data-game-id');
   const position = await board.attribute('data-fen');
-  check(id !== null && id.length > 0, 'Missing match identity');
-  check(
+  validation.ok(id !== null && id.length > 0, 'Missing match identity');
+  validation.ok(
     position !== null && game.rules.recognizes(position),
     'Wrong board for ' + game.rules.id
   );
-  check(
-    (await board.attribute('data-outcome')) === 'ongoing',
-    'Match already finished'
-  );
-  check(
-    !(await ui.get('multiplayer-offline').isVisible()),
-    'Disconnected match'
-  );
+  const currentOutcome = await board.attribute('data-outcome');
+  validation.ok(currentOutcome === 'ongoing', 'Match already finished');
+  const disconnected = await ui.get('multiplayer-offline').isVisible();
+  validation.ok(!disconnected, 'Disconnected match');
   return { id, side: await ownSide(ui, game) };
 }
 
@@ -136,22 +130,23 @@ export async function verifyMatchCheck(
   for (const player of players) {
     await player.act('verifyAssignedBoard', async (ui) => {
       const remaining = start + limitMs - (await player.now());
-      check(
+      validation.ok(
         remaining > 0,
         game.rules.id + ' exceeded the matchmaking deadline'
       );
       boards.push(await readBoard(ui, game, remaining));
-      check(
-        (await player.now()) - start <= limitMs,
+      const checkedAt = await player.now();
+      validation.ok(
+        checkedAt - start <= limitMs,
         game.rules.id + ' exceeded the matchmaking deadline'
       );
     });
   }
-  check(
+  validation.ok(
     new Set(boards.map((b) => b.id)).size === 1,
     game.rules.id + ' delivered different matches'
   );
-  check(
+  validation.ok(
     new Set(boards.map((b) => b.side)).size === gameSides(game.rules).length,
     game.rules.id + ' did not fill every seat'
   );

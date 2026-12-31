@@ -3,7 +3,7 @@ import {
   nextInFocusOrder,
   sequentialFocusOrder,
 } from '@platform/a11y-shared/focus';
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import { actorUi } from './actor-ui';
 import type { ProductHarness } from './harness';
 import { productExtra } from './harness';

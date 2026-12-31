@@ -1,4 +1,4 @@
-import { hostLimit } from '@platform/gherkin-shared/registry';
+import { hostLimit } from '@platform/gherkin-shared/failure';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { UiOp } from '@platform/ui-testing-shared/ui-op';
 import { performUiOp } from '@platform/ui-testing-shared/ui-op';

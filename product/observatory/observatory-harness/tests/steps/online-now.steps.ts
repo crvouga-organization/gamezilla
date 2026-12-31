@@ -1,7 +1,7 @@
 import { expect } from 'bun:test';
+import { onlineNowRow } from '@product/observatory-actions-harness/session-reads';
 import {
   closePersonApp,
-  onlineNowRow,
   openPersonApp,
   othersOnlineNow,
 } from '@product/observatory-actions-harness/user-observatory-actions';
