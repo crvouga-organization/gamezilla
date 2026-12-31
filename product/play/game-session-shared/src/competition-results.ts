@@ -1,5 +1,6 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { RoomState } from '@platform/room-shared/types';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { GameCommandContext } from '@product/spaces-shared/game';
 import {
@@ -30,7 +31,7 @@ import {
 } from './swiss-pairings';
 
 export function competitiveGame(rules: TurnGames, fen: string) {
-  const game = rules.games.find((item) => item.rules.recognizes(fen))?.rules;
+  const game = findPositionRules(rules, fen);
   return game?.cooperative?.(fen) ? undefined : game?.id;
 }
 

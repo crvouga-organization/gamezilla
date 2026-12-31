@@ -142,6 +142,8 @@ function buildInitialMultiplayerGame(
     matchPresetPosition(rules, input.timeControl) ??
     startingPosition(input, gameRules, simulation);
   requireRecognizedPosition(position, gameRules, simulation);
+  if (rules.forPosition(position) !== gameRules)
+    throw new Error('Wrong initial rules edition');
   const limit = rules.capability(gameRules.id, 'matchmaking')?.turnLimit;
   const game: MultiplayerGame = {
     id: input.id,

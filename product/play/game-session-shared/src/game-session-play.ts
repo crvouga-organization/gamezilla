@@ -144,7 +144,7 @@ export function playGameSessionMove(
     '',
     game.moves.map((m) => m.uci)
   );
-  if (move === null) return null;
+  if (move === null || rules.forPosition(move.position) !== turns) return null;
   const moves = [...game.moves, { uci, san: move.label }];
   rememberGameSessionPosition({ fen: move.position, moves }, turns);
   const resolution = game.committed.length > 0;

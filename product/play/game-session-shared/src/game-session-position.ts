@@ -80,12 +80,13 @@ export function gameSessionPositionAt(
   if (!Number.isInteger(ply) || ply < 0 || ply > game.moves.length) return null;
   const turns = rules.turnsForPosition(game.fen);
   if (turns === undefined) return ply === 0 ? game.fen : null;
-  return replaySession(
+  const position = replaySession(
     turns,
     game.fen,
     game.moves.map((move) => move.uci),
     ply
   );
+  return rules.forPosition(position) === turns ? position : null;
 }
 export function gameSessionBots(
   game: GameSession,

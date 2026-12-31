@@ -61,6 +61,7 @@ type EventRow = {
   readonly order_key: string | null;
   readonly payload: string;
   readonly attempts: number;
+  readonly lease_until: string;
 };
 
 async function claimEvents(
@@ -84,7 +85,7 @@ async function claimEvents(
     )
     AND status = ${'received'}
     AND (lease_until IS NULL OR lease_until <= ${nowIso})
-    RETURNING id, source, event_id, order_key, payload, attempts
+    RETURNING id, source, event_id, order_key, payload, attempts, lease_until
   `);
 }
 
@@ -93,7 +94,7 @@ async function settleEvent(
   row: EventRow,
   outcome: ExternalEventOutcome | Error
 ): Promise<boolean> {
-  const current = sql`id = ${row.id} AND status = ${'received'} AND attempts = ${row.attempts} AND deleted_at IS NULL`;
+  const current = sql`id = ${row.id} AND status = ${'received'} AND attempts = ${row.attempts} AND lease_until = ${row.lease_until} AND deleted_at IS NULL`;
   const at = iso(deps.now());
   if (!(outcome instanceof Error) && outcome.kind === 'done') {
     const result = await deps.db.run(sql`
@@ -102,6 +103,15 @@ async function settleEvent(
       WHERE ${current}
     `);
     return result.changes === 1;
+  }
+  if (!(outcome instanceof Error) && outcome.kind === 'unsupported') {
+    await deps.db.run(sql`
+      UPDATE sync_engine_external_events
+      SET attempts = attempts - 1, lease_until = ${null},
+          next_attempt_at = ${iso(deps.now() + EXTERNAL_EVENT_LEASE_MS)}, updated_at = ${at}
+      WHERE ${current}
+    `);
+    return false;
   }
   if (row.attempts >= MAX_EXTERNAL_EVENT_ATTEMPTS) {
     await deps.db.run(sql`

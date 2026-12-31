@@ -27,10 +27,10 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 Merge completed work into `main` immediately. Each push starts a release.
 Claim failures through GitHub assignees. Leave issues open for verification.
-Preserve [compatibility](docs/EVOLUTIONARY_ARCHITECTURE.md) through rollback.
-See [CI](docs/OPTIMISTIC_CI_CD.md) and [delivery](docs/DELIVERY.md).
+See the [architecture](docs/OPTIMISTIC_CI_CD.md)
+and [delivery runbook](docs/DELIVERY.md).
 
 For optional local checks run `bun install --frozen-lockfile`, then
 `bun agent check`, `mise run ci-contracts` or `bun verify`.
-Keep product imports out of platform.
+Entry points live in `apps`. Keep product imports out of platform.
 See [BDD](docs/BDD.md) for behavior specifications.

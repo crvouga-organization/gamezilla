@@ -85,7 +85,7 @@ export function reconcileBillingCallback(
       source,
       eventId: extractCallbackEventId(hint),
       orderKey: null,
-      payload: JSON.stringify(payload),
+      payload: JSON.stringify({ contractVersion: 1, ...payload }),
     });
     if (recorded === 'too_large') return 'too_large';
     await processExternalEvents(eventDeps, source, handle);

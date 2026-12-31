@@ -1,3 +1,7 @@
+import {
+  findPositionRules,
+  positionReaders,
+} from '@platform/turn-game-shared/game-capabilities';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { GameDefinition } from '@product/spaces-shared/game';
 import { createGameSessionAvailabilityChange } from './game-session-availability';
@@ -26,10 +30,10 @@ import { gameSessionStandInEffects } from './game-session-stand-in';
 import { GameSessionsAttr } from './game-session-state';
 
 function audienceOf(rules: TurnGames): Pick<GameDefinition, 'audience'> {
-  const isPrivate = rules.games.some(
+  const isPrivate = positionReaders(rules.games).some(
     (g) =>
-      g.rules.setup !== undefined ||
-      rules.turnsForPosition(g.rules.initial())?.hands !== undefined
+      g.setup !== undefined ||
+      rules.turnsForPosition(g.initial())?.hands !== undefined
   );
   if (!isPrivate) return {};
   return {
@@ -69,8 +73,8 @@ export function withGameSessions(
     holdsSpace: (state) => {
       const game = GameSessionsAttr.from(state).current;
       if (game?.status !== 'active') return null;
-      const known = rules.games.find((g) => g.rules.recognizes(game.fen));
-      return { game: known?.rules.id ?? null, screen: game.mode };
+      const known = findPositionRules(rules, game.fen);
+      return { game: known?.id ?? null, screen: game.mode };
     },
     permissionForCommand: gameSessionCommandPermission,
     feed: gameSessionFeedProjector,

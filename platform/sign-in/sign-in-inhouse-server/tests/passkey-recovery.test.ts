@@ -147,6 +147,46 @@ describe('a new recovery code', () => {
   });
 });
 
+describe('a new recovery code asked for with a named passkey', () => {
+  // regression: a-security-key-could-not-renew-the-recovery-code
+  test('is given when the device leaves out whose passkey it is', async () => {
+    await using it = await passkeyFixture();
+    const keychain = it.newKeychain();
+    const { token } = await it.register(keychain);
+    const asked = await it.ask({ purpose: 'renew-code' }, bearer(token));
+    const passkey = {
+      ...keychain.prove(asked, APP_ORIGIN),
+      userHandle: null,
+    };
+    expect(
+      (await it.send('passkey/recovery-code', { passkey }, bearer(token)))
+        .status
+    ).toBe(200);
+  });
+
+  test('is not given when the passkey names or belongs to somebody else', async () => {
+    await using it = await passkeyFixture();
+    const mine = it.newKeychain();
+    const { token } = await it.register(mine);
+    const other = it.newKeychain();
+    await it.register(other);
+    const forMine = await it.ask({ purpose: 'renew-code' }, bearer(token));
+    const wrongName = {
+      ...mine.prove(forMine, APP_ORIGIN),
+      userHandle: lastKept(other).userHandle,
+    };
+    const forOther = await it.ask({ purpose: 'renew-code' }, bearer(token));
+    const wrongPasskey = {
+      ...other.prove({ ...forOther, allowCredentials: [] }, APP_ORIGIN),
+      userHandle: null,
+    };
+    for (const passkey of [wrongName, wrongPasskey])
+      expect(
+        await it.send('passkey/recovery-code', { passkey }, bearer(token))
+      ).toMatchObject({ status: 401, error: 'passkey_refused' });
+  });
+});
+
 test('removing the passkey also ends its recovery code', async () => {
   await using it = await passkeyFixture();
   const dana = await it.signInWithEmail('dana@example.com');

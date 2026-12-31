@@ -172,7 +172,7 @@ export const QUESTION_RULES: readonly QuestionRule[] = [
     id: 'questions.doors-keep-their-word',
     domain: 'spaces',
     contract:
-      'A space lets in whoever takes part in it while it runs, and nobody once it is over. A ticket opens a room once. The live channel carries the news about oneself and the spaces one takes part in, and nothing about others.',
+      'A running space admits its participants. A block in either direction between the host and a visitor bars entry even with a saved seat. An ended space admits nobody. A ticket opens a room once. The live channel carries the news about oneself and the spaces one takes part in, and nothing about others.',
     guarantee: 'safety',
     scope:
       'the rooms of spaces and matches and the live channel, for everybody',

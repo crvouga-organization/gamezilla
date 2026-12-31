@@ -2,7 +2,6 @@ import { present } from '@platform/assert-shared/present';
 import {
   connectPasskeyFlow,
   createPasskeyAccountFlow,
-  lastPasskeyOf,
   recoverWithCodeFlow,
   renewRecoveryCodeFlow,
   signInWithPasskeyFlow,
@@ -44,10 +43,8 @@ export const signInWithPasskey = onDevice<PasskeyUse>(
     enabled: somebodyKeepsAPasskey,
     sample: (world) =>
       fc.record({ clientId: anyDevice(world), keptBy: anyDevice(world) }),
-    describe: (world, { keptBy }) => ({
-      kind: 'prove',
-      proves: passkeyKey(lastPasskeyOf(requireActor(world.clients, keptBy))),
-    }),
+    describe: () => ({ kind: 'prove' }),
+    amend: ({ signedWith }) => ({ proves: passkeyKey(signedWith) }),
   }
 );
 

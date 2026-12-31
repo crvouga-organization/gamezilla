@@ -40,7 +40,9 @@ export function createFetchRequestHandler(http: HttpClient): S3RequestHandler {
       const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
       const response = await http.fetch(requestUrl(request), {
         method: request.method,
-        headers: request.headers,
+        headers: hasBody
+          ? request.headers
+          : { ...request.headers, 'accept-encoding': 'identity' },
         ...(hasBody && request.body != null ? { body: request.body } : {}),
       });
       const headers: Record<string, string> = {};

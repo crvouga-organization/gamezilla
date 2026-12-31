@@ -101,15 +101,6 @@ resource "github_repository_ruleset" "main" {
     deletion                = true
     non_fast_forward        = true
     required_linear_history = true
-
-    pull_request {
-      required_approving_review_count   = 0
-      dismiss_stale_reviews_on_push     = true
-      require_last_push_approval        = false
-      required_review_thread_resolution = false
-      require_code_owner_review         = false
-      allowed_merge_methods             = ["squash"]
-    }
   }
 
   lifecycle {

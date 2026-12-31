@@ -212,6 +212,28 @@ function relationsSql(
   return sql<RelationRow>`${join(branches, ' UNION ALL ', '', '')}`;
 }
 
+async function unmanagedRelations(
+  client: CatalogReader,
+  rows: readonly RelationRow[]
+) {
+  const redaction = (row: RelationRow) =>
+    row.kind === 'trigger' && row.name === 'delivery_redact';
+  if (client.dbScope.schema !== 'public' || !rows.some(redaction)) return rows;
+  const trusted = await client.query(sql<{ table_name: string }>`
+    SELECT c.relname AS table_name FROM pg_trigger tg
+    JOIN pg_class c ON c.oid=tg.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE NOT tg.tgisinternal
+      AND (tg.tgname = 'delivery_redact' AND tg.tgtype = 19 AND tg.tgenabled = 'O'
+        AND n.nspname='public' AND tg.tgqual IS NULL AND tg.tgnargs=0 AND tg.tgattr::text=''
+        AND EXISTS (
+          SELECT 1 FROM pg_proc proc JOIN pg_namespace ns ON ns.oid=proc.pronamespace
+          WHERE proc.oid=tg.tgfoid AND ns.nspname='delivery_api'
+            AND proc.proname='redact_history' AND proc.prosecdef AND proc.proowner=ns.nspowner
+        ))`);
+  const managed = new Set(trusted.map((row) => row.table_name));
+  return rows.filter((row) => !redaction(row) || !managed.has(row.table_name));
+}
+
 function collectRelations(rows: readonly RelationRow[]): {
   readonly allTableNames: Set<string>;
   readonly hazards: Map<string, CatalogHazard[]>;
@@ -396,8 +418,11 @@ export async function readPostgresCatalogForTables(
   const schemaName = client.dbScope.schema;
   const declaredSet = new Set(tableNames);
 
+  const relations = await client.query<RelationRow>(
+    relationsSql(schemaName, declaredSet)
+  );
   const { allTableNames, hazards } = collectRelations(
-    await client.query<RelationRow>(relationsSql(schemaName, declaredSet))
+    await unmanagedRelations(client, relations)
   );
 
   const tables = await readDeclaredPostgresTables(

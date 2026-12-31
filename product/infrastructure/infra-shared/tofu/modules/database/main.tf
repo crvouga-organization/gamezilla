@@ -98,6 +98,26 @@ resource "planetscale_postgres_branch_role" "app" {
   ]
 }
 
+resource "planetscale_postgres_branch_role" "delivery" {
+  organization    = var.organization
+  database        = var.database_name
+  branch          = local.branch_name
+  name            = "delivery"
+  inherited_roles = []
+
+  depends_on = [planetscale_postgres_branch.production, planetscale_postgres_branch.standard]
+}
+
+resource "planetscale_postgres_branch_role" "runtime" {
+  organization    = var.organization
+  database        = var.database_name
+  branch          = local.branch_name
+  name            = "runtime"
+  inherited_roles = []
+
+  depends_on = [planetscale_postgres_branch.production, planetscale_postgres_branch.standard]
+}
+
 resource "planetscale_postgres_branch_role" "obs_read" {
   organization    = var.organization
   database        = var.database_name
@@ -116,9 +136,13 @@ locals {
     "^[^:/]+",
     replace(replace(planetscale_postgres_branch_role.migrate.access_host_url, "/^postgres(?:ql)?:\\/\\//", ""), "/^[^@/]+@/", ""),
   )
-  app_host = regex(
+  runtime_host = regex(
     "^[^:/]+",
-    replace(replace(planetscale_postgres_branch_role.app.access_host_url, "/^postgres(?:ql)?:\\/\\//", ""), "/^[^@/]+@/", ""),
+    replace(replace(planetscale_postgres_branch_role.runtime.access_host_url, "/^postgres(?:ql)?:\\/\\//", ""), "/^[^@/]+@/", ""),
+  )
+  delivery_host = regex(
+    "^[^:/]+",
+    replace(replace(planetscale_postgres_branch_role.delivery.access_host_url, "/^postgres(?:ql)?:\\/\\//", ""), "/^[^@/]+@/", ""),
   )
   obs_host = regex(
     "^[^:/]+",
@@ -127,17 +151,18 @@ locals {
 }
 
 resource "cloudflare_hyperdrive_config" "this" {
+  depends_on              = [terraform_data.delivery_grants]
   account_id              = var.account_id
   name                    = var.hyperdrive_name
   origin_connection_limit = 10
 
   origin = {
     scheme   = "postgres"
-    host     = local.app_host
+    host     = local.runtime_host
     port     = local.port
     database = local.database
-    user     = planetscale_postgres_branch_role.app.username
-    password = planetscale_postgres_branch_role.app.password
+    user     = planetscale_postgres_branch_role.runtime.username
+    password = planetscale_postgres_branch_role.runtime.password
   }
 
   caching = {
@@ -150,10 +175,45 @@ output "hyperdrive_id" {
   value       = cloudflare_hyperdrive_config.this.id
 }
 
-output "database_url" {
-  description = "Migrations and tooling. The Worker uses Hyperdrive and the app role."
-  value       = "postgresql://${urlencode(planetscale_postgres_branch_role.migrate.username)}:${urlencode(planetscale_postgres_branch_role.migrate.password)}@${local.migrate_host}:${local.port}/${local.database}?sslmode=verify-full"
+locals {
+  delivery_url    = "postgresql://${urlencode(planetscale_postgres_branch_role.delivery.username)}:${urlencode(planetscale_postgres_branch_role.delivery.password)}@${local.delivery_host}:${local.port}/${local.database}?sslmode=verify-full"
+  runtime_url     = "postgresql://${urlencode(planetscale_postgres_branch_role.runtime.username)}:${urlencode(planetscale_postgres_branch_role.runtime.password)}@${local.runtime_host}:${local.port}/${local.database}?sslmode=verify-full"
+  maintenance_url = "postgresql://${urlencode(planetscale_postgres_branch_role.migrate.username)}:${urlencode(planetscale_postgres_branch_role.migrate.password)}@${local.migrate_host}:${local.port}/${local.database}?sslmode=verify-full"
+  installer       = "${path.module}/../../../../../app-shell/app-shell-server"
+}
+
+resource "terraform_data" "delivery_grants" {
+  triggers_replace = [
+    planetscale_postgres_branch_role.migrate.id,
+    planetscale_postgres_branch_role.runtime.id,
+    planetscale_postgres_branch_role.delivery.id,
+    filesha256("${local.installer}/scripts/install-delivery.ts"),
+    filesha256("${local.installer}/src/install-delivery.ts"),
+    filesha256("${local.installer}/src/history-privileges.ts"),
+    filesha256("${path.module}/../../../../../../platform/db/db-schema-postgres-shared/src/emit.ts")
+  ]
+  provisioner "local-exec" {
+    working_dir = local.installer
+    command     = "bun run scripts/install-delivery.ts"
+    environment = {
+      DATABASE_MAINTENANCE_URL = local.maintenance_url
+      DELIVERY_URL             = local.delivery_url
+      RUNTIME_URL              = local.runtime_url
+    }
+  }
+}
+
+output "maintenance_url" {
+  description = "Restricted index maintenance environment only."
+  value       = local.maintenance_url
   sensitive   = true
+}
+
+output "database_url" {
+  description = "Ordinary release data writes and additive schema operations."
+  value       = local.delivery_url
+  sensitive   = true
+  depends_on  = [terraform_data.delivery_grants]
 }
 
 output "obs_readonly_database_url" {

@@ -49,11 +49,17 @@ export function retainedLookupUrl(request: Request, key: string): string {
   return new URL(LOOKUP_PREFIX + key, request.url).href;
 }
 
+type ArchiveReader = Pick<ObjectStore, 'get'> & {
+  readonly supported?: Pick<ObjectStore, 'get'>;
+};
+
 async function findArchived(
-  store: Pick<ObjectStore, 'get'>,
+  store: ArchiveReader,
   key: string,
   nowMs: number
 ): Promise<StoredObject | null> {
+  const pinned = await store.supported?.get(key);
+  if (pinned) return pinned;
   for (const copy of archivedCopies(key, nowMs)) {
     const asset = await store.get(copy);
     if (asset !== null) return asset;
@@ -107,7 +113,7 @@ function assetResponse(asset: StoredObject, body: BodyInit | null): Response {
 
 export async function serveRetainedAsset(
   request: Request,
-  store: Pick<ObjectStore, 'get'>,
+  store: ArchiveReader,
   nowMs: number,
   cache?: RetainedAssetCache
 ): Promise<Response | null> {

@@ -29,12 +29,6 @@ separately before publishing a version that needs them.
 
 ## Upgrade, rollback and redeployment
 
-Use [Evolutionary Architecture](EVOLUTIONARY_ARCHITECTURE.md) for the support
-matrix. Plan each release to work alone. Ship tolerant readers to every
-eligible rollback target before enabling writers. New command names need
-support on every receiving API. Keep the old executor until its work drains.
-A previously deployed binary cannot learn a new command during rollback.
-
 For a schema expansion, retain old columns, update the app snapshot and keep
 each release in Git history. For an optional same-type copy declare
 `caption: { type: 'text', onlineFrom: 'body' }` alongside `body`.

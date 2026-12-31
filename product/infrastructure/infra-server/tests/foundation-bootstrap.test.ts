@@ -102,3 +102,33 @@ test("bootstrap's retirements stay inside the Repository policy job's GitHub-onl
     .map((file) => readFileSync(join(dir, file), 'utf8'));
   expect(repositoryPolicyRetirementDenials(movedSources(sources))).toEqual([]);
 });
+
+test('delivery and runtime cut over after grants, with an isolated main-only index role', () => {
+  const database = readFileSync(DATABASE, 'utf8');
+  const main = readFileSync(FOUNDATION_MAIN, 'utf8');
+  const workflow = readFileSync(
+    join(dirname(HEALTH_WORKFLOW), 'deploy-database-indexes.yml'),
+    'utf8'
+  );
+  for (const role of ['delivery', 'runtime']) {
+    const block = database
+      .split('resource "planetscale_postgres_branch_role" "' + role + '" {')[1]
+      ?.split('\n}')[0];
+    expect(block).toMatch(/inherited_roles\s*=\s*\[\]/);
+  }
+  const hyperdrive = database
+    .split('resource "cloudflare_hyperdrive_config"')[1]
+    ?.split('\n}')[0];
+  const url = database.split('output "database_url"')[1]?.split('\n}')[0];
+  expect(hyperdrive).toContain('branch_role.runtime.username');
+  expect(url).toContain('local.delivery_url');
+  for (const block of [hyperdrive, url])
+    expect(block).toMatch(
+      /depends_on\s*=\s*\[terraform_data\.delivery_grants\]/
+    );
+  expect(main).toContain('DATABASE_MAINTENANCE_URL');
+  expect(main).toContain('branch_pattern = "main"');
+  expect(workflow).toContain('name: database-maintenance');
+  expect(workflow).toContain('secrets.DATABASE_MAINTENANCE_URL');
+  expect(workflow).not.toContain('secrets.DATABASE_URL');
+});

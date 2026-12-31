@@ -3,8 +3,9 @@ import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import * as z from 'zod';
 import { MultiplayerGameRepository } from './game-repository';
-import type { MultiplayerGame } from './game-state';
+import { endMultiplayerGame, type MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
+import { matchRoomGame, matchRoomTopic } from './match-room';
 
 export function hasForwardRoomProgress(
   stored: MultiplayerGame,
@@ -15,6 +16,42 @@ export function hasForwardRoomProgress(
   if (accepted.outcome !== stored.outcome) return true;
   if (accepted.revision > stored.revision) return true;
   return accepted.fen !== stored.fen || accepted.pgn !== stored.pgn;
+}
+
+function sameAbort(
+  current: ReturnType<typeof matchRoomGame>,
+  accepted: MultiplayerGame
+) {
+  return (
+    current?.id === accepted.id &&
+    current.revision === accepted.revision &&
+    current.outcome === 'aborted' &&
+    current.reason === 'abort' &&
+    current.fen === accepted.fen &&
+    current.pgn === accepted.pgn
+  );
+}
+
+async function confirmedProgress(
+  stored: MultiplayerGame,
+  accepted: MultiplayerGame,
+  env: MutationEnv
+) {
+  if (hasForwardRoomProgress(stored, accepted)) return accepted;
+  if (
+    accepted.id !== stored.id ||
+    accepted.revision >= stored.revision ||
+    accepted.outcome !== 'aborted' ||
+    accepted.reason !== 'abort' ||
+    !env.rooms ||
+    !env.turnGames
+  )
+    return null;
+  const current = matchRoomGame(
+    await env.rooms.read(matchRoomTopic(stored.id))
+  );
+  if (!sameAbort(current, accepted)) return null;
+  return endMultiplayerGame(stored, 'aborted', 'abort');
 }
 
 export async function synchronizeLockedLiveMatch(
@@ -34,8 +71,7 @@ export async function synchronizeLockedLiveMatch(
     { actorId: env.actorId, kind: 'sync' },
     requestId
   );
-  if (accepted === null || !hasForwardRoomProgress(stored, accepted))
-    return stored;
+  if (accepted === null) return stored;
   if (env.turnGames !== undefined) {
     const rules = findPositionRules(env.turnGames, stored.fen);
     if (
@@ -44,7 +80,9 @@ export async function synchronizeLockedLiveMatch(
     )
       return stored;
   }
-  return repository.save(stored, accepted, nowMs, {
+  const progress = await confirmedProgress(stored, accepted, env);
+  if (!progress) return stored;
+  return repository.save(stored, progress, nowMs, {
     server: true,
     decidedInRoom: true,
     publish: env,

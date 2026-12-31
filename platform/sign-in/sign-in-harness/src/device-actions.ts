@@ -54,6 +54,7 @@ export function onDevice<A>(
       args: A,
       actor: ActorState
     ) => boolean;
+    readonly amend?: (actor: ActorState) => Partial<Act>;
     readonly registers?: true;
     readonly ticket?: TicketUse;
     readonly weight?: number | ((world: SignInWorld) => number);
@@ -72,9 +73,10 @@ export function onDevice<A>(
       const kept = lastPasskeyOf(actor);
       await undertake(world, {
         device: id,
-        ...(how.registers === true
-          ? { amend: () => registered(actor, kept) }
-          : {}),
+        amend: () => ({
+          ...how.amend?.(actor),
+          ...(how.registers === true ? registered(actor, kept) : {}),
+        }),
         unpredictable: how.ticket !== undefined && device.unsure,
         describe: async () => ({
           ...NO_ACT,

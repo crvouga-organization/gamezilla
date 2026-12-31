@@ -217,7 +217,9 @@ const ctx = {
 };
 const env = {
   SECRETS_ENV: 'prd',
-  DATABASE_URL: 'postgres://fixture:fixture@localhost/fixture',
+  HYPERDRIVE: {
+    connectionString: 'postgres://fixture:fixture@localhost/fixture',
+  },
   DEPLOYMENT_PROTECTION: 'production',
   DEPLOYMENT_ENVIRONMENT: 'prd',
   PUBSUB_HUB: hubNamespace,

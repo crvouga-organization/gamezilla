@@ -199,6 +199,20 @@ test('a finished game session between two people is kept once for both, however 
     expect(await kept(db)).toHaveLength(1);
   }));
 
+test('conflicting retries and duplicate session IDs cannot rewrite a result', () =>
+  withDb(async (db) => {
+    const changed = { ...WON, moves: [{ uci: 'other', san: 'Other' }] };
+    await expect(
+      note(db, { current: changed, history: [WON] })
+    ).rejects.toThrow('Conflicting');
+    expect(await kept(db)).toEqual([]);
+    await note(db, { current: WON, history: [] });
+    await expect(note(db, { current: changed, history: [] })).rejects.toThrow(
+      'Conflicting'
+    );
+    expect((await read(db, 'alice')).map(keptSessionOf)).toEqual([WON]);
+  }));
+
 test('a finished game session that never noted its start is kept as starting when it ended', () =>
   withDb(async (db) => {
     const [row] = await note(db, {
@@ -409,6 +423,23 @@ test('a kept game this version cannot read is left out rather than breaking hist
   expect(keptSessionOf({ record: null })).toBeNull();
 });
 
+test('deleting a creator who left their seat preserves matching move text', () =>
+  withDb(async (db) => {
+    const session = { ...WON, creator: 'go' };
+    await note(db, { current: session, history: [] });
+    const actor = env('go', null);
+    await eraseFinishedSessions({
+      tx: wrapMutationDb(db, actor).tx,
+      env: actor,
+    });
+    const rows = await read(db, 'bob');
+    expect(keptSessionOf(rows[0] ?? {})).toMatchObject({
+      creator: 'deleted',
+      moves: WON.moves,
+    });
+    expect(await note(db, { current: session, history: [] })).toEqual([]);
+  }));
+
 test('deleting an account takes the person out of kept games and leaves the other player theirs', () =>
   withDb(async (db) => {
     await note(db, { current: WON, history: [] });
@@ -417,6 +448,7 @@ test('deleting an account takes the person out of kept games and leaves the othe
       tx: wrapMutationDb(db, alice).tx,
       env: alice,
     });
+    expect(await note(db, { current: WON, history: [] }, 'bob')).toEqual([]);
     expect(await read(db, 'alice')).toEqual([]);
     const rows = await read(db, 'bob');
     expect(JSON.stringify(rows)).not.toContain('alice');

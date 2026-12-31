@@ -56,8 +56,8 @@ export async function validateReadonlyDatabaseUrl(
 
 export const DATABASE_URL = new Secret({
   name: 'DATABASE_URL',
-  hint: "Postgres connection URL — derived by OpenTofu from this environment's PlanetScale Postgres migrate role (product/infrastructure/infra-shared/tofu/modules/database).",
-  pushToApiWorker: true,
+  hint: "Postgres connection URL — derived by OpenTofu from this environment's PlanetScale Postgres delivery role (product/infrastructure/infra-shared/tofu/modules/database).",
+  pushToApiWorker: false,
   managedBy: 'tofu',
   validate: validateDatabaseUrl,
 });

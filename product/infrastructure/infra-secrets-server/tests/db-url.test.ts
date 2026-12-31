@@ -1,6 +1,9 @@
 import { expect, test } from 'bun:test';
 import { assert } from '@platform/assert-shared/singleton';
-import { validateReadonlyDatabaseUrl } from '@product/infra-secrets-server/db-url';
+import {
+  DATABASE_URL,
+  validateReadonlyDatabaseUrl,
+} from '@product/infra-secrets-server/db-url';
 import { LOCAL_SECRETS_ENV, secretsEnv } from '@product/infra-shared/envs';
 
 const dev = 'postgres://local.test/development';
@@ -45,4 +48,8 @@ test('reading the active development URL does not count as checking production',
       else env[key] = value;
     }
   }
+});
+
+test('the delivery credential never enters the Worker secret bundle', () => {
+  expect(DATABASE_URL.pushToApiWorker).toBe(false);
 });

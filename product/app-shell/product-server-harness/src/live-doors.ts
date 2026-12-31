@@ -5,7 +5,11 @@ import {
 } from '@product/app-module-shared/doorbell';
 import { userTopic } from '@product/app-module-shared/sync';
 import { isOver } from '@product/command-contents-harness/acquaintances';
-import { rowsOf } from '@product/command-contents-harness/database';
+import {
+  type Row,
+  rowsOf,
+  type Table,
+} from '@product/command-contents-harness/database';
 import { NOBODY } from '@product/command-contents-harness/people';
 import type { Answer } from '@product/command-contents-harness/phones';
 import { roomTopic } from '@product/spaces-shared/space-room-topic';
@@ -27,7 +31,7 @@ type Coming = Readonly<Record<string, string>>;
 const SPACE_ID = ROOM_KINDS.space.named;
 
 function runningSpacesOf({ stage, device }: Visitor): {
-  readonly running: ReadonlySet<string>;
+  readonly running: Table;
   readonly own: ReadonlySet<string>;
 } {
   const { database } = stage.place;
@@ -45,7 +49,7 @@ function runningSpacesOf({ stage, device }: Visitor): {
       isOwn(space['host_account_id'])
   );
   return {
-    running: new Set(running.map(([id]) => id)),
+    running: new Map(running),
     own: new Set(own.map(([id]) => id)),
   };
 }
@@ -77,14 +81,34 @@ const roomDoor = (kind: RoomKind, coming: Coming): Door => ({
     ),
 });
 
+function blockedByEitherSide({ stage, device }: Visitor, space: Row): boolean {
+  const { database } = stage.place;
+  const hosts = [space['host_member_id'], space['host_account_id']];
+  return [...rowsOf(database, 'friends_blocks').values()].some(
+    (block) =>
+      block['deleted_at'] === null &&
+      ((block['blocker_id'] === device.member &&
+        hosts.includes(block['blocked_id'])) ||
+        (block['blocked_id'] === device.member &&
+          hosts.includes(block['blocker_id'])))
+  );
+}
+
 function wrongAtASpace(
   visitor: Visitor,
   { status }: Finding,
   spaceId: string
 ): string | undefined {
   const { running, own } = runningSpacesOf(visitor);
-  if (status === 'ok' && !running.has(spaceId))
-    return 'the space is over and still lets somebody in';
+  const space = running.get(spaceId);
+  if (space === undefined)
+    return status === 'ok'
+      ? 'the space is over and still lets somebody in'
+      : undefined;
+  if (blockedByEitherSide(visitor, space))
+    return status === 'ok'
+      ? 'a block between the visitor and the host did not prevent entry'
+      : undefined;
   return status === 'denied' && own.has(spaceId)
     ? 'somebody who takes part in the running space is not let in'
     : undefined;

@@ -1,10 +1,12 @@
 import { expect } from 'bun:test';
-import { version } from '@apps/client/package.json';
+import { installedLane } from '@apps/client/native-lane';
 import { readLocation } from '@apps/stack/live-browser';
 import { appBooted } from '@product/app-shell-harness/anonymous-gestures';
 import { httpProbe } from '@product/infra-secrets-server/http-probe';
 import { Then } from './define';
 import type { LiveWorld } from './live-world';
+
+const version = installedLane();
 
 const PROBE_TIMEOUT_MS = 15_000;
 

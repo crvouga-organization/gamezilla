@@ -279,6 +279,14 @@ async function run(root: string) {
     await verifyIndexes(recovered.sqlClient);
   });
   await withCluster(root, 'recovered', async (cmd) => {
+    cmd('createdb', '-w', '--template=template0', 'boundary');
+    cmd('createuser', '-w', 'runtime');
+    cmd('createuser', '-w', 'delivery');
+    await using boundary = await connect(root, 'boundary');
+    await boundary.sqlClient.run(
+      sql`CREATE VIEW delivery_session AS SELECT current_setting('unix_socket_directories') AS socket WHERE current_database()='boundary' AND current_user='drill' AND inet_client_addr() IS NULL`
+    );
+    runProbe(root, '@product/app-shell-server', 'delivery', 'delivery');
     await verifyIndexDeadlines(root, cmd);
     await verifyPuzzleRatings(root, cmd);
     verifyTruncatedArchive(cmd, root);

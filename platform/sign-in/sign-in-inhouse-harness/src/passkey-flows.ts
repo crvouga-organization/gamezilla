@@ -41,6 +41,7 @@ async function runPasskeys(
 ): Promise<ActorOutcome> {
   const passkeys = passkeysOf(actor);
   passkeys.unsavedRecoveryCode.publish(null);
+  actor.signedWith = null;
   return await runClient(actor, () => call(passkeys));
 }
 

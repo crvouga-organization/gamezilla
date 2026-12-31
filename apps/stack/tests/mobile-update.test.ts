@@ -118,12 +118,9 @@ test('a mixed native lane or archive pointer is retryable and never installed', 
       S3_ENDPOINT: s3.endpoint,
     };
     const manifest = await seed(env);
-    const mobile = await retainedAssetStore(
-      env,
-      createGlobalHttpClient(),
-      1,
-      'mobile-updates'
-    );
+    const mobile = await retainedAssetStore(env, createGlobalHttpClient(), 1, {
+      lane: '0.9.0',
+    });
     if (!mobile) throw new Error('Expected mobile store');
     for (const bad of [
       { ...manifest, version: '1.0.0+abc' },
@@ -133,10 +130,14 @@ test('a mixed native lane or archive pointer is retryable and never installed', 
         url: manifest.url.replace(WEB_APP, 'https://other.example.test'),
       },
     ]) {
+      const previous = await mobile.get('mobile-update/0.9.0.json');
+      await previous?.body.cancel();
+      if (!previous?.etag) throw new Error('Expected descriptor revision');
       await mobile.put(
         'mobile-update/0.9.0.json',
         new TextEncoder().encode(JSON.stringify(bad)),
-        'application/json'
+        'application/json',
+        previous.etag
       );
       const result = await worker.fetch(
         new Request(WEB_APP + '/api/mobile-update/0.9.0', { method: 'POST' }),

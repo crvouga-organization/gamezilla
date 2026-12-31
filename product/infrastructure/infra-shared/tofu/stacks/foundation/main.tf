@@ -56,3 +56,30 @@ module "database" {
   account_id      = var.cloudflare.account_id
   hyperdrive_name = module.names.hyperdrive
 }
+
+resource "github_repository_environment" "database_maintenance" {
+  count             = var.protection == "production" ? 1 : 0
+  repository        = var.github.repo
+  environment       = "database-maintenance"
+  can_admins_bypass = false
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "database_maintenance" {
+  count          = var.protection == "production" ? 1 : 0
+  repository     = var.github.repo
+  environment    = github_repository_environment.database_maintenance[0].environment
+  branch_pattern = "main"
+}
+
+resource "github_actions_environment_secret" "database_maintenance" {
+  count           = var.protection == "production" ? 1 : 0
+  repository      = var.github.repo
+  environment     = github_repository_environment.database_maintenance[0].environment
+  secret_name     = "DATABASE_MAINTENANCE_URL"
+  plaintext_value = module.database.maintenance_url
+  depends_on      = [github_repository_environment_deployment_policy.database_maintenance]
+}

@@ -7,6 +7,7 @@ import {
   reconcileLockSql,
   sliceCatalogForSchema,
 } from '@platform/db-schema-postgres-shared/catalog';
+import { expandDeclaredTables } from '@platform/db-schema-postgres-shared/delivery';
 import { lockTimeoutSql } from '@platform/db-schema-postgres-shared/locked-table-phase';
 import { reconcilePostgresSchema } from '@platform/db-schema-postgres-shared/reconcile-postgres-schema';
 import { atSchemaRelease } from '@platform/db-schema-postgres-shared/schema-release';
@@ -191,7 +192,7 @@ export function withReconcileLock<T>(
   });
 }
 
-async function reconcileDeclaredIndexes(
+export async function reconcileDeclaredIndexes(
   deps: DeclaredSchemaDeps
 ): Promise<void> {
   if (deps.skipAdvisoryLock && deps.skipIndexReconcile) return;
@@ -220,4 +221,27 @@ export async function reconcileDeclaredPostgresSchemas(
   const bounded = { ...deps, sqlClient };
   await reconcileSchemas(bounded);
   await reconcileDeclaredIndexes(bounded);
+}
+
+export async function deliverTables(tx: SqlClient, scope: PostgresDbScope) {
+  if (scope.schema !== 'public')
+    throw new Error('Expected the public delivery schema');
+  const before = await readAllDeclaredCatalog(tx, scope);
+  let changed = false;
+  for (const schema of DECLARED_SCHEMAS) {
+    if (await expandDeclaredTables(tx, schema._declared, before))
+      changed = true;
+  }
+  if (!changed) return;
+  const after = await readAllDeclaredCatalog(tx, scope);
+  for (const schema of DECLARED_SCHEMAS) {
+    const declared = schema._declared;
+    const result = planServer(
+      declared,
+      sliceCatalogForSchema(after, declared),
+      { operations: 'table' }
+    );
+    if (!result.ok || result.operations.length)
+      throw new Error('Incomplete table expansion');
+  }
 }

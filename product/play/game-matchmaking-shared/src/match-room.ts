@@ -10,8 +10,13 @@ import type {
   RoomState,
 } from '@platform/room-shared/types';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
+import { positionEdition } from '@platform/turn-game-shared/game-capabilities';
 import * as z from 'zod';
-import { bothHaveMoved } from './game-state';
+import {
+  bothHaveMoved,
+  RATING_DIFF_KEYS,
+  SETTLED_IMMUTABLE_KEYS,
+} from './game-state';
 import { stakesOf } from './match-choice';
 import {
   applyPgnDelta,
@@ -185,28 +190,6 @@ function seatChangesLost(current: MatchRoomGame, game: MatchRoomGame): boolean {
   );
 }
 
-const SETTLED_IMMUTABLE_KEYS = [
-  'outcome',
-  'reason',
-  'winners',
-  'fen',
-  'pgn',
-  'turn',
-  'white_ms',
-  'black_ms',
-  'red_ms',
-  'blue_ms',
-  'clock_at_ms',
-  'paused_at_ms',
-] as const;
-
-const RATING_DIFF_KEYS = [
-  'white_rating_diff',
-  'black_rating_diff',
-  'red_rating_diff',
-  'blue_rating_diff',
-] as const;
-
 const SEAT_KEYS = [
   ['white', 'white_id'],
   ['black', 'black_id'],
@@ -250,6 +233,7 @@ function settledCoreChanged(
 function isStaleUpdate(current: MatchRoomGame, game: MatchRoomGame): boolean {
   return (
     current.id !== game.id ||
+    positionEdition(current.fen) !== positionEdition(game.fen) ||
     current.revision > game.revision ||
     (current.outcome !== 'ongoing' && settledCoreChanged(current, game)) ||
     readinessWithdrawn(current, game) ||
@@ -303,7 +287,12 @@ function applyMatchMoveDelta(
   delta: MatchMoveAppliedPayload
 ): RoomState {
   const current = playing(state, delta.id);
-  if (current === null || delta.revision !== current.revision + 1) return state;
+  if (
+    current === null ||
+    delta.revision !== current.revision + 1 ||
+    positionEdition(current.fen) !== positionEdition(delta.fen)
+  )
+    return state;
   const next: MatchRoomGame = {
     ...current,
     revision: delta.revision,
@@ -486,8 +475,16 @@ export const matchRoomModule = defineRoom<RoomState, Message, Message, string>({
     return invalidMatchCommand();
   },
   reduce(state, event) {
-    if (MultiplayerGameChanged.is(event))
-      return { ...state, [MATCH_GAME_KEY]: event.payload };
+    if (MultiplayerGameChanged.is(event)) {
+      const current = matchRoomGame(state);
+      if (current && isStaleUpdate(current, event.payload)) return state;
+      return {
+        ...state,
+        [MATCH_GAME_KEY]: current
+          ? keepRoomFacts(current, event.payload)
+          : event.payload,
+      };
+    }
     if (MatchMoveApplied.is(event))
       return applyMatchMoveDelta(state, event.payload);
     if (MatchPresenceChanged.is(event))

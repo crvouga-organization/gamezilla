@@ -8,6 +8,8 @@ export async function retainedAssetStore(
   http: HttpClient,
   maxAttempts = 1,
   prefix:
+    | { readonly lane: string }
+    | 'supported-assets'
     | 'release-assets'
     | 'mobile-updates'
     | 'public-content' = 'release-assets'
@@ -24,13 +26,21 @@ export async function retainedAssetStore(
   const { createS3ObjectStore } = await import(
     '@platform/object-store-s3-server/impl-s3'
   );
+  const namespace = typeof prefix === 'string' ? prefix : 'mobile-updates';
+  const pointers =
+    typeof prefix === 'object'
+      ? ['mobile-update/' + prefix.lane + '.json']
+      : prefix === 'public-content'
+        ? ['voice/index.json', 'answers/index.json']
+        : [];
   return createS3ObjectStore({
+    publication: { pointers },
     accessKeyId,
     secretAccessKey,
     bucket,
     endpoint,
     region,
-    rootPrefix: `${NAMESPACE}/${prefix}/`,
+    rootPrefix: `${NAMESPACE}/${namespace}/`,
     http,
     maxAttempts,
   });

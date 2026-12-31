@@ -124,3 +124,18 @@ export type PushMessage = {
 export const SYNC_PROTOCOL_HEADER = 'x-sync-protocol';
 
 export const SYNC_PROTOCOL_PARAM = 'syncProtocol';
+
+export function versionedContract(name: string): boolean {
+  return /^.+@v[1-9][0-9]*$/.test(name);
+}
+
+export function contractBatchKey(
+  kind: 'queries' | 'mutations',
+  rows: readonly { readonly name: string }[]
+) {
+  return rows.some(({ name }) => versionedContract(name))
+    ? kind === 'queries'
+      ? 'lookups'
+      : 'commands'
+    : kind;
+}

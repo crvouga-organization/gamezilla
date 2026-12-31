@@ -10,22 +10,11 @@ strict_ruleset := {
 		"deletion": true,
 		"non_fast_forward": true,
 		"required_linear_history": true,
-		"pull_request": [{
-			"required_approving_review_count": 0,
-			"dismiss_stale_reviews_on_push": true,
-			"require_last_push_approval": false,
-			"required_review_thread_resolution": false,
-		}],
 	}],
 }
 
 test_strict_main_allowed if {
 	strict_main(strict_ruleset)
-}
-
-test_missing_review_gate_denied if {
-	rules := object.union(strict_ruleset.rules[0], {"pull_request": []})
-	not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
 }
 
 # regression: cd-admin-verification-bypass
@@ -91,11 +80,16 @@ test_main_cannot_be_destroyed if {
 	}]}
 }
 
-test_merges_do_not_wait_for_verification if {
-	base := strict_ruleset.rules[0]
-	every edit in [{"required_approving_review_count": 1}, {"require_last_push_approval": true}, {"required_review_thread_resolution": true}] {
-		pr := object.union(base.pull_request[0], edit)
-		rules := object.union(base, {"pull_request": [pr]})
+test_updates_do_not_wait_for_verification if {
+	every gate in ["pull_request", "required_status_checks", "required_code_scanning", "merge_queue"] {
+		rules := object.union(strict_ruleset.rules[0], {gate: [{}]})
+		not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
+	}
+}
+
+test_force_push_and_deletion_denied if {
+	every guard in ["non_fast_forward", "deletion"] {
+		rules := object.union(strict_ruleset.rules[0], {guard: false})
 		not strict_main(object.union(strict_ruleset, {"rules": [rules]}))
 	}
 }

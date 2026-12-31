@@ -36,10 +36,3 @@ bun run --cwd platform/system/browser-contract-harness real --engine firefox --o
 4. Fix the product, and keep the scenario that broke it as a regression case.
 
 Playwright's WebKit is not Safari on an iPhone. A case that holds there says nothing certain about a phone.
-
-## Open tabs
-
-Exercise a lazy import from an earlier tab after a traffic switch and again
-after rollback. Keep the same URL and bytes. Include a delayed archive and
-a missing chunk. Avoid discarding active play or pending local writes on
-recovery. See [support windows](EVOLUTIONARY_ARCHITECTURE.md).

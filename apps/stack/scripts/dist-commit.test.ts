@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
 import {
+  appendFileSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -10,6 +11,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { installedLane } from '@apps/client/native-lane';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
@@ -20,7 +22,7 @@ import {
 import type { Plugin } from 'vite';
 import { cachedLinguiMacro } from './cached-lingui-macro';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
-import { prepareMobileUpdate } from './mobile-update';
+import { mobileStamp, prepareMobileUpdate } from './mobile-update';
 import { assertPublicPages } from './public-pages';
 import { writeDistHeaders } from './release-headers';
 import { verifyMobileUpdate } from './verify-mobile-update';
@@ -57,7 +59,7 @@ test('a deploy takes only a bundle built for its commit', () => {
 });
 
 test('a mobile update checksums the exact archive and includes the installed build manifest', async () => {
-  const mobile = dist(COMMIT);
+  const mobile = installedDist();
   try {
     const prepared = await prepareMobileUpdate(mobile, COMMIT);
     expect(prepared.commit).toBe(COMMIT);
@@ -87,7 +89,7 @@ test('a mobile update checksums the exact archive and includes the installed bui
 });
 
 test('mobile verification reads the exact published bytes even after another update', async () => {
-  const mobile = dist(COMMIT);
+  const mobile = installedDist();
   try {
     const update = await prepareMobileUpdate(mobile, COMMIT);
     const store = new ObjectStoreImplInMemory();
@@ -155,7 +157,7 @@ test('a stray script or altered public worker cannot provide proof of the releas
 });
 
 test('equal mobile payloads produce identical zip bytes despite timestamps', async () => {
-  const mobile = dist(COMMIT);
+  const mobile = installedDist();
   try {
     const before = await prepareMobileUpdate(mobile, COMMIT);
     utimesSync(join(mobile, 'assets/root.js'), 1_700_000_000, 1_700_000_000);
@@ -316,5 +318,23 @@ test('cachedLinguiMacro reuses transformed output across no-sourcemap builds and
     expect(calls).toBe(3);
   } finally {
     removeTree(cacheDir);
+  }
+});
+
+function installedDist() {
+  const dir = dist(COMMIT);
+  appendFileSync(join(dir, 'index.html'), mobileStamp(COMMIT, installedLane()));
+  return dir;
+}
+
+test('a bundle built for another native lane cannot be relabeled during upload', async () => {
+  const dir = dist(COMMIT);
+  try {
+    appendFileSync(join(dir, 'index.html'), mobileStamp(COMMIT, '0.9.0'));
+    await expect(prepareMobileUpdate(dir, COMMIT)).rejects.toThrow(
+      'native lane'
+    );
+  } finally {
+    removeTree(dir);
   }
 });

@@ -1,5 +1,7 @@
-import sql, { bulk } from '@platform/sql-shared/sql';
+import { plainDeepEqual } from '@platform/room-shared/plain-deep-equal';
+import sql, { bulk, join } from '@platform/sql-shared/sql';
 import type { MutationCtx } from '@platform/sync-engine-shared/mutations-types';
+import { findPositionRules } from '@platform/turn-game-shared/game-capabilities';
 import {
   type GamePositionRules,
   type GameSide,
@@ -75,6 +77,99 @@ type KeepingCtx = {
   readonly env: Pick<MutationCtx['env'], 'now' | 'turnGames'>;
 };
 
+function sessionRow(
+  spaceId: string,
+  game: GameSession,
+  rules: GamePositionRules,
+  endedAt: number
+) {
+  return {
+    ...sessionResult(game, rules),
+    id: keptSessionId(spaceId, game),
+    space_id: spaceId,
+    game_id: rules.id,
+    started_at: new Date(game.startedAt ?? endedAt).toISOString(),
+    ended_at: new Date(endedAt).toISOString(),
+    record: JSON.stringify(game),
+  };
+}
+type SessionRow = ReturnType<typeof sessionRow>;
+
+function assertRetry(existing: SessionRow, incoming: SessionRow) {
+  const previous = keptSessionOf(existing);
+  if (
+    existing.space_id !== incoming.space_id ||
+    existing.game_id !== incoming.game_id ||
+    !previous ||
+    !plainDeepEqual(previous, keptSessionOf(incoming)) ||
+    !plainDeepEqual(
+      { ...existing, record: null },
+      { ...incoming, record: null }
+    )
+  )
+    throw new Error('Conflicting finished game session');
+}
+
+function sessionRows(
+  env: KeepingCtx['env'],
+  spaceId: string,
+  finished: readonly GameSession[]
+) {
+  const rows = new Map<string, SessionRow>();
+  const catalogue = requireTurnGames(env);
+  for (const game of finished) {
+    const rules = findPositionRules(catalogue, game.fen);
+    if (!rules || game.endedAt === null) continue;
+    const row = sessionRow(spaceId, game, rules, game.endedAt);
+    const previous = rows.get(row.id);
+    if (previous) assertRetry(previous, row);
+    rows.set(row.id, row);
+  }
+  return rows;
+}
+
+async function missingSessions(
+  tx: KeepingCtx['tx'],
+  rows: ReadonlyMap<string, SessionRow>
+) {
+  const missing = new Map(rows);
+  const ids = [...rows.keys()];
+  for (let index = 0; index < ids.length; index += KEPT_SESSIONS_AT_ONCE) {
+    const batch = ids.slice(index, index + KEPT_SESSIONS_AT_ONCE);
+    const found = await tx.query(
+      sql<
+        SessionRow & { deleted_at: string | null }
+      >`SELECT id,space_id,game_id,white_id,black_id,red_id,blue_id,outcome,winners,started_at,ended_at,record,deleted_at FROM game_finished_sessions WHERE id IN (${join(batch)})`
+    );
+    for (const { deleted_at, ...stored } of found) {
+      const candidate = rows.get(stored.id);
+      if (!candidate) continue;
+      if (!deleted_at && !erased(stored)) assertRetry(stored, candidate);
+      missing.delete(stored.id);
+    }
+  }
+  return [...missing.values()];
+}
+
+function erased(row: SessionRow) {
+  if (
+    [row.white_id, row.black_id, row.red_id, row.blue_id].some((id) =>
+      id?.startsWith('deleted:')
+    )
+  )
+    return true;
+  const game = keptSessionOf(row);
+  if (!game) return false;
+  return [
+    game.creator,
+    game.drawOfferedBy,
+    ...game.drawAcceptedBy,
+    ...game.declinedOffers,
+    ...(game.undoApprovals ?? []),
+    ...(game.tournamentSeats ?? []),
+  ].includes('deleted');
+}
+
 export async function keepFinishedSessions(
   ctx: KeepingCtx,
   spaceId: string,
@@ -82,29 +177,11 @@ export async function keepFinishedSessions(
 ): Promise<{ readonly all: boolean }> {
   const finished = sessionsWorthKeeping(games);
   if (finished.length === 0) return { all: true };
-  const rows = await ctx.tx.query(
-    sql<{
-      readonly id: string;
-    }>`SELECT id FROM game_finished_sessions WHERE space_id = ${spaceId}`
+  const unkept = await missingSessions(
+    ctx.tx,
+    sessionRows(ctx.env, spaceId, finished)
   );
-  const kept = new Set(rows.map((row) => row.id));
-  const { games: known } = requireTurnGames(ctx.env);
   const iso = ctx.env.now().toISOString();
-  const unkept = finished.flatMap((game) => {
-    const id = keptSessionId(spaceId, game);
-    const rules = known.find((each) => each.rules.recognizes(game.fen));
-    if (kept.has(id) || rules === undefined || game.endedAt === null) return [];
-    return [
-      {
-        ...sessionResult(game, rules.rules),
-        id,
-        gameId: rules.rules.id,
-        startedAt: new Date(game.startedAt ?? game.endedAt).toISOString(),
-        endedAt: new Date(game.endedAt).toISOString(),
-        record: JSON.stringify(game),
-      },
-    ];
-  });
   const missing = unkept.slice(0, KEPT_SESSIONS_AT_ONCE);
   const all = missing.length === unkept.length;
   if (missing.length === 0) return { all };
@@ -113,21 +190,26 @@ export async function keepFinishedSessions(
       missing.map((row) => [
         row.id,
         spaceId,
-        row.gameId,
+        row.game_id,
         row.white_id,
         row.black_id,
         row.red_id,
         row.blue_id,
         row.outcome,
         row.winners,
-        row.startedAt,
-        row.endedAt,
+        row.started_at,
+        row.ended_at,
         row.record,
         iso,
         iso,
         null,
       ])
     )} ON CONFLICT (id) DO NOTHING`);
+  const pending = await missingSessions(
+    ctx.tx,
+    new Map(missing.map((row) => [row.id, row]))
+  );
+  if (pending.length) throw new Error('Failed to keep finished game session');
   return { all };
 }
 
@@ -152,13 +234,48 @@ export function isCompactSessionRecord(raw: unknown): boolean {
   }
 }
 
+const PEOPLE_LISTS = new Set([
+  'tournamentSeats',
+  'drawAcceptedBy',
+  'undoApprovals',
+  'declinedOffers',
+]);
+const PEOPLE_FIELDS = new Set(['creator', 'person', 'drawOfferedBy']);
+function redactSession(record: string | null, person: string) {
+  if (record === null) return null;
+  try {
+    const value: unknown = JSON.parse(record, (key, entry: unknown) => {
+      if (PEOPLE_LISTS.has(key) && Array.isArray(entry))
+        return entry.map((id: unknown) => (id === person ? 'deleted' : id));
+      return PEOPLE_FIELDS.has(key) && entry === person ? 'deleted' : entry;
+    });
+    return JSON.stringify(value);
+  } catch {
+    return record.replaceAll(JSON.stringify(person), '"deleted"');
+  }
+}
+
 export async function eraseFinishedSessions(ctx: MutationCtx): Promise<void> {
   const person = ctx.env.actorId;
-  await ctx.tx.run(sql`UPDATE game_finished_sessions
+  const iso = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
+  const rows = await ctx.tx.query(
+    sql<{
+      id: string;
+      record: string | null;
+      seated: number;
+    }>`SELECT id, record, CASE WHEN ${seatedIn(person)} THEN 1 ELSE 0 END AS seated FROM game_finished_sessions WHERE ${seatedIn(person)} OR REPLACE(record, ${JSON.stringify(person)}, ${'"deleted"'}) <> record`
+  );
+  for (const row of rows) {
+    const redacted = redactSession(row.record, person);
+    if (!row.seated && redacted === row.record) continue;
+    const result = await ctx.tx.run(sql`UPDATE game_finished_sessions
     SET white_id = CASE WHEN white_id = ${person} THEN 'deleted:' || id || ':white' ELSE white_id END,
       black_id = CASE WHEN black_id = ${person} THEN 'deleted:' || id || ':black' ELSE black_id END,
       red_id = CASE WHEN red_id = ${person} THEN 'deleted:' || id || ':red' ELSE red_id END,
       blue_id = CASE WHEN blue_id = ${person} THEN 'deleted:' || id || ':blue' ELSE blue_id END,
-      record = REPLACE(record, ${JSON.stringify(person)}, ${'"deleted"'})
-    WHERE ${seatedIn(person)}`);
+      record = ${redacted}, updated_at=${iso}
+    WHERE id=${row.id} AND COALESCE(record,'')=${row.record ?? ''}`);
+    if (result.changes !== 1)
+      throw new Error('Finished session changed during erasure');
+  }
 }

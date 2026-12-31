@@ -49,6 +49,7 @@ import {
 import { localGameSessionChoiceAllowed } from './game-session-local';
 import {
   compactGameSessionResult,
+  preservesSessionHistory,
   progressedGameSessions,
 } from './game-session-progress';
 import {
@@ -229,6 +230,8 @@ function withGameSessions(
   games: GameSessions,
   answer: { readonly commandId: string; readonly reason: string }
 ): RoomState {
+  if (!preservesSessionHistory(GameSessionsAttr.from(state), games))
+    return state;
   return keptCommitmentsAndHands(
     keptGameSessionRematch(
       keptGameSessionSetups(

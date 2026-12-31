@@ -59,6 +59,13 @@ async function world() {
   return {
     db,
     notified,
+    eventDeps,
+    rollback: () =>
+      processExternalEvents(
+        eventDeps,
+        'billing:stub',
+        billingEventHandler({ ...deps, billing: null })
+      ),
     advance: (ms: number) => {
       now += ms;
     },
@@ -152,4 +159,44 @@ test('an event that is tried again while the provider cannot be reached confirms
   w.advance(61_000);
   expect((await w.drain()).processed).toBe(0);
   expect(await confirmations()).toEqual(read);
+});
+
+test('a missing provider during rollback leaves the original delivery available after redeployment', async () => {
+  const w = await world();
+  await linkCustomer(w.db, 'stub', 'cus_1');
+  await w.record('evt_later');
+  for (let i = 0; i < 14; i++) {
+    expect((await w.rollback()).processed).toBe(0);
+    w.advance(61_000);
+  }
+  expect(await w.record('evt_later')).toBe('duplicate');
+  expect((await w.drain()).processed).toBe(1);
+  expect(w.notified).toEqual(['acc_1']);
+});
+
+test('a newer event contract cannot be processed as the legacy payload', async () => {
+  const w = await world();
+  await linkCustomer(w.db, 'stub', 'cus_1');
+  const payload = JSON.stringify({
+    contractVersion: 2,
+    change: { kind: 'subscription', ...CHANGE },
+    readAtMs: NOW,
+  });
+  await recordExternalEvent(w.eventDeps, {
+    source: 'billing:stub',
+    eventId: 'new',
+    orderKey: null,
+    payload,
+  });
+  expect((await w.drain()).processed).toBe(0);
+  expect(w.notified).toEqual([]);
+  expect(
+    await w.db.query(
+      sql<{
+        status: string;
+        attempts: number;
+        payload: string;
+      }>`SELECT status, attempts, payload FROM sync_engine_external_events`
+    )
+  ).toEqual([{ status: 'received', attempts: 0, payload }]);
 });

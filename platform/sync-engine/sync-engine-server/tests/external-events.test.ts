@@ -148,3 +148,21 @@ test('a superseded handler cannot settle a newer delivery after rollback', async
     });
     expect(replay.processed).toBe(1);
   }));
+
+test('refunding an unsupported delivery never reactivates the expired lease', async () =>
+  withWorld(async (deps) => {
+    await recordExternalEvent(deps, event('later'));
+    const unsupported = async () => ({ kind: 'unsupported' as const });
+    const stale = await processExternalEvents(deps, 'stripe', async () => {
+      deps.advance(61_000);
+      await processExternalEvents(deps, 'stripe', unsupported);
+      return { kind: 'done' };
+    });
+    expect(stale.processed).toBe(0);
+    deps.advance(61_000);
+    const replay = await processExternalEvents(deps, 'stripe', async (row) => {
+      expect(row.attempts).toBe(2);
+      return { kind: 'done' };
+    });
+    expect(replay.processed).toBe(1);
+  }));
