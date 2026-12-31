@@ -28,6 +28,7 @@ import {
   Show,
   untrack,
 } from 'solid-js';
+import boardStyles from '../game-board-stage/game-board-stage.module.css';
 import { usePlayClock } from '../game-clock/index';
 import {
   destructiveCommand,
@@ -519,7 +520,7 @@ function MoveDecision(props: {
     };
   });
   return (
-    <div class={styles['moveDecision']} role="group" ref={row}>
+    <div class={boardStyles['moveDecision']} role="group" ref={row}>
       <GameActionBar
         aria-label={t`Review your move`}
         items={[

@@ -3,10 +3,8 @@ import type { KnownDefect } from '@platform/exploratory-testing-shared/explorato
 import { playMultiplayerMove } from '@product/game-matchmaking-shared/game';
 import { TURN_GAMES } from '@product/game-scenarios-harness/targets';
 import type { TurnHarnessGame } from '@product/game-session-harness/harness-game';
-import {
-  penaltyPointsTaken,
-  takenPoints,
-} from '@product/hearts-shared/hearts-tricks';
+import { penaltyPointsTaken } from '@product/hearts-shared/hearts-tricks';
+import { takenPoints } from '@product/hearts-shared/scoring';
 import { BATTLESHIP_REFEREE } from '../src/battleship-referee';
 import { CHESS_REFEREE } from '../src/chess-referee';
 import { CONNECT_FOUR_REFEREE } from '../src/connect-four-referee';

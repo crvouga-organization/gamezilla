@@ -11,6 +11,8 @@ import {
   lastBegin,
   lastLeave,
   lastUpdate,
+} from '@platform/matchmaking-harness/matchmaking-requests';
+import {
   participantIds,
   statusOf,
 } from '@platform/matchmaking-harness/observations';

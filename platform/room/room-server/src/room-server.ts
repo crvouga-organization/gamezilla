@@ -1,6 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { ROOM_PRESENCE_IDENTITY } from '@platform/room-shared/builtin';
+import type { RoomTamperSink } from '@platform/room-shared/room-server-types';
 import {
   NO_GRANTS,
   type RoomAttachment,
@@ -50,23 +51,19 @@ import { createRoomEffectDelivery } from './room-server-effects';
 import { eraseRoomIdentity } from './room-server-erasure';
 import { broadcastFrame, sendCommitted, viewOf } from './room-server-fanout';
 import { answerService, type RoomServiceMessage } from './room-server-farewell';
-import { loadRoomSnapshot } from './room-server-hydrate';
+import { loadRoomSnapshot, restoreRoomLiveState } from './room-server-hydrate';
 import { type RoomCommit, RoomLedger } from './room-server-ledger';
 import { routeRoomMessage } from './room-server-message';
 import { authorityActorIds, RoomPresenceSync } from './room-server-presence';
-import { restoreRoomLiveState } from './room-server-recovery';
 import { RoomServerRuntime, roomRuntimePorts } from './room-server-runtime';
+import {
+  closeExpiredConnections,
+  syncRoomConnection,
+} from './room-server-session';
 import { publishRoomSignal, receiveRoomSignal } from './room-server-signals';
+import { keepersOf, mayWaitToBeSaved, unsavedIn } from './room-server-unsaved';
 import {
-  keepersOf,
-  mayWaitToBeSaved,
-  takeBackEntries,
-  unsavedIn,
-} from './room-server-unsaved';
-import {
-  sendStartOver,
   type WelcomePorts,
-  welcomeConnection,
   welcomeDependentConnections,
 } from './room-server-welcome';
 
@@ -96,6 +93,7 @@ export class RoomServer<
   private readonly decisions: RoomDecisions<S, Identity>;
   private readonly onKeepsEntries;
   private readonly onForgotten;
+  private readonly onTamper: RoomTamperSink | undefined;
 
   constructor(config: RoomServerConfig<S, C, E, Identity>) {
     assert.nonEmptyString(config.topic, 'room server topic must be non-empty');
@@ -110,6 +108,7 @@ export class RoomServer<
     );
     this.onKeepsEntries = config.onKeepsEntries;
     this.onForgotten = config.onForgotten;
+    this.onTamper = config.onTamper;
     this.ledger = this.openLedger();
     this.missing = this.watchMissing(config.timers);
     this.runtime = this.openRuntime(config);
@@ -144,39 +143,45 @@ export class RoomServer<
       now: this.clock.now,
       timers,
       outOfPatience: () => void this.enqueue(() => this.settle()).catch(noop),
+      ...this.tamperOption(),
     });
   }
 
   private openRuntime(
     config: RoomServerConfig<S, C, E, Identity>
   ): RoomServerRuntime<S, C, E, Identity> {
-    return new RoomServerRuntime(
-      config,
-      roomRuntimePorts({
-        storage: this.storage,
-        topic: this.topic,
-        broadcast: (payload, audience) => this.publishSignal(payload, audience),
-        enqueue: (work) => this.enqueue(work),
-        tip: () => this.ledger.lastSeq,
-        acceptsLiveState: (payload) =>
-          this.runtime.recover(this.ledger.state, payload) !== null,
-        inject: (id, payload) => this.decisions.commitLive(id, payload),
-        onError: (error) => this.runtime.report(error),
-      })
-    );
+    const ports = roomRuntimePorts({
+      storage: this.storage,
+      topic: this.topic,
+      broadcast: (payload, audience) => this.publishSignal(payload, audience),
+      enqueue: (work) => this.enqueue(work),
+      tip: () => this.ledger.lastSeq,
+      acceptsLiveState: (p) =>
+        this.runtime.recover(this.ledger.state, p) !== null,
+      inject: (id, payload) => this.decisions.commitLive(id, payload),
+      onError: (error) => this.runtime.report(error),
+    });
+    return new RoomServerRuntime(config, ports);
+  }
+
+  private tamperOption(): { readonly onTamper?: RoomTamperSink } {
+    return this.onTamper === undefined ? {} : { onTamper: this.onTamper };
   }
 
   private openDecisions(): RoomDecisions<S, Identity> {
+    const { topic, connections, storage, runtime } = this;
+    const refuse = commandRefusals(storage, topic, this.ledger, this.onTamper);
     return new RoomDecisions({
-      topic: this.topic,
+      topic,
       module: this.dispatch,
-      connections: this.connections,
-      storage: this.storage,
+      connections,
+      storage,
       now: this.clock.now,
       authorize: this.authorizeCommand,
-      refuse: commandRefusals(this.storage, this.topic, this.ledger),
+      refuse,
       ledger: this.ledger,
-      runtime: this.runtime,
+      runtime,
+      ...this.tamperOption(),
     });
   }
 
@@ -423,39 +428,36 @@ export class RoomServer<
   }
 
   private welcomePorts(): WelcomePorts {
+    const { connections, storage, topic, clock } = this;
     return {
-      connections: this.connections,
-      storage: this.storage,
-      topic: this.topic,
+      connections,
+      storage,
+      topic,
       getRoster: () => this.getRoster(),
       tip: async () => this.ledger.lastSeq,
       view: (conn) => viewOf(this.dispatch, conn),
+      now: clock.now,
+      ...this.tamperOption(),
     };
   }
 
-  private async syncSerial(
-    conn: Attached,
-    { fromSeq, returns, ...frame }: SyncFrame
-  ): Promise<void> {
-    const keepsEntries = frame.keepsEntries === true;
-    if (keepsEntries) conn.keepEntries();
-    else await this.storage.unsaved?.save(this.topic);
-    const taken =
-      returns === undefined
-        ? null
-        : await takeBackEntries(returns, {
-            store: this.storage.unsaved,
-            topic: this.topic,
-            lastSeq: this.ledger.lastSeq,
-            restoreWith: (entries) => this.restoreWith(entries),
-          });
-    if (this.missing.hear(conn.actor.id, { keepsEntries }).isEverythingBack)
-      await this.settle();
-    if (taken === 'refused') sendStartOver(conn, fromSeq);
-    else await welcomeConnection(this.welcomePorts(), conn.id, fromSeq);
+  private syncSerial(conn: Attached, frame: SyncFrame): Promise<void> {
+    return syncRoomConnection(conn, frame, {
+      connections: this.connections,
+      storage: this.storage,
+      topic: this.topic,
+      now: this.clock.now(),
+      lastSeq: this.ledger.lastSeq,
+      missing: this.missing,
+      welcomePorts: () => this.welcomePorts(),
+      restoreWith: (entries) => this.restoreWith(entries),
+      settle: () => this.settle(),
+      ...this.tamperOption(),
+    });
   }
 
   private async publish(commits: readonly RoomCommit[]): Promise<void> {
+    closeExpiredConnections(this.connections, this.clock.now(), this.onTamper);
     this.runtime.update(this.ledger.state);
     this.presence.noteIfOwed();
     const authority = hasAuthority(this.connections);
@@ -494,45 +496,35 @@ export class RoomServer<
     this.presence.startOver();
   }
 
-  private receive(
-    conn: Attached,
-    identity: Identity,
-    raw: unknown
-  ): Promise<void> {
+  private receive(conn: Attached, identity: Identity, raw: unknown) {
     const isHere = () => this.connections.get(conn.id) === conn;
     const whileHere = (work: () => Promise<void>) => async () => {
       if (isHere()) await work();
     };
     if (!isHere()) return Promise.resolve();
+    const { connections, clock, dispatch, runtime, decisions } = this;
+    const runCommand = (p: Parameters<typeof decisions.command>[2]) =>
+      this.play(whileHere(() => decisions.command(conn.id, identity, p)));
     return routeRoomMessage(conn, raw, {
-      sync: (frame) =>
-        this.enqueue(whileHere(() => this.syncSerial(conn, frame))),
-      signal: (parsed) =>
+      sync: (f) => this.enqueue(whileHere(() => this.syncSerial(conn, f))),
+      signal: (p) =>
         this.enqueue(() =>
           receiveRoomSignal({
-            connections: this.connections,
+            connections,
             connection: conn,
-            command: {
-              id: parsed.id,
-              ts: this.clock.now(),
-              payload: parsed.payload,
-            },
+            command: { id: p.id, ts: clock.now(), payload: p.payload },
             identity,
-            now: this.clock.now,
-            authorize: (command, grants) =>
-              this.authorizeCommand(identity, command, grants),
-            handler: (command, actorIdentity, actor) =>
-              this.runtime.receive(command, actorIdentity, actor),
-            live: this.dispatch.live !== undefined,
+            now: clock.now,
+            authorize: (cmd, g) => this.authorizeCommand(identity, cmd, g),
+            handler: (cmd, id, actor) => runtime.receive(cmd, id, actor),
+            live: dispatch.live !== undefined,
+            ...this.tamperOption(),
           })
         ),
-      command: (parsed) =>
-        this.play(
-          whileHere(() => this.decisions.command(conn.id, identity, parsed))
-        ),
+      command: runCommand,
       commands: ({ commands }) =>
         this.play(
-          whileHere(() => this.decisions.commands(conn.id, identity, commands))
+          whileHere(() => decisions.commands(conn.id, identity, commands))
         ),
     });
   }

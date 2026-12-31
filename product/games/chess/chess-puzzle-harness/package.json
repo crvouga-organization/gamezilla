@@ -21,7 +21,6 @@
     "@platform/message-shared": "workspace:*",
     "@platform/object-store-node-fs-server": "workspace:*",
     "@platform/object-store-shared": "workspace:*",
-    "@platform/room-harness": "workspace:*",
     "@platform/room-shared": "workspace:*",
     "@platform/sounds-shared": "workspace:*",
     "@platform/sql-client-shared": "workspace:*",
@@ -39,8 +38,7 @@
     "@product/spaces-shared": "workspace:*",
     "@product/test-ids-shared": "workspace:*",
     "@product/test-world-harness": "workspace:*",
-    "chess.js": "catalog:",
-    "solid-js": "catalog:"
+    "chess.js": "catalog:"
   },
   "devDependencies": {
     "@platform/bun-test-solid-client": "workspace:*",

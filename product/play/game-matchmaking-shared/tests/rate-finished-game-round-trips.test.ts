@@ -70,6 +70,7 @@ test('rating a finished game reads and writes both players in single canonically
       ...FINISHED,
       white_id: 'zoe',
       black_id: 'amy',
+      stakes: 'rated',
     };
     const rated = await rateFinishedGame(tx, reversed, 1_000);
 

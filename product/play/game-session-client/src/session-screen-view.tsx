@@ -9,6 +9,7 @@ import {
   Restriction,
 } from '@platform/ui-semantic-client/semantic-state';
 import { useResultReveal } from '@product/game-ui-client/game-activity';
+import { KeepBoardInView } from '@product/game-ui-client/game-result/completion';
 import type { JSX } from '@solidjs/web';
 import {
   createSignal,
@@ -99,29 +100,31 @@ function SessionPlay(props: {
   });
   const active = merge(props.session, { onOpenMoves: () => showMoves(true) });
   return (
-    <Switch>
-      <Match when={moves() ? props.session.record : null}>
-        {(record) => {
-          const review = merge(props.session, {
-            get record() {
-              return record();
-            },
-          });
-          return <FrameMovesPlace session={review} onClose={closeMoves} />;
-        }}
-      </Match>
-      <Match
-        when={
-          props.session.phase === 'active' ||
-          (props.session.phase === 'completed' && !reveal())
-        }
-      >
-        <props.pages.Stage session={active} />
-      </Match>
-      <Match when={framePlays(props.session.phase)}>
-        <FrameResultPlace session={active} confirming={props.confirming} />
-      </Match>
-    </Switch>
+    <KeepBoardInView>
+      <Switch>
+        <Match when={moves() ? props.session.record : null}>
+          {(record) => {
+            const review = merge(props.session, {
+              get record() {
+                return record();
+              },
+            });
+            return <FrameMovesPlace session={review} onClose={closeMoves} />;
+          }}
+        </Match>
+        <Match
+          when={
+            props.session.phase === 'active' ||
+            (props.session.phase === 'completed' && !reveal())
+          }
+        >
+          <props.pages.Stage session={active} />
+        </Match>
+        <Match when={framePlays(props.session.phase)}>
+          <FrameResultPlace session={active} confirming={props.confirming} />
+        </Match>
+      </Switch>
+    </KeepBoardInView>
   );
 }
 

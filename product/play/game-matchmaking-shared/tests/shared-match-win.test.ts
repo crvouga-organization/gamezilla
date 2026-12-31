@@ -94,7 +94,11 @@ test('everyone tied is a draw and one player ahead wins alone', () => {
 test('sharing the win raises both winners alike and lowers both others alike', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
-    const rated = await rateFinishedGame(db, endsWith(['black', 'red']), 1_000);
+    const rated = await rateFinishedGame(
+      db,
+      { ...endsWith(['black', 'red']), stakes: 'rated' },
+      1_000
+    );
     expect(rated.black_rating_diff).toBeGreaterThan(0);
     expect(rated.red_rating_diff).toBe(rated.black_rating_diff);
     expect(rated.white_rating_diff).toBeLessThan(0);

@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { exampleSetup } from '@platform/deterministic-scenario-shared/script-lifecycle';
 import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
+import { playedPosition } from '@product/sokoban-harness/play-controls';
 import {
   moveSokobanWorker,
-  playedPosition,
   redoSokobanMove,
   undoSokobanMove,
 } from '@product/sokoban-harness/sokoban-play';

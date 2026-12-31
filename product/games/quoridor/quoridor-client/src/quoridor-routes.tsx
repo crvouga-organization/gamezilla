@@ -13,13 +13,13 @@ import {
   RouteChart,
   type Square,
 } from '@product/quoridor-board-client/position';
+import { encodeQuoridor } from '@product/quoridor-shared/quoridor';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
 import {
-  encodeQuoridor,
   type Quoridor,
   quoridorCellName,
-  quoridorCenter,
   quoridorDistance,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import {
   type RouteTrial,
   routeMargins,
@@ -112,7 +112,7 @@ export function RouteControls(props: {
     props.board.training &&
     trialRounds(game(), props.board.training.start) > 0;
   const controlsKey = () =>
-    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}`;
+    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
 
   return (
     <>

@@ -1,3 +1,4 @@
+import { crash } from '@platform/assert-shared/crash';
 import type { Logger } from '@platform/logger-shared/logger';
 import type { Topic } from '@platform/pubsub-shared/topic';
 import {
@@ -21,6 +22,7 @@ import {
   readHubPublish,
   readHubPublishBatch,
 } from './hub-http';
+import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-listen-only';
 import { type HubSeat, hubIndexOf } from './hub-seat';
 import { HUB_RING_PATH, type HubRingConfig, RingSeat } from './ring-seat';
 import type { PositionsSource } from './shared-reading';
@@ -134,6 +136,9 @@ async function acceptUpgrade(
     return new Response('Expected WebSocket upgrade', { status: 426 });
   }
   const wanted = decodeHubGrants(request.headers.get(HUB_GRANTS_HEADER));
+  const listenOnly = decodeHubListenOnly(
+    request.headers.get(HUB_LISTEN_ONLY_HEADER)
+  );
   const Pair = webSocketPairCtor();
   if (wanted === undefined || Pair === undefined) {
     return new Response(null, { status: 400 });
@@ -145,11 +150,37 @@ async function acceptUpgrade(
   }
   const [client, server] = new Pair();
   const connId = config.createId();
-  noteSocket(server, { connId, grants, topics: [] });
+  noteSocket(server, {
+    connId,
+    grants,
+    topics: [],
+    ...(listenOnly ? { listenOnly: true } : {}),
+  });
   ctx.acceptWebSocket(server, [connId]);
-  await hub.open(connId, grants);
+  await hub.open(connId, grants, listenOnly ? { listenOnly: true } : undefined);
   const upgrade: UpgradeResponseInit = { status: 101, webSocket: client };
   return new Response(null, upgrade);
+}
+
+function createHub(ctx: HubDurableObjectState, config: HubDurableObjectConfig) {
+  const store = createAttachmentHubStore(ctx);
+  const hub = new PubSubHub({
+    store,
+    socket: (connId) => socketOf(ctx, connId),
+    logger: config.logger,
+    positions: config.positions,
+  });
+  const ring =
+    config.ring === undefined
+      ? null
+      : new RingSeat({
+          ...config.ring,
+          storage: ctx.storage,
+          logger: config.logger,
+          connections: store.connections,
+          letGo: (staysHere) => letGo(ctx, hub, staysHere),
+        });
+  return { hub, ring };
 }
 
 export function createHubDurableObjectClass(config: HubDurableObjectConfig) {
@@ -158,24 +189,13 @@ export function createHubDurableObjectClass(config: HubDurableObjectConfig) {
     private readonly ring: RingSeat | null;
 
     constructor(private readonly ctx: HubDurableObjectState) {
-      const store = createAttachmentHubStore(ctx);
-      const hub = new PubSubHub({
-        store,
-        socket: (connId) => socketOf(ctx, connId),
-        logger: config.logger,
-        positions: config.positions,
-      });
+      crash(
+        typeof ctx.getWebSockets === 'function',
+        'Hub requires hibernatable socket access'
+      );
+      const { hub, ring } = createHub(ctx, config);
       this.hub = hub;
-      this.ring =
-        config.ring === undefined
-          ? null
-          : new RingSeat({
-              ...config.ring,
-              storage: ctx.storage,
-              logger: config.logger,
-              connections: store.connections,
-              letGo: (staysHere) => letGo(ctx, hub, staysHere),
-            });
+      this.ring = ring;
       installAutoResponse(ctx);
     }
 
