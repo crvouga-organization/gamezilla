@@ -60,6 +60,7 @@ beforeEach(async () => {
       redId: 'carol',
       blueId: 'dave',
       timeControl: 'card-table/play',
+      stakes: 'rated',
       rematchOf: null,
       nowMs: START_MS,
       createId,

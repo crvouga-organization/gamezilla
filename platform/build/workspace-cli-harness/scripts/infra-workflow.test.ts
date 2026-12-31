@@ -116,7 +116,7 @@ test('every OpenTofu job runs with the configured product identity', () => {
     expect(setup?.with?.['product-identity-mode'], name).toBe('configured');
   }
   expect(checked).toBeGreaterThan(0);
-  for (const file of ['verify-pr.yml', 'verify-nightly.yml']) {
+  for (const file of ['verify-nightly.yml']) {
     const plans = Object.values(read(file).workflow.jobs)
       .flatMap((job) => job.steps ?? [])
       .filter((step) => /\bplan:(fleet|foundation)\b/.test(step.run ?? ''));

@@ -9515,6 +9515,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@platform/async-shared": "workspace:*",
         "@platform/property-shared": "workspace:*",
         "@platform/sql-client-sqlite-server": "workspace:*",
         "@product/auth-shared": "workspace:*",

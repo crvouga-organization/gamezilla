@@ -1,5 +1,6 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { MULTIPLAYER_SPEEDS } from '@product/game-matchmaking-search-shared/pool-names';
+import { PLAY_STAKES } from '@product/game-matchmaking-search-shared/search-stakes';
 import * as z from 'zod';
 
 const count = z.number().int().min(0);
@@ -189,6 +190,7 @@ const MATCHMAKING_STATS_REFRESH_MS = 10_000;
 export const MATCHMAKING_ONLINE_COUNT_LIMIT = 1_000;
 
 const matchmakingStatsParamsSchema = z.object({
+  stakes: z.enum(PLAY_STAKES).optional(),
   gameId: z.string().min(1).max(128),
   timeControl: z.string().min(1).max(64).nullable(),
 });
@@ -196,6 +198,7 @@ const matchmakingStatsParamsSchema = z.object({
 const matchmakingStatsResultSchema = z.object({
   onlinePlayers: count,
   searchingInGame: count,
+  otherStakesSearching: count.optional(),
   activeGames: count,
   typicalWaitSeconds: count.nullable(),
   searchingAt: z

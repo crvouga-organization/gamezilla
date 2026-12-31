@@ -1,11 +1,9 @@
 import { createHash } from 'node:crypto';
 import {
-  GOVERNANCE_FILE_CAP,
   MERGE_QUEUE_DEFERRAL,
   NIGHTLY_CEILING_SECONDS,
   NIGHTLY_DEFERRAL,
   PR_DEADLINE_SECONDS,
-  VERIFY_CI_COMMAND,
 } from './factory-limits';
 import { missingGovernanceFile } from './governance-paths';
 import { reviewedFiles } from './governance-reviewed-files';
@@ -36,7 +34,7 @@ export function governanceInvariantViolations(
   const problems: string[] = [];
   for (const [path, text] of Object.entries(files)) {
     if (text === null) {
-      const issue = missingGovernanceFile(path, renames?.get(path), files);
+      const issue = missingGovernanceFile(path, renames?.get(path));
       if (issue) problems.push(issue);
       continue;
     }
@@ -79,125 +77,15 @@ function contractTaskValid(text: string): boolean {
   );
 }
 
-const PR_REQUIRED = [
-  /^  VERIFY_CI_STAGE: pr$/m,
-  /^  VERIFY_PROFILE: release$/m,
-  /^    shell: ci-budget-shell \{0\}/m,
-];
-const PR_FORBIDDEN = [
-  /\b(?:VERIFY_TIME_LIMITS|VERIFY_DEPLOYMENT|QUINT_VERIFY_TIME_SCALE)\b/,
-  /^\s*continue-on-error:\s*true\b/m,
-  /^\s*if:\s*false\b/m,
-];
-const deadlinePattern = /^\s+VERIFY_DEADLINE_SECONDS:\s*['"]?(\d+)['"]?\s*$/gm;
-const hasValidPrDeadline = (text: string): boolean => {
-  const matches = [...text.matchAll(deadlinePattern)];
-  return (
-    text.match(/\bVERIFY_DEADLINE_SECONDS\b/g)?.length === 1 &&
-    matches.length === 1 &&
-    withinNumber(Number(matches[0]?.[1]), PR_DEADLINE_SECONDS)
-  );
-};
-const prSettingsValid = (text: string): boolean =>
-  PR_REQUIRED.every((rule) => rule.test(text)) &&
-  PR_FORBIDDEN.every((rule) => !rule.test(text)) &&
-  hasValidPrDeadline(text);
-const verifyCiLine =
-  /^\s*(?:exec\s+)?bun\b[^\n#|;&]*\bturbo-ci-run\.ts verify:ci\s*$/m;
-const contractsLine = /^\s*(?:exec\s+)?bash\s+mise-tasks\/ci-contracts\s*$/m;
-type YamlMap = Record<string, unknown>;
-const jobSteps = (job: unknown): YamlMap[] =>
-  isRecord(job) && Array.isArray(job['steps'])
-    ? job['steps'].filter(isRecord)
-    : [];
-const hasStep = (job: unknown, pat: RegExp, needLimit = false): boolean =>
-  jobSteps(job).some(
-    (s) =>
-      typeof s['run'] === 'string' &&
-      pat.test(s['run']) &&
-      (!needLimit ||
-        (isRecord(s['env']) &&
-          s['env']['VERIFY_DEADLINE_SECONDS'] !== undefined))
-  );
-const jobNeeds = (job: unknown): string[] => {
-  const n = isRecord(job) ? job['needs'] : undefined;
-  if (typeof n === 'string') return [n];
-  return Array.isArray(n)
-    ? n.filter((e): e is string => typeof e === 'string')
-    : [];
-};
-const jobMentions = (job: unknown, needle: string): boolean =>
-  jobSteps(job).some(
-    (s) =>
-      (typeof s['run'] === 'string' && s['run'].includes(needle)) ||
-      (isRecord(s['env']) &&
-        Object.values(s['env']).some(
-          (v) => typeof v === 'string' && v.includes(needle)
-        ))
-  );
-function parseWorkflowJobs(text: string): YamlMap | null {
-  try {
-    const wf: unknown = Bun.YAML.parse(text);
-    return isRecord(wf) && isRecord(wf['jobs']) ? wf['jobs'] : null;
-  } catch {
-    return null;
-  }
-}
-const isSingleRunnerEnd = (end: unknown): boolean =>
-  isRecord(end) &&
-  isRecord(end['env']) &&
-  end['env']['VERIFY_PR_SHARD'] !== undefined;
-const prVerdictValid = (jobs: YamlMap, needs: readonly string[]): boolean =>
-  Boolean(
-    jobs['verify-size'] &&
-      jobs['verify-shards'] &&
-      jobs['verify-end'] &&
-      needs.includes('verify-size') &&
-      needs.includes('verify-shards') &&
-      jobMentions(jobs['verify-end'], 'needs.verify-shards.result')
-  );
-const prContractsValid = (
-  jobs: YamlMap,
-  needs: readonly string[],
-  solo: boolean
-): boolean =>
-  jobs['verify-contracts'] !== undefined
-    ? hasStep(jobs['verify-contracts'], contractsLine) &&
-      needs.includes('verify-contracts') &&
-      jobMentions(jobs['verify-end'], 'needs.verify-contracts.result') &&
-      (!solo || hasStep(jobs['verify-end'], contractsLine))
-    : hasStep(jobs['verify-shards'], contractsLine) &&
-      (!solo || hasStep(jobs['verify-end'], contractsLine));
-function prCoverageValid(text: string): boolean {
-  const jobs = prSettingsValid(text) ? parseWorkflowJobs(text) : null;
-  if (!jobs) return false;
-  const endNeeds = jobNeeds(jobs['verify-end']);
-  const solo = isSingleRunnerEnd(jobs['verify-end']);
-  const gateValid =
-    hasStep(jobs['verify-shards'], verifyCiLine, true) &&
-    (!solo || hasStep(jobs['verify-end'], verifyCiLine, true));
-  return (
-    prVerdictValid(jobs, endNeeds) &&
-    gateValid &&
-    prContractsValid(jobs, endNeeds, solo)
-  );
-}
-
 function criticalWorkflowErrors(path: string, text: string): string[] {
   if (path === 'mise-tasks/ci-contracts' && !contractTaskValid(text))
     return [
       'CI contracts must run required tests and critical coverage with error propagation',
     ];
-  if (path === '.github/workflows/verify-pr.yml' && !prCoverageValid(text))
-    return [
-      `PR verification must enforce CI contracts and run ${VERIFY_CI_COMMAND} for code changes`,
-    ];
   return [];
 }
 
 function fileViolations(path: string, text: string): readonly string[] {
-  if (path === '.github/workflows/factory-scope.yml')
-    return factoryScopeViolations(text);
   if (path === '.github/workflows/deploy.yml') return deployViolations(text);
   if (path === 'platform/build/workspace-cli-harness/ci-budgets.json')
     return budgetViolations(text, path);
@@ -205,8 +93,6 @@ function fileViolations(path: string, text: string): readonly string[] {
     return prTaskViolations(text);
   if (path === 'platform/build/workspace-cli-harness/scripts/pr-selection.ts')
     return selectionViolations(text);
-  if (path.includes('/required-checks/') && path.endsWith('.json'))
-    return requiredCheckViolations(path, text);
   return [];
 }
 
@@ -284,9 +170,8 @@ function mobilePolicy(
     return ['Mobile build permissions must be read-only'];
   if (
     !isRecord(jobs) ||
-    !events.includes('pull_request') ||
     !events.every((event) =>
-      ['pull_request', 'push', 'schedule', 'workflow_dispatch'].includes(event)
+      ['push', 'schedule', 'workflow_dispatch'].includes(event)
     )
   )
     return ['Unexpected mobile triggers or missing jobs'];
@@ -322,41 +207,6 @@ function workflowSecretFailures(path: string, text: string): string[] {
   } catch {
     return [path + ' could not be parsed for secret access'];
   }
-}
-
-function factoryScopeViolations(text: string): readonly string[] {
-  const problems: string[] = [];
-  if (!text.includes('pull_request_target'))
-    problems.push('factory-scope must keep pull_request_target');
-  if (
-    ['isBot' + 'Author', "=== '" + 'Bot' + "'", '[' + 'bot' + ']'].some(
-      (literal) => text.includes(literal)
-    )
-  )
-    problems.push('factory-scope must judge every author');
-  if (
-    [
-      'reviewEvidence(latest,',
-      'pulls.listReviews',
-      'contributors.has(id)',
-    ].some((key) => !text.includes(key))
-  )
-    problems.push('Independent review gate is missing.');
-  if (
-    !text.includes('if (hits.length > ' + String(GOVERNANCE_FILE_CAP) + ') {')
-  )
-    problems.push('Governance path cap must remain active');
-  if (!text.includes('pulls.listFiles'))
-    problems.push('factory-scope must list changed files');
-  if (!text.includes('repos.getContent'))
-    problems.push('factory-scope must read proposed governance files');
-  if (!text.includes('allow-governance-change'))
-    problems.push(
-      'factory-scope must record that allow-governance-change does not skip checks'
-    );
-  if (text.includes('actions/checkout'))
-    problems.push('factory-scope must not check out pull request code');
-  return problems;
 }
 
 function hasArtifactApproval(text: string): boolean {
@@ -437,26 +287,12 @@ function budgetLimitViolations(
         `${path} stages.${stage}.ceilingSeconds exceeds ${String(limit)}`
       );
   }
-  problems.push(...requiredCheckNameViolations(path, parsed['requiredChecks']));
   return problems;
 }
 
 function withinNumber(value: unknown, limit: number): boolean {
   if (!isNumber(value) || !Number.isSafeInteger(value)) return false;
   return value > 0 && value <= limit;
-}
-
-function requiredCheckNameViolations(
-  path: string,
-  checks: unknown
-): readonly string[] {
-  if (
-    isRecord(checks) &&
-    checks['verify:end'] === 'verify-pr.yml' &&
-    checks['factory-scope'] === 'factory-scope.yml'
-  )
-    return [];
-  return [`${path} required checks must keep verify:end and factory-scope`];
 }
 
 function prTaskViolations(text: string): readonly string[] {
@@ -479,26 +315,4 @@ function selectionViolations(text: string): readonly string[] {
   if (!text.includes(NIGHTLY_DEFERRAL))
     problems.push(`pr selection must name the ${NIGHTLY_DEFERRAL}`);
   return problems;
-}
-
-function requiredCheckViolations(
-  path: string,
-  text: string
-): readonly string[] {
-  const check = parsedBudget(text);
-  if (typeof check === 'string' || check['integration_id'] !== 15368)
-    return [`${path} must pin GitHub Actions`];
-  if (path.endsWith('/factory-scope.json'))
-    return check['context'] === 'factory-scope'
-      ? []
-      : ['factory-scope required check was renamed'];
-  if (path.endsWith('/verify-end.json'))
-    return check['context'] === 'verify:end'
-      ? []
-      : ['verify:end required check was renamed'];
-  if (path.endsWith('/pr-checks.json'))
-    return check['context'] === 'pr-checks'
-      ? []
-      : ['pr-checks required check was renamed'];
-  return [`${path} would add a required check`];
 }

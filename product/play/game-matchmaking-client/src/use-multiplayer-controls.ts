@@ -7,7 +7,6 @@ import {
 import type { Mutation } from '@platform/sync-engine-shared/mutations-types';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
 import { useCreateId } from '@platform/uuid-client/solid';
-import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from '@product/game-matchmaking-shared/choose-multiplayer-setup-mutation';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
@@ -31,7 +30,10 @@ import {
   offerMultiplayerRematchMutation,
 } from '@product/game-matchmaking-shared/multiplayer-rematch';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
-import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
+import {
+  abortMultiplayerMutation,
+  resignMultiplayerMutation,
+} from '@product/game-matchmaking-shared/quit-match-mutations';
 import { renewOpponentSearchMutation } from '@product/game-matchmaking-shared/search-projection';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { stopFindingOpponentMutation } from '@product/game-matchmaking-shared/stop-finding-opponent-mutation';

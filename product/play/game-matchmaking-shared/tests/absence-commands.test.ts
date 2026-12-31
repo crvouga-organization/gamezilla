@@ -15,7 +15,6 @@ import {
   OPPONENT_RATING_KEY,
   OPPONENT_TIME_CONTROL_KEY,
 } from '@product/game-matchmaking-search-shared/search-config';
-import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort-multiplayer-mutation';
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
@@ -36,8 +35,11 @@ import {
 } from '@product/game-matchmaking-shared/multiplayer-absence-mutations';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { playMultiplayerMoveMutation } from '@product/game-matchmaking-shared/play-multiplayer-move-mutation';
+import {
+  abortMultiplayerMutation,
+  resignMultiplayerMutation,
+} from '@product/game-matchmaking-shared/quit-match-mutations';
 import { pairScore } from '@product/game-matchmaking-shared/rate-finished-game';
-import { resignMultiplayerMutation } from '@product/game-matchmaking-shared/resign-multiplayer-mutation';
 import { settleMultiplayerClockMutation } from '@product/game-matchmaking-shared/settle-multiplayer-clock-mutation';
 import { synchronizeLiveMatchMutation } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 import { CASE_NOW_MS } from '@product/permissions-shared/people';

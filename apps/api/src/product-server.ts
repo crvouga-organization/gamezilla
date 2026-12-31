@@ -9,7 +9,6 @@ import {
 import { hubPublisher } from './live-updates-publisher';
 import { mountProductApp } from './product-server-mount';
 import { recordTopLevelServerCrash } from './top-level-crash-metrics';
-import { workerEdgeCache } from './worker-edge-cache';
 import { toHonoExecutionContext } from './worker-execution-context';
 import { runWorkerHttp } from './worker-http';
 import {
@@ -79,7 +78,7 @@ import {
 } from '@product/app-root-shared/env';
 import { readFeatureFlagOverrides } from '@product/app-root-shared/feature-flags';
 import { createApiSecretStore } from '@product/app-root-shared/secret-store';
-import type { ServerEnv } from '@product/app-root-shared/server-env';
+import type { EdgeCache, ServerEnv } from '@product/app-root-shared/server-env';
 import type {
   ExecutionContext,
   ExportedHandler,
@@ -182,6 +181,7 @@ function buildServerEnv(args: {
   readonly env: ApiWorkerEnv;
   readonly secretStore: ReturnType<typeof createApiSecretStore>;
   readonly objectStore: Awaited<ReturnType<typeof createApiObjectStore>>;
+  readonly edgeCache: EdgeCache;
   readonly billing: SubscriptionProviders | null;
   readonly dbScope: ReturnType<typeof appPostgresDbScope>;
   readonly serverUrl: ReturnType<typeof readOptionalApiUrlOverride>;
@@ -189,15 +189,7 @@ function buildServerEnv(args: {
     typeof readOptionalDatabaseUrlOverride
   >;
 }): ServerEnv {
-  const {
-    env,
-    secretStore,
-    objectStore,
-    billing,
-    dbScope,
-    serverUrl,
-    databaseUrlOverride,
-  } = args;
+  const { env, secretStore, dbScope, databaseUrlOverride } = args;
   return {
     clock: wallClock,
     timers: wallTimers,
@@ -214,16 +206,16 @@ function buildServerEnv(args: {
     }),
     events: hubPublisher(env.PUBSUB_HUB, wallTimers),
     kv: null,
-    edgeCache: workerEdgeCache(),
-    blob: objectStore,
-    billing,
+    edgeCache: args.edgeCache,
+    blob: args.objectStore,
+    billing: args.billing,
     secrets: secretStore,
     auth: APP_AUTH_PROVIDER,
     moderation: shippedModerationRules(),
     protection: readDeploymentProtection(env),
     adminAccountIds: readAdminAccountIds(env),
     featureFlags: readFeatureFlagOverrides(env),
-    serverUrl,
+    serverUrl: args.serverUrl,
     ...telemetryEndpointOptions(env, workerHttp, () => crypto.randomUUID()),
     ...businessEventDeliveryOptions(env, workerHttp, wallTimers, () =>
       crypto.randomUUID()
@@ -249,13 +241,15 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
   const dbScope = appPostgresDbScope();
   const serverUrl = readOptionalApiUrlOverride(env);
   const databaseUrlOverride = readOptionalDatabaseUrlOverride(env);
-  const billing = await createSubscriptionBilling({
+  const billingSetup = createSubscriptionBilling({
     env,
     secretStore,
     now: wallClock.now,
     fetch: observedFetch,
     log,
   });
+  const cacheSetup = import('./worker-edge-cache');
+  const [billing, cache] = await Promise.all([billingSetup, cacheSetup]);
   if (billing === null) {
     log.warn('no billing provider configured; billing routes will return 503');
   }
@@ -264,6 +258,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     env,
     secretStore,
     objectStore,
+    edgeCache: cache.workerEdgeCache(),
     billing,
     dbScope,
     serverUrl,

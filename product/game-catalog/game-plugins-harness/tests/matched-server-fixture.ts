@@ -102,6 +102,7 @@ async function openGame(
         ...(redId === undefined ? {} : { redId }),
         ...(blueId === undefined ? {} : { blueId }),
         timeControl,
+        stakes: 'rated',
         rematchOf: null,
         nowMs: 0,
         createId,

@@ -177,12 +177,12 @@ WITH pl AS (
 ),
 os AS (
   SELECT id, created_at, updated_at, deleted_at, owner_id,
-    search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control
+    space_id, search_id, standing, match_id, joined_at_ms, observed_at_ms, formulas, time_control, stakes
   FROM chess_opponent_searches WHERE owner_id = ${actor}
 ),
 rt AS (
   SELECT id, created_at, updated_at, deleted_at, owner_id,
-    speed, rating, rating_deviation, volatility_micros, games
+    speed, rating, rating_deviation, volatility_micros, games, casual_games
   FROM chess_multiplayer_ratings WHERE owner_id = ${actor}
 ),
 user_games AS (${gameIdsInViewSql(actor, bookmark)}),
@@ -216,8 +216,8 @@ SELECT
   COALESCE(pl.owner_id, os.owner_id, rt.owner_id, st.owner_id, hn.owner_id) AS owner_id,
   COALESCE(pl.game_id, st.game_id, hn.game_id) AS game_id,
   COALESCE(st.side, hn.side) AS side,
-  os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.formulas, os.time_control,
-  rt.speed, rt.rating, rt.rating_deviation, rt.volatility_micros, rt.games,
+  os.space_id, os.search_id, os.standing, os.match_id, os.joined_at_ms, os.observed_at_ms, os.formulas, os.time_control, os.stakes,
+  rt.speed, rt.rating, rt.rating_deviation, rt.volatility_micros, rt.games, rt.casual_games,
   st.setup,
   hn.hand
 FROM payload

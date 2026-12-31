@@ -736,13 +736,12 @@ terms:
       is shown with a "?" until it settles. Finding an opponent pairs people
       up by their rating for the chosen clock choice's speed, or for the game
       itself when there is no clock choice, and each
-      paired person sees their opponent's. A finished matched game that
-      everyone in it asked to be rated is a rated matched game: it changes
-      both people's rating for that speed or game exactly once, however often
-      it is resigned, and never the rating of another speed. When anyone in
-      it asked for a casual game it is casual and changes no rating, and an
-      aborted matched game changes none. A game session is unrated: it
-      changes nobody's rating.
+      paired person sees their opponent's. People pair only with others
+      who chose the same stakes. A finished rated matched game changes
+      each person's rating for that speed or game exactly once, however often
+      it is resigned. Casual games stay in history and leave ratings,
+      leaderboards and streaks unchanged. An aborted matched game and a
+      game session change nobody's rating.
     forms: [ratings, casual, casual game, casual matched game, bullet rating, blitz rating, rapid rating, classical rating, daily rating, unrated, rated matched game, rated matched games]
 
   - term: settle

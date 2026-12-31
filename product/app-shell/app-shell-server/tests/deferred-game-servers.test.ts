@@ -366,11 +366,20 @@ test('cold match query runners serve startup and matchmaking reads without impor
       },
     ],
   });
-  expect(
-    await runners
-      .get('matchLeaderboard')
-      ?.run?.(makeQueryCtx(SAMPLE_MATCH_ROWS), { userId: 'alice' })
-  ).toMatchObject({ overall: { total: 2 } });
+  for (const [stakes, total] of [
+    ['rated', 2],
+    ['casual', 0],
+    [undefined, 0],
+    [null, 0],
+    ['unexpected', 0],
+  ] as const) {
+    const rows = SAMPLE_MATCH_ROWS.map((row) => ({ ...row, stakes }));
+    expect(
+      await runners
+        .get('matchLeaderboard')
+        ?.run?.(makeQueryCtx(rows), { userId: 'alice' })
+    ).toMatchObject({ overall: { total } });
+  }
   expect(
     await runners
       .get('matchmakingStats')

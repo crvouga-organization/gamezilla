@@ -5,10 +5,7 @@ import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-ses
 import { useServerNeed } from '@product/app-env-client/server-need';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { isFinished } from '@product/game-matchmaking-shared/game-state';
-import {
-  type PlayStakes,
-  stakesOf,
-} from '@product/game-matchmaking-shared/match-choice';
+import { stakesOf } from '@product/game-matchmaking-shared/match-choice';
 import { multiplayerSideOf } from '@product/game-matchmaking-shared/multiplayer-roster';
 import { DenialModal } from '@product/permissions-client/denial-modal';
 import { useDenialView } from '@product/permissions-client/denial-surface';
@@ -73,13 +70,14 @@ import {
 } from './use-multiplayer-private-data';
 import { useMultiplayerSearch } from './use-multiplayer-search';
 import {
+  multiplayerFindActions,
   useMultiplayerConfirm,
   useMultiplayerFind,
   useMultiplayerStage,
 } from './use-multiplayer-stage';
-import type { OwnBoard } from './use-own-board';
-import { useOwnBoard } from './use-own-board';
+import { type OwnBoard, useOwnBoard } from './use-own-board';
 import { useReportOpponent } from './use-report-opponent';
+import { SLOW_SEARCH_SECONDS } from './waiting-help-view';
 
 export type ScreenProps = {
   readonly title: string;
@@ -353,24 +351,6 @@ function useMatchReview(data: ScreenProps['data']) {
   };
 }
 
-function askingFor(
-  controls: ScreenProps['controls'],
-  finding: ReturnType<typeof useMultiplayerFind>
-) {
-  return {
-    chooseTimeControl: (timeControl: string) => {
-      controls.clearError();
-      finding.choose(timeControl);
-    },
-    chooseStakes: (stakes: PlayStakes) => {
-      controls.clearError();
-      finding.chooseStakes(stakes);
-    },
-    find: (choice: string | undefined) =>
-      controls.begin(choice, stakesOf(finding.find())),
-  };
-}
-
 function useMatchContent(props: ScreenProps) {
   const { data, controls } = props;
   const sync = useSyncEngine();
@@ -403,8 +383,13 @@ function useMatchContent(props: ScreenProps) {
     gameId: () => screen.search()?.gameId ?? null,
     rawTimeControl: () => data.search()?.time_control,
     own: () => sync.status().online && screen.search()?.watching !== true,
-    searchAt: (timeControl) =>
-      controls.searchAt(timeControl, stakesOf(data.search() ?? {})),
+    stakes: () => stakesOf(data.search()),
+    slow: () => (screen.search()?.seconds ?? 0) >= SLOW_SEARCH_SECONDS,
+    searchAt: (timeControl, stakes) => {
+      if (stakes !== stakesOf(data.search()))
+        screen.finding.chooseStakes(stakes);
+      return controls.searchAt(timeControl, stakes);
+    },
   });
   return {
     sync,
@@ -414,7 +399,7 @@ function useMatchContent(props: ScreenProps) {
     review,
     boardPending,
     searchExtras,
-    asking: askingFor(controls, screen.finding),
+    asking: multiplayerFindActions(controls, screen.finding),
   };
 }
 

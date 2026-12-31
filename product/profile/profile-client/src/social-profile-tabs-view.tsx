@@ -454,6 +454,23 @@ export function SocialProfileTabsView(
   );
 }
 
+function offersBadges(profile: {
+  readonly userId: string;
+  readonly isOwnProfile: boolean;
+  readonly isFriend?: boolean;
+  readonly profileView: UserProfileViewResult | null;
+}): boolean {
+  const view = profile.profileView;
+  if (view === null) return profile.isOwnProfile;
+  return (
+    (profile.isOwnProfile || profile.isFriend === true) &&
+    view.userId === profile.userId &&
+    view.canViewProfile &&
+    view.canViewMatches &&
+    view.canViewStats
+  );
+}
+
 /** {@link SocialProfileTabsView} with its Activity and Friends panels read from sync. */
 export function SocialProfileTabs(props: {
   readonly isFriend?: boolean;
@@ -470,12 +487,7 @@ export function SocialProfileTabs(props: {
   readonly matchActivity?: JSX.Element | undefined;
   readonly leaderboard?: JSX.Element | undefined;
 }): JSX.Element {
-  const showBadges = () =>
-    (props.isOwnProfile || props.isFriend === true) &&
-    props.profileView?.userId === props.userId &&
-    props.profileView.canViewProfile &&
-    props.profileView.canViewMatches &&
-    props.profileView.canViewStats;
+  const showBadges = () => offersBadges(props);
   return (
     <SocialProfileTabsView
       showBadges={showBadges()}

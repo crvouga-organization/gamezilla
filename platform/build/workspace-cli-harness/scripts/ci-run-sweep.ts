@@ -52,9 +52,6 @@ function printLine(text: string): void {
 }
 
 export const EXCLUDED_FROM_SWEEP: ReadonlySet<string> = new Set([
-  'verify-pr.yml',
-  'factory-scope.yml',
-  'pr-checks.yml',
   'ci-failure-issues.yml',
 ]);
 

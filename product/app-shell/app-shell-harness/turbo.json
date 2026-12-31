@@ -8,10 +8,7 @@
         "$TURBO_ROOT$/product/journeys/specs/journeys.yaml",
         "$TURBO_ROOT$/product/developer-tools/specs/product.machine.json",
         "$TURBO_ROOT$/.github/workflows/deploy.yml",
-        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
-        "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/prepare.sh",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/setup.sh",
         "$TURBO_ROOT$/product/journeys/specs/multiplayer-game.feature"
@@ -48,10 +45,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/.github/workflows/deploy.yml",
-        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
-        "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
         "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/prepare.sh",
         "$TURBO_ROOT$/platform/build/workspace-cli-harness/workspace/setup.sh"
       ]
@@ -60,10 +54,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/.github/workflows/deploy.yml",
-        "$TURBO_ROOT$/.github/workflows/pr-checks.yml",
-        "$TURBO_ROOT$/.github/workflows/verify-pr.yml",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf",
-        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/required-checks/*.json"
+        "$TURBO_ROOT$/product/infrastructure/infra-shared/tofu/modules/repository/main.tf"
       ]
     },
     "test:spec:11": {

@@ -138,15 +138,15 @@ Evidence: [board-game-arena.turn-notifications](rivals/BOARD_GAME_ARENA.md#board
 
 ## Let people play strangers without risking a rating
 
-Priority 8 · close-gap · impact 4 · confidence 4 · effort 2 · proposed · games: all
+Priority 8 · close-gap · impact 4 · confidence 4 · effort 2 · shipped · games: all
 
-**Problem.** Every matched game with a stranger is rated and the menu says so only in its label. A newcomer who wants to try a game online must accept a public rating first.
+**Problem.** Newcomers want to try a game against a stranger without risking a rating. A small queue can leave each person waiting for a different kind of match.
 
 **Principle.** Serious players want stakes and new players want safety. The choice belongs beside the start button, with its state always visible.
 
 **Recommendation.** Add a rated switch to matchmaking. Start with casual for the first games in each game family, then suggest rated play once the player has finished a few.
 
-**Avoid.** Do not split a small queue into empty halves. Search both groups and pair a casual seeker with a rated one when both allow it.
+**Avoid.** Never switch stakes automatically. Show interest in the other pool at the same clock and let the player explicitly restart there.
 
 Evidence: [chess-com.unrated-choice.chess](rivals/CHESS_COM.md#chess-comunrated-choicechess), [lichess.unrated-choice.chess](rivals/LICHESS.md#lichessunrated-choicechess), [ours.unrated-choice](OURS.md#oursunrated-choice), [ours.low-population-fallback](OURS.md#ourslow-population-fallback)
 

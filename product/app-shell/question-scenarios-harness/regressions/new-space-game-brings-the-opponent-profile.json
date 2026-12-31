@@ -1,0 +1,250 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "new-space-game-brings-the-opponent-profile",
+  "summary": "A live match that started in a space was announced without the profile of the new opponent",
+  "invariant": "questions.changes-are-announced",
+  "issue": 4593,
+  "failedAt": "ebf6787ea7112936ae7f725a58d022be89a9b211",
+  "minimumSteps": 5,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "cbe3d5405c67b32e",
+    "scenario": {
+      "target": "questions/everybody",
+      "fidelity": "in-process",
+      "seed": 485466061,
+      "input": {
+        "leaver": null,
+        "open": []
+      },
+      "startsAt": 1704585598661,
+      "zone": "Asia/Kolkata",
+      "network": null,
+      "steps": [
+        {
+          "action": "looksAround",
+          "args": [
+            "ada",
+            [
+              [
+                "recommendedFriends",
+                {
+                  "limit": 1
+                }
+              ],
+              [
+                "chessPuzzlePool",
+                {
+                  "namespace": "sokoban/",
+                  "page": 13
+                }
+              ],
+              [
+                "matchLeaderboard",
+                {
+                  "filter": {
+                    "gameId": "no-such-game",
+                    "speed": "daily"
+                  },
+                  "userId": {
+                    "#oneself": 0
+                  }
+                }
+              ],
+              [
+                "downloadPersonalDataExport",
+                {
+                  "accountId": {
+                    "#oneself": 0
+                  }
+                }
+              ],
+              [
+                "puzzleContentPositionsOwned",
+                {
+                  "attemptId": {
+                    "#known attempt_id": 0
+                  }
+                }
+              ],
+              [
+                "puzzleContentPlatformPacks",
+                {
+                  "gameId": "chess"
+                }
+              ],
+              [
+                "userAchievements",
+                {
+                  "userId": {
+                    "#known user_id": 0
+                  }
+                }
+              ],
+              [
+                "onlineSpaceHosts",
+                {
+                  "spaceIds": [
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 1
+                    },
+                    {
+                      "#known space_id": 1
+                    },
+                    {
+                      "#known space_id": 1
+                    },
+                    {
+                      "#known space_id": 0
+                    },
+                    {
+                      "#known space_id": 1
+                    }
+                  ]
+                }
+              ],
+              [
+                "downloadPersonalDataExport",
+                {
+                  "accountId": {
+                    "#oneself": 0
+                  }
+                }
+              ],
+              [
+                "matchmakingStats",
+                {
+                  "gameId": "chess",
+                  "timeControl": "3d"
+                }
+              ],
+              [
+                "puzzleContentEditions",
+                {
+                  "ids": [
+                    {
+                      "#known revision_id": 3
+                    }
+                  ]
+                }
+              ],
+              [
+                "matchActivity",
+                {
+                  "userId": {
+                    "#oneself": 0
+                  }
+                }
+              ]
+            ]
+          ]
+        },
+        {
+          "action": "looksAround",
+          "args": [
+            "ada",
+            [
+              [
+                "puzzleCatalogueSource",
+                {
+                  "key": "lichess"
+                }
+              ],
+              [
+                "chessMultiplayerSpace",
+                {
+                  "spaceId": {
+                    "#known space_id": 0
+                  }
+                }
+              ],
+              [
+                "puzzleCatalogueSource",
+                {
+                  "key": "lichess"
+                }
+              ],
+              [
+                "searchProfiles",
+                {
+                  "query": "zqben"
+                }
+              ],
+              [
+                "puzzleContentPlatformPacks",
+                {
+                  "gameId": "sokoban"
+                }
+              ],
+              [
+                "matchActivity",
+                {
+                  "userId": {
+                    "#oneself": 0
+                  }
+                }
+              ],
+              [
+                "recommendedFriends",
+                {
+                  "limit": 1
+                }
+              ],
+              ["chessPuzzlePool", {}]
+            ]
+          ]
+        },
+        {
+          "action": "backgroundRound",
+          "args": []
+        },
+        {
+          "action": "meetsForALiveMatch",
+          "args": ["ada", "visitor"]
+        },
+        {
+          "action": "dismissNotification",
+          "args": [
+            "ben",
+            {
+              "notificationId": {
+                "#known notification_id": 2
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}

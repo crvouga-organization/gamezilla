@@ -424,8 +424,6 @@ plans.push(
   },
   ...identities
 );
-plans.push(...mobilePlans(plans));
-
 for (const spec of profileMatches)
   plans.push({
     spec,
@@ -435,9 +433,11 @@ for (const spec of profileMatches)
         await profileResults(d, 'aborted');
       } else {
         await hosting(d, d.all, accounts);
-        await queue(d, d.all);
+        await queue(d, d.all, '5+0', 'rated');
         await pair(d, 'B');
         await profileResults(d, 'resigned');
       }
     },
   });
+
+plans.push(...mobilePlans(plans));

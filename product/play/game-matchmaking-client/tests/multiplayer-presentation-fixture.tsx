@@ -43,6 +43,7 @@ export const MATCH: MultiplayerGame = {
   rematch_of: null,
   white_rating: null,
   black_rating: null,
+  stakes: 'rated',
   white_rating_diff: null,
   black_rating_diff: null,
   setup_ready: null,

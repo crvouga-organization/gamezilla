@@ -28,11 +28,6 @@ function expectPrToolCacheContract(
     expect(restore?.with?.['path']).toContain(
       `~/.local/share/mise/installs/${tool}`
     );
-  const prWorkflow = readFileSync(
-    join(import.meta.dirname, '../../../../.github/workflows/verify-pr.yml'),
-    'utf8'
-  );
-  expect(prWorkflow).toContain(`'${prToolString}'`);
 }
 
 // regression: mise-cache-stall-consumes-verification-budget

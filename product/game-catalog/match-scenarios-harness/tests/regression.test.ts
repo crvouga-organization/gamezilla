@@ -41,7 +41,7 @@ test('two searches form the same match and run the same checks after replay', as
 });
 
 test.each(CHOICES.map((choice) => [choice.id, choice.seats] as const))(
-  '%s forms exactly one match when the final search arrives twice',
+  '%s forms exactly one rated match when the final search arrives twice',
   async (id, seats) => {
     const target = seats === 2 ? MATCHES.pairs : MATCHES.groups;
     await using run = await target.open(
@@ -66,7 +66,12 @@ test.each(CHOICES.map((choice) => [choice.id, choice.seats] as const))(
     expect(matches).toHaveLength(1);
     const match = present(matches[0], 'formed match');
     expect(match.choice).toBe(id);
+    const stakes = await run.read(
+      ({ ledger }) => ledger.known().games.get(match.id)?.stakes
+    );
+    const result = await run.finish();
     expect([...match.seats].sort()).toEqual([...players].sort());
-    expect((await run.finish()).failure).toBeNull();
+    expect(stakes).toBe('rated');
+    expect(result.failure).toBeNull();
   }
 );

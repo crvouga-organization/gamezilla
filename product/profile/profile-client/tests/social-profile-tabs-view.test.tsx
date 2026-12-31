@@ -100,7 +100,7 @@ function pendingEngine(
 function mountTabs(options: {
   readonly tab: 'activity' | 'friends' | 'badges';
   readonly audience?: 'friend' | 'stranger';
-  readonly profile?: UserProfileViewResult;
+  readonly profile?: UserProfileViewResult | null;
   readonly state: Snapshot;
   readonly onRefresh?: () => Promise<void>;
   readonly onRetry?: () => Promise<unknown>;
@@ -126,7 +126,9 @@ function mountTabs(options: {
               isFriend={options.audience === 'friend'}
               activeTab={options.tab}
               onTabChange={() => undefined}
-              profileView={options.profile ?? BASE_VIEW}
+              profileView={
+                options.profile === undefined ? BASE_VIEW : options.profile
+              }
               onRetry={options.onRetry}
               onFindFriends={options.onFindFriends}
             />
@@ -295,4 +297,20 @@ test('only the open Badges tab requests facts for the visible player', () => {
   expect(friend.opened).toContain('userAchievements');
   expect(screen.getByRole('status', { busy: true })).toBeVisible();
   expect(screen.queryByText('No achievements yet')).toBeNull();
+});
+
+// regression: badges-tab-arrives-after-the-profile
+test('the own profile shows all its tabs before the profile numbers are read', () => {
+  const state = { availability: 'reading' } as const;
+  const names = () =>
+    screen.getAllByRole('tab').map((tab) => tab.textContent?.trim());
+  mountTabs({ tab: 'activity', profile: null, state });
+  const before = names();
+  cleanup();
+  mountTabs({ tab: 'activity', state });
+  expect(before).toEqual(names());
+  expect(before).toContain('Badges');
+  cleanup();
+  mountTabs({ audience: 'friend', tab: 'badges', profile: null, state });
+  expect(screen.queryByRole('tab', { name: 'Badges' })).toBeNull();
 });

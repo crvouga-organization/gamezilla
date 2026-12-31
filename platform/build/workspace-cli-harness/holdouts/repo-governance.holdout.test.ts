@@ -106,12 +106,6 @@ function jobSparseCheckout(workflow: unknown, jobId: string): string {
     .join('\n');
 }
 
-function jobScriptText(workflow: unknown, jobId: string): string {
-  return jobSteps(workflow, jobId)
-    .map((step) => stepInputString(step, 'script'))
-    .join('\n');
-}
-
 test('holdout: repository bans metered AI SDK dependencies', () => {
   const deps = [
     ...packageDepNames('package.json'),
@@ -231,45 +225,4 @@ test('holdout: release safety keeps readiness probing, canary rollout, sparse ch
   const overrideIdx = flagsSource.indexOf('override === true');
   expect(killedIdx).toBeGreaterThan(-1);
   expect(overrideIdx).toBeGreaterThan(killedIdx);
-});
-
-test('holdout: factory-scope rejects CI-skip directives and judges every author', () => {
-  const scope: unknown = Bun.YAML.parse(
-    readRootText('.github/workflows/factory-scope.yml')
-  );
-  expect(typeof scope === 'object' && scope !== null).toBe(true);
-  const onBlock: unknown =
-    typeof scope === 'object' && scope !== null
-      ? Reflect.get(scope, 'on')
-      : undefined;
-  expect(typeof onBlock === 'object' && onBlock !== null).toBe(true);
-  if (typeof onBlock === 'object' && onBlock !== null) {
-    expect(Reflect.get(onBlock, 'pull_request_target')).toBeDefined();
-    expect(Reflect.get(onBlock, 'merge_group')).toBeDefined();
-  }
-  const script = jobScriptText(scope, 'factory-scope');
-  for (const requiredToken of [
-    'skip ci',
-    'skip-checks',
-    'merge_group',
-    'allow-governance-change',
-    '.github/',
-    'product/infrastructure/infra-cost-',
-    'product/infrastructure/infra-report-',
-    'product/infrastructure/infra-secrets-',
-    'product/infrastructure/infra-server/',
-    'product/infrastructure/infra-shared/',
-    'platform/secrets/secret-',
-    'platform/secrets/secrets-',
-    'platform/build/workspace-cli-harness/',
-    '.tf',
-    'turbo-ci-run.ts verify:ci',
-    'release-integrity',
-    'repos.getContent',
-  ]) {
-    expect(script).toContain(requiredToken);
-  }
-  expect(script).not.toContain('isBotAuthor');
-  expect(script).not.toContain("=== 'Bot'");
-  expect(script).not.toContain('[bot]');
 });

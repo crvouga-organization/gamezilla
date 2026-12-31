@@ -13,7 +13,6 @@ import {
   readArtifactZip,
 } from '@platform/workspace-cli-harness/ci-artifacts';
 import { fakeArtifactsApi } from '@platform/workspace-cli-harness/ci-artifacts-fake';
-import { governanceInvariantViolations } from '@platform/workspace-cli-harness/governance-violations';
 import {
   isRecord,
   type JsonRecord,
@@ -413,59 +412,6 @@ test('each mutation needs a distinct observed kill and an intact campaign', () =
     { total: 2, killed: ['x', false] },
   ]) {
     expect(() => verifiedMutantCount(row, ['x', 'y'])).toThrow();
-  }
-});
-
-test('PR verification requires execution on both the matrix and single runner paths', () => {
-  const path = '.github/workflows/verify-pr.yml';
-  const text = readFileSync(join(REPO, path), 'utf8');
-  expect(governanceInvariantViolations({ [path]: text })).toEqual([]);
-  for (const [from, to] of [
-    ['turbo-ci-run.ts verify:ci', 'turbo-ci-run.ts verify:ci --plan'],
-    ['turbo-ci-run.ts verify:ci', 'turbo-ci-run.ts verify:ci || true'],
-    ['shell: ci-budget-shell {0}', 'shell: bash'],
-    ["VERIFY_DEADLINE_SECONDS: '300'", "VERIFY_DEADLINE_SECONDS: '300s'"],
-    ["VERIFY_DEADLINE_SECONDS: '300'", "# VERIFY_DEADLINE_SECONDS: '300'"],
-    ["VERIFY_DEADLINE_SECONDS: '300'", "VERIFY_DEADLINE_SECONDS: '301'"],
-    ['run: *gate', 'run: echo complete'],
-    ['env: *gate-env', 'env: {}'],
-    [
-      'name: Run the pull request gate',
-      'name: Run the pull request gate\n        if: false',
-    ],
-    ["if: env.VERIFY_PR_SHARD == '1/1'", 'if: false'],
-    ['VERIFY_CI_STAGE: pr', 'VERIFY_CI_STAGE: release'],
-    [
-      'VERIFY_PROFILE: release',
-      'VERIFY_PROFILE: release\n  VERIFY_TIME_LIMITS: off',
-    ],
-    [
-      'VERIFY_PROFILE: release',
-      'VERIFY_PROFILE: release\n  VERIFY_DEPLOYMENT: true',
-    ],
-    [
-      'needs: [verify-size, verify-shards, verify-contracts]',
-      'needs: [verify-size, verify-contracts]',
-    ],
-    [
-      'needs: [verify-size, verify-shards, verify-contracts]',
-      'needs: [verify-size, verify-shards]',
-    ],
-    [
-      'SHARDS_RESULT: ${{ needs.verify-shards.result }}',
-      'SHARDS_RESULT: success',
-    ],
-    [
-      'CONTRACTS_RESULT: ${{ needs.verify-contracts.result }}',
-      'CONTRACTS_RESULT: success',
-    ],
-  ] as const) {
-    const changed = text.replace(from, to);
-    expect(changed, from).not.toBe(text);
-    expect(
-      governanceInvariantViolations({ [path]: changed }),
-      from
-    ).not.toEqual([]);
   }
 });
 

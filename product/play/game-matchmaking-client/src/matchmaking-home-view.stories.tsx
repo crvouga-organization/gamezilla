@@ -265,18 +265,15 @@ export const Casual: Story = {
     await expect(
       await canvas.findByTestId('multiplayer-stakes')
     ).toHaveAttribute('data-value', 'casual');
-    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       canvas.getByTestId('multiplayer-stakes-note')
-    ).toHaveTextContent('Your rating stays the same, win or lose.');
-    await userEvent.keyboard('{Escape}');
+    ).toHaveTextContent('Only casual opponents. Your rating stays the same.');
     await userEvent.click(canvas.getByRole('radio', { name: 'Rated' }));
     await expect(args.onChooseStakes).toHaveBeenCalledWith('rated');
-    await userEvent.click(await canvas.findByTestId('multiplayer-guide'));
     await expect(
       canvas.getByTestId('multiplayer-stakes-note')
     ).toHaveTextContent(
-      'Your rating changes if your opponent also chose Rated.'
+      'Only rated opponents. The result counts toward your rating.'
     );
   },
 };
