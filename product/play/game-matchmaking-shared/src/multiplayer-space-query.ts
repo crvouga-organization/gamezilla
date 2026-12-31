@@ -6,7 +6,10 @@ import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { scopedDeciderForActor } from '@product/permissions-shared/decide-for-actor';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
-import { storedSpacePresence } from '@product/space-membership-shared/stored-space-presence';
+import {
+  membershipRole,
+  readSpaceMembership,
+} from '@product/space-membership-shared/stored-space-presence';
 import { isOwnSpaceHere } from '@product/spaces-shared/actor-visible-spaces-sql';
 import {
   blockBetweenSql,
@@ -43,6 +46,14 @@ function visibleMatchHost(spaceId: string, actor: string) {
     ${filterBlockedHostsSql(actor)}`;
 }
 
+function currentOrDeleted(players: readonly Record<string, unknown>[]) {
+  const current = new Set(
+    players.filter((p) => p['deleted_at'] == null).map((p) => p['game_id'])
+  );
+  return (game: Record<string, unknown>) =>
+    game['deleted_at'] != null || current.has(game['id']);
+}
+
 export const multiplayerSpaceQuery = defineQuery({
   hydrates: [
     'chess_multiplayer_games',
@@ -70,15 +81,23 @@ export const multiplayerSpaceQuery = defineQuery({
       deviceId: ctx.env.deviceId ?? ctx.env.actorId,
     };
     const nowMs = ctx.env.now().getTime();
-    const [spacePresence, decide] = await Promise.all([
-      storedSpacePresence(db, params.spaceId, actor),
+    const [membership, decide] = await Promise.all([
+      readSpaceMembership(db, params.spaceId, actor),
       scopedDeciderForActor(db, {
         identity: ctx.env,
         nowMs,
         clientAtMs: nowMs,
       }),
     ]);
-    return decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed;
+    const spacePresence = membershipRole(membership, actor);
+    if (!decide(PERMISSION.gameMultiplayerWatch, { spacePresence }).allowed)
+      return false;
+    if (membership?.host_member_id === actor.memberId) return true;
+    const { matchAdmissionSql } = await import('./match-audience');
+    const [match] = await db.query(
+      matchAdmissionSql(params.spaceId, actor.memberId)
+    );
+    return match === undefined || match.admitted === 1;
   },
   async run(ctx, params) {
     const hostJoin = visibleMatchHost(params.spaceId, ctx.env.actorId);
@@ -129,7 +148,7 @@ ORDER BY p.id
     return {
       profile: profiles,
       chess_multiplayer_players: players,
-      chess_multiplayer_games: games,
+      chess_multiplayer_games: games.filter(currentOrDeleted(players)),
       chess_opponent_searches: searches
         .filter(
           (row) =>

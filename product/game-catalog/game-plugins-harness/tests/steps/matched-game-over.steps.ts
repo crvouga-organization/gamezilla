@@ -10,7 +10,7 @@ import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { gameOf } from './game-world';
 import { otherDevice, readyPeople, seenOn } from './matched-game';
 
-async function notOffered(
+export async function notOffered(
   w: HarnessWorld,
   actor: string,
   controls: readonly string[]

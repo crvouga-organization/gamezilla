@@ -17,6 +17,13 @@ html {
   color: var(--ui-color-text);
 }
 
+@media (orientation: landscape) {
+  html[data-app-shell] #root {
+    --ui-safe-area-bottom: 0px;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
 [data-startup-shell] ~ #root {
   visibility: hidden;
 }

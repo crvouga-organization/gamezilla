@@ -1,4 +1,5 @@
 import type { Driver } from '@platform/ui-testing-shared/driver';
+import { chessPracticeMoves } from '@product/chess-root-harness/chess-lesson-actions';
 
 type Action = (ui: Driver) => Promise<void>;
 const tap =
@@ -202,27 +203,14 @@ function sokobanMoves(moves: readonly string[]): Action {
 }
 
 export const practiceControls: Readonly<Record<string, readonly Action[]>> = {
-  chess: [
-    chess('e2', 'e4'),
-    chess('e4', 'd5'),
-    chess('g1', 'f3'),
-    chess('f1', 'c4'),
-    chess('e1', 'g1'),
-    chess('f1', 'e1'),
-    sequence(chess('d1', 'd4'), chess('d4', 'a7')),
-    chess('g2', 'g3'),
-    chess('h5', 'f7'),
-    chess('d7', 'd8'),
-    sequence(chess('b7', 'b8'), board('promotion-q')),
-    sequence(chess('g5', 'f7'), chess('f7', 'h8')),
-    chess('e5', 'd6'),
+  chess: chessPracticeMoves.map((line) =>
     sequence(
-      chess('h5', 'e8'),
-      chess('e8', 'h5'),
-      chess('h5', 'e8'),
-      chess('e8', 'h5')
-    ),
-  ],
+      ...line.map((move) => {
+        const play = chess(move.slice(0, 2), move.slice(2, 4));
+        return move[4] ? sequence(play, board(`promotion-${move[4]}`)) : play;
+      })
+    )
+  ),
   'connect-four': [
     board('column-4'),
     board('column-4'),

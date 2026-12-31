@@ -42,6 +42,7 @@ import type {
   MultiplayerSearchView,
   MultiplayerSearchYou,
 } from './multiplayer-waiting';
+import { ReportOpponentView } from './report-opponent-view';
 import {
   type MultiplayerStage,
   multiplayerPlaying,
@@ -446,22 +447,40 @@ function PlayPlace(props: BoardPlace): JSX.Element {
 function ResultPlace(
   props: Pick<BoardPlace, 'match' | 'game' | 'onMoves'>
 ): JSX.Element {
+  const [asked, setAsked] = createSignal(false);
+  const reporting = createMemo(
+    () => asked() && props.game.reportable.length > 0
+  );
+  const result = () =>
+    props.match.confirming === null && !reporting()
+      ? props.match.result
+      : undefined;
   return (
-    <MultiplayerResultView
-      boardPending={props.match.boardPending}
-      stage={props.match.stage}
-      clock={props.game.timeControl}
-      target={props.game.target}
-      stakes={props.game.stakes}
-      notices={<MatchNotices match={props.match} />}
-      title={props.match.title}
-      board={props.match.board}
-      result={props.match.confirming === null ? props.match.result : undefined}
-      game={props.game}
-      commands={props.match.commands}
-      canCommand={canCommand(props.match)}
-      onMoves={props.onMoves}
-    />
+    <>
+      <MultiplayerResultView
+        boardPending={props.match.boardPending}
+        stage={props.match.stage}
+        clock={props.game.timeControl}
+        target={props.game.target}
+        stakes={props.game.stakes}
+        notices={<MatchNotices match={props.match} />}
+        title={props.match.title}
+        board={props.match.board}
+        result={result()}
+        game={props.game}
+        commands={props.match.commands}
+        canCommand={canCommand(props.match)}
+        onMoves={props.onMoves}
+        onReport={() => setAsked(true)}
+      />
+      <ReportOpponentView
+        visible={reporting()}
+        opponents={props.game.reportable}
+        online={props.match.online}
+        onReport={props.match.commands.report}
+        onClose={() => setAsked(false)}
+      />
+    </>
   );
 }
 

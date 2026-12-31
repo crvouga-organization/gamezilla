@@ -82,11 +82,11 @@ test('Chess survival keeps its best streak across a restart and leaves the rated
   await s.apply(openPuzzleFeed, actor, 'chess');
   expect(await s.read(readPuzzleOnBoard, actor)).toBe(id);
   await s.apply(solveKnownPuzzle, actor, 'chess');
+  await s.apply(leavePuzzleForGameChoices, actor);
   await s.until((world) => readRecordedPuzzleResult(world, actor, id), {
     maxMs: 15_000,
     pred: (result) => result === 'CleanSolve',
   });
-  await s.apply(leavePuzzleForGameChoices, actor);
   await openSurvival(s);
   await s.apply(press, 'Start survival');
   await play(s, puzzle.solution);

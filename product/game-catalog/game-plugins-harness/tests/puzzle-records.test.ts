@@ -11,6 +11,7 @@ import { readPuzzleOnBoard } from '@product/game-session-harness/puzzle-probe';
 import { puzzleStarts } from '@product/game-session-harness/puzzle-records';
 import {
   closePuzzleApp,
+  readLocalPuzzleResult,
   readRecordedPuzzleResult,
   reopenPuzzleApp,
 } from '@product/game-session-harness/puzzle-result-recovery';
@@ -56,11 +57,18 @@ async function shown(s: OpenHarness, label: string) {
 async function rate(s: OpenHarness) {
   const id = present(await s.read(readPuzzleOnBoard, actor), 'rated puzzle');
   await s.apply(solveKnownPuzzle, actor, 'chess');
-  await s.until((world) => readRecordedPuzzleResult(world, actor, id), {
+  await s.until((world) => readLocalPuzzleResult(world, actor, id), {
     maxMs: 15_000,
     pred: (result) => result === 'CleanSolve',
   });
   return id;
+}
+
+async function recorded(s: OpenHarness, id: string) {
+  await s.until((world) => readRecordedPuzzleResult(world, actor, id), {
+    maxMs: 15_000,
+    pred: (result) => result === 'CleanSolve',
+  });
 }
 
 async function play(s: OpenHarness, id: string) {
@@ -132,6 +140,8 @@ test('Chess sprint and survival keep separate records across an app restart', as
   const latest = await rate(s);
   expect(latest).not.toBe(first);
   await s.apply(leavePuzzleForGameChoices, actor);
+  await recorded(s, first);
+  await recorded(s, latest);
 
   await runSprints(s, first, latest);
   await s.apply(openGameChoice, actor, 'puzzle-survival');

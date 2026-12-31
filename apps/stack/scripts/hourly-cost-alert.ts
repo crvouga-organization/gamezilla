@@ -4,7 +4,8 @@
 
 import { spawnSync } from 'node:child_process';
 import { present } from '@platform/assert-shared/present';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
 import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import type { HttpFetch } from '@platform/http-client-shared/types';

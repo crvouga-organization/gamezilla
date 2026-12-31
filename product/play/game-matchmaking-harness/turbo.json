@@ -15,6 +15,7 @@
         "@platform/sync-engine-shared#src",
         "@product/app-root-server#src",
         "@product/auth-shared#src",
+        "@product/friends-shared#src",
         "@product/game-matchmaking-search-shared#src",
         "@product/game-matchmaking-shared#src",
         "@product/game-matchmaking-upkeep-shared#src",

@@ -205,7 +205,8 @@ export type LiveMatchArgs = {
 };
 
 function useStoryMatch(match: LiveMatchArgs) {
-  const [game, setGame] = createSignal(match.game);
+  const [local, setGame] = createSignal<MultiplayerGame>();
+  const game = () => local() ?? match.game;
   const myId = () => match.me;
   const view = useOwnBoard(game);
   const play = async (action: string): Promise<void> => {

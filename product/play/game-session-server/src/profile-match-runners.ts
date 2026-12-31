@@ -215,7 +215,7 @@ async function resolveFinishedSummary(
   userId: string,
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
-  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId);
+  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
     if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
@@ -369,7 +369,7 @@ async function runFilteredBoard(
   userId: string,
   filter: BoardFilter
 ) {
-  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId);
+  const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
     if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {

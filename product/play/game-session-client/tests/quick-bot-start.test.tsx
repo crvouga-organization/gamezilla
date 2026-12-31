@@ -15,7 +15,7 @@ import { QuickStartContext } from '@product/quick-play-client/quick-start-contex
 import { TurnGamesProvider } from '@product/turn-game-client/turn-games-context';
 import { createSignal, flush } from 'solid-js';
 
-function findGameByName(seated: readonly string[]) {
+function findGameByName(seated: readonly string[], fromLesson = false) {
   const { clock, timers } = createHarnessClock();
   const [members, setMembers] = createSignal(seated);
   const [current] = createSignal<GameSession | null>(null);
@@ -48,7 +48,14 @@ function findGameByName(seated: readonly string[]) {
         privateSetup: { choosing, random: () => undefined },
       },
       'vs-bot',
-      { ready: () => true, last: () => undefined, remember: () => undefined }
+      {
+        ready: () => true,
+        last: () =>
+          fromLesson
+            ? [{ operation: 'difficulty', side: 'black', difficulty: 'hard' }]
+            : undefined,
+        remember: () => undefined,
+      }
     );
     return null;
   }
@@ -57,7 +64,11 @@ function findGameByName(seated: readonly string[]) {
     <ClockProvider clock={clock} timers={timers}>
       <TurnGamesProvider rules={createTurnGames([])} presentations={[]}>
         <QuickStartContext
-          value={{ wants: wanted, settle: () => setWanted(false) }}
+          value={{
+            wants: wanted,
+            easy: () => fromLesson,
+            settle: () => setWanted(false),
+          }}
         >
           <Screen />
         </QuickStartContext>
@@ -75,6 +86,16 @@ test('a game found by name starts once its player has a seat in the space', asyn
     expect(starts).toEqual([]);
     expect(wanted()).toBe(true);
     setMembers(['alice']);
+    flush();
+    expect(starts).toEqual(['easy']);
+  } finally {
+    view.unmount();
+  }
+});
+
+test('a lesson starts easy even with a previous hard game saved', () => {
+  const { view, starts } = findGameByName(['alice'], true);
+  try {
     flush();
     expect(starts).toEqual(['easy']);
   } finally {

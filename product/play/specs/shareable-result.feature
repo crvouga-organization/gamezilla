@@ -6,10 +6,10 @@ Feature: Share a result with a friend
   Rule: Only the player chooses to send a finished result
 
     Scenario Outline: Share a finished game or puzzle
-      Given Alice finished <activity> with <result>
-      And Alice's device <device> a share sheet
+      Given Alice's device <device> a share sheet
+      And Alice finished <activity> with <result>
       When Alice shares the result
-      Then <destination> contains <summary> and a link to <target>
+      Then <destination> contains "<summary>" and a link to <target>
       And the message omits both players' names, account IDs, ratings and space
       And the link has no tracking parameters
 
@@ -32,12 +32,14 @@ Feature: Share a result with a friend
   Rule: A newcomer can play without joining the sender's space
 
     Scenario: Open a game result for the first time
-      Given Bob has never used the app
+      Given Alice has shared the result of a game she won
+      And Bob has never used the app
       When Bob opens Alice's game result link
       Then Bob sees the final board and can start a game of his own
 
     Scenario: Open a puzzle result for the first time
-      Given Bob has never used the app
+      Given Alice has shared the result of a puzzle she solved
+      And Bob has never used the app
       When Bob opens Alice's puzzle result link
       Then Bob can try the same puzzle without seeing Alice's solution
 

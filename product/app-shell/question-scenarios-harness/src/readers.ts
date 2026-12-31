@@ -2,6 +2,7 @@ import { present } from '@platform/assert-shared/present';
 import { canonicalJson } from '@platform/sync-engine-shared/canonical';
 import { isResultQuery } from '@platform/sync-engine-shared/queries-types';
 import { MAX_QUERY_BATCH } from '@platform/sync-engine-shared/v2';
+import { assertJsonValue } from '@platform/test-runtime-shared/json';
 import type {
   Probe,
   Trouble,
@@ -117,7 +118,7 @@ function requestFrom(
     post(
       '/query',
       { id: device.id, token },
-      JSON.parse(canonicalJson({ queries }))
+      assertJsonValue(JSON.parse(canonicalJson({ queries })))
     )
   );
 }
