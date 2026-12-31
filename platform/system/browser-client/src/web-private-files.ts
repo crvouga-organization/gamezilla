@@ -18,3 +18,12 @@ export function hasExclusiveFileHandles(): boolean {
     'createSyncAccessHandle' in FileSystemFileHandle.prototype
   );
 }
+
+export async function keepsPrivateFiles(): Promise<boolean> {
+  const open = webPrivateFiles();
+  if (open === null) return false;
+  return open().then(
+    () => true,
+    () => false
+  );
+}

@@ -1,0 +1,4 @@
+{
+  "summary": "In Quoridor's route lessons the worked example dropped the lesson's layout: the board changed its size, its top row scrolled out of view and it moved again at every second step, because the layout looks for a paragraph that stood one element too deep.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/quoridor-short-board-width.test.tsx"
+}

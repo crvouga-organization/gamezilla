@@ -1,0 +1,4 @@
+{
+  "summary": "With Work offline on, the bar of a space on a phone drew the offline mark on top of the Settings button.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/space-session-notice/integration.checks.ts"
+}

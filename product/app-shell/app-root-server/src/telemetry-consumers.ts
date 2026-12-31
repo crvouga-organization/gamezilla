@@ -15,6 +15,7 @@ export function registerTelemetryConsumers(
       defineOutboxPassOn({
         id,
         delivery: 'background',
+        unordered: true,
         on: event.outbox.message,
         passOn: (ctx, payload) =>
           deliver({

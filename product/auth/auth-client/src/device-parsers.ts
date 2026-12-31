@@ -2,11 +2,11 @@ import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
 
 const EM_DASH = '\u2014';
 
-export function formatTimestamp(value: string | null): string {
+export function formatTimestamp(value: string | null, locale: string): string {
   if (value === null) return EM_DASH;
   const ms = Date.parse(value);
   if (Number.isNaN(ms)) return value;
-  return dateTimeFormat(undefined, {
+  return dateTimeFormat(locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(ms);
@@ -46,11 +46,11 @@ export function formatModelLine(
   return parts.join(' ');
 }
 
-export function formatDay(value: string | null): string | null {
+export function formatDay(value: string | null, locale: string): string | null {
   if (value === null) return null;
   const ms = Date.parse(value);
   if (Number.isNaN(ms)) return null;
-  return dateTimeFormat(undefined, { dateStyle: 'medium' }).format(ms);
+  return dateTimeFormat(locale, { dateStyle: 'medium' }).format(ms);
 }
 
 export function deviceGivenName(args: {
