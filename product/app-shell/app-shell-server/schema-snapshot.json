@@ -1,5 +1,5 @@
 {
-  "release": 54,
+  "release": 55,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -169,11 +169,25 @@
         "speed": "text",
         "volatility_micros": "integer"
       },
+      "chess_multiplayer_reports": {
+        "game_id": "text",
+        "reporter_id": "text",
+        "subject_id": "text"
+      },
       "chess_multiplayer_setups": {
         "game_id": "text",
         "owner_id": "text",
         "setup": "text",
         "side": "text"
+      },
+      "chess_multiplayer_thinking_times": {
+        "game_id": "text",
+        "median_ms": "integer",
+        "owner_id": "text",
+        "quick_permille": "integer",
+        "side": "text",
+        "spread_permille": "integer",
+        "turns": "integer"
       },
       "chess_opponent_searches": {
         "formulas": "json",
@@ -676,7 +690,10 @@
       ["chess_multiplayer_games", "white_id", "created_at"],
       ["chess_multiplayer_hands", "owner_id"],
       ["chess_multiplayer_players", "game_id"],
+      ["chess_multiplayer_reports", "reporter_id", "created_at"],
+      ["chess_multiplayer_reports", "subject_id"],
       ["chess_multiplayer_setups", "owner_id"],
+      ["chess_multiplayer_thinking_times", "owner_id"],
       ["chess_opponent_searches", "space_id"],
       ["chess_puzzle_interactions", "owner_id", "activity_order"],
       ["chess_puzzle_interactions", "owner_id", "puzzle_id"],
@@ -742,7 +759,9 @@
       ["chess_multiplayer_hidden", "game_id"],
       ["chess_multiplayer_players", "owner_id"],
       ["chess_multiplayer_ratings", "owner_id", "speed"],
+      ["chess_multiplayer_reports", "reporter_id", "game_id", "subject_id"],
       ["chess_multiplayer_setups", "game_id", "side"],
+      ["chess_multiplayer_thinking_times", "game_id", "side"],
       ["chess_opponent_searches", "owner_id"],
       ["chess_puzzles", "position_key"],
       ["friends_blocks", "blocker_id", "blocked_id"],

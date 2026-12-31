@@ -82,6 +82,14 @@ export const MULTIPLAYER_TOPIC_MAP = {
     topics: () => [],
     rowImage: { publish: () => false },
   },
+  chess_multiplayer_thinking_times: {
+    topics: () => [],
+    rowImage: { publish: () => false },
+  },
+  chess_multiplayer_reports: {
+    topics: () => [],
+    rowImage: { publish: () => false },
+  },
   chess_multiplayer_commands: { topics: ownerTopic },
 } satisfies TopicMap;
 

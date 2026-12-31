@@ -5,6 +5,11 @@ import type { RoomDecision } from '@product/command-server-harness/server-rooms'
 import type { Saver } from '@product/command-server-harness/server-saves';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import { MATCH_NOT_IN_ROOM } from '@product/game-matchmaking-shared/match-intent';
+import {
+  OPPONENT_REPORT_LIMIT,
+  OPPONENT_REPORT_TOO_EARLY,
+  REPORTS_PER_DAY,
+} from '@product/game-matchmaking-shared/match-result-mutations';
 import type { Account } from './account';
 import { accountOf, isPlayedBy, sameAccount } from './account';
 import { choiceNamed, isOffered } from './choices';
@@ -38,7 +43,8 @@ export type Wish =
       readonly search: string;
       readonly find: string | null;
     }
-  | { readonly kind: 'dismiss'; readonly game: string };
+  | { readonly kind: 'dismiss'; readonly game: string }
+  | { readonly kind: 'report'; readonly game: string };
 
 export type Ask = {
   readonly id: string;
@@ -278,7 +284,19 @@ export class MatchLedger {
         ask.reasons.add('CHESS_NO_SEARCH');
       if (wish.find !== null) ask.harmless = true;
     }
+    if (wish.kind === 'report') this.considerReport(ask, wish.game);
     if (wish.kind === 'play') this.considerPlay(ask, wish.game);
+  }
+
+  private considerReport(ask: OpenAsk, game: string): void {
+    const life = this.lives.life(game);
+    assert.ok(life !== null, 'only a game that began can be reported');
+    if (this.lives.livesOf(ask.person).length > REPORTS_PER_DAY)
+      ask.reasons.add(OPPONENT_REPORT_LIMIT);
+    const ending = life.states[life.recorded]?.ending ?? null;
+    if (ending === null || ending.outcome === 'aborted')
+      ask.reasons.add(OPPONENT_REPORT_TOO_EARLY);
+    else ask.harmless = true;
   }
 
   private considerPlay(ask: OpenAsk, game: string): void {

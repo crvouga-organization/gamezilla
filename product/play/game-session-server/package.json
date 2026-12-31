@@ -41,8 +41,12 @@
     "@product/spaces-shared": "workspace:*"
   },
   "devDependencies": {
+    "@platform/db-schema-postgres-server": "workspace:*",
+    "@platform/db-schema-postgres-shared": "workspace:*",
+    "@platform/db-schema-shared": "workspace:*",
     "@platform/object-store-shared": "workspace:*",
     "@product/billing-shared": "workspace:*",
+    "@product/fair-play-server": "workspace:*",
     "@product/friends-shared": "workspace:*",
     "@product/game-matchmaking-search-shared": "workspace:*",
     "@types/bun": "catalog:",

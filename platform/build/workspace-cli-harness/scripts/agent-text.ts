@@ -46,6 +46,7 @@ export const ALLOWED_MARKDOWN_BYTES: Readonly<Record<string, number>> = {
   'docs/CLIENT_WORKERS.md': 24576,
   'docs/CLIENT_WORKER_EVIDENCE.md': 9216,
   'docs/EXPLORATORY_AND_REGRESSION_TESTING.md': 16384,
+  'docs/FAIR_PLAY.md': 16384,
   'docs/MAKING_BUGS_FINDABLE.md': 8192,
   'docs/MATCH_TAMPERING_THREATS.md': 20480,
   'docs/audits/bdd/rubric.md': 8192,

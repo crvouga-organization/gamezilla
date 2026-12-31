@@ -2554,11 +2554,11 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 present · 3/5
 
-A person can block, or report and block, with reasons content, harassment or spam. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review.
+A person can block, or report and block, with reasons content, harassment or spam. After a matched game they can report an opponent for unfair play, at most ten times a day, and the opponent is not told. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review. The server measures how evenly each person used their time in rated matches, and a script lists the people a moderator should look at.
 
-**Why.** The essentials are complete and tested; nothing in source shows how fast reports are handled, and cheating is not a reason to choose.
+**Why.** The essentials are complete and tested, and unfair play can be reported. Nothing in source shows how fast reports are handled, engine agreement runs only in a script, and there is no place to record a decision or an appeal.
 
-Proof: [source](../../product/friends/friends-client/src/friend-user-danger-modals.tsx), [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-client/tests/friend-user-danger-modals.test.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature)
+Proof: [source](../../product/friends/friends-client/src/friend-user-danger-modals.tsx), [source](../../product/spaces/spaces-client/src/report-content.tsx), [test](../../product/friends/friends-client/tests/friend-user-danger-modals.test.tsx), [test](../../product/friends/friends-server/tests/player-safety.test.ts), [test](../../product/friends/friends-server/tests/report-review.test.ts), [spec](../../product/friends/specs/report-player.feature), [spec](../../product/play/specs/matched-game-blocking.feature), [source](../../product/play/game-matchmaking-client/src/report-opponent-view.tsx), [source](../../product/play/fair-play-server/src/fair-play-queue.ts), [test](../../product/games/chess/chess-fair-play-shared/tests/engine-agreement.test.ts), [spec](../../product/play/specs/matched-game-report.feature)
 
 #### ours.scheduled-tournaments
 

@@ -30,6 +30,7 @@ export const GAME: MultiplayerGameView = {
   draw: 'offer',
   rematch: 'none',
   newOpponent: false,
+  reportable: [],
   flip: { flipped: false },
   moves: {
     moves: [
@@ -48,6 +49,7 @@ export const FINISHED: MultiplayerGameView = {
   draw: 'none',
   rematch: 'offer',
   newOpponent: true,
+  reportable: [{ id: 'bob', side: 'black', name: 'Bob' }],
   record: { record: '1. e4 e5 1-0', finalPosition: 'final' },
 };
 
@@ -60,6 +62,7 @@ function commands(): MultiplayerGameCommands {
     acceptRematch: accepted(),
     declineRematch: accepted(),
     newOpponent: accepted(),
+    report: accepted(),
     takeSeatBack: accepted(),
     claimWin: accepted(),
     ask: mock(() => undefined),

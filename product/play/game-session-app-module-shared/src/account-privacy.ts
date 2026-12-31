@@ -32,7 +32,13 @@ export function gameSessionPrivacy(
 ): AccountPrivacyContribution {
   return {
     name: GAME_SESSION_PRIVACY_NAME,
-    tables: [...SEATED_TABLES, ...PERSONAL_TABLES, 'chess_multiplayer_hidden'],
+    tables: [
+      ...SEATED_TABLES,
+      ...PERSONAL_TABLES,
+      'chess_multiplayer_hidden',
+      'chess_multiplayer_thinking_times',
+      'chess_multiplayer_reports',
+    ],
     withdrawalStatus: 'immediate',
     snapshot: async (ctx, rooms) => {
       const person = ctx.env.actorId;
@@ -62,6 +68,9 @@ export function gameSessionPrivacy(
       );
       return {
         ...Object.fromEntries([...personal, ...seated]),
+        reportsMade: await ctx.tx.query(sql<Record<string, unknown>>`
+          SELECT game_id, subject_id, created_at FROM chess_multiplayer_reports
+          WHERE reporter_id = ${person}`),
         gameSessions: await snapshotGameSessions(ctx, rooms),
       };
     },

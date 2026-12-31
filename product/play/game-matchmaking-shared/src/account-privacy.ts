@@ -64,6 +64,19 @@ async function withdrawFromGames(
   }
 }
 
+export async function eraseFairPlay({
+  tx,
+  env,
+}: Pick<MutationCtx, 'tx' | 'env'>): Promise<void> {
+  await tx.run(sql`UPDATE chess_multiplayer_thinking_times
+    SET game_id = NULL, owner_id = NULL, side = NULL, turns = NULL,
+      median_ms = NULL, spread_permille = NULL, quick_permille = NULL
+    WHERE owner_id = ${env.actorId}`);
+  await tx.run(sql`UPDATE chess_multiplayer_reports
+    SET game_id = NULL, reporter_id = NULL, subject_id = NULL
+    WHERE reporter_id = ${env.actorId} OR subject_id = ${env.actorId}`);
+}
+
 export async function withdrawMultiplayer(
   ctx: MutationCtx,
   loadTurnGames: () => Promise<TurnGames>
@@ -179,5 +192,54 @@ export async function eraseMultiplayer(ctx: MutationCtx): Promise<void> {
       if (updated) await publishMatchGame(ctx, updated);
     }
   }
+<<<<<<< HEAD
   await scrubPlayerTables(ctx);
+||||||| parent of aa88ae5a00 (feat(play): find matches that may have had engine help, for a person to look at)
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_players SET owner_id = ${null}, game_id = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_opponent_searches SET owner_id = ${null}, search_id = ${null}, match_id = ${null}, formulas = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_ratings SET owner_id = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_games SET draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}
+    WHERE draw_offer_by = ${ctx.env.actorId} OR rematch_offer_by = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_commands SET owner_id = ${null}, request_id = ${null}, game_id = ${null}, kind = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_setups SET owner_id = ${null}, setup = ${''} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${ctx.env.actorId}`
+  );
+=======
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_players SET owner_id = ${null}, game_id = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_opponent_searches SET owner_id = ${null}, search_id = ${null}, match_id = ${null}, formulas = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_ratings SET owner_id = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_games SET draw_offer_by = ${''}, rematch_offer_by = ${''}, draw_votes = ${null}, rematch_votes = ${null}
+    WHERE draw_offer_by = ${ctx.env.actorId} OR rematch_offer_by = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_commands SET owner_id = ${null}, request_id = ${null}, game_id = ${null}, kind = ${null} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_setups SET owner_id = ${null}, setup = ${''} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await ctx.tx.run(
+    sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${ctx.env.actorId}`
+  );
+  await eraseFairPlay(ctx);
+>>>>>>> aa88ae5a00 (feat(play): find matches that may have had engine help, for a person to look at)
 }
