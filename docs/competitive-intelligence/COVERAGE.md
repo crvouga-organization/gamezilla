@@ -11,7 +11,7 @@ A feature is answered by an observation, or explained by a gap that says why it 
 | Rival | Applicable | Observed | Explained by a gap | Open | Images |
 | --- | --- | --- | --- | --- | --- |
 | [Board Game Arena](rivals/BOARD_GAME_ARENA.md) | 97 | 69 | 28 | 0 | 26 |
-| [CardGames.io](rivals/CARDGAMES_IO.md) | 96 | 96 | 0 | 0 | 55 |
+| [CardGames.io](rivals/CARDGAMES_IO.md) | 96 | 96 | 0 | 0 | 54 |
 | [Chess.com](rivals/CHESS_COM.md) | 90 | 85 | 5 | 0 | 74 |
 | [CrazyGames](rivals/CRAZYGAMES.md) | 96 | 93 | 3 | 0 | 36 |
 | [Discord Activities](rivals/DISCORD_ACTIVITIES.md) | 90 | 42 | 48 | 0 | 12 |
@@ -230,3 +230,11 @@ Dates follow the freshness policy. `bun run competitive status` lists what is du
 | 20261222001800-sokoban-online-2367337 | captures for competitor sokoban-online | 8 | 0 | 0 |
 | 20261222002403-all-2423081 | every recorded manifest | 158 | 1 | 22 |
 | 20261222005414-ours-2649227 | captures for competitor ours | 22 | 0 | 0 |
+| 20261228221041-skribbl-327332 | captures for competitor skribbl | 7 | 0 | 0 |
+| 20261228221758-plato-383327 | captures for competitor plato | 3 | 0 | 0 |
+| 20261228221913-scrabble-go-389482 | captures for competitor scrabble-go | 9 | 0 | 0 |
+| 20261228222519-colonist-439581 | captures for competitor colonist | 5 | 0 | 0 |
+| 20261228222808-crazygames-455448 | captures for competitor crazygames | 16 | 0 | 0 |
+| 20261228222905-ours-463984 | captures for competitor ours | 53 | 0 | 0 |
+| 20261228223652-cardgames-io-515626 | captures for competitor cardgames-io | 16 | 1 | 0 |
+| 20261228224802-papergames-600740 | captures for competitor papergames | 15 | 0 | 0 |
