@@ -1,0 +1,4 @@
+{
+  "summary": "On a 320px phone the names of the daily puzzles were broken into letters, because “5 days in a row” beside them kept its full width.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}
