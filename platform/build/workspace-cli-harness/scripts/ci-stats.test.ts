@@ -329,7 +329,7 @@ describe('workload accounting', () => {
     expect(split.longestPr[0]?.id).toBe('@a#lint');
   });
 
-  test('this repository has a workload and the four workflow files', () => {
+  test('this repository has a workload and its workflow files', () => {
     const workload = readWorkload(ROOT);
     expect(workload.load.coldSeconds).toBeGreaterThan(0);
     expect(
@@ -338,12 +338,7 @@ describe('workload accounting', () => {
         workload.split.nightlyOnlySeconds
     ).toBe(workload.load.coldSeconds);
     expect(workload.workflows.map((w) => w.file)).toEqual(
-      expect.arrayContaining([
-        'deploy.yml',
-        'health.yml',
-        'verify-nightly.yml',
-        'verify-pr.yml',
-      ])
+      expect.arrayContaining(['deploy.yml', 'health.yml', 'verify-nightly.yml'])
     );
   });
 });

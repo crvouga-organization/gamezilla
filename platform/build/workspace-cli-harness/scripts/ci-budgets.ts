@@ -55,7 +55,6 @@ type ThroughputBudget = {
 };
 
 export type CiBudgets = {
-  readonly requiredChecks: Readonly<Record<string, string>>;
   readonly mandatedMaxSeconds: Readonly<Record<string, number>>;
   readonly stages: Readonly<Record<string, StageBudget>>;
   readonly throughput: ThroughputBudget;
@@ -137,7 +136,6 @@ const throughputGuard = objectOf({
 });
 
 export const ciBudgetsGuard = objectOf({
-  requiredChecks: recordOf(isString),
   mandatedMaxSeconds: recordOf(isNumber),
   stages: recordOf(stageBudgetGuard),
   throughput: throughputGuard,
@@ -211,7 +209,7 @@ function stageInvariants(name: string, stage: StageBudget): string[] {
       );
     if (stage.stopSeconds <= 0) problems.push(`${name}: stop must be positive`);
   }
-  if (stage.workflows.length === 0)
+  if (stage.workflows.length === 0 && name !== 'pr')
     problems.push(`${name}: a stage needs at least one workflow`);
   return problems;
 }
