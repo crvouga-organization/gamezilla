@@ -1,4 +1,6 @@
-# Delivery and asynchronous repair
+# Optimistic CI/CD runbook
+
+Read the [architecture](OPTIMISTIC_CI_CD.md) for the principles behind these procedures.
 
 Merge completed work immediately. Both humans and agents use squash merges to main.
 There are no PR checks, required approvals, required status checks or merge queues.
