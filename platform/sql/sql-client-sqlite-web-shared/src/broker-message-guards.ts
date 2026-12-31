@@ -1,6 +1,8 @@
 import type {
   DbChangedNotify,
   OwnerChangedNotify,
+  OwnerLeft,
+  OwnerReady,
   RpcOp,
   RpcRequest,
   RpcResponse,
@@ -28,14 +30,36 @@ export function isDbChanged(message: unknown): message is DbChangedNotify {
   );
 }
 
-export function isOwnerChanged(
-  message: unknown
-): message is OwnerChangedNotify {
+function isNews(message: unknown, type: string): message is object {
   return (
     typeof message === 'object' &&
     message !== null &&
     'type' in message &&
-    message.type === 'owner-changed'
+    message.type === type
+  );
+}
+
+export function isOwnerChanged(
+  message: unknown
+): message is OwnerChangedNotify {
+  return isNews(message, 'owner-changed');
+}
+
+export function isOwnerReady(message: unknown): message is OwnerReady {
+  return (
+    isNews(message, 'owner-ready') &&
+    'owner' in message &&
+    typeof message.owner === 'string'
+  );
+}
+
+export function isOwnerLeft(message: unknown): message is OwnerLeft {
+  return (
+    isNews(message, 'owner-left') &&
+    'owner' in message &&
+    typeof message.owner === 'string' &&
+    'unsettled' in message &&
+    Array.isArray(message.unsettled)
   );
 }
 

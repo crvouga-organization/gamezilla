@@ -9,6 +9,7 @@ import { useProfileRow } from '@product/profile-client/public-use-profile-row';
 import { resolveSpaceFallbackTitleParts } from '@product/spaces-shared/resolve-space-fallback-title-parts';
 import { resolveSpaceTitleUsername } from '@product/spaces-shared/resolve-space-title-username';
 import { type Accessor, createMemo } from 'solid-js';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { SpaceField, useSpaceColumns } from './use-space-column';
 import { useHostMembership } from './use-space-host-membership-display';
 
@@ -40,7 +41,13 @@ function useSpaceTitleRead(spaceId: string | Accessor<string>) {
   const resolvedSpaceId = (): string =>
     typeof spaceId === 'function' ? spaceId() : spaceId;
   const space = useSpaceColumns(spaceId);
-  const host = useHostMembership(space);
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const host = useHostMembership(space, () => {
+    if (localSoloSpaces === null) return false;
+    return (
+      !localSoloSpaces.ready() || localSoloSpaces.isLocal(resolvedSpaceId())
+    );
+  });
   const hostProfileId = createMemo(() => {
     const id = host()?.profileId;
     return id !== undefined && id.length > 0 ? id : null;

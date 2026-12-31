@@ -3,15 +3,17 @@ import { describe, expect, test } from 'bun:test';
 import {
   PUZZLE_MIN_PLAYS,
   PUZZLE_MIN_POPULARITY,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+} from '@product/game-puzzle-shared/pool-ratings';
 import {
-  buildPuzzleCandidatesSql,
-  buildPuzzleMatchedCountSql,
   capPuzzleCandidateOffset,
   pickNextPuzzle,
   pickPuzzleIdFromPool,
   selectPuzzleCandidates,
 } from '@product/game-puzzle-shared/puzzle-feed-selection';
+import {
+  buildPuzzleCandidatesSql,
+  buildPuzzleMatchedCountSql,
+} from '@product/game-puzzle-shared/puzzle-feed-sql';
 import { sqliteBindings } from './query-rows';
 
 describe('buildPuzzleCandidatesSql', () => {
@@ -182,6 +184,29 @@ describe('buildPuzzleCandidatesSql filters and offsets', () => {
 });
 
 describe('capPuzzleCandidateOffset', () => {
+  test('invalid catalog sizes or offsets cannot reach SQL pagination', () => {
+    for (const invalid of [Number.NaN, Infinity, -1, 4.5]) {
+      expect(capPuzzleCandidateOffset(invalid, 500)).toBe(0);
+      expect(capPuzzleCandidateOffset(100, invalid)).toBe(0);
+      const query = buildPuzzleCandidatesSql({
+        namespace: '',
+        rating: 1500,
+        halfWindow: 200,
+        ownerId: '',
+        historyFilter: 'any',
+        themes: [],
+        currentPuzzleId: null,
+        pickOffset: invalid,
+      });
+      expect(query.values.at(-1)).toBe(0);
+    }
+  });
+
+  test('large catalogs still respect the candidate offset ceiling', () => {
+    expect(capPuzzleCandidateOffset(800, 5000)).toBe(150);
+    expect(capPuzzleCandidateOffset(800, 70)).toBe(20);
+  });
+
   test('clamps past end of small catalog', () => {
     expect(capPuzzleCandidateOffset(71, 50)).toBe(0);
     expect(capPuzzleCandidateOffset(10, 50)).toBe(0);

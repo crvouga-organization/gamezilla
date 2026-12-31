@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Button } from '@platform/ui-client/button';
 import { createFocusTarget } from '@platform/ui-client/focus';
 import { createMeasure } from '@platform/ui-client/measure';
@@ -9,7 +10,7 @@ import { Surface } from '@platform/ui-client/surface';
 import { P, Text } from '@platform/ui-client/text';
 import { TextInput } from '@platform/ui-client/text-input';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, For } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 import { ExampleRoot } from '../../storybook/fixtures/example-root';
 import {
   ExampleSection,
@@ -66,7 +67,7 @@ function FocusExample(): JSX.Element {
 function ScrollExample(): JSX.Element {
   const [selected, setSelected] = createSignal(0);
   const current = createScrollTarget();
-  createEffect(selected, () => {
+  createSteadyEffect(selected, () => {
     current.scrollIntoView({ inline: 'center', block: 'nearest' });
   });
   return (

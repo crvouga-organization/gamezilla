@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test';
 import sql from '@platform/sql-shared/sql';
 import { createTableVersions } from '@platform/sync-engine-client/table-versions';
-import {
-  defineQuery,
-  resolveQueryHydrates,
-} from '@platform/sync-engine-shared/define-query';
+import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { queryRegistry } from '@platform/sync-engine-shared/queries-registry';
 import { createTableChangeBus } from '@platform/sync-engine-snapshots-client/table-change-bus';
 import { openPhone } from './errand-list';
@@ -12,10 +9,12 @@ import { openPhone } from './errand-list';
 const QUERIES = [
   defineQuery({
     name: 'errands-list',
+    hydrates: ['errands'],
     run: () => Promise.resolve({ errands: [] }),
   }),
   defineQuery({
     name: 'letters-list',
+    hydrates: ['letters'],
     run: () => Promise.resolve({ letters: [] }),
   }),
 ];
@@ -24,7 +23,6 @@ const LISTS = QUERIES.map(({ name }) => name);
 
 async function openDevice() {
   const phone = await openPhone();
-  await Promise.all(QUERIES.map(resolveQueryHydrates));
   const registry = queryRegistry(QUERIES);
   const tables = createTableVersions({
     db: phone.db,

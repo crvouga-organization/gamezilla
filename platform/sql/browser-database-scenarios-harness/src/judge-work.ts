@@ -1,7 +1,12 @@
-import { SPINNING } from '@platform/browser-model-harness/browser-workers';
+import { openApps } from '@platform/browser-model-harness/browser-tabs';
+import {
+  RESTLESS,
+  SPINNING,
+} from '@platform/browser-model-harness/browser-workers';
 import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import { DATABASE } from './browser-page';
 import type { AppPage, World } from './browser-world';
+import { judgeWaiting } from './judge-calls';
 import type { KeptRow } from './kept-rows';
 import { mainFiles } from './kept-rows';
 import type { Work } from './work-ledger';
@@ -100,6 +105,8 @@ function judgeKeptWork(world: World, all: readonly KeptRow[]): void {
     judgeNeighbours(world, work, { rows, all });
     if (fate === 'kept' && rows.length === 0)
       breakRule(findings, 'saved', `${named(work)} is not in the file`);
+    if (fate === 'never' && work.outcome === 'saved')
+      breakRule(findings, 'saved', `${named(work)} was undone, not saved`);
     if (fate === 'gone' && rows.length > 0)
       breakRule(findings, 'reset', `${named(work)} outlived a reset`);
   }
@@ -136,13 +143,21 @@ function judgeCode({ browser, findings }: World): void {
     text.startsWith('AssertCrashError')
   );
   if (broken !== undefined) breakRule(findings, 'code', broken);
-  if (browser.problems.includes(SPINNING))
-    breakRule(findings, 'pace', SPINNING);
+  const pace = [RESTLESS, SPINNING].find((one) =>
+    browser.problems.includes(one)
+  );
+  if (pace !== undefined) breakRule(findings, 'pace', pace);
+}
+
+function judgeCalls(world: World): void {
+  for (const app of openApps(world))
+    for (const call of app.calls.values()) judgeWaiting(world, app, call);
 }
 
 export function judgeWork(world: World): void {
   const { before, ledger } = world;
   const kept = world.kept();
+  judgeCalls(world);
   judgeOwners(world);
   judgeLeftPages(world);
   judgeCode(world);
@@ -180,14 +195,16 @@ export function judgeEcho(
   { changes, findings }: World,
   { id, announced }: AppPage
 ): void {
-  const { heard, since } = announced;
+  const { heard, sinceMs } = announced;
   const ofOthers = changes.filter(
-    ({ page, doneAt }) => page !== id && (doneAt === null || doneAt > since)
-  ).length;
-  if (heard > ofOthers)
+    ({ page, doneAtMs }) =>
+      page !== id && (doneAtMs === null || doneAtMs >= sinceMs)
+  );
+  const twice = ofOthers.filter(({ mayComeTwice }) => mayComeTwice).length;
+  if (heard > ofOthers.length + twice)
     breakRule(
       findings,
       'echo',
-      `page ${String(id)} heard ${heard} changes, and others asked for ${ofOthers}`
+      `page ${String(id)} heard ${heard} changes, and others asked for ${ofOthers.length}, ${twice} of them while the browser was disturbed`
     );
 }

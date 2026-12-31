@@ -1,0 +1,4 @@
+{
+  "summary": "In Pong the ball and the own paddle did not move evenly: the game is calculated in a worker whose timer runs beside the rhythm of the display, so the screen showed the same picture twice or left one out in every sixth to tenth refresh, and most of the time on displays with 120 refreshes per second.",
+  "regressionTest": "product/games/pong/pong-harness/tests/pong-even-pictures.test.ts"
+}

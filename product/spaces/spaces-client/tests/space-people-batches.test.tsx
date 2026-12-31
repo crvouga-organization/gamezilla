@@ -147,6 +147,10 @@ function pacedNames() {
     watches,
     clock,
     names: () => names(),
+    nameAgain() {
+      replace((current) => [...current]);
+      flush();
+    },
     clear() {
       replace([]);
       flush();
@@ -175,6 +179,23 @@ test('large profile reads open in stages and release partial results if one page
     sample.view.unmount();
   }
   expect(sample.clock.pendingOneShotCount()).toBe(0);
+});
+
+test('the same people listed again while their names arrive still get every name', async () => {
+  const sample = pacedNames();
+  try {
+    sample.nameAgain();
+    for (let i = 0; i < 3; i++) {
+      await sample.progress();
+      sample.nameAgain();
+    }
+    expect(sample.watches).toHaveLength(5);
+    sample.clock.advance(251);
+    flush();
+    expect(sample.names().size).toBe(512);
+  } finally {
+    sample.view.unmount();
+  }
 });
 
 test('clearing history search cancels remaining profile batches', async () => {

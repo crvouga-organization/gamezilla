@@ -20,9 +20,9 @@ import type {
 } from '@platform/sync-engine-shared/write-capture';
 import { wrapMutationDbWithFallback } from '@platform/sync-engine-shared/write-capture';
 import {
+  type CoalescedLocalWrite,
   createCoalescedLocalWrite,
   createPendingChoiceGate,
-  type PendingChoiceGate,
   ReobservedPendingChoice,
 } from '@platform/sync-engine-snapshots-client/coalesced-local-write';
 import { linkMutationBlobs } from '@platform/sync-engine-snapshots-client/mutation-blob-links';
@@ -56,7 +56,7 @@ export type StoredMutationChoice = {
   readonly waitsUntil?: string | null;
 };
 
-export function buildStoreMutationChoiceSql(
+function buildStoreMutationChoiceSql(
   choice: StoredMutationChoice
 ): Sql<unknown> {
   const seqExpr =
@@ -270,7 +270,8 @@ async function runOnto<A>(
     },
   };
   const wrapped = wrapMutationDbWithFallback(db, env, attempt.loadAst);
-  await mutation.run({ tx: wrapped.tx, env }, value);
+  if (mutation.execution !== 'server')
+    await mutation.run({ tx: wrapped.tx, env }, value);
   const joined = await takeIn(
     { tx: db, env },
     mutation,
@@ -294,9 +295,8 @@ function outcome<A>(
 
 async function writeCoalesced<A>(
   attempt: Attempt<A>,
-  gate?: PendingChoiceGate
+  coalesced: CoalescedLocalWrite
 ): Promise<QueuedMutationOutcome> {
-  const coalesced = createCoalescedLocalWrite(attempt.tx, gate);
   propagateRequestMeta(attempt.tx, coalesced);
   bindTxToDb(coalesced, attempt.tx);
   const queued = await runOnto(attempt, coalesced, {
@@ -343,15 +343,19 @@ export async function writeQueuedMutation<A>(input: {
   void open.catch(() => undefined);
   const attempt: Attempt<A> = {
     tx: input.tx,
-    args: input.args,
+    args: {
+      ...input.args,
+      env: { ...input.args.env, now: () => new Date(nowMs) },
+    },
     mutationId,
     createdAt,
     nowMs,
     loadAst: input.loadAst,
     open,
   };
+  const coalesced = createCoalescedLocalWrite(input.tx, gate);
   try {
-    return await writeCoalesced(attempt, gate);
+    return await writeCoalesced(attempt, coalesced);
   } catch (error) {
     if (error instanceof ReobservedPendingChoice) {
       return reobservedOutcome(error.mutationId);
@@ -362,5 +366,7 @@ export async function writeQueuedMutation<A>(input: {
     }
     if (!(error instanceof LocalWriteReplay)) throw error;
   }
+  await coalesced.undo();
+  attachRequestReadScope(input.tx);
   return writeDirect(attempt);
 }

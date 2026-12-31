@@ -1,7 +1,7 @@
 import { ariaBoolean } from '@platform/ui-shared/aria-boolean';
 import type { MarkdownEditorCommand } from '@platform/ui-shared/markdown-editor-types';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, For } from 'solid-js';
+import { SdkButton } from '../button-parts/index';
 import type { EditorSuggestion } from '../editor-suggestions';
 import { useUiCue } from '../theme-context/index';
 

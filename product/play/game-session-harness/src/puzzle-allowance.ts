@@ -32,6 +32,7 @@ const PUZZLE_START_QUOTA = ACTION.puzzleRatedSolve;
 const DAY_MS = 86_400_000;
 const WAIT_MS = 20_000;
 const POLL_MS = 100;
+const SCREEN_FOLLOWS_WITHIN_MS = 1_000;
 
 export type PuzzleStartLedgerRow = {
   readonly id: string;
@@ -169,7 +170,7 @@ export const sleepUntilNextUtcDay = scenarioAction({
     requireVirtualTime(s);
     await s.session.advanceTime(0);
     await sleepThroughTime(s, readMsUntilNextUtcDay(s));
-    await s.session.advanceTime(0);
+    await s.session.advanceTime(SCREEN_FOLLOWS_WITHIN_MS);
   },
 });
 

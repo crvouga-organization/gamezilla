@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import type { Friend } from '@product/friends-shared/friends-types';
 import type { FriendLiveSpace } from '@product/spaces-client/use-friend-live-space';
-import { type Accessor, createEffect, createMemo } from 'solid-js';
+import { type Accessor, createMemo } from 'solid-js';
 import {
   type FriendPresence,
   friendPresence,
@@ -16,7 +17,7 @@ export function useFriendPresenceCues(input: {
 }): void {
   const cue = useFeedback();
   let known: FriendPresence | undefined;
-  createEffect(
+  createSteadyEffect(
     (): PresenceReading => ({
       connected: input.connected(),
       presence: input.presence(),

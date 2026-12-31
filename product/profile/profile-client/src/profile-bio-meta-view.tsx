@@ -20,8 +20,12 @@ import {
   ProfileAppearanceCard,
   visibleAppearance,
 } from './profile-appearance-card';
+import type { ProfileTabKey } from './social-profile-tabs-view';
 
-export type ProfileStatTab = 'friends' | 'matches' | 'stats';
+export type ProfileTabChoice = {
+  readonly active: ProfileTabKey;
+  readonly choose: (tab: ProfileTabKey) => void;
+};
 
 function PlayStyleBadge(props: { readonly playStyle: PlayStyle }): JSX.Element {
   const { t } = useLingui();
@@ -101,12 +105,18 @@ function ProfileAbout(props: {
 function StatTile(props: {
   readonly label: JSX.Element;
   readonly value: string;
-  readonly onPress: () => void;
+  readonly tab: ProfileTabKey;
+  readonly tabs: ProfileTabChoice | undefined;
 }): JSX.Element {
+  const isOpen = () => props.tabs?.active === props.tab;
   return (
-    <Activate intent="inspect-statistic" run={props.onPress}>
+    <Activate
+      intent="inspect-statistic"
+      selected={isOpen()}
+      run={() => props.tabs?.choose(props.tab)}
+    >
       <Section purpose="fact">
-        <Narrative purpose="byline" meaning="inactive">
+        <Narrative purpose="byline" meaning={isOpen() ? 'active' : 'inactive'}>
           {props.label}
         </Narrative>
         <Phrase purpose="statistic">{props.value}</Phrase>
@@ -145,7 +155,7 @@ function RecordNotStarted(): JSX.Element {
 type StatTilesProps = {
   readonly view: UserProfileViewResult | null;
   readonly hideFriendsCount?: boolean | undefined;
-  readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
+  readonly tabs?: ProfileTabChoice | undefined;
 };
 
 function StatTileRow(props: StatTilesProps): JSX.Element {
@@ -161,28 +171,32 @@ function StatTileRow(props: StatTilesProps): JSX.Element {
           <StatTile
             label={<Trans>Friends</Trans>}
             value={String(friends() ?? 0)}
-            onPress={() => props.onSelectTab?.('friends')}
+            tab="friends"
+            tabs={props.tabs}
           />
         </Show>
         <Show when={props.view?.matchesCount !== null}>
           <StatTile
             label={<Trans>Matches</Trans>}
             value={String(props.view?.matchesCount ?? NO_MATCHES_YET)}
-            onPress={() => props.onSelectTab?.('matches')}
+            tab="matches"
+            tabs={props.tabs}
           />
         </Show>
         <Show when={wins() !== null}>
           <StatTile
             label={<Trans>Wins</Trans>}
             value={String(wins() ?? NO_MATCHES_YET)}
-            onPress={() => props.onSelectTab?.('stats')}
+            tab="stats"
+            tabs={props.tabs}
           />
         </Show>
         <Show when={!props.view || winRate() !== null}>
           <StatTile
             label={<Trans>Win rate</Trans>}
             value={winRate() ?? NO_MATCHES_YET}
-            onPress={() => props.onSelectTab?.('stats')}
+            tab="stats"
+            tabs={props.tabs}
           />
         </Show>
       </Related>
@@ -204,7 +218,7 @@ function ProfileStatTiles(props: StatTilesProps): JSX.Element {
         <StatTileRow
           view={props.view}
           hideFriendsCount={props.hideFriendsCount}
-          onSelectTab={props.onSelectTab}
+          tabs={props.tabs}
         />
       </Show>
     </Show>
@@ -215,7 +229,7 @@ type ProfileBioProps = {
   readonly view: UserProfileViewResult | null;
   readonly reserveStats?: boolean;
   readonly hideFriendsCount?: boolean | undefined;
-  readonly onSelectTab?: ((tab: ProfileStatTab) => void) | undefined;
+  readonly tabs?: ProfileTabChoice | undefined;
 };
 
 /**
@@ -233,7 +247,7 @@ export function ProfileBioFacts(props: ProfileBioProps): JSX.Element {
             <ProfileStatTiles
               view={null}
               hideFriendsCount={props.hideFriendsCount}
-              onSelectTab={props.onSelectTab}
+              tabs={props.tabs}
             />
           }
         >
@@ -243,7 +257,7 @@ export function ProfileBioFacts(props: ProfileBioProps): JSX.Element {
               <ProfileStatTiles
                 view={view()}
                 hideFriendsCount={props.hideFriendsCount}
-                onSelectTab={props.onSelectTab}
+                tabs={props.tabs}
               />
             </>
           )}
@@ -261,7 +275,7 @@ export function ProfileBioMetaView(props: ProfileBioProps): JSX.Element {
         view={props.view}
         reserveStats={props.reserveStats === true}
         hideFriendsCount={props.hideFriendsCount}
-        onSelectTab={props.onSelectTab}
+        tabs={props.tabs}
       />
     </ProfileAppearanceCard>
   );

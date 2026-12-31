@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzleOutcomeKind } from '@product/game-puzzle-shared/interaction-entities';
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 
 import { PUZZLE_PLAY_STATUS } from '@product/game-puzzle-shared/play-attr';
-import { type Accessor, createEffect, untrack } from 'solid-js';
+import { type Accessor, untrack } from 'solid-js';
 
 type PuzzleFeedback = {
   onCorrectMove?: () => void;
@@ -18,7 +19,7 @@ export function usePuzzleStatusFeedback(args: {
 }): void {
   let retried = false;
 
-  createEffect(
+  createSteadyEffect(
     () => ({ puzzleId: args.puzzleId(), status: args.status() }),
     (now, before) => {
       if (before?.puzzleId !== now.puzzleId) {

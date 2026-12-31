@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { CaptureGhost } from '@product/chess-board-core-shared/capture-ghost';
 import type { ChessPieceRow } from '@product/chess-board-core-shared/piece-rows';
 import { chessBoardLayerTestId } from '@product/chess-board-core-shared/probe';
@@ -14,7 +15,6 @@ import { bumpChessBoardRender } from '@product/chess-board-shared/render-counts'
 import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   For,
   onCleanup,
@@ -65,7 +65,7 @@ function Piece(props: {
     props.rows();
     return props.row.code;
   });
-  createEffect(
+  createSteadyEffect(
     () => ({
       sq: square(),
       o: props.orientation(),
@@ -166,13 +166,13 @@ function GhostPieces(props: {
 export function ChessBoardPieces(props: ChessBoardPiecesProps): JSX.Element {
   bumpChessBoardRender('pieces');
   const pieceSet = (): PieceSetId => props.pieceSet?.() ?? 'carved';
-  createEffect(
+  createSteadyEffect(
     () => ({ rows: props.rows(), replacement: untrack(props.replacement) }),
     (arrival) => {
       props.animator.arrive(arrival);
     }
   );
-  createEffect(
+  createSteadyEffect(
     () => props.engaged(),
     (engaged) => {
       if (engaged) props.animator.interrupt();

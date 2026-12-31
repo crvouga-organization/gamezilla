@@ -1,4 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { iconPixels } from '@platform/ui-client/create-icon';
 import { XIcon } from '@platform/ui-client/icons';
 import { windowPanels } from '@platform/ui-devtools-shared/window-layout';
@@ -9,8 +11,7 @@ import {
 } from '@platform/ui-devtools-shared/window-layout-keyboard';
 import { componentId, dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
-import { createEffect, dynamicComponent, Show, untrack } from 'solid-js';
+import { dynamicComponent, Show, untrack } from 'solid-js';
 import styles from '../tab-strip/tab-strip.module.css';
 import {
   useWindowManager,
@@ -69,7 +70,7 @@ function createKeepInView(
   active: () => boolean
 ): (element: HTMLElement) => void {
   let shell: HTMLElement | undefined;
-  createEffect(active, (isActive) => {
+  createSteadyEffect(active, (isActive) => {
     if (isActive)
       shell?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });

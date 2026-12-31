@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import styles from './disc-drop-board.module.css';
 import type { DiscDropBoardProps } from './index';
 
@@ -283,7 +284,7 @@ function bindRack(frame: HTMLElement, props: RackViewportProps) {
 /** The frame around the disc rack that turns a trusted drag into aiming and dropping a disc while enabled. */
 export function RackViewport(props: RackViewportProps): JSX.Element {
   const [frame, setFrame] = createSignal<HTMLDivElement>();
-  createEffect(
+  createSteadyEffect(
     () => (props.enabled ? frame() : undefined),
     (element) => (element ? bindRack(element, props) : undefined)
   );

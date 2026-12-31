@@ -1,8 +1,9 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useMyId } from '@product/auth-client/use-current-user';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { SpaceDeviceControlAttr } from '@product/spaces-device-shared/space-device-state';
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createEffect, createMemo, mapArray } from 'solid-js';
+import { type Accessor, createMemo, mapArray } from 'solid-js';
 import {
   type MemberConnection,
   memberConnection,
@@ -116,7 +117,7 @@ export function SpaceMemberRoster(props: SpaceMemberRosterProps): JSX.Element {
     () => props.spaceId,
     PERMISSION.spacesManageMembers
   );
-  createEffect(
+  createSteadyEffect(
     () => props.visible,
     (visible) => {
       if (visible) clearQuiet();

@@ -14,10 +14,12 @@ import {
   replayOperation,
   serverEnforcementLayer,
 } from '@product/permissions-shared/server';
-import { useSpaceCan } from '@product/spaces-client/use-space-can';
 import {
   SPACE_ID,
   SPACE_TABLES,
+} from '@product/space-server-harness/space-tables';
+import { useSpaceCan } from '@product/spaces-client/use-space-can';
+import {
   seedPlaceInSpace,
   seedPlaceInSpaceOnDevice,
 } from '@product/spaces-harness/space-decision-world';

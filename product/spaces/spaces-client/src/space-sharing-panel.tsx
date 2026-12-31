@@ -56,7 +56,8 @@ export function SpaceSharingPanel(props: SpaceSharingPanelProps): JSX.Element {
   const { t } = useLingui();
   const nativeShare = () => props.shareMode === 'native';
   const shareButton = useOperation({
-    operation: () => props.onShare(),
+    operation: (_allowDeparture, whilePersonDecides) =>
+      whilePersonDecides(props.onShare()),
     get outcome() {
       return nativeShare() ? undefined : 'copy';
     },

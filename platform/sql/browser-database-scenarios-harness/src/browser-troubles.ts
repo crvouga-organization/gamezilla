@@ -28,7 +28,6 @@ export function canDamageFile({ browser }: World): boolean {
   const [file] = mainFiles(browser.files, DATABASE);
   return (
     file !== undefined &&
-    file.holders.size === 0 &&
     file.size > DATA_STARTS_AT + HEADER_BYTES &&
     file.bytes
       .subarray(DATA_STARTS_AT, DATA_STARTS_AT + HEADER_BYTES)
@@ -36,24 +35,25 @@ export function canDamageFile({ browser }: World): boolean {
   );
 }
 
+export const isFileHeld = ({ browser }: World): boolean =>
+  mainFiles(browser.files, DATABASE).some(({ holders }) => holders.size > 0);
+
 export function damageFile(world: World): void {
   const [file] = mainFiles(world.browser.files, DATABASE);
   if (file === undefined || !canDamageFile(world)) return;
+  if (isFileHeld(world)) endBrowser(world);
   file.bytes.fill(NONSENSE, DATA_STARTS_AT, DATA_STARTS_AT + HEADER_BYTES);
   world.browser.files.touch();
   const loss = beginLoss(world.ledger);
   if (world.kept().state === 'readable') endLoss(world.ledger, loss, false);
 }
 
-export function canEvict({ tabs, browser }: World): boolean {
-  return (
-    tabs.every(({ state }) => state === 'closed') &&
-    browser.files.filesIn().length > 0
-  );
-}
+export const canEvict = ({ browser }: World): boolean =>
+  browser.files.filesIn().length > 0;
 
 export function evictStorage(world: World): void {
   if (!canEvict(world)) return;
+  endBrowser(world);
   const loss = beginLoss(world.ledger);
   world.browser.files.evict();
   endLoss(world.ledger, loss, true);
@@ -68,6 +68,7 @@ export const watchDatabaseFaults = combineFaults<World>(
     'databaseWorkerFailsToLoad',
     'handlesLinger',
     'storageIsFull',
+    'diskRefuses',
     ...(kind.hasSharedWorkers ? ['sharedWorkerFailsToLoad'] : []),
   ]),
   directFaults<World>((world) => {

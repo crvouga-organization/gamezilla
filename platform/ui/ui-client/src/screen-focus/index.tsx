@@ -6,6 +6,7 @@ import {
   useOptionalFramePort,
   useOptionalTimers,
 } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import {
   ScreenActivityContext,
@@ -15,7 +16,6 @@ import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createContext,
-  createEffect,
   createMemo,
   onCleanup,
   useContext,
@@ -316,7 +316,7 @@ export function useScreenFocus(
   const memory = useContext(ScreenFocusContext);
   if (memory === null) return;
   const active = useScreenActive();
-  createEffect(
+  createSteadyEffect(
     () => ({ isActive: active(), element: root() }),
     ({ isActive, element }) => {
       if (!isActive || element === undefined) return undefined;
@@ -349,7 +349,7 @@ export function useStagedScreen(): Accessor<boolean> {
   const memory = useContext(ScreenFocusContext);
   const active = useScreenActive();
   const built = useStageReady('after-controls');
-  createEffect(
+  createSteadyEffect(
     () => active() && !built(),
     (building) => {
       if (!building || memory === null) return undefined;

@@ -10,6 +10,7 @@ export type {
 
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import type { HttpFetch } from '@platform/http-client-shared/types';
+import { AuthFlowError } from '@platform/sign-in-client/auth-flow-error';
 import type { BearerTokenStore } from '@platform/sign-in-inhouse-shared/bearer-token-store';
 import type { SignInOptions } from '@platform/sign-in-shared/auth-client-port';
 import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
@@ -17,7 +18,6 @@ import type { AuthSessionStore } from '@platform/sign-in-shared/auth-session-sta
 import type { OauthProviderId } from '@platform/sign-in-shared/sign-in-method';
 import {
   AUTH_NETWORK_ERROR,
-  AUTH_SSO_CANCELLED_ERROR,
   AUTH_SSO_POPUP_BLOCKED_ERROR,
   apiUrl,
   buildOauthLaunchUrl,
@@ -123,10 +123,7 @@ export async function runOauthSession(
 
 export function codeOrThrow(outcome: CallbackOutcome): string {
   if (outcome.kind === 'code') return outcome.code;
-  if (outcome.kind === 'none') throw new Error(AUTH_SSO_CANCELLED_ERROR);
-  if (outcome.kind === 'error' && outcome.error.code === AUTH_ERROR.cancelled) {
-    throw new Error(AUTH_SSO_CANCELLED_ERROR);
-  }
+  if (outcome.kind === 'none') throw new AuthFlowError(AUTH_ERROR.cancelled);
   throw outcome.error;
 }
 

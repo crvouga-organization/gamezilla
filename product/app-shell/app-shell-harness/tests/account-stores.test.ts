@@ -11,6 +11,7 @@ import {
 } from '@product/account-privacy-harness/privacy-actions';
 import { downloadedExport } from '@product/account-privacy-harness/privacy-reads';
 import { startSpace } from '@product/spaces-harness/space-actions';
+import { readSpaceLink } from '@product/spaces-harness/spaces-ui-reads';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import {
   actorLocalSql,
@@ -175,7 +176,7 @@ test('deleting a signed-in player clears the connected device, database, live an
   );
   expect(await s.read(localAccountIdOf, 'alice')).toBe(owner);
   await s.apply(startSpace, 'alice');
-  await app.pass(5000);
+  present(await s.read(readSpaceLink, 'alice'), 'a shared space link');
   const id = await s.read(seed, owner);
   await s.read(seedOtherCategories, owner);
   await s.apply(requestExport, 'alice');

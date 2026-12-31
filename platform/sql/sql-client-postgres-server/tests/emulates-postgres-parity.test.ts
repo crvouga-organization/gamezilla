@@ -39,7 +39,7 @@ test('Emulates Postgres opens default transactions with SERIALIZABLE isolation a
   }
 });
 
-test('Emulates Postgres delivers times as dates, the way the production driver does', async () => {
+test('Emulates Postgres delivers times as text of one form, the way the production driver does', async () => {
   const client = SqlClientImplEmulatesPostgres.open();
   await client.connect();
   try {
@@ -61,11 +61,11 @@ test('Emulates Postgres delivers times as dates, the way the production driver d
     );
     expect(rows).toEqual([
       {
-        at: new Date('2024-06-01T00:00:03.600Z'),
+        at: '2024-06-01T00:00:03.600Z',
         note: '2024-06-01T00:00:03.600Z',
       },
       {
-        at: new Date('2024-06-01T00:00:03.000Z'),
+        at: '2024-06-01T00:00:03.000Z',
         note: '2024-06-01T02:00:03+02:00',
       },
       { at: null, note: null },
@@ -75,7 +75,7 @@ test('Emulates Postgres delivers times as dates, the way the production driver d
         "UPDATE pg_parity_times SET at = at + INTERVAL '1 day' WHERE id = 1 RETURNING at"
       )
     );
-    expect(changed).toEqual([{ at: new Date('2024-06-02T00:00:03.600Z') }]);
+    expect(changed).toEqual([{ at: '2024-06-02T00:00:03.600Z' }]);
   } finally {
     await client.disconnect();
   }

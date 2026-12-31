@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PracticeLine } from '@platform/turn-game-shared/game-presentation';
 import type { Run } from '@product/chess-puzzle-shared/study-run';
 import { board960, line960 } from '@product/chess-rules-shared/chess960';
@@ -11,7 +12,7 @@ import { isSquare } from '@product/chess-rules-shared/squares';
 import { parseUci } from '@product/chess-rules-shared/uci';
 import { type Variant, variantLine } from '@product/chess-rules-shared/variant';
 import { useGameCuePort } from '@product/turn-game-client/game-cue-port';
-import { createEffect, createMemo, createSignal, onCleanup } from 'solid-js';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
 import {
   continuations,
   type Entry,
@@ -308,7 +309,7 @@ function useTraining(
     if (!entry || candidates.length !== 1) return undefined;
     return { entry, assisted };
   };
-  createEffect(identified, (result) => {
+  createSteadyEffect(identified, (result) => {
     if (result)
       book.train(
         result.entry,

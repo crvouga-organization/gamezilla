@@ -1,8 +1,14 @@
-import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
+import {
+  createFaultRecorder,
+  createFaultSlot,
+  type FaultRecorder,
+} from '@platform/test-runtime-shared/fault-sites';
 import { createQuota } from './browser-faults';
 import type { BrowserThread } from './browser-thread';
+import type { Lasts } from './pace';
 
-const STORAGE_MS = 1;
+export const LATEST_ACCESS = 12;
+
 const NO_LIMIT = Number.POSITIVE_INFINITY;
 
 export type FilesThread = Pick<BrowserThread, 'later' | 'onEnd'>;
@@ -31,15 +37,18 @@ type FileHabits = {
   readonly recorder?: FaultRecorder;
   readonly sharesFiles?: boolean;
   readonly lostFolder?: LostFolder;
+  readonly lasts?: Lasts;
 };
 
 type Store = {
   readonly root: Folder;
   readonly state: { changes: number };
   readonly quota: ReturnType<typeof createQuota>;
+  readonly disk: ReturnType<typeof createDisk>;
   readonly letGo: (release: () => void) => void;
   readonly sharesFiles: boolean;
   readonly lostFolder: LostFolder;
+  readonly soon: <T>(thread: FilesThread, work: () => T) => Promise<T>;
   readonly openFolder: (path: Path, thread: FilesThread) => FolderHandle;
 };
 
@@ -51,12 +60,38 @@ export type OriginFiles = {
   readonly heldBy: (thread: FilesThread) => number;
   readonly changes: () => number;
   readonly limitTo: (spareBytes: number | null, thenMs?: number) => void;
+  readonly isLimited: () => boolean;
+  readonly disk: Omit<ReturnType<typeof createDisk>, 'refuses'>;
   readonly evict: () => void;
   readonly touch: () => void;
 };
 
 function refusal(name: string): DOMException {
   return new DOMException(`${name}: the browser refused this`, name);
+}
+
+function createDisk(recorder: FaultRecorder) {
+  const slot = createFaultSlot<true>(recorder);
+  return {
+    isRefusalPending: () => slot.pending() !== null,
+    refuse: (thenMs: number, at: number) =>
+      slot.expect(
+        true,
+        { action: 'diskRefuses', args: () => [thenMs, at] },
+        at
+      ),
+    calm: slot.calm,
+    refuses: () => {
+      if (slot.pending() === null && recorder.active()) {
+        const position = recorder.count('diskRefuses') ?? 0;
+        if (position <= LATEST_ACCESS)
+          recorder.visit('diskRefuses', [0, position], false);
+      }
+      const refused = slot.take();
+      refused?.fire();
+      return refused !== null;
+    },
+  };
 }
 
 function filesBelow(folder: Folder): readonly StoredFile[] {
@@ -104,9 +139,13 @@ function accessHandle(store: Store, file: StoredFile, thread: FilesThread) {
     if (!state.isOpen) throw refusal('InvalidStateError');
     return file;
   };
+  const reached = (): StoredFile => {
+    if (store.disk.refuses()) throw refusal('UnknownError');
+    return opened();
+  };
   const changed = (): StoredFile => {
     store.state.changes += 1;
-    return opened();
+    return reached();
   };
   return {
     getSize: () => opened().size,
@@ -123,7 +162,7 @@ function accessHandle(store: Store, file: StoredFile, thread: FilesThread) {
       state.at = Math.min(state.at, size);
     },
     read: (view: ArrayBufferView, { at = state.at }: Place = {}) => {
-      const { bytes, size } = opened();
+      const { bytes, size } = reached();
       const found = bytes.subarray(at, Math.min(size, at + view.byteLength));
       bytesOf(view).set(found);
       state.at = at + found.byteLength;
@@ -140,16 +179,17 @@ function accessHandle(store: Store, file: StoredFile, thread: FilesThread) {
   };
 }
 
-function soon<T>(thread: FilesThread, work: () => T): Promise<T> {
-  return new Promise((resolve, reject) => {
-    thread.later(() => {
-      try {
-        resolve(work());
-      } catch (error: unknown) {
-        reject(error);
-      }
-    }, STORAGE_MS);
-  });
+function after(lasts: Lasts): Store['soon'] {
+  return (thread, work) =>
+    new Promise((resolve, reject) => {
+      thread.later(() => {
+        try {
+          resolve(work());
+        } catch (error: unknown) {
+          reject(error);
+        }
+      }, lasts());
+    });
 }
 
 function fileHandle(
@@ -161,7 +201,7 @@ function fileHandle(
     kind: 'file',
     name,
     createSyncAccessHandle: () =>
-      soon(thread, () => {
+      store.soon(thread, () => {
         const file = entryNamed(folderAt(store, folder), name, 'file');
         if (file === undefined) throw refusal('NotFoundError');
         if (file.holders.size > 0 && !store.sharesFiles)
@@ -266,11 +306,11 @@ function folderHandle(
     kind: 'directory',
     name: path.at(-1) ?? '',
     async *[Symbol.asyncIterator]() {
-      const listed = await soon(thread, () => [...here().entries]);
+      const listed = await store.soon(thread, () => [...here().entries]);
       for (const [name, entry] of listed) yield [name, handleOf(entry)];
     },
     getDirectoryHandle: (name, { create = false } = {}) =>
-      soon(thread, () => {
+      store.soon(thread, () => {
         const folder = here();
         if (entryNamed(folder, name, 'directory') === undefined) {
           if (!create) throw refusal('NotFoundError');
@@ -279,7 +319,7 @@ function folderHandle(
         return store.openFolder([...path, name], thread);
       }),
     getFileHandle: (name, { create = false } = {}) =>
-      soon(thread, () => {
+      store.soon(thread, () => {
         const folder = folderAt(
           store,
           path,
@@ -292,7 +332,7 @@ function folderHandle(
         return fileNamed(name);
       }),
     removeEntry: (name, { recursive = false } = {}) =>
-      soon(thread, () => removeFrom(store, here(), { name, recursive })),
+      store.soon(thread, () => removeFrom(store, here(), { name, recursive })),
   };
 }
 
@@ -301,7 +341,8 @@ export function createOriginFiles(
   {
     sharesFiles = false,
     lostFolder = 'NotFoundError',
-    recorder,
+    lasts = () => 1,
+    recorder = createFaultRecorder(),
   }: FileHabits = {}
 ): OriginFiles {
   const root: Folder = { kind: 'directory', name: '', entries: new Map() };
@@ -312,18 +353,22 @@ export function createOriginFiles(
     NO_LIMIT,
     recorder
   );
+  const disk = createDisk(recorder);
   const store: Store = {
     root,
     state,
     quota,
+    disk,
     letGo,
     sharesFiles,
     lostFolder,
+    soon: after(lasts),
     openFolder: (path, thread) => folderHandle(store, path, thread),
   };
   return {
     storageFor: (thread) => ({
-      getDirectory: () => soon(thread, () => store.openFolder([], thread)),
+      getDirectory: () =>
+        store.soon(thread, () => store.openFolder([], thread)),
     }),
     filesIn: (...path) => {
       const folder = path.reduce<Folder | undefined>(
@@ -337,6 +382,8 @@ export function createOriginFiles(
       filesBelow(root).filter(({ holders }) => holders.has(thread)).length,
     changes: () => state.changes,
     limitTo: quota.limitTo,
+    isLimited: quota.isLimited,
+    disk,
     evict: () => {
       root.entries.clear();
       state.changes += 1;

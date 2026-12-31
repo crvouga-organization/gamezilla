@@ -1,0 +1,4 @@
+{
+  "summary": "A screen that stopped listening before the live connection had been downloaded was told about it all the same when it arrived.",
+  "regressionTest": "platform/pubsub/pubsub-websocket-harness/tests/on-demand-connection.test.ts"
+}

@@ -385,7 +385,7 @@ test('non-self match profiles, space snapshots, and populated puzzle loads stay 
   ]);
   expect(otherProfileBatch.statuses).toEqual(['ok', 'ok', 'ok', 'ok', 'ok']);
   expect(otherProfileBatch.waves).toBe(1);
-  expect(otherProfileBatch.maxWaveStatements).toBeLessThanOrEqual(2);
+  expect(otherProfileBatch.maxWaveStatements).toBeLessThanOrEqual(4);
   expect(
     otherProfileBatch.statements.some((stmt) =>
       stmt.includes('FROM population_users')

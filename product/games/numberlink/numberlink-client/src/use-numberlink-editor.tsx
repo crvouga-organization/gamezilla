@@ -1,4 +1,5 @@
 import { assert } from '@platform/assert-shared/singleton';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useFeedback } from '@platform/ui-semantic-client/semantic-status';
 import type { PuzzleEditorProps } from '@product/game-puzzle-client/puzzle-packs-client';
@@ -23,12 +24,13 @@ import {
 import { createTerrainTools } from './numberlink-terrain-tools';
 
 function createEndpointSelection(board: Accessor<NumberlinkDefinition | null>) {
-  const [selected, setSelected] = createSignal((before?: string): string => {
-    const pairs = board()?.pairs ?? [];
-    return pairs.some((current) => current.id === before)
-      ? (before ?? '')
-      : (pairs[0]?.id ?? '');
-  });
+  const [selected, setSelected] = createSteadySignal(
+    () => board()?.pairs ?? [],
+    (pairs, before: string | undefined): string =>
+      pairs.some((current) => current.id === before)
+        ? (before ?? '')
+        : (pairs[0]?.id ?? '')
+  );
   const [endpoint, setEndpoint] = createSignal<0 | 1>(0);
   const pair = createMemo(() =>
     board()?.pairs.find((current) => current.id === selected())
@@ -190,11 +192,10 @@ export function useNumberlinkEditor(props: NumberlinkEditorInputs) {
     placePair: placement.place,
     add: createAddition(board, props, selection, change),
   });
-  const [error, setError] = createSignal<string | null>(() => {
-    board();
-    tools.tool();
-    return null;
-  });
+  const [error, setError] = createSteadySignal(
+    () => [board(), tools.tool()],
+    (): string | null => null
+  );
   return {
     board,
     pair: selection.pair,

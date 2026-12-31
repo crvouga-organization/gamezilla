@@ -1,0 +1,4 @@
+{
+  "summary": "Signing out just as the session ended, for example right after deleting the account, made the device a new guest twice. The server knew one of the two and the device called itself the other, or nobody asked the server about the second one at all. The confirmation that the account was deleted never appeared, and until the next sign-in the guest saw nothing of their own.",
+  "regressionTest": "product/app-shell/app-root-client/tests/signing-out-as-the-session-ends.test.tsx"
+}

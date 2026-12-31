@@ -74,6 +74,8 @@
     "@product/notifications-server": "workspace:*",
     "@product/permissions-harness": "workspace:*",
     "@product/permissions-shared": "workspace:*",
+    "@product/space-membership-shared": "workspace:*",
+    "@product/space-server-harness": "workspace:*",
     "@product/spaces-client": "workspace:*",
     "@product/spaces-device-shared": "workspace:*",
     "@types/bun": "catalog:",

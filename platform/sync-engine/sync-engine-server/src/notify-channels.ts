@@ -7,10 +7,16 @@ import {
   changesTo,
   type TopicChanges,
 } from '@platform/sync-engine-shared/owner-changes';
+import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
 import type { PushMessage, QueryRow } from '@platform/sync-engine-shared/v2';
-import { allocateTopicPushSeqs } from './allocate-topic-push-seq';
+import {
+  allocateTopicPushSeqs,
+  numbersTold,
+  type UntoldNumbers,
+} from './allocate-topic-push-seq';
 import type { RaisedNumbers } from './numbered-transaction';
-import { readRaisedNumbers } from './topic-positions';
+import { topicsOfRepeatedSaves } from './prepare-mutation-push';
+import { readRaisedNumbers, readTopicPositions } from './topic-positions';
 
 export type NotifyChannelsOptions = {
   readonly pubsub: PubSub | null;
@@ -29,18 +35,32 @@ export type NotifyChannelsOptions = {
   readonly publishLater?: (publish: () => Promise<void>) => void;
 };
 
-async function numbersOf(
-  options: NotifyChannelsOptions
+async function numbersSoFar(
+  db: SqlClient,
+  topics: readonly Topic[]
 ): Promise<RaisedNumbers> {
-  if (options.numbers === undefined)
-    return allocateTopicPushSeqs(
-      options.sql,
-      changesTo(options.topics, options.tables),
-      options.now
-    );
-  return options.numbers === 'stored'
-    ? readRaisedNumbers(options.sql, options.topics)
-    : options.numbers;
+  if (topics.length === 0) return new Map();
+  const positions = await readTopicPositions(db, topics);
+  return new Map(
+    topics.flatMap((topic) => {
+      const position = positions[topic] ?? '0';
+      return position === '0' ? [] : [[topic, position] as const];
+    })
+  );
+}
+
+async function numbersOf({
+  sql,
+  topics,
+  tables,
+  now,
+  numbers,
+}: NotifyChannelsOptions): Promise<RaisedNumbers> {
+  if (numbers === undefined)
+    return allocateTopicPushSeqs(sql, changesTo(topics, tables), now);
+  if (numbers === 'stored') return readRaisedNumbers(sql, topics);
+  const unchanged = topics.filter((topic) => !numbers.has(topic));
+  return new Map([...numbers, ...(await numbersSoFar(sql, unchanged))]);
 }
 
 export async function notifyChannels(
@@ -115,25 +135,94 @@ export async function publishPushMessages(options: {
     return { topic, data: payload };
   });
   if (messages.length === 0) return;
-  if (messages.length > 1 && options.pubsub.publishBatch !== undefined) {
-    try {
-      await options.pubsub.publishBatch(messages);
-      return;
-    } catch (error: unknown) {
-      warnPush(`[pubsub] publishBatch failed label=${label}`, error);
-      return;
-    }
+  const { pubsub } = options;
+  if (messages.length > 1 && pubsub.publishBatch !== undefined) {
+    const isSent = await sendOrTryAgain(
+      async () => pubsub.publishBatch?.(messages),
+      `publishBatch failed label=${label}`
+    );
+    if (isSent) numbersTold(options.pushSeqs);
+    return;
   }
   await Promise.all(
     messages.map(async ({ topic, data }) => {
-      try {
-        await options.pubsub.publish(topic, data);
-      } catch (error: unknown) {
-        warnPush(
-          `[pubsub] publish failed topic=${topic} label=${label}`,
-          error
-        );
-      }
+      const isSent = await sendOrTryAgain(
+        async () => pubsub.publish(topic, data),
+        `publish failed topic=${topic} label=${label}`
+      );
+      if (isSent) numbersTold(new Map([[topic, data.pushSeq]]));
     })
   );
+}
+
+async function sendOrTryAgain(
+  send: () => Promise<void>,
+  failed: string
+): Promise<boolean> {
+  try {
+    await send();
+    return true;
+  } catch (error: unknown) {
+    warnPush(`[pubsub] ${failed}, trying again`, error);
+  }
+  try {
+    await send();
+    return true;
+  } catch (error: unknown) {
+    warnPush(`[pubsub] ${failed}`, error);
+    return false;
+  }
+}
+
+export async function tellUntoldNumbers(options: {
+  readonly untold: UntoldNumbers;
+  readonly pubsub: PubSub | null;
+  readonly db: SqlClient;
+  readonly openFreshSqlClient?: (() => Promise<SqlClient>) | undefined;
+}): Promise<void> {
+  const { untold, pubsub, db, openFreshSqlClient } = options;
+  const topics = untold.topics();
+  if (topics.length === 0 || pubsub === null) return;
+  const tellOver = async (connection: SqlClient): Promise<void> => {
+    const positions = await readTopicPositions(connection, topics);
+    const pushSeqs = untold.storedAmong(positions);
+    await publishPushMessages({ pubsub, pushSeqs, label: 'untold numbers' });
+  };
+  try {
+    await tellOver(db).catch(async (error: unknown) => {
+      if (openFreshSqlClient === undefined) throw error;
+      const fresh = await openFreshSqlClient();
+      try {
+        await tellOver(fresh);
+      } finally {
+        await fresh.disconnect().catch(() => undefined);
+      }
+    });
+  } catch (error: unknown) {
+    warnPush('[pubsub] a change was announced to nobody', error);
+  }
+}
+
+export async function announceAgain(
+  options: {
+    readonly pubsub?: PubSub;
+    readonly topicMap?: TopicMap;
+    readonly nextCheckpoint: () => string;
+  },
+  repeated: Omit<Parameters<typeof topicsOfRepeatedSaves>[0], 'topicMap'>
+): Promise<void> {
+  const { pubsub, topicMap, nextCheckpoint } = options;
+  if (repeated.saves.length === 0) return;
+  if (pubsub === undefined || topicMap === undefined) return;
+  try {
+    const topics = await topicsOfRepeatedSaves({ ...repeated, topicMap });
+    await publishPushMessages({
+      pubsub,
+      pushSeqs: await numbersSoFar(repeated.db, topics),
+      checkpoint: nextCheckpoint(),
+      label: 'repeated save',
+    });
+  } catch (error: unknown) {
+    warnPush('[pubsub] a repeated save was not announced again', error);
+  }
 }

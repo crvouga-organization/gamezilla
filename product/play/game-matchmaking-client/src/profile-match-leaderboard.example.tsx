@@ -51,7 +51,7 @@ export function PopulatedMatchLeaderboard(): JSX.Element {
       state={POPULATED_LEADERBOARD}
       myId="mika"
       name={names}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
     />
   );
 }
@@ -65,7 +65,7 @@ export function EmptyMatchLeaderboard(): JSX.Element {
       }}
       myId="mika"
       name={names}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onFindMatch={() => undefined}
     />
   );

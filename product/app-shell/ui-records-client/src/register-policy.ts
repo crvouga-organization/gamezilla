@@ -21,7 +21,7 @@ export function attributePlan(kind: FactKind) {
 
 type Issue = {
   readonly title: string;
-  readonly onRetry: () => void;
+  readonly onRetry: () => Promise<unknown>;
   readonly asOf?: string | undefined;
 };
 export type Retrieval =

@@ -1,8 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { iconPixels } from '@platform/ui-client/create-icon';
 import { XIcon } from '@platform/ui-client/icons';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { TabsTab } from '@ui-sdk/solid/tabs';
 import { dynamicComponent, Show } from 'solid-js';
 import styles from '../tab-strip/tab-strip.module.css';
