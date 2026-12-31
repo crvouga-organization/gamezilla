@@ -126,6 +126,24 @@ test('the reporting quota never disables a standalone block', async () => {
   ).toEqual([{ blocked_id: 'bob' }]);
 });
 
+test('a malformed report cannot fall back to blocking the player', async () => {
+  const ctx = await setup();
+  const report = { userId: 'bob', report: 'spam', reportOnly: true };
+  for (const input of [
+    { ...report, blockId: 'unexpected' },
+    { ...report, note: 'unreviewed text' },
+    { userId: 'bob', reportOnly: true },
+    { userId: 'bob', blockId: 'unexpected', report: 'spam', report_only: true },
+  ]) {
+    await expect(
+      applyMutation({ ...ctx, mutation: blockUserMutation, input })
+    ).rejects.toThrow('invalid args');
+  }
+  expect(
+    await ctx.db.query(sql<{ id: string }>`SELECT id FROM friends_blocks`)
+  ).toEqual([]);
+});
+
 test('a private cheating report has no social effect or public event', async () => {
   const ctx = await setup();
   await ctx.db.run(

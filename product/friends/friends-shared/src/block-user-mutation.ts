@@ -143,7 +143,7 @@ async function readBlockContext({
   env: MutationEnv;
   userId: string;
   now: string;
-  reportOnly: true | undefined;
+  reportOnly: boolean;
 }) {
   const changing = env.actorId !== userId && !reportOnly;
   if (env.serverNow !== undefined && changing) {
@@ -165,12 +165,11 @@ async function readBlockContext({
 export const blockUserMutation = defineMutation({
   name: 'blockUser',
   args: z.union([
-    z.object({
+    z.strictObject({
       userId: followableId,
       blockId: z.string().min(1),
       report: reportReason.optional(),
       target: reportTarget.optional(),
-      reportOnly: z.never().optional(),
     }),
     z.strictObject({
       userId: followableId,
@@ -185,7 +184,8 @@ export const blockUserMutation = defineMutation({
     },
   },
   async run({ tx, env }, args) {
-    const { userId, report, reportOnly } = args;
+    const { userId, report } = args;
+    const reportOnly = 'reportOnly' in args;
     const now = (env.serverNow ?? env.now)().toISOString();
     const { repo, permissions, friendshipId, pending } = await readBlockContext(
       { tx, env, userId, now, reportOnly }
