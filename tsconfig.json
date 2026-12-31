@@ -6,6 +6,7 @@
       "@apps/api/worker": ["./apps/api/src/server.ts"],
       "@apps/client/*": ["./apps/client/src/*"],
       "@apps/developer-console/*": ["./apps/developer-console/src/*"],
+      "@apps/factory-console/*": ["./apps/factory-console/src/*"],
       "@apps/review-console/*": ["./apps/review-console/src/*"],
       "@apps/stack/*": ["./apps/stack/src/*"],
       "@platform/a11y-shared/*": ["./platform/ui/a11y-shared/src/*"],
@@ -122,6 +123,9 @@
       ],
       "@platform/factory-adapter-memory-shared/*": [
         "./platform/factory/factory-adapter-memory-shared/src/*"
+      ],
+      "@platform/factory-console-harness/*": [
+        "./platform/factory/factory-console-harness/src/*"
       ],
       "@platform/factory-console-shared/*": [
         "./platform/factory/factory-console-shared/src/*"
@@ -584,6 +588,9 @@
         "./product/game-catalog/arcade-scenarios-harness/src/*"
       ],
       "@product/auth-client/*": ["./product/auth/auth-client/src/*"],
+      "@product/auth-passkey-client/*": [
+        "./product/auth/auth-passkey-client/src/*"
+      ],
       "@product/auth-server/*": ["./product/auth/auth-server/src/*"],
       "@product/auth-shared/*": ["./product/auth/auth-shared/src/*"],
       "@product/battleship-client/*": [

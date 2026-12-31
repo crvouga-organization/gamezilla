@@ -68,6 +68,9 @@ export const multiplayerRatings = defineTable({
     casual_games: 'integer',
   },
   uniqueIndexes: [['owner_id', 'speed']],
+  partialIndexes: [
+    { columns: ['speed', 'rating', 'owner_id'], whereNull: ['deleted_at'] },
+  ],
 });
 
 const multiplayerPlayers = defineTable({

@@ -192,6 +192,22 @@ test('a result skipped at startup is fetched when first shown after another quer
   await app.runtime.stopAndDrain();
 });
 
+test('a result skipped at startup is fetched when first shown after sign-in needed the server', async () => {
+  const app = newOwner();
+  const ranking = app.always('ranking');
+  app.runtime.start();
+  expect(await app.answered(ranking)).toBe(true);
+  app.demand.need('sign-in');
+  await settle();
+  expect(app.asked).toEqual([]);
+
+  app.opens('ranking');
+  await settle();
+  expect(app.asked.flat()).toContain('ranking');
+  expect(app.errors).toEqual([]);
+  await app.runtime.stopAndDrain();
+});
+
 test('an answer the device cannot judge is asked of the server', async () => {
   const app = newOwner();
   app.runtime.start();

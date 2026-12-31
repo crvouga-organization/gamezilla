@@ -39,6 +39,10 @@ type Workflow = {
 
 const WORKFLOWS: Record<string, { name: string; jobs: string }> = {
   'verify-nightly.yml': { name: 'Verify Nightly', jobs: 'verify-nightly' },
+  'verify-nightly-visual.yml': {
+    name: 'Verify Nightly Visual',
+    jobs: 'verify-nightly',
+  },
   'ci-failure-issues.yml': {
     name: 'CI Failure Issues',
     jobs: 'ci-failure-issues',

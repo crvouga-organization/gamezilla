@@ -5,17 +5,26 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { NIGHTLY_GATE_JOBS } from './verify-nightly-verdict';
+import {
+  NIGHTLY_GATE_JOBS,
+  VERIFY_NIGHTLY_SUITES,
+} from './verify-nightly-verdict';
 import { NIGHTLY_JOB_MINUTES, NIGHTLY_SUITES } from './verify-profile';
 import { ROOT, workflow } from './verify-workflow-fixture';
 
 const nightly = workflow('verify-nightly.yml');
+const visual = workflow('verify-nightly-visual.yml');
+const nightlyWorkflows = [nightly, visual];
 
-type SuiteShape = { readonly shards: number; readonly deadlineSeconds: number };
+type SuiteShape = {
+  readonly shards: number;
+  readonly deadlineSeconds: number;
+  readonly workflow: string;
+};
 
 function expectSuiteJob(suite: string, config: SuiteShape): void {
   const job = present(
-    nightly.jobs[`verify-nightly-${suite}`],
+    workflow(config.workflow).jobs[`verify-nightly-${suite}`],
     'nightly.jobs[`verify-nightly-${suite}`]'
   );
   const run = present(
@@ -70,6 +79,17 @@ describe('Verify Nightly triggers', () => {
     expect(nightly.permissions).toEqual({ contents: 'read' });
   });
 
+  test('visual checks run every night once Verify Nightly has ended, and by hand', () => {
+    expect(Object.keys(visual.on).sort()).toEqual([
+      'schedule',
+      'workflow_dispatch',
+    ]);
+    expect(visual.on['schedule']).toEqual([{ cron: '8 5 * * *' }]);
+    expect(visual.env).toEqual(nightly.env);
+    expect(visual.concurrency['cancel-in-progress']).toBe(false);
+    expect(visual.permissions).toEqual({ contents: 'read' });
+  });
+
   test('the gate jobs run inline at nightly depth with remote cache credentials', () => {
     expect(nightly.env['TURBO_TOKEN']).toBe('${{ secrets.TURBO_TOKEN }}');
     for (const id of NIGHTLY_GATE_JOBS) {
@@ -89,7 +109,9 @@ describe('Verify Nightly triggers', () => {
 
 describe('Verify Nightly budgets', () => {
   test('no nightly job or step outlives the nightly time limit', () => {
-    for (const [id, job] of Object.entries(nightly.jobs)) {
+    for (const [id, job] of nightlyWorkflows.flatMap((source) =>
+      Object.entries(source.jobs)
+    )) {
       if (job.uses !== undefined) continue;
       expect(job['timeout-minutes'], id).toBeLessThanOrEqual(
         NIGHTLY_JOB_MINUTES
@@ -103,7 +125,9 @@ describe('Verify Nightly budgets', () => {
   });
 
   test('all suites share the timestamp read at Nightly admission', () => {
-    for (const [id, job] of Object.entries(nightly.jobs)) {
+    for (const [id, job] of nightlyWorkflows.flatMap((source) =>
+      Object.entries(source.jobs)
+    )) {
       if (id === 'verify-nightly-admission') continue;
       expect([job.needs].flat(), id).toContain('verify-nightly-admission');
       const source = '${{ needs.verify-nightly-admission.outputs.created_at }}';
@@ -117,7 +141,7 @@ describe('Verify Nightly suite jobs', () => {
   test('only the declared suites and diagnostics run after shared admission', () => {
     const groups = [
       'gate',
-      ...Object.keys(NIGHTLY_SUITES),
+      ...VERIFY_NIGHTLY_SUITES,
       'storybook',
       'pr-load',
       'admission',
@@ -128,16 +152,23 @@ describe('Verify Nightly suite jobs', () => {
       ...NIGHTLY_GATE_JOBS,
     ]);
     expect(Object.keys(nightly.jobs).sort()).toEqual([...jobIds].sort());
+    expect(Object.keys(visual.jobs).sort()).toEqual(
+      Object.entries(NIGHTLY_SUITES)
+        .filter(([, config]) => config.workflow === 'verify-nightly-visual.yml')
+        .map(([suite]) => `verify-nightly-${suite}`)
+        .concat('verify-nightly-admission')
+        .sort()
+    );
     for (const [suite, config] of Object.entries(NIGHTLY_SUITES))
       expectSuiteJob(suite, config);
   });
 });
 
 test('visual, coverage, and gate matrices start flat with bounded parallelism', () => {
-  expect(nightly.jobs['verify-nightly-visual']?.strategy).toMatchObject({
+  expect(visual.jobs['verify-nightly-visual']?.strategy).toMatchObject({
     'fail-fast': false,
-    'max-parallel': 5,
-    matrix: { shard: [8, 2, 7, 1, 5, 6, 3, 4] },
+    'max-parallel': 12,
+    matrix: { shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
   });
   expect(nightly.jobs['verify-nightly-coverage']?.strategy).toMatchObject({
     'fail-fast': false,
@@ -151,7 +182,6 @@ test('visual, coverage, and gate matrices start flat with bounded parallelism', 
   const end = nightly.jobs['verify-nightly-end'];
   for (const id of [
     ...NIGHTLY_GATE_JOBS,
-    'verify-nightly-visual',
     'verify-nightly-coverage',
     'verify-nightly-browser',
   ])

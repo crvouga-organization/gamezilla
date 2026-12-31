@@ -98,7 +98,7 @@
 .chipFacts {
   position: relative;
   flex-wrap: nowrap;
-  max-width: 100%;
+  width: 100%;
   min-height: var(--ui-space-xl);
   overflow-x: auto;
   overflow-y: hidden;
@@ -113,6 +113,9 @@
   column-gap: 0.26em;
   & > :first-child {
     overflow: hidden;
+  }
+  &:has(~ [data-component="Button"]) {
+    margin-inline-end: auto;
   }
 }
 .chipAction {

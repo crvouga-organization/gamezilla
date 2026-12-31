@@ -46,7 +46,7 @@ env:
   SECRETS_ENV: dev
   UICLIP_SCOPE: ${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group') && 'all' || inputs.scope || 'screens' }}
   UICLIP_PATTERN: ${{ inputs.pattern || '' }}
-  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || (github.event_name == 'pull_request' && '6' || '18') }}
+  UICLIP_MAX_SHARDS: ${{ inputs.max_shards || (github.event_name == 'pull_request' && '12' || '18') }}
   UICLIP_PAGE_CONCURRENCY: ${{ inputs.page_concurrency || '4' }}
   UICLIP_MODEL_REV: '505d4731'
 

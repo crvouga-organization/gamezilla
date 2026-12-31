@@ -41,6 +41,7 @@ export type AuthModel = {
   >;
   readonly identities: Map<string, ModelIdentity>;
   readonly users: Set<string>;
+  readonly recoveryCodes: Map<string, string>;
   readonly sessions: Map<
     string,
     { userId: string; expiresAtMs: number; token: string }
@@ -57,6 +58,7 @@ export function createAuthModel(): AuthModel {
     emailLinkRequests: new Map(),
     identities: new Map(),
     users: new Set(),
+    recoveryCodes: new Map(),
     sessions: new Map(),
     pendings: new Map(),
   };

@@ -47,6 +47,8 @@ const ACCESS_QUERIES: ReadonlySet<string> = new Set([
   'chessMultiplayerSpace',
   'friendActivity',
   'matchActivity',
+  'matchKeptActivity',
+  'matchKeptRecord',
   'matchRecord',
   'mySubscription',
   'recommendedFriends',

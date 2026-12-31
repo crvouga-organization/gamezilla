@@ -72,6 +72,9 @@ test('each request state is classified by what it is waiting for', () => {
   expect(state({ integration: 'clean', autoMerge: false })).toBe(
     'auto-merge-off'
   );
+  expect(
+    state({ integration: 'clean', autoMerge: false, author: 'factory' })
+  ).toBe('ready');
   expect(state({ integration: 'blocked' })).toBe('blocked');
   expect(state({ integration: 'blocked', checks: [old] })).toBe('stalled');
   expect(state({ excluded: true, integration: 'clean' })).toBe('blocked');
@@ -116,6 +119,7 @@ type Script = {
   ) => MergeAction | null;
   readonly paused?: (reads: number, refreshes: number) => boolean;
   readonly fresh?: (request: PullRequest) => PullRequest;
+  readonly attempts?: number;
 };
 
 function world(
@@ -151,9 +155,21 @@ function world(
     merge: act('merge'),
     update: act('update'),
     enableAutoMerge: act('auto-merge'),
+    close: act('close'),
+  };
+  const record = (name: string) => async (item: string) => {
+    actions.push(`${name} ${item}`);
   };
   const ports = {
     mergeQueue,
+    queue: {
+      failed: async (item: string) => {
+        actions.push(`failed ${item}`);
+        return script.attempts ?? 1;
+      },
+      triage: record('triage'),
+    },
+    backlog: { enqueue: record('enqueue') },
     pause: {
       active: async () =>
         script.paused?.(count.reads, count.refreshes) ?? false,
@@ -183,7 +199,7 @@ test('one run merges the ready request and starts the next turn at once (regress
   expect(actions).toEqual(['merge 1 head-1', 'update 2 head-2']);
 });
 
-test('a pull request a person wrote that is behind gets auto-merge enabled, and one the factory wrote waits for a person', async () => {
+test('a pull request that is behind gets auto-merge enabled, whoever wrote it', async () => {
   const mine = world([[request(1, { autoMerge: false })]]);
   await runMergeQueue(mine.ports);
   expect(mine.actions).toEqual(['auto-merge 1 head-1', 'update 1 head-1']);
@@ -191,7 +207,37 @@ test('a pull request a person wrote that is behind gets auto-merge enabled, and 
     [request(1, { autoMerge: false, author: 'factory' })],
   ]);
   await runMergeQueue(written.ports);
-  expect(written.actions.join()).not.toContain('auto-merge');
+  expect(written.actions).toEqual(['auto-merge 1 head-1', 'update 1 head-1']);
+});
+
+test('a pull request the factory wrote merges once its checks pass, with no person enabling auto-merge (regression: factory-own-pr-waits-for-a-person)', async () => {
+  const own: Partial<PullRequest> = {
+    integration: 'clean',
+    autoMerge: false,
+    author: 'factory',
+  };
+  const { ports, actions } = world([
+    [request(1, { ...own })],
+    [request(1, { ...own })],
+    [],
+  ]);
+  const report = await runMergeQueue(ports);
+  expect(report.merged).toBe('1');
+  expect(actions).toEqual(['merge 1 head-1']);
+  const failing = world([
+    [
+      request(1, {
+        ...own,
+        checks: [{ name: 'verify', state: 'failed', startedAt: ago(5) }],
+      }),
+    ],
+  ]);
+  const refused = await runMergeQueue(failing.ports);
+  expect(refused.merged).toBeNull();
+  expect(failing.actions).toEqual([]);
+  const held = world([[request(1, { ...own, held: true })]]);
+  expect((await runMergeQueue(held.ports)).merged).toBeNull();
+  expect(held.actions).toEqual([]);
 });
 
 test('a refused action is reported instead of claimed', async () => {
@@ -269,4 +315,92 @@ test('the run summary names each request and why it needs attention, without its
   expect(summary).toContain('- #1 needs attention: conflict');
   expect(summary).toContain('- Merged: none');
   expect(summary).not.toContain('img');
+});
+
+const broken: Partial<PullRequest> = {
+  author: 'factory',
+  item: '7',
+  autoMerge: false,
+  integration: 'blocked',
+  checks: [
+    { name: 'verify', state: 'failed', startedAt: ago(5) },
+    { name: 'lint', state: 'passed', startedAt: ago(5) },
+  ],
+};
+
+test('a factory pull request whose checks failed is closed and its work item is tried again (regression: factory-failed-pr-waits-forever)', async () => {
+  const { ports, actions } = world([[request(1, broken), request(2)]]);
+  const report = await runMergeQueue(ports);
+  expect(actions).toEqual([
+    'failed 7',
+    'enqueue 7',
+    'close 1 head-1',
+    'update 2 head-2',
+  ]);
+  expect(report.retried).toEqual(['1']);
+  expect(report.needsAttention).toEqual([]);
+  expect(mergeSummary(report)).toContain('- Closed to try again: #1');
+});
+
+test('the third failed pull request sends the work item to triage instead of the queue', async () => {
+  const second = world([[request(1, broken)]], { attempts: 2 });
+  await runMergeQueue(second.ports);
+  expect(second.actions).toEqual(['failed 7', 'enqueue 7', 'close 1 head-1']);
+  const third = world([[request(1, broken)]], { attempts: 3 });
+  await runMergeQueue(third.ports);
+  expect(third.actions).toEqual(['failed 7', 'triage 7', 'close 1 head-1']);
+});
+
+test('a failed pull request stays open while it is still running, held, written by a person or paused', async () => {
+  const rerun = {
+    name: 'verify',
+    state: 'running' as const,
+    startedAt: ago(1),
+  };
+  const { item: _, ...unnamed } = broken;
+  const kept: readonly Partial<PullRequest>[] = [
+    { ...broken, checks: [...(broken.checks ?? []), rerun] },
+    { ...broken, held: true },
+    { ...broken, author: 'person' },
+    unnamed,
+  ];
+  for (const change of kept) {
+    const { ports, actions } = world([[request(1, change)]]);
+    const report = await runMergeQueue(ports);
+    expect(actions).toEqual([]);
+    expect(report.retried).toEqual([]);
+  }
+  const paused = world([[request(1, broken)]], {
+    paused: (reads) => reads > 0,
+  });
+  await expect(runMergeQueue(paused.ports)).rejects.toBeInstanceOf(Paused);
+  expect(paused.actions).toEqual([]);
+});
+
+test('a head that moved since the read keeps its pull request open', async () => {
+  const { ports, actions } = world([[request(1, broken)]], {
+    fresh: (found) => ({ ...found, head: 'pushed' }),
+  });
+  const report = await runMergeQueue(ports);
+  expect(actions).toEqual([]);
+  expect(report.errors).toEqual(['#1: eligibility changed']);
+});
+
+test('a factory pull request that conflicts with the trunk is closed and tried again, and a person keeps theirs', async () => {
+  const stuck: Partial<PullRequest> = {
+    author: 'factory',
+    item: '7',
+    integration: 'conflict',
+  };
+  const { ports, actions } = world([[request(1, stuck)]]);
+  expect((await runMergeQueue(ports)).retried).toEqual(['1']);
+  expect(actions).toEqual(['failed 7', 'enqueue 7', 'close 1 head-1']);
+  for (const change of [
+    { ...stuck, held: true },
+    { ...stuck, author: 'person' as const },
+  ]) {
+    const kept = world([[request(1, change)]]);
+    expect((await runMergeQueue(kept.ports)).retried).toEqual([]);
+    expect(kept.actions).toEqual([]);
+  }
 });

@@ -46,8 +46,14 @@ function groupSummary(name: string): string {
   return isSuiteName(name) ? NIGHTLY_SUITES[name].summary : 'Unknown group';
 }
 
+export const VERIFY_NIGHTLY_SUITES: readonly string[] = Object.entries(
+  NIGHTLY_SUITES
+)
+  .filter(([, suite]) => suite.workflow === 'verify-nightly.yml')
+  .map(([name]) => name);
+
 export function nightlyGroupNames(selection = 'all'): readonly string[] {
-  const names = ['gate', ...Object.keys(NIGHTLY_SUITES)];
+  const names = ['gate', ...VERIFY_NIGHTLY_SUITES];
   if (selection === 'all') return names;
   if (selection === 'storybook' || selection === 'pr-load') return [selection];
   if (!names.includes(selection))

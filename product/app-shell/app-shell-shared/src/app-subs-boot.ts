@@ -25,6 +25,7 @@ import {
 } from '@product/friends-shared/topic-map';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
+import { PROFILE_KEPT_QUERIES } from '@product/game-matchmaking-shared/profile-kept-games';
 import {
   matchmakingStats,
   PROFILE_MATCH_QUERIES,
@@ -251,6 +252,7 @@ const BOOT_SUBS: readonly SubManifest[] = appRoster({
         myLessonCompletions,
         matchmakingStats,
         ...PROFILE_MATCH_QUERIES,
+        ...PROFILE_KEPT_QUERIES,
       ],
       sessionQueries: [
         'chessMultiplayerSession',

@@ -124,7 +124,37 @@ const idpEmailLinkAttempts = defineTable({
   columns: { window_started_at: 'timestamp', attempts: 'integer' },
 });
 
+export const idpPasskeys = defineTable({
+  domain: 'idp',
+  name: 'idp_passkeys',
+  columns: {
+    user_id: 'text',
+    credential_id: 'text',
+    public_key: 'text',
+    sign_count: 'integer',
+    transports: 'json',
+    recovery_code_hash: 'text',
+  },
+  uniqueIndexes: ['user_id', 'credential_id', 'recovery_code_hash'],
+});
+
+export const idpPasskeyChallenges = defineTable({
+  domain: 'idp',
+  name: 'idp_passkey_challenges',
+  columns: {
+    challenge_hash: 'text',
+    purpose: 'text',
+    user_id: 'text',
+    proof_hash: 'text',
+    expires_at: 'timestamp',
+  },
+  indexes: ['user_id', 'expires_at'],
+  uniqueIndexes: ['challenge_hash'],
+});
+
 const IDP_TABLES = [
+  idpPasskeys,
+  idpPasskeyChallenges,
   idpEmailLinks,
   idpEmailLinkAttempts,
   idpUsers,

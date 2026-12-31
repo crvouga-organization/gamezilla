@@ -28,7 +28,7 @@
 | Play without an account | ahead | [present 4/5](../OURS.md#oursguest-play) | [board-game-arena.guest-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenaguest-play) 2/5 | 1 |
 | Short path to the first move | ahead | [partial 4/5](../OURS.md#ourstime-to-first-move) | [board-game-arena.time-to-first-move](../rivals/BOARD_GAME_ARENA.md#board-game-arenatime-to-first-move) 2/5 | 1 |
 | First-run guidance | level | [partial 3/5](../OURS.md#oursonboarding-guidance) | [board-game-arena.onboarding-guidance](../rivals/BOARD_GAME_ARENA.md#board-game-arenaonboarding-guidance) 3/5 | 1 |
-| Sign-in methods | incomplete | [partial 2/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 1 |
+| Sign-in methods | level | [present 4/5](../OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](../rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 1 |
 | Guest progress carries over | unknown | [partial 3/5](../OURS.md#oursguest-to-account-carryover) |  | 0 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 1 |
 | Primary navigation | incomplete | [partial 3/5](../OURS.md#oursprimary-navigation) | [board-game-arena.primary-navigation](../rivals/BOARD_GAME_ARENA.md#board-game-arenaprimary-navigation) 3/5 | 1 |
@@ -66,7 +66,7 @@
 | Replay a finished game | unrated | [present 4/5](../OURS.md#oursreplay-viewer) | [board-game-arena.replay-viewer](../rivals/BOARD_GAME_ARENA.md#board-game-arenareplay-viewer) | 1 |
 | Share a result | unknown | [partial 4/5](../OURS.md#oursshareable-result) |  | 0 |
 | Skill rating | level | [present 4/5](../OURS.md#oursskill-rating) | [board-game-arena.skill-rating](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-rating) 4/5 | 1 |
-| Leaderboards | unknown | [partial 2/5](../OURS.md#oursleaderboards) |  | 0 |
+| Leaderboards | unknown | [present 4/5](../OURS.md#oursleaderboards) |  | 0 |
 | Casual or rated choice | level | [partial 3/5](../OURS.md#oursunrated-choice) | [board-game-arena.unrated-choice](../rivals/BOARD_GAME_ARENA.md#board-game-arenaunrated-choice) 3/5 | 1 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 1 |
 | Player-made tournaments | incomplete | [partial 3/5](../OURS.md#oursplayer-made-tournaments) | [board-game-arena.player-made-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenaplayer-made-tournaments) | 1 |

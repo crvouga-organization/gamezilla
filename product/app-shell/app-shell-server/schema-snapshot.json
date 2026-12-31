@@ -837,6 +837,16 @@
     ],
     "partialIndexes": [
       {
+        "table": "chess_multiplayer_ratings",
+        "columns": ["speed", "rating", "owner_id"],
+        "whereNull": ["deleted_at"]
+      },
+      {
+        "table": "chess_puzzle_profiles",
+        "columns": ["rating", "owner_id"],
+        "whereNull": ["deleted_at"]
+      },
+      {
         "table": "game_finished_sessions",
         "columns": ["black_id", "ended_at"],
         "whereNull": ["deleted_at"]

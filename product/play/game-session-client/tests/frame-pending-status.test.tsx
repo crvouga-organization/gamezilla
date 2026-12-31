@@ -61,6 +61,7 @@ test('a deferred choice replaces the own-turn prompt until success without editi
   const completion = Promise.withResolvers<void>();
   const request = fixture.submit(completion.promise);
   expect(gameSessionCanMove(fixture.model, live)).toBe(false);
+  expect(livePlayerSide(fixture.model, live)).toBe('white');
   expect(status()).toHaveTextContent('Sending choice…');
   expect(status()).not.toHaveTextContent('Your turn.');
   expect(status().closest('[data-emphasis="yours"]')).toBeNull();
