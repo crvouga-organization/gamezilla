@@ -739,6 +739,12 @@
       "replays": "339ed906429233ea",
       "minimumSteps": 12
     },
+    "late-change-made-for-the-next-guest": {
+      "target": "journeys/app",
+      "invariant": "accounts.guests-see-nothing-private",
+      "replays": "da73e226792e5713",
+      "minimumSteps": 17
+    },
     "open-space-is-called-missing-on-a-slow-phone": {
       "target": "journeys/spaces",
       "invariant": "app.offered-actions-finish",
