@@ -11,6 +11,7 @@ export type SyncRetry = {
   readonly arm: () => void;
   readonly noteProgress: () => void;
   readonly pause: () => void;
+  readonly connectionClosed: () => void;
   readonly cancel: () => void;
 };
 
@@ -31,6 +32,7 @@ export function createSyncRetry(args: {
 }): SyncRetry {
   let timer: unknown | null = null;
   let retries = 0;
+  let isReopening = false;
 
   const pause = (): void => {
     if (timer === null) return;
@@ -43,12 +45,18 @@ export function createSyncRetry(args: {
     retries = 0;
   };
 
+  const connectionClosed = (): void => {
+    if (isReopening) pause();
+    else cancel();
+  };
+
   const noteProgress = (): void => {
     retries = 0;
   };
 
   const arm = (): void => {
     pause();
+    isReopening = false;
     if (!args.isPending()) return;
     if (retries >= MAX_SYNC_ATTEMPTS) return;
     const delayMs = syncRetryDelayMs(retries, args.random);
@@ -64,11 +72,12 @@ export function createSyncRetry(args: {
         return;
       }
       retries += 1;
+      isReopening = true;
       args.reconnect();
     }, delayMs);
   };
 
-  return { arm, noteProgress, pause, cancel };
+  return { arm, noteProgress, pause, connectionClosed, cancel };
 }
 
 export function createRoomRetries(args: {
