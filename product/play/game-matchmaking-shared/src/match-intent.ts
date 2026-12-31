@@ -7,13 +7,14 @@ import { playMultiplayerMove } from './game';
 import {
   abortGame,
   acceptDraw,
+  claimDraw,
+  claimWin,
   declineDraw,
   offerDraw,
   resignGame,
   withdrawFromGame,
 } from './game-decisions';
 import type { MultiplayerGame } from './game-state';
-import { claimDraw, claimWin } from './match-away-claim';
 import type { MatchPresence } from './match-presence';
 import type { MatchRoomGame } from './match-room';
 import { multiplayerHandsRules } from './multiplayer-hands';

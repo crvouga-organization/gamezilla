@@ -2,8 +2,10 @@ import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
-import { MATCH_AWAY_CLAIM_MS } from '@product/game-matchmaking-shared/match-away-claim';
-import { matchPresence } from '@product/game-matchmaking-shared/match-presence';
+import {
+  MATCH_AWAY_MS,
+  matchPresence,
+} from '@product/game-matchmaking-shared/match-presence';
 import {
   matchRoomGame,
   SubmitMatchMove,
@@ -17,7 +19,7 @@ import {
 const GAME_ID = 'chess-away-1';
 
 test('waiting for an absent opponent takes as long in a matched game as in a game session', () => {
-  expect(MATCH_AWAY_CLAIM_MS).toBe(GAME_SESSION_AWAY_CLAIM_MS);
+  expect(MATCH_AWAY_MS.grace).toBe(GAME_SESSION_AWAY_CLAIM_MS);
 });
 
 // regression: matched-game-held-by-absent-opponent
@@ -48,7 +50,7 @@ test('the player who stayed connected claims the win a minute after the other on
         requestId
       );
 
-    f.time.clock.advance(3 * MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(3 * MATCH_AWAY_MS.grace);
     await expect(claim('while-bob-thinks')).rejects.toThrow(
       'Your opponent may still return.'
     );
@@ -62,7 +64,7 @@ test('the player who stayed connected claims the win a minute after the other on
       alice: { here: true },
       bob: { here: false, since: f.time.clock.now() },
     });
-    f.time.clock.advance(MATCH_AWAY_CLAIM_MS - 1);
+    f.time.clock.advance(MATCH_AWAY_MS.grace - 1);
     await expect(claim('too-early')).rejects.toThrow(
       'Your opponent may still return.'
     );

@@ -236,13 +236,13 @@ const THEIR_TURN = {
 
 /** The opponent is gone: the turn line says so and counts down to a claim. */
 export const OpponentAway: Story = {
-  render: renderStory(THEIR_TURN),
+  render: (args) => renderStory(THEIR_TURN)(args),
   args: { game: { ...STORY_GAME, absence: storyAbsence() } },
 };
 
 /** The wait is over: the win may be claimed; waiting is doing nothing. */
 export const ClaimTheWin: Story = {
-  render: renderStory(THEIR_TURN),
+  render: (args) => renderStory(THEIR_TURN)(args),
   args: {
     game: { ...STORY_GAME, absence: storyAbsence({ due: true, deadline: 0 }) },
   },
@@ -256,7 +256,7 @@ export const ClaimTheWin: Story = {
 
 /** A draw instead of the win ends the game too, so it asks first. */
 export const ClaimADraw: Story = {
-  render: renderStory(THEIR_TURN),
+  render: (args) => renderStory(THEIR_TURN)(args),
   args: {
     game: { ...STORY_GAME, absence: storyAbsence({ due: true, deadline: 0 }) },
   },
@@ -269,7 +269,7 @@ export const ClaimADraw: Story = {
 
 /** A side that can no longer win is only offered a draw. */
 export const OnlyADrawToClaim: Story = {
-  render: renderStory(THEIR_TURN),
+  render: (args) => renderStory(THEIR_TURN)(args),
   args: {
     game: {
       ...STORY_GAME,

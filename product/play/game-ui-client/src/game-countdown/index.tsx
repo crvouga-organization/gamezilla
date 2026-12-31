@@ -4,7 +4,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, For, Show, untrack } from 'solid-js';
-import styles from './game-countdown.module.css';
+import styles from '../game-ui.module.css';
 
 function CountdownLabel(props: {
   text: JSX.Element;
@@ -76,12 +76,16 @@ export function GameCountdown(props: {
   return (
     <Show when={props.deadline !== null}>
       <div
-        class={`${styles['countdown']} shrink-0 max-w-full`}
+        class="inline-flex items-baseline gap-ui-sm shrink-0 max-w-full"
         data-unit={props.unit ?? 'count'}
         {...dataAttrs({ component: 'GameCountdown', ...props.dataSet })}
       >
         <CountdownLabel text={label()} room={props.labelRoom} />
-        <span class="text textLabel textNumeral" role="timer" aria-live="off">
+        <span
+          class={`${styles['countdownTime']} text textLabel textNumeral flex-none whitespace-nowrap text-start`}
+          role="timer"
+          aria-live="off"
+        >
           {seconds() === 0 && props.expiredLabel != null
             ? null
             : shownTime(seconds(), props.unit ?? 'count')}

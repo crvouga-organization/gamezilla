@@ -7,14 +7,10 @@ import {
 import { ROOM_WIRE_KIND } from '@platform/room-shared/wire';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match-command';
-import {
-  MATCH_AWAY_ALLOWANCE_MS,
-  MATCH_AWAY_CLAIM_MS,
-  MATCH_AWAY_LEAST_MS,
-} from '@product/game-matchmaking-shared/match-away-claim';
 import { DecideMultiplayerGame } from '@product/game-matchmaking-shared/match-intent';
 import {
   DRAWN_BY_ABSENCE,
+  MATCH_AWAY_MS,
   matchPresence,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
@@ -165,7 +161,7 @@ function lies(f: Fixture): Record<string, Message> {
 
 test('a client that says its opponent left changes neither the room nor the game', () =>
   whileUnderWay(async ({ f, claim }) => {
-    f.time.clock.advance(3 * MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(3 * MATCH_AWAY_MS.grace);
     const before = room(f);
 
     for (const [index, [lie, payload]] of Object.entries(lies(f)).entries()) {
@@ -193,7 +189,7 @@ test('a client cannot post an earlier time to make the absence longer', () =>
   whileUnderWay(async ({ f, bob, claim }) => {
     await leave(f, 'bob', bob);
     const leftAt = f.time.clock.now();
-    for (const ts of [0, leftAt + 10 * MATCH_AWAY_CLAIM_MS]) {
+    for (const ts of [0, leftAt + 10 * MATCH_AWAY_MS.grace]) {
       const answers = await sendRawWireCommand(f.server(), {
         identity: 'alice',
         grants: GRANTS,
@@ -220,12 +216,12 @@ test('an opponent who still has one device open has not left', () =>
   whileUnderWay(async ({ f, bob, claim }) => {
     const phone = await f.connect('bob', GRANTS, 'bob-phone');
     close(bob);
-    f.time.clock.advance(3 * MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(3 * MATCH_AWAY_MS.grace);
     await expect(claim('claim-win', 'alice', 'one-device')).rejects.toThrow(
       MAY_RETURN
     );
     await leave(f, 'bob', phone);
-    f.time.clock.advance(MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(MATCH_AWAY_MS.grace);
     expect(await claim('claim-win', 'alice', 'no-device')).toMatchObject({
       outcome: 'white',
       reason: STAYED_AWAY,
@@ -235,7 +231,7 @@ test('an opponent who still has one device open has not left', () =>
 test('the player who left has nothing to claim, nor does somebody who watches', () =>
   whileUnderWay(async ({ f, bob, claim }) => {
     await leave(f, 'bob', bob);
-    f.time.clock.advance(3 * MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(3 * MATCH_AWAY_MS.grace);
     await expect(claim('claim-win', 'bob', 'the-one-who-left')).rejects.toThrow(
       MAY_RETURN
     );
@@ -246,7 +242,7 @@ test('the player who left has nothing to claim, nor does somebody who watches', 
 test('the player who waited may take a draw instead of the win', () =>
   whileUnderWay(async ({ f, bob, claim }) => {
     await leave(f, 'bob', bob);
-    f.time.clock.advance(MATCH_AWAY_CLAIM_MS - 1);
+    f.time.clock.advance(MATCH_AWAY_MS.grace - 1);
     await expect(claim('claim-draw', 'alice', 'early')).rejects.toThrow(
       MAY_RETURN
     );
@@ -276,15 +272,15 @@ test('neither claim can turn a loss on time into a better result', () =>
 test('leaving again and again uses the wait up instead of starting it over', () =>
   whileUnderWay(async ({ f, bob, claim }) => {
     let player = bob;
-    const almost = MATCH_AWAY_CLAIM_MS - 1_000;
-    const returns = Math.ceil(MATCH_AWAY_ALLOWANCE_MS / almost);
+    const almost = MATCH_AWAY_MS.grace - 1_000;
+    const returns = Math.ceil(MATCH_AWAY_MS.allowance / almost);
     for (let left = 0; left < returns; left++) {
       await leave(f, 'bob', player);
       f.time.clock.advance(almost);
       player = await comeBack(f, 'bob');
     }
     await leave(f, 'bob', player);
-    f.time.clock.advance(MATCH_AWAY_LEAST_MS - 1);
+    f.time.clock.advance(MATCH_AWAY_MS.minimum - 1);
     await expect(claim('claim-win', 'alice', 'early')).rejects.toThrow(
       MAY_RETURN
     );
@@ -296,7 +292,7 @@ test('leaving again and again uses the wait up instead of starting it over', () 
 
 test('a server that starts again waits a whole minute for people it has not seen back', () =>
   whileUnderWay(async ({ f, alice, bob, claim }) => {
-    f.time.clock.advance(MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(MATCH_AWAY_MS.grace);
     await f.coldRestart();
     close(alice);
     close(bob);
@@ -305,7 +301,7 @@ test('a server that starts again waits a whole minute for people it has not seen
     await expect(claim('claim-win', 'alice', 'at-once')).rejects.toThrow(
       MAY_RETURN
     );
-    f.time.clock.advance(MATCH_AWAY_CLAIM_MS);
+    f.time.clock.advance(MATCH_AWAY_MS.grace);
     expect(await claim('claim-win', 'alice', 'after-the-wait')).toMatchObject({
       outcome: 'white',
     });

@@ -333,6 +333,14 @@
 .turn[data-tone="warning"] .turnMark {
   background: var(--ui-color-warning);
 }
+.countdownTime {
+  min-inline-size: 3ch;
+}
+.countdownLabel {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-items: stretch;
+}
 .stat {
   display: flex;
   flex-direction: column;

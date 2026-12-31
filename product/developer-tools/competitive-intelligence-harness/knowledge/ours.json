@@ -1949,7 +1949,7 @@
       "proof": [
         {
           "kind": "source",
-          "path": "product/play/game-matchmaking-shared/src/match-away-claim.ts"
+          "path": "product/play/game-matchmaking-shared/src/game-decisions.ts"
         },
         {
           "kind": "source",

@@ -1,13 +1,13 @@
 import type { SimulationExecution } from '@platform/turn-game-shared/simulation-execution';
+import { canWinByClaim } from '@product/game-matchmaking-shared/game-decisions';
 import {
   type MultiplayerGame,
   otherPerson,
 } from '@product/game-matchmaking-shared/game-state';
 import {
   awayClaimAtMs,
-  canWinByClaim,
-} from '@product/game-matchmaking-shared/match-away-claim';
-import type { MatchPresence } from '@product/game-matchmaking-shared/match-presence';
+  type MatchPresence,
+} from '@product/game-matchmaking-shared/match-presence';
 import {
   multiplayerSideOf,
   multiplayerSides,

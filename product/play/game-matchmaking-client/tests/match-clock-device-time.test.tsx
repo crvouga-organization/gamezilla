@@ -14,8 +14,10 @@ import { FirstMoveCountdown } from '@product/game-matchmaking-client/multiplayer
 import { useDeadlineSettle } from '@product/game-matchmaking-client/use-deadline-settle';
 import { useMatchAbsence } from '@product/game-matchmaking-client/use-match-absence';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { MATCH_AWAY_ALLOWANCE_MS } from '@product/game-matchmaking-shared/match-away-claim';
-import type { MatchPresence } from '@product/game-matchmaking-shared/match-presence';
+import {
+  MATCH_AWAY_MS,
+  type MatchPresence,
+} from '@product/game-matchmaking-shared/match-presence';
 import { cleanup, screen } from '@solidjs/testing-library';
 import { flush, Show } from 'solid-js';
 import {
@@ -249,7 +251,7 @@ test('an opponent who used up their time away is waited for a shorter time', () 
         bob: {
           here: false,
           since: TURN_STARTED_MS,
-          waitedMs: MATCH_AWAY_ALLOWANCE_MS,
+          waitedMs: MATCH_AWAY_MS.allowance,
         },
       }),
     },

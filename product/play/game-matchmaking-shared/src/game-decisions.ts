@@ -1,4 +1,5 @@
 import { MutationError } from '@platform/sync-engine-shared/mutations-types';
+import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import type { MultiplayerGame } from './game-state';
 import {
   bothHaveMoved,
@@ -7,7 +8,12 @@ import {
   otherPerson,
   requireUnfinished,
 } from './game-state';
-import { DRAWN_BY_ABSENCE, STAYED_AWAY } from './match-presence';
+import {
+  awayClaimAtMs,
+  DRAWN_BY_ABSENCE,
+  type MatchPresence,
+  STAYED_AWAY,
+} from './match-presence';
 import { stayedPeople } from './match-turn-limit';
 import {
   multiplayerPeople,
@@ -176,4 +182,53 @@ export function declineDraw(
 ): MultiplayerGame {
   requireOfferedDraw(game, actorId);
   return { ...game, draw_offer_by: '', draw_votes: null };
+}
+
+export function canWinByClaim(
+  game: MultiplayerGame,
+  person: string,
+  rules: TurnGames
+): boolean {
+  const side = multiplayerSideOf(game, person);
+  return (
+    side !== null &&
+    rules.turnsForPosition(game.fen)?.canWin(game.fen, side) === true
+  );
+}
+
+type Claiming = { readonly presence: MatchPresence; readonly nowMs: number };
+
+function requireClaim(
+  game: MultiplayerGame,
+  person: string,
+  at: Claiming
+): void {
+  requireUnfinished(game);
+  const claimAt = awayClaimAtMs(game, person, at.presence);
+  if (claimAt === null || at.nowMs < claimAt)
+    throw new MutationError(
+      'CHESS_OPPONENT_MAY_RETURN',
+      'Your opponent may still return.'
+    );
+}
+
+export function claimDraw(
+  game: MultiplayerGame,
+  person: string,
+  at: Claiming
+): MultiplayerGame {
+  requireClaim(game, person, at);
+  return endMultiplayerGame(game, 'draw', DRAWN_BY_ABSENCE);
+}
+
+export function claimWin(
+  game: MultiplayerGame,
+  person: string,
+  at: Claiming & { readonly rules: TurnGames }
+): MultiplayerGame {
+  requireClaim(game, person, at);
+  const side = multiplayerSideOf(game, person);
+  if (side === null || !canWinByClaim(game, person, at.rules))
+    return endMultiplayerGame(game, 'draw', DRAWN_BY_ABSENCE);
+  return endMultiplayerGame(game, side, STAYED_AWAY);
 }

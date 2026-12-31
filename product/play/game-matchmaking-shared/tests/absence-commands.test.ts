@@ -20,10 +20,10 @@ import { abortMultiplayerMutation } from '@product/game-matchmaking-shared/abort
 import { createMultiplayerGame } from '@product/game-matchmaking-shared/game-creation';
 import { MultiplayerGameRepository } from '@product/game-matchmaking-shared/game-repository';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
-import { MATCH_AWAY_CLAIM_MS } from '@product/game-matchmaking-shared/match-away-claim';
 import {
   DRAWN_BY_ABSENCE,
   EVERYONE_LEFT,
+  MATCH_AWAY_MS,
   STAYED_AWAY,
 } from '@product/game-matchmaking-shared/match-presence';
 import {
@@ -375,12 +375,12 @@ test('an opponent who stays away for a minute loses to the person who waited', a
   const refusal = 'Your opponent may still return.';
 
   await expect(
-    claim(START_MS + MATCH_AWAY_CLAIM_MS - 1, 'early', rooms)
+    claim(START_MS + MATCH_AWAY_MS.grace - 1, 'early', rooms)
   ).rejects.toThrow(refusal);
-  await expect(claim(START_MS + MATCH_AWAY_CLAIM_MS, 'unseen')).rejects.toThrow(
+  await expect(claim(START_MS + MATCH_AWAY_MS.grace, 'unseen')).rejects.toThrow(
     refusal
   );
-  await claim(START_MS + MATCH_AWAY_CLAIM_MS, 'claim', rooms);
+  await claim(START_MS + MATCH_AWAY_MS.grace, 'claim', rooms);
   expect(await saved('pair')).toMatchObject({
     outcome: 'white',
     reason: STAYED_AWAY,
@@ -399,10 +399,10 @@ test('claiming a draw twice rates the match once for each player', async () => {
     claimDrawMutation.run(at(nowMs, rooms), asked(request, 'pair'));
 
   await expect(
-    claim(START_MS + MATCH_AWAY_CLAIM_MS - 1, 'early')
+    claim(START_MS + MATCH_AWAY_MS.grace - 1, 'early')
   ).rejects.toThrow('Your opponent may still return.');
-  await claim(START_MS + MATCH_AWAY_CLAIM_MS, 'claim');
-  await claim(START_MS + MATCH_AWAY_CLAIM_MS + 1, 'again');
+  await claim(START_MS + MATCH_AWAY_MS.grace, 'claim');
+  await claim(START_MS + MATCH_AWAY_MS.grace + 1, 'again');
   expect(await countedGames()).toEqual([1, 1]);
   expect(await saved('pair')).toMatchObject({
     outcome: 'draw',
@@ -412,7 +412,7 @@ test('claiming a draw twice rates the match once for each player', async () => {
 
 test('a claim that says the opponent left is worth nothing without the server seeing it', async () => {
   const rooms = await startPair('here');
-  const nowMs = START_MS + 4 * MATCH_AWAY_CLAIM_MS;
+  const nowMs = START_MS + 4 * MATCH_AWAY_MS.grace;
   for (const mutation of [claimWinMutation, claimDrawMutation]) {
     const lie = {
       ...asked(`lie-${mutation.name}`, 'pair'),

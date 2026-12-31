@@ -1,6 +1,9 @@
 import { asKeyword } from '@platform/keyword-shared/keyword';
 import type { RoomState } from '@platform/room-shared/types';
 import * as z from 'zod';
+import { type MultiplayerGame, matchPhase, otherPerson } from './game-state';
+import { multiplayerSideOf, multiplayerSides } from './multiplayer-roster';
+import { isDailyTimeControl } from './time-control';
 
 export const EVERYONE_LEFT = 'everyone else left';
 export const STAYED_AWAY = 'opponent stayed away';
@@ -13,7 +16,7 @@ const connectionSchema = z.object({
   since: z.number().int().nonnegative(),
   waitedMs: z.number().int().nonnegative().optional(),
 });
-export type MatchConnection = z.infer<typeof connectionSchema>;
+type MatchConnection = z.infer<typeof connectionSchema>;
 export const matchPresenceSchema = z.record(z.string(), connectionSchema);
 
 export type MatchPresence = z.infer<typeof matchPresenceSchema>;
@@ -95,4 +98,52 @@ export function restartedAbsences(
       away.map(([person, was]) => [person, { ...was, since: nowMs }])
     ),
   };
+}
+
+export const MATCH_AWAY_MS = {
+  grace: 60_000,
+  allowance: 120_000,
+  minimum: 15_000,
+} as const;
+
+function awayGraceMs(connection: MatchConnection | undefined): number {
+  const left = MATCH_AWAY_MS.allowance - (connection?.waitedMs ?? 0);
+  return Math.min(MATCH_AWAY_MS.grace, Math.max(MATCH_AWAY_MS.minimum, left));
+}
+
+function heldUpByAbsence(game: MultiplayerGame): boolean {
+  return (
+    multiplayerSides(game).length === 2 &&
+    game.turn !== '' &&
+    matchPhase(game) === 'playing' &&
+    !isDailyTimeControl(game.time_control)
+  );
+}
+
+function opponentAwaySince(
+  game: MultiplayerGame,
+  person: string,
+  presence: MatchPresence
+): number | null {
+  if (!heldUpByAbsence(game) || multiplayerSideOf(game, person) === null)
+    return null;
+  const opponent = presence[otherPerson(game, person)];
+  const own = presence[person];
+  return opponent === undefined || opponent.here || own?.here !== true
+    ? null
+    : opponent.since;
+}
+
+export function awayClaimAtMs(
+  game: MultiplayerGame,
+  person: string,
+  presence: MatchPresence
+): number | null {
+  const since = opponentAwaySince(game, person, presence);
+  if (since === null) return null;
+  const opponentMoved = game.turn === person ? (game.clock_at_ms ?? 0) : 0;
+  return (
+    Math.max(since, presence[person]?.since ?? since, opponentMoved) +
+    awayGraceMs(presence[otherPerson(game, person)])
+  );
 }

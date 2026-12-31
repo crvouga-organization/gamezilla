@@ -26,7 +26,7 @@ const finished = {
   test: 'tests/game-command-prepare.test.ts',
 };
 const absence = {
-  file: 'product/play/game-matchmaking-shared/src/match-away-claim.ts',
+  file: 'product/play/game-matchmaking-shared/src/game-decisions.ts',
   test: 'tests/match-away-claim.test.ts',
 };
 const presence = {
@@ -218,10 +218,11 @@ const mutants: readonly Mutant[] = [
   },
   {
     ...absence,
+    file: presence.file,
     id: 'give-the-whole-wait-back-each-time',
     evidence: /\(fail\).*waits less for somebody who has used up/,
-    find: 'MATCH_AWAY_ALLOWANCE_MS - (connection?.waitedMs ?? 0)',
-    replace: 'MATCH_AWAY_ALLOWANCE_MS',
+    find: 'MATCH_AWAY_MS.allowance - (connection?.waitedMs ?? 0)',
+    replace: 'MATCH_AWAY_MS.allowance',
   },
   {
     ...presence,

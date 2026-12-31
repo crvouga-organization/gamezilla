@@ -10,9 +10,9 @@ import {
   readGameCommandAhead,
   runGameCommand,
 } from './game-command';
+import { claimDraw, claimWin } from './game-decisions';
 import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
-import { claimDraw, claimWin } from './match-away-claim';
 import { type MatchPresence, matchPresence } from './match-presence';
 import { matchRoomTopic } from './match-room';
 import { takeSeatBack } from './match-stand-in';

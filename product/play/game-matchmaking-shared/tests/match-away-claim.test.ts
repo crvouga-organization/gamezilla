@@ -4,18 +4,15 @@ import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
+import {
+  claimDraw,
+  claimWin,
+} from '@product/game-matchmaking-shared/game-decisions';
 import type { MultiplayerGame } from '@product/game-matchmaking-shared/game-state';
 import {
   awayClaimAtMs,
-  claimDraw,
-  claimWin,
-  MATCH_AWAY_ALLOWANCE_MS,
-  MATCH_AWAY_CLAIM_MS,
-  MATCH_AWAY_LEAST_MS,
-  opponentAwaySince,
-} from '@product/game-matchmaking-shared/match-away-claim';
-import {
   DRAWN_BY_ABSENCE,
+  MATCH_AWAY_MS,
   type MatchPresence,
 } from '@product/game-matchmaking-shared/match-presence';
 
@@ -70,10 +67,10 @@ describe('claiming the win of a matched game', () => {
   test('is refused until the opponent has been away for a whole minute', () => {
     const claim = (nowMs: number) =>
       claimWin(GAME, 'alice', { presence: BOB_LEFT, nowMs, rules: RULES });
-    expect(() => claim(LEFT_AT + MATCH_AWAY_CLAIM_MS - 1)).toThrow(
+    expect(() => claim(LEFT_AT + MATCH_AWAY_MS.grace - 1)).toThrow(
       'Your opponent may still return.'
     );
-    expect(claim(LEFT_AT + MATCH_AWAY_CLAIM_MS)).toMatchObject({
+    expect(claim(LEFT_AT + MATCH_AWAY_MS.grace)).toMatchObject({
       outcome: 'white',
       reason: 'opponent stayed away',
     });
@@ -105,10 +102,10 @@ describe('claiming the win of a matched game', () => {
 
 describe('how long a claim has to wait', () => {
   test('starts the minute over when the claimant comes back too', () => {
-    const backAt = LEFT_AT + 5 * MATCH_AWAY_CLAIM_MS;
+    const backAt = LEFT_AT + 5 * MATCH_AWAY_MS.grace;
     const presence = { ...BOB_LEFT, alice: { here: true, since: backAt } };
     expect(awayClaimAtMs(GAME, 'alice', presence)).toBe(
-      backAt + MATCH_AWAY_CLAIM_MS
+      backAt + MATCH_AWAY_MS.grace
     );
     const bothGone = { ...BOB_LEFT, alice: { here: false, since: LEFT_AT } };
     expect(awayClaimAtMs(GAME, 'alice', bothGone)).toBeNull();
@@ -118,7 +115,7 @@ describe('how long a claim has to wait', () => {
     const movedAt = LEFT_AT + 30_000;
     const moved = { ...GAME, turn: 'alice', clock_at_ms: movedAt };
     expect(awayClaimAtMs(moved, 'alice', BOB_LEFT)).toBe(
-      movedAt + MATCH_AWAY_CLAIM_MS
+      movedAt + MATCH_AWAY_MS.grace
     );
   });
 
@@ -131,13 +128,13 @@ describe('how long a claim has to wait', () => {
         }),
         'when the claim opens'
       ) - LEFT_AT;
-    expect(waited(0)).toBe(MATCH_AWAY_CLAIM_MS);
-    expect(waited(MATCH_AWAY_ALLOWANCE_MS - MATCH_AWAY_CLAIM_MS)).toBe(
-      MATCH_AWAY_CLAIM_MS
+    expect(waited(0)).toBe(MATCH_AWAY_MS.grace);
+    expect(waited(MATCH_AWAY_MS.allowance - MATCH_AWAY_MS.grace)).toBe(
+      MATCH_AWAY_MS.grace
     );
-    expect(waited(MATCH_AWAY_ALLOWANCE_MS - 30_000)).toBe(30_000);
-    expect(waited(MATCH_AWAY_ALLOWANCE_MS)).toBe(MATCH_AWAY_LEAST_MS);
-    expect(waited(10 * MATCH_AWAY_ALLOWANCE_MS)).toBe(MATCH_AWAY_LEAST_MS);
+    expect(waited(MATCH_AWAY_MS.allowance - 30_000)).toBe(30_000);
+    expect(waited(MATCH_AWAY_MS.allowance)).toBe(MATCH_AWAY_MS.minimum);
+    expect(waited(10 * MATCH_AWAY_MS.allowance)).toBe(MATCH_AWAY_MS.minimum);
   });
 });
 
@@ -150,18 +147,16 @@ describe('what a claim brings', () => {
     ['without turns', { turn: '' }],
     ['that is over', { outcome: 'draw' }],
   ])('is not offered in a game %s', (_name, change) => {
-    expect(opponentAwaySince({ ...GAME, ...change }, 'alice', BOB_LEFT)).toBe(
-      null
-    );
+    expect(awayClaimAtMs({ ...GAME, ...change }, 'alice', BOB_LEFT)).toBe(null);
   });
 
   test('can be taken as a draw instead, after the same wait', () => {
     const claim = (nowMs: number) =>
       claimDraw(GAME, 'alice', { presence: BOB_LEFT, nowMs });
-    expect(() => claim(LEFT_AT + MATCH_AWAY_CLAIM_MS - 1)).toThrow(
+    expect(() => claim(LEFT_AT + MATCH_AWAY_MS.grace - 1)).toThrow(
       'Your opponent may still return.'
     );
-    expect(claim(LEFT_AT + MATCH_AWAY_CLAIM_MS)).toMatchObject({
+    expect(claim(LEFT_AT + MATCH_AWAY_MS.grace)).toMatchObject({
       outcome: 'draw',
       reason: DRAWN_BY_ABSENCE,
       turn: '',
@@ -173,7 +168,7 @@ describe('what a claim brings', () => {
 test('a claim gives only a draw to a side the board no longer lets win', () => {
   const at = {
     presence: BOB_LEFT,
-    nowMs: LEFT_AT + MATCH_AWAY_CLAIM_MS,
+    nowMs: LEFT_AT + MATCH_AWAY_MS.grace,
   };
   expect(
     claimWin(GAME, 'alice', {
