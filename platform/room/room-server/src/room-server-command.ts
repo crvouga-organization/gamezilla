@@ -183,12 +183,12 @@ function expireSocket(
 async function refuseByModule(
   args: ProcessRoomCommandArgs,
   conn: RoomConnection,
-  command: RoomCommand
+  command: RoomCommand,
+  admit: NonNullable<ProcessRoomCommandArgs['admit']>
 ): Promise<boolean> {
-  if (args.admit === undefined) return false;
   let error: RoomError | null;
   try {
-    error = await args.admit(command);
+    error = await admit(command);
   } catch (failure) {
     if (args.connections.get(conn.id) === conn)
       await args.reject(command.id, UNDECIDED_ERROR, conn.send, conn.actor.id);
@@ -217,7 +217,11 @@ async function refuseUnadmitted(
   if (args.connections.get(conn.id) !== conn) return true;
   if (refuseConnectionCommand(conn, args.connections, command.id)) return true;
   const refusal = sessionDenial(denied, conn.grants, args.now());
-  if (refusal === null) return refuseByModule(args, conn, command);
+  if (refusal === null) {
+    return args.admit === undefined
+      ? false
+      : refuseByModule(args, conn, command, args.admit);
+  }
   if (denied === null && isSessionExpired(refusal)) {
     expireSocket(args, conn, command.id, refusal);
   } else if (denied === null) conn.send(rejectedFrame(command.id, refusal));
