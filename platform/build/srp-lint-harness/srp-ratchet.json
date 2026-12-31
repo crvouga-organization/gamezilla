@@ -138,8 +138,8 @@
     "SRP-MOD-EXPORTS": 0
   },
   "product/infrastructure/infra-storage-shared": {
-    "SRP-MOD-IO-CAPS": 1,
-    "SRP-PKG-COHESION": 1
+    "SRP-MOD-IO-CAPS": 0,
+    "SRP-PKG-COHESION": 0
   },
   "product/friends/friends-client": {
     "SRP-PKG-DEPS": 1,
@@ -272,7 +272,7 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/infrastructure/infra-shared": {
-    "SRP-MOD-EXPORTS": 4,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -587,7 +587,7 @@
     "SRP-PKG-COHESION": 0
   },
   "product/infrastructure/observability-cli-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/observability/observability-cli-shared": {
     "SRP-PKG-COHESION": 1

@@ -66,8 +66,6 @@ export type Body = {
   readonly blocks: readonly Block[];
 };
 
-export const EMPTY_BODY: Body = { attributes: new Map(), blocks: [] };
-
 export function literalString(expr: Expr | undefined): string | null {
   if (expr === undefined) return null;
   if (expr.kind === 'literal' && typeof expr.value === 'string') {

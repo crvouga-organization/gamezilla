@@ -5,14 +5,12 @@ import { OTHER_KINDS } from './infra-kinds-other';
 import { PLANETSCALE_KINDS } from './infra-kinds-planetscale';
 
 export type {
-  Category,
   ExternalRef,
   Kind,
   Link,
-  LinkContext,
 } from './infra-kind-helpers';
 
-export const KINDS: Readonly<Record<string, Kind>> = {
+const KINDS: Readonly<Record<string, Kind>> = {
   ...CLOUDFLARE_KINDS,
   ...PLANETSCALE_KINDS,
   ...GITHUB_KINDS,
