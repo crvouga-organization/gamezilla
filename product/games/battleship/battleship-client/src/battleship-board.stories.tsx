@@ -169,6 +169,18 @@ export const Won: Story = {
   },
 };
 
+/** The same victory against a bot: the result, the board and the buttons share the screen of a phone. */
+export const WonAgainstABot: Story = {
+  args: { position: after(BLUE_VICTORY), interactive: false },
+  parameters: {
+    table: {
+      mode: 'vs-bot',
+      ending: { winner: 'white', reason: 'fleet sunk' },
+      moves: recorded(after(BLUE_VICTORY)),
+    } satisfies GameTableStory,
+  },
+};
+
 /** Red's side of the same game: its whole fleet is sunk. */
 export const Lost: Story = {
   args: {

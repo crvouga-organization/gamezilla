@@ -7,7 +7,7 @@ import {
   tick,
 } from './factory-clock';
 
-const NOW = Date.parse('2026-12-29T18:00:00Z');
+const NOW = Date.parse('2026-12-29T18:07:00Z');
 const REPO = 'owner/repo';
 const ago = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
 
@@ -126,5 +126,27 @@ test('a fresh failed release gets one promotion recovery', () => {
     { event: 'workflow_dispatch' },
     { createdAt: ago(31) },
   ])
-    expect(monitorWake([run(5)], { ...release, ...change }, NOW)).toBeNull();
+    expect(
+      monitorWake(
+        [run(5, { createdAt: ago(0) })],
+        { ...release, ...change },
+        NOW
+      )
+    ).toBeNull();
+});
+
+// regression: outside-probes-skip-every-other-slice
+test('monitors run once in every quarter-hour slice the outside probes report on', () => {
+  const at = (iso: string) => run(5, { createdAt: iso });
+  const now = Date.parse('2026-12-29T12:16:00Z');
+  expect(monitorWake([at('2026-12-29T12:14:00Z')], undefined, now)).toBe('due');
+  expect(monitorWake([at('2026-12-29T12:15:30Z')], undefined, now)).toBeNull();
+  expect(
+    monitorWake(
+      [at('2026-12-29T12:44:59Z')],
+      undefined,
+      Date.parse('2026-12-29T12:45:00Z')
+    )
+  ).toBe('due');
+  expect(monitorWake([], undefined, now)).toBe('due');
 });

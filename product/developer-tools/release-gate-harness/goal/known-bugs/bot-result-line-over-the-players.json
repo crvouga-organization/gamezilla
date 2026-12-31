@@ -1,0 +1,4 @@
+{
+  "summary": "After a game against the computer the place for the headline and the line saying how the game ended had a fixed height made for upright phones. On a phone held sideways, a small or short upright phone and an upright tablet the line did not fit and was printed over the player cards below it. The browser regression opens a finished game on eight screen sizes and requires both lines to end inside their own row.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/bot-game-result/integration.checks.ts"
+}

@@ -3,13 +3,14 @@ import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { FrameStory } from './game-frame-board.example';
 import {
+  AVERY_LONG,
   FRAME_OVER,
   FRAME_PLAYING,
   frameArgs,
+  JORDAN_LONG,
+  LONG_NAMED_PEOPLE,
   MID_GAME_MOVES,
-  person,
   playSeat,
-  seat,
   WON_LINE,
   WON_MOVES,
 } from './game-frame-story.example';
@@ -117,25 +118,11 @@ export const LongNameRail: Story = {
   args: {
     ...FRAME_PLAYING,
     ...YourTurn.args,
+    people: LONG_NAMED_PEOPLE,
     table: {
       shape: 'strip',
-      near: playSeat(
-        seat(
-          'white',
-          person('avery'),
-          'avery_the_extraordinarily_patient_strategist'
-        ),
-        { deciding: true }
-      ),
-      others: [
-        playSeat(
-          seat(
-            'black',
-            person('jordan'),
-            'jordan_plays_every_single_evening_online'
-          )
-        ),
-      ],
+      near: playSeat(AVERY_LONG, { deciding: true }),
+      others: [playSeat(JORDAN_LONG)],
     },
   },
   play: async ({ canvasElement }) => {

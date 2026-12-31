@@ -11,7 +11,7 @@ import {
 
 const MINUTE = 60_000;
 const MIN_TICK_MS = 4 * MINUTE;
-const MONITORS_DUE_MS = 30 * MINUTE;
+const MONITORS_SLICE_MS = 15 * MINUTE;
 const RELEASE_FRESH_MS = 30 * MINUTE;
 const RECOVERY_TITLE = 'Monitors · promotion recovery';
 
@@ -81,7 +81,8 @@ export function monitorWake(
     return 'recover';
   const last = monitors[0];
   return last === undefined ||
-    now - Date.parse(last.createdAt) > MONITORS_DUE_MS
+    Math.floor(Date.parse(last.createdAt) / MONITORS_SLICE_MS) <
+      Math.floor(now / MONITORS_SLICE_MS)
     ? 'due'
     : null;
 }

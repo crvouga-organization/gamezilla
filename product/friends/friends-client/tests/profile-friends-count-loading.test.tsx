@@ -2,9 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { SecureStorageStoreProvider } from '@platform/secure-storage-client/solid';
 import { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
-import type { Sql } from '@platform/sql-shared/sql';
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
-import { INITIAL_SYNC_STATUS } from '@platform/sync-engine-snapshots-client/sync-status';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import { LAST_LOCAL_ACCOUNT_ID_KEY } from '@product/auth-shared/auth-storage-keys';
 import { DeferredFriendsCount } from '@product/friends-client/deferred-friends-count';
@@ -13,7 +11,7 @@ import { Handles } from '@product/test-ids-shared/handles';
 
 import { cleanup, screen, waitFor } from '@solidjs/testing-library';
 import { flush } from 'solid-js';
-import { fakeRowEngine, type Row } from './fake-sync-engine';
+import { lateRowEngine } from './fake-sync-engine';
 
 afterEach(cleanup);
 
@@ -26,29 +24,7 @@ const ALICE_FRIENDSHIP = {
 };
 
 function slowFriendsRead() {
-  let hydrated = false;
-  let asked = false;
-  const listeners = new Set<() => void>();
-  const engine = fakeRowEngine(
-    (query: Sql<Row>) => {
-      const disabled = query.sql.includes('WHERE false');
-      if (!disabled) asked = true;
-      return {
-        getSnapshot: () => (disabled || !hydrated ? [] : [ALICE_FRIENDSHIP]),
-        getHydrated: () => disabled || hydrated,
-        subscribe: (listener: () => void) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-      };
-    },
-    {
-      status: {
-        getSnapshot: () => ({ ...INITIAL_SYNC_STATUS, hasEverSynced: true }),
-        subscribe: () => () => undefined,
-      },
-    }
-  );
+  const device = lateRowEngine([ALICE_FRIENDSHIP]);
   const storage = new SecureStorageStore({
     getItem: async (key: string) =>
       key === LAST_LOCAL_ACCOUNT_ID_KEY ? BOB : null,
@@ -57,7 +33,7 @@ function slowFriendsRead() {
   });
   const { container } = renderWithI18n(() => (
     <SecureStorageStoreProvider value={storage}>
-      <SyncEngineProvider value={engine}>
+      <SyncEngineProvider value={device.engine}>
         <TaskSession
           scope="content"
           destination={{
@@ -74,10 +50,9 @@ function slowFriendsRead() {
   ));
   return {
     container,
-    asked: () => asked,
+    asked: device.asked,
     answer: () => {
-      hydrated = true;
-      for (const listener of listeners) listener();
+      device.answer();
       flush();
     },
   };

@@ -1,0 +1,4 @@
+{
+  "summary": "In a recorded Battleship game opened in a space the squares of the sea were squashed to less than half their height on phones. The replay wraps its board in one more element inside a space, and the rules that give the sea its size asked for a direct child.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/battleship-small-screens/integration.checks.ts"
+}
