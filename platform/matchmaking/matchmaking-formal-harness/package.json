@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/formal-tools-server": "workspace:*",
     "@platform/matchmaking-harness": "workspace:*",
     "@platform/matchmaking-shared": "workspace:*",
     "@platform/matchmaking-sql-server": "workspace:*",

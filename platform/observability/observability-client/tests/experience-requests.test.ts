@@ -66,3 +66,25 @@ test('a request that never reached the app counts only while online', async () =
   ).rejects.toThrow('unreachable');
   expect(outcomes).toEqual(['bad']);
 });
+
+test('only the effective signal can exclude a network failure', async () => {
+  const outcomes = recorded();
+  const failing = measureApiRequests(
+    () => Promise.reject(new HttpNetworkError('unreachable')),
+    { apiOrigin: API, online: () => true }
+  );
+  const controller = new AbortController();
+  controller.abort();
+  const request = new Request(`${API}/api/query`, {
+    signal: controller.signal,
+  });
+  await expect(failing(request)).rejects.toThrow('unreachable');
+  expect(outcomes).toEqual([]);
+  await expect(
+    failing(request, { signal: new AbortController().signal })
+  ).rejects.toThrow('unreachable');
+  await expect(failing(request, { signal: null })).rejects.toThrow(
+    'unreachable'
+  );
+  expect(outcomes).toEqual(['bad', 'bad']);
+});

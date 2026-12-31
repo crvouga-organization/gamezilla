@@ -596,10 +596,10 @@
     "SRP-MOD-EXPORTS": 0
   },
   "platform/matchmaking/matchmaking-harness": {
-    "SRP-MOD-EXPORTS": 2
+    "SRP-MOD-EXPORTS": 0
   },
   "platform/object-store/object-store-s3-shared": {
-    "SRP-PKG-COHESION": 1
+    "SRP-PKG-COHESION": 0
   },
   "product/infrastructure/observability-cli-server": {
     "SRP-MOD-IO-CAPS": 1
@@ -608,8 +608,8 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/observability/observability-client": {
-    "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 1,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/observability/observability-server": {
@@ -646,17 +646,17 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-formal-harness": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 1,
+    "SRP-MOD-EXPORTS": 0,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-client": {
     "SRP-PKG-COHESION": 1
   },
   "platform/room/room-harness": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 3,
-    "SRP-PKG-COHESION": 1,
+    "SRP-PKG-COHESION": 0,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
@@ -749,13 +749,13 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/ui/ui-devtools-shared": {
-    "SRP-FN-BOOL-FLAG": 2,
-    "SRP-MOD-EXPORTS": 2,
+    "SRP-FN-BOOL-FLAG": 0,
+    "SRP-MOD-EXPORTS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "platform/ui/ui-client": {
-    "SRP-FN-BOOL-FLAG": 2,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 5,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
@@ -768,7 +768,7 @@
     "SRP-PKG-DEPS": 1
   },
   "platform/ui/ui-shared": {
-    "SRP-FN-BOOL-FLAG": 1,
+    "SRP-FN-BOOL-FLAG": 0,
     "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,

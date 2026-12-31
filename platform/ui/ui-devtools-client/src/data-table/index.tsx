@@ -1,8 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import {
+  deselectKeys,
   pageSelectionState,
-  setPageKeysSelected,
-  toggleSelectedKey,
+  selectKeys,
 } from '@platform/ui-devtools-shared/data-table-selection';
 import type { DataTableProps } from '@platform/ui-devtools-shared/data-table-types';
 import type { JSX } from '@solidjs/web';
@@ -52,11 +52,11 @@ function createPageSelection<T>(
         checked: state.all,
         indeterminate: state.some,
         onToggle: (next) =>
-          emit(setPageKeysSelected(selectedKeys(), pageKeys(), next)),
+          emit((next ? selectKeys : deselectKeys)(selectedKeys(), pageKeys())),
       },
       isSelected: (key) => selectedSet().has(key),
       toggleRow: (key, selected) =>
-        emit(toggleSelectedKey(selectedKeys(), key, selected)),
+        emit((selected ? selectKeys : deselectKeys)(selectedKeys(), [key])),
     };
   });
 }

@@ -477,6 +477,11 @@ class WebSocketPubSub implements PubSub {
   }
 
   private clearTimer(name: 'reconnectTimer' | 'keepaliveTimer'): void {
+    assert.oneOf(
+      name,
+      ['reconnectTimer', 'keepaliveTimer'],
+      'Unknown socket timer'
+    );
     const timer = this[name];
     if (timer === null) return;
     if (name === 'reconnectTimer') this.options.timers.clearTimeout(timer);
