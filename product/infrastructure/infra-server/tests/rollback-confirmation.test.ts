@@ -16,6 +16,7 @@ import {
   NEW_VERSION,
   OLD_VERSION,
   REQUEST,
+  readinessFixture,
   world,
 } from './promotion-world.ts';
 
@@ -432,4 +433,55 @@ test('invalid probe confirmation counts are rejected', async () => {
     expect(ok).toBe(false);
     expect(calls).toBe(0);
   }
+});
+
+const { requestStart, healthyChecks, readyHeaders } = readinessFixture();
+
+test('the readiness deadline includes reading the full response body', async () => {
+  for (const delay of [4999, 5000, 5001]) {
+    let now = requestStart;
+    const ready = await healthy(
+      'https://app.test/api/health/ready',
+      5000,
+      {},
+      {
+        now: () => now,
+        send: async () => {
+          const response = Response.json(
+            { status: 'pass', checks: healthyChecks },
+            { headers: readyHeaders }
+          );
+          const read = response.json.bind(response);
+          response.json = async () => {
+            now += delay;
+            return read();
+          };
+          return response;
+        },
+        report: () => undefined,
+      }
+    );
+    expect(ready).toBe(delay <= 5000);
+  }
+});
+
+test('a failed readiness probe releases the unread error stream', async () => {
+  let cancelled = false;
+  const body = new ReadableStream({
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const ready = await healthy(
+    'https://app.test/api/health/ready',
+    5000,
+    {},
+    {
+      now: () => requestStart,
+      send: async () => new Response(body, { status: 503 }),
+      report: () => undefined,
+    }
+  );
+  expect(ready).toBe(false);
+  expect(cancelled).toBe(true);
 });

@@ -1,6 +1,7 @@
 #!/usr/bin/env bun
 // @io-wall-ok filesystem process
 
+import { execFileSync } from 'node:child_process';
 import {
   type Dirent,
   existsSync,
@@ -253,6 +254,16 @@ function writeEdges(dir: string, edges: readonly string[] | undefined): void {
 export function syncSrcEdges(): number {
   const drift = srcEdgeDrift();
   for (const { dir, expected } of drift) writeEdges(dir, expected);
+  const written = drift
+    .map(({ dir }) => turboConfigPath(dir))
+    .filter((path) => existsSync(path));
+  if (written.length > 0) {
+    execFileSync(
+      join(ROOT, 'node_modules/.bin/biome'),
+      ['format', '--write', ...written],
+      { cwd: ROOT }
+    );
+  }
   return drift.length;
 }
 

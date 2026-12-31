@@ -7,7 +7,7 @@ import {
   subscriptionProviderOf,
   subscriptionStripe,
   subscriptionsEverywhere,
-} from './billing-provider-driver';
+} from './subscriber-accounts';
 
 export async function paymentFacts(
   s: ProductHarness,

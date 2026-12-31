@@ -434,7 +434,7 @@ jobs:
             product/infrastructure/infra-server/scripts/promote.ts
             product/infrastructure/infra-server/scripts/recover.ts
             product/infrastructure/infra-server/scripts/rollback.ts
-            product/infrastructure/infra-server/scripts/stdout-line.ts
+            product/infrastructure/infra-server/scripts/cli-runtime.ts
             product/infrastructure/infra-server/src/canary.ts
             product/infrastructure/infra-server/src/cloudflare-wire.ts
             product/infrastructure/infra-server/src/promotion.ts

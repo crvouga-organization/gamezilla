@@ -9,6 +9,7 @@ import type {
   Player,
 } from '@product/walkthrough-harness/director';
 import { open } from './actions/people';
+import { host } from './actions/play';
 import { hosting } from './actions/variants';
 
 const firstMove = 'game-session-review-move-1';
@@ -113,6 +114,52 @@ async function followPlayLink(d: Director) {
   );
 }
 
+async function chessPreset(d: Director) {
+  await open(d);
+  const a = d.actor('A');
+  const preset = 'bot-preset-5+3';
+  await d.step(
+    ['practice', 'Chess', 'A'],
+    'Start a space and open Chess',
+    'The clock choices include five minutes with a three second increment',
+    async () => {
+      await host(a);
+      await a.hit(H.gameMenu('chess'));
+      await a.see(preset, '5 + 3');
+    }
+  );
+  await d.step(
+    ['start', 'Chess', 'A'],
+    'Press 5 + 3 once',
+    'The board opens without another start button',
+    async () => {
+      await a.hit(preset);
+      await readyBoard(a);
+    }
+  );
+  await d.step(
+    ['return', 'Chess', 'A'],
+    'Leave the board and confirm resignation',
+    'The same preset is marked as last played',
+    async () => {
+      await a.hit(H.navBack, 'game-back-confirm');
+      await a.see('game-session-start');
+      await a.hit(H.navBack);
+      await a.see(preset, 'Last played');
+    }
+  );
+  await d.step(
+    ['custom', 'Chess', 'A'],
+    'Open Custom',
+    'Settings and Start game are available before play',
+    async () => {
+      await a.hit(H.gameChoice('vs-bot'));
+      await a.see('play-bots-settings');
+      await a.see('game-session-start');
+    }
+  );
+}
+
 async function tabTo(player: Player, target: Locator) {
   const focused = target.and(player.page.locator(':focus'));
   for (let i = 0; i < 45; i++) {
@@ -188,6 +235,21 @@ export const quickPlay: Plan[] = [
       sources: ['app-shell/screen-reader-play'],
     }),
     perform: keyboardChess,
+  },
+  {
+    spec: journey({
+      id: 'chess-setup-presets',
+      title: 'Start chess with a familiar clock',
+      description:
+        'A guest starts a timed game, returns to the last clock and opens custom setup.',
+      features: ['games', 'chess'],
+      roles: ['Guest'],
+      routes: spaceRoutes,
+      states: ['preset choices', 'ready board', 'last played', 'custom setup'],
+      sources: ['chess/setup-presets'],
+      theme: 'dark',
+    }),
+    perform: chessPreset,
   },
   {
     spec: journey({

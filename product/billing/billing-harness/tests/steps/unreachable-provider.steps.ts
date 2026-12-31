@@ -1,9 +1,6 @@
 import { expect } from 'bun:test';
 import {
-  cutOffPaymentProvider,
   openBilling,
-  providerEvent,
-  releasePaymentConfirmations,
   subscribeToOffer,
 } from '@product/billing-harness/billing-actions';
 import {
@@ -11,6 +8,11 @@ import {
   billingNotice,
   subscriptionEntitlement,
 } from '@product/billing-harness/billing-reads';
+import {
+  cutOffPaymentProvider,
+  providerEvent,
+  releasePaymentConfirmations,
+} from '@product/billing-harness/provider-scenarios';
 import { letTimePass } from '@product/test-world-harness/actions';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then } from '@product/test-world-harness/define';

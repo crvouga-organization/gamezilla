@@ -29,10 +29,12 @@ import {
 } from '@product/game-session-harness/puzzle-source-ui';
 import {
   onlineNowRow,
-  openPersonApp,
-  openUserObservatory,
   watchedPlace,
   watchedScreen,
+} from '@product/observatory-actions-harness/session-reads';
+import {
+  openPersonApp,
+  openUserObservatory,
   watchLive,
 } from '@product/observatory-actions-harness/user-observatory-actions';
 import { ADMINISTRATION_PATH } from '@product/observatory-shared/observatory-routes';

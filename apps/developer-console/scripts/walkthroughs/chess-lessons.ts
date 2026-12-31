@@ -1,7 +1,60 @@
+import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { authenticate } from './actions/people';
+import { host } from './actions/play';
 import { hosting } from './actions/variants';
+
+async function boardAppearance(d: Director) {
+  await authenticate(d, false, true);
+  const a = d.actor('A');
+  const b = d.actor('B');
+  const menu = H.gameMenu('chess');
+  const settings = H.gameChoice('settings');
+  await d.step(
+    ['choose', 'Chess settings', 'A'],
+    'Choose Orchard and High contrast in chess settings',
+    'Both choices appear together in the board preview',
+    async () => {
+      await host(a);
+      await a.hit(menu, settings);
+      await a.hit('chess-board-board-theme-control-emerald');
+      await a.attribute('chess-look', 'data-look', 'emerald carved');
+      await a.hit('chess-board-piece-set-control-high-contrast');
+      await a.attribute('chess-look', 'data-look', 'emerald high-contrast');
+    }
+  );
+  await d.step(
+    ['close', 'Spaces', 'A'],
+    'Stop the first space',
+    'The first device returns to Spaces',
+    async () => {
+      await stopActiveSpace(a.ui);
+      await a.see(H.spaceStopped);
+    }
+  );
+  await d.step(
+    ['restore', 'Chess settings', 'B'],
+    'Open chess settings on the second device',
+    'The same account shows High contrast pieces on Orchard squares',
+    async () => {
+      await host(b);
+      await b.hit(menu, settings);
+      await b.attribute('chess-look', 'data-look', 'emerald high-contrast');
+    }
+  );
+  await d.step(
+    ['reset', 'Chess settings', 'B'],
+    'Reset chess settings',
+    'The preview returns to Carved pieces on Maple squares',
+    async () => {
+      await b.hit('game-settings-reset');
+      await b.attribute('chess-look', 'data-look', 'default carved');
+      await b.reveal('chess-look');
+    }
+  );
+}
 
 async function stalemate(d: Director) {
   await hosting(d);
@@ -53,6 +106,20 @@ async function stalemate(d: Director) {
   );
 }
 export const chessLessons: Plan[] = [
+  {
+    spec: journey({
+      id: 'chess-appearance',
+      title: 'Keep a chessboard across devices',
+      description:
+        'Preview a board and pieces, see them on another device and restore the defaults.',
+      roles: ['Player', 'Second device'],
+      features: ['games', 'chess'],
+      routes: spaceRoutes,
+      states: ['choose', 'restore', 'reset'],
+      sources: ['chess/chess-appearance'],
+    }),
+    perform: boardAppearance,
+  },
   {
     spec: journey({
       id: 'chess-practice',

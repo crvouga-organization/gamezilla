@@ -6,19 +6,16 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "apps/api": {
-    "SRP-MOD-IO-CAPS": 3,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1
   },
   "apps/client": {
-    "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
   "apps/stack": {
     "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 7,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -33,9 +30,6 @@
   "product/profile/account-privacy-client": {
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
-  },
-  "product/profile/account-privacy-harness": {
-    "SRP-MOD-EXPORTS": 1
   },
   "product/app-shell/app-config-shared": {
     "SRP-PKG-COHESION": 1
@@ -90,8 +84,6 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/billing/billing-harness": {
-    "SRP-MOD-EXPORTS": 2,
-    "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1
   },
@@ -137,12 +129,9 @@
   "product/games/connect-four/connect-four-shared": {
     "SRP-MOD-EXPORTS": 0
   },
-  "product/infrastructure/infra-database-server": {
-    "SRP-PKG-COHESION": 1
-  },
   "product/infrastructure/infra-storage-shared": {
-    "SRP-MOD-IO-CAPS": 1,
-    "SRP-PKG-COHESION": 1
+    "SRP-MOD-IO-CAPS": 0,
+    "SRP-PKG-COHESION": 0
   },
   "product/friends/friends-client": {
     "SRP-PKG-DEPS": 1,
@@ -250,7 +239,6 @@
   },
   "product/developer-tools/test-world-harness": {
     "SRP-MOD-EXPORTS": 5,
-    "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -268,14 +256,14 @@
     "SRP-MOD-EXPORTS": 0
   },
   "product/infrastructure/infra-server": {
-    "SRP-MOD-EXPORTS": 4,
-    "SRP-MOD-IO-CAPS": 5,
+    "SRP-MOD-EXPORTS": 2,
+    "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/infrastructure/infra-shared": {
-    "SRP-MOD-EXPORTS": 4,
+    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1,
     "SRP-PKG-PREFIX-CLUSTER": 1
@@ -315,9 +303,6 @@
   },
   "product/infrastructure/infra-observability-shared": {
     "SRP-PKG-COHESION": 1
-  },
-  "product/observatory/observatory-actions-harness": {
-    "SRP-MOD-EXPORTS": 1
   },
   "product/observatory/observatory-client": {
     "SRP-PKG-DEPS": 1,
@@ -402,12 +387,10 @@
     "SRP-PKG-DEPS": 1
   },
   "product/infrastructure/infra-secrets-server": {
-    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1
   },
   "product/infrastructure/infra-secrets-shared": {
-    "SRP-MOD-IO-CAPS": 10,
     "SRP-PKG-COHESION": 1
   },
   "product/games/sokoban/sokoban-harness": {
@@ -441,12 +424,11 @@
     "SRP-PKG-PREFIX-CLUSTER": 1
   },
   "product/app-shell/app-module-shared": {
-    "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },
   "platform/build/workspace-cli-harness": {
-    "SRP-MOD-EXPORTS": 14,
-    "SRP-MOD-IO-CAPS": 18,
+    "SRP-MOD-EXPORTS": 13,
+    "SRP-MOD-IO-CAPS": 15,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,
@@ -541,10 +523,6 @@
   "platform/db/db-schema-shared": {
     "SRP-PKG-FILES": 1
   },
-  "platform/build/dev-owner-server": {
-    "SRP-MOD-EXPORTS": 1,
-    "SRP-MOD-IO-CAPS": 1
-  },
   "platform/device/device-shared": {
     "SRP-PKG-COHESION": 1
   },
@@ -569,7 +547,6 @@
     "SRP-PKG-FILES": 1
   },
   "platform/spec-languages/gherkin-shared": {
-    "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1
   },
   "product/developer-tools/test-console-client": {
@@ -592,7 +569,7 @@
     "SRP-PKG-COHESION": 0
   },
   "product/infrastructure/observability-cli-server": {
-    "SRP-MOD-IO-CAPS": 1
+    "SRP-MOD-IO-CAPS": 0
   },
   "platform/observability/observability-cli-shared": {
     "SRP-PKG-COHESION": 1
