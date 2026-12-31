@@ -59,7 +59,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 15 |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | [colonist.public-open-games](rivals/COLONIST.md#colonistpublic-open-games) 4/5 | 19 |
 | Sign-in methods | incomplete | [partial 2/5](OURS.md#ourssign-in-methods) | [board-game-arena.sign-in-methods](rivals/BOARD_GAME_ARENA.md#board-game-arenasign-in-methods) 4/5 | 29 |
-| Opening explorer (chess) | incomplete | [partial 2/5](OURS.md#ourschess-opening-explorerchess) | [lichess.chess-opening-explorer.chess](rivals/LICHESS.md#lichesschess-opening-explorerchess) 3/5 | 10 |
 | Marking the board (chess) | incomplete | [partial 3/5](OURS.md#oursboard-annotationchess) | [chess-com.board-annotation.chess](rivals/CHESS_COM.md#chess-comboard-annotationchess) | 8 |
 
 ## Behind on quality

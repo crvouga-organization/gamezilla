@@ -256,15 +256,15 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-board.tsx), 
 
 #### ours.chess-opening-explorer.chess
 
-partial · 2/5
+present · 3/5
 
-An explorer in game history shows next moves with results, but only from the player's own loaded games. Opening names come from an open CC0 list. There is no database of master or public games.
+In study and a finished game's Analyze line, choose a move to follow a public opening. The explorer names positions, explains which move was played most, compares scores for the side to move, and shows frequency and wins, draws and losses. Previously fetched positions work offline. Personal results remain in game history.
 
-**Why.** It answers how I score in a line, but not what other people play, which is the main reason to open an explorer.
+**Why.** A player can compare real alternatives and try them without signing in. A single historical month limits what the results can say about current play.
 
-**Limits.** Searched explorer, master and database in the chess and history libraries: only personal history is used.
+**Limits.** The public sample covers 121,332 rated standard games from January 2013, the first six moves per side and positions with at least 20 games. No masters, date, rating or speed filters and no endgame tablebase.
 
-Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx)
+Proof: [source](../../product/play/game-session-client/src/history-explorer.tsx), [source](../../product/games/chess/chess-companion-shared/src/openings.ts), [test](../../product/play/game-session-client/tests/history-explorer.test.tsx), [source](../../product/games/chess/chess-study-client/src/opening-explorer.tsx), [source](../../product/games/chess/chess-root-client/src/chess-game-presentation.tsx), [test](../../product/games/chess/chess-study-client/tests/opening-explorer.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts), [ours.chess-opening-explorer.study](OURS.md#ourschess-opening-explorerstudy), [ours.chess-opening-explorer.review](OURS.md#ourschess-opening-explorerreview)
 
 #### ours.clock-options.battleship
 
@@ -5750,6 +5750,30 @@ Rue and Advanced are selected. The description explains the preference for devel
 ![Chess Study opponents on desktop](../../docs/competitive-intelligence/images/ours-726e9f0ffab6cf5d.webp)
 
 **Limits.** Captured the Study screen in a local Vite fixture with test storage.
+
+#### ours.chess-opening-explorer.study
+
+**Opening explorer in study**
+
+web-mobile · 390×844 · anonymous · player · browser-automation · 2026-12-31T07:09:57Z · `ours:/chess/fixture/study`
+
+Study compares the two most common replies to e4 from the perspective of Black.
+
+![Opening explorer in study](../../docs/competitive-intelligence/images/ours-4b3fcaed7bcbdb37.webp)
+
+**Limits.** Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture.
+
+#### ours.chess-opening-explorer.review
+
+**Opening explorer in review**
+
+web-desktop · 1440×1080 · anonymous · player · browser-automation · 2026-12-31T07:11:11Z · `ours:/chess/fixture/review`
+
+Choosing c5 in a finished game’s analysis updates the board to the Sicilian Defense and shows scores for White.
+
+![Opening explorer in review](../../docs/competitive-intelligence/images/ours-b189e33c05514508.webp)
+
+**Limits.** Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture.
 
 #### ours.offline-return.bot
 

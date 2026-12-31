@@ -34,7 +34,10 @@ import {
 import { devFastReload } from '@product/app-shell-vite-server/dev-fast-reload';
 import { freshLandingHtml } from '@product/app-shell-vite-server/fresh-landing';
 import { linguiMacro } from '@product/app-shell-vite-server/lingui-macro';
-import { offlinePlay } from '@product/app-shell-vite-server/offline-play';
+import {
+  offlinePlay,
+  openingAssets,
+} from '@product/app-shell-vite-server/offline-play';
 import { openingChunks } from '@product/app-shell-vite-server/opening-chunks';
 import {
   filesArriveFirst,
@@ -182,6 +185,7 @@ const WEB_STAGES = {
 function devPlugins(): PluginOption[] {
   return [
     compactDesignTokens(),
+    openingAssets(),
     splitIllustrations(),
     ...designSystem.plugins,
     brandHtmlPlugin(),

@@ -797,11 +797,11 @@
     {
       "feature": "chess-opening-explorer",
       "game": "chess",
-      "status": "partial",
-      "statement": "An explorer in game history shows next moves with results, but only from the player's own loaded games. Opening names come from an open CC0 list. There is no database of master or public games.",
+      "status": "present",
+      "statement": "In study and a finished game's Analyze line, choose a move to follow a public opening. The explorer names positions, explains which move was played most, compares scores for the side to move, and shows frequency and wins, draws and losses. Previously fetched positions work offline. Personal results remain in game history.",
       "quality": {
-        "rating": 2,
-        "reason": "It answers how I score in a line, but not what other people play, which is the main reason to open an explorer."
+        "rating": 3,
+        "reason": "A player can compare real alternatives and try them without signing in. A single historical month limits what the results can say about current play."
       },
       "proof": [
         {
@@ -815,10 +815,34 @@
         {
           "kind": "test",
           "path": "product/play/game-session-client/tests/history-explorer.test.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-study-client/src/opening-explorer.tsx"
+        },
+        {
+          "kind": "source",
+          "path": "product/games/chess/chess-root-client/src/chess-game-presentation.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/games/chess/chess-study-client/tests/opening-explorer.test.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/app-shell/app-shell-vite-server/tests/opening-assets.test.ts"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-opening-explorer.study"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.chess-opening-explorer.review"
         }
       ],
       "limitations": [
-        "Searched explorer, master and database in the chess and history libraries: only personal history is used."
+        "The public sample covers 121,332 rated standard games from January 2013, the first six moves per side and positions with at least 20 games. No masters, date, rating or speed filters and no endgame tablebase."
       ]
     },
     {
@@ -17407,6 +17431,70 @@
       },
       "limitations": [
         "Captured the Study screen in a local Vite fixture with test storage."
+      ]
+    },
+    {
+      "id": "ours.chess-opening-explorer.study",
+      "title": "Opening explorer in study",
+      "description": "Study compares the two most common replies to e4 from the perspective of Black.",
+      "url": "ours:/chess/fixture/study",
+      "capturedAt": "2026-12-31T07:09:57Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Opening explorer",
+        "Undo move",
+        "B00 · King's Pawn Game",
+        "Black’s score"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-4b3fcaed7bcbdb37.webp",
+        "sha256": "4b3fcaed7bcbdb37b6ee65ba3c937baf01a2968e2118558be4092285144ad804",
+        "dhash": "f8ccbeb4b4ac8c8a"
+      },
+      "limitations": [
+        "Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture."
+      ]
+    },
+    {
+      "id": "ours.chess-opening-explorer.review",
+      "title": "Opening explorer in review",
+      "description": "Choosing c5 in a finished game’s analysis updates the board to the Sicilian Defense and shows scores for White.",
+      "url": "ours:/chess/fixture/review",
+      "capturedAt": "2026-12-31T07:11:11Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1080
+      },
+      "auth": "anonymous",
+      "role": "player",
+      "screen": null,
+      "game": "chess",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Analyze line",
+        "Hide opening explorer",
+        "B20 · Sicilian Defense",
+        "White’s score"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-b189e33c05514508.webp",
+        "sha256": "b189e33c05514508cd8f09e7288fbc38d5e0cc1dc1dd94c5e832cb17387a5d7e",
+        "dhash": "08b22a2ab2b2b200"
+      },
+      "limitations": [
+        "Local component fixture with the app theme and real January archive files. The full app and production CDN were outside this capture."
       ]
     },
     {
