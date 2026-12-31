@@ -80,6 +80,7 @@
         "@platform/clock-shared#src",
         "@platform/conformance-shared#src",
         "@platform/dev-owner-server#src",
+        "@platform/factory-server#src",
         "@platform/fs-server#src",
         "@platform/notification-adapter-shared#src",
         "@platform/observability-shared#src",

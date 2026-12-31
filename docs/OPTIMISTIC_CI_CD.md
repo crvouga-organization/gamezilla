@@ -19,8 +19,8 @@ Delivery can proceed during a verification, reporting or repair outage.
 A change can reach players before anyone knows whether it works.
 
 **GitHub Issues is the boundary for source repair.** CI reports failures and
-updates the evidence. Anyone taking responsibility uses the ordinary GitHub
-assignee field. They can work manually or use external automation. Reporting
+updates the evidence. People claim work through the GitHub assignee field. The optional
+Actions repair workflow leases unassigned issues and yields to assignees. Reporting
 and publication must work even when nobody is available.
 
 Traffic recovery has a different purpose. It restores service by switching
