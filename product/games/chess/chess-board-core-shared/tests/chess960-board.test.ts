@@ -24,7 +24,6 @@ function square(name: string): Square {
   return name;
 }
 
-/** The start with only the kings and the rooks of one wing, a move into the game. */
 function clearedStart(seed: number, wing: 'g' | 'c'): string {
   const [placement = '', , rights = ''] = chess960Initial(seed).split(' ');
   const right = rights.charAt(wing === 'g' ? 2 : 3);
@@ -37,7 +36,6 @@ function clearedStart(seed: number, wing: 'g' | 'c'): string {
   return `${back}/pppppppp/8/8/8/8/PPPPPPPP/${back.toUpperCase()} w ${right.toUpperCase()}${right} - 0 9 960:${seed}`;
 }
 
-/** Every way the 960 starts can put a king and the rook of one wing, once each. */
 function castlingLayouts(
   wing: 'g' | 'c'
 ): readonly [seed: number, start: string][] {
@@ -96,6 +94,40 @@ test.each(['g', 'c'] as const)(
   }
 );
 
+function legalMoves(game: ChessGame): { from: Square; to: Square }[] {
+  const { position, turn } = game.getSnapshot();
+  return position.flatMap((piece, index) => {
+    if (piece?.color !== turn) return [];
+    const from = square(`${'abcdefgh'.charAt(index % 8)}${(index >> 3) + 1}`);
+    return game.legalMovesFrom(from).map((to) => ({ from, to }));
+  });
+}
+
+function playsLikeTheRules(seed: number, picks: readonly number[]): void {
+  const game = new ChessGame(chess960Initial(seed));
+  const watcher = new ChessGame(chess960Initial(seed));
+  for (const pick of picks) {
+    const { fen, isGameOver } = game.getSnapshot();
+    if (isGameOver) return;
+    const moves = legalMoves(game);
+    const move = present(moves[Math.floor(pick * moves.length)], fen);
+    const queens = game.moveRequiresPromotion(move.from, move.to);
+    const played = game.tryMove({
+      ...move,
+      ...(queens ? { promotion: 'q' as const } : {}),
+    });
+    if (!played.ok) throw new Error(`${JSON.stringify(move)} in ${fen}`);
+    const action =
+      chess960Action(fen, played.move) ??
+      move.from + move.to + (queens ? 'q' : '');
+    const line = present(line960(chess960Fen(fen), [action]), action);
+    const next = game.getSnapshot().fen;
+    expect(next).toBe(withStart(line.fen, seed));
+    expect(watcher.applyExternalFen(next)?.moved).not.toBeNull();
+    expect(watcher.getSnapshot().fen).toBe(next);
+  }
+}
+
 test('the board plays any Chess960 game the reference rules allow, and no other move', () => {
   assertProperty(
     'the Chess960 board and the reference rules reach the same positions',
@@ -104,37 +136,7 @@ test('the board plays any Chess960 game the reference rules allow, and no other 
       fc.array(fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true }), {
         maxLength: 30,
       }),
-      (seed, picks) => {
-        const game = new ChessGame(chess960Initial(seed));
-        const watcher = new ChessGame(chess960Initial(seed));
-        for (const pick of picks) {
-          const { fen, position, turn, isGameOver } = game.getSnapshot();
-          if (isGameOver) return;
-          const squares = position.flatMap((piece, index) =>
-            piece?.color === turn
-              ? [square(`${'abcdefgh'.charAt(index % 8)}${(index >> 3) + 1}`)]
-              : []
-          );
-          const moves = squares.flatMap((from) =>
-            game.legalMovesFrom(from).map((to) => ({ from, to }))
-          );
-          const move = present(moves[Math.floor(pick * moves.length)], fen);
-          const promotion = game.moveRequiresPromotion(move.from, move.to);
-          const played = game.tryMove({
-            ...move,
-            ...(promotion ? { promotion: 'q' as const } : {}),
-          });
-          if (!played.ok) throw new Error(`${JSON.stringify(move)} in ${fen}`);
-          const action =
-            chess960Action(fen, played.move) ??
-            move.from + move.to + (promotion ? 'q' : '');
-          const line = present(line960(chess960Fen(fen), [action]), action);
-          const next = game.getSnapshot().fen;
-          expect(next).toBe(withStart(line.fen, seed));
-          expect(watcher.applyExternalFen(next)?.moved).not.toBeNull();
-          expect(watcher.getSnapshot().fen).toBe(next);
-        }
-      }
+      playsLikeTheRules
     )
   );
 });

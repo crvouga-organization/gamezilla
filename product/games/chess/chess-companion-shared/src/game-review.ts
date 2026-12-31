@@ -4,6 +4,11 @@ import type {
   ReviewPhase,
 } from '@platform/turn-game-shared/game-companion';
 import { isChess960 } from '@product/chess-rules-shared/chess960-position';
+import {
+  boardAt,
+  chess960Castle,
+  moveCount,
+} from '@product/chess-rules-shared/position-reading';
 import { ChessReader, type Reading, shareOf } from './chess-reader';
 import { isEndgame } from './game-plan';
 import {
@@ -14,7 +19,6 @@ import {
   sacrificedPiece,
 } from './move-facts';
 import { ecoAt, inBook, openingName } from './openings';
-import { boardAt, chess960Castle, moveCount } from './position-reading';
 import { finished, type Slices } from './slices';
 
 export type ChessReviewMove = {

@@ -1,4 +1,5 @@
 import { t } from '@lingui/core/macro';
+import { actionSquares } from '@product/chess-board-core-shared/match-action';
 import { chessGameShared } from '@product/chess-game-shared/chess-game';
 import {
   type GameLesson,
@@ -6,7 +7,7 @@ import {
   turnLessonSequence,
   turnLessonStep,
 } from '@product/how-to-play-client/lesson';
-import { ChessGameBoard, chessMoveSquares } from './chess-game-presentation';
+import { ChessGameBoard } from './chess-game-presentation';
 
 const rules = chessGameShared.turnGame.rules;
 
@@ -14,7 +15,7 @@ function squareFocusPrompt(
   action: string,
   fallback: () => string
 ): (square: string) => string {
-  const guide = chessMoveSquares(action);
+  const guide = actionSquares(action);
   return (square: string) => {
     if (!guide) return fallback();
     return square === guide.from
@@ -24,7 +25,7 @@ function squareFocusPrompt(
 }
 
 function guidedMove(step: Parameters<typeof turnLessonStep>[2]) {
-  const guide = chessMoveSquares(step.action);
+  const guide = actionSquares(step.action);
   const board = practiceBoard((props) => (
     <ChessGameBoard
       onBrowse={props.onBrowse}
@@ -50,7 +51,7 @@ function guidedMove(step: Parameters<typeof turnLessonStep>[2]) {
 }
 
 function guidedSequence(step: Parameters<typeof turnLessonSequence>[2]) {
-  const guides = step.turns.map((turn) => chessMoveSquares(turn.action));
+  const guides = step.turns.map((turn) => actionSquares(turn.action));
   const board = practiceBoard((props) => (
     <ChessGameBoard
       onBrowse={props.onBrowse}

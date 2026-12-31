@@ -1,6 +1,5 @@
 import { expect, test } from 'bun:test';
 import { chessTurnGame } from '@product/chess-game-shared/chess-game';
-import { chess960Initial } from '@product/chess-rules-shared/chess960-position';
 import { chessPresentation } from '../src/chess-game-presentation';
 
 const { rules } = chessTurnGame;
@@ -48,8 +47,7 @@ test('a Chess960 player is reminded how to castle', () => {
 
 test('the history never compares a Chess960 position with a standard one', () => {
   const key = chessPresentation.historyPositionKey;
-  const usualRow = chess960Initial(518);
-  expect(usualRow.split(' ')[0]).toBe(standard.split(' ')[0]);
+  const usualRow = `${standard.replace('KQkq', 'HAha')} 960:518`;
   expect(key?.(usualRow)).toBeDefined();
   expect(key?.(usualRow)).not.toBe(key?.(standard));
 });

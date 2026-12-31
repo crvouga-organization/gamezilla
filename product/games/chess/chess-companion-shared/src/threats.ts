@@ -1,7 +1,7 @@
+import { boardAt } from '@product/chess-rules-shared/position-reading';
 import { hangingPieces } from '@product/chess-rules-shared/tactics';
 import type { Chess, PieceSymbol, Square } from 'chess.js';
 import { PIECE_WORTH, passed } from './board-view';
-import { boardAt } from './position-reading';
 
 export type Threat =
   | { readonly kind: 'mate' }

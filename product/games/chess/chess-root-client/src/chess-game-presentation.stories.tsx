@@ -1,15 +1,14 @@
 import { TWO_PLAYER_SIDES } from '@platform/turn-game-shared/game-rules';
-import { Region } from '@platform/ui-semantic-client/semantic-section';
 import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 import { withChessPreferences } from '@product/chess-puzzle-client/chess-puzzle-story.example';
 import {
   BOARD_CONTROLS_EXCLUDE,
   boardArgs,
-  GameFrameOptions,
   type GameTableStory,
   renderGameTable,
 } from '@product/game-session-client/game-frame-table.example';
-import { createSignal, merge } from 'solid-js';
+import { GameOptionsExample } from '@product/game-session-client/game-options.example';
+import { merge } from 'solid-js';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessBoardContext } from './chess-board-story.example';
@@ -479,25 +478,12 @@ export const Chess960Castling: Story = {
 
 /** Before the game: the host picks the rules, and the choice says what it changes. */
 export const RulesChoice: Story = {
-  render: () => {
-    const { rules } = chessTurnGame;
-    const [position, setPosition] = createSignal(rules.initial());
-    return (
-      <Region purpose="preparation">
-        <GameFrameOptions
-          options={chessPresentation.frame.options}
-          position={position()}
-          editable={true}
-          apply={(choice) => {
-            const next = rules.configuration?.apply(position(), choice, 'a:1');
-            if (!next) throw new Error('Invalid chess rules');
-            setPosition(next);
-            return Promise.resolve();
-          }}
-        />
-      </Region>
-    );
-  },
+  render: () => (
+    <GameOptionsExample
+      options={chessPresentation.frame.options}
+      rules={chessTurnGame.rules}
+    />
+  ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(

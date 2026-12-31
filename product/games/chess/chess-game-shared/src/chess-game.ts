@@ -7,8 +7,8 @@ import {
   chessRules,
 } from '@product/chess-match-shared/chess-rules';
 import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
-import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
 import { isChess960 } from '@product/chess-rules-shared/chess960-position';
+import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { chessAutomation } from './chess-automation';
 
@@ -16,6 +16,7 @@ export {
   capturedPiecesText,
   chessPositionDraw,
   chessPositionInCheck,
+  chessRulesOf,
   type MaterialBalance,
   materialAdvantageLabel,
   materialBalance,

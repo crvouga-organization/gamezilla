@@ -4,6 +4,7 @@ import {
 } from '@platform/property-shared/mutation-runner';
 
 const test = 'tests/saved-lines.test.ts';
+const chess960 = 'tests/chess960-game.test.ts';
 const mutants: readonly Mutant[] = [
   {
     test,
@@ -100,6 +101,40 @@ const mutants: readonly Mutant[] = [
     find: "if (history === '') return initialBoard(position);",
     replace: "if (history === '') return new Chess();",
     evidence: /\(fail\) a timeout before the first move/,
+  },
+  {
+    test: chess960,
+    file: 'product/games/chess/chess-match-shared/src/chess960-line.ts',
+    id: 'chess960-foreign-history',
+    find: 'if (line.position !== position)',
+    replace: 'if (false)',
+    evidence: /\(fail\) a Chess960 game replays, reads back and refuses/,
+  },
+  {
+    test: chess960,
+    file: 'product/games/chess/chess-companion-shared/src/engine-moves.ts',
+    id: 'chess960-castle-through-check',
+    find: 'if (passed && position.attacked(square, -position.side)) return false;',
+    replace: '',
+    evidence:
+      /\(fail\) castling in Chess960 when the king would cross an attack/,
+  },
+  {
+    test: chess960,
+    file: 'product/games/chess/chess-rules-shared/src/chess960.ts',
+    id: 'chess960-keep-lost-rights',
+    find: 'return rook !== from && rook !== uci.slice(2, 4);',
+    replace: 'return true;',
+    evidence: /\(fail\) a Chess960 game agrees with the reference rules/,
+  },
+  {
+    test: chess960,
+    file: 'product/games/chess/chess-match-shared/src/chess-rules.ts',
+    id: 'chess960-switch-mid-game',
+    find: 'if (!unplayed(position)) return null;',
+    replace: '',
+    evidence:
+      /\(fail\) a table picks the rules before the first move and never/,
   },
 ];
 export const chessCampaign = { entry: import.meta, mutants };

@@ -4,19 +4,27 @@ import { EnginePosition } from '@product/chess-companion-shared/engine-position'
 
 setDefaultTimeout(60_000);
 
+const MOST_STEPS = 5_000_000;
+
 function perft(position: EnginePosition, depth: number): number {
-  const moves = engineLegalMoves(position);
-  if (depth <= 1) return moves.length;
+  const levels = [engineLegalMoves(position)];
   let games = 0;
-  for (const move of moves) {
-    position.make(move);
-    games += perft(position, depth - 1);
-    position.unmake();
+  for (let step = 0; step < MOST_STEPS; step++) {
+    const moves = levels.at(-1);
+    if (moves === undefined) return games;
+    if (levels.length === depth) games += moves.length;
+    const move = levels.length === depth ? undefined : moves.pop();
+    if (move === undefined) {
+      levels.pop();
+      if (levels.length > 0) position.unmake();
+    } else {
+      position.make(move);
+      levels.push(engineLegalMoves(position));
+    }
   }
-  return games;
+  throw new Error(`Counting to depth ${depth} did not finish`);
 }
 
-/** Chess960 perft results published by the Chess Programming Wiki. */
 const PUBLISHED: readonly [fen: string, counts: readonly number[]][] = [
   [
     'bqnb1rkr/pp3ppp/3ppn2/2p5/5P2/P2P4/NPP1P1PP/BQ1BNRKR w HFhf - 2 9',

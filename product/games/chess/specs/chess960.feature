@@ -47,13 +47,15 @@ Feature: Chess960 in a game session
 
   Rule: A finished Chess960 game stays in the history as Chess960
 
-    Scenario: The history names Chess960 and replays the shuffled start
+    Scenario: The replay starts from the shuffled back row
       Given Alice has an active Chess960 game session with Bob where White can castle
-      When Bob resigns the game session
-      Then The newest game in Alice's history is Chess960
-      And Its replay starts from the shuffled back row
+      And Bob resigns the game session
+      When Alice replays the finished game from the history
+      Then Alice sees the replay start from the shuffled back row
+      And Alice's history calls the game Chess960
 
     Scenario: A standard game is not called Chess960
       Given Alice has an active game session between Alice as White and Bob as Black
-      When Bob resigns the game session
-      Then The newest game in Alice's history is not Chess960
+      And Bob resigns the game session
+      When Alice replays the finished game from the history
+      Then Alice's history does not call the game Chess960

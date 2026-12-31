@@ -1,3 +1,4 @@
+import type { HomeFiles } from '@product/chess-rules-shared/position-reading';
 import type { Chess, Color, Square } from 'chess.js';
 import {
   fileOf,
@@ -7,7 +8,6 @@ import {
   piecesOn,
   rankFor,
 } from './board-view';
-import type { HomeFiles } from './position-reading';
 
 function pawnsOf(chess: Chess, color: Color): readonly PieceOn[] {
   return piecesOn(chess).filter(

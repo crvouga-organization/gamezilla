@@ -24,10 +24,6 @@ function standardFields(position: string): FenFields | null {
   return fenConsistencyError(parsed.fields) === null ? parsed.fields : null;
 }
 
-/**
- * The board of a valid standard or Chess960 position. A Chess960 board does not
- * know the position's castling moves, so ask `EnginePosition` for its moves.
- */
 export function readChessPosition(position: string): Chess | null {
   const fields = isChess960(position)
     ? parseChess960(position)

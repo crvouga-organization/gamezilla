@@ -36,7 +36,6 @@ test('all 960 starts offer exactly the opening moves of the reference rules', ()
 
 type Wing = 'O-O' | 'O-O-O';
 
-/** The start with nothing on either back rank but the kings and the rooks that castle on this wing. */
 function onlyCastlers(seed: number, wing: Wing): string {
   const [placement = '', , rights = ''] = start960(seed).split(' ');
   const [short = '', long = ''] = rights.toLowerCase();
@@ -87,7 +86,6 @@ test.each(['O-O', 'O-O-O'] as const)(
 );
 
 const start = fc.integer({ min: 0, max: 959 });
-/** Each choice picks a move by its share of the list, a castle first when `castle` is set. */
 const choices = fc.array(
   fc.record({
     castle: fc.boolean(),
@@ -96,29 +94,42 @@ const choices = fc.array(
   { maxLength: 40 }
 );
 
+type Choice = { readonly castle: boolean; readonly pick: number };
+
+function chosenMove(
+  position: EnginePosition,
+  castles: readonly { readonly uci: string }[],
+  { castle, pick }: Choice
+): number {
+  const moves = engineLegalMoves(position);
+  const own = new Set(castles.map(({ uci }) => uci));
+  const castling = moves.filter((move) => own.has(moveUci(move)));
+  const from = castle && castling.length > 0 ? castling : moves;
+  return present(from[Math.floor(pick * from.length)], 'a move');
+}
+
+function agreesThroughout(seed: number, picks: readonly Choice[]): void {
+  let fen = start960(seed);
+  const position = new EnginePosition(fen);
+  for (const choice of picks) {
+    const line = present(line960(fen, []), fen);
+    if (line.result !== null) return;
+    expect(engineLegalMoves(position).map(moveUci).toSorted(), fen).toEqual(
+      referenceMoves(fen)
+    );
+    const move = chosenMove(position, line.castles, choice);
+    position.make(move);
+    fen = present(line960(fen, [moveUci(move)]), moveUci(move)).fen;
+    const reached = new EnginePosition(fen);
+    expect(position.squares, fen).toEqual(reached.squares);
+    expect(position.castling, fen).toBe(reached.castling);
+  }
+}
+
 test('every game from any start agrees with the reference rules at every ply', () => {
   assertProperty(
     'Chess960 move generation, moving and castling rights match an independent reference',
-    fc.property(start, choices, (seed, picks) => {
-      let fen = start960(seed);
-      const position = new EnginePosition(fen);
-      for (const { castle, pick } of picks) {
-        const line = present(line960(fen, []), fen);
-        if (line.result !== null) return;
-        const moves = engineLegalMoves(position);
-        expect(moves.map(moveUci).toSorted(), fen).toEqual(referenceMoves(fen));
-        const castles = moves.filter((move) =>
-          line.castles.some(({ uci }) => uci === moveUci(move))
-        );
-        const from = castle && castles.length > 0 ? castles : moves;
-        const move = present(from[Math.floor(pick * from.length)], 'a move');
-        position.make(move);
-        fen = present(line960(fen, [moveUci(move)]), moveUci(move)).fen;
-        const reached = new EnginePosition(fen);
-        expect(position.squares, fen).toEqual(reached.squares);
-        expect(position.castling, fen).toBe(reached.castling);
-      }
-    })
+    fc.property(start, choices, agreesThroughout)
   );
 });
 

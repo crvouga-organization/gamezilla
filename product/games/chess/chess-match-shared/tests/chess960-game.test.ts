@@ -35,7 +35,6 @@ type Step = {
   readonly winner: unknown;
 };
 
-/** A game played from a start by picking legal moves, castling whenever a pick is high. */
 function playedFrom(seed: number, drawn: readonly number[]) {
   const initial = chess960Initial(seed);
   const actions: string[] = [];
@@ -63,7 +62,12 @@ function playedFrom(seed: number, drawn: readonly number[]) {
   return { initial, actions, steps, position };
 }
 
-const REASON_RESULT = { white: 'w', black: 'b', draw: 'draw' } as const;
+const RESULTS = new Map<unknown, string | null>([
+  ['white', 'w'],
+  ['black', 'b'],
+  ['draw', 'draw'],
+  [null, null],
+]);
 
 test('a Chess960 game agrees with the reference rules on every move, name and ending', () => {
   assertProperty(
@@ -81,10 +85,7 @@ test('a Chess960 game agrees with the reference rules on every move, name and en
       if (last === undefined) return;
       expect(chess960Fen(last.position)).toBe(reference.fen);
       expect(chess960Start(last.position)).toBe(seed);
-      const winner = last.winner as keyof typeof REASON_RESULT | null;
-      expect(winner === null ? null : REASON_RESULT[winner]).toBe(
-        reference.result
-      );
+      expect(RESULTS.get(last.winner)).toBe(reference.result);
     })
   );
 });
@@ -158,6 +159,25 @@ test('a castle is the king taking its own rook in Chess960 and a two-square step
   expect(castled(standard, 'e1g1')).toBe('O-O');
   expect(castled(standard, 'e1h1')).toBeNull();
   expect(castled(standard, 'e1a1')).toBeNull();
+});
+
+const HOME = 'R3K2R w HA - 0 9 960:518';
+const CORNERED = 'rRK4R w HB - 0 9 960:249';
+test.each([
+  ['nothing is attacked', `8/8/${HOME}`, 'O-O', 'O-O-O'],
+  ['the king is in check', `4r3/8/${HOME}`, null, null],
+  ['the king would cross an attack', `5r2/8/${HOME}`, null, 'O-O-O'],
+  ['the king would land in check', `6r1/8/${HOME}`, null, 'O-O-O'],
+  ['only the rook crosses an attack', `1r6/8/${HOME}`, 'O-O', 'O-O-O'],
+  ['the rook uncovers a check', `8/8/${CORNERED}`, 'O-O', null],
+])('castling in Chess960 when %s', (_, rest, short, long) => {
+  const position = `4k3/8/8/8/8/${rest}`;
+  expect(chessRules.recognizes(position)).toBe(true);
+  const king = position.includes('960:249') ? 'c1' : 'e1';
+  const label = (action: string) =>
+    chessRules.play(position, action, '', [])?.label ?? null;
+  expect(label(`${king}h1`)).toBe(short);
+  expect(label(king === 'c1' ? 'c1b1' : 'e1a1')).toBe(long);
 });
 
 test.each([
@@ -258,11 +278,11 @@ const METADATA: GameRecordMetadata = {
   reason: 'resignation',
   mode: 'space',
   participants: [
-    { side: 'white', name: 'Ada', rating: null },
-    { side: 'black', name: 'Bo', rating: null },
+    { name: 'Ada', rating: null },
+    { name: 'Bo', rating: null },
   ],
   timeControl: null,
-} as unknown as GameRecordMetadata;
+};
 
 test('an exported Chess960 game names its variant and start and opens in Study again', () => {
   const { initial, actions, steps, position } = playedFrom(

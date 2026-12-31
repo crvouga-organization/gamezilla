@@ -66,7 +66,6 @@ export function chooseChessMove(
 
 const ENGINE_VALUE = [1, 1, 3, 3, 5, 9, 0];
 
-/** The same choice as `chooseChessMove`, over moves that include Chess960 castling. */
 function chooseChess960Action(
   position: string,
   random: Random,

@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import type { BotSearch } from './game-companion';
+import type { GameConfiguration } from './game-configuration';
 import type { PuzzleFeedCapability } from './game-puzzle-feed';
 import type { GameRecordMetadata } from './game-record';
 import type { RegisteredSimulation } from './game-simulation';
@@ -140,15 +141,7 @@ export type GamePositionRules = {
   readonly recognizes: (position: string) => boolean;
   readonly initial: () => string;
   readonly setup?: PrivateSetupRules;
-  readonly configuration?: {
-    /** A choice that draws something at random draws it from `seed`, so everyone who applies the choice with the same seed gets the same position. */
-    readonly apply: (
-      position: string,
-      choice: string,
-      seed?: string
-    ) => string | null;
-    readonly restart: (position: string) => string;
-  };
+  readonly configuration?: GameConfiguration;
 };
 
 export type GameRules = GamePositionRules & {

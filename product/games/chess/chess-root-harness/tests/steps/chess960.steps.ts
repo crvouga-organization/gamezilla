@@ -1,34 +1,32 @@
 import { expect } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import {
-  chess960Start,
-  isChess960,
-} from '@product/chess-rules-shared/chess960-position';
+import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
+import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
 import {
   chessRulesNamed,
   chooseChessRules,
   historyRecordText,
+  replayedPosition,
+  replayFromStart,
+  returnToHistory,
   startChess960AgainstBot,
 } from '@product/chess-root-harness/chess960-actions';
 import {
   backRow,
   castlingLine,
 } from '@product/chess-root-harness/chess960-lines';
-import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
-import { CHESS_GAME_ID } from '@product/chess-root-harness/chess-playable';
-import { openGameHistory } from '@product/game-session-harness/game-history-actions';
 import {
-  gameHistoryReviewPosition,
-  openGameHistoryRecord,
-} from '@product/game-session-harness/game-history-review';
+  chess960Start,
+  isChess960,
+} from '@product/chess-rules-shared/chess960-position';
 import {
   openGameChoice,
   pickGame,
 } from '@product/game-session-harness/game-navigation';
+import { reviewLatestGameSession } from '@product/game-session-harness/game-session-history';
 import { readGameSessionScreen } from '@product/game-session-harness/game-session-screen';
 import { attemptGameSession } from '@product/game-session-harness/game-session-ui';
 import { startSpace } from '@product/spaces-harness/space-actions';
-import { actorUi } from '@product/test-world-harness/actor-ui';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { history } from './game-session-histories.steps';
@@ -170,26 +168,27 @@ Then('The bot answers with a legal Chess960 move', async (w) => {
   expect(status).toBe('active');
   expect(chess960Start(await position(w))).toBe(chess960Start(start));
 });
-Then(
-  "The newest game in {actor}'s history is Chess960",
-  async (w, actor: string) => {
-    await w.s.apply(openGameHistory, actor);
-    expect(await w.s.read(historyRecordText, actor)).toContain('Chess960');
-  }
+When(
+  '{actor} replays the finished game from the history',
+  async (w, actor: string) => w.s.apply(reviewLatestGameSession, actor)
 );
 Then(
-  "The newest game in {actor}'s history is not Chess960",
+  '{actor} sees the replay start from the shuffled back row',
   async (w, actor: string) => {
-    await w.s.apply(openGameHistory, actor);
-    expect(await w.s.read(historyRecordText, actor)).not.toContain('Chess960');
+    await w.s.apply(replayFromStart, actor);
+    expect(await w.s.read(replayedPosition, actor)).toBe(
+      String(w.memo.get('chess960-start'))
+    );
   }
 );
-Then('Its replay starts from the shuffled back row', async (w) => {
-  const actor = customHost(w);
-  await w.s.apply(openGameHistoryRecord, actor);
-  const ui = await w.s.read(actorUi, actor);
-  await ui.get('game-history-review-first').tap();
-  expect(await w.s.read(gameHistoryReviewPosition, actor)).toBe(
-    String(w.memo.get('chess960-start'))
-  );
-});
+
+function historyNames(named: boolean) {
+  return async (w: HarnessWorld, actor: string) => {
+    await w.s.apply(returnToHistory, actor);
+    const text = await w.s.read(historyRecordText, actor);
+    expect(text.includes('Chess960')).toBe(named);
+  };
+}
+
+Then("{actor}'s history calls the game Chess960", historyNames(true));
+Then("{actor}'s history does not call the game Chess960", historyNames(false));

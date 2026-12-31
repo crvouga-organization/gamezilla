@@ -1,7 +1,10 @@
 import { assert } from '@platform/assert-shared/singleton';
+import {
+  boardAt,
+  drawnOnBoard,
+} from '@product/chess-rules-shared/position-reading';
 import { moveUci } from './engine-move-code';
 import { EngineSearch, mateDistance } from './engine-search';
-import { boardAt, drawnOnBoard } from './position-reading';
 import { finished, type Slices } from './slices';
 
 export type Reading = {

@@ -38,7 +38,6 @@ function rankText(position: EnginePosition, rank: number): string {
   return gap === 0 ? text : `${text}${gap}`;
 }
 
-/** Chess960 rights name each rook's file, since the rook can start on any. */
 function castlingLetter(position: EnginePosition, right: number): string {
   if (!position.chess960) return CASTLING_LETTERS.charAt(right);
   const file = squareName(at(position.castleRooks, right)).charAt(0);

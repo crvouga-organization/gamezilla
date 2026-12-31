@@ -162,7 +162,6 @@ function clockedMoves(
   });
 }
 
-/** A Chess960 game as PGN that other programs open: it names the variant and its start. */
 export function chess960Record(
   start: string,
   moves: readonly RecordedMove[],

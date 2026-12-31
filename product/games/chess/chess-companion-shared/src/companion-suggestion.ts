@@ -1,7 +1,11 @@
+import {
+  boardAt,
+  chess960Castles,
+  drawnOnBoard,
+} from '@product/chess-rules-shared/position-reading';
 import type { PieceSymbol, Square } from 'chess.js';
 import { ChessReader } from './chess-reader';
 import { type MoveFact, meritsOf } from './move-facts';
-import { boardAt, chess960Castles, drawnOnBoard } from './position-reading';
 
 export type ChessSuggestion = {
   readonly uci: string;

@@ -13,7 +13,6 @@ export type BoardRulesPort = {
   ) => boolean;
   readonly legalTargetsFrom: (square: Square) => readonly Square[];
   readonly premoveTargetsFrom: (square: Square) => readonly Square[];
-  /** Whether a king on `from` castles by going onto its own rook on `to`. */
   readonly castlesOnto: (from: Square, to: Square) => boolean;
   readonly moveRequiresPromotion: (from: Square, to: Square) => boolean;
   readonly tryMove: (move: MoveInput) => TryMoveResult;

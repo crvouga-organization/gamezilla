@@ -2,18 +2,10 @@ import { assert } from '@platform/assert-shared/singleton';
 import { board960, start960 } from './chess960';
 import { type FenFields, fenConsistencyError, parseFen } from './fen';
 
-/**
- * A Chess960 match position is Shredder-FEN, whose castling rights name the
- * rooks' files, followed by the number of the start it was played from:
- * `… w HAha - 0 1 960:518`. The number keeps the variant part of every position
- * of the game, including those where nobody can castle any more, and no
- * standard position has it.
- */
 const START_TAG = /^960:(0|[1-9]\d{0,2})$/;
 const STARTS = 960;
 const FILES = 'abcdefgh';
 
-/** The number of the start this position was played from, or null for a standard position. */
 export function chess960Start(position: string): number | null {
   const tag = START_TAG.exec(position.split(' ')[6] ?? '');
   if (tag === null) return null;
@@ -35,15 +27,10 @@ export function withStart(fen: string, start: number): string {
   return `${fen} 960:${start}`;
 }
 
-/** The position in the notation other chess programs read, without the start's number. */
 export function chess960Fen(position: string): string {
   return position.split(' ', 6).join(' ');
 }
 
-/**
- * The position as rules that only know standard castling can read it. A Chess960
- * position keeps everything but its castling rights, which they cannot express.
- */
 export function standardFen(position: string): string {
   return isChess960(position) ? board960(chess960Fen(position)) : position;
 }
@@ -58,7 +45,6 @@ function expanded(rank: string): string {
   return rank.replace(/\d/g, (gap) => '.'.repeat(Number(gap)));
 }
 
-/** Every right names a rook still on its home square beside a king that has never moved. */
 function rightsHold(fields: FenFields, rights: string, start: number): boolean {
   if (rights === '-') return true;
   const home = homes(start);
@@ -77,10 +63,6 @@ function rightsHold(fields: FenFields, rights: string, start: number): boolean {
   });
 }
 
-/**
- * The fields of a well-formed Chess960 match position, castling rights aside, or
- * null. With White to move on move one, only the numbered start itself is one.
- */
 export function parseChess960(position: string): FenFields | null {
   const start = chess960Start(position);
   if (start === null || position.split(' ').length !== 7) return null;

@@ -7,7 +7,7 @@ import {
 } from '@product/chess-rules-shared/chess960-position';
 import { validateFen } from 'chess.js';
 import { fileOf, isSquare, rankOf, squareOf } from './geometry';
-import type { Move, Square } from './types';
+import type { Move, PieceColor, Square } from './types';
 
 export type Chess960Castle = {
   readonly uci: string;
@@ -18,7 +18,6 @@ export type Chess960Castle = {
   readonly san: string;
 };
 
-/** What a Chess960 position holds that chess.js cannot: its start, castling rights and castles. */
 export type Chess960Setup = {
   readonly start: number;
   readonly rights: string;
@@ -60,7 +59,6 @@ export function validPosition(position: string): boolean {
     : parseChess960(position) !== null;
 }
 
-/** A chess.js position with the rights and start chess.js dropped put back. */
 export function positionWith(setup: Chess960Setup | null, fen: string): string {
   if (setup === null) return fen;
   const fields = fen.split(' ');
@@ -68,7 +66,6 @@ export function positionWith(setup: Chess960Setup | null, fen: string): string {
   return withStart(fields.join(' '), setup.start);
 }
 
-/** The position after an action, or null when the rules refuse it. */
 export function chess960After(position: string, uci: string): string | null {
   const start = chess960Start(position);
   const line = line960(chess960Fen(position), [uci]);
@@ -79,11 +76,6 @@ function filesApart(a: Square, b: Square): number {
   return Math.abs(a.charCodeAt(0) - b.charCodeAt(0));
 }
 
-/**
- * The castle a king gesture means. The king onto its own rook always castles, as
- * the rules write the move. A king sent to where castling ends means it too when
- * that is too far for a king's step.
- */
 export function castleMeant(
   setup: Chess960Setup | null,
   from: Square,
@@ -96,7 +88,6 @@ export function castleMeant(
   );
 }
 
-/** The squares that castle a king standing on `from`. */
 export function castleTargets(
   setup: Chess960Setup | null,
   from: Square
@@ -116,15 +107,14 @@ export function castleMove(castle: Chess960Castle): Move {
   };
 }
 
-/** Where a waiting player may line up castling: onto a rook that has not lost its right. */
 export function castlePremoves(
   setup: Chess960Setup,
   king: Square,
-  white: boolean
+  color: PieceColor
 ): readonly Square[] {
-  if (rankOf(king) !== (white ? '1' : '8')) return [];
+  if (rankOf(king) !== (color === 'w' ? '1' : '8')) return [];
   return [...setup.rights].flatMap((right) => {
-    if ((right === right.toUpperCase()) !== white) return [];
+    if ((right === right.toUpperCase() ? 'w' : 'b') !== color) return [];
     const rook = `${right.toLowerCase()}${rankOf(king)}`;
     if (!isSquare(rook)) return [];
     const end = squareOf(fileOf(rook) > fileOf(king) ? 'g' : 'c', rankOf(king));
@@ -132,17 +122,12 @@ export function castlePremoves(
   });
 }
 
-/** The action a board move is sent as. Chess960 castles name the rook's square. */
 export function chess960Action(position: string, move: Move): string | null {
   return chess960Start(position) === null || move.castle === undefined
     ? null
     : move.from + move.castle.rookFrom;
 }
 
-/**
- * The squares to mark for a played action. A Chess960 castle names the square its
- * rook left, so when nothing stands there the king's own end is marked instead.
- */
 export function playedSquares(
   position: string,
   from: Square,

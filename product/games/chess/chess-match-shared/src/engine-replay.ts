@@ -33,7 +33,6 @@ const PIECE_LETTERS = ' PNBRQK';
 const FIFTY_MOVES_PLIES = 100;
 const REBASE_DEPTH = MAX_LINE / 2;
 
-/** Neither side can ever mate: a lone minor piece, or only bishops on one colour of square. */
 function insufficientMaterial(board: EnginePosition): boolean {
   let minors = 0;
   let bishops = 0;
@@ -50,7 +49,6 @@ function insufficientMaterial(board: EnginePosition): boolean {
   return minors <= 1 || (bishops === minors && light % bishops === 0);
 }
 
-/** A game played over on the computer's own board, by stored notation or by action. */
 export class EngineReplay {
   readonly moves: RecordedMove[] = [];
   readonly repetitions: Repetitions;
@@ -75,7 +73,6 @@ export class EngineReplay {
     return this.board.side === 1 ? 'white' : 'black';
   }
 
-  /** Plays a move by the exact notation a game is stored with. */
   read(token: string): boolean {
     if (this.drawn() !== null) return false;
     const [, name, letter, square] = NOTATION.exec(token) ?? [];
@@ -90,7 +87,6 @@ export class EngineReplay {
     return move !== undefined && this.advance(move, legal).label === token;
   }
 
-  /** Plays every move of a stored move text, skipping its move numbers and closing `*`. */
   readAll(text: string): boolean {
     return text
       .split(' ')
@@ -99,7 +95,6 @@ export class EngineReplay {
       );
   }
 
-  /** Plays a move by its action, or refuses it and leaves the game as it was. */
   play(action: string): boolean {
     if (this.drawn() !== null) return false;
     const piece = this.board.squares[squareAt(action)] ?? 0;

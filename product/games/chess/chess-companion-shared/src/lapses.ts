@@ -1,7 +1,11 @@
+import {
+  boardAt,
+  homeFiles,
+  mayCastle,
+} from '@product/chess-rules-shared/position-reading';
 import type { Chess, Move } from 'chess.js';
 import { minorsAtHome } from './army';
 import { fileOf, other, rankFor } from './board-view';
-import { boardAt, homeFiles, mayCastle } from './position-reading';
 
 export type Lapse = {
   readonly kind:

@@ -13,7 +13,6 @@ type Line = {
 
 const rules: GameRules = chessGameShared.turnGame.rules;
 
-/** A row of a position with every empty square written as a dot. */
 export function backRow(position: string, side: 'white' | 'black'): string {
   const rows = (position.split(' ')[0] ?? '').split('/');
   return (rows[side === 'white' ? 7 : 0] ?? '').replace(/\d/g, (empty) =>
@@ -27,7 +26,6 @@ function manOn(position: string, square: string): string | undefined {
     : undefined;
 }
 
-/** White's castle now, written as the king's square and then its own rook's. */
 export function whiteCastle(position: string): string | null {
   if (position.split(' ')[1] !== 'w') return null;
   const castle = rules
@@ -51,10 +49,10 @@ function next(line: Line, action: string): Line | null {
       };
 }
 
-/** The same choices every run, so a failing scenario fails again. */
 function repeatableChoice(seed: number) {
   let state = seed;
   return <T>(choices: readonly T[]): T | undefined => {
+    if (choices.length === 0) return undefined;
     state = (Math.imul(state, 1_103_515_245) + 12_345) >>> 0;
     return choices[(state >>> 16) % choices.length];
   };
@@ -63,9 +61,8 @@ function repeatableChoice(seed: number) {
 function reachCastle(start: string, seed: number, least: number): Line | null {
   const choose = repeatableChoice(seed);
   let line: Line = { moves: [], position: start, history: '' };
-  while (line.moves.length < LONGEST) {
-    if (line.moves.length >= least && whiteCastle(line.position) !== null)
-      return line;
+  for (let ply = 0; ply < LONGEST; ply += 1) {
+    if (ply >= least && whiteCastle(line.position) !== null) return line;
     const action = choose(rules.legal(line.position));
     const played = action === undefined ? null : next(line, action);
     if (played === null) return null;
@@ -74,7 +71,6 @@ function reachCastle(start: string, seed: number, least: number): Line | null {
   return null;
 }
 
-/** White's king steps aside and back while the squares it would castle over stay as they were. */
 function stepAside(line: Line): Line | null {
   const castle = present(whiteCastle(line.position), 'a castle to give up');
   const home = castle.slice(0, 2);
@@ -101,7 +97,6 @@ export type CastlingLine = {
   readonly castle: string;
 };
 
-/** Legal moves from `start` until White can castle, or until its king has moved and come back. */
 export function castlingLine(start: string, kingMoved = false): CastlingLine {
   for (let seed = 1; seed <= PLAYOUTS; seed += 1) {
     const ready = reachCastle(start, seed, kingMoved ? seed % LONGEST : 0);

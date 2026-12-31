@@ -88,7 +88,6 @@ function slideMoves(
 
 type Castle = { readonly king: number; readonly rook: number };
 
-/** Every square from `start` to `end` is empty, not counting the two pieces that castle. */
 function clearWay(
   position: EnginePosition,
   { king, rook }: Castle,
@@ -106,14 +105,12 @@ function clearWay(
   return true;
 }
 
-/** The king is not in check and crosses no attacked square. `make` checks where it lands. */
 function safeWay(position: EnginePosition, king: number, end: number): boolean {
-  const step = Math.sign(end - king);
-  let square = king;
-  do {
-    if (position.attacked(square, -position.side)) return false;
-    square += step;
-  } while (step !== 0 && square !== end);
+  const last = Math.max(king, end);
+  for (let square = Math.min(king, end); square <= last; square++) {
+    const passed = square !== end || square === king;
+    if (passed && position.attacked(square, -position.side)) return false;
+  }
   return true;
 }
 

@@ -1,8 +1,3 @@
-/**
- * Move text with its numbers, counted on from the position it starts in. Black's
- * move repeats the number at the start, and after a move that `interrupted`
- * says a comment follows.
- */
 export function numberedMoves(
   start: string,
   labels: readonly string[],

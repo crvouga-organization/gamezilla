@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { castlingFromRookInput } from '@product/chess-rules-shared/moves';
 import { standardFen } from '@product/chess-rules-shared/chess960-position';
-import { Chess, type Move as ChessJsMove } from 'chess.js';
+import { castlingFromRookInput } from '@product/chess-rules-shared/moves';
+import { Chess, type Move as ChessJsMove, DEFAULT_POSITION } from 'chess.js';
 import { moveFromChessJs } from './chess-js-move';
 import {
   type Chess960Setup,
@@ -310,6 +310,8 @@ export class ChessGame {
   }
 
   private load(fen: string): void {
+    assert.nonEmptyString(fen, 'ChessGame: a loaded position must be named');
+    this.setup = null;
     this.chess.load(standardFen(fen));
     this.setup = chess960Setup(fen);
   }
@@ -365,7 +367,6 @@ export class ChessGame {
     return out;
   }
 
-  /** Whether a king on `from` castles, now or as a premove, by going onto its own rook on `to`. */
   castlesOnto(from: Square, to: Square): boolean {
     const { position, turn } = this.snapshot;
     const king = position[indexFromSquare(from)];
@@ -375,7 +376,7 @@ export class ChessGame {
     if (king.color === turn) return this.legalMovesFrom(from).includes(to);
     return (
       this.setup !== null &&
-      castlePremoves(this.setup, from, king.color === 'w').includes(to)
+      castlePremoves(this.setup, from, king.color).includes(to)
     );
   }
 
@@ -392,7 +393,7 @@ export class ChessGame {
     const targets = geometricPremoveTargets(position, fen, from);
     const piece = position[indexFromSquare(from)];
     if (this.setup === null || piece?.type !== 'k') return targets;
-    const castles = castlePremoves(this.setup, from, piece.color === 'w');
+    const castles = castlePremoves(this.setup, from, piece.color);
     return [...new Set([...targets, ...castles])];
   }
 
@@ -400,8 +401,11 @@ export class ChessGame {
     return this.destinationsOf(from).some((d) => d.to === to && d.promotion);
   }
 
-  /** Plays a move on a Chess960 board, whose castles chess.js does not know. */
   private play960(m: MoveInput): Move | null {
+    assert.ok(
+      this.setup !== null,
+      'ChessGame: only a Chess960 board castles by Chess960 rules'
+    );
     const before = this.snapshot.fen;
     const castle = castleMeant(this.setup, m.from, m.to);
     const move = castle
@@ -443,9 +447,7 @@ export class ChessGame {
   reset(nextFen?: string): void {
     if (nextFen !== undefined && nextFen === this.snapshot.fen) return;
     try {
-      this.setup = null;
-      if (nextFen) this.load(nextFen);
-      else this.chess.reset();
+      this.load(nextFen || DEFAULT_POSITION);
     } finally {
       this.commit(null);
     }

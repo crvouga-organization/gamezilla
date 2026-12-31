@@ -1,3 +1,4 @@
+import { Handles } from '@product/test-ids-shared/handles';
 import { actorUi, scenarioAction } from '@product/test-world-harness/actor-ui';
 import type { ProductHarness } from '@product/test-world-harness/harness';
 import { bringToFront } from '@product/test-world-harness/observations';
@@ -28,7 +29,6 @@ export const startChess960AgainstBot = scenarioAction({
   },
 });
 
-/** The rules named beside a game in play, or null when it is standard chess. */
 export async function chessRulesNamed(
   s: ProductHarness,
   actor: string
@@ -38,7 +38,29 @@ export async function chessRulesNamed(
   return (await named.isVisible()) ? await named.text() : null;
 }
 
-/** What the history's newest game says about itself. */
+export async function replayedPosition(
+  s: ProductHarness,
+  actor: string
+): Promise<string | null> {
+  const shown = (await actorUi(s, actor)).get('game-history-review-move');
+  return shown.attribute('data-shown-position');
+}
+
+export const replayFromStart = scenarioAction({
+  name: 'replayFromStart',
+  act: async (s, actor: string) =>
+    (await actorUi(s, actor)).get('game-history-review-first').tap(),
+});
+
+export const returnToHistory = scenarioAction({
+  name: 'returnToHistory',
+  act: async (s, actor: string) => {
+    const ui = await actorUi(s, actor);
+    await ui.get(Handles.navBack).tap();
+    await ui.get('game-history-record').expect.visible();
+  },
+});
+
 export async function historyRecordText(
   s: ProductHarness,
   actor: string

@@ -259,7 +259,6 @@ export class BoardInteraction {
     return this.ownsPiece(square) || this.isPremovable(square);
   }
 
-  /** Whether pressing `square` finishes a castle begun by selecting the king. */
   completesCastle(square: Square): boolean {
     const { selected, legalTargets } = this.snapshot;
     return (

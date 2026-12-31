@@ -41,8 +41,11 @@ export function chessPositionDraw(position: string): string | null {
 export function chessPositionInCheck(position: string): boolean {
   return readChessPosition(position)?.inCheck() ?? false;
 }
-/** The choices a table makes before its first move. */
 export type ChessRulesChoice = 'standard' | 'chess960';
+
+export function chessRulesOf(position: string): ChessRulesChoice {
+  return isChess960(position) ? 'chess960' : 'standard';
+}
 
 function drawnStart(seed: string): string {
   return chess960Initial(createSeededRng(seed).int(960));

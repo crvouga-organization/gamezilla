@@ -5,6 +5,8 @@ import type { Men, Step } from './chess-men';
 import {
   cannotMate,
   captures,
+  castleReady,
+  homesOf,
   identityOf,
   inCheck,
   legalSteps,
@@ -14,7 +16,6 @@ import {
   squareName,
   written,
 } from './chess-men';
-import { castleReady, homesOf } from './chess960-row';
 import { numbersBelow } from './counting';
 import type { Referee, Verdict } from './referee';
 
@@ -140,7 +141,6 @@ function lostRights(men: Men): readonly string[] {
     .map(([right]) => rightsText(men, sortedRights(`${rights}${right}`)));
 }
 
-/** Endings no Chess960 position has: a number without a start, or one whose king began elsewhere. */
 function wrongStarts(
   { start, rights, homes }: Men,
   clocks: readonly string[]
@@ -231,7 +231,6 @@ function sortedRights(rights: string): string {
     .join('');
 }
 
-/** Both sides hold the same files, White's named first, so the other colour's come first. */
 function flippedRights(rights: string, start: string | undefined): string {
   if (rights === '-') return '-';
   const other = otherColour(rights);
@@ -249,7 +248,6 @@ function flippedPosition(position: string): string {
     number = '1',
     start,
   ] = position.split(' ');
-  // White moves first at move one, so a flipped Chess960 opening is a later move.
   const later = start === undefined ? number : String(Number(number) + 1);
   return [
     otherColour(rows.split('/').reverse().join('/')),

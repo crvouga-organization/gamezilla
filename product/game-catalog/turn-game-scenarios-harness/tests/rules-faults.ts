@@ -256,7 +256,6 @@ export const KEEPS_CASTLING_RIGHTS: Fault = playing((played, before) => ({
   position: fenWith(played.position, 2, before.split(' ')[2] ?? '-'),
 }));
 
-/** A Chess960 castle is the king's square then a square its own rook stands on. */
 function castles960(position: string, action: string): boolean {
   if (!position.includes(' 960:')) return false;
   const { cells, white } = menAt(position);

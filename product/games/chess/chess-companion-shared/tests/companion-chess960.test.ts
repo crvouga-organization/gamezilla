@@ -7,7 +7,6 @@ import {
   type ChessReviewMove,
 } from '@product/chess-companion-shared/game-review';
 import { faultsOf, meritsOf } from '@product/chess-companion-shared/move-facts';
-import { moveCount } from '@product/chess-companion-shared/position-reading';
 import { threatTo } from '@product/chess-companion-shared/threats';
 import { line960, start960 } from '@product/chess-rules-shared/chess960';
 import {
@@ -15,6 +14,7 @@ import {
   chess960Initial,
   withStart,
 } from '@product/chess-rules-shared/chess960-position';
+import { moveCount } from '@product/chess-rules-shared/position-reading';
 
 setDefaultTimeout(60_000);
 

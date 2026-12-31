@@ -153,10 +153,31 @@ const WINGS = [
   { side: -1, king: 2, rook: 3 },
 ] as const;
 
-/**
- * The castle that turns one back rank into another: the king ends on the g or c
- * file with its rook beside it, from any files, so Chess960 castles read too.
- */
+type Row = readonly (Piece | null)[];
+type Wing = (typeof WINGS)[number];
+
+function castledRow(before: Row, king: number, rook: number, wing: Wing): Row {
+  return before.map((piece, file) => {
+    if (file === wing.king) return before[king] ?? null;
+    if (file === wing.rook) return before[rook] ?? null;
+    return file === king || file === rook ? null : piece;
+  });
+}
+
+function castleBetween(before: Row, after: Row, home: Piece) {
+  const king = before.findIndex((piece) => holds(piece, 'k', home));
+  if (king < 0) return null;
+  for (const wing of WINGS)
+    for (const [rook, piece] of before.entries()) {
+      if (Math.sign(rook - king) !== wing.side || !holds(piece, 'r', home))
+        continue;
+      const castled = castledRow(before, king, rook, wing);
+      if (castled.every((held, file) => pieceEq(held, after[file] ?? null)))
+        return { king, rook, wing };
+    }
+  return null;
+}
+
 function inferCastle(
   prev: Position,
   next: Position,
@@ -164,30 +185,20 @@ function inferCastle(
 ): Move | null {
   const rank = backRank(changes);
   if (rank === null) return null;
-  const home: Piece = { type: 'k', color: rank === 0 ? 'w' : 'b' };
-  const before = prev.slice(rank * 8, rank * 8 + 8);
-  const after = next.slice(rank * 8, rank * 8 + 8);
-  const king = before.findIndex((piece) => holds(piece, 'k', home));
-  if (king < 0) return null;
-  for (const wing of WINGS) {
-    if (!holds(after[wing.king], 'k', home)) continue;
-    if (!holds(after[wing.rook], 'r', home)) continue;
-    for (let rook = king + wing.side; rook in before; rook += wing.side) {
-      if (!holds(before[rook], 'r', home)) continue;
-      const castled = before.map((piece, file) =>
-        file === king || file === rook ? null : piece
-      );
-      castled[wing.king] = before[king] ?? null;
-      castled[wing.rook] = before[rook] ?? null;
-      if (!castled.every((piece, file) => pieceEq(piece, after[file] ?? null)))
-        continue;
-      const square = (file: number) => squareFromIndex(rank * 8 + file);
-      return {
-        from: square(king),
-        to: square(wing.king),
-        castle: { rookFrom: square(rook), rookTo: square(wing.rook) },
-      };
-    }
-  }
-  return null;
+  const row = (position: Position): Row =>
+    position.slice(rank * 8, rank * 8 + 8);
+  const found = castleBetween(row(prev), row(next), {
+    type: 'k',
+    color: rank === 0 ? 'w' : 'b',
+  });
+  if (found === null) return null;
+  const square = (file: number) => squareFromIndex(rank * 8 + file);
+  return {
+    from: square(found.king),
+    to: square(found.wing.king),
+    castle: {
+      rookFrom: square(found.rook),
+      rookTo: square(found.wing.rook),
+    },
+  };
 }

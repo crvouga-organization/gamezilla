@@ -58,7 +58,6 @@ export function analysis(
   };
 }
 
-/** The analysis board of a game position, by the rules that game was played by. */
 export function gameAnalysis(position: string): Session {
   return isChess960(position)
     ? analysis(chess960Fen(position), [], 'Chess960')

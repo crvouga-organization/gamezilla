@@ -5,7 +5,6 @@ import { isChess960 } from '@product/chess-rules-shared/chess960-position';
 import type { Chess } from 'chess.js';
 import { playablePosition, readChessPosition } from './chess-position';
 
-/** Every action the rules accept in a position, none once the position ends the game. */
 export function chessActions(position: string): readonly string[] {
   const board = playablePosition(position);
   if (!board) return [];
@@ -16,7 +15,6 @@ export function chessActions(position: string): readonly string[] {
     .map((m) => m.from + m.to + (m.promotion ?? ''));
 }
 
-/** Castling can be the only move left, and a Chess960 board does not know of it. */
 export function chessStalemate(board: Chess, position: string): boolean {
   return (
     board.isStalemate() &&

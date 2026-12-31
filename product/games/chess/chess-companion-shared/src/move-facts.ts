@@ -1,10 +1,14 @@
+import {
+  boardAt,
+  chess960Castle,
+  homeFiles,
+} from '@product/chess-rules-shared/position-reading';
 import { isSquare } from '@product/chess-rules-shared/squares';
 import { hangingPieces } from '@product/chess-rules-shared/tactics';
 import type { Chess, Move, PieceSymbol, Square } from 'chess.js';
 import { playedOn, PIECE_WORTH as WORTH } from './board-view';
 import { type Lapse, lapseOf } from './lapses';
 import { forkBy, type Motif, motifsOf } from './motifs';
-import { boardAt, chess960Castle, homeFiles } from './position-reading';
 
 export type MoveFact =
   | { readonly kind: 'mates' }

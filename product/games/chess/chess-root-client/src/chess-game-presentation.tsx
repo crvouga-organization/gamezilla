@@ -16,14 +16,17 @@ import {
   preloadMatchPosition,
 } from '@product/chess-board-client/match';
 import {
-  chess960Action,
-  playedSquares,
-} from '@product/chess-board-core-shared/chess960-setup';
+  type ActionSquares,
+  actionSquares,
+  boardAction,
+  markedSquares,
+} from '@product/chess-board-core-shared/match-action';
 import {
   capturedPiecesText,
   chessGameShared,
   chessPositionDraw,
   chessPositionInCheck,
+  chessRulesOf,
   materialAdvantageLabel,
   materialBalance,
 } from '@product/chess-game-shared/chess-game';
@@ -32,7 +35,6 @@ import {
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
 import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
-import { isChess960 } from '@product/chess-rules-shared/chess960-position';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
@@ -52,41 +54,6 @@ function chessEnding(reason: string): string | undefined {
   return descriptions[reason];
 }
 
-const UCI = /^([a-h][1-8])([a-h][1-8])[qrbn]?$/;
-const SQUARE = /^[a-h][1-8]$/;
-
-type BoardMove = NonNullable<ComponentProps<typeof MatchPosition>['lastMove']>;
-type BoardSquare = BoardMove['from'];
-
-function isBoardSquare(value: string | undefined): value is BoardSquare {
-  return value !== undefined && SQUARE.test(value);
-}
-
-export function chessMoveSquares(
-  action: string | null | undefined
-): BoardMove | null {
-  const match = UCI.exec(action ?? '');
-  if (match === null) return null;
-  const from = match[1];
-  const to = match[2];
-  if (!isBoardSquare(from) || !isBoardSquare(to)) return null;
-  return { from, to };
-}
-
-/** The squares to mark on the board for an action played into `position`. */
-function playedMove(
-  position: string,
-  action: string | null | undefined
-): BoardMove | null {
-  const move = chessMoveSquares(action);
-  return move && playedSquares(position, move.from, move.to);
-}
-
-/**
- * Chess as every game screen mounts it: the shared chess board in the
- * game's theme, a move sent as its from and to squares and any promotion,
- * drawn as the player's chess preferences say (a lesson ignores them).
- */
 export function ChessGameBoard(
   props: Pick<
     GameBoardProps,
@@ -104,7 +71,7 @@ export function ChessGameBoard(
     | 'suggested'
   > & {
     readonly classroom?: boolean;
-    readonly guide?: BoardMove | null;
+    readonly guide?: ActionSquares | null;
     readonly onSelectionChange?: ComponentProps<
       typeof MatchPosition
     >['onSelectionChange'];
@@ -123,19 +90,15 @@ export function ChessGameBoard(
       silent={props.sound === false}
       fen={props.position}
       fenSyncKey={props.syncKey}
-      lastMove={playedMove(props.position, props.lastAction)}
+      lastMove={markedSquares(props.position, props.lastAction)}
       orientation={requireTwoPlayerSide(props.orientation)}
       onBrowse={props.onBrowse}
       interactive={props.interactive && !props.onBrowse}
       arrival={props.arrival}
       onSelectionChange={props.onSelectionChange}
-      guide={props.guide ?? chessMoveSquares(props.suggested)}
+      guide={props.guide ?? actionSquares(props.suggested)}
       onMove={(move) =>
-        props.interactive &&
-        props.onAction(
-          chess960Action(props.position, move) ??
-            move.from + move.to + (move.promotion ?? '')
-        )
+        props.interactive && props.onAction(boardAction(props.position, move))
       }
       testId={props.testId}
     />
@@ -168,12 +131,12 @@ const chessRulesOption: GameOptionGroup<JSX.Element> = {
       ? t`Shuffled back row, the same for both sides.`
       : t`The usual starting position.`,
   default: 'standard',
-  read: (position) => (isChess960(position) ? CHESS960 : 'standard'),
+  read: chessRulesOf,
   encode: (rules) => rules,
 };
 
 function chessVariant(position: string): string | undefined {
-  return isChess960(position) ? t`Chess960` : undefined;
+  return chessRulesOf(position) === CHESS960 ? t`Chess960` : undefined;
 }
 
 export const chessPresentation: GameClientPresentation = {
@@ -186,7 +149,7 @@ export const chessPresentation: GameClientPresentation = {
   cues: 'board-owned',
   name: () => t`Chess`,
   ruleReminder: (position) =>
-    isChess960(position)
+    chessRulesOf(position) === CHESS960
       ? t`Castle by moving your king onto your rook.`
       : t`In check? Move the king, block the check, or take the attacker.`,
   goal: () => t`Checkmate the other king to win.`,

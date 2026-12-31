@@ -1,3 +1,8 @@
+import {
+  boardAt,
+  homeFiles,
+  mayCastle,
+} from '@product/chess-rules-shared/position-reading';
 import type { Chess, Color, Square } from 'chess.js';
 import {
   isolatedPawns,
@@ -8,7 +13,6 @@ import {
   piecesWorth,
 } from './army';
 import { fileOf, other, piecesOn, rankFor } from './board-view';
-import { boardAt, homeFiles, mayCastle } from './position-reading';
 
 const FILES = 'abcdefgh';
 

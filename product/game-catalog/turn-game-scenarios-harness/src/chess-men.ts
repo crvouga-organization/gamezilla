@@ -1,5 +1,71 @@
 import { present } from '@platform/assert-shared/present';
-import { type Homes, homesOf } from './chess960-row';
+
+const REST = [
+  'NNRKR',
+  'NRNKR',
+  'NRKNR',
+  'NRKRN',
+  'RNNKR',
+  'RNKNR',
+  'RNKRN',
+  'RKNNR',
+  'RKNRN',
+  'RKRNN',
+] as const;
+const STANDARD = 518;
+const START = /^960:(\d+)$/;
+
+function setFree(row: string[], nth: number, man: string): void {
+  const free = row.flatMap((held, file) => (held === '' ? [file] : []));
+  row[present(free[nth], 'a free square')] = man;
+}
+
+export function startRow(number: number): readonly string[] {
+  const row = Array.from({ length: 8 }, () => '');
+  row[2 * (number % 4) + 1] = 'B';
+  row[2 * (Math.floor(number / 4) % 4)] = 'B';
+  setFree(row, Math.floor(number / 16) % 6, 'Q');
+  const rest = present(REST[Math.floor(number / 96)], 'a start number');
+  for (const man of rest) setFree(row, 0, man);
+  return row;
+}
+
+export type Homes = {
+  readonly king: number;
+  readonly rooks: Readonly<Record<string, number>>;
+};
+
+export function homesOf(start: string): Homes {
+  const number = START.exec(start)?.[1];
+  const row = startRow(number === undefined ? STANDARD : Number(number));
+  const long = row.indexOf('R');
+  const short = row.lastIndexOf('R');
+  return {
+    king: row.indexOf('K'),
+    rooks: { K: short, Q: long, k: 56 + short, q: 56 + long },
+  };
+}
+
+function fenRow(row: readonly string[]): string {
+  return row
+    .map((man) => man || '.')
+    .join('')
+    .replace(/\.+/g, (gap) => String(gap.length));
+}
+
+function rightsOf({ rooks }: Homes): string {
+  const files = [rooks['K'], rooks['Q']].map((file) =>
+    String.fromCharCode(65 + present(file, 'a rook'))
+  );
+  return `${files.join('')}${files.join('').toLowerCase()}`;
+}
+
+export function castleReady(number: number): string {
+  const start = `960:${String(number)}`;
+  const row = startRow(number).map((man) => ('KR'.includes(man) ? man : ''));
+  const home = fenRow(row);
+  return `${home.toLowerCase()}/p1p2p1p/1pnbbnp1/3pp3/3PP3/1PNBBNP1/P1P2P1P/${home} w ${rightsOf(homesOf(start))} - 0 9 ${start}`;
+}
 
 export type Men = {
   readonly cells: readonly string[];
@@ -7,7 +73,6 @@ export type Men = {
   readonly rights: string;
   readonly passed: number;
   readonly quiet: number;
-  /** The numbered Chess960 start this game began from; empty for the usual rules. */
   readonly start: string;
   readonly homes: Homes;
 };
@@ -16,7 +81,6 @@ export type Step = {
   readonly from: number;
   readonly to: number;
   readonly becomes: string;
-  /** The right a castle uses. */
   readonly castle?: string;
 };
 
@@ -156,7 +220,6 @@ function between(a: number, b: number): readonly number[] {
   return Array.from({ length: Math.abs(a - b) + 1 }, (_, step) => first + step);
 }
 
-/** Castling ends the same way from every start: king on c or g, rook on d or f. */
 function castleOf({ cells, white, homes }: Men, right: string) {
   const home = white ? 0 : 56;
   const short = right.toLowerCase() === 'k';
@@ -263,7 +326,6 @@ export function cannotMate({ cells }: Men): boolean {
   );
 }
 
-/** Castling rights as the usual letters. Chess960 writes the file of each rook instead. */
 function usualRights(rights: string, start: string, { rooks }: Homes): string {
   if (rights === '-') return '';
   if (start === '') return rights;
@@ -277,7 +339,6 @@ function usualRights(rights: string, start: string, { rooks }: Homes): string {
     .join('');
 }
 
-/** Castling rights as a position of this game writes them. */
 export function rightsText({ start, homes }: Men, rights: string): string {
   if (start === '') return rights;
   return [...rights]

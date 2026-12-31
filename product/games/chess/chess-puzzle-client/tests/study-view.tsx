@@ -76,8 +76,7 @@ export function studyView(
   kv: ReturnType<typeof chessSavedKv>,
   writeText: (text: string) => Promise<void> = () => Promise.resolve(),
   viewport = { width: 390, height: 844 },
-  onExit: () => void = () => {},
-  opened: Omit<GameStudyProps, 'onExit'> = { position: START }
+  study: Partial<GameStudyProps> = {}
 ) {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (
@@ -87,7 +86,11 @@ export function studyView(
           <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
             <ClipboardProvider value={{ writeText }}>
               <IdProvider random={() => 0.5} createId={() => 'practice'}>
-                <ChessStudy {...opened} onExit={onExit} />
+                <ChessStudy
+                  position={study.position ?? START}
+                  exercises={study.exercises}
+                  onExit={study.onExit ?? (() => undefined)}
+                />
               </IdProvider>
             </ClipboardProvider>
           </AudioPlaybackProvider>
@@ -100,9 +103,9 @@ export function studyView(
 
 export function controls(
   kv = chessSavedKv({}),
-  opened?: Omit<GameStudyProps, 'onExit'>
+  opened?: Partial<GameStudyProps>
 ) {
-  const view = studyView(kv, undefined, undefined, undefined, opened);
+  const view = studyView(kv, undefined, undefined, opened);
   const click = (text: string) => {
     view.getByText(text).click();
     flush();

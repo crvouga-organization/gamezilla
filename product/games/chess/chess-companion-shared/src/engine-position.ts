@@ -46,7 +46,6 @@ const FILES = 'abcdefgh';
 const STANDARD_KINGS = Int16Array.of(4, 116);
 const STANDARD_ROOKS = Int16Array.of(7, 0, 119, 112);
 
-/** What each square's occupant leaving, or being taken, does to the castling rights. */
 function castleMasks(kings: Int16Array, rooks: Int16Array): Int8Array {
   const masks = new Int8Array(128).fill(15);
   const lose = (square: number, rights: number) => {
@@ -59,7 +58,6 @@ function castleMasks(kings: Int16Array, rooks: Int16Array): Int8Array {
 
 const STANDARD_MASKS = castleMasks(STANDARD_KINGS, STANDARD_ROOKS);
 
-/** Castling always ends with the king on the g or c file and the rook beside it. */
 export function kingEnd(from: number, to: number): number {
   return (from & 0x70) + (to > from ? 6 : 2);
 }
@@ -80,9 +78,7 @@ export class EnginePosition {
   high = 0;
   low = 0;
   depth = 0;
-  /** Chess960 castling: rights name the rook's file and a castle is the king taking its own rook. */
   chess960 = false;
-  /** Where each castling rook starts, in `KQkq` order. */
   castleRooks = STANDARD_ROOKS;
   private masks = STANDARD_MASKS;
   private readonly undone = new Int32Array(MAX_LINE * UNDO_WIDTH);
@@ -154,7 +150,6 @@ export class EnginePosition {
     this.low = at(this.undone, row + 5);
   }
 
-  /** The square of the rook that castles with the king on `from` moving to `to`. */
   castlingRook(from: number, to: number): number {
     if (this.chess960) return to;
     return to > from ? to + 1 : to - 2;
@@ -188,6 +183,12 @@ export class EnginePosition {
   }
 
   private claimFiles(castling: string): void {
+    assert.inRange(
+      castling.length,
+      1,
+      RIGHTS.length,
+      'engine position holds one to four castling files'
+    );
     const rooks = new Int16Array(RIGHTS.length).fill(NO_SQUARE);
     for (const right of castling) {
       const black = right === right.toLowerCase();

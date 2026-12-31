@@ -56,15 +56,15 @@ function replayActions(
 
 type LastLine = { readonly line: EngineReplay; readonly history: string };
 
-/** The game last played on, so its next move does not play it all over again. */
-let last: LastLine | null = null;
+const recent = new Map<string, LastLine>();
 
 function heldLine(
   position: string,
   history: string,
   actions: readonly string[]
 ): EngineReplay | null {
-  if (last === null || last.line.position !== position) return null;
+  const last = recent.get(position);
+  if (last === undefined) return null;
   const { moves } = last.line;
   const known = history !== '' ? history === last.history : actions.length > 0;
   if (!known) return null;
@@ -75,7 +75,6 @@ function heldLine(
     : null;
 }
 
-/** The whole game that reached this position, refusing any that did not. */
 function lineTo(
   position: string,
   history: string,
@@ -116,7 +115,8 @@ export const playChess960: GameRules['play'] = (
   const start = line.moves[0]?.before ?? position;
   if (!line.play(action)) return null;
   const next = storedGame(start, line.moves);
-  last = { line, history: next };
+  recent.clear();
+  recent.set(line.position, { line, history: next });
   return {
     position: line.position,
     history: next,
