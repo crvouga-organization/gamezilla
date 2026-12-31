@@ -18,6 +18,21 @@ function multiplayerRatingId(
   return JSON.stringify([ownerId, speed]);
 }
 
+export async function searchRating(
+  tx: SqlTx,
+  args: {
+    readonly ownerId: string;
+    readonly ratingPool: MultiplayerRatingPool;
+  }
+): Promise<number> {
+  const [player] = await tx.query(sql<{ rating: number }>`
+    SELECT rating FROM chess_multiplayer_ratings
+    WHERE owner_id = ${args.ownerId} AND speed = ${args.ratingPool}
+      AND deleted_at IS NULL LIMIT 1
+  `);
+  return Number(player?.rating ?? NEW_MULTIPLAYER_RATING.rating);
+}
+
 export class MultiplayerRatingRepository {
   constructor(private readonly tx: SqlTx) {}
 

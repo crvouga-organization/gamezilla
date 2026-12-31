@@ -1,10 +1,13 @@
 import { abortMultiplayerMutation } from './abort-multiplayer-mutation';
 import { chooseMultiplayerSetupMutation } from './choose-multiplayer-setup-mutation';
-import { dismissMultiplayerResultNoticeMutation } from './dismiss-result-notice-mutation';
 import {
   findNewOpponentMutation,
   findOpponentMutation,
 } from './find-opponent-mutation';
+import {
+  dismissMultiplayerResultNoticeMutation,
+  reportOpponentMutation,
+} from './match-result-mutations';
 import {
   claimWinMutation,
   takeSeatBackMutation,
@@ -46,4 +49,5 @@ export const MULTIPLAYER_MUTATIONS = [
   settleMultiplayerClockMutation,
   synchronizeLiveMatchMutation,
   dismissMultiplayerResultNoticeMutation,
+  reportOpponentMutation,
 ] as const;

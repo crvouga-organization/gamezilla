@@ -60,19 +60,45 @@ async function playToTheEnd(f: Fixture): Promise<readonly [Player, Player]> {
   return [alice, bob];
 }
 
-test('a player who is there before the match is known as soon as the match arrives', async () => {
+test('a player who is there before the match is not written until they leave', async () => {
   const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
   try {
     f.storage.clearTopic(f.topic);
     await f.coldRestart();
-    await f.connect('alice');
+    const alice = await f.connect('alice');
     await f.server().readCommittedState();
     expect(savedEntries(f)).toEqual([]);
     await publish(f, 'arrives', f.seeded, false);
     await f.server().readCommittedState();
+    expect(matchPresence(f.server().getCommittedState())).toEqual({});
+    expect(savedEntries(f)).toHaveLength(1);
+    f.time.clock.advance(5_000);
+    const disconnectTs = f.time.clock.now();
+    alice.client.close();
+    alice.transport.destroy();
+    await f.server().readCommittedState();
     expect(matchPresence(f.server().getCommittedState())).toEqual({
-      alice: { here: true, since: f.time.clock.now() },
+      alice: { here: false, since: disconnectTs },
     });
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('a visitor who leaves before the match arrives is not recorded away', async () => {
+  const f = await createAuthoritativeFixture(MINI_CHESS, GAME_ID);
+  try {
+    f.storage.clearTopic(f.topic);
+    await f.coldRestart();
+    const bob = await f.connect('bob');
+    await f.server().readCommittedState();
+    bob.client.close();
+    bob.transport.destroy();
+    await f.server().readCommittedState();
+    await publish(f, 'arrives', f.seeded, false);
+    await f.server().readCommittedState();
+    expect(matchPresence(f.server().getCommittedState())).toEqual({});
+    expect(savedEntries(f)).toHaveLength(1);
   } finally {
     await f.dispose();
   }

@@ -1,5 +1,4 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { changedAt } from '@platform/payments-shared/changed-at';
 import type { SubscriptionOffer } from '@platform/payments-shared/offer';
 import type { SubscriptionProviderFetch } from '@platform/payments-shared/provider-module';
 import type {
@@ -16,6 +15,7 @@ import type {
   SubscriptionPayment,
   SubscriptionStatus,
 } from '@platform/payments-shared/subscription';
+import { changedAt } from '@platform/payments-shared/subscription';
 import { signRs256Jwt, timingSafeEqualStrings } from './store-jwt';
 import {
   isRecord,

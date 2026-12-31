@@ -1,5 +1,5 @@
 import { t } from '@lingui/core/macro';
-import { Trans } from '@platform/lingui-solid-client/macro';
+import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Transfer } from '@platform/ui-semantic-client/semantic-field';
@@ -29,7 +29,15 @@ type StepsProps = {
   readonly commands: MultiplayerGameCommands;
 };
 
-function ReviewTitle(props: { game: MultiplayerGameView }): JSX.Element {
+function movesBehind(game: MultiplayerGameView) {
+  const moves = game.moves;
+  return game.watching && moves ? moves.moves.length - moves.shownPly : 0;
+}
+
+function ReviewTitle(props: {
+  game: MultiplayerGameView;
+  live: boolean;
+}): JSX.Element {
   return (
     <Show when={props.game.moves?.reviewing} fallback={<Trans>Moves</Trans>}>
       {(reviewing) => (
@@ -58,6 +66,13 @@ function ReviewTitle(props: { game: MultiplayerGameView }): JSX.Element {
               fallback={<Trans>At the start</Trans>}
             >
               {(move) => <Trans>After {move()}</Trans>}
+            </Show>
+            <Show when={props.live && movesBehind(props.game) > 0}>
+              <Plural
+                value={movesBehind(props.game)}
+                one=" · # move behind"
+                other=" · # moves behind"
+              />
             </Show>
           </Phrase>
         </Phrase>
@@ -229,6 +244,27 @@ function ReviewHistory(props: {
   );
 }
 
+function ReturnLabel(props: {
+  readonly game: MultiplayerGameView;
+  readonly finished: boolean;
+}) {
+  return (
+    <Show
+      when={props.finished}
+      fallback={
+        <Show
+          when={movesBehind(props.game) > 0}
+          fallback={<Trans>Back to the game</Trans>}
+        >
+          <Trans>Back to live</Trans>
+        </Show>
+      }
+    >
+      <Trans>Back to the result</Trans>
+    </Show>
+  );
+}
+
 export function MultiplayerMovesView(props: {
   readonly match: MatchmakingScreenViewProps;
   readonly game: MultiplayerGameView;
@@ -244,7 +280,9 @@ export function MultiplayerMovesView(props: {
       clock={props.game.timeControl}
       target={props.game.target}
       stakes={props.game.stakes}
-      title={<ReviewTitle game={props.game} />}
+      title={
+        <ReviewTitle game={props.game} live={props.match.stage === 'playing'} />
+      }
     >
       <PlaySession
         task="match-review"
@@ -259,12 +297,10 @@ export function MultiplayerMovesView(props: {
             purpose="primary"
             scope="choice"
             label={
-              <Show
-                when={props.match.stage === 'finished'}
-                fallback={<Trans>Back to the game</Trans>}
-              >
-                <Trans>Back to the result</Trans>
-              </Show>
+              <ReturnLabel
+                game={props.game}
+                finished={props.match.stage === 'finished'}
+              />
             }
             task="return"
             run={props.onClose}

@@ -40,7 +40,7 @@ Can a player find what they want and get back again?
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
 | Primary navigation | incomplete | [partial 3/5](OURS.md#oursprimary-navigation) | [cardgames-io.primary-navigation](rivals/CARDGAMES_IO.md#cardgames-ioprimary-navigation) 4/5 | 33 |
-| Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
+| Search | ahead | [present 4/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Return to unfinished play | level | [present 4/5](OURS.md#oursresume-prompt) | [words-with-friends.resume-prompt](rivals/WORDS_WITH_FRIENDS.md#words-with-friendsresume-prompt) 4/5 | 24 |
 
 ## Game discovery and setup
@@ -100,7 +100,7 @@ How do people find, keep and return to each other?
 | Friends list | ahead | [present 4/5](OURS.md#oursfriends-list) | [chess-com.friends-list](rivals/CHESS_COM.md#chess-comfriends-list) 3/5 | 25 |
 | Player profile | behind | [present 4/5](OURS.md#oursplayer-profile) | [chess-com.player-profile](rivals/CHESS_COM.md#chess-complayer-profile) 5/5 | 23 |
 | Clubs and groups | missing | [absent 1/5](OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](rivals/CHESS_COM.md#chess-comclubs-or-groups) | 20 |
-| Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
+| Friend activity | level | [present 4/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | [fleet-battle.safety-controls](rivals/FLEET_BATTLE.md#fleet-battlesafety-controls) 5/5 | 24 |
 
 ## Shared rooms
@@ -148,7 +148,7 @@ What does a player keep after a game ends?
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
+| Game history | level | [present 4/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Personal statistics | level | [present 4/5](OURS.md#ourspersonal-statistics) | [cardgames-io.personal-statistics](rivals/CARDGAMES_IO.md#cardgames-iopersonal-statistics) 4/5 | 26 |
 
 ## Learning and analysis

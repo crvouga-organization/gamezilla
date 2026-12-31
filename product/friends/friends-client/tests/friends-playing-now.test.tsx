@@ -17,6 +17,7 @@ import {
   type PlayingRoom,
   roomsByFriend,
 } from '@product/friends-client/friends-playing-now';
+import type { RecentPlay } from '@product/friends-shared/friend-activity-query';
 import type { Friend } from '@product/friends-shared/friends-types';
 import { ModerationProvider } from '@product/moderation-client/moderation-context';
 import { moderationAlias } from '@product/moderation-shared/alias';
@@ -28,7 +29,7 @@ import {
 
 import { cleanup, within } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
-import { Show } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 
 afterEach(cleanup);
 
@@ -352,4 +353,60 @@ test('a long friends list checks presence once per friend and only mounts nearby
     30
   );
   expect(checks).toBe(friends.length);
+});
+
+function sharedWin(friend: Friend, day: number): RecentPlay {
+  return {
+    userId: friend.userId,
+    kind: 'won',
+    gameId: 'strategy',
+    at: `2026-12-${day}T09:00:00Z`,
+    canInvite: true,
+  };
+}
+
+test('recent activity follows live rooms, keeps one row per current friend and offers only permitted invitations', async () => {
+  const invitations: string[] = [];
+  const [friends, setFriends] = createSignal([JORDAN, QUINN, MORGAN, SAM]);
+  const live = roomsByFriend(ROOMS);
+  const container = renderWide(() => (
+    <FriendsListScreenView
+      status="ready"
+      friends={friends()}
+      playing={(friend) => friend === JORDAN}
+      recent={[
+        sharedWin(ROBIN, 30),
+        sharedWin(JORDAN, 30),
+        sharedWin(SAM, 29),
+        { ...sharedWin(MORGAN, 28), kind: 'lesson', canInvite: false },
+      ]}
+      onPlay={async (id) => {
+        invitations.push(id);
+        return undefined;
+      }}
+      friendTrailing={(friend) => (
+        <FriendRoomJoinView
+          friend={friend}
+          room={friend === JORDAN ? live.get(friend.userId)?.room : undefined}
+        />
+      )}
+      onOpenFriend={() => undefined}
+      onFindFriends={() => undefined}
+      onRetry={() => Promise.resolve()}
+    />
+  ));
+  const text = container.textContent ?? '';
+  expect(text).toMatch(
+    /Playing now.*@jordan_plays.*Join.*Recent activity.*@sam.*Won.*Dec 29.*@morgan.*lesson.*Dec 28.*Everyone else.*@quinn/
+  );
+  expect(text).not.toContain('@robin_42');
+  expect(text.match(/@jordan_plays/g)).toHaveLength(1);
+  expect(buttonsNamed(container, 'Play')).toBe(1);
+  within(container).getByRole('button', { name: 'Play with @sam' }).click();
+  await Promise.resolve();
+  expect(invitations).toEqual([SAM.userId]);
+  setFriends([JORDAN, QUINN]);
+  flush();
+  expect(container.textContent).not.toMatch(/Recent activity|@sam|@morgan/);
+  expect(buttonsNamed(container, 'Play')).toBe(0);
 });

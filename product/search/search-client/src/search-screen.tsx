@@ -11,7 +11,7 @@ import { SearchUserResultRow } from './search-user-result-row';
 import { useSearchHistory } from './use-search-history';
 
 /** `/search`: wires `SearchScreenView` to the games, debounced people search and history. */
-export function SearchScreen(): JSX.Element {
+export function SearchScreen(props: { onHistory?: () => void }): JSX.Element {
   const history = useSearchHistory();
   const [query, setQuery] = createSignal('');
   const state = useDebouncedUserSearchEffect(query, history.touch);
@@ -20,6 +20,7 @@ export function SearchScreen(): JSX.Element {
   const games = useSearchGames(query);
   return (
     <SearchScreenView
+      onHistory={props.onHistory}
       aside={slots.aside?.()}
       requests={slots.requests?.()}
       suggestions={slots.suggestions?.()}

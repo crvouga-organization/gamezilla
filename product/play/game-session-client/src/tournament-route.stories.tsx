@@ -43,6 +43,7 @@ const meta = {
     error: '',
     onSend: fn(),
     onSelect: fn(),
+    onShare: fn(),
   },
 } satisfies Meta<TournamentStoryArgs>;
 export default meta;
@@ -382,4 +383,48 @@ export const UpdateRefused: Story = {
 /** The device is offline: the roster reads, and nothing can be changed. */
 export const Offline: Story = {
   args: { entries: [tournament()], synced: false },
+};
+
+/** The link control opens the space's sharing choices while registration is open. */
+export const InviteFriends: Story = {
+  args: {
+    entries: [
+      tournament({ players: [AVERY.id], clock: { minutes: 5, increment: 3 } }),
+    ],
+  },
+  play: async ({ canvasElement, args }) => {
+    await press(canvasElement, 'tournament-share');
+    await expect(args.onShare).toHaveBeenCalled();
+  },
+};
+
+const odd = tournament({ first: 0, players: [AVERY.id, JORDAN.id, MORGAN.id] });
+/** Three friends take turns sitting out, with no points for a round-robin bye. */
+export const RoundRobinWithBye: Story = {
+  args: {
+    entries: [odd],
+    games: [fixtureGame(odd, 'first', [AVERY.id, JORDAN.id])],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      await within(canvasElement).findByTestId('tournament-round')
+    ).toHaveTextContent('Round 2 of 3 · Bye (0)');
+  },
+};
+
+/** A departure keeps the first result and leaves one playable table. */
+export const RoundRobinAfterDeparture: Story = {
+  args: {
+    entries: [{ ...odd, withdrawals: [{ person: JORDAN.id, first: 1 }] }],
+    games: [
+      fixtureGame(odd, 'first', [AVERY.id, JORDAN.id], { winner: 'black' }),
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      (await canvas.findAllByTestId('tournament-standing'))[0]
+    ).toHaveTextContent('Withdrawn');
+    await expect(canvas.getAllByTestId('tournament-pairing')).toHaveLength(1);
+  },
 };

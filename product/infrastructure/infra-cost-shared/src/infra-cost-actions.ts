@@ -92,7 +92,7 @@ export const MEASURED_ACTIONS = {
   botGame: {
     name: 'A game against the computer',
     before: [14, 55, 0, 136_903, 0, 3, 8, 4, 0, 1438, 0, 746, 0],
-    now: [2, 3, 8, 3397, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    now: [0, 0, 6, 564, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   },
   puzzleFeed: {
     name: 'Opening the puzzles',

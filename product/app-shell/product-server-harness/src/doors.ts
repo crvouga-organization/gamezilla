@@ -184,6 +184,24 @@ const OBSERVATORY_DOORS: readonly (readonly [string, Door])[] = [
   ['watchesSomebody', watchesSomebody],
 ];
 
+const watchMatch: Door = {
+  schema: z.strictObject({
+    multiplayerGameId: z.string().min(1).max(256),
+    spaceId: z.string().min(1).max(256),
+  }),
+  isPersonal: true,
+  knock: async (visitor, params) => {
+    const query = new URLSearchParams({
+      game: named(params, 'multiplayerGameId'),
+      space: named(params, 'spaceId'),
+    }).toString();
+    return findingOf(
+      visitor,
+      await reads(visitor, `/api/watch-match?${query}`)
+    );
+  },
+};
+
 export const DOORS: ReadonlyMap<string, Door> = new Map([
   ...LIVE_DOORS,
   ...OBSERVATORY_DOORS,
@@ -193,6 +211,7 @@ export const DOORS: ReadonlyMap<string, Door> = new Map([
   ['reporterTrust', reporterTrust],
   ['uploadState', uploadState],
   ['uploads', uploads],
+  ['watchMatch', watchMatch],
 ]);
 
 export const doorNamed = (name: string): Door =>

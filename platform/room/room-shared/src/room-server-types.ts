@@ -48,6 +48,7 @@ export type RoomConnection = {
   readonly actor: RoomActor;
   readonly view: import('./types').RoomConnectionView;
   readonly grants: readonly string[];
+  readonly connectedAt?: number;
   readonly keepsEntries?: () => boolean;
   readonly close?: (code?: number, reason?: string) => void;
 };
@@ -63,6 +64,7 @@ export type RoomAttachment<Identity = string> = {
   readonly send: RoomConnection['send'];
   readonly silent?: boolean;
   readonly grants?: readonly string[];
+  readonly connectedAt?: number;
   readonly keepsEntries?: boolean;
   readonly close?: (code?: number, reason?: string) => void;
 };
