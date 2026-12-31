@@ -55,6 +55,7 @@ import {
   type GameOf,
   type GamesOf,
   gameBoardsFromSql,
+  type HiddenPlayers,
   hiddenPlayers,
   type KeptSummary,
   parseFinishedSummary,
@@ -204,9 +205,7 @@ async function queryFinishedSummary(
   controls: readonly OfferedMatchControl[]
 ): Promise<FinishedSummary> {
   return parseFinishedSummary(
-    await ctx.db.query(
-      await finishedSummarySql(userId, ctx.env.actorId, controls)
-    ),
+    await ctx.db.query(finishedSummarySql(userId, ctx.env.actorId, controls)),
     userId
   );
 }
@@ -267,7 +266,7 @@ async function readKeptSummary(
     db,
     KEPT_GAMES,
     `${KEPT_GAMES}_summary:${userId}`,
-    async () => db.query(await keptSummarySql(userId))
+    async () => db.query(keptSummarySql(userId))
   );
   return parseKeptSummary(rows);
 }
@@ -346,10 +345,13 @@ function makeActivityRunner(
 }
 
 async function filterRawRows(
-  ctx: QueryCtx,
   source: LeaderboardSource,
   rows: readonly Row[],
-  { filter, userId }: { filter: BoardFilter; userId: string }
+  {
+    filter,
+    userId,
+    hidden,
+  }: { filter: BoardFilter; userId: string; hidden: HiddenPlayers }
 ) {
   const matches = rows.map(finishedMatchOf);
   const { gameOf, speedOf } = await source.loadResolvers(matches);
@@ -359,7 +361,7 @@ async function filterRawRows(
   );
   return {
     filter,
-    overall: boardOf(selected, userId, await hiddenPlayers(ctx, userId, rows)),
+    overall: boardOf(selected, userId, await hidden()),
     games: [],
   };
 }
@@ -370,13 +372,15 @@ async function runFilteredBoard(
   userId: string,
   filter: BoardFilter
 ) {
+  const hidden = hiddenPlayers(ctx, userId);
   const sessionGames = readSharedUserMultiplayerGames(ctx.db, userId, 'cached');
   if (sessionGames !== undefined) {
     const shared = await sessionGames;
     if (shared.length <= MULTIPLAYER_SESSION_ROWS_LIMIT) {
-      return filterRawRows(ctx, source, finishedGamesFromSession(shared), {
+      return filterRawRows(source, finishedGamesFromSession(shared), {
         filter,
         userId,
+        hidden,
       });
     }
   }
@@ -387,10 +391,10 @@ async function runFilteredBoard(
     return { filter, overall: EMPTY_BOARD, games: [] };
   }
   const rows = await ctx.db.query(
-    await filteredBoardSql(userId, ctx.env.actorId, matchingControls)
+    filteredBoardSql(userId, ctx.env.actorId, matchingControls)
   );
   if (rows.length > 0 && !('p' in (rows[0] ?? {}))) {
-    return filterRawRows(ctx, source, rows, { filter, userId });
+    return filterRawRows(source, rows, { filter, userId, hidden });
   }
   return { filter, overall: boardFromRankedRows(rows, userId), games: [] };
 }
@@ -400,9 +404,10 @@ async function runUnfilteredBoard(
   ctx: QueryCtx,
   userId: string
 ) {
+  const readHidden = hiddenPlayers(ctx, userId);
   const summary = await readFinishedSummary(ctx, userId, source.controls);
   if (summary.kind === 'raw') {
-    const hidden = await hiddenPlayers(ctx, userId, summary.rows);
+    const hidden = await readHidden();
     const matches = summary.rows.map(finishedMatchOf);
     const { gameOf, speedOf } = await source.loadResolvers(matches);
     return {
@@ -453,7 +458,7 @@ function headToHeadRunner(gamesOf: GamesOf) {
     singleStatement: true,
     async run({ db, env }, { userId }) {
       if (userId === env.actorId) return { countedUntil: null, games: [] };
-      const rows = await db.query(await gamesTogetherSql(env.actorId, userId));
+      const rows = await db.query(gamesTogetherSql(env.actorId, userId));
       const gameOf = await gamesOf(rows.map(finishedMatchOf));
       return summarizeHeadToHead({
         rows,

@@ -1,7 +1,12 @@
 import { expect } from 'bun:test';
 import { chessCustomBoard as gameSessionChess } from '@product/chess-match-shared/chess-harness';
-import { changeGameSession } from '@product/chess-root-harness/chess-game-session-board';
-import { Then, When } from '@product/test-world-harness/define';
+import { squareOf } from '@product/chess-root-harness/chess-board-input';
+import {
+  changeGameSession,
+  queueGameSessionMove,
+  readGameSessionBoardProbe,
+} from '@product/chess-root-harness/chess-game-session-board';
+import { Given, Then, When } from '@product/test-world-harness/define';
 import { remember } from '@product/test-world-harness/spec-world';
 import { customSide } from './game-session-choices.steps';
 import { customPerson, gameSession } from './game-session-world';
@@ -28,6 +33,26 @@ When(
       uci: move.replace('-', '') + promotionPiece(piece),
       ply: game.moves.length,
     });
+  }
+);
+
+Given(
+  '{actor} has queued {word} and then {word} in the game session',
+  async (w, actor: string, first: string, second: string) => {
+    for (const move of [first, second])
+      await w.s.apply(queueGameSessionMove, actor, move.replace('-', ''));
+    expect(
+      (await w.s.read(readGameSessionBoardProbe, actor))?.premoves
+    ).toHaveLength(2);
+  }
+);
+Then(
+  '{actor} still has only {word} queued in the game session',
+  async (w, actor: string, move: string) => {
+    const [from = '', to = ''] = move.split('-');
+    expect(
+      (await w.s.read(readGameSessionBoardProbe, actor))?.premoves
+    ).toEqual([{ from: squareOf(from), to: squareOf(to) }]);
   }
 );
 

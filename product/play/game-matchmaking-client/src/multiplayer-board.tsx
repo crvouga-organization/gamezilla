@@ -152,7 +152,7 @@ function planningSeat(props: StageProps) {
   if (
     props.simulation.active() ||
     props.view.earlier() !== null ||
-    !canPlayTurn(props)
+    !isBeingPlayed(props)
   )
     return null;
   return multiplayerSideOf(props.game, props.myId);
@@ -261,11 +261,10 @@ function BoardStage(props: StageProps): JSX.Element {
   );
 }
 
-function canPlayTurn(props: BoardProps): boolean {
+function isBeingPlayed(props: BoardProps): boolean {
   return (
     !props.reviewing &&
     props.connected &&
-    !props.moving &&
     props.game.outcome === 'ongoing' &&
     props.game.paused_at_ms === null &&
     !awaitingSetups(props.game) &&
@@ -311,7 +310,8 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
   );
   const canMove = () =>
     participant() &&
-    canPlayTurn(props) &&
+    isBeingPlayed(props) &&
+    !props.moving &&
     (simulation.active()
       ? !simulation.controls().paused && !simulation.controls().stale
       : props.game.turn === props.myId);

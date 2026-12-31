@@ -37,6 +37,7 @@ function ownView(): OwnBoard {
 function mountMatch(myId = 'alice', initial = MATCH, inReview = false) {
   const [game, setGame] = createSignal<MultiplayerGame>(initial);
   const [reviewing, setReviewing] = createSignal(inReview);
+  const [moving, setMoving] = createSignal(false);
   const { clock, timers } = createHarnessClock();
   const visible = new Set<VisibleTurn>();
   function TrackTurn(turn: VisibleTurn) {
@@ -65,7 +66,7 @@ function mountMatch(myId = 'alice', initial = MATCH, inReview = false) {
               reviewing={reviewing()}
               onSafety={async () => undefined}
               connected
-              moving={false}
+              moving={moving()}
               syncKey={0}
               arrival={null}
               view={view}
@@ -79,7 +80,7 @@ function mountMatch(myId = 'alice', initial = MATCH, inReview = false) {
     },
     { alice: 'alice', bob: 'bob' }
   );
-  return { board, boards, setGame, visible, setReviewing };
+  return { board, boards, setGame, visible, setReviewing, setMoving };
 }
 
 test('only the live daily board can plan and acknowledge a turn, with safety available throughout', () => {
@@ -121,6 +122,15 @@ test('a waiting seat can plan without submitting until the clock runs out', () =
   setGame({ ...MATCH, outcome: 'black', reason: 'timeout', turn: '' });
   flush();
   expect(boards.at(-1)?.livePlayer).toBeNull();
+  expect(boards.at(-1)?.interactive).toBe(false);
+});
+
+test('a seat keeps planning, without playing, while its own move is being sent', () => {
+  const { boards, setMoving } = mountMatch();
+  expect(boards.at(-1)?.interactive).toBe(true);
+  setMoving(true);
+  flush();
+  expect(boards.at(-1)?.livePlayer).toBe('white');
   expect(boards.at(-1)?.interactive).toBe(false);
 });
 
