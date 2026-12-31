@@ -1,0 +1,122 @@
+name: Browser Journeys
+
+on:
+  schedule:
+    - cron: '20,50 * * * *'
+  workflow_dispatch:
+    inputs:
+      browser-journey:
+        description: Journey feature path, boot-time for opening checks, or game-table for all product journeys on phone and desktop
+        type: string
+        default: ''
+      browser-partition:
+        description: Optional browser partition number to run alone on one runner, as a night's job summary names it
+        type: string
+        default: ''
+      browser-spec:
+        description: Optional single feature path to verify on one browser runner
+        type: string
+        default: ''
+      browser-scenario:
+        description: Optional scenario name pattern within browser-spec
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  TURBO_UI: stream
+  VERIFY_PROFILE: nightly
+  SECRETS_ENV: dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify-nightly-browser:
+    name: verify-nightly:browser (${{ matrix.shard }}/${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: ${{ fromJSON(inputs.browser-journey == 'game-table' && '[1, 2, 3, 4, 5, 6, 7, 8]' || (inputs.browser-journey != '' || inputs.browser-partition != '' || inputs.browser-spec != '') && '[1]' || '[1, 2, 3, 4]') }}
+    env:
+      NIGHTLY_SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+      VERIFY_TEST_CONCURRENCY: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          tools: bun node
+      - uses: ./.github/actions/visual-renderer
+        timeout-minutes: 2
+      - name: verify-nightly:browser
+        if: ${{ (!inputs.browser-journey && !inputs.browser-spec) }}
+        timeout-minutes: 40
+        env:
+          BROWSER_PARTITION: ${{ inputs.browser-partition }}
+        run: |
+          export NIGHTLY_NIGHT=$(( $(date -u +%s) / 86400 ))
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bun run platform/build/workspace-cli-harness/scripts/turbo-ci-run.ts verify-nightly:browser
+      - name: Verify requested browser feature
+        if: ${{ inputs.browser-spec != '' }}
+        timeout-minutes: 40
+        env:
+          BROWSER_SPEC: ${{ inputs.browser-spec }}
+          BROWSER_SCENARIO: ${{ inputs.browser-scenario }}
+          BROWSER_JOURNEY: ${{ inputs.browser-journey }}
+          BROWSER_PARTITION: ${{ inputs.browser-partition }}
+        run: |
+          [[ -z "$BROWSER_JOURNEY" && -z "$BROWSER_PARTITION" ]]
+          [[ "$BROWSER_SPEC" =~ ^(product/[a-z0-9-]+|product/games/[a-z0-9-]+|platform/[a-z0-9-]+)/specs/[a-z0-9-]+\.feature$ && -f "$BROWSER_SPEC" ]]
+          args=(-- "$BROWSER_SPEC")
+          if [[ -n "$BROWSER_SCENARIO" ]]; then args+=(-t "$BROWSER_SCENARIO"); fi
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run test:stack --filter=@apps/stack -- "${args[@]}"
+      - name: Capture requested production browser journeys
+        if: ${{ inputs.browser-journey != '' }}
+        timeout-minutes: 40
+        env:
+          BROWSER_JOURNEY: ${{ inputs.browser-journey }}
+          JOURNEY_CAPTURE_STEPS: '1'
+          JOURNEY_CAPTURE_RUN: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if [[ "$BROWSER_JOURNEY" == game-table ]]; then
+            shard=${NIGHTLY_SHARD%/*}
+            export JOURNEY_CAPTURE_VIEWPORT=phone
+            if ((shard > 4)); then export JOURNEY_CAPTURE_VIEWPORT=desktop; fi
+            journeys=(--game-table "--part=$(((shard - 1) % 4))/4")
+          elif [[ "$BROWSER_JOURNEY" == boot-time ]]; then
+            journeys=(product/journeys/specs/first-opening.feature product/journeys/specs/reopening.feature)
+          else
+            [[ "$BROWSER_JOURNEY" =~ ^product/(journeys/specs/[a-z0-9-]+|billing/specs/open-provider-pages)\.feature$ ]]
+            journeys=("$BROWSER_JOURNEY")
+          fi
+          bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts --fixture -- bunx turbo run test:release-journeys --filter=@apps/stack -- "${journeys[@]}"
+      - name: Retain browser reports and traces
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verify-nightly-browser-${{ github.run_id }}-${{ matrix.shard }}
+          path: |
+            .turbo/runs/*.json
+            apps/*/.cache/harness-report
+            apps/stack/.cache/stack-shard
+            apps/stack/.cache/critical-journeys/release-*/*/steps
+            product/*/*/.cache/harness-report
+            product/games/*/*/.cache/harness-report
+            platform/*/*/.cache/harness-report
+          retention-days: 3
+          overwrite: true
+          include-hidden-files: true
+          if-no-files-found: ignore

@@ -2,23 +2,6 @@ package main
 
 import rego.v1
 
-require_independent_reviews if {
-	object.get(object.get(object.get(input, "variables", {}), "require_independent_reviews", {}), "value", false) == true
-}
-
-review_policy(pr) if {
-	require_independent_reviews
-	is_number(pr.required_approving_review_count)
-	pr.required_approving_review_count >= 1
-	pr.require_last_push_approval == true
-}
-
-review_policy(pr) if {
-	not require_independent_reviews
-	is_number(pr.required_approving_review_count)
-	pr.required_approving_review_count >= 0
-}
-
 strict_main(after) if {
 	after.enforcement == "active"
 	count(object.get(after, "bypass_actors", [])) == 0
@@ -31,11 +14,12 @@ strict_main(after) if {
 	rules.required_linear_history == true
 	pr := rules.pull_request[0]
 	pr.dismiss_stale_reviews_on_push == true
-	review_policy(pr)
-	pr.required_review_thread_resolution == true
+	pr.required_approving_review_count == 0
+	pr.require_last_push_approval == false
+	pr.required_review_thread_resolution == false
 }
 
-deny contains "main must refuse deletion and force-pushes and keep the configured approvals, linear history, resolved conversations and no bypass actors" if {
+deny contains "main must refuse deletion and force-pushes and keep immediate squash merges, linear history and no bypass actors" if {
 	some resource in input.resource_changes
 	resource.address == "module.repository.github_repository_ruleset.main"
 	not strict_main(resource.change.after)

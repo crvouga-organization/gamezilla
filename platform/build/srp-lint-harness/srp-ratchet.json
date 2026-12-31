@@ -427,7 +427,7 @@
     "SRP-PKG-COHESION": 1
   },
   "platform/build/workspace-cli-harness": {
-    "SRP-MOD-EXPORTS": 8,
+    "SRP-MOD-EXPORTS": 6,
     "SRP-MOD-IO-CAPS": 0,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,

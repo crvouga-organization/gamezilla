@@ -2,7 +2,6 @@ import { describe, expect, test } from 'bun:test';
 import { staticMetricSource } from '@platform/observability-archive-shared/metric-archive';
 import type { MetricPoint } from '@platform/observability-archive-shared/otlp-metric-points';
 import type { AlertRule } from '@product/infra-observability-server/alert-rule';
-import { ciWorkflowAlerts } from '@product/infra-observability-server/ci-workflow-alerts';
 import {
   budgetSpentRules,
   certificateRules,
@@ -95,40 +94,6 @@ describe('the pipeline alerts', () => {
     expect(
       await firing(pipeline('outbox-ready-work-aging'), aging)
     ).toHaveLength(1);
-  });
-});
-
-describe('the CI workflow alert', () => {
-  const results = (workflow: string, values: readonly number[]) =>
-    gauge({
-      name: 'ci.workflow.result',
-      environment: ENV,
-      attributes: { 'app.ci.workflow': workflow, 'service.version': 'main' },
-      points: values.map((value, i) => ({
-        atMs: NOW - (values.length - i) * 6 * HOUR,
-        value,
-      })),
-    });
-  const [rule] = ciWorkflowAlerts();
-
-  test('fires for the workflow whose latest run on main failed', async () => {
-    expect(
-      await firing(rule, [
-        ...results('health', [1, 1, 0]),
-        ...results('verify-nightly', [0, 1]),
-      ])
-    ).toEqual([{ labels: { 'app.ci.workflow': 'health' }, value: 0 }]);
-  });
-
-  test('stays quiet once the next run passes, or with no run in 26 hours', async () => {
-    expect(await firing(rule, results('health', [0, 1]))).toEqual([]);
-    const stale = gauge({
-      name: 'ci.workflow.result',
-      environment: ENV,
-      attributes: { 'app.ci.workflow': 'health' },
-      points: [{ atMs: NOW - 2 * DAY, value: 0 }],
-    });
-    expect(await firing(rule, stale)).toEqual([]);
   });
 });
 

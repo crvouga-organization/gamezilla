@@ -422,7 +422,7 @@ async function codeChangeErrors(input: {
   ];
 }
 
-export async function runPrPreflight(): Promise<number> {
+async function runPrPreflight(): Promise<number> {
   const docsOnly =
     process.argv.includes('--docs-only') || process.env['DOCS_ONLY'] === 'true';
   const tracked = trackedPaths(ROOT);

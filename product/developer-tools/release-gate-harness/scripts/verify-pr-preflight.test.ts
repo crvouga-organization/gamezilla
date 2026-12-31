@@ -187,13 +187,10 @@ function mobileChanges(mobile: string): string[] {
     mobile.replace('mobile-internal', 'unprotected'),
     mobile.replace('mobile-production', 'unprotected'),
     mobile.replace('mobile-android:', 'mobile-android:\n    secrets: inherit'),
+    mobile.replace('id-token: write', 'id-token: read'),
+    mobile.replace('  push:', '  pull_request_target:\n  push:'),
     mobile.replace(
-      'mobile-ios:',
-      'mobile-ios:\n    permissions:\n      id-token: write'
-    ),
-    mobile.replace('  schedule:', '  pull_request_target:\n  schedule:'),
-    mobile.replace(
-      "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
+      "github.ref == 'refs/heads/main'",
       "github.event_name != 'pull_request'"
     ),
     mobile.replace(
@@ -219,7 +216,7 @@ test('the governance check protects mobile signing jobs', () => {
 test('core workflows cannot be deleted', () => {
   for (const path of [
     '.github/workflows/deploy.yml',
-    '.github/workflows/ci-failure-issues.yml',
+    '.github/workflows/failure-reconciliation.yml',
     'turbo.json',
   ])
     expect(

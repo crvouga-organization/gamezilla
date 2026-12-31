@@ -70,10 +70,3 @@ export function optionalOf<T>(
 ): T | undefined {
   return value === undefined ? undefined : read(value);
 }
-
-export function requireNumber(value: unknown, what: string): number {
-  if (typeof value !== 'number') {
-    throw new Error(`expected ${what} to be a number`);
-  }
-  return value;
-}

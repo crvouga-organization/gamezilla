@@ -17,9 +17,21 @@ export function secretsScanRange(
   git: Git = wallGit
 ): string {
   const event = env['GH_EVENT'] ?? env['GITHUB_EVENT_NAME'];
-  return event === 'merge_group'
-    ? mergeGroupRange(env, git)
-    : revisionRange(env, git, event === 'pull_request');
+  return revisionRange(env, git, event === 'pull_request');
+}
+
+export function scheduledSecretsRange(
+  base: string,
+  git: Git = wallGit
+): string | null {
+  if (git(['rev-parse', '--is-shallow-repository']) !== 'false')
+    throw new Error('secrets scan requires full history');
+  const head = git(['rev-parse', 'HEAD']);
+  if (!head) throw new Error('secrets scan: no HEAD commit');
+  if (base === head) return null;
+  if (!/^[0-9a-f]{40}$/.test(base) || git(['merge-base', base, head]) !== base)
+    return head;
+  return `${base}..${head}`;
 }
 
 export function countScannedCommits(range: string, git: Git = wallGit): number {
@@ -27,20 +39,6 @@ export function countScannedCommits(range: string, git: Git = wallGit): number {
   if (!Number.isInteger(count) || count < 1)
     throw new Error(`secrets scan: ${range} holds no commit to scan`);
   return count;
-}
-
-function mergeGroupRange(env: NodeJS.ProcessEnv, git: Git): string {
-  const base = env['PR_BASE'] ?? '';
-  const head = env['PR_HEAD'] ?? '';
-  if (
-    !/^[0-9a-f]{40}$/.test(base) ||
-    !/^[0-9a-f]{40}$/.test(head) ||
-    head !== env['GITHUB_SHA'] ||
-    head === base ||
-    git(['merge-base', base, head]) !== base
-  )
-    throw new Error('Missing or inconsistent merge group range');
-  return `${base}..${head}`;
 }
 
 function revisionRange(

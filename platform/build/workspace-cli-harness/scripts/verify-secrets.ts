@@ -5,13 +5,18 @@ import { isAbsolute, join } from 'node:path';
 import {
   countScannedCommits,
   SECRETS_RANGE_ENV,
+  scheduledSecretsRange,
   secretsScanRange,
 } from './secrets-scan-range';
 
 const REPO_ROOT = join(import.meta.dirname, '../../../..');
 
+const previous = process.env['SCAN_BASE'];
 const range =
-  process.env[SECRETS_RANGE_ENV]?.trim() || secretsScanRange(process.env);
+  previous === undefined
+    ? process.env[SECRETS_RANGE_ENV]?.trim() || secretsScanRange(process.env)
+    : scheduledSecretsRange(previous);
+if (range === null) process.exit(0);
 
 process.stdout.write(
   `gitleaks: scanning ${countScannedCommits(range)} commits in ${range}\n`
@@ -42,7 +47,7 @@ const result = spawnSync(
     '--no-banner',
     '--exit-code',
     '1',
-    `--log-opts=${range}`,
+    `--log-opts=--diff-merges=first-parent ${range}`,
   ],
   { cwd: REPO_ROOT, stdio: 'inherit' }
 );

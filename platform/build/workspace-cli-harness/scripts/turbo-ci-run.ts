@@ -7,7 +7,6 @@ import { memoryWorkerCeiling } from '@platform/os-server/test-concurrency';
 import { captureAudit } from './audit-snapshot';
 import { isString, objectOf } from './checked-shape';
 import { ciStageTasks, deploymentTasks } from './ci-stage';
-import { PR_DEADLINE_SECONDS } from './factory-limits';
 import { readChecked } from './lint-package-inputs';
 import {
   localCommandTimeLimits,
@@ -47,6 +46,8 @@ import {
   type RunPlan,
   restoreEveryHit,
 } from './turbo-preflight';
+
+const PR_DEADLINE_SECONDS = 300;
 
 import {
   RUN_DEADLINE_ENV,
@@ -196,21 +197,6 @@ export function flattenVerifyAggregators(
   for (const arg of taskArgs) expand(arg);
 
   return out;
-}
-
-function checkCacheAccess(env: NodeJS.ProcessEnv, remote: boolean): void {
-  if (
-    remote ||
-    env['GITHUB_EVENT_NAME'] === 'pull_request' ||
-    env['GITHUB_EVENT_NAME'] === 'merge_group' ||
-    env['VERIFY_CI_STAGE'] === 'pr'
-  )
-    return;
-  if (inCi())
-    throw new Error(
-      'turbo-ci-run: TURBO_TOKEN is required outside pull request CI'
-    );
-  console.warn('turbo-ci-run: TURBO_TOKEN missing; using local cache only.');
 }
 
 const STARTED = process.hrtime.bigint();
@@ -379,7 +365,6 @@ async function main(started: bigint): Promise<void> {
     process.env['VERIFY_CI_STAGE'] === 'pr' ? 'pr' : 'runtime'
   );
   const remote = hasRemoteCreds(env);
-  checkCacheAccess(env, remote);
   const cache = resolveCacheFlag(env, remote);
   const logOrder =
     process.env['TURBO_LOG_ORDER']?.trim() || (inCi() ? 'grouped' : 'auto');

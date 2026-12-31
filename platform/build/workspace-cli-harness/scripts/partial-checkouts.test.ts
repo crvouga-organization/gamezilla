@@ -67,7 +67,10 @@ function missingFrom({ files, scripts }: Job): readonly string[] {
   for (let index = 0; index < MOST_FILES; index++) {
     const path = reached[index];
     if (path === undefined) return missing;
-    if (!files.has(path)) {
+    if (
+      !files.has(path) &&
+      ![...files].some((dir) => path.startsWith(dir + '/'))
+    ) {
       missing.push(`${path} is not checked out`);
       continue;
     }
@@ -89,8 +92,8 @@ const JOBS = readdirSync(WORKFLOWS)
 
 test('the jobs with a partial checkout are found', () => {
   const names = JOBS.map((job) => job.name);
-  expect(names).toContain('health.yml health-idle');
-  expect(names).toContain('monitors.yml monitors-ci-reconcile');
+  expect(names).toContain('failure-reconciliation.yml reconcile');
+  expect(names).toContain('security-alerts.yml monitors-security-alerts');
 });
 
 // regression: partial-checkout-imports-a-package

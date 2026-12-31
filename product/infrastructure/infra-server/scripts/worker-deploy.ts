@@ -12,11 +12,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { wallClock } from '@platform/clock-shared/wall';
-import {
-  wallSleep,
-  wallTimeoutSignal,
-} from '@platform/clock-shared/wall-timers';
 import { findWorkspaceRoot } from '@platform/fs-server/workspaces';
 import { hostRuntime } from '@platform/os-server/host';
 import type { EnvFile } from '@product/infra-shared/env-file';
@@ -28,27 +23,18 @@ import type {
 import { renderWranglerConfig } from '@product/infra-shared/wrangler';
 import { requireConfiguredIdentity } from '@product/product-brand-shared/identity-input';
 import { PRODUCT } from '@product/product-identity-shared/product-identity';
-import { isReadinessBodyForProduction } from '../src/canary';
 import {
   artifactDigest,
   isDigest,
   sha256,
   verifiedUpload,
-  versionAnnotation,
 } from '../src/cloudflare-wire';
-import {
-  acceptProbeStatus,
-  readTimedProbe,
-  sendReleaseRequest,
-} from '../src/release-context';
+import { versionAnnotation } from '../src/promotion';
 import {
   fieldOf,
-  type Guard,
-  type Infer,
   isJsonRecord,
   list,
   literal,
-  nullable,
   parseShape,
   shape,
   text,
@@ -57,8 +43,6 @@ import {
   currentVersionId,
   type ReleasePorts,
   type ReleaseRequest,
-  type ReleaseResult,
-  type ReleaseRoute,
   type Upload,
   uploadVersion,
 } from '../src/worker-release';
@@ -121,6 +105,21 @@ function verifyWebManifest(
   )
     throw new Error('Built assets differ from their web manifest');
   return sha256(bytes);
+}
+
+export function verifyReleaseWeb(
+  appDir: string,
+  commit: string,
+  record: Uint8Array
+) {
+  const assets = releaseTree(join(appDir, 'dist'), 'index.html');
+  const manifest = verifyWebManifest(appDir, assets.files, commit);
+  const files = fieldOf(JSON.parse(new TextDecoder().decode(record)), 'files');
+  if (
+    manifest !== fieldOf(files, 'manifest') ||
+    assets.digest !== fieldOf(files, 'assets')
+  )
+    throw new Error('Published web assets differ from the uploaded release');
 }
 
 export function releaseFiles(appDir: string, config: string, commit: string) {
@@ -212,12 +211,10 @@ export function releaseSbom(lock: string): string {
 export function buildEvidence(root: string) {
   const read = (path: string) => readFileSync(join(root, path));
   const lock = read('bun.lock');
-  const sbom = releaseSbom(lock.toString('utf8'));
   const zip = Bun.which('zip');
   if (!zip)
     throw new Error('Mobile archive tool is required for build verification');
   return {
-    sbom,
     materials: {
       lockfile: sha256(lock),
       toolchain: sha256(read('mise.toml')),
@@ -225,7 +222,6 @@ export function buildEvidence(root: string) {
       productIdentity: sha256(JSON.stringify(PRODUCT)),
       workflow: sha256(read('.github/workflows/deploy.yml')),
       wrangler: sha256(read('apps/stack/wrangler.toml')),
-      sbom: sha256(sbom),
       bun: Bun.version,
       platform: `${hostRuntime.platform}-${hostRuntime.arch}`,
     },
@@ -303,66 +299,12 @@ export async function prepareWorkerConfig(
 function releasePorts(accountId: string): ReleasePorts {
   return {
     wrangler: (args) => runWrangler(accountId, args),
-    probe: async (url, timeoutMs) => {
-      try {
-        const startedAtMs = wallClock.now();
-        const response = await sendReleaseRequest(url, {
-          cache: 'no-store',
-          signal: wallTimeoutSignal(timeoutMs),
-        });
-        if (!(await acceptProbeStatus(response))) return false;
-        const { body, timing } = await readTimedProbe(response, {
-          startedAtMs,
-          now: wallClock.now,
-          timeoutMs,
-        });
-        return (
-          new URL(url).pathname === '/api/health/ready' &&
-          isReadinessBodyForProduction(body, response.headers, timing)
-        );
-      } catch {
-        return false;
-      }
-    },
-    sleep: wallSleep,
     log: (line) => writeLine(line),
   };
 }
 
-function healthUrls(env: EnvFile): readonly string[] {
-  return [env.hosts.web, env.hosts.api].map(
-    (host) => `https://${host}/api/health/ready`
-  );
-}
-
-const versionUploadShape = shape({ mode: literal('version'), versionId: text });
-const migrationUploadShape = shape({ mode: literal('migration') });
-
-const uploadShape: Guard<Upload> = (value): value is Upload =>
-  versionUploadShape(value) || migrationUploadShape(value);
-
-const uploadRecordShape = shape({
-  message: text,
-  previous: nullable(text),
-  upload: uploadShape,
-});
-
-type UploadRecord = Infer<typeof uploadRecordShape>;
-
 function uploadRecordPath(appDir: string): string {
   return join(appDir, '.cache', 'release-upload.json');
-}
-
-function readUploadRecord(appDir: string): UploadRecord {
-  return parseShape(
-    uploadRecordShape,
-    JSON.parse(readFileSync(uploadRecordPath(appDir), 'utf8')),
-    'release upload record'
-  );
-}
-
-export function uploadedRelease(appDir: string): Upload {
-  return readUploadRecord(appDir).upload;
 }
 
 type ReleaseOptions = {
@@ -372,7 +314,6 @@ type ReleaseOptions = {
   readonly prebuiltConfig?: string;
   readonly message: string;
   readonly handover?: boolean;
-  readonly route?: ReleaseRoute;
 };
 
 async function withRequest<T>(
@@ -396,8 +337,6 @@ async function withRequest<T>(
       config,
       secretsFile,
       message: options.message,
-      healthUrls: healthUrls(env),
-      ...(options.route === undefined ? {} : { route: options.route }),
     });
   } finally {
     rmSync(secretsFile, { force: true });
@@ -408,12 +347,17 @@ async function withRequest<T>(
 export async function uploadPrebuilt(
   appDir: string,
   ports: ReleasePorts,
-  request: ReleaseRequest,
-  expectedManifest: string
+  request: ReleaseRequest
 ) {
-  const files = releaseFiles(appDir, request.config, request.message);
-  if (files.manifest !== expectedManifest)
-    throw new Error('Release manifest changed after packaging');
+  const files = {
+    worker: releaseTree(join(appDir, '.cache/worker-modules'), 'worker.js')
+      .digest,
+    assets: releaseTree(join(appDir, 'dist'), 'index.html').digest,
+    configuration: sha256(readFileSync(request.config)),
+    manifest: sha256(
+      readFileSync(join(appDir, 'dist/artifact-provenance.json'))
+    ),
+  };
   const artifact = artifactDigest(files);
   const upload = await uploadVersion(ports, {
     ...request,
@@ -421,36 +365,27 @@ export async function uploadPrebuilt(
   });
   if (upload.mode !== 'version')
     throw new Error(
-      'Durable Object migrations require a verified migration plan'
+      'Worker versions cannot carry Durable Object migrations. Apply the migration first.'
     );
-  if (
-    artifactDigest(releaseFiles(appDir, request.config, request.message)) !==
-    artifact
-  )
-    throw new Error('Release content changed during upload');
   return { upload, files, artifact };
 }
 
 export async function uploadAppWorker(
   options: ReleaseOptions & {
-    readonly manifest: string;
     readonly previousVersion?: string | undefined;
   }
-): Promise<Upload> {
+): Promise<Extract<Upload, { mode: 'version' }>> {
   return withRequest(options, async (ports, request) => {
     const previous =
       'previousVersion' in options
         ? options.previousVersion
         : await currentVersionId(ports, request.workerName);
     if (!previous || options.handover)
-      throw new Error('Worker handover requires a verified migration plan');
+      throw new Error(
+        'Worker handover must provision the production Worker and domains first'
+      );
     const { materials } = buildEvidence(ROOT);
-    const prebuilt = await uploadPrebuilt(
-      options.appDir,
-      ports,
-      request,
-      options.manifest
-    );
+    const prebuilt = await uploadPrebuilt(options.appDir, ports, request);
     const record = {
       message: options.message,
       previous,
@@ -460,14 +395,6 @@ export async function uploadAppWorker(
     writeFileSync(uploadRecordPath(options.appDir), JSON.stringify(record));
     return record.upload;
   });
-}
-
-export async function goLiveAppWorker(
-  _options: ReleaseOptions
-): Promise<ReleaseResult> {
-  throw new Error(
-    'Direct go-live is disabled. Use the verified release promotion workflow.'
-  );
 }
 
 export function verifyBuildEvidence(
@@ -482,13 +409,13 @@ export function verifyBuildEvidence(
     throw new Error(
       'Release materials do not match the checked out source and build environment'
     );
-  return expected.sbom;
+  return releaseSbom(readFileSync(join(root, 'bun.lock'), 'utf8'));
 }
 
 if (import.meta.main) {
   const dir = process.env['RUNNER_TEMP'];
   const digest = process.env['RELEASE_RECORD_SHA256'];
-  const commit = process.env['GITHUB_SHA'];
+  const commit = process.env['RELEASE_COMMIT'];
   if (!dir || !digest || !commit)
     throw new Error('Missing build verification context');
   const record = readFileSync(join(dir, 'release-version/release-upload.json'));

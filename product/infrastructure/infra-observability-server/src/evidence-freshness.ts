@@ -74,7 +74,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
   },
   {
     key: 'database-performance',
-    what: "The Monitors workflow's hourly check that database queries answer quickly",
+    what: "The Availability workflow's hourly check that database queries answer quickly",
     metric: SYNTHETIC_CHECK_METRIC.name,
     alsoWrites: [],
     scope: [is(SYNTHETIC_CHECK_DIMENSION, DATABASE_PERFORMANCE_CHECK)],
@@ -83,7 +83,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '4h',
     owner: 'runtime',
     firstLook:
-      "the Monitors workflow's latest `monitors:database-performance` runs on main (`gh run list --workflow monitors.yml --branch main`): a disabled schedule, or a run that never reached its record step",
+      "the Availability workflow's latest `monitors:database-performance` runs on main (`gh run list --workflow availability.yml --branch main`): a disabled schedule, or a run that never reached its record step",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {
@@ -112,7 +112,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '2h',
     owner: 'runtime',
     firstLook:
-      "the Monitors workflow's outside-probes step on main (`gh run list --workflow monitors.yml --branch main`): a disabled schedule, missing S3_* settings, or a run that never reached the step",
+      "the Availability workflow's outside-probes step on main (`gh run list --workflow availability.yml --branch main`): a disabled schedule, missing S3_* settings, or a run that never reached the step",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {
@@ -126,7 +126,7 @@ export const EVIDENCE_SOURCES: readonly EvidenceSource[] = [
     page: '2h',
     owner: 'runtime',
     firstLook:
-      "the Monitors workflow's outside-probes step on main (`gh run list --workflow monitors.yml --branch main`) and whether the broker check is still among the probes",
+      "the Availability workflow's outside-probes step on main (`gh run list --workflow availability.yml --branch main`) and whether the broker check is still among the probes",
     investigate: 'bun obs last --window 2h --source prod',
   },
   {

@@ -20,10 +20,10 @@ import {
 import {
   artifactDigest,
   artifactManifest,
+  materializedFiles,
 } from '@product/app-shell-vite-server/artifact-protection';
 import { runAsync, runCapture } from '@product/infra-secrets-server/subprocess';
 import { webOrigin } from '@product/product-identity-shared/brand-hosts';
-import { assertDistBuiltFor } from './dist-commit';
 
 export type PreparedMobileUpdate = {
   readonly commit: string;
@@ -32,7 +32,7 @@ export type PreparedMobileUpdate = {
 };
 
 function stageArchive(bundle: string, commit: string, stage: string) {
-  const files = assertDistBuiltFor(bundle, commit).filter(
+  const files = materializedFiles(bundle).filter(
     (file) => !file.path.startsWith('.vite/')
   );
   const names = files
@@ -51,7 +51,6 @@ function stageArchive(bundle: string, commit: string, stage: string) {
     chmodSync(path, 0o644);
     utimesSync(path, 946684800, 946684800);
   }
-  assertDistBuiltFor(stage, commit);
   return names;
 }
 

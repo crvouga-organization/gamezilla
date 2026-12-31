@@ -15,7 +15,6 @@ export type VerifyProfile = {
   readonly continueAfterFailure: boolean;
 };
 
-export const NIGHTLY_JOB_MINUTES = 45;
 const SHARD_DEADLINE_SECONDS = 2280;
 
 const PROFILES: Readonly<Record<VerifyProfileName, VerifyProfile>> = {
@@ -42,12 +41,9 @@ const PROFILES: Readonly<Record<VerifyProfileName, VerifyProfile>> = {
 };
 
 export type NightlySuite = {
-  readonly summary: string;
   readonly tasks: readonly string[];
   readonly deadlineSeconds: number;
   readonly shards: number;
-  readonly nightlyScope: 'whole' | 'rotating';
-  readonly workflow: 'verify-nightly.yml' | 'verify-nightly-visual.yml';
   readonly depth?: VerifyProfileName;
 };
 
@@ -55,36 +51,24 @@ const STORYBOOK_MCP_TEST = '@product/storybook-harness#storybook:mcp:test';
 
 export const NIGHTLY_SUITES = {
   random: {
-    summary:
-      'Randomized hunting: fresh-seed property runs and the determinism fuzz',
     tasks: ['//#task:test:pbt:random', '@apps/stack#test:fuzz'],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly.yml',
   },
   browser: {
-    summary:
-      'Every spec suite in real browsers against a booted localhost stack, four rotating partitions a night',
     tasks: ['@apps/stack#test:stack'],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 4,
-    nightlyScope: 'rotating',
-    workflow: 'verify-nightly.yml',
   },
   visual: {
-    summary: 'Every Storybook story rendered and tested in a real browser',
     tasks: [
       '@product/storybook-harness#storybook:partition',
       STORYBOOK_MCP_TEST,
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 12,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly-visual.yml',
   },
   coverage: {
-    summary: 'Unit coverage, scripted mutants and formal verification',
     tasks: [
       '//#task:verify:coverage',
       '@platform/db-indexes-shared#mutants',
@@ -96,13 +80,9 @@ export const NIGHTLY_SUITES = {
     ],
     deadlineSeconds: SHARD_DEADLINE_SECONDS,
     shards: 2,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly.yml',
     depth: 'release',
   },
   performance: {
-    summary:
-      'Hot-path benchmarks, the production Lighthouse audit and the widest schema model',
     tasks: [
       '@platform/room-harness#bench',
       '@platform/room-formal-harness#bench',
@@ -114,8 +94,6 @@ export const NIGHTLY_SUITES = {
     ],
     deadlineSeconds: 1800,
     shards: 1,
-    nightlyScope: 'whole',
-    workflow: 'verify-nightly.yml',
   },
 } as const satisfies Readonly<Record<string, NightlySuite>>;
 

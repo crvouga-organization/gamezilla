@@ -239,7 +239,7 @@ test('oxlint denies warnings, reports unused suppressions and has no warning rul
   ).toBe(4);
 });
 
-test('the blocking workflows contain no way for a failing step to pass', () => {
+test('the checked workflows contain no way for a failing step to pass', () => {
   const workflows = new Map(
     BLOCKING_WORKFLOWS.map((name) => [name, read(`.github/workflows/${name}`)])
   );

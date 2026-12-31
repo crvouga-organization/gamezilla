@@ -1,4 +1,0 @@
-{
-  "summary": "Running a cold product build in the planning checkout before verifying the admin worker bundle invalidated the planned hash.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/verify-plan-schedule.test.ts"
-}

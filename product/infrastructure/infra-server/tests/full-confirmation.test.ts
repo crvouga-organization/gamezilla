@@ -1,140 +1,62 @@
 import { expect, test } from 'bun:test';
-import { type PromotePorts, promote } from '@product/infra-server/promote';
-import { OLD_VERSION, REQUEST, world } from './promotion-world.ts';
+import { promote } from '@product/infra-server/promote';
+import { inspect, recover } from '@product/infra-server/recover';
+import { NEW_VERSION, OLD_VERSION, REQUEST, world } from './promotion-world';
 
-for (const mode of ['transient', 'persistent', 'foreign', 'deadline']) {
-  test(`full promotion confirmation handles a ${mode} split without another write`, async () => {
-    const w = world({ relation: 'ahead' });
-    let split: unknown;
-    let confirmations = 0;
-    const call: PromotePorts['call'] = async (method, path, body) => {
-      const result = await w.ports.call(method, path, body);
-      if (method !== 'GET' || !path.endsWith('/deployments')) return result;
-      if (w.posts.length === 1) split = result;
-      if (w.posts.length !== 2) return result;
-      confirmations++;
-      if (mode === 'foreign')
-        return JSON.parse(
-          JSON.stringify(split).replace('canary 10%', 'foreign 10%')
-        );
-      return confirmations === 1 || mode === 'persistent' ? split : result;
-    };
-    const outcome = promote(
-      {
-        ...w.ports,
-        call,
-        remainingMs: () =>
-          mode === 'deadline' && w.posts.length === 2 ? 71000 : 180000,
-      },
-      REQUEST
-    );
-    if (mode === 'transient') expect((await outcome).kind).toBe('promoted');
-    else
-      await expect(outcome).rejects.toThrow(
-        mode === 'foreign' ? 'production moved' : 'unresolved traffic split'
-      );
-    expect(confirmations).toBe(
-      mode === 'transient' ? 3 : mode === 'persistent' ? 2 : 1
-    );
-    expect(w.posts).toHaveLength(2);
+test('a later healthy deployment remains live after a delayed failure', async () => {
+  const w = world({ relation: 'ahead' });
+  await promote(w.ports, REQUEST);
+  let moved = false;
+  const newer = '33333333-3333-4333-8333-333333333333';
+  const ports = {
+    ...w.ports,
+    probe: async () => {
+      if (!moved) {
+        moved = true;
+        await w.ports.call('POST', '/deployments', {
+          versions: [{ version_id: newer, percentage: 100 }],
+          annotations: { 'workers/message': 'c'.repeat(40) },
+        });
+      }
+      return false;
+    },
+  };
+  expect(await inspect({ ...REQUEST, ports, call: ports.call })).toBe(
+    'superseded'
+  );
+  expect(w.live()).toBe(newer);
+  expect(w.posts).toHaveLength(2);
+});
+
+test('an overlapping build rolls back to its actual predecessor', async () => {
+  const w = world({
+    relation: 'ahead',
+    healthy: (version) => version === OLD_VERSION,
   });
-}
-
-test('a transient Cloudflare GET transport failure after the full switch is retried within budget without another write (issue #3693)', async () => {
-  const w = world({ relation: 'ahead' });
-  const waits: number[] = [];
-  let postSwitchGets = 0;
-  const call: PromotePorts['call'] = async (method, path, body) => {
-    if (
-      method === 'GET' &&
-      path.endsWith('/deployments') &&
-      w.posts.length === 2 &&
-      ++postSwitchGets === 1
-    ) {
-      throw new Error('Cloudflare GET transport failed');
-    }
-    return w.ports.call(method, path, body);
+  const candidate = {
+    ...REQUEST,
+    previous: '33333333-3333-4333-8333-333333333333',
   };
-  const outcome = await promote(
-    {
-      ...w.ports,
-      call,
-      sleep: async (ms) => {
-        waits.push(ms);
-      },
-      remainingMs: () => 180_000,
-    },
-    REQUEST
-  );
-  expect(outcome).toEqual({ kind: 'promoted', from: OLD_VERSION });
-  expect(w.posts).toHaveLength(2);
-  expect(waits).toEqual([500]);
+  await promote(w.ports, candidate);
+  expect(w.live()).toBe(NEW_VERSION);
+  const { previous: _snapshot, ...request } = candidate;
+  expect(
+    await recover({ ...request, ports: w.ports, call: w.ports.call })
+  ).toMatchObject({ action: 'rolled-back', to: OLD_VERSION });
+  expect(w.live()).toBe(OLD_VERSION);
 });
 
-test('post-switch GET retries stop immediately when remaining time would eat into smoke and rollback reserves (issue #3693)', async () => {
+test('even a broken observer cannot hold or roll back release traffic', async () => {
   const w = world({ relation: 'ahead' });
-  const waits: number[] = [];
-  let postSwitchGets = 0;
-  const call: PromotePorts['call'] = async (method, path, body) => {
-    if (
-      method === 'GET' &&
-      path.endsWith('/deployments') &&
-      w.posts.length === 2 &&
-      ++postSwitchGets === 1
-    ) {
-      throw new Error('Cloudflare GET transport failed');
-    }
-    return w.ports.call(method, path, body);
-  };
-  await expect(
-    promote(
-      {
-        ...w.ports,
-        call,
-        sleep: async (ms) => {
-          waits.push(ms);
-        },
-        remainingMs: () => (w.posts.length === 2 ? 71_000 : 180_000),
-      },
-      REQUEST
-    )
-  ).rejects.toThrow('Cloudflare GET transport failed');
-  expect(waits).toEqual([]);
-  expect(postSwitchGets).toBe(1);
-  expect(w.posts).toHaveLength(2);
-});
-
-test('transient Cloudflare GET transport failures during canary confirmation and schedule sync recover without extra writes (issue #3693)', async () => {
-  const w = world({ relation: 'ahead', schedules: [] });
-  const waits: number[] = [];
-  let canaryGets = 0;
-  let scheduleGets = 0;
-  const call: PromotePorts['call'] = async (method, path, body) => {
-    if (
-      method === 'GET' &&
-      path.endsWith('/deployments') &&
-      w.posts.length === 1 &&
-      ++canaryGets === 1
-    ) {
-      throw new Error('Cloudflare GET transport failed');
-    }
-    if (method === 'GET' && path.endsWith('/schedules') && ++scheduleGets === 1)
-      throw new Error('Cloudflare GET transport failed');
-    return w.ports.call(method, path, body);
-  };
-  const outcome = await promote(
-    {
-      ...w.ports,
-      call,
-      sleep: async (ms) => {
-        waits.push(ms);
-      },
-      remainingMs: () => 180_000,
+  const ports = {
+    ...w.ports,
+    probe: async () => {
+      throw new Error('observer unavailable');
     },
-    REQUEST
-  );
-  expect(outcome).toEqual({ kind: 'promoted', from: OLD_VERSION });
-  expect(w.posts).toHaveLength(2);
-  expect(w.puts).toHaveLength(1);
-  expect(waits).toEqual([500, 500]);
+  };
+  await expect(promote(ports, REQUEST)).resolves.toMatchObject({
+    kind: 'promoted',
+  });
+  expect(w.posts).toHaveLength(1);
+  expect(w.live()).toBe(NEW_VERSION);
 });

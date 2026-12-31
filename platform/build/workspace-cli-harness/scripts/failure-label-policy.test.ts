@@ -10,21 +10,8 @@ const LABELS = join(
 
 const CREATORS: readonly { file: string; label: string }[] = [
   {
-    file: 'platform/build/workspace-cli-harness/scripts/ci-failure-issue.ts',
-    label: 'ci-failure',
-  },
-  {
-    file: 'platform/build/workspace-cli-harness/scripts/ci-run-sweep-report.ts',
-    label: 'ci-failure',
-  },
-  { file: '.github/workflows/ci-failure-issues.yml', label: 'ci-failure' },
-  {
     file: 'platform/build/workspace-cli-harness/scripts/security-alert-issues.ts',
     label: 'security-alert',
-  },
-  {
-    file: 'product/infrastructure/infra-observability-server/scripts/slo-failure-issues.ts',
-    label: 'slo-failure',
   },
   {
     file: 'product/infrastructure/infra-observability-server/src/planetscale-issue-sync.ts',

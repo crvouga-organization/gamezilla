@@ -25,7 +25,7 @@ export type DryRunTask = {
   readonly readsChange?: boolean;
 };
 
-export type GlobalCacheInputs = {
+type GlobalCacheInputs = {
   readonly files?: Readonly<Record<string, string>>;
   readonly hashOfExternalDependencies?: string;
   readonly hashOfInternalDependencies?: string;

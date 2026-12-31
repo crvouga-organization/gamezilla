@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { MetricSource } from '@platform/observability-archive-shared/metric-archive';
 import {
   createArchiveMetricSource,
   staticMetricSource,
@@ -13,19 +12,16 @@ import type {
 } from '@product/infra-observability-server/alert-rule';
 import { alertRules } from '@product/infra-observability-server/alert-rules';
 import type { WorkItemsDocument } from '@product/infra-observability-server/alert-work-items';
-import { ciWorkflowAlerts } from '@product/infra-observability-server/ci-workflow-alerts';
-import { ciWorkflowResultRequest } from '@product/infra-observability-server/ci-workflow-results';
 import { cachedMetricSource } from '@product/infra-observability-server/metric-cache';
 import { parseObjectiveFiles } from '@product/infra-observability-server/objective-files';
 import {
   EVALUATION_FAILED_SLO,
-  evaluateAlertGate,
   evaluateAlertRules,
   evaluateLiveObjectives,
   mergeWorkItemsDocuments,
 } from '@product/infra-observability-server/prod-alert-evaluator';
 import { memoryStore } from './memory-archive';
-import { counter, DAY, gauge, HOUR, MINUTE } from './metric-fixtures';
+import { counter, DAY, HOUR, MINUTE } from './metric-fixtures';
 import { readRepoFile } from './specs';
 
 const EMPTY = staticMetricSource([]);
@@ -298,64 +294,6 @@ test('mergeWorkItemsDocuments preserves collected evidence over skipped or unava
   expect(preserved.items[0]?.evidence.traces).toHaveLength(1);
 });
 
-function failedRuns(...workflows: readonly string[]): MetricSource {
-  return staticMetricSource(
-    workflows.flatMap((workflow) =>
-      gauge({
-        name: 'ci.workflow.result',
-        environment: 'prd',
-        attributes: { 'app.ci.workflow': workflow },
-        points: [{ atMs: -HOUR, value: 0 }],
-      })
-    )
-  );
-}
-
-describe('the CI workflow alert inside the run that reports a verdict', () => {
-  const gate = (
-    source: MetricSource,
-    judging: 'health' | undefined
-  ): ReturnType<typeof evaluateAlertGate> =>
-    evaluateAlertGate({
-      rules: ciWorkflowAlerts(),
-      source,
-      environment: 'prd',
-      nowMs: 0,
-      judging,
-    });
-
-  test('still reports its own previous failure without failing on it', async () => {
-    const { items, blocking } = await gate(failedRuns('health'), 'health');
-    expect(items.map((item) => item.slo)).toEqual([
-      'alert:ci-workflow-failing',
-    ]);
-    expect(blocking).toEqual([]);
-  });
-
-  test('fails on another workflow that is failing', async () => {
-    const source = failedRuns('health', 'verify-nightly');
-    expect((await gate(source, 'health')).blocking).toHaveLength(1);
-  });
-
-  test('fails on every firing workflow outside such a run', async () => {
-    expect((await gate(failedRuns('health'), undefined)).blocking).toHaveLength(
-      1
-    );
-  });
-});
-
-test('a CI result series is not split by the commit that ran', () => {
-  const request = ciWorkflowResultRequest({
-    workflow: 'health',
-    passed: true,
-    environment: 'prd',
-    atMs: 0,
-  });
-  expect(JSON.stringify(request)).toContain(
-    '{"key":"service.version","value":{"stringValue":"main"}}'
-  );
-});
-
 const ARCHIVE_NOW = Date.UTC(2026, 11, 20, 12, 7);
 const ARCHIVE_ENV = 'prd';
 const files = [
@@ -427,18 +365,18 @@ async function evaluate(points: readonly MetricPoint[]) {
     environment: ARCHIVE_ENV,
     nowMs: ARCHIVE_NOW,
   });
-  const gate = await evaluateAlertGate({
+  const items = await evaluateAlertRules({
     rules: alertRules(docs),
     source,
     environment: ARCHIVE_ENV,
     nowMs: ARCHIVE_NOW,
   });
-  return { failures, gate, store };
+  return { failures, items, store };
 }
 
 describe('the evaluator over the telemetry archive', () => {
   test('keeps a healthy background quiet, notices the evidence that never came, and writes the hourly rollups it read', async () => {
-    const { failures, gate, store } = await evaluate(drains(0));
+    const { failures, items, store } = await evaluate(drains(0));
     expect(
       failures.filter((f) => f.slo === DRAIN_SLO).map((f) => f.detail)
     ).toEqual([]);
@@ -447,7 +385,7 @@ describe('the evaluator over the telemetry archive', () => {
         .filter((f) => f.slo !== DRAIN_SLO)
         .every((f) => f.noEvidence === true || f.detail.includes('no evidence'))
     ).toBe(true);
-    const titles = gate.items.map((item) => item.title);
+    const titles = items.map((item) => item.title);
     expect(
       titles.every((title) => title.startsWith('Evidence quiet for '))
     ).toBe(true);
@@ -463,11 +401,10 @@ describe('the evaluator over the telemetry archive', () => {
   });
 
   test('pages when the scheduled drain keeps failing, and breaks its objective', async () => {
-    const { failures, gate } = await evaluate(drains(1));
-    expect(gate.items.map((item) => item.slo)).toContain(
+    const { failures, items } = await evaluate(drains(1));
+    expect(items.map((item) => item.slo)).toContain(
       'alert:outbox-drain-failing'
     );
-    expect(gate.blocking.length).toBeGreaterThan(0);
     expect(failures.map((f) => f.slo)).toContain(DRAIN_SLO);
   });
 });

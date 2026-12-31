@@ -85,7 +85,7 @@ test('composite identity configuration travels through declared inputs (regressi
   expect(at(configuredStep, ['if'])).toBe(
     "inputs.product-identity-mode == 'configured'"
   );
-  for (const name of ['verify-nightly', 'deploy', 'health']) {
+  for (const name of ['live-journeys', 'deploy', 'health']) {
     expectSetupCallers(name);
   }
 });
@@ -103,20 +103,13 @@ test('configured builds check source spellings after identity materialization', 
   ).toBe(false);
 });
 
-test('verification installs the pinned solver before running selected tasks', () => {
-  const workflow = readFileSync(
-    join(root, '.github/workflows/verify-nightly.yml'),
-    'utf8'
-  );
-  expect(workflow).toContain("if: steps.browser.outputs.solver == 'true'");
-  expect(workflow).toContain('run: mise install java http:apalache');
-  expect(workflow.indexOf('run: mise install java http:apalache')).toBeLessThan(
-    workflow.indexOf('      - name: verify\n')
-  );
+test('model checks install the pinned solver', () => {
+  expect(
+    readFileSync(join(root, '.github/workflows/contracts.yml'), 'utf8')
+  ).toContain('java http:alloy http:apalache');
 });
-
 test('the focused Storybook diagnostic runs the selected states within the job budget', () => {
-  const workflow = readYaml('.github/workflows/verify-nightly.yml');
+  const workflow = readYaml('.github/workflows/storybook.yml');
   expect(
     at(workflow, [
       'on',

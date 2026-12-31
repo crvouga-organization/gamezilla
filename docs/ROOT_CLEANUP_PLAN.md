@@ -15,8 +15,7 @@ files whenever a path changes.
   without enumerating tracked files. Keep compiler policy in the base config.
 - Edit [Biome rules](../biome.json) at the root. The shared cache slice and
   [tool definitions](../platform/build/workspace-cli-harness/workspace-tools.json)
-  belong to the workspace CLI. The [release ledger](../product/developer-tools/release-gate-harness/factory-hardening.json)
-  belongs to the release gate.
+  belong to the workspace CLI. See [delivery](DELIVERY.md) for CI responsibilities.
 - Use `bun run tools --help` or `bun run tools --list`. The top-level app
   [assembles the commands](../apps/tools.ts). The remaining mise
   tasks cover package checks, CI contracts, PR verification and release verification.

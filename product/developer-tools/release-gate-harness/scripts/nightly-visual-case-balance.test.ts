@@ -43,10 +43,7 @@ const workflow = {
       requireRecord(
         requireRecord(
           Bun.YAML.parse(
-            readFileSync(
-              join(root, '.github/workflows/verify-nightly-visual.yml'),
-              'utf8'
-            )
+            readFileSync(join(root, '.github/workflows/visual.yml'), 'utf8')
           ),
           'nightly workflow'
         )['jobs'],

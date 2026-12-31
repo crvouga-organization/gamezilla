@@ -106,7 +106,7 @@ function step(text: string): string {
   return /^(bun|gh|SECRETS_ENV=)\b/.test(text) ? `- \`${text}\`` : `- ${text}`;
 }
 
-export function renderWorkItem(item: WorkItem): string {
+function renderWorkItem(item: WorkItem): string {
   return [
     `### ${item.id} — ${item.title}`,
     '',

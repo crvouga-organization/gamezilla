@@ -35,7 +35,6 @@
     "@product/product-identity-shared": "workspace:*"
   },
   "devDependencies": {
-    "@platform/fs-server": "workspace:*",
     "@platform/gherkin-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",

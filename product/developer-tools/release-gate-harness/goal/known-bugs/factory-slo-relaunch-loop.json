@@ -1,4 +1,4 @@
 {
-  "summary": "An SLO issue with a merged repair was started every sweep, while workers confirmed the same pre-repair window again and opened no PR. An SLO issue now leaves the queue once its repair PR is open, and stays open until Health verifies recovery.",
-  "regressionTest": "platform/factory/factory-shared/tests/work.test.ts"
+  "summary": "An SLO issue was relaunched while the previous repair was still being verified. The worker now releases its claim and waits for fresh evidence.",
+  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
 }

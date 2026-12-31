@@ -1,11 +1,12 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { deploymentTools } from '@platform/workspace-cli-harness/verify-plan-transfer';
+import { workflow } from '@platform/workspace-cli-harness/verify-workflow-fixture';
 import { repositoryWorkspace } from '@platform/workspace-cli-harness/workspace-model';
+import { workspace } from '@platform/workspace-cli-harness/workspace-tools';
 
 // regression: nightly-rebrand-missing-conftest
-test('a shard running the rebrand installs every CLI the suites it re-runs need', () => {
+test('the generated files workflow installs every CLI the suites it re-runs need', () => {
   const root = join(import.meta.dirname, '../../../..');
   const script = readFileSync(join(import.meta.dirname, 'verify-rebrand.ts'), {
     encoding: 'utf8',
@@ -14,11 +15,10 @@ test('a shard running the rebrand installs every CLI the suites it re-runs need'
     .map((match) => match[1] ?? '')
     .filter((dir) => repositoryWorkspace().byDir.has(dir));
   expect(suites).toContain('product/infrastructure/infra-server');
-  const rebrand = new Set(
-    deploymentTools([
-      { hit: false, taskId: '@product/release-gate-harness#verify:rebrand' },
-    ]).split(' ')
+  const setup = workflow('generated.yml').jobs['generated']?.steps?.find(
+    (step) => step.uses === './.github/actions/setup'
   );
+  const rebrand = new Set(setup?.with?.['tools']?.split(' '));
   for (const dir of suites) {
     const manifest: unknown = JSON.parse(
       readFileSync(join(root, dir, 'package.json'), 'utf8')
@@ -31,14 +31,7 @@ test('a shard running the rebrand installs every CLI the suites it re-runs need'
         ? manifest.name
         : '';
     expect(name).toStartWith('@');
-    const needed = deploymentTools([
-      { hit: false, taskId: `${name}#test` },
-    ]).split(' ');
+    const needed = workspace.verification.tools[`${name}#test`] ?? [];
     expect(needed.filter((tool) => !rebrand.has(tool))).toEqual([]);
   }
-  expect(
-    deploymentTools([
-      { hit: true, taskId: '@product/release-gate-harness#verify:rebrand' },
-    ])
-  ).toBe('bun node');
 });

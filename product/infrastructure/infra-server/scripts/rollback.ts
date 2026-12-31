@@ -29,11 +29,9 @@ import {
   type ProbeContext,
   type ProbeHeaders,
   productTargets,
-  RECOVERY_SMOKE_POLICY,
   ROLLBACK_CONFIRMATION_DELAY_MS,
   ROLLBACK_READ_TIMEOUT_MS,
   ROLLBACK_SWITCH_TIMEOUT_MS,
-  smokeCheck,
 } from '../src/release-health.ts';
 import { fieldOf } from '../src/wire-shape.ts';
 import { releaseTime, writeLine } from './cli-runtime.ts';
@@ -464,7 +462,7 @@ async function main(): Promise<void> {
     '../../infra-shared/tofu/envs/prd.tfvars.json',
     import.meta.url
   );
-  const { workerName, healthUrls } = productTargets(
+  const { workerName } = productTargets(
     readFileSync(envFile, 'utf8'),
     required('PRODUCT_IDENTITY_JSON')
   );
@@ -483,26 +481,8 @@ async function main(): Promise<void> {
     `- To: \`${result.to}\``,
   ];
   writeLine(lines.join('\n'));
-  const failed = await smokeCheck(
-    {
-      probe: healthy,
-      sleep: releaseTime.sleep,
-    },
-    healthUrls,
-    RECOVERY_SMOKE_POLICY
-  );
-  for (const url of healthUrls) {
-    lines.push(
-      `- ${probeLabel(url)}: ${failed.includes(url) ? 'NOT ok' : 'ok'}`
-    );
-  }
   const summary = process.env['GITHUB_STEP_SUMMARY'];
   if (summary) appendFileSync(summary, `${lines.join('\n')}\n`);
-  if (failed.length > 0) {
-    throw new Error(
-      `rolled back to ${result.to}, but ${failed.map(probeLabel).join(', ')} does not answer ok`
-    );
-  }
 }
 
 if (import.meta.main) {

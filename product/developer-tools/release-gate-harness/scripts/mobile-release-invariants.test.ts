@@ -165,17 +165,19 @@ test('mobile release infrastructure is declared in OpenTofu with draft-app Play 
   expect(playInternal).toContain("setInternalRelease('draft')");
 });
 
-test('nightly iOS tests and main releases use independent concurrency groups', () => {
+test('scheduled iOS tests and main releases use independent concurrency groups', () => {
   const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
   expect(valueAt(workflow, 'concurrency')).toBeUndefined();
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'concurrency')).toEqual({
     group: 'mobile-android-${{ github.ref }}',
     'cancel-in-progress': true,
   });
-  expect(valueAt(workflow, 'jobs', 'mobile-ios', 'concurrency')).toEqual({
-    group:
-      "mobile-ios-${{ github.event_name == 'schedule' && 'nightly' || github.ref }}",
-    'cancel-in-progress': "${{ github.ref != 'refs/heads/main' }}",
+  const tests = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
+  expect(valueAt(tests, 'jobs', 'mobile-ios', 'concurrency')).toEqual({
+    group: 'mobile-ios-${{ github.event_name }}-${{ github.ref }}',
+    'cancel-in-progress': false,
   });
   expect(valueAt(workflow, 'jobs', 'mobile-play', 'concurrency')).toEqual({
     group: 'mobile-play-internal',
@@ -194,7 +196,7 @@ test('nightly iOS tests and main releases use independent concurrency groups', (
     'cancel-in-progress': false,
   });
 
-  const rawWorkflow = readText('.github/workflows/mobile.yml');
+  const rawWorkflow = readText('.github/workflows/mobile-tests.yml');
   expect(rawWorkflow).toContain('SWIFT_OPTIMIZATION_LEVEL=-Onone');
   expect(rawWorkflow).toContain('GCC_OPTIMIZATION_LEVEL=0');
   expect(rawWorkflow).toContain('SWIFT_COMPILATION_MODE=singlefile');
@@ -219,7 +221,7 @@ test('TestFlight-only dispatch skips Android and Play promotion', () => {
   ).toBe(false);
   expect(valueAt(workflow, 'on', 'pull_request')).toBeUndefined();
   expect(valueAt(workflow, 'jobs', 'mobile-android', 'if')).toBe(
-    "github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || !inputs.testflight_only)"
+    '${{ !inputs.testflight_only }}'
   );
   expect(valueAt(workflow, 'jobs', 'mobile-play', 'needs')).toBe(
     'mobile-android'
@@ -227,13 +229,15 @@ test('TestFlight-only dispatch skips Android and Play promotion', () => {
   expect(valueAt(workflow, 'jobs', 'mobile-play-promote', 'if')).toContain(
     '!inputs.testflight_only'
   );
-  expect(valueAt(workflow, 'jobs', 'mobile-testflight', 'needs')).toBe(
-    'mobile-ios'
-  );
+  expect(
+    valueAt(workflow, 'jobs', 'mobile-testflight', 'needs')
+  ).toBeUndefined();
 });
 
 test('iOS preserves phase diagnostics when simulator work times out', () => {
-  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
   const job = valueAt(workflow, 'jobs', 'mobile-ios');
   const steps = valueAt(job, 'steps');
   if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
@@ -261,7 +265,9 @@ test('iOS preserves phase diagnostics when simulator work times out', () => {
 });
 
 test('iOS saves its build cache before simulator tests and recovers a lost simulator', () => {
-  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
   const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
   if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
   const find = (predicate: (step: unknown) => boolean) =>
@@ -309,7 +315,9 @@ test('iOS saves its build cache before simulator tests and recovers a lost simul
 });
 
 test('iOS stops a stuck simulator phase itself and keeps its output', () => {
-  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
   const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
   if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
   const budget = steps.find(
@@ -341,11 +349,14 @@ test('iOS stops a stuck simulator phase itself and keeps its output', () => {
   expect(String(valueAt(start, 'run'))).toContain('vm.loadavg');
 });
 
-test('iOS simulator tests run on macos-26 with Xcode 26.6 while TestFlight archives on xcode-27', () => {
-  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+test('iOS simulator tests run on macos-26 with Xcode 26.6 and TestFlight archives on a hosted Mac', () => {
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
   expect(valueAt(workflow, 'jobs', 'mobile-ios', 'runs-on')).toBe('macos-26');
-  expect(valueAt(workflow, 'jobs', 'mobile-testflight', 'runs-on')).toBe(
-    'xcode-27'
+  const release = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(valueAt(release, 'jobs', 'mobile-testflight', 'runs-on')).toBe(
+    'macos-26'
   );
   const steps = valueAt(workflow, 'jobs', 'mobile-ios', 'steps');
   if (!Array.isArray(steps)) throw new Error('Missing iOS steps');
@@ -393,20 +404,25 @@ test('mobile:play skips cleanly when unconfigured and fails on partial Play cred
   expect(checkScript).toContain('configured=false');
   expect(checkScript).toContain('configured=true');
   expect(checkScript).toContain('Incomplete Google Play internal release');
-  for (const step of steps.slice(checkIndex + 1)) {
+  const published = steps.findIndex(
+    (step: unknown) => valueAt(step, 'name') === 'Release to internal testers'
+  );
+  expect(published).toBeGreaterThan(checkIndex);
+  for (const step of steps.slice(checkIndex + 1, published + 1)) {
     expect(valueAt(step, 'if')).toBe(
       "steps.play_config.outputs.configured == 'true'"
     );
   }
 });
 
-test('Numberlink Android runs nightly and on demand, never on a PR', () => {
-  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+test('Numberlink Android runs on schedule and on demand, never on a PR', () => {
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
   const drag = valueAt(workflow, 'jobs', 'mobile-android-drag');
   expect(drag).toBeDefined();
-  expect(valueAt(drag, 'if')).toBe(
-    "github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.testflight_only)"
-  );
+  expect(valueAt(workflow, 'on', 'push')).toBeUndefined();
+  expect(valueAt(drag, 'if')).toBeUndefined();
   expect(valueAt(drag, 'concurrency')).toEqual({
     group: 'mobile-android-drag-${{ github.ref }}',
     'cancel-in-progress': false,
@@ -414,16 +430,48 @@ test('Numberlink Android runs nightly and on demand, never on a PR', () => {
   expect(valueAt(drag, 'permissions')).toBeUndefined();
 });
 
-test('nightly iOS tests cannot publish to either store', () => {
-  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
-  expect(valueAt(workflow, 'on', 'schedule')).toEqual([{ cron: '7 10 * * *' }]);
+test('scheduled iOS tests cannot publish to either store', () => {
+  const workflow = readYamlFixture(
+    join(ROOT, '.github/workflows/mobile-tests.yml')
+  );
+  expect(valueAt(workflow, 'on', 'schedule')).toEqual([
+    { cron: '7 */6 * * *' },
+  ]);
   expect(valueAt(workflow, 'jobs', 'mobile-ios', 'if')).toBeUndefined();
-  for (const job of ['mobile-play', 'mobile-testflight']) {
-    expect(valueAt(workflow, 'jobs', job, 'if')).toBe(
-      "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')"
+  const release = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  expect(valueAt(release, 'on', 'schedule')).toBeUndefined();
+  for (const job of [
+    'mobile-play',
+    'mobile-testflight',
+    'mobile-play-promote',
+  ]) {
+    expect(valueAt(workflow, 'jobs', job)).toBeUndefined();
+    expect(valueAt(release, 'jobs', job, 'if')).toContain(
+      "github.ref == 'refs/heads/main'"
     );
   }
-  expect(valueAt(workflow, 'jobs', 'mobile-play-promote', 'if')).toContain(
+  expect(valueAt(release, 'jobs', 'mobile-play-promote', 'if')).toContain(
     "github.event_name == 'workflow_dispatch'"
   );
+});
+
+test('each signed mobile artifact is checked and archived after the store submission even if it failed', () => {
+  const workflow = readYamlFixture(join(ROOT, '.github/workflows/mobile.yml'));
+  for (const [job, publish] of [
+    ['mobile-play', 'Release to internal testers'],
+    ['mobile-testflight', 'Upload to TestFlight internal testing'],
+  ] as const) {
+    const steps = valueAt(workflow, 'jobs', job, 'steps');
+    if (!Array.isArray(steps)) throw new Error('missing mobile release steps');
+    const submitted = steps.findIndex(
+      (step: unknown) => valueAt(step, 'name') === publish
+    );
+    expect(submitted).toBeGreaterThan(0);
+    const checks = steps.slice(submitted + 1);
+    expect(checks).toHaveLength(3);
+    for (const step of checks)
+      expect(valueAt(step, 'if')).toBe(
+        "${{ !cancelled() && steps.signed.outcome == 'success' }}"
+      );
+  }
 });

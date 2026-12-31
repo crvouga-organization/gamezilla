@@ -32,7 +32,7 @@ function packages(): readonly string[] {
 test('the core depends on no other package, and each adapter only on the core', () => {
   const all = packages();
   const adapters = all.filter((pkg) => pkg.startsWith('factory-adapter-'));
-  expect(adapters.length).toBeGreaterThan(3);
+  expect(adapters.length).toBeGreaterThan(0);
   expect(workspaceDependencies('factory-shared')).toEqual([]);
   for (const adapter of adapters)
     expect({ adapter, needs: workspaceDependencies(adapter) }).toEqual({

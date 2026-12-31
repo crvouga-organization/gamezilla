@@ -51,10 +51,10 @@ test('a first generation starts fresh, on every runner, with a seed of its own',
   });
 });
 
-test('a generation plans no runner while other work waits', async () => {
+test('a generation is independent of other workflow queues', async () => {
   const waiting = [3, 4, 5].map((ago) =>
     workflowRun({
-      path: '.github/workflows/verify-pr.yml',
+      path: '.github/workflows/typecheck.yml',
       status: 'queued',
       conclusion: null,
       created_at: new Date(NOW - ago * 60_000).toISOString(),
@@ -64,7 +64,7 @@ test('a generation plans no runner while other work waits', async () => {
     quietGitHub({ 'status=queued': { workflow_runs: waiting } }).access
   );
   await planCommand(['--out', scratch()], surroundings);
-  expect(outputs['shards']).toBe('[]');
+  expect(outputs['shards']).toBe('[1,2,3,4,5,6,7,8]');
 });
 
 test('only a state that main saved is trusted', async () => {

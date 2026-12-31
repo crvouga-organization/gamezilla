@@ -1,29 +1,11 @@
 import { createHash } from 'node:crypto';
-import {
-  MERGE_QUEUE_DEFERRAL,
-  NIGHTLY_CEILING_SECONDS,
-  NIGHTLY_DEFERRAL,
-  PR_DEADLINE_SECONDS,
-} from './factory-limits';
 import { missingGovernanceFile } from './governance-paths';
 import { reviewedFiles } from './governance-reviewed-files';
-import { isNumber, isRecord } from './json-narrow';
+import { isRecord } from './json-narrow';
 import { reviewWorkflow } from './p10-config-policy';
-import { runBodies } from './workflow-run-bodies';
 
-export {
-  isWatchedGovernanceFile,
-  REQUIRED_GOVERNANCE_PATHS,
-} from './governance-paths';
+export { isWatchedGovernanceFile } from './governance-paths';
 export { reviewedFiles };
-
-export const RELEASE_CEILING_SECONDS = 300;
-
-const STAGE_LIMITS: Readonly<Record<string, number>> = {
-  pr: PR_DEADLINE_SECONDS,
-  release: RELEASE_CEILING_SECONDS,
-  nightly: NIGHTLY_CEILING_SECONDS,
-};
 
 export type GovernanceText = Readonly<Record<string, string | null>>;
 
@@ -49,7 +31,6 @@ export function governanceInvariantViolations(
     )
       problems.push(path + ' requires a separately reviewed policy digest');
     problems.push(...criticalWorkflowErrors(path, text));
-    problems.push(...fileViolations(path, text));
   }
   return problems;
 }
@@ -85,17 +66,6 @@ function criticalWorkflowErrors(path: string, text: string): string[] {
   return [];
 }
 
-function fileViolations(path: string, text: string): readonly string[] {
-  if (path === '.github/workflows/deploy.yml') return deployViolations(text);
-  if (path === 'platform/build/workspace-cli-harness/ci-budgets.json')
-    return budgetViolations(text, path);
-  if (path === 'platform/build/workspace-cli-harness/scripts/ci-stage.ts')
-    return prTaskViolations(text);
-  if (path === 'platform/build/workspace-cli-harness/scripts/pr-selection.ts')
-    return selectionViolations(text);
-  return [];
-}
-
 function readsSecrets(root: unknown): boolean {
   const nodes: unknown[] = [root];
   const maxExpandedNodes = 50000;
@@ -116,8 +86,7 @@ function readsSecrets(root: unknown): boolean {
 }
 
 const MOBILE = '.github/workflows/mobile.yml';
-const INTERNAL_SIGNING =
-  "github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')";
+const INTERNAL_SIGNING = "github.ref == 'refs/heads/main'";
 const PRODUCTION_SIGNING =
   "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && !inputs.testflight_only && inputs.promote_play_version_code != ''";
 
@@ -170,9 +139,7 @@ function mobilePolicy(
     return ['Mobile build permissions must be read-only'];
   if (
     !isRecord(jobs) ||
-    !events.every((event) =>
-      ['push', 'schedule', 'workflow_dispatch'].includes(event)
-    )
+    !events.every((event) => ['push', 'workflow_dispatch'].includes(event))
   )
     return ['Unexpected mobile triggers or missing jobs'];
   return Object.entries(jobs)
@@ -207,112 +174,4 @@ function workflowSecretFailures(path: string, text: string): string[] {
   } catch {
     return [path + ' could not be parsed for secret access'];
   }
-}
-
-function hasArtifactApproval(text: string): boolean {
-  const integrity =
-    text.split('\n  release-integrity:')[1]?.split('\n  release-promote:')[0] ??
-    '';
-  return runBodies(integrity).some((body) =>
-    [
-      'factory%2Fartifact',
-      '.external_id == $record',
-      'sha256sum --check --status',
-      '--arg record "sha256:$RECORD_SHA256"',
-    ].every((token) => body.includes(token))
-  );
-}
-
-function deployViolations(text: string): readonly string[] {
-  const problems: string[] = [];
-  if (!hasArtifactApproval(text))
-    problems.push('Missing independent artifact identity check.');
-  if (!text.includes('\n  release-integrity:'))
-    problems.push('deploy.yml is missing release-integrity');
-  const jobBody = (name: string) =>
-    text.split('\n  ' + name + ':')[1]?.split(/\n  [\w-]+:/)[0];
-  const promotion = 'release-integrity, release-build, release-data';
-  const requires = {
-    'release-data': 'release-integrity',
-    'release-promote': promotion,
-    'release-promote-migration': promotion,
-  };
-  for (const [job, needs] of Object.entries(requires)) {
-    const lines = jobBody(job)?.split('\n');
-    if (!lines?.includes('    needs: [' + needs + ']'))
-      problems.push(job + ' must need release-integrity');
-  }
-  for (const job of ['release-recover', 'deploy-rollback']) {
-    const body = jobBody(job);
-    if (!body || body.includes('factory-paused'))
-      problems.push(job + ' must stay available while the factory is paused');
-  }
-  return problems;
-}
-
-function budgetViolations(text: string, path: string): readonly string[] {
-  const parsed = parsedBudget(text);
-  if (typeof parsed === 'string') return [path + ' ' + parsed];
-  return budgetLimitViolations(path, parsed);
-}
-
-function parsedBudget(text: string): Record<string, unknown> | string {
-  try {
-    const parsed: unknown = JSON.parse(text);
-    return isRecord(parsed) ? parsed : 'is not an object';
-  } catch {
-    return 'is not valid JSON';
-  }
-}
-
-function budgetLimitViolations(
-  path: string,
-  parsed: Record<string, unknown>
-): readonly string[] {
-  const problems: string[] = [];
-  const mandated = parsed['mandatedMaxSeconds'];
-  const stages = parsed['stages'];
-  if (!isRecord(mandated))
-    problems.push(`${path} is missing mandatedMaxSeconds`);
-  if (!isRecord(stages)) problems.push(`${path} is missing stages`);
-  for (const [stage, limit] of Object.entries(STAGE_LIMITS)) {
-    if (isRecord(mandated) && !withinNumber(mandated[stage], limit))
-      problems.push(
-        `${path} mandatedMaxSeconds.${stage} exceeds ${String(limit)}`
-      );
-    if (!isRecord(stages)) continue;
-    const config = stages[stage];
-    if (!isRecord(config) || !withinNumber(config['ceilingSeconds'], limit))
-      problems.push(
-        `${path} stages.${stage}.ceilingSeconds exceeds ${String(limit)}`
-      );
-  }
-  return problems;
-}
-
-function withinNumber(value: unknown, limit: number): boolean {
-  if (!isNumber(value) || !Number.isSafeInteger(value)) return false;
-  return value > 0 && value <= limit;
-}
-
-function prTaskViolations(text: string): readonly string[] {
-  const match = /export const PR_TASKS\b[\s\S]*?=\s*\[([\s\S]*?)\];/.exec(text);
-  if (match === null) return ['ci-stage.ts is missing PR_TASKS'];
-  const body = match[1] ?? '';
-  const problems: string[] = [];
-  for (const token of ["'tc'", "'lint'", "'test'", 'verify:secrets']) {
-    if (!body.includes(token)) problems.push(`PR_TASKS must include ${token}`);
-  }
-  return problems;
-}
-
-function selectionViolations(text: string): readonly string[] {
-  const problems: string[] = [];
-  if (text.includes(MERGE_QUEUE_DEFERRAL))
-    problems.push(
-      `pr selection must not defer tasks to ${MERGE_QUEUE_DEFERRAL}`
-    );
-  if (!text.includes(NIGHTLY_DEFERRAL))
-    problems.push(`pr selection must name the ${NIGHTLY_DEFERRAL}`);
-  return problems;
 }

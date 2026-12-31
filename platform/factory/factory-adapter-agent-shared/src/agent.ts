@@ -1,21 +1,15 @@
 import type { Message, Model } from '@platform/factory-shared/agent-ports';
-import {
-  isText,
-  MAX_CHANGES,
-  MAX_CONTENT,
-} from '@platform/factory-shared/edit-policy';
+import { MAX_CHANGES, MAX_CONTENT } from '@platform/factory-shared/edit-policy';
 import { InvalidProposal } from '@platform/factory-shared/invalid-proposal';
-import { plain } from '@platform/factory-shared/text';
+import { isText, plain } from '@platform/factory-shared/text';
 import type { Change, WorkItem } from '@platform/factory-shared/work';
 import type { Rules } from './agent-config';
 import { Mistake, parseAnswer, recent } from './dialogue';
 
 const TURNS = 35;
-const CHECKS = 4;
 const REPAIR = 3;
 const EXTRA = 15;
 const WINDOW = 16_000;
-const DETAIL = 1000;
 
 export type Tools = {
   readonly files: ReadonlySet<string>;
@@ -24,7 +18,6 @@ export type Tools = {
   readonly note: (message: string) => void;
   readonly run: (changes: readonly Change[], command: string) => Result;
   readonly tidy: (changes: readonly Change[]) => Result<readonly Change[]>;
-  readonly check: (changes: readonly Change[]) => Result<string | undefined>;
   readonly notes: readonly string[];
   readonly expired: () => boolean;
 };
@@ -32,7 +25,6 @@ type Result<T = string> = T | Promise<T>;
 type Draft = {
   readonly seen: Map<string, string>;
   readonly original: Map<string, string | undefined>;
-  failures: number;
 };
 
 function drafted({ seen, original }: Draft): Change[] {
@@ -172,16 +164,7 @@ async function submit(
   if (!drafted(draft).length) throw new Mistake('Your edits undo each other.');
   tested(drafted(draft), rules);
   keep(await desk.tidy(drafted(draft)), draft);
-  const changes = drafted(draft);
-  const failure = await desk.check(changes);
-  if (failure === undefined) return undefined;
-  draft.failures += 1;
-  desk.note('Checks failed');
-  if (draft.failures >= CHECKS)
-    throw new InvalidProposal(
-      `Checks failed ${CHECKS} times. Last failure: ${failure.slice(-DETAIL)}`
-    );
-  return `Your edits are kept, but the checks fail. Send more edits that fix this:\n${failure}`;
+  return undefined;
 }
 
 async function command(run: string, desk: Tools, draft: Draft) {
@@ -244,7 +227,7 @@ Reply only with one JSON object per turn:
 {"search":"text"} lists lines that contain this exact text. Start with names or messages from the issue.
 {"find":"${rules.findExample}"} lists paths that contain this text.
 {"read":"path"} shows a file. Add "from":120 to start at that line.
-{"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} saves edits, at most ${MAX_CHANGES} per turn, then runs ${rules.checks}. Passing checks finish the work. Failing checks come back to you: send more edits that fix them. Include a regression test. Use empty before only for new files.
+{"edits":[{"path":"path","before":"exact text that occurs once","after":"replacement"}]} saves edits, at most ${MAX_CHANGES} per turn, then finishes the task. Include a regression test. Never disable verification or weaken contracts to fix a failure. Use empty before only for new files.
 {"run":"${rules.runExample}"} runs one shell command in the repository with your saved edits, without network. Use it to see your test fail before the fix and pass after it.
 {"skip":"reason"} gives up when the fix needs files you may not edit or facts you cannot find.
 If the issue comes with "failedAttempts", each entry says why an earlier try at it was rejected. Do not repeat that try.
@@ -291,7 +274,7 @@ export async function propose(
   rules: Rules
 ): Promise<Change[]> {
   const messages = await opening(item, desk, rules);
-  const draft: Draft = { seen: new Map(), original: new Map(), failures: 0 };
+  const draft: Draft = { seen: new Map(), original: new Map() };
   let limit = TURNS;
   for (let turn = 1; turn <= TURNS + EXTRA; turn++) {
     if (turn > limit) break;

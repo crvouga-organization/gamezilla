@@ -1,0 +1,44 @@
+name: Maintenance
+
+on:
+  schedule:
+    - cron: '11 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  monitors-maintenance:
+    name: monitors:maintenance
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: branch-maintenance
+      cancel-in-progress: false
+    permissions:
+      contents: write # delete stale report branches
+      pull-requests: read # keep branches that have an open pull request
+    env:
+      SECRETS_ENV: prd
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+          tools: bun gh
+      - name: Remove unused branches
+        run: bun run product/infrastructure/infra-secrets-server/scripts/secrets-run.ts -- bun run product/developer-tools/test-world-harness/scripts/branch-maintenance.ts --apply

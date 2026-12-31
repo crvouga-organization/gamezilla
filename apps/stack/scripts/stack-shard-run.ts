@@ -52,7 +52,7 @@ function pending(run: StackRun): RunRecord {
 }
 
 function rerun(partition: number): string {
-  return `\`gh workflow run verify-nightly.yml -f group=browser -f browser-partition=${String(partition)}\``;
+  return `\`gh workflow run browser.yml -f browser-partition=${String(partition)}\``;
 }
 
 function coverageOf(

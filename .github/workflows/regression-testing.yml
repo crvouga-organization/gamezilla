@@ -1,17 +1,15 @@
 name: Regression Testing
 
-run-name: "Regression Testing · ${{ github.event_name == 'schedule' && 'schedule' || 'manual' }}"
-
 permissions:
   contents: read
 
 on:
   schedule:
-    - cron: '47 */2 * * *'
+    - cron: '13,28,43,58 * * * *'
   workflow_dispatch:
 
 concurrency:
-  group: regression-testing
+  group: regression-testing-${{ github.event_name }}
   cancel-in-progress: false
 
 defaults:
@@ -67,7 +65,7 @@ jobs:
   regression-testing-localhost:
     name: regression-testing:localhost
     needs: regression-testing-replay
-    if: always() && github.event_name != 'push' && needs.regression-testing-replay.outputs.localhost == 'true'
+    if: always() && needs.regression-testing-replay.outputs.localhost == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 70
     permissions:

@@ -1,4 +1,4 @@
 {
-  "summary": "PlanetScale Insights raises dashboard-only issues such as agent failures and denied token access without `agent-ready`, but the factory worked on them anyway. The queue takes only issues labelled `agent-ready`.",
-  "regressionTest": "platform/factory/factory-adapter-github-shared/tests/github-adapters.test.ts"
+  "summary": "Owner-only dashboard requests ran as agent tasks. Only agent-ready issues and automatically reported CI failures are eligible.",
+  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
 }

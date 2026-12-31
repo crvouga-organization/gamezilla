@@ -70,9 +70,9 @@ describe('turbo verify/deploy graph invariants', () => {
     expect(tasks['@platform/workspace-cli-harness#ci:audit']?.inputs).toContain(
       '$TURBO_ROOT$/.cache/verify-ci/audit.json'
     );
-    expect(
-      readText('platform/build/workspace-cli-harness/scripts/verify-plan.ts')
-    ).toContain('captureAudit(ROOT)');
+    expect(readText('.github/workflows/dependency-security.yml')).toContain(
+      'bun run ci:audit'
+    );
   });
 
   // regression: verify-tools-external-cache-inputs

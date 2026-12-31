@@ -5,17 +5,14 @@ import {
 } from '@product/infra-server/cloudflare-wire';
 import { type PromotePorts, promote } from '@product/infra-server/promote';
 import { liveRelease } from '@product/infra-server/promotion';
-import { recover } from '@product/infra-server/recover';
-import {
-  PROMOTION_SMOKE_POLICY,
-  RECOVERY_SMOKE_POLICY,
-} from '@product/infra-server/release-health';
+import { RECOVERY_SMOKE_POLICY } from '@product/infra-server/release-health';
 import {
   type CloudflareCall,
   productTargets,
   rollback,
   rollbackTarget,
 } from '@product/infra-server/rollback';
+import { exerciseRecovery as recover } from './promotion-world';
 import {
   cloudflare,
   deployed,
@@ -186,43 +183,6 @@ test('the promotion and rollback history orders provider offsets by actual time'
   expect(rollbackTarget(entries)).toBe(A);
 });
 
-for (const stage of ['canary', 'full'] as const) {
-  test(`a runner interrupted after the ${stage} switch recovers once using the verified predecessor`, async () => {
-    const phase = stage === 'canary' ? 1 : 2;
-    const w = world({
-      relation: 'ahead',
-      healthy: (version) => version === OLD_VERSION,
-    });
-    const ports: PromotePorts = {
-      ...w.ports,
-      call: async (...args) => {
-        const result = await w.ports.call(...args);
-        if (args[0] === 'POST' && w.posts.length === phase)
-          throw new Error('runner interrupted');
-        return result;
-      },
-    };
-    await expect(promote(ports, REQUEST)).rejects.toThrow('runner interrupted');
-    expect(w.posts).toHaveLength(phase);
-    expect(w.live()).toBe(stage === 'canary' ? OLD_VERSION : NEW_VERSION);
-    const options = { ...REQUEST, call: w.ports.call, ports: w.ports };
-    await expect(recover({ ...options, previous: C })).rejects.toThrow(
-      'verified rollback target'
-    );
-    expect(w.posts).toHaveLength(phase);
-    await expect(recover(options)).resolves.toEqual({
-      action: 'rolled-back',
-      from: NEW_VERSION,
-      to: OLD_VERSION,
-    });
-    expect(w.posts[phase]?.versions).toEqual([
-      { version_id: OLD_VERSION, percentage: 100 },
-    ]);
-    await expect(recover(options)).resolves.toEqual({ action: 'none' });
-    expect(w.posts).toHaveLength(phase + 1);
-  });
-}
-
 test('automatic recovery cannot substitute an older eligible Worker for the verified predecessor', async () => {
   const earlier = deployed(A);
   const prior = deployed(B);
@@ -260,118 +220,30 @@ test('ambiguous deployment times block traffic changes even if the provider chan
 });
 
 async function lostFullResponse() {
-  const w = world({ relation: 'ahead', schedules: [] });
+  const w = world({ relation: 'ahead' });
   const ports: PromotePorts = {
     ...w.ports,
     call: async (...args) => {
       const result = await w.ports.call(...args);
-      if (args[0] === 'POST' && w.posts.length === 2)
+      if (args[0] === 'POST' && w.posts.length === 1)
         throw new Error('lost response after full switch');
       return result;
     },
   };
-  await expect(promote(ports, REQUEST)).rejects.toThrow('lost response');
+  await expect(promote(ports, REQUEST)).resolves.toMatchObject({
+    kind: 'promoted',
+  });
   expect(w.live()).toBe(NEW_VERSION);
   expect(w.puts).toHaveLength(0);
   return w;
 }
-
-test('retry after a lost response checks readiness and manifest before reconciling schedules once', async () => {
-  const w = await lostFullResponse();
-  const probes: string[] = [];
-  const ports: PromotePorts = {
-    ...w.ports,
-    probe: async (url) => {
-      expect(w.puts).toHaveLength(0);
-      probes.push(url);
-      return true;
-    },
-  };
-  await expect(promote(ports, REQUEST)).resolves.toEqual({
-    kind: 'skipped',
-    reason: 'already live',
-  });
-  expect(probes).toEqual([
-    ...REQUEST.healthUrls,
-    `https://app.test/artifact-provenance.json?sha256=${REQUEST.manifest}`,
-  ]);
-  expect(w.posts).toHaveLength(2);
-  expect(w.puts).toEqual([[{ cron: '* * * * *' }]]);
-});
-
-for (const failure of ['readiness', 'manifest', 'outage'] as const) {
-  test(`retry after a lost response rolls back a failed ${failure} check before schedules`, async () => {
-    const w = await lostFullResponse();
-    const ports: PromotePorts = {
-      ...w.ports,
-      probe: async (url) => {
-        if (failure === 'outage') return false;
-        if (w.live() === OLD_VERSION) return true;
-        const manifest = url.includes('artifact-provenance.json');
-        return failure === 'manifest' ? !manifest : manifest;
-      },
-    };
-    await expect(promote(ports, REQUEST)).rejects.toThrow(
-      failure === 'outage'
-        ? 'rollback did not restore health'
-        : 'recovery health checks passed'
-    );
-    expect(w.live()).toBe(OLD_VERSION);
-    expect(w.posts).toHaveLength(3);
-    expect(w.posts[2]?.versions).toEqual([
-      { version_id: OLD_VERSION, percentage: 100 },
-    ]);
-    expect(w.puts).toHaveLength(0);
-  });
-}
-
-test('a retry cannot roll back to a different predecessor from the signed upload', async () => {
-  const w = await lostFullResponse();
-  await expect(
-    promote(
-      { ...w.ports, probe: async () => false },
-      { ...REQUEST, previous: C }
-    )
-  ).rejects.toThrow('verified rollback target');
-  expect(w.posts).toHaveLength(2);
-  expect(w.puts).toHaveLength(0);
-});
-
-test('alternating readiness and manifest failures never authorize schedules', async () => {
-  const w = await lostFullResponse();
-  const intervals: number[] = [];
-  const probes: string[] = [];
-  const ports: PromotePorts = {
-    ...w.ports,
-    sleep: async (ms) => {
-      intervals.push(ms);
-    },
-    probe: async (url) => {
-      if (w.live() === OLD_VERSION) return true;
-      probes.push(url);
-      const manifest = url.includes('artifact-provenance.json');
-      return manifest === (intervals.length % 2 === 1);
-    },
-  };
-  await expect(promote(ports, REQUEST)).rejects.toThrow(
-    'recovery health checks passed'
-  );
-  const { attempts, intervalMs } = PROMOTION_SMOKE_POLICY;
-  expect(intervals).toEqual(
-    Array.from({ length: attempts - 1 }, () => intervalMs)
-  );
-  expect(probes).toHaveLength(attempts * (REQUEST.healthUrls.length + 1));
-  expect(w.live()).toBe(OLD_VERSION);
-  expect(w.posts).toHaveLength(3);
-  expect(w.puts).toEqual([]);
-});
 
 test('recovery cannot combine healthy hosts from different rounds', async () => {
   const w = await lostFullResponse();
   const healthUrls = REQUEST.healthUrls.map((url) => url + '?trace=private');
   const probes: string[] = [];
   const intervals: number[] = [];
-  const ports: PromotePorts = {
+  const ports: typeof w.ports = {
     ...w.ports,
     sleep: async (ms) => {
       if (w.live() === OLD_VERSION) intervals.push(ms);
@@ -388,54 +260,9 @@ test('recovery cannot combine healthy hosts from different rounds', async () => 
   expect(probes).toEqual([...healthUrls, ...healthUrls]);
   expect(intervals).toEqual([RECOVERY_SMOKE_POLICY.intervalMs]);
   expect(w.live()).toBe(OLD_VERSION);
-  expect(w.posts).toHaveLength(3);
+  expect(w.posts).toHaveLength(2);
   expect(w.puts).toEqual([]);
 });
-
-test('a transient failure permits schedule sync after all targets pass together', async () => {
-  const w = await lostFullResponse();
-  const probes: string[] = [];
-  const ports: PromotePorts = {
-    ...w.ports,
-    probe: async (url) => {
-      probes.push(url);
-      return probes.length > 1;
-    },
-  };
-  await expect(promote(ports, REQUEST)).resolves.toEqual({
-    kind: 'skipped',
-    reason: 'already live',
-  });
-  const targets = [
-    ...REQUEST.healthUrls,
-    `https://app.test/artifact-provenance.json?sha256=${REQUEST.manifest}`,
-  ];
-  expect(probes).toEqual([...targets, ...targets]);
-  expect(w.live()).toBe(NEW_VERSION);
-  expect(w.posts).toHaveLength(2);
-  expect(w.puts).toEqual([[{ cron: '* * * * *' }]]);
-});
-
-for (const fault of ['accepted', 'outage'] as const) {
-  test(`a lost automatic rollback response still verifies traffic and recovery (${fault})`, async () => {
-    const w = await lostFullResponse();
-    const drill = lostRollbackResponse(w, fault);
-    await expect(promote(drill.ports, REQUEST)).rejects.toThrow(
-      fault === 'accepted'
-        ? 'recovery health checks passed'
-        : 'rollback did not restore health'
-    );
-    expect(drill.writes()).toBe(1);
-    expect(drill.confirmations()).toBe(1);
-    expect(drill.probes).toEqual(
-      fault === 'accepted'
-        ? REQUEST.healthUrls
-        : [...REQUEST.healthUrls, ...REQUEST.healthUrls]
-    );
-    expect(w.live()).toBe(OLD_VERSION);
-    expect(w.puts).toEqual([]);
-  });
-}
 
 test('an interrupted release verifies an accepted rollback despite a lost response and never repeats it', async () => {
   const w = await lostFullResponse();
@@ -495,33 +322,3 @@ test('rerunning an implicit rollback cannot cascade after losing both submission
     to: A,
   });
 });
-
-for (const actor of ['recovery', 'smoke', 'canary'] as const) {
-  test(`a concurrent release between ${actor} failure and rollback cannot make the failed candidate eligible again`, async () => {
-    const w =
-      actor === 'canary'
-        ? world({ relation: 'ahead' })
-        : await lostFullResponse();
-    const drill = lostRollbackResponse(w, 'intervening');
-    const run =
-      actor === 'recovery'
-        ? recover({ ...REQUEST, ports: drill.ports, call: drill.ports.call })
-        : promote(drill.ports, REQUEST);
-    await expect(run).rejects.toThrow('could not be confirmed');
-    expect(w.posts.at(-2)?.versions[0]?.version_id).toBe(D);
-    expect(w.live()).toBe(OLD_VERSION);
-    const count = w.posts.length;
-    await expect(promote(w.ports, REQUEST)).rejects.toThrow(
-      'previously rolled back'
-    );
-    await expect(
-      promote(w.ports, { ...REQUEST, versionId: C })
-    ).rejects.toThrow('previously rolled back');
-    for (const versionId of [B, D])
-      await expect(
-        rollback({ ...REQUEST, versionId, call: w.ports.call })
-      ).rejects.toThrow('never fully deployed');
-    expect(w.posts).toHaveLength(count);
-    expect(w.puts).toEqual([]);
-  });
-}

@@ -11,13 +11,10 @@ import {
   validateEvidenceManifest,
 } from './storybook-evidence-log';
 
-function verifyNightlyWorkflow(): unknown {
+function storybookWorkflow(): unknown {
   return Bun.YAML.parse(
     readFileSync(
-      new URL(
-        '../../../../.github/workflows/verify-nightly.yml',
-        import.meta.url
-      ),
+      new URL('../../../../.github/workflows/storybook.yml', import.meta.url),
       'utf8'
     )
   );
@@ -26,7 +23,7 @@ function verifyNightlyWorkflow(): unknown {
 // regression: retained-storybook-evidence-inaccessible
 test('retained Word Tiles browser evidence can be exported without local secrets', () => {
   const inputs = jsonField(
-    jsonField(jsonField(verifyNightlyWorkflow(), 'on'), 'workflow_dispatch'),
+    jsonField(jsonField(storybookWorkflow(), 'on'), 'workflow_dispatch'),
     'inputs'
   );
   expect(inputs).toHaveProperty('storybook-evidence-run');
@@ -35,7 +32,7 @@ test('retained Word Tiles browser evidence can be exported without local secrets
 test('evidence export cannot execute browser builds or browser checks', () => {
   const steps = jsonField(
     jsonField(
-      jsonField(verifyNightlyWorkflow(), 'jobs'),
+      jsonField(storybookWorkflow(), 'jobs'),
       'verify-nightly-storybook'
     ),
     'steps'
@@ -44,7 +41,7 @@ test('evidence export cannot execute browser builds or browser checks', () => {
   for (const name of [
     'Prepare Storybook renderer',
 
-    'Check PR Storybook states',
+    'Check Storybook states',
     'Check selected Storybook states',
   ])
     expect(

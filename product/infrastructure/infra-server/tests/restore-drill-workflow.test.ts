@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { workflowJobs } from './workflow-jobs';
 
 test('the restore verifier receives the production read-only database URL', () => {
-  const drill = workflowJobs('infra.yml')['infra-restore-drill'];
+  const drill = workflowJobs('restore-drill.yml')['infra-restore-drill'];
   const verify = drill?.steps.find((step) =>
     step.run?.endsWith('@product/infra-server#verify:restore-drill')
   );

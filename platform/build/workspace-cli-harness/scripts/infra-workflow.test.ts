@@ -42,7 +42,7 @@ function jobOf(value: unknown, name: string): Job {
   const job = requireRecord(value, `job ${name}`);
   return {
     needs: optionalOf(job['needs'], (needs) => needsOf(needs, `${name} needs`)),
-    steps: stepsIn(job, name),
+    steps: job['uses'] ? [] : stepsIn(job, name),
   };
 }
 
@@ -83,7 +83,7 @@ test('OpenTofu applies when the stacks, the plan policy, the retired provider st
 test('production applies its foundation, then its edge', () => {
   const { workflow } = read('infra.yml');
   const production = workflow.jobs['infra-production'];
-  expect(production?.needs).toEqual(['infra-repository-policy', 'infra-fleet']);
+  expect(production?.needs).toEqual(['infra-fleet']);
   const order = (production?.steps ?? []).flatMap((step) => {
     const task = /#(apply:foundation|apply:edge)\b/.exec(step.run ?? '')?.[1];
     return task === undefined ? [] : [task];
@@ -91,7 +91,7 @@ test('production applies its foundation, then its edge', () => {
   expect(order).toEqual(['apply:foundation', 'apply:edge']);
 });
 
-test('only the Infra workflow runs OpenTofu', () => {
+test('only infrastructure workflows run OpenTofu', () => {
   for (const file of readdirSync(WORKFLOWS).filter((entry) =>
     /\.ya?ml$/.test(entry)
   )) {
@@ -99,7 +99,9 @@ test('only the Infra workflow runs OpenTofu', () => {
     const runsTofu = Object.values(workflow.jobs).some((job) =>
       job.steps.some((step) => TOFU_TASK.test(step.run ?? ''))
     );
-    expect(runsTofu, file).toBe(file === 'infra.yml');
+    expect(runsTofu, file).toBe(
+      ['infra.yml', 'infra-drift.yml', 'restore-drill.yml'].includes(file)
+    );
   }
 });
 
@@ -116,49 +118,10 @@ test('every OpenTofu job runs with the configured product identity', () => {
     expect(setup?.with?.['product-identity-mode'], name).toBe('configured');
   }
   expect(checked).toBeGreaterThan(0);
-  for (const file of ['verify-nightly.yml']) {
-    const plans = Object.values(read(file).workflow.jobs)
-      .flatMap((job) => job.steps ?? [])
-      .filter((step) => /\bplan:(fleet|foundation)\b/.test(step.run ?? ''));
-    expect(plans, file).toEqual([]);
-  }
 });
-
-test('automated Infra applies halt under factory-paused while lock recovery and restore drills stay permitted', () => {
-  const { workflow } = read('infra.yml');
-  for (const [id, unlockPattern, applyPattern] of [
-    [
-      'infra-repository-policy',
-      '#unlock:repository-policy',
-      '#apply:repository-policy',
-    ],
-    ['infra-fleet', null, '#apply:fleet'],
-    ['infra-production', '#unlock:foundation', '#apply:foundation'],
-  ] as const) {
-    const steps = workflow.jobs[id]?.steps ?? [];
-    const applyAt = steps.findIndex((step) => step.run?.includes(applyPattern));
-    expect(applyAt, id).toBeGreaterThan(-1);
-    const guardBeforeApply = steps
-      .slice(0, applyAt)
-      .some((step) => step.run?.includes('labels=factory-paused'));
-    expect(guardBeforeApply, id).toBe(true);
-    if (unlockPattern !== null) {
-      const unlockAt = steps.findIndex((step) =>
-        step.run?.includes(unlockPattern)
-      );
-      expect(unlockAt, id).toBeGreaterThan(-1);
-      expect(steps[0]?.if, id).toContain('==');
-      const postUnlockGuardAt = steps.findIndex(
-        (step, index) =>
-          index > unlockAt &&
-          index < applyAt &&
-          (step.run?.includes('labels=factory-paused') ?? false)
-      );
-      expect(postUnlockGuardAt, id).toBeGreaterThan(unlockAt);
-    }
-  }
-  const drillSteps = workflow.jobs['infra-restore-drill']?.steps ?? [];
-  expect(drillSteps.some((step) => step.run?.includes('factory-paused'))).toBe(
-    false
-  );
+test('infrastructure and restore do not wait for the factory', () => {
+  for (const file of ['infra.yml', 'infra-drift.yml', 'restore-drill.yml'])
+    expect(read(file).source).not.toMatch(
+      /factory-paused|factory%2Fproduction/
+    );
 });

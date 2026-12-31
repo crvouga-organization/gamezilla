@@ -1,6 +1,10 @@
-#!/usr/bin/env bun
-// @io-wall-ok process
+// @io-wall-ok environment process filesystem
 import { workProgram } from '@platform/factory-server/work-program';
-import { factoryConfig } from '../config';
+import { repairConfig } from '../config';
 
-await workProgram(factoryConfig, process.argv.slice(2));
+const file = process.argv[2];
+if (!file) throw new Error('Missing proposal path');
+await Bun.write(
+  file,
+  JSON.stringify(await workProgram(repairConfig(process.env)))
+);

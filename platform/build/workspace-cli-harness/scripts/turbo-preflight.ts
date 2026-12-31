@@ -142,7 +142,7 @@ export function planFromDryRun(json: string | TurboDryRun): RunPlan {
   return planFromTasks(tasks);
 }
 
-export function planFromTasks(tasks: readonly PlannedTask[]): RunPlan {
+function planFromTasks(tasks: readonly PlannedTask[]): RunPlan {
   const toExecute = tasks.filter((task) => !task.hit);
   const byId = new Map(tasks.map((task) => [task.taskId, task]));
   return {
@@ -250,7 +250,7 @@ async function prefetchOne(
   }
 }
 
-export function resolveTurboCacheDir(
+function resolveTurboCacheDir(
   repoRoot: string,
   env: NodeJS.ProcessEnv
 ): string {

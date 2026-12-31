@@ -1,4 +1,4 @@
 {
   "summary": "A Release run that was cancelled before every job started recorded the jobs that never got a runner as failed. One of them, the promotion with a Durable Object migration, is skipped on every ordinary release, so it could never pass and the failure issue stayed open long after Release was green again. A cancelled job without steps never ran and is no longer tracked; a job that could not start still is.",
-  "regressionTest": "platform/build/workspace-cli-harness/scripts/ci-failure-issues.test.ts"
+  "regressionTest": "platform/build/workspace-cli-harness/scripts/failure-reconciliation.test.ts"
 }
