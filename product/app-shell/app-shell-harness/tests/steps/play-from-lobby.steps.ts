@@ -33,7 +33,7 @@ Then("Alice's lobby offers a new space and names no game", async (w) => {
 
 Then("Alice's lobby lists her space and offers no Play now", async (w) => {
   await w.journey.act('observeLobbyWithSpace', async (ui) => {
-    await openTab(ui, Handles.tabSpaces);
+    await tap(ui, Handles.spaceClose);
     await expectVisible(ui, Handles.spacesHostingCount);
     await ui.get(Handles.playNow).expect.hidden();
   });

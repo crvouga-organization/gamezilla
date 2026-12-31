@@ -151,6 +151,23 @@ function OpeningWideHeader(props: {
   );
 }
 
+function OpeningEmptyButton(props: {
+  readonly action: OpeningEmptyAction;
+}): JSX.Element {
+  return (
+    <StateBlockActions>
+      <Button
+        title={props.action.label}
+        intent="neutral"
+        variant="outline"
+        size="md"
+        onClick={() => props.action.onPress()}
+        dataSet={{ testid: props.action.testId }}
+      />
+    </StateBlockActions>
+  );
+}
+
 function OpeningEmptyPanel(props: {
   readonly wide: boolean;
   readonly active: boolean;
@@ -181,18 +198,7 @@ function OpeningEmptyPanel(props: {
               {props.body}
             </p>
             <Show when={props.action}>
-              {(action) => (
-                <StateBlockActions>
-                  <Button
-                    title={action().label}
-                    intent="neutral"
-                    variant="outline"
-                    size="md"
-                    onClick={() => action().onPress()}
-                    dataSet={{ testid: action().testId }}
-                  />
-                </StateBlockActions>
-              )}
+              {(action) => <OpeningEmptyButton action={action()} />}
             </Show>
           </StateBlock>
         </Show>
