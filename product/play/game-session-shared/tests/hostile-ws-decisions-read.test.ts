@@ -275,13 +275,16 @@ test('admitMatchDecision supports timerless readRoom success and fails closed on
   );
 });
 
-test('covers missing gameId, non-DO game, turn-limit resign fallback, direct refusal, and duplicate draw offer', () => {
-  const rules = createTurnGames([MINI_CHESS.registration]);
-  const turnLimitedRules = createTurnGames([
+function makeTurnLimitedRules() {
+  const baseCaps = MINI_CHESS.registration.capabilities;
+  if (baseCaps.history === undefined)
+    throw new Error('expected history capability');
+  return createTurnGames([
     {
       ...MINI_CHESS.registration,
       capabilities: {
-        ...MINI_CHESS.registration.capabilities,
+        ...baseCaps,
+        history: baseCaps.history,
         matchmaking: {
           namespace: 'mini-chess/',
           turnLimit: { seconds: 30, winners: () => ['white'] },
@@ -294,6 +297,11 @@ test('covers missing gameId, non-DO game, turn-limit resign fallback, direct ref
       },
     },
   ]);
+}
+
+test('covers missing gameId, non-DO game, turn-limit resign fallback, direct refusal, and duplicate draw offer', () => {
+  const rules = createTurnGames([MINI_CHESS.registration]);
+  const turnLimitedRules = makeTurnLimitedRules();
   const resignCmd = {
     ts: 1_000,
     payload: SubmitMatchDecision({
