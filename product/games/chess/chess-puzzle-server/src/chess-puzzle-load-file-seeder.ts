@@ -4,13 +4,22 @@ import type {
   DatabaseSeeder,
   DatabaseSeederContext,
 } from '@platform/db-seed-shared/database-seeder';
-import { readUtf8 } from '@platform/object-store-shared/helpers';
+import {
+  readObjectBytes,
+  readUtf8,
+} from '@platform/object-store-shared/helpers';
 import type { ObjectStore } from '@platform/object-store-shared/interface';
 import type { SqlTx } from '@platform/sql-client-shared/interface';
+import sql, { join } from '@platform/sql-shared/sql';
+import { querySqlChunks } from '@platform/sql-shared/sql-batches';
 import type { CatalogueRow } from '@product/game-puzzle-shared/puzzle-catalogue';
 import { parse } from 'csv-parse/sync';
+import { decompress } from 'fzstd';
 import { insertPuzzleBatch } from './fast-path';
-import { CHESS_PUZZLES_LOAD_FILE_RELATIVE } from './load-file-constants';
+import {
+  CHESS_LIBRARY_FILE,
+  CHESS_PUZZLES_LOAD_FILE_RELATIVE,
+} from './load-file-constants';
 import type { PuzzleSkipReason } from './puzzle-ingest';
 import { PuzzleIngestTally } from './puzzle-ingest';
 
@@ -72,34 +81,64 @@ export class ChessPuzzleLoadFileSeeder implements DatabaseSeeder {
     });
   }
 
-  async ingest(ctx: DatabaseSeederContext): Promise<PuzzleIngestSummary> {
-    return ctx.sqlClient.transaction((tx) => this.#ingestInTransaction(tx));
-  }
-
-  async #ingestInTransaction(tx: SqlTx): Promise<PuzzleIngestSummary> {
+  async #starter(): Promise<Record<string, unknown>[]> {
+    if (this.#only?.size === 0) return [];
     const text = await readUtf8(this.#loadFileStore, this.#loadFileKey);
     if (text === null) {
       throw new Error(`chess puzzle load file not found: ${this.#loadFileKey}`);
     }
-    const records = parse<Record<string, unknown>>(text, {
+    return parse<Record<string, unknown>>(text, {
       columns: true,
       skip_empty_lines: true,
       relax_column_count: true,
       trim: true,
-    });
+    }).filter(
+      (row) =>
+        this.#only === undefined ||
+        this.#only.has(String(row['id'] ?? row['PuzzleId']))
+    );
+  }
 
+  async #library(db: Pick<SqlTx, 'query'>): Promise<Record<string, string>[]> {
+    if (this.#loadFileKey !== CHESS_PUZZLES_LOAD_FILE_RELATIVE) return [];
+    const source = await readObjectBytes(
+      this.#loadFileStore,
+      CHESS_LIBRARY_FILE
+    );
+    if (source === null) return [];
+    const rows = parse<Record<string, string>>(
+      new TextDecoder().decode(decompress(source)),
+      { columns: true, skip_empty_lines: true }
+    );
+    const existing = await querySqlChunks(rows, 5000, (batch) =>
+      db.query(sql<{ id: string }>`
+        SELECT id FROM chess_puzzles WHERE id IN (${join(batch.map((row) => row['PuzzleId'] ?? ''))})
+      `)
+    );
+    const known = new Set(existing.map((row) => row.id));
+    return rows.filter((row) => !known.has(row['PuzzleId'] ?? ''));
+  }
+
+  async ingest(ctx: DatabaseSeederContext): Promise<PuzzleIngestSummary> {
+    const records = [
+      ...(await this.#starter()),
+      ...(await this.#library(ctx.sqlClient)),
+    ];
     const tally = new PuzzleIngestTally();
     const rows: CatalogueRow[] = [];
     for (const record of records) {
       const row = tally.accept(record);
-      if (row !== null && this.#only?.has(row.id) !== false) rows.push(row);
+      if (row !== null) rows.push(row);
     }
 
-    for (const batch of batchesOf(rows, BATCH_SIZE)) {
-      const outcome = await insertPuzzleBatch(tx, batch, {
-        now: this.#now,
+    if (rows.length > 0) {
+      await ctx.sqlClient.transaction(async (tx) => {
+        for (const batch of batchesOf(rows, BATCH_SIZE)) {
+          tally.recordInsert(
+            await insertPuzzleBatch(tx, batch, { now: this.#now })
+          );
+        }
       });
-      tally.recordInsert(outcome);
     }
     return {
       parsedRows: records.length,

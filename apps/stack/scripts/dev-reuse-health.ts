@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import {
   bootAttended,
-  ownerBootRecords,
   processSnapshot,
-} from '@platform/dev-owner-server/dev-owner-state';
+} from '@platform/dev-owner-server/dev-owner-process';
+import { ownerBootRecords } from '@platform/dev-owner-server/dev-owner-state';
 import { requireRecord } from './json-shape';
 import { manifestPath, readManifest } from './manifest';
 import { parseStackOptions } from './stack-options';

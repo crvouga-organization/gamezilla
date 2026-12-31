@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
 import { createNoopLogger } from '@platform/logger-shared/logger';
@@ -12,7 +13,10 @@ import { SqlClientImplBunSqlite } from '@platform/sql-client-sqlite-server/impl-
 import sql from '@platform/sql-shared/sql';
 import { syncEngineServerSchema } from '@platform/sync-engine-shared/tables';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
-import { present } from '@product/billing-harness/present-value';
+import { applyCurrentSubscription } from '@product/billing-server/apply-subscription-change';
+import { transactWith } from '@product/billing-server/billing-changes';
+import { reconcileAccountSubscription } from '@product/billing-server/reconcile-account-subscription';
+import { BILLING_TABLES } from '@product/billing-shared/tables';
 import {
   asBoolean,
   asNumber,
@@ -20,11 +24,7 @@ import {
   field,
   type TlaState,
   type TlaValue,
-} from '@product/billing-harness/tla-trace';
-import { applyCurrentSubscription } from '@product/billing-server/apply-subscription-change';
-import { transactWith } from '@product/billing-server/billing-changes';
-import { reconcileAccountSubscription } from '@product/billing-server/reconcile-account-subscription';
-import { BILLING_TABLES } from '@product/billing-shared/tables';
+} from '../scripts/tla-trace';
 import { clientConfigFixture } from './client-config-fixture';
 
 const ACCOUNT = '11111111-1111-4111-8111-111111111777';

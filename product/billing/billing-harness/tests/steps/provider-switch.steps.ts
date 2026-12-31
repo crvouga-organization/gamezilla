@@ -1,11 +1,7 @@
 import { expect } from 'bun:test';
-
 import {
-  FIRST_PAYMENT_PROVIDER,
   manageSubscription,
-  observeSubscription,
   openBilling,
-  SECOND_PAYMENT_PROVIDER,
   subscribeToOffer,
   switchPaymentProvider,
 } from '@product/billing-harness/billing-actions';
@@ -14,6 +10,11 @@ import {
   providerPageShown,
   subscriptionShown,
 } from '@product/billing-harness/billing-reads';
+import {
+  FIRST_PAYMENT_PROVIDER,
+  observeSubscription,
+  SECOND_PAYMENT_PROVIDER,
+} from '@product/billing-harness/provider-scenarios';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import { accountIdOf } from '@product/test-world-harness/identity';

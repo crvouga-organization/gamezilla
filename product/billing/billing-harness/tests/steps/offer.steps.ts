@@ -1,9 +1,4 @@
 import { expect } from 'bun:test';
-
-import {
-  runFreeTrialToDaysLeft,
-  switchSubscriptionInterval,
-} from '@product/billing-harness/billing-actions';
 import {
   billingNotice,
   subscriptionShown,
@@ -20,6 +15,8 @@ import {
   offerPriceShown,
   subscribePriceShown,
 } from '@product/billing-harness/offer-reads';
+import { switchSubscriptionInterval } from '@product/billing-harness/portal-actions';
+import { runFreeTrialToDaysLeft } from '@product/billing-harness/provider-scenarios';
 import { Handles } from '@product/test-ids-shared/handles';
 import { Given, Then } from '@product/test-world-harness/define';
 import { shownText } from '@product/test-world-harness/observations';

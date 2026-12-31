@@ -1,7 +1,7 @@
-// @io-wall-ok clock timers
+// @io-wall-ok timers
 
 import { expect } from 'bun:test';
-import { wallTimers } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { readPostgresCatalog } from '@platform/db-schema-postgres-shared/catalog';
 import { planServer } from '@platform/db-schema-shared/plan-server';
 import { openPgClient } from '@platform/sql-client-postgres-server/connect';
