@@ -54,7 +54,7 @@ test('the overview speaks in factory terms, whatever provider answers', async ()
     queue: [{ id: '5', title: 'Ready' }],
     triage: [{ id: '6' }],
     requests: [{ id: '9', autoMerge: true, author: 'person' }],
-    settings: [{ name: 'FACTORY_ENABLED', value: 'true' }],
+    settings: [{ name: 'FACTORY_ENABLED', value: 'true', role: 'enabled' }],
   });
   expect(JSON.stringify(overview)).not.toMatch(/pull|issue|github/i);
 });
@@ -105,7 +105,7 @@ test('operator actions change the factory through its ports', async () => {
     enabled: false,
   });
   expect((await panel.overview()).settings).toEqual([
-    { name: 'FACTORY_ENABLED', value: 'false' },
+    { name: 'FACTORY_ENABLED', value: 'false', role: 'enabled' },
   ]);
 });
 
