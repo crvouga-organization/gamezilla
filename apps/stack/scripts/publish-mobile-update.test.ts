@@ -149,3 +149,46 @@ test('bridge configuration, Gradle and native project settings each identify a n
       nativeLane(tree + ' 2 ' + path)
     );
 });
+
+const later = 'fedcba9876543210fedcba9876543210fedcba98';
+
+function builtAt(at: string, content: string) {
+  const built = Buffer.from(content);
+  return {
+    lane: version,
+    commit: at,
+    bytes: built,
+    checksum: createHash('sha256').update(built).digest('hex'),
+  };
+}
+
+test('a release that a newer one overtook keeps its archive and leaves the newer version advertised', async () => {
+  const store = new ObjectStoreImplInMemory();
+  const newer = builtAt(later, 'newer client');
+  await publishMobileUpdate(store, newer);
+  expect(await publishMobileUpdate(store, update, () => commit)).toBe(
+    'overtaken'
+  );
+  const pointer = await store.get(descriptor);
+  expect(await new Response(pointer?.body).json()).toMatchObject({
+    version: version + '+' + later,
+    checksum: newer.checksum,
+  });
+  expect(await store.head('assets/mobile-' + checksum + '.zip')).toBe(true);
+});
+
+test('a newer release replaces the advertised version and one from another history is refused', async () => {
+  const store = new ObjectStoreImplInMemory();
+  await publishMobileUpdate(store, update);
+  const newer = builtAt(later, 'newer client');
+  await expect(
+    publishMobileUpdate(store, newer, () => 'a'.repeat(40))
+  ).rejects.toThrow('published history');
+  expect(await publishMobileUpdate(store, newer, () => commit)).toBe(
+    'published'
+  );
+  const pointer = await store.get(descriptor);
+  expect(await new Response(pointer?.body).json()).toMatchObject({
+    version: version + '+' + later,
+  });
+});
