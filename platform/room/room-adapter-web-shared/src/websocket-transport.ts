@@ -190,11 +190,6 @@ export class WebSocketRoomTransport implements ClientTransport {
       this.scheduleReconnect();
       return;
     }
-    const s = this.socket;
-    if (s === null) {
-      this.scheduleReconnect();
-      return;
-    }
     probeHeartbeat({
       handles: this.heartbeat,
       clock: this.clock,

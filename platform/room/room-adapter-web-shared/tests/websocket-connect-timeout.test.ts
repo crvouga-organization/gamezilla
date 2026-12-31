@@ -159,3 +159,26 @@ test('reconnect uses full-scale equal jitter and keeps backoff across disconnect
     globalThis.WebSocket = original;
   }
 });
+
+test('reconnect opens a fresh socket while active and is a no-op after destroy', async () => {
+  const rig = createConnectTimeoutRig(10_000);
+  try {
+    rig.transport.connect();
+    await Promise.resolve();
+    const first = present(Socket.instances[0], 'Socket.instances[0]');
+    first.open();
+    expect(Socket.instances).toHaveLength(1);
+
+    rig.transport.reconnect();
+    await Promise.resolve();
+    expect(Socket.instances).toHaveLength(2);
+    expect(first.closes).toEqual([Socket.OPEN]);
+
+    rig.transport.destroy();
+    rig.transport.reconnect();
+    await Promise.resolve();
+    expect(Socket.instances).toHaveLength(2);
+  } finally {
+    rig.dispose();
+  }
+});
