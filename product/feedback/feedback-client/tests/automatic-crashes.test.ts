@@ -148,3 +148,47 @@ test('a crash names the screens by the names the code gives them and nothing tha
     },
   });
 });
+
+function wrapped(cause: unknown): Error {
+  const error = new Error('private text', { cause });
+  error.stack = 'private text\nrun@https://private.example/assets/app.js:1:2';
+  return error;
+}
+
+function timedOut(): Error {
+  const error = new Error('private text');
+  error.name = 'RpcTimeoutError';
+  error.stack =
+    'private text\nask@https://private.example/assets/database.js:3:4';
+  return error;
+}
+
+// regression: crash-report-left-out-the-cause
+test('a crash that wraps another failure also names that failure, never its words', async () => {
+  const rejected = { where: 'An unhandled rejection' } as const;
+  const loop = wrapped(undefined);
+  loop.cause = loop;
+  const plain = await reportOf(wrapped(undefined), rejected);
+  const timeout = await reportOf(wrapped(wrapped(timedOut())), rejected);
+  const type = await reportOf(wrapped(new TypeError('private text')), rejected);
+  const words = await reportOf(wrapped('private text'), rejected);
+  const endless = await reportOf(loop, rejected);
+  expect(plain.description.split('\n')).toEqual([
+    'Automatic crash: Application failure',
+    'app.js:1:2',
+  ]);
+  expect(timeout.description.split('\n')).toEqual([
+    'Automatic crash: Application failure',
+    'app.js:1:2',
+    'Caused by Application failure',
+    'app.js:1:2',
+    'Caused by RpcTimeoutError',
+    'database.js:3:4',
+  ]);
+  expect(type.description).toContain('\nCaused by TypeError');
+  expect(words.description).toBe(plain.description);
+  expect(endless.description.match(/Caused by/g)).toHaveLength(3);
+  const reports = [plain, timeout, type, endless];
+  expect(new Set(reports.map(({ id }) => id)).size).toBe(reports.length);
+  expect(JSON.stringify(reports)).not.toContain('private');
+});

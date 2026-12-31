@@ -3,6 +3,8 @@ import type { BugReportStorage } from './storage';
 
 const MAX_INCIDENTS = 3;
 const MAX_SCREENS = 8;
+const MAX_CAUSES = 3;
+const MAX_CAUSE_POSITIONS = 4;
 const STARTUP_FAILURE =
   /^App startup failed\. Reference: (?:[a-f0-9]{7}|unknown)-[a-f0-9]{8}$/;
 const SCRIPT_POSITION = /\/([\w.-]{1,120}\.m?js:\d+:\d+)\)?$/;
@@ -53,6 +55,20 @@ function classification(error: Error | undefined): string {
   return error && ERROR_NAME.test(error.name)
     ? error.name
     : 'Application failure';
+}
+
+function causesOf(error: Error | undefined): readonly string[] {
+  const lines: string[] = [];
+  let { cause } = error ?? {};
+  for (let depth = 0; depth < MAX_CAUSES; depth += 1) {
+    if (!(cause instanceof Error)) break;
+    lines.push(
+      `Caused by ${classification(cause)}`,
+      ...locations(cause.stack).slice(0, MAX_CAUSE_POSITIONS)
+    );
+    ({ cause } = cause);
+  }
+  return lines;
 }
 
 function screenNames(mounted: () => readonly string[]): readonly string[] {
@@ -163,12 +179,15 @@ export function createCrashReporter(
   let pending = Promise.resolve();
   return (reason, origin) => {
     if (seen.size >= MAX_INCIDENTS) return pending;
-    const { title, evidence, cause } = readIncident(reason, origin);
+    const { title, evidence: own, cause } = readIncident(reason, origin);
+    const causes = causesOf(reason instanceof Error ? reason : undefined);
+    const evidence = [...own, ...causes];
     const signature = JSON.stringify([
       options.build,
       options.platform,
       title,
       cause,
+      ...causes,
     ]);
     if (seen.has(signature)) return pending;
     seen.add(signature);
