@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
+import { removeTree } from '@platform/fs-server/remove-tree';
 import { NIGHTLY_GATE_JOBS } from './verify-nightly-verdict';
 import { NIGHTLY_JOB_MINUTES, NIGHTLY_SUITES } from './verify-profile';
 import { ROOT, workflow } from './verify-workflow-fixture';
@@ -168,4 +171,43 @@ test('the coverage job installs the pinned Chrome before tests that need a brows
   );
   expect(renderer).toBeGreaterThanOrEqual(0);
   expect(renderer).toBeLessThan(coverage);
+});
+
+test('the PR workload runner imports from its own snapshot after changing revisions', () => {
+  const steps = nightly.jobs['verify-nightly-pr-load']?.steps ?? [];
+  const select = present(
+    steps.find((step) => step.name === 'Select a merged workload')?.run,
+    'copy the workload runner'
+  );
+  const execute = steps.find((step) => step.name === 'Execute PR checks')?.run;
+  const runner = 'platform/build/workspace-cli-harness/scripts/pr-load.ts';
+  expect(execute).toBe(
+    `bun --tsconfig-override "$RUNNER_TEMP/tsconfig.json" "$RUNNER_TEMP/${runner}"`
+  );
+  const files = present(
+    /cp --parents ([^"]+)"\$RUNNER_TEMP"/.exec(select)?.[1],
+    'files staged before changing revisions'
+  );
+  const root = mkdtempSync(join(tmpdir(), 'pr-load-'));
+  try {
+    for (const file of files.replaceAll('\\\n', ' ').trim().split(/\s+/)) {
+      expect(file).toMatch(/^(?:[a-z-]+\/)*[a-z.-]+\.(?:json|ts)$/);
+      const copy = join(root, file);
+      mkdirSync(dirname(copy), { recursive: true });
+      copyFileSync(join(ROOT, file), copy);
+    }
+    const probe = spawnSync(
+      process.execPath,
+      [
+        '--tsconfig-override',
+        join(root, 'tsconfig.json'),
+        '-e',
+        `import './${runner}'`,
+      ],
+      { cwd: root, encoding: 'utf8', timeout: 15_000 }
+    );
+    expect(probe.status, probe.stderr).toBe(0);
+  } finally {
+    removeTree(root);
+  }
 });

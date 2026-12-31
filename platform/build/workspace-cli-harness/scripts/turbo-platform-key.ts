@@ -1,7 +1,9 @@
-// @io-wall-ok filesystem process platform
+// @io-wall-ok filesystem
+
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { capture } from '@platform/os-server/command';
+import { hostRuntime } from '@platform/os-server/host';
 import { isRecord } from './json-narrow';
 import { writeHostKey } from './package-hosts';
 import { workspace } from './workspace-tools';
@@ -16,8 +18,8 @@ export function writePlatformCacheKey(
 ): void {
   writeHostKey(root);
   const key = {
-    platform: process.platform,
-    arch: process.arch,
+    platform: hostRuntime.platform,
+    arch: hostRuntime.arch,
     bun: Bun.version,
     chrome:
       mode === 'runtime'
@@ -32,7 +34,7 @@ export function writePlatformCacheKey(
   );
   if (mode !== 'pr') {
     const result = capture(
-      process.execPath,
+      hostRuntime.execPath,
       [workspace.cacheInputs, '--root', root],
       { cwd: REPO_ROOT }
     );
@@ -51,7 +53,7 @@ export function chromeVersionFromManifest(tomlText: string): string | null {
 
 function visualBrowserVersion(root: string): string | null {
   const result = capture(
-    process.execPath,
+    hostRuntime.execPath,
     ['run', join(root, workspace.browserVersion)],
     { cwd: root }
   );
