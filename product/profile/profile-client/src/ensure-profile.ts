@@ -4,11 +4,20 @@ import {
   takePendingSignupUsername,
 } from '@product/auth-shared/pending-signup-username';
 import { ensureProfileMutation } from '@product/profile-shared/ensure-profile-mutation';
-import { profileRowByIdSql } from '@product/profile-shared/profile-row-sql';
+import {
+  type ProfileRow,
+  profileRowByIdSql,
+} from '@product/profile-shared/profile-row-sql';
+
+type ProfileClient = Pick<MutationClient, 'mutate'> & {
+  query(
+    statement: ReturnType<typeof profileRowByIdSql>
+  ): Promise<readonly Pick<ProfileRow, 'username'>[]>;
+};
 
 export class ProfileEnsurer {
   constructor(
-    private readonly mutationClient: MutationClient,
+    private readonly mutationClient: ProfileClient,
     private readonly authClient: object
   ) {}
 

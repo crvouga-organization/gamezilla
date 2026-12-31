@@ -2,7 +2,7 @@ import { defineTable } from '@platform/db-schema-shared/define-table';
 import { MATCH_HISTORY_TABLES } from '@product/match-history-shared/match-history-tables';
 import { GAME_PLATFORM_NAMESPACE } from './durable-names';
 
-export const multiplayerGames = defineTable({
+const multiplayerGames = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
   name: 'chess_multiplayer_games',
   columns: {

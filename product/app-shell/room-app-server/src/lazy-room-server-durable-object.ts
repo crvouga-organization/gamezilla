@@ -1,3 +1,4 @@
+import { crash } from '@platform/assert-shared/crash';
 import { installPingAutoResponse } from '@platform/room-adapter-durable-object-server/ping-auto-response';
 import type {
   DurableObjectClass,
@@ -209,53 +210,74 @@ function createCtorLoader<Env>(
   };
 }
 
+function createRoomLoader<Env>(
+  loadCtor: () => Promise<DurableObjectClass<Env>>,
+  ctx: DurableObjectInstanceState,
+  env: Env
+) {
+  let pending: Promise<DurableObjectInstance> | undefined;
+  return {
+    peek: () => pending,
+    load() {
+      pending ??= loadCtor()
+        .then((Ctor) => {
+          const inner = new Ctor(ctx, env);
+          crash(
+            typeof inner.fetch === 'function',
+            'Loaded room must handle fetch requests'
+          );
+          return inner;
+        })
+        .catch((error: unknown) => {
+          pending = undefined;
+          throw error;
+        });
+      return pending;
+    },
+  };
+}
+
 export function createLazyRoomServerDurableObject<Env>(
   load: () => Promise<DurableObjectClass<Env>>,
   coldOptions?: LazyRoomColdOptions<Env>
 ): DurableObjectClass<Env> {
   const loadCtor = createCtorLoader(load);
   return class LazyRoomServerDurableObject implements DurableObjectInstance {
-    private readonly ctx: DurableObjectInstanceState;
-    private readonly env: Env;
-    private innerPromise: Promise<DurableObjectInstance> | undefined;
+    private readonly room: ReturnType<typeof createRoomLoader<Env>>;
 
-    constructor(ctx: DurableObjectInstanceState, env: Env) {
-      this.ctx = ctx;
-      this.env = env;
+    constructor(
+      private readonly ctx: DurableObjectInstanceState,
+      private readonly env: Env
+    ) {
+      crash(
+        typeof ctx.getWebSockets === 'function',
+        'Room requires hibernatable socket access'
+      );
+      this.room = createRoomLoader(loadCtor, ctx, env);
       installPingAutoResponse(ctx);
     }
 
-    private getInner(): Promise<DurableObjectInstance> {
-      this.innerPromise ??= loadCtor()
-        .then((Ctor) => new Ctor(this.ctx, this.env))
-        .catch((error: unknown) => {
-          this.innerPromise = undefined;
-          throw error;
-        });
-      return this.innerPromise;
-    }
-
     async fetch(request: Request): Promise<Response> {
-      if (this.innerPromise === undefined) {
+      if (this.room.peek() === undefined) {
         const fast = await tryColdServiceFetch(this.ctx, request, coldOptions);
         if (fast !== null) return fast;
       }
-      return (await this.getInner()).fetch(request);
+      return (await this.room.load()).fetch(request);
     }
 
     async alarm(): Promise<void> {
-      await (await this.getInner()).alarm?.();
+      await (await this.room.load()).alarm?.();
     }
 
     async webSocketMessage(
       ws: WebSocket,
       message: string | ArrayBuffer
     ): Promise<void> {
-      await (await this.getInner()).webSocketMessage?.(ws, message);
+      await (await this.room.load()).webSocketMessage?.(ws, message);
     }
 
     async webSocketError(ws: WebSocket, error: unknown): Promise<void> {
-      await (await this.getInner()).webSocketError?.(ws, error);
+      await (await this.room.load()).webSocketError?.(ws, error);
     }
 
     async webSocketClose(
@@ -263,9 +285,9 @@ export function createLazyRoomServerDurableObject<Env>(
       code: number,
       reason: string
     ): Promise<void> {
-      if (this.innerPromise === undefined && leavesNobodyBehind(this.ctx, ws))
+      if (this.room.peek() === undefined && leavesNobodyBehind(this.ctx, ws))
         notifyColdAuthorityClose(this.ctx, this.env, ws, coldOptions);
-      else await (await this.getInner()).webSocketClose?.(ws, code, reason);
+      else await (await this.room.load()).webSocketClose?.(ws, code, reason);
     }
   };
 }

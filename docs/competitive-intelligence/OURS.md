@@ -100,15 +100,15 @@ Proof: [source](../../product/games/battleship/battleship-shared/src/battleship-
 
 #### ours.board-annotation.chess
 
-present · 3/5
+partial · 3/5
 
 A right-click marks a square and a right-drag draws an arrow, in four colours chosen with modifier keys, during games, reviews and study. A form in study adds marks without a mouse.
 
-**Why.** Matches the desktop standard, but on a phone there is no way to draw during a game, which is where most people play.
+**Why.** The mouse shows the arrow as it is drawn and a second press can cancel a drag. On a touch screen the study editor has a form, but the live board has no equivalent gesture.
 
 **Limits.** Drawing needs the secondary mouse button; no touch gesture was found in the pointer code.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-user-shapes.ts), [source](../../product/games/chess/chess-board-client/src/chess-board-pointer.ts), [source](../../product/games/chess/chess-board-core-shared/src/board-shapes.ts), [source](../../product/games/chess/chess-puzzle-client/src/study-mark-editor.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/board-shapes.test.ts), [spec](../../product/games/chess/specs/board-annotations.feature)
+Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-user-shapes.ts), [source](../../product/games/chess/chess-board-client/src/chess-board-pointer.ts), [source](../../product/games/chess/chess-board-core-shared/src/board-shapes.ts), [source](../../product/games/chess/chess-puzzle-client/src/study-mark-editor.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/board-shapes.test.ts), [spec](../../product/games/chess/specs/board-annotations.feature), [test](../../product/games/chess/chess-board-client/tests/chess-board-input.test.tsx)
 
 #### ours.board-annotation.quoridor
 
@@ -124,23 +124,23 @@ Proof: [source](../../product/games/quoridor/quoridor-client/src/quoridor-board.
 
 partial · 2/5
 
-Only chess has a choice of looks. The other games offer switches such as coordinates, last-move marks or animation, and Hearts has one alternative card look called Diamond deck. No game has backgrounds, and looks are saved per device.
+Games can opt into account-based board and piece choices. Chess previews and syncs both. Hearts offers a local Diamond deck. Other games still have fixed art and device settings.
 
-**Why.** Nine of ten games look the same for everyone, while themes are a standard and well-loved feature at rivals.
+**Why.** Only chess uses the account preference and shows a live sample. Most games have no choice of board colors.
 
-Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [source](../../product/games/hearts/hearts-client/src/hearts-preferences.tsx), [source](../../product/games/connect-four/connect-four-client/src/connect-four-preferences.tsx), [test](../../product/play/game-menu-client/tests/game-settings-screen-view.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-appearance.chess
 
 present · 3/5
 
-Chess offers 4 board themes, paper, tournament green, walnut and ocean, and 4 piece sets, carved, neo, classic and high contrast, plus coordinates, highlights and animation speed.
+Chess previews Maple, Orchard, Biscuit and Harbor with four piece styles. The two choices follow the signed-in player. Guests keep them on this device. Coordinates, highlights and animation remain local.
 
-**Why.** The set is tasteful and includes high contrast, but it is small beside rivals with dozens of boards and pieces.
+**Why.** The preview shows both sides and all six pieces before play, with a high contrast option. The library is small and has no custom backgrounds.
 
-**Limits.** A fifth theme, slate, is defined in source but is not offered in settings. Choices are listed as text without a picture of the board.
+**Limits.** Only four flat board palettes are offered. No uploaded backgrounds or 3D pieces.
 
-Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-root-client/tests/chess-preferences.test.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [ours.settings-desktop.board-settings](OURS.md#ourssettings-desktopboard-settings)
+Proof: [source](../../product/games/chess/chess-board-shared/src/board-theme.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [source](../../product/games/chess/chess-root-client/src/chess-settings.tsx), [test](../../product/games/chess/chess-board-client/tests/appearance-contrast.test.ts), [source](../../product/games/chess/chess-board-client/src/chess-board/appearance-preview.tsx), [test](../../product/games/chess/chess-puzzle-client/tests/chess-board-preferences.test.tsx), [test](../../product/profile/profile-shared/tests/profile-appearance.test.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts)
 
 #### ours.board-direct-manipulation.battleship
 
@@ -286,7 +286,7 @@ The online clock selector groups presets by speed. Choices are 1+0, 2+1, 3+0, 3+
 
 **Limits.** No time odds between players and no 30- or 15-second games.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/time-control.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/app-shell/app-shell-server/src/shipped-match-controls.ts), [source](../../product/play/game-session-client/src/clock-choice.tsx), [spec](../../product/games/chess/specs/multiplayer-clock.feature)
+Proof: [source](../../product/play/game-matchmaking-shared/src/time-control.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/app-shell/app-shell-server/src/shipped-match-controls.ts), [source](../../product/play/game-session-client/src/clock-choice.tsx), [spec](../../product/games/chess/specs/multiplayer-clock.feature), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-session-client/tests/game-setup-clock.test.tsx)
 
 #### ours.clock-options.connect-four
 
@@ -350,7 +350,7 @@ Cards have suits and names, Connect Four discs carry a circle or a diamond, Quor
 
 **Why.** Every game carries a second cue beside colour; no alternative palette is offered for people who want stronger contrast.
 
-Proof: [source](../../product/games/quoridor/quoridor-board-client/src/square-policy.tsx), [source](../../product/play/game-board-ui-client/src/trail-arena/parts.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [test](../../product/play/game-board-ui-client/tests/trail-arena-contrast.test.ts), [spec](../../product/games/hearts/specs/hearts-accessibility.feature), [spec](../../product/games/quoridor/specs/quoridor-accessibility.feature), [source](../../product/play/game-ui-client/src/game-tile/board-art.tsx), [source](../../product/play/game-board-ui-client/src/disc-drop-board/disc-cell.tsx), [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths)
+Proof: [source](../../product/games/quoridor/quoridor-board-client/src/square-policy.tsx), [source](../../product/play/game-board-ui-client/src/trail-arena/parts.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [test](../../product/play/game-board-ui-client/tests/trail-arena-contrast.test.ts), [spec](../../product/games/hearts/specs/hearts-accessibility.feature), [spec](../../product/games/quoridor/specs/quoridor-accessibility.feature), [source](../../product/play/game-ui-client/src/game-tile/board-art.tsx), [source](../../product/play/game-board-ui-client/src/disc-drop-board/disc-cell.tsx), [ours.connect-four-computer-desktop.mid-game](OURS.md#oursconnect-four-computer-desktopmid-game), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.numberlink-puzzle-desktop.two-paths](OURS.md#oursnumberlink-puzzle-desktoptwo-paths), [test](../../product/games/chess/chess-board-shared/tests/board-affordance-contrast.test.ts)
 
 #### ours.colour-independence.connect-four
 
@@ -454,7 +454,7 @@ present · 4/5
 
 All eight opponent games can be played against bots, alone or with bots filling the empty seats of a multi-seat game. Bots answer after about 1,000 ms in turn games, run on the device and also work offline.
 
-**Why.** Consistent bot support in eight games, including four-seat ones and offline play, is broader than most rivals.
+**Why.** A bot can fill an empty seat and the player can start without a network connection. The same small set of difficulty labels does little to explain what to expect.
 
 **Limits.** Numberlink and Sokoban are puzzles and have no computer opponent.
 
@@ -514,11 +514,11 @@ partial · 3/5
 
 Matched games, puzzle history, ratings, friends and profile live in a synced local database and follow the account. Theme, haptics, sound and every per-game preference are stored on the device only, and so is the last chosen clock. Several devices can be in one space and control can move between them.
 
-**Why.** Games and progress follow the player live, but board looks and settings must be set again on every device, which leading chess sites do not require.
+**Why.** Finished games with friends can be opened from another space. The last clock choice and board preferences still have to be set on each device.
 
-**Limits.** History of games with friends and bots is read from the current space, so it does not follow the account everywhere.
+**Limits.** Solo games against bots stay in the original space. A game with friends reopened elsewhere omits private information such as hidden hands.
 
-Proof: [source](../../platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts), [test](../../product/spaces/spaces-client/tests/space-device-takeover.test.ts), [spec](../../product/play/specs/game-session-devices.feature), [spec](../../product/spaces/specs/space-one-person-many-devices.feature)
+Proof: [source](../../platform/sync-engine/sync-engine-snapshots-client/src/local-schema.ts), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-matchmaking-client/src/use-preferred-clock.ts), [source](../../product/play/game-menu-client/src/game-preferences.ts), [test](../../product/spaces/spaces-client/tests/space-device-takeover.test.ts), [spec](../../product/play/specs/game-session-devices.feature), [spec](../../product/spaces/specs/space-one-person-many-devices.feature), [test](../../product/play/game-session-client/tests/history-kept-sessions.test.tsx), [test](../../product/play/game-matchmaking-client/tests/preferred-clock.test.tsx)
 
 #### ours.daily-puzzle.battleship
 
@@ -704,13 +704,13 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/abort-multiplayer
 
 present · 4/5
 
-The app tells apart a device without internet, a server that cannot be reached and a chosen offline mode, and says whether the person can do something. A crash screen confirms what is kept, offers Try again, Reload or Go to Spaces and gives a reference. Refusals name their reason.
+The app distinguishes a disconnected device, an unreachable server and a choice to work offline. A full device gets steps to free space without erasing saved moves. Temporary sessions warn before leaving. A failed or stalled update offers another try and keeps the current screen open.
 
-**Why.** Messages name the cause, reassure about saved work and give a next step, which rivals rarely do.
+**Why.** Connection notices distinguish an offline device from an unreachable service. Recovery offers an action and explains what persists. The unknown-space page gives a way back. A browser can still close a temporary session without warning.
 
-**Limits.** An unknown address shows a clear page but is served with HTTP status 200 and not 404.
+**Limits.** When the browser cannot keep files, closing the tab can lose changes that have not synced. An unknown address shows a clear page but is served with HTTP status 200 and not 404.
 
-Proof: [source](../../product/app-shell/app-root-client/src/connection-copy.tsx), [source](../../product/app-shell/app-root-client/src/crash-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-refusals.tsx), [test](../../product/app-shell/app-root-client/tests/connection-notice.test.tsx), [test](../../product/app-shell/app-root-client/tests/crash-recovery.property.test.ts), [test](../../product/permissions/permissions-client/tests/denial-copy.test.ts), [spec](../../product/play/specs/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
+Proof: [test](../../product/app-shell/app-root-client/tests/boot-recovery-actions.test.tsx), [test](../../product/app-shell/app-root-client/tests/update-recovery.test.tsx), [test](../../platform/sql/sql-client-sqlite-web-client/tests/full-store-keeps-unsent-work.test.ts), [source](../../product/app-shell/app-root-client/src/connection-copy.tsx), [source](../../product/app-shell/app-root-client/src/crash-screen-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-refusals.tsx), [test](../../product/app-shell/app-root-client/tests/connection-notice.test.tsx), [test](../../product/app-shell/app-root-client/tests/crash-recovery.property.test.ts), [test](../../product/permissions/permissions-client/tests/denial-copy.test.ts), [spec](../../product/play/specs/puzzle-refusals.feature), [ours.bad-links-desktop.unknown-page](OURS.md#oursbad-links-desktopunknown-page), [ours.bad-links-desktop.unknown-space](OURS.md#oursbad-links-desktopunknown-space)
 
 #### ours.fleet-placement.battleship
 
@@ -750,7 +750,7 @@ present · 3/5
 
 After a game our own engine searches each position to depth 14 or 24,000 nodes and gives 11 move grades, accuracy overall and per phase, average centipawn loss, key moments and a better move. "Analyze line" lets the player try variations and play on from any position. It is free with no quota found in code.
 
-**Why.** Complete feature set at no cost, but 24,000 nodes from a home-made script engine is far weaker than the strong open engines rivals run for free, so grades in sharp positions can be wrong.
+**Why.** The review names tactical errors, suggests an alternative and reports accuracy. Its bounded local search gives no independent confirmation of the best move in a deep line.
 
 **Limits.** The engine is not Stockfish and has no cloud depth; study lines use only depth 8 and 6,000 nodes. No time-usage or evaluation-by-opening statistics were verified.
 
@@ -808,19 +808,19 @@ partial · 2/5
 
 Inside a space the host sees ten game tiles with picture and name, and four shortcuts that start a puzzle pack or a game at once. The search page finds a game by its title or by words such as puzzle. There are no categories, filters, popularity or ratings, and the front page shows no game.
 
-**Why.** Ten clear pictures are quick to scan, but nothing says how many can play or how long a game takes, and newcomers see no game before they create a room.
+**Why.** To browse the tiles a newcomer first has to open a space. Search handles partial titles and even a request for chess puzzles, but an empty query shows no games.
 
 **Limits.** A prerendered landing page exists for search engines, but it is not an in-app catalogue.
 
-Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/game-catalog/game-plugins-shared/src/game-plugins.ts), [test](../../product/spaces/spaces-client/tests/game-setup-mode-chips.test.tsx), [spec](../../product/play/specs/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people)
+Proof: [source](../../product/spaces/spaces-client/src/games-main-menu.tsx), [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../product/game-catalog/game-plugins-shared/src/game-plugins.ts), [test](../../product/spaces/spaces-client/tests/game-setup-mode-chips.test.tsx), [spec](../../product/play/specs/game-choices.feature), [ours.first-visit-desktop.catalog](OURS.md#oursfirst-visit-desktopcatalog), [ours.first-visit-phone.catalog](OURS.md#oursfirst-visit-phonecatalog), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx)
 
 #### ours.game-history
 
-present · 4/5
+partial · 3/5
 
 Every finished game with another person follows the account: matched games in pages of 100 and games in a space in pages of 50, from any space, on any device and also after that space has stopped. Each game’s History has search and filters by clock and result, and every game in it can be opened again. Games against bots or on one device stay in the space they were played in.
 
-**Why.** One list per game holds matched games and games with friends, with search and review from every row. Solo games against bots still stay behind in their space, and no list covers all ten games at once.
+**Why.** A finished game with friends appears once across spaces, and older games load in pages. Solo games stay in their original space and there is no combined list across games.
 
 **Limits.** Games in a space that finished before they were kept follow the account once that space is opened again. Opened from another space, a game with friends shows its moves without private hands or setups and without the time each move took.
 
@@ -832,11 +832,11 @@ present · 4/5
 
 Setup selectors show the current mode or player count where a game offers alternatives. Matchmaking also has a casual or rated selector. Friend and bot games offer separate devices or one device, side choice, and a clock of Untimed, 3+2, 5+0, 10+0 or a custom 1 to 180 minutes with 0 to 60 seconds added. Each game adds its own rules, for example Connect Four Pop Out on three boards. Matchmaking offers 11 live clocks and 1, 3 or 7 days for games with a clock.
 
-**Why.** The depth of rule and clock choices across ten games beats most multi-game sites, although chess offers no variants at all.
+**Why.** The selected mode and clock are visible, invalid time edits can be corrected and setup help explains when the result affects ratings. Chess matches use standard rules.
 
 **Limits.** Friend games cannot use the 1, 3 or 7 day clocks.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/matchmaking-home-view.tsx), [source](../../product/spaces/spaces-client/src/game-setup-mode.tsx), [source](../../product/play/game-session-client/src/play-setup-entry.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [source](../../product/play/game-session-client/src/clock-time-fields.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature)
+Proof: [source](../../product/play/game-matchmaking-client/src/matchmaking-home-view.tsx), [source](../../product/spaces/spaces-client/src/game-setup-mode.tsx), [source](../../product/play/game-session-client/src/play-setup-entry.tsx), [source](../../product/play/game-session-client/src/clock-choice.tsx), [source](../../product/play/game-session-client/src/clock-time-fields.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-session-client/tests/game-setup-clock.test.tsx)
 
 #### ours.game-setup-options.battleship
 
@@ -858,7 +858,7 @@ Chess offers colour choice, all 14 matchmaking clocks and a custom increment of 
 
 **Limits.** Searched chess source for chess960, fischer random, antichess and three-check; only study and puzzle tools matched.
 
-Proof: [source](../../product/games/chess/chess-game-shared/src/chess-game.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-client.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature)
+Proof: [source](../../product/games/chess/chess-game-shared/src/chess-game.ts), [source](../../product/games/chess/chess-root-client/src/chess-game-client.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [spec](../../product/play/specs/finding-an-opponent-clock-choices.feature), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-session-client/tests/friend-clock.test.tsx)
 
 #### ours.game-setup-options.connect-four
 
@@ -934,7 +934,7 @@ The Search page finds games by title or by words such as puzzle, and people by u
 
 **Limits.** Puzzle libraries and game history have separate search fields inside their own screens.
 
-Proof: [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people)
+Proof: [source](../../product/search/search-client/src/search-screen-view.tsx), [source](../../product/search/search-client/src/use-search-history.ts), [source](../../product/friends/friends-server/src/search-people-runner.ts), [test](../../product/friends/friends-server/tests/search-people-runner.test.ts), [spec](../../product/friends/specs/people-search.feature), [ours.returning-guest-desktop.find-people](OURS.md#oursreturning-guest-desktopfind-people), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [test](../../product/search/search-client/tests/search-screen-view.test.ts)
 
 #### ours.guest-play
 
@@ -950,11 +950,11 @@ Proof: [source](../../product/permissions/permissions-shared/src/permission-cata
 
 #### ours.guest-to-account-carryover
 
-present · 4/5
+partial · 3/5
 
-The first sign-in turns the guest identity into the account in place, so profile, avatar and history stay. Puzzle attempts, including those solved offline, are kept exactly once and reach the other devices of the account. Specifications require the other device to show the same puzzle rating within 30 seconds.
+A first sign-in with a new identity upgrades the guest in place. With a previously linked identity, the device switches to that account. The puzzle specification covers keeping an offline solve and sending it once to another device.
 
-**Why.** Keeping even offline guest solves without a question is better than the usual loss of guest progress; signing in to an older account appears to leave guest progress behind.
+**Why.** Creating an account preserves the guest identity. Returning to an existing account switches identities, so the same guarantee does not extend to that path.
 
 **Limits.** No code was found that merges guest progress into an account that already existed; the existing account is simply used. The strongest evidence covers puzzles; games against bots live in the room state and do not become account history.
 
@@ -1112,15 +1112,15 @@ Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.ts
 
 #### ours.invite-by-link
 
-present · 3/5
+partial · 2/5
 
-The host copies or shares a space link; anyone who opens it joins the same room and sees the same game. The link works only while the host is online, and stopping the space turns it off. A visitor who arrives earlier is told to come back when the host is online.
+Hosts share a space link. A guest can enter a public space with the link, while a private space checks access separately. The host must be online. Stopping the space disables the link.
 
-**Why.** One link covers every later game, but it dies when the host leaves, so an invitation sent for this evening may simply fail.
+**Why.** A copied link brings friends to the room. It cannot reserve a seat or start the game, and a person who follows it while the host is away has to come back.
 
 **Limits.** The link opens a room and not a particular seat or game. The panel shows only a copy button: no visible address, code or scannable picture.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-sharing-copy-link.test.tsx), [spec](../../product/spaces/specs/space-links.feature), [spec](../../product/play/specs/game-session-invitations.feature), [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives)
+Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [test](../../product/spaces/spaces-client/tests/space-sharing-copy-link.test.tsx), [spec](../../product/spaces/specs/space-links.feature), [spec](../../product/play/specs/game-session-invitations.feature), [ours.friend-link-desktop.invite-panel](OURS.md#oursfriend-link-desktopinvite-panel), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts), [test](../../product/spaces/spaces-client/tests/space-home-invite.test.tsx)
 
 #### ours.invite-without-account
 
@@ -1128,9 +1128,11 @@ present · 3/5
 
 A person who opens a space link gets a guest identity and can play on the web without an account or installation. After Join space they accept the invitation to the game, which also marks them as ready, and then the host starts.
 
-**Why.** No account is asked for, as in the best casual rivals, and two presses take a friend to the table, but the first move still waits until the host presses start.
+**Why.** An invited guest can play on the web. Joining the space and accepting the game are separate steps, then the guest waits for the host to start.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [spec](../../product/spaces/specs/space-guest-link-join.feature), [spec](../../product/play/specs/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
+**Limits.** A link alone does not grant access to a private space.
+
+Proof: [source](../../product/spaces/spaces-client/src/space-join-screen-view.tsx), [source](../../product/permissions/permissions-shared/src/permission-policy.ts), [spec](../../product/spaces/specs/space-guest-link-join.feature), [spec](../../product/play/specs/game-session-access.feature), [ours.friend-link-desktop.friend-arrives](OURS.md#oursfriend-link-desktopfriend-arrives), [ours.friend-link-desktop.friend-invited](OURS.md#oursfriend-link-desktopfriend-invited), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts), [test](../../product/spaces/spaces-client/tests/space-home-invite.test.tsx)
 
 #### ours.keyboard-play
 
@@ -1140,7 +1142,7 @@ Every board takes arrow keys with Enter or Space, word tiles accepts typing, and
 
 **Why.** Consistent keyboard control over ten very different boards is well above the casual rivals.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-keys.ts), [source](../../product/play/game-board-ui-client/src/tile-board/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/hand-focus.ts), [source](../../product/play/game-board-ui-client/src/paddle-court-input.ts), [test](../../product/play/game-board-ui-client/tests/cell-grid-focus.test.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-typing.test.tsx), [spec](../../product/games/chess/specs/board-accessibility.feature), [spec](../../product/games/hearts/specs/hearts-accessibility.feature), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off)
+Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-keys.ts), [source](../../product/play/game-board-ui-client/src/tile-board/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/hand-focus.ts), [source](../../product/play/game-board-ui-client/src/paddle-court-input.ts), [test](../../product/play/game-board-ui-client/tests/cell-grid-focus.test.tsx), [test](../../product/games/word-tiles/word-tiles-client/tests/word-tiles-typing.test.tsx), [spec](../../product/games/chess/specs/board-accessibility.feature), [spec](../../product/games/hearts/specs/hearts-accessibility.feature), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [ours.light-cycles-computer-desktop.round-start](OURS.md#ourslight-cycles-computer-desktopround-start), [ours.pong-computer-desktop.kick-off](OURS.md#ourspong-computer-desktopkick-off), [test](../../product/games/chess/chess-board-shared/tests/keyboard-nav.test.ts)
 
 #### ours.language-support
 
@@ -1184,7 +1186,7 @@ Selecting a piece shows dots on legal squares and rings on captures; it can be s
 
 **Why.** Exactly the market standard.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-overlays/index.tsx), [source](../../product/games/chess/chess-board-core-shared/src/destinations.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/destinations.test.ts), [spec](../../product/games/chess/specs/board-options.feature), [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece)
+Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-overlays/index.tsx), [source](../../product/games/chess/chess-board-core-shared/src/destinations.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-preferences.tsx), [test](../../product/games/chess/chess-board-core-shared/tests/destinations.test.ts), [spec](../../product/games/chess/specs/board-options.feature), [ours.chess-computer-desktop.selected-piece](OURS.md#ourschess-computer-desktopselected-piece), [test](../../product/games/chess/chess-board-client/tests/board-guidance.test.tsx), [test](../../product/games/chess/chess-board-shared/tests/board-affordance-contrast.test.ts)
 
 #### ours.legal-move-guidance.connect-four
 
@@ -1280,15 +1282,15 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-space
 
 #### ours.low-population-fallback
 
-partial · 3/5
+partial · 2/5
 
-While a multiplayer search stays open, supported games can offer solo practice or another clock where someone is waiting.
+A live search can offer the nearest clock with another player. Daily and untimed searches have no alternate clock. The waiting controls do not offer solo practice.
 
-**Why.** A useful alternative can fill the wait without ending the search, but it depends on the game and who is available.
+**Why.** The alternative depends on another occupied queue. With no suitable live clock the player can only wait or stop.
 
 **Limits.** The search still waits for another player to form a live multiplayer match.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx)
+Proof: [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx), [test](../../product/play/game-matchmaking-client/tests/waiting-help.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
 
 #### ours.motion-and-feedback.battleship
 
@@ -1302,13 +1304,15 @@ Proof: [test](../../product/games/battleship/battleship-client/tests/shot-feedba
 
 #### ours.motion-and-feedback.chess
 
-present · not rated
+present · 4/5
 
 Pieces slide in about 150 ms with fast, normal or off settings, captured pieces fade, and sounds and highlights mark captures, check and the last move. Four board themes and four piece sets are available.
 
-**Limits.** Quality was left unrated because motion can only be judged by watching it run.
+**Why.** The capturing pawn travels to the marked square. Changing the position during the slide leaves no stale piece, and switching on reduced motion settles the capture immediately.
 
-Proof: [source](../../product/games/chess/chess-board-shared/src/piece-animator.ts), [source](../../product/games/chess/chess-board-shared/src/board-motion.ts), [source](../../product/games/chess/chess-board-client/src/chess-board-sounds.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [test](../../product/games/chess/chess-board-shared/tests/piece-animator.test.ts), [spec](../../product/games/chess/specs/board-motion.feature)
+**Limits.** Local Chromium tests checked five frames of a capture, interruption, resizing and the final pixels. They do not measure smoothness on a low-end phone.
+
+Proof: [source](../../product/games/chess/chess-board-shared/src/piece-animator.ts), [source](../../product/games/chess/chess-board-shared/src/board-motion.ts), [source](../../product/games/chess/chess-board-client/src/chess-board-sounds.ts), [source](../../product/games/chess/chess-puzzle-client/src/chess-board-style-preferences.tsx), [test](../../product/games/chess/chess-board-shared/tests/piece-animator.test.ts), [spec](../../product/games/chess/specs/board-motion.feature), [test](../../product/games/chess/chess-board-harness/tests/browser/visual.contract.test.ts), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts), [test](../../product/games/chess/chess-board-client/tests/chess-board-sounds.test.tsx), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
 
 #### ours.motion-and-feedback.connect-four
 
@@ -1582,11 +1586,11 @@ Proof: [source](../../apps/client/capacitor.config.ts), [source](../../apps/clie
 
 #### ours.offline-play
 
-present · 5/5
+present · 4/5
 
 A service worker installs about 2 seconds after the first screen, after which bot games, one-device games and starter puzzles work without a connection and sync later. A Work offline switch is in Settings. Matchmaking and friends need a connection and say so.
 
-**Why.** Full games against bots in eight titles, puzzles and later sync without a connection are not matched by the web rivals in this category.
+**Why.** A complete shared-device game and turns against a bot run without network requests. Online competition still requires a connection, and offline content must be available locally first.
 
 Proof: [source](../../product/app-shell/app-root-client/src/wall-offline-play.ts), [source](../../product/app-shell/app-root-client/src/settings-screen-view.tsx), [test](../../product/app-shell/app-root-client/tests/offline-play-status.test.ts), [test](../../product/play/game-session-client/tests/zero-network-local-gameplay.contract.test.ts), [spec](../../product/app-shell/specs/local-play.feature), [spec](../../product/app-shell/specs/offline-open.feature), [spec](../../product/play/specs/game-session-offline.feature)
 
@@ -1696,13 +1700,15 @@ Proof: [source](../../product/permissions/permissions-shared/src/permission-cata
 
 #### ours.perceived-load-speed
 
-present · not rated
+present · 3/5
 
-The landing screen is prerendered, game code loads on demand and tests guard the startup path. The service promise is that 95 percent of cold openings are usable within 1 second over 7 days.
+On a fresh visit the app prints a lobby before the interactive view takes over. In local Chromium the first frame with a visible, enabled New space target at the pointer was 434–983 ms after navigation. Selecting Discover worked at both widths.
 
-**Limits.** The promise is a target; no measured result was read, so speed is not rated.
+**Why.** New space was reachable within a second in all six local visits. The selected Discover tab appeared later, sometimes more than a second after navigation. The printed screen alone does not show when the app responds.
 
-Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml)
+**Limits.** Local production build at 36546d6f44, 2026-12-31. Fresh browser contexts on loopback with service workers blocked. At 390 by 844 the target appeared after 919, 655 and 434 ms. At 1280 by 800 it appeared after 757, 983 and 884 ms. After clicking Discover as soon as the target was detected, its selected state was observed at 1386, 922 and 687 ms from navigation on the narrow screen and 1176, 1599 and 1584 ms on the wide screen. Includes automation latency and shared host load. Six visits do not establish the seven-day service target.
+
+Proof: [source](../../product/app-shell/app-root-client/src/fresh-landing-shell.tsx), [source](../../product/app-shell/app-shell-client/src/fresh-landing-home.tsx), [source](../../apps/client/scripts/client-critical-path-imports.ts), [test](../../apps/client/scripts/perf-gates.test.ts), [test](../../product/spaces/spaces-client/tests/spaces-lobby-first-paint.test.tsx), [spec](../../product/app-shell/specs/starting-the-app.openslo.yaml), [test](../../product/app-shell/app-shell-client/tests/first-visit-screens-match.test.tsx), [test](../../product/app-shell/app-shell-vite-server/tests/fresh-landing.test.ts), [source](../../product/app-shell/app-shell-vite-server/src/fresh-landing.ts)
 
 #### ours.personal-statistics
 
@@ -1720,7 +1726,9 @@ present · 3/5
 
 On a phone boards use the full width, actions sit in a bottom bar and the main pages have four tabs at the bottom. During play the title, companion, players and turn rows stand above the board, so it starts two fifths down the screen or lower. Pong and light cycles accept touch. Rules also cover short screens and rotation without losing the place.
 
-**Why.** Everything works in one hand and nothing important is lost, but the board begins low, wide courts take only a third of the height, and the header is a row of unlabelled icons.
+**Why.** At 390 by 844 the whole chessboard fits above the action bar. The board starts about 334 pixels down and some commands sit behind an overflow menu. The top bar relies on icons.
+
+**Limits.** The portrait capture and layout tests do not establish fit on every phone or with large text.
 
 Proof: [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [ours.first-visit-phone.board](OURS.md#oursfirst-visit-phoneboard), [ours.battleship-phone.firing](OURS.md#oursbattleship-phonefiring), [ours.hearts-phone.passing](OURS.md#ourshearts-phonepassing), [ours.connect-four-phone.board](OURS.md#oursconnect-four-phoneboard), [ours.quoridor-phone.board](OURS.md#oursquoridor-phoneboard), [ours.word-tiles-phone.board](OURS.md#oursword-tiles-phoneboard), [ours.pong-phone.board](OURS.md#ourspong-phoneboard), [ours.returning-guest-phone.home](OURS.md#oursreturning-guest-phonehome)
 
@@ -1928,13 +1936,13 @@ Proof: [source](../../product/games/word-tiles/word-tiles-client/src/word-tiles-
 
 #### ours.primary-navigation
 
-present · 3/5
+partial · 3/5
 
-A persistent tab bar reaches Spaces, search, notifications and profile, and becomes a bar around a running space with a miniplayer to return to it. On a computer a command palette jumps between destinations. Puzzles and matchmaking have no tab because they live inside a game menu inside a space.
+The main bar offers Spaces, Search, Notifications and Profile. A running space has its own controls and a way back to the game. The desktop command palette and game search provide shortcuts.
 
-**Why.** The structure is consistent and small, but the two main activities, playing a stranger and solving puzzles, are two levels down behind the space concept.
+**Why.** Search can open chess or its puzzles directly if the player knows what to type. The persistent bar gives neither puzzles nor matchmaking a named destination.
 
-Proof: [source](../../product/app-shell/app-root-client/src/app-tabs.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [source](../../product/app-shell/app-root-client/src/app-commands.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [test](../../product/app-shell/app-root-client/tests/space-bar-destinations.test.tsx), [spec](../../product/app-shell/specs/changing-places.feature), [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome), [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu), [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette)
+Proof: [source](../../product/app-shell/app-root-client/src/app-tabs.tsx), [source](../../product/app-shell/app-root-client/src/app-tab-bar-view.tsx), [source](../../product/app-shell/app-root-client/src/app-commands.tsx), [test](../../product/app-shell/app-root-client/tests/app-tab-bar.test.tsx), [test](../../product/app-shell/app-root-client/tests/space-bar-destinations.test.tsx), [spec](../../product/app-shell/specs/changing-places.feature), [ours.returning-guest-desktop.home](OURS.md#oursreturning-guest-desktophome), [ours.returning-guest-desktop.account-menu](OURS.md#oursreturning-guest-desktopaccount-menu), [ours.returning-guest-desktop.command-palette](OURS.md#oursreturning-guest-desktopcommand-palette), [test](../../product/app-shell/app-shell-client/tests/game-search.test.tsx), [source](../../product/play/quick-play-client/src/game-search.tsx)
 
 #### ours.private-game
 
@@ -1944,7 +1952,7 @@ A space can be limited to people with the link or to invited friends, and matche
 
 **Why.** Privacy is the starting point and needs no setting, but it works at the level of the room: one game inside a space cannot be hidden from the other people in it.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-share-add-people-view.tsx), [test](../../product/spaces/spaces-client/tests/space-share-remove-confirm.test.tsx), [spec](../../product/play/specs/game-session-privacy.feature), [spec](../../product/spaces/specs/space-remove-person.feature), [spec](../../product/spaces/specs/space-start.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list)
+Proof: [source](../../product/spaces/spaces-client/src/space-sharing-panel.tsx), [source](../../product/spaces/spaces-client/src/space-share-add-people-view.tsx), [test](../../product/spaces/spaces-client/tests/space-share-remove-confirm.test.tsx), [spec](../../product/play/specs/game-session-privacy.feature), [spec](../../product/spaces/specs/space-remove-person.feature), [spec](../../product/spaces/specs/space-start.feature), [ours.open-spaces-desktop.discover-list](OURS.md#oursopen-spaces-desktopdiscover-list), [test](../../product/spaces/spaces-shared/tests/guest-space-join.test.ts)
 
 #### ours.public-open-games
 
@@ -2002,15 +2010,15 @@ Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-practice-v
 
 #### ours.puzzle-completion-feedback.chess
 
-present · 3/5
+present · 4/5
 
-The result shows rating before, after and change, stars, streak, puzzle rating and themes, and lets the solver step through the line, retry, share or go on, automatically after one second if chosen.
+The result shows the recorded outcome, rating change, puzzle rating and themes. Only a solve earns stars. Finishing after a miss keeps the failure, with no victory celebration. Half credit cannot increase the rating.
 
-**Why.** Rating change, themes and the line are on one card, but a failed attempt can be praised as solved and can even raise the rating.
+**Why.** The result distinguishes finishing the line from solving on the first try. After a miss the message explains the failure, offers an unrated retry and announces the result even before the rating arrives.
 
-**Limits.** No solve rate or average time of other players was found. A failed attempt with a wrong move scores half a point by design, so it can gain rating against a harder puzzle, and the companion still uses its solved lines.
+**Limits.** The older capture shows the result layout. The failed-attempt and rating tests cover the corrected behaviour. No comparison with other solvers was found.
 
-Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-play-result-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-summary-card.tsx), [source](../../product/play/game-puzzle-shared/src/completion.ts), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-solved-celebration.test.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-prompt.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended)
+Proof: [source](../../product/play/game-puzzle-client/src/puzzle-feed-play-result-view.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-summary-card.tsx), [source](../../product/play/game-puzzle-shared/src/completion.ts), [test](../../product/play/game-puzzle-shared/tests/completion.test.ts), [test](../../product/play/game-puzzle-client/tests/puzzle-solved-celebration.test.tsx), [source](../../product/play/game-puzzle-client/src/puzzle-prompt.ts), [source](../../product/play/game-puzzle-shared/src/derive.ts), [ours.chess-puzzle-desktop.ended](OURS.md#ourschess-puzzle-desktopended), [test](../../product/play/game-puzzle-client/tests/puzzle-failed-summary.test.tsx), [test](../../product/play/game-puzzle-client/tests/puzzle-practice/puzzle-feed/puzzle-feed-result-feedback.test.tsx), [test](../../product/play/game-puzzle-shared/tests/rating-amounts.test.ts), [source](../../product/play/game-puzzle-shared/src/rating.ts)
 
 #### ours.puzzle-completion-feedback.numberlink
 
@@ -2090,11 +2098,11 @@ Proof: [source](../../product/games/sokoban/sokoban-client/src/sokoban-editor.ts
 
 present · 4/5
 
-Help comes in three stages: a sentence about the idea, a frame around the piece to move, and an arrow with the move itself. The first stage warns that the next one costs rating. Each hint costs a star, and a puzzle assistant can explain the idea in words.
+Help can explain the idea before marking the piece and then showing the move. The screen warns about the effect of the next hint. The request for a piece hint records help, while showing the idea returns before that step.
 
-**Why.** Three stages leave something to solve after each one, and the price is named before it is paid, which most rivals do not do.
+**Why.** The idea and piece outline leave the move to the solver. The board can then show the move, and the warning distinguishes rated play from a free retry.
 
-Proof: [source](../../product/play/game-puzzle-shared/src/hint-stage.ts), [source](../../product/play/game-puzzle-shared/src/play-hint-handlers.ts), [spec](../../product/games/chess/specs/solve-show-solution.feature), [spec](../../product/games/chess/specs/puzzle-assistant.feature), [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint), [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal), [ours.chess-puzzle-desktop.piece-shown](OURS.md#ourschess-puzzle-desktoppiece-shown)
+Proof: [source](../../product/play/game-puzzle-shared/src/hint-stage.ts), [source](../../product/play/game-puzzle-shared/src/play-hint-handlers.ts), [spec](../../product/games/chess/specs/solve-show-solution.feature), [spec](../../product/games/chess/specs/puzzle-assistant.feature), [ours.chess-puzzle-desktop.hint](OURS.md#ourschess-puzzle-desktophint), [ours.chess-puzzle-desktop.after-reveal](OURS.md#ourschess-puzzle-desktopafter-reveal), [ours.chess-puzzle-desktop.piece-shown](OURS.md#ourschess-puzzle-desktoppiece-shown), [test](../../product/games/chess/chess-board-client/tests/puzzle-hint-outline.test.tsx), [source](../../product/play/game-puzzle-client/src/use-puzzle-feed-player-handlers.ts), [source](../../product/play/game-puzzle-client/src/puzzle-feed-play-screen.tsx)
 
 #### ours.puzzle-hints.numberlink
 
@@ -2218,15 +2226,15 @@ Proof: [source](../../product/play/game-puzzle-client/src/puzzle-pack-attempt-sc
 
 #### ours.quick-pairing
 
-present · 3/5
+partial · 2/5
 
 Players can search with the displayed clock or open the selector to change it. The selector groups 11 live clocks and 3 daily clocks by speed. Search pairs people who chose the same game, rules and clock. The person must be in a space of their own to search.
 
-**Why.** Pairing itself is direct, but the space requirement and a separate queue for each clock spread a young player base very thinly.
+**Why.** Find responds immediately and Stop can cancel a pending request, but a new player must first open a space, pick the game and reach the search screen.
 
 **Limits.** No choice such as any clock from 3 to 10 minutes exists.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-time-control-view.tsx), [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [test](../../product/play/game-matchmaking-client/tests/matchmaking-instant-ux.test.tsx), [spec](../../product/play/specs/finding-an-opponent.feature), [spec](../../product/play/specs/matched-game-watchers.feature), [ours.find-opponent-desktop.clock-choice](OURS.md#oursfind-opponent-desktopclock-choice), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
 
 #### ours.rack-tools.word-tiles
 
@@ -2276,7 +2284,7 @@ The app follows the reduced-motion setting of the device and reacts when it chan
 
 **Why.** The system setting is respected down to a piece already sliding, which is more thorough than usual.
 
-Proof: [source](../../platform/device/device-client/src/wall-web-motion-preference.ts), [source](../../platform/ui/ui-client/src/theme-context/index.tsx), [spec](../../product/games/chess/specs/board-motion.feature), [spec](../../product/games/connect-four/specs/connect-four-accessibility.feature), [test](../../platform/ui/ui-client/tests/media-query.test.ts)
+Proof: [source](../../platform/device/device-client/src/wall-web-motion-preference.ts), [source](../../platform/ui/ui-client/src/theme-context/index.tsx), [spec](../../product/games/chess/specs/board-motion.feature), [spec](../../product/games/connect-four/specs/connect-four-accessibility.feature), [test](../../platform/ui/ui-client/tests/media-query.test.ts), [test](../../platform/device/device-shared/tests/motion-preference.test.ts), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
 
 #### ours.rematch
 
@@ -2328,7 +2336,7 @@ Any open game, including one against the computer, is offered back from other pa
 
 **Why.** The offer follows the player across pages without an account and restores the position without a question. The card of the space names the game, but the bar says neither the game nor whose turn it is.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/return-to-active-game-dock.tsx), [source](../../product/play/game-matchmaking-client/src/return-to-game-offer.tsx), [source](../../product/play/game-matchmaking-client/src/use-unfinished-game.ts), [test](../../product/play/game-matchmaking-client/tests/daily-return-card.test.tsx), [spec](../../product/play/specs/unfinished-game-return.feature), [spec](../../product/play/specs/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed)
+Proof: [source](../../product/play/game-matchmaking-client/src/return-to-active-game-dock.tsx), [source](../../product/play/game-matchmaking-client/src/return-to-game-offer.tsx), [source](../../product/play/game-matchmaking-client/src/use-unfinished-game.ts), [test](../../product/play/game-matchmaking-client/tests/daily-return-card.test.tsx), [spec](../../product/play/specs/unfinished-game-return.feature), [spec](../../product/play/specs/puzzle-attempt-resume.feature), [ours.resume-game-desktop.home-with-game](OURS.md#oursresume-game-desktophome-with-game), [ours.resume-game-desktop.return-button](OURS.md#oursresume-game-desktopreturn-button), [ours.resume-game-desktop.resumed](OURS.md#oursresume-game-desktopresumed), [test](../../product/play/game-matchmaking-client/tests/return-to-space-game.test.tsx)
 
 #### ours.room-presence
 
@@ -2586,7 +2594,7 @@ Board cells, cards and seats have spoken names, chess has a live region that ann
 
 **Limits.** Labels and specifications were read; no real screen reader was used in this audit. In spaces with fewer than five people the invite button is named without the person, because names are loaded only for larger groups.
 
-Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-live-region/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx)
+Proof: [source](../../product/games/chess/chess-board-client/src/chess-board-live-region/index.tsx), [source](../../product/play/game-board-ui-client/src/card-table/index.tsx), [source](../../product/play/game-board-ui-client/src/paddle-court/index.tsx), [test](../../product/play/game-board-ui-client/tests/region-description.test.tsx), [test](../../product/games/hearts/hearts-client/tests/card-description.test.tsx), [spec](../../product/games/battleship/specs/battleship-accessibility.feature), [spec](../../product/app-shell/specs/accessibility.feature), [spec](../../product/play/specs/game-session-accessibility.feature), [source](../../product/play/game-session-client/src/use-frame-seats.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-announcement.test.tsx), [test](../../product/games/chess/chess-board-harness/tests/browser/accessibility.contract.test.ts)
 
 #### ours.setup-presets
 
@@ -2652,7 +2660,7 @@ present · 4/5
 
 Pairing starts within 50 rating points of the player and widens by 10 points each second up to 400 points, reached after 35 seconds. Ratings are kept per game and speed.
 
-**Why.** The widening is quick, predictable and shown on screen; it never widens past 400 points, so an unusual rating can wait forever.
+**Why.** The search widens predictably from 50 points to 400 and shows the range. A player outside the available pool can still wait indefinitely.
 
 Proof: [source](../../product/play/game-matchmaking-search-shared/src/search-config.ts), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [test](../../product/play/game-matchmaking-shared/tests/matchmaking-overhaul.test.ts), [spec](../../product/play/specs/finding-an-opponent.feature), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
 
@@ -2724,7 +2732,7 @@ Moves, captures, turns, results and people joining have sounds, and phones give 
 
 **Limits.** Sound choices are kept on the device and do not follow the account.
 
-Proof: [source](../../platform/ui/design-system-client/src/sound-controls.tsx), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-sensory-client/src/game-sound-theme.tsx), [test](../../product/app-shell/app-root-client/tests/settings-volume.test.tsx), [spec](../../product/app-shell/specs/sound-volume.feature), [spec](../../product/play/specs/game-sound.feature), [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound)
+Proof: [source](../../platform/ui/design-system-client/src/sound-controls.tsx), [source](../../platform/ui/design-system-client/src/preferences.tsx), [source](../../product/play/game-sensory-client/src/game-sound-theme.tsx), [test](../../product/app-shell/app-root-client/tests/settings-volume.test.tsx), [spec](../../product/app-shell/specs/sound-volume.feature), [spec](../../product/play/specs/game-sound.feature), [ours.settings-desktop.dark-and-sound](OURS.md#ourssettings-desktopdark-and-sound), [test](../../product/games/chess/chess-board-client/tests/chess-board-sounds.test.tsx), [test](../../product/games/chess/chess-board-client/tests/chess-board-input.test.tsx)
 
 #### ours.streaks
 
@@ -2900,15 +2908,15 @@ Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-notic
 
 #### ours.unrated-choice
 
-partial · 2/5
+partial · 3/5
 
-Every matched game with a stranger is rated, and the menu says Find rated match. Games in a space with friends or bots are never rated. The player cannot choose a casual game with a stranger or a rated game with a friend.
+Match setup offers Casual and Rated. The suggested choice changes from casual to rated after three games. An explicit choice is remembered per player and game on the device. Only unanimous rated choices affect ratings.
 
-**Why.** Someone who wants to try a new game against people must risk a rating each time.
+**Why.** Choosing Casual protects the rating even against someone who chose Rated. A player asking for Rated can still get a casual match.
 
-**Limits.** Searched matchmaking and setup source for casual, unrated and rated switches; only puzzles have an unrated mode.
+**Limits.** Without a player ID the preference is not saved. Private games have no rated option.
 
-Proof: [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-shared/src/multiplayer-rating.ts), [source](../../product/play/game-session-client/src/play-friend-setup-view.tsx), [spec](../../product/play/specs/matched-game-ratings.feature)
+Proof: [source](../../product/play/game-menu-client/src/game-menu-choices.tsx), [source](../../product/play/game-matchmaking-shared/src/multiplayer-rating.ts), [source](../../product/play/game-session-client/src/play-friend-setup-view.tsx), [spec](../../product/play/specs/matched-game-ratings.feature), [source](../../product/play/game-matchmaking-client/src/use-preferred-stakes.ts), [source](../../product/play/game-matchmaking-shared/src/match-choice.ts), [test](../../product/play/game-matchmaking-client/tests/preferred-stakes.test.tsx), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../product/play/game-matchmaking-shared/tests/casual-stakes.test.ts)
 
 #### ours.voice-or-video
 
@@ -2916,23 +2924,23 @@ absent · 1/5
 
 People in a space cannot talk to or see each other. Voice exists only as spoken comments of the companion. Friends need a call in another app.
 
-**Why.** For a product built around playing together in a room, the missing voice is felt in every session with friends.
+**Why.** The room shows who is present but offers no call control. Friends need another app for a conversation.
 
-**Limits.** Searched source for getUserMedia, webrtc, RTCPeer, voice chat and livekit; no product feature was found.
+**Limits.** Checked room controls, audio settings and product references to microphone capture, peer connections and calling. Companion speech is audio output only.
 
-Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../platform/ui/design-system-client/src/sound-controls.tsx)
+Proof: [source](../../product/spaces/spaces-client/src/space-home-screen-view.tsx), [source](../../platform/ui/design-system-client/src/sound-controls.tsx), [test](../../product/spaces/spaces-client/tests/space-home-screen.test.tsx), [test](../../product/app-shell/app-root-client/tests/settings-volume.test.tsx), [ours.friend-link-desktop.ready-room](OURS.md#oursfriend-link-desktopready-room)
 
 #### ours.waiting-experience
 
-present · 4/5
+present · 3/5
 
-While searching, the person sees the elapsed time, the current rating range and the players online; the typical wait, how many are searching and active games are one press away. After 30 seconds the page says why it is slow and offers another clock where somebody waits. The search can be stopped at any time.
+Search shows elapsed time, the widening rating range and queue information. A slow live search can suggest a nearby clock. The offer disappears if the queue empties. Stop remains available.
 
-**Why.** It is more open than most rivals about why the wait is long and points to a queue with somebody in it, although it offers nothing to do meanwhile.
+**Why.** After 30 seconds the wait message explains a quiet queue. Another clock helps only if someone is waiting there, and a daily search gets no such offer.
 
 **Limits.** The online and active counts do not separate synthetic players from people.
 
-Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [source](../../product/play/game-session-server/src/matchmaking-stats-runner.ts), [test](../../product/play/game-matchmaking-client/tests/matchmaking-overhaul.test.tsx), [test](../../product/play/game-session-server/tests/matchmaking-stats-runner.test.ts), [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching)
+Proof: [source](../../product/play/game-matchmaking-client/src/multiplayer-searching-view.tsx), [source](../../product/play/game-matchmaking-client/src/multiplayer-waiting.tsx), [source](../../product/play/game-session-server/src/matchmaking-stats-runner.ts), [test](../../product/play/game-matchmaking-client/tests/matchmaking-overhaul.test.tsx), [test](../../product/play/game-session-server/tests/matchmaking-stats-runner.test.ts), [source](../../product/play/game-matchmaking-client/src/waiting-help-view.tsx), [ours.find-opponent-desktop.searching](OURS.md#oursfind-opponent-desktopsearching), [test](../../product/play/game-matchmaking-client/tests/waiting-help.test.tsx), [test](../../product/play/game-matchmaking-client/tests/nearby-clock.test.ts)
 
 #### ours.wall-placement.quoridor
 
@@ -2948,11 +2956,11 @@ Proof: [source](../../product/games/quoridor/quoridor-board-client/src/wall-at-p
 
 present · 4/5
 
-From 880 pixels the board fills the height with a rail beside it for players, moves and actions, and live games get a wider arena with a narrow rail. Setup screens show a board preview next to the choices.
+The wide chess board sits beside a rail with game details, players and actions. A short desktop rail lets seats scroll while preserving the controls and move review.
 
-**Why.** The extra width carries useful context and actions stay in view; there is no layout for several boards at once.
+**Why.** At 1280 by 800 the board, turn, players and undo command are visible together. Shorter windows need a scrolling player list.
 
-Proof: [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../platform/ui/ui-client/tests/paired-panels-switch.test.ts), [spec](../../product/app-shell/specs/device-layouts.feature)
+Proof: [source](../../product/play/game-ui-client/src/game-session-layout/index.tsx), [source](../../product/play/game-ui-client/src/game-session-layout/side-rail.module.css), [test](../../product/play/game-matchmaking-client/tests/multiplayer-find-layout.test.tsx), [test](../../platform/ui/ui-client/tests/paired-panels-switch.test.ts), [spec](../../product/app-shell/specs/device-layouts.feature), [test](../../product/play/game-ui-client/tests/side-rail-rows.test.ts), [ours.chess-computer-desktop.mid-game](OURS.md#ourschess-computer-desktopmid-game)
 
 #### ours.word-validation.word-tiles
 

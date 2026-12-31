@@ -15,6 +15,7 @@ import {
   type CatalogueLine,
   flattenPuzzleRatingArgs,
   puzzleRatingRules,
+  RATE_PUZZLE_SHARED_LATER,
   type RatePuzzleAttemptArgs,
   ratePuzzleAttemptArgs,
   readBatchInputs,
@@ -570,6 +571,7 @@ export const ratePuzzleAttemptMutation = defineMutation({
   name: 'ratePuzzleAttempt',
   concerns: 'owner',
   sealsAtWrite: true,
+  sharedLater: RATE_PUZZLE_SHARED_LATER,
   args: ratePuzzleAttemptArgs,
   readAhead: readRateAttemptAhead,
   async run(ctx, args) {

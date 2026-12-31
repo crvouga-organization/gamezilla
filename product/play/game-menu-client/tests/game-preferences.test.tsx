@@ -34,6 +34,10 @@ const coordinates = race.toggle('coordinates', {
   default: true,
 });
 const pieces = race.choice('pieces', {
+  boardAppearance: 'pieces',
+  preview: (read) => (
+    <Observation testId="sample">{read('pieces')}</Observation>
+  ),
   title: () => 'Pieces',
   default: 'classic',
   options: [
@@ -244,7 +248,9 @@ describe('the controls of preferences', () => {
     expect(saved.get(asKeyword('ui.prefs/game-race-coordinates'))).toEqual({
       [VALUE]: false,
     });
+    expect(view.getByTestId('sample').textContent).toBe('classic');
     view.getByTestId('race-board-pieces-control-bold').click();
+    expect(view.getByTestId('sample').textContent).toBe('bold');
     expect(saved.get(asKeyword('ui.prefs/game-race-pieces'))).toEqual({
       [VALUE]: 'bold',
     });

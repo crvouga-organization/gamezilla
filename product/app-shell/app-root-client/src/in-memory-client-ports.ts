@@ -1,3 +1,4 @@
+import { createTimerAnimationFramePort } from '@platform/clock-shared/frame-scheduler';
 import type { Clock, Timers } from '@platform/clock-shared/types';
 import { createRecordingClipboard } from '@platform/device-shared/clipboard';
 import { createRecordingHaptics } from '@platform/device-shared/haptics';
@@ -18,8 +19,6 @@ import {
   createInMemorySyncLeasePort,
 } from '@product/app-root-shared/sync-lease-port';
 
-const DEFAULT_FRAME_MS = 16;
-
 export type InMemoryClientPorts = Pick<
   ClientEnv,
   | 'network'
@@ -36,31 +35,6 @@ export type InMemoryClientPorts = Pick<
   | 'origin'
   | 'hardReload'
 >;
-
-export function createTimerAnimationFramePort(
-  clock: Pick<Clock, 'now'>,
-  timers: Pick<Timers, 'setTimeout' | 'clearTimeout'>
-): AnimationFramePort {
-  let nextHandle = 1;
-  const cancels = new Map<number, () => void>();
-  return {
-    request(callback) {
-      const id = nextHandle++;
-      const timer = timers.setTimeout(() => {
-        cancels.delete(id);
-        callback(clock.now());
-      }, DEFAULT_FRAME_MS);
-      cancels.set(id, () => timers.clearTimeout(timer));
-      return id;
-    },
-    cancel(handle) {
-      const stop = cancels.get(handle);
-      if (stop === undefined) return;
-      cancels.delete(handle);
-      stop();
-    },
-  };
-}
 
 function createNoopAnimationFramePort(): AnimationFramePort {
   let nextHandle = 1;

@@ -1,4 +1,3 @@
-// @io-wall-ok environment
 import type { SecretInput } from './secret';
 import { requireNonEmpty, Secret } from './secret';
 
@@ -8,17 +7,14 @@ async function validateApiOrigin(
 ): Promise<void> {
   const v = input.secretValue.trim();
   requireNonEmpty(v, label);
-  try {
-    const u = new URL(v);
-    if (u.pathname !== '' && u.pathname !== '/') {
-      throw new Error(`${label} must be an origin only (no path)`);
-    }
-  } catch (e) {
-    if (e instanceof Error && e.message.includes('origin only')) throw e;
-    throw new Error(`${label} must be a valid URL`);
-  }
+  if (!URL.canParse(v)) throw new Error(`${label} must be a valid URL`);
   if (!v.startsWith('https://') && !v.startsWith('http://')) {
     throw new Error(`${label} must start with http:// or https://`);
+  }
+  if (!/^https?:\/\/[^\s/@?#\\]+\/?$/.test(v)) {
+    throw new Error(
+      `${label} must be an origin only (no path, credentials, query or fragment)`
+    );
   }
 }
 

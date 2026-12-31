@@ -75,7 +75,7 @@ describe('the inbox choices are engine mutations', () => {
     const { actions } = mountActions({ mutate: () => OFFLINE });
     const error = await failureOf(actions.markRead('n1'));
     expect(error).toBeInstanceOf(InboxChoiceRefused);
-    expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
+    expect(inboxChoiceFailure(error, () => false)).toBe('connection-missing');
   });
 
   test('a refusal by the inbox is a refusal, not a missing connection', async () => {
@@ -92,7 +92,7 @@ describe('the inbox choices are engine mutations', () => {
       }),
     });
     const error = await failureOf(actions.archive('gone'));
-    expect(inboxChoiceFailure(error, true)).toBe('refused');
+    expect(inboxChoiceFailure(error, () => true)).toBe('refused');
   });
 });
 
@@ -124,13 +124,13 @@ describe('performing a notification action', () => {
     const error = await failureOf(actions.performAction('n1', 'accept'));
     expect(error).toBeInstanceOf(InboxChoiceRefused);
     expect(error).toHaveProperty('message', 'Friend request is not pending.');
-    expect(inboxChoiceFailure(error, true)).toBe('refused');
+    expect(inboxChoiceFailure(error, () => true)).toBe('refused');
   });
 
   test('without a connection nothing is submitted to wait on', async () => {
     const { actions, opened } = mountActions({ mutate: () => OFFLINE });
     const error = await failureOf(actions.performAction('n1', 'accept'));
-    expect(inboxChoiceFailure(error, false)).toBe('connection-missing');
+    expect(inboxChoiceFailure(error, () => false)).toBe('connection-missing');
     expect(opened).toEqual([]);
   });
 
@@ -140,7 +140,7 @@ describe('performing a notification action', () => {
       outcome: () => ({ phase: 'unresolved', reason: 'unknown_outcome' }),
     });
     const error = await failureOf(actions.performAction('n1', 'accept'));
-    expect(inboxChoiceFailure(error, true)).toBe('failed');
+    expect(inboxChoiceFailure(error, () => true)).toBe('failed');
   });
 
   test('an operation that never settles fails after its wait', async () => {
@@ -154,7 +154,7 @@ describe('performing a notification action', () => {
     time.clock.advance(30_000);
     const error = await pending;
     expect(error).toBeInstanceOf(Error);
-    expect(inboxChoiceFailure(error, true)).toBe('failed');
+    expect(inboxChoiceFailure(error, () => true)).toBe('failed');
   });
 });
 
@@ -171,7 +171,81 @@ test('the retryable answer owns offline feedback even when marking read settles 
   const reading = inbox.markRead('n1');
   const answer = await failureOf(inbox.performAction('n1', 'accept'));
   await reading;
-  expect(inboxChoiceFailure(answer, false)).toBe('connection-missing');
+  expect(inboxChoiceFailure(answer, () => false)).toBe('connection-missing');
   expect(answer).toBeInstanceOf(InboxChoiceRefused);
   expect(reports).toEqual(['connection-missing', null]);
+});
+
+function inboxWithPending(choice: 'markRead' | 'markAllRead') {
+  const { actions } = mountActions({ mutate: () => OFFLINE });
+  const reports: (string | null)[] = [];
+  const pending = Promise.withResolvers<void>();
+  const inbox = reportingActions(
+    { ...actions, [choice]: () => pending.promise },
+    (failure) => reports.push(failure),
+    () => false
+  );
+  return { inbox, reports, pending };
+}
+
+test('a late mark-all success cannot clear a newer archive failure', async () => {
+  const { inbox, reports, pending: all } = inboxWithPending('markAllRead');
+  const pending = inbox.markAllRead();
+  await inbox.archive('n1');
+  all.resolve();
+  await pending;
+  expect(reports).toEqual(['connection-missing']);
+});
+
+test('a new mark-all failure takes precedence over an earlier read', async () => {
+  const { inbox, reports, pending: read } = inboxWithPending('markRead');
+  const pending = inbox.markRead('n1');
+  await inbox.markAllRead();
+  read.resolve();
+  await pending;
+  expect(reports).toEqual(['connection-missing']);
+});
+
+test('a pending mark-all failure leaves a newer answer in charge of feedback', async () => {
+  const { inbox, reports, pending: all } = inboxWithPending('markAllRead');
+  const pending = inbox.markAllRead();
+  const answer = await failureOf(inbox.performAction('n1', 'accept'));
+  all.reject(new Error('offline'));
+  await pending;
+  expect(answer).toBeInstanceOf(InboxChoiceRefused);
+  expect(reports).toEqual([null]);
+});
+
+test('a retryable answer remembers losing the connection before the toast is read', async () => {
+  const { actions } = mountActions({ mutate: () => ACCEPTED });
+  const request = Promise.withResolvers<void>();
+  let online = true;
+  const inbox = reportingActions(
+    { ...actions, performAction: () => request.promise },
+    () => {},
+    () => online
+  );
+  const pending = failureOf(inbox.performAction('n1', 'accept'));
+  online = false;
+  const interrupted = new Error('No response');
+  request.reject(interrupted);
+  const error = await pending;
+  online = true;
+  expect(inboxChoiceFailure(error)).toBe('connection-missing');
+  expect(error).toHaveProperty('cause', interrupted);
+});
+
+test('connection changes preserve explicit refusals and online failures', async () => {
+  const { actions } = mountActions({ mutate: () => ACCEPTED });
+  for (const cause of [
+    new InboxChoiceRefused('GONE', 'Handled'),
+    new Error('Unknown'),
+  ]) {
+    const inbox = reportingActions(
+      { ...actions, performAction: () => Promise.reject(cause) },
+      () => {},
+      () => !(cause instanceof InboxChoiceRefused)
+    );
+    expect(await failureOf(inbox.performAction('n1', 'accept'))).toBe(cause);
+  }
 });

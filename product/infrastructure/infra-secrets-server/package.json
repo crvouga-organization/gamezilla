@@ -17,11 +17,11 @@
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
     "@platform/assert-shared": "workspace:*",
-    "@platform/database-url-policy-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
+    "@platform/database-url-policy-server": "workspace:*",
     "@platform/logger-shared": "workspace:*",
     "@platform/os-server": "workspace:*",
     "@platform/payments-providers-server": "workspace:*",
-    "@platform/payments-shared": "workspace:*",
     "@platform/sql-client-postgres-server": "workspace:*",
     "@product/app-root-server": "workspace:*",
     "@product/infra-observability-shared": "workspace:*",

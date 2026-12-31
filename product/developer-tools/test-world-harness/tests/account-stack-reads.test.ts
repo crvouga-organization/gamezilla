@@ -10,7 +10,8 @@ import type {
 } from '@product/test-world-harness/actor-ui';
 import { returnToTabs } from '@product/test-world-harness/auth-actions';
 import { shownText } from '@product/test-world-harness/observations';
-import { unwired } from './unwired-driver';
+import { chooseOfflineCommand } from '@product/test-world-harness/offline-gestures';
+import { unwired, unwiredDriver, unwiredDriverNode } from './unwired-driver';
 
 const unused = (): never => {
   throw new Error('Unexpected gesture');
@@ -96,4 +97,40 @@ test('a dialog that closes between its reads has no text to show', async () => {
   expect(
     await shownText(harnessWith('alice', ui), 'alice', ['privacy-delete-modal'])
   ).toBeNull();
+});
+
+test('Work online waits for the shell before reading its offline indicator', async () => {
+  let shown = false;
+  const gestures: string[] = [];
+  const ui = unwiredDriver({
+    get: (id) =>
+      unwiredDriverNode({
+        isVisible: async () =>
+          shown &&
+          (id === Handles.statusWorkOffline ||
+            id === Handles.statusCurrentUser),
+        wait: async () => {
+          expect(id).toBe(Handles.statusCurrentUser);
+          shown = true;
+        },
+        key: async (key) => {
+          gestures.push(key);
+        },
+        clear: async () => {
+          gestures.push('clear');
+        },
+        input: async (value) => {
+          gestures.push(value);
+        },
+        expect: {
+          visible: async () => {
+            expect(id).toBe(Handles.commandPaletteInput);
+          },
+          hidden: unused,
+          text: unused,
+        },
+      }),
+  });
+  await chooseOfflineCommand(harnessWith('alice', ui), 'alice', 'online');
+  expect(gestures).toEqual(['commandPalette', 'clear', 'Work online', 'enter']);
 });

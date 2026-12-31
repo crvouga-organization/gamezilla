@@ -18,8 +18,8 @@ import {
   showArgs,
   stackDir,
 } from '@product/infra-shared/tofu-command';
+import { writeLine } from './cli-runtime';
 import { backupState } from './state-backup';
-import { writeLine } from './stdout-line';
 import { conftest, fail, spawnTool, tofu, tofuInit } from './tofu-process';
 
 export function stackRetirementSources(
