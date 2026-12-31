@@ -38,7 +38,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 | Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
-| One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
+| One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
 | Turn and invite notices | incomplete | [partial 2/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |

@@ -1,5 +1,5 @@
 {
-  "release": 55,
+  "release": 56,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -481,6 +481,7 @@
         "profile_pet": "text",
         "profile_theme": "text",
         "region": "text",
+        "setup_presets": "text",
         "show_badge": "boolean",
         "street_address": "text",
         "timezone": "text"
