@@ -46,7 +46,10 @@ type Target = {
   readonly scope: Scope;
   readonly following: boolean;
 };
-type SharingPort = Target & { readonly show: ShowPath };
+type SharingPort = Target & {
+  readonly turn: symbol;
+  readonly show: ShowPath;
+};
 
 function samePort(port: SharingPort, next: Target): boolean {
   return (
@@ -56,6 +59,26 @@ function samePort(port: SharingPort, next: Target): boolean {
       next.room === undefined ||
       port.room === next.room)
   );
+}
+
+function createSharingPort(
+  target: () => Target,
+  send: ShowPath
+): () => SharingPort {
+  const open =
+    (turn: symbol): ShowPath =>
+    (read) => {
+      if (port().turn === turn) send(read);
+    };
+  const port = createMemo<SharingPort>((previous) => {
+    const next = target();
+    if (!previous || !samePort(previous, next)) {
+      const turn = Symbol('path sharing');
+      return { ...next, turn, show: open(turn) };
+    }
+    return { ...previous, room: next.room ?? previous.room };
+  });
+  return port;
 }
 
 function createPreviewSender(room: Room, scope: Scope, timers: Timers) {
@@ -167,18 +190,7 @@ export function createPuzzlePathPreview(
       ? createPreviewSender(current.room, current.scope, timers)
       : undefined;
   });
-  const open = (): ShowPath => {
-    const share: ShowPath = (read) => {
-      if (port().show === share) sender()?.show(read);
-    };
-    return share;
-  };
-  const port = createMemo<SharingPort>((previous) => {
-    const next = target();
-    if (!previous || !samePort(previous, next))
-      return { ...next, show: open() };
-    return { ...previous, room: next.room ?? previous.room };
-  });
+  const port = createSharingPort(target, (read) => sender()?.show(read));
   let active: ReturnType<typeof createPreviewSender> | undefined;
   createEffect(sender, (next) => {
     active?.dispose(active.room === next?.room);
