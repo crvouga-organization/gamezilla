@@ -611,6 +611,9 @@
       "@product/chess-game-shared/*": [
         "./product/games/chess/chess-game-shared/src/*"
       ],
+      "@product/chess-history-client/*": [
+        "./product/games/chess/chess-history-client/src/*"
+      ],
       "@product/chess-history-shared/*": [
         "./product/games/chess/chess-history-shared/src/*"
       ],
@@ -840,6 +843,9 @@
       ],
       "@product/local-profiles-client/*": [
         "./product/search/local-profiles-client/src/*"
+      ],
+      "@product/match-history-shared/*": [
+        "./product/play/match-history-shared/src/*"
       ],
       "@product/match-scenarios-harness/*": [
         "./product/game-catalog/match-scenarios-harness/src/*"

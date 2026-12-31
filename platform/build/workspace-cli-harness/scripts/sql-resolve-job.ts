@@ -2,9 +2,9 @@ import type ts from 'typescript';
 import type { EvalScope, Resolved } from './sql-resolve-types';
 
 export type Box = { value: Resolved | null | undefined };
-export type Parts = readonly (readonly string[])[] | Resolved | null;
+type Parts = readonly (readonly string[])[] | Resolved | null;
 export type PartsBox = { value: Parts | undefined };
-export type RowValue = readonly string[] | Resolved | null;
+type RowValue = readonly string[] | Resolved | null;
 export type RowBox = { value: RowValue | undefined };
 
 export type EvalJob = {

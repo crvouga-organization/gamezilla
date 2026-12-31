@@ -65,6 +65,7 @@ import {
 import { MatchSimulationControl } from './simulation-match-control';
 import {
   buildMoveApplied,
+  createMatchRoomModule,
   SubmitMatchSimulationInput,
 } from './simulation-match-input';
 import { SessionSimulation } from './simulation-session-runtime';
@@ -391,11 +392,12 @@ function simulationMatchDecision(
 export function simulationMatchRoom(
   rules: TurnGames
 ): RoomModule<RoomState, Message, Message, string> {
+  const base = createMatchRoomModule(rules);
   const hasSimulation = rules.games.some(
     (game) => game.simulation !== undefined
   );
   return {
-    ...matchRoomModule,
+    ...base,
     authorizeCommand: (admission) => admitMatchDecision(admission, rules),
     decide: simulationMatchDecision(rules),
     ...(hasSimulation
