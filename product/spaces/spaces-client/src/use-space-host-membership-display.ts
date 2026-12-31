@@ -2,6 +2,7 @@ import { useMyDeviceId, useMyId } from '@product/auth-client/use-current-user';
 import { useSyncedProfiles } from '@product/profile-client/use-synced-profiles';
 import { resolveSpaceHostProfileId } from '@product/spaces-shared/resolve-space-host-profile-id';
 import { type Accessor, createMemo } from 'solid-js';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { SpaceField, useSpaceColumns } from './use-space-column';
 
 export type SpaceHostMembershipDisplay = {
@@ -14,11 +15,18 @@ export type SpaceHostMembershipDisplay = {
 export function useSpaceHostMembershipDisplay(
   spaceId: string | Accessor<string>
 ): Accessor<SpaceHostMembershipDisplay | null> {
-  return useHostMembership(useSpaceColumns(spaceId));
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const resolveId = (): string =>
+    typeof spaceId === 'function' ? spaceId() : spaceId;
+  return useHostMembership(useSpaceColumns(spaceId), () => {
+    if (localSoloSpaces === null) return false;
+    return !localSoloSpaces.ready() || localSoloSpaces.isLocal(resolveId());
+  });
 }
 
 export function useHostMembership(
-  space: ReturnType<typeof useSpaceColumns>
+  space: ReturnType<typeof useSpaceColumns>,
+  skipProfileSync?: Accessor<boolean>
 ): Accessor<SpaceHostMembershipDisplay | null> {
   const hostMemberId = space.column(SpaceField.hostMemberId);
   const hostAccountId = space.column(SpaceField.hostAccountId);
@@ -47,6 +55,7 @@ export function useHostMembership(
     };
   });
   useSyncedProfiles(() => {
+    if (skipProfileSync?.() === true) return [];
     const id = host()?.profileId;
     return id === undefined ? [] : [id];
   });

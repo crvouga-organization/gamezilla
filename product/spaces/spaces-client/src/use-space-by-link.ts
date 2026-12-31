@@ -1,6 +1,7 @@
 import { useSyncEngineInstance } from '@platform/sync-engine-client/sync-engine-context';
 import { spaceByLink } from '@product/spaces-shared/space-queries';
 import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 
 export type SpaceLinkRead = {
   readonly answered: Accessor<boolean>;
@@ -9,15 +10,25 @@ export type SpaceLinkRead = {
 
 export function useSpaceByLink(spaceId: Accessor<string>): SpaceLinkRead {
   const sync = useSyncEngineInstance();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const [repeats, setRepeats] = createSignal(0);
   const [answered, setAnswered] = createSignal(() => {
     spaceId();
     return false;
   });
   createEffect(
-    () => ({ id: spaceId(), repeats: repeats() }),
-    ({ id }) => {
-      if (id.length === 0) return;
+    () => ({
+      id: spaceId(),
+      repeats: repeats(),
+      soloReady: localSoloSpaces?.ready() ?? true,
+      isLocal: localSoloSpaces?.isLocal(spaceId()) ?? false,
+    }),
+    ({ id, soloReady, isLocal }) => {
+      if (id.length === 0 || !soloReady) return;
+      if (isLocal) {
+        setAnswered(true);
+        return;
+      }
       const handle = sync.subscribeQueries([
         { name: spaceByLink.name, params: { spaceId: id } },
       ]);
