@@ -8,13 +8,21 @@ import type {
 import { REFUSALS, rowsOf } from '@product/command-contents-harness/database';
 import type { Device } from '@product/command-contents-harness/people';
 import type { Answer } from '@product/command-contents-harness/phones';
-import { commandNamed, fieldsIn } from './commands';
+import {
+  commandNamed,
+  fieldsIn,
+} from '@product/product-server-harness/commands';
+import type { Verdict } from '@product/product-server-harness/product-server';
+import {
+  APPLIED,
+  toldAs,
+} from '@product/product-server-harness/product-server';
+import type { Envelope } from '@product/product-server-harness/requests';
+import type { Decision } from '@product/product-server-harness/rights';
+import { decisionOn } from '@product/product-server-harness/rights';
+import { effectsIn } from './housekeeping';
 import type { Moment } from './moments';
 import { isAlone } from './moments';
-import type { Envelope, Verdict } from './product-server';
-import { APPLIED, toldAs } from './product-server';
-import type { Decision } from './rights';
-import { decisionOn } from './rights';
 import type { World } from './world';
 
 export type CommandInvariant = SystemInvariant<World>;
@@ -24,7 +32,7 @@ type Check = Pick<CommandInvariant, 'check'>;
 
 const LONGEST_EVIDENCE = 600;
 
-function reportTo(claim: string, breach: Breach): void {
+export function reportTo(claim: string, breach: Breach): void {
   if (breach !== null)
     throw new BrokenContract(
       `${claim}: ${breach.place}`,
@@ -64,88 +72,6 @@ export function inTheEnd(
     check: ({ surface: world }) => reportTo(claim, breachIn(world)),
   };
 }
-
-const OWN_NOTES_OF_THE_SERVER =
-  /^(sync_engine_(mutations_applied|write_rejections|observability_events|topic_seq)|client_config)$/;
-
-type Housekeeping = {
-  readonly table: string;
-  readonly reason: string;
-  readonly isIt: (change: Change, moment: Moment) => boolean;
-};
-
-const isOver = (end: unknown, now: unknown): boolean =>
-  typeof end === 'string' &&
-  typeof now === 'string' &&
-  Date.parse(end) <= Date.parse(now);
-
-const appliedMembers = (moment: Moment): ReadonlySet<string> =>
-  new Set(
-    moment.reactions.flatMap(({ delivery, verdicts }) =>
-      [...verdicts.values()].some(({ status }) => status === APPLIED)
-        ? [delivery.device.member]
-        : []
-    )
-  );
-
-function isForgottenMatch(change: Change, moment: Moment): boolean {
-  if (change.before === null || change.after !== null) return false;
-  const matchId = change.before['match_id'];
-  if (typeof matchId !== 'string') return false;
-  const senders = appliedMembers(moment);
-  if (senders.size === 0) return false;
-  const members = [
-    ...(moment.before.get('matchmaking_matched')?.values() ?? []),
-  ].filter((row) => row['match_id'] === matchId);
-  if (!members.some((row) => senders.has(String(row['owner_id'])))) {
-    return false;
-  }
-  const memberIds = new Set(members.map((row) => row['id']));
-  const owners = moment.after.get('matchmaking_owners')?.values() ?? [];
-  return [...owners].every((row) => !memberIds.has(row['current_id']));
-}
-
-export const HOUSEKEEPING: readonly Housekeeping[] = [
-  {
-    table: 'sync_engine_operations',
-    reason:
-      'Whoever asks for work that only the server does also closes the work of anybody whose time is over.',
-    isIt: ({ before, after }) =>
-      after?.['error_code'] === 'OPERATION_EXPIRED' &&
-      isOver(before?.['expires_at'], after['updated_at']),
-  },
-  {
-    table: 'sync_engine_operations',
-    reason:
-      'Whoever asks for work that only the server does also removes every link whose time is over.',
-    isIt: ({ before, after }) =>
-      after?.['action'] === null &&
-      before?.['status'] === after['status'] &&
-      isOver(before?.['action_expires_at'], after['updated_at']),
-  },
-  {
-    table: 'matchmaking_owners',
-    reason:
-      'A row without a search only makes two saves about the same player wait for each other.',
-    isIt: ({ before, after }) =>
-      before === null && after?.['current_id'] === null,
-  },
-  {
-    table: 'matchmaking_matched',
-    reason:
-      'Whoever searches again forgets a finished match once nobody in it still holds that search.',
-    isIt: isForgottenMatch,
-  },
-];
-
-export const isOwnNote = (change: Change, moment: Moment): boolean =>
-  OWN_NOTES_OF_THE_SERVER.test(change.table) ||
-  HOUSEKEEPING.some(
-    ({ table, isIt }) => table === change.table && isIt(change, moment)
-  );
-
-export const effectsIn = (moment: Moment): readonly Change[] =>
-  moment.changes.filter((change) => !isOwnNote(change, moment));
 
 export type Case = {
   readonly moment: Moment;
@@ -201,6 +127,17 @@ export function casesIn(moment: Moment): readonly Case[] {
     });
   });
 }
+
+function kindOf({ before, after }: Change): string {
+  if (after === null) return 'removed';
+  return before === null ? 'added' : 'changed';
+}
+
+export const toldOf = (effects: readonly Change[]): string =>
+  effects.map((change) => `${kindOf(change)} in ${change.table}`).join(', ');
+
+export const effectsOfOne = (moment: Moment): readonly Change[] =>
+  isAlone(moment) ? effectsIn(moment) : [];
 
 const commandIn = ({ envelope }: Case): string => envelope.name;
 

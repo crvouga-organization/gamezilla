@@ -1,4 +1,4 @@
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { JSX } from '@solidjs/web';
 import { BoardMotionProvider } from '../src/board-motion-context';

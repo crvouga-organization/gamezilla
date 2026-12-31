@@ -1,0 +1,4 @@
+export const GLICKO2_DEFAULT_RATING = 1500;
+export const GLICKO2_DEFAULT_RD = 350;
+export const GLICKO2_DEFAULT_VOLATILITY = 0.06;
+export const GLICKO2_DEFAULT_TAU = 0.5;

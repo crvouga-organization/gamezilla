@@ -5,7 +5,7 @@ import {
   type ShipId,
   shipLength,
 } from './battleship-board';
-import { ORIENTATIONS, placementCells } from './battleship-fleet';
+import { ORIENTATIONS, placementCells } from './battleship-grid';
 import {
   actionMode,
   type BattleMode,

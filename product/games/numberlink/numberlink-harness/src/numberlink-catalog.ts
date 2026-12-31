@@ -4,7 +4,9 @@ import { systemTarget } from '@platform/deterministic-scenario-shared/system-tar
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import {
   dailyDayOf,
+  dailyPuzzleIdOf,
   UTC_DAY_MS,
+  utcDayOf,
 } from '@platform/turn-game-shared/daily-puzzles';
 import {
   attemptOnDevice,
@@ -121,14 +123,17 @@ async function openShipped(s: ContentHarness): Promise<View> {
 }
 
 function reachShippedDaily(s: ContentHarness): void {
-  const shipped = new Set(
+  const { clock } = s.session.scheduler;
+  const { puzzleIds } = present(numberlinkDaily[0], 'season');
+  const shipped = new Set<string | null>(
     SHIPPED_PACKS.flatMap((pack) => pack.puzzles).map((entry) => entry.id)
   );
-  const at = present(numberlinkDaily[0], 'season').puzzleIds.findIndex((id) =>
-    shipped.has(id)
+  const from = Math.max(utcDayOf(clock.now()), dailyDayOf(1));
+  const wait = puzzleIds.findIndex((_id, days) =>
+    shipped.has(dailyPuzzleIdOf(numberlinkDaily, from + days))
   );
-  if (at < 0) throw new Error('No shipped puzzle in the first season');
-  s.session.scheduler.clock.set(dailyDayOf(at + 1) * UTC_DAY_MS);
+  if (wait < 0) throw new Error('No shipped puzzle in the first season');
+  clock.set(Math.max(clock.now(), (from + wait) * UTC_DAY_MS));
 }
 
 export const syncShippedPack = defineAction({

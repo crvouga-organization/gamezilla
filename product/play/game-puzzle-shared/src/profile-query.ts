@@ -103,7 +103,7 @@ async function readChessPuzzleProfileRows(
   return standalone();
 }
 
-export async function readChessPuzzleFeedSettingsRows(
+async function readChessPuzzleFeedSettingsRows(
   ctx: QueryCtx,
   standalone: () => Promise<Row[]>
 ): Promise<readonly Row[]> {
@@ -115,6 +115,7 @@ export async function readChessPuzzleFeedSettingsRows(
 }
 
 export const puzzleFeedProfileQuery = defineQuery({
+  hydrates: ['chess_puzzle_profiles'],
   name: 'chessPuzzleProfile',
   changesWith: 'owner',
   async run(ctx) {
@@ -134,5 +135,22 @@ export const puzzleFeedProfileQuery = defineQuery({
       `)
     );
     return { chess_puzzle_profiles: rows };
+  },
+});
+
+export const puzzleFeedSettingsQuery = defineQuery({
+  hydrates: ['chess_puzzle_feed_settings'],
+  name: 'chessPuzzleFeedSettings',
+  changesWith: 'owner',
+  async run(ctx) {
+    const rows = await readChessPuzzleFeedSettingsRows(ctx, () =>
+      ctx.db.query(sql`
+        SELECT id, owner_id, config, deleted_at
+        FROM chess_puzzle_feed_settings
+        WHERE owner_id = ${ctx.env.actorId}
+        ORDER BY id
+      `)
+    );
+    return { chess_puzzle_feed_settings: rows };
   },
 });

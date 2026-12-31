@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import type { JSX } from '@solidjs/web';
-import { Show, untrack, useContext } from 'solid-js';
+import { Show, useContext } from 'solid-js';
 import { MatchTerms } from './game-facts/index';
 import {
   BoardHelp,
@@ -13,6 +13,7 @@ import {
 import { GameSection } from './game-section/index';
 import { Versus, type VersusRound } from './game-stage-overlay/index';
 import { CurrentGame } from './game-tile/index';
+import { useOwnReview } from './game-watching/index';
 
 export type { SessionPosition } from './game-board-stage/index';
 export { useResultReveal } from './game-session-layout/game-result-dialog';
@@ -185,6 +186,7 @@ export function GameActivity(
 ): JSX.Element {
   const game = useContext(CurrentGame);
   const plan = () => playPolicy(props.activity, game?.());
+  useOwnReview(() => props.activity === 'record');
   return (
     <GameScreen
       screenId={playRoute(props)}
@@ -262,10 +264,7 @@ export function GuidedPlay(props: Guidance): JSX.Element {
   );
 }
 
-import {
-  createScreenSlot,
-  useStageReady,
-} from '@platform/ui-client/screen-slot';
+import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import {
   type MatchPosition,
   matchData,
@@ -278,7 +277,7 @@ import {
   GameBoardSurface,
   GameBoardTemplate,
   StageDetails,
-  useDeferredBoard,
+  useBoardReady,
 } from './game-session-layout/fixed-game-session';
 
 type PlayfieldKind =
@@ -336,15 +335,10 @@ function participants(arena: Arena): JSX.Element {
 export function Playfield(
   props: Arena & { children: JSX.Element }
 ): JSX.Element {
-  const deferBoard = useDeferredBoard();
   const preparation = createScreenSlot(() =>
     'preparation' in props ? props.preparation : undefined
   );
-  const ready = useStageReady(
-    untrack(() =>
-      deferBoard || props.source === 'match' ? 'after-controls' : 'immediate'
-    )
-  );
+  const ready = useBoardReady(() => props.source === 'match');
   const plan = () => playfieldPlan(boardKind(props));
   return (
     <GameBoardSurface
@@ -449,10 +443,7 @@ function taskMark(round: Round) {
 function sessionActivity(round: Round) {
   if (round.task === 'review' || round.task === 'practice') return undefined;
   if (round.task === 'puzzle') return 'puzzle' as const;
-  if (round.task === 'play' || round.task === 'result') return 'play' as const;
-  if (round.task === 'preparation' && round.phase !== undefined)
-    return 'play' as const;
-  return 'match' as const;
+  return 'phase' in round ? ('play' as const) : ('match' as const);
 }
 function historyContent(request: Session, label: string): JSX.Element {
   if (request.task !== 'review') return request.history;

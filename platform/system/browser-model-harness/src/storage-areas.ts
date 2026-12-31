@@ -1,8 +1,9 @@
 import type { FaultRecorder } from '@platform/test-runtime-shared/fault-sites';
 import { createQuota } from './browser-faults';
 import type { BrowserThread } from './browser-thread';
+import type { Arrivals, Lasts } from './pace';
+import { inOrder } from './pace';
 
-const ON_THE_WAY_MS = 1;
 const AREA_LIMIT = 5 * 1024 * 1024;
 
 type AreaEvent = {
@@ -114,17 +115,24 @@ function savedCopy(
   };
 }
 
+type Reading = {
+  readonly storageArea: SimulatedArea;
+  readonly arrivals: Arrivals;
+};
+
 export function createAreaStore({
   saveLater,
   recorder,
   tellsKeptPages = true,
+  lasts = () => 1,
 }: {
   readonly saveLater: (save: () => void) => void;
   readonly recorder?: FaultRecorder;
   readonly tellsKeptPages?: boolean;
+  readonly lasts?: Lasts;
 }): AreaStore {
   const values: Values = new Map();
-  const readers = new Map<AreaReader, SimulatedArea>();
+  const readers = new Map<AreaReader, Reading>();
   const saved = savedCopy(values, saveLater);
   const quota = createQuota(
     'areaIsFull',
@@ -134,12 +142,9 @@ export function createAreaStore({
   );
   const changed = ({ by, key, newValue }: Change, oldValue: string | null) => {
     saved.saveSoon();
-    for (const [reader, storageArea] of readers)
+    for (const [reader, { storageArea, arrivals }] of readers)
       if (reader !== by && (tellsKeptPages || !reader.thread.isKept()))
-        reader.thread.later(
-          () => reader.hear({ key, oldValue, newValue, storageArea }),
-          ON_THE_WAY_MS
-        );
+        arrivals(() => reader.hear({ key, oldValue, newValue, storageArea }));
   };
   const put = (by: AreaReader, key: string, value: string): void => {
     const oldValue = values.get(key) ?? null;
@@ -153,10 +158,11 @@ export function createAreaStore({
   };
   return {
     openFor: (reader) => {
-      const area = areaFor(reader, { values, put, changed });
-      readers.set(reader, area);
+      const storageArea = areaFor(reader, { values, put, changed });
+      const arrivals = inOrder(reader.thread, lasts);
+      readers.set(reader, { storageArea, arrivals });
       reader.thread.onEnd(() => readers.delete(reader));
-      return area;
+      return storageArea;
     },
     values: () => values,
     limitTo: quota.limitTo,

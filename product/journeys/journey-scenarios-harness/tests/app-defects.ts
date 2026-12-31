@@ -87,7 +87,7 @@ function changing(name: string, change: (command: Command) => Command): Alter {
   return (command) => (command.name === name ? change(command) : command);
 }
 
-function after(name: string, secretly: Secretly): Alter {
+export function after(name: string, secretly: Secretly): Alter {
   return changing(name, (command) => ({
     ...command,
     act: async (s, ...args) => {
@@ -111,7 +111,8 @@ function showing(
   device: Device,
   change: (view: DeviceView) => Partial<DeviceView>
 ): Shows {
-  return ({ views }) => ({
+  return ({ views, ...survey }) => ({
+    ...survey,
     views: views.map((view) =>
       view.device === device ? { ...view, ...change(view) } : view
     ),
@@ -128,7 +129,8 @@ function showingSpace(
 }
 
 function showingSpaceEverywhere(change: Partial<SpaceView>): Shows {
-  return ({ views }) => ({
+  return ({ views, ...survey }) => ({
+    ...survey,
     views: views.map(({ space, ...view }) => ({
       ...view,
       space: space === null ? null : { ...space, ...change },
@@ -197,16 +199,6 @@ const MENU = [
   Handles.spaceBackToSpaces,
 ];
 
-const theErrorScreen: Secretly = (s) => {
-  const actor = present(s.actors.get('alice'), 'alice');
-  const ui = {
-    ...actor.ui,
-    errorTexts: () => Promise.resolve(['Error boundary: something broke']),
-  };
-  s.actors.set('alice', { ...actor, ui });
-  return Promise.resolve();
-};
-
 export type ScreenDefect = {
   readonly name: string;
   readonly breaks: string;
@@ -226,6 +218,18 @@ export const SCREEN_DEFECTS: readonly ScreenDefect[] = [
     breaks: 'accounts.device-shows-its-account',
     during: 'friends',
     shows: showing('alice', () => ({ holder: 'carol' })),
+  },
+  {
+    name: 'makes somebody a guest without telling the server',
+    breaks: 'accounts.server-knows-who-is-here',
+    during: 'friends',
+    shows: showing('bob', () => ({ knownAs: null })),
+  },
+  {
+    name: 'goes by another name than the one the server has',
+    breaks: 'accounts.server-knows-who-is-here',
+    during: 'guest',
+    shows: showing('alice', () => ({ memberId: 'somebody new' })),
   },
   {
     name: 'leaves names behind for the next person on a device',
@@ -302,6 +306,12 @@ export const SCREEN_DEFECTS: readonly ScreenDefect[] = [
     shows: showingSpaceEverywhere({ control: null }),
   },
   {
+    name: 'takes the only device of a person for a second one',
+    breaks: 'spaces.one-device-acts-for-a-person',
+    during: 'space',
+    shows: showingSpace('carol', () => ({ control: 'following' })),
+  },
+  {
     name: 'keeps the last move from the other player',
     breaks: 'games.players-see-one-game',
     during: 'game',
@@ -312,6 +322,12 @@ export const SCREEN_DEFECTS: readonly ScreenDefect[] = [
     breaks: 'games.players-see-one-game',
     during: 'game',
     shows: showingGame('bob', () => ({ outcome: 'draw' })),
+  },
+  {
+    name: 'forgets a finished game with its space',
+    breaks: 'games.finished-games-are-kept',
+    during: 'game',
+    shows: (survey) => ({ ...survey, gamesLost: ['space:game'] }),
   },
 ];
 
@@ -420,7 +436,10 @@ export const APP_DEFECTS: readonly AppDefect[] = [
     name: 'falls back to the fatal error screen',
     breaks: 'app.no-error-screen',
     scenario: INNOCENT.puzzles,
-    alter: after('openPuzzles', theErrorScreen),
+    alter: after(
+      'openPuzzles',
+      seenAs('alice', [Handles.rootErrorBoundary], true)
+    ),
   },
   {
     name: 'loses its menu',

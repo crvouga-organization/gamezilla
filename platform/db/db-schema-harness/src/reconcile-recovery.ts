@@ -8,7 +8,7 @@ import {
 } from '@platform/db-schema-shared/types';
 import { BrokenContract } from '@platform/deterministic-scenario-shared/broken-contract';
 import type { SystemInvariant } from '@platform/deterministic-scenario-shared/system-definition';
-import type { World } from './reconcile-world-model';
+import type { Reconcile, World } from './reconcile-world-model';
 import { versionAt } from './reconcile-world-model';
 import {
   checkAcknowledgedRows,
@@ -56,9 +56,7 @@ function checkSchema(
   }
 }
 
-export function recoveryInvariant(
-  retry: (world: World, version: number) => Promise<void>
-): SystemInvariant<World> {
+export function recoveryInvariant(retry: Reconcile): SystemInvariant<World> {
   return {
     id: 'reconcile.retryRestoresSchemaAndRows',
     contract:

@@ -13,11 +13,10 @@ import {
 import { RELEASED_QUESTIONS } from '@product/app-shell-shared/released-questions';
 import { GAME_DEFINITIONS } from '@product/game-plugins-shared/game-plugins';
 import {
-  PUZZLE_FEED_RATING_MAX,
-  PUZZLE_FEED_RATING_MIN,
   puzzleNearestRating,
   puzzlePoolRangesForRating,
-} from '@product/game-puzzle-shared/puzzle-feed-config';
+} from '@product/game-puzzle-shared/pool-ratings';
+import { PUZZLE_RATING_LIMITS } from '@product/game-puzzle-shared/rating';
 import {
   publicPuzzleQuestions,
   puzzlePoolQuestions,
@@ -54,8 +53,8 @@ test('a puzzle feed at any rating reads only released pools', () => {
   });
   expect(namespaces.length).toBeGreaterThan(0);
   const ratings = Array.from(
-    { length: PUZZLE_FEED_RATING_MAX - PUZZLE_FEED_RATING_MIN + 1 },
-    (_, step) => PUZZLE_FEED_RATING_MIN + step
+    { length: PUZZLE_RATING_LIMITS.max - PUZZLE_RATING_LIMITS.min + 1 },
+    (_, step) => PUZZLE_RATING_LIMITS.min + step
   );
   const asked = namespaces.flatMap((namespace) =>
     ratings.flatMap((rating) =>

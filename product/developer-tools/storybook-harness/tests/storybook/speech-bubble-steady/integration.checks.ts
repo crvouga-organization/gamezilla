@@ -8,9 +8,10 @@ const FULL =
 async function openCompanionWords(
   page: Page,
   story: string,
-  width: number
+  width: number,
+  height = 900
 ): Promise<Locator> {
-  await page.setViewportSize({ width, height: 900 });
+  await page.setViewportSize({ width, height });
   await page.goto(`/iframe.html?id=${story}&viewMode=story`);
   await expect(page.locator('#storybook-root')).toHaveAttribute(
     'data-story-ready',
@@ -40,14 +41,18 @@ function firstLine(words: Locator, text: string) {
   }, text);
 }
 
-for (const width of [390, 1280]) {
+for (const [width, height] of [
+  [390, 700],
+  [1280, 900],
+] as const) {
   test(`storybook integration: the companion's first line stays put as its message gains lines at ${width}`, async ({
     page,
   }) => {
     const words = await openCompanionWords(
       page,
       'screens-games-chess-companion--quiet',
-      width
+      width,
+      height
     );
     const short = await firstLine(words, ONE_LINE);
     const long = await firstLine(words, FULL);
@@ -55,29 +60,43 @@ for (const width of [390, 1280]) {
     expect(long?.lines).toBeGreaterThan(1);
     expect(long?.top).toBe(short?.top);
   });
-
-  test(`storybook integration: the companion's first line stays put when it starts naming a move at ${width}`, async ({
-    page,
-  }) => {
-    const quiet = await firstLine(
-      await openCompanionWords(
-        page,
-        'screens-games-chess-companion--quiet',
-        width
-      ),
-      ONE_LINE
-    );
-    const graded = await firstLine(
-      await openCompanionWords(
-        page,
-        'screens-games-chess-companion--praise',
-        width
-      ),
-      ONE_LINE
-    );
-    await expect(
-      page.locator('[data-component="CompanionLine"]').getByText(/ · /).first()
-    ).toBeVisible();
-    expect(graded?.top).toBe(quiet?.top);
-  });
 }
+
+async function expectWordsHeldBesideAMove(
+  page: Page,
+  width: number
+): Promise<void> {
+  const quiet = await firstLine(
+    await openCompanionWords(
+      page,
+      'screens-games-chess-companion--quiet',
+      width
+    ),
+    ONE_LINE
+  );
+  const graded = await firstLine(
+    await openCompanionWords(
+      page,
+      'screens-games-chess-companion--praise',
+      width
+    ),
+    ONE_LINE
+  );
+  await expect(
+    page.locator('[data-component="CompanionLine"]').getByText(/ · /).first()
+  ).toBeVisible();
+  expect(graded?.top).toBe(quiet?.top);
+}
+
+// regression: companion-words-jump-when-it-names-a-move
+test("storybook integration: the companion's first line stays put when it starts naming a move at 390", async ({
+  page,
+}) => {
+  await expectWordsHeldBesideAMove(page, 390);
+});
+
+test("storybook integration: the companion's first line stays put when it starts naming a move at 1280", async ({
+  page,
+}) => {
+  await expectWordsHeldBesideAMove(page, 1280);
+});

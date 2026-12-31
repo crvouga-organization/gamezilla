@@ -15,6 +15,7 @@ import {
   sokobanCorrections,
   validateSokobanDefinition,
 } from './sokoban-definition';
+import { squareName, stepCell } from './sokoban-notation';
 import {
   applySokobanMove,
   decodeSokobanAction,
@@ -38,8 +39,6 @@ import {
   type SokobanIssue,
   type SokobanPosition,
   squareAt,
-  squareName,
-  stepCell,
   type Validation,
 } from './sokoban-types';
 

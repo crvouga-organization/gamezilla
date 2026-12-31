@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import type { ScenarioOutcome } from '@platform/deterministic-scenario-shared/outcome';
 import {
   readReplay,
   replayScenario,
@@ -24,6 +25,14 @@ const SETUP = {
   decisions: null,
 } as const;
 
+function mailboxChecks({
+  checks,
+}: Pick<ScenarioOutcome, 'checks'>): readonly number[] {
+  return Object.entries(checks).flatMap(([id, count]) =>
+    id.startsWith('mailbox.') ? [count] : []
+  );
+}
+
 function proven(trouble: Trouble | null) {
   return {
     ...mailboxDefinition(trouble, () => Promise.resolve()),
@@ -44,7 +53,6 @@ test('a script uses registered actions, records time and finishes exactly once',
   await expect(script.apply(post, 'ann', Number.NaN)).rejects.toThrow(
     'non-finite number'
   );
-  await expect(script.advanceTime(-1)).rejects.toThrow();
   await script.apply(post, 'ann', 3);
   await script.advanceTime(100);
   expect(await script.read(({ posted }) => posted)).toBe(1);
@@ -62,6 +70,15 @@ test('a script uses registered actions, records time and finishes exactly once',
   expect(result.virtualMs).toBe(1100);
   expect(result.checks['mailbox.light-goes-out']).toBe(1);
   await expect(script.apply(shut)).rejects.toThrow('already finished');
+});
+
+test('a misused script fails its scenario, even when the caller hides that', async () => {
+  const script = await systemTarget(proven(null)).open(SETUP);
+  await expect(script.advanceTime(-1)).rejects.toThrow('non-negative');
+  expect((await script.finish()).failure).toMatchObject({
+    invariant: 'code.nothing-fails-unseen',
+    message: 'elapsed milliseconds must be a non-negative integer',
+  });
 });
 
 test('a failing action keeps the failing step and JSON evidence through cleanup', async () => {
@@ -97,7 +114,7 @@ test('only proven invariants gate authored steps, while exploration can challeng
   await script.apply(post, 'ann', 8);
   const result = await script.finish();
   expect(result.failure).toBeNull();
-  expect(Object.values(result.checks)).toEqual([0, 0, 0]);
+  expect(mailboxChecks(result)).toEqual([0, 0, 0]);
   expect(
     (await replayScenario(target, result.scenario, null)).failure?.invariant
   ).toBe('mailbox.everything-arrives');
@@ -158,7 +175,7 @@ test('a missing runtime capability excludes both kernel properties and direct ch
   const replayed = await replayScenario(target, result.scenario, null);
   for (const outcome of [result, replayed]) {
     expect(outcome.failure).toBeNull();
-    expect(Object.values(outcome.checks)).toEqual([0, 0, 0]);
+    expect(mailboxChecks(outcome)).toEqual([0, 0, 0]);
     expect(outcome.unsupported?.['mailbox.nothing-invented']).toBe(
       'runtime lacks virtualTime'
     );

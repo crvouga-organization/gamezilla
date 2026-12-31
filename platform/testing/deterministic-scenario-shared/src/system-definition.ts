@@ -31,8 +31,11 @@ import type {
   GapsByFidelity,
   InvariantSpec,
   NetworkProfiles,
+  StartRange,
 } from './target';
 import type { Domain, Fidelity, Mechanism } from './taxonomy';
+import type { UnseenFailures } from './unseen-failures';
+import { NOTHING_FAILS_UNSEEN } from './unseen-failures';
 
 export const ELAPSE = 'elapse';
 export const TOGETHER = 'together';
@@ -42,6 +45,7 @@ export type ScenarioProbe<S> = {
   readonly surface: S;
   readonly evidence: () => RunEvidence;
   readonly timeline: readonly TimelineEntry[];
+  readonly unseen: UnseenFailures;
 };
 
 export type SystemInvariant<S> = InvariantSpec & {
@@ -77,6 +81,7 @@ export type SystemDefinition<S> = {
   readonly observe?: (surface: S) => Awaitable<Observation>;
   readonly settle?: (probe: ScenarioProbe<S>) => void | Promise<void>;
   readonly elapse?: ElapseRange;
+  readonly starts?: StartRange;
   readonly maxSteps: number;
 };
 
@@ -177,7 +182,13 @@ export function catalogOf<S>(
       `${definition.id}: declare watchFaults for ${faults.join(', ')}`
     );
   return {
-    definition,
+    definition: {
+      ...definition,
+      invariants: [
+        { ...NOTHING_FAILS_UNSEEN, check: ({ unseen }) => unseen.check() },
+        ...definition.invariants,
+      ],
+    },
     actions: new Map(actions.map((action) => [action.name, action])),
     specs: new Map(
       actions.map(({ name }) => [

@@ -1,0 +1,4 @@
+{
+  "summary": "In Quoridor the Routes button slid from the left to the middle when a game ended by a resignation, a draw or a clock, because the tools beside it went away and the button was not drawn anew as it is after a win.",
+  "regressionTest": "product/games/quoridor/quoridor-client/tests/board-after-resigning.test.tsx"
+}

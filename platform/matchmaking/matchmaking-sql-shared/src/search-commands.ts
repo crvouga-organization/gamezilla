@@ -23,15 +23,15 @@ import {
   primaryBucket,
   primaryRating,
 } from './matching';
+import { lockOwner } from './owner-repository';
+import { lockPartition } from './partition-lock';
 import {
   isJoinResult,
   isLeaveResult,
   isUpdateFormulasResult,
-  lockOwner,
   readReceipt,
   writeReceipt,
-} from './owner-repository';
-import { lockPartition } from './partition-lock';
+} from './receipts';
 import { queueInsertSearchWrites } from './search-insert';
 
 export type SearchPorts = {

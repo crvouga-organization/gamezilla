@@ -26,25 +26,23 @@ import type { WriteCaptureSnapshot } from '@platform/sync-engine-shared/write-ca
 import type { MutationVerdict } from '@platform/sync-engine-snapshots-client/mutation-status';
 import { reobserveParsedPendingChoice } from '@platform/sync-engine-snapshots-client/reobserve-pending-choice';
 import type { CreateId } from '@platform/uuid-shared/create-id';
-import {
-  nextUniqueMutationId,
-  type QueuedMutationOutcome,
-  type QueueMutationArgs,
-  storeLocalRefusal,
-  writeQueuedMutation,
+import type {
+  QueuedMutationOutcome,
+  QueueMutationArgs,
 } from './apply-queued-mutation';
-import { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE } from './framework-options';
+import {
+  AST_MUTATION_SQL,
+  LOCAL_WRITE_CAPTURE,
+  loadMutationModules,
+  QUEUED_MUTATION,
+} from './framework-options';
 import { bindTxToDb, trackForegroundWrite } from './merge-upsert';
 import { OFFLINE_REFUSAL } from './online-only-refusal';
 
 export { AST_MUTATION_SQL, LOCAL_WRITE_CAPTURE };
 
 export async function prefetchMutationCapture(): Promise<void> {
-  await Promise.all([
-    LOCAL_WRITE_CAPTURE.load(),
-    AST_MUTATION_SQL.load(),
-    import('./apply-queued-mutation'),
-  ]);
+  await Promise.all(loadMutationModules());
 }
 
 export type MutationClientIds = {
@@ -137,18 +135,21 @@ function assertNoInternalTableError(
   });
 }
 
+type MutationWriter = typeof import('./apply-queued-mutation');
+
 async function recordLocalMutationRefusal<A>(
+  writer: MutationWriter,
   args: QueueMutationArgs<A>,
   error: MutationError
 ): Promise<void> {
   await args.db.transaction(async (tx) => {
     const createdAt = args.env.now().toISOString();
-    const id = await nextUniqueMutationId(
+    const id = await writer.nextUniqueMutationId(
       tx,
       args.createId,
       args.env.now().getTime()
     );
-    await storeLocalRefusal(
+    await writer.storeLocalRefusal(
       tx,
       {
         id,
@@ -168,6 +169,7 @@ async function recordLocalMutationRefusal<A>(
 }
 
 async function runQueueAttempt<A>(
+  writer: MutationWriter,
   args: QueueMutationArgs<A>,
   attempt: number
 ): Promise<QueuedMutationOutcome> {
@@ -185,7 +187,7 @@ async function runQueueAttempt<A>(
           })
         : undefined;
     void pendingChoice?.catch(() => undefined);
-    return writeQueuedMutation({
+    return writer.writeQueuedMutation({
       tx: txc,
       args,
       attempt,
@@ -198,14 +200,17 @@ async function runQueueAttempt<A>(
 async function queueMutation<A>(
   args: QueueMutationArgs<A>
 ): Promise<QueuedMutationOutcome> {
-  await LOCAL_WRITE_CAPTURE.load();
+  const [writer] = await Promise.all([
+    QUEUED_MUTATION.load(),
+    LOCAL_WRITE_CAPTURE.load(),
+  ]);
   let outcome: QueuedMutationOutcome | undefined;
   for (let attempt = 0; attempt < 8 && outcome === undefined; attempt += 1) {
     try {
-      outcome = await runQueueAttempt(args, attempt);
+      outcome = await runQueueAttempt(writer, args, attempt);
     } catch (e) {
       if (args.mutation.pendingUx === 'local' && isMutationError(e)) {
-        await recordLocalMutationRefusal(args, e);
+        await recordLocalMutationRefusal(writer, args, e);
         throw e;
       }
       if (!isMutationQueueUniqueError(e) || attempt === 7) throw e;

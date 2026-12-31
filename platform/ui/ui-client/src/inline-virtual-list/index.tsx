@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { componentDataAttrs } from '@platform/ui-shared/component-id';
@@ -9,7 +10,6 @@ import {
 } from '@tanstack/virtual-core';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   Show,
@@ -144,7 +144,7 @@ function createInlineVirtualizer<ItemT>(
 function createScrollMargin(host: Host): () => number {
   const active = useScreenActive();
   const [layout, setLayout] = createSignal(0);
-  createEffect(active, (visible) => {
+  createSteadyEffect(active, (visible) => {
     if (!visible) return;
     const scroller = resolveScroller(host);
     setLayout((n) => n + 1);

@@ -7,7 +7,7 @@ import type {
 import {
   buildExhaustedPuzzleCandidatesSql,
   buildPuzzleCandidatesSql,
-} from '@product/game-puzzle-shared/puzzle-feed-selection';
+} from '@product/game-puzzle-shared/puzzle-feed-sql';
 import type { Accessor } from 'solid-js';
 import { usePuzzleGame } from './puzzle-feed-game-context';
 

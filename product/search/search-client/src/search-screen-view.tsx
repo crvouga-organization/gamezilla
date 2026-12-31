@@ -1,4 +1,7 @@
-import { deferredComponent } from '@platform/async-client/deferred-component';
+import {
+  deferredComponent,
+  expectSoon,
+} from '@platform/async-client/deferred-component';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import {
   Heading,
@@ -36,7 +39,7 @@ type PeopleSearchState = {
   readonly failed: boolean;
   readonly rateLimited?: boolean;
   readonly results: readonly UserSearchResult[];
-  readonly retry?: (() => void) | undefined;
+  readonly retry?: (() => Promise<unknown>) | undefined;
 };
 
 export type SearchScreenViewProps = {
@@ -78,7 +81,7 @@ export type SearchScreenViewProps = {
   readonly onQueryChange: (query: string) => void;
   readonly onSelectRecent: (query: string) => void;
   readonly onClearRecent: () => void;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
 };
 
 type SearchResultsProps = {
@@ -90,7 +93,7 @@ type SearchResultsProps = {
     user: UserSearchResult,
     query: string
   ) => JSX.Element;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
 };
 
 function SearchRateLimited(props: {
@@ -147,7 +150,7 @@ function SearchNeedsConnection(props: {
 
 function SearchFailed(props: {
   readonly answered: boolean;
-  readonly onRetry?: (() => void) | undefined;
+  readonly onRetry?: (() => Promise<unknown>) | undefined;
 }): JSX.Element {
   return (
     <Show
@@ -157,7 +160,7 @@ function SearchFailed(props: {
           read="absent"
           scope="section"
           title={<Trans>Couldn’t search for people</Trans>}
-          retry={() => props.onRetry?.()}
+          retry={() => Promise.resolve(props.onRetry?.())}
           dataSet={{ testid: 'search-failed' }}
         />
       }
@@ -166,7 +169,7 @@ function SearchFailed(props: {
         severity="error"
         action={{
           label: <Trans>Try again</Trans>,
-          run: () => props.onRetry?.(),
+          run: () => void props.onRetry?.(),
         }}
         dataSet={{ testid: 'search-failed' }}
       >
@@ -206,7 +209,7 @@ function SearchResultsBody(
         <Failure
           read="outdated"
           scope="section"
-          retry={() => props.onRetry?.()}
+          retry={() => Promise.resolve(props.onRetry?.())}
           dataSet={{ testid: 'search-stale' }}
         />
       </Show>
@@ -434,7 +437,7 @@ function SearchIdle(
  */
 export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
   const { t } = useLingui();
-  void SearchResultsList.preload();
+  expectSoon(SearchResultsList.preload);
   const trimmed = () => props.query.trim();
   const showRecent = () => trimmed().length === 0;
   const games = createMemo(() => props.games);
@@ -485,7 +488,7 @@ export function SearchScreenView(props: SearchScreenViewProps): JSX.Element {
               answered={games() !== undefined}
               search={props.search}
               renderUserRow={props.renderUserRow}
-              onRetry={() => (props.onRetry ?? props.search.retry)?.()}
+              onRetry={props.onRetry}
             />
           </Show>
         </Records>

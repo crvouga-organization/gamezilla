@@ -1,3 +1,4 @@
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Plural, Trans } from '@platform/lingui-solid-client/macro';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
@@ -11,7 +12,7 @@ import {
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import type { MatchmakingStatsResult } from '@product/game-matchmaking-shared/profile-match-queries';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Match, Show, Switch } from 'solid-js';
+import { createMemo, Match, Show, Switch } from 'solid-js';
 
 export const SLOW_SEARCH_SECONDS = 30;
 
@@ -123,11 +124,10 @@ function OtherClockRow(props: {
 export function WaitingHelpControl(props: {
   readonly help: WaitingHelp | undefined;
 }): JSX.Element {
-  const offeredClock = createMemo(() => props.help?.otherClock?.name);
-  const [open, setOpen] = createSignal(() => {
-    offeredClock();
-    return false;
-  });
+  const [open, setOpen] = createSteadySignal(
+    () => props.help?.otherClock?.name,
+    () => false
+  );
   const close = () => {
     setOpen(false);
   };

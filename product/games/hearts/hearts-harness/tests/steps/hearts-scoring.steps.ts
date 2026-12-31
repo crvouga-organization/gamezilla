@@ -14,7 +14,7 @@ import {
   NORTH_MOON_TABLE,
   NORTH_TWENTY_FIVE_TABLE,
   SOUTH_SIXTEEN_TABLE,
-} from '@product/hearts-harness/hearts-tables';
+} from '@product/hearts-harness/hearts-point-tables';
 import { Given, Then, When } from '@product/test-world-harness/define';
 import {
   cardsHeldBy,

@@ -1,4 +1,8 @@
 import {
+  createSteadyEffect,
+  createSteadySignal,
+} from '@platform/clock-client/steady';
+import {
   useLocalSearchParams,
   useRouter,
 } from '@platform/ui-semantic-client/semantic-navigation';
@@ -9,13 +13,7 @@ import {
   quickPlayKind,
 } from '@product/quick-play-client/quick-play-kind';
 import type { QuickStart } from '@product/quick-play-client/quick-start-context';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack,
-} from 'solid-js';
+import { type Accessor, createMemo, untrack } from 'solid-js';
 import {
   SPACE_GAME_PARAM,
   SPACE_PLAY_PARAM,
@@ -42,10 +40,7 @@ export function useQuickStartVisit(args: {
     () => session.spaceId,
     PERMISSION.spacesShowScreen
   );
-  const [answered, setAnswered] = createSignal<boolean>(() => {
-    params();
-    return false;
-  });
+  const [answered, setAnswered] = createSteadySignal(params, () => false);
   const asked = createMemo((): QuickPlayKind | null => {
     if (answered() || device?.checking === true || device?.readOnly === true)
       return null;
@@ -57,7 +52,7 @@ export function useQuickStartVisit(args: {
     setAnswered(true);
     untrack(() => router.replace(spaceDetailHref(session.spaceId)));
   };
-  createEffect(asked, (kind) => {
+  createSteadyEffect(asked, (kind) => {
     if (kind === null) return;
     const screen = untrack(() => args.screenFor(kind));
     if (screen === undefined) {

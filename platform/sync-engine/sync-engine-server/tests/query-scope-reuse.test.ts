@@ -20,6 +20,7 @@ function buildExistingScopeApp(
   onSeen: (rows: readonly Record<string, unknown>[] | undefined) => void
 ) {
   const scopeProbe = defineQuery({
+    hydrates: ['games'],
     name: 'existingScopeProbe',
     async run(ctx) {
       const cached = requestReadSharing.getRows(

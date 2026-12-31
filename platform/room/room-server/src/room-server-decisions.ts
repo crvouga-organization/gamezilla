@@ -1,6 +1,7 @@
 import type {
   CommitArgs,
   RoomConnection,
+  RoomTamperSink,
 } from '@platform/room-shared/room-server-types';
 import type { RoomServiceReceipt } from '@platform/room-shared/room-service';
 import type { RoomStorage } from '@platform/room-shared/server-core-storage';
@@ -40,6 +41,7 @@ type DecisionPorts<S extends RoomState, Identity> = {
     commandState(state: S): S;
     isPlaying(state: S): boolean;
   };
+  readonly onTamper?: RoomTamperSink;
 };
 
 export type InjectedCommand<Identity> = {
@@ -112,6 +114,9 @@ export class RoomDecisions<S extends RoomState, Identity> {
       handle: (command) => this.decide(command, identity),
       reject,
       commit: (args) => ledger.commit(args),
+      ...(this.ports.onTamper === undefined
+        ? {}
+        : { onTamper: this.ports.onTamper }),
     });
   }
 

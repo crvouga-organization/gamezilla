@@ -1,4 +1,5 @@
 import { afterPaint, type FramePort } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
 import { useOptionalColorScheme } from '@platform/ui-client/theme-context';
 import { ChessGame } from '@product/chess-board-core-shared/game';
@@ -6,6 +7,7 @@ import { xyToSquare } from '@product/chess-board-core-shared/geometry';
 import type {
   BoardOrientation,
   Move,
+  PieceColor,
   Square,
 } from '@product/chess-board-core-shared/types';
 import type { MotionPolicy } from '@product/chess-board-shared/board-motion';
@@ -27,7 +29,6 @@ import { createPointerSession } from '@product/chess-board-shared/pointer-sessio
 import type { GameCuePort } from '@product/turn-game-client/game-cue-port';
 import {
   type Accessor,
-  createEffect,
   createMemo,
   createSignal,
   onCleanup,
@@ -71,12 +72,13 @@ import { normalizeBoardSize, useBoardPx } from './use-board-px';
 export { normalizeBoardSize, useBoardPx };
 
 function createUserShapesFor(props: ChessBoardProps): UserShapes {
+  const onArrows = createMemo(() => props.onUserArrowsChange);
   return createUserShapes({
     get onToggle() {
       return props.onUserMark;
     },
     onChange: (shapes) => {
-      props.onUserArrowsChange?.(
+      untrack(onArrows)?.(
         shapes.flatMap((s) =>
           s.kind === 'arrow'
             ? [
@@ -109,7 +111,7 @@ function createMotion(props: ChessBoardProps) {
     animate: () => (untrack(env.hidden) ? null : env.animate),
     paintedTransform: env.paintedTransform,
   });
-  createEffect(
+  createSteadyEffect(
     () => motion().slides,
     (slides) => {
       if (!slides) animator.dispose();
@@ -136,7 +138,7 @@ function createMoveDelivery(args: {
     queued.length = 0;
   };
   onCleanup(clear);
-  createEffect(
+  createSteadyEffect(
     () => [args.fen(), args.fenSyncKey()] as const,
     ([fen, key], previous) => {
       if (previous && (fen !== previous[0] || key !== previous[1])) clear();
@@ -161,8 +163,20 @@ function createMoveDelivery(args: {
   };
 }
 
+function createEffectReads(props: ChessBoardProps) {
+  const onMove = createMemo(() => props.onMove);
+  const sound = createMemo(() => props.sound !== false);
+  const endSound = createMemo(() => props.endSound !== false);
+  const seat = createMemo((): PieceColor | null => {
+    if (props.premoves === 'white') return 'w';
+    return props.premoves === 'black' ? 'b' : null;
+  });
+  return { onMove, sound, endSound, seat };
+}
+
 function createModel(args: {
   props: ChessBoardProps;
+  reads: ReturnType<typeof createEffectReads>;
   motion: Accessor<MotionPolicy>;
   timers: Timers;
   frame?: FramePort | undefined;
@@ -170,13 +184,13 @@ function createModel(args: {
   cues: GameCuePort;
   onIllegal: () => void;
 }): ChessBoardModel {
-  const { props, motion, timers, frame, cues, onIllegal } = args;
+  const { props, reads, motion, timers, frame, cues, onIllegal } = args;
   const deliverMove = createMoveDelivery({
     frame,
     timers,
     fen: () => props.fen,
     fenSyncKey: () => props.fenSyncKey,
-    onMove: (m) => props.onMove?.(m),
+    onMove: (m) => untrack(reads.onMove)?.(m),
   });
   return createChessBoardModel({
     game: untrack(() => new ChessGame(props.fen, props.variantStudy)),
@@ -190,19 +204,14 @@ function createModel(args: {
     moveDurationMs: () => motion().durationMs,
     onMove: deliverMove,
     onIllegal,
-    sounds: createChessBoardSounds(() => props.sound !== false, cues),
-    soundEnabled: () => props.sound !== false,
-    endSound: () => props.endSound !== false,
+    sounds: createChessBoardSounds(reads.sound, cues),
+    soundEnabled: reads.sound,
+    endSound: reads.endSound,
     arrival: () => props.arrival,
     orientation: () => props.orientation ?? 'white',
     timers,
     premoves: () => !!props.premoves,
-    seat: () =>
-      props.premoves === 'white'
-        ? 'w'
-        : props.premoves === 'black'
-          ? 'b'
-          : null,
+    seat: reads.seat,
     autoPromoteQueen: () => props.autoPromoteQueen === true,
     playerColor: () =>
       props.premoves
@@ -272,16 +281,17 @@ function createBoardPointer(
     setCursor,
     drag,
     hover: createHoverSquare(
-      hoverEl,
+      () => untrack(hoverEl),
       styles['hoverTouch'] ?? '',
-      (col, row) => {
-        if (props.highlightLegalMoves === false) return false;
-        const square = xyToSquare(col, row, 8, parts.orientation());
-        return (
-          square !== null &&
-          parts.model.interaction().legalTargets.includes(square)
-        );
-      }
+      (col, row) =>
+        untrack(() => {
+          if (props.highlightLegalMoves === false) return false;
+          const square = xyToSquare(col, row, 8, parts.orientation());
+          return (
+            square !== null &&
+            parts.model.interaction().legalTargets.includes(square)
+          );
+        })
     ),
     animator: parts.animator,
     motion: () => untrack(parts.motion),
@@ -299,7 +309,7 @@ function createInput(args: InputArgs): Input {
   );
   const pointer = createBoardPointer(args, hoverEl, setCursor);
   watchBoardInput(props, parts, pointer);
-  createEffect(
+  createSteadyEffect(
     () => args.host(),
     (node) => (node === undefined ? undefined : pointer.attach(node))
   );
@@ -354,15 +364,17 @@ function createTouchTrackedModel(args: {
   readonly setTouch: (touch: boolean) => void;
 } {
   let touch = false;
+  const reads = createEffectReads(args.props);
   const model = createModel({
     props: args.props,
+    reads,
     motion: args.motion,
     timers: args.timers,
     frame: args.frame,
     boardPx: args.boardPx,
     cues: args.cues,
     onIllegal: () => {
-      if (touch && args.props.sound === false) args.cues.feel?.('refused');
+      if (touch && !untrack(reads.sound)) args.cues.feel?.('refused');
     },
   });
   return {

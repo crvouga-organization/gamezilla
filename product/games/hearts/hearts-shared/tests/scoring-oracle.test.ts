@@ -7,14 +7,12 @@ import {
   encodeHearts,
   type HeartsFormat,
   type HeartsPosition,
-  type Seat,
 } from '@product/hearts-shared/hearts-position';
 import { heartsHands } from '@product/hearts-shared/hearts-rules';
-import {
-  penaltyPointsTaken,
-  takenPoints,
-} from '@product/hearts-shared/hearts-tricks';
+import { penaltyPointsTaken } from '@product/hearts-shared/hearts-tricks';
 import { DEFAULT_HEARTS_RULES } from '@product/hearts-shared/hearts-variants';
+import { takenPoints } from '@product/hearts-shared/scoring';
+import type { Seat } from '@product/hearts-shared/seating';
 import { SUITS_HANDS, suitsDealPlays } from './hearts-deals';
 import { newTable, play } from './hearts-table';
 

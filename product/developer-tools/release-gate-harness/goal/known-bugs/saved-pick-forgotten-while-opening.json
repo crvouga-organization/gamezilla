@@ -1,0 +1,4 @@
+{
+  "summary": "A game picked on a device was forgotten when the space opened: the page counted as following another device until its room ran under its own name",
+  "regressionTest": "product/spaces/spaces-client/tests/host-local-stage-fallback.test.tsx"
+}

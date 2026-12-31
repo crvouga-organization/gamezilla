@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useScreenActive } from '@platform/solid-context-client/screen-activity';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { NotificationFilter } from '@product/notifications-shared/notification';
@@ -6,12 +7,7 @@ import { DecisionGate } from '@product/permissions-client/decision-gate';
 import { useDecision } from '@product/permissions-client/use-can';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 import {
   type InboxChoiceFailure,
   inboxChoiceFailure,
@@ -76,7 +72,7 @@ function useInboxChoices() {
     }
   };
   let sawOffline = false;
-  createEffect(
+  createSteadyEffect(
     () => sync.status().online,
     (isOnline) => {
       if (!isOnline) {

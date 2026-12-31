@@ -11,7 +11,7 @@ const NESTING: Readonly<Record<string, number>> = {
   '}': -1,
 };
 
-export type CssGroup = { readonly prelude: string };
+type CssGroup = { readonly prelude: string };
 export type CssRule = {
   readonly groups: readonly CssGroup[];
   readonly prelude: string;

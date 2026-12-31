@@ -16,18 +16,20 @@ import {
   type BrokerTxTracker,
   createBrokerTxTracker,
 } from './broker-tx-tracker';
+import { dependsOnGoodbye, mayAskNextOwner } from './next-owner';
 import type {
   BrokerToTabMessage,
   DbChangedNotify,
-  RpcOp,
   RpcRequest,
   RpcResponse,
 } from './rpc';
 import {
   HEARTBEAT_REAP_MS,
+  LAST_LETTERS_MS,
   leaderLostError,
   OWNER_CLOSE_GRACE_MS,
   serializeError,
+  untouched,
 } from './rpc';
 
 export type BrokerPort = {
@@ -65,8 +67,15 @@ type PendingRoute = {
   readonly fromPortId: string;
   readonly ownerPortId: string;
   readonly requestId: string;
+  readonly forwarded: RpcRequest;
+  readonly isSent: boolean;
+};
+
+type Leaver = {
+  readonly portId: string;
   readonly dbName: string;
-  readonly op: RpcOp;
+  readonly saidGoodbye: boolean;
+  readonly unsettled?: readonly string[] | undefined;
 };
 
 type BrokerState = {
@@ -79,6 +88,7 @@ type BrokerState = {
   forceReleaseWait: ForceReleaseWait | null;
   readonly timers: BrokerTimers;
   readonly lockWatched: Set<string>;
+  readonly vanished: Set<string>;
   readonly liveness: BrokerLiveness | undefined;
 };
 
@@ -104,7 +114,9 @@ function forceReleaseHost(state: BrokerState): ForceReleaseHost {
     },
     post: (portId, message) => post(state, portId, message),
     rejectAllRoutes: (reason) => {
-      rejectPendingRoutes(state, { rejectAll: true, reason });
+      state.txTracker.clearAll();
+      for (const [id, route] of [...state.pendingRoutes])
+        rejectRoute(state, id, route, reason);
     },
   };
 }
@@ -155,62 +167,90 @@ function promoteOwner(state: BrokerState, dbName: string, slot: DbSlot): void {
   });
 }
 
-function releaseProxyRoutes(
+function sendToOwner(
   state: BrokerState,
-  portId: string,
-  dbName: string
+  id: string,
+  route: Omit<PendingRoute, 'isSent'>
 ): void {
+  const { ownerPortId, forwarded } = route;
+  const isSent = !state.vanished.has(ownerPortId);
+  state.pendingRoutes.set(id, { ...route, isSent });
+  if (isSent) post(state, ownerPortId, forwarded);
+}
+
+function dropRoute(state: BrokerState, id: string, route: PendingRoute): void {
+  const { fromPortId, ownerPortId, forwarded } = route;
+  state.pendingRoutes.delete(id);
+  if (forwarded.op === 'beginTx' && ownerPortId !== fromPortId)
+    state.txTracker.markOrphanedBegin(id, ownerPortId, forwarded.dbName);
+}
+
+function rejectRoute(
+  state: BrokerState,
+  id: string,
+  { fromPortId, requestId }: Pick<PendingRoute, 'fromPortId' | 'requestId'>,
+  reason: string | Error
+): void {
+  state.pendingRoutes.delete(id);
+  const error = serializeError(
+    typeof reason === 'string' ? leaderLostError(reason) : reason
+  );
+  post(state, fromPortId, { id: requestId, ok: false, error });
+}
+
+function passOnRoutes(
+  state: BrokerState,
+  slot: DbSlot,
+  { portId, dbName, saidGoodbye, unsettled }: Leaver
+): boolean {
+  let leftUnanswered = false;
+  const { ownerPortId } = slot;
   for (const [id, route] of [...state.pendingRoutes]) {
-    if (route.fromPortId !== portId || route.dbName !== dbName) continue;
-    state.pendingRoutes.delete(id);
-    if (route.op === 'beginTx' && route.ownerPortId !== portId) {
-      state.txTracker.markOrphanedBegin(id, route.ownerPortId, route.dbName);
+    const { forwarded } = route;
+    if (route.ownerPortId !== portId || forwarded.dbName !== dbName) continue;
+    const wasUntouched =
+      !route.isSent || (saidGoodbye && unsettled?.includes(id) === false);
+    if (ownerPortId !== null && mayAskNextOwner(forwarded.op, wasUntouched)) {
+      sendToOwner(state, id, { ...route, ownerPortId });
+      continue;
     }
+    const lost = leaderLostError('Database owner disconnected');
+    rejectRoute(state, id, route, wasUntouched ? untouched(lost) : lost);
+    leftUnanswered = true;
   }
+  return leftUnanswered;
 }
 
 function releaseOwnerFromSlot(
   state: BrokerState,
   slot: DbSlot,
-  args: {
-    readonly portId: string;
-    readonly dbName: string;
-    readonly saidGoodbye: boolean;
-  }
+  leaver: Leaver
 ): void {
-  const { portId, dbName, saidGoodbye } = args;
+  const { portId, dbName, saidGoodbye, unsettled = [] } = leaver;
   state.txTracker.clearDb(dbName);
   if (state.forceReleaseWait?.pendingOwnerIds.has(portId) === true) {
     slot.ownerPortId = null;
   } else {
     promoteOwner(state, dbName, slot);
   }
-  const leftUnanswered = rejectPendingRoutes(state, {
-    deadPortId: portId,
-    reason: 'Database owner disconnected',
-  });
-  if (leftUnanswered || !saidGoodbye) {
+  const leftUnanswered = passOnRoutes(state, slot, leaver);
+  if (leftUnanswered || unsettled.length > 0 || !saidGoodbye) {
     fanoutDbChanged(state, portId, { type: 'db-changed', dbName });
   }
 }
 
-function releasePortFromDb(
-  state: BrokerState,
-  portId: string,
-  dbName: string,
-  saidGoodbye: boolean
-): void {
+function releasePortFromDb(state: BrokerState, leaver: Leaver): void {
+  const { portId, dbName } = leaver;
   const slot = state.slots.get(dbName);
   if (slot === undefined || !slot.portIds.has(portId)) return;
   const wasOwner = slot.ownerPortId === portId;
   slot.portIds.delete(portId);
   slot.refCount = Math.max(0, slot.refCount - 1);
-  if (wasOwner) {
-    releaseOwnerFromSlot(state, slot, { portId, dbName, saidGoodbye });
-  } else {
-    releaseProxyRoutes(state, portId, dbName);
-    state.txTracker.onProxyLeft(dbName, portId, slot.ownerPortId);
-  }
+  for (const [id, route] of [...state.pendingRoutes])
+    if (route.fromPortId === portId && route.forwarded.dbName === dbName)
+      dropRoute(state, id, route);
+  if (wasOwner) releaseOwnerFromSlot(state, slot, leaver);
+  else state.txTracker.onProxyLeft(dbName, portId, slot.ownerPortId);
   if (slot.refCount === 0) scheduleClose(state, dbName, slot);
   if (wasOwner) stopWaitingForOwner(forceReleaseHost(state), portId);
 }
@@ -222,8 +262,21 @@ function watchPortLiveness(
 ): void {
   if (lock === undefined || state.liveness === undefined) return;
   if (state.lockWatched.has(portId) || !state.ports.has(portId)) return;
-  if (state.liveness(lock, () => detachPort(state, portId)))
+  if (state.liveness(lock, () => pageVanished(state, portId)))
     state.lockWatched.add(portId);
+}
+
+function pageVanished(state: BrokerState, portId: string): void {
+  const isGoodbyeMissed = [...state.pendingRoutes.values()].some(
+    ({ ownerPortId, forwarded }) =>
+      ownerPortId === portId && dependsOnGoodbye(forwarded.op)
+  );
+  if (!isGoodbyeMissed) {
+    detachPort(state, portId);
+    return;
+  }
+  state.vanished.add(portId);
+  state.timers.setTimeout(() => detachPort(state, portId), LAST_LETTERS_MS);
 }
 
 async function handleConnect(
@@ -263,8 +316,14 @@ function handleDisconnect(
   portId: string,
   request: RpcRequest<'disconnect'>
 ): void {
+  const { dbName, payload } = request;
   const release = () => {
-    releasePortFromDb(state, portId, request.dbName, true);
+    releasePortFromDb(state, {
+      portId,
+      dbName,
+      saidGoodbye: true,
+      unsettled: payload.unsettled,
+    });
     post(state, portId, { id: request.id, ok: true, result: null });
   };
   const chain = state.connectChains.get(request.dbName);
@@ -280,24 +339,6 @@ function handleDisconnect(
     return slot;
   });
   state.connectChains.set(request.dbName, next);
-}
-
-function routeToOwner(
-  state: BrokerState,
-  fromPortId: string,
-  request: RpcRequest
-): void {
-  const slot = state.slots.get(request.dbName);
-  const ownerId = slot?.ownerPortId ?? null;
-  if (ownerId === null || slot === undefined) {
-    post(state, fromPortId, {
-      id: request.id,
-      ok: false,
-      error: serializeError(leaderLostError('No database owner')),
-    });
-    return;
-  }
-  post(state, ownerId, { ...request, from: fromPortId });
 }
 
 function fanoutDbChanged(
@@ -334,13 +375,14 @@ function routeOwnerResponse(
   const route = state.pendingRoutes.get(response.id);
   if (route === undefined || route.ownerPortId !== portId) return;
   state.pendingRoutes.delete(response.id);
+  const { op, dbName } = route.forwarded;
   if (
-    route.op === 'beginTx' &&
+    op === 'beginTx' &&
     state.txTracker.handleBeginResponse({
-      dbName: route.dbName,
+      dbName,
       ownerPortId: portId,
       callerPortId: route.fromPortId,
-      callerAttached: isCallerInSlot(state, route.dbName, route.fromPortId),
+      callerAttached: isCallerInSlot(state, dbName, route.fromPortId),
       response,
     })
   ) {
@@ -382,7 +424,7 @@ function handleRpcRequest(
     return;
   }
   if (isOpRequest(message, 'connect')) {
-    void handleConnect(state, portId, message);
+    if (state.ports.has(portId)) void handleConnect(state, portId, message);
     return;
   }
   if (isOpRequest(message, 'disconnect')) {
@@ -390,20 +432,15 @@ function handleRpcRequest(
     return;
   }
   state.txTracker.onEndingRequest(message.dbName, message);
-  const ownerId = state.slots.get(message.dbName)?.ownerPortId ?? null;
-  if (ownerId !== null) {
-    const forwardedId = JSON.stringify([portId, message.id]);
-    state.pendingRoutes.set(forwardedId, {
-      fromPortId: portId,
-      ownerPortId: ownerId,
-      requestId: message.id,
-      dbName: message.dbName,
-      op: message.op,
-    });
-    routeToOwner(state, portId, { ...message, id: forwardedId });
+  const ownerPortId = state.slots.get(message.dbName)?.ownerPortId ?? null;
+  const id = JSON.stringify([portId, message.id]);
+  const forwarded = { ...message, id, from: portId };
+  const route = { fromPortId: portId, requestId: message.id, forwarded };
+  if (ownerPortId === null) {
+    rejectRoute(state, id, route, 'No database owner');
     return;
   }
-  routeToOwner(state, portId, message);
+  sendToOwner(state, id, { ...route, ownerPortId });
 }
 
 function handleBrokerMessage(
@@ -411,72 +448,41 @@ function handleBrokerMessage(
   portId: string,
   message: unknown
 ): void {
-  state.lastSeen.set(portId, state.timers.now());
+  if (state.ports.has(portId)) state.lastSeen.set(portId, state.timers.now());
   if (isDbChanged(message)) {
-    fanoutDbChanged(state, portId, message);
+    const { goodbye, ...news } = message;
+    fanoutDbChanged(state, portId, news);
+    if (goodbye !== undefined)
+      releasePortFromDb(state, {
+        portId,
+        dbName: news.dbName,
+        saidGoodbye: true,
+        unsettled: goodbye.unsettled,
+      });
     return;
   }
   if (isRpcResponse(message)) {
     routeOwnerResponse(state, portId, message);
     return;
   }
-  if (!isRpcRequest(message)) {
-    if (isForceReleaseAllMessage(message)) {
-      handleForceReleaseAll(state, portId, message);
-    }
-    return;
-  }
-  handleRpcRequest(state, portId, message);
-}
-
-function clearTrackedOrphans(
-  state: BrokerState,
-  opts: { readonly deadPortId?: string; readonly rejectAll?: boolean }
-): void {
-  if (opts.rejectAll === true) state.txTracker.clearAll();
-  else if (opts.deadPortId !== undefined)
-    state.txTracker.clearOwner(opts.deadPortId);
-}
-
-function rejectPendingRoutes(
-  state: BrokerState,
-  opts: {
-    readonly deadPortId?: string;
-    readonly rejectAll?: boolean;
-    readonly reason: string;
-  }
-): boolean {
-  clearTrackedOrphans(state, opts);
-  let leftUnanswered = false;
-  const error = serializeError(leaderLostError(opts.reason));
-  for (const [id, route] of [...state.pendingRoutes]) {
-    const ownerDead =
-      opts.rejectAll === true || route.ownerPortId === opts.deadPortId;
-    const fromDead = route.fromPortId === opts.deadPortId;
-    if (!ownerDead && !fromDead) continue;
-    state.pendingRoutes.delete(id);
-    if (fromDead && !ownerDead && route.op === 'beginTx') {
-      state.txTracker.markOrphanedBegin(id, route.ownerPortId, route.dbName);
-    }
-    if (ownerDead && !fromDead) {
-      leftUnanswered = true;
-      post(state, route.fromPortId, { id: route.requestId, ok: false, error });
-    }
-  }
-  return leftUnanswered;
+  if (isRpcRequest(message)) handleRpcRequest(state, portId, message);
+  else if (isForceReleaseAllMessage(message))
+    handleForceReleaseAll(state, portId, message);
 }
 
 function detachPort(state: BrokerState, portId: string): void {
   for (const dbName of [...state.slots.keys()]) {
-    releasePortFromDb(state, portId, dbName, false);
+    releasePortFromDb(state, { portId, dbName, saidGoodbye: false });
   }
-  rejectPendingRoutes(state, {
-    deadPortId: portId,
-    reason: 'Database owner disconnected',
-  });
+  state.txTracker.clearOwner(portId);
+  for (const [id, route] of [...state.pendingRoutes])
+    if (route.fromPortId === portId) dropRoute(state, id, route);
+    else if (route.ownerPortId === portId)
+      rejectRoute(state, id, route, 'Database owner disconnected');
   state.ports.delete(portId);
   state.lastSeen.delete(portId);
   state.lockWatched.delete(portId);
+  state.vanished.delete(portId);
 }
 
 export function createBrokerCore(
@@ -496,6 +502,7 @@ export function createBrokerCore(
     forceReleaseWait: null,
     timers,
     lockWatched: new Set(),
+    vanished: new Set(),
     liveness,
   };
   return {

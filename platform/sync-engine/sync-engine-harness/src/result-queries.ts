@@ -102,6 +102,7 @@ export const notesPage = defineQuery({
 });
 
 export const folderNotes = defineQuery({
+  hydrates: ['notes'],
   name: 'folderNotes',
   params: z.object({ folderId: z.string().min(1) }),
   sampleParams: { folderId: 'folder-sample' },

@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import {
   fixedPlayers,
   type GameFrame,
@@ -24,7 +25,7 @@ import {
 import { poppableColumns } from '@product/connect-four-shared/connect-four-variants';
 import { TurnActions } from '@product/game-ui-client/game-command';
 import type { JSX } from '@solidjs/web';
-import { createMemo, createSignal, Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 
 const ConnectFourBoard = deferredComponent(
   () => import('./connect-four-board'),
@@ -73,7 +74,8 @@ export function ConnectFourGameBoard(props: BoardProps): JSX.Element {
 }
 
 function createBoardView(props: BoardProps, analysis: boolean) {
-  const game = createMemo(() => readGame(props.position));
+  const position = createMemo(() => props.position);
+  const game = createMemo(() => readGame(position()));
   const hint = createMemo(() =>
     suggestedStep(game, props.suggested, !analysis && props.interactive)
   );
@@ -191,12 +193,16 @@ function createMoveChoice(props: GameBoardProps, analysis: boolean) {
   const canDrop = createMemo(
     () => props.interactive && legalColumns(game()).length > 0
   );
-  const syncKey = createMemo(() => props.syncKey);
-  const [popChoice, setPopChoice] = createSignal(() => {
-    game();
-    if (analysis) syncKey();
-    return canPop() && (!canDrop() || (analysis && hint()?.kind === 'pop'));
-  });
+  const [popChoice, setPopChoice] = createSteadySignal(
+    () => ({
+      position: props.position,
+      attempt: analysis ? props.syncKey : undefined,
+      hinted: analysis ? hint() : undefined,
+      canPop: canPop(),
+      canDrop: canDrop(),
+    }),
+    (now) => now.canPop && (!now.canDrop || now.hinted?.kind === 'pop')
+  );
   const popMode = () => canPop() && popChoice();
   return { game, canPop, canDrop, popMode, setPopChoice, Board };
 }

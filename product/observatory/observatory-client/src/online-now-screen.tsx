@@ -64,7 +64,7 @@ export function OnlineNowScreen(): JSX.Element {
           canWatch={false}
           onSearchChange={() => undefined}
           onWatch={() => undefined}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
         />
       )}
     >

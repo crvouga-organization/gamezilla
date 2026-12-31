@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import type { Timers } from '@platform/clock-shared/types';
 import { createNoopLogger } from '@platform/logger-shared/logger';
+import { isTxPreempted } from '@platform/sql-client-sqlite-shared/preemption';
 import { createOwnerRuntime } from '@platform/sql-client-sqlite-web-client/owner-runtime';
 import { createMemorySqlOwner } from '@platform/sql-client-sqlite-web-shared/memory-sql-owner';
 import type {
@@ -8,7 +9,6 @@ import type {
   RpcRequest,
   RpcResponse,
 } from '@platform/sql-client-sqlite-web-shared/rpc';
-import { RPC_ERROR_TX_PREEMPTED } from '@platform/sql-client-sqlite-web-shared/rpc';
 
 const parkedTimers: Timers = {
   setTimeout: () => 0,
@@ -75,7 +75,7 @@ test('a late statement for a preempted transaction still reports that preemption
     });
     expect(late.ok).toBe(false);
     if (late.ok) return;
-    expect(late.error.code).toBe(RPC_ERROR_TX_PREEMPTED);
+    expect(isTxPreempted(late.error)).toBe(true);
     expect(late.error.message).not.toContain('is not active');
   } finally {
     await runtime.close();

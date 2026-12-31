@@ -1,11 +1,20 @@
 import { expect, test } from 'bun:test';
 import { createRng } from '@platform/test-runtime-shared/rng';
-import { oneOf, recipeFor } from '../src/arguments';
-import { COMMANDS, type Command } from '../src/commands';
-import { hasRight, LEAVING } from '../src/rights';
-import { ask, type Commands, openCommands, signInAll } from './command-script';
+import { oneOf, recipeFor } from '@product/product-server-harness/arguments';
+import {
+  COMMANDS,
+  type Command,
+} from '@product/product-server-harness/commands';
+import { hasRight, LEAVING } from '@product/product-server-harness/rights';
+import {
+  ask,
+  type Commands,
+  openCommands,
+  prepareFor,
+  signInAll,
+} from './command-script';
 
-export const DURING_SAVE = 8;
+export const DURING_SAVE = 3;
 
 type Strike = (script: Commands) => Promise<void>;
 
@@ -24,6 +33,7 @@ async function survives(
       point.devices.filter((one) => hasRight(one, name))
     )
   );
+  await prepareFor(script, name, device.name);
   await strike(script);
   const { answer, verdicts } = await ask(script, device.name, {
     name,

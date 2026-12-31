@@ -7,7 +7,10 @@ export type DragGeometry = {
   readonly anchorY: number;
 };
 
-export function dragGeometry(cellPx: number, touch: boolean): DragGeometry {
+export function dragGeometry({
+  cellPx,
+  touch,
+}: Pick<PieceDragBegin, 'cellPx' | 'touch'>): DragGeometry {
   return touch
     ? { cellPx, zoom: TOUCH_ZOOM, anchorY: TOUCH_BASE_ANCHOR }
     : { cellPx, zoom: 1, anchorY: 0.5 };
@@ -98,7 +101,7 @@ export function createPieceDrag(classes: PieceDragClasses): PieceDrag {
     begin(args) {
       avatar ??= createAvatar(args.element.ownerDocument, classes);
       element = args.element;
-      geometry = dragGeometry(args.cellPx, args.touch);
+      geometry = dragGeometry(args);
       x = args.clientX;
       y = args.clientY;
       if (avatar.dataset['piece'] !== args.element.dataset['piece']) {

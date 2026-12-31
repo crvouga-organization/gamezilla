@@ -10,7 +10,7 @@ import {
   LOCK_ON_MS,
 } from '@product/battleship-client/battleship-board';
 import { battleshipFrame } from '@product/battleship-client/battleship-frame';
-import { CELLS } from '@product/battleship-shared/battleship-board';
+import { CLASSIC } from '@product/battleship-shared/battleship-board';
 import { acceptFleet } from '@product/battleship-shared/battleship-fleet';
 import { encodeBattleshipPosition } from '@product/battleship-shared/battleship-position';
 import {
@@ -103,7 +103,7 @@ test('the incoming hit settles on the fleet and leaves the earlier miss still', 
 test('the targeting grid shows only the public shots, never a ship that was not hit', () => {
   board({ setup: FLEET });
   const fired = new Set(['a1', 'b1']);
-  for (const cell of CELLS) {
+  for (const cell of CLASSIC.cells) {
     const element = target(cell);
     if (fired.has(cell)) continue;
     expect(element.getAttribute('data-tone')).toBe('open');

@@ -1,6 +1,10 @@
 import { Plural, Trans, useLingui } from '@platform/lingui-solid-client/macro';
 import type { SyncEngineStatus } from '@platform/sync-engine-snapshots-client/sync-status';
-import { Action } from '@platform/ui-semantic-client/semantic-action';
+import {
+  Action,
+  type Operation,
+  useOperation,
+} from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
   CollectionContext,
@@ -219,12 +223,35 @@ export type SyncScreenViewProps = {
   readonly status: SyncEngineStatus;
   readonly refusedCount?: number;
   readonly refusedChanges?: JSX.Element;
-  readonly onRetry: () => void;
+  /** Asks for updates; resolves with how syncing stands afterwards. */
+  readonly onRetry: () => Promise<SyncEngineStatus>;
 };
+
+function useSyncNow(props: SyncScreenViewProps): Operation {
+  const { t } = useLingui();
+  const title = useSummaryTitle();
+  let found: SyncSummary = 'connected';
+  return useOperation({
+    operation: async (allowDeparture) => {
+      allowDeparture();
+      const status = await props.onRetry();
+      found = summaryOf(status);
+      if (found !== 'connected') throw new Error(`Syncing ended as ${found}`);
+    },
+    get labels() {
+      return {
+        idle: t`Sync now`,
+        loading: t`Syncing…`,
+        success: t`Checked for updates`,
+        error: title(found),
+      };
+    },
+  });
+}
 
 /** A successful sync can still include changes the server refused. */
 export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
-  const { t } = useLingui();
+  const syncNow = useSyncNow(props);
   return (
     <Page
       purpose="settings"
@@ -250,9 +277,8 @@ export function SyncScreenView(props: SyncScreenViewProps): JSX.Element {
             purpose={
               stalled(summaryOf(props.status)) ? 'primary' : 'alternative'
             }
-            label={t`Sync now`}
             task="refresh"
-            run={() => props.onRetry()}
+            operation={syncNow}
             dataSet={{ testid: 'sync-retry' }}
           />
         </Section>

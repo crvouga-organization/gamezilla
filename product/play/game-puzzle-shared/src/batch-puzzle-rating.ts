@@ -18,7 +18,7 @@ import { QUOTA_NOT_CHARGED } from '@product/permissions-shared/mutation-permissi
 import { ACTION } from '@product/permissions-shared/permission-catalog';
 import * as z from 'zod';
 import { PUZZLE_INTERACTION_KIND } from './interaction-entities';
-import { PUZZLE_POOL_RATING_CEILING } from './puzzle-feed-config';
+import { PUZZLE_POOL_RATING_CEILING } from './pool-ratings';
 import { puzzleNamespaceOf, puzzleOwnerKey } from './puzzle-namespace';
 import { ratedStartKey, ratedStartKeyPrefix } from './rated-start-key';
 import { isPuzzleScorePermille } from './rating';

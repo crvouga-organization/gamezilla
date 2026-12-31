@@ -26,6 +26,10 @@ import {
 } from '@product/observatory-shared/observatory-routes';
 import { PERMISSIONS_CLIENT } from '@product/permissions-client/sub-client';
 import { PROFILE_CLIENT } from '@product/profile-client/sub-client';
+import {
+  PLAY_GAME_ROUTE,
+  PLAY_PATH,
+} from '@product/quick-play-client/quick-play-kind';
 import { createSearchClient } from '@product/search-client/create-sub-client';
 import { createDeferredSpacesClient } from '@product/spaces-client/deferred-sub-client';
 import { createDeferredGameRegistry } from '@product/spaces-client/game-registry-source';
@@ -51,12 +55,6 @@ export function preloadNavigation(): void {
 
 const GAME_PLUGINS = deferredModule(() => import('./game-plugins-bundle'));
 
-function loadBundledPlugins() {
-  return GAME_PLUGINS.load().then((loaded) =>
-    loaded.loadGamePluginsAcrossTurns(yieldMacrotask)
-  );
-}
-
 warmGamesWith(async () => {
   if (GAME_PLUGINS.peek() === undefined)
     await evaluateStagedModulesOnWall(GAME_RULES_STAGE);
@@ -75,18 +73,19 @@ export function onAppGamePluginsLoaded(listener: () => void): () => void {
 
 const GAME_REGISTRY = createDeferredGameRegistry(async () => {
   await evaluateStagedModulesOnWall(GAME_PLUGIN_STAGE);
-  const loaded = await loadBundledPlugins();
+  const bundle = await GAME_PLUGINS.load();
+  const loaded = await bundle.loadGamePluginsAcrossTurns(yieldMacrotask);
   for (const listener of [...loadedListeners]) listener();
   return {
     games: loaded.definitions,
     clients: loaded.clients,
+    turnGames: loaded.turnGames,
   };
 });
 
 async function loadTurnGames() {
-  await GAME_REGISTRY.load();
-  const loaded = await loadBundledPlugins();
-  return loaded.turnGames;
+  const { turnGames } = await GAME_REGISTRY.load();
+  return turnGames;
 }
 
 const PUZZLE_OUTLINES = deferredModule(
@@ -101,24 +100,25 @@ const SPACES_CLIENT = createDeferredSpacesClient({
 const PUZZLE_CATALOGUE_CLIENT = createDeferredPuzzleCatalogueClient({
   path: PUZZLE_CATALOGUE_PATH,
   administration: ADMINISTRATION_PATH,
-  loadGames: async () => {
-    await GAME_REGISTRY.load();
-    const loaded = await loadBundledPlugins();
-    return {
-      turnGames: loaded.turnGames,
-      clients: loaded.clients,
-    };
-  },
+  loadGames: GAME_REGISTRY.load,
 });
 
 const SearchWithGames = deferredComponent(() => import('./search-with-games'));
+
+const PlayLinkScreen = deferredComponent(
+  () => import('./play-link-screen'),
+  'PlayLinkScreen'
+);
 
 export const APP_SUB_CLIENTS: readonly SubClient[] = [
   PROFILE_CLIENT,
   ACCOUNT_PRIVACY_CLIENT,
   defineSubClient({
     name: 'quick-play',
-    routes: [],
+    routes: [
+      { path: PLAY_PATH, component: PlayLinkScreen },
+      { path: PLAY_GAME_ROUTE, component: PlayLinkScreen },
+    ],
     chrome: QuickPlayGames,
   }),
   SPACES_CLIENT,

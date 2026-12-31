@@ -1,28 +1,20 @@
-export function setPageKeysSelected(
-  keys: readonly string[],
-  pageKeys: readonly string[],
-  selectAll: boolean
+export function selectKeys(
+  selected: readonly string[],
+  keys: readonly string[]
 ): readonly string[] {
-  if (selectAll) {
-    const next = new Set(keys);
-    for (const key of pageKeys) {
-      next.add(key);
-    }
-    return [...next];
-  }
-  const pageSet = new Set(pageKeys);
-  return keys.filter((key) => !pageSet.has(key));
+  if (keys.length === 1 && keys[0] !== undefined && selected.includes(keys[0]))
+    return selected;
+  const next = new Set(selected);
+  for (const key of keys) next.add(key);
+  return [...next];
 }
 
-export function toggleSelectedKey(
-  keys: readonly string[],
-  key: string,
-  selected: boolean
+export function deselectKeys(
+  selected: readonly string[],
+  keys: readonly string[]
 ): readonly string[] {
-  if (selected) {
-    return keys.includes(key) ? keys : [...keys, key];
-  }
-  return keys.filter((k) => k !== key);
+  const removed = new Set(keys);
+  return selected.filter((key) => !removed.has(key));
 }
 
 export function pageSelectionState(

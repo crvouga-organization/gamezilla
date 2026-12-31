@@ -1,13 +1,11 @@
 import {
   boardFor,
   CLASSIC,
-  isCell,
-  offsetCell,
-  orthogonalNeighbours,
   PRESETS,
   parseBoard,
   resizedBoard,
 } from './battleship-board';
+import { isCell, offsetCell, orthogonalNeighbours } from './battleship-grid';
 import type { BattleMode } from './battleship-salvo';
 import {
   formatBattleMode,

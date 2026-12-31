@@ -1,5 +1,6 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
-import { type Accessor, createEffect } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import type { BillingView } from './billing-view-model';
 import { refreshSubscription } from './refresh-subscription';
 import { useRefreshSubscription } from './use-billing-operations';
@@ -14,7 +15,7 @@ export function useProviderSubscriptionCheck(
       ask,
       refresh: () => void engine.refreshQueries('changed'),
     });
-  createEffect(
+  createSteadyEffect(
     () => view().askProvider,
     (asks) => {
       if (asks) void check();

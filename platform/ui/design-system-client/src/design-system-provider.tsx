@@ -3,10 +3,10 @@ import { HapticsProvider } from '@platform/device-client/solid';
 import type { HapticsPort } from '@platform/device-shared/haptics';
 import {
   AudioPlaybackProvider,
-  SoundEngineProvider,
   useOptionalAudioPlaybackPort,
   useOptionalSoundEngine,
-} from '@platform/sounds-client/solid';
+} from '@platform/sounds-client/contexts';
+import { SoundEngineProvider } from '@platform/sounds-client/solid';
 import type { AudioPlaybackPort } from '@platform/sounds-shared/ports';
 import {
   ThemeProvider,

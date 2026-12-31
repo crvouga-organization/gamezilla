@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
-import {
-  AUTH_SSO_CANCELLED_ERROR,
-  AUTH_SSO_POPUP_BLOCKED_ERROR,
-} from '@platform/sign-in-inhouse-client/auth-client-http';
+import { AUTH_SSO_POPUP_BLOCKED_ERROR } from '@platform/sign-in-inhouse-client/auth-client-http';
 import type { OpenAuthSession } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import {
   clearBearerOnUnauthorizedSession,
@@ -13,6 +10,7 @@ import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 
 const BASE_URL = 'http://auth.test';
 const CALLBACK = 'myapp://sso-callback';
@@ -74,7 +72,8 @@ describe('createInhouseAuthClient / oauth', () => {
 });
 
 describe('createInhouseAuthClient / oauth', () => {
-  test('cancel maps to AUTH_SSO_CANCELLED_ERROR', async () => {
+  // regression: a-cancelled-connection-gave-no-reason
+  test('cancel maps to cancelled', async () => {
     const port = createInhouseAuthClient({
       baseURL: BASE_URL,
       ...createHarnessClock(),
@@ -88,9 +87,9 @@ describe('createInhouseAuthClient / oauth', () => {
       openAuthSession: async () => ({ type: 'cancel' }),
     });
 
-    await expect(port.signIn('google')).rejects.toThrow(
-      AUTH_SSO_CANCELLED_ERROR
-    );
+    await expect(port.signIn('google')).rejects.toMatchObject({
+      code: AUTH_ERROR.cancelled,
+    });
   });
 
   test('blocked popup maps to AUTH_SSO_POPUP_BLOCKED_ERROR', async () => {
@@ -127,9 +126,9 @@ describe('createInhouseAuthClient / oauth', () => {
       }),
     });
 
-    await expect(port.signIn('google')).rejects.toThrow(
-      AUTH_SSO_CANCELLED_ERROR
-    );
+    await expect(port.signIn('google')).rejects.toMatchObject({
+      code: AUTH_ERROR.cancelled,
+    });
   });
 });
 

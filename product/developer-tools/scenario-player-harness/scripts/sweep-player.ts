@@ -1,6 +1,5 @@
 // @io-wall-ok filesystem
 
-import { test } from 'bun:test';
 import { writeFileSync } from 'node:fs';
 import { present } from '@platform/assert-shared/present';
 import { wallTimers } from '@platform/clock-shared/wall';
@@ -16,9 +15,9 @@ import { parseScenario } from '@platform/deterministic-scenario-shared/scenario'
 import { loadTargets } from '@product/scenario-catalog-harness/load-targets';
 import { SCENARIO_GROUP } from '@product/scenario-catalog-harness/scenario-groups';
 import * as z from 'zod';
-import { refuseOutsideNetwork } from '../src/outside-network';
 import { limitsWith } from '../src/player-limits';
 import { playerRequest } from '../src/player-process';
+import { runPlayer } from '../src/run-player';
 
 const REQUEST = z.object({
   group: SCENARIO_GROUP,
@@ -38,8 +37,7 @@ const REQUEST = z.object({
     .optional(),
 });
 
-test('sweeps fault placements in a passing recording', async () => {
-  refuseOutsideNetwork();
+await runPlayer(async () => {
   const request = REQUEST.parse(await playerRequest());
   const { group, out, maxReplays, only } = request;
   const scenario = parseScenario(request.scenario);
@@ -77,4 +75,4 @@ test('sweeps fault placements in a passing recording', async () => {
       })),
     })
   );
-}, 0x7fffffff);
+});

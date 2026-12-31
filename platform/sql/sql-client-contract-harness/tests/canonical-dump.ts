@@ -1,5 +1,6 @@
 import { encodeSqlDumpCell } from '@platform/sql-client-shared/cell-codec';
 import type { SqlDumpValue } from '@platform/sql-client-shared/types';
+import type { SqlDialect } from './types';
 
 export type LogicalColumnType =
   | 'uuid'
@@ -108,9 +109,15 @@ const CANONICALIZERS: Partial<Record<LogicalColumnType, Canonicalizer>> = {
   json: canonJson,
 };
 
+const isParsedByDriver = (
+  columnType: LogicalColumnType,
+  dialect: SqlDialect
+): boolean => columnType === 'json' && dialect === 'postgres';
+
 function canonicalizeCell(
   value: unknown,
-  columnType: LogicalColumnType
+  columnType: LogicalColumnType,
+  dialect: SqlDialect
 ): SqlDumpValue {
   if (typeof value === 'bigint') {
     throw new Error(
@@ -118,32 +125,34 @@ function canonicalizeCell(
     );
   }
   const canonicalizer = CANONICALIZERS[columnType];
-  if (canonicalizer === undefined) return encodeSqlDumpCell(value);
+  if (canonicalizer === undefined || isParsedByDriver(columnType, dialect))
+    return encodeSqlDumpCell(value);
   return canonicalizer(value) ?? encodeSqlDumpCell(value);
 }
 
+type LogicalColumns = readonly {
+  readonly name: string;
+  readonly type: LogicalColumnType;
+}[];
+
 function canonicalizeRow(
   row: Record<string, unknown>,
-  columns: readonly {
-    readonly name: string;
-    readonly type: LogicalColumnType;
-  }[]
+  columns: LogicalColumns,
+  dialect: SqlDialect
 ): Record<string, SqlDumpValue> {
   const out: Record<string, SqlDumpValue> = Object.create(null);
   for (const col of columns) {
-    out[col.name] = canonicalizeCell(row[col.name], col.type);
+    out[col.name] = canonicalizeCell(row[col.name], col.type, dialect);
   }
   return out;
 }
 
 export function canonicalizeRows(
   rows: readonly Record<string, unknown>[],
-  columns: readonly {
-    readonly name: string;
-    readonly type: LogicalColumnType;
-  }[]
+  columns: LogicalColumns,
+  dialect: SqlDialect = 'sqlite'
 ): readonly Record<string, SqlDumpValue>[] {
-  return rows.map((row) => canonicalizeRow(row, columns));
+  return rows.map((row) => canonicalizeRow(row, columns, dialect));
 }
 
 export function stableJson(value: unknown): string {

@@ -1,4 +1,4 @@
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import type { Square } from '@product/chess-board-core-shared/types';
 import {
@@ -140,7 +140,7 @@ function personActions(
       ];
 }
 
-export function spaceChessPlay(
+function spaceChessPlay(
   role: SpaceStorySeat,
   onAction: (id: string) => void
 ): SpaceGamePlay {

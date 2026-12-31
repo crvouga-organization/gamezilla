@@ -199,6 +199,7 @@ const PAINT_ONLY_ATTRIBUTES = new Set([
   'data-disabled',
   'data-face',
   'data-pressed',
+  'style',
 ]);
 
 function commandLook(command: HTMLElement): string {
@@ -334,6 +335,7 @@ type RowOverflowPlan =
       readonly kind: 'apply';
       readonly commands: readonly HTMLElement[];
       readonly more: readonly HTMLElement[];
+      readonly widths?: ReadonlyMap<HTMLElement, number>;
     }
   | {
       readonly kind: 'measure';
@@ -352,9 +354,14 @@ function planRowOverflow(
   const widths = rememberedWidths(cache, metrics.key, commands);
   if (widths !== undefined) {
     const more = computeOverflow(commands, metrics.width, metrics.gap, widths);
-    return { kind: 'apply', commands, more };
+    return { kind: 'apply', commands, more, widths };
   }
   return { kind: 'measure', commands, metrics };
+}
+
+function keepWordsWhole(widths: ReadonlyMap<HTMLElement, number>): void {
+  for (const [command, width] of widths)
+    command.style.setProperty('--command-words', `${width}px`);
 }
 
 function commitRowOverflow(
@@ -373,10 +380,12 @@ function commitRowOverflow(
       widths
     );
     applyOverflowMarks(plan.commands, more);
+    keepWordsWhole(widths);
     onMore(more.length > 0);
     return;
   }
   applyOverflowMarks(plan.commands, plan.more);
+  if (plan.widths) keepWordsWhole(plan.widths);
   onMore(plan.more.length > 0);
 }
 

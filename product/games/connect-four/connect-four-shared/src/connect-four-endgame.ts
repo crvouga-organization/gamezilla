@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
-import { type ConnectFour, maxMovesPerRound, playStep } from './connect-four';
+import { type ConnectFour, playStep } from './connect-four';
+import { maxMovesPerRound } from './connect-four-config';
 import type { ConnectFourStep } from './connect-four-steps';
 import { legalSteps } from './connect-four-variants';
 

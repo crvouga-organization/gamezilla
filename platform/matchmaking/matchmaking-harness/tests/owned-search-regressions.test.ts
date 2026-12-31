@@ -5,8 +5,8 @@ import {
   stop,
   wait,
 } from '@platform/matchmaking-harness/matchmaking-actions';
+import { lastBegin } from '@platform/matchmaking-harness/matchmaking-requests';
 import {
-  lastBegin,
   participantIds,
   statusOf,
 } from '@platform/matchmaking-harness/observations';

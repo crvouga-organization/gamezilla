@@ -33,8 +33,8 @@ function makeRuntime<Q extends Ports>(
     with<R extends Record<string, unknown>>(
       extra: (s: Session<Q>) => R | Promise<R>
     ): Runtime<Q & R> {
-      return makeRuntime<Q & R>(async (seed, decisions) => {
-        const session = await open(seed, decisions);
+      return makeRuntime<Q & R>(async (...request) => {
+        const session = await open(...request);
         return initializeSession(session, async () =>
           withExtraPorts(session, await extra(session))
         );

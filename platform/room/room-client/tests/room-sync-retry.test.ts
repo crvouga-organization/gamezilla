@@ -10,6 +10,7 @@ import { RoomCacheInvalidated } from '@platform/room-shared/cache-invalidation';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import { ROOM_WIRE_KIND, WIRE_VERSION } from '@platform/room-shared/wire';
 import { roomActorEntry } from '../src/room-actor';
+import { createReadmission } from '../src/room-readmission';
 import {
   countingModule,
   countKey,
@@ -347,4 +348,66 @@ test('closing during a stalled room recovery cancels the remaining buffered fram
     room.close();
     uninstall();
   }
+});
+
+test('repeated stalled syncs back off exponentially across reconnect opens and stop at the attempt cap', async () => {
+  const rig = await openTestRoom();
+  try {
+    expect(rig.sent).toHaveLength(1);
+    rig.clock.advance(5_000);
+    expect(rig.sent).toHaveLength(2);
+    expect(rig.reconnects()).toBe(0);
+
+    rig.clock.advance(5_000);
+    expect(rig.reconnects()).toBe(1);
+
+    const delays = [10_000, 20_000, 40_000, 60_000, 60_000, 60_000];
+    for (const [index, delay] of delays.entries()) {
+      rig.clock.advance(delay - 1);
+      expect(rig.reconnects()).toBe(index + 1);
+      rig.clock.advance(1);
+      expect(rig.reconnects()).toBe(index + 2);
+    }
+
+    rig.clock.advance(300_000);
+    expect(rig.reconnects()).toBe(delays.length + 1);
+  } finally {
+    rig.room.close();
+  }
+});
+
+test('readmission enforces cooldown after admitted, backs off with jitter, caps attempts, and resets after quiet window', () => {
+  const { clock } = createHarnessClock({ startMs: 1_000 });
+  let asks = 0;
+  const readmission = createReadmission({
+    clock,
+    reconnect: () => {
+      asks += 1;
+    },
+    random: () => 0,
+  });
+
+  expect(readmission.ask()).toBe(true);
+  expect(asks).toBe(1);
+  readmission.admitted();
+  expect(readmission.ask()).toBe(false);
+  expect(asks).toBe(1);
+
+  const delays = [5_000, 5_000, 10_000, 20_000, 30_000, 30_000, 30_000];
+  for (const [index, delay] of delays.entries()) {
+    clock.advance(delay - 1);
+    expect(readmission.ask()).toBe(false);
+    clock.advance(1);
+    expect(readmission.ask()).toBe(true);
+    expect(asks).toBe(index + 2);
+    readmission.admitted();
+  }
+
+  clock.advance(30_000);
+  expect(readmission.ask()).toBe(false);
+  expect(asks).toBe(8);
+
+  clock.advance(60_000);
+  expect(readmission.ask()).toBe(true);
+  expect(asks).toBe(9);
 });

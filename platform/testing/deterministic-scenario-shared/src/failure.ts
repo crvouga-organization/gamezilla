@@ -46,8 +46,9 @@ const MESSAGE_LIMIT = 4_000;
 const SHAPE_LIMIT = 200;
 const SOURCE_FRAME =
   /at (?:async )?(?:(?<name>[^\s(]+)[^(]*\()?.*?(?<file>(?:apps|libs|pkgs|product|platform)\/[^:)]+\.[cm]?tsx?)(?::(?<line>\d+))?/;
+const ASSERTION_LIBRARY = 'platform/std/assert-shared/src/';
 const TEST_INFRASTRUCTURE_FILE =
-  /^(?:apps|libs|pkgs|platform\/[^/]+|product\/(?:games\/)?[^/]+)\/[^/]*(?:harness|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
+  /^(?:apps|libs|pkgs|platform\/[^/]+|product\/(?:games\/)?[^/]+)\/[^/]*(?:harness|bun-test-solid|deterministic-scenario|exploratory-testing|regression-testing)[^/]*\/|\/tests\//;
 
 const recordedWorkspacePaths = new Map(Object.entries<string>(stackWorkspaces));
 
@@ -62,13 +63,18 @@ function stableSourceFile(file: string): string {
   return file;
 }
 
-function rootCause(error: unknown): unknown {
-  let current = error;
+export function causesOf(error: unknown): readonly unknown[] {
+  const causes = [error];
   for (let depth = 0; depth < CAUSE_DEPTH; depth++) {
-    if (!(current instanceof Error) || current.cause === undefined) break;
-    current = current.cause;
+    const last = causes.at(-1);
+    if (!(last instanceof Error) || last.cause === undefined) break;
+    causes.push(last.cause);
   }
-  return current;
+  return causes;
+}
+
+function textOf(cause: unknown): string {
+  return cause instanceof Error ? cause.message : String(cause);
 }
 
 function repositoryFrames(error: unknown): readonly string[] {
@@ -78,7 +84,7 @@ function repositoryFrames(error: unknown): readonly string[] {
     if (line.includes('node_modules')) continue;
     const parts = SOURCE_FRAME.exec(line)?.groups;
     const file = parts?.['file'];
-    if (file === undefined) continue;
+    if (file === undefined || file.startsWith(ASSERTION_LIBRARY)) continue;
     frames.push(
       `${stableSourceFile(file)}:${parts?.['line'] ?? '?'} ${parts?.['name'] ?? '<anonymous>'}`
     );
@@ -113,16 +119,22 @@ function withoutLine(frame: string | null): string {
   return frame?.replace(/:(?:\d+|\?) /, ' ') ?? '';
 }
 
+function withSymptom(message: string, symptom: unknown): string {
+  if (symptom === undefined) return message;
+  return `${message}\nIt was followed by: ${textOf(causesOf(symptom).at(-1))}`;
+}
+
 export function describeFailure(args: {
   readonly family: string;
   readonly kind: FailureKind;
   readonly invariant: string | null;
   readonly error: unknown;
+  readonly symptom?: unknown;
   readonly site: FailureSite;
 }): ScenarioFailure {
-  const cause = rootCause(args.error);
+  const cause = causesOf(args.error).at(-1);
   const errorName = cause instanceof Error ? cause.name : typeof cause;
-  const message = cause instanceof Error ? cause.message : String(cause);
+  const message = textOf(cause);
   const frames = repositoryFrames(cause);
   const identity = [
     args.family,
@@ -136,7 +148,7 @@ export function describeFailure(args: {
     kind: args.kind,
     invariant: args.invariant,
     errorName,
-    message: message.slice(0, MESSAGE_LIMIT),
+    message: withSymptom(message, args.symptom).slice(0, MESSAGE_LIMIT),
     frames,
     fingerprint: digestText(identity.join('\n')),
   };

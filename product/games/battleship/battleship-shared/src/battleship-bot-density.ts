@@ -1,10 +1,7 @@
 import { present } from '@platform/assert-shared/present';
-import {
-  ALL_CELLS as CELLS,
-  orthogonalNeighbours,
-  HULLS as SHIPS,
-} from './battleship-board';
+import { HULLS as SHIPS } from './battleship-board';
 import { allPlacements, drawIndex } from './battleship-fleet';
+import { ALL_CELLS as CELLS, orthogonalNeighbours } from './battleship-grid';
 import type { ShotIntel } from './battleship-intel';
 
 const HIT_WEIGHT = 20;

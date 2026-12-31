@@ -1,0 +1,4 @@
+{
+  "summary": "Each tab saved its own list of the spaces kept on this device. A space started in one tab was forgotten once another tab started one, and could not be opened again.",
+  "regressionTest": "product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts"
+}

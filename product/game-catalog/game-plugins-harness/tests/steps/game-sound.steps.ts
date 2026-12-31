@@ -74,13 +74,14 @@ Then(
   "{actor} hears the sounds the game gives Bob's first move",
   async (w, listener: Actor) => {
     const expected = [...cuesOfMove(w, 1), 'your-turn'];
+    const withOwnMove = [...cuesOfMove(w, 0), ...expected];
+    const isHeard = (heard: readonly string[]) =>
+      endsWith(heard, expected) || endsWith(heard, withOwnMove);
     await w.s.until(heardNow(w, listener), {
       maxMs: SETTLE_MS,
-      pred: (heard) => endsWith(heard, expected),
+      pred: isHeard,
     });
-    expect(endsWith(await w.s.read(heardNow(w, listener)), expected)).toBe(
-      true
-    );
+    expect(isHeard(await w.s.read(heardNow(w, listener)))).toBe(true);
   }
 );
 

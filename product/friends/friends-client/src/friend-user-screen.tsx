@@ -21,6 +21,7 @@ import {
   FriendLiveSpaceJoin,
   FriendLiveSpaceStatus,
 } from '@product/spaces-client/friend-live-space';
+import { useFriendLiveSpace } from '@product/spaces-client/use-friend-live-space';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
 import type { FriendUserPresence } from './friend-user-screen-content';
@@ -91,9 +92,24 @@ function useShareUserLink(userId: () => string) {
 function useReadyProfileView(userId: () => string) {
   const viewQuery = useUserProfileView(userId);
   const viewRegion = createMemo(() => queryRegion(viewQuery(), (val) => val));
-  return () => {
+  const view = () => {
     const r = viewRegion();
     return r.kind === 'ready' ? r.values : null;
+  };
+  const landed = () => {
+    const kind = viewRegion().kind;
+    return kind !== 'reading' && kind !== 'not_downloaded';
+  };
+  return { view, landed };
+}
+
+function useFriendUserHolds(userId: () => string) {
+  const profileRead = useReadyProfileView(userId);
+  const liveSpace = useFriendLiveSpace(userId);
+  return {
+    profileView: profileRead.view,
+    identityHeld: () => !profileRead.landed() || liveSpace.isLoading(),
+    sectionsHeld: () => !profileRead.landed(),
   };
 }
 
@@ -142,16 +158,10 @@ function FriendUserTabs(props: {
   );
 }
 
-function FriendUserScreenBody(props: { userId: string }): JSX.Element {
-  const userId = () => props.userId;
-  const slots = useProfileScreenSlots();
-  const relation = useFriendshipRelation(userId);
-  const userProfile = useFriendUserProfile(userId);
-  const presence = useFriendUserPresence(userProfile);
-  const danger = useFriendUserDanger(userId);
-  const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
-  const shareProfile = useShareUserLink(userId);
-  const profileView = useReadyProfileView(userId);
+function useFriendUserRequests(
+  userId: () => string,
+  relation: ReturnType<typeof useFriendshipRelation>
+) {
   const actions = useFriendActionMutations({
     userId,
     incomingRequestId: relation.incomingRequestId,
@@ -161,25 +171,41 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
     userId,
     outgoingRequestId: relation.outgoingRequestId,
   });
+  return { actions, requestOutcome };
+}
+
+function FriendUserScreenBody(props: { userId: string }): JSX.Element {
+  const userId = () => props.userId;
+  const slots = useProfileScreenSlots();
+  const relation = useFriendshipRelation(userId);
+  const userProfile = useFriendUserProfile(userId);
+  const presence = useFriendUserPresence(userProfile);
+  const danger = useFriendUserDanger(userId);
+  const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
+  const shareProfile = useShareUserLink(userId);
+  const holds = useFriendUserHolds(userId);
+  const profileView = holds.profileView;
+  const { actions, requestOutcome } = useFriendUserRequests(userId, relation);
   return (
     <FriendUserScreenView
       presence={relation.status() === null ? 'loading' : presence()}
       profile={userProfile.profile()}
       status={relation.status() ?? 'none'}
       requestOutcome={requestOutcome()}
-      actions={actions.mutations}
-      addFailureCode={actions.addFailureCode()}
+      actions={actions}
       confirming={danger.confirming()}
       notice={<FriendsRefusedChangeNotice />}
       profileView={profileView()}
       liveStatus={<FriendLiveSpaceStatus hostAccountId={userId()} />}
+      identityHeld={holds.identityHeld()}
+      sectionsHeld={holds.sectionsHeld()}
       liveAction={
         <FriendUserPlay
           profile={userProfile.profile()}
           mayInvite={profileView()?.canInviteToSpace}
         />
       }
-      onSelectTab={setActiveTab}
+      tabs={{ active: activeTab(), choose: setActiveTab }}
       onShareProfile={shareProfile}
       headToHead={(name) => slots.headToHead?.(userId(), name)}
       tabsContent={
@@ -191,7 +217,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
         />
       }
       onRetry={userProfile.refreshProfile}
-      onChanged={userProfile.refreshProfile}
+      onChanged={() => void userProfile.refreshProfile()}
       onRequestRemove={() => danger.setConfirming('remove')}
       onRequestBlock={() => danger.setConfirming('block')}
       onRequestReport={() => danger.setConfirming('report')}
@@ -231,10 +257,9 @@ export function FriendUserScreen(): JSX.Element {
           status="none"
           requestOutcome={null}
           actions={NO_MUTATIONS}
-          addFailureCode={null}
           confirming={null}
           denial={denial}
-          onRetry={() => undefined}
+          onRetry={() => Promise.resolve()}
           onChanged={() => undefined}
           onRequestRemove={() => undefined}
           onRequestBlock={() => undefined}

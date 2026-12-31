@@ -13,6 +13,7 @@ const STACK = [
 const PAGE_PROBLEMS = { HARNESS_PAGE_PROBLEMS: 'reported' } as const;
 
 const REQUEST_VARIABLE = 'SCENARIO_PLAYER_REQUEST';
+const LIKE_A_TEST = { NODE_ENV: 'test', TZ: 'Etc/UTC' } as const;
 
 function passedOn(names: readonly string[]): Readonly<Record<string, string>> {
   return Object.fromEntries(
@@ -39,6 +40,7 @@ export function playerEnvironment(
 ): Readonly<Record<string, string>> {
   return {
     ...plainEnvironment(),
+    ...LIKE_A_TEST,
     ...(fidelity === 'localhost'
       ? { ...passedOn(STACK), ...PAGE_PROBLEMS }
       : {}),

@@ -37,8 +37,11 @@ export type Outcome = {
   readonly newest: number;
 };
 
+export type Reconcile = (world: World, version: number) => Promise<void>;
+
 export type World = {
   readonly engine: EngineName;
+  readonly reconcile: Reconcile;
   readonly chain: readonly ChainVersion[];
   readonly controller: ReturnType<typeof createFaultController>;
   readonly client: SqlClient;

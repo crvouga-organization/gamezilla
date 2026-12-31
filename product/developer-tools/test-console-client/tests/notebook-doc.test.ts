@@ -9,6 +9,7 @@ import {
   removeCell,
   setCellSql,
   toggleLive,
+  writeInLastCell,
 } from '@product/test-console-client/notebook-doc';
 
 describe('notebook-doc', () => {
@@ -51,5 +52,27 @@ describe('notebook-doc', () => {
     expect(
       decodeNotebookDoc('{"version":2,"nodeId":"x","cells":[]}', 'x')
     ).toBeNull();
+  });
+});
+
+describe('a name chosen from the list of tables', () => {
+  test.each([
+    { sql: 'SELECT', shown: 'SELECT id' },
+    { sql: '', shown: 'id' },
+  ])('goes to the end of "$sql" when no cell has a caret', ({ sql, shown }) => {
+    const doc = createEmptyNotebook({
+      nodeId: 'server',
+      cellId: 'a',
+      starterSql: sql,
+    });
+    const written = writeInLastCell({ doc, text: 'id', newId: 'b' });
+    expect(written.cells).toEqual([{ id: 'a', sql: shown, live: false }]);
+  });
+
+  test('opens a cell in a notebook without any', () => {
+    const empty = { version: 1, nodeId: 'server', cells: [] } as const;
+    expect(
+      writeInLastCell({ doc: empty, text: 'id', newId: 'b' }).cells
+    ).toEqual([{ id: 'b', sql: 'id', live: false }]);
   });
 });

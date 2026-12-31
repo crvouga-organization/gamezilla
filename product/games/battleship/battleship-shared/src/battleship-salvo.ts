@@ -1,4 +1,5 @@
-import { boardFor, isCell, PRESETS, parseBoard } from './battleship-board';
+import { boardFor, PRESETS, parseBoard } from './battleship-board';
+import { isCell } from './battleship-grid';
 
 export type TurnRule = 'alternate' | 'streak' | 'salvo';
 export type PowerRule = 'off' | 'arcade' | 'drops';

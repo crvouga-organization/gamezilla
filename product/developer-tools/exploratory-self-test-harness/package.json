@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/bun-test-solid-client": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/exploratory-testing-shared": "workspace:*",

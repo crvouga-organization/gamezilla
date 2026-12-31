@@ -15,11 +15,10 @@ import {
 import {
   encodeHearts,
   INITIAL_HEARTS,
-  passTarget,
-  SEATS,
-  sideOfSeat,
 } from '@product/hearts-shared/hearts-position';
-import { legalCards, seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { legalCards } from '@product/hearts-shared/legal-play';
+import { passTarget, SEATS, sideOfSeat } from '@product/hearts-shared/seating';
 import { createSignal } from 'solid-js';
 import { renderHeartsTable } from './hearts-table.example';
 

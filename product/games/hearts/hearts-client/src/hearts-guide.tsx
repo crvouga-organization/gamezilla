@@ -6,16 +6,13 @@ import {
   SUITS,
   suitOf,
 } from '@product/hearts-shared/hearts-cards';
+import type { HeartsPosition } from '@product/hearts-shared/hearts-position';
 import {
-  type HeartsPosition,
-  seatAfter,
-  sideOfSeat,
-} from '@product/hearts-shared/hearts-position';
-import {
-  heartsBroken,
   penaltyPointsTaken,
   tricksOf,
 } from '@product/hearts-shared/hearts-tricks';
+import { heartsBroken } from '@product/hearts-shared/legal-play';
+import { seatAfter, sideOfSeat } from '@product/hearts-shared/seating';
 import { heartsSeatName, suitName } from './hearts-copy';
 
 export function passNotes(held: readonly Card[], chosen: readonly Card[]) {

@@ -429,6 +429,40 @@
   }
 }
 
+@container game-column (width < 550px) or (
+  (width < 880px) and (height >= 440px)
+) {
+  [data-game-fixed][data-game-replay]:has([data-has-status][data-has-history]) {
+    --rail-min: 9.25rem;
+    --rail-share: 38cqb;
+    --status-room: calc(var(--ui-space-10) + var(--ui-space-6));
+    & [data-game-information] > [data-stage-status] {
+      flex: 1 1 0;
+      min-block-size: 0;
+      padding-block: 0;
+    }
+    & [data-shown-position] {
+      flex-direction: row;
+      column-gap: var(--ui-space-2);
+    }
+  }
+}
+
+@container game-column (width < 550px) and (aspect-ratio > 0.58) {
+  [data-game-fixed][data-game-replay]:has([data-game-players])
+    > .compact:has(> p, > fieldset > p) {
+    min-block-size: 4.75rem;
+    @container game-column (width < 360px) {
+      min-block-size: 5.5rem;
+    }
+    & > p,
+    & > fieldset > p {
+      font-size: var(--ui-font-size-xs);
+      line-height: var(--ui-space-4);
+    }
+  }
+}
+
 @container game-column (width < 550px) and (height < 440px) {
   [data-screen="game-session-stage-moves"]
     [data-game-fixed]:has(> .compact):has(

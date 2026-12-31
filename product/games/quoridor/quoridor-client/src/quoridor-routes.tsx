@@ -1,5 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
+import { createSteadySignal } from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
@@ -12,13 +13,13 @@ import {
   RouteChart,
   type Square,
 } from '@product/quoridor-board-client/position';
+import { encodeQuoridor } from '@product/quoridor-shared/quoridor';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
 import {
-  encodeQuoridor,
   type Quoridor,
   quoridorCellName,
-  quoridorCenter,
   quoridorDistance,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import {
   type RouteTrial,
   routeMargins,
@@ -111,7 +112,7 @@ export function RouteControls(props: {
     props.board.training &&
     trialRounds(game(), props.board.training.start) > 0;
   const controlsKey = () =>
-    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}`;
+    `${props.reviewKey ?? 'none'}:${Boolean(canUndo())}:${props.board.finalPosition !== undefined}`;
 
   return (
     <>
@@ -341,7 +342,7 @@ function routeChange(from: number, to: number): string {
 }
 
 function RouteComparison(props: { wall: WallChange; testId: string }) {
-  const [seat, select] = createSignal(() =>
+  const [seat, select] = createSteadySignal(() =>
     props.wall.routes.findIndex(({ from, to }) => to > from)
   );
   const [before, setBefore] = createSignal(false);

@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createSecureStorageItem } from '@platform/secure-storage-client/solid';
 import { setBrowserLocalIdentity } from '@product/app-env-client/browser-identity';
 import { useBugReportAccount } from '@product/auth-client/bug-report-account';
@@ -7,13 +8,7 @@ import {
   SESSION_TOKEN_KEY,
 } from '@product/auth-shared/auth-storage-keys';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createContext,
-  createEffect,
-  createMemo,
-  useContext,
-} from 'solid-js';
+import { type Accessor, createContext, createMemo, useContext } from 'solid-js';
 
 export type LocalIdentityValue = {
   readonly userId: Accessor<string | null>;
@@ -42,7 +37,7 @@ export function LocalIdentityProvider(props: {
     deviceId,
     sessionToken,
   };
-  createEffect(
+  createSteadyEffect(
     () => ({ user: userId(), device: deviceId() }),
     (bound) => {
       setBrowserLocalIdentity(bound.user, bound.device);

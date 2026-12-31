@@ -1,32 +1,21 @@
-import { assert } from '@platform/assert-shared/singleton';
 import {
   GLICKO2_DEFAULT_RATING,
   GLICKO2_DEFAULT_RD,
-  GLICKO2_DEFAULT_TAU,
   GLICKO2_DEFAULT_VOLATILITY,
-  glicko2Update,
-} from '@platform/glicko2-shared/glicko2';
-
-export const PUZZLE_RATING_DEFAULT = GLICKO2_DEFAULT_RATING;
-export const PUZZLE_RATING_DEFAULT_RD = GLICKO2_DEFAULT_RD;
-
-const PUZZLE_VOLATILITY_SCALE = 1_000_000;
-export const PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS = Math.round(
-  GLICKO2_DEFAULT_VOLATILITY * PUZZLE_VOLATILITY_SCALE
-);
-
-export const PUZZLE_RATING_MIN = 400;
-export const PUZZLE_RATING_MAX = 3000;
-export const PUZZLE_RATING_RD_MIN = 30;
-export const PUZZLE_RATING_RD_MAX = GLICKO2_DEFAULT_RD;
-const PUZZLE_VOLATILITY_MICROS_MIN = 1_000;
-const PUZZLE_VOLATILITY_MICROS_MAX = 500_000;
-
-export const PUZZLE_PROVISIONAL_RD = 110;
+} from '@platform/glicko2-shared/glicko2-defaults';
 
 const PUZZLE_OPPONENT_RD_DEFAULT = 80;
 
-const PUZZLE_RATING_TAU = GLICKO2_DEFAULT_TAU;
+export const PUZZLE_RATING_LIMITS = {
+  min: 400,
+  max: 3000,
+  minDeviation: 30,
+  maxDeviation: GLICKO2_DEFAULT_RD,
+  provisionalDeviation: 110,
+  volatilityScale: 1_000_000,
+  minVolatilityMicros: 1_000,
+  maxVolatilityMicros: 500_000,
+} as const;
 
 export type PuzzleRatingState = {
   readonly rating: number;
@@ -35,9 +24,11 @@ export type PuzzleRatingState = {
 };
 
 export const DEFAULT_PUZZLE_RATING_STATE: PuzzleRatingState = {
-  rating: PUZZLE_RATING_DEFAULT,
-  ratingDeviation: PUZZLE_RATING_DEFAULT_RD,
-  volatilityMicros: PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
+  rating: GLICKO2_DEFAULT_RATING,
+  ratingDeviation: GLICKO2_DEFAULT_RD,
+  volatilityMicros: Math.round(
+    GLICKO2_DEFAULT_VOLATILITY * PUZZLE_RATING_LIMITS.volatilityScale
+  ),
 };
 
 export const PUZZLE_SCORE_PERMILLE = {
@@ -65,9 +56,27 @@ export function puzzleScorePermille(score: 0 | 0.5 | 1): PuzzleScorePermille {
   return PUZZLE_SCORE_PERMILLE.loss;
 }
 
-function clampInt(value: number, min: number, max: number): number {
+export function clampInt(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;
   return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+function readRatingField(
+  raw: unknown,
+  min: number,
+  max: number,
+  fallback: number
+): number {
+  if (
+    typeof raw !== 'number' &&
+    typeof raw !== 'string' &&
+    typeof raw !== 'bigint'
+  )
+    return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0
+    ? clampInt(value, min, max)
+    : fallback;
 }
 
 export function readPuzzleRatingState(row: {
@@ -75,97 +84,42 @@ export function readPuzzleRatingState(row: {
   readonly ratingDeviation?: unknown;
   readonly volatilityMicros?: unknown;
 }): PuzzleRatingState {
-  const rating = Number(row.rating);
-  const rd = Number(row.ratingDeviation);
-  const volatility = Number(row.volatilityMicros);
+  const { min, max, minDeviation, maxDeviation } = PUZZLE_RATING_LIMITS;
   return {
-    rating:
-      Number.isFinite(rating) && rating > 0
-        ? clampInt(rating, PUZZLE_RATING_MIN, PUZZLE_RATING_MAX)
-        : PUZZLE_RATING_DEFAULT,
-    ratingDeviation:
-      Number.isFinite(rd) && rd > 0
-        ? clampInt(rd, PUZZLE_RATING_RD_MIN, PUZZLE_RATING_RD_MAX)
-        : PUZZLE_RATING_DEFAULT_RD,
-    volatilityMicros:
-      Number.isFinite(volatility) && volatility > 0
-        ? clampInt(
-            volatility,
-            PUZZLE_VOLATILITY_MICROS_MIN,
-            PUZZLE_VOLATILITY_MICROS_MAX
-          )
-        : PUZZLE_RATING_DEFAULT_VOLATILITY_MICROS,
+    rating: readRatingField(
+      row.rating,
+      min,
+      max,
+      DEFAULT_PUZZLE_RATING_STATE.rating
+    ),
+    ratingDeviation: readRatingField(
+      row.ratingDeviation,
+      minDeviation,
+      maxDeviation,
+      DEFAULT_PUZZLE_RATING_STATE.ratingDeviation
+    ),
+    volatilityMicros: readRatingField(
+      row.volatilityMicros,
+      PUZZLE_RATING_LIMITS.minVolatilityMicros,
+      PUZZLE_RATING_LIMITS.maxVolatilityMicros,
+      DEFAULT_PUZZLE_RATING_STATE.volatilityMicros
+    ),
   };
 }
 
 export function puzzleOpponentRd(ratingDeviation: unknown): number {
-  const rd = Number(ratingDeviation);
-  if (!Number.isFinite(rd) || rd <= 0) return PUZZLE_OPPONENT_RD_DEFAULT;
-  return clampInt(rd, PUZZLE_RATING_RD_MIN, PUZZLE_RATING_RD_MAX);
-}
-
-export type PuzzleAttemptRatingInput = {
-  readonly player: PuzzleRatingState;
-  readonly puzzleRating: number;
-  readonly puzzleRatingDeviation: number;
-  readonly scorePermille: number;
-};
-
-function creditedRating(input: PuzzleAttemptRatingInput, next: number): number {
-  const rating = clampInt(next, PUZZLE_RATING_MIN, PUZZLE_RATING_MAX);
-  return input.scorePermille === PUZZLE_SCORE_PERMILLE.win
-    ? rating
-    : Math.min(input.player.rating, rating);
-}
-
-export function applyPuzzleAttemptRating(
-  input: PuzzleAttemptRatingInput
-): PuzzleRatingState {
-  assert.positive(
-    PUZZLE_SCORE_PERMILLE.win,
-    'puzzle win score permille must be positive'
+  const { minDeviation, maxDeviation } = PUZZLE_RATING_LIMITS;
+  return readRatingField(
+    ratingDeviation,
+    minDeviation,
+    maxDeviation,
+    PUZZLE_OPPONENT_RD_DEFAULT
   );
-  const next = glicko2Update(
-    {
-      rating: input.player.rating,
-      rd: input.player.ratingDeviation,
-      volatility: input.player.volatilityMicros / PUZZLE_VOLATILITY_SCALE,
-    },
-    [
-      {
-        opponentRating: clampInt(
-          input.puzzleRating,
-          PUZZLE_RATING_MIN,
-          PUZZLE_RATING_MAX
-        ),
-        opponentRd: puzzleOpponentRd(input.puzzleRatingDeviation),
-        score: input.scorePermille / PUZZLE_SCORE_PERMILLE.win,
-      },
-    ],
-    {
-      tau: PUZZLE_RATING_TAU,
-      minRd: PUZZLE_RATING_RD_MIN,
-      maxRd: PUZZLE_RATING_RD_MAX,
-    }
-  );
-  return {
-    rating: creditedRating(input, next.rating),
-    ratingDeviation: clampInt(
-      next.rd,
-      PUZZLE_RATING_RD_MIN,
-      PUZZLE_RATING_RD_MAX
-    ),
-    volatilityMicros: clampInt(
-      next.volatility * PUZZLE_VOLATILITY_SCALE,
-      PUZZLE_VOLATILITY_MICROS_MIN,
-      PUZZLE_VOLATILITY_MICROS_MAX
-    ),
-  };
 }
 
 export function isProvisionalPuzzleRating(ratingDeviation: number): boolean {
   if (!Number.isFinite(ratingDeviation) || ratingDeviation <= 0) return true;
-  return ratingDeviation >= PUZZLE_PROVISIONAL_RD;
+  return ratingDeviation >= PUZZLE_RATING_LIMITS.provisionalDeviation;
 }
 
 export function formatPuzzleRating(args: {

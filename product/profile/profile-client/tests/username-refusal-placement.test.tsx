@@ -10,6 +10,10 @@ import { MutationClientContext } from '@platform/sync-engine-client/mutation-cli
 import { SyncEngineProvider } from '@platform/sync-engine-client/sync-engine-context';
 import type { SyncEngine } from '@platform/sync-engine-client/sync-engine-port';
 import { acknowledgeWriteRejectionMutation } from '@platform/sync-engine-shared/acknowledge-write-rejection';
+import type {
+  MutateResult,
+  MutationFailure,
+} from '@platform/sync-engine-shared/mutations-types';
 import type { MutationFeedback } from '@platform/sync-engine-snapshots-client/mutation-status';
 import {
   INITIAL_SYNC_STATUS,
@@ -149,10 +153,12 @@ function createFeedbackEngine(
   return { engine, setFeedback };
 }
 
-function createSpyMutationClient() {
+function createSpyMutationClient(refusal?: MutationFailure) {
   const mutate = mock(
-    async (_mutation: unknown, _args: unknown) =>
-      ({ ok: true, mutationId: 'ack-id' }) as const
+    async (_mutation: unknown, _args: unknown): Promise<MutateResult> =>
+      refusal === undefined
+        ? { ok: true, mutationId: 'ack-id' }
+        : { ok: false, failures: [refusal] }
   );
   const client: MutationClient = {
     query: async () => [],
@@ -173,7 +179,12 @@ async function mountWithProviders(
     <ClockProvider clock={STILL.clock} timers={STILL.timers}>
       <SecureStorageStoreProvider value={store}>
         <AuthClientProvider port={stubAuthClient()}>
-          <TaskContext viewport={PHONE} destination={ROUTER} collection={PHONE}>
+          <TaskContext
+            scope="conversation"
+            viewport={PHONE}
+            destination={ROUTER}
+            collection={PHONE}
+          >
             <ModerationProvider rules={shippedModerationRules()}>
               <SyncEngineProvider value={engine}>
                 <MutationClientContext value={client}>
@@ -190,10 +201,11 @@ async function mountWithProviders(
 
 function createHarness(
   initialFeedback: readonly MutationFeedback[],
-  online = true
+  online = true,
+  refusal?: MutationFailure
 ) {
   const { engine, setFeedback } = createFeedbackEngine(initialFeedback, online);
-  const { client, mutate } = createSpyMutationClient();
+  const { client, mutate } = createSpyMutationClient(refusal);
   const mount = (renderScreen: () => JSX.Element) =>
     mountWithProviders(engine, client, renderScreen);
   return { mount, mutate, setFeedback };
@@ -346,4 +358,38 @@ test('username form acknowledges a refusal that arrives after the user already e
   expect(mutate).toHaveBeenCalledWith(acknowledgeWriteRejectionMutation, {
     mutationId: 'in-flight-1',
   });
+});
+
+// regression: saving-a-refused-name-again-answered-nothing
+test('every press of Save on a name that is refused is answered', async () => {
+  const { mount } = createHarness([], true, {
+    rule: 'username',
+    code: 'USERNAME_TOO_SHORT',
+    message: 'Too short',
+  });
+  await mount(() => <ProfileHandleScreen />);
+  const says = 'Username needs at least 3 characters';
+  const said = (): readonly string[] =>
+    [
+      ...screen.queryAllByTestId(Handles.profileUsernameRefusal),
+      ...screen.queryAllByTestId('toast'),
+    ].map(({ textContent }) => textContent);
+  const save = async (): Promise<void> => {
+    fireEvent.click(screen.getByTestId(Handles.profileUsernameSave));
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    flush();
+  };
+
+  fireEvent.input(screen.getByRole('textbox', { name: 'Username' }), {
+    target: { value: 'av' },
+  });
+  flush();
+  expect(said()).toEqual([]);
+
+  await save();
+  expect(said()).toEqual([says]);
+
+  await save();
+  expect(said()).toHaveLength(2);
+  expect(said()[1]).toContain(says);
 });

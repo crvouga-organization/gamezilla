@@ -233,7 +233,7 @@ export const noteGameSessionSeatsMutation = defineMutation({
       );
     const { all } =
       games === null
-        ? { all: true }
+        ? { all: false }
         : await keepFinishedSessions(ctx, args.spaceId, games);
     await (args.underWay ? noteUnderWay(ctx, args) : noteOver(ctx, args, all));
   },

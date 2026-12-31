@@ -3,13 +3,8 @@ import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import type { DealtHandsRules } from '@platform/turn-game-shared/game-rules';
 import { createSeededRng } from '@platform/uuid-shared/seeded-rng';
-import {
-  type Card,
-  cardPoints,
-  DEAL_POINTS,
-  isCard,
-  suitOf,
-} from '@product/hearts-shared/hearts-cards';
+import { cardPoints, DEAL_POINTS } from '@product/hearts-shared/card-values';
+import { type Card, isCard, suitOf } from '@product/hearts-shared/hearts-cards';
 import {
   readHidden,
   twoOfClubsSeat,
@@ -19,14 +14,11 @@ import {
   encodeHearts,
   type HeartsFormat,
   type HeartsPosition,
-  type Seat,
 } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
-import {
-  seatToPlay,
-  takenPoints,
-  tricksOf,
-} from '@product/hearts-shared/hearts-tricks';
+import { seatToPlay, tricksOf } from '@product/hearts-shared/hearts-tricks';
+import { takenPoints } from '@product/hearts-shared/scoring';
+import type { Seat } from '@product/hearts-shared/seating';
 import fc from 'fast-check';
 
 type Play = DealtHandsRules['resolve'];

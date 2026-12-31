@@ -115,12 +115,15 @@ describe('breadcrumb helpers', () => {
 
 describe('body helpers', () => {
   test('buildBodyContentProps flexes non-scroll bodies and forwards titleScroll', () => {
-    expect(buildBodyContentProps(true, undefined)).toEqual({ bodyClass: '' });
-    expect(buildBodyContentProps(false, undefined)).toEqual({
+    expect(buildBodyContentProps({ scroll: true })).toEqual({ bodyClass: '' });
+    expect(buildBodyContentProps({ scroll: false })).toEqual({
       bodyClass: 'flex-1 min-h-0',
     });
     const titleScroll = { onScroll: noop };
-    expect(buildBodyContentProps(false, titleScroll)).toEqual({
+    expect(buildBodyContentProps({ scroll: true, titleScroll })).toEqual({
+      bodyClass: '',
+    });
+    expect(buildBodyContentProps({ scroll: false, titleScroll })).toEqual({
       bodyClass: 'flex-1 min-h-0',
       titleScroll,
     });

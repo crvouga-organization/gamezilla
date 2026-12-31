@@ -71,7 +71,7 @@ function editor(
       status="ready"
       identity={STORY_IDENTITY}
       preferences={{ saved: saved(), canShowBadge, canCustomizePet, save }}
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onNavigate={() => undefined}
     />
   ));
@@ -348,7 +348,7 @@ test('the dinosaur and badge settings load below the existing profile links', ()
             }
           : undefined
       }
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onNavigate={() => undefined}
     />
   ));
@@ -426,7 +426,7 @@ test('the owner sees their dinosaur and a single badge on their profile header',
       standInName={null}
       usernameChange={null}
       tabsContent="Activity"
-      onRetry={() => undefined}
+      onRetry={() => Promise.resolve()}
       onChangeAvatar={() => undefined}
       onEditProfile={() => undefined}
       onOpenSettings={() => undefined}

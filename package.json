@@ -50,7 +50,7 @@
     "dev:harness": "bun run own -- turbo run @apps/developer-console#dev --",
     "experience:coverage": "turbo run @product/ui-quality-harness#experience:coverage --ui=stream --log-prefix=none --",
     "exploratory": "bun run --silent product/developer-tools/exploratory-operations-harness/scripts/exploratory.ts",
-    "factory": "bun run --silent platform/build/workspace-cli-harness/scripts/factory-pause-cli.ts",
+    "factory": "bun run --silent platform/build/workspace-cli-harness/scripts/factory/entry/control.ts",
     "fc": "turbo run //#task:fc --",
     "feedback": "turbo run //#task:feedback --",
     "ffmpeg:install": "turbo run //#task:ffmpeg:install --",
@@ -460,6 +460,7 @@
       "platform/build/workspace-cli-harness": {
         "entry": [
           "reorg/gen-registry.ts",
+          "scripts/factory/entry/console-worker.ts",
           "scripts/semantic-audit.ts",
           "scripts/verify-consumers.ts"
         ]

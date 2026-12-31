@@ -117,7 +117,7 @@ test('an edit without effect survives, an unused module is not reached and a bro
         placed({
           id: 'does-not-load',
           file: RULES,
-          find: "export const CONNECT_FOUR_ID = 'connect-four';",
+          find: "const CONNECT_FOUR_PREFIX = 'c4:1:';",
           replace: "throw new Error('planted');",
         }),
         placed({ ...WITHOUT_EFFECT, id: 'never-starts' }, 'games/none/rules'),

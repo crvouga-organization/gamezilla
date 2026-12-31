@@ -37,7 +37,6 @@ export type RecentItem = {
   readonly fen: string;
   readonly result: ResultKind;
   readonly startedAt: string;
-  readonly createdAtRaw: unknown;
 };
 export type FinishedSummary =
   | { readonly kind: 'raw'; readonly rows: readonly Row[] }
@@ -137,7 +136,6 @@ function recentItemFromFinishedRow(row: Row): RecentItem | null {
     fen: stringOrEmpty(row['f']),
     result: res,
     startedAt: wireInstant(row['ts']),
-    createdAtRaw: row['ts'],
   };
 }
 
@@ -156,7 +154,6 @@ function recentItemFromKeptRow(row: Row): RecentItem | null {
     fen: '',
     result: res,
     startedAt: wireInstant(row['ts']),
-    createdAtRaw: row['ts'],
   };
 }
 
@@ -284,15 +281,12 @@ export function recentFromRaw(
         fen: match.fen,
         result: matchResultFor(match, userId),
         startedAt: wireInstant(row['created_at']),
-        createdAtRaw: row['created_at'],
       };
     });
 }
 
 export function compareRecentItems(a: RecentItem, b: RecentItem): number {
-  const ca = createdAtIso(a.createdAtRaw);
-  const cb = createdAtIso(b.createdAtRaw);
-  if (ca !== cb) return ca > cb ? -1 : 1;
+  if (a.startedAt !== b.startedAt) return a.startedAt > b.startedAt ? -1 : 1;
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 

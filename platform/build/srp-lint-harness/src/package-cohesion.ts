@@ -65,16 +65,19 @@ function checkFileCount(
   ];
 }
 
+const REQUIRED_BY_OTHER_RULES: ReadonlySet<string> = new Set([
+  'typescript',
+  '@typescript/native',
+  '@platform/assert-shared',
+  '@platform/clock-client',
+]);
+
 function countNonTypeDependencies(manifest: SrpManifest): number {
   const names = new Set<string>();
-  const ignored = new Set([
-    'typescript',
-    '@typescript/native',
-    '@platform/assert-shared',
-  ]);
   for (const section of [manifest.dependencies, manifest.devDependencies]) {
     for (const dep of Object.keys(section ?? {})) {
-      if (dep.startsWith('@types/') || ignored.has(dep)) continue;
+      if (dep.startsWith('@types/') || REQUIRED_BY_OTHER_RULES.has(dep))
+        continue;
       names.add(dep);
     }
   }

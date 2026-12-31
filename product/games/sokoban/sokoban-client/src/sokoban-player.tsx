@@ -20,15 +20,15 @@ import {
   type SokobanDeadlockReview,
 } from '@product/sokoban-shared/sokoban-cues';
 import { decodeSokobanBoard } from '@product/sokoban-shared/sokoban-definition';
+import { squareName } from '@product/sokoban-shared/sokoban-notation';
 import {
   decodeSokobanPosition,
   sokobanComplete,
 } from '@product/sokoban-shared/sokoban-position';
 import { sokobanReplay } from '@product/sokoban-shared/sokoban-puzzle-packs';
-import {
-  type SokobanBoard,
-  type SokobanPosition,
-  squareName,
+import type {
+  SokobanBoard,
+  SokobanPosition,
 } from '@product/sokoban-shared/sokoban-types';
 
 import type { JSX } from '@solidjs/web';

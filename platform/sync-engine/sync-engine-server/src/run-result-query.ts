@@ -20,7 +20,10 @@ import {
 import { RetryableQueryError } from '@platform/sync-engine-shared/define-query';
 import type { QueryCtx } from '@platform/sync-engine-shared/queries-types';
 import { isComputedResult } from '@platform/sync-engine-shared/result-query';
-import { parseStandardSchema } from '@platform/sync-engine-shared/standard-schema';
+import {
+  parseQueryParams,
+  parseStandardSchema,
+} from '@platform/sync-engine-shared/standard-schema';
 import type {
   QueryResponse,
   ResultSnapshotWire,
@@ -107,11 +110,7 @@ async function authorized(
     }),
     env: runtimeEnv(deps),
   };
-  try {
-    return await runner.authorize(ctx, params);
-  } catch {
-    return false;
-  }
+  return runner.authorize(ctx, params);
 }
 
 function snapshotCtx(
@@ -393,7 +392,7 @@ export async function runResultQuery(
 ): Promise<QueryResponse> {
   const scopedDeps = ensureRequestScope(deps);
   const def = runner.contract;
-  const parsedParams = await parseStandardSchema(def.params, input.params);
+  const parsedParams = await parseQueryParams(def.params, input.params);
   if (!parsedParams.ok) return { status: 'denied' };
   if (input.version !== undefined && input.version !== def.version)
     return { status: 'unsupported', supportedVersion: def.version };
