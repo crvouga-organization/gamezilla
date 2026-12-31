@@ -6,11 +6,11 @@ import {
   Entry,
 } from '@platform/ui-semantic-client/semantic-collection';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
 import {
+  Section,
   type Topic,
   Topics,
-} from '@platform/ui-semantic-client/semantic-selection';
+} from '@platform/ui-semantic-client/semantic-section';
 import { Empty } from '@platform/ui-semantic-client/semantic-state';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameLabel } from '@product/moderation-shared/display';

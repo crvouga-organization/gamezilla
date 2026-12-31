@@ -223,9 +223,11 @@ const topics = {
   monitor: [GaugeIcon, 'risk', undefined],
 } as const;
 
+export type EntryTopic = keyof typeof topics;
+
 type EntryIdentity =
   | {
-      topic: keyof typeof topics | undefined;
+      topic: EntryTopic | undefined;
       identity?: never;
       subject?: never;
     }
@@ -331,38 +333,6 @@ export function Entry(props: EntryProps): JSX.Element {
   );
 }
 
-/** A boolean preference has one visible title and one identically named switch. */
-export function PreferenceToggle(
-  props: Common & {
-    title: LocalizedString;
-    description?: JSX.Element;
-    topic?: keyof typeof topics;
-    value: boolean;
-    change: (next: boolean) => void;
-    disabled?: boolean | undefined;
-    switchDataSet?: Tracking;
-  }
-): JSX.Element {
-  return (
-    <Entry
-      behavior="read"
-      title={props.title}
-      description={props.description}
-      topic={props.topic}
-      control={
-        <Setting
-          value={props.value}
-          change={props.change}
-          disabled={props.disabled}
-          accessibleName={props.title}
-          dataSet={props.switchDataSet}
-        />
-      }
-      dataSet={props.dataSet}
-    />
-  );
-}
-
 export function CollectionContext(
   props: Common & { children: JSX.Element }
 ): JSX.Element {
@@ -403,7 +373,7 @@ import {
   optionPolicy,
   optionsPolicy,
 } from './action-policy';
-import { Indicator, Setting } from './semantic-status';
+import { Indicator } from './semantic-status';
 
 export type { Option };
 
@@ -517,7 +487,7 @@ export function Resume(props: {
   );
 }
 
-const settingGroups: ReadonlyMap<string, keyof typeof topics> = new Map([
+const settingGroups: ReadonlyMap<string, EntryTopic> = new Map([
   ['aiming', 'aimingSettings'],
   ['board', 'boardSettings'],
   ['court', 'courtSettings'],
@@ -530,6 +500,6 @@ const settingGroups: ReadonlyMap<string, keyof typeof topics> = new Map([
   ['gameplay', 'gameplaySettings'],
   ['moves', 'movesSettings'],
 ]);
-export function settingTopic(group: string): keyof typeof topics {
+export function settingTopic(group: string): EntryTopic {
   return settingGroups.get(group) ?? 'gameSettings';
 }

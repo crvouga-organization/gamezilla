@@ -321,22 +321,6 @@ export function Signal(props: SignalMeaning): JSX.Element {
   );
 }
 
-import { Switch } from '@platform/ui-client/switch';
-import type { Named, Value } from './interaction-policy';
-
-export function Setting(props: Named & Value<boolean>): JSX.Element {
-  return (
-    <Switch
-      value={props.value}
-      onValueChange={props.change}
-      label={props.label}
-      aria-label={props.accessibleName}
-      disabled={props.disabled}
-      dataSet={props.dataSet}
-    />
-  );
-}
-
 import { type UiCue, useUiCue } from '@platform/ui-client/theme-context';
 
 const feedback = {

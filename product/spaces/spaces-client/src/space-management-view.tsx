@@ -5,8 +5,7 @@ import {
   Heading,
   Narrative,
 } from '@platform/ui-semantic-client/semantic-content';
-import { Section } from '@platform/ui-semantic-client/semantic-section';
-import { Topics } from '@platform/ui-semantic-client/semantic-selection';
+import { Section, Topics } from '@platform/ui-semantic-client/semantic-section';
 import { Surface } from '@platform/ui-semantic-client/semantic-surface';
 import { Handles } from '@product/test-ids-shared/handles';
 

@@ -11,7 +11,6 @@ import type { CompanionDownload } from '@platform/tts-client/companion-download'
 import {
   Collection,
   Entry,
-  PreferenceToggle,
 } from '@platform/ui-semantic-client/semantic-collection';
 import {
   Details,
@@ -19,6 +18,7 @@ import {
 } from '@platform/ui-semantic-client/semantic-content';
 import type { Href } from '@platform/ui-semantic-client/semantic-navigation';
 import { Page } from '@platform/ui-semantic-client/semantic-page';
+import { PreferenceToggle } from '@platform/ui-semantic-client/semantic-selection';
 import type { Availability } from '@platform/ui-semantic-client/semantic-status';
 import { ValueExplanation } from '@platform/ui-semantic-client/semantic-status';
 import { useAccessContent } from '@product/permissions-client/access-content';

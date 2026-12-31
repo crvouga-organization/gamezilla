@@ -51,7 +51,7 @@ import {
 } from './interaction-policy';
 import { ArtPlaceholder } from './semantic-identity';
 import { InteractionHost } from './semantic-page';
-import { Section } from './semantic-section';
+import { Region, Section } from './semantic-section';
 import type { DenialView } from './semantic-state';
 import type { Tracking } from './structure-policy';
 
@@ -472,8 +472,95 @@ export function SessionOptions(props: {
   );
 }
 
-export {
-  type CompanionQuery,
-  CompanionVoiceProvider,
-  useCompanionBusy,
-} from '@platform/ui-client/companion-voice';
+import { LiveActivityHost, LiveSpacePill } from '@platform/ui-client/app-bar';
+import { List } from '@platform/ui-client/list';
+
+function OngoingBarPopover(props: {
+  title: string;
+  label: string;
+  placement: 'bar' | 'dock';
+  testId?: string | undefined;
+  name: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  choices: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  return (
+    <Popover
+      label={props.name}
+      size="lg"
+      placement="bottom-end"
+      open={props.open}
+      onOpenChange={props.onOpenChange}
+      trigger={(trigger) => (
+        <LiveSpacePill
+          title={props.title}
+          label={props.label}
+          placement={props.placement}
+          testId={props.testId}
+          aria-expanded={trigger['aria-expanded']}
+          aria-haspopup={trigger['aria-haspopup']}
+          aria-controls={trigger['aria-controls']}
+          onOpen={trigger.onPress}
+        />
+      )}
+    >
+      <Region purpose="switcher">
+        <List>{props.choices(() => props.onOpenChange(false))}</List>
+      </Region>
+    </Popover>
+  );
+}
+
+export function Ongoing(props: {
+  title: string;
+  label: string;
+  testId?: string;
+  name: string;
+  choices: (close: () => void) => JSX.Element;
+}): JSX.Element {
+  const [open, setOpen] = createSignal(false);
+  return (
+    <LiveActivityHost
+      control={(placement) => (
+        <Show
+          when={placement === 'dock'}
+          fallback={
+            <OngoingBarPopover
+              title={props.title}
+              label={props.label}
+              placement={placement}
+              testId={props.testId}
+              name={props.name}
+              open={open()}
+              onOpenChange={setOpen}
+              choices={props.choices}
+            />
+          }
+        >
+          <>
+            <LiveSpacePill
+              title={props.title}
+              label={props.label}
+              placement={placement}
+              testId={props.testId}
+              aria-expanded={open()}
+              aria-haspopup="dialog"
+              onOpen={() => setOpen(true)}
+            />
+            <Surface
+              purpose="details"
+              visible={open()}
+              title={props.name}
+              onClose={() => setOpen(false)}
+            >
+              <List>{props.choices(() => setOpen(false))}</List>
+            </Surface>
+          </>
+        </Show>
+      )}
+    />
+  );
+}
+
+export { useCompanionBusy } from '@platform/ui-client/companion-voice';
