@@ -82,7 +82,7 @@ export const MEASURED_ACTIONS = {
   openSpace: {
     name: 'Opening a space',
     before: [7, 35, 0, 167_918, 1, 2, 6, 4, 0, 1523, 0, 1537, 0],
-    now: [6, 18, 1, 13_007, 1, 2, 2, 2, 2, 1238, 1317, 215, 0],
+    now: [6, 18, 1, 13_007, 1, 2, 2, 2, 2, 813, 1317, 215, 0],
   },
   stopSpace: {
     name: 'Stopping a space',
@@ -107,7 +107,7 @@ export const MEASURED_ACTIONS = {
   onlineMatch: {
     name: 'An online match, per person',
     before: [11, 68, 0, 312_284, 1, 6.5, 6, 6, 0, 2157.5, 0, 4499.5, 0],
-    now: [4.5, 38.5, 2, 40_507, 1, 6.5, 7.5, 6, 6, 728.5, 3927, 430, 0],
+    now: [4.5, 38.5, 2, 40_507, 1, 6.5, 7.5, 6, 5, 728.5, 3927, 430, 0],
   },
   joinFriend: {
     name: 'Joining a friend',
