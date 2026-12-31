@@ -13,6 +13,7 @@ import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
 import { FrameMovesCard } from './game-frame-moves-view';
 import { moverName } from './game-frame-play-line';
+import { useConnectionPause } from './game-frame-rematch-readiness';
 import { FrameStage } from './game-frame-stage';
 import { FrameStatusView } from './game-frame-status-view';
 import { GameSessionSetupStatus } from './game-session-private-setup';
@@ -129,10 +130,11 @@ function ActivePlaySession(
 /** The moves are there for everyone who sees the board. What leads away from the game is for the device in play. */
 export function SessionMoveMenu(props: {
   session: FramePlayProps;
-  active: boolean;
 }): JSX.Element {
+  const device = useSpaceSessionStatus();
+  const paused = useConnectionPause();
   const history = () =>
-    props.active && props.session.record?.history
+    (!device?.readOnly || paused()) && props.session.record?.history
       ? props.session.onOpenHistory
       : undefined;
   return (
@@ -172,7 +174,7 @@ export function GameSessionBoardLayout(props: SessionPlay): JSX.Element {
       mode={props.session.mode}
       name={props.session.title}
       facts={props.facts}
-      boardMenu={<SessionMoveMenu session={props.session} active={active()} />}
+      boardMenu={<SessionMoveMenu session={props.session} />}
     >
       <Show
         when={props.session.playSetup}

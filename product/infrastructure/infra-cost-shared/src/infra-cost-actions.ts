@@ -70,14 +70,9 @@ export const MEASURED_ACTIONS = {
     now: [1, 11, 12, 7724, 2, 2, 5, 0, 4, 0, 0, 0, 0],
   },
   openAgain: {
-    name: 'Opening the app again after playing alone',
+    name: 'Opening the app again',
     before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
     now: [0, 0, 8, 477, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-  },
-  openSharedAgain: {
-    name: 'Opening the app again after a shared game',
-    before: [10, 70, 0, 315_614, 2, 3, 5, 0, 0, 237, 0, 253, 0],
-    now: [1, 12, 10, 6106, 2, 2, 6, 0, 5, 0, 0, 0, 0],
   },
   openUnchanged: {
     name: 'Opening the app when nothing changed',

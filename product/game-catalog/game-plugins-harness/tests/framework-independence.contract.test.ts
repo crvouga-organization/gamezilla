@@ -7,7 +7,7 @@ import {
   readWorkspaces,
   workspaceTier,
 } from '@platform/fs-server/workspaces';
-import { stubSource } from '@platform/gherkin-shared/stubs';
+import { stubSource } from '@platform/gherkin-shared/extract';
 import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import { readPackageManifest } from './package-manifest';
 import { present } from './present-value';

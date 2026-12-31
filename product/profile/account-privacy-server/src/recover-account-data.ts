@@ -1,21 +1,13 @@
-import type { Clock } from '@platform/clock-shared/types';
-import type { RoomServicePort } from '@platform/room-shared/room-service';
 import type { SqlClient, SqlTx } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
-import type { CreateId } from '@platform/uuid-shared/create-id';
-import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { accountMutationEnv } from '@product/auth-shared/account-mutation-env';
+import type { AccountPrivacyPorts } from './account-context';
 
 export class RecoverAccountData {
   constructor(
     private readonly db: SqlClient,
-    private readonly ports: {
-      readonly rooms: RoomServicePort;
-      readonly clock: Clock;
-      readonly createId: CreateId;
-      readonly contributions: readonly AccountPrivacyContribution[];
-    }
+    private readonly ports: AccountPrivacyPorts
   ) {}
   async execute(restore: (tx: SqlTx) => Promise<void>): Promise<void> {
     await this.db.transaction(async (tx) => {

@@ -87,12 +87,15 @@ test('an online match costs what the cost model plans, also after a year of them
 
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
-  expectPlanned('openAfterPlay', take(), { onlineReports: 3 });
+  const firstOpen = take();
+  expectPlanned('openAfterPlay', firstOpen, { onlineReports: 3 });
 
   await s.apply(restartApp, 'bob');
   await pass(6 * MINUTE);
   take();
   await s.apply(restartApp, 'alice');
   await pass(6 * MINUTE);
-  expectPlanned('openSharedAgain', take(), { onlineReports: 3 });
+  const reopened = take();
+  expectPlanned('openAfterPlay', reopened, { onlineReports: 3 });
+  expect(reopened.sentBytes).toBeLessThanOrEqual(firstOpen.sentBytes);
 }, 240_000);

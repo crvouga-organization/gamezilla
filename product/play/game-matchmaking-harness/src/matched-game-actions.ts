@@ -24,6 +24,7 @@ import {
   openMultiplayerNotice,
   openYourTurn,
 } from './multiplayer-notices';
+import { givenSentReports, reportMatchedOpponent } from './multiplayer-reports';
 import { passMultiplayerDays, passMultiplayerTime } from './multiplayer-time';
 
 export const MATCHED_GAME_HARNESS_ACTIONS = [
@@ -46,4 +47,6 @@ export const MATCHED_GAME_HARNESS_ACTIONS = [
   givenOpenedTurnNotice,
   controlledMultiplayerCommand,
   receiveMultiplayerMatch,
+  givenSentReports,
+  reportMatchedOpponent,
 ];

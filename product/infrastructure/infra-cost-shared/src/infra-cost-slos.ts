@@ -41,7 +41,6 @@ export const ACTION_LIMITS_USD: Readonly<Record<ActionId, number>> = {
   openAfterPuzzles: 0.35,
   openAfterFriend: 8.9,
   openAgain: 0.35,
-  openSharedAgain: 10,
   openUnchanged: 2.72,
   openSpace: 0.09,
   stopSpace: 0.05,

@@ -1,4 +1,4 @@
-import { CHECKOUT_SESSION_PARAM } from '@platform/payments-shared/checkout-return';
+import { CHECKOUT_SESSION_PARAM } from '@platform/payments-shared/subscription';
 
 export type ConfirmCheckoutReturnDeps = {
   readonly params: Readonly<Record<string, string | undefined>>;

@@ -53,11 +53,19 @@ function pretendBrowser(yieldTurn: (() => Promise<void>) | undefined) {
   pretend('window', {
     dispatchEvent: (event: Event) => reported.push(event.type),
   });
+  const styles: EventTarget[] = [];
+  const downloaded = new Set<string>();
   pretend('document', {
+    getElementById: (id: string) => {
+      if (!id.startsWith('downloaded-')) return null;
+      const href = id.slice('downloaded-'.length);
+      const file = new URL(href).pathname.split('/').at(-1) ?? '';
+      return downloaded.has(file) ? { href } : null;
+    },
     querySelector: () => null,
     getElementsByTagName: () => [],
-    createElement: () => ({}),
-    head: { appendChild: () => undefined },
+    createElement: () => new EventTarget(),
+    head: { appendChild: (link: EventTarget) => styles.push(link) },
   });
   pretend('fetch', (address: string) => {
     const file = new URL(address).pathname.split('/').at(-1) ?? '';
@@ -77,7 +85,15 @@ function pretendBrowser(yieldTurn: (() => Promise<void>) | undefined) {
   cleanups.push(() => {
     Reflect.deleteProperty(globalThis, 'openScreen');
   });
-  return { reported, asked, lost, gone, open: () => open() };
+  return {
+    reported,
+    asked,
+    lost,
+    gone,
+    styles,
+    downloaded,
+    open: () => open(),
+  };
 }
 
 async function startPage(
@@ -118,6 +134,23 @@ test('a browser that cannot yield still opens the screen', async () => {
   const page = await startPage(SCREEN, false);
   expect(await page.open()).toHaveProperty('screen', ['board', 'pieces']);
   expect(page.happened).toEqual(['entry', 'pieces', 'board', 'screen']);
+});
+
+test('an already downloaded script runs in its turn without reading the body again', async () => {
+  const page = await startPage(SCREEN);
+  page.downloaded.add('pieces.js');
+  await page.open();
+  expect(page.asked).not.toContain('pieces.js');
+  expect(page.asked).toContain('board.js');
+  expect(page.happened).toEqual([
+    'entry',
+    'pieces',
+    'rest',
+    'board',
+    'rest',
+    'screen',
+    'rest',
+  ]);
 });
 
 test('a file that breaks is reported like a failed download', async () => {
@@ -176,4 +209,32 @@ test('a changed download helper stops the build instead of losing the turns', as
   await expect(
     buildSources(SCREEN, APART, [changed, runFilesInTurns()])
   ).rejects.toThrow('The download helper no longer runs a screen once');
+});
+
+const STYLED = {
+  ...SCREEN,
+  'virtual:screen': `import 'virtual:theme.css'; ${SCREEN['virtual:screen']}`,
+  'virtual:theme.css': 'body { color: green }',
+};
+
+test('scripts download alongside styles but execute only after the styles arrive', async () => {
+  const page = await startPage(STYLED);
+  const opening = page.open();
+  expect(page.styles).toHaveLength(1);
+  expect(page.asked).toContain('board.js');
+  expect(page.happened).toEqual(['entry']);
+  page.styles[0]?.dispatchEvent(new Event('load'));
+  await expect(opening).resolves.toHaveProperty('screen', ['board', 'pieces']);
+});
+
+test('a lost stylesheet prevents execution and can be requested again', async () => {
+  const page = await startPage(STYLED);
+  const opening = page.open();
+  page.styles[0]?.dispatchEvent(new Event('error'));
+  await expect(opening).rejects.toThrow('Unable to preload CSS');
+  expect(page.happened).toEqual(['entry']);
+  const retry = page.open();
+  page.styles[1]?.dispatchEvent(new Event('load'));
+  await expect(retry).resolves.toHaveProperty('screen', ['board', 'pieces']);
+  expect(page.asked.filter((file) => file === 'board.js')).toHaveLength(1);
 });

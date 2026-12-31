@@ -7,11 +7,13 @@ import { runLiveMatchCommand } from '@product/game-matchmaking-shared/live-match
 import {
   DecideMultiplayerGame,
   MATCH_NOT_IN_ROOM,
+  MATCH_ROOM_BEHIND,
 } from '@product/game-matchmaking-shared/match-intent';
 import {
   MATCH_GAME_KEY,
   MultiplayerGameChanged,
 } from '@product/game-matchmaking-shared/match-room';
+import { hasForwardRoomProgress } from '@product/game-matchmaking-shared/synchronize-live-match-mutation';
 
 const ONGOING: MultiplayerGame = {
   id: 'game-live-1',
@@ -209,4 +211,62 @@ test('rethrows room refusals without seeding or reading SQL', async () => {
   expect(
     DecideMultiplayerGame({ ...RESIGN, gameId: ONGOING.id }).payload.kind
   ).toBe('resign');
+});
+
+const REFUSED_AS_BEHIND = {
+  ok: false,
+  error: {
+    type: ROOM_ERROR_TYPE.conflict,
+    code: MATCH_ROOM_BEHIND,
+    reason: 'the room is behind the saved game',
+  },
+} as const;
+
+test('brings a room behind the saved game up to date and asks once more', async () => {
+  const next: MultiplayerGame = { ...ONGOING, revision: 3, turn: 'bob' };
+  let told = false;
+  const { rooms, sent } = makeRecordingRooms(async (call) => {
+    if (call.isSeed) told = true;
+    return told
+      ? { ok: true, state: { [MATCH_GAME_KEY]: next } }
+      : REFUSED_AS_BEHIND;
+  });
+  const result = await runLiveMatchCommand(
+    { rooms, games: { byId: async () => ONGOING } },
+    ONGOING,
+    RESIGN,
+    'req-behind'
+  );
+  expect(result?.revision).toBe(3);
+  expect(sent.map(({ isSeed, mayBegin }) => ({ isSeed, mayBegin }))).toEqual([
+    { isSeed: false, mayBegin: undefined },
+    { isSeed: true, mayBegin: false },
+    { isSeed: false, mayBegin: undefined },
+  ]);
+  expect(new Set(sent.map((call) => call.id)).size).toBe(3);
+});
+
+test('a room that cannot be brought up to date gets no second decision', async () => {
+  const { rooms, sent } = makeRecordingRooms(async () => REFUSED_AS_BEHIND);
+  await expect(
+    runLiveMatchCommand(
+      { rooms, games: { byId: async () => ONGOING } },
+      ONGOING,
+      RESIGN,
+      'req-stuck'
+    )
+  ).rejects.toThrow('could not bring the matched room up to date');
+  expect(sent).toHaveLength(2);
+});
+
+test('only a later state of the same game counts as progress', () => {
+  const at = (change: Partial<MultiplayerGame>) =>
+    hasForwardRoomProgress(ONGOING, { ...ONGOING, ...change });
+  expect(at({})).toBe(false);
+  expect(at({ revision: 3 })).toBe(true);
+  expect(at({ outcome: 'white' })).toBe(true);
+  expect(at({ fen: 'open:3' })).toBe(true);
+  expect(at({ pgn: '1. e4 e5 2. Nf3' })).toBe(true);
+  expect(at({ revision: 1, fen: 'open:1' })).toBe(false);
+  expect(at({ id: 'game-live-2', revision: 9 })).toBe(false);
 });

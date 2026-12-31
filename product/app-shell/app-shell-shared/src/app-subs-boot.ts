@@ -110,6 +110,7 @@ export const SURFACED_MUTATION_NAMES: readonly string[] = [
   'offerMultiplayerRematch',
   'playMultiplayerMove',
   'renewOpponentSearch',
+  'reportMultiplayerOpponent',
   'publishAccessRules',
   'requestPersonalDataExport',
   'resignMultiplayer',

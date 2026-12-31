@@ -105,6 +105,7 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'offerMultiplayerDraw',
     'offerMultiplayerRematch',
     'playMultiplayerMove',
+    'reportMultiplayerOpponent',
     'settleMultiplayerClock',
     'synchronizeLiveMatch'
   ),

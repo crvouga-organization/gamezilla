@@ -17,7 +17,10 @@ import {
   expireReadyExport,
   queueLegacyExportCleanup,
 } from '@product/account-privacy-server/export-cleanup';
-import { registerPrivacyConsumers } from '@product/account-privacy-server/privacy-consumers';
+import {
+  exportPreparationConsumer,
+  registerPrivacyConsumers,
+} from '@product/account-privacy-server/privacy-consumers';
 import { ACCOUNT_PRIVACY_TABLES } from '@product/account-privacy-shared/tables';
 import type { AccountPrivacyContribution } from '@product/app-module-shared/account-privacy';
 import { AUTH_TABLES } from '@product/auth-shared/tables';
@@ -186,6 +189,68 @@ test('a failed upload with no claim left to mark leaves the row alone', async ()
     await db.disconnect();
   }
 });
+
+for (const result of ['succeeds', 'fails'] as const) {
+  test(`a stale snapshot that ${result} leaves the winning export intact`, async () => {
+    const db = await openDb();
+    const objectStore = new ObjectStoreImplInMemory();
+    try {
+      await seedPreparing(db, new Date(ASKED).toISOString());
+      const key = `privacy/exports/${ACCOUNT}.json`;
+      const winningDetail = JSON.stringify({ notes: 'newer copy' });
+      const tx: SqlTx = {
+        query: db.query.bind(db),
+        run: async (statement) => {
+          if (
+            statement.values.includes('Ready') ||
+            statement.values.includes('ExportFailed')
+          ) {
+            await db.run(sql`
+              UPDATE profile_account_privacy
+              SET export_status = ${'Ready'}, export_detail = ${winningDetail}
+              WHERE owner_id = ${ACCOUNT} AND export_status = ${'Preparing'}
+            `);
+            await objectStore.put(
+              key,
+              new TextEncoder().encode(winningDetail),
+              'application/json'
+            );
+          }
+          return db.run(statement);
+        },
+      };
+      const outcomes: boolean[] = [];
+      const worker = exportPreparationConsumer(
+        [
+          contribution({
+            snapshot: async () => {
+              if (result === 'fails') throw new Error('snapshot offline');
+              return { notes: 'older copy' };
+            },
+          }),
+        ],
+        NO_ROOMS,
+        (onTime) => outcomes.push(onTime)
+      );
+      await worker.handler(ctxFor(db, { tx, objectStore }), {
+        accountId: ACCOUNT,
+      });
+      expect(outcomes).toEqual([]);
+      expect(
+        await db.query(sql<{ id: string }>`SELECT id FROM outbox_events`)
+      ).toEqual([]);
+      expect(
+        await db.query(sql<{ export_status: string; export_detail: string }>`
+          SELECT export_status, export_detail FROM profile_account_privacy WHERE owner_id = ${ACCOUNT}
+        `)
+      ).toEqual([{ export_status: 'Ready', export_detail: winningDetail }]);
+      const file = await objectStore.get(key);
+      expect(await new Response(file?.body).text()).toBe(winningDetail);
+    } finally {
+      await db.disconnect();
+    }
+  });
+}
 
 test('immediate withdrawals complete and export deletion precedes them', async () => {
   const db = await openDb();

@@ -165,7 +165,19 @@ export class IdpRepository {
   }
 
   async deleteSessionByToken(token: string): Promise<void> {
-    await this.deleteSessionByHash(hashAuthSecret(this.secret, token));
+    await this.deleteSessionByTokenReturningUserId(token);
+  }
+
+  async deleteSessionByTokenReturningUserId(
+    token: string
+  ): Promise<string | null> {
+    const tokenHash = hashAuthSecret(this.secret, token);
+    const rows = await this.db.query(sql<{ user_id: string }>`
+      DELETE FROM idp_sessions
+      WHERE idp_sessions.token_hash = ${tokenHash}
+      RETURNING idp_sessions.user_id
+    `);
+    return rows[0]?.user_id ?? null;
   }
 
   private async deleteSessionByHash(tokenHash: string): Promise<void> {
