@@ -4,6 +4,7 @@ import { createNoopLogger } from '@platform/logger-shared/logger';
 import { createConnectionGate } from '@platform/sql-client-sqlite-web-client/connection-gate';
 import type { WebSqlTransport } from '@platform/sql-client-sqlite-web-client/shared-worker-transport';
 import { runWebSqlTransaction } from '@platform/sql-client-sqlite-web-client/web-sql-transaction';
+import { RPC_ERROR_TIMEOUT } from '@platform/sql-client-sqlite-web-shared/rpc';
 import { settle } from './fake-browser';
 
 function openGate(failures: number) {
@@ -94,5 +95,40 @@ test.each([false, true])(
     expect(requests).toEqual(
       released ? ['beginTx'] : ['beginTx', 'rollbackTx']
     );
+  }
+);
+
+test.each(['beginTx', 'commitTx'] as const)(
+  'a lost %s reply can retry only the unopened transaction',
+  async (lost) => {
+    const { gate, transport, requests } = openGate(0);
+    const timeout = Object.assign(new Error('no reply'), {
+      code: RPC_ERROR_TIMEOUT,
+    });
+    let calls = 0;
+    const ask = transport.request;
+    transport.request = async (op, payload) => {
+      const answer = await ask(op, payload);
+      if (op === lost && requests.indexOf(op) === requests.length - 1)
+        throw timeout;
+      return answer;
+    };
+    const result = runWebSqlTransaction({
+      gate,
+      transport,
+      logger: createNoopLogger(),
+      letGo: new AbortController().signal,
+      letNextStart: () => () => true,
+      awaitNextOwner: () => Promise.resolve(),
+      fn: async () => ++calls,
+    });
+    if (lost === 'beginTx') {
+      expect(await result).toBe(1);
+      expect(requests).toEqual(['beginTx', 'beginTx', 'commitTx']);
+    } else {
+      await expect(result).rejects.toBe(timeout);
+      expect(requests).toEqual(['beginTx', 'commitTx']);
+    }
+    expect(calls).toBe(1);
   }
 );

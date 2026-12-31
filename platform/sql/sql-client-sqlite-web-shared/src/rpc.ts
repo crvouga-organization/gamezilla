@@ -278,7 +278,12 @@ export async function awaitRpcResponse<T>(args: {
   readonly timeoutMs?: number;
   readonly send: () => void;
 }): Promise<T> {
-  const timeoutMs = args.timeoutMs ?? DEFAULT_RPC_TIMEOUT_MS;
+  // Reserve half the wait for one retry before the transaction body starts.
+  const timeoutMs =
+    args.timeoutMs ??
+    (args.op === 'beginTx'
+      ? DEFAULT_RPC_TIMEOUT_MS / 2
+      : DEFAULT_RPC_TIMEOUT_MS);
   return new Promise<T>((resolve, reject) => {
     const timerId = args.timers.setTimeout(() => {
       args.pending.delete(args.id);

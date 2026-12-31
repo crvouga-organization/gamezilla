@@ -18,6 +18,7 @@ import type {
 } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   isLeaderLostError,
+  isRpcTimeoutError,
   RPC_ERROR_TX_ABORTED,
   RPC_ERROR_TX_TIMEOUT,
   serializeSql,
@@ -145,7 +146,7 @@ const startAttempt = (): Attempt => ({
 });
 
 async function runTransactionOnce<T>(
-  { gate, transport, fn, logger, letNextStart }: TransactionArgs<T>,
+  { gate, transport, fn, logger, letNextStart, letGo }: TransactionArgs<T>,
   how: RpcRequest<'beginTx'>['payload'],
   attempt: Attempt
 ): Promise<T> {
@@ -163,7 +164,12 @@ async function runTransactionOnce<T>(
     }
   };
   return gate.use(async () => {
-    const begin = await request('beginTx', how);
+    // Both transports roll back late begin replies. No user work has run yet.
+    const begin = await request('beginTx', how).catch((error: unknown) => {
+      if (!isRpcTimeoutError(error) || transport.pageReleased) throw error;
+      letGo.throwIfAborted();
+      return request('beginTx', how);
+    });
     const txId = parseTxId(begin);
     const tx = openWebTx(request, txId, begin);
     const commit = armCommit(request, tx, txId);

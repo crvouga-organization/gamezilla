@@ -1,7 +1,10 @@
 import { useTimers } from '@platform/clock-client/solid';
 import { useLogger } from '@platform/logger-client/solid';
 import { runWebOpfsRecoveryAndReload } from '@platform/sql-client-sqlite-web-client/recover-in-process';
-import { isLeaderLostError } from '@platform/sql-client-sqlite-web-shared/rpc';
+import {
+  isLeaderLostError,
+  isRpcTimeoutError,
+} from '@platform/sql-client-sqlite-web-shared/rpc';
 import { isFullStorageError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import {
   LOCAL_DATABASE,
@@ -23,7 +26,10 @@ import {
 export { BOOT_STUCK_MESSAGE } from './boot-error-message';
 
 export function isBootStuckError(error: Error): boolean {
-  return error.message.includes('did not become ready in time');
+  return (
+    isRpcTimeoutError(error) ||
+    error.message.includes('did not become ready in time')
+  );
 }
 
 function isMultiTabOwnerLostError(error: Error): boolean {

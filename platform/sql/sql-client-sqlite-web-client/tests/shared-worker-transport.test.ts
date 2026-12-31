@@ -494,7 +494,7 @@ describe('shared-worker transport orphaned transactions', () => {
         () => 'ok',
         (error: unknown) => error
       );
-      clock.clock.advance(31_000);
+      clock.clock.advance(15_000);
       expect(await timedOut).toBeInstanceOf(Error);
 
       deferred.resolve();
