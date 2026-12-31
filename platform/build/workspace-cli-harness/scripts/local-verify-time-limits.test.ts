@@ -1,7 +1,7 @@
-// @io-wall-ok clock timers random
+// @io-wall-ok random
 import { expect, test } from 'bun:test';
 import { assertProperty } from '@platform/property-shared/assert-property';
-import { verifyDeadlineMs } from '@platform/quint-shared/wall';
+import { verifyDeadlineMs } from '@platform/quint-shared/options';
 import fc from 'fast-check';
 import { localVerifyEnv } from './local-verify-queue';
 import { findBudgetOverruns, resolveRunDeadlineSeconds } from './verify-budget';

@@ -1,6 +1,6 @@
 // @io-wall-ok random
 import { expect, test } from 'bun:test';
-import { generateKeyPairSync, randomBytes } from 'node:crypto';
+import { generateKeyPairSync } from 'node:crypto';
 import {
   existsSync,
   mkdtempSync,
@@ -44,9 +44,7 @@ function prepare(records: string[]) {
   writeFileSync(key, keys.privateKey, { mode: 0o600 });
   writeFileSync(
     log,
-    records
-      .map((record) => sealEvidence(record, keys.publicKey, randomBytes(44)))
-      .join('\n')
+    records.map((record) => sealEvidence(record, keys.publicKey)).join('\n')
   );
   return { root, log, key, destination };
 }

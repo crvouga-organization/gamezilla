@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { present } from '@platform/assert-shared/present';
 import { asRecord, asStringMap, requiredField } from './json-checks';
 import { isJsonRecord, jsonField } from './json-fields';
-import { STORYBOOK_PARTS } from './turbo-ci-run';
+import { STORYBOOK_PARTS } from './turbo-ci-catalog';
 import { readTurboTasks } from './turbo-config';
 import {
   failedGroups,

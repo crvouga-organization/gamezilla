@@ -1,10 +1,19 @@
 #!/usr/bin/env bun
-// @io-wall-ok clock timers environment filesystem process dynamic
+// @io-wall-ok environment filesystem process
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
+import { monotonicClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import type { Subprocess } from 'bun';
+import { PR_TASKS } from './ci-stage';
 
 const METRICS_DIRECTORY = '.cache/pr-load';
 const GIB = 1024 ** 3;
@@ -50,27 +59,6 @@ export function turboConcurrency(
     1,
     Math.min(cores, Math.floor(availableMemoryBytes / (2 * GIB)) - 1)
   );
-}
-
-function isGateModule(
-  value: unknown
-): value is { readonly PR_TASKS: readonly string[] } {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'PR_TASKS' in value &&
-    Array.isArray(value.PR_TASKS) &&
-    value.PR_TASKS.every((task) => typeof task === 'string')
-  );
-}
-
-async function gateTasks(): Promise<string[]> {
-  const loaded: unknown = await import(
-    join(import.meta.dirname, 'ci-stage.ts')
-  );
-  if (!isGateModule(loaded))
-    throw new Error('ci-stage.ts must export PR_TASKS as a list of strings');
-  return [...loaded.PR_TASKS];
 }
 
 function gateEnvironment(
@@ -143,30 +131,35 @@ function writeMetrics(metrics: {
 
 async function run(): Promise<number> {
   const revision = process.env['REVISION'] ?? '';
-  const gate = await gateTasks();
   const concurrency = turboConcurrency(
     availableParallelism(),
     process.availableMemory()
   );
   mkdirSync(METRICS_DIRECTORY, { recursive: true });
   const logPath = join(METRICS_DIRECTORY, 'gate.log');
-  const logFile = openSync(logPath, 'w');
-  const started = performance.now();
+  const started = monotonicClock.now();
   let peakMemory = memoryFraction(readFileSync('/proc/meminfo', 'utf8'));
-  const child = spawnGate(
-    gate,
-    logFile,
-    gateEnvironment(revision, concurrency)
-  );
-  const sampler = setInterval(() => {
+  const env = gateEnvironment(revision, concurrency);
+  const logFile = openSync(logPath, 'w');
+  let child: ReturnType<typeof spawnGate>;
+  try {
+    child = spawnGate(PR_TASKS, logFile, env);
+  } finally {
+    closeSync(logFile);
+  }
+  const sampler = wallTimers.setInterval(() => {
     peakMemory = Math.max(
       peakMemory,
       memoryFraction(readFileSync('/proc/meminfo', 'utf8'))
     );
   }, 1000);
-  const exitCode = await child.exited;
-  clearInterval(sampler);
-  const elapsed = (performance.now() - started) / 1000;
+  let exitCode: number;
+  try {
+    exitCode = await child.exited;
+  } finally {
+    wallTimers.clearInterval(sampler);
+  }
+  const elapsed = (monotonicClock.now() - started) / 1000;
   const usage = child.resourceUsage();
   const log = readFileSync(logPath, 'utf8');
   process.stdout.write(`${log}\n`);
