@@ -150,6 +150,14 @@ test('identical dinosaurs show initiative and hesitation by temperament alone', 
   );
   expect(frame('curious', 'shy', 6.8).step).toEqual([0, 0, 0, 0]);
 });
+test('resetting an idle view turns the pet, so the tap is visible', () => {
+  const before = performanceFrame(base, { action: 'idle', turn: 0 }, 0, 0);
+  const after = performanceFrame(base, { action: 'idle', turn: 1 }, 0, 0);
+  expect(after.spin).not.toBe(before.spin);
+  expect(performanceFrame(base, { action: 'idle', turn: 1 }, 0, 0).spin).toBe(
+    after.spin
+  );
+});
 test('a pending invitation never performs the requested move or assumes an answer', () => {
   const cue = { action: 'dance', other: 'bouncy', facing: -1 } as const;
   expect(
