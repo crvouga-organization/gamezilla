@@ -489,20 +489,20 @@ function ActionRow(props: { action: CardTableAction }): JSX.Element {
   );
 }
 
-function handInstructionShown(props: CardTableProps): string | undefined {
-  return props.handWaiting === undefined &&
+function useHandHint(props: CardTableProps, reasons: () => readonly string[]) {
+  const instruction = () =>
+    props.handWaiting === undefined &&
     !props.hand.some((card) => card.refusal !== undefined)
-    ? props.handInstruction
-    : undefined;
-}
-
-function useKeptHint(props: CardTableProps, reasons: () => readonly string[]) {
-  const words = () =>
-    handInstructionShown(props) || props.handWaiting || reasons()[0];
+      ? props.handInstruction
+      : undefined;
+  const words = () => instruction() ?? props.handWaiting ?? reasons()[0];
   const last = createMemo<string | undefined>((before) =>
-    props.hand.length > 0 ? words() || before : undefined
+    props.hand.length > 0 ? (words() ?? before) : undefined
   );
-  return () => (words() ? undefined : last());
+  return {
+    instruction,
+    kept: () => (words() === undefined ? last() : undefined),
+  };
 }
 
 function HandGuidance(
@@ -511,17 +511,17 @@ function HandGuidance(
     readonly refused: string;
   }
 ): JSX.Element {
-  const kept = useKeptHint(props, () => props.reasons);
+  const hint = useHandHint(props, () => props.reasons);
   return (
     <>
-      <Show when={handInstructionShown(props)}>
-        <p class={styles['guidance']}>{props.handInstruction}</p>
+      <Show when={hint.instruction()}>
+        {(words) => <p class={styles['guidance']}>{words()}</p>}
       </Show>
-      <Show when={kept()}>
-        {(hint) => (
+      <Show when={hint.kept()}>
+        {(words) => (
           <p
             class={styles['guidance']}
-            data-kept-hint={hint()}
+            data-kept-hint={words()}
             data-said="true"
             aria-hidden="true"
           />
