@@ -7276,6 +7276,30 @@
         "typescript": "catalog:",
       },
     },
+    "product/games/chess/chess-history-client": {
+      "name": "@product/chess-history-client",
+      "version": "0.0.0",
+      "dependencies": {
+        "@lingui/core": "catalog:",
+        "@platform/assert-shared": "workspace:*",
+        "@platform/browser-client": "workspace:*",
+        "@platform/clock-client": "workspace:*",
+        "@platform/http-context-client": "workspace:*",
+        "@platform/lingui-solid-client": "workspace:*",
+        "@platform/turn-game-shared": "workspace:*",
+        "@platform/ui-semantic-client": "workspace:*",
+        "@product/auth-client": "workspace:*",
+        "@solidjs/web": "catalog:",
+        "solid-js": "catalog:",
+      },
+      "devDependencies": {
+        "@platform/bun-test-solid-client": "workspace:*",
+        "@types/bun": "catalog:",
+        "@types/pg": "catalog:",
+        "@typescript/native": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/games/chess/chess-history-shared": {
       "name": "@product/chess-history-shared",
       "version": "0.0.0",
@@ -7335,6 +7359,7 @@
         "@platform/uuid-client": "workspace:*",
         "@product/chess-board-client": "workspace:*",
         "@product/chess-companion-shared": "workspace:*",
+        "@product/chess-history-client": "workspace:*",
         "@product/chess-puzzle-shared": "workspace:*",
         "@product/chess-rules-shared": "workspace:*",
         "@product/chess-study-client": "workspace:*",
@@ -7517,14 +7542,19 @@
       "devDependencies": {
         "@platform/bun-test-solid-client": "workspace:*",
         "@platform/dmn-shared": "workspace:*",
+        "@platform/property-shared": "workspace:*",
         "@platform/turn-game-shared": "workspace:*",
         "@product/billing-harness": "workspace:*",
+        "@product/chess-history-client": "workspace:*",
+        "@product/chess-history-shared": "workspace:*",
+        "@product/chess-study-client": "workspace:*",
         "@product/friends-harness": "workspace:*",
         "@product/profile-harness": "workspace:*",
         "@types/bun": "catalog:",
         "@types/pg": "catalog:",
         "@typescript/native": "catalog:",
         "chess.js": "catalog:",
+        "fast-check": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -12375,6 +12405,8 @@
     "@product/chess-companion-shared": ["@product/chess-companion-shared@workspace:product/games/chess/chess-companion-shared"],
 
     "@product/chess-game-shared": ["@product/chess-game-shared@workspace:product/games/chess/chess-game-shared"],
+
+    "@product/chess-history-client": ["@product/chess-history-client@workspace:product/games/chess/chess-history-client"],
 
     "@product/chess-history-shared": ["@product/chess-history-shared@workspace:product/games/chess/chess-history-shared"],
 

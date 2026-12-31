@@ -85,6 +85,21 @@ export const ChessStudy = deferredComponent(
   () => import('./chess-study'),
   'ChessStudy'
 );
+export const importedHistory = {
+  label: () => t`Lichess games`,
+  Screen: deferredComponent(async () => {
+    const [{ LichessHistory }, { studyPgnReader }] = await Promise.all([
+      import('@product/chess-history-client/lichess-history'),
+      import('@product/chess-study-client/study-pgn-jobs'),
+    ]);
+    return {
+      default: () => (
+        <LichessHistory Review={ChessStudy} reader={studyPgnReader} />
+      ),
+    };
+  }),
+};
+
 const ChessPuzzleBoard = deferredComponent(
   () => import('./chess-puzzle-board'),
   'ChessPuzzleBoard'
