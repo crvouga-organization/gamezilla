@@ -41,7 +41,7 @@ test('a result is shared within seconds, and what only its owner sees may wait',
   ).toBe(300_000);
 });
 
-test('solo puzzle ratings batch across a visit and skip only unrelated puzzle starts and charges', () => {
+test('solo puzzle ratings batch across a visit and skip only unrelated puzzle starts and charges', async () => {
   const first = {
     ownerId: 'alice',
     puzzleId: 'chess/p1',
@@ -69,9 +69,25 @@ test('solo puzzle ratings batch across a visit and skip only unrelated puzzle st
     check('appendPuzzleInteraction', { ownerId: 'alice', puzzleId: 'chess/p2' })
   ).toBeTrue();
   expect(
+    check('appendPuzzleInteraction', { ownerId: 'bob', puzzleId: 'chess/p2' })
+  ).toBeFalse();
+  expect(check('appendPuzzleInteraction', { ownerId: 'alice' })).toBeFalse();
+  expect(
     check('appendPuzzleInteraction', { ownerId: 'alice', puzzleId: 'chess/p1' })
   ).toBeFalse();
+  expect(
+    maySkip?.({ name: 'consumeQuota', args: '{bad-json' }, first, second)
+  ).toBeFalse();
   expect(check('savePuzzleFeedSettings', { ownerId: 'alice' })).toBeFalse();
+  await withContentFixture(async (f) => {
+    expect(
+      await RATE_PUZZLE_SHARED_LATER.takesIn?.forget(
+        { tx: f.db, env: f.env },
+        first,
+        second
+      )
+    ).toEqual({});
+  });
 });
 
 test('a step that was passed before it was sent leaves no position behind', async () => {

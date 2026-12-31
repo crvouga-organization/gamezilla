@@ -147,7 +147,8 @@ async function relocateOpenChange(
   await Promise.all([
     ctx.tx.run(sql`
       DELETE FROM sync_engine_mutations
-      WHERE id = ${oldId} AND waits_until IS NOT NULL
+      WHERE sync_engine_mutations.id = ${oldId}
+        AND sync_engine_mutations.waits_until IS NOT NULL
     `),
     ctx.tx.run(sql`
       UPDATE sync_engine_optimistic_peer_rows
