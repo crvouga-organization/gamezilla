@@ -58,12 +58,57 @@ function readCatalog<T extends Record<string, unknown>>(
         "SELECT name AS indexname FROM indexes WHERE name = ? AND state = 'broken'"
       )
       .all(String(values.at(-1)));
+  if (sql.includes("'table' AS kind"))
+    return db
+      .query<T, []>(
+        "SELECT 'table' AS kind, 'notes' AS table_name, NULL AS name"
+      )
+      .all();
   if (sql.includes('FROM pg_index i')) return db.query<T, []>(INDEXES).all();
   if (sql.includes('FROM pg_attribute a'))
     return db.query<T, []>(COLUMNS).all();
-  if (sql.includes('FROM pg_class c'))
-    return db.query<T, []>("SELECT 'notes' AS table_name").all();
   return [];
+}
+
+const NOTES_COLUMNS: readonly (readonly [string, string])[] = [
+  ['id', 'text'],
+  ['created_at', 'timestamptz'],
+  ['updated_at', 'timestamptz'],
+  ['deleted_at', 'timestamptz'],
+  ['body', 'text'],
+  ['slug', 'text'],
+];
+
+export function notesCatalogRows(
+  sql: string,
+  added: readonly (readonly [string, string])[]
+): Record<string, unknown>[] | null {
+  if (sql.includes("'table' AS kind"))
+    return [{ kind: 'table', table_name: 'notes', name: null }];
+  if (sql.includes('FROM pg_index i')) return [];
+  if (!sql.includes('FROM pg_attribute a')) return null;
+  return [...NOTES_COLUMNS, ...added].map(([name, type]) => ({
+    table_name: 'notes',
+    column_name: name,
+    data_type: type,
+    udt_name: type,
+    is_nullable: name !== 'id',
+    column_default: null,
+    is_primary_key: name === 'id',
+  }));
+}
+
+function isRows<T extends Record<string, unknown>>(
+  rows: readonly unknown[]
+): rows is T[] {
+  return rows.every((row) => typeof row === 'object' && row !== null);
+}
+
+export function scriptedRows<T extends Record<string, unknown>>(
+  rows: readonly unknown[]
+): T[] {
+  if (!isRows<T>(rows)) throw new Error('scripted rows must be objects');
+  return rows;
 }
 
 export type NotesScript = {

@@ -7283,6 +7283,24 @@
         "typescript": "catalog:",
       },
     },
+    "product/games/chess/chess-history-shared": {
+      "name": "@product/chess-history-shared",
+      "version": "0.0.0",
+      "dependencies": {
+        "@platform/assert-shared": "workspace:*",
+        "@product/chess-companion-shared": "workspace:*",
+        "@product/chess-match-shared": "workspace:*",
+        "chess.js": "catalog:",
+      },
+      "devDependencies": {
+        "@platform/property-shared": "workspace:*",
+        "@platform/uuid-shared": "workspace:*",
+        "@types/bun": "catalog:",
+        "@typescript/native": "catalog:",
+        "fast-check": "catalog:",
+        "typescript": "catalog:",
+      },
+    },
     "product/games/chess/chess-match-shared": {
       "name": "@product/chess-match-shared",
       "version": "0.0.0",
@@ -12375,6 +12393,8 @@
     "@product/chess-companion-shared": ["@product/chess-companion-shared@workspace:product/games/chess/chess-companion-shared"],
 
     "@product/chess-game-shared": ["@product/chess-game-shared@workspace:product/games/chess/chess-game-shared"],
+
+    "@product/chess-history-shared": ["@product/chess-history-shared@workspace:product/games/chess/chess-history-shared"],
 
     "@product/chess-match-shared": ["@product/chess-match-shared@workspace:product/games/chess/chess-match-shared"],
 
