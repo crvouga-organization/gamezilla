@@ -1,7 +1,7 @@
 import { GameSubject } from '@product/game-ui-client/game-subject';
 import { games } from '@product/game-ui-client/testing/examples/game-ids';
 import type { JSX } from '@solidjs/web';
-import { createSignal, merge } from 'solid-js';
+import { createSignal, merge, Show } from 'solid-js';
 import { ConnectFourStoryBoard } from './connect-four-story-board.example';
 import { FRAME_NO_PLAY } from './game-frame-empty';
 import { recordReviewing } from './game-frame-moves-view';
@@ -16,7 +16,10 @@ import {
 } from './game-frame-story.example';
 import type { FrameTable } from './game-frame-view-types';
 import type { GameSessionScreenViewProps } from './game-session-screen-view';
-import { SessionScreenView } from './session-screen-view';
+import {
+  PlayBotsScreenView,
+  PlayFriendScreenView,
+} from './session-screen-view';
 
 type Opponent = 'vs-human' | 'vs-bot';
 
@@ -34,7 +37,12 @@ export function FrameStory(props: {
   );
   return (
     <GameSubject gameId={props.gameId ?? games.connectFour}>
-      <SessionScreenView session={session} mode={props.mode ?? 'vs-human'} />
+      <Show
+        when={props.mode === 'vs-bot'}
+        fallback={<PlayFriendScreenView {...session} />}
+      >
+        <PlayBotsScreenView {...session} />
+      </Show>
     </GameSubject>
   );
 }
