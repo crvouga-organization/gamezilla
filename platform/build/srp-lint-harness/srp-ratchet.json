@@ -211,7 +211,7 @@
   },
   "product/play/game-puzzle-shared": {
     "SRP-FN-BOOL-FLAG": 1,
-    "SRP-MOD-EXPORTS": 4,
+    "SRP-MOD-EXPORTS": 1,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-DEPS": 1,
     "SRP-PKG-FILES": 1,

@@ -62,8 +62,14 @@ test('the settings query runs against the actor rows', async () => {
   const result = await puzzleFeedSettingsQuery.run(
     {
       db: { query: async () => [] },
-      env: { actorId: 'alice' },
-    } as never,
+      env: {
+        actorId: 'alice',
+        deviceId: 'device',
+        accountId: null,
+        isAnon: false,
+        now: () => new Date(),
+      },
+    },
     {}
   );
   expect(result).toEqual({ chess_puzzle_feed_settings: [] });
