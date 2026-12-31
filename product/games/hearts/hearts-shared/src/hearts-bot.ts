@@ -3,13 +3,11 @@ import type {
   BotDifficulty,
   GameBots,
 } from '@platform/turn-game-shared/game-rules';
+import { cardPenaltyPoints, cardPoints, QUEEN_OF_SPADES } from './card-values';
 import {
   type Card,
-  cardPenaltyPoints,
-  cardPoints,
   DECK,
   parseCards,
-  QUEEN_OF_SPADES,
   rankOf,
   suitOf,
   writeCards,
@@ -21,15 +19,13 @@ import {
   positionRules,
 } from './hearts-position';
 import {
-  computeDealScores,
   currentTrick,
-  legalCards,
-  lowestSeats,
-  matchOver,
   penaltyPointsTaken,
   seatToPlay,
   trickWinner,
 } from './hearts-tricks';
+import { legalCards } from './legal-play';
+import { computeDealScores, lowestSeats, matchOver } from './scoring';
 
 function pick<T>(options: readonly T[], random: () => number): T {
   return present(

@@ -12,6 +12,14 @@
     width: 40%;
     text-align: start;
   }
+  & :is(td, th[scope="row"]) p {
+    overflow-wrap: break-word;
+  }
+  @media (width < 22.5rem) {
+    & thead td p {
+      font-size: var(--ui-font-size-base);
+    }
+  }
   & td:has(> button) {
     padding-block: 0;
   }

@@ -20,7 +20,7 @@ import {
   type ServerToClientWire,
   WIRE_VERSION,
 } from '@platform/room-shared/wire';
-import type { CreateId } from '@platform/uuid-shared/create-id';
+import type { CreateId, Random } from '@platform/uuid-shared/create-id';
 import type { ClientCore } from './room-client-core';
 import {
   applyDispatch,
@@ -62,10 +62,10 @@ import {
 } from './room-client-wire';
 import { RoomInbox } from './room-inbox';
 import { OptimisticEffectSession } from './room-optimistic-effects';
-import { createReadmission } from './room-readmission';
+import type { createReadmission } from './room-readmission';
 import { restoreRoom } from './room-replay.actor';
 import { RoomSignalSubscriptions } from './room-signal-subscriptions';
-import { createSyncRetry, type SyncRetry } from './room-sync-retry';
+import { createRoomRetries, type SyncRetry } from './room-sync-retry';
 
 export type { RoomClientConfig } from './room-client-protocol';
 
@@ -109,6 +109,7 @@ export class RoomClient<
   private readonly clock: Clock;
   private readonly timers: Timers;
   private readonly createId: CreateId;
+  private readonly random: Random | undefined;
   private readonly prepareCommand: RoomClientConfig<
     S,
     C,
@@ -173,13 +174,12 @@ export class RoomClient<
     this.clock = config.clock;
     this.timers = config.timers;
     this.createId = config.createId;
+    this.random = config.random;
     this.prepareCommand = config.prepareCommand;
     this.prepareSignal = config.prepareSignal;
-    this.readmission = createReadmission({
-      clock: config.clock,
-      reconnect: config.transport.reconnect?.bind(config.transport),
-    });
-    this.syncRetry = this.buildSyncRetry(config.transport);
+    const retries = this.createRetries(config.transport);
+    this.readmission = retries.readmission;
+    this.syncRetry = retries.syncRetry;
     const handlers = config.effectHandlers ?? [];
     const effects =
       handlers.length === 0
@@ -296,13 +296,15 @@ export class RoomClient<
     this.onError?.(err);
   }
 
-  private buildSyncRetry(transport: ClientTransport): SyncRetry {
-    return createSyncRetry({
+  private createRetries(transport: ClientTransport) {
+    return createRoomRetries({
+      clock: this.clock,
       timers: this.timers,
       isPending: () =>
         !this.destroyed && !this.core.synced && this.transport.isConnected,
       sendSync: () => this.sendSync(),
       reconnect: transport.reconnect?.bind(transport),
+      random: this.random,
     });
   }
 
@@ -327,11 +329,9 @@ export class RoomClient<
     this.actors = EMPTY_ROSTER;
     this.hasRoster = false;
     this.lastError = null;
-    this.readmission = createReadmission({
-      clock: this.clock,
-      reconnect: transport.reconnect?.bind(transport),
-    });
-    this.syncRetry = this.buildSyncRetry(transport);
+    const retries = this.createRetries(transport);
+    this.readmission = retries.readmission;
+    this.syncRetry = retries.syncRetry;
     this.attachTransport();
     this.notify();
     connectTransport(transport, this.onError);
@@ -345,13 +345,13 @@ export class RoomClient<
     this.unsubHandlers = this.transport.onHandlers({
       onOpen: () => {
         this.hasRoster = false;
-        this.syncRetry.cancel();
+        this.syncRetry.pause();
         this.sendSync();
         this.notify();
       },
       onClose: () => {
         this.inbox?.reset();
-        this.syncRetry.cancel();
+        this.syncRetry.pause();
         this.hasRoster = false;
         this.core.synced = false;
         this.notify();

@@ -1,0 +1,4 @@
+{
+  "summary": "After closing the result of a solved puzzle on a phone, “Show result” was drawn under the board and could not be reached again, and the companion beside it was cut off.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/text-on-phones/integration.checks.ts"
+}

@@ -6,7 +6,7 @@ import type { UnsavedStore } from './unsaved';
 
 export type CommandDedupOutcome =
   | { kind: 'committed'; entries: LogEntry[] }
-  | { kind: 'rejected'; error: RoomError };
+  | { kind: 'rejected'; error: RoomError; actorId?: string };
 
 export type CommandCommit = {
   readonly commandId: string;

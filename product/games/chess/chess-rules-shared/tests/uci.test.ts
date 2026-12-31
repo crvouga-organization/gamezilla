@@ -13,11 +13,22 @@ describe('uci', () => {
       to: 'e8',
       promotion: 'q',
     });
+    expect(formatUci({ from: 'e2', to: 'e4' })).toBe('e2e4');
+    expect(formatUci({ from: 'a7', to: 'a8', promotion: 'n' })).toBe('a7a8n');
     expect(formatUci({ from: 'a7', to: 'b8', promotion: 'n' })).toBe('a7b8n');
   });
 
   test('rejects malformed input', () => {
-    for (const bad of ['', 'e2', 'e2e9', 'i2e4', 'e7e8k', 'e2e4qq', 'e2e2']) {
+    for (const bad of [
+      '',
+      'e2',
+      'e2e9',
+      'i2e4',
+      'e7e8k',
+      'e2e4x',
+      'e2e4qq',
+      'e2e2',
+    ]) {
       expect(parseUci(bad)).toBeNull();
     }
   });

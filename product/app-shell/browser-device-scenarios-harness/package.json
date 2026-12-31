@@ -19,6 +19,7 @@
     "@platform/assert-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/browser-model-harness": "workspace:*",
+    "@platform/browser-scenarios-harness": "workspace:*",
     "@platform/clock-shared": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/keyword-shared": "workspace:*",

@@ -12,7 +12,7 @@ import {
   type DailyPuzzleGameToday,
   DailyPuzzlesScreenView,
 } from './daily-puzzles-screen-view';
-import { dailyScoreText, daysInARow } from './daily-result-text';
+import { dailyScoreText } from './daily-result-text';
 import { useDailyResults, useUtcToday } from './use-daily-results';
 import { useGameTitle } from './use-game-title';
 import { usePrepareGames } from './use-prepare-games';
@@ -48,10 +48,7 @@ export function DailyPuzzlesScreen(props: {
           number: standing.number,
           status: dailyScoreText(standing.score),
           solved: standing.game.today,
-          run:
-            standing.game.current > 0
-              ? daysInARow(standing.game.current)
-              : null,
+          run: standing.game.current > 0 ? standing.game.current : null,
         },
       ];
     });

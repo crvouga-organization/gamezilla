@@ -1,15 +1,10 @@
-import { type Card, cardPoints } from './hearts-cards';
-import {
-  type HeartsPosition,
-  positionRules,
-  type Seat,
-} from './hearts-position';
-import {
-  currentTrick,
-  legalCards,
-  trickPoints,
-  trickWinner,
-} from './hearts-tricks';
+import { cardPoints } from './card-values';
+import type { Card } from './hearts-cards';
+import { type HeartsPosition, positionRules } from './hearts-position';
+import { currentTrick, trickWinner } from './hearts-tricks';
+import { legalCards } from './legal-play';
+import { trickPoints } from './scoring';
+import type { Seat } from './seating';
 
 export function trickResponses(
   position: HeartsPosition,

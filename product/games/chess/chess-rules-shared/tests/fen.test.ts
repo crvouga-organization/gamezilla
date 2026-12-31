@@ -108,6 +108,20 @@ describe('fenConsistencyError', () => {
       'enPassant'
     );
   });
+
+  test('an en-passant target requires the preceding pawn move to reset the clock', () => {
+    for (const position of [
+      '4k3/8/8/3pP3/8/8/8/4K3 w - d6',
+      '4k3/8/8/8/3Pp3/8/8/4K3 b - d3',
+    ]) {
+      expect(parseFen(`${position} 0 17`).ok).toBe(true);
+      expect(parseFen(`${position} 1 17`)).toMatchObject({
+        ok: false,
+        error: { field: 'halfmoveClock' },
+      });
+    }
+    expect(parseFen('4k3/8/8/3pP3/8/8/8/4K3 w - - 99 17').ok).toBe(true);
+  });
 });
 
 describe('same position', () => {

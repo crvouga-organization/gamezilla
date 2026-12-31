@@ -9,9 +9,9 @@ import type {
   Participant,
   PlayingCard,
 } from '@product/hearts-board-client/deal';
+import { cardPoints } from '@product/hearts-shared/card-values';
 import {
   type Card,
-  cardPoints,
   parseCards,
   rankOf,
   SUITS,
@@ -25,27 +25,30 @@ import {
   decodeHearts,
   type HeartsPosition,
   type HeartsRulesConfig,
+  positionRules,
+} from '@product/hearts-shared/hearts-position';
+import {
+  currentTrick,
+  moonShot,
+  seatToPlay,
+  type Trick,
+  trickWinner,
+} from '@product/hearts-shared/hearts-tricks';
+import { cardRefusal, heartsBroken } from '@product/hearts-shared/legal-play';
+import {
+  lowestSeats,
+  takenPoints,
+  trickPoints,
+} from '@product/hearts-shared/scoring';
+import {
   passDirection,
   passTarget,
-  positionRules,
   type Seat,
   seatAfter,
   seatAt,
   seatOfSide,
   sideOfSeat,
-} from '@product/hearts-shared/hearts-position';
-import {
-  cardRefusal,
-  currentTrick,
-  heartsBroken,
-  lowestSeats,
-  moonShot,
-  seatToPlay,
-  type Trick,
-  takenPoints,
-  trickPoints,
-  trickWinner,
-} from '@product/hearts-shared/hearts-tricks';
+} from '@product/hearts-shared/seating';
 import type { JSX } from '@solidjs/web';
 import {
   cardName,

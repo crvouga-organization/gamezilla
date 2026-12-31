@@ -2,11 +2,13 @@ import { ROOM_PRESENCE_IDENTITY, ROOM_SCHEDULER_IDENTITY } from './builtin';
 
 export const ROOM_SERVICE_GRANT = 'room.service';
 export const ROOM_SERVICE_IDENTITY = 'room-service';
+export const ROOM_WITHDRAWN_IDENTITY = 'withdrawn';
 
 const RESERVED_ROOM_IDENTITIES: ReadonlySet<string> = new Set([
   ROOM_SCHEDULER_IDENTITY,
   ROOM_PRESENCE_IDENTITY,
   ROOM_SERVICE_IDENTITY,
+  ROOM_WITHDRAWN_IDENTITY,
 ]);
 
 export function isReservedRoomIdentity(identity: string): boolean {
