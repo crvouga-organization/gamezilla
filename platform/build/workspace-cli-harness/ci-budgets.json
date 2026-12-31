@@ -1,9 +1,4 @@
 {
-  "requiredChecks": {
-    "factory-scope": "factory-scope.yml",
-    "pr-checks": "pr-checks.yml",
-    "verify:end": "verify-pr.yml"
-  },
   "mandatedMaxSeconds": {
     "pr": 300,
     "release": 300,
@@ -18,11 +13,7 @@
       "ceilingSeconds": 300,
       "stopSeconds": 296,
       "cancelOnBreach": true,
-      "workflows": [
-        {
-          "file": "verify-pr.yml"
-        }
-      ]
+      "workflows": []
     },
     "release": {
       "targetSeconds": {
@@ -226,12 +217,6 @@
       "workflows": [
         {
           "file": "ci-failure-issues.yml"
-        },
-        {
-          "file": "pr-checks.yml"
-        },
-        {
-          "file": "factory-scope.yml"
         }
       ]
     },

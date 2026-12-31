@@ -109,8 +109,7 @@ function branchState(request: PullRequest): MergeState | null {
 
 function currentState(request: PullRequest, now: number): MergeState {
   const stale = headAge(request, now) >= STALL_MS;
-  if (request.checks.length === 0 || hasCheck(request, 'running'))
-    return stale ? 'stalled' : 'running';
+  if (hasCheck(request, 'running')) return stale ? 'stalled' : 'running';
   if (request.integration === 'clean')
     return request.autoMerge || request.author === 'factory'
       ? 'ready'

@@ -1,12 +1,12 @@
 import { expect, test } from 'bun:test';
 import {
-  checkReplacement,
+  concurrentReleaseCheck,
   preparationOutcome,
-  releaseAfterCheck,
 } from '@product/app-shell-server/environment-release';
 import {
   readPreparationPolicy,
   readReleasePolicy,
+  releaseShipsOnlyMain,
 } from './environment-release-policy';
 
 // regression: workspace-preparation-warning-policy
@@ -18,14 +18,10 @@ test('the system setup warning still tells the team and permits opening', async 
 });
 
 // regression: reusable-verifier-inherited-cancellation
-test('Release keeps its running check when the shared verifier inherits concurrency', async () => {
-  expect(checkReplacement(await readReleasePolicy(), 'release')).toBe('kept');
+test('Release keeps its running check when another release starts', async () => {
+  expect(concurrentReleaseCheck(await readReleasePolicy())).toBe('kept');
 });
 
-// regression: release-policy-reads-retired-release-check
-test('Release ships only changes whose Verify PR check passed', async () => {
-  const policy = await readReleasePolicy();
-  expect(releaseAfterCheck(policy, 'passed')).toBe('finished');
-  expect(releaseAfterCheck(policy, 'failed')).toBe('refused');
-  expect(checkReplacement(policy, 'proposal')).toBe('replaced');
+test('Release ships only main', async () => {
+  expect(await releaseShipsOnlyMain()).toBe(true);
 });

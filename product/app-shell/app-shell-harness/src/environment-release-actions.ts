@@ -31,34 +31,11 @@ export const prepareDespiteFailure = scenarioAction({
     };
   },
 });
-export const runCheckedRelease = scenarioAction({
-  name: 'runCheckedRelease',
-  act: (s, policy: ReleasePolicy) => {
-    const result = releaseFact(s);
-    if (result !== 'passed' && result !== 'failed')
-      throw new Error('No completed check');
-    const run = new ReleaseRehearsal(policy);
-    const checks = new Map(
-      policy.requiredChecks.map((name) => [name, result] as const)
-    );
-    run.release('edition-a', checks);
-    const done = run.published.has('edition-a');
-    if (!done && (run.runs.length || run.staged.size))
-      throw new Error('The failed edition reached deployment');
-    s.probes.environmentRelease = {
-      ...initial,
-      releaseState: done ? 'finished' : 'refused',
-      checkState: result,
-    };
-  },
-});
 function releaseQueue(
   policy: ReleasePolicy,
   condition: ProductHarness['probes']['releaseFact']
 ) {
   switch (condition) {
-    case 'proposal':
-      return policy.proposal;
     case 'release-check':
       return policy.build;
     case 'started':
@@ -74,13 +51,7 @@ function compete(
   condition: ProductHarness['probes']['releaseFact']
 ) {
   const queue = releaseQueue(rehearsal.policy, condition);
-  const second = rehearsal.start(queue, 42, 'edition-b');
-  if (condition === 'proposal') {
-    const other = rehearsal.start(queue, 43, 'edition-c');
-    if (second.status !== 'running' || other.status !== 'running')
-      throw new Error('Independent checks interfered');
-    rehearsal.finish(second);
-  }
+  const second = rehearsal.start(queue, 'edition-b');
   if (condition === 'release-check' && second.status !== 'running')
     throw new Error('An independent release check was blocked');
 }
@@ -91,7 +62,7 @@ export const overlapReleases = scenarioAction({
     const condition = releaseFact(s);
     const rehearsal = new ReleaseRehearsal(policy);
     const queue = releaseQueue(policy, condition);
-    const first = rehearsal.start(queue, 42, 'edition-a');
+    const first = rehearsal.start(queue, 'edition-a');
     if (condition === 'started' || condition === 'unfinished')
       rehearsal.staged.add('edition-a');
     if (condition === 'started') {

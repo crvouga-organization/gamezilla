@@ -25,11 +25,11 @@ Never report a vulnerability in a public issue or pull request. Follow
 
 ## Verification
 
-Aim for 21 green merges/hour for 3h and p95 PR green in 5 min under load.
+Pull requests run no checks and local checks are optional. Every merge to `main` releases.
+Scheduled checks open an issue when they fail, and agents fix it.
 
 Entry points in `apps`. No `product` imports in `platform`. Check manifests and tests.
 Run `bun install --frozen-lockfile` then `mise run` with `check -- @scope/package`,
 `ci-contracts` for CI edits, `verify-pr` cached before review and `verify` for release.
 
-PR, queue and UI workflows need separate digest approval. See
-[factory ledger](product/developer-tools/release-gate-harness/factory-hardening.json) and [BDD](docs/BDD.md).
+See the [factory ledger](product/developer-tools/release-gate-harness/factory-hardening.json) and [BDD](docs/BDD.md).

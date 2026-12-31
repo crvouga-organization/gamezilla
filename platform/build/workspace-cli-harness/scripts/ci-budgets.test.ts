@@ -77,10 +77,10 @@ describe('the budget file rejects edits that break an invariant', () => {
 
   test('one workflow job cannot belong to two stages', () => {
     const budgets = edit((d) => {
-      stageOf(d, 'reporting').workflows.push({ file: 'verify-pr.yml' });
+      stageOf(d, 'reporting').workflows.push({ file: 'health.yml' });
     });
     expect(budgetInvariantViolations(budgets).join('\n')).toContain(
-      'verify-pr.yml'
+      'health.yml'
     );
   });
 
@@ -102,13 +102,7 @@ describe('the budget file rejects edits that break an invariant', () => {
 describe('stage lookup', () => {
   const budgets = load();
 
-  test('pull request and nightly runs map to their stage', () => {
-    expect(
-      stageForRun(budgets, {
-        file: 'verify-pr.yml',
-        displayTitle: 'Verify PR · pr #4',
-      })?.name
-    ).toBe('pr');
+  test('nightly runs map to their stage', () => {
     expect(
       stageForRun(budgets, {
         file: 'verify-nightly.yml',
