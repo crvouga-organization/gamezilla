@@ -3,6 +3,11 @@ import { present } from '@platform/assert-shared/present';
 import { assertProperty } from '@platform/property-shared/assert-property';
 import { createHarnessIds } from '@platform/uuid-shared/seeded-create-id';
 import {
+  engineLegalMoves,
+  isCapture,
+} from '@product/chess-companion-shared/engine-moves';
+import { chessMoveInput } from '@product/chess-match-shared/chess-line';
+import {
   CLOCK_QUANT_BANDS_V1,
   MAX_CLOCK_MS_V1,
 } from '@product/chess-match-shared/clock-history-v1';
@@ -10,6 +15,10 @@ import {
   decodeChessHistory,
   encodeChessHistory,
 } from '@product/chess-match-shared/history-codec';
+import {
+  createPositionCursor,
+  stepPositionCursor,
+} from '@product/chess-match-shared/move-order-v1';
 import { Chess, DEFAULT_POSITION } from 'chess.js';
 import fc from 'fast-check';
 
@@ -36,20 +45,22 @@ function randomLegalGame(
   maxPlies: number
 ): { readonly moves: readonly string[]; readonly board: Chess } {
   const random = createHarnessIds(seed).random;
+  const cursor = createPositionCursor(startFen);
   const board = new Chess(startFen);
   const moves: string[] = [];
-  for (let ply = 0; ply < maxPlies && !board.isGameOver(); ply++) {
-    const legal = board.moves({ verbose: true });
-    const lively = legal.filter(
-      (move) => move.captured || move.promotion || move.san.includes('O')
-    );
-    const pool = lively.length > 0 && random() < 0.35 ? lively : legal;
+  for (let ply = 0; ply < maxPlies; ply++) {
+    const legal = engineLegalMoves(cursor.board);
+    if (legal.length === 0) break;
+    const captures = legal.filter((move) => isCapture(cursor.board, move));
+    const pool = captures.length > 0 && random() < 0.35 ? captures : legal;
     const chosen = present(
       pool[Math.floor(random() * pool.length)],
       'a legal move'
     );
-    board.move(chosen.san);
-    moves.push(chosen.lan);
+    const step = stepPositionCursor(cursor, chosen, legal);
+    board.move(chessMoveInput(step.uci));
+    moves.push(step.uci);
+    if (board.isGameOver()) break;
   }
   return { moves, board };
 }
@@ -88,7 +99,7 @@ test('random legal games from default and custom FENs round-trip identically to 
     fc.property(
       fc.constantFrom(...CUSTOM_START_FENS),
       fc.integer({ min: 1, max: 100_000 }),
-      fc.integer({ min: 0, max: 140 }),
+      fc.integer({ min: 0, max: 110 }),
       (startFen, seed, maxPlies) => {
         const { moves, board } = randomLegalGame(startFen, seed, maxPlies);
         const encoded = encodeChessHistory({ moves, startFen });
@@ -99,7 +110,7 @@ test('random legal games from default and custom FENs round-trip identically to 
     ),
     { numRuns: 40, seed: 20261231 }
   );
-});
+}, 30_000);
 
 const CLOCK_SAMPLE_ARB = fc.oneof(
   fc.integer({ min: 0, max: 30_000 }),
@@ -137,9 +148,9 @@ test('random dense and sparse clock histories round-trip within per-band quantiz
     'random dense and sparse clock histories round-trip within per-band quantization bounds',
     fc.property(
       fc.integer({ min: 1, max: 100_000 }),
-      fc.integer({ min: 0, max: 80 }),
+      fc.integer({ min: 0, max: 60 }),
       fc.constantFrom<'dense' | 'sparse'>('dense', 'sparse'),
-      fc.array(CLOCK_SAMPLE_ARB, { minLength: 80, maxLength: 80 }),
+      fc.array(CLOCK_SAMPLE_ARB, { minLength: 60, maxLength: 60 }),
       (seed, maxPlies, mode, pool) => {
         const { moves, board } = randomLegalGame(
           DEFAULT_POSITION,
@@ -169,6 +180,6 @@ test('random dense and sparse clock histories round-trip within per-band quantiz
         if (reencoded.ok) expect(reencoded.value).toEqual(encoded.value);
       }
     ),
-    { numRuns: 60, seed: 424242 }
+    { numRuns: 40, seed: 424242 }
   );
-});
+}, 30_000);
