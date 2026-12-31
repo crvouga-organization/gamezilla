@@ -72,7 +72,8 @@ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp AS $grant$
 DECLARE fields text; r name; d name;
 BEGIN
   SELECT runtime,delivery INTO STRICT r,d FROM delivery_api.principals;
-  IF target NOT IN ('match_history','match_history_extra_seats','match_history_spaces','game_finished_sessions') THEN
+  IF target NOT IN ('match_history','match_history_extra_seats','match_history_spaces','game_finished_sessions',
+                    'sync_engine_external_events') THEN
     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON public.%I TO %I',target,r);
     EXECUTE format('GRANT SELECT, INSERT, UPDATE ON public.%I TO %I',target,d);
     RETURN;
@@ -80,6 +81,16 @@ BEGIN
   EXECUTE format('REVOKE ALL ON public.%I FROM PUBLIC, %I, %I',target,r,d);
   EXECUTE format('GRANT SELECT ON public.%I TO %I',target,d);
   EXECUTE format('GRANT SELECT, INSERT ON public.%I TO %I',target,r);
+  IF target='sync_engine_external_events' THEN
+    -- Provision older schemas using only processing columns already present.
+    SELECT string_agg(quote_ident(attname), ', ') INTO fields FROM pg_attribute
+      WHERE attrelid='public.sync_engine_external_events'::regclass AND attnum>0 AND NOT attisdropped
+        AND attname IN ('status','attempts','next_attempt_at','lease_until','processed_at','last_error','updated_at');
+    IF fields IS NOT NULL THEN
+      EXECUTE format('GRANT UPDATE (%s) ON public.%I TO %I',fields,target,r);
+    END IF;
+    RETURN;
+  END IF;
   IF target='match_history_spaces' THEN RETURN; END IF;
   fields := CASE target
     WHEN 'match_history' THEN 'white_id, black_id, meta, updated_at'

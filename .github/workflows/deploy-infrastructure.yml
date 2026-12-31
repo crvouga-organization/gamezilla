@@ -8,6 +8,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'product/app-shell/app-shell-server/scripts/install-delivery.ts'
+      - 'product/app-shell/app-shell-server/src/install-delivery.ts'
+      - 'product/app-shell/app-shell-server/src/history-privileges.ts'
+      - 'platform/db/db-schema-postgres-shared/src/emit.ts'
       - 'product/infrastructure/infra-shared/tofu/**'
       - 'product/infrastructure/infra-shared/policy/**'
       - 'product/infrastructure/infra-shared/src/retired-provider-state.ts'

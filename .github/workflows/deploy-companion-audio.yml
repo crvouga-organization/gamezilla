@@ -6,9 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}
+  group: companion-audio
   cancel-in-progress: false
-  queue: max
 
 jobs:
   companion-audio:
@@ -19,7 +18,6 @@ jobs:
     environment:
       name: production
       deployment: false
-    concurrency: companion-audio
     env:
       SECRETS_ENV: prd
       SHARED_DATA_BUCKET: ${{ vars.SHARED_DATA_BUCKET }}

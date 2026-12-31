@@ -1,7 +1,7 @@
 // @io-wall-ok process
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { dependencies, version } from '../package.json';
+import { dependencies, devDependencies, version } from '../package.json';
 
 export function nativeLane(tree: string): string {
   if (
@@ -9,7 +9,7 @@ export function nativeLane(tree: string): string {
     !tree.includes('AppDelegate.swift')
   )
     throw new Error('Incomplete native runtime identity');
-  const plugins = Object.entries(dependencies)
+  const plugins = Object.entries({ ...dependencies, ...devDependencies })
     .filter(
       ([name]) => name.includes('capacitor') || name.startsWith('@capgo/')
     )
@@ -19,7 +19,7 @@ export function nativeLane(tree: string): string {
     .update(JSON.stringify(plugins))
     .digest('hex');
   return identity ===
-    '0b83857e1dc4cc878f85448675a9bee9cd9f630c3920cf9d83bf8e7b457b076e'
+    'e0def4f91651d14ce8d2cbbbda600c9befd9aeed346d546ed314a88510ecb9bc'
     ? version
     : version + '-' + identity;
 }
@@ -33,11 +33,9 @@ export function installedLane(): string {
         '-r',
         '--full-tree',
         'HEAD',
-        'apps/client/android/app/src/main',
-        'apps/client/android/app/build.gradle',
-        'apps/client/android/app/capacitor.build.gradle',
-        'apps/client/ios/App/App',
-        'apps/client/ios/App/CapApp-SPM/Package.swift',
+        'apps/client/android',
+        'apps/client/ios',
+        'apps/client/capacitor.config.ts',
       ],
       { encoding: 'utf8' }
     )

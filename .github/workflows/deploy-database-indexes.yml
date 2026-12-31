@@ -6,9 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}
+  group: indexes
   cancel-in-progress: false
-  queue: max
 
 jobs:
   indexes:
@@ -19,7 +18,6 @@ jobs:
     environment:
       name: database-maintenance
       deployment: false
-    concurrency: indexes
     env:
       SECRETS_ENV: prd
     steps:

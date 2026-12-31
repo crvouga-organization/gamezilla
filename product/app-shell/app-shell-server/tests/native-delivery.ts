@@ -71,7 +71,16 @@ async function verify(root: string | undefined) {
   await delivery.db.transaction((tx) =>
     deliverTables(tx, appPostgresDbScope())
   );
+  await immutableEvents(runtime.db, delivery.db);
+  // Simulate the previous provisioner's broad grants before upgrading.
+  await owner.db.run(
+    sql`GRANT UPDATE, DELETE ON sync_engine_external_events TO r_9370fe`
+  );
+  await owner.db.run(
+    sql`GRANT INSERT, UPDATE ON sync_engine_external_events TO d_8620bc`
+  );
   await installDelivery(owner.db, roles);
+  await immutableEvents(runtime.db, delivery.db);
   await delivery.db.transaction((tx) =>
     deliverTables(tx, appPostgresDbScope())
   );
@@ -91,6 +100,43 @@ async function verify(root: string | undefined) {
   process.stdout.write('PostgreSQL delivery drill passed.\n');
 }
 if (import.meta.main) await verify(process.argv[2]);
+
+async function immutableEvents(runtime: SqlClient, delivery: SqlClient) {
+  const receipt = sql`INSERT INTO sync_engine_external_events
+    (id,source,event_id,order_key,payload,status,attempts,next_attempt_at,created_at,updated_at,deleted_at)
+    VALUES ('receipt','provider','event','order','original','received',0,now(),now(),now(),NULL)
+    ON CONFLICT (source,event_id) DO NOTHING`;
+  await runtime.run(receipt);
+  await expect(delivery.run(receipt)).rejects.toThrow('permission denied');
+  for (const db of [runtime, delivery]) {
+    for (const op of [
+      sql`UPDATE sync_engine_external_events SET payload='edited'`,
+      sql`UPDATE sync_engine_external_events SET id='other'`,
+      sql`UPDATE sync_engine_external_events SET source='other'`,
+      sql`UPDATE sync_engine_external_events SET event_id='other'`,
+      sql`UPDATE sync_engine_external_events SET order_key=NULL`,
+      sql`UPDATE sync_engine_external_events SET created_at=NULL`,
+      sql`UPDATE sync_engine_external_events SET deleted_at=now()`,
+      sql`DELETE FROM sync_engine_external_events`,
+    ])
+      await expect(db.run(op)).rejects.toThrow('permission denied');
+  }
+  await expect(
+    delivery.run(sql`UPDATE sync_engine_external_events SET status='abandoned'`)
+  ).rejects.toThrow('permission denied');
+  await runtime.run(sql`UPDATE sync_engine_external_events
+    SET attempts=attempts+1,lease_until=now(),next_attempt_at=now(),last_error=NULL,updated_at=now()`);
+  await runtime.run(sql`UPDATE sync_engine_external_events
+    SET status='processed',processed_at=now(),lease_until=NULL,updated_at=now()`);
+  expect(
+    await delivery.query(
+      sql<{
+        payload: string;
+        status: string;
+      }>`SELECT payload,status FROM sync_engine_external_events`
+    )
+  ).toEqual([{ payload: 'original', status: 'processed' }]);
+}
 
 async function seedHistory(runtime: SqlClient) {
   await runtime.run(
