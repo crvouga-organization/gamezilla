@@ -20,7 +20,6 @@ import type { FaultSpec } from '@platform/deterministic-scenario-shared/target';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
 import type { CatalogAction } from '@platform/test-runtime-shared/effect';
 import { gen } from '@platform/test-runtime-shared/fast-check';
-import fc from 'fast-check';
 import {
   AREA_FAULTS,
   areaFaults,
@@ -29,10 +28,11 @@ import {
   isTroubleStep,
   isWholeNumber,
   watchAreaEffects,
-} from './area-troubles';
-import { renameSpace, shareSpace, startSpace, stopSpace } from './solo-work';
-import type { SoloApp, SoloSpace, SoloWorld } from './solo-world';
-import { forgetKeptSpaces, forgetUnsavedSpaces } from './solo-world';
+} from '@product/browser-device-scenarios-harness/area-troubles';
+import fc from 'fast-check';
+import { renameSpace, shareSpace, startSpace, stopSpace } from './work';
+import type { SoloApp, SoloSpace, SoloWorld } from './world';
+import { forgetKeptSpaces, forgetUnsavedSpaces } from './world';
 
 const WAYS_MS = [1, 1, 5, 60, 700];
 const LONGEST_WAY_MS = 700;

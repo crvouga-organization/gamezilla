@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
@@ -28,7 +29,6 @@ import { loadDevice } from './device-work';
 import type { DeviceWorld } from './device-world';
 import { keptNotes, keptPerson } from './device-world';
 import type { startPage } from './page-script';
-import { soloTarget } from './solo-target';
 
 const MANY = 3;
 
@@ -37,7 +37,9 @@ export type DeviceParts = {
   readonly tamper?: Tamper;
 };
 
-const startPages = await pageStarter<typeof startPage>('page-script.ts');
+const startPages = await pageStarter<typeof startPage>(
+  join(import.meta.dir, 'page-script.ts')
+);
 
 export function startWorld(
   session: Session,
@@ -114,5 +116,4 @@ export function deviceTarget(parts: DeviceParts = {}): ScenarioTarget {
 
 export const BROWSER_DEVICE_TARGETS: readonly ScenarioTarget[] = [
   deviceTarget(),
-  soloTarget(),
 ];

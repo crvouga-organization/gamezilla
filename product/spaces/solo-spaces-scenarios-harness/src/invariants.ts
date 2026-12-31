@@ -1,6 +1,6 @@
 import { keptContracts } from '@platform/storage-scenarios-harness/kept-contracts';
-import type { SoloWorld } from './solo-world';
-import { judgeSolo } from './solo-world';
+import type { SoloWorld } from './world';
+import { judgeSolo } from './world';
 
 const TWO_TABS =
   'product/spaces/spaces-client/tests/solo-spaces-in-two-tabs.test.ts';

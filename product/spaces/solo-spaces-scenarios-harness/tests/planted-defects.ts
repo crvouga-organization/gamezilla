@@ -1,9 +1,9 @@
 import { present } from '@platform/assert-shared/present';
 import type { KnownDefect } from '@platform/exploratory-testing-shared/exploratory-suite';
-import { soloPages, soloTarget } from '../src/solo-target';
+import { SOLO_SPACES_TARGETS, soloPages, soloTarget } from '../src/targets';
 
 const LIST = 'solo-space-list.ts';
-const correct = soloTarget();
+const [correct] = SOLO_SPACES_TARGETS;
 
 async function defect(
   name: string,
@@ -15,7 +15,7 @@ async function defect(
   return {
     name,
     breaks: `solo-spaces.${breaks}`,
-    faulty: soloTarget({ id: `browser-device/solo-spaces@${name}`, pages }),
+    faulty: soloTarget({ id: `solo-spaces/two-homes@${name}`, pages }),
     correct: present(correct, 'the target'),
   };
 }

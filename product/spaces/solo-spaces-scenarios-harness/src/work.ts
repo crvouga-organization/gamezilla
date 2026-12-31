@@ -1,14 +1,11 @@
 import { present } from '@platform/assert-shared/present';
 import { timersOf } from '@platform/browser-model-harness/browser-globals';
 import type { Tab } from '@platform/browser-model-harness/browser-tabs';
-import { ask, loadPage } from './page-loads';
-import type {
-  ServerSpace,
-  SoloApp,
-  SoloSpace,
-  SoloWorld,
-  Wish,
-} from './solo-world';
+import {
+  ask,
+  loadPage,
+} from '@product/browser-device-scenarios-harness/page-loads';
+import type { ServerSpace, SoloApp, SoloSpace, SoloWorld, Wish } from './world';
 
 export function loadSolo(world: SoloWorld, tab: Tab<SoloApp>): void {
   loadPage(world, tab, (page, id) => ({
@@ -34,10 +31,6 @@ function refusesSpaces({ browser, network }: SoloWorld): boolean {
   return isRefused;
 }
 
-/**
- * The server starts a space once and never starts a stopped one again. Its
- * answer takes as long as the way there, and a page that ended misses it.
- */
 function serverFor(
   world: SoloWorld,
   app: SoloApp,

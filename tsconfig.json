@@ -988,6 +988,9 @@
       "@product/sokoban-shared/*": [
         "./product/games/sokoban/sokoban-shared/src/*"
       ],
+      "@product/solo-spaces-scenarios-harness/*": [
+        "./product/spaces/solo-spaces-scenarios-harness/src/*"
+      ],
       "@product/space-doorbell-client/*": [
         "./product/spaces/space-doorbell-client/src/*"
       ],

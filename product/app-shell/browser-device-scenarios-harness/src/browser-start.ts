@@ -1,4 +1,3 @@
-import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
 import type { Browser } from '@platform/browser-model-harness/browser';
 import { openBrowser } from '@platform/browser-model-harness/browser';
@@ -96,12 +95,11 @@ function isPageScript<Start>(
   );
 }
 
-/** Runs a page script of this package in a scope of its own for each page. */
 export async function pageStarter<Start extends (timers: Timers) => object>(
   file: string,
   edits: readonly Edit[] = []
 ) {
-  const script = await bundleScript(join(import.meta.dir, file), {
+  const script = await bundleScript(file, {
     plugins: edits.map(edited),
   });
   return (browser: Browser, tamper: Tamper = (globals) => globals) =>

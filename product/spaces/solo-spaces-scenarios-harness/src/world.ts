@@ -5,8 +5,8 @@ import type { SharedWorkers } from '@platform/browser-model-harness/browser-work
 import type { Findings } from '@platform/storage-scenarios-harness/kept-contracts';
 import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import type { SoloPage } from './solo-page-script';
-import { SPACES_KEY } from './solo-page-script';
+import type { SoloPage } from './page-script';
+import { SPACES_KEY } from './page-script';
 
 type Rule =
   | 'stays'
@@ -26,7 +26,6 @@ export type SoloApp = {
   readonly calls: Set<string>;
 };
 
-/** What a person asked for. It may take effect until it has an answer. */
 export type Wish = {
   readonly what: 'start' | 'stop' | 'share' | { readonly title: string };
   readonly asked: number;
@@ -58,7 +57,6 @@ export type SoloWorld = {
   readonly load: (tab: Tab<SoloApp>) => void;
   readonly spaces: SoloSpace[];
   readonly server: Map<string, ServerSpace>;
-  /** The step that made the server refuse, by its pause. */
   readonly network: { refusedAfterMs: number | null };
   readonly findings: Findings<Rule>;
   readonly tally: { pages: number; wishes: number; moments: number };
@@ -77,8 +75,8 @@ export function keptSpaces({
   return new Map(isRecord(entries) ? Object.entries(entries) : []);
 }
 
-const wasStarted = ({ wishes }: SoloSpace): boolean =>
-  wishes.some(({ what, isDone }) => what === 'start' && isDone);
+const wasDone = ({ wishes }: SoloSpace, wished: 'start' | 'stop'): boolean =>
+  wishes.some(({ what, isDone }) => what === wished && isDone);
 
 export const isWaiting = ({ answeredAt }: Wish): boolean => answeredAt === null;
 
@@ -92,6 +90,18 @@ function possibleTitles({ wishes }: SoloSpace): readonly (string | null)[] {
   );
   const possible = names.filter(({ answered }) => answered > last);
   return [...(last < 0 ? [null] : []), ...possible.map(({ title }) => title)];
+}
+
+function judgeStop(
+  { findings, server }: SoloWorld,
+  space: SoloSpace,
+  kept: KeptSpace | undefined
+): void {
+  if (!wasDone(space, 'stop')) return;
+  const remote = server.get(space.id);
+  if (remote?.isStopped ?? kept?.stopped === true) return;
+  const where = remote === undefined ? 'here' : 'on the server';
+  breakRule(findings, 'stopped', `${space.id} runs ${where}`);
 }
 
 function judgeSpace(
@@ -109,16 +119,7 @@ function judgeSpace(
   }
   if (kept !== undefined && kept.sharing !== true && remote !== undefined)
     breakRule(findings, 'one place', `${id} is here and on the server`);
-  const wasStopped = space.wishes.some(
-    ({ what, isDone }) => what === 'stop' && isDone
-  );
-  const isStopped = remote?.isStopped ?? kept?.stopped === true;
-  if (wasStopped && !isStopped)
-    breakRule(
-      findings,
-      'stopped',
-      `${id} runs ${remote === undefined ? 'here' : 'on the server'}`
-    );
+  judgeStop(world, space, kept);
   const titles = possibleTitles(space);
   if (!titles.includes(holder.title))
     breakRule(
@@ -132,7 +133,7 @@ export function judgeSolo(world: SoloWorld): void {
   const { findings, spaces, browser } = world;
   const kept = keptSpaces(world);
   for (const space of spaces)
-    if (wasStarted(space) && !space.mayBeLost)
+    if (wasDone(space, 'start') && !space.mayBeLost)
       judgeSpace(world, space, kept.get(space.id));
   const [problem] = browser.problems;
   if (problem !== undefined) breakRule(findings, 'code', problem);

@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import { closedTabs } from '@platform/browser-model-harness/browser-tabs';
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
@@ -5,7 +6,7 @@ import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/tar
 import { noFindings } from '@platform/storage-scenarios-harness/kept-contracts';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import type { Session } from '@platform/test-runtime-shared/runtime-types';
-import { TABS } from './area-troubles';
+import { TABS } from '@product/browser-device-scenarios-harness/area-troubles';
 import {
   BROWSER_SIMULATION,
   BROWSER_STARTS,
@@ -16,24 +17,24 @@ import {
   pageStarter,
   type Tamper,
   VIRTUAL_RUNTIMES,
-} from './browser-start';
+} from '@product/browser-device-scenarios-harness/browser-start';
 import {
   isSoloStep,
   SOLO_ACTIONS,
   SOLO_FAULTS,
   watchSoloFaults,
-} from './solo-actions';
-import { SOLO_INVARIANTS } from './solo-invariants';
-import type { startPage } from './solo-page-script';
-import { settleSolo } from './solo-recovery';
-import { loadSolo } from './solo-work';
-import type { SoloWorld } from './solo-world';
-import { keptSpaces } from './solo-world';
+} from './actions';
+import { SOLO_INVARIANTS } from './invariants';
+import type { startPage } from './page-script';
+import { settleSolo } from './recovery';
+import { loadSolo } from './work';
+import type { SoloWorld } from './world';
+import { keptSpaces } from './world';
 
 const MANY = 3;
 
 export const soloPages = (edits?: Parameters<typeof pageStarter>[1]) =>
-  pageStarter<typeof startPage>('solo-page-script.ts', edits);
+  pageStarter<typeof startPage>(join(import.meta.dir, 'page-script.ts'), edits);
 
 const realPages = await soloPages();
 
@@ -93,7 +94,7 @@ export function soloTarget(parts: SoloParts = {}): ScenarioTarget {
     actions: SOLO_ACTIONS,
   });
   return systemTarget<SoloWorld>({
-    id: parts.id ?? 'browser-device/solo-spaces',
+    id: parts.id ?? 'solo-spaces/two-homes',
     title: 'Spaces that only the device keeps, shared by the tabs of a browser',
     domain: 'persistence',
     sources: [
@@ -116,3 +117,5 @@ export function soloTarget(parts: SoloParts = {}): ScenarioTarget {
     maxSteps: 14,
   });
 }
+
+export const SOLO_SPACES_TARGETS: readonly ScenarioTarget[] = [soloTarget()];

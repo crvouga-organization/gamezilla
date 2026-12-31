@@ -2,9 +2,9 @@ import { openApps } from '@platform/browser-model-harness/browser-tabs';
 import { openTab, showTab } from '@platform/browser-model-harness/tab-moves';
 import type { ScenarioProbe } from '@platform/deterministic-scenario-shared/system-definition';
 import { breakRule } from '@platform/storage-scenarios-harness/kept-contracts';
-import { renameSpace, shareSpace, startSpace, stopSpace } from './solo-work';
-import type { SoloApp, SoloWorld } from './solo-world';
-import { judgeSolo, keptSpaces } from './solo-world';
+import { renameSpace, shareSpace, startSpace, stopSpace } from './work';
+import type { SoloApp, SoloWorld } from './world';
+import { judgeSolo, keptSpaces } from './world';
 
 const LONGEST_BUSY_MS = 9_001;
 const LONGEST_WISH_MS = 5_000;
@@ -49,8 +49,10 @@ function judgeViews(world: SoloWorld): void {
   }
 }
 
-/** Whoever opens a space whose share was interrupted finishes the share. */
-async function openEverySpace({ run, surface: world }: Probe): Promise<void> {
+async function finishSharesByOpening({
+  run,
+  surface: world,
+}: Probe): Promise<void> {
   const [app] = openApps(world);
   if (app === undefined) return;
   for (const space of world.spaces)
@@ -74,7 +76,7 @@ async function everyTabWorks({ run, surface: world }: Probe): Promise<void> {
   };
   await inEveryTab((app) => startSpace(world, app));
   const fresh = world.spaces.slice(before);
-  const beside = (at: number) => fresh.slice((at + 1) % fresh.length)[0];
+  const beside = (at: number) => fresh[at + 1] ?? fresh[0];
   for (const work of [renameSpace, shareSpace, renameSpace, stopSpace])
     await inEveryTab((app, at) => {
       const space = beside(at);
@@ -104,7 +106,7 @@ export async function settleSolo(probe: Probe): Promise<void> {
   if (waiting.length > 0) breakRule(findings, 'answered', waiting.join(', '));
   if (browser.troubles.areasAreRefused) return;
   judgeViews(world);
-  await openEverySpace(probe);
+  await finishSharesByOpening(probe);
   await everyTabWorks(probe);
   judgeViews(world);
   judgeSolo(world);

@@ -68,8 +68,11 @@ function parseLocalSoloEntries(
   return parsed;
 }
 
-/** `true` is shorter than `false`, so a full device can still set a mark. */
-function withRoomForMarks({ stopped, sharing, ...entry }: LocalSoloSpaceEntry) {
+function withShorterMarksWhenSet({
+  stopped,
+  sharing,
+  ...entry
+}: LocalSoloSpaceEntry) {
   return { ...entry, stopped: stopped === true, sharing: sharing === true };
 }
 
@@ -80,7 +83,6 @@ type Change = (
 export type SoloSpaceList = {
   readonly read: () => Promise<void>;
   readonly save: (spaceId: string, change: Change) => Promise<void>;
-  /** Does the work unless the space is on the server, or may be. */
   readonly whileKept: (
     spaceId: string,
     work: () => Promise<void>
@@ -99,7 +101,6 @@ export const marked =
 
 const forgotten: Change = () => null;
 
-/** Changes a space here, or on the server if it is there or on its way. */
 export async function changeWhereItLives(
   spaceId: string,
   change: {
@@ -129,48 +130,57 @@ function replaced(
   return next;
 }
 
-/**
- * The spaces that only this device keeps, shared by all of its tabs. Every
- * change starts from what is stored, never from what this tab remembers.
- */
+type Heard = (entries: SoloEntries) => void;
+
+function openStoredEntries(kv: Kv | null, hear: Heard) {
+  let known: SoloEntries = new Map();
+  const learn: Heard = (entries) => {
+    known = entries;
+    hear(entries);
+  };
+  const changeHere = (spaceId: string, change: Change): void => {
+    learn(replaced(known, spaceId, change));
+  };
+  return {
+    changeHere,
+    get: (spaceId: string) => known.get(spaceId),
+    read: async (): Promise<void> => {
+      if (kv === null) return;
+      learn(parseLocalSoloEntries(await kv.get(SOLO_SPACES_KEY)));
+    },
+    save: async (spaceId: string, change: Change): Promise<void> => {
+      if (kv === null) {
+        changeHere(spaceId, change);
+        return;
+      }
+      await deviceTransaction(kv, SOLO_SPACES_KEY, async (tx) => {
+        const stored = parseLocalSoloEntries(await tx.get(SOLO_SPACES_KEY));
+        const next = replaced(stored, spaceId, change);
+        await tx.put(SOLO_SPACES_KEY, {
+          [SOLO_SPACES_ATTR]: Object.fromEntries(
+            [...next].map(([id, entry]) => [id, withShorterMarksWhenSet(entry)])
+          ),
+        });
+        learn(next);
+      });
+    },
+  };
+}
+
 export function openSoloSpaceList(args: {
   readonly kv: Kv | null;
   readonly isMine: (entry: LocalSoloSpaceEntry) => boolean;
-  readonly hear: (entries: SoloEntries) => void;
+  readonly hear: Heard;
 }): SoloSpaceList {
   const { kv, isMine } = args;
-  let known: SoloEntries = new Map();
-  const learn = (entries: SoloEntries): void => {
-    known = entries;
-    args.hear(entries);
-  };
-  const read = async (): Promise<void> => {
-    if (kv === null) return;
-    learn(parseLocalSoloEntries(await kv.get(SOLO_SPACES_KEY)));
-  };
-  const save = async (spaceId: string, change: Change): Promise<void> => {
-    if (kv === null) {
-      learn(replaced(known, spaceId, change));
-      return;
-    }
-    await deviceTransaction(kv, SOLO_SPACES_KEY, async (tx) => {
-      const stored = parseLocalSoloEntries(await tx.get(SOLO_SPACES_KEY));
-      const next = replaced(stored, spaceId, change);
-      await tx.put(SOLO_SPACES_KEY, {
-        [SOLO_SPACES_ATTR]: Object.fromEntries(
-          [...next].map(([id, entry]) => [id, withRoomForMarks(entry)])
-        ),
-      });
-      learn(next);
-    });
-  };
+  const { read, save, get, changeHere } = openStoredEntries(kv, args.hear);
   const inTurn = <T>(
     spaceId: string,
     work: (entry: LocalSoloSpaceEntry | undefined) => Promise<T>
   ): Promise<T> =>
     deviceTurn(`solo-space:${spaceId}`, async () => {
       await read().catch(() => undefined);
-      const entry = known.get(spaceId);
+      const entry = get(spaceId);
       return work(entry !== undefined && isMine(entry) ? entry : undefined);
     });
   return {
@@ -195,7 +205,7 @@ export function openSoloSpaceList(args: {
           throw refusal;
         }
         await save(spaceId, forgotten).catch(() =>
-          learn(replaced(known, spaceId, forgotten))
+          changeHere(spaceId, forgotten)
         );
       }),
     close:

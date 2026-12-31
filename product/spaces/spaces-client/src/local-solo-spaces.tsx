@@ -67,6 +67,15 @@ function ownedBy(
   return activeAccount === null || entry.accountId === activeAccount;
 }
 
+function mine(
+  known: SoloEntries,
+  spaceId: string,
+  account: string | null
+): LocalSoloSpaceEntry | undefined {
+  const entry = known.get(spaceId);
+  return entry !== undefined && ownedBy(entry, account) ? entry : undefined;
+}
+
 function createPromotionWaiters(
   outcomeOf: (spaceId: string) => LocalSoloPromotionOutcome | null
 ) {
@@ -99,14 +108,6 @@ export function createLocalSoloSpaces(
   const [entries, setEntries] = createSignal<SoloEntries>(new Map());
   const [ready, setReady] = createSignal(kv === null);
   let latest: SoloEntries = new Map();
-  const mine = (
-    known: SoloEntries,
-    spaceId: string,
-    account: string | null
-  ): LocalSoloSpaceEntry | undefined => {
-    const entry = known.get(spaceId);
-    return entry !== undefined && ownedBy(entry, account) ? entry : undefined;
-  };
   const shown = (spaceId: string) => mine(entries(), spaceId, accountId());
   const waiters = createPromotionWaiters((spaceId) => {
     const entry = mine(latest, spaceId, untrack(accountId));
