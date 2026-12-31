@@ -2,12 +2,12 @@ import type {
   OfferPriceSpec,
   SubscriptionOffer,
 } from '@platform/payments-shared/offer';
-import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/providers';
 import { resolveOfferPrice } from '@platform/payments-shared/regional-pricing';
-import type {
-  StartCheckoutInput,
-  StartCheckoutResult,
-  SubscriptionChange,
+import {
+  type StartCheckoutInput,
+  type StartCheckoutResult,
+  type SubscriptionChange,
+  stripePaidCheckoutReturnUrl,
 } from '@platform/payments-shared/subscription';
 import type Stripe from 'stripe';
 import {

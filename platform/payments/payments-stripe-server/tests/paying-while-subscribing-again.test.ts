@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { CONTRACT_OFFER } from '@platform/payments-shared/contract-fixtures';
-import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/providers';
+import { stripePaidCheckoutReturnUrl } from '@platform/payments-shared/subscription';
 import { STRIPE_CHECKOUT_SELECTION_KEY } from '@platform/payments-stripe-server/stripe-checkout-reuse';
 import { createStripeSubscriptionBilling } from '@platform/payments-stripe-server/stripe-subscription';
 

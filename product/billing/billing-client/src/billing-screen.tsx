@@ -7,7 +7,7 @@ import type { StoreBillingPort } from '@platform/payments-shared/offer';
 import {
   CHECKOUT_RETURN_PARAM,
   isPaidCheckoutReturn,
-} from '@platform/payments-shared/providers';
+} from '@platform/payments-shared/subscription';
 import type { Decision } from '@platform/policy-shared/decision';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import type { WhilePersonDecides } from '@platform/ui-semantic-client/semantic-action';

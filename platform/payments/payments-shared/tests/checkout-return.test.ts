@@ -4,7 +4,7 @@ import {
   CHECKOUT_SESSION_PARAM,
   isPaidCheckoutReturn,
   stripePaidCheckoutReturnUrl,
-} from '@platform/payments-shared/providers';
+} from '@platform/payments-shared/subscription';
 
 describe('checkout return URLs', () => {
   test('marks Stripe return URLs as paid and preserves existing query parameters', () => {
