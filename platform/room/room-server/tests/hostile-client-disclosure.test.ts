@@ -174,6 +174,10 @@ const SeatCard = ns(
     typeof v === 'object' && v !== null && 'to' in v && 'card' in v
 );
 
+const seatAudience = {
+  audience: (e: unknown) => (SeatCard.is(e) ? [e.payload.to] : null),
+};
+
 test('RT-13: multi-seat commits keep commandId for visible or authored entries', () => {
   const alice = makeConnection('a1', 'alice');
   const bob = makeConnection('b1', 'bob');
@@ -183,10 +187,9 @@ test('RT-13: multi-seat commits keep commandId for visible or authored entries',
     [bob.conn.id, bob.conn],
     [eve.conn.id, eve.conn],
   ]);
-  const module = { audience: (e: unknown) => (SeatCard.is(e) ? [e.to] : null) };
   sendCommitted({
     connections: conns,
-    module,
+    module: seatAudience,
     commits: [
       {
         commandId: 'deal-1',
@@ -201,13 +204,15 @@ test('RT-13: multi-seat commits keep commandId for visible or authored entries',
     waiting: {},
   });
   expect(JSON.stringify(alice.sent[0])).toContain('"commandId":"deal-1"');
+  expect(JSON.stringify(alice.sent[0])).toContain('AS');
   expect(JSON.stringify(alice.sent[0])).not.toContain('KD');
   expect(JSON.stringify(bob.sent[0])).toContain('"commandId":"deal-1"');
+  expect(JSON.stringify(bob.sent[0])).toContain('KD');
   expect(JSON.stringify(bob.sent[0])).not.toContain('AS');
   expect(JSON.stringify(eve.sent[0])).not.toContain('deal-1');
   sendCommitted({
     connections: conns,
-    module,
+    module: seatAudience,
     commits: [
       {
         commandId: 'priv-1',
@@ -223,75 +228,76 @@ test('RT-13: multi-seat commits keep commandId for visible or authored entries',
   expect(JSON.stringify(alice.sent[1])).toContain('"commandId":"priv-1"');
   expect(JSON.stringify(alice.sent[1])).not.toContain('QH');
   expect(JSON.stringify(bob.sent[1])).toContain('"commandId":"priv-1"');
+  expect(JSON.stringify(bob.sent[1])).toContain('QH');
   expect(JSON.stringify(eve.sent[1])).not.toContain('priv-1');
 });
 
-test('RT-13: sendDedupReplay keeps commandId for visible or authored committed entries and hides it when fully withheld', () => {
-  const pubSent: unknown[] = [];
+test('RT-13: sendDedupReplay hides commandId only on fully withheld commits', () => {
+  const replay = (
+    commandId: string,
+    prior: CommandDedupOutcome,
+    viewer: string,
+    actorId?: string
+  ): string => {
+    const sent: unknown[] = [];
+    const viewModule = commandId === 'pub-1' ? {} : seatAudience;
+    sendDedupReplay((f) => sent.push(f), commandId, prior, {
+      view: (entries) => entriesFor(viewModule, entries, viewer),
+      ...(actorId === undefined ? {} : { actorId }),
+    });
+    return JSON.stringify(sent[0]);
+  };
+
   const pubEntry: LogEntry = {
     seq: 1,
     event: Secret({ card: 'pub' }),
     actor: { id: 'alice', clientId: 'c1' },
     ts: 1,
   };
-  sendDedupReplay(
-    (f) => pubSent.push(f),
-    'pub-1',
-    { kind: 'committed', entries: [pubEntry] },
-    { view: (entries) => entriesFor({}, entries, 'alice'), actorId: 'alice' }
-  );
-  expect(JSON.stringify(pubSent[0])).toContain('"commandId":"pub-1"');
+  expect(
+    replay(
+      'pub-1',
+      { kind: 'committed', entries: [pubEntry] },
+      'alice',
+      'alice'
+    )
+  ).toContain('"commandId":"pub-1"');
 
-  const module = { audience: (e: unknown) => (SeatCard.is(e) ? [e.to] : null) };
-  const dealEntries: LogEntry[] = [
-    {
-      seq: 2,
-      event: SeatCard({ to: 'alice', card: 'AS' }),
-      actor: { id: 'alice', clientId: 'c1' },
-      ts: 2,
-    },
-    {
-      seq: 3,
-      event: SeatCard({ to: 'bob', card: 'KD' }),
-      actor: { id: 'alice', clientId: 'c1' },
-      ts: 2,
-    },
-  ];
-  const aliceSent: unknown[] = [];
-  const bobSent: unknown[] = [];
-  const eveSent: unknown[] = [];
   const dealPrior: CommandDedupOutcome = {
     kind: 'committed',
-    entries: dealEntries,
+    entries: [
+      {
+        seq: 2,
+        event: SeatCard({ to: 'alice', card: 'AS' }),
+        actor: { id: 'alice', clientId: 'c1' },
+        ts: 2,
+      },
+      {
+        seq: 3,
+        event: SeatCard({ to: 'bob', card: 'KD' }),
+        actor: { id: 'alice', clientId: 'c1' },
+        ts: 2,
+      },
+    ],
   };
-  sendDedupReplay((f) => aliceSent.push(f), 'deal-1', dealPrior, {
-    view: (entries) => entriesFor(module, entries, 'alice'),
-    actorId: 'alice',
-  });
-  sendDedupReplay((f) => bobSent.push(f), 'deal-1', dealPrior, {
-    view: (entries) => entriesFor(module, entries, 'bob'),
-    actorId: 'bob',
-  });
-  sendDedupReplay((f) => eveSent.push(f), 'deal-1', dealPrior, {
-    view: (entries) => entriesFor(module, entries, 'eve'),
-    actorId: 'eve',
-  });
-  expect(JSON.stringify(aliceSent[0])).toContain('"commandId":"deal-1"');
-  expect(JSON.stringify(aliceSent[0])).not.toContain('KD');
-  expect(JSON.stringify(bobSent[0])).toContain('"commandId":"deal-1"');
-  expect(JSON.stringify(bobSent[0])).not.toContain('AS');
-  expect(JSON.stringify(eveSent[0])).not.toContain('deal-1');
-  expect(JSON.stringify(eveSent[0])).not.toContain('AS');
-  expect(JSON.stringify(eveSent[0])).not.toContain('KD');
+  const aliceFrame = replay('deal-1', dealPrior, 'alice', 'alice');
+  const bobFrame = replay('deal-1', dealPrior, 'bob', 'bob');
+  const eveFrame = replay('deal-1', dealPrior, 'eve', 'eve');
+  expect(aliceFrame).toContain('"commandId":"deal-1"');
+  expect(aliceFrame).toContain('AS');
+  expect(aliceFrame).not.toContain('KD');
+  expect(bobFrame).toContain('"commandId":"deal-1"');
+  expect(bobFrame).toContain('KD');
+  expect(bobFrame).not.toContain('AS');
+  expect(eveFrame).not.toContain('deal-1');
+  expect(eveFrame).not.toContain('AS');
+  expect(eveFrame).not.toContain('KD');
 
-  const anonSent: unknown[] = [];
   const anonPrior: CommandDedupOutcome = {
     kind: 'committed',
     entries: [{ seq: 4, event: SeatCard({ to: 'alice', card: 'AS' }), ts: 3 }],
   };
-  sendDedupReplay((f) => anonSent.push(f), 'anon-1', anonPrior, {
-    view: (entries) => entriesFor(module, entries, 'eve'),
-  });
-  expect(JSON.stringify(anonSent[0])).not.toContain('anon-1');
-  expect(JSON.stringify(anonSent[0])).not.toContain('AS');
+  const anonFrame = replay('anon-1', anonPrior, 'eve');
+  expect(anonFrame).not.toContain('anon-1');
+  expect(anonFrame).not.toContain('AS');
 });
