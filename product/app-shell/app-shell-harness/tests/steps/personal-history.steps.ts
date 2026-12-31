@@ -83,13 +83,13 @@ When('Alice searches her games for {string}', (w, query: string) => {
     findGames(view, query, names).map((row) => row.id)
   );
 });
-Then("only Alice's victory over Bob matches", (w) => {
+Then("only Alice's victory over Bob is found", (w) => {
   expect(w.memo.get('matches')).toEqual(['first']);
 });
-Then("none of Alice's games match", (w) => {
+Then("none of Alice's games is found", (w) => {
   expect(w.memo.get('matches')).toEqual([]);
 });
 
-Then('only the imported Chess win matches', (w) => {
+Then('only the imported Chess win is found', (w) => {
   expect(w.memo.get('matches')).toEqual(['third']);
 });

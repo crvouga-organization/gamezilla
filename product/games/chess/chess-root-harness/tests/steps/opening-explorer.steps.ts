@@ -66,7 +66,7 @@ When(
   }
 );
 Then(
-  '{actor} finds {string} played 50 times with a score of {int} percent for Black',
+  '{actor} finds {string} played 50 times with {int} percent of the points for Black',
   (w, actor: Actor, san: string, score: number) => {
     expect(sample(w, actor).moves?.[0]).toMatchObject({
       san,

@@ -422,6 +422,8 @@ terms:
     from: spaces
   - term: stop a space
     from: spaces
+  - term: leave
+    from: spaces
   - term: payment record
     from: billing
   - term: subscription offer
