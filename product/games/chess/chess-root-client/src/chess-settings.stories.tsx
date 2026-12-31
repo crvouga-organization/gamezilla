@@ -1,17 +1,18 @@
 import { GameSettingsExample } from '@product/game-menu-client/game-preferences-device';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
-import { chessSettings } from './chess-settings';
+import { ChessSettingsPreview, chessSettings } from './chess-settings';
 
-const meta = {
+const meta: Meta = {
   id: 'screens-chess-settings',
   title: 'Screens/Space/Chess/Settings',
+  component: ChessSettingsPreview,
   parameters: { appRouter: true },
   render: () => <GameSettingsExample gameId="chess" settings={chessSettings} />,
-} satisfies Meta;
+};
 export default meta;
 
-export const BoardAppearance: StoryObj<typeof meta> = {
+export const BoardAppearance: StoryObj = {
   tags: ['viewport-responsive'],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -1,4 +1,5 @@
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { ChessAppearancePreview } from '@product/chess-board-client/match';
 import {
   chessAnimation,
   chessAutoQueen,
@@ -14,6 +15,19 @@ import {
 } from '@product/chess-puzzle-client/chess-board-style-preferences';
 import { preferencesGroup } from '@product/game-menu-client/game-preferences';
 import type { GameSettings } from '@product/game-menu-client/game-settings';
+
+export function ChessSettingsPreview(props: {
+  read: (name: string) => string;
+}) {
+  return (
+    <ChessAppearancePreview
+      choices={{
+        boardTheme: props.read(chessBoardTheme.name),
+        pieceSet: props.read(chessPieceSet.name),
+      }}
+    />
+  );
+}
 
 export const chessSettings: GameSettings = {
   caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,
@@ -31,7 +45,10 @@ export const chessSettings: GameSettings = {
         <Trans>Theme, piece style, coordinates and highlights</Trans>
       ),
       opens: preferencesGroup([
-        chessBoardTheme,
+        {
+          ...chessBoardTheme,
+          preview: (read) => <ChessSettingsPreview read={read} />,
+        },
         chessPieceSet,
         chessCoordinates,
         chessCoordinatePlacement,

@@ -1,16 +1,10 @@
 import { t } from '@lingui/core/macro';
-import { ChessAppearancePreview } from '@product/chess-board-client/match';
 import { gamePreferences } from '@product/game-menu-client/game-preferences';
 
 const chess = gamePreferences('chess');
 
 export const chessBoardTheme = chess.choice('board-theme', {
   boardAppearance: 'theme',
-  preview: (read) => (
-    <ChessAppearancePreview
-      choices={{ boardTheme: read('board-theme'), pieceSet: read('piece-set') }}
-    />
-  ),
   title: () => t`Board theme`,
   caption: () => t`The square colors used on your chessboard.`,
   default: 'default',

@@ -25,6 +25,7 @@ const SAMPLE = [
 ] as const;
 const COLUMNS = 6;
 
+/** Show both armies on the chosen squares. Unknown choices fall back to Maple and Carved. */
 export function ChessAppearancePreview(props: {
   choices: { boardTheme: string; pieceSet: string };
 }): JSX.Element {
