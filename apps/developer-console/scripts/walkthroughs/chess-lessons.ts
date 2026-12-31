@@ -2,6 +2,7 @@ import { stopActiveSpace } from '@product/app-shell-harness/journey-gestures';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type { Director, Plan } from '@product/walkthrough-harness/director';
+import { chessControls } from './actions/chess-controls';
 import { authenticate } from './actions/people';
 import { host } from './actions/play';
 import { hosting } from './actions/variants';
@@ -106,6 +107,20 @@ async function stalemate(d: Director) {
   );
 }
 export const chessLessons: Plan[] = [
+  {
+    spec: journey({
+      id: 'chess-controls',
+      title: 'Keep chess controls across devices',
+      description:
+        'Change premoves and board highlights independently, then mute and restore sound across two devices.',
+      roles: ['Player', 'Second device'],
+      features: ['games', 'chess', 'settings'],
+      routes: [...spaceRoutes, '/more'],
+      states: ['choose', 'follow', 'reverse', 'mute', 'restore'],
+      sources: ['chess/chess-controls'],
+    }),
+    perform: chessControls,
+  },
   {
     spec: journey({
       id: 'chess-appearance',
