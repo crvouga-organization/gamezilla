@@ -1,0 +1,4 @@
+{
+  "summary": "A device kept the value of a change the server refused. A row image merged while the change was waiting released the optimistic marker of the row, so the refusal had nothing to read again and a list kept with a bookmark never sent the row back. A refusal whose rows are not kept now forgets the bookmarks, so the next read of each list is whole.",
+  "regressionTest": "platform/sync-engine/sync-engine-harness/tests/errands-bookmarks.model.test.ts"
+}
