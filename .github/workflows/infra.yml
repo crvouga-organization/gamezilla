@@ -47,8 +47,6 @@ on:
 env:
   TURBO_UI: stream
 
-# Every job checks out the newest main, so a run never needs to be started again
-# because main moved. Runs take turns, so an older revision never lands last.
 concurrency:
   group: infra-main
   cancel-in-progress: false
