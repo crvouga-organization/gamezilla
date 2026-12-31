@@ -41,7 +41,6 @@ Being built, or next to be built.
 | Leaderboards | incomplete | [partial 2/5](OURS.md#oursleaderboards) | A table of your own opponents sorted by wins does not say how good you are. Friends and everybody will be ranked by rating. |  |  |
 | Legal move guidance (chess) | behind | [present 3/5](OURS.md#ourslegal-move-guidancechess) | Small dots are the market standard. The squares a piece can reach can be shown more clearly without hiding the position. |  |  |
 | Watch live | incomplete | [partial 3/5](OURS.md#ourslive-spectating) | Someone who watches has to be told so in every game and on a phone. |  |  |
-| Slip prevention (chess) | incomplete | [partial 2/5](OURS.md#oursmove-confirmationchess) | One stray touch plays a final move in a rated game. A second press on the destination will confirm where time is plentiful. |  |  |
 | Hints and take-back | incomplete | [partial 3/5](OURS.md#oursmove-help-in-play) | An enabled Hint button that does nothing damages trust in every other button. Every hint must answer and mark the board. |  |  |
 | Installable or native app | incomplete | [partial 3/5](OURS.md#oursnative-app) | The web app can be installed but never offers it, and without notices an installed app has little point. Both come together. |  |  |
 | First-run guidance | incomplete | [partial 3/5](OURS.md#oursonboarding-guidance) | Good interactive lessons exist in all ten games and are never offered. They get one quiet offer on the first game of each kind. |  |  |
@@ -51,7 +50,7 @@ Being built, or next to be built.
 | Hints and solutions (chess) | behind | [present 4/5](OURS.md#ourspuzzle-hintschess) | Help lacks a first step that names the idea, and nothing says beforehand what revealing the move costs. |  |  |
 | Rule variants (chess) | incomplete | [partial 1/5](OURS.md#oursrule-variantschess) | Three variants are built and can only be tried alone. They belong in games with friends and the computer. |  |  |
 | Block, report and moderation | behind | [present 3/5](OURS.md#ourssafety-controls) | Cheating is not a reason to choose when reporting, and reactions need a mute that lasts. |  |  |
-| Share a result | incomplete | [partial 2/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
+| Share a result | incomplete | [partial 4/5](OURS.md#oursshareable-result) | There is nothing attractive to send after a win. A daily result gets a short text without spoilers, and a finished game gets a public link. |  |  |
 | Casual or rated choice | incomplete | [partial 3/5](OURS.md#oursunrated-choice) | A casual request already protects the rating. Make it clear before searching that a rated request can still result in a casual game. |  |  |
 | Waiting for an opponent | behind | [present 3/5](OURS.md#ourswaiting-experience) | The wait is explained honestly but offers nothing to do. A practice game during the search fills that. |  |  |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | Runs of short boards suit this game less than path puzzles, but the same mode serves both once it exists. |  |  |

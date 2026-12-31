@@ -60,11 +60,12 @@ export const duels = {
     id: 'daily',
     title: 'One day per move',
     description:
-      'Begin a correspondence game and reopen it with the turn and previous moves intact.',
-    states: ['daily', 'opening', 'reload', 'resumed'],
+      'Cancel a tentative move, confirm a different opening and reopen the daily game with the turn and moves intact.',
+    states: ['daily', 'preview', 'opening', 'reload', 'resumed'],
     sources: [
       'play/matched-game-daily',
       'play/matched-game-daily-clock',
+      'chess/move-confirmation',
       'app-shell/multiplayer-return',
     ],
   },

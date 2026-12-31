@@ -20,8 +20,6 @@ import { isFixtureSqlPath } from './sql-boundary';
 import type { SqlCatalog, SqlTable } from './sql-catalog';
 import type { SqlStatement } from './sql-resolve';
 
-export const SQL_ANALYZER_VERSION = '2';
-
 export type { SqlDiagnostic };
 export { resetSqlAnalysisCache, sqlParseCount };
 

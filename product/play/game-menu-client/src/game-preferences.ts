@@ -38,7 +38,7 @@ export type TogglePreference = Declared &
   };
 
 type BoardChoice = {
-  readonly boardAppearance?: 'theme' | 'pieces' | undefined;
+  readonly boardAppearance?: 'theme' | 'pieces' | 'confirmation' | undefined;
   readonly preview?:
     | ((read: (name: string) => string) => JSX.Element)
     | undefined;
