@@ -24,6 +24,7 @@ export type StoredNotificationRow = {
   readonly archived_at: string | null;
   readonly dismissed_at: string | null;
   readonly active: boolean;
+  readonly push_muted?: boolean | null;
   readonly created_at: string;
   readonly updated_at: string;
 };

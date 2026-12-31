@@ -8,7 +8,6 @@
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 6 |
 | Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](../rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 4 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 7 |
@@ -20,6 +19,7 @@
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [crazygames.phone-layout](../rivals/CRAZYGAMES.md#crazygamesphone-layout) 4/5 | 7 |
 | Scheduled tournaments | missing | [absent 1/5](../OURS.md#oursscheduled-tournaments) | [board-game-arena.scheduled-tournaments](../rivals/BOARD_GAME_ARENA.md#board-game-arenascheduled-tournaments) 3/5 | 4 |
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [papergames.guest-play](../rivals/PAPERGAMES.md#papergamesguest-play) 5/5 | 7 |
+| Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
 
 ## Every feature
 
@@ -85,7 +85,7 @@
 | Dark appearance | level | [present 4/5](../OURS.md#oursdark-appearance) | [papergames.dark-appearance](../rivals/PAPERGAMES.md#papergamesdark-appearance) 4/5 | 6 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [board-game-arena.language-support](../rivals/BOARD_GAME_ARENA.md#board-game-arenalanguage-support) 4/5 | 7 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [papergames.in-game-chat](../rivals/PAPERGAMES.md#papergamesin-game-chat) 4/5 | 6 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
+| Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [board-game-arena.turn-notifications](../rivals/BOARD_GAME_ARENA.md#board-game-arenaturn-notifications) | 5 |
 | Keyboard play | unrated | [present 4/5](../OURS.md#ourskeyboard-play) | [crazygames.keyboard-play](../rivals/CRAZYGAMES.md#crazygameskeyboard-play) | 3 |
 | Screen reader play | unrated | [partial 3/5](../OURS.md#oursscreen-reader-play) | [board-game-arena.screen-reader-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenascreen-reader-play) | 5 |
 | Colour independence | ahead | [present 4/5](../OURS.md#ourscolour-independenceconnect-four) | [papergames.colour-independence.connect-four](../rivals/PAPERGAMES.md#papergamescolour-independenceconnect-four) 3/5 | 4 |

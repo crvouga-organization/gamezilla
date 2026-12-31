@@ -1,7 +1,9 @@
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
+import { PushSettingsSection } from './push-settings-section';
+import { PushSwitchContext } from './push-switch-context';
 import { PushSwitchRow } from './push-switch-row';
-import Example from './push-switch-row.example';
+import Example, { storyPush } from './push-switch-row.example';
 
 const meta = {
   id: 'push-switch-row',
@@ -32,6 +34,26 @@ export const States: StoryObj = {
       within(canvas.getByTestId('notify-failed')).getByText(
         'Couldn’t turn on. Try again.'
       )
+    ).toBeVisible();
+  },
+};
+
+export const QuietHours: StoryObj = {
+  render: () => {
+    const push = storyPush('on');
+    return (
+      <PushSwitchContext value={() => ({ ...push, otherDevices: () => true })}>
+        <PushSettingsSection />
+      </PushSwitchContext>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const quiet = await canvas.findByRole('switch', { name: 'Quiet hours' });
+    await userEvent.click(quiet);
+    await expect(quiet).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      canvas.getByText('Turn off notifications on all devices')
     ).toBeVisible();
   },
 };

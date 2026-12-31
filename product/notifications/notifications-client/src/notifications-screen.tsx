@@ -56,6 +56,7 @@ export function reportingActions(
   return {
     markRead: (id) => settle(() => raw.markRead(id)),
     markAllRead: () => settle(() => raw.markAllRead()),
+    muteTurn: (id, muted) => settle(() => raw.muteTurn(id, muted)),
     archive: (id) => settle(() => raw.archive(id)),
     performAction,
   };
@@ -105,8 +106,8 @@ function usePushOffer(): Accessor<PushSwitch | null> {
   const active = useScreenActive();
   const push = usePushSwitch();
   return createMemo<PushSwitch | null>((shown) => {
-    if (active() && shown !== undefined) return shown;
     const current = push();
+    if (active() && shown && shown === current) return shown;
     return current?.neverAsked() && current.state() === 'off' ? current : null;
   });
 }

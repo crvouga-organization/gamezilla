@@ -2,6 +2,8 @@ import sql from '@platform/sql-shared/sql';
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
 import { pushSetup } from '@product/notifications-push-shared/push-setup-query';
 
+import { TURN_NOTICE } from './notification';
+
 const notificationsActive = defineQuery({
   hydrates: ['notifications'],
   name: 'notificationsActive',
@@ -15,11 +17,13 @@ const notificationsActive = defineQuery({
         icon_key, avatar_fallback_label, avatar_config,
         deep_link_path, deep_link_params, actions, payload,
         expires_at, read_at, archived_at, dismissed_at,
-        active, created_at, updated_at, deleted_at
+        active, push_muted, created_at, updated_at, deleted_at
       FROM notifications
       WHERE user_id = ${ctx.env.actorId}
       ORDER BY
         CASE
+          WHEN active = ${true} AND source_type = ${TURN_NOTICE}
+            AND deleted_at IS NULL THEN -1
           WHEN active = ${true}
             AND dismissed_at IS NULL
             AND archived_at IS NULL

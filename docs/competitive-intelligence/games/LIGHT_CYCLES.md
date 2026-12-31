@@ -69,7 +69,7 @@ _Nothing recorded._
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
 | Languages | unknown | [absent 1/5](../OURS.md#ourslanguage-support) |  | 0 |
 | Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
-| Turn and invite notices | unknown | [absent 1/5](../OURS.md#oursturn-notifications) |  | 0 |
+| Turn and invite notices | unknown | [partial 2/5](../OURS.md#oursturn-notifications) |  | 0 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
 | Screen reader play | unknown | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 0 |
 | Colour independence | unknown | [present 4/5](../OURS.md#ourscolour-independence) |  | 0 |

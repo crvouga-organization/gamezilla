@@ -6,7 +6,9 @@ import {
 } from '@product/game-matchmaking-harness/matched-game-world';
 import {
   givenOpenedTurnNotice,
+  openYourTurn,
   shownMultiplayerNotices,
+  turnBoardListed,
 } from '@product/game-matchmaking-harness/multiplayer-notices';
 import { multiplayerView } from '@product/game-matchmaking-harness/multiplayer-reads';
 import { passMultiplayerDays } from '@product/game-matchmaking-harness/multiplayer-time';
@@ -28,6 +30,29 @@ import {
   openNotice,
   turnNoticeHeld,
 } from './matched-game-notice-world';
+
+When('{actor} chooses Your turn in the inbox', async (w, actor: string) => {
+  await w.s.apply(openYourTurn, actor);
+});
+
+async function checkYourTurn(
+  w: HarnessWorld,
+  actor: string,
+  expected: boolean
+) {
+  const id = noticeGame(w).id;
+  const listed = await w.s.until((s) => turnBoardListed(s, actor, id), {
+    pred: (visible) => visible === expected,
+  });
+  expect(listed).toBe(expected);
+}
+
+Then('{actor} sees her daily game in Your turn', (w, actor: string) =>
+  checkYourTurn(w, actor, true)
+);
+Then('{actor} sees no moves waiting in Your turn', (w, actor: string) =>
+  checkYourTurn(w, actor, false)
+);
 
 const DAY_MS = 86_400_000;
 

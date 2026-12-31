@@ -8,7 +8,6 @@
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [nyt-crossplay.quick-pairing.word-tiles](../rivals/NYT_CROSSPLAY.md#nyt-crossplayquick-pairingword-tiles) | 5 |
 | Short path to the first move | incomplete | [partial 4/5](../OURS.md#ourstime-to-first-move) | [scrabble-go.time-to-first-move](../rivals/SCRABBLE_GO.md#scrabble-gotime-to-first-move) 3/5 | 5 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
@@ -20,6 +19,7 @@
 | Play over days | incomplete | [partial 2/5](../OURS.md#ourscorrespondence-play) | [scrabble-go.correspondence-play.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-gocorrespondence-playword-tiles) | 5 |
 | Absent opponent handling | incomplete | [partial 3/5](../OURS.md#oursdisconnect-handling) | [scrabble-go.disconnect-handling.word-tiles](../rivals/SCRABBLE_GO.md#scrabble-godisconnect-handlingword-tiles) | 5 |
 | One-press presets | incomplete | [partial 3/5](../OURS.md#ourssetup-presets) | [scrabble-go.setup-presets](../rivals/SCRABBLE_GO.md#scrabble-gosetup-presets) 3/5 | 5 |
+| Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 
 ## Every feature
 
@@ -85,7 +85,7 @@
 | Dark appearance | ahead | [present 4/5](../OURS.md#oursdark-appearance) | [scrabble-go.dark-appearance](../rivals/SCRABBLE_GO.md#scrabble-godark-appearance) 3/5 | 4 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [classic-words.language-support](../rivals/CLASSIC_WORDS.md#classic-wordslanguage-support) | 5 |
 | Chat and quick messages | missing | [absent 1/5](../OURS.md#oursin-game-chat) | [scrabble-go.in-game-chat](../rivals/SCRABBLE_GO.md#scrabble-goin-game-chat) | 5 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
+| Turn and invite notices | incomplete | [partial 2/5](../OURS.md#oursturn-notifications) | [scrabble-go.turn-notifications](../rivals/SCRABBLE_GO.md#scrabble-goturn-notifications) | 5 |
 | Keyboard play | level | [present 4/5](../OURS.md#ourskeyboard-play) | [scrabble-go.keyboard-play](../rivals/SCRABBLE_GO.md#scrabble-gokeyboard-play) 4/5 | 4 |
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 4 |
 | Colour independence | level | [present 4/5](../OURS.md#ourscolour-independence) | [scrabble-go.colour-independence](../rivals/SCRABBLE_GO.md#scrabble-gocolour-independence) 4/5 | 5 |

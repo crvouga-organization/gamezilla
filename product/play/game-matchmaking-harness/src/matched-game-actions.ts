@@ -22,6 +22,7 @@ import {
 import {
   givenOpenedTurnNotice,
   openMultiplayerNotice,
+  openYourTurn,
 } from './multiplayer-notices';
 import { passMultiplayerDays, passMultiplayerTime } from './multiplayer-time';
 
@@ -41,6 +42,7 @@ export const MATCHED_GAME_HARNESS_ACTIONS = [
   closeMultiplayerApp,
   reopenMultiplayerApp,
   openMultiplayerNotice,
+  openYourTurn,
   givenOpenedTurnNotice,
   controlledMultiplayerCommand,
   receiveMultiplayerMatch,

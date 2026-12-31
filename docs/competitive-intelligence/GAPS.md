@@ -10,7 +10,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Turn and invite notices | missing | [absent 1/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 | Daily puzzle (battleship) | missing | [absent](OURS.md#oursdaily-puzzlebattleship) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 6 |
 | Daily puzzle (hearts) | missing | [absent](OURS.md#oursdaily-puzzlehearts) | [cardgames-io.daily-puzzle](rivals/CARDGAMES_IO.md#cardgames-iodaily-puzzle) 4/5 | 5 |
 | Chat and quick messages | missing | [absent 1/5](OURS.md#oursin-game-chat) | [skribbl.in-game-chat](rivals/SKRIBBL.md#skribblin-game-chat) 5/5 | 28 |
@@ -40,6 +39,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
 | One-press presets | incomplete | [partial 3/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
+| Turn and invite notices | incomplete | [partial 2/5](OURS.md#oursturn-notifications) | [fleet-battle.turn-notifications](rivals/FLEET_BATTLE.md#fleet-battleturn-notifications) 3/5 | 24 |
 | Clock choices (hearts) | incomplete | [partial 2/5](OURS.md#oursclock-optionshearts) | [board-game-arena.clock-options](rivals/BOARD_GAME_ARENA.md#board-game-arenaclock-options) | 4 |
 | Board and piece appearance | incomplete | [partial 2/5](OURS.md#oursboard-appearance) | [cardgames-io.board-appearance](rivals/CARDGAMES_IO.md#cardgames-ioboard-appearance) 4/5 | 32 |
 | Game catalog | incomplete | [partial 2/5](OURS.md#oursgame-catalog) | [board-game-arena.game-catalog](rivals/BOARD_GAME_ARENA.md#board-game-arenagame-catalog) 4/5 | 27 |

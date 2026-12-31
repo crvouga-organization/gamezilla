@@ -10,7 +10,7 @@ import { pushAddress } from './push-address';
 
 export function withoutPushAddress(now: string): Sql {
   return sql`deleted_at = ${now}, updated_at = ${now}, endpoint = NULL,
-    message_key = NULL, message_secret = NULL, server_key = NULL`;
+    message_key = NULL, message_secret = NULL, server_key = NULL, quiet_zone = NULL`;
 }
 
 export async function forgetPushEndpoint(
@@ -58,6 +58,8 @@ export const turnOnPush = defineMutation({
       ON CONFLICT (device_id) DO UPDATE SET
         updated_at = excluded.updated_at,
         deleted_at = NULL,
+        quiet_zone = CASE WHEN notifications_push_devices.user_id = excluded.user_id
+                          THEN notifications_push_devices.quiet_zone ELSE NULL END,
         user_id = excluded.user_id,
         endpoint = excluded.endpoint,
         message_key = excluded.message_key,
@@ -68,12 +70,36 @@ export const turnOnPush = defineMutation({
 
 export const turnOffPush = defineMutation({
   name: 'turnOffPush',
-  args: z.object({}),
-  async run({ tx, env }) {
+  args: z.object({ everywhere: z.boolean().optional() }),
+  async run({ tx, env }, { everywhere }) {
+    if (everywhere) {
+      await tx.run(sql`
+        UPDATE notifications_push_devices SET ${withoutPushAddress(env.now().toISOString())}
+         WHERE user_id = ${env.actorId} AND deleted_at IS NULL`);
+      return;
+    }
     await tx.run(sql`
       UPDATE notifications_push_devices SET ${withoutPushAddress(env.now().toISOString())}
        WHERE device_id = ${env.deviceId} AND user_id = ${env.actorId}`);
   },
 });
 
-export const PUSH_MUTATIONS = [turnOnPush, turnOffPush] as const;
+export const setPushQuietHours = defineMutation({
+  name: 'setPushQuietHours',
+  args: z.object({ zone: z.string().min(1).max(96).nullable() }),
+  pendingUx: 'pending',
+  requiresOnline: true,
+  async run({ tx, env }, { zone }) {
+    await tx.run(sql`
+      UPDATE notifications_push_devices
+         SET quiet_zone = ${zone}, updated_at = ${env.now().toISOString()}
+       WHERE device_id = ${env.deviceId} AND user_id = ${env.actorId}
+         AND deleted_at IS NULL`);
+  },
+});
+
+export const PUSH_MUTATIONS = [
+  turnOnPush,
+  turnOffPush,
+  setPushQuietHours,
+] as const;

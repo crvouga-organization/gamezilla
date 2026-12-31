@@ -151,6 +151,8 @@ export const RIGHTS: Readonly<Record<string, Right>> = {
     'markAllNotificationsRead',
     'markNotificationRead',
     'performNotificationAction',
+    'setPushQuietHours',
+    'setTurnMuted',
     'turnOffPush',
     'turnOnPush'
   ),
@@ -402,6 +404,7 @@ export const ROLES: Readonly<Record<string, Role>> = {
     'from_user_id'
   ),
   markNotificationRead: byWhoWasTold,
+  setTurnMuted: byWhoWasTold,
   archiveNotification: byWhoWasTold,
   dismissNotification: byWhoWasTold,
   performNotificationAction: byWhoWasTold,

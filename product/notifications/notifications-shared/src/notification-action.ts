@@ -16,6 +16,7 @@ export type NotificationCardActions = {
     interactionId: string,
     actionId: string
   ) => Promise<void>;
+  readonly muteTurn?: (interactionId: string, muted: boolean) => Promise<void>;
   readonly markRead: (interactionId: string) => Promise<void>;
   readonly archive: (interactionId: string) => Promise<void>;
 };

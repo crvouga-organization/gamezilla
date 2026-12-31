@@ -1,6 +1,7 @@
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { GameFrameBoardProps } from '@platform/turn-game-shared/game-frame';
 import type { GameArrival } from '@platform/turn-game-shared/game-presentation';
+import { useVisibleTurn } from '@product/app-module-client/device-notices-slot';
 import type {
   MultiplayerGame,
   MultiplayerSide,
@@ -17,7 +18,7 @@ import { Playfield } from '@product/game-ui-client/game-activity';
 import { Players } from '@product/game-ui-client/participants';
 import { useGamePresentation } from '@product/turn-game-client/turn-games-context';
 import type { JSX } from '@solidjs/web';
-import { createMemo, For } from 'solid-js';
+import { createMemo, For, Show } from 'solid-js';
 import { MultiplayerFrameBoard } from './multiplayer-frame-board';
 import type { MultiplayerGameView } from './multiplayer-game-view';
 import type { MultiplayerViewer } from './multiplayer-seat';
@@ -251,21 +252,12 @@ function canPlayTurn(props: BoardProps): boolean {
   );
 }
 
-/**
- * The matched game's stage: the seats around the board on the position
- * this device shows, under whatever lies over it. The stage is one element
- * (`GameBoardStage`), so a screen can hold it still.
- */
-export function MultiplayerBoard(props: BoardProps): JSX.Element {
+function useBoardSimulation(props: BoardProps) {
   const simulation = useMatchedSimulation(
     () => props.game,
     () => props.room,
     () => props.myId,
     () => props.connected
-  );
-  const { ownSide, participant, viewer } = useMultiplayerViewer(
-    () => props.game,
-    () => props.myId
   );
   const gameId = createMemo(() => props.game.id);
   const position = createMemo(() =>
@@ -281,6 +273,21 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
       report?.({ gameId, position });
     }
   );
+  return { gameId, simulation };
+}
+
+/**
+ * The matched game's stage: the seats around the board on the position
+ * this device shows, under whatever lies over it. The stage is one element
+ * (`GameBoardStage`), so a screen can hold it still.
+ */
+export function MultiplayerBoard(props: BoardProps): JSX.Element {
+  const VisibleTurn = useVisibleTurn();
+  const { gameId, simulation } = useBoardSimulation(props);
+  const { ownSide, participant, viewer } = useMultiplayerViewer(
+    () => props.game,
+    () => props.myId
+  );
   const canMove = () =>
     participant() &&
     canPlayTurn(props) &&
@@ -288,27 +295,38 @@ export function MultiplayerBoard(props: BoardProps): JSX.Element {
       ? !simulation.controls().paused && !simulation.controls().stale
       : props.game.turn === props.myId);
   return (
-    <BoardStage
-      game={props.game}
-      room={props.room}
-      myId={props.myId}
-      connected={props.connected}
-      moving={props.moving}
-      syncKey={props.syncKey}
-      arrival={props.arrival}
-      view={props.view}
-      onMove={props.onMove}
-      ownSetup={props.ownSetup}
-      ownHand={props.ownHand}
-      preparation={props.preparation}
-      feedback={props.feedback}
-      onBoardLine={props.onBoardLine}
-      onSimulation={props.onSimulation}
-      viewer={viewer()}
-      ownSide={ownSide()}
-      canMove={canMove()}
-      simulation={simulation}
-    />
+    <>
+      <Show
+        when={
+          canMove() &&
+          isDailyTimeControl(props.game.time_control) &&
+          props.view.earlier() === null
+        }
+      >
+        <VisibleTurn gameId={gameId()} revision={props.game.revision} />
+      </Show>
+      <BoardStage
+        game={props.game}
+        room={props.room}
+        myId={props.myId}
+        connected={props.connected}
+        moving={props.moving}
+        syncKey={props.syncKey}
+        arrival={props.arrival}
+        view={props.view}
+        onMove={props.onMove}
+        ownSetup={props.ownSetup}
+        ownHand={props.ownHand}
+        preparation={props.preparation}
+        feedback={props.feedback}
+        onBoardLine={props.onBoardLine}
+        onSimulation={props.onSimulation}
+        viewer={viewer()}
+        ownSide={ownSide()}
+        canMove={canMove()}
+        simulation={simulation}
+      />
+    </>
   );
 }
 

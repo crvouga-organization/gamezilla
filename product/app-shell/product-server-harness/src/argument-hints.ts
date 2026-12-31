@@ -192,6 +192,8 @@ const OTHERS: Readonly<Record<string, Hint>> = {
   'startCheckout.returnUrl': APP_PAGE,
   'openBillingPortal.returnUrl': APP_PAGE,
   'confirmCheckoutReturn.provider': words('stripe', 'no-such-provider'),
+  'markNotificationRead.raisedAt': words('2026-01-01T00:00:00.000Z'),
+  'setPushQuietHours.zone': words('UTC', 'America/Phoenix'),
   'turnOnPush.endpoint': words(
     'https://fcm.googleapis.com/fcm/send/zq',
     'https://web.push.apple.com/zq'

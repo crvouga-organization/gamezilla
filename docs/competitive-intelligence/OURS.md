@@ -2896,15 +2896,15 @@ Proof: [source](../../product/games/hearts/hearts-client/src/hearts-table-view.t
 
 #### ours.turn-notifications
 
-absent · 1/5
+partial · 2/5
 
-Turn, reminder and result notices for daily games appear in the Notifications tab inside the app. A friend who is added to a space gets a notice there as well; anyone else only finds the space listed in their lobby. The same notices can reach a phone or computer while the app is closed, with one switch per device, but sending them is switched off, so today nothing reaches a person who has closed the app.
+Your turn lists daily games waiting for a move, including read and archived turns. With sending enabled, an opted-in player can open the board from one Web Push per turn, mute a game, hold notices overnight or turn them off across devices. Sending remains off in production.
 
-**Why.** A daily game depends on the player remembering to look, so games will be lost on time by people who meant to play.
+**Why.** Players can return to a waiting board from one list. Delivery outside the app is tested with the switch on, but a player who closes the production app still has to remember to return.
 
-**Limits.** Sending is switched off until the owner sets push_notifications to true in apps/stack/wrangler.toml. Once it is on, an iPhone gets notices only when the app is on its Home Screen, there is no choice per kind of notice, and nothing is sent by email.
+**Limits.** The owner must enable push_notifications in apps/stack/wrangler.toml before any device receives a push. Web Push on iPhone requires the Home Screen web app. The Capacitor apps accept verified board links. Native token registration and email are outside this path. Only one unfinished matched game is allowed per player. Low-time reminders stay in the inbox.
 
-Proof: [source](../../product/play/game-matchmaking-shared/src/multiplayer-notices.ts), [source](../../product/notifications/notifications-client/src/notifications-screen-view.tsx), [test](../../product/play/game-session-server/tests/turn-reminder-delivery.test.ts), [spec](../../product/play/specs/matched-game-turn-notices.feature), [source](../../apps/stack/wrangler.toml), [source](../../product/notifications/notifications-push-server/src/push-consumer.ts), [test](../../product/friends/friends-harness/tests/push-reaches-closed-app.test.ts)
+Proof: [spec](../../product/play/specs/matched-game-turn-notices.feature), [source](../../product/play/game-matchmaking-shared/src/multiplayer-notices.ts), [source](../../product/notifications/notifications-client/src/notifications-filter-bar.tsx), [source](../../product/notifications/notifications-client/src/visible-turn.tsx), [source](../../product/notifications/notifications-push-server/src/push-consumer.ts), [test](../../product/notifications/notifications-harness/tests/daily-turns.test.ts), [test](../../product/notifications/notifications-harness/tests/quiet-hours.test.ts), [test](../../apps/client/tests/mobile-links.test.ts), [test](../../apps/api/tests/push-switched-on.test.ts), [source](../../apps/stack/wrangler.toml)
 
 #### ours.unrated-choice
 

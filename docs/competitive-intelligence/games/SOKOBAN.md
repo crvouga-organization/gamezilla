@@ -8,7 +8,6 @@
 
 | Feature | Verdict | Ours | Best rival seen | Rivals on record |
 | --- | --- | --- | --- | --- |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
 | Timed and streak modes | missing | [absent](../OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
 | Puzzle library | behind | [present 3/5](../OURS.md#ourspuzzle-librarysokoban) | [unblock-me.puzzle-library.sokoban](../rivals/UNBLOCK_ME.md#unblock-mepuzzle-librarysokoban) 4/5 | 1 |
@@ -65,7 +64,7 @@
 | Dark appearance | unknown | [present 4/5](../OURS.md#oursdark-appearance) |  | 0 |
 | Languages | missing | [absent 1/5](../OURS.md#ourslanguage-support) | [unblock-me.language-support](../rivals/UNBLOCK_ME.md#unblock-melanguage-support) | 1 |
 | Chat and quick messages | unknown | [absent 1/5](../OURS.md#oursin-game-chat) |  | 0 |
-| Turn and invite notices | missing | [absent 1/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
+| Turn and invite notices | unrated | [partial 2/5](../OURS.md#oursturn-notifications) | [unblock-me.turn-notifications](../rivals/UNBLOCK_ME.md#unblock-meturn-notifications) | 1 |
 | Keyboard play | unknown | [present 4/5](../OURS.md#ourskeyboard-play) |  | 0 |
 | Screen reader play | unmatched | [partial 3/5](../OURS.md#oursscreen-reader-play) |  | 1 |
 | Colour independence | unrated | [present 4/5](../OURS.md#ourscolour-independence) | [unblock-me.colour-independence](../rivals/UNBLOCK_ME.md#unblock-mecolour-independence) | 1 |

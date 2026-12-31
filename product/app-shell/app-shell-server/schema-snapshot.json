@@ -1,5 +1,5 @@
 {
-  "release": 54,
+  "release": 55,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -317,6 +317,8 @@
         "icon_key": "text",
         "payload": "json",
         "priority": "integer",
+        "push_attempted_revision": "integer",
+        "push_muted": "boolean",
         "read_at": "timestamp",
         "source_id": "text",
         "source_namespace": "text",
@@ -330,6 +332,7 @@
         "endpoint": "text",
         "message_key": "text",
         "message_secret": "text",
+        "quiet_zone": "text",
         "server_key": "text",
         "user_id": "text"
       },

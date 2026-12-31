@@ -11,6 +11,20 @@ export function NotificationsEmptyState(props: {
 }): JSX.Element {
   return (
     <Switch>
+      <Match when={props.filter === 'turns'}>
+        <Empty
+          scope="page"
+          announce
+          read={{ pending: props.loading }}
+          subject="notifications"
+          title={<Trans>No moves waiting</Trans>}
+          body={
+            <Trans>
+              When it’s your turn in a daily game, open the board here.
+            </Trans>
+          }
+        />
+      </Match>
       <Match when={props.filter === 'archived'}>
         <Empty
           scope="page"

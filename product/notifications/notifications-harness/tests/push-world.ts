@@ -14,11 +14,16 @@ import {
 import { createPushSetupRunner } from '@product/notifications-push-server/push-setup-runner';
 import type { PushAddress } from '@product/notifications-push-shared/push-address';
 import {
+  setPushQuietHours,
   turnOffPush,
   turnOnPush,
 } from '@product/notifications-push-shared/push-mutations';
 import type { PushSetupValue } from '@product/notifications-push-shared/push-setup-query';
 import { Notifications } from '@product/notifications-server/notifications-service';
+import {
+  markNotificationRead,
+  setTurnMuted,
+} from '@product/notifications-shared/notification-mutations';
 import type { PublishNotificationInput } from '@product/notifications-shared/publish-types';
 import { NOTIFICATIONS_TABLES } from '@product/notifications-shared/tables';
 import { type Flavour, openTables, type TestDb } from './push-test-db';
@@ -52,11 +57,13 @@ export function browserAddress(
 
 function openPushService() {
   const received: Push[] = [];
+  let requests = 0;
   const answers: ('gone' | 'failed')[] = [];
   let serverKey = 'A'.repeat(87);
   const sender: Sender = {
     serverKey: async () => serverKey,
     send: async (push) => {
+      requests += 1;
       const answer = answers.shift();
       if (answer === 'failed') throw new Error('the push service is down');
       if (answer === 'gone') return 'gone';
@@ -66,6 +73,7 @@ function openPushService() {
   };
   return {
     sender,
+    requests: () => requests,
     answerNext: (...next: readonly ('gone' | 'failed')[]) => {
       answers.push(...next);
     },
@@ -105,8 +113,9 @@ function openDevice(
     serverNow: () => new Date(clock.now()),
     createId,
   };
+  const ctx = { tx: wrapMutationDb(db, env).tx, env };
   return {
-    ctx: { tx: wrapMutationDb(db, env).tx, env },
+    ctx,
     setup: async (): Promise<PushSetupValue> => {
       const answer = await setup.run(
         {
@@ -133,9 +142,14 @@ function openDevice(
         )
       );
     },
-    turnOff: () =>
+    quiet: (zone: string | null) => setPushQuietHours.run(ctx, { zone }),
+    mute: (notificationId: string, muted: boolean) =>
+      setTurnMuted.run(ctx, { notificationId, muted }),
+    see: (notificationId: string, raisedAt: string) =>
+      markNotificationRead.run(ctx, { notificationId, raisedAt }),
+    turnOff: (everywhere = false) =>
       db.transaction((tx) =>
-        turnOffPush.run({ tx: wrapMutationDb(tx, env).tx, env }, {})
+        turnOffPush.run({ tx: wrapMutationDb(tx, env).tx, env }, { everywhere })
       ),
   };
 }
@@ -167,7 +181,7 @@ async function openPushWorld(flavour: Flavour) {
     ...OUTBOX_TABLES,
   ]);
   const base: Base = { db, clock, createId: () => `id-${++ids}` };
-  const { sender, takeReceived, answerNext, changeServerKey } =
+  const { sender, takeReceived, answerNext, changeServerKey, requests } =
     openPushService();
   const switchedOn = registryOf({
     sender,
@@ -191,6 +205,7 @@ async function openPushWorld(flavour: Flavour) {
     clock,
     db,
     signIn,
+    requests,
     answerNext,
     changeServerKey,
     on: async (person: string, device: string) => {

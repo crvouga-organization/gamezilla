@@ -13,6 +13,7 @@ import {
   storyNotification,
   storySections,
 } from './notifications-story.example';
+import { PushSwitchContext } from './push-switch-context';
 import { storyPush } from './push-switch-row.example';
 
 function person(username: string, suffix: string) {
@@ -75,7 +76,7 @@ function dailyGame(
     actions: ended
       ? [{ id: 'dismiss', label: 'Dismiss', variant: 'ghost' }]
       : [],
-    deepLink: { path: '/daily-game/multiplayer' },
+    deepLink: { path: '/chess/multiplayer' },
   });
 }
 
@@ -250,7 +251,7 @@ export const Populated: Story = {
     for (const item of NEEDS_YOU.filter((item) => item.actions.length === 0)) {
       await expect(
         await canvas.findByRole('button', { name: `Open ${item.title}` })
-      ).toHaveTextContent('Open');
+      ).toHaveTextContent('Open board');
       await expect(
         canvas.getByRole('button', { name: `More for ${item.title}` })
       ).toBeVisible();
@@ -261,8 +262,44 @@ export const Populated: Story = {
 /** A device that was never asked is offered these outside the app as well. */
 export const OffersPush: Story = { args: { pushOffer: storyPush('off') } };
 
-/** The same offer to someone new, whose inbox is still empty. */
+export const YourTurn: Story = {
+  args: {
+    filter: 'turns',
+    sections: [
+      { key: 'needs_you', title: 'Daily games', items: NEEDS_YOU.slice(0, 2) },
+    ],
+    renderCard: storyDefaultCard({
+      ...storyCardActions(),
+      muteTurn: fn(() => Promise.resolve()).mockName('muteTurn'),
+    }),
+  },
+  decorators: [
+    (Story) => {
+      const push = storyPush('on');
+      return (
+        <PushSwitchContext value={() => push}>
+          <Story />
+        </PushSwitchContext>
+      );
+    },
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      await canvas.findByRole('tab', { name: 'Your turn' })
+    ).toHaveAttribute('aria-selected', 'true');
+    await expect(
+      canvas.getAllByRole('button', { name: 'Mute turns for this game' })
+    ).toHaveLength(2);
+    await expect(canvas.queryByText('Accept')).toBeNull();
+  },
+};
+
+/** No offer to someone new whose inbox is still empty. */
 export const OffersPushWhileEmpty: Story = {
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole('switch')).toBeNull();
+  },
   args: { pushOffer: storyPush('off'), sections: [] },
 };
 

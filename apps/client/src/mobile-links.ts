@@ -1,5 +1,5 @@
 const SUPPORTED_LINK =
-  /^\/(?:(?:chess\/puzzle|profile\/user|daily)\/[^/]+|daily\/[^/]+\/\d+)$/;
+  /^\/(?:(?:chess\/puzzle|profile\/user|daily)\/[^/]+|daily\/[^/]+\/\d+|[a-z][a-z0-9-]*\/multiplayer)$/;
 
 export function localLink(href: string, webOrigin: string): string | null {
   let url: URL;

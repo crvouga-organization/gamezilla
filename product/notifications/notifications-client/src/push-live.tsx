@@ -9,6 +9,7 @@ import type { QueryState } from '@platform/sync-engine-snapshots-client/query-st
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
 import { useOptionalClientEnv } from '@product/app-env-client/client-env-context';
 import {
+  setPushQuietHours,
   turnOffPush,
   turnOnPush,
 } from '@product/notifications-push-shared/push-mutations';
@@ -68,13 +69,22 @@ function LivePushSwitch(props: {
   const answer = createQuery(pushSetup, () => ({}));
   const known = createMemo(() => knownFrom(answer(), openedAtMs));
   const setup = () => known().offered;
-  const push = createPushSwitch({
+  const device = createPushSwitch({
     port: untrack(() => props.port),
     setup,
     upToDate: () => known().upToDate,
     turnOn: (address) => accepted(client.mutate(turnOnPush, address)),
-    turnOff: () => accepted(client.mutate(turnOffPush, {})),
+    turnOff: (everywhere) =>
+      accepted(client.mutate(turnOffPush, { everywhere })),
   });
+  const push: PushSwitch = {
+    ...device,
+    otherDevices: () => setup()?.otherDevices === true,
+    quiet: {
+      zone: () => setup()?.quietZone,
+      change: (zone) => accepted(client.mutate(setPushQuietHours, { zone })),
+    },
+  };
   const stopLooking = env?.lifecycle.subscribe((event) => {
     if (event === 'foreground') void push.look().catch(() => undefined);
   });

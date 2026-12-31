@@ -1,5 +1,8 @@
 import { useLingui } from '@platform/lingui-solid-client/macro';
-import { Collection } from '@platform/ui-semantic-client/semantic-collection';
+import {
+  Collection,
+  Entry,
+} from '@platform/ui-semantic-client/semantic-collection';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { Show } from 'solid-js';
@@ -22,6 +25,14 @@ export function PushSettingsSection(): JSX.Element {
             push={found()}
             testId={Handles.notifyDeviceInSettings}
           />
+          <Show when={found().otherDevices?.()}>
+            <Entry
+              behavior="perform"
+              title={t`Turn off notifications on all devices`}
+              topic="notifications"
+              run={() => void found().change(false, true)}
+            />
+          </Show>
         </Collection>
       )}
     </Show>
