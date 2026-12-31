@@ -22,7 +22,7 @@ const FIND_OPPONENT_OFFER = 'game-choice-multiplayer-offer';
 export function FindOpponentOffer(props: {
   readonly gameId: string;
   /** What seeking is for, as the game says it. */
-  readonly children: JSX.Element;
+  readonly children?: JSX.Element;
 }): JSX.Element {
   const myId = useMyId();
   const rules = useTurnGames();

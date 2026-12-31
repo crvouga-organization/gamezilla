@@ -397,11 +397,7 @@ function matchmakingChoice(game: GameClient, offers: Offers): GameChoiceItem[] {
     {
       screen: SHARED_GAME_SCREEN.matchmakingHome,
       title: () => <Trans>Find a match</Trans>,
-      status: () => (
-        <FindOpponentOffer gameId={game.shared.id}>
-          {undefined}
-        </FindOpponentOffer>
-      ),
+      status: () => <FindOpponentOffer gameId={game.shared.id} />,
     },
   ];
 }
