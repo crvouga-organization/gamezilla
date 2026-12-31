@@ -1,0 +1,60 @@
+name: Mobile OTA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/client/**'
+      - 'apps/stack/scripts/mobile-update.ts'
+      - 'apps/stack/scripts/publish-mobile-update.ts'
+      - 'apps/stack/src/retained-asset-store.ts'
+      - 'product/**/*-client/**'
+      - 'product/**/*-shared/**'
+      - 'product/app-shell/app-shell-vite-server/**'
+      - 'platform/**/*-client/**'
+      - 'platform/**/*-shared/**'
+      - 'bun.lock'
+      - 'package.json'
+      - 'lingui.config.ts'
+      - '.github/workflows/mobile-ota.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ota
+  cancel-in-progress: false
+
+jobs:
+  mobile-ota:
+    name: Publish mobile update
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          tools: bun node
+          generate: runtime
+          product-identity-json: ${{ vars.PRODUCT_IDENTITY_JSON }}
+          product-identity-mode: configured
+      - name: Build installed client
+        env:
+          WEB_CLIENT_GOOGLE_CLIENT_ID: ${{ vars.WEB_CLIENT_GOOGLE_CLIENT_ID }}
+          STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
+          PADDLE_CHECKOUT_URL: ${{ vars.PADDLE_CHECKOUT_URL }}
+        run: bun run apps/stack/scripts/publish-mobile-update.ts build
+      - name: Publish archive and update native version
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          S3_ACCESS_KEY_ID: ${{ secrets.S3_ACCESS_KEY_ID }}
+          S3_SECRET_ACCESS_KEY: ${{ secrets.S3_SECRET_ACCESS_KEY }}
+        run: bun run apps/stack/scripts/publish-mobile-update.ts publish

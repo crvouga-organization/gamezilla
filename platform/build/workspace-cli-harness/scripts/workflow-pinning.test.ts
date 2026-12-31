@@ -137,7 +137,7 @@ test('a burst of merges starts only delivery, never routine verification', () =>
     expect(keysOf(on), file).not.toContain('pull_request');
     if (!keysOf(on).includes('push')) continue;
     if (file === 'deploy.yml') continue;
-    expect(['infra.yml', 'mobile.yml']).toContain(file);
+    expect(['infra.yml', 'mobile.yml', 'mobile-ota.yml']).toContain(file);
     const paths = jsonField(jsonField(on, 'push'), 'paths');
     expect(Array.isArray(paths) && paths.length > 0, file).toBe(true);
   }
