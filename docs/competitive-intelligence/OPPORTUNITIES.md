@@ -50,7 +50,7 @@ Evidence: [ours.in-game-assistant.chess](OURS.md#oursin-game-assistantchess), [o
 
 ## Stop one absent player from holding a rated Hearts game
 
-Priority 12.5 · close-gap · impact 5 · confidence 5 · effort 2 · proposed · games: hearts
+Priority 12.5 · close-gap · impact 5 · confidence 5 · effort 2 · shipped · games: hearts
 
 **Problem.** A matched Hearts game has no clock and no way to claim an absence. One player who leaves holds three others in a rated game, and an unfinished matched game also blocks them from starting another.
 

@@ -19,7 +19,7 @@
 | Play without an account | behind | [present 4/5](../OURS.md#oursguest-play) | [cardgames-io.guest-play](../rivals/CARDGAMES_IO.md#cardgames-ioguest-play) 5/5 | 7 |
 | Phone layout | behind | [present 3/5](../OURS.md#oursphone-layout) | [cardgames-io.phone-layout](../rivals/CARDGAMES_IO.md#cardgames-iophone-layout) 4/5 | 6 |
 | Same state on every device | incomplete | [partial 3/5](../OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](../rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 5 |
-| Absent opponent handling | incomplete | [partial 1/5](../OURS.md#oursdisconnect-handlinghearts) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 5 |
+| Invite by link | incomplete | [partial 2/5](../OURS.md#oursinvite-by-link) | [cardgames-io.invite-by-link.hearts](../rivals/CARDGAMES_IO.md#cardgames-ioinvite-by-linkhearts) | 3 |
 
 ## Every feature
 
@@ -49,7 +49,7 @@
 | Play over days | missing | [absent 1/5](../OURS.md#ourscorrespondence-playhearts) | [board-game-arena.correspondence-play](../rivals/BOARD_GAME_ARENA.md#board-game-arenacorrespondence-play) | 3 |
 | Rematch | level | [present 4/5](../OURS.md#oursrematch) | [cardgames-io.rematch.hearts](../rivals/CARDGAMES_IO.md#cardgames-iorematchhearts) 4/5 | 2 |
 | Ending early | unrated | [present 4/5](../OURS.md#oursdraw-resign-abort) | [cardgames-io.draw-resign-abort.hearts](../rivals/CARDGAMES_IO.md#cardgames-iodraw-resign-aborthearts) | 3 |
-| Absent opponent handling | incomplete | [partial 1/5](../OURS.md#oursdisconnect-handlinghearts) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 5 |
+| Absent opponent handling | unrated | [present 4/5](../OURS.md#oursdisconnect-handlinghearts) | [board-game-arena.disconnect-handling](../rivals/BOARD_GAME_ARENA.md#board-game-arenadisconnect-handling) | 5 |
 | Quick pairing | incomplete | [partial 2/5](../OURS.md#oursquick-pairing) | [board-game-arena.quick-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaquick-pairing) | 5 |
 | Pairing by skill | unrated | [present 4/5](../OURS.md#oursskill-based-pairing) | [board-game-arena.skill-based-pairing](../rivals/BOARD_GAME_ARENA.md#board-game-arenaskill-based-pairing) | 4 |
 | Waiting for an opponent | ahead | [present 3/5](../OURS.md#ourswaiting-experience) | [board-game-arena.waiting-experience](../rivals/BOARD_GAME_ARENA.md#board-game-arenawaiting-experience) 2/5 | 3 |

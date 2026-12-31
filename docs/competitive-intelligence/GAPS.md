@@ -35,7 +35,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
-| Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
 | Game history | incomplete | [partial 3/5](OURS.md#oursgame-history) | [papergames.game-history](rivals/PAPERGAMES.md#papergamesgame-history) 4/5 | 19 |
 | Fallback when nobody is there | incomplete | [partial 2/5](OURS.md#ourslow-population-fallback) | [poki.low-population-fallback.chess](rivals/POKI.md#pokilow-population-fallbackchess) 4/5 | 15 |
 | One-press presets | incomplete | [partial 4/5](OURS.md#ourssetup-presets) | [chess-com.setup-presets](rivals/CHESS_COM.md#chess-comsetup-presets) 5/5 | 17 |
