@@ -43,6 +43,21 @@ async function readPendingRequests(
   );
 }
 
+async function blockIdForWrite(
+  tx: MutationDb,
+  env: MutationEnv,
+  other: string,
+  requestedId: string
+): Promise<string> {
+  if (env.serverNow !== undefined || env.actorId === other) return requestedId;
+  const rows = await tx.query(sql<{ readonly id: string }>`
+    SELECT id FROM friends_blocks
+    WHERE blocker_id = ${env.actorId} AND blocked_id = ${other}
+    LIMIT 1
+  `);
+  return rows[0]?.id ?? requestedId;
+}
+
 async function sendBlockOutboxEvents(args: {
   readonly tx: MutationDb;
   readonly env: MutationEnv;
@@ -171,7 +186,7 @@ export const blockUserMutation = defineMutation({
       await lockOwners(tx, [env.actorId, userId], now);
     }
     const repo = new FriendshipRepository(tx);
-    const [permissions, friendshipId, pending] = await Promise.all([
+    const [permissions, friendshipId, pending, writeId] = await Promise.all([
       readMutationPermissionSnapshot({ tx, env }),
       self
         ? Promise.resolve<string | null>(null)
@@ -179,6 +194,7 @@ export const blockUserMutation = defineMutation({
       self
         ? Promise.resolve<readonly PendingRequestRow[]>([])
         : readPendingRequests(tx, env.actorId, userId),
+      blockIdForWrite(tx, env, userId, blockId),
     ]);
     const actor = requireFriendsUseInSnapshot(permissions, env);
     if (actor === userId) {
@@ -192,7 +208,7 @@ export const blockUserMutation = defineMutation({
       repo,
       friendshipId,
       pending,
-      blockId,
+      blockId: writeId,
       actor,
       userId,
       now,

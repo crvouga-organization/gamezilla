@@ -1,0 +1,81 @@
+{
+  "schema": "regression-case",
+  "version": 1,
+  "id": "a-refused-block-was-left-on-the-phone",
+  "summary": "Reporting an unavailable puzzle twice revived a local block. The phone tracked the second request’s ID while the row kept its original ID, so the server’s second refusal left a block on the phone.",
+  "invariant": "apps.invent-nothing",
+  "issue": null,
+  "failedAt": "bb08e384953568dc6c99add3a8c0e2eccd1bbbb3",
+  "minimumSteps": 3,
+  "supersededBy": null,
+  "replay": {
+    "schema": "scenario-replay",
+    "version": 1,
+    "fingerprint": "c240dc0e77532d8b",
+    "scenario": {
+      "target": "apps/everybody",
+      "fidelity": "in-process",
+      "seed": 13,
+      "input": null,
+      "network": null,
+      "steps": [
+        {
+          "action": "blockUser",
+          "args": [
+            "ben",
+            {
+              "blockId": {
+                "#fresh": 0
+              },
+              "report": "content",
+              "target": {
+                "contentId": {
+                  "#known target_id": 0
+                },
+                "kind": "puzzle"
+              },
+              "userId": {
+                "#known user_id": 0
+              }
+            }
+          ]
+        },
+        {
+          "action": "everybodyWaits",
+          "args": []
+        },
+        {
+          "action": "blockUser",
+          "args": [
+            "ben",
+            {
+              "blockId": {
+                "#fresh": 0
+              },
+              "report": "spam",
+              "target": {
+                "contentId": {
+                  "#known target_id": 0
+                },
+                "kind": "puzzle"
+              },
+              "userId": {
+                "#known user_id": 0
+              }
+            }
+          ]
+        }
+      ],
+      "decisions": {
+        "schedule": {
+          "rest": "first",
+          "picks": []
+        },
+        "network": {
+          "rest": "reliable",
+          "picks": []
+        }
+      }
+    }
+  }
+}
