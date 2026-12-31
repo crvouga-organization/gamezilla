@@ -4,15 +4,12 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assert } from '@platform/assert-shared/singleton';
-import { wallClock } from '@platform/clock-shared/wall';
 import { removeTree } from '@platform/fs-server/remove-tree';
 import { COMMIT_HASH_HEX_REGEX } from '@platform/git-shared/git';
-import { createGlobalHttpClient } from '@platform/http-client-shared/global';
 import {
   artifactManifest,
   materializedFiles,
 } from '@product/app-shell-vite-server/artifact-protection';
-import { readCompanionRecordings } from '@product/companion-audio-server/read-companion-recordings';
 import { ok } from '@product/infra-secrets-server/fmt';
 import { REPO_ROOT } from '@product/infra-secrets-server/paths';
 import { runAsync, runCapture } from '@product/infra-secrets-server/subprocess';
@@ -32,21 +29,7 @@ import {
   retiredWorker,
   roomMigrations,
 } from '@product/infra-shared/worker-lifecycle';
-import { retainedAssetStore } from '../src/retained-asset-store';
-import {
-  buildMobileBundle,
-  installMobileUpdate,
-  prepareMobileUpdate,
-} from './mobile-update';
-import { answersFromDatabase, installReleaseAnswers } from './release-answers';
-import type { ReleaseFile } from './release-files';
 import { writeDistHeaders } from './release-headers';
-import { installReleaseVoice } from './release-voice';
-import {
-  RELEASE_STORE_ATTEMPTS,
-  retainReleaseAssets,
-} from './retain-release-assets';
-import { requiredEnv, sharedDataStore } from './shared-data-store';
 
 const productDir = join(import.meta.dirname, '..');
 
@@ -65,26 +48,9 @@ function cleanupProductDist(): void {
   removeTree(join(productDir, 'dist'));
 }
 
-type FilesForEveryone = {
-  readonly recordings: readonly ReleaseFile[];
-  readonly answers: readonly ReleaseFile[];
-};
-
-async function readFilesForEveryone(): Promise<FilesForEveryone> {
-  const [recordings, answers] = await Promise.all([
-    readCompanionRecordings(
-      sharedDataStore(createGlobalHttpClient(), RELEASE_STORE_ATTEMPTS)
-    ),
-    answersFromDatabase(requiredEnv('DATABASE_URL')),
-  ]);
-  return { recordings, answers };
-}
-
-function assembleWeb({ answers, recordings }: FilesForEveryone) {
+function assembleWeb() {
   const apiUrl = `https://${activeEnvFile().hosts.api}`;
   const dist = join(productDir, 'dist');
-  installReleaseVoice(recordings, dist);
-  installReleaseAnswers(answers, dist);
   writeDistHeaders(dist, apiUrl, {
     applePrefix: process.env['APPLE_APP_ID_PREFIX'],
     playCertificates: process.env['PLAY_APP_SIGNING_CERTIFICATES'],
@@ -131,7 +97,7 @@ function releaseConfig(
   };
 }
 
-async function buildReleaseArtifacts(apiUrl: string) {
+async function buildReleaseArtifacts() {
   const configuredCacheDir = process.env['LINGUI_MACRO_CACHE_DIR']?.trim();
   const ownsCacheDir = !configuredCacheDir;
   const linguiCacheDir = ownsCacheDir
@@ -148,14 +114,6 @@ async function buildReleaseArtifacts(apiUrl: string) {
       env: buildEnv,
       label: 'product-worker: web build',
     });
-    const preparedMobile = buildMobileBundle(productDir, commitHash, apiUrl, {
-      LINGUI_MACRO_CACHE_DIR: linguiCacheDir,
-    }).then((bundle) => prepareMobileUpdate(bundle, commitHash));
-    const assetStore = retainedAssetStore(
-      process.env,
-      createGlobalHttpClient(),
-      RELEASE_STORE_ATTEMPTS
-    );
     const preflight = Promise.all([
       workerSecrets(),
       state.namespaces(),
@@ -167,13 +125,8 @@ async function buildReleaseArtifacts(apiUrl: string) {
         roomMigrations: roomMigrations(env, before),
       })
     );
-    const web = Promise.all([readFilesForEveryone(), webBuild]).then(
-      ([files]) => assembleWeb(files)
-    );
     return await Promise.all([
-      web,
-      preparedMobile,
-      assetStore,
+      webBuild.then(assembleWeb),
       workerConfig,
       preflight,
     ]);
@@ -183,30 +136,18 @@ async function buildReleaseArtifacts(apiUrl: string) {
 }
 
 async function buildAndUploadVersion() {
-  const apiUrl = `https://${env.hosts.api}`;
   const [
     ,
-    mobileUpdate,
-    assets,
     { config: prebuiltConfig, previousVersion },
     [rawSecrets, before, handover],
-  ] = await buildReleaseArtifacts(apiUrl);
+  ] = await buildReleaseArtifacts();
   const dist = join(productDir, 'dist');
-  installMobileUpdate(mobileUpdate, dist);
   writeFileSync(
     join(dist, 'artifact-provenance.json'),
     artifactManifest(materializedFiles(dist), commitHash, 'release')
   );
-  if (assets === null)
-    throw new Error('Release asset storage requires S3 credentials');
   const release = releaseConfig(rawSecrets, before, handover);
-  const [retained, uploaded] = await Promise.allSettled([
-    retainReleaseAssets(join(productDir, 'dist'), assets, wallClock.now()),
-    uploadAppWorker({ ...release, prebuiltConfig, previousVersion }),
-  ]);
-  if (retained.status === 'rejected') throw retained.reason;
-  if (uploaded.status === 'rejected') throw uploaded.reason;
-  return uploaded.value;
+  return uploadAppWorker({ ...release, prebuiltConfig, previousVersion });
 }
 
 try {

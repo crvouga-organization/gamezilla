@@ -137,3 +137,132 @@ test('only the production mutation uses the production lock', () => {
     queue: 'max',
   });
 });
+
+type ReadyRun = {
+  readonly run_number: number;
+  readonly run_attempt: number;
+  readonly build?: string;
+  readonly handoff?: string;
+  readonly artifact?: number;
+  readonly writer?: string;
+};
+
+function readyFixture(run: ReadyRun) {
+  const handoff = {
+    name: 'Hand the uploaded version to promotion',
+    conclusion: run.handoff ?? 'success',
+  };
+  return {
+    ...run,
+    id: run.run_number,
+    head_branch: 'main',
+    path: '.github/workflows/deploy.yml',
+    head_repository: { full_name: 'owner/repo' },
+    event: 'push',
+    jobs: [
+      {
+        name: 'Build and upload release',
+        conclusion: run.build ?? 'success',
+        steps: [handoff],
+      },
+      {
+        name: 'Publish schema and switch traffic',
+        status: run.writer ?? 'queued',
+      },
+    ],
+    artifacts: [
+      {
+        name: `release-version-${run.artifact ?? run.run_attempt}`,
+        expired: false,
+        size_in_bytes: 42,
+      },
+    ],
+  };
+}
+
+function readyCheck(runs: readonly ReadyRun[]) {
+  const step = stepsOf(deployWorkflow(), 'release-promote')[0];
+  const command = jsonString(step?.['run']);
+  const result = Bun.spawnSync(
+    [
+      'bash',
+      '-ec',
+      `
+    GITHUB_OUTPUT=$(mktemp)
+    trap 'cat "$GITHUB_OUTPUT"; rm -f "$GITHUB_OUTPUT"' EXIT
+    gh() {
+      case "$2" in
+        */workflows/*) echo "$FAKE_RUNS" ;;
+        */runs/*) local rest=\${2#*/runs/}
+          jq --argjson id "\${rest%%/*}" '.workflow_runs[] | select(.id == $id)' <<< "$FAKE_RUNS" ;;
+        *) exit 1 ;;
+      esac
+    }
+    ${command}
+  `,
+    ],
+    {
+      env: {
+        PATH: process.env['PATH'],
+        FAKE_RUNS: JSON.stringify({ workflow_runs: runs.map(readyFixture) }),
+        GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_RUN_NUMBER: '4',
+      },
+    }
+  );
+  expect(result.exitCode, result.stderr.toString()).toBe(0);
+  return result.stdout.toString();
+}
+
+test('a stale writer yields only to a newer completed handoff for the same attempt', () => {
+  const pending = [
+    { run_number: 3, run_attempt: 1 },
+    { run_number: 5, run_attempt: 1, build: 'queued' },
+    { run_number: 6, run_attempt: 1, handoff: 'failure' },
+    { run_number: 7, run_attempt: 2, artifact: 1 },
+    { run_number: 8, run_attempt: 1, writer: 'completed' },
+    { run_number: 11, run_attempt: 1, build: 'cancelled' },
+  ];
+  expect(readyCheck(pending)).not.toContain('superseded=true');
+  expect(
+    readyCheck([
+      ...pending,
+      { run_number: 9, run_attempt: 1 },
+      { run_number: 10, run_attempt: 1, build: 'queued' },
+    ])
+  ).toContain('Newer release 9');
+});
+
+test('the writer uses bundled commands without reinstalling the workspace or downloading the public web archive', () => {
+  const writer = stepsOf(deployWorkflow(), 'release-promote');
+  expect(JSON.stringify(writer)).not.toMatch(
+    /bun install|web.tar.zst|materialize-product-identity/
+  );
+  const integrity = readYamlFixture(join(WORKFLOWS, 'release-integrity.yml'));
+  expect(valueAt(integrity, 'jobs', 'retain-assets', 'needs')).toBe(
+    'candidate'
+  );
+  expect(JSON.stringify(stepsOf(integrity, 'retain-assets'))).toContain(
+    'retain-release-assets.ts'
+  );
+});
+
+test('a public archive failure is reported but the completed handoff remains ready', () => {
+  const deploy = deployWorkflow();
+  const build = valueAt(deploy, 'jobs', 'release-build');
+  expect(JSON.stringify(build)).not.toContain('continue-on-error');
+  expect(valueAt(build, 'outputs', 'artifact_id')).toContain(
+    "steps.handoff.outcome == 'success'"
+  );
+  const condition = valueAt(deploy, 'jobs', 'release-promote', 'if');
+  expect(condition).toContain('!cancelled()');
+  for (const required of ['artifact_id', 'record_sha256', 'data_sha256'])
+    expect(condition).toContain(
+      `needs.release-build.outputs.${required} != ''`
+    );
+  const failed = { run_number: 5, run_attempt: 1, build: 'failure' };
+  expect(readyCheck([failed])).toContain('superseded=true');
+  expect(readyCheck([{ ...failed, handoff: 'failure' }])).not.toContain(
+    'superseded=true'
+  );
+});

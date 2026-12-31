@@ -30,7 +30,7 @@ jobs:
       deployment: false
     outputs:
       artifact: ${{ steps.candidate.outputs.artifact }}
-      unhealthy: ${{ steps.smoke.outputs.unhealthy }}
+      unhealthy: ${{ steps.smoke.outputs.unhealthy || steps.opening.outputs.unhealthy }}
     steps:
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,27 +85,23 @@ jobs:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: node product/infrastructure/infra-server/scripts/recover.ts inspect
       - name: Verify the deployed compact and wide opening screens
+        id: opening
         if: steps.smoke.outputs.live == 'true'
         env:
           PRODUCT_DOMAIN: ${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
-        run: |
+        run: &opening |
           set -euo pipefail
           [[ "$PRODUCT_DOMAIN" =~ ^[a-z0-9.-]+$ ]]
-          opening=$(mktemp)
-          trap 'rm -f "$opening"' EXIT
-          curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://www.$PRODUCT_DOMAIN/" > "$opening"
-          node -e '
-            const html = require("node:fs").readFileSync(process.argv[1], "utf8");
-            for (const layout of ["compact", "wide"]) {
-              const start = "<template id=\"fresh-landing-" + layout + "\">";
-              const body = html.split(start)[1]?.split("</template>")[0];
-              if (!body || !/<button\b/.test(body) || !/<nav\b/.test(body)) {
-                throw new Error("Missing opening controls for " + layout);
-              }
-            }
-            if (!/<script\b[^>]*type="module"[^>]*src="[^"]+"/.test(html))
-              throw new Error("Missing application module");
-          ' "$opening"
+          export OPENING_FILE
+          OPENING_FILE=$(mktemp)
+          trap 'rm -f "$OPENING_FILE"' EXIT
+          curl --fail --silent --show-error --max-time 6 --retry 1 --max-filesize 4194304 "https://www.$PRODUCT_DOMAIN/" > "$OPENING_FILE"
+          digest="$RUNNER_TEMP/release-version/opening.sha256"
+          export OPENING_SHA256=unavailable
+          if [[ -f "$digest" ]]; then
+            OPENING_SHA256=$(cat "$digest")
+          fi
+          node product/infrastructure/infra-server/scripts/recover.ts opening
 
   recovery:
     name: Recovery
@@ -153,3 +149,7 @@ jobs:
         env:
           PRODUCT_IDENTITY_JSON: ${{ vars.PRODUCT_IDENTITY_JSON }}
         run: node product/infrastructure/infra-server/scripts/recover.ts confirm
+      - name: Verify the restored opening
+        env:
+          PRODUCT_DOMAIN: ${{ fromJSON(vars.PRODUCT_IDENTITY_JSON).brand.domain }}
+        run: *opening

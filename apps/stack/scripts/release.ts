@@ -34,18 +34,8 @@ export function preparedConfiguredReleaseEnv(
   };
 }
 
-function runPackageScript(
-  cwd: string,
-  script: string,
-  label: string,
-  env: NodeJS.ProcessEnv
-): Promise<unknown> {
-  return runAsync('bun', ['run', '--cwd', cwd, script], {
-    cwd: REPO_ROOT,
-    env,
-    label,
-  });
-}
+const dataRoot = join(import.meta.dirname, '../../..');
+const database = 'product/app-shell/app-shell-server';
 
 function writeDataOutcome(outcome: 'applied' | 'superseded'): void {
   const lines = dataOutputLines(outcome);
@@ -56,54 +46,22 @@ function writeDataOutcome(outcome: 'applied' | 'superseded'): void {
   if (output) appendFileSync(output, `${lines.join('\n')}\n`);
 }
 
-function claimSuperseded(): boolean {
-  const outcome = parseClaimRecord(
-    readFileSync(
-      join(
-        REPO_ROOT,
-        'product/app-shell/app-shell-server/.cache/release-data.json'
-      ),
-      'utf8'
-    )
-  );
-  if (outcome !== 'superseded') return false;
-  process.stdout.write(
-    'A newer commit already claimed the release data; this commit publishes none.\n'
-  );
-  writeDataOutcome(outcome);
-  return true;
-}
-
-async function runPreparedDataTasks(env: NodeJS.ProcessEnv): Promise<void> {
-  await runAsync(
-    'bun',
-    [
-      'run',
-      '--cwd',
-      'product/app-shell/app-shell-server',
-      'scripts/migrate-cli.ts',
-      '--phase=schema',
-    ],
-    { cwd: REPO_ROOT, env, label: 'Release pipeline (migrate:schema)' }
-  );
-  await runPackageScript(
-    'apps/api',
-    'publish:permission-policy',
-    'Publish runtime permission policy',
-    env
-  );
-  writeDataOutcome('applied');
-}
-
 async function publishPreparedData(env: NodeJS.ProcessEnv): Promise<void> {
-  await runPackageScript(
-    'product/app-shell/app-shell-server',
-    'release:claim',
-    'Release pipeline (claim)',
-    env
+  const run = (script: string, ...args: string[]) =>
+    runAsync('bun', [join(dataRoot, script), ...args], {
+      cwd: dataRoot,
+      env,
+      label: script,
+    });
+  await run(`${database}/scripts/release-claim.js`);
+  const outcome = parseClaimRecord(
+    readFileSync(join(dataRoot, database, '.cache/release-data.json'), 'utf8')
   );
-  if (claimSuperseded()) return;
-  await runPreparedDataTasks(env);
+  if (outcome === 'applied') {
+    await run(`${database}/scripts/migrate-cli.js`, '--phase=schema');
+    await run('apps/api/scripts/publish-policy.js');
+  }
+  writeDataOutcome(outcome);
 }
 
 if (import.meta.main) {
@@ -113,12 +71,11 @@ if (import.meta.main) {
     throw new Error('Release requires a configured product identity');
   const phase = process.argv[2];
   if (phase === 'build') {
-    await runPackageScript(
-      'apps/stack',
-      'release:upload',
-      'Release build',
-      env
-    );
+    await runAsync('bun', ['run', '--cwd', 'apps/stack', 'release:upload'], {
+      cwd: REPO_ROOT,
+      env,
+      label: 'Release build',
+    });
   } else if (phase === 'data') await publishPreparedData(env);
   else throw new Error('release.ts takes build or data');
 }

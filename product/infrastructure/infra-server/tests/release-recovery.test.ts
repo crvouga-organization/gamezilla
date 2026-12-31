@@ -24,3 +24,30 @@ test('healthy probes cannot clear an empty history or an unattributed traffic sp
     ).rejects.toThrow('Cannot establish production traffic');
   }
 });
+
+import { sha256 } from '@product/infra-server/cloudflare-wire';
+import { openingStatus } from '@product/infra-server/opening';
+
+test('only the exact deployed broken opening is eligible for automatic recovery', () => {
+  const page =
+    ['compact', 'wide']
+      .map(
+        (layout) =>
+          `<template id="fresh-landing-${layout}"><button></button><nav></nav></template>`
+      )
+      .join('') + '<script type="module" src="/app.js"></script>';
+  const encode = (html: string) => new TextEncoder().encode(html);
+  expect(openingStatus(encode(page), '')).toBe('healthy');
+  for (const marker of [
+    'compact',
+    'wide',
+    '<button',
+    '<nav',
+    'type="module"',
+  ]) {
+    const broken = encode(page.replace(marker, ''));
+    expect(openingStatus(broken, sha256(broken))).toBe('broken');
+    expect(openingStatus(broken, sha256(page))).toBe('unattributed');
+    expect(openingStatus(broken, '')).toBe('unattributed');
+  }
+});

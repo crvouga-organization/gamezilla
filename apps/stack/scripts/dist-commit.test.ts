@@ -10,24 +10,20 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { version } from '@apps/client/package.json';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import {
   artifactDigest,
   artifactManifest,
   materializedFiles,
 } from '@product/app-shell-vite-server/artifact-protection';
-import { webOrigin } from '@product/product-identity-shared/brand-hosts';
 import type { Plugin } from 'vite';
 import { cachedLinguiMacro } from './cached-lingui-macro';
 import { assertDistBuiltFor, sealReleaseDist } from './dist-commit';
-import {
-  installMobileUpdate,
-  packageMobileUpdate,
-  prepareMobileUpdate,
-} from './mobile-update';
+import { prepareMobileUpdate } from './mobile-update';
 import { assertPublicPages } from './public-pages';
 import { writeDistHeaders } from './release-headers';
+import { verifyMobileUpdate } from './verify-mobile-update';
 
 const COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
@@ -60,43 +56,15 @@ test('a deploy takes only a bundle built for its commit', () => {
   }
 });
 
-test('a mobile update identifies the native release and checksums the exact archive', async () => {
+test('a mobile update checksums the exact archive and includes the installed build manifest', async () => {
   const mobile = dist(COMMIT);
-  const web = dist(COMMIT);
   try {
-    await packageMobileUpdate(mobile, web, COMMIT);
-    const manifest = await Bun.file(
-      join(web, 'mobile-update', version + '.json')
-    ).json();
-    const zip = Bun.file(
-      join(web, 'assets', 'mobile-' + manifest.checksum + '.zip')
-    );
-    const checksum = createHash('sha256')
-      .update(await zip.bytes())
-      .digest('hex');
-    expect(manifest).toEqual({
-      version: version + '+' + COMMIT,
-      url: webOrigin() + '/assets/mobile-' + checksum + '.zip',
-      checksum,
-    });
-    expect(await zip.exists()).toBe(true);
     const prepared = await prepareMobileUpdate(mobile, COMMIT);
-    const stagedWeb = dist(COMMIT);
-    try {
-      const installed = installMobileUpdate(prepared, stagedWeb);
-      expect(installed.archive.sha256).toBe(checksum);
-      expect(readFileSync(join(stagedWeb, installed.archive.path))).toEqual(
-        readFileSync(join(web, 'assets', 'mobile-' + checksum + '.zip'))
-      );
-      expect(
-        readFileSync(join(stagedWeb, installed.descriptor.path), 'utf8')
-      ).toBe(
-        readFileSync(join(web, 'mobile-update', version + '.json'), 'utf8')
-      );
-    } finally {
-      removeTree(stagedWeb);
-    }
-    const entries = await new Bun.Archive(await zip.bytes()).files();
+    expect(prepared.commit).toBe(COMMIT);
+    expect(prepared.checksum).toBe(
+      createHash('sha256').update(prepared.bytes).digest('hex')
+    );
+    const entries = await new Bun.Archive(prepared.bytes).files();
     const payload = ['assets/root.js', 'index.html', 'sw.js'];
     expect([...entries.keys()].sort()).toEqual(
       ['artifact-provenance.json', ...payload].sort()
@@ -115,7 +83,34 @@ test('a mobile update identifies the native release and checksums the exact arch
     );
   } finally {
     removeTree(mobile);
-    removeTree(web);
+  }
+});
+
+test('mobile verification reads the exact published bytes even after another update', async () => {
+  const mobile = dist(COMMIT);
+  try {
+    const update = await prepareMobileUpdate(mobile, COMMIT);
+    const store = new ObjectStoreImplInMemory();
+    const path = 'assets/mobile-' + update.checksum + '.zip';
+    await expect(
+      verifyMobileUpdate(store, COMMIT, update.checksum)
+    ).rejects.toThrow('Missing');
+    await store.put(path, update.bytes, 'application/zip');
+    await store.put(
+      'mobile-update/1.0.0.json',
+      Buffer.from('newer publication'),
+      'application/json'
+    );
+    await verifyMobileUpdate(store, COMMIT, update.checksum);
+    await expect(
+      verifyMobileUpdate(store, 'b'.repeat(40), update.checksum)
+    ).rejects.toThrow('was not built');
+    await store.put(path, Buffer.from('corrupt'), 'application/zip');
+    await expect(
+      verifyMobileUpdate(store, COMMIT, update.checksum)
+    ).rejects.toThrow('checksum mismatch');
+  } finally {
+    removeTree(mobile);
   }
 });
 
@@ -161,17 +156,13 @@ test('a stray script or altered public worker cannot provide proof of the releas
 
 test('equal mobile payloads produce identical zip bytes despite timestamps', async () => {
   const mobile = dist(COMMIT);
-  const web = dist(COMMIT);
   try {
-    await packageMobileUpdate(mobile, web, COMMIT);
+    const before = await prepareMobileUpdate(mobile, COMMIT);
     utimesSync(join(mobile, 'assets/root.js'), 1_700_000_000, 1_700_000_000);
-    await packageMobileUpdate(mobile, web, COMMIT);
-    expect(
-      readdirSync(join(web, 'assets')).filter((file) => file.endsWith('.zip'))
-    ).toHaveLength(1);
+    const after = await prepareMobileUpdate(mobile, COMMIT);
+    expect(after.bytes).toEqual(before.bytes);
   } finally {
     removeTree(mobile);
-    removeTree(web);
   }
 });
 
@@ -204,17 +195,14 @@ function prepareReleaseHeaders(built: string) {
   return { original, generated };
 }
 
-test('the release seal binds each generated file to its verified input', async () => {
+test('the web release seal binds each generated file to its verified input', () => {
   const built = dist(COMMIT);
-  const source = dist(COMMIT);
   try {
     const { original, generated } = prepareReleaseHeaders(built);
-    const mobile = await packageMobileUpdate(source, built, COMMIT);
     const seal = () =>
       sealReleaseDist(built, COMMIT, {
         original,
         generated,
-        mobile,
       });
     const text = artifactManifest(materializedFiles(built), COMMIT, 'release');
     expect(seal()).toBe(artifactDigest(text));
@@ -225,11 +213,7 @@ test('the release seal binds each generated file to its verified input', async (
       join(built, 'artifact-provenance.json'),
       artifactManifest(original, COMMIT, 'build')
     );
-    for (const path of [
-      mobile.archive.path,
-      mobile.descriptor.path,
-      ...generated.map((file) => file.path),
-    ]) {
+    for (const path of [...generated.map((file) => file.path)]) {
       const file = join(built, path);
       const bytes = readFileSync(file);
       writeFileSync(file, 'replaced');
@@ -242,7 +226,6 @@ test('the release seal binds each generated file to its verified input', async (
     expect(seal).toThrow('changed during packaging');
   } finally {
     removeTree(built);
-    removeTree(source);
   }
 });
 

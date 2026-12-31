@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { due, reconcile } from './failure-reconciliation';
 import {
@@ -155,9 +156,17 @@ test('replays an interrupted issue write without assigning the repository owner'
  const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
  await sweep().then(()=>{throw Error('expected error')},e=>{if(!e.message.includes('403'))throw e});
  reject=false;
- await sweep();
- await sweep();
+ if(!await sweep())throw Error('expected an assignment request');
+ if(await sweep())throw Error('unexpected repeated assignment request');
  if(issues.length!==1)throw Error('duplicate or missing issue');
+ failed.id++;
+ failed.path='.github/workflows/agents.yml';
+ if(await sweep())throw Error('worker recursion');
+ if(issues.length!==2)throw Error('worker incident should still open');
+ failed.id++;
+ failed.path='.github/workflows/healthy.yml';
+ failed.conclusion='success';
+ if(await sweep()||issues.length!==2) throw Error('green run woke a worker');
  `;
   const result = Bun.spawnSync(
     [process.execPath, '--no-install', '-e', script],
@@ -172,4 +181,64 @@ test('replays an interrupted issue write without assigning the repository owner'
     }
   );
   expect(result.exitCode, result.stderr.toString()).toBe(0);
+});
+
+test('duplicate job names produce one result and a failure wins over a pass', () => {
+  const bad = { name: 'A', conclusion: 'failure' };
+  const good = { name: 'A', conclusion: 'success' };
+  for (const attempts of [
+    [bad, bad],
+    [bad, good],
+    [good, bad],
+  ]) {
+    expect(
+      report({ ...run, id: 11 }, attempts, open).map((c) => c.state)
+    ).toEqual(['open']);
+  }
+});
+
+test('agent notification is a single isolated dispatch with a scheduled fallback', () => {
+  const workflow = (name: string) =>
+    Bun.YAML.parse(
+      readFileSync(
+        join(
+          import.meta.dir,
+          '../../../..',
+          '.github/workflows',
+          name + '.yml'
+        ),
+        'utf8'
+      )
+    );
+  const reporter = workflow('failure-reconciliation');
+  const agents = workflow('agents');
+  expect(reporter).toMatchObject({
+    on: { schedule: expect.any(Array), workflow_dispatch: null },
+    concurrency: {
+      group: 'failure-reconciliation',
+      'cancel-in-progress': false,
+    },
+    jobs: {
+      reconcile: { permissions: { actions: 'read', issues: 'write' } },
+      notify: {
+        needs: 'reconcile',
+        if: expect.stringContaining("outputs.work == 'true'"),
+        permissions: { actions: 'write' },
+        steps: [{ run: expect.stringContaining('agents.yml/dispatches') }],
+      },
+    },
+  });
+  expect(agents).toMatchObject({
+    on: {
+      schedule: expect.any(Array),
+      issues: { types: ['labeled'] },
+      workflow_dispatch: expect.any(Object),
+    },
+    jobs: {
+      assign: {
+        if: expect.stringContaining("label.name == 'agent-ready'"),
+        concurrency: { group: 'assign-agents' },
+      },
+    },
+  });
 });

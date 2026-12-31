@@ -42,7 +42,6 @@ test('fresh runners install pinned tools without the stalled tool archive', () =
 });
 
 test.each([
-  ['deploy.yml', 'release-promote'],
   ['release-integrity.yml', 'release-integrity'],
   ['indexes.yml', 'indexes'],
 ] as const)('%s installs frozen workspace dependencies for %s', (file, id) => {

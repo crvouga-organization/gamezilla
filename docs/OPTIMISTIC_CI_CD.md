@@ -22,18 +22,28 @@ In return, we can increase delivery speed, verification coverage and repair
 capacity independently. That choice makes fast detection, reversible changes
 and reliable follow-up essential.
 
-## Four independent responsibilities
+## Five independent responsibilities
 
 | System | Responsibility | Where its work ends |
 | --- | --- | --- |
 | Delivery | Build, upload and deploy each change to the main branch. | Traffic switches, a newer version takes precedence, or the attempt fails. |
 | Verification | Examine a specific input and record the result. | Evidence is available for inspection. |
 | Reconciliation | Turn failures and missing evidence into durable issues. | Each issue reflects the latest applicable evidence. |
+| Recovery | Restore service while the failing version still owns traffic. | Traffic has moved or recovery requires intervention. |
 | Repair | Investigate an issue and publish a correction. | The worker records the fix revision and exits, or explains what blocked it. |
 
 Only delivery runs routinely on every merge. Observers can follow individual
 deployments without asking delivery to wait for them. A failed deployment is
 itself actionable work. The next release proceeds independently.
+
+Publish independent products separately. A slow voice refresh must never delay
+a web fix. Prefer the newest ready build when several builds compete to publish.
+A newer commit still building has no claim on traffic. Serialize conflicting writes
+and let an active writer finish.
+
+Recovery can restore service before an agent starts. Keep the issue open for
+source repair. Notify agents when work appears and retain a scheduled sweep
+so a lost notification cannot strand an issue.
 
 ## Choose what a check observes
 

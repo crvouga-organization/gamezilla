@@ -1,10 +1,7 @@
 import { afterEach, expect, test } from 'bun:test';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { registerTables } from '@platform/db-schema-shared/register-tables';
 import { reconcileSqliteSchema } from '@platform/db-schema-sqlite-shared/reconcile-sqlite-schema';
-import { removeTree } from '@platform/fs-server/remove-tree';
+import { ObjectStoreImplInMemory } from '@platform/object-store-shared/impl-in-memory';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { SqlClientImplEmulatesSqlite } from '@platform/sql-client-sqlite-shared/impl-emulates-sqlite';
 import sql from '@platform/sql-shared/sql';
@@ -15,9 +12,10 @@ import { syncEngineTopicSeq } from '@platform/sync-engine-shared/tables';
 import { CLIENT_CONFIG_TABLES } from '@product/app-config-shared/tables';
 import { APP_QUERIES } from '@product/app-shell-shared/app-queries';
 import { RELEASED_QUESTIONS } from '@product/app-shell-shared/released-questions';
-import { artifactDigest } from '@product/app-shell-vite-server/artifact-protection';
 import { PUZZLE_TABLES } from '@product/game-puzzle-shared/puzzle-tables';
-import { answersToRelease, installReleaseAnswers } from './release-answers';
+import { publicContent } from '../src/public-content';
+import { publishContent } from './publish-content';
+import { answersToRelease } from './release-answers';
 
 const ADMINISTRATOR = '7e0f5a0c-6f0e-4b7e-9c55-3b1f7a1d2c3e';
 const NOW = () => new Date(Date.UTC(2026, 11, 1));
@@ -59,30 +57,22 @@ async function publishPuzzles(db: SqlClient): Promise<void> {
         ${rating}, ${95}, ${10_000})`);
 }
 
-function releaseFolder(): string {
-  const dist = mkdtempSync(join(tmpdir(), 'release-answers-'));
-  cleanups.push(() => removeTree(dist));
-  return dist;
-}
-
-function visitSite(dist: string) {
+async function visitSite(db: SqlClient) {
+  const store = new ObjectStoreImplInMemory();
+  await publishContent(store, 'answers', await answersToRelease(db, NOW));
   return createReleasedAnswerFiles({
     url: 'https://www.example.test/answers',
     queryNames: new Set(RELEASED_QUESTIONS.map(({ name }) => name)),
     fetch: async (url) =>
-      new Response(readFileSync(join(dist, new URL(url).pathname))),
+      publicContent(new Request(String(url)), async () => store),
   });
 }
 
-test('a new device gets every shared answer from the files a release carries', async () => {
+test('a new device gets every shared answer from the published answer index', async () => {
   const db = await openDatabase();
   await publishSettings(db);
   await publishPuzzles(db);
-  const dist = releaseFolder();
-
-  const files = installReleaseAnswers(await answersToRelease(db, NOW), dist);
-
-  const site = visitSite(dist);
+  const site = await visitSite(db);
   let emptyBands = 0;
   for (const question of RELEASED_QUESTIONS) {
     expect(await site.has(question)).toBe(true);
@@ -101,8 +91,6 @@ test('a new device gets every shared answer from the files a release carries', a
     if (tables['chess_puzzles']?.length === 0) emptyBands += 1;
   }
   expect(emptyBands).toBeGreaterThan(0);
-  for (const { path, sha256 } of files)
-    expect(sha256).toBe(artifactDigest(readFileSync(join(dist, path))));
 });
 
 test('nobody can read from a release who may do what', async () => {
@@ -120,10 +108,7 @@ test('nobody can read from a release who may do what', async () => {
 test('the puzzles of a catalogue are left for the server while there are none', async () => {
   const db = await openDatabase();
   await publishSettings(db);
-  const dist = releaseFolder();
-  installReleaseAnswers(await answersToRelease(db, NOW), dist);
-
-  const site = visitSite(dist);
+  const site = await visitSite(db);
 
   const answered = [];
   for (const question of RELEASED_QUESTIONS)

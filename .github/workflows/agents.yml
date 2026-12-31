@@ -1,6 +1,8 @@
 name: Agents
 run-name: Agents · assign
 on:
+  issues:
+    types: [labeled]
   schedule:
     - cron: '3-58/5 * * * *'
   workflow_dispatch:
@@ -17,12 +19,16 @@ jobs:
     permissions:
       contents: read
       issues: write # lease issues and record outcomes
-    if: github.ref == 'refs/heads/main' && vars.FACTORY_ENABLED == 'true'
+    if: >-
+      github.ref == 'refs/heads/main' && vars.FACTORY_ENABLED == 'true' &&
+      (github.event_name != 'issues' ||
+        (github.event.label.name == 'agent-ready' && !github.event.issue.pull_request))
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     concurrency:
       group: assign-agents
       cancel-in-progress: false
+      queue: max
     outputs:
       issues: ${{ steps.assign.outputs.issues }}
     steps:

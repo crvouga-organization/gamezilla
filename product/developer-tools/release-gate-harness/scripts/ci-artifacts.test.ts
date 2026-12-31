@@ -197,11 +197,12 @@ function expectUploadStep({ file, step }: { file: string; step: Step }): void {
   const name = String(step.with?.['name']);
   if (
     name.startsWith('proposal-') ||
-    name === 'release-version-${{ github.run_attempt }}'
+    name === 'release-version-${{ github.run_attempt }}' ||
+    name === 'release-web-${{ github.run_attempt }}'
   ) {
     expect(step.uses).toBe(UPLOAD);
     expect(step.with?.['retention-days']).toBe(
-      name === 'release-version-${{ github.run_attempt }}' ? 2 : 1
+      name.startsWith('release-') ? 2 : 1
     );
     expect(step.with?.['overwrite']).toBe(true);
     expect(step.with?.['if-no-files-found']).toBe('error');

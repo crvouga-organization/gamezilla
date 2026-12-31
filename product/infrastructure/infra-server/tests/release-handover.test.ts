@@ -45,6 +45,7 @@ const { materials } = buildEvidence(root);
 test('the uploaded version id reaches promotion as an artifact, never as a job output', () => {
   const build = present(jobs['release-build'], "jobs['release-build']");
   expect(Object.keys(build.outputs ?? {})).toEqual([
+    'data_sha256',
     'artifact_id',
     'record_sha256',
   ]);
