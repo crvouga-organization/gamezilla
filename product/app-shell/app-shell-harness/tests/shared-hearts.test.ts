@@ -7,10 +7,7 @@ import {
 } from '@product/hearts-shared/hearts-position';
 import { seatToPlay } from '@product/hearts-shared/hearts-tricks';
 import { legalCards } from '@product/hearts-shared/legal-play';
-import {
-  computeDealScores,
-  lowestSeats,
-} from '@product/hearts-shared/scoring';
+import { computeDealScores, lowestSeats } from '@product/hearts-shared/scoring';
 import { sharedLine } from '../src/shared-hearts';
 
 function deal(seed: number) {
