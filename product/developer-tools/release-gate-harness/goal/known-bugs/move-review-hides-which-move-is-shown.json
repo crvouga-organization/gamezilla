@@ -1,0 +1,4 @@
+{
+  "summary": "On a phone with less than about 500 pixels of height a move review with a companion never showed which move the board stands at, because the strip under the players was as high as the list of moves alone.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

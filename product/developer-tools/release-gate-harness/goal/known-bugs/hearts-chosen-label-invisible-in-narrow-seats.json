@@ -1,0 +1,4 @@
+{
+  "summary": "On phones the players to the left and right in Hearts never showed that they had passed: their “Chosen” label was squeezed to an empty pill that floated above the seat.",
+  "regressionTest": "product/developer-tools/storybook-harness/tests/storybook/small-screens/integration.checks.ts"
+}

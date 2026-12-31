@@ -168,6 +168,19 @@
     font-size: var(--ui-font-size-xs);
   }
 }
+@container action-surface (width < 550px) and (height < 440px) {
+  @container action-item (2.5rem <= width < 7rem) {
+    .row [data-button-face] {
+      --action-direction: column;
+      --action-gap: var(--ui-space-0);
+      --action-icon: var(--ui-space-4);
+      --action-label: var(--ui-font-size-xs);
+      & [data-button-label] {
+        line-height: 1.1;
+      }
+    }
+  }
+}
 @container action-item (width < 2.5rem) {
   .row [data-has-icon="true"] [data-button-label] {
     position: absolute;
