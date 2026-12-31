@@ -24,6 +24,10 @@ const FINISHED_GAMES_IN_VIEW = 1;
 const loadSessionSql = () =>
   import('@product/match-history-shared/match-history-query-sql');
 
+export async function preloadMatchHistoryQuerySql(): Promise<void> {
+  await loadSessionSql();
+}
+
 type UserGamesCacheEntry = {
   readonly version: number;
   readonly byUser: Map<string, Promise<readonly Row[]>>;
