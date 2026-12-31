@@ -168,6 +168,7 @@ describe('view-transition ownership', () => {
   test.each([
     ['null', 1],
     ['<Signal event="opening" />', 0],
+    ["null, whenMissing: 'arrive-later'", 0],
   ])(
     'a downloaded dialog that shows %s until it is here',
     (shown, refusals) => {

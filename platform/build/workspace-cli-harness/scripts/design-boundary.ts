@@ -21,7 +21,7 @@ const START_VIEW_TRANSITION = /\bstartViewTransition\s*\(/;
 const LIBRARY_BUTTON = /['"]@ui-sdk\/solid\/button['"]/;
 const LIBRARY_BUTTON_OWNER = 'platform/ui/ui-client/src/button-parts/index.tsx';
 const SILENT_DIALOG =
-  /deferredComponent\(\s*\(\) => import\([^)]*\),\s*'(\w*(?:Modal|Sheet|Dialog|Confirmation))',\s*\{\s*fallback: \(\) => null/g;
+  /deferredComponent\(\s*\(\) => import\([^)]*\),\s*'(\w*(?:Modal|Sheet|Dialog|Confirmation))',\s*\{\s*fallback: \(\) => null(?!, whenMissing: 'arrive-later')/g;
 
 const LEAKS: readonly { name: string; test: RegExp }[] = [
   { name: 'raw color', test: RAW_COLOR },

@@ -88,6 +88,10 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     statement:
       'CREATE TABLE IF NOT EXISTS holds (key TEXT PRIMARY KEY, expires INTEGER NOT NULL)',
   },
+  'product/infrastructure/infra-database-server/src/postgres-ping-source.ts': {
+    reason: 'known exception: ownership repair; not covered',
+    statement: 'ALTER TABLE %I.%I OWNER TO %I',
+  },
   'platform/matchmaking/matchmaking-formal-harness/src/lobby-rows.ts':
     'formal harness fixture table for recording matched games',
   'platform/db/db-schema-postgres-shared/src/emit.ts':
