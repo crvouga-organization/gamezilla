@@ -333,11 +333,12 @@ jobs:
           set -euo pipefail
           remaining=$(( RELEASE_DEADLINE - $(date +%s) ))
           (( remaining > 0 )) || exit 1
+          schema_base=$(git rev-parse --verify 'HEAD^')
           timeout --kill-after=5 "$remaining" bun run platform/build/workspace-cli-harness/scripts/factory-readiness.ts &
           pid_readiness=$!
           timeout --kill-after=5 "$remaining" bun run platform/build/workspace-cli-harness/scripts/verify-secrets.ts &
           pid_secrets=$!
-          timeout --kill-after=5 "$remaining" bun run product/app-shell/app-shell-server/scripts/verify-schema-evolution.ts &
+          PR_BASE="$schema_base" timeout --kill-after=5 "$remaining" bun run product/app-shell/app-shell-server/scripts/verify-schema-evolution.ts &
           pid_schema=$!
           status=0
           wait "$pid_readiness" || status=$?
