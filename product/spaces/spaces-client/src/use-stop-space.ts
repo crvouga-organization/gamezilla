@@ -5,9 +5,13 @@ import { useMutationClient } from '@platform/sync-engine-client/mutation-client-
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { useHostingInvite } from '@product/app-module-client/hosting-invite-slot';
 import { useMyDeviceId } from '@product/auth-client/use-current-user';
+import { changeWhereItLives } from '@product/solo-spaces-client/solo-space-list';
 import { stopSpaceMutation } from '@product/spaces-shared/stop-space-mutation';
 import { untrack } from 'solid-js';
-import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
+import {
+  useOptionalLocalSoloSpaces,
+  usePromoteSoloSpace,
+} from './local-solo-spaces';
 import { useOptionalSpaceOpenRooms } from './space-open-rooms-store';
 
 const SOLO_SPACE_ACTIONS = deferredModule(
@@ -21,30 +25,33 @@ export function useStopSpace() {
   const kv = useKvOptional() ?? null;
   const deviceId = useMyDeviceId();
   const localSoloSpaces = useOptionalLocalSoloSpaces();
+  const finishSharing = usePromoteSoloSpace();
   const openRooms = useOptionalSpaceOpenRooms();
   const invite = useHostingInvite();
   return async (spaceId: string) => {
-    if (localSoloSpaces?.isActiveLocal(spaceId)) {
-      const now = new Date(clock.now()).toISOString();
-      const localDevice = untrack(deviceId);
-      const entry = openRooms?.getEntry(spaceId) ?? null;
-      const viewingId = entry?.clientId.replace(/^away:/, '');
-      const { stopLocalSoloSpace } = await SOLO_SPACE_ACTIONS.load();
-      await stopLocalSoloSpace({
-        db: engine.db,
-        kv,
-        spaceId,
-        localDevice,
-        viewingId,
-        now,
-      });
-      await localSoloSpaces.markStopped(spaceId);
-      invite.clear();
-      return;
-    }
-    if (localSoloSpaces?.isLocal(spaceId)) return;
-    const result = await mutationClient.mutate(stopSpaceMutation, { spaceId });
-    if (!result.ok) throw new Error(result.failures[0]?.message);
+    await changeWhereItLives(spaceId, {
+      whileKept: localSoloSpaces?.whileKept,
+      here: async () => {
+        const entry = openRooms?.getEntry(spaceId) ?? null;
+        const { stopLocalSoloSpace } = await SOLO_SPACE_ACTIONS.load();
+        await localSoloSpaces?.markStopped(spaceId);
+        await stopLocalSoloSpace({
+          db: engine.db,
+          kv,
+          spaceId,
+          localDevice: untrack(deviceId),
+          viewingId: entry?.clientId.replace(/^away:/, ''),
+          now: new Date(clock.now()).toISOString(),
+        });
+      },
+      finishSharing: () => finishSharing(spaceId, 'stop'),
+      onServer: async () => {
+        const result = await mutationClient.mutate(stopSpaceMutation, {
+          spaceId,
+        });
+        if (!result.ok) throw new Error(result.failures[0]?.message);
+      },
+    });
     invite.clear();
   };
 }

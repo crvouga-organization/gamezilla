@@ -1,10 +1,12 @@
 import {
   type Mutant,
   runMutations,
+  type ScriptedCampaign,
 } from '@platform/property-shared/mutation-runner';
 
-const cards = 'product/games/hearts/hearts-shared/src/hearts-cards.ts';
+const cards = 'product/games/hearts/hearts-shared/src/card-values.ts';
 const actions = 'product/games/hearts/hearts-shared/src/hearts-actions.ts';
+const scoring = 'product/games/hearts/hearts-shared/src/scoring.ts';
 const tricks = 'product/games/hearts/hearts-shared/src/hearts-tricks.ts';
 const limits = 'product/games/hearts/hearts-shared/src/hearts-limits.ts';
 const test = 'tests/scoring-oracle.test.ts';
@@ -15,7 +17,7 @@ const split = {
 };
 const moon = {
   test,
-  file: tricks,
+  file: scoring,
   evidence: /\(fail\) shooting the moon charges every opponent/,
 };
 const ending = {
@@ -25,7 +27,7 @@ const ending = {
 };
 const opening = {
   test,
-  file: tricks,
+  file: 'product/games/hearts/hearts-shared/src/legal-play.ts',
   evidence: /\(fail\) opening proposals respect suit/,
 };
 
@@ -67,6 +69,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     ...split,
+    file: scoring,
     id: 'charge-incomplete-trick-in-taken-points',
     find: 'if (trick.cards.length === 4) {\n      const winner = trickWinner(trick);\n      const points = trickPoints(',
     replace:
@@ -81,6 +84,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     ...split,
+    file: scoring,
     id: 'charge-leader-instead-of-winner-in-taken-points',
     find: 'const winner = trickWinner(trick);\n      const points = trickPoints(',
     replace: 'const winner = trick.leader;\n      const points = trickPoints(',
@@ -93,6 +97,7 @@ const mutants: readonly Mutant[] = [
   },
   {
     ...split,
+    file: scoring,
     id: 'overwrite-previous-tricks-in-taken-points',
     find: "trickPoints(trick.cards, rules);\n      taken[winner] = present(taken[winner], 'taken[winner]') + points",
     replace: 'trickPoints(trick.cards, rules);\n      taken[winner] = points',
@@ -200,7 +205,9 @@ const mutants: readonly Mutant[] = [
     replace: 'const leads = true',
   },
 ];
-export const campaign = { entry: import.meta, mutants };
+export const campaign = {
+  poolId: 'hearts-shared-ts',
+  entry: import.meta,
+  mutants,
+} satisfies ScriptedCampaign;
 runMutations(campaign);
-
-export const poolId = 'hearts-shared-ts';

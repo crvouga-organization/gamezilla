@@ -87,10 +87,10 @@ function createExternalFenSync(
       const result = args.game.applyExternalFen(fen);
       if (result === null) return;
       cancelSound();
-      interaction.clear({ retainPremmove: result.moved !== null });
+      interaction.clear({ retainPremove: result.moved !== null });
       if (result.moved !== null) {
         playMove(result.moved, result);
-        interaction.flushPremmove();
+        interaction.flushPremove();
         return;
       }
       interaction.clear();
@@ -341,7 +341,7 @@ function createPremoveFlush(
   createSteadyEffect(
     () => game().turn,
     () => {
-      actions.flushPremmove();
+      actions.flushPremove();
     },
     { defer: true }
   );

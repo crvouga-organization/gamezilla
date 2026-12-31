@@ -2,6 +2,15 @@ import { expect, test } from 'bun:test';
 import { chessTurnGame } from '@product/chess-game-shared/chess-game';
 import { chessPresentation } from '../src/chess-game-presentation';
 
+test('check is attributed to the player to move even with extra FEN spacing', () => {
+  const status = chessPresentation.frame.turnStatus;
+  const position = '4k3/8/8/8/8/8/4R3/4K3  b - - 0 1';
+  expect(status?.(position, 'black', [], () => null)).toBe('You are in check.');
+  expect(
+    status?.(position, 'white', [], (side) => (side === 'black' ? 'Sam' : null))
+  ).toBe('Sam is in check.');
+});
+
 function key(...actions: string[]) {
   const position = chessTurnGame.rules.replay(actions, actions.length);
   const value = chessPresentation.historyPositionKey?.(position);

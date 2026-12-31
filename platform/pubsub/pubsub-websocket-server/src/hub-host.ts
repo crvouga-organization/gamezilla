@@ -13,6 +13,7 @@ import {
   readHubPublish,
   readHubPublishBatch,
 } from './hub-http';
+import { decodeHubListenOnly, HUB_LISTEN_ONLY_HEADER } from './hub-listen-only';
 import type { HubNamespace } from './hub-publisher';
 import { createMemoryHubStore } from './memory-hub-store';
 import type { PositionsSource } from './shared-reading';
@@ -20,6 +21,7 @@ import type { PositionsSource } from './shared-reading';
 export type HubSocketData = {
   readonly connId: string;
   readonly grants: readonly Topic[] | null;
+  readonly listenOnly?: boolean;
 };
 
 type ListenerSocket = {
@@ -78,11 +80,18 @@ function admitTicket(
   request: Request
 ): Response {
   const grants = decodeHubGrants(request.headers.get(HUB_GRANTS_HEADER));
+  const listenOnly = decodeHubListenOnly(
+    request.headers.get(HUB_LISTEN_ONLY_HEADER)
+  );
   const ticket = request.headers.get(args.upgradeHeader) ?? '';
   if (grants === undefined || ticket.length === 0) {
     return new Response(null, { status: 400 });
   }
-  pending.set(ticket, { connId: args.createId(), grants });
+  pending.set(ticket, {
+    connId: args.createId(),
+    grants,
+    ...(listenOnly ? { listenOnly: true } : {}),
+  });
   return new Response(null, { status: 101 });
 }
 
@@ -132,7 +141,11 @@ export function createHubHost(args: HostArgs) {
     },
     async open(data: HubSocketData, ws: ListenerSocket): Promise<void> {
       sockets.set(data.connId, ws);
-      await hub.open(data.connId, data.grants);
+      await hub.open(
+        data.connId,
+        data.grants,
+        data.listenOnly === true ? { listenOnly: true } : undefined
+      );
     },
     async message(
       data: HubSocketData,

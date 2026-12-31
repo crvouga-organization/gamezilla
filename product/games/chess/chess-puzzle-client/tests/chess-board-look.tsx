@@ -2,7 +2,7 @@ import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { ClockProvider } from '@platform/clock-client/solid';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { KvProvider } from '@platform/kv-client/solid';
-import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
+import { AudioPlaybackProvider } from '@platform/sounds-client/contexts';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { BoardMotionProvider } from '@product/chess-board-client/testing';

@@ -12,18 +12,20 @@ import {
 } from '@platform/turn-game-shared/hint-area';
 import {
   decodeQuoridor,
-  pawnMoves,
+  quoridorMustPass,
+} from '@product/quoridor-shared/quoridor';
+import type { QuoridorEvaluation } from '@product/quoridor-shared/quoridor-bot';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
+import {
   type Quoridor,
   quoridorCell,
   quoridorCellName,
-  quoridorCenter,
+  quoridorConnected,
   quoridorDistance,
   quoridorGoal,
-  quoridorMustPass,
   quoridorWall,
-} from '@product/quoridor-shared/quoridor';
-import type { QuoridorEvaluation } from '@product/quoridor-shared/quoridor-bot';
-import { quoridorConnected } from '@product/quoridor-shared/quoridor-geometry';
+} from '@product/quoridor-shared/quoridor-geometry';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 import { QUORIDOR_SIDES } from '@product/quoridor-shared/quoridor-rules';
 
 function stepsText(steps: number): string {

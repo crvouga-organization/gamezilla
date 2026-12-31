@@ -74,6 +74,19 @@ test('the phase heading never asks to pass again while acknowledgement is pendin
   expect(text).not.toContain('Nobody has passed');
 });
 
+test('only a player whose pass is confirmed sees a completed pass', () => {
+  const position = encodeHearts(INITIAL_HEARTS);
+  expect(heartsFrame.turnStatus(position, 'white', ['white'], () => null)).toBe(
+    'Passed to the left'
+  );
+  expect(heartsFrame.turnStatus(position, 'black', ['white'], () => null)).toBe(
+    'Passing to the left'
+  );
+  expect(heartsFrame.turnStatus(position, null, ['white'], () => null)).toBe(
+    'Passing to the left'
+  );
+});
+
 // regression: hearts-local-turn-compass-decoding
 test('North looking at their turn hears Your turn', () => {
   const position = encodeHearts({

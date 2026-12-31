@@ -49,3 +49,39 @@ test('a game that ends by a resignation puts the pawn and wall choice away and w
   );
   expect(view.getByTestId('compare-routes')).toBeInTheDocument();
 });
+
+// regression: quoridor-routes-slide-after-resigning
+test('Routes is drawn anew where it belongs when a resignation takes the tools beside it away', () => {
+  const [over, setOver] = createSignal(false);
+  const [waiting, setWaiting] = createSignal(false);
+  const { clock, timers } = createHarnessClock();
+  const view = render(() => (
+    <ClockProvider clock={clock} timers={timers}>
+      <TaskContext scope="content">
+        <QuoridorBoard
+          position={POSITION}
+          syncKey={0}
+          orientation="white"
+          viewer="white"
+          interactive={!waiting()}
+          finalPosition={over() ? POSITION : undefined}
+          sound={false}
+          setup={null}
+          hand={null}
+          committed={[]}
+          commitment={null}
+          testId="table"
+          onAction={() => undefined}
+        />
+      </TaskContext>
+    </ClockProvider>
+  ));
+  const during = view.getByTestId('compare-routes');
+  setWaiting(true);
+  flush();
+  expect(view.getByTestId('compare-routes')).toBe(during);
+  setOver(true);
+  flush();
+  expect(view.queryByTestId('table-turn-move')).toBeNull();
+  expect(view.getByTestId('compare-routes')).not.toBe(during);
+});

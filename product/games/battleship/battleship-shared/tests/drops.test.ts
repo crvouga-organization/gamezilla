@@ -1,19 +1,19 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
-import { rulesChooseTurn } from '@platform/turn-game-shared/game-rules';
+import { rulesChooseTurn } from '@platform/turn-game-shared/matched-turns';
 import { chooseBattleshipShot } from '@product/battleship-shared/battleship-bot';
 import { randomFleet } from '@product/battleship-shared/battleship-fleet';
 import {
   availablePowers,
   decodeBattleshipPosition,
   encodeBattleshipPosition,
-  parseRound,
   replayBattleship,
 } from '@product/battleship-shared/battleship-position';
 import {
   resolveBattleshipShot,
   battleshipRules as rules,
 } from '@product/battleship-shared/battleship-rules';
+import { parseRound } from '@product/battleship-shared/shot-codec';
 
 const fleets = {
   white:

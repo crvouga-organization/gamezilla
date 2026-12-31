@@ -26,7 +26,7 @@ _Nothing recorded._
 | One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | unknown | [present 4/5](../OURS.md#ourscomputer-opponent) |  | 0 |
 | Graded computer difficulty | unknown | [present 3/5](../OURS.md#ourscomputer-difficultylight-cycles) |  | 0 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 0 |
+| Computer characters | unknown | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 0 |
 | Two people on one device | unknown | [partial 3/5](../OURS.md#ourspass-and-playlight-cycles) |  | 0 |
 | Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
 | Invite by link | unknown | [present 3/5](../OURS.md#oursinvite-by-link) |  | 0 |

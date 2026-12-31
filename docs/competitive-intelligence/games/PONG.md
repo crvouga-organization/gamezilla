@@ -39,7 +39,7 @@
 | One-press presets | unknown | [partial 3/5](../OURS.md#ourssetup-presets) |  | 0 |
 | Computer opponent | ahead | [present 4/5](../OURS.md#ourscomputer-opponent) | [poki.computer-opponent.pong](../rivals/POKI.md#pokicomputer-opponentpong) 3/5 | 3 |
 | Graded computer difficulty | unmatched | [present 4/5](../OURS.md#ourscomputer-difficultypong) |  | 2 |
-| Computer characters | unknown | [absent 1/5](../OURS.md#ourscomputer-personalities) |  | 1 |
+| Computer characters | unmatched | [partial 3/5](../OURS.md#ourscomputer-personalities) |  | 1 |
 | Two people on one device | incomplete | [partial 3/5](../OURS.md#ourspass-and-play) | [crazygames.pass-and-play](../rivals/CRAZYGAMES.md#crazygamespass-and-play) 4/5 | 4 |
 | Hints and take-back | unknown | [partial 3/5](../OURS.md#oursmove-help-in-play) |  | 0 |
 | Invite by link | unrated | [present 3/5](../OURS.md#oursinvite-by-link) | [crazygames.invite-by-link](../rivals/CRAZYGAMES.md#crazygamesinvite-by-link) | 4 |

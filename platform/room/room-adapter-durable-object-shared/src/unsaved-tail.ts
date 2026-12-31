@@ -68,6 +68,10 @@ export class UnsavedTail {
     return this.key !== null && !this.missing;
   }
 
+  get hasSealKey(): boolean {
+    return this.key !== null;
+  }
+
   wakeAfter(last: StoredEventRow | null): void {
     assert.equals(this.waiting.length, 0, 'a room wakes up without a memory');
     this.key = moreMayFollow(last);

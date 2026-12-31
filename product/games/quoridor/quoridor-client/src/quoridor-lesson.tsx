@@ -5,7 +5,7 @@ import {
   practiceBoard,
   turnLessonStep,
 } from '@product/how-to-play-client/lesson';
-import type { QuoridorMode } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
 import {
   quoridorFourRules,
   quoridorHillRules,

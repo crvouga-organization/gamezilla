@@ -1,9 +1,7 @@
-import { Chess, type Move as ChessJsMove, type Square } from 'chess.js';
-
+import { Chess, type Move as ChessJsMove } from 'chess.js';
+import { castlingFromRookInput, isCastle } from './castling';
 import { parseFen } from './fen';
-import { isSquare } from './squares';
-import type { UciMove } from './uci';
-import { isPromotion, parseUci } from './uci';
+import { isPromotion, parseUci, type UciMove } from './uci';
 
 export type LegalMove = UciMove & {
   readonly uci: string;
@@ -48,7 +46,7 @@ export function legalMovesOf(chess: Chess): readonly LegalMove[] {
   return chess.moves({ verbose: true }).map(toLegalMove);
 }
 
-function loadChess(fen: string): Chess | null {
+export function loadChess(fen: string): Chess | null {
   if (!parseFen(fen).ok) return null;
   return new Chess(fen);
 }
@@ -64,52 +62,6 @@ function positionStatusOf(chess: Chess): PositionStatus {
     isCheckmate: chess.isCheckmate(),
     isStalemate: chess.isStalemate(),
   };
-}
-
-function isCastle(m: ChessJsMove): boolean {
-  return m.isKingsideCastle() || m.isQueensideCastle();
-}
-
-function castleRookSquare(m: ChessJsMove): string {
-  const rank = m.from[1] ?? '';
-  return `${m.isKingsideCastle() ? 'h' : 'a'}${rank}`;
-}
-
-function squaresOf(move: UciMove): readonly [Square, Square] | null {
-  return isSquare(move.from) && isSquare(move.to) ? [move.from, move.to] : null;
-}
-
-export function castlingFromRookInput(
-  chess: Chess,
-  move: UciMove
-): UciMove | null {
-  const squares = squaresOf(move);
-  if (squares === null || move.promotion !== undefined) return null;
-  const [from, to] = squares;
-  const piece = chess.get(from);
-  const target = chess.get(to);
-  if (
-    piece?.type !== 'k' ||
-    target?.type !== 'r' ||
-    target.color !== piece.color
-  ) {
-    return null;
-  }
-  const castle = chess
-    .moves({ square: from, verbose: true })
-    .find((m) => isCastle(m) && castleRookSquare(m) === to);
-  return castle === undefined ? null : { from: castle.from, to: castle.to };
-}
-
-export function castlingRookTargets(
-  chess: Chess,
-  from: string
-): readonly string[] {
-  if (!isSquare(from) || chess.get(from)?.type !== 'k') return [];
-  return chess
-    .moves({ square: from, verbose: true })
-    .filter(isCastle)
-    .map(castleRookSquare);
 }
 
 function tryMove(chess: Chess, move: UciMove): ChessJsMove | null {
@@ -172,47 +124,6 @@ export function isDrawnPosition(fen: string): boolean {
 export function hasMateInOne(fen: string): boolean {
   const chess = loadChess(fen);
   return chess !== null && chess.moves().some((san) => san.endsWith('#'));
-}
-
-export function sanFromUci(fen: string, uci: string): string | null {
-  const result = applyUci(fen, uci);
-  return result.ok ? result.san : null;
-}
-
-export function applySan(fen: string, san: string) {
-  const chess = loadChess(fen);
-  if (chess === null) return null;
-  try {
-    const move = chess.move(san.trim());
-    if (move.from === move.to) return null;
-    return { uci: move.lan, san: move.san, fen: move.after };
-  } catch {
-    return null;
-  }
-}
-
-export function uciFromSan(fen: string, san: string): string | null {
-  return applySan(fen, san)?.uci ?? null;
-}
-
-const clockTag = /\[%(?:clk|emt)[ \t]+\d+:[0-5]\d:[0-5]\d(?:\.\d+)?\]/u;
-
-function stripLine(line: string): string {
-  if (!clockTag.test(line)) return line;
-  return line
-    .split(clockTag)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join(' ');
-}
-
-export function withoutClockTags(text: string): string {
-  if (!clockTag.test(text)) return text;
-  return text
-    .split(/\r\n?|\n/u)
-    .map(stripLine)
-    .join('\n')
-    .trim();
 }
 
 const PERFT_STEP_LIMIT = Number.MAX_SAFE_INTEGER;

@@ -13,16 +13,10 @@ function isRankChar(c: string): c is RankChar {
   return RANKS.some((r) => r === c);
 }
 
-export function squareOf(file: FileChar, rank: RankChar): Square {
-  return `${file}${rank}`;
-}
-
-export function fileAt(column: number): FileChar {
-  return present(FILES[column], `board file ${column}`);
-}
-
-export function rankAt(row: number): RankChar {
-  return present(RANKS[row], `board rank ${row}`);
+export function squareFromCoordinates(file: number, rank: number): Square {
+  const column = present(FILES[file], `board file ${file}`);
+  const row = present(RANKS[rank], `board rank ${rank}`);
+  return `${column}${row}`;
 }
 
 export function fileOf(square: Square): FileChar {
@@ -55,18 +49,17 @@ export function indexFromSquare(square: Square): number {
 
 export function squareFromIndex(index: number): Square {
   const i = Math.floor(clamp(index, 0, 63));
-  return squareOf(fileAt(i % 8), rankAt(Math.floor(i / 8)));
+  return squareFromCoordinates(i % 8, Math.floor(i / 8));
 }
 
-export function toDisplayFileRank(
+export function squareFromDisplayCell(
   orientation: BoardOrientation,
   row: number,
   col: number
-): { file: number; rank: number } {
-  if (orientation === 'white') {
-    return { file: col, rank: 7 - row };
-  }
-  return { file: 7 - col, rank: row };
+): Square {
+  return orientation === 'white'
+    ? squareFromCoordinates(col, 7 - row)
+    : squareFromCoordinates(7 - col, row);
 }
 
 export function xyToSquare(
@@ -82,8 +75,7 @@ export function xyToSquare(
   assert.positive(cell, 'chess board cell size must be positive');
   const col = clamp(Math.floor(x / cell), 0, 7);
   const row = clamp(Math.floor(y / cell), 0, 7);
-  const { file, rank } = toDisplayFileRank(orientation, row, col);
-  return squareOf(fileAt(file), rankAt(rank));
+  return squareFromDisplayCell(orientation, row, col);
 }
 
 export function squareToXY(
@@ -106,10 +98,4 @@ export function squareCenter(
 ): { x: number; y: number } {
   const { x, y, cell } = squareToXY(square, boardPx, orientation);
   return { x: x + cell / 2, y: y + cell / 2 };
-}
-
-export function isKnightJump(from: Square, to: Square): boolean {
-  const df = Math.abs(from.charCodeAt(0) - to.charCodeAt(0));
-  const dr = Math.abs(from.charCodeAt(1) - to.charCodeAt(1));
-  return (df === 1 && dr === 2) || (df === 2 && dr === 1);
 }

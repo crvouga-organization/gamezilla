@@ -3,7 +3,6 @@ import {
   analyzeSokobanDeadlock,
   computeDeadSquares,
 } from '@product/sokoban-mechanics-shared/sokoban-deadlock';
-import { sokobanWarehousePacks } from '../src/sokoban-catalog';
 import { reviewSokobanDeadlock } from '../src/sokoban-cues';
 import { validateSokobanDefinition } from '../src/sokoban-definition';
 import {
@@ -14,6 +13,7 @@ import {
 } from '../src/sokoban-position';
 import { checkSokobanBoardSolvability } from '../src/sokoban-puzzle-packs';
 import { boardFromRows } from '../src/sokoban-rows';
+import { sokobanWarehousePacks } from '../src/sokoban-seed-packs';
 import { sokobanStarterPack } from '../src/sokoban-starter-pack';
 import type { SokobanBoard } from '../src/sokoban-types';
 

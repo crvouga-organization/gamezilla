@@ -51,6 +51,7 @@
         "@product/profile-client#src",
         "@product/profile-shared#src",
         "@product/quick-play-client#src",
+        "@product/solo-spaces-client#src",
         "@product/space-doorbell-client#src",
         "@product/space-membership-shared#src",
         "@product/space-ui-client#src",

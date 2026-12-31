@@ -1,0 +1,4 @@
+{
+  "summary": "The invitation said that nothing had been heard back about the join in the same moment the join was sent.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-join-waiting.test.tsx"
+}

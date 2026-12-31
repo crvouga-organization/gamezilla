@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { BattleshipBoard } from '@product/battleship-client/battleship-board';
-import { CELLS } from '@product/battleship-shared/battleship-board';
-import { BATTLESHIP_PREFIX } from '@product/battleship-shared/battleship-position';
+import { CLASSIC } from '@product/battleship-shared/battleship-board';
+import { BATTLESHIP_PREFIX } from '@product/battleship-shared/shot-codec';
 import { LobbyExample } from '@product/game-ui-client/testing';
 import { byTestId, renderBoard } from './render';
 
@@ -34,5 +34,6 @@ test('as a lobby’s picture the game is one side’s waters, with nothing to pr
   expect(byTestId('picture').getAttribute('aria-label')).toBe(
     'Blue fleet waters'
   );
-  for (const cell of CELLS) expect(byTestId(`picture-${cell}`)).not.toBeNull();
+  for (const cell of CLASSIC.cells)
+    expect(byTestId(`picture-${cell}`)).not.toBeNull();
 });

@@ -5,11 +5,11 @@ import {
   encodeQuoridor,
   legalQuoridorActions,
   newQuoridor,
-  pawnMoves,
   playQuoridor,
   replayQuoridor,
 } from '@product/quoridor-shared/quoridor';
 import { chooseQuoridorAction } from '@product/quoridor-shared/quoridor-bot';
+import { pawnMoves } from '@product/quoridor-shared/quoridor-movement';
 
 test('a bot places a legal wall when its pawn is temporarily boxed in by pawns', () => {
   // regression: quoridor-bot-blocked-pawn

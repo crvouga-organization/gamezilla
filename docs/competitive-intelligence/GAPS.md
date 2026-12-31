@@ -20,7 +20,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Timed and streak modes (numberlink) | missing | [absent](OURS.md#ourspuzzle-modesnumberlink) | [dot-knot.puzzle-modes.numberlink](rivals/DOT_KNOT.md#dot-knotpuzzle-modesnumberlink) | 3 |
 | Achievements and levels | missing | [absent 1/5](OURS.md#oursachievements) | [chess-com.achievements](rivals/CHESS_COM.md#chess-comachievements) 4/5 | 32 |
 | Clubs and groups | missing | [absent 1/5](OURS.md#oursclubs-or-groups) | [chess-com.clubs-or-groups](rivals/CHESS_COM.md#chess-comclubs-or-groups) | 20 |
-| Computer characters | missing | [absent 1/5](OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 22 |
 | Voice or video | missing | [absent 1/5](OURS.md#oursvoice-or-video) | [board-game-arena.voice-or-video](rivals/BOARD_GAME_ARENA.md#board-game-arenavoice-or-video) | 18 |
 | Timed and streak modes (sokoban) | missing | [absent](OURS.md#ourspuzzle-modessokoban) | [unblock-me.puzzle-modes.sokoban](rivals/UNBLOCK_ME.md#unblock-mepuzzle-modessokoban) | 1 |
 | Make and share puzzles (chess) | missing | [absent](OURS.md#ourspuzzle-creationchess) | [chess-com.puzzle-creation](rivals/CHESS_COM.md#chess-compuzzle-creation) | 7 |
@@ -31,7 +30,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | --- | --- | --- | --- | --- |
 | Puzzle library (chess) | incomplete | [partial 2/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
-| Graded computer difficulty | incomplete | [partial 2/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
+| Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
 | Absent opponent handling | incomplete | [partial 3/5](OURS.md#oursdisconnect-handling) | [poki.disconnect-handling.chess](rivals/POKI.md#pokidisconnect-handlingchess) 4/5 | 22 |
@@ -57,6 +56,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Dictionary choice (word-tiles) | incomplete | [partial 2/5](OURS.md#oursdictionary-choiceword-tiles) | [classic-words.dictionary-choice.word-tiles](rivals/CLASSIC_WORDS.md#classic-wordsdictionary-choiceword-tiles) | 5 |
 | Moves and best solution (numberlink) | incomplete | [partial 2/5](OURS.md#ourssolution-scoringnumberlink) | [flow-free.solution-scoring.numberlink](rivals/FLOW_FREE.md#flow-freesolution-scoringnumberlink) 5/5 | 3 |
 | Friend activity | incomplete | [partial 2/5](OURS.md#oursactivity-feed) | [chess-com.activity-feed](rivals/CHESS_COM.md#chess-comactivity-feed) 4/5 | 20 |
+| Computer characters | incomplete | [partial 3/5](OURS.md#ourscomputer-personalities) | [chess-com.computer-personalities.chess](rivals/CHESS_COM.md#chess-comcomputer-personalitieschess) 5/5 | 22 |
 | Search | incomplete | [partial 3/5](OURS.md#oursglobal-search) | [colonist.global-search](rivals/COLONIST.md#colonistglobal-search) 3/5 | 19 |
 | Player-made tournaments | incomplete | [partial 3/5](OURS.md#oursplayer-made-tournaments) | [papergames.player-made-tournaments.connect-four](rivals/PAPERGAMES.md#papergamesplayer-made-tournamentsconnect-four) 4/5 | 15 |
 | Open games to join | incomplete | [partial 2/5](OURS.md#ourspublic-open-games) | [colonist.public-open-games](rivals/COLONIST.md#colonistpublic-open-games) 4/5 | 19 |
