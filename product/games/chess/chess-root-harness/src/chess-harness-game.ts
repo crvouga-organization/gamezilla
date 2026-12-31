@@ -13,6 +13,7 @@ import { LICHESS_FILE_FIXTURES } from './lichess-file-fixtures';
 export const CHESS_HARNESS_GAME: TurnHarnessGame = assertHarnessGame({
   ...CHESS_PLAYABLE,
   client: chessGameClient,
+  configurationChoices: ['chess960', 'standard'],
   slice: CHESS_HARNESS_SLICE,
   readRecord: readChessRecord,
   puzzleFile: LICHESS_FILE_FIXTURES,

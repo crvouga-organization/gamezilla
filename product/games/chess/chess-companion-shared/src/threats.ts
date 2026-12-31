@@ -1,6 +1,7 @@
 import { hangingPieces } from '@product/chess-rules-shared/tactics';
-import { Chess, type PieceSymbol, type Square } from 'chess.js';
+import type { Chess, PieceSymbol, Square } from 'chess.js';
 import { PIECE_WORTH, passed } from './board-view';
+import { boardAt } from './position-reading';
 
 export type Threat =
   | { readonly kind: 'mate' }
@@ -72,7 +73,7 @@ export function threatTo(fen: string): Threat | null {
         ]
       : []
   );
-  const position = new Chess(fen);
+  const position = boardAt(fen);
   return costliest<Attack>(
     [...loose, ...outgunned].filter((attack) => !answered(position, attack))
   );

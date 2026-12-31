@@ -1,7 +1,7 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { Chess } from 'chess.js';
 import { moveUci } from './engine-move-code';
 import { EngineSearch, mateDistance } from './engine-search';
+import { boardAt, drawnOnBoard } from './position-reading';
 import { finished, type Slices } from './slices';
 
 export type Reading = {
@@ -42,8 +42,7 @@ export class ChessReader {
 
   *reading(fen: string, without = 0): Slices<Reading | null> {
     assert.nonEmptyString(fen, 'chess reading requires a non-empty FEN');
-    if (new Chess(fen).isDraw())
-      return { score: 0, mate: null, best: '', raw: 0 };
+    if (drawnOnBoard(fen)) return { score: 0, mate: null, best: '', raw: 0 };
     this.search = this.search?.turnTo(fen) ?? new EngineSearch(fen);
     const run = yield* this.search.search({
       depth: REVIEW_DEPTH,
@@ -62,8 +61,8 @@ export class ChessReader {
 }
 
 export function studyVariations(fen: string) {
-  const board = new Chess(fen);
-  if (board.isGameOver()) return [];
+  const board = boardAt(fen);
+  if (board.isCheckmate() || drawnOnBoard(fen)) return [];
   const engine = new EngineSearch(fen);
   const sign = board.turn() === 'w' ? 1 : -1;
   const lines = [];

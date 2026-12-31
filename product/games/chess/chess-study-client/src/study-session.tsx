@@ -4,6 +4,10 @@ import type { PracticeLine } from '@platform/turn-game-shared/game-presentation'
 import type { Run } from '@product/chess-puzzle-shared/study-run';
 import { board960, line960 } from '@product/chess-rules-shared/chess960';
 import {
+  chess960Fen,
+  isChess960,
+} from '@product/chess-rules-shared/chess960-position';
+import {
   isDrawnPosition,
   positionStatus,
 } from '@product/chess-rules-shared/moves';
@@ -52,6 +56,13 @@ export function analysis(
     variant,
     line: { position, actions, title: t`Analysis board`, explanation: '' },
   };
+}
+
+/** The analysis board of a game position, by the rules that game was played by. */
+export function gameAnalysis(position: string): Session {
+  return isChess960(position)
+    ? analysis(chess960Fen(position), [], 'Chess960')
+    : analysis(position);
 }
 
 export function squares(action: string) {

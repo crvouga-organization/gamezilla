@@ -339,6 +339,7 @@ export function useFrameStatus(
       minutes: game.minutes,
       increment: game.increment,
       target: presentation(game.fen).frame.target?.(game.fen),
+      variant: presentation(game.fen).frame.variant?.(game.fen),
     };
   });
 }

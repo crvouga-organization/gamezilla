@@ -174,6 +174,8 @@ export type FrameStatus = {
   readonly minutes: number;
   readonly increment: number;
   readonly target?: string | undefined;
+  /** The rule variant in play, when it is not the usual rules. */
+  readonly variant?: string | undefined;
 };
 
 export type FrameConnection = 'online' | 'offline-local' | 'needed' | 'waiting';

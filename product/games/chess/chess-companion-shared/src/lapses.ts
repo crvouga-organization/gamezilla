@@ -1,6 +1,7 @@
-import { Chess, type Move } from 'chess.js';
-import { mayCastle, minorsAtHome } from './army';
+import type { Chess, Move } from 'chess.js';
+import { minorsAtHome } from './army';
 import { fileOf, other, rankFor } from './board-view';
+import { boardAt, homeFiles, mayCastle } from './position-reading';
 
 export type Lapse = {
   readonly kind:
@@ -42,10 +43,13 @@ const WASTES: readonly (readonly [Lapse['kind'], waiting: number, Waste])[] = [
   ],
 ];
 
-function developmentLapse(before: Chess, move: Move): Lapse | null {
-  if (plyOf(before.fen()) >= OPENING_PLIES || move.captured !== undefined)
-    return null;
-  const waiting = minorsAtHome(before, move.color).length;
+function developmentLapse(
+  fen: string,
+  before: Chess,
+  move: Move
+): Lapse | null {
+  if (plyOf(fen) >= OPENING_PLIES || move.captured !== undefined) return null;
+  const waiting = minorsAtHome(before, move.color, homeFiles(fen)).length;
   const home = rankFor(move.color, move.from) === 1;
   const found = WASTES.find(
     ([, least, wastes]) => waiting >= least && wastes(before, move, home)
@@ -57,10 +61,10 @@ function castles(move: Move): boolean {
   return move.isKingsideCastle() || move.isQueensideCastle();
 }
 
-function losesCastling(before: Chess, after: Chess, move: Move): boolean {
+function losesCastling(before: string, after: string, move: Move): boolean {
   return (
     !castles(move) &&
-    !before.inCheck() &&
+    !boardAt(before).inCheck() &&
     mayCastle(before, move.color) &&
     !mayCastle(after, move.color)
   );
@@ -75,10 +79,10 @@ function loosensKing(before: Chess, move: Move): boolean {
   );
 }
 
-export function lapseOf(fen: string, move: Move, after: Chess): Lapse | null {
-  const before = new Chess(fen);
-  const slow = developmentLapse(before, move);
+export function lapseOf(fen: string, move: Move, after: string): Lapse | null {
+  const before = boardAt(fen);
+  const slow = developmentLapse(fen, before, move);
   if (slow !== null) return slow;
-  if (losesCastling(before, after, move)) return { kind: 'gives up castling' };
+  if (losesCastling(fen, after, move)) return { kind: 'gives up castling' };
   return loosensKing(before, move) ? { kind: 'loosens king' } : null;
 }

@@ -6,6 +6,7 @@ import { ClipboardProvider } from '@platform/device-client/solid';
 import { KvProvider } from '@platform/kv-client/solid';
 import { AudioPlaybackProvider } from '@platform/sounds-client/solid';
 import { createInMemoryAudioPlaybackPort } from '@platform/sounds-shared/in-memory-audio-playback-port';
+import type { GameStudyProps } from '@platform/turn-game-shared/game-presentation';
 import { TaskContext } from '@platform/ui-semantic-client/testing';
 import { IdProvider } from '@platform/uuid-client/solid';
 import {
@@ -75,7 +76,8 @@ export function studyView(
   kv: ReturnType<typeof chessSavedKv>,
   writeText: (text: string) => Promise<void> = () => Promise.resolve(),
   viewport = { width: 390, height: 844 },
-  onExit: () => void = () => {}
+  onExit: () => void = () => {},
+  opened: Omit<GameStudyProps, 'onExit'> = { position: START }
 ) {
   const { clock, timers } = createHarnessClock();
   const view = renderWithI18n(() => (
@@ -85,7 +87,7 @@ export function studyView(
           <AudioPlaybackProvider value={createInMemoryAudioPlaybackPort()}>
             <ClipboardProvider value={{ writeText }}>
               <IdProvider random={() => 0.5} createId={() => 'practice'}>
-                <ChessStudy position={START} onExit={onExit} />
+                <ChessStudy {...opened} onExit={onExit} />
               </IdProvider>
             </ClipboardProvider>
           </AudioPlaybackProvider>
@@ -96,8 +98,11 @@ export function studyView(
   return { ...view, clock };
 }
 
-export function controls(kv = chessSavedKv({})) {
-  const view = studyView(kv);
+export function controls(
+  kv = chessSavedKv({}),
+  opened?: Omit<GameStudyProps, 'onExit'>
+) {
+  const view = studyView(kv, undefined, undefined, undefined, opened);
   const click = (text: string) => {
     view.getByText(text).click();
     flush();

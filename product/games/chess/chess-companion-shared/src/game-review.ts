@@ -3,7 +3,7 @@ import type {
   MoveGrade,
   ReviewPhase,
 } from '@platform/turn-game-shared/game-companion';
-import { Chess } from 'chess.js';
+import { isChess960 } from '@product/chess-rules-shared/chess960-position';
 import { ChessReader, type Reading, shareOf } from './chess-reader';
 import { isEndgame } from './game-plan';
 import {
@@ -14,6 +14,7 @@ import {
   sacrificedPiece,
 } from './move-facts';
 import { ecoAt, inBook, openingName } from './openings';
+import { boardAt, chess960Castle, moveCount } from './position-reading';
 import { finished, type Slices } from './slices';
 
 export type ChessReviewMove = {
@@ -117,7 +118,7 @@ function betterMove(
   if (played || best === '') return null;
   return {
     uci: best,
-    san: new Chess(before).move(best).san,
+    san: chess960Castle(before, best)?.san ?? boardAt(before).move(best).san,
     merits: meritsOf({ before, uci: best }),
   };
 }
@@ -147,7 +148,7 @@ function* weigh(reader: ChessReader, weighed: Weighed): Slices<Judgement> {
   const shareBefore = shareOf(before);
   const shareAfter = 1 - shareOf(after);
   const lost = playedBest ? 0 : Math.max(0, shareBefore - shareAfter);
-  const onlyMove = new Chess(move.before).moves().length === 1;
+  const onlyMove = moveCount(move.before) === 1;
   const close = shareBefore > 0.2 && shareBefore < 0.97;
   return {
     lost,
@@ -183,7 +184,7 @@ function judged(weighed: Weighed): JudgedMove {
 }
 
 export function reviewPhase(position: string): ReviewPhase {
-  const board = new Chess(position);
+  const board = boardAt(position);
   if (isEndgame(board)) return 'endgame';
   return board.moveNumber() <= 10 ? 'opening' : 'middlegame';
 }
@@ -234,7 +235,7 @@ export class ChessGameReviewer {
   private lastLost = 0;
   private thought: Slices<ChessVerdict | null> | null = null;
   private ready: { readonly verdict: ChessVerdict | null } | null = null;
-  private onBook = true;
+  private onBook: boolean;
   private readonly labels: string[] = [];
 
   constructor(
@@ -243,6 +244,7 @@ export class ChessGameReviewer {
   ) {
     assert.array(moves, 'chess game reviewer moves must be an array');
     this.moves = moves;
+    this.onBook = !isChess960(moves[0]?.before ?? '');
     this.reader = new ChessReader(options.nodes);
     const from = Math.max(0, options.from ?? 0);
     this.total = Math.max(0, moves.length - from);
@@ -301,7 +303,8 @@ export class ChessGameReviewer {
       this.before ?? (yield* this.reader.reading(move.before)) ?? EVEN;
     const after = (yield* this.reader.reading(move.after)) ?? EVEN;
     this.note(move);
-    const entry = this.index < 36 ? ecoAt(move.after) : null;
+    const entry =
+      this.index < 36 && !isChess960(move.after) ? ecoAt(move.after) : null;
     const weighed: Weighed = {
       move,
       before,

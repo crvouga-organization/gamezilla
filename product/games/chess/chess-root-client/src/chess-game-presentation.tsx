@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import {
   boardOnly,
   fixedPlayers,
+  type GameOptionGroup,
   standingsFromWinner,
 } from '@platform/turn-game-shared/game-frame';
 import type { GameBoardProps } from '@platform/turn-game-shared/game-presentation';
@@ -15,6 +16,10 @@ import {
   preloadMatchPosition,
 } from '@product/chess-board-client/match';
 import {
+  chess960Action,
+  playedSquares,
+} from '@product/chess-board-core-shared/chess960-setup';
+import {
   capturedPiecesText,
   chessGameShared,
   chessPositionDraw,
@@ -27,6 +32,7 @@ import {
   useChessBoardLook,
 } from '@product/chess-puzzle-client/chess-board-preferences';
 import { ChessStudy } from '@product/chess-puzzle-client/chess-puzzle-feed-client';
+import { isChess960 } from '@product/chess-rules-shared/chess960-position';
 import type { GameClientPresentation } from '@product/game-menu-client/game-client';
 import type { ComponentProps, JSX } from '@solidjs/web';
 import type { ChessCompanion } from './chess-companion';
@@ -65,6 +71,15 @@ export function chessMoveSquares(
   const to = match[2];
   if (!isBoardSquare(from) || !isBoardSquare(to)) return null;
   return { from, to };
+}
+
+/** The squares to mark on the board for an action played into `position`. */
+function playedMove(
+  position: string,
+  action: string | null | undefined
+): BoardMove | null {
+  const move = chessMoveSquares(action);
+  return move && playedSquares(position, move.from, move.to);
 }
 
 /**
@@ -108,7 +123,7 @@ export function ChessGameBoard(
       silent={props.sound === false}
       fen={props.position}
       fenSyncKey={props.syncKey}
-      lastMove={chessMoveSquares(props.lastAction)}
+      lastMove={playedMove(props.position, props.lastAction)}
       orientation={requireTwoPlayerSide(props.orientation)}
       onBrowse={props.onBrowse}
       interactive={props.interactive && !props.onBrowse}
@@ -117,7 +132,10 @@ export function ChessGameBoard(
       guide={props.guide ?? chessMoveSquares(props.suggested)}
       onMove={(move) =>
         props.interactive &&
-        props.onAction(move.from + move.to + (move.promotion ?? ''))
+        props.onAction(
+          chess960Action(props.position, move) ??
+            move.from + move.to + (move.promotion ?? '')
+        )
       }
       testId={props.testId}
     />
@@ -135,16 +153,42 @@ function chessTurnStatus(
   return t`${name} is in check.`;
 }
 
+const CHESS960 = 'chess960';
+
+const chessRulesOption: GameOptionGroup<JSX.Element> = {
+  kind: 'choice',
+  id: 'rules',
+  label: () => t`Rules`,
+  options: [
+    { value: 'standard', label: () => t`Standard` },
+    { value: CHESS960, label: () => t`Chess960` },
+  ],
+  summary: (rules) =>
+    rules === CHESS960
+      ? t`Shuffled back row, the same for both sides.`
+      : t`The usual starting position.`,
+  default: 'standard',
+  read: (position) => (isChess960(position) ? CHESS960 : 'standard'),
+  encode: (rules) => rules,
+};
+
+function chessVariant(position: string): string | undefined {
+  return isChess960(position) ? t`Chess960` : undefined;
+}
+
 export const chessPresentation: GameClientPresentation = {
   historyNumberedMoves: true,
   historyPositionKey: chessGameShared.capabilities.history.positionKey,
+  historyVariant: chessVariant,
   Study: ChessStudy,
   directBoard: true,
   canFlip: true,
   cues: 'board-owned',
   name: () => t`Chess`,
-  ruleReminder: () =>
-    t`In check? Move the king, block the check, or take the attacker.`,
+  ruleReminder: (position) =>
+    isChess960(position)
+      ? t`Castle by moving your king onto your rook.`
+      : t`In check? Move the king, block the check, or take the attacker.`,
   goal: () => t`Checkmate the other king to win.`,
   companion: async () =>
     (await import('./chess-companion')).chessCompanion satisfies ChessCompanion,
@@ -154,7 +198,8 @@ export const chessPresentation: GameClientPresentation = {
     drawOffers: true,
     playfield: 'square-grid',
     players: fixedPlayers(2),
-    options: [],
+    options: [chessRulesOption],
+    variant: chessVariant,
     seats: {
       stat: (position, side) => {
         if (side !== 'white' && side !== 'black') return null;

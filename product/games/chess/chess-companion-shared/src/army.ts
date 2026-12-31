@@ -7,6 +7,7 @@ import {
   piecesOn,
   rankFor,
 } from './board-view';
+import type { HomeFiles } from './position-reading';
 
 function pawnsOf(chess: Chess, color: Color): readonly PieceOn[] {
   return piecesOn(chess).filter(
@@ -49,21 +50,18 @@ export function isolatedPawns(chess: Chess, color: Color): readonly Square[] {
     );
 }
 
-const HOME: Readonly<Record<'n' | 'b', string>> = { n: 'bg', b: 'cf' };
-
-export function minorsAtHome(chess: Chess, color: Color): readonly PieceOn[] {
+export function minorsAtHome(
+  chess: Chess,
+  color: Color,
+  homes: HomeFiles
+): readonly PieceOn[] {
   return piecesOn(chess).filter(
     ({ piece, color: whose, square }) =>
       whose === color &&
       (piece === 'n' || piece === 'b') &&
       rankFor(color, square) === 1 &&
-      HOME[piece].includes(square.charAt(0))
+      homes[piece].includes(square.charAt(0))
   );
-}
-
-export function mayCastle(chess: Chess, color: Color): boolean {
-  const rights = chess.getCastlingRights(color);
-  return rights.k || rights.q;
 }
 
 export function piecesWorth(chess: Chess, color: Color): number {

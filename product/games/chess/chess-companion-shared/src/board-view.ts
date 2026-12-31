@@ -1,4 +1,5 @@
 import { parseFen } from '@product/chess-rules-shared/fen';
+import { standardFen } from '@product/chess-rules-shared/chess960-position';
 import { isSquare } from '@product/chess-rules-shared/squares';
 import {
   Chess,
@@ -7,6 +8,8 @@ import {
   type PieceSymbol,
   type Square,
 } from 'chess.js';
+
+import { boardAt } from './position-reading';
 
 export type PieceOn = {
   readonly piece: PieceSymbol;
@@ -55,17 +58,18 @@ export function squareAt(file: number, rank: number): Square | null {
 }
 
 export function passed(fen: string): Chess | null {
-  if (!parseFen(fen).ok || new Chess(fen).inCheck()) return null;
-  const [board = '', turn = 'w', castling = '-'] = fen.split(' ');
+  if (!parseFen(standardFen(fen)).ok || boardAt(fen).inCheck()) return null;
+  const [board = '', turn = 'w', castling = '-'] = standardFen(fen).split(' ');
   return new Chess(`${board} ${turn === 'w' ? 'b' : 'w'} ${castling} - 0 1`);
 }
 
+/** A move as chess.js plays it, or null: a Chess960 castle is not one it knows. */
 export function playedOn(
   fen: string,
   uci: string
 ): { readonly chess: Chess; readonly move: Move } | null {
   try {
-    const chess = new Chess(fen);
+    const chess = boardAt(fen);
     const move = chess.move(uci);
     return { chess, move };
   } catch {

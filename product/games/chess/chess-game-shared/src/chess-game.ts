@@ -8,6 +8,7 @@ import {
 } from '@product/chess-match-shared/chess-rules';
 import { chessPuzzles } from '@product/chess-puzzle-shared/chess-puzzles';
 import { scheduledReplies } from '@product/game-analysis-shared/scheduled-bots';
+import { isChess960 } from '@product/chess-rules-shared/chess960-position';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { chessAutomation } from './chess-automation';
 
@@ -36,7 +37,9 @@ export const chessGameShared = defineGame({
       record: chessGameRecord,
       positionKey(position: string) {
         const fields = position.split(' ');
-        return fields.length === 6 ? fields.slice(0, 4).join(' ') : undefined;
+        const shown = fields.slice(0, 4).join(' ');
+        if (isChess960(position)) return `${shown} Chess960`;
+        return fields.length === 6 ? shown : undefined;
       },
     },
     puzzles: chessPuzzles,

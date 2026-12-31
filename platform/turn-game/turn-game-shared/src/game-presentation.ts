@@ -141,7 +141,8 @@ export type GamePresentation<View = unknown> = {
   readonly Study?: (props: GameStudyProps) => View;
   readonly name: () => string;
   readonly goal?: () => string;
-  readonly ruleReminder?: () => string;
+  /** A rule worth repeating beside the board, for the rules of this position. */
+  readonly ruleReminder?: (position: string) => string;
   readonly companionTip?: (
     position: string,
     viewer: GameSide,
@@ -163,7 +164,7 @@ export type GamePresentation<View = unknown> = {
   readonly refusalDescription?: (reason: string) => string | undefined;
   readonly historyNumberedMoves?: boolean;
   readonly historyPositionKey?: (position: string) => string | undefined;
-  readonly historyVariant?: (position: string) => string;
+  readonly historyVariant?: (position: string) => string | undefined;
   readonly moveHeading?: () => string;
   readonly cues: GameCues;
 };
