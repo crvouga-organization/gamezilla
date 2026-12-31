@@ -8,7 +8,7 @@ import {
 import type { SpecFeature } from '@platform/gherkin-shared/parse';
 import { parseFeature } from '@platform/gherkin-shared/parse';
 import { SYNTHETIC_TAG } from '@platform/gherkin-shared/tags';
-import { isLiveObjectiveSource } from '@platform/openslo-shared/live';
+import { isLiveObjectiveSource } from '@platform/openslo-shared/parse';
 
 const REPO_ROOT = resolve(import.meta.dir, '../../../..');
 
