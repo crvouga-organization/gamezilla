@@ -1,3 +1,3 @@
 import { sweepStrikes } from './strike-sweep';
 
-sweepStrikes('shared-worker', 1, 4);
+sweepStrikes('shared-worker', 1, 6);

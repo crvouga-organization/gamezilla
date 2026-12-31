@@ -1,3 +1,3 @@
 import { sweepStrikes } from './strike-sweep';
 
-sweepStrikes('leader-election', 1, 3);
+sweepStrikes('leader-election', 1, 4);
