@@ -8443,23 +8443,15 @@
       "feature": "safety-controls",
       "game": null,
       "status": "present",
-      "statement": "A person can block, or report and block, with reasons content, harassment or spam. After a matched game they can report an opponent for unfair play, at most ten times a day, and the opponent is not told. The content of a space can be reported, names pass a word filter, blocked people are not paired in matchmaking, and reports are stored for review. The server measures how evenly each person used their time in rated matches, and a script lists the people a moderator should look at.",
+      "statement": "Players can block or privately report someone from a profile, match seat or space roster. Reasons cover offensive content, harassment, spam and suspected cheating. Blocks exclude opponents from pairing, space invitations and standings. A separate unfair play report after a matched game is limited to ten per day. A script helps moderators review reports and unusual timing in rated matches. Moderators decide whether to act. Players can also report space content, and the server checks names.",
       "quality": {
         "rating": 3,
-        "reason": "The essentials are complete and tested, and unfair play can be reported. Nothing in source shows how fast reports are handled, engine agreement runs only in a script, and there is no place to record a decision or an appeal."
+        "reason": "Tests cover report privacy, delayed invitations, space access and standings. Time to human review is unmeasured. Engine agreement runs only in a script, and there is no place to record a fair play decision or appeal."
       },
       "proof": [
         {
           "kind": "source",
-          "path": "product/friends/friends-client/src/friend-user-danger-modals.tsx"
-        },
-        {
-          "kind": "source",
           "path": "product/spaces/spaces-client/src/report-content.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "product/friends/friends-client/tests/friend-user-danger-modals.test.tsx"
         },
         {
           "kind": "test",
@@ -8476,6 +8468,18 @@
         {
           "kind": "spec",
           "path": "product/play/specs/matched-game-blocking.feature"
+        },
+        {
+          "kind": "source",
+          "path": "product/spaces/spaces-client/src/player-safety.tsx"
+        },
+        {
+          "kind": "test",
+          "path": "product/spaces/spaces-harness/tests/space-room-rights-one-read.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-server/tests/profile-match-runners.test.ts"
         },
         {
           "kind": "source",

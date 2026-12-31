@@ -21,6 +21,7 @@ import {
   FriendLiveSpaceJoin,
   FriendLiveSpaceStatus,
 } from '@product/spaces-client/friend-live-space';
+import { usePlayerSafety } from '@product/spaces-client/player-safety';
 import { useFriendLiveSpace } from '@product/spaces-client/use-friend-live-space';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show } from 'solid-js';
@@ -183,6 +184,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
   const userProfile = useFriendUserProfile(userId);
   const presence = useFriendUserPresence(userProfile);
   const danger = useFriendUserDanger(userId);
+  const safety = usePlayerSafety();
   const [activeTab, setActiveTab] = createSignal<ProfileTabKey>('activity');
   const shareProfile = useShareUserLink(userId);
   const holds = useFriendUserHolds(userId);
@@ -227,6 +229,7 @@ function FriendUserScreenBody(props: { userId: string }): JSX.Element {
       onCancelConfirm={() => danger.setConfirming(null)}
       onRemove={danger.handlers.onRemove}
       onBlock={danger.handlers.onBlock}
+      onSafety={safety()}
       onReport={danger.handlers.onReport}
     />
   );

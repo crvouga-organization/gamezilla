@@ -1,10 +1,12 @@
 import {
   blockPerson,
   openPersonFromSearch,
+  reportPerson,
 } from '@product/friends-harness/person-actions';
 import {
   harassmentReportStored,
   noLocalReports,
+  playerReportStored,
 } from '@product/friends-harness/relationship-reads';
 import { Then, When } from '@product/test-world-harness/define';
 import type { Actor } from '@product/test-world-harness/parameter-types';
@@ -29,5 +31,19 @@ Then(
       if (!(await w.s.read(noLocalReports, actor)))
         throw new Error('Report evidence synced to an ordinary player');
     }
+  }
+);
+
+When(
+  '{actor} reports {actor} for suspected cheating without blocking',
+  async (w, actor: Actor, other: Actor) => {
+    await w.s.apply(openPersonFromSearch, actor, other);
+    await w.s.apply(reportPerson, actor, other, 'cheating');
+  }
+);
+Then(
+  "the team has {actor}'s suspected cheating report about {actor}",
+  async (w, actor: Actor, other: Actor) => {
+    await w.s.until((s) => playerReportStored(s, actor, other, 'cheating'));
   }
 );
