@@ -53,8 +53,6 @@ async function againstBot(d: Director) {
     async () => {
       await playGameSessionE4(a.ui);
       await expectGameSessionBotReply(a.ui);
-      await a.see('game-session-review-move-1', 'e4');
-      await a.see('game-session-review-move-2');
     }
   );
   return a;
@@ -76,7 +74,9 @@ export async function reviewBot(d: Director, begin = againstBot) {
     'Review the opening move',
     'The player can inspect a previous position after the game',
     async () => {
-      await a.hit('game-session-review-start', 'game-session-review-move-1');
+      await a.hit('game-session-review-start');
+      await a.see('companion-review-report', 'Game review');
+      await a.hit('companion-review-start');
       await a.see('game-session-back-to-live');
       await a.see('game-session-review-move-1', 'e4');
     }
