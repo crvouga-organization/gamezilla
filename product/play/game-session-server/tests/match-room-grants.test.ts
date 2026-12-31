@@ -86,12 +86,21 @@ test('multiplayerRoomGrants keeps joined watchers and outsiders off the player s
         nowMs: NOW_MS,
       });
 
-    expect(await grantsFor('host-1')).toContain(
-      PERMISSION.gameMultiplayerWatch
-    );
+    const expectPlayerGrants = async (memberId: string) => {
+      const grants = await grantsFor(memberId);
+      expect(grants).toContain(PERMISSION.gameMultiplayerWatch);
+      expect(grants).toContain(PERMISSION.gameMultiplayerPlay);
+      expect(grants).toContain(PERMISSION.gameMultiplayerResign);
+    };
+
+    await expectPlayerGrants('host-1');
     expect(await grantsFor('host-1', null)).toEqual([]);
     expect(await grantsFor('guest-1')).toEqual([]);
     expect(await grantsFor('outsider-1')).toEqual([]);
+
+    await db.run(sql`UPDATE chess_multiplayer_games
+      SET black_id = 'guest-1' WHERE id = 'game-1'`);
+    await expectPlayerGrants('guest-1');
   } finally {
     await db.disconnect();
   }

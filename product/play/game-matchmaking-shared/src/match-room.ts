@@ -57,6 +57,7 @@ export const matchRoomGameSchema = z.object({
   clock_at_ms: z.number().nullable().optional(),
   paused_at_ms: z.number().nullable(),
   draw_offer_by: z.string().nullable().optional(),
+  draw_revision: z.number().int().nonnegative().optional(),
   rematch_offer_by: z.string().nullable().optional(),
   draw_votes: z.string().nullable().optional(),
   rematch_votes: z.string().nullable().optional(),
@@ -301,7 +302,7 @@ function applyMatchMoveDelta(
       : { clock_at_ms: delta.clock_at_ms }),
     ...(delta.draw_offer_by === undefined
       ? {}
-      : { draw_offer_by: delta.draw_offer_by }),
+      : { draw_offer_by: delta.draw_offer_by, draw_revision: 0 }),
     ...(delta.draw_votes === undefined ? {} : { draw_votes: delta.draw_votes }),
   };
   return {

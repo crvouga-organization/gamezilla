@@ -32,21 +32,22 @@ function reachedGoal(data: Context, action: SearchAction, clock?: string) {
   );
 }
 
-export function createMultiplayerRefusals(
+function createAcceptRefusal(
   data: Context,
   refresh: () => Promise<void>,
-  allowed: () => boolean
+  setters: {
+    readonly setDenial: (decision: Decision | null) => void;
+    readonly setError: (message: string | null) => void;
+  }
 ) {
-  const [denial, setDenial] = createSignal<Decision | null>(null);
-  const [error, setError] = createSignal<string | null>(null);
-  const accept = async (
+  return async (
     result: MutateResult,
     gameId = data.gameId()
   ): Promise<void> => {
     if (result.ok) {
       if (gameId !== data.gameId()) return;
-      setError(null);
-      setDenial(null);
+      setters.setError(null);
+      setters.setDenial(null);
       return;
     }
     const failure = result.failures[0];
@@ -55,14 +56,29 @@ export function createMultiplayerRefusals(
       failure?.code === 'CHESS_ALREADY_LOOKING'
     )
       await refresh();
-    if (gameId !== data.gameId()) throw new Error(failure?.message ?? REFUSED);
+    const message = failure?.message ?? REFUSED;
+    if (gameId !== data.gameId()) throw new Error(message);
     const decision = decisionOf(failure);
-    if (decision !== undefined) setDenial(decision);
-    else setError(failure?.message ?? REFUSED);
-    throw new Error(failure?.message ?? REFUSED);
+    if (decision !== undefined) setters.setDenial(decision);
+    else setters.setError(message);
+    throw new Error(message);
   };
+}
+
+export function createMultiplayerRefusals(
+  data: Context,
+  refresh: () => Promise<void>,
+  allowed: () => boolean
+) {
+  const [denial, setDenial] = createSignal<Decision | null>(null);
+  const [error, setError] = createSignal<string | null>(null);
+  const accept = createAcceptRefusal(data, refresh, { setDenial, setError });
   const clearError = () => setError(null);
   const clearDenial = () => setDenial(null);
+  const reportError = (message: string, gameId = data.gameId()) => {
+    if (gameId !== data.gameId()) return;
+    setError(message);
+  };
   useRefusalReset(data, { clearError, clearDenial }, allowed);
   async function search(
     action: SearchAction,
@@ -83,7 +99,16 @@ export function createMultiplayerRefusals(
       throw cause;
     }
   }
-  return { search, denial, setDenial, clearDenial, error, clearError, accept };
+  return {
+    search,
+    denial,
+    setDenial,
+    clearDenial,
+    error,
+    clearError,
+    reportError,
+    accept,
+  };
 }
 
 function useRefusalReset(
