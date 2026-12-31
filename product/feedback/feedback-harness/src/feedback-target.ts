@@ -9,14 +9,12 @@ import { systemTarget } from '@platform/deterministic-scenario-shared/system-tar
 import { defineRuntime } from '@platform/test-runtime-shared/define-runtime';
 import { defineSystem } from '@platform/test-runtime-shared/define-system';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
+import { restoreDelivery } from './delivery';
 import { createExampleApp } from './example-app';
 import { createExamplePerson } from './example-person';
 import type { ConfigureRecords } from './example-team';
-import {
-  FEEDBACK_ACTIONS,
-  type FeedbackReportingWorld,
-  restoreDelivery,
-} from './feedback';
+import { FEEDBACK_ACTIONS } from './feedback';
+import type { FeedbackReportingWorld } from './report-world';
 
 const ONCE = 'The team gets each bug report once.';
 const ARRIVE =

@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import { AUTH_SSO_POPUP_BLOCKED_ERROR } from '@platform/sign-in-inhouse-client/auth-client-http';
-import type { OpenAuthSession } from '@platform/sign-in-inhouse-client/auth-client-oauth';
 import {
   clearBearerOnUnauthorizedSession,
   createInhouseAuthClient,
@@ -10,6 +9,7 @@ import {
   createBearerTokenStore,
   createInMemoryAuthClientStorage,
 } from '@platform/sign-in-inhouse-shared/bearer-token-store';
+import type { OpenAuthSession } from '@platform/sign-in-shared/auth-client-port';
 import { AUTH_ERROR } from '@platform/sign-in-shared/auth-error-code';
 
 const BASE_URL = 'http://auth.test';

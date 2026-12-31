@@ -1,15 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import type { SystemScript } from '@platform/deterministic-scenario-shared/system-script';
-import { signIn, signOut } from '@platform/sign-in-harness/sign-in-actions';
+import { signIn } from '@platform/sign-in-harness/authentication-attempts';
 import {
-  AUTH_FAULTS,
   clearProviderFaults,
   rotateProviderKeys,
   setProviderFault,
-} from '@platform/sign-in-harness/sign-in-events';
+} from '@platform/sign-in-harness/provider-events';
+import { signOut } from '@platform/sign-in-harness/sign-in-actions';
 import type { ProviderStepArgs } from '@platform/sign-in-harness/sign-in-people';
 import type { SignInWorld } from '@platform/sign-in-harness/sign-in-world';
 import { SIGN_IN_TARGET, signInSetup } from '@platform/sign-in-harness/system';
+import { AUTH_FAULTS } from '@platform/sign-in-inhouse-harness/oauth-faults';
 import {
   accountsOnRecord,
   lastOutcome,

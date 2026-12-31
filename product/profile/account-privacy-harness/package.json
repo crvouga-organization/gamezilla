@@ -16,10 +16,13 @@
   "dependencies": {
     "@platform/outbox-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
+    "@platform/sync-engine-client": "workspace:*",
+    "@platform/sync-engine-snapshots-client": "workspace:*",
     "@product/account-privacy-client": "workspace:*",
     "@product/account-privacy-server": "workspace:*",
     "@product/account-privacy-shared": "workspace:*",
     "@product/app-root-server": "workspace:*",
+    "@product/permissions-shared": "workspace:*",
     "@product/test-world-harness": "workspace:*"
   },
   "devDependencies": {
