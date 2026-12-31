@@ -274,17 +274,19 @@ test('RT-04: withdrawMultiplayer propagates DO errors instead of silently overwr
   }
 });
 
-test('RT-04: eraseMultiplayer purges chess_multiplayer_hidden for settled matches', async () => {
+test('RT-04: eraseMultiplayer soft-deletes and scrubs chess_multiplayer_hidden for settled matches', async () => {
   const db = await openConformanceDb(MULTIPLAYER_TABLES);
   try {
     await reconcileOutbox(db);
     const iso = new Date(NOW_MS).toISOString();
     await db.run(sql`INSERT INTO chess_multiplayer_games
       (id, match_id, white_id, black_id, fen, pgn, revision, turn, outcome, reason, created_at, updated_at, deleted_at)
-      VALUES (${'hidden-done'}, ${'hidden-done'}, ${'alice'}, ${'bob'}, ${'counting:2'}, ${''}, ${2}, ${''}, ${'white'}, ${'done'}, ${iso}, ${iso}, ${null})`);
+      VALUES (${'hidden-done'}, ${'hidden-done'}, ${'alice'}, ${'bob'}, ${'counting:2'}, ${''}, ${2}, ${''}, ${'white'}, ${'done'}, ${iso}, ${iso}, ${null}),
+             (${'hidden-live'}, ${'hidden-live'}, ${'alice'}, ${'bob'}, ${'counting:1'}, ${''}, ${1}, ${'alice'}, ${'ongoing'}, ${null}, ${iso}, ${iso}, ${null})`);
     await db.run(sql`INSERT INTO chess_multiplayer_hidden
       (id, game_id, hidden, created_at, updated_at, deleted_at)
-      VALUES (${'hidden-done'}, ${'hidden-done'}, ${'secret-deck-state'}, ${iso}, ${iso}, ${null})`);
+      VALUES (${'hidden-done'}, ${'hidden-done'}, ${'secret-deck-state'}, ${iso}, ${iso}, ${null}),
+             (${'hidden-live'}, ${'hidden-live'}, ${'live-deck-state'}, ${iso}, ${iso}, ${null})`);
     const env = {
       actorId: 'alice',
       deviceId: 'dev-1',
@@ -295,12 +297,28 @@ test('RT-04: eraseMultiplayer purges chess_multiplayer_hidden for settled matche
       createId: () => 'erase-1',
     };
     await db.transaction((tx) => eraseMultiplayer({ tx, env }));
-    const rows = await db.query(
+    const settled = await db.query(
+      sql<{
+        hidden: string;
+        deleted_at: string | null;
+      }>`SELECT hidden, deleted_at FROM chess_multiplayer_hidden WHERE game_id = ${'hidden-done'}`
+    );
+    expect(settled).toHaveLength(1);
+    expect(settled[0]?.hidden).toBe('');
+    expect(settled[0]?.deleted_at).not.toBeNull();
+    const activeSettled = await db.query(
       sql<{
         id: string;
-      }>`SELECT id FROM chess_multiplayer_hidden WHERE game_id = ${'hidden-done'}`
+      }>`SELECT id FROM chess_multiplayer_hidden WHERE game_id = ${'hidden-done'} AND deleted_at IS NULL`
     );
-    expect(rows).toEqual([]);
+    expect(activeSettled).toEqual([]);
+    const live = await db.query(
+      sql<{
+        hidden: string;
+        deleted_at: string | null;
+      }>`SELECT hidden, deleted_at FROM chess_multiplayer_hidden WHERE game_id = ${'hidden-live'}`
+    );
+    expect(live).toEqual([{ hidden: 'live-deck-state', deleted_at: null }]);
   } finally {
     await db.disconnect();
   }

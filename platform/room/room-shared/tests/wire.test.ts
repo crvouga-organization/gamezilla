@@ -5,6 +5,7 @@ import {
 } from '@platform/room-shared/bounds';
 import { ROOM_ERROR_TYPE } from '@platform/room-shared/types';
 import {
+  MAX_WIRE_ID_LENGTH,
   parseClientToServerWire,
   parseServerToClientWire,
   ROOM_WIRE_KIND,
@@ -35,6 +36,18 @@ test('signal frames round-trip typed messages and reject malformed envelopes', (
   }
   expect(parseClientToServerWire({ ...input, id: '' })).toBeNull();
   expect(parseClientToServerWire({ ...input, id: 'system:1' })).toBeNull();
+  expect(
+    parseClientToServerWire({
+      ...input,
+      id: 'a'.repeat(MAX_WIRE_ID_LENGTH + 1),
+    })
+  ).toBeNull();
+  expect(
+    parseClientToServerWire({
+      ...input,
+      id: `signal:${'a'.repeat(MAX_WIRE_ID_LENGTH)}`,
+    })
+  ).toBeNull();
 });
 
 describe('client → server wire parsing', () => {

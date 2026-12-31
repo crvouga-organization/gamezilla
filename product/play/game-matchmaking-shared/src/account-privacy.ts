@@ -113,9 +113,12 @@ async function purgeSettledHidden(
   ctx: MutationCtx,
   settledIds: readonly string[]
 ): Promise<void> {
+  const iso = (ctx.env.serverNow ?? ctx.env.now)().toISOString();
   await runSqlChunks(settledIds, 200, async (chunk) => {
     await ctx.tx.run(
-      sql`DELETE FROM chess_multiplayer_hidden WHERE chess_multiplayer_hidden.game_id IN (${join(chunk)})`
+      sql`UPDATE chess_multiplayer_hidden
+          SET hidden = ${''}, updated_at = ${iso}, deleted_at = ${iso}
+          WHERE game_id IN (${join(chunk)}) AND deleted_at IS NULL`
     );
   });
 }
