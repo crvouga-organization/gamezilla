@@ -1,5 +1,6 @@
 import { i18n } from '@lingui/core';
 import { plural, t } from '@lingui/core/macro';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { Action } from '@platform/ui-semantic-client/semantic-action';
 import {
   Collection,
@@ -12,15 +13,7 @@ import { ecoAt } from '@product/chess-companion-shared/openings';
 import { positionPartOf } from '@product/chess-rules-shared/fen';
 import { OPENING_MINIMUM } from '@product/chess-rules-shared/opening-position';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  For,
-  Match,
-  Show,
-  Switch,
-} from 'solid-js';
+import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import type { Lookup, Reply } from './opening-lookup';
 import { START } from './study-lines';
 import { loadOpening } from './wall-opening';
@@ -122,7 +115,7 @@ function useReplies(props: Props) {
       ? t`Starting position`
       : t`Unclassified position`;
   });
-  createEffect(
+  createSteadyEffect(
     () => ({ fen: props.position, attempt: retry() }),
     ({ fen }) => {
       let current = true;

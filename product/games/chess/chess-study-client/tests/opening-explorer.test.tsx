@@ -115,3 +115,28 @@ test('changing position ignores late results and retries a failed lookup in plac
     view.unmount();
   }
 });
+
+test('a refreshed board at the same position keeps the current lookup', async () => {
+  const [frame, refresh] = createSignal({ fen: START });
+  const requests: string[] = [];
+  const view = renderWithI18n(() => (
+    <TaskContext scope="task" viewport={{ width: 390, height: 844 }}>
+      <OpeningResults
+        position={frame().fen}
+        play={() => undefined}
+        lookup={async (fen) => {
+          requests.push(fen);
+          return [];
+        }}
+      />
+    </TaskContext>
+  ));
+  try {
+    expect(await view.findByText(/No sample here/)).toBeTruthy();
+    refresh({ fen: START });
+    flush();
+    expect(requests).toEqual([START]);
+  } finally {
+    view.unmount();
+  }
+});
