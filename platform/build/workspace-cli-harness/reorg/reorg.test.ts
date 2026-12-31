@@ -2,13 +2,22 @@ import { afterEach, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  arrayOf,
+  checked,
+  isObjectValue,
+  isString,
+  objectOf,
+} from '../scripts/checked-shape';
+import {
   fixture,
   newPackage,
   newTool,
   projectRoot,
   removeFixtures,
 } from './reorg-fixture';
-import type { Edit } from './rewrite';
+import { isolateGitFixtures } from './test-git';
+
+isolateGitFixtures();
 
 afterEach(removeFixtures);
 
@@ -66,12 +75,13 @@ function expectReferencesFollow(read: Read): void {
   expect(read('product/example/specs/root.yaml')).toBe(
     'folder: product/games/demo/specs'
   );
-  expect(JSON.parse(read('package.json')).workspaces).toEqual([
-    'apps/*',
-    'product/*/*',
-    'product/games/*/*',
-    'platform/*/*',
-  ]);
+  expect(
+    checked(
+      objectOf({ workspaces: arrayOf(isString) }),
+      JSON.parse(read('package.json')),
+      'workspace manifest'
+    ).workspaces
+  ).toEqual(['apps/*', 'product/*/*', 'product/games/*/*', 'platform/*/*']);
 }
 
 function expectProtectedFilesKept(read: Read): void {
@@ -84,8 +94,10 @@ function expectProtectedFilesKept(read: Read): void {
 test('reports each edit with its kind, line and replacement', () => {
   const { read, run } = fixture();
   expect(run('--write').code).toBe(0);
-  const report: { edits: Edit[] } = JSON.parse(
-    read('.cache/reorg/report.json')
+  const report = checked(
+    objectOf({ edits: arrayOf(isObjectValue) }),
+    JSON.parse(read('.cache/reorg/report.json')),
+    'edit report'
   );
   expect(report.edits).toContainEqual({
     kind: 'resolved',
@@ -162,7 +174,13 @@ test('repeatable --only prefixes leave other workspaces available', () => {
   expect(read('product/games/demo/specs/one.feature')).toContain(
     '../../../../apps/old-demo'
   );
-  expect(JSON.parse(read('package.json')).workspaces).toContain('libs/*');
+  expect(
+    checked(
+      objectOf({ workspaces: arrayOf(isString) }),
+      JSON.parse(read('package.json')),
+      'workspace manifest'
+    ).workspaces
+  ).toContain('libs/*');
 });
 
 test('rebases untracked declaration references inside a known workspace as heuristic', () => {
@@ -176,8 +194,10 @@ test('rebases untracked declaration references inside a known workspace as heuri
   expect(read(newPackage + '/tsconfig.json')).toContain(
     '../../../../platform/build/cli/generated.d.ts'
   );
-  const report: { edits: Edit[] } = JSON.parse(
-    read('.cache/reorg/report.json')
+  const report = checked(
+    objectOf({ edits: arrayOf(isObjectValue) }),
+    JSON.parse(read('.cache/reorg/report.json')),
+    'edit report'
   );
   expect(report.edits).toContainEqual({
     kind: 'heuristic',
@@ -235,8 +255,10 @@ test('leaves a path to the folder of all old packages alone and reports it', () 
   const result = run('--write');
   expect(result.code, result.stderr).toBe(0);
   expect(read(`${newPackage}/src/root.ts`)).toBe(source);
-  const report: { edits: Edit[] } = JSON.parse(
-    read('.cache/reorg/report.json')
+  const report = checked(
+    objectOf({ edits: arrayOf(isObjectValue) }),
+    JSON.parse(read('.cache/reorg/report.json')),
+    'edit report'
   );
   expect(report.edits).toContainEqual({
     kind: 'manual',
