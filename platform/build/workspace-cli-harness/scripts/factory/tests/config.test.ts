@@ -102,4 +102,7 @@ test('repair credentials are checked before the first lease', async () => {
   expect(guard).toBeGreaterThan(0);
   expect(guard).toBeLessThan(workflow.indexOf('id: assign'));
   expect(workflow).toContain('secrets.FACTORY_GITHUB_TOKEN');
+  expect(workflow).toContain('INFERENCE_TOKEN: ${{ secrets.INFERENCE_TOKEN }}');
+  expect(workflow).toContain('needs: [assign, propose]');
+  expect(workflow.match(/environment: factory/g)).toHaveLength(3);
 });
