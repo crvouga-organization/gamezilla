@@ -2,14 +2,12 @@ import { ClipboardProvider } from '@platform/device-client/solid';
 import { KvProvider } from '@platform/kv-client/solid';
 import { IdProvider } from '@platform/uuid-client/solid';
 import { openCopies } from '@product/chess-history-client/lichess-copies';
-import { LichessHistoryView } from '@product/chess-history-client/lichess-history';
-import { studyPgnReader } from '@product/chess-study-client/study-pgn-jobs';
 import { withScreenFrame } from '@product/game-puzzle-client/puzzle-screen-story.example';
 import { expect, userEvent, within } from 'storybook/test';
 import type { Meta, StoryObj } from 'storybook-solidjs-vite';
 import { withChessPuzzleBoardContext } from './chess-puzzle-story.example';
-import { ChessStudy } from './chess-study';
 import { studyKv } from './chess-study.example';
+import { LichessHistoryView } from './lichess-history';
 
 function record(
   number: number,
@@ -50,8 +48,6 @@ const meta = {
       <ClipboardProvider value={{ writeText: () => Promise.resolve() }}>
         <IdProvider createId={() => 'story-import'} random={() => 0.5}>
           <LichessHistoryView
-            Review={ChessStudy}
-            reader={studyPgnReader}
             open={async () => {
               const storage = await openCopies('lichess-story');
               await storage.clear();

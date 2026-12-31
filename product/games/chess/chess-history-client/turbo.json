@@ -6,11 +6,8 @@
       "dependsOn": [
         "@platform/assert-shared#src",
         "@platform/browser-client#src",
-        "@platform/clock-client#src",
         "@platform/http-context-client#src",
-        "@platform/lingui-solid-client#src",
         "@platform/turn-game-shared#src",
-        "@platform/ui-semantic-client#src",
         "@product/auth-client#src"
       ]
     }
