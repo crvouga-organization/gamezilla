@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { withBoardMoves } from '@product/app-shell-harness/game-session-move-list';
 import { passThreeHeartsCards } from '@product/app-shell-harness/hearts-trick-journey';
 import { openGameSetupInSpace } from '@product/app-shell-harness/journey-gestures';
 import {
@@ -26,6 +27,7 @@ import type {
   Plan,
   Player,
 } from '@product/walkthrough-harness/director';
+import { findWin } from './history';
 import { queue } from './play';
 import { hosting } from './variants';
 
@@ -215,8 +217,8 @@ export const games: Plan[] = [
         'Two independent hosts match and play Connect Four to a win.',
       features: ['matchmaking', 'games'],
       roles: ['Host', 'Opponent'],
-      states: ['queue', 'turns', 'victory', 'loss'],
-      routes: spaceRoutes,
+      states: ['queue', 'turns', 'victory', 'loss', 'history'],
+      routes: [...spaceRoutes, '/search'],
       sources: ['journeys/connect-four-game', 'play/matched-game-turns'],
     }),
     async perform(d) {
@@ -239,7 +241,9 @@ export const games: Plan[] = [
             const col = p.loc(`multiplayer-board-column-${(i % 2) + 1}`);
             await expect(col).toBeEnabled();
             await col.press('Enter');
-            await d.together(d.all, (q) => q.see(`multiplayer-move-${i + 1}`));
+            await d.together(d.all, (q) =>
+              withBoardMoves(q.ui, () => q.see(`multiplayer-move-${i + 1}`))
+            );
           }
         );
       }
@@ -252,6 +256,7 @@ export const games: Plan[] = [
           await second.see('multiplayer-announcement', 'You lost');
         }
       );
+      await findWin(d, first);
     },
   },
   {

@@ -3,6 +3,11 @@ export function point(scenario: string, step: string, scope: string): Point {
   return { scenario, step, scope };
 }
 export const additionalPoints: Readonly<Record<string, Point>> = {
+  'app-shell/personal-history': point(
+    'connect',
+    'find-win',
+    'The winner finds the completed Connect Four game by game and result. The friend breakdown and imported games use separate fixtures.'
+  ),
   'play/shared-victories': point(
     'shared-hearts',
     'result',

@@ -12,17 +12,16 @@ import {
   personalRecordsIndex,
 } from './personal-records';
 
-export const ImportedHistory =
-  createContext<
-    (owner: string) =>
-      | {
-          readonly rows: readonly (PersonalGame & {
-            readonly imported: true;
-          })[];
-          readonly names: ReadonlyMap<string, string>;
-        }
-      | undefined
-  >();
+export const ImportedHistory = createContext<
+  (owner: string) =>
+    | {
+        readonly rows: readonly (PersonalGame & {
+          readonly imported: true;
+        })[];
+        readonly names: ReadonlyMap<string, string>;
+      }
+    | undefined
+>(() => undefined);
 
 type Source = {
   readonly catalog: Omit<HistoryCatalog, 'title'>;
@@ -38,7 +37,7 @@ const retained = new WeakMap<
 function OwnedGames(props: Source & { owner: string }) {
   const engine = useSyncEngineInstance();
   const source = useContext(ImportedHistory);
-  const imported = createMemo(() => source?.(props.owner));
+  const imported = createMemo(() => source(props.owner));
   const titles = useQuickPlayGames();
   const query = createQuery(() => personalRecords(props.owner));
   const index = createMemo(() => {
