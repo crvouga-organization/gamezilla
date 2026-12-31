@@ -3,9 +3,8 @@ import { Avatar } from '@platform/ui-client/avatar';
 import { Phrase } from '@platform/ui-semantic-client/semantic-content';
 import { Signal, Status } from '@platform/ui-semantic-client/semantic-status';
 import { Show } from 'solid-js';
-import { GameClock } from './game-clock';
+import { GameClock, useClockWarning } from './game-clock';
 import { GameCountdown } from './game-countdown';
-import { useClockWarning } from './game-readings';
 import { GameTableSeat } from './game-table-seat';
 
 export {

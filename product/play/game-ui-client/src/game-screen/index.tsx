@@ -18,7 +18,7 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
 import { createMemo, createSignal, Show, untrack, useContext } from 'solid-js';
-import { GameReadings, useBoardAnnouncing } from '../game-readings';
+import { GameReadingsProvider, useBoardAnnouncing } from '../game-clock';
 import { type GameTileMotif, useGameMotif } from '../game-tile/index';
 import styles from '../game-ui.module.css';
 import { ReplayHost, useReviewOffer } from '../game-watching/index';
@@ -92,9 +92,9 @@ function HeadingTools(props: {
 /** Shows a game session with its title, match details, and play area. */
 export function GameScreen(props: GameScreenProps): JSX.Element {
   return (
-    <GameReadings>
+    <GameReadingsProvider>
       <ScreenContent {...props} />
-    </GameReadings>
+    </GameReadingsProvider>
   );
 }
 function ScreenContent(props: GameScreenProps): JSX.Element {

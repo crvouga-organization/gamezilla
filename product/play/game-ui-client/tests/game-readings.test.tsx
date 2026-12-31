@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
 import { fireEvent, screen } from '@solidjs/testing-library';
 import { createSignal, flush } from 'solid-js';
-import { GameReadings, useBoardReader } from '../src/game-readings';
+import { GameReadingsProvider, useBoardReader } from '../src/game-clock';
 import { TimeLeft } from '../src/participants';
 
 test('board reads both clocks on demand and warns once across ticks and turn changes', () => {
@@ -18,7 +18,7 @@ test('board reads both clocks on demand and warns once across ticks and turn cha
     );
   }
   const view = renderWithI18n(() => (
-    <GameReadings>
+    <GameReadingsProvider>
       <Read />
       <TimeLeft
         scope="session"
@@ -34,7 +34,7 @@ test('board reads both clocks on demand and warns once across ticks and turn cha
         remaining="1:02"
         running={!running()}
       />
-    </GameReadings>
+    </GameReadingsProvider>
   ));
   try {
     const heard = () =>
