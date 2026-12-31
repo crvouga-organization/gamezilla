@@ -80,6 +80,19 @@ function courtPreview(arena: PongArena) {
 export const pongFrame: GameFrame<JSX.Element> = {
   drawOffers: false,
   players: fixedPlayers(2),
+  presets: [
+    { id: 'classic', label: () => t`Classic` },
+    {
+      id: 'chill',
+      label: () => t`Chill`,
+      option: { group: 'pace', value: 'chill' },
+    },
+    {
+      id: 'turbo',
+      label: () => t`Turbo`,
+      option: { group: 'pace', value: 'turbo' },
+    },
+  ],
   options: [
     {
       kind: 'count',

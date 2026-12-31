@@ -1,4 +1,5 @@
-// @io-wall-ok timers filesystem process environment
+// @io-wall-ok filesystem process environment
+
 import {
   closeSync,
   mkdirSync,
@@ -9,6 +10,7 @@ import {
 } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { wallSleep } from '@platform/clock-shared/wall-timers';
 
 export const SOLVER_SLOTS_DIR_ENV = 'VERIFY_SOLVER_SLOTS_DIR';
 export const SOLVER_SLOTS_ENV = 'VERIFY_SOLVER_SLOTS';
@@ -80,7 +82,7 @@ async function acquire(dir: string, slots: number): Promise<string> {
   for (let poll = 0; poll < MAX_POLLS; poll++) {
     const path = claimFreeSlot(dir, slots);
     if (path !== undefined) return path;
-    await new Promise((resolve) => setTimeout(resolve, POLL_MS));
+    await wallSleep(POLL_MS);
   }
   throw new Error(`no solver slot became free in ${dir}`);
 }

@@ -1,11 +1,13 @@
 #!/usr/bin/env bun
 
-// @io-wall-ok random network process environment
+// @io-wall-ok network process environment
 
 import { readHubPositions } from '@apps/api/hub-positions';
+import { roomEnv } from '@apps/api/room-boot';
 import workerHandler from '@apps/api/server';
 import { ensureWorkerTelemetry } from '@apps/api/worker-telemetry';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { runHttpInvocation } from '@platform/http-client-shared/run-http-invocation';
 import { createScopedHttpClient } from '@platform/http-client-shared/scoped-http-client';
 import { createLogger } from '@platform/logger-shared/logger';
@@ -68,7 +70,7 @@ async function observeRoomCall<T>(
   return runHttpInvocation(localHttp, async (waitUntil) => {
     const telemetry = ensureWorkerTelemetry(
       workerEnv(),
-      () => crypto.randomUUID(),
+      roomEnv.createId,
       localHttp
     );
     try {
@@ -85,13 +87,13 @@ const rooms = createBunRoomHost({
   readRemoteRoom: (topic) => localHttp.run(() => roomService.read(topic)),
   modules: composeRoomModules(
     GAME_DEFINITIONS,
-    () => wallClock.now(),
-    Math.random
+    roomEnv.clock.now,
+    roomEnv.random
   ),
   authorize: createSpaceRoomAuthorizer(GAME_DEFINITIONS),
-  clock: wallClock,
-  timers: wallTimers,
-  createId: () => crypto.randomUUID(),
+  clock: roomEnv.clock,
+  timers: roomEnv.timers,
+  createId: roomEnv.createId,
   enqueueWake: (topic, work) => {
     void observeRoomCall(
       'room.schedule',
@@ -117,7 +119,7 @@ function answerRoomUpgrade(topic: string, request: Request): Response {
     topic,
     moduleName: url.searchParams.get('module') ?? '',
     actorId: request.headers.get('x-actor-id') ?? '',
-    clientId: request.headers.get('x-actor-client-id') ?? crypto.randomUUID(),
+    clientId: request.headers.get('x-actor-client-id') ?? roomEnv.createId(),
     grants: decodeRoomGrants(request.headers.get(ROOM_GRANTS_HEADER)),
   });
   if (!admitted.ok) {
@@ -176,7 +178,7 @@ const roomService = roomServiceClient((topic, request) =>
 const pubsubHub = createLocalPubSubHub({
   apiOrigin: process.env['API_URL'],
   serviceToken: process.env['LOCAL_ROOM_SERVICE_TOKEN'] ?? '',
-  createId: () => crypto.randomUUID(),
+  createId: roomEnv.createId,
   logger: createLogger({ name: 'pubsub-hub', now: wallClock.now }),
   positions: {
     timers: wallTimers,
@@ -218,7 +220,7 @@ function isUpgrade(request: Request): boolean {
 async function routeUpgrade(
   request: Request
 ): Promise<{ readonly routed: Response; readonly data?: SocketData }> {
-  const ticket = crypto.randomUUID();
+  const ticket = roomEnv.createId();
   const headers = new Headers(request.headers);
   headers.set(UPGRADE_HEADER, ticket);
   const routed = await runWorkerRequest(new Request(request, { headers }));

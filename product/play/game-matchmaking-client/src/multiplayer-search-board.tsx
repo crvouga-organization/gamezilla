@@ -32,7 +32,8 @@ type SearchBoardField =
   | 'square-grid'
   | 'card-table'
   | 'board-and-rack'
-  | 'board-and-reserves';
+  | 'board-and-reserves'
+  | 'arena';
 
 export type MultiplayerSearchBoard = {
   readonly field?: SearchBoardField | undefined;

@@ -34,14 +34,10 @@
     },
     "src": {
       "dependsOn": [
-        "@platform/assert-shared#src",
         "@platform/gherkin-shared#src",
         "@platform/payments-shared#src",
         "@platform/payments-stripe-shared#src",
-        "@platform/sql-client-shared#src",
         "@platform/sql-shared#src",
-        "@platform/sync-engine-client#src",
-        "@platform/test-runtime-shared#src",
         "@product/account-privacy-harness#src",
         "@product/app-module-shared#src",
         "@product/auth-shared#src",

@@ -70,3 +70,15 @@ function observeScreenOpening(quietMs: number, pollMs: number): void {
 export function screenOpeningObserverScript(): string {
   return `(${observeScreenOpening.toString()})(${QUIET_MS}, ${POLL_MS})`;
 }
+
+export async function sampleOpeningFrames(
+  sample: () => boolean
+): Promise<void> {
+  const maxFrames = 216_000;
+  for (let frame = 0; frame < maxFrames; frame++) {
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+    if (sample()) return;
+  }
+}

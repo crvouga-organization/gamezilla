@@ -70,6 +70,7 @@ type OpponentSearchStageProps = {
           | 'card-table'
           | 'board-and-rack'
           | 'board-and-reserves'
+          | 'arena'
           | undefined;
         readonly content: JSX.Element;
       }

@@ -283,7 +283,8 @@ type PlayfieldKind =
   | 'square-grid'
   | 'card-table'
   | 'board-and-rack'
-  | 'board-and-reserves';
+  | 'board-and-reserves'
+  | 'arena';
 type ContestBoard = {
   readonly versus?: VersusRound | undefined;
   participants: number;

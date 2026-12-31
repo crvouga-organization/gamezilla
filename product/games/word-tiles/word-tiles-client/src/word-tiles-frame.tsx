@@ -90,6 +90,19 @@ export function wordTilesFrame(
     playfield: 'board-and-rack',
     drawOffers: (position) => decodePosition(position) !== null,
     players: { min: 2, max: 4, default: seats, modes: WORD_TILES_IDS },
+    presets: [
+      { id: 'classic', label: () => t`Classic · 15×15` },
+      {
+        id: 'mini',
+        label: () => t`Quick · 11×11`,
+        option: { group: 'layout', value: 'mini' },
+      },
+      {
+        id: 'super',
+        label: () => t`Super · 21×21`,
+        option: { group: 'layout', value: 'super' },
+      },
+    ],
     options: wordOptions,
     seats: {
       stat: (position, side) => {
