@@ -80,12 +80,41 @@ export function requireReleaseWorkflow(
   }
 }
 
+export function sendReleaseRequest(url: string, init: RequestInit) {
+  return fetch(url, { ...init, redirect: 'error' });
+}
+
+export async function acceptProbeStatus(response: Response): Promise<boolean> {
+  if (response.status === 200) return true;
+  await response.body?.cancel();
+  return false;
+}
+
+export async function readTimedProbe(
+  response: Response,
+  timing: {
+    readonly startedAtMs: number;
+    readonly now: () => number;
+    readonly timeoutMs: number;
+  }
+) {
+  const body: unknown = await response.json();
+  return {
+    body,
+    timing: {
+      startedAtMs: timing.startedAtMs,
+      finishedAtMs: timing.now(),
+      timeoutMs: timing.timeoutMs,
+    },
+  };
+}
+
 export function githubRelation(
   repository: string,
   token: string
 ): (liveCommit: string, candidate: string) => Promise<CommitRelation> {
   return async (liveCommit, candidate) => {
-    const response = await fetch(
+    const response = await sendReleaseRequest(
       `https://api.github.com/repos/${repository}/compare/${liveCommit}...${candidate}`,
       {
         headers: {
@@ -96,6 +125,7 @@ export function githubRelation(
       }
     );
     if (!response.ok) {
+      await response.body?.cancel();
       throw new Error(`GitHub compare answered ${String(response.status)}`);
     }
     const body: unknown = await response.json();
