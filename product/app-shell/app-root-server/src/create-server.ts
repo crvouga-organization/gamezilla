@@ -338,7 +338,7 @@ function createServerRouter(args: {
         database,
       })
     )
-    .route('/', createDoorbellApp(env.events))
+    .route('/', createDoorbellApp(env.events, { now: env.clock.now }))
     .use('*', database)
     .route(
       '/',

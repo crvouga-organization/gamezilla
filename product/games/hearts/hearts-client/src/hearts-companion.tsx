@@ -2,11 +2,10 @@ import { plural, t } from '@lingui/core/macro';
 import { present } from '@platform/assert-shared/present';
 import type { GameCompanionTip } from '@platform/turn-game-shared/game-presentation';
 import type { GameSide } from '@platform/turn-game-shared/game-rules';
+import { cardLabel, QUEEN_OF_SPADES } from '@product/hearts-shared/card-values';
 import {
   type Card,
-  cardLabel,
   parseCards,
-  QUEEN_OF_SPADES,
   RANKS,
   rankOf,
   type Suit,
@@ -15,18 +14,17 @@ import {
 import {
   decodeHearts,
   type HeartsPosition,
-  passDirection,
   positionRules,
+} from '@product/hearts-shared/hearts-position';
+import { currentTrick, seatToPlay } from '@product/hearts-shared/hearts-tricks';
+import { legalCards } from '@product/hearts-shared/legal-play';
+import { trickPoints } from '@product/hearts-shared/scoring';
+import {
+  passDirection,
   seatAfter,
   seatOfSide,
   sideOfSeat,
-} from '@product/hearts-shared/hearts-position';
-import {
-  currentTrick,
-  legalCards,
-  seatToPlay,
-  trickPoints,
-} from '@product/hearts-shared/hearts-tricks';
+} from '@product/hearts-shared/seating';
 import { heartsSeatName, suitName } from './hearts-copy';
 
 function passing(game: HeartsPosition): string {

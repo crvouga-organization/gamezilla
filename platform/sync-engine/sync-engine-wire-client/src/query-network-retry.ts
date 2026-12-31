@@ -3,11 +3,34 @@ import type { QueryRetryNotice } from '@platform/sync-engine-shared/define-query
 import { SyncApiAuthError } from './sync-api-auth-error';
 import { parseRateLimitRetryMs } from './sync-http-rate-limit-error';
 
+const QUERY_RETRY_BASE_MS = 1_000;
+const QUERY_RETRY_MAX_MS = 60_000;
+const MAX_QUERY_RETRY_ATTEMPTS = 12;
+const MIN_QUERY_RETRY_MS = 250;
+
 function isFinal(error: unknown): boolean {
   return error instanceof SyncApiAuthError && error.reason !== 'expired';
 }
 
-function createQueryNetworkRetry(timers: Timers, wake: () => void) {
+function queryRetryDelayMs(
+  failures: number,
+  error: unknown,
+  random: (() => number) | undefined
+): number {
+  const cap = Math.min(
+    QUERY_RETRY_MAX_MS,
+    QUERY_RETRY_BASE_MS * 2 ** Math.min(failures, 6)
+  );
+  const jittered =
+    random === undefined ? cap : Math.floor(cap * (0.5 + 0.5 * random()));
+  return Math.max(parseRateLimitRetryMs(error) ?? 0, jittered);
+}
+
+function createQueryNetworkRetry(
+  timers: Timers,
+  wake: () => void,
+  random: (() => number) | undefined
+) {
   let timer: unknown = null;
   let failures = 0;
   let delay: number | null = null;
@@ -25,11 +48,9 @@ function createQueryNetworkRetry(timers: Timers, wake: () => void) {
     failed: (error: unknown): number | null => {
       if (isFinal(error)) return null;
       if (timer !== null) return delay;
-      delay = Math.max(
-        parseRateLimitRetryMs(error) ?? 0,
-        Math.min(1000 * 2 ** failures, 30_000)
-      );
-      failures = Math.min(failures + 1, 5);
+      if (failures >= MAX_QUERY_RETRY_ATTEMPTS) return null;
+      delay = queryRetryDelayMs(failures, error, random);
+      failures += 1;
       timer = timers.setTimeout(() => {
         timer = null;
         wake();
@@ -78,13 +99,16 @@ export function createUnpromptedReads(
   options: {
     readonly timers: Timers;
     readonly untilReachable?: UntilReachable | undefined;
+    readonly random?: (() => number) | undefined;
   },
   reader: Reader
 ) {
   const onceReachable = createOnceReachable(options.untilReachable, reader);
   return {
-    retry: createQueryNetworkRetry(options.timers, () =>
-      onceReachable(reader.check)
+    retry: createQueryNetworkRetry(
+      options.timers,
+      () => onceReachable(reader.check),
+      options.random
     ),
     reconcile: (scopes: Scopes) => onceReachable(() => reader.ask(scopes)),
   };
@@ -136,7 +160,7 @@ export function createQueryRetryOutcomes(
               pending.delete(scope);
               retry(scope);
             },
-            Math.max(1, notice.retryAfterMs)
+            Math.max(MIN_QUERY_RETRY_MS, notice.retryAfterMs)
           )
         );
       }

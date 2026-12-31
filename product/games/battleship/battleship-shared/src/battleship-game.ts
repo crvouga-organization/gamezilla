@@ -1,11 +1,14 @@
-import type { GameNoticeText } from '@platform/turn-game-shared/game-rules';
+import type {
+  GameNoticeText,
+  GameRecordMetadata,
+} from '@platform/turn-game-shared/game-rules';
 import { defineGame } from '@product/game-session-shared/game-definition';
 import { battleshipAutomation } from './battleship-automation';
 import { fleetArt, PRESETS } from './battleship-board';
 import { battleshipBots } from './battleship-bot';
-import { BATTLESHIP_REASON } from './battleship-position';
-import { battleshipRecord } from './battleship-record';
+import { decodeBattleshipPosition } from './battleship-position';
 import { battleshipRules } from './battleship-rules';
+import { BATTLESHIP_REASON, roundLabel } from './shot-codec';
 
 const side: GameNoticeText['side'] = (of) =>
   of === 'white' ? 'Blue fleet' : 'Red fleet';
@@ -16,6 +19,25 @@ export const battleshipNoticeText = {
   ending: (reason) =>
     reason === BATTLESHIP_REASON ? 'Sank the whole fleet.' : undefined,
 } satisfies GameNoticeText;
+
+export function battleshipRecord(
+  position: string,
+  _history: string,
+  metadata: GameRecordMetadata
+): string {
+  const { actions, mode } = decodeBattleshipPosition(position);
+  return JSON.stringify({
+    game: 'battleship',
+    ruleset: mode?.includes('!')
+      ? mode + '-v4'
+      : mode
+        ? `${mode}-10x10-v2`
+        : 'classic-10x10-v1',
+    metadata,
+    position: position.split('~', 1)[0],
+    shots: actions.map(roundLabel),
+  });
+}
 
 export const battleshipGameShared = defineGame({
   rules: battleshipRules,

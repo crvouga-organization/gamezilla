@@ -44,3 +44,11 @@ export function nextBackoffMs(current: number, max: number): number {
   const doubled = current * 2;
   return doubled > max ? max : doubled;
 }
+
+export function jitteredBackoffMs(
+  delayMs: number,
+  random: (() => number) | undefined
+): number {
+  if (random === undefined) return delayMs;
+  return Math.floor(delayMs * (0.5 + 0.5 * random()));
+}

@@ -1,6 +1,5 @@
 import {
   type FenFields,
-  fenConsistencyError,
   parseFen,
   serializeFen,
 } from '@product/chess-rules-shared/fen';
@@ -10,7 +9,7 @@ import {
   positionStatus,
 } from '@product/chess-rules-shared/moves';
 
-export const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+export { START_FEN as START } from '@product/chess-rules-shared/fen';
 
 export type StudyMove = {
   readonly fen: string;
@@ -43,14 +42,6 @@ function possibleMaterial(pieces: string) {
   return count('p') + promotions <= 8;
 }
 
-function validCounters(fields: FenFields) {
-  return (
-    Number.isSafeInteger(fields.fullmoveNumber) &&
-    Number.isSafeInteger(fields.halfmoveClock) &&
-    (fields.enPassant === '-' || fields.halfmoveClock === 0)
-  );
-}
-
 function kingSafeBeforeDoublePush(fields: FenFields, expanded: string) {
   if (fields.enPassant === '-') return true;
   const ranks = expanded.split('/').map((row) => [...row]);
@@ -72,13 +63,12 @@ function kingSafeBeforeDoublePush(fields: FenFields, expanded: string) {
 export function canonicalPosition(fen: string) {
   if (fen.length > FEN_LIMIT) return null;
   const parsed = parseFen(fen);
-  if (!parsed.ok || fenConsistencyError(parsed.fields)) return null;
+  if (!parsed.ok) return null;
   const fields = parsed.fields;
   const expanded = fields.placement.replace(/[1-8]/g, (n) =>
     '.'.repeat(Number(n))
   );
   if (
-    !validCounters(fields) ||
     !possibleMaterial(expanded.replace(/[A-Z]/g, '.')) ||
     !possibleMaterial(expanded.replace(/[a-z]/g, '.').toLowerCase()) ||
     !kingSafeBeforeDoublePush(fields, expanded)

@@ -7,14 +7,15 @@ import {
   legalQuoridorActions,
   newQuoridor,
   playQuoridor,
+  replayQuoridor,
+} from '@product/quoridor-shared/quoridor';
+import { quoridorCenter } from '@product/quoridor-shared/quoridor-config';
+import {
   quoridorCell,
   quoridorCellName,
-  quoridorCenter,
   quoridorDistance,
   quoridorGoal,
-  replayQuoridor,
-  wallRefusal,
-} from '@product/quoridor-shared/quoridor';
+} from '@product/quoridor-shared/quoridor-geometry';
 import {
   quoridorFourRules,
   quoridorHillRules,
@@ -24,6 +25,7 @@ import {
   trialAction,
   trialStart,
 } from '@product/quoridor-shared/quoridor-training';
+import { wallRefusal } from '@product/quoridor-shared/quoridor-walls';
 
 test('Four-Player Quoridor starts with four pawns on edge midpoints and five walls each', () => {
   const game = newQuoridor('four');

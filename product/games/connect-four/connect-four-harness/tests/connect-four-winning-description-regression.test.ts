@@ -1,8 +1,6 @@
 import { expect, test } from 'bun:test';
-import {
-  connectFourBoardDescription,
-  establishConnectFour,
-} from '@product/connect-four-harness/connect-four-actions';
+import { connectFourBoardDescription } from '@product/connect-four-harness/board-reads';
+import { establishConnectFour } from '@product/connect-four-harness/connect-four-actions';
 import { openHarness } from './open-connect-four-harness';
 
 // regression: connect-four-winning-description

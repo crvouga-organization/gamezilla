@@ -1,9 +1,7 @@
 import { expect, test } from 'bun:test';
-import {
-  type Quoridor,
-  type QuoridorMode,
-  replayQuoridor,
-} from '@product/quoridor-shared/quoridor';
+import { replayQuoridor } from '@product/quoridor-shared/quoridor';
+import type { QuoridorMode } from '@product/quoridor-shared/quoridor-config';
+import type { Quoridor } from '@product/quoridor-shared/quoridor-geometry';
 import { collectReview } from '@product/quoridor-shared/quoridor-review';
 
 function recorded(action: string) {

@@ -10,17 +10,12 @@ import {
   isCard,
   parseCards,
 } from '@product/hearts-shared/hearts-cards';
-import {
-  decodeHearts,
-  seatOfSide,
-} from '@product/hearts-shared/hearts-position';
+import { decodeHearts } from '@product/hearts-shared/hearts-position';
 import { heartsRules } from '@product/hearts-shared/hearts-rules';
-import {
-  cardRefusal,
-  legalCards,
-  takenPoints,
-  tricksOf,
-} from '@product/hearts-shared/hearts-tricks';
+import { tricksOf } from '@product/hearts-shared/hearts-tricks';
+import { cardRefusal, legalCards } from '@product/hearts-shared/legal-play';
+import { takenPoints } from '@product/hearts-shared/scoring';
+import { seatOfSide } from '@product/hearts-shared/seating';
 import fc from 'fast-check';
 import {
   dealtTable,

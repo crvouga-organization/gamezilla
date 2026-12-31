@@ -1,8 +1,6 @@
-import {
-  type GameRecordMetadata,
-  gameClockTime,
-} from '@platform/turn-game-shared/game-rules';
-import { withoutClockTags } from '@product/chess-rules-shared/moves';
+import { gameClockTime } from '@platform/turn-game-shared/game-record';
+import type { GameRecordMetadata } from '@platform/turn-game-shared/game-rules';
+import { withoutClockTags } from '@product/chess-rules-shared/move-notation';
 import { Chess, type Move } from 'chess.js';
 
 const RESULTS = { white: '1-0', black: '0-1', draw: '1/2-1/2' } as const;

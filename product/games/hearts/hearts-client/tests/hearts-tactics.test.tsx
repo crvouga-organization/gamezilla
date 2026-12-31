@@ -3,7 +3,7 @@ import { present } from '@platform/assert-shared/present';
 import { prefetchDeferred } from '@platform/async-shared/deferred';
 import { heartsLesson } from '@product/hearts-client/hearts-lesson';
 import { decodeHearts } from '@product/hearts-shared/hearts-position';
-import { takenPoints } from '@product/hearts-shared/hearts-tricks';
+import { takenPoints } from '@product/hearts-shared/scoring';
 import { fireEvent } from '@solidjs/testing-library';
 import { byTestId, renderBoard } from './render';
 

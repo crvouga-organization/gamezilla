@@ -5,12 +5,8 @@ import {
   START_FEN,
   serializeFen,
 } from '@product/chess-rules-shared/fen';
-import {
-  applyUci,
-  legalMoves,
-  perft,
-  uciFromSan,
-} from '@product/chess-rules-shared/moves';
+import { uciFromSan } from '@product/chess-rules-shared/move-notation';
+import { applyUci, legalMoves, perft } from '@product/chess-rules-shared/moves';
 import { Chess, type Square } from 'chess.js';
 import fc from 'fast-check';
 
