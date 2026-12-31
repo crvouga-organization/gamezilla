@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import type { BitReader, BitWriter } from './move-bit-stream';
 
@@ -70,14 +71,12 @@ export function quantizeClockMs(remainingMs: number): number {
   assert.nonNegative(remainingMs, 'clock remainingMs must be non-negative');
   const clamped = Math.min(remainingMs, MAX_CLOCK_MS_V1);
   if (clamped >= MAX_CLOCK_MS_V1) return MAX_CLOCK_TICK_V1;
-  for (const band of CLOCK_QUANT_BANDS_V1) {
-    if (clamped < band.endMs) {
-      assert.positive(band.stepMs, 'clock band stepMs must be positive');
-      const offset = Math.round((clamped - band.startMs) / band.stepMs);
-      return band.baseTick + offset;
-    }
-  }
-  return MAX_CLOCK_TICK_V1;
+  const band = present(
+    CLOCK_QUANT_BANDS_V1.find((entry) => clamped < entry.endMs),
+    'clock quantization band'
+  );
+  assert.positive(band.stepMs, 'clock band stepMs must be positive');
+  return band.baseTick + Math.round((clamped - band.startMs) / band.stepMs);
 }
 
 export function dequantizeClockTick(tick: number): number {
@@ -88,11 +87,11 @@ export function dequantizeClockTick(tick: number): number {
     'clock tick must be within v1 bounds'
   );
   if (tick === MAX_CLOCK_TICK_V1) return MAX_CLOCK_MS_V1;
-  for (const band of CLOCK_QUANT_BANDS_V1) {
-    if (tick < band.baseTick + band.steps)
-      return band.startMs + (tick - band.baseTick) * band.stepMs;
-  }
-  return MAX_CLOCK_MS_V1;
+  const band = present(
+    CLOCK_QUANT_BANDS_V1.find((entry) => tick < entry.baseTick + entry.steps),
+    'clock dequantization band'
+  );
+  return band.startMs + (tick - band.baseTick) * band.stepMs;
 }
 
 function writeClockDelta(writer: BitWriter, delta: number): void {

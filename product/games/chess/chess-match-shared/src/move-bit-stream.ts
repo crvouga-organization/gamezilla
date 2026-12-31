@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 
 export type PrefixBucket = {
@@ -117,8 +118,7 @@ export function createBitReader(
   function readBit(): 0 | 1 | null {
     assert.inRange(bitOffset, 0, 7, 'bitOffset must stay within 0..7');
     if (index >= limitOffset) return null;
-    const byte = data[index];
-    if (byte === undefined) return null;
+    const byte = present(data[index], 'bit reader byte');
     const bit = (byte >>> (7 - bitOffset)) & 1;
     bitOffset += 1;
     if (bitOffset === 8) {
@@ -134,8 +134,7 @@ export function createBitReader(
     consumeZeroPadding() {
       assert.inRange(bitOffset, 0, 7, 'bitOffset must stay within 0..7');
       if (bitOffset === 0) return true;
-      const byte = data[index];
-      if (byte === undefined) return false;
+      const byte = present(data[index], 'bit reader padding byte');
       const mask = (1 << (8 - bitOffset)) - 1;
       if ((byte & mask) !== 0) return false;
       bitOffset = 0;
@@ -171,11 +170,11 @@ export function readVarint(
 ): VarintRead | null {
   let value = 0;
   let factor = 1;
+  const bound = Math.min(limit, data.length);
   for (let count = 0; count < MAX_VARINT_BYTES; count++) {
     const offset = start + count;
-    if (offset >= limit) return null;
-    const byte = data[offset];
-    if (byte === undefined) return null;
+    if (offset >= bound) return null;
+    const byte = present(data[offset], 'varint byte');
     const low = byte & 0x7f;
     const continues = (byte & 0x80) !== 0;
     if (!continues && count > 0 && low === 0) return null;

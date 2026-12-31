@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { assert } from '@platform/assert-shared/singleton';
 import { moveUci } from '@product/chess-companion-shared/engine-move-code';
 import { DEFAULT_POSITION } from 'chess.js';
@@ -95,12 +96,22 @@ function fail<T>(
   return { ok: false, error: { code, message } };
 }
 
-function encodeAsciiFen(fen: string): Uint8Array | null {
-  if (fen.length === 0 || fen.length > MAX_FEN_BYTES) return null;
+function encodeAsciiFen(fen: string): Uint8Array {
+  assert.inRange(
+    fen.length,
+    1,
+    MAX_FEN_BYTES,
+    'canonical FEN length must stay within bounds'
+  );
   const bytes = new Uint8Array(fen.length);
   for (let index = 0; index < fen.length; index++) {
     const code = fen.charCodeAt(index);
-    if (code < MIN_ASCII_PRINTABLE || code > MAX_ASCII_PRINTABLE) return null;
+    assert.inRange(
+      code,
+      MIN_ASCII_PRINTABLE,
+      MAX_ASCII_PRINTABLE,
+      'canonical FEN must be printable ASCII'
+    );
     bytes[index] = code;
   }
   return bytes;
@@ -151,7 +162,7 @@ function validateClocks(
 function encodeStartFen(
   rawFen: string | undefined
 ): CodecResult<{ readonly fen: string; readonly bytes: Uint8Array | null }> {
-  if (rawFen === undefined || rawFen === DEFAULT_POSITION)
+  if (rawFen === undefined)
     return { ok: true, value: { fen: DEFAULT_POSITION, bytes: null } };
   const board = readChessPosition(rawFen);
   if (board === null)
@@ -159,10 +170,10 @@ function encodeStartFen(
   const canonical = board.fen();
   if (canonical === DEFAULT_POSITION)
     return { ok: true, value: { fen: DEFAULT_POSITION, bytes: null } };
-  const bytes = encodeAsciiFen(canonical);
-  if (bytes === null)
-    return fail('invalid-fen', 'starting position FEN exceeds ASCII limits');
-  return { ok: true, value: { fen: canonical, bytes } };
+  return {
+    ok: true,
+    value: { fen: canonical, bytes: encodeAsciiFen(canonical) },
+  };
 }
 
 function writeHeader(
@@ -190,13 +201,7 @@ function encodeMoveBits(
   moves: readonly string[]
 ): ChessHistoryCodecError | null {
   const cursor = createPositionCursor(startFen);
-  for (let ply = 0; ply < moves.length; ply++) {
-    const requested = moves[ply];
-    if (requested === undefined)
-      return {
-        code: 'invalid-move',
-        message: `missing move at ply ${String(ply)}`,
-      };
+  for (const [ply, requested] of moves.entries()) {
     const legal = orderedLegalMovesV1(cursor.board);
     const index = legal.findIndex((move) => moveUci(move) === requested);
     if (index < 0)
@@ -204,12 +209,7 @@ function encodeMoveBits(
         code: 'invalid-move',
         message: `illegal or non-canonical move '${requested}' at ply ${String(ply)}`,
       };
-    const chosen = legal[index];
-    if (chosen === undefined)
-      return {
-        code: 'invalid-move',
-        message: `missing legal move at ply ${String(ply)}`,
-      };
+    const chosen = present(legal[index], 'ordered legal move');
     encodePrefixIndex(writer, index, MOVE_PREFIX_BUCKETS_V1);
     stepPositionCursor(cursor, chosen, legal);
   }
@@ -250,11 +250,6 @@ export function encodeChessHistory(
   }
   const body = writer.toBytes();
   const framedLength = body.length + 1;
-  if (framedLength > MAX_ENCODED_BYTES)
-    return fail(
-      'oversized-input',
-      `encoded history exceeds max ${String(MAX_ENCODED_BYTES)} bytes`
-    );
   assert.inRange(
     framedLength,
     MIN_FRAME_BYTES,

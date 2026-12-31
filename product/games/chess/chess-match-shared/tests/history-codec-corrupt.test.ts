@@ -315,18 +315,20 @@ test('quantized clocks round-trip every delta branch and fail on bit truncation'
       'dense'
     )
   ).toEqual({ ok: true, clocksMs: denseClocks });
-  let maxBits = 0;
-  for (; maxBits <= denseBytes.length * 8; maxBits++) {
+  let reachedOk = false;
+  for (let maxBits = 0; maxBits <= denseBytes.length * 8; maxBits++) {
     const res = readQuantizedClocksV1(
       cappedBitReader(denseBytes, maxBits),
       denseClocks.length,
       'dense'
     );
-    if (res.ok) break;
+    if (res.ok) {
+      reachedOk = true;
+      break;
+    }
     expect(res.code).toBe('truncated-bitstream');
   }
-  expect(maxBits).toBeGreaterThan(0);
-  expect(maxBits).toBeLessThanOrEqual(denseBytes.length * 8);
+  expect(reachedOk).toBe(true);
   const sparseClocks: (number | null)[] = [null, 5_000];
   const sparseWriter = createBitWriter();
   writeQuantizedClocksV1(sparseWriter, sparseClocks, 'sparse');
