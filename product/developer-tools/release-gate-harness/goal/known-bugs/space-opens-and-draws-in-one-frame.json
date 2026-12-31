@@ -1,0 +1,4 @@
+{
+  "summary": "Opening a space read its saved state and drew the whole space in the same frame, which froze the page for about a tenth of a second on the way to a first game.",
+  "regressionTest": "product/spaces/spaces-client/tests/space-room-session.test.ts"
+}

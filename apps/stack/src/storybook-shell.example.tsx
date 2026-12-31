@@ -45,6 +45,7 @@ function MinimizedLobby(props: {
           spaces={LOBBY_SPACES}
           onStartSpace={fn(() => Promise.resolve())}
           onOpenSpace={fn()}
+          onPlayNow={fn()}
         />
       </Section>
       <AppTabBarView

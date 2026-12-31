@@ -1,7 +1,6 @@
 import { expect, type Locator } from '@playwright/test';
 import { searchPeople } from '@product/app-shell-harness/account-gestures';
 import { expectGameSessionReady } from '@product/app-shell-harness/game-session-journey';
-import { openTab } from '@product/app-shell-harness/journey-gestures';
 import { journey, spaceRoutes } from '@product/experience-harness/catalog';
 import { Handles as H } from '@product/test-ids-shared/handles';
 import type {
@@ -95,7 +94,7 @@ async function playFromLobby(d: Director) {
     'Go back to the lobby',
     'The new space is listed and Play now is gone',
     async () => {
-      await openTab(a.ui, H.tabSpaces);
+      await a.hit(H.spaceClose);
       await a.see(H.spacesHostingCount);
       await a.absent(H.playNow);
     }

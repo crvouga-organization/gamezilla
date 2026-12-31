@@ -26,6 +26,7 @@ test('an empty lobby loads the space list before the first hosted space appears'
           spaces={spaces()}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
+          onPlayNow={() => undefined}
         />
       </TaskContext>
     </ClockProvider>

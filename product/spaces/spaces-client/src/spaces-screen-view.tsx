@@ -33,7 +33,7 @@ export type SpacesScreenViewProps = {
   readonly onStartSpace: Creation['operation'];
   readonly onOpenSpace: (spaceId: string) => void;
   /** Starts a game at once; offered only while there is no space to list. */
-  readonly onPlayNow?: (() => void) | undefined;
+  readonly onPlayNow: () => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
   readonly wrapLobby?:

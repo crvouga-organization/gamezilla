@@ -179,6 +179,7 @@ function mountLobby(width = 390) {
           onFilterChange={choose}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
+          onPlayNow={() => undefined}
         />
       </TaskContext>
     </ClockProvider>

@@ -109,6 +109,7 @@ function LiveSpacesOverLobby(props: StoryArgs): JSX.Element {
         spaces={LOBBY_SPACES}
         onStartSpace={fn(() => Promise.resolve())}
         onOpenSpace={fn()}
+        onPlayNow={fn()}
       />
       <LiveSpacesSelection
         spaces={props.spaces}

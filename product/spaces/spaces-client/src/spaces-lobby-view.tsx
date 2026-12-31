@@ -68,28 +68,15 @@ export type SpacesLobbyViewProps = {
   readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
   /** Starts a game at once; offered only while there is no space to list. */
-  readonly onPlayNow?: (() => void) | undefined;
+  readonly onPlayNow: () => void;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
 };
 
 function SpacesEmptyState(props: {
-  readonly onPlayNow?: (() => void) | undefined;
+  readonly onPlayNow: () => void;
 }): JSX.Element {
   const { t } = useLingui();
-  const play = () => {
-    const onClick = props.onPlayNow;
-    return onClick === undefined
-      ? {}
-      : {
-          besideMainAction: true,
-          action: {
-            label: t`Play now`,
-            onClick,
-            dataSet: { testid: Handles.playNow },
-          },
-        };
-  };
   return (
     <Empty
       scope="page"
@@ -102,7 +89,12 @@ function SpacesEmptyState(props: {
           link.
         </Trans>
       }
-      {...play()}
+      besideMainAction
+      action={{
+        label: t`Play now`,
+        onClick: () => props.onPlayNow(),
+        dataSet: { testid: Handles.playNow },
+      }}
     />
   );
 }
@@ -184,7 +176,7 @@ function HostedSpaces(props: {
 
 function EmptyLobbyBody(props: {
   readonly hostedCount: number;
-  readonly onPlayNow?: (() => void) | undefined;
+  readonly onPlayNow: () => void;
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
@@ -206,7 +198,7 @@ function ActiveSpacesPanel(props: {
   readonly spaces: readonly SpaceCardData[];
   readonly hosted: readonly SpaceCardData[];
   readonly shared: readonly SpaceCardData[];
-  readonly onPlayNow?: (() => void) | undefined;
+  readonly onPlayNow: () => void;
   readonly onOpenSpace: (spaceId: string) => void;
   readonly cardActions?: SpaceCardQuickActions | undefined;
   readonly accountAction?: JSX.Element | undefined;

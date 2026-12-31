@@ -63,6 +63,8 @@ const session: SpaceRoomConnectionBootstrap = {
   hostsSpace: true,
 };
 
+const atOnce = () => Promise.resolve();
+
 const logger = {
   error(message: string) {
     throw new Error(message);
@@ -113,6 +115,7 @@ function openFromLobby() {
     connection: createSpaceRoomSession({
       session: () => session,
       clientId,
+      beforeShowing: atOnce,
       transportFor: (_session, id) =>
         id === 'tab' ? detail.transport : lobby.transport,
       open: (identity, transport) => {
@@ -241,6 +244,7 @@ async function openWithWork(place: string, work: keyof typeof WAITING) {
     connection: createSpaceRoomSession({
       session: () => session,
       clientId,
+      beforeShowing: atOnce,
       transportFor: (_session, name) => {
         const link = transportDouble();
         names.push(name);
@@ -336,6 +340,7 @@ test('a command sent while leaving with unconfirmed work uses the active viewing
     connection: createSpaceRoomSession({
       session: () => session,
       clientId,
+      beforeShowing: atOnce,
       transportFor: () => transportDouble().transport,
       open: (identity, transport, activeClientId) =>
         factory.create({
@@ -385,6 +390,7 @@ test('a room that finishes opening after switching spaces cannot replace the cur
     connection: createSpaceRoomSession({
       session: identity,
       clientId: () => 'tab',
+      beforeShowing: atOnce,
       transportFor: () => transportDouble().transport,
       open: async (space) => {
         if (space.spaceId === 'saturday') return next;
@@ -410,6 +416,43 @@ test('a room that finishes opening after switching spaces cannot replace the cur
   }
 });
 
+// regression: space-opens-and-draws-in-one-frame
+test.each(['stays', 'leaves'])(
+  'an opened room waits for the next paint before it is shown to somebody who %s',
+  async (what) => {
+    const painted = Promise.withResolvers<void>();
+    const waited = Promise.withResolvers<void>();
+    const room = await openSpaceRoom('friday');
+    const closed = spyOn(room, 'close');
+    const { connection, dispose } = createRoot((dispose) => ({
+      dispose,
+      connection: createSpaceRoomSession({
+        session: () => session,
+        clientId: () => 'tab',
+        beforeShowing: () => {
+          waited.resolve();
+          return painted.promise;
+        },
+        transportFor: () => transportDouble().transport,
+        open: async () => room,
+        timers: createHarnessClock().timers,
+        logger,
+      }),
+    }));
+    flush();
+    await waited.promise;
+    expect(connection.room()).toBeNull();
+    if (what === 'leaves') dispose();
+    painted.resolve();
+    if (what === 'stays') {
+      await waitFor(() => expect(connection.room()).toBe(room));
+      expect(closed).not.toHaveBeenCalled();
+      dispose();
+    }
+    await waitFor(() => expect(closed).toHaveBeenCalledTimes(1));
+  }
+);
+
 // regression: a-space-that-did-not-open-stayed-closed
 test('a space that could not be opened is opened again, over a new connection', async () => {
   const { clock, timers } = createHarnessClock();
@@ -421,6 +464,7 @@ test('a space that could not be opened is opened again, over a new connection', 
     connection: createSpaceRoomSession({
       session: () => session,
       clientId: () => 'tab',
+      beforeShowing: atOnce,
       transportFor: () => {
         const nth = String(connections.length);
         connections.push('open');

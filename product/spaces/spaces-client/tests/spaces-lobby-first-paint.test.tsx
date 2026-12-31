@@ -23,7 +23,7 @@ function mount(
   hostedCount: number,
   spaces: typeof LOBBY_SPACES,
   accountAction?: () => JSX.Element,
-  onPlayNow?: () => void
+  onPlayNow: () => void = () => undefined
 ): void {
   const time = createHarnessClock();
   const size = { width: 390, height: 844 };
@@ -89,7 +89,7 @@ test('one press in an empty lobby starts a game', () => {
 test('a lobby with a space to list offers the spaces and no Play now', async () => {
   await preloadSpacesList();
   const space = present(LOBBY_SPACES[0], 'a space to list');
-  mount(1, [space], undefined, () => undefined);
+  mount(1, [space]);
   await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
   expect(screen.queryByTestId(Handles.playNow)).toBeNull();
 });
@@ -198,6 +198,7 @@ test('lobby account prompt mounts fresh when hosted count or space list changes 
           }
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
+          onPlayNow={() => undefined}
           cardActions={{ onCopyLink: () => undefined }}
         />
       </TaskContext>
