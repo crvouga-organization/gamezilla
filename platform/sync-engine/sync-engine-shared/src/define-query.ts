@@ -94,16 +94,17 @@ function defineResultQuery(
 }
 
 function validateQueryScope(q: EntityQueryInput): void {
+  const bad = (detail: string) => `Query ${q.name}: ${detail}`;
   assert.ok(
     q.bookmark === undefined ||
       (q.runMany === undefined &&
         q.sharedCacheTopic === undefined &&
         q.sharedCacheTopicFor === undefined),
-    `Query ${q.name}: a list with a bookmark is answered for one person alone`
+    bad('a list with a bookmark is answered for one person alone')
   );
   assert.ok(
     q.changesAlsoWith === undefined || q.changesWith === 'owner',
-    `Query ${q.name}: only a list of the owner names what else changes it`
+    bad('only a list of the owner names what else changes it')
   );
 }
 
@@ -207,7 +208,7 @@ export async function resolveQueryStubParams(
     if (stubbed.ok) return stubbed.value;
   }
   throw new Error(
-    `Query ${query.name}: params schema rejects {} and sampleParams is missing or invalid — add sampleParams`
+    `Query ${query.name}: params schema rejects {} — add sampleParams`
   );
 }
 
@@ -217,11 +218,8 @@ export class RetryableQueryError extends Error {
     readonly retryAfterMs: number,
     message: string
   ) {
-    assert.nonEmptyString(code, 'retryable query error code must be non-empty');
-    assert.nonNegative(
-      retryAfterMs,
-      'retryable query error retryAfterMs must be nonnegative'
-    );
+    assert.nonEmptyString(code, 'code must be non-empty');
+    assert.nonNegative(retryAfterMs, 'retryAfterMs must be nonnegative');
     super(message);
     this.name = 'RetryableQueryError';
   }

@@ -232,7 +232,7 @@ function collectPrivacy(
   subs: readonly SubManifest[]
 ): readonly AccountPrivacyContribution[] {
   const accountPrivacy = subs.flatMap((sub) =>
-    sub.accountPrivacy === undefined ? [] : [sub.accountPrivacy]
+    sub.accountPrivacy ? [sub.accountPrivacy] : []
   );
   const categories = new Set<string>();
   for (const { name } of accountPrivacy) {
