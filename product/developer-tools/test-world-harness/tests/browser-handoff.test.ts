@@ -88,3 +88,24 @@ test('a relayed form post keeps its fields before the document refresh begins a 
     },
   ]);
 });
+
+test('the actor browser asks before it leaves unfinished work, and staying calls the sign-in off', async () => {
+  const callback = 'https://app.example.invalid/sso-callback';
+  const launch = 'https://api.example.invalid/auth/callback/google';
+  const browser = createHarnessBrowser({
+    appOrigin: () => 'https://app.example.invalid',
+    network: (url) => Promise.resolve(formRelayResponse(String(url), callback)),
+  });
+  const finish = browser.askBeforeLeaving(() => true);
+  const stays = browser.openAuthSession(launch, callback);
+  expect(browser.tab()?.page).toEqual({ kind: 'question', url: launch });
+  expect(browser.address()).toBeNull();
+  browser.close();
+  expect(await stays).toEqual({ type: 'cancel' });
+  const leaves = browser.openAuthSession(launch, callback);
+  browser.navigate(launch);
+  expect((await leaves).type).toBe('success');
+  finish();
+  void browser.openExternalUrl(launch);
+  expect(browser.tab()?.page.kind).toBe('loading');
+});

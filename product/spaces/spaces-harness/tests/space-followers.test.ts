@@ -3,7 +3,7 @@ import { assertProperty } from '@platform/property-shared/assert-property';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import sql from '@platform/sql-shared/sql';
 import { openConformanceDb } from '@product/permissions-shared/world';
-import { SPACE_TABLES } from '@product/spaces-harness/space-decision-world';
+import { SPACE_TABLES } from '@product/space-server-harness/space-tables';
 import { MySpaceIdsLoader } from '@product/spaces-server/load-my-space-ids-sql';
 import { spaceFollowers } from '@product/spaces-server/space-followers';
 import { roomTopic } from '@product/spaces-shared/space-room-topic';

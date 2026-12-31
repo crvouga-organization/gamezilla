@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { deferredModule } from '@platform/async-shared/deferred';
 import { createDeadlineFetch } from '@platform/http-client-shared/deadline-fetch';
 import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
 import { createVirtualClock } from '@platform/test-runtime-shared/clock';
@@ -79,4 +80,27 @@ test('a deliberately held answer still reaches its virtual request deadline', as
   expect(accepted).toBe(1);
   expect(result).toBeInstanceOf(HttpNetworkError);
   expect(clock.now()).toBe(120_000);
+});
+
+test('a watchdog never fires because the code it waits for is slow to load', async () => {
+  const clock = createVirtualClock();
+  const scheduler = createScheduler(clock);
+  const timers = createTimers(scheduler);
+  const code = deferredModule(async () => {
+    for (let turn = 0; turn < 50; turn++)
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    return 'ready';
+  });
+  let result = 'loading';
+  scheduler.scheduleAfter(100, () => {
+    const watchdog = timers.setTimeout(() => {
+      result = 'stuck';
+    }, 30_000);
+    void code.load().then((loaded) => {
+      timers.clearTimeout(watchdog);
+      result = loaded;
+    });
+  });
+  await createSerializedRunFor(scheduler)(120_000);
+  expect(result).toBe('ready');
 });

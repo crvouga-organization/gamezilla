@@ -2,6 +2,8 @@ import { createHarnessClock } from '@platform/clock-shared/harness-clock';
 import type { Message } from '@platform/message-shared/message';
 import type { ServerOperation } from '@product/permissions-shared/server';
 import { OperationRefused } from '@product/permissions-shared/server';
+import { createInProcessRoomNode } from '@product/space-server-harness/in-process-room-node';
+import { SPACE_ID } from '@product/space-server-harness/space-tables';
 import { spaceRoomGrants } from '@product/spaces-server/space-room-grants';
 import { Increment } from '@product/spaces-shared/counter';
 import type { GameDefinition } from '@product/spaces-shared/game';
@@ -13,9 +15,8 @@ import {
 import { spaceConnectionView } from '@product/spaces-shared/space-module';
 import { createSpaceRoomAuthorizer } from '@product/spaces-shared/space-room-authorize';
 import type { HarnessRoomGateway } from '@product/test-world-harness/composition';
-import { createInProcessRoomNode } from './in-process-room-node';
 import { answerOfRoomCommand } from './room-command-probe';
-import { memberIdOf, SPACE_ID } from './space-decision-world';
+import { memberIdOf } from './space-decision-world';
 
 export function roomCommandOperation(
   payload: Message,

@@ -116,6 +116,25 @@ test('keyboard submission reports a failed save inline and retries with the same
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
+// regression: a-refused-place-name-gave-no-reason
+test('a place name that is refused says so', async () => {
+  const { client } = await mountDetailsScreen(blank);
+  spyOn(client, 'mutate').mockResolvedValueOnce({
+    ok: false,
+    failures: [
+      {
+        rule: 'updateProfileDetails',
+        code: 'PLACE_NAME_NOT_ALLOWED',
+        message: 'That place name is not allowed.',
+      },
+    ],
+  });
+  screen.getByTestId('profile-details-save').click();
+  const error = await screen.findByRole('alert');
+  expect(error.textContent).toContain("That place name can't be used");
+  expect(error.closest('[data-unexplained]')).toBeNull();
+});
+
 test('a late profile snapshot fills untouched fields and keeps local edits', async () => {
   const { calls, publish } = await mountDetailsScreen(blank);
   const field = screen.getByTestId('profile-city-input');

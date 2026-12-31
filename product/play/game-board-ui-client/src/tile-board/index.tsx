@@ -1,16 +1,11 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import {
   BoardRefusal,
   type BoardRefusalProps,
 } from '@product/game-ui-client/game-board-stage';
 import type { JSX } from '@solidjs/web';
-import {
-  createEffect,
-  createSignal,
-  createUniqueId,
-  For,
-  Show,
-} from 'solid-js';
+import { createSignal, createUniqueId, For, Show } from 'solid-js';
 import { useTileBoardActions } from './actions';
 import styles from './tile-board.module.css';
 
@@ -247,7 +242,7 @@ function useFocusBoardOnEntry(
   board: () => HTMLDivElement | undefined,
   shouldFocus: () => boolean | undefined
 ): void {
-  createEffect(
+  createSteadyEffect(
     () => ({ element: board(), focus: shouldFocus() }),
     ({ element, focus }, previous) => {
       if (focus && element && element !== previous?.element)

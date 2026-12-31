@@ -66,6 +66,7 @@ const pages = {
     refreshable: true,
   },
   directory,
+  arriving: directory,
   history: directory,
   profile: directory,
   invitation: { ...prose, refreshable: true },

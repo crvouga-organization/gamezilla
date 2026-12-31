@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync } from 'node:fs';
-import {
-  field,
-  text,
-  texts,
-} from '@platform/outbox-formal-harness/formal-json';
+import { field, text, texts } from '@platform/formal-tools-server/formal-json';
 import { TLA_DIR } from '@platform/outbox-formal-harness/paths';
 import { checks, manifestJson, runModelChecks } from './model-checks';
 

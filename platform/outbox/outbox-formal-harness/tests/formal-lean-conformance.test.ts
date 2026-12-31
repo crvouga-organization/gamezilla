@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { createMessageNamespace } from '@platform/message-shared/message';
 import {
   field,
   items,
   maybeNatural,
   naturals,
-} from '@platform/outbox-formal-harness/formal-json';
+} from '@platform/formal-tools-server/formal-json';
+import { createMessageNamespace } from '@platform/message-shared/message';
 import { buildLean, leanVectors } from '@platform/outbox-formal-harness/lean';
 import { OutboxConsumerRegistry } from '@platform/outbox-shared/define-consumer';
 import { groupMissingFromRows } from '@platform/outbox-shared/ensure-deliveries';

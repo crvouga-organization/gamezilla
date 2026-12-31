@@ -1,11 +1,12 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { isViewingSpaceClient } from '@product/spaces-device-shared/space-presence-client-id';
 import {
   NoteActivity,
   SpaceActivityAttr,
 } from '@product/spaces-shared/space-activity';
-import { createEffect, createSignal } from 'solid-js';
+import { createSignal } from 'solid-js';
 import { useSpaceRoomClientId } from './space-room-context';
 import {
   useSpaceRoomDispatch,
@@ -97,6 +98,7 @@ type NoteDue = {
   readonly id: string;
   readonly recorded: number | undefined;
   readonly epoch: number;
+  readonly attempt: number;
 };
 
 export function useNoteSpaceActivity(): () => void {
@@ -117,19 +119,23 @@ export function useNoteSpaceActivity(): () => void {
     dispatch(NoteActivity({ clientId: id, at: clock.now() }));
   };
 
-  createEffect(
+  createSteadyEffect(
     () => engine.status().online,
     (online) =>
       onOnlineChange(state, online, () => setEpoch((value) => value + 1))
   );
 
-  createEffect(
+  createSteadyEffect(
     (): NoteDue | null => {
-      attempt();
       const id = clientId();
       const online = engine.status().online && connected();
       if (id === null || !isViewingSpaceClient(id) || !online) return null;
-      return { id, recorded: activity()[id], epoch: epoch() };
+      return {
+        id,
+        recorded: activity()[id],
+        epoch: epoch(),
+        attempt: attempt(),
+      };
     },
     (due) => {
       if (due === null || alreadyNoted(state, due.recorded, due.epoch)) return;

@@ -2,7 +2,6 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegionPair } from '@platform/sync-engine-snapshots-client/query-region';
 import { useMyId } from '@product/auth-client/use-current-user';
-import { GameReference } from '@product/collab-ui-client/space-directory';
 import {
   matchActivity,
   matchRecord,
@@ -43,7 +42,7 @@ export function SyncedMatchActivity(props: {
   return (
     <ProfileMatchActivityView
       state={state()}
-      onRetry={() => void engine.refreshQueries()}
+      onRetry={() => engine.refreshQueries()}
     />
   );
 }
@@ -65,8 +64,4 @@ export function ProfileMatchActivity(props: {
       </Match>
     </Switch>
   );
-}
-
-export function GameArtSlot(props: { readonly gameId: string }): JSX.Element {
-  return <GameReference gameId={props.gameId} />;
 }

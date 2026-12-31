@@ -3,6 +3,13 @@ import type { AccountPrivacyContribution } from '@product/app-module-shared/acco
 
 export const PROFILE_PRIVACY: AccountPrivacyContribution = {
   name: 'profile',
+  tables: [
+    'profile',
+    'profile_details',
+    'profile_privacy_settings',
+    'profile_activity_posts',
+    'profile_activity_reactions',
+  ],
   snapshot: async ({ tx, env }) => {
     const [profiles, details, privacy, posts, reactions] = await Promise.all([
       tx.query(
@@ -33,6 +40,7 @@ export const PROFILE_PRIVACY: AccountPrivacyContribution = {
     ]);
     return [...profiles, ...details, ...privacy, ...posts, ...reactions];
   },
+  withdrawalStatus: 'immediate',
   withdraw: async ({ tx, env }) => {
     const now = (env.serverNow ?? env.now)().toISOString();
     await tx.run(

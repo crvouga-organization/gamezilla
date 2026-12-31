@@ -107,7 +107,7 @@ async function createProfile(
   const network = orderedNetwork(session, (from, to, payload) =>
     tap.record(from, to, payload)
   );
-  const host = timerProbe(session.ports.clock, session.ports.timers);
+  const host = timerProbe(session.scheduler.clock, session.ports.timers);
   const viewers = Array.from({ length: spectators }, (_, i) => `viewer-${i}`);
   const kit = await createRoomHarnessRuntime({
     session: {

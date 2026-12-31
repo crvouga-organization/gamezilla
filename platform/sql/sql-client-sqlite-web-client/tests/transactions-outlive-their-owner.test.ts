@@ -98,6 +98,29 @@ describe.each([
       expect(await notes()).toEqual(['first half', 'second half']);
     }
   );
+
+  // regression: an-untouched-commit-failed-with-its-owner
+  test.each([undefined, 'foreground-local-write'] as const)(
+    'a change (%s) is saved once although that tab closes just before it is complete',
+    async (mode) => {
+      using browser = installFakeBrowser();
+      const { notes, createOwner } = await openDisk();
+      const closing = openTab(browser, { createOwner, forceLeaderElection });
+      const open = openTab(browser, { createOwner, forceLeaderElection });
+      await closing.connect();
+      await open.connect();
+      const saved = outcomeOf(
+        open.transaction(async (tx) => {
+          await write(tx, 'a note');
+          void closing.disconnect();
+          return 'saved';
+        }, mode)
+      );
+      await passTime(browser, 1_000, 25);
+      expect(saved.value).toBe('saved');
+      expect(await notes()).toEqual(['a note']);
+    }
+  );
 });
 
 type Answers = Partial<Record<RpcOp, 'nothing' | 'owner lost'>>;

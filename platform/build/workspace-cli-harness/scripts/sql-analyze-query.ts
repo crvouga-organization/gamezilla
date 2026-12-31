@@ -214,7 +214,7 @@ function openSelectCte(work: SelectCteWork, stack: Work[]): void {
     op: 'keys',
     select: work.stmt,
     relations,
-    ctx: work.nested,
+    ctx: { ...work.nested, ctes: work.inner.ctes ?? work.nested.ctes },
     outer: work.outer,
     box: keys,
   });
@@ -284,6 +284,7 @@ function finishSelect(work: SelectRelsWork, stack: Work[]): void {
   const relations = work.rels.rels ?? [];
   checkSelect(work, relations);
   work.box.rels = relations;
+  work.box.ctes = work.ctx.ctes;
   stack.push({ op: 'seq', items: selectJobs(work, relations), index: 0 });
 }
 

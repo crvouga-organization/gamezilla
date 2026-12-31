@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { StoreBillingPort } from '@platform/payments-shared/store-billing-port';
 import { SUBSCRIPTION_OFFER } from '@product/billing-shared/subscription-offer';
-import { type Accessor, createEffect, createSignal } from 'solid-js';
+import { type Accessor, createSignal } from 'solid-js';
 
 type NativeStorePrices = {
   readonly prices: Accessor<Readonly<Record<string, string>> | undefined>;
@@ -17,7 +18,7 @@ export function useNativeStorePrices(
   >(undefined);
   const [error, setError] = createSignal(false);
   const [attempt, setAttempt] = createSignal(0);
-  createEffect(
+  createSteadyEffect(
     () => [storeBilling, attempt()] as const,
     ([billing]) => {
       setPrices(undefined);

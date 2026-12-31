@@ -1,4 +1,4 @@
-import { HttpNetworkError } from '@platform/http-client-shared/http-network-error';
+import { assert } from '@platform/assert-shared/singleton';
 import type { HttpFetch } from '@platform/http-client-shared/types';
 import type { SecureStorageStore } from '@platform/secure-storage-shared/secure-storage-store';
 import {
@@ -17,38 +17,27 @@ import {
 } from '@product/auth-shared/guest-introduction';
 import { shouldBindAnonUserAfterEnsure } from '@product/auth-shared/resolve-client-identity';
 import { SessionCapabilityStore } from '@product/auth-shared/session-capability';
+import type { AskAgain, AskingLog } from './ask-again';
+import { askAgainOrGiveUp, askWhileWanted } from './ask-again';
 import { isDeviceNew } from './use-device-id';
 
-const MAX_RETRY_ATTEMPTS = Number.MAX_SAFE_INTEGER;
-
-type GuestAccountLogger = {
-  info: (msg: string, meta?: Record<string, unknown>) => void;
-  warn: (msg: string, meta?: Record<string, unknown>) => void;
-  error: (msg: string, meta?: Record<string, unknown>) => void;
+export type GuestAccountRefs = {
+  readonly mintedIdRef: { current: string | null };
+  readonly askingGuestRef: { current: string | null };
+  readonly introducedGuestRef: { current: string | null };
+  readonly askAgain: AskAgain;
 };
 
-export type GuestAccountDeps = {
+export type GuestAccountDeps = GuestAccountRefs & {
   apiUrl: string;
   deviceId: string;
   fetchFn: HttpFetch;
   store: SecureStorageStore;
-  log: GuestAccountLogger;
+  log: AskingLog;
   createId: CreateId;
   serverDemand?: ServerDemand | undefined;
   waitUntilAvailable?: (signal?: AbortSignal | null) => Promise<void>;
 };
-
-type Introduction = {
-  readonly localId: string;
-  readonly adoptDifferentRemote: boolean;
-};
-
-type Introduced = {
-  readonly accountId: string;
-  readonly done: Promise<void>;
-};
-
-const introducedHere = new WeakMap<SecureStorageStore, Introduced>();
 
 export function readStoredAccountId(store: SecureStorageStore): string | null {
   const value = store.getValue(LAST_LOCAL_ACCOUNT_ID_KEY);
@@ -56,29 +45,38 @@ export function readStoredAccountId(store: SecureStorageStore): string | null {
 }
 
 export class GuestAccount {
+  private readonly again: (localId: string) => Promise<void>;
+
   constructor(
-    private readonly deps: GuestAccountDeps & {
-      readonly wantedToken: () => string | null;
-    }
-  ) {}
+    private readonly deps: GuestAccountDeps,
+    private readonly wantedToken: () => string | null
+  ) {
+    assert.defined(deps.askAgain, 'a lost question about a guest is repeated');
+    this.again = (localId) => this.introduce(localId);
+  }
 
   async bindThenIntroduce(): Promise<void> {
     if (this.isSignedIn()) return;
-    const previous = readStoredAccountId(this.deps.store);
-    const localId = previous ?? this.deps.createId();
-    if (previous === null) {
-      if (this.mayStayOnDevice())
-        await keepGuestUnmet(this.deps.store, localId);
-      await this.deps.store.write(LAST_LOCAL_ACCOUNT_ID_KEY, localId);
-    }
+    const localId =
+      readStoredAccountId(this.deps.store) ?? (await this.becomeNew());
     if (!(await this.staysUntilServerNeeded(localId))) return;
-    await this.introduce({ localId, adoptDifferentRemote: previous === null });
+    this.deps.askAgain.forget();
+    await this.introduce(localId);
   }
 
   async replace(): Promise<void> {
-    const localId = this.deps.createId();
-    await this.deps.store.write(LAST_LOCAL_ACCOUNT_ID_KEY, localId);
-    await this.introduce({ localId, adoptDifferentRemote: true });
+    await this.introduce(await this.becomeNew());
+  }
+
+  async becomeNew(): Promise<string> {
+    const { store, mintedIdRef, createId } = this.deps;
+    const here = readStoredAccountId(store);
+    if (here !== null && here === mintedIdRef.current) return here;
+    const localId = createId();
+    mintedIdRef.current = localId;
+    if (this.mayStayOnDevice()) await keepGuestUnmet(store, localId);
+    await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, localId);
+    return localId;
   }
 
   private isSignedIn(): boolean {
@@ -103,71 +101,70 @@ export class GuestAccount {
     return !this.isSignedIn() && readStoredAccountId(store) === localId;
   }
 
-  private introduce(args: Introduction): Promise<void> {
-    const { store } = this.deps;
-    const earlier = introducedHere.get(store);
-    if (earlier?.accountId === args.localId) return earlier.done;
-    const introduced: Introduced = {
-      accountId: args.localId,
-      done: this.askServer(args).then((isKnown) => {
-        if (!isKnown && introducedHere.get(store) === introduced)
-          introducedHere.delete(store);
-      }),
-    };
-    introducedHere.set(store, introduced);
-    return introduced.done;
+  private async introduce(localId: string): Promise<void> {
+    const { askingGuestRef: asking, introducedGuestRef: introduced } =
+      this.deps;
+    if (asking.current === localId || introduced.current === localId) return;
+    asking.current = localId;
+    await this.askAbout(localId);
+    if (asking.current === localId) asking.current = null;
   }
 
-  private async askServer(args: Introduction): Promise<boolean> {
+  private async askAbout(localId: string): Promise<void> {
+    const { askAgain, log, store } = this.deps;
     try {
-      await startGuestIntroduction(this.deps.store, args.localId);
-      const userId = await this.ensureWithRetries(args.localId);
-      await finishGuestIntroduction(this.deps.store);
-      await this.adopt(userId, args);
-      return true;
+      await startGuestIntroduction(store, localId);
+      const userId = await this.askWhichGuest(localId);
+      if (userId === null || !this.isStillHere(localId)) {
+        log.info('anon ensure discarded; somebody else is here');
+        return;
+      }
+      askAgain.forget();
+      await finishGuestIntroduction(store);
+      await this.settle(localId, userId);
     } catch (error) {
-      if (!(error instanceof HttpNetworkError))
-        this.deps.log.error('auth/anon/ensure failed', {
-          error: error instanceof Error ? error.message : String(error),
-        });
-      return false;
-    }
-  }
-
-  private async adopt(userId: string, args: Introduction): Promise<void> {
-    if (!shouldBindAnonUserAfterEnsure(this.deps.wantedToken())) {
-      this.deps.log.info('anon ensure discarded; session token present');
-      return;
-    }
-    if (userId === args.localId) return;
-    if (!args.adoptDifferentRemote) {
-      this.deps.log.info('anon ensure kept local account id', {
-        localId: args.localId,
-        userId,
+      if (!this.isStillHere(localId)) return;
+      askAgainOrGiveUp(this.deps, {
+        name: 'auth/anon/ensure',
+        error,
+        question: () => this.again(localId),
       });
-      return;
     }
-    await this.deps.store.write(LAST_LOCAL_ACCOUNT_ID_KEY, userId);
   }
 
-  private async ensureWithRetries(userId: string): Promise<string> {
+  private isStillHere(localId: string): boolean {
+    return (
+      shouldBindAnonUserAfterEnsure(this.wantedToken()) &&
+      readStoredAccountId(this.deps.store) === localId
+    );
+  }
+
+  private async settle(localId: string, userId: string): Promise<void> {
+    const { introducedGuestRef, log, mintedIdRef, store } = this.deps;
+    const isNew = mintedIdRef.current === localId;
+    mintedIdRef.current = null;
+    introducedGuestRef.current = isNew ? userId : localId;
+    if (userId === localId) return;
+    if (isNew) await store.write(LAST_LOCAL_ACCOUNT_ID_KEY, userId);
+    else log.info('anon ensure kept local account id', { localId, userId });
+  }
+
+  private async askWhichGuest(localId: string): Promise<string | null> {
     await this.deps.waitUntilAvailable?.();
-    for (let attempt = 0; attempt < MAX_RETRY_ATTEMPTS; attempt++) {
-      try {
-        const result = await ensureAnonAuth({
+    if (!this.isStillHere(localId)) return null;
+    return await askWhileWanted({
+      waitUntilAvailable: this.deps.waitUntilAvailable,
+      isWanted: () => this.isStillHere(localId),
+      ask: async () => {
+        const { userId } = await ensureAnonAuth({
           apiUrl: this.deps.apiUrl,
           deviceId: this.deps.deviceId,
           fetchFn: this.deps.fetchFn,
           forceNew: false,
-          userId,
+          userId: localId,
         });
-        return result.userId;
-      } catch (error) {
-        if (!(error instanceof HttpNetworkError)) throw error;
-        if (this.deps.waitUntilAvailable === undefined) throw error;
-        await this.deps.waitUntilAvailable();
-      }
-    }
-    throw new Error('auth/anon/ensure exhausted its retry budget');
+        return userId;
+      },
+    });
   }
 }

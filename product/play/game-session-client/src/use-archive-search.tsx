@@ -5,12 +5,10 @@ import {
   useScreenActive,
 } from '@platform/clock-client/display-refresh';
 import {
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  untrack,
-} from 'solid-js';
+  createSteadyEffect,
+  createSteadyMemo,
+} from '@platform/clock-client/steady';
+import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { type ArchiveRequest, archiveMirror } from './archive-mirror';
 import { archiveContract } from './archive-search';
 import type { GameHistoryScreenViewProps } from './game-history-screen-view';
@@ -56,7 +54,7 @@ export function useArchiveSearch(
   );
   const { mirror, fallback } = useMirror(needed);
   const profiles = useProfiles(props, mirror);
-  const input = createMemo((): ArchiveRequest | undefined => {
+  const input = createSteadyMemo((): ArchiveRequest | undefined => {
     if (!mirror()) return;
     const { term, playerOnly } = criteria();
     return {
@@ -76,22 +74,24 @@ export function useArchiveSearch(
     request: ArchiveRequest;
     result: Result;
   }>();
-  createEffect(input, (request) => {
-    const session = untrack(mirror);
-    setAnswer(undefined);
-    if (!request || !session) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    void session.search(request, signal).then(
-      (result) => {
-        if (!signal.aborted) setAnswer({ request, result });
-      },
-      () => {
-        if (!signal.aborted) fallback();
-      }
-    );
-    return () => controller.abort();
-  });
+  createSteadyEffect(
+    () => ({ session: mirror(), request: input() }),
+    ({ session, request }) => {
+      setAnswer(undefined);
+      if (!request || !session) return;
+      const controller = new AbortController();
+      const { signal } = controller;
+      void session.search(request, signal).then(
+        (result) => {
+          if (!signal.aborted) setAnswer({ request, result });
+        },
+        () => {
+          if (!signal.aborted) fallback();
+        }
+      );
+      return () => controller.abort();
+    }
+  );
   const result = createMemo(() => {
     const response = answer();
     return response && response.request === input()

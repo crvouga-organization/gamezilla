@@ -23,7 +23,12 @@ import {
   current,
   toldOf,
 } from './game-session-set-up-world';
-import { hostOf, setupGameSession, sideOf } from './game-world';
+import {
+  AT_THE_DEADLINE,
+  hostOf,
+  setupGameSession,
+  sideOf,
+} from './game-world';
 
 const SECOND_MS = 1000;
 
@@ -60,6 +65,7 @@ Given(
     await w.s.advanceTime(
       gameSessionTimeLeft(game, side, await w.s.read(readGameSessionTime))
     );
+    w.memo.set(AT_THE_DEADLINE, true);
   }
 );
 

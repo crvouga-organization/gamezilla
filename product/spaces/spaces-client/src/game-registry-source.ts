@@ -1,9 +1,17 @@
+import { createArrival } from '@platform/async-client/live-read';
+import { unlistedModule } from '@platform/async-shared/deferred';
+import { perStart } from '@platform/cache-shared/fresh-start';
 import type {
   GameClientAction,
   GameClientDefinition,
   GameDefinition,
 } from '@product/spaces-shared/game';
-import { createContext, useContext } from 'solid-js';
+import {
+  type Accessor,
+  createContext,
+  createSignal,
+  useContext,
+} from 'solid-js';
 
 export type GameOutline = {
   readonly id: string;
@@ -35,9 +43,9 @@ export type GameRegistry = {
   readonly clients: readonly GameClientDefinition[];
 };
 
-export type DeferredGameRegistry = {
-  readonly current: () => GameRegistry | null;
-  readonly load: () => Promise<GameRegistry>;
+export type DeferredGameRegistry<Games extends GameRegistry = GameRegistry> = {
+  readonly current: () => Games | null;
+  readonly load: () => Promise<Games>;
   readonly subscribe: (listener: () => void) => () => void;
 };
 
@@ -49,33 +57,42 @@ export function isDeferredGameRegistry(
   return 'load' in source;
 }
 
-export function createDeferredGameRegistry(
-  loadRegistry: () => Promise<GameRegistry>
-): DeferredGameRegistry {
-  let resolved: GameRegistry | null = null;
-  let pending: Promise<GameRegistry> | null = null;
+export function createDeferredGameRegistry<Games extends GameRegistry>(
+  loadRegistry: () => Promise<Games>
+): DeferredGameRegistry<Games> {
+  const part = unlistedModule(loadRegistry);
+  const announced = perStart(() => new Set<GameRegistry>());
   const listeners = new Set<() => void>();
-  const load = (): Promise<GameRegistry> => {
-    if (resolved !== null) return Promise.resolve(resolved);
-    pending ??= loadRegistry().then(
-      (registry) => {
-        resolved = registry;
-        for (const listener of listeners) listener();
-        return registry;
-      },
-      (error: unknown) => {
-        pending = null;
-        throw error;
-      }
-    );
-    return pending;
+  const announce = (registry: GameRegistry): void => {
+    if (announced().has(registry)) return;
+    announced().add(registry);
+    for (const listener of listeners) listener();
   };
   return {
-    current: () => resolved,
-    load,
+    current: () => part.peek() ?? null,
+    load: async () => {
+      const registry = await part.load();
+      announce(registry);
+      return registry;
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+  };
+}
+
+export function useGamesOnRequest(
+  source: DeferredGameRegistry,
+  load: () => Promise<GameRegistry> = source.load
+): { readonly requests: Accessor<number>; readonly request: () => void } {
+  const [requests, setRequests] = createSignal(0);
+  createArrival<GameRegistry>(
+    { load, peek: () => source.current() ?? undefined },
+    { wanted: () => requests() > 0, hurry: requests }
+  );
+  return {
+    requests,
+    request: () => void setRequests((count) => count + 1),
   };
 }

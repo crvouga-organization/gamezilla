@@ -25,6 +25,7 @@
     "@platform/a11y-shared": "workspace:*",
     "@platform/alloy-shared": "workspace:*",
     "@platform/assert-shared": "workspace:*",
+    "@platform/async-shared": "workspace:*",
     "@platform/browser-client": "workspace:*",
     "@platform/browser-shared": "workspace:*",
     "@platform/bun-test-solid-client": "workspace:*",
@@ -123,6 +124,7 @@
   },
   "devDependencies": {
     "@platform/alloy-server": "workspace:*",
+    "@platform/clock-client": "workspace:*",
     "@platform/db-schema-shared": "workspace:*",
     "@platform/db-schema-sqlite-shared": "workspace:*",
     "@platform/dmn-server": "workspace:*",

@@ -99,3 +99,27 @@ test('a list that nobody wants any more is not asked for again', async () => {
   expect(asked).toEqual([['people']]);
   await runtime.stopAndDrain();
 });
+
+test('a list that is let go and wanted again before anybody asked is asked for once', async () => {
+  const { answerAll, asked, runtime, want } = openScreen();
+  runtime.start();
+  want('people').unsubscribe();
+  const again = want('people');
+  await answerAll();
+  expect(await isAnswered(again)).toBe(true);
+  expect(asked).toEqual([['people']]);
+  await runtime.stopAndDrain();
+});
+
+test('somebody else who still looks at the list keeps its question', async () => {
+  const { answerAll, asked, runtime, want } = openScreen();
+  runtime.start();
+  const stays = want('people');
+  const goes = want('people');
+  await pass(200);
+  goes.unsubscribe();
+  await answerAll();
+  expect(await isAnswered(stays)).toBe(true);
+  expect(asked).toEqual([['people']]);
+  await runtime.stopAndDrain();
+});

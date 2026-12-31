@@ -1,6 +1,7 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { moveFocus } from '@platform/ui-client/move-focus';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createSignal, untrack } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 
 const MOVES: Readonly<Record<string, (at: number, last: number) => number>> = {
   ArrowRight: (at, last) => Math.min(last, at + 1),
@@ -24,7 +25,7 @@ export function createHandFocus(
     buttons()[next]?.focus();
   };
   let played = false;
-  createEffect(
+  createSteadyEffect(
     () => ({ last: ids().length - 1, was: untrack(current) }),
     ({ last, was }) => {
       const at = Math.min(was, Math.max(0, last));
@@ -99,4 +100,11 @@ export function handCardStyle(
     '--hand-narrow-row': String(Math.floor(index / NARROW_ROW)),
     '--hand-narrow-step': String(index % NARROW_ROW),
   };
+}
+
+export function sameList(previous: readonly string[], next: readonly string[]) {
+  return (
+    previous.length === next.length &&
+    next.every((item, i) => item === previous[i])
+  );
 }

@@ -18,6 +18,7 @@
         "@platform/alloy-server#src",
         "@platform/alloy-shared#src",
         "@platform/assert-shared#src",
+        "@platform/async-shared#src",
         "@platform/browser-client#src",
         "@platform/browser-shared#src",
         "@platform/bun-test-solid-client#src",

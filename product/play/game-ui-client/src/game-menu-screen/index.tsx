@@ -1,5 +1,6 @@
 import { present } from '@platform/assert-shared/present';
 import { Trans, useLingui } from '@platform/lingui-solid-client/macro';
+import { SdkButton } from '@platform/ui-client/button-parts';
 import { ChevronRightIcon } from '@platform/ui-client/icons';
 import type { MainMenuItem } from '@platform/ui-client/main-menu-item-row';
 import { useConfirmNavigation } from '@platform/ui-client/pending-navigation';
@@ -14,7 +15,6 @@ import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import styles from '@product/game-ui-client/game-menu-screen/game-menu-screen.module.css';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { type Accessor, createMemo, For, Show } from 'solid-js';
 import { GameLobbyScreen, GameModeCard } from '../game-lobby/index';
 

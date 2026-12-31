@@ -6,6 +6,7 @@ import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/tar
 import { BROWSER_DATABASE_TARGETS } from '../src/targets';
 
 const open = { action: 'openTab', args: [0, 2_000] };
+const openAnother = { action: 'openTab', args: [1, 2_000] };
 const kill = { action: 'killTab', args: [0, 5] };
 const save = { action: 'save', args: [0, 2_000] };
 
@@ -36,13 +37,13 @@ for (const target of BROWSER_DATABASE_TARGETS.filter(
     .sort();
 
   test(`${target.id} offers and fires every catalogued browser fault`, async () => {
-    const base = await play(target, [open, save, kill]);
+    const base = await play(target, [open, openAnother, save, kill]);
     for (const { sites } of base.timeline)
       expect(Object.keys(sites ?? {}).sort()).toEqual(faults);
     const report = await exploreFaults({
       target,
       base,
-      maxReplays: 100,
+      maxReplays: 150,
       limits: null,
       expired: () => false,
     });

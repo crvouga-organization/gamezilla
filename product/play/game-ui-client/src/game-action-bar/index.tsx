@@ -1,3 +1,4 @@
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { useLingui } from '@platform/lingui-solid-client/macro';
 import { BottomActionRow } from '@platform/ui-client/bottom-action-bar';
 import { Button } from '@platform/ui-client/button';
@@ -19,7 +20,7 @@ import { createScreenSlot } from '@platform/ui-client/screen-slot';
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { createEffect, createMemo, createSignal, For, Show } from 'solid-js';
+import { createMemo, createSignal, For, Show } from 'solid-js';
 import {
   destructiveCommand,
   fitWithMore,
@@ -204,7 +205,7 @@ function createDismissal(
   opened: () => HTMLElement | undefined,
   close: () => void
 ): void {
-  createEffect(opened, (element) => {
+  createSteadyEffect(opened, (element) => {
     if (element === undefined) return;
     const doc = element.ownerDocument;
     const trigger = element.querySelector<HTMLElement>('[data-more-commands]');
@@ -246,7 +247,7 @@ function createRowOverflow() {
   const [row, setRow] = createSignal<HTMLElement>();
   const [more, setMore] = createSignal(false);
   const [open, setOpen] = createSignal(false);
-  createEffect(row, (element) => {
+  createSteadyEffect(row, (element) => {
     if (element === undefined || typeof ResizeObserver === 'undefined') return;
     return observeRowOverflow(element, (hasMore) => {
       setMore(hasMore);

@@ -1,0 +1,4 @@
+{
+  "summary": "In Light Cycles 3 to 11 of 100 cells were entered a refresh of the display too early or too late, because the worker that calculates the game did not know when its picture would be seen.",
+  "regressionTest": "product/games/light-cycles/light-cycles-harness/tests/light-cycles-even-pictures.test.ts"
+}

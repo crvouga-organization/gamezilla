@@ -24,7 +24,7 @@ export function restingTimers({ ports, scheduler }: Session): Timers {
     scheduler.schedule(async () => {
       run();
       await waitQuiescence();
-    }, ports.clock.now() + Math.max(0, ms));
+    }, scheduler.clock.now() + Math.max(0, ms));
   return {
     setTimeout: start,
     clearTimeout: cancel,

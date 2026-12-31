@@ -275,7 +275,7 @@ async function bootApp(env: ApiWorkerEnv): Promise<BootedApp> {
     observeAuthority: observeRoomAuthority,
   });
   const hosts = createServerHosts();
-  const mounted = mountProductApp({
+  const mounted = await mountProductApp({
     serverEnv,
     billing,
     rooms,

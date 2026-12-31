@@ -17,11 +17,13 @@ import type {
 import {
   chunkCountOf,
   chunkLengthOf,
+  MAX_BLOB_BYTES,
+} from '@platform/sync-engine-results-shared/blob-wire';
+import {
   MAX_ACTOR_BLOB_BYTES,
   MAX_ACTOR_BLOBS,
-  MAX_BLOB_BYTES,
   UNREFERENCED_BLOB_TTL_MS,
-} from '@platform/sync-engine-results-shared/blob-wire';
+} from '@platform/sync-engine-results-shared/storage-limits';
 import { BlobRefusedError } from '@platform/sync-engine-shared/failures';
 import {
   deleteBlobRecords,

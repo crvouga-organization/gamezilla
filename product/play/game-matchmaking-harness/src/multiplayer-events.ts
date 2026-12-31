@@ -34,7 +34,7 @@ export const controlledMultiplayerCommand = scenarioAction({
     if (session === null) return;
     const app = s.harness.composition.app;
     const mutation = (await app.mutations())[command.name];
-    if (mutation === undefined)
+    if (mutation === undefined || mutation.execution === 'server')
       throw new Error(`Unknown command ${command.name}`);
     const parsed = await mutation.args['~standard'].validate({
       spaceId: (await multiplayerSpaceId(s, actor)) ?? 'no-space',

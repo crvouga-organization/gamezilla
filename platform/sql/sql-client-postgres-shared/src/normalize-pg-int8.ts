@@ -17,7 +17,7 @@ export function bigintToJsonSafe(value: bigint): number | string {
   return text;
 }
 
-export function normalizePgInt8Value(value: unknown): unknown {
+export function normalizePgValue(value: unknown): unknown {
   let result: unknown;
   const pending: NormalizeTask[] = [
     {
@@ -34,21 +34,21 @@ export function normalizePgInt8Value(value: unknown): unknown {
   }
   if (pending.length === 0) return result;
   throw new RangeError(
-    `normalizePgInt8Value needs more than ${NORMALIZE_STEP_LIMIT} steps`
+    `normalizePgValue needs more than ${NORMALIZE_STEP_LIMIT} steps`
   );
 }
 
-export function normalizePgInt8Rows<T extends Record<string, unknown>>(
+export function normalizePgRows<T extends Record<string, unknown>>(
   rows: readonly T[]
 ): T[] {
-  return rows.map((row) => normalizePgInt8Row(row));
+  return rows.map((row) => normalizePgRow(row));
 }
 
-function normalizePgInt8Row<T extends Record<string, unknown>>(row: T): T {
+function normalizePgRow<T extends Record<string, unknown>>(row: T): T {
   if (!isPlainObject(row)) return row;
   const overrides: Record<string, unknown> = Object.create(null);
   for (const [key, nested] of Object.entries(row)) {
-    overrides[key] = normalizePgInt8Value(nested);
+    overrides[key] = normalizePgValue(nested);
   }
   return { ...row, ...overrides };
 }
@@ -63,10 +63,18 @@ function pushReversed(
   }
 }
 
+function instantText(moment: Date): string | Date {
+  return Number.isNaN(moment.getTime()) ? moment : moment.toISOString();
+}
+
 function expandNormalizeTask(task: NormalizeTask): readonly NormalizeTask[] {
   const { source, place } = task;
   if (typeof source === 'bigint') {
     place(bigintToJsonSafe(source));
+    return [];
+  }
+  if (source instanceof Date) {
+    place(instantText(source));
     return [];
   }
   if (Array.isArray(source)) return expandArray(source, place);
@@ -127,7 +135,7 @@ export function pgQueryRows(res: QueryResult): QueryResultRow[] {
   const rows = (res.rows ?? []).map((row) =>
     withInt8FieldsNormalized(row, integerColumns)
   );
-  return normalizePgInt8Rows(rows);
+  return normalizePgRows(rows);
 }
 
 function withInt8FieldsNormalized<T extends QueryResultRow>(

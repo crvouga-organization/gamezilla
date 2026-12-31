@@ -218,6 +218,7 @@ function sweepQueries() {
     retention: 'essential',
   });
   const spaceByLink = defineQuery({
+    hydrates: ['spaces'],
     name: 'spaceByLink',
     params: spaceIdParamsSchema(),
     sampleParams: { spaceId: 's1' },

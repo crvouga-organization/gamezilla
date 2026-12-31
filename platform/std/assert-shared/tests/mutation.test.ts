@@ -12,6 +12,9 @@ test('assert package rejects every scripted mutation', () => {
       'in-range-upper-bound-off',
       'bounded-length-off-by-one',
       'crash-allows-returning-handler',
+      'crash-tells-no-observer',
+      'crash-observer-never-stops',
+      'crash-observer-keeps-the-crashes',
       'present-allows-null',
     ])
   );

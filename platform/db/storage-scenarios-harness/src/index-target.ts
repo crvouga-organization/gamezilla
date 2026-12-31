@@ -1,4 +1,5 @@
 import { present } from '@platform/assert-shared/present';
+import type { IndexParts } from '@platform/db-indexes-harness/index-safety-system';
 import type { Observation } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioStep } from '@platform/deterministic-scenario-shared/scenario';
 import { systemTarget } from '@platform/deterministic-scenario-shared/system-target';
@@ -13,7 +14,7 @@ import { gen } from '@platform/test-runtime-shared/fast-check';
 import { virtualTimeRuntime } from '@platform/test-runtime-shared/virtual-time-runtime';
 import fc from 'fast-check';
 import { acceptsCatalogFault } from './catalog-store';
-import type { IndexArgs, IndexParts, IndexWorld, Lookup } from './index-world';
+import type { IndexArgs, IndexWorld, Lookup } from './index-world';
 import {
   finishIndexes,
   judgeIndexes,

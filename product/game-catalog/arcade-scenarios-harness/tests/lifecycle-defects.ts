@@ -25,3 +25,13 @@ export const LIFECYCLE_DEFECT: KnownDefect = {
   }),
   correct: LIGHT_CYCLES_LIFECYCLE_TARGET,
 };
+
+export const LEFTOVER_DEFECT: KnownDefect = {
+  name: 'a replacement screen that is never let go',
+  breaks: 'light-cycles.room-resources',
+  faulty: lightCyclesLifecycleTarget((game, options) => ({
+    ...connectSimulationRoomFixture(game, options),
+    dispose: () => undefined,
+  })),
+  correct: LIGHT_CYCLES_LIFECYCLE_TARGET,
+};

@@ -11,6 +11,7 @@ import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context'
 import { reachesServer } from '@platform/sync-engine-snapshots-client/sync-status';
 import { SPACE_ROOM_MODULE_NAME } from '@product/spaces-shared/space-room-topic';
 import { type Accessor, createMemo, untrack } from 'solid-js';
+import { useOptionalLocalSoloSpaces } from './local-solo-spaces';
 import { useSpaceStartedHere } from './space-admissions-in-flight';
 import { useHeldGameOf } from './space-module-context';
 import {
@@ -90,10 +91,20 @@ function useSpaceAwaitsFirstMeeting(): Accessor<boolean> {
 
 export function useSpaceReachesServer(): Accessor<boolean> {
   const engine = useSyncEngine();
+  const spaceId = useSpaceRoomSessionId();
+  const localSoloSpaces = useOptionalLocalSoloSpaces();
   const awaitsFirstMeeting = useSpaceAwaitsFirstMeeting();
-  return createMemo(
-    () => reachesServer(engine.status()) && !awaitsFirstMeeting()
-  );
+  return createMemo(() => {
+    const id = spaceId();
+    if (
+      localSoloSpaces !== null &&
+      id !== null &&
+      (!localSoloSpaces.ready() || localSoloSpaces.isLocal(id))
+    ) {
+      return false;
+    }
+    return reachesServer(engine.status()) && !awaitsFirstMeeting();
+  });
 }
 
 export function useSpaceCaughtUp(): Accessor<boolean> {

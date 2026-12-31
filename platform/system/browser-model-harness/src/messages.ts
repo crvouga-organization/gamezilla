@@ -1,6 +1,6 @@
 import type { BrowserThread } from './browser-thread';
-
-const ON_THE_WAY_MS = 1;
+import type { Arrivals, Lasts } from './pace';
+import { inOrder } from './pace';
 
 export type OnTheWay = (data: unknown) => readonly unknown[];
 
@@ -13,6 +13,8 @@ export type MessageEnd = {
   readonly addEventListener: (type: string, listener: () => void) => void;
 };
 
+type Way = { readonly onTheWay: OnTheWay; readonly lasts: Lasts };
+
 type OpenEnd = MessageEnd & {
   readonly receive: (data: unknown) => void;
   readonly hearClosing: () => void;
@@ -20,6 +22,7 @@ type OpenEnd = MessageEnd & {
 
 export type PortTerms = {
   readonly announcesClosing: boolean;
+  readonly lasts: (channel: string) => Lasts;
   readonly toFirst: OnTheWay;
   readonly toSecond: OnTheWay;
 };
@@ -27,9 +30,10 @@ export type PortTerms = {
 function openEnd(
   thread: BrowserThread,
   other: () => OpenEnd,
-  onTheWay: OnTheWay
+  { onTheWay, lasts }: Way
 ): OpenEnd {
   const inbox: unknown[] = [];
+  const arrivals = inOrder(thread, lasts);
   const closings: (() => void)[] = [];
   const state = { isOpen: true, isStarted: false };
   const deliver = (): void => {
@@ -49,10 +53,11 @@ function openEnd(
       thread.touch();
       for (const sent of onTheWay(structuredClone(data))) other().receive(sent);
     },
-    receive: (data) => {
-      inbox.push(data);
-      thread.later(deliver, ON_THE_WAY_MS);
-    },
+    receive: (data) =>
+      arrivals(() => {
+        inbox.push(data);
+        deliver();
+      }),
     start: () => {
       if (state.isStarted) return;
       state.isStarted = true;
@@ -63,10 +68,10 @@ function openEnd(
       if (type === 'close') closings.push(listener);
     },
     hearClosing: () =>
-      thread.later(() => {
+      arrivals(() => {
         end.onclose?.();
         for (const listener of closings) listener();
-      }, ON_THE_WAY_MS),
+      }),
   };
   thread.onEnd(close);
   return end;
@@ -75,18 +80,28 @@ function openEnd(
 export function connectPorts(
   first: BrowserThread,
   second: BrowserThread,
-  { announcesClosing, toFirst, toSecond }: PortTerms
+  { announcesClosing, lasts, toFirst, toSecond }: PortTerms
 ): readonly [MessageEnd, MessageEnd] {
   const heard = (end: OpenEnd): OpenEnd =>
     announcesClosing ? end : { ...end, hearClosing: () => undefined };
-  const one: OpenEnd = openEnd(first, () => heard(two), toSecond);
-  const two: OpenEnd = openEnd(second, () => heard(one), toFirst);
+  const one: OpenEnd = openEnd(first, () => heard(two), {
+    onTheWay: toSecond,
+    lasts: lasts(`${second.name} > ${first.name}`),
+  });
+  const two: OpenEnd = openEnd(second, () => heard(one), {
+    onTheWay: toFirst,
+    lasts: lasts(`${first.name} > ${second.name}`),
+  });
   return [one, two];
 }
 
 type Channel = Pick<MessageEnd, 'onmessage' | 'postMessage' | 'close'>;
 
-type Member = { readonly thread: BrowserThread; readonly channel: Channel };
+type Member = {
+  readonly thread: BrowserThread;
+  readonly channel: Channel;
+  readonly from: Map<Member, Arrivals>;
+};
 
 type Room = Set<Member>;
 
@@ -95,15 +110,28 @@ export type BroadcastChannels = {
   readonly openedBy: (thread: BrowserThread) => readonly string[];
 };
 
-function sendTo(room: Room, to: Member, data: unknown): void {
-  to.thread.later(() => {
-    if (room.has(to)) to.channel.onmessage?.({ data });
-  }, ON_THE_WAY_MS);
-}
+type Ways = Pick<Way, 'onTheWay'> & Pick<PortTerms, 'lasts'>;
 
-function enter(room: Room, thread: BrowserThread, onTheWay: OnTheWay): Channel {
+function enter(
+  room: Room,
+  thread: BrowserThread,
+  { onTheWay, lasts }: Ways
+): Channel {
+  const arrivalsAt = ({ from, thread: reader }: Member): Arrivals => {
+    const known = from.get(member);
+    if (known !== undefined) return known;
+    const channel = `${thread.name} >> ${reader.name}`;
+    const arrivals = inOrder(reader, lasts(channel));
+    from.set(member, arrivals);
+    return arrivals;
+  };
+  const sendTo = (to: Member, data: unknown): void =>
+    arrivalsAt(to)(() => {
+      if (room.has(to)) to.channel.onmessage?.({ data });
+    });
   const member: Member = {
     thread,
+    from: new Map(),
     channel: {
       onmessage: null,
       postMessage: (data) => {
@@ -112,8 +140,7 @@ function enter(room: Room, thread: BrowserThread, onTheWay: OnTheWay): Channel {
         if (!room.has(member))
           throw new DOMException('the channel is closed', 'InvalidStateError');
         for (const sent of onTheWay(structuredClone(data)))
-          for (const other of room)
-            if (other !== member) sendTo(room, other, sent);
+          for (const other of room) if (other !== member) sendTo(other, sent);
       },
       close: () => {
         room.delete(member);
@@ -125,14 +152,14 @@ function enter(room: Room, thread: BrowserThread, onTheWay: OnTheWay): Channel {
   return member.channel;
 }
 
-export function createBroadcastChannels(onTheWay: OnTheWay): BroadcastChannels {
+export function createBroadcastChannels(ways: Ways): BroadcastChannels {
   const rooms = new Map<string, Room>();
   return {
     constructorFor: (thread) => {
       function OpenChannel(name: string): Channel {
         const room = rooms.get(name) ?? new Set<Member>();
         rooms.set(name, room);
-        return enter(room, thread, onTheWay);
+        return enter(room, thread, ways);
       }
       return OpenChannel;
     },

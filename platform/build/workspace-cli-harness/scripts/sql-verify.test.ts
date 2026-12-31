@@ -115,6 +115,39 @@ test('idents accepts a static qualified map and a defineTable name', () => {
   ]);
 });
 
+test('a typed fragment is checked in the statement that uses it', () => {
+  const using = (column: string) => `
+    import sql, { type Sql } from '@platform/sql-shared/sql';
+    const isLong = () => sql<Record<string, unknown>>\`b.${column} > 0\`;
+    export function load(userId: string) {
+      return sql\`SELECT b.id FROM books AS b WHERE b.id = \${userId} AND \${isLong()} ORDER BY b.id\`;
+    }
+  `;
+  expect(rules(using('pages'))).toEqual([]);
+  expect(rules(using('page_count'))).toContain('sql-unknown-column');
+});
+
+test('a common table may bring its own', () => {
+  const among = (table: string) => `
+    import sql, { type Sql } from '@platform/sql-shared/sql';
+    function readers(userId: string) {
+      return sql<{ readonly id: string }>\`
+        WITH lent AS (SELECT l.book_id AS id FROM loans AS l WHERE l.user_id = \${userId})
+        SELECT b.id FROM lent JOIN books AS b ON b.id = lent.id
+        UNION
+        SELECT b.id FROM ${table} JOIN books AS b ON b.id = ${table}.id
+      \`;
+    }
+    export function load(userId: string) {
+      return sql\`
+        WITH visible AS (\${readers(userId)})
+        SELECT b.id, b.title FROM visible JOIN books AS b ON b.id = visible.id ORDER BY b.id\`;
+    }
+  `;
+  expect(rules(among('lent'))).toEqual([]);
+  expect(rules(among('borrowed'))).toContain('sql-unknown-table');
+});
+
 test('a value map and a fragment map stay analyzable', () => {
   const text = `import sql, { join } from '@platform/sql-shared/sql';
     declare const ids: readonly string[];

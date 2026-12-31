@@ -1,7 +1,8 @@
 import { assert } from '@platform/assert-shared/singleton';
 import { useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import { createSubscriptionSignal } from '@platform/solid-context-client/subscription-signal';
-import { type Accessor, createEffect, onCleanup, untrack } from 'solid-js';
+import { type Accessor, onCleanup, untrack } from 'solid-js';
 import { MutationOutcomeUnknownError } from './mutation-outcome-unknown-error';
 import { usePendingOperation } from './pending-navigation';
 import type { UiCue } from './theme-context/index';
@@ -18,8 +19,15 @@ export type MutationCompletion =
   | Promise<void>
   | Promise<'declined' | 'handled' | undefined>;
 
+export type WhilePersonDecides = <T>(decision: Promise<T>) => Promise<T>;
+
+export type MutationOperation = (
+  allowDeparture: () => void,
+  whilePersonDecides: WhilePersonDecides
+) => MutationCompletion;
+
 export type UseMutationLifecycleParams = {
-  operation: (allowDeparture: () => void) => MutationCompletion;
+  operation: MutationOperation;
   onError?: ((error: Error) => void) | undefined;
   onPhaseChange?: ((transition: MutationStateTransition) => void) | undefined;
   successCue?: UiCue | undefined;
@@ -42,7 +50,7 @@ export function useMutationLifecycle(
       guardsDeparture = true;
       return params.operation(() => {
         guardsDeparture = false;
-      });
+      }, observation.whilePersonDecides);
     },
     timers: useTimers(),
     onError: (error) => params.onError?.(error),
@@ -56,7 +64,7 @@ export function useMutationLifecycle(
     () => phase() === 'loading' && guardsDeparture,
     observation.reset
   );
-  createEffect(
+  createSteadyEffect(
     () => ({ to: phase(), notify: params.onPhaseChange }),
     (next, previous) => {
       if (previous === undefined || previous.to === next.to) return;
@@ -85,6 +93,8 @@ type ObservationArgs = {
   readonly onError?: ((error: Error) => void) | undefined;
 };
 
+const ANSWERED_WITHIN_MS = 15_000;
+
 class MutationObservation {
   private snapshot: MutationObservationSnapshot = {
     phase: 'idle',
@@ -92,6 +102,7 @@ class MutationObservation {
   };
   private readonly listeners = new Set<() => void>();
   private pending = false;
+  private openDecisions = 0;
   private disposed = false;
   private observation: Observation | null = null;
   private timer: unknown = null;
@@ -109,16 +120,23 @@ class MutationObservation {
     const { promise, resolve } = Promise.withResolvers<undefined>();
     this.observation = { promise, finish: () => resolve(undefined) };
     this.publish('loading', null);
-    this.timer = this.args.timers.setTimeout(() => {
-      this.timer = null;
-      this.publish('error', new MutationOutcomeUnknownError());
-      this.finishObservation();
-    }, 15_000);
+    this.expectAnswer();
     if (!this.pending) {
       this.pending = true;
       void this.startOperation();
     }
     return promise;
+  };
+
+  whilePersonDecides: WhilePersonDecides = async (decision) => {
+    this.openDecisions += 1;
+    this.stopExpecting();
+    try {
+      return await decision;
+    } finally {
+      this.openDecisions -= 1;
+      this.expectAnswer();
+    }
   };
 
   reset = (): void => {
@@ -131,6 +149,29 @@ class MutationObservation {
     this.finishObservation();
     this.listeners.clear();
   };
+
+  private expectAnswer(): void {
+    assert.nonNegativeInteger(
+      this.openDecisions,
+      'MutationObservation: decisions end once'
+    );
+    if (this.observation === null || this.openDecisions > 0) return;
+    this.stopExpecting();
+    this.timer = this.args.timers.setTimeout(() => {
+      this.timer = null;
+      this.publish('error', new MutationOutcomeUnknownError());
+      this.finishObservation();
+    }, ANSWERED_WITHIN_MS);
+  }
+
+  private stopExpecting(): void {
+    assert.defined(
+      this.args.timers,
+      'MutationObservation: timers required to stop expecting an answer'
+    );
+    if (this.timer !== null) this.args.timers.clearTimeout(this.timer);
+    this.timer = null;
+  }
 
   private async startOperation(): Promise<void> {
     let result: Awaited<MutationCompletion>;
@@ -161,12 +202,11 @@ class MutationObservation {
   }
 
   private finishObservation(): void {
-    if (this.timer !== null) this.args.timers.clearTimeout(this.timer);
-    assert.defined(
-      this.args.timers,
-      'MutationObservation: timers required to clear observation'
+    assert.nonNegativeInteger(
+      this.openDecisions,
+      'MutationObservation: decisions end once'
     );
-    this.timer = null;
+    this.stopExpecting();
     const observation = this.observation;
     this.observation = null;
     observation?.finish();

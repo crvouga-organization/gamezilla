@@ -5,6 +5,7 @@ import {
   MutationError,
 } from '@platform/sync-engine-shared/mutations-types';
 import { ACCESS_RULES_ACTIVE } from '@product/app-config-shared/client-config-keys';
+import { followableId } from '@product/app-module-shared/followable-id';
 import * as z from 'zod';
 import { ruleOwnerKey } from './access-rules';
 import { requireInMutation } from './mutation-permission';
@@ -55,6 +56,7 @@ export const publishAccessRules = defineMutation({
   requiresOnline: true,
   pendingUx: 'pending',
   args: accessRuleTarget.extend({
+    accountId: z.string().trim().pipe(followableId).nullable(),
     expectedRevision: accessRuleRevision,
     reason: z.string().trim().min(1).max(240),
     change: z.union([

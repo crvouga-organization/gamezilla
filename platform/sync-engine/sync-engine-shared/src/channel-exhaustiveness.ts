@@ -1,8 +1,7 @@
-import { resolveQueryHydrates } from './define-query';
 import type { QueryDef } from './queries-types';
 import type { TopicMap } from './topic-map';
 
-export type ChannelGap = {
+type ChannelGap = {
   readonly table: string;
   readonly query: string;
   readonly reason: string;
@@ -14,7 +13,7 @@ function entryChannelEmpty(query: QueryDef<unknown>): boolean {
   return query.entryChannel({}, { actorId: 'actor_x' }).length === 0;
 }
 
-export async function findChannelExhaustivenessGaps(
+async function findChannelExhaustivenessGaps(
   topicMap: TopicMap,
   queries: readonly QueryDef<unknown>[],
   opts?: {
@@ -24,7 +23,7 @@ export async function findChannelExhaustivenessGaps(
   const reconcile = opts?.reconcileOnlyTables ?? new Set<string>();
   const gaps: ChannelGap[] = [];
   for (const query of queries) {
-    const hydrates = await resolveQueryHydrates(query);
+    const { hydrates } = query;
     const entryEmpty = entryChannelEmpty(query);
     for (const table of hydrates) {
       if (reconcile.has(table)) continue;

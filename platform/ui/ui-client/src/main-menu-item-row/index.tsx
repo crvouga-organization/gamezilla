@@ -1,9 +1,9 @@
 import type { ComponentDataSet } from '@platform/ui-shared/component-id';
 import { dataAttrs } from '@platform/ui-shared/component-id';
 import type { JSX } from '@solidjs/web';
-import { Button as SdkButton } from '@ui-sdk/solid/button';
 import { Show } from 'solid-js';
 import { Badge } from '../badge/index';
+import { SdkButton } from '../button-parts/index';
 import { ChevronRightIcon, CircleCheckIcon } from '../icons';
 import { useConfirmNavigation } from '../pending-navigation';
 import { useUiCue } from '../theme-context/index';

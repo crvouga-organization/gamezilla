@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
+    "@platform/clock-shared": "workspace:*",
     "@platform/deterministic-scenario-shared": "workspace:*",
     "@platform/property-shared": "workspace:*",
     "@platform/test-runtime-shared": "workspace:*",

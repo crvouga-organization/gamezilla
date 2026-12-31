@@ -13,33 +13,9 @@ import {
   feedbackTarget,
   openFeedback,
 } from '@product/feedback-harness/feedback-target';
+import { FEEDBACK_DEFECTS, missingSecondIssue } from './feedback-defects';
 
-const missingSecondIssue = feedbackTarget((records) => {
-  let submitted = 0;
-  return {
-    ...records,
-    record: async (report) =>
-      ++submitted === 2 ? { id: '2' } : records.record(report),
-  };
-});
-
-knownDefectSuite([
-  {
-    name: 'acknowledging the second bug report without opening an issue',
-    breaks: 'feedback.accepted-reports-arrive',
-    faulty: missingSecondIssue,
-    correct: FEEDBACK_TARGET,
-  },
-  {
-    name: 'forgetting received reports when a submission is retried',
-    breaks: 'feedback.delivered-once',
-    faulty: feedbackTarget((records) => ({
-      ...records,
-      find: async () => null,
-    })),
-    correct: FEEDBACK_TARGET,
-  },
-]);
+knownDefectSuite(FEEDBACK_DEFECTS);
 
 test('two identical offline reports must both arrive after the app restarts', async () => {
   const send = { action: 'sendBugReportSaying', args: ['The board froze'] };

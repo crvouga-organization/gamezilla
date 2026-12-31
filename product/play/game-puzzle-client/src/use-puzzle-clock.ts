@@ -1,4 +1,5 @@
 import { useClock, useTimers } from '@platform/clock-client/solid';
+import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { PuzzlePlayStatus } from '@product/game-puzzle-shared/play-attr';
 import {
   isPuzzleClockRunning,
@@ -8,12 +9,7 @@ import {
   wholeSecondsMs,
 } from '@product/game-puzzle-shared/puzzle-clock';
 import { useModeVisit } from '@product/spaces-client/use-mode-visit';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-} from 'solid-js';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 const TICK_MS = 250;
 
@@ -45,7 +41,7 @@ export function usePuzzleClock(args: {
   );
   const [nowMs, setNowMs] = createSignal(clock.now());
   const [stretch, setStretch] = createSignal<Stretch | null>(null);
-  createEffect(
+  createSteadyEffect(
     () => (running() ? { key: key(), bank: spent() } : null),
     (ticking) => {
       if (ticking === null) return;

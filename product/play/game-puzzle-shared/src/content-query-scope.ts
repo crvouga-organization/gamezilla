@@ -17,7 +17,10 @@ export const PUBLISHED_PAGE_START = {
 export const contentPublishedParams = z
   .object({
     gameId: contentId,
-    beforeAt: z.string().max(40).default(PUBLISHED_PAGE_START.beforeAt),
+    beforeAt: z.iso
+      .datetime({ offset: true })
+      .max(40)
+      .default(PUBLISHED_PAGE_START.beforeAt),
     beforeId: z.string().max(160).default(PUBLISHED_PAGE_START.beforeId),
   })
   .strict();
