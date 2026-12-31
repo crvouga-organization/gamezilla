@@ -4108,31 +4108,27 @@
       "feature": "live-spectating",
       "game": null,
       "status": "partial",
-      "statement": "Anyone in a space can watch the running game with seats, clocks and moves, and a matched game can be watched from the space of either player. An eye with a number says how many people watch, and a watcher can make the board larger. Private hands and fleets stay hidden. There is no public list of top or live games and no link for watchers outside the space.",
+      "statement": "Join a player’s space to watch the match, follow both clocks and review earlier moves. The title shows how far behind you are. Back to live returns to the current board. A rated match requires friendship with the host. Any player can stop viewing through live visibility, and a block in either direction prevents watching. Watchers receive public board snapshots and cannot open the player socket.",
       "quality": {
         "rating": 3,
-        "reason": "Watching with friends is smooth and keeps secrets, but a visitor cannot simply open the app and watch a strong game."
+        "reason": "Friends can review moves together without affecting play. Live positions refresh every three seconds. There is no public directory or featured game feed."
       },
       "proof": [
         {
           "kind": "source",
+          "path": "product/play/game-session-server/src/watch-match.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-session-server/tests/match-room-grants.test.ts"
+        },
+        {
+          "kind": "test",
+          "path": "product/play/game-matchmaking-client/tests/matched-board-review.test.tsx"
+        },
+        {
+          "kind": "source",
           "path": "product/play/game-matchmaking-shared/src/multiplayer-space-query.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-matchmaking-client/src/use-multiplayer-viewer.ts"
-        },
-        {
-          "kind": "source",
-          "path": "product/play/game-session-client/src/game-frame-watchers.ts"
-        },
-        {
-          "kind": "test",
-          "path": "product/play/game-session-client/tests/game-frame-watcher-chip.test.tsx"
-        },
-        {
-          "kind": "test",
-          "path": "product/play/game-session-client/tests/play-bots-spectator.test.tsx"
         },
         {
           "kind": "spec",
@@ -4148,11 +4144,23 @@
         },
         {
           "kind": "observed",
-          "path": "ours.watch-game-desktop.people"
+          "path": "ours.watch-game-desktop.watched-result"
         },
         {
           "kind": "observed",
-          "path": "ours.watch-game-desktop.watched-result"
+          "path": "ours.live-match-phone.watching"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.live-match-phone.review"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.live-match-wide.watching"
+        },
+        {
+          "kind": "observed",
+          "path": "ours.live-match-wide.review"
         }
       ],
       "limitations": []
@@ -13840,6 +13848,136 @@
         "dhash": "424e737273724e16"
       },
       "limitations": []
+    },
+    {
+      "id": "ours.live-match-phone.review",
+      "title": "Reviewing move two on a phone",
+      "description": "The board shows move two, the title reports four moves behind and Back to live returns to the sixth move. Both clocks remain visible.",
+      "url": "ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story",
+      "capturedAt": "2026-12-31T06:42:00Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "not-recorded",
+      "role": "watcher",
+      "screen": "watch",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Watching multiplayer Connect Four.",
+        "avery",
+        "jordan_plays",
+        "4 moves behind",
+        "Back to live"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-fc22ee452ef0c1ba.webp",
+        "sha256": "fc22ee452ef0c1ba084d07965f654639e9977c77361adfaeb452a0675f142b18",
+        "dhash": "99a2e20d8cb0328d"
+      },
+      "limitations": [
+        "Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only."
+      ]
+    },
+    {
+      "id": "ours.live-match-phone.watching",
+      "title": "Watching a rated match on a phone",
+      "description": "Both players and their clocks appear with a watching announcement. The spectator can flip the board and open the move list.",
+      "url": "ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story",
+      "capturedAt": "2026-12-31T06:41:58Z",
+      "platform": "web-mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "auth": "not-recorded",
+      "role": "watcher",
+      "screen": "watch",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Watching multiplayer Connect Four.",
+        "avery",
+        "jordan_plays",
+        "Flip board"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-7e17ecca28e82678.webp",
+        "sha256": "7e17ecca28e826785ff9fc03de390d8841d710315d2c55febfe09c8f985bc7a6",
+        "dhash": "9480c10c0df86012"
+      },
+      "limitations": [
+        "Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only."
+      ]
+    },
+    {
+      "id": "ours.live-match-wide.review",
+      "title": "Reviewing move two on a wide screen",
+      "description": "The board shows move two, the title reports four moves behind and Back to live returns to the sixth move. Both clocks remain visible.",
+      "url": "ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story",
+      "capturedAt": "2026-12-31T06:42:04Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "not-recorded",
+      "role": "watcher",
+      "screen": "watch",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Watching multiplayer Connect Four.",
+        "avery",
+        "jordan_plays",
+        "4 moves behind",
+        "Back to live"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-b15698c3a38f6fe6.webp",
+        "sha256": "b15698c3a38f6fe64d43f58b95afa65a14a31b2439a6a86959cbfa8b3e1d7125",
+        "dhash": "8c8cccccc0e0eccc"
+      },
+      "limitations": [
+        "Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only."
+      ]
+    },
+    {
+      "id": "ours.live-match-wide.watching",
+      "title": "Watching a rated match on a wide screen",
+      "description": "Both players and their clocks appear with a watching announcement. The spectator can flip the board and open the move list.",
+      "url": "ours:/iframe.html?id=screens-matchmaking-live-match--watching&viewMode=story",
+      "capturedAt": "2026-12-31T06:42:02Z",
+      "platform": "web-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "auth": "not-recorded",
+      "role": "watcher",
+      "screen": "watch",
+      "game": "connect-four",
+      "method": "browser-automation",
+      "manifestStep": null,
+      "landmarks": [
+        "Watching multiplayer Connect Four.",
+        "avery",
+        "jordan_plays",
+        "Flip board"
+      ],
+      "image": {
+        "path": "docs/competitive-intelligence/images/ours-cc690dd0e6cf764c.webp",
+        "sha256": "cc690dd0e6cf764c7e9a503bec0639721f77543a4eaca25dd11bb97a7130bf47",
+        "dhash": "8c8cccd0c0e0e0c6"
+      },
+      "limitations": [
+        "Local Storybook fixture with fixed clocks. The capture demonstrates the controls and layout only."
+      ]
     },
     {
       "id": "ours.numberlink-early-start-desktop.pack-list",

@@ -2650,6 +2650,22 @@ Every screenshot on record, most used rivals first. Pictures of rival products b
 
 ## Watching
 
+![Reviewing move two on a phone](../../docs/competitive-intelligence/images/ours-fc22ee452ef0c1ba.webp)
+
+[ours.live-match-phone.review](OURS.md#ourslive-match-phonereview) Reviewing move two on a phone
+
+![Watching a rated match on a phone](../../docs/competitive-intelligence/images/ours-7e17ecca28e82678.webp)
+
+[ours.live-match-phone.watching](OURS.md#ourslive-match-phonewatching) Watching a rated match on a phone
+
+![Reviewing move two on a wide screen](../../docs/competitive-intelligence/images/ours-b15698c3a38f6fe6.webp)
+
+[ours.live-match-wide.review](OURS.md#ourslive-match-widereview) Reviewing move two on a wide screen
+
+![Watching a rated match on a wide screen](../../docs/competitive-intelligence/images/ours-cc690dd0e6cf764c.webp)
+
+[ours.live-match-wide.watching](OURS.md#ourslive-match-widewatching) Watching a rated match on a wide screen
+
 ![The end as the watcher sees it](../../docs/competitive-intelligence/images/ours-0a801ace3872214c.webp)
 
 [ours.watch-game-desktop.watched-result](OURS.md#ourswatch-game-desktopwatched-result) The end as the watcher sees it

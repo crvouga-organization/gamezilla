@@ -37,13 +37,17 @@ export async function multiplayerRoomGrants(
   ctx: RoomGrantsCtx
 ): Promise<readonly string[]> {
   if (!ctx.topic.startsWith(`${MATCH_ROOM_MODULE}:`)) return [];
+  if (ctx.actor.accountId !== ctx.actor.memberId) return [];
   const gameId = ctx.topic.slice(MATCH_ROOM_MODULE.length + 1);
   readAccessAhead(ctx.db, ctx);
   const [memberships, blocks] = await Promise.all([
     ctx.db.query(
       spaceMembershipsSql(
         ctx.actor.memberId,
-        sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL)`
+        sql`s.host_member_id IN (SELECT p.owner_id FROM chess_multiplayer_players AS p
+        JOIN chess_multiplayer_games AS g ON g.id = p.game_id
+        WHERE p.game_id = ${gameId} AND p.deleted_at IS NULL AND g.deleted_at IS NULL
+          AND ${ctx.actor.memberId} IN (g.white_id, g.black_id, g.red_id, g.blue_id))`
       )
     ),
     ctx.db.query(sql<{ readonly blocked: number }>`

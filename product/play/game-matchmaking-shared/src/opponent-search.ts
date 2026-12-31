@@ -47,6 +47,7 @@ import {
 } from './multiplayer-space-access';
 import { OpponentRequested } from './opponent-requested';
 import { publishMatchGame } from './publish-match-game';
+import { searchRating } from './rating-repository';
 import {
   readSearchGateGames,
   reconcileLiveGames,
@@ -56,7 +57,6 @@ import {
   projectOpponentSearch,
   writeStartedOpponentSearchProjection,
 } from './search-projection';
-import { searchRating } from './search-rating';
 
 type SearchInput = MultiplayerControlArgs & {
   readonly requestId: string;
