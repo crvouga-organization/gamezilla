@@ -62,7 +62,7 @@ import { useSpaceViewerCan } from './use-space-viewer-can';
 const SpaceDinosaurMeetup = deferredComponent(
   () => import('./dinosaur-meetup'),
   'SpaceDinosaurMeetup',
-  { fallback: () => null, optional: true }
+  { fallback: () => null }
 );
 
 function useOpenLinkedGame(args: {

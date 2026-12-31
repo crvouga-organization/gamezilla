@@ -1,11 +1,19 @@
 import { deferredComponent } from '@platform/async-client/deferred-component';
+import { useLingui } from '@platform/lingui-solid-client/macro';
 import { useUnheardRefusals } from '@platform/sync-engine-client/use-unheard-refusals';
 import type { WriteRefusal } from '@platform/sync-engine-client/write-outcome-reads';
-import { Alerts } from '@platform/ui-semantic-client/semantic-state';
+import { Alert, Alerts } from '@platform/ui-semantic-client/semantic-state';
 import { Handles } from '@product/test-ids-shared/handles';
 
 import type { JSX } from '@solidjs/web';
-import { type Accessor, createMemo, createSignal, For, Show } from 'solid-js';
+import {
+  type Accessor,
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  Show,
+} from 'solid-js';
 
 import { isRefusedChangeToldInContext } from './refused-changes-told-in-context';
 
@@ -44,7 +52,7 @@ export function useRefusedChanges(
 export const RefusedChangeCard = deferredComponent(
   () => import('./refused-change-card'),
   'RefusedChangeCard',
-  { fallback: () => null }
+  { fallback: () => null, whenMissing: 'arrive-later' }
 );
 
 /** The oldest unheard refusal among `mutations`, or nothing. */
@@ -98,5 +106,39 @@ export function OtherRefusedChanges(
         )}
       </For>
     </Alerts>
+  );
+}
+
+/** Answers for a dialog whose code did not arrive: the page stays as it is, and opening it again asks for it again. */
+export function UnopenedDialog(props: {
+  readonly visible?: boolean | undefined;
+  readonly onClose: () => void;
+  readonly onRetry: () => void;
+}): JSX.Element {
+  const { t } = useLingui();
+  const asked = (): boolean => props.visible !== false;
+  createEffect(asked, (now, before) => {
+    if (now && before === false) props.onRetry();
+  });
+  return (
+    <Show when={asked()}>
+      <Alerts
+        scope="page"
+        lifetime="event"
+        dataSet={{ testid: 'unopened-dialog' }}
+      >
+        <Alert
+          cause="offline"
+          action={{
+            label: t`Try again`,
+            run: () => props.onRetry(),
+            dataSet: { testid: 'unopened-dialog-retry' },
+          }}
+          onDismiss={() => props.onClose()}
+        >
+          {t`Couldn’t open this. Check your connection and try again.`}
+        </Alert>
+      </Alerts>
+    </Show>
   );
 }

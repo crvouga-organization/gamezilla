@@ -1,0 +1,4 @@
+{
+  "summary": "A part of a page whose download failed three times was never asked for again, so it stayed away until the app was reloaded even when the connection was back.",
+  "regressionTest": "platform/std/async-shared/tests/deferred.test.ts"
+}
