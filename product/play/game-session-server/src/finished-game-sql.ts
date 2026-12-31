@@ -7,6 +7,13 @@ import {
 import type { ClockSpeed } from '@product/game-matchmaking-shared/time-control';
 import type { OfferedMatchControl } from './match-control-catalog';
 
+const loadMatchHistoryExprs = () =>
+  import('@product/match-history-shared/match-history-query-sql').then(
+    (mod) => mod.MATCH_HISTORY_SQL_EXPRS
+  );
+
+type MatchHistoryExprs = Awaited<ReturnType<typeof loadMatchHistoryExprs>>;
+
 export const KEPT_GAMES = 'game_finished_sessions';
 export const FINISHED = sql`outcome IN ('white', 'black', 'red', 'blue', 'draw') AND deleted_at IS NULL`;
 
@@ -114,7 +121,29 @@ function fallbackFenSql(
   return sql`CASE WHEN time_control IN (${join(ids)}) THEN '' ELSE COALESCE(fen, '') END`;
 }
 
-function userFinishedGamesCte(viewer: string): Sql<unknown> {
+function matchHistoryOnlineGamesSql(
+  viewer: string,
+  exprs: MatchHistoryExprs
+): Sql<unknown> {
+  const stakes = sql`CASE WHEN ${exprs.matchHistoryRatedPredicate()} THEN 'rated' ELSE 'casual' END`;
+  return sql`
+    SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, ${stakes} AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
+    FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    WHERE mh.white_id = ${viewer} AND ${exprs.matchHistoryOnlinePredicate()} AND ${exprs.matchHistoryFinishedPredicate()}
+    UNION
+    SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, ${stakes} AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
+    FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    WHERE mh.black_id = ${viewer} AND ${exprs.matchHistoryOnlinePredicate()} AND ${exprs.matchHistoryFinishedPredicate()}
+    UNION
+    SELECT mh.id, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, ${stakes} AS stakes, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.created_at, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id, ${exprs.matchHistoryStandInsSql()} AS stand_ins
+    FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    WHERE es.owner_id = ${viewer} AND ${exprs.matchHistoryOnlinePredicate()} AND ${exprs.matchHistoryFinishedPredicate()}`;
+}
+
+function userFinishedGamesCte(
+  viewer: string,
+  exprs: MatchHistoryExprs
+): Sql<unknown> {
   return sql`user_games AS (
     SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
     FROM chess_multiplayer_games WHERE white_id = ${viewer} AND ${FINISHED}
@@ -127,6 +156,8 @@ function userFinishedGamesCte(viewer: string): Sql<unknown> {
     UNION
     SELECT id, fen, time_control, stakes, outcome, winners, created_at, white_id, black_id, red_id, blue_id, stand_ins
     FROM chess_multiplayer_games WHERE blue_id = ${viewer} AND ${FINISHED}
+    UNION
+    ${matchHistoryOnlineGamesSql(viewer, exprs)}
   )`;
 }
 
@@ -202,11 +233,12 @@ function gameCtes(): Sql<unknown> {
   )`;
 }
 
-export function finishedSummarySql(
+export async function finishedSummarySql(
   userId: string,
   controls: readonly OfferedMatchControl[]
-): Sql<unknown> {
-  return sql`WITH ${userFinishedGamesCte(userId)},
+): Promise<Sql<unknown>> {
+  const exprs = await loadMatchHistoryExprs();
+  return sql`WITH ${userFinishedGamesCte(userId, exprs)},
     ${classifiedCte(userId, controls)},
     rated AS (SELECT * FROM classified WHERE stakes = 'rated'),
     ${seatsCte()},
@@ -253,11 +285,15 @@ export function finishedSummarySql(
     FROM rated WHERE (speed_key || game_key || fallback_fen) <> ''`;
 }
 
-export function filteredBoardSql(
+export async function filteredBoardSql(
   userId: string,
   matchingControls: readonly string[]
-): Sql<unknown> {
+): Promise<Sql<unknown>> {
+  const exprs = await loadMatchHistoryExprs();
   const controlFilter = sql`stakes = 'rated' AND time_control IN (${join(matchingControls)}) AND ${FINISHED}`;
+  const mhDone = exprs.matchHistoryFinishedPredicate();
+  const mhRated = exprs.matchHistoryRatedPredicate();
+  const mhControl = sql`(${exprs.matchHistoryTimeControlSql()}) IN (${join(matchingControls)})`;
   return sql`WITH user_games AS (
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE white_id = ${userId} AND ${controlFilter}
       UNION
@@ -266,6 +302,12 @@ export function filteredBoardSql(
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE red_id = ${userId} AND ${controlFilter}
       UNION
       SELECT id, outcome, winners, white_id, black_id, red_id, blue_id FROM chess_multiplayer_games WHERE blue_id = ${userId} AND ${controlFilter}
+      UNION
+      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${userId} AND ${mhRated} AND ${mhDone} AND ${mhControl}
+      UNION
+      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${userId} AND ${mhRated} AND ${mhDone} AND ${mhControl}
+      UNION
+      SELECT mh.id, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${userId} AND ${mhRated} AND ${mhDone} AND ${mhControl}
     ),
     seats AS (
       SELECT white_id AS person, CASE WHEN ${sideWonSql('white')} THEN 1 ELSE 0 END AS won FROM user_games WHERE white_id IS NOT NULL AND white_id <> '' AND white_id NOT LIKE 'deleted:%'
@@ -292,7 +334,10 @@ export function filteredBoardSql(
     SELECT p, w, n, d, t FROM ranked WHERE CASE WHEN rn <= ${PROFILE_BOARD_LIMIT} THEN 1 WHEN p = ${userId} THEN 1 ELSE 0 END = 1 ORDER BY rn ASC`;
 }
 
-export function keptSummarySql(userId: string): Sql<unknown> {
+export async function keptSummarySql(userId: string): Promise<Sql<unknown>> {
+  const exprs = await loadMatchHistoryExprs();
+  const mhFriend = exprs.matchHistoryFriendPredicate();
+  const mhDone = exprs.matchHistoryFinishedPredicate();
   return sql`WITH raw_kept AS (
       SELECT id, space_id, game_id, started_at, outcome, winners, white_id, black_id, red_id, blue_id
       FROM game_finished_sessions WHERE white_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
@@ -305,6 +350,12 @@ export function keptSummarySql(userId: string): Sql<unknown> {
       UNION ALL
       SELECT id, space_id, game_id, started_at, outcome, winners, white_id, black_id, red_id, blue_id
       FROM game_finished_sessions WHERE blue_id = ${userId} AND outcome <> 'unscored' AND deleted_at IS NULL
+      UNION ALL
+      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.white_id = ${userId} AND ${mhFriend} AND ${mhDone}
+      UNION ALL
+      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history AS mh INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE mh.black_id = ${userId} AND ${mhFriend} AND ${mhDone}
+      UNION ALL
+      SELECT mh.id, sp.space_id, ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS started_at, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id INNER JOIN match_history_spaces AS sp ON sp.match_id = mh.id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3 WHERE es.owner_id = ${userId} AND ${mhFriend} AND ${mhDone}
     ),
     kept AS (
       SELECT id, space_id, game_id, started_at, ${viewerKeptResultSql(userId)} AS res FROM raw_kept
@@ -331,7 +382,11 @@ function fromEachSeat(
   );
 }
 
-export function gamesTogetherSql(one: string, other: string): Sql<unknown> {
+export async function gamesTogetherSql(
+  one: string,
+  other: string
+): Promise<Sql<unknown>> {
+  const exprs = await loadMatchHistoryExprs();
   const together = (seat: Sql<unknown>) =>
     sql`${seat} = ${one} AND ${other} IN (white_id, black_id, red_id, blue_id)`;
   const inSpaces = fromEachSeat(
@@ -346,5 +401,18 @@ export function gamesTogetherSql(one: string, other: string): Sql<unknown> {
         outcome, winners, white_id, black_id, red_id, blue_id
       FROM chess_multiplayer_games WHERE ${together(seat)} AND ${FINISHED}`
   );
-  return sql`${inSpaces} UNION ALL ${matched}`;
+  const mhDone = exprs.matchHistoryFinishedPredicate();
+  const compact = sql`
+    SELECT ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS ended_at, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, ${exprs.matchHistoryStandInsSql()} AS stand_ins, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+    FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    WHERE mh.white_id = ${one} AND ${mhDone} AND ${other} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)
+    UNION ALL
+    SELECT ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS ended_at, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, ${exprs.matchHistoryStandInsSql()} AS stand_ins, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+    FROM match_history AS mh LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    WHERE mh.black_id = ${one} AND ${mhDone} AND ${other} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)
+    UNION ALL
+    SELECT ${exprs.matchHistoryGameKindSql()} AS game_id, mh.created_at AS ended_at, '' AS fen, ${exprs.matchHistoryTimeControlSql()} AS time_control, ${exprs.matchHistoryStandInsSql()} AS stand_ins, ${exprs.matchHistoryOutcomeSql()} AS outcome, ${exprs.matchHistoryWinnersSql()} AS winners, mh.white_id, mh.black_id, es_r.owner_id AS red_id, es_b.owner_id AS blue_id
+    FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id LEFT JOIN match_history_extra_seats AS es_r ON es_r.match_id = mh.id AND es_r.seat = 2 LEFT JOIN match_history_extra_seats AS es_b ON es_b.match_id = mh.id AND es_b.seat = 3
+    WHERE es.owner_id = ${one} AND ${mhDone} AND ${other} IN (mh.white_id, mh.black_id, es_r.owner_id, es_b.owner_id)`;
+  return sql`${inSpaces} UNION ALL ${matched} UNION ALL ${compact}`;
 }
