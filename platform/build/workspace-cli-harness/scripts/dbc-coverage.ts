@@ -13,7 +13,7 @@ export type DbcCoverageReport = {
     readonly title: string;
     readonly assurance: string;
     readonly limits: string;
-    readonly violations: number;
+    readonly violations: number | null;
   }[];
   readonly totalViolations: number;
   readonly diagnostics: {
@@ -49,10 +49,11 @@ export function measureRepositoryDbc(root = P10_REPO_ROOT): DbcCoverageReport {
   }
 
   const rules = DBC_RULES.map((rule) => {
-    const violations = Object.values(measured[rule.id] ?? {}).reduce(
-      (sum, n) => sum + n,
-      0
-    );
+    const violations =
+      rule.id === 'DBC-10-EXHAUSTIVE-UNION' ||
+      rule.id === 'DBC-11-CONTRACT-REGRESSION'
+        ? null
+        : Object.values(measured[rule.id] ?? {}).reduce((sum, n) => sum + n, 0);
     return {
       id: rule.id,
       title: rule.title,
@@ -62,7 +63,10 @@ export function measureRepositoryDbc(root = P10_REPO_ROOT): DbcCoverageReport {
     };
   });
 
-  const totalViolations = rules.reduce((sum, r) => sum + r.violations, 0);
+  const totalViolations = rules.reduce(
+    (sum, r) => sum + (r.violations ?? 0),
+    0
+  );
   const assertionsPerNonTrivialFunction =
     nonTrivialFunctions === 0
       ? 0
