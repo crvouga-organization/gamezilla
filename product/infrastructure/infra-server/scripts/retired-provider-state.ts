@@ -13,8 +13,8 @@ import {
   type Target,
   type TofuPaths,
 } from '@product/infra-shared/tofu-command';
+import { writeLine } from './cli-runtime';
 import { backupState } from './state-backup';
-import { writeLine } from './stdout-line';
 import { fail, spawnTool, tofuInit } from './tofu-process';
 
 export function snapshotLockedProviders(

@@ -1,4 +1,6 @@
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
+import type { MutateResult } from '@platform/sync-engine-shared/mutations-types';
 import { waitUntil } from '@platform/ui-testing-shared/wait';
 import {
   TEST_MUTATIONS_GLOBAL,
@@ -15,6 +17,22 @@ export type DeviceMutations = {
   ) => Promise<string>;
   readonly verdict: (ticket: string) => Promise<TestMutationVerdict | null>;
 };
+
+export type DeviceMutationResult = MutateResult;
+
+export async function sendDeviceMutation(
+  device: DeviceMutations,
+  name: string,
+  args: Readonly<Record<string, unknown>>
+): Promise<() => Promise<DeviceMutationResult | null>> {
+  const ticket = await device.send(name, args);
+  return async () => {
+    const verdict = await device.verdict(ticket);
+    if (verdict === null) return null;
+    if ('error' in verdict) throw new Error(verdict.error);
+    return verdict.result;
+  };
+}
 
 const HOOK = `globalThis[${JSON.stringify(TEST_MUTATIONS_GLOBAL)}]`;
 

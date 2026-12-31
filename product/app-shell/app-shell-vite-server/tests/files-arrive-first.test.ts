@@ -1,9 +1,16 @@
 // @io-wall-ok timers
 import { afterAll, beforeAll, expect, test } from 'bun:test';
-import { mkdtempSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
+import { steadyChunkNames } from '@platform/vite-exports-server/steady-chunk-names';
 import { filesArriveFirst } from '@product/app-shell-vite-server/run-files-in-turns';
 import { build, type Plugin } from 'vite';
 
@@ -27,8 +34,9 @@ const sources: Plugin = {
 
 const noPage = {
   querySelector: () => null,
+  querySelectorAll: () => [],
   getElementsByTagName: () => [],
-  createElement: () => ({}),
+  createElement: () => ({ relList: { supports: () => true } }),
   head: { appendChild: () => undefined },
 };
 
@@ -123,4 +131,199 @@ test('a build with another preload helper is refused', async () => {
     build: { write: false, rolldownOptions: { input: 'virtual:entry' } },
   });
   await expect(attempt).rejects.toThrow('preload helper of Vite has changed');
+});
+
+const ORIGIN = 'https://app.example.test';
+
+function readImportMap(html: string): Map<string, string> {
+  const source = /<script type="importmap">([^<]*)<\/script>/.exec(html)?.[1];
+  const parsed: unknown = JSON.parse(source ?? '{}');
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !('imports' in parsed) ||
+    typeof parsed.imports !== 'object' ||
+    parsed.imports === null ||
+    Array.isArray(parsed.imports)
+  ) {
+    throw new Error('Expected an import map in index.html');
+  }
+  const map = new Map<string, string>();
+  for (const [key, value] of Object.entries(parsed.imports)) {
+    if (typeof value !== 'string') throw new Error('Expected a module path');
+    map.set(key, value);
+  }
+  return map;
+}
+
+function writeSteadySources(projectRoot: string, revision: string): void {
+  writeFileSync(
+    join(projectRoot, 'index.html'),
+    '<!doctype html><script type="module" src="./entry.js"></script>'
+  );
+  writeFileSync(
+    join(projectRoot, 'entry.js'),
+    `globalThis.app.openGame = () => import('./game.js');
+globalThis.app.openPart = () => import('./part.js').then((m) => m.name);`
+  );
+  writeFileSync(
+    join(projectRoot, 'game.css'),
+    `.game { color: ${revision === 'first' ? 'red' : 'blue'}; }`
+  );
+  writeFileSync(
+    join(projectRoot, 'rules.js'),
+    `export const rules = ${JSON.stringify(revision)};`
+  );
+  writeFileSync(
+    join(projectRoot, 'game.js'),
+    `import './game.css';
+import { rules } from './rules.js';
+export const game = rules;`
+  );
+  writeFileSync(
+    join(projectRoot, 'part.js'),
+    `export const name = ${JSON.stringify(`part-${revision}`)};`
+  );
+}
+
+async function buildSteadyProject(
+  projectRoot: string,
+  revision: string
+): Promise<readonly string[]> {
+  writeSteadySources(projectRoot, revision);
+  const wallStub: Plugin = {
+    name: 'wall-stub',
+    enforce: 'pre',
+    resolveId: (id) =>
+      id === '@platform/ui-recovery-client/wall-arriving-files'
+        ? `\0${id}`
+        : null,
+    load: (id) =>
+      id === '\0@platform/ui-recovery-client/wall-arriving-files'
+        ? 'export const fileArrives = (url) => globalThis.app.fileArrives(url);'
+        : null,
+  };
+  await build({
+    root: projectRoot,
+    configFile: false,
+    logLevel: 'silent',
+    publicDir: false,
+    plugins: [wallStub, steadyChunkNames(), filesArriveFirst()],
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'rules',
+                test: (id: string) => id.endsWith('/rules.js'),
+              },
+            ],
+          },
+        },
+      },
+    },
+  });
+  return readdirSync(join(projectRoot, 'dist/assets')).sort();
+}
+
+function stageRuntimeCopy(
+  projectRoot: string,
+  runtimeRoot: string,
+  entryName: string
+): void {
+  const assetsDir = join(projectRoot, 'dist/assets');
+  const outAssets = join(runtimeRoot, 'assets');
+  mkdirSync(outAssets, { recursive: true });
+  for (const fileName of readdirSync(assetsDir)) {
+    if (!fileName.endsWith('.js')) continue;
+    const raw = readFileSync(join(assetsDir, fileName), 'utf8');
+    if (fileName === entryName && !raw.includes('import.meta.resolve'))
+      throw new Error('Expected built entry to call import.meta.resolve');
+    const chunkUrl = JSON.stringify(`${ORIGIN}/assets/${fileName}`);
+    const patched = raw
+      .replaceAll('import.meta.resolve', 'globalThis.app.resolve')
+      .replaceAll('import.meta.url', chunkUrl);
+    writeFileSync(join(outAssets, fileName), patched);
+  }
+}
+
+function expectEmittedAssets(
+  urls: readonly string[],
+  emitted: ReadonlySet<string>
+): void {
+  for (const url of urls) {
+    expect(url.startsWith('/assets/')).toBe(true);
+    expect(emitted.has(url.slice('/assets/'.length))).toBe(true);
+  }
+}
+
+function createSteadyApp(
+  entryName: string,
+  normalized: ReadonlyMap<string, string>,
+  requested: string[]
+) {
+  return {
+    openGame: (): Promise<unknown> => Promise.reject(new Error('unloaded')),
+    openPart: (): Promise<unknown> => Promise.reject(new Error('unloaded')),
+    resolve: (specifier: string): string => {
+      const full = new URL(specifier, `${ORIGIN}/assets/${entryName}`).href;
+      return normalized.get(full) ?? full;
+    },
+    fileArrives: (url: string): Promise<void> => {
+      requested.push(url);
+      return Promise.reject(new Error('stop-before-bring'));
+    },
+  };
+}
+
+function normalizeImportMap(html: string): Map<string, string> {
+  const importMap = readImportMap(html);
+  const remapped = [...importMap].filter(([key, value]) => key !== value);
+  expect(remapped.length).toBeGreaterThanOrEqual(2);
+  return new Map(
+    [...importMap].map(([key, value]) => [
+      new URL(key, ORIGIN).href,
+      new URL(value, ORIGIN).href,
+    ])
+  );
+}
+
+test('steady chunk importmap keys are resolved before fileArrives', async () => {
+  const projectRoot = mkdtempSync(join(tmpdir(), 'files-arrive-steady-'));
+  const runtimeRoot = mkdtempSync(join(tmpdir(), 'files-arrive-runtime-'));
+  const prevApp: unknown = Reflect.get(globalThis, 'app');
+  try {
+    await buildSteadyProject(projectRoot, 'first');
+    const emitted = await buildSteadyProject(projectRoot, 'changed');
+    const emittedSet = new Set(emitted);
+    const html = readFileSync(join(projectRoot, 'dist/index.html'), 'utf8');
+    const normalized = normalizeImportMap(html);
+    const entryName = emitted.find(
+      (name) => name.startsWith('index-') && name.endsWith('.js')
+    );
+    if (entryName === undefined) throw new Error('Expected entry bundle');
+    stageRuntimeCopy(projectRoot, runtimeRoot, entryName);
+    const requested: string[] = [];
+    const steadyApp = createSteadyApp(entryName, normalized, requested);
+    Object.assign(globalThis, { app: steadyApp });
+    await import(join(runtimeRoot, 'assets', entryName));
+    await expect(steadyApp.openGame()).rejects.toThrow('stop-before-bring');
+    const gameUrls = [...new Set(requested)];
+    expect(gameUrls.some((url) => url.endsWith('.js'))).toBe(true);
+    expect(gameUrls.some((url) => url.endsWith('.css'))).toBe(true);
+    expect(gameUrls.some((url) => url.includes('/assets/game-'))).toBe(true);
+    expect(gameUrls.some((url) => url.includes('/assets/rules-'))).toBe(true);
+    expectEmittedAssets(gameUrls, emittedSet);
+
+    requested.length = 0;
+    await expect(steadyApp.openPart()).rejects.toThrow('stop-before-bring');
+    expect(requested).toHaveLength(1);
+    expect(requested[0]?.startsWith('/assets/part-')).toBe(true);
+    expectEmittedAssets(requested, emittedSet);
+  } finally {
+    Object.assign(globalThis, { app: prevApp });
+    removeTree(projectRoot, { whenLocked: 'leave' });
+    removeTree(runtimeRoot, { whenLocked: 'leave' });
+  }
 });

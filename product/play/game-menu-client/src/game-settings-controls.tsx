@@ -13,7 +13,6 @@ import {
   type ChoicePreference,
   type GamePreference,
   type TogglePreference,
-  useMovePreference,
   usePreferenceState,
 } from './game-preferences';
 import { type GameSettingsPlace, gameSettingsHandle } from './game-settings';
@@ -51,12 +50,17 @@ function ToggleRow(props: RowProps<TogglePreference>): JSX.Element {
 }
 
 function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
-  const [value, setValue] = rowState(props);
-  const account = useMovePreference();
+  const [value, setValue, failed] = rowState(props);
+  const read = (name: string): string => {
+    for (const [preference, state] of props.states ?? [])
+      if (preference.name === name) return String(state[0]());
+    return '';
+  };
   const segments = createMemo(() =>
     props.preference.options.map((option) => ({
       key: option.key,
       label: option.label(),
+      testid: `${props.testId}-control-${option.key}`,
     }))
   );
   return (
@@ -79,9 +83,12 @@ function ChoiceRow(props: RowProps<ChoicePreference<string>>): JSX.Element {
             change={setValue}
             dataSet={{ testid: `${props.testId}-control` }}
           />
-          <Show when={props.preference.account && account?.failed()}>
-            <Narrative purpose="metadata" update="event">
-              <Trans>Couldn’t save this choice. Try again.</Trans>
+          <Show when={props.preference.preview} keyed>
+            {(preview) => preview(read)}
+          </Show>
+          <Show when={failed?.()}>
+            <Narrative purpose="annotation">
+              <Trans>Could not save this choice. Try again.</Trans>
             </Narrative>
           </Show>
         </Section>

@@ -2,12 +2,13 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { present } from '@platform/assert-shared/present';
-import { wallClock, wallTimers } from '@platform/clock-shared/wall';
+import { wallClock } from '@platform/clock-shared/wall';
+import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { boundedOperation } from '@product/infra-shared/bounded-operation';
 import { DRIFT_STOP_SIGNALS } from '@product/infra-shared/drift-process-policy';
 import type { Stack } from '@product/infra-shared/tofu-command';
 import { ENV_STACKS } from '@product/infra-shared/tofu-command';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 
 const SCRIPT = join(import.meta.dirname, 'tofu.ts');
 const STACK_TIMEOUT_MS = 6 * 60 * 1000;

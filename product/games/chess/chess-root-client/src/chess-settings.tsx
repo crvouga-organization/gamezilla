@@ -1,5 +1,5 @@
-import { t } from '@lingui/core/macro';
 import { Trans } from '@platform/lingui-solid-client/macro';
+import { ChessAppearancePreview } from '@product/chess-board-client/match';
 import {
   chessAnimation,
   chessAutoQueen,
@@ -13,29 +13,28 @@ import {
   chessPieceSet,
   chessPremoves,
 } from '@product/chess-puzzle-client/chess-board-style-preferences';
-import {
-  moveConfirmationPreference,
-  preferencesGroup,
-} from '@product/game-menu-client/game-preferences';
+import { preferencesGroup } from '@product/game-menu-client/game-preferences';
 import type { GameSettings } from '@product/game-menu-client/game-settings';
 
-export const confirmChessMoves = moveConfirmationPreference('chess', {
-  title: () => t`Confirm moves`,
-  caption: () =>
-    t`Slow games include classical and daily games. Your clock keeps running until you confirm.`,
-  options: [
-    { key: 'slow', label: () => t`Slow only` },
-    { key: 'always', label: () => t`Always` },
-    { key: 'never', label: () => t`Never` },
-  ],
-});
+export function ChessSettingsPreview(props: {
+  read: (name: string) => string;
+}) {
+  return (
+    <ChessAppearancePreview
+      choices={{
+        boardTheme: props.read(chessBoardTheme.name),
+        pieceSet: props.read(chessPieceSet.name),
+      }}
+    />
+  );
+}
 
 export const chessSettings: GameSettings = {
-  caption: () => <Trans>Board, confirmation, premoves and promotion</Trans>,
+  caption: () => <Trans>Board themes, pieces, premoves and animation</Trans>,
   subtitle: () => (
     <Trans>
-      Move confirmation syncs across your devices. Other settings apply on this
-      device.
+      Board theme and piece style follow your account when signed in. Other
+      settings stay on this device.
     </Trans>
   ),
   rows: [
@@ -46,7 +45,10 @@ export const chessSettings: GameSettings = {
         <Trans>Theme, piece style, coordinates and highlights</Trans>
       ),
       opens: preferencesGroup([
-        chessBoardTheme,
+        {
+          ...chessBoardTheme,
+          preview: (read) => <ChessSettingsPreview read={read} />,
+        },
         chessPieceSet,
         chessCoordinates,
         chessCoordinatePlacement,
@@ -57,15 +59,8 @@ export const chessSettings: GameSettings = {
     {
       key: 'moves',
       title: () => <Trans>Moves</Trans>,
-      caption: () => (
-        <Trans>Confirmation, premoves, promotion and animation</Trans>
-      ),
-      opens: preferencesGroup([
-        confirmChessMoves,
-        chessPremoves,
-        chessAutoQueen,
-        chessAnimation,
-      ]),
+      caption: () => <Trans>Premoves, promotion and piece animation</Trans>,
+      opens: preferencesGroup([chessPremoves, chessAutoQueen, chessAnimation]),
     },
   ],
 };

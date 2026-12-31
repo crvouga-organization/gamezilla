@@ -9,7 +9,6 @@ import {
 } from '@platform/ui-semantic-client/semantic-navigation';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
 import { useSpaceSessionStatus } from '@platform/ui-semantic-client/semantic-session';
-import { Loading } from '@platform/ui-semantic-client/semantic-state';
 import { LINKED_MULTIPLAYER_PARAM } from '@product/game-matchmaking-shared/multiplayer-link';
 import type { PuzzleFeedClient } from '@product/game-puzzle-client/puzzle-feed-client';
 import { PuzzleFrame } from '@product/game-puzzle-client/puzzle-frame';
@@ -69,7 +68,6 @@ import {
   type GameMenuPlace,
   useOpeningChoice,
 } from './game-menu-places';
-import { createMovePreference, MovePreference } from './game-preferences';
 import { SHARED_GAME_SCREEN } from './shared-game-screens';
 
 export { preloadPlayScreens } from './shared-game-screens';
@@ -455,35 +453,11 @@ function GameMenuContent(props: { readonly menu: GameMenuProps }): JSX.Element {
   );
 }
 
-function MovePreferenceProvider(props: { children: JSX.Element }): JSX.Element {
-  const preference = createMovePreference();
-  return (
-    <MovePreference value={preference}>
-      <Show when={!preference.loading()} fallback={<Loading scope="page" />}>
-        {props.children}
-      </Show>
-    </MovePreference>
-  );
-}
-
 /** Shows one game and every way to start, learn or return to it. */
 export function GameMenu(props: GameMenuProps): JSX.Element {
   return (
     <GameScreenProvider game={props.game.shared.id}>
-      <Show
-        when={props.game.settings?.rows.some(
-          (row) =>
-            row.opens.kind === 'preferences' &&
-            row.opens.preferences.some(
-              (pref) => pref.kind === 'choice' && pref.account
-            )
-        )}
-        fallback={<GameMenuContent menu={props} />}
-      >
-        <MovePreferenceProvider>
-          <GameMenuContent menu={props} />
-        </MovePreferenceProvider>
-      </Show>
+      <GameMenuContent menu={props} />
     </GameScreenProvider>
   );
 }

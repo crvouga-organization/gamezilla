@@ -8,7 +8,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { GLOBAL } from '@product/infra-shared/global';
 import type { Target } from '@product/infra-shared/tofu-command';
-import { writeLine } from './stdout-line';
+import { writeLine } from './cli-runtime';
 
 export async function backupState(input: {
   readonly target: Target;

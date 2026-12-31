@@ -24,7 +24,7 @@ import type {
 import { parseDeletable } from './infra-policy';
 import { providerUses } from './infra-providers';
 import type { ResourceEntry, Scope } from './infra-scope';
-import { buildScope } from './infra-scope';
+import { addressPrefix, buildScope } from './infra-scope';
 import type { SourceFiles, TofuSources } from './infra-source';
 import { sourceFiles } from './infra-source';
 import { GLOBAL_STACKS, STACKS } from './tofu-command';
@@ -173,10 +173,6 @@ function moduleModels(root: Scope, nodes: readonly NodeModel[]): ModuleModel[] {
         )
         .map((n) => n.address),
     }));
-}
-
-function addressPrefix(path: readonly string[]): string {
-  return path.map((s) => `module.${s}.`).join('');
 }
 
 function removedModels(root: Scope): RemovedModel[] {

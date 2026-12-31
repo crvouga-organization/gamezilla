@@ -1,5 +1,5 @@
 {
-  "release": 55,
+  "release": 54,
   "snapshot": {
     "tables": {
       "auth_account_devices": {
@@ -472,7 +472,6 @@
         "languages": "json",
         "latitude_micros": "integer",
         "longitude_micros": "integer",
-        "move_confirmation": "text",
         "owner_id": "text",
         "play_style": "text",
         "postal_code": "text",

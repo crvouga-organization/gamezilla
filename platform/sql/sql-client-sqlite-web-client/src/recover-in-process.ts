@@ -6,22 +6,17 @@ import {
 } from '@platform/browser-client/web-tab-workers';
 import type { Timers } from '@platform/clock-shared/types';
 import type { Logger } from '@platform/logger-shared/logger';
-import type { SqlClient } from '@platform/sql-client-shared/interface';
-import {
-  openWithWaitRetry,
-  sleepMs,
-} from '@platform/sql-client-sqlite-web-shared/open-retry';
+import { sleepMs } from '@platform/sql-client-sqlite-web-shared/open-retry';
 import { createRpcIdFactory } from '@platform/sql-client-sqlite-web-shared/rpc';
 import {
   SQL_DB_HOST_PROTOCOL_VERSION,
   sqlDbHostSharedWorkerName,
 } from '@platform/sql-client-sqlite-web-shared/sql-db-host-protocol';
-import type { SqlOwner } from '@platform/sql-client-sqlite-web-shared/sql-owner';
-import { isSqlOwnerWipeWorthyError } from '@platform/sql-client-sqlite-web-shared/sql-owner';
 import { OPFS_SAH_POOL_ROOT } from './opfs-sah-pool-backend';
 
 import { DEFAULT_DB_HOST_SHARED_WORKER_URL } from './warm-web-sql-client';
 
+export { openSqlOwnerWithRecovery } from '@platform/sql-client-sqlite-web-shared/open-retry';
 export { DEFAULT_DB_HOST_SHARED_WORKER_URL };
 
 const FORCE_RELEASE_WAIT_MS = 5_000;
@@ -157,43 +152,5 @@ export async function runWebOpfsRecoveryAndReload(
   if (typeof window !== 'undefined' && typeof window.location !== 'undefined') {
     window.location.reload();
     await new Promise<void>(() => {});
-  }
-}
-
-export async function openSqlOwnerWithRecovery(args: {
-  readonly dbName: string;
-  readonly owner: SqlOwner;
-  readonly timers: Timers;
-  readonly logger: Logger;
-  readonly migrate: (client: SqlClient) => Promise<void>;
-  readonly signal?: AbortSignal;
-}): Promise<SqlClient> {
-  const open = () =>
-    openWithWaitRetry({
-      databaseName: args.dbName,
-      timers: args.timers,
-      logger: args.logger,
-      ...(args.signal === undefined ? {} : { signal: args.signal }),
-      openOnce: async () => {
-        args.signal?.throwIfAborted();
-        try {
-          const client = await args.owner.open();
-          await args.migrate(client);
-          args.signal?.throwIfAborted();
-          return client;
-        } catch (error: unknown) {
-          await args.owner.close();
-          throw error;
-        }
-      },
-    });
-  try {
-    return await open();
-  } catch (error: unknown) {
-    await args.owner.close();
-    args.signal?.throwIfAborted();
-    if (!isSqlOwnerWipeWorthyError(error)) throw error;
-    await args.owner.resetStore();
-    return open();
   }
 }

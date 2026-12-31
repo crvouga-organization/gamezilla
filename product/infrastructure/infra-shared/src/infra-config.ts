@@ -5,7 +5,7 @@ import { basenameOf } from './infra-source';
 
 export type Located<T> = { readonly value: T; readonly file: string };
 
-export type Diagnostic = { readonly file: string; readonly message: string };
+type Diagnostic = { readonly file: string; readonly message: string };
 
 export type LoadedConfig = {
   readonly dir: string;
@@ -22,7 +22,7 @@ export type LoadedConfig = {
   readonly header: string;
 };
 
-export function leadingComment(source: string): string {
+function leadingComment(source: string): string {
   const lines: string[] = [];
   for (const raw of source.split('\n')) {
     const line = raw.trim();

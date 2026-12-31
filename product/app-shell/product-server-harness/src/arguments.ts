@@ -323,11 +323,7 @@ const KINDS: Readonly<Record<string, Draw>> = {
     { path, schema: oneOf(rng, listOf(fields['options'])), place },
   ],
   pipe: ({ path, fields, place }) => [{ path, schema: fields['in'], place }],
-  optional: (drawing) =>
-    isAbsent(drawing, 0.4) ||
-    definitionOf(drawing.fields['innerType']).kind === 'never'
-      ? []
-      : inner(drawing),
+  optional: (drawing) => (isAbsent(drawing, 0.4) ? [] : inner(drawing)),
   default: (drawing) => (isAbsent(drawing, 0.6) ? [] : inner(drawing)),
   nullable: (drawing) => {
     if (!isAbsent(drawing, 0.3)) return inner(drawing);
