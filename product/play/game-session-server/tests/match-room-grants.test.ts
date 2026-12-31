@@ -13,15 +13,14 @@ import {
 } from '@product/game-matchmaking-shared/match-room';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
 import { multiplayerRoomGrants } from '@product/game-session-server/multiplayer-room-server';
-import {
-  watchedPosition,
-  watchMatchRoutes,
-} from '@product/game-session-server/watch-match';
+import { watchedPosition } from '@product/game-session-server/watch-match';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { openConformanceDb } from '@product/permissions-shared/world';
 import { PROFILE_TABLES } from '@product/profile-shared/tables';
 import { spaceUserEntityId } from '@product/space-membership-shared/participation-ids';
 import { SPACES_TABLES } from '@product/spaces-shared/tables';
+
+import { watchRequest } from './watch-request';
 
 const NOW_MS = Date.parse('2026-12-18T17:00:00.000Z');
 const NOW_ISO = new Date(NOW_MS).toISOString();
@@ -306,35 +305,34 @@ test('the ninth joined viewer is denied even across spaces until a place opens',
 test('the watch endpoint has no command transport and ignores a forged viewer id', async () => {
   const { db } = await watchFixture();
   const reads: string[] = [];
-  let viewer: string | null = null;
-  const route = watchMatchRoutes({
-    getDb: () => db,
-    identify: async () => viewer,
-    rooms: {
-      read: async (topic) => {
-        reads.push(topic);
-        return {};
-      },
+  const request = watchRequest(db, {
+    read: async (topic) => {
+      reads.push(topic);
+      return {};
     },
   });
   const path = '/watch-match?space=space-1&game=game-1&viewer=guest-1';
+  const headers = { Authorization: 'Bearer guest-session' };
   try {
-    expect((await route.request(path)).status).toBe(401);
-    viewer = 'outsider';
-    expect((await route.request(path)).status).toBe(403);
-    viewer = 'guest-1';
+    expect((await request(path)).status).toBe(401);
+    const outsider = await request(path, {
+      headers: { Authorization: 'Bearer outsider-session' },
+    });
+    expect(outsider.status).toBe(403);
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
-      const response = await route.request(path, {
+      const response = await request(path, {
+        headers,
         method,
         body: JSON.stringify({ type: 'move', uci: 'e2e4' }),
       });
       expect(response.status).toBe(404);
     }
     expect(
-      (await route.request(path, { headers: { Upgrade: 'websocket' } })).status
+      (await request(path, { headers: { ...headers, Upgrade: 'websocket' } }))
+        .status
     ).toBe(400);
     expect(reads).toEqual([]);
-    const response = await route.request(path);
+    const response = await request(path, { headers });
     expect(response.status).toBe(200);
     expect(response.headers.get('Cache-Control')).toContain('no-store');
     expect(await response.json()).toMatchObject({ fen: 'public-board' });
