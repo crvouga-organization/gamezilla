@@ -1,4 +1,3 @@
-import { deferredComponent } from '@platform/async-client/deferred-component';
 import { useTimers } from '@platform/clock-client/solid';
 import { createSteadyEffect } from '@platform/clock-client/steady';
 import type { Timers } from '@platform/clock-shared/types';
@@ -26,18 +25,10 @@ import {
   useSpaceRoomAdmission,
 } from './space-room-admission';
 import { leaveForSpaces } from './space-routes';
+import { SpaceStoppedScreen } from './space-stopped-screen';
+import { SpaceUnreachableScreenView } from './space-unreachable-screen-view';
 import { useSpaceDisplayTitle } from './use-space-display-title';
 import { useSpaceRoomStatusField } from './use-space-room-selector';
-
-const SpaceStoppedScreen = deferredComponent(
-  () => import('./space-stopped-screen'),
-  'SpaceStoppedScreen'
-);
-
-const SpaceUnreachableScreenView = deferredComponent(
-  () => import('./space-unreachable-screen-view'),
-  'SpaceUnreachableScreenView'
-);
 
 export const SPACE_REACH_WAIT_MS = 10_000;
 

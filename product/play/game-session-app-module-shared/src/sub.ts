@@ -5,7 +5,6 @@ import {
   type TurnGames,
 } from '@platform/turn-game-shared/game-rules';
 import { defineSub } from '@product/app-module-shared/manifest';
-import { MULTIPLAYER_MUTATIONS } from '@product/game-matchmaking-shared/multiplayer-mutations';
 import { multiplayerSessionQuery } from '@product/game-matchmaking-shared/multiplayer-session-query';
 import { multiplayerSpaceQuery } from '@product/game-matchmaking-shared/multiplayer-space-query';
 import { MULTIPLAYER_TABLES } from '@product/game-matchmaking-shared/multiplayer-tables';
@@ -71,20 +70,27 @@ const GAME_SESSION_PARTS = {
   ],
 };
 
+async function loadMultiplayerMutations(): Promise<
+  readonly Mutation<unknown>[]
+> {
+  const [{ MULTIPLAYER_MUTATIONS }] = await Promise.all([
+    import('@product/game-matchmaking-shared/multiplayer-mutations'),
+    preloadMultiplayerAccountPrivacy(),
+  ]);
+  return MULTIPLAYER_MUTATIONS;
+}
+
 export function createGameSessionSub(games: readonly RegisteredGame[]) {
   return defineSub({
     ...GAME_SESSION_PARTS,
     turnGames: games,
     accountPrivacy: gameSessionPrivacy(async () => createTurnGames(games)),
-    mutations: async () => {
-      await preloadMultiplayerAccountPrivacy();
-      return [
-        ...MULTIPLAYER_MUTATIONS,
-        noteGameSessionSeatsMutation,
-        completeGameLesson,
-        resetGameLessonProgress,
-      ];
-    },
+    mutations: async () => [
+      ...(await loadMultiplayerMutations()),
+      noteGameSessionSeatsMutation,
+      completeGameLesson,
+      resetGameLessonProgress,
+    ],
   });
 }
 
@@ -121,9 +127,7 @@ export function createDeferredGameSessionSub(
     ...GAME_SESSION_PARTS,
     accountPrivacy: gameSessionPrivacy(loadTurnGames),
     mutations: async () => {
-      await preloadMultiplayerAccountPrivacy();
-      const multiplayerMutations: readonly Mutation<unknown>[] =
-        MULTIPLAYER_MUTATIONS;
+      const multiplayerMutations = await loadMultiplayerMutations();
       return [
         ...multiplayerMutations.map((mutation) =>
           withDeferredTurnGames(mutation, loadTurnGames, 'everywhere')
