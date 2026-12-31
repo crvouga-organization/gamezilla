@@ -1,6 +1,7 @@
 import { ChessBoardFlows } from '@product/chess-board-core-shared/flows';
 import {
   chessBoardProbeTestId,
+  chessBoardPromotionTestId,
   chessBoardSquareTestId,
   parseChessBoardProbe,
 } from '@product/chess-board-core-shared/probe';
@@ -139,7 +140,45 @@ export const moveMultiplayerPieceWithKeyboard = scenarioAction({
   },
 });
 
+export const chooseMatchedMove = scenarioAction({
+  name: 'chooseMatchedMove',
+  act: async (
+    s,
+    actor: string,
+    gesture: 'tap' | 'drag',
+    { from, to }: { from: string; to: string }
+  ) => {
+    const board = new ChessBoardFlows(await actorUi(s, actor), BOARD);
+    await bringToFront(s, actor);
+    if (gesture === 'drag') await board.drag(squareOf(from), squareOf(to));
+    else {
+      await board.tapSquare(squareOf(from));
+      await board.tapSquare(squareOf(to));
+    }
+    await s.session.waitForIdle();
+  },
+});
+
+export const resolveMatchedMove = scenarioAction({
+  name: 'resolveMatchedMove',
+  act: async (s, actor: string, choice: 'confirm' | 'cancel' | 'knight') => {
+    const ui = await actorUi(s, actor);
+    const id =
+      choice === 'knight'
+        ? chessBoardPromotionTestId(BOARD, 'n')
+        : BOARD + '-' + choice;
+    await ui.get(id).tap();
+    await s.session.waitForIdle();
+  },
+});
+
+export async function canConfirmMatchedMove(s: ProductHarness, actor: string) {
+  return (await actorUi(s, actor)).get(BOARD + '-confirm').isVisible();
+}
+
 export const CHESS_MULTIPLAYER_BOARD_ACTIONS = [
+  chooseMatchedMove,
+  resolveMatchedMove,
   chooseMultiplayerMove,
   playMultiplayerMove,
   flipMultiplayerBoard,
