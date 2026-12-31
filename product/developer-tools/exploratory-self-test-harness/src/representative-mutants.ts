@@ -207,8 +207,8 @@ export const REPRESENTATIVE_MUTANTS: readonly Mutant[] = [
     id: 'rooms/keeps-a-silent-connection',
     kind: 'wrong retry',
     file: 'platform/room/room-client/src/room-sync-retry.ts',
-    find: '      retries = 0;\n      args.reconnect();\n',
-    replace: '      retries = 0;\n',
+    find: '      retries += 1;\n      args.reconnect();\n',
+    replace: '      retries += 1;\n',
     breaks:
       'product/spaces/specs/space-disconnect-reconnect.feature: somebody whose connection comes back is there',
   },
