@@ -35,11 +35,10 @@ function matrixJobOf(value: unknown, id: string): Matrix {
 
 const RELEASES: Record<string, number> = {
   'verify-nightly-admission': 6,
-  'verify-nightly-performance': 783,
-  'verify-nightly-random': 481,
-  'verify-nightly-browser': 796,
 };
-const DURATIONS = [880, 1244, 801, 765, 707, 823, 973, 1607];
+const DURATIONS = [
+  1410, 1578, 1554, 1554, 1554, 1554, 1584, 1608, 1560, 1554, 1584, 1584,
+];
 const HANDOFF = 3;
 
 function visualJobs(): Readonly<Record<string, Matrix>> {
@@ -49,7 +48,7 @@ function visualJobs(): Readonly<Record<string, Matrix>> {
         readFileSync(
           join(
             import.meta.dirname,
-            '../../../../.github/workflows/verify-nightly.yml'
+            '../../../../.github/workflows/verify-nightly-visual.yml'
           ),
           'utf8'
         )
@@ -92,22 +91,22 @@ function scheduleShards(
 }
 
 // regression: nightly-visual-seven-waits-for-second-wave
-test('the eight cold visual partitions fit before the minute-37 guard on the recorded runner timeline', () => {
+test('the twelve cold visual partitions fit before the minute-37 guard on the recorded runner timeline', () => {
   const starts = new Map<number, number>();
   const finishes: number[] = [];
   for (const job of Object.values(visualJobs())) {
     scheduleShards(job, starts, finishes);
   }
-  expect([...starts.keys()].sort((a, b) => a - b)).toEqual([
-    1, 2, 3, 4, 5, 6, 7, 8,
-  ]);
-  expect(finishes).toHaveLength(8);
-  expect(Math.max(...finishes)).toBeLessThan(37 * 60);
-  expect(starts.get(5)).toBeLessThan(900);
-  expect(starts.get(7)).toBeLessThanOrEqual(
-    present(
-      RELEASES['verify-nightly-performance'],
-      "RELEASES['verify-nightly-performance']"
-    ) + HANDOFF
+  expect([...starts.keys()].sort((a, b) => a - b)).toEqual(
+    Array.from({ length: DURATIONS.length }, (_, index) => index + 1)
   );
+  expect(finishes).toHaveLength(DURATIONS.length);
+  expect(Math.max(...finishes)).toBeLessThan(37 * 60);
+  for (const start of starts.values())
+    expect(start).toBe(
+      present(
+        RELEASES['verify-nightly-admission'],
+        "RELEASES['verify-nightly-admission']"
+      ) + HANDOFF
+    );
 });

@@ -21,6 +21,11 @@ test('a result survives the hand-over between the two jobs unchanged', async () 
   ];
   for (const outcome of outcomes)
     expect(parseOutcome(JSON.stringify(outcome))).toEqual(outcome);
+  const second = { item: { ...item, attempt: 2 }, base, key: job.key };
+  expect(parseOutcome(JSON.stringify({ kind: 'saved', job: second }))).toEqual({
+    kind: 'saved',
+    job: second,
+  });
 });
 
 test('a worker result in an unknown shape is refused', async () => {
@@ -32,6 +37,8 @@ test('a worker result in an unknown shape is refused', async () => {
     { kind: 'proposal', job: { ...job, key: 'key' }, changes: [] },
     { kind: 'triage', job: { ...job, item: { ...item, id: 1 } } },
     { kind: 'triage', job: { ...job, item: { ...item, id: '../1' } } },
+    { kind: 'saved', job: { ...job, item: { ...item, attempt: 0 } } },
+    { kind: 'saved', job: { ...job, item: { ...item, attempt: '2' } } },
     { kind: 'proposal', job, changes: [{ path: 1, content: 'x' }] },
   ])
     expect(() => parseOutcome(JSON.stringify(bad))).toThrow('unknown shape');

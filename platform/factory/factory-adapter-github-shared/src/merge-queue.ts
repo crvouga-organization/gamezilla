@@ -17,9 +17,10 @@ import type {
   MergeQueue,
   MergeQueueRead,
 } from '@platform/factory-shared/operations-ports';
+import { plain } from '@platform/factory-shared/text';
 import { Declined, type GitHubApi } from './api';
 import type { GitHubConfig } from './github-config';
-import { issueNumber, repositoryParts } from './naming';
+import { branchItem, issueNumber, repositoryParts } from './naming';
 
 const FIELDS = `state baseRefName
 id number title body headRefName headRefOid isDraft mergeable mergeStateStatus isInMergeQueue isMergeQueueEnabled autoMergeRequest{commitHeadline commitBody}
@@ -286,7 +287,9 @@ function checkState(result: string | null): 'passed' | 'failed' | 'running' {
 }
 
 function toRequest(row: Row, config: GitHubConfig): PullRequest {
+  const item = branchItem(config.branchPrefix, row.branch);
   return {
+    ...(item === undefined ? {} : { item }),
     id: String(row.number),
     handle: row.id,
     title: row.title,
@@ -442,5 +445,19 @@ export function mergeQueue(
         (error) => error instanceof Declined && error.status === 422
       ),
     enableAutoMerge: (request) => attempt(() => enable(request)),
+    close: (request, note) =>
+      attempt(async () => {
+        const number = issueNumber(request.id);
+        await api.rest(
+          'POST',
+          `repos/${repository}/issues/${number}/comments`,
+          {
+            body: `${plain(note).replaceAll('@', '')}\n\nThe software factory closed this pull request.`,
+          }
+        );
+        await api.rest('PATCH', `repos/${repository}/pulls/${number}`, {
+          state: 'closed',
+        });
+      }),
   };
 }

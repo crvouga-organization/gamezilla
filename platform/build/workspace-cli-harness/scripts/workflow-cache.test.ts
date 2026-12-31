@@ -99,9 +99,6 @@ function nightlyMaximum(jobs: JsonRecord): number {
       )
     ) +
     parallelOf(
-      present(jobs['verify-nightly-visual'], "jobs['verify-nightly-visual']")
-    ) +
-    parallelOf(
       present(jobs['verify-nightly-browser'], "jobs['verify-nightly-browser']")
     ) +
     parallelOf(
@@ -138,6 +135,54 @@ test('a full Nightly leaves at least six account runners for Release and pull re
   expect(
     jsonRecordField(jsonField(jobs, 'verify-nightly-gate-start'), 'env')
   ).toMatchObject({ VERIFY_CONCURRENCY: '4', VERIFY_SHARDS: '8' });
+});
+
+function visualWorkflow(): unknown {
+  return Bun.YAML.parse(
+    readFileSync(
+      join(root, '.github/workflows/verify-nightly-visual.yml'),
+      'utf8'
+    )
+  );
+}
+
+function scheduledMinute(workflow: unknown): number {
+  const schedule = listField(jsonField(workflow, 'on'), 'schedule');
+  expect(schedule).toHaveLength(1);
+  const [minute, hour, ...rest] = text(schedule[0], 'cron').split(' ');
+  expect(rest).toEqual(['*', '*', '*']);
+  return Number(hour) * 60 + Number(minute);
+}
+
+// regression: nightly-visual-after-gate-exceeds-mandate
+test('Nightly visual checks leave six account runners and start after Verify Nightly ends', () => {
+  const jobs = present(jsonRecordField(visualWorkflow(), 'jobs'), 'jobs');
+  expect(Object.keys(jobs).sort()).toEqual([
+    'verify-nightly-admission',
+    'verify-nightly-visual',
+  ]);
+  expect(
+    parallelOf(
+      present(jobs['verify-nightly-visual'], "jobs['verify-nightly-visual']")
+    )
+  ).toBeLessThanOrEqual(14);
+  const budgets = JSON.parse(
+    readFileSync(
+      join(root, 'platform/build/workspace-cli-harness/ci-budgets.json'),
+      'utf8'
+    )
+  );
+  const nightlyCeiling = requiredNumber(
+    jsonField(jsonField(budgets, 'stages'), 'nightly'),
+    'ceilingSeconds'
+  );
+  const gap =
+    (scheduledMinute(visualWorkflow()) -
+      scheduledMinute(nightlyWorkflow()) +
+      24 * 60) %
+    (24 * 60);
+  expect(gap * 60).toBeGreaterThanOrEqual(nightlyCeiling);
+  expect(gap * 60).toBeLessThan(2 * nightlyCeiling);
 });
 
 test('Verification enforces read/write after secrets injection', () => {

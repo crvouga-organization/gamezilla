@@ -9,6 +9,11 @@ export function issueNumber(id: string): number {
 export const itemBranch = (prefix: string, id: string): string =>
   `${prefix}${issueNumber(id)}`;
 
+export function branchItem(prefix: string, branch: string): string | undefined {
+  if (!branch.startsWith(prefix)) return undefined;
+  return /^([1-9]\d{0,9})-/.exec(branch.slice(prefix.length))?.[1];
+}
+
 export const jobBranch = (prefix: string, job: Job): string =>
   `${itemBranch(prefix, job.item.id)}-${job.key}`;
 
