@@ -3,15 +3,14 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { collectFactoryMetrics, metricsMarkdown } from './factory-metrics';
+import { collectCiMetrics, metricsMarkdown } from './ci-metrics';
 import {
-  agentMetrics,
   ciHistoryMetrics,
   coverageMetrics,
   deploymentMetrics,
   verificationMetrics,
-} from './factory-outcomes';
-import { shardMetrics, turboMetrics } from './factory-samples';
+} from './ci-outcomes';
+import { shardMetrics, turboMetrics } from './ci-samples';
 
 function run(
   startTime: number,
@@ -172,34 +171,12 @@ test('tracks unresolved and rolled-back production incidents with a fixed observ
   ).toThrow('nonnegative');
 });
 
-test('rates use only verified tasks with metered input and output', () => {
-  const task = { id: 'one', completed: true, verified: true };
-  expect(agentMetrics([task]).verifiedTasksPerToken).toBeNull();
-  const report = agentMetrics([
-    task,
-    { ...task, id: 'two', inputTokens: 400, outputTokens: 100 },
-    {
-      id: 'three',
-      completed: false,
-      verified: false,
-      inputTokens: 300,
-      outputTokens: 200,
-    },
-  ]);
-  expect(report.completion.rate).toBe(2 / 3);
-  expect(report.verifiedTasksPerToken).toBe(1 / 1000);
-  expect(() => agentMetrics([task, task])).toThrow('Duplicate');
-  expect(() => agentMetrics([{ ...task, completed: false }])).toThrow(
-    'without task completion'
-  );
-});
-
 test('collects only recognized local files and emits no task names, hashes or malformed evidence', () => {
-  const root = mkdtempSync(join(tmpdir(), 'factory-observations-'));
+  const root = mkdtempSync(join(tmpdir(), 'ci-observations-'));
   try {
     const dir = join(root, '.turbo/runs');
     mkdirSync(dir, { recursive: true });
-    const absent = collectFactoryMetrics(root);
+    const absent = collectCiMetrics(root);
     expect(absent.deployments).toBeNull();
     expect(absent.coverage).toBeNull();
     expect(absent.turbo.wallMs.p95).toBeNull();
@@ -212,12 +189,12 @@ test('collects only recognized local files and emits no task names, hashes or ma
     );
     writeFileSync(join(dir, '1.json'), JSON.stringify(run(0, 1)));
     writeFileSync(join(dir, '1.log'), 'not JSON');
-    const report = collectFactoryMetrics(root);
+    const report = collectCiMetrics(root);
     expect(report.turbo.completedRuns.rate).toBe(0);
     expect(JSON.stringify(report)).not.toContain('secret');
     expect(metricsMarkdown(report)).not.toContain('original');
     writeFileSync(join(dir, '1.json'), 'not JSON');
-    expect(() => collectFactoryMetrics(root)).toThrow('Unreadable');
+    expect(() => collectCiMetrics(root)).toThrow('Unreadable');
   } finally {
     removeTree(root, { whenLocked: 'leave' });
   }
@@ -339,7 +316,7 @@ test('weights coverage by measured statements and branches instead of averaging 
 });
 
 test('reads combined coverage, verdict and shard artifacts and omits untrusted text from the report', () => {
-  const root = mkdtempSync(join(tmpdir(), 'factory-verification-'));
+  const root = mkdtempSync(join(tmpdir(), 'ci-verification-'));
   try {
     const cache = join(root, '.cache');
     const results = join(cache, 'verify-ci/results');
@@ -383,7 +360,7 @@ test('reads combined coverage, verdict and shard artifacts and omits untrusted t
       join(cache, 'coverage/summary.json'),
       JSON.stringify(coverage)
     );
-    const report = collectFactoryMetrics(root);
+    const report = collectCiMetrics(root);
     expect(report.verification?.securityGateFailures).toBe(1);
     expect(report.shardResults.uncachedTaskSuccess.rate).toBe(0);
     expect(report.coverage?.durationMs).toBe(4321);

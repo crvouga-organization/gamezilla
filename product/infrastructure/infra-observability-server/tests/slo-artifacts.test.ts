@@ -186,7 +186,7 @@ describe('a rule that would mislead', () => {
   });
 });
 
-describe('crash detection and software factory alerting', () => {
+describe('crash detection and alerting', () => {
   test('a single crash or screen download failure opens an error-investigated ticket at once', () => {
     for (const slo of [
       'the-app-does-not-crash',

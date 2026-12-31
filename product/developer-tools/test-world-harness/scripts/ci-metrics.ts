@@ -9,29 +9,28 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join } from 'node:path';
-import { criticalTestMetrics } from './critical-test-history';
-import { feedbackMetrics } from './factory-feedback';
+import { feedbackMetrics } from './ci-feedback';
 import {
-  agentMetrics,
   ciHistoryMetrics,
   coverageMetrics,
   deploymentMetrics,
   mergeMetrics,
   qualityMetrics,
   verificationMetrics,
-} from './factory-outcomes';
-import { shardMetrics, turboMetrics } from './factory-samples';
+} from './ci-outcomes';
+import { shardMetrics, turboMetrics } from './ci-samples';
+import { criticalTestMetrics } from './critical-test-history';
 
 const MAX_FILE_BYTES = 128 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 512 * 1024 * 1024;
 
 function readJson(path: string): unknown {
   if (statSync(path).size > MAX_FILE_BYTES)
-    throw new Error('Factory evidence file exceeds the size budget');
+    throw new Error('CI evidence file exceeds the size budget');
   try {
     return JSON.parse(readFileSync(path, 'utf8'));
   } catch {
-    throw new Error('Unreadable factory evidence JSON');
+    throw new Error('Unreadable CI evidence JSON');
   }
 }
 
@@ -49,7 +48,7 @@ function* evidence(
     const path = join(dir, name);
     bytes += statSync(path).size;
     if (bytes > MAX_SOURCE_BYTES)
-      throw new Error('Factory evidence exceeds the size budget');
+      throw new Error('CI evidence exceeds the size budget');
     yield readJson(path);
   }
 }
@@ -58,10 +57,10 @@ function optional<T>(path: string, measure: (value: unknown) => T): T | null {
   return existsSync(path) ? measure(readJson(path)) : null;
 }
 
-export function collectFactoryMetrics(root: string) {
+export function collectCiMetrics(root: string) {
   const cache = join(root, '.cache');
   const verify = join(cache, 'verify-ci');
-  const observations = join(cache, 'factory-metrics');
+  const observations = join(cache, 'ci-metrics');
   return {
     schemaVersion: 1,
     criticalTests: criticalTestMetrics(
@@ -90,7 +89,6 @@ export function collectFactoryMetrics(root: string) {
     feedback: optional(join(observations, 'feedback.json'), feedbackMetrics),
     merges: optional(join(observations, 'merges.json'), mergeMetrics),
     quality: optional(join(observations, 'quality.json'), qualityMetrics),
-    agentTasks: optional(join(observations, 'agent-tasks.json'), agentMetrics),
   };
 }
 
@@ -103,7 +101,7 @@ function observed(
 }
 
 function coverageRows(
-  coverage: ReturnType<typeof collectFactoryMetrics>['coverage']
+  coverage: ReturnType<typeof collectCiMetrics>['coverage']
 ) {
   return [
     `| Scripted mutants detected | ${observed(coverage?.mutants)} |`,
@@ -129,7 +127,7 @@ function latencyRows(
 }
 
 function feedbackRows(
-  feedback: ReturnType<typeof collectFactoryMetrics>['feedback']
+  feedback: ReturnType<typeof collectCiMetrics>['feedback']
 ) {
   return [
     `| Merged reports without production evidence | ${feedback?.mergedWithoutProductionEvidence ?? 'Unavailable'} |`,
@@ -154,7 +152,7 @@ function feedbackRows(
   ];
 }
 
-function historyRows(result: ReturnType<typeof collectFactoryMetrics>) {
+function historyRows(result: ReturnType<typeof collectCiMetrics>) {
   return [
     ...feedbackRows(result.feedback),
     `| Integration eligibility p95 (ms) | ${result.merges?.timeToEligibilityMs.p95 ?? 'Unavailable'} |`,
@@ -173,14 +171,12 @@ function historyRows(result: ReturnType<typeof collectFactoryMetrics>) {
     `| Architecture violations | ${result.quality?.architectureViolations ?? 'Unavailable'} |`,
   ];
 }
-export function metricsMarkdown(
-  result: ReturnType<typeof collectFactoryMetrics>
-) {
+export function metricsMarkdown(result: ReturnType<typeof collectCiMetrics>) {
   const { verification, shardResults, turbo, coverage, criticalTests } = result;
   const counts = (...values: number[]) =>
     criticalTests.runs ? values.join(' / ') : 'Unavailable';
   return [
-    '### Factory measurements',
+    '### CI measurements',
     '',
     '| Measurement | Observed |',
     '| --- | ---: |',
@@ -208,8 +204,8 @@ export function metricsMarkdown(
 
 if (import.meta.main) {
   const root = join(import.meta.dirname, '../../../..');
-  const report = collectFactoryMetrics(root);
-  const out = join(root, '.cache/factory-metrics');
+  const report = collectCiMetrics(root);
+  const out = join(root, '.cache/ci-metrics');
   mkdirSync(out, { recursive: true });
   writeFileSync(
     join(out, 'summary.json'),

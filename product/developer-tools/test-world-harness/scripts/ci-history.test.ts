@@ -3,8 +3,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { removeTree } from '@platform/fs-server/remove-tree';
-import { collectFactoryMetrics, metricsMarkdown } from './factory-metrics';
-import { mergeMetrics, qualityMetrics } from './factory-outcomes';
+import { collectCiMetrics, metricsMarkdown } from './ci-metrics';
+import { mergeMetrics, qualityMetrics } from './ci-outcomes';
 
 const period = { fromMs: 100, toMs: 300 };
 const revision = 'd'.repeat(40);
@@ -123,17 +123,17 @@ test('availability and sampling completeness are distinct and defects are counte
 });
 
 test('summaries expose aggregates without leaking issue identifiers or inventing missing observations', () => {
-  const root = mkdtempSync(join(tmpdir(), 'factory-history-'));
+  const root = mkdtempSync(join(tmpdir(), 'ci-history-'));
   try {
-    const dir = join(root, '.cache', 'factory-metrics');
+    const dir = join(root, '.cache', 'ci-metrics');
     mkdirSync(dir, { recursive: true });
-    expect(collectFactoryMetrics(root)).toMatchObject({
+    expect(collectCiMetrics(root)).toMatchObject({
       quality: null,
       merges: null,
     });
     writeFileSync(join(dir, 'merges.json'), JSON.stringify(merges));
     writeFileSync(join(dir, 'quality.json'), JSON.stringify(quality));
-    const result = collectFactoryMetrics(root);
+    const result = collectCiMetrics(root);
     const summary = metricsMarkdown(result);
     expect(summary).toContain('19 / 20');
     expect(summary).toContain('1 / 3');

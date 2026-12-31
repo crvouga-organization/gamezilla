@@ -1,5 +1,5 @@
-import { inWindow, observationWindow, uniqueRecords } from './factory-outcomes';
-import { count, distribution, list, record, text } from './factory-samples';
+import { inWindow, observationWindow, uniqueRecords } from './ci-outcomes';
+import { count, distribution, list, record, text } from './ci-samples';
 
 function feedbackRevision(value: unknown) {
   const revision = text(value);

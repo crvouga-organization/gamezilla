@@ -10,7 +10,6 @@ import {
 import { join } from 'node:path';
 import { argumentBatches } from '../scripts/argument-batches';
 import { git, listFiles, repositoryRoot } from './repository';
-import { repinReviewedFiles } from './reviewed-digests';
 
 const FORMATTED = /\.(?:[cm]?[jt]sx?|jsonc?|css|grit)$/;
 const MANIFEST = /(?:^|\/)package\.json$/;
@@ -114,7 +113,6 @@ export async function formatChanged(root: string): Promise<boolean> {
   } finally {
     rmSync(configPath, { force: true });
   }
-  if (failures.length === 0) failures.push(...repinReviewedFiles(root));
   for (const failure of failures) process.stderr.write(`[reorg] ${failure}\n`);
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
   process.stdout.write(

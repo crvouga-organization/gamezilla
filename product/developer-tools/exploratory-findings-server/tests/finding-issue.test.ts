@@ -37,7 +37,7 @@ test('the issue alone is enough to replay the finding', async () => {
   expect(fingerprint).toBe(finding.fingerprint);
 });
 
-test('the issue states what an agent needs to fix it', async () => {
+test('the issue contains the failure evidence and a replay command', async () => {
   const { issue } = await issueFor();
   expect(issue.title).toBe(
     'services/room breaks purse.keeps-coins: the purse lost a coin'
@@ -48,7 +48,6 @@ test('the issue states what an agent needs to fix it', async () => {
     'the purse lost a coin',
     'a'.repeat(40),
     'exploratory replay --issue',
-    'regression promote --issue',
     'first 2026-12-01T10:00:00.000Z',
     'specs/purse/purse.feature',
     RUN,
@@ -73,7 +72,6 @@ test('an issue names the run that found it, and no run outside GitHub Actions', 
 test('labels say where it came from and claim no more than the evidence', async () => {
   const { issue } = await issueFor();
   expect([...issue.labels].sort()).toEqual([
-    'agent-ready',
     'area:room',
     'domain:persistence',
     'exploratory:differential',

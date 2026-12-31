@@ -50,7 +50,6 @@
     "./turbo-config": "./scripts/turbo-config.ts",
     "./turbo-preflight": "./scripts/turbo-preflight.ts",
     "./verify-remote-cache": "./scripts/verify-remote-cache.ts",
-    "./verify-agent-pr-scope": "./scripts/verify-agent-pr-scope.ts",
     "./verify-budget": "./scripts/verify-budget.ts",
     "./verify-model-evidence": "./scripts/verify-model-evidence.ts",
     "./verify-profile": "./scripts/verify-profile.ts",
@@ -79,7 +78,7 @@
     "install:cli": "mise install opentofu conftest",
     "lint": "bun run ./scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --parallel=3 --path-ignore-patterns='scripts/{verify-actionlint.test.ts,verify-snapshot.test.ts,workspace-run.test.ts}' scripts/*.test.ts scripts/factory/tests/*.test.ts holdouts/*.test.ts reorg/*.test.ts",
+    "test": "bun test --parallel=3 --path-ignore-patterns='scripts/{verify-actionlint.test.ts,verify-snapshot.test.ts,workspace-run.test.ts}' scripts/*.test.ts holdouts/*.test.ts reorg/*.test.ts",
     "test:posix": "bun test scripts/verify-actionlint.test.ts scripts/verify-snapshot.test.ts scripts/workspace-run.test.ts",
     "verify:actionlint": "bun run scripts/verify-actionlint.ts",
     "verify:holdouts": "bun test holdouts/*.test.ts",
@@ -94,14 +93,12 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/conformance-shared": "workspace:*",
-    "@platform/factory-server": "workspace:*"
+    "@platform/conformance-shared": "workspace:*"
   },
   "devDependencies": {
     "@platform/clock-shared": "workspace:*",
     "@platform/conformance-server": "workspace:*",
     "@platform/dev-owner-server": "workspace:*",
-    "@platform/factory-adapter-agent-shared": "workspace:*",
     "@platform/fs-server": "workspace:*",
     "@platform/notification-adapter-shared": "workspace:*",
     "@platform/observability-shared": "workspace:*",

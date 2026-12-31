@@ -68,7 +68,7 @@ data "github_issue_labels" "existing" {
 }
 
 locals {
-  labels_created_by_tofu = ["agent-generated", "allow-governance-change", "hotfix", "do-not-merge", "stale"]
+  labels_created_by_tofu = ["hotfix", "do-not-merge", "stale"]
   declared_label_names = concat(
     [
       for label_file in fileset("${path.module}/../../modules/repository/labels", "*.json") :

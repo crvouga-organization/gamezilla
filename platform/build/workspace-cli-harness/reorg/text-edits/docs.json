@@ -49,12 +49,6 @@
   },
   {
     "file": "docs/AGENT.md",
-    "find": "`scope` reads manifests and compares up to 16 local worktree tips on `factory/issue-N` or `t3/fix-issue-N-…` branches against their merge base with HEAD. A committed change anywhere in the owner is a hint. Branches may be stale. Uncommitted edits, other branches and remote work are invisible. Check the issue or PR for the factory’s `claimed` lease before starting duplicate work.",
-    "replace": "`scope` reads manifests and compares up to 16 local worktree tips on `factory/issue-N` or `t3/fix-issue-N-…` branches against their merge base with HEAD. Any committed change in the owner is a hint; branches may be stale, and uncommitted, other-branch and remote work are invisible. Check the issue or PR for a `claimed` lease before starting.",
-    "count": 1
-  },
-  {
-    "file": "docs/AGENT.md",
     "find": "Impact follows resolved static workspace and relative imports including types, re-exports and literal dynamic imports. d0 is the input and d1 a direct edge. The first two levels include declared exports. Owners show package crossings. Match manifest exports to verify external visibility. Unresolved aliases, computed imports, callbacks, ambient types, runtime registration and indirect calls can escape detection. A test path is a candidate, never coverage evidence. Context prioritizes exact declarations, then path and text matches. It previews eight declaration lines and follows the top file. Optional docs match root guides, top-level docs and feature specs.",
     "replace": "Impact follows static workspace and relative imports (types, re-exports, literal dynamic imports). d0 is input, d1 direct; the first two levels list exports and owners show package crossings. Verify external visibility against manifest exports. Dynamic/computed imports, callbacks, ambient types and runtime wiring can escape detection. Test paths are candidates, not coverage. Context prioritizes exact declarations, then path/text matches, previews eight lines and follows the top file; `--docs` matches root guides, top-level docs and feature specs.",
     "count": 1

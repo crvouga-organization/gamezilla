@@ -119,6 +119,7 @@ test('retired shards recover only when all replacement shards pass', () => {
   expect(
     report(next, [first, { ...second, conclusion: 'skipped' }], prior)
   ).toEqual([]);
+  expect(report(next, [first], prior)).toEqual([]);
   expect(report(next, [first, second], prior)[0]?.state).toBe('closed');
 });
 
@@ -136,7 +137,7 @@ test('replays an interrupted issue write without assigning the repository owner'
   const script = `
  const failed={...${JSON.stringify(run)},updated_at:new Date().toISOString()};
  const issues=[];
- let reject=true;
+ let reject=true,ancestry='behind';
  globalThis.fetch=async (url,options)=>{
   const {pathname,searchParams}=new URL(url);
   if(pathname.endsWith('/issues')){
@@ -148,7 +149,12 @@ test('replays an interrupted issue write without assigning the repository owner'
     issues.push(issue);
     return Response.json(issue);
   }
-  if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:'failure'}]});
+  if(pathname.endsWith('/issues/42')&&options.method==='PATCH'){
+   Object.assign(issues[0],JSON.parse(options.body));
+   return Response.json(issues[0]);
+  }
+  if(pathname.includes('/compare/'))return Response.json({status:ancestry});
+  if(pathname.endsWith('/jobs'))return Response.json({jobs:[{name:'tests',conclusion:failed.conclusion}]});
   if(pathname.endsWith('/actions/runs'))return Response.json({total_count:1,workflow_runs:[failed]});
   if(pathname.endsWith('/runs'))return Response.json({workflow_runs:[{created_at:new Date().toISOString()}]});
   throw Error(pathname);
@@ -156,17 +162,17 @@ test('replays an interrupted issue write without assigning the repository owner'
  const {sweep}=await import(${JSON.stringify(import.meta.resolve('./failure-reconciliation'))});
  await sweep().then(()=>{throw Error('expected error')},e=>{if(!e.message.includes('403'))throw e});
  reject=false;
- if(!await sweep())throw Error('expected an assignment request');
- if(await sweep())throw Error('unexpected repeated assignment request');
+ await sweep();
+ await sweep();
  if(issues.length!==1)throw Error('duplicate or missing issue');
  failed.id++;
- failed.path='.github/workflows/ops-agent-assignment.yml';
- if(await sweep())throw Error('worker recursion');
- if(issues.length!==2)throw Error('worker incident should still open');
- failed.id++;
- failed.path='.github/workflows/healthy.yml';
  failed.conclusion='success';
- if(await sweep()||issues.length!==2) throw Error('green run woke a worker');
+ failed.head_sha='b'.repeat(40);
+ await sweep();
+ if(issues[0].state!=='open')throw Error('stale check closed the issue');
+ ancestry='ahead';
+ await sweep();
+ if(issues.length!==1||issues[0].state!=='closed')throw Error('missing verified recovery');
  `;
   const result = Bun.spawnSync(
     [process.execPath, '--no-install', '-e', script],
@@ -197,54 +203,48 @@ test('duplicate job names produce one result and a failure wins over a pass', ()
   }
 });
 
-test('agent notification is a single isolated dispatch with a scheduled fallback', () => {
-  const workflow = (name: string) =>
-    Bun.YAML.parse(
-      readFileSync(
-        join(
-          import.meta.dir,
-          '../../../..',
-          '.github/workflows',
-          name + '.yml'
-        ),
-        'utf8'
-      )
-    );
-  const reporter = workflow('ops-failure-reconciliation');
-  const agents = workflow('ops-agent-assignment');
-  expect(reporter).toMatchObject({
+test('reporting only reads Actions and writes issues', () => {
+  const source = readFileSync(
+    join(
+      import.meta.dir,
+      '../../../../.github/workflows/ops-failure-reconciliation.yml'
+    ),
+    'utf8'
+  );
+  expect(Bun.YAML.parse(source)).toMatchObject({
     on: { schedule: expect.any(Array), workflow_dispatch: null },
     concurrency: {
       group: 'failure-reconciliation',
       'cancel-in-progress': false,
     },
     jobs: {
-      reconcile: { permissions: { actions: 'read', issues: 'write' } },
-      notify: {
-        needs: 'reconcile',
-        if: expect.stringContaining("outputs.work == 'true'"),
-        permissions: { actions: 'write' },
-        steps: [
-          {
-            run: expect.stringContaining('ops-agent-assignment.yml/dispatches'),
-          },
-        ],
+      reconcile: {
+        permissions: { contents: 'read', actions: 'read', issues: 'write' },
       },
     },
   });
-  expect(agents).toMatchObject({
-    on: {
-      schedule: expect.any(Array),
-      issues: { types: ['labeled'] },
-      workflow_dispatch: expect.any(Object),
-    },
-    jobs: {
-      assign: {
-        if: expect.stringContaining("label.name == 'agent-ready'"),
-        concurrency: { group: 'assign-agents' },
+  expect(source).not.toMatch(/actions: write|\/dispatches|secrets\./);
+});
+
+test('reports include the revision, failing job and step without embedding logs or executable markup', () => {
+  const [failure] = reconcile(
+    { ...run, run_attempt: 2 },
+    [
+      {
+        name: 'Unit @team',
+        conclusion: 'failure',
+        steps: [{ name: 'Build <img>\n@team', conclusion: 'failure' }],
       },
-    },
-  });
+    ],
+    new Map()
+  );
+  expect(failure?.body).toContain('Run 10, attempt 2');
+  expect(failure?.body).toContain('failure during Build');
+  expect(failure?.body).toContain(run.head_sha);
+  expect(failure?.body).toContain('To reproduce');
+  expect(failure?.body).not.toMatch(/<img>|@team/);
+  expect(failure?.title).not.toContain('@team');
+  expect(failure?.body.match(/<!--/g)).toHaveLength(1);
 });
 
 test('a failed production smoke requires recovery observation, green smoke does not', () => {

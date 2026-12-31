@@ -123,13 +123,3 @@ test('every OpenTofu job runs with the configured product identity', () => {
   }
   expect(checked).toBeGreaterThan(0);
 });
-test('infrastructure and restore do not wait for the factory', () => {
-  for (const file of [
-    'deploy-infrastructure.yml',
-    'verify-infrastructure-drift.yml',
-    'verify-restore-drill.yml',
-  ])
-    expect(read(file).source).not.toMatch(
-      /factory-paused|factory%2Fproduction/
-    );
-});

@@ -7,7 +7,6 @@ import {
   dict,
   either,
   type Infer,
-  isJsonRecord,
   list,
   optional,
   parseShape,
@@ -234,42 +233,14 @@ test('the repository is public only by its own declared edit, and is then scanne
 });
 
 // regression: actions-pull-request-approval-refused-by-owner
-test('the Actions token cannot approve PRs and only repair publication mints PR write access', () => {
+test('Actions cannot approve pull requests or grant pull request write access', () => {
   expect(actions).toMatch(/can_approve_pull_request_reviews\s*=\s*false/);
   const directory = join(TOFU, '../../../../.github/workflows');
   for (const file of readdirSync(directory)) {
     const source = readFileSync(join(directory, file), 'utf8');
-    expect(source, file).not.toMatch(
-      /(?<!permission-)pull-requests:\s*write|write-all/
+    expect(JSON.stringify(Bun.YAML.parse(source)), file).not.toMatch(
+      /"(?:permission-)?pull-requests":"write"|"permissions":"write-all"/
     );
-    if (!/permission-pull-requests:\s*write/.test(source)) continue;
-    expect(file).toBe('repair-source.yml');
-    const { jobs } = parseShape(
-      shape({
-        jobs: dict(
-          shape({
-            steps: list(
-              shape({ uses: optional(text), with: optional(isJsonRecord) })
-            ),
-          })
-        ),
-      }),
-      Bun.YAML.parse(source),
-      file
-    );
-    const granted = Object.entries(jobs).flatMap(([id, job]) =>
-      job.steps
-        .filter((step) => step.with?.['permission-pull-requests'] === 'write')
-        .map((step) => ({ id, uses: step.uses }))
-    );
-    expect(granted).toEqual([
-      {
-        id: 'publish',
-        uses: expect.stringMatching(
-          /^actions\/create-github-app-token@[a-f0-9]{40}$/
-        ),
-      },
-    ]);
   }
 });
 
@@ -393,9 +364,9 @@ test('release and recovery tags cannot be moved or deleted, and fixed labels are
     )
   );
   for (const name of [
-    'agent-generated',
-    'agent-ready',
-    'factory-report',
+    'ci-failure',
+    'security-alert',
+    'planetscale-insight',
     'hotfix',
     'do-not-merge',
     'stale',
@@ -456,7 +427,7 @@ test('bootstrap creates a declared label GitHub does not have yet', () => {
     throw new Error('Missing issue label import');
   }
   const present = 'bug';
-  const absent = 'allow-governance-change';
+  const absent = 'hotfix';
   const env = {
     files: sourceFiles(new Map()),
     names: {
@@ -478,7 +449,7 @@ test('bootstrap creates a declared label GitHub does not have yet', () => {
   expect(evaluate(selection, env)).toEqual([present]);
   expect(evaluate(id, env)).toBe(`example:${present}`);
   const label = readFileSync(
-    join(TOFU, 'modules/repository/labels/allow-governance-change.json'),
+    join(TOFU, 'modules/repository/labels/hotfix.json'),
     'utf8'
   );
   expect(JSON.parse(label)).toHaveProperty('name', absent);

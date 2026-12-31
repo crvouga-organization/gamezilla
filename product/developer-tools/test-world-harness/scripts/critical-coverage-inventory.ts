@@ -1,7 +1,7 @@
 // @io-wall-ok filesystem process
 import { readFileSync, statSync } from 'node:fs';
+import { list, record, text } from './ci-samples';
 import { criticalInventory } from './critical-measures';
-import { list, record, text } from './factory-samples';
 
 function pinnedPackages(path: string | undefined) {
   if (!path) throw new Error('Supply an accepted critical coverage report');

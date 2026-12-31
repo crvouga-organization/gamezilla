@@ -58,7 +58,7 @@ test('code quality stays disabled and is not queued', () => {
   expect(plan.create).toEqual([]);
 });
 
-test('an open code scanning alert becomes one factory issue and a repeat is a no-op', () => {
+test('an open code scanning alert becomes one issue and a repeat is a no-op', () => {
   const alert = codeAlert(12);
   const created = planSecurityAlerts({
     codeScanningAvailable: true,
@@ -77,9 +77,8 @@ test('an open code scanning alert becomes one factory issue and a repeat is a no
     'Code scanning js/sql-injection at product/play/app/query.ts'
   );
   expect(item.body).toContain('<!-- security-alert:code:12 -->');
-  expect(item.body).toContain('enable auto-merge');
-  expect(item.body).toContain('Do not dismiss the alert');
-  expect(item.body).toContain('Do not enable code quality');
+  expect(item.body).toContain(alert.message);
+  expect(item.body).toContain('product/play/app/query.ts:40');
   expect(item.body).toContain(alert.url);
   const again = planSecurityAlerts({
     codeScanningAvailable: true,
@@ -95,7 +94,31 @@ test('an open code scanning alert becomes one factory issue and a repeat is a no
   expect(again.close).toEqual([]);
 });
 
-test('a fixed code scanning alert closes its factory issue', () => {
+test('an earlier issue template is refreshed in place only when the scanner is readable', () => {
+  const input = {
+    codeAlerts: [codeAlert(12)],
+    defaultSetupState: 'configured',
+    analysisError: null,
+    secretAlerts: [],
+    secretBacklog: 'closed',
+    openIssues: [issue(9, 'code:12')],
+  } as const;
+  const refresh = planSecurityAlerts({ ...input, codeScanningAvailable: true });
+  expect(refresh.create).toEqual([]);
+  expect(refresh.close).toEqual([]);
+  expect(refresh.update).toHaveLength(1);
+  expect(refresh.update[0]?.number).toBe(9);
+  expect(refresh.update[0]?.item.body).toContain(codeAlert(12).url);
+  expect(
+    planSecurityAlerts({ ...input, codeScanningAvailable: false })
+  ).toEqual({
+    create: [],
+    update: [],
+    close: [],
+  });
+});
+
+test('a fixed code scanning alert closes its issue', () => {
   const plan = planSecurityAlerts({
     codeScanningAvailable: true,
     codeAlerts: [],
@@ -134,7 +157,7 @@ test('a CodeQL configuration error is queued and a disabled setup is not', () =>
     'code:4',
     'codeql:setup',
   ]);
-  expect(open.create[1]?.body).toContain('not-configured');
+  expect(open.create[1]?.body).toContain('CodeQL is reporting errors');
   const off = planSecurityAlerts({
     codeScanningAvailable: true,
     codeAlerts: [],

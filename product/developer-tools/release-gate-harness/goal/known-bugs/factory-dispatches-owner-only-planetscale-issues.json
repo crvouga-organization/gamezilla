@@ -1,4 +1,0 @@
-{
-  "summary": "Owner-only dashboard requests ran as agent tasks. Only agent-ready issues and automatically reported CI failures are eligible.",
-  "regressionTest": "platform/factory/factory-server/tests/repair.test.ts"
-}

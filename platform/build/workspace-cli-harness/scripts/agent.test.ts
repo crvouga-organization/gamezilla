@@ -342,7 +342,7 @@ test('knip config registers standalone drill, preload, fixture and step entries 
     'product/developer-tools/test-world-harness': {
       entry: [
         'scripts/critical-preload.ts',
-        'scripts/factory-coverage-inventory.ts',
+        'scripts/critical-coverage-inventory.ts',
         'scripts/model-replays.ts',
         'scripts/prepare-spec.ts',
       ],
@@ -410,7 +410,7 @@ test('scope reports only local issue commits affecting this owner', () => {
       gitAt(checkout, 'commit', '-qm', 'change');
       writeFileSync(join(checkout, shared, 'private.txt'), 'uncommitted');
     };
-    change('factory/issue-17', game);
+    change('fix/issue-17', game);
     change('t3/fix-issue-23-private', shared);
     const summary = ask('scope', '--path', shared + '/package.json');
     expect(summary).toContain('Possible overlap #23');
