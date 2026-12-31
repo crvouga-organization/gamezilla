@@ -8,6 +8,7 @@ import {
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { wallClock } from '@platform/clock-shared/wall';
+import { PUBLIC_ANSWERS_PATH } from '@platform/sync-engine-results-shared/public-answers-path';
 
 const MIME: Readonly<Record<string, string>> = {
   '.css': 'text/css; charset=utf-8',
@@ -22,6 +23,8 @@ const MIME: Readonly<Record<string, string>> = {
   '.webmanifest': 'application/manifest+json',
   '.webp': 'image/webp',
 };
+
+const EMPTY_ANSWER_HASH = '0'.repeat(32);
 
 const ROBOTS = 'User-agent: *\nAllow: /\n';
 
@@ -123,6 +126,13 @@ function staticDistRoute(path: string): Reply | null {
     return {
       status: 200,
       body: '{"status":"ok"}',
+      type: JSON_TYPE,
+    };
+  }
+  if (path === PUBLIC_ANSWERS_PATH) {
+    return {
+      status: 200,
+      body: JSON.stringify({ hash: EMPTY_ANSWER_HASH, tables: {} }),
       type: JSON_TYPE,
     };
   }
