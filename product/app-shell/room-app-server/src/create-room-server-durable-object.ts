@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { createDurableObjectAdapter } from '@platform/room-adapter-durable-object-server/adapter';
 import type { RoomServiceReadyContext } from '@platform/room-adapter-durable-object-shared/adapter-base-types';
 import type {
@@ -85,10 +86,11 @@ export function createRoomServerDurableObject<
     private readonly room: DurableObjectInstance;
 
     constructor(ctx: DurableObjectInstanceState, worker: WorkerEnv) {
+      const storage = present(ctx.storage, 'room storage for reaction limits');
       const Adapter = createDurableObjectAdapter({
         ...options,
         modules: options.modules.map((module) =>
-          withReactionStorage(module, ctx.storage)
+          withReactionStorage(module, storage)
         ),
       });
       this.room = new Adapter(ctx, worker);
