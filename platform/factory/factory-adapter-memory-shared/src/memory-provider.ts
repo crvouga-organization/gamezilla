@@ -18,6 +18,8 @@ import type {
   WorkQueue,
 } from '@platform/factory-shared/work-ports';
 
+const ENABLED = 'FACTORY_ENABLED';
+
 type MemoryRequest = PullRequest & {
   readonly item: string;
   readonly reference: string;
@@ -50,7 +52,7 @@ export function emptyState(): MemoryState {
     marked: [],
     runs: {},
     started: [],
-    settings: [{ name: 'FACTORY_ENABLED', value: 'true' }],
+    settings: [{ name: ENABLED, value: 'true', role: 'enabled' }],
     counter: 0,
   };
 }
@@ -265,8 +267,8 @@ function settings({ state, commit }: Context): Settings {
     list: async () => state.settings,
     enable: async (enabled) => {
       state.settings = [
-        ...state.settings.filter(({ name }) => name !== 'FACTORY_ENABLED'),
-        { name: 'FACTORY_ENABLED', value: String(enabled) },
+        ...state.settings.filter(({ name }) => name !== ENABLED),
+        { name: ENABLED, value: String(enabled), role: 'enabled' },
       ];
       commit();
     },

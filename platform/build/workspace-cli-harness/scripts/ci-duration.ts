@@ -27,6 +27,8 @@ export type WorkflowRun = {
   readonly event: string;
   readonly status: string;
   readonly conclusion: string | null;
+  readonly head_sha?: string;
+  readonly head_commit?: { readonly message?: string } | null;
   readonly head_branch?: string;
   readonly display_title?: string;
   readonly created_at: string;
@@ -46,9 +48,10 @@ export type DurationReport = {
   readonly violations: readonly string[];
 };
 
-const STAGES = parseCiBudgets(
+const BUDGETS = parseCiBudgets(
   readFileSync(join(import.meta.dirname, '../ci-budgets.json'), 'utf8')
-).stages;
+);
+const STAGES = BUDGETS.stages;
 
 function durationOf(stage: string): readonly [string, number, number] {
   const budget = STAGES[stage];
@@ -69,7 +72,8 @@ export const WORKFLOW_DURATION_SECONDS: Readonly<
 );
 
 function eligible(stage: string, run: WorkflowRun): boolean {
-  if (stage === 'Verify PR') return run.event === 'pull_request';
+  if (stage === 'Verify PR')
+    return run.event === 'pull_request' || run.event === 'merge_group';
   if (stage === 'Health')
     return run.event === 'schedule' || run.event === 'workflow_dispatch';
   if (stage === 'Release')
@@ -80,6 +84,52 @@ function eligible(stage: string, run: WorkflowRun): boolean {
   return ['Verify Nightly · schedule', 'Verify Nightly · manual'].includes(
     run.display_title ?? ''
   );
+}
+
+function successfulSquash(run: WorkflowRun): string | undefined {
+  if (
+    run.event !== 'push' ||
+    !eligible('Release', run) ||
+    run.run_attempt !== 1 ||
+    run.status !== 'completed' ||
+    run.conclusion !== 'success'
+  )
+    return undefined;
+  const message = run.head_commit?.message;
+  if (typeof message !== 'string') return undefined;
+  return message.split('\n', 1)[0]?.match(/\(#(\d+)\)\s*$/)?.[1];
+}
+
+export function mergeThroughput(
+  runs: readonly WorkflowRun[],
+  now: Date
+): string {
+  const hour = 3_600_000;
+  const hours = Array.from({ length: 24 }, () => 0);
+  const merged = new Set<string>();
+  const shas = new Set<string>();
+  for (const run of runs) {
+    const age = now.getTime() - Date.parse(run.created_at);
+    const number = successfulSquash(run);
+    if (
+      !number ||
+      typeof run.head_sha !== 'string' ||
+      !run.head_sha ||
+      !(age >= 0 && age < hours.length * hour) ||
+      merged.has(number) ||
+      shas.has(run.head_sha)
+    )
+      continue;
+    merged.add(number);
+    shas.add(run.head_sha);
+    const index = Math.floor(age / hour);
+    hours[index] = (hours[index] ?? 0) + 1;
+  }
+  const sustained = Math.max(
+    ...hours.slice(2).map((_, i) => Math.min(...hours.slice(i, i + 3)))
+  );
+  const target = BUDGETS.throughput.successfulMergesPerHour;
+  return `Successful merges/hour (green first push Release): ${(merged.size / hours.length).toFixed(2)} over 24h (${merged.size} PRs), best floor across three consecutive hours ${sustained}, target ${target} under load`;
 }
 
 function rankedSeconds(sorted: readonly number[], percentile: number): number {
@@ -380,6 +430,7 @@ function main(): number {
       return [...unique.values()];
     });
     const report = durationReport(stage, runs, now);
+    if (stage === STAGE_LABELS.release) printLine(mergeThroughput(runs, now));
     for (const line of report.lines) printLine(line);
     missed += report.missed + report.violations.length;
   }
