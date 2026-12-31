@@ -21,5 +21,5 @@ Feature: Reaching the app
     Scenario: The app tells crawlers what they may visit
       Then the app tells crawlers what they may visit
 
-    Scenario: Devices can ask for the newest version of the app
+    Scenario: Installed devices receive the newest update for their version of the app
       Then devices can ask for the newest version of the app

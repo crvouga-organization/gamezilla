@@ -28,9 +28,14 @@ export default {
       /^\/api\/mobile-update\/\d+\.\d+\.\d+$/.test(path)
     ) {
       const descriptor = path.slice(5) + '.json';
-      return (
-        (await mobileUpdate(descriptor, env)) ??
-        env.ASSETS.fetch(new Request(new URL('/' + descriptor, request.url)))
+      const url = new URL('/' + descriptor, request.url);
+      const update = await mobileUpdate(descriptor, env);
+      if (!update) return env.ASSETS.fetch(new Request(url));
+      if (!update.ok) return update;
+      return nativeDescriptor(
+        update,
+        path.slice('/api/mobile-update/'.length),
+        url.origin
       );
     }
     if (path === '/api' || path.startsWith('/api/')) {
@@ -128,9 +133,46 @@ async function mobileUpdate(
       },
     });
   } catch {
-    return new Response('Update temporarily unavailable', {
-      status: 503,
-      headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' },
-    });
+    return unavailableUpdate();
   }
+}
+
+function unavailableUpdate(): Response {
+  return new Response('Update temporarily unavailable', {
+    status: 503,
+    headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' },
+  });
+}
+
+async function nativeDescriptor(
+  response: Response,
+  native: string,
+  origin: string
+): Promise<Response> {
+  try {
+    const bytes = await response.bytes();
+    const descriptor: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    if (
+      !descriptor ||
+      typeof descriptor !== 'object' ||
+      !('version' in descriptor) ||
+      typeof descriptor.version !== 'string' ||
+      !descriptor.version.startsWith(native + '+')
+    )
+      return unavailableUpdate();
+    if (!matchesArchive(descriptor, origin)) return unavailableUpdate();
+    return new Response(bytes, { headers: response.headers });
+  } catch {
+    return unavailableUpdate();
+  }
+}
+
+function matchesArchive(descriptor: object, origin: string): boolean {
+  return (
+    'checksum' in descriptor &&
+    typeof descriptor.checksum === 'string' &&
+    /^[a-f0-9]{64}$/.test(descriptor.checksum) &&
+    'url' in descriptor &&
+    descriptor.url === origin + '/assets/mobile-' + descriptor.checksum + '.zip'
+  );
 }
