@@ -137,7 +137,9 @@ const env = {
   ...(process.argv.includes('--partial-billing')
     ? { APPLE_IAP_KEY_ID: 'incomplete' }
     : {}),
-  DATABASE_URL: 'postgres://fixture:fixture@localhost/fixture',
+  HYPERDRIVE: {
+    connectionString: 'postgres://fixture:fixture@localhost/fixture',
+  },
   DEPLOYMENT_PROTECTION: 'production',
   DEPLOYMENT_ENVIRONMENT: 'prd',
   S3_ACCESS_KEY_ID: 'key',
