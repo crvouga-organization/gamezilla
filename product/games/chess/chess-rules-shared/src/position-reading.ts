@@ -1,3 +1,4 @@
+import { present } from '@platform/assert-shared/present';
 import { Chess, type Color, type Square } from 'chess.js';
 import { line960, start960 } from './chess960';
 import {
@@ -19,14 +20,11 @@ export type Castle = {
 
 export function chess960Castles(fen: string): readonly Castle[] {
   if (!isChess960(fen)) return [];
-  const [king] = boardAt(fen).findPiece({
-    type: 'k',
-    color: fen.split(' ')[1] === 'b' ? 'b' : 'w',
-  });
-  const castles = line960(chess960Fen(fen), [])?.castles ?? [];
-  return king === undefined
-    ? []
-    : castles.map(({ uci, san }) => ({ uci, san, king }));
+  const board = boardAt(fen);
+  const color = board.turn();
+  const king = present(board.findPiece({ type: 'k', color })[0], 'a king');
+  const line = present(line960(chess960Fen(fen), []), 'a Chess960 position');
+  return line.castles.map(({ uci, san }) => ({ uci, san, king }));
 }
 
 export function chess960Castle(fen: string, uci: string): Castle | undefined {

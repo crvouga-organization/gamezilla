@@ -1,11 +1,15 @@
 import { expect, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
+import type { Message } from '@platform/message-shared/message';
+import type { RoomState } from '@platform/room-shared/types';
 import {
   createTurnGames,
   type GameRules,
 } from '@platform/turn-game-shared/game-rules';
 import { SpaceMembersRoomAttr } from '@product/spaces-shared/space-members-messages';
-import { newGameSession } from '../src/game-session-state';
+import { prepareTournamentGame } from '../src/game-session-handler';
+import { gameSessionEventReducer } from '../src/game-session-router';
+import { GameSessionsAttr, newGameSession } from '../src/game-session-state';
 import {
   ChangeTournament,
   handleTournament,
@@ -140,4 +144,52 @@ test('only tables paired for this fixed tournament can score, even for the defau
         .tournamentId
     ).toBe(entry.id);
   }
+});
+
+function currentAfter(state: RoomState, events: readonly Message[]) {
+  let next = state;
+  for (const event of events)
+    next = gameSessionEventReducer.dispatch(next, undefined, event, (s) => s);
+  return present(GameSessionsAttr.from(next).current, 'the paired game');
+}
+
+test('each paired game deals its options from its own identity', () => {
+  const seeds: (string | undefined)[] = [];
+  const dealt = createTurnGames([
+    {
+      rules: {
+        ...race,
+        configuration: {
+          apply: (_position, _code, seed) => {
+            seeds.push(seed);
+            return 'race:2';
+          },
+          restart: (position) => position,
+        },
+      },
+      capabilities: { 'vs-human': {} },
+    },
+  ]);
+  const players = ['alice', 'bob'];
+  const entry = {
+    ...registered(['advance', 'duel']),
+    players,
+    first: 0,
+  };
+  const state = { ...room, ...TournamentsAttr([entry]) };
+  const pair = { operation: 'pair', id: entry.id, previous: null } as const;
+  const paired = ['first', 'second'].map((commandId) => {
+    const result = prepareTournamentGame(
+      state,
+      { ...host, commandId },
+      { ...pair, players },
+      dealt
+    );
+    if (!result.ok) throw new Error(JSON.stringify(result.error));
+    return currentAfter(state, result.events);
+  });
+  expect(paired.map((game) => game.fen)).toEqual(['race:2', 'race:2']);
+  const [first, second] = paired.map((game) => game.id);
+  expect(first).not.toBe(second);
+  expect(seeds).toEqual([first, first, second, second]);
 });

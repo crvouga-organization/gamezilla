@@ -58,8 +58,8 @@ async function againstBot(d: Director) {
   );
   return a;
 }
-async function reviewBot(d: Director) {
-  const a = await againstBot(d);
+export async function reviewBot(d: Director, begin = againstBot) {
+  const a = await begin(d);
   await d.step(
     ['resign', 'Result', 'A'],
     'Resign to the bot',
@@ -310,7 +310,7 @@ type Details = Pick<
   Plan['spec'],
   'id' | 'title' | 'description' | 'sources' | 'states'
 > & { roles: string[] };
-function session(details: Details, perform: Plan['perform']): Plan {
+export function session(details: Details, perform: Plan['perform']): Plan {
   return {
     spec: journey({
       ...details,
@@ -344,7 +344,7 @@ export const sessions = [
         'app-shell/session-return',
       ],
     },
-    reviewBot
+    (d) => reviewBot(d)
   ),
   session(
     {

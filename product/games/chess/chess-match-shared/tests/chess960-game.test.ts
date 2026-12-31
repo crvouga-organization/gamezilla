@@ -9,6 +9,7 @@ import {
   chessGameRecord,
   chessPositionDraw,
   chessRules,
+  chessRulesOf,
 } from '@product/chess-match-shared/chess-rules';
 import { line960 } from '@product/chess-rules-shared/chess960';
 import {
@@ -307,4 +308,97 @@ test('an exported Chess960 game names its variant and start and opens in Study a
       actions,
     });
   }
+});
+
+function storedAfter(actions: readonly string[]) {
+  let position = chess960Initial(405);
+  let history = '';
+  for (const [ply, action] of actions.entries()) {
+    const played = present(
+      chessRules.play(position, action, '', actions.slice(0, ply)),
+      action
+    );
+    ({ position, history } = played);
+  }
+  return { position, history };
+}
+
+const OPENING = ['e2e4', 'e7e5', 'e1d3', 'e8d6', 'f1e3', 'f8e6', 'g1h1'];
+
+test('a stored game reads the same after another game was played', () => {
+  const { position, history } = storedAfter(OPENING);
+  const kept = chessRules.moves(position, history, OPENING);
+  storedAfter(['a2a3']);
+  expect(chessRules.moves(position, history, OPENING)).toEqual(kept);
+  storedAfter(['a2a3']);
+  expect(chessRules.moves(position, history, [])).toEqual(kept);
+  storedAfter(['a2a3']);
+  expect(chessRules.play(position, 'g8h8', history, OPENING)?.label).toBe(
+    'O-O'
+  );
+  expect(kept.at(-1)).toMatchObject({ action: 'g1h1', label: 'O-O' });
+});
+
+test('a stored game whose moves, record or ending were altered is refused', () => {
+  const { position, history } = storedAfter(OPENING);
+  const refused = (text: string, actions: readonly string[] = []) => {
+    storedAfter(['a2a3']);
+    expect(() => chessRules.moves(position, text, actions)).toThrow();
+    storedAfter(['a2a3']);
+    expect(chessRules.play(position, 'g8h8', text, actions)).toBeNull();
+  };
+  refused(history, [...OPENING.slice(0, -1), 'h2h3']);
+  refused(history, OPENING.slice(0, -1));
+  refused(history.replace('O-O', 'O-O-O'));
+  refused(history.replace('1. e4', '1. e5'));
+  refused(`${history} `);
+  refused(history.replace(/\[FEN "[^"]+"\]/, '[FEN "none"]'));
+});
+
+test('a replay cannot ask for a move the game does not have', () => {
+  const { position } = storedAfter(OPENING);
+  for (const ply of [-1, 0.5, OPENING.length + 1])
+    expect(() => chessRules.replay(OPENING, ply, position)).toThrow();
+});
+
+test.each([
+  {
+    reason: 'checkmate',
+    winner: 'white',
+    position: '6k1/5ppp/8/8/8/8/8/R3K3 w A - 0 30 960:518',
+    action: 'a1a8',
+    label: 'Ra8#',
+  },
+  {
+    reason: 'checkmate',
+    winner: 'black',
+    position: 'r3k3/8/8/8/8/8/5PPP/6K1 b a - 0 30 960:518',
+    action: 'a8a1',
+    label: 'Ra1#',
+  },
+  {
+    reason: 'stalemate',
+    winner: 'draw',
+    position: '7k/8/6K1/8/8/8/8/5Q2 w - - 0 60 960:518',
+    action: 'f1f7',
+    label: 'Qf7',
+  },
+])(
+  'a Chess960 game ends by $reason: $winner',
+  ({ position, action, ...end }) => {
+    const played = chessRules.play(position, action, '', []);
+    expect(played).toMatchObject(end);
+    const over = present(played, 'the last move');
+    for (const difficulty of chessBots.difficulties)
+      expect(
+        chessBots.choose(over.position, difficulty, () => 0.5, null)
+      ).toBeNull();
+  }
+);
+
+test('nothing is played on in a drawn game', () => {
+  const position = '4k3/8/8/8/8/8/8/R3K3 w A - 100 90 960:518';
+  expect(chessRules.play(position, 'a1a2', '', [])).toBeNull();
+  expect(chessRulesOf(position)).toBe('chess960');
+  expect(chessRulesOf(STANDARD)).toBe('standard');
 });
