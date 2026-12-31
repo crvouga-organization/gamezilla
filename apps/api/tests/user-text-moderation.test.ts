@@ -63,7 +63,11 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   'request key checked against the actor’s pending search, never displayed': [
     'stopFindingChessOpponent pendingFind',
   ],
+  'a device control token compared by its hash, never displayed': [
+    'takeMultiplayerDeviceControl expectedToken',
+  ],
   'times compared with those of the server, never shown': [
+    'markNotificationRead raisedAt',
     'ratePuzzleAttempt earlier.*.startedAt',
     'ratePuzzleAttempt startedAt',
   ],
@@ -75,6 +79,7 @@ const NOT_SHOWN_TO_OTHERS: Readonly<Record<string, readonly string[]>> = {
   ],
   'read only by the person who sent it': [
     'savePuzzleFeedSettings config',
+    'setPushQuietHours zone',
     'updateProfileDetails timezone',
   ],
   'read only by the team': [
