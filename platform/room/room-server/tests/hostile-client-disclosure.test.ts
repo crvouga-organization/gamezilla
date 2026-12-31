@@ -178,6 +178,21 @@ const seatAudience = {
   audience: (e: unknown) => (SeatCard.is(e) ? [e.payload.to] : null),
 };
 
+function replayCommitted(
+  commandId: string,
+  prior: CommandDedupOutcome,
+  viewer: string,
+  actorId?: string
+): string {
+  const sent: unknown[] = [];
+  const viewModule = commandId === 'pub-1' ? {} : seatAudience;
+  sendDedupReplay((f) => sent.push(f), commandId, prior, {
+    view: (entries) => entriesFor(viewModule, entries, viewer),
+    ...(actorId === undefined ? {} : { actorId }),
+  });
+  return JSON.stringify(sent[0]);
+}
+
 test('RT-13: multi-seat commits keep commandId for visible or authored entries', () => {
   const alice = makeConnection('a1', 'alice');
   const bob = makeConnection('b1', 'bob');
@@ -233,21 +248,6 @@ test('RT-13: multi-seat commits keep commandId for visible or authored entries',
 });
 
 test('RT-13: sendDedupReplay hides commandId only on fully withheld commits', () => {
-  const replay = (
-    commandId: string,
-    prior: CommandDedupOutcome,
-    viewer: string,
-    actorId?: string
-  ): string => {
-    const sent: unknown[] = [];
-    const viewModule = commandId === 'pub-1' ? {} : seatAudience;
-    sendDedupReplay((f) => sent.push(f), commandId, prior, {
-      view: (entries) => entriesFor(viewModule, entries, viewer),
-      ...(actorId === undefined ? {} : { actorId }),
-    });
-    return JSON.stringify(sent[0]);
-  };
-
   const pubEntry: LogEntry = {
     seq: 1,
     event: Secret({ card: 'pub' }),
@@ -255,7 +255,7 @@ test('RT-13: sendDedupReplay hides commandId only on fully withheld commits', ()
     ts: 1,
   };
   expect(
-    replay(
+    replayCommitted(
       'pub-1',
       { kind: 'committed', entries: [pubEntry] },
       'alice',
@@ -280,9 +280,9 @@ test('RT-13: sendDedupReplay hides commandId only on fully withheld commits', ()
       },
     ],
   };
-  const aliceFrame = replay('deal-1', dealPrior, 'alice', 'alice');
-  const bobFrame = replay('deal-1', dealPrior, 'bob', 'bob');
-  const eveFrame = replay('deal-1', dealPrior, 'eve', 'eve');
+  const aliceFrame = replayCommitted('deal-1', dealPrior, 'alice', 'alice');
+  const bobFrame = replayCommitted('deal-1', dealPrior, 'bob', 'bob');
+  const eveFrame = replayCommitted('deal-1', dealPrior, 'eve', 'eve');
   expect(aliceFrame).toContain('"commandId":"deal-1"');
   expect(aliceFrame).toContain('AS');
   expect(aliceFrame).not.toContain('KD');
@@ -297,7 +297,7 @@ test('RT-13: sendDedupReplay hides commandId only on fully withheld commits', ()
     kind: 'committed',
     entries: [{ seq: 4, event: SeatCard({ to: 'alice', card: 'AS' }), ts: 3 }],
   };
-  const anonFrame = replay('anon-1', anonPrior, 'eve');
+  const anonFrame = replayCommitted('anon-1', anonPrior, 'eve');
   expect(anonFrame).not.toContain('anon-1');
   expect(anonFrame).not.toContain('AS');
 });

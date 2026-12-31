@@ -67,27 +67,34 @@ function hidesCommandMetadata(
   return false;
 }
 
+type CommittedBatchItem<E extends RoomEvent = RoomEvent> = {
+  readonly commandId: string;
+  readonly actorId?: string;
+  readonly entries: readonly LogEntry<E>[];
+};
+
+function committedCommandAbout<E extends RoomEvent>(
+  commits: readonly CommittedBatchItem<E>[]
+) {
+  const [only] = commits;
+  return commits.length === 1 && only !== undefined
+    ? { commandId: only.commandId }
+    : {
+        commands: commits.map(({ commandId, entries }) => ({
+          id: commandId,
+          events: entries.length,
+        })),
+      };
+}
+
 export function sendCommitted<E extends RoomEvent>(args: {
   readonly connections: Map<string, RoomConnection>;
   readonly module: RoomAudience<E>;
-  readonly commits: readonly {
-    readonly commandId: string;
-    readonly actorId?: string;
-    readonly entries: readonly LogEntry<E>[];
-  }[];
+  readonly commits: readonly CommittedBatchItem<E>[];
   readonly reads: (connection: RoomConnection) => boolean;
   readonly waiting: { readonly unsaved?: Unsaved };
 }): void {
-  const [only] = args.commits;
-  const about =
-    args.commits.length === 1 && only !== undefined
-      ? { commandId: only.commandId }
-      : {
-          commands: args.commits.map(({ commandId, entries }) => ({
-            id: commandId,
-            events: entries.length,
-          })),
-        };
+  const about = committedCommandAbout(args.commits);
   const committed = args.commits.flatMap(({ entries }) => entries);
   const frame = (
     conn: RoomConnection,
