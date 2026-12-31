@@ -27,7 +27,6 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | --- | --- | --- | --- | --- |
 | Invite by link | incomplete | [partial 2/5](OURS.md#oursinvite-by-link) | [papergames.invite-by-link.connect-four](rivals/PAPERGAMES.md#papergamesinvite-by-linkconnect-four) 5/5 | 29 |
 | Quick pairing | incomplete | [partial 2/5](OURS.md#oursquick-pairing) | [chess-com.quick-pairing.chess](rivals/CHESS_COM.md#chess-comquick-pairingchess) 5/5 | 26 |
-| Short path to the first move | incomplete | [partial 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | Graded computer difficulty | incomplete | [partial 3/5](OURS.md#ourscomputer-difficulty) | [colonist.computer-difficulty](rivals/COLONIST.md#colonistcomputer-difficulty) 4/5 | 28 |
 | Play over days | incomplete | [partial 2/5](OURS.md#ourscorrespondence-play) | [chess-com.correspondence-play.chess](rivals/CHESS_COM.md#chess-comcorrespondence-playchess) 4/5 | 17 |
 | Same state on every device | incomplete | [partial 3/5](OURS.md#ourscross-device-sync) | [board-game-arena.cross-device-sync](rivals/BOARD_GAME_ARENA.md#board-game-arenacross-device-sync) | 26 |
@@ -65,6 +64,7 @@ Ordered by feature weight, severity and how many rivals offer it. A gap is a pro
 | Phone layout | behind | [present 3/5](OURS.md#oursphone-layout) | [chess-com.phone-layout](rivals/CHESS_COM.md#chess-comphone-layout) 5/5 | 39 |
 | Puzzle library (chess) | behind | [present 3/5](OURS.md#ourspuzzle-librarychess) | [chess-com.puzzle-library.chess](rivals/CHESS_COM.md#chess-compuzzle-librarychess) 4/5 | 9 |
 | Recovery after interruption | behind | [present 4/5](OURS.md#oursreconnect-recovery) | [poki.reconnect-recovery.chess](rivals/POKI.md#pokireconnect-recoverychess) 5/5 | 20 |
+| Short path to the first move | behind | [present 4/5](OURS.md#ourstime-to-first-move) | [cardgames-io.time-to-first-move](rivals/CARDGAMES_IO.md#cardgames-iotime-to-first-move) 5/5 | 28 |
 | Puzzle library (numberlink) | behind | [present 3/5](OURS.md#ourspuzzle-librarynumberlink) | [flow-free.puzzle-library.numberlink](rivals/FLOW_FREE.md#flow-freepuzzle-librarynumberlink) 5/5 | 5 |
 | Direct manipulation (hearts) | behind | [present 3/5](OURS.md#oursboard-direct-manipulationhearts) | [cardgames-io.board-direct-manipulation](rivals/CARDGAMES_IO.md#cardgames-ioboard-direct-manipulation) 4/5 | 3 |
 | Clock choices (chess) | behind | [present 4/5](OURS.md#oursclock-optionschess) | [chess-com.clock-options.chess](rivals/CHESS_COM.md#chess-comclock-optionschess) 5/5 | 13 |

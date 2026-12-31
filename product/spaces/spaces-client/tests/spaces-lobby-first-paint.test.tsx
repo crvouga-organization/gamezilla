@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from 'bun:test';
+import { afterEach, expect, mock, test } from 'bun:test';
 import { present } from '@platform/assert-shared/present';
 import { observeSolidDiagnostics } from '@platform/bun-test-solid-client/diagnostics';
 import { renderWithI18n } from '@platform/bun-test-solid-client/render';
@@ -13,7 +13,7 @@ import {
 } from '@product/spaces-client/spaces-screen-view';
 import { LOBBY_SPACES } from '@product/spaces-client/spaces-story.example';
 import { Handles } from '@product/test-ids-shared/handles';
-import { cleanup, screen } from '@solidjs/testing-library';
+import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import type { JSX } from '@solidjs/web';
 import { createSignal, flush } from 'solid-js';
 
@@ -22,7 +22,8 @@ afterEach(cleanup);
 function mount(
   hostedCount: number,
   spaces: typeof LOBBY_SPACES,
-  accountAction?: () => JSX.Element
+  accountAction?: () => JSX.Element,
+  onPlayNow?: () => void
 ): void {
   const time = createHarnessClock();
   const size = { width: 390, height: 844 };
@@ -37,6 +38,7 @@ function mount(
           accountAction={accountAction?.()}
           onStartSpace={() => Promise.resolve()}
           onOpenSpace={() => undefined}
+          onPlayNow={onPlayNow}
           cardActions={{ onCopyLink: () => undefined }}
         />
       </TaskContext>
@@ -73,6 +75,23 @@ test('a first visit connects New space to choosing a game without requiring an a
     )
   ).toBeVisible();
   expect(screen.getByTestId(Handles.spaceStart)).toHaveTextContent('New space');
+});
+
+test('one press in an empty lobby starts a game', () => {
+  const onPlayNow = mock();
+  mount(0, [], undefined, onPlayNow);
+  const play = screen.getByRole('button', { name: 'Play now' });
+  expect(play).toBe(screen.getByTestId(Handles.playNow));
+  fireEvent.click(play);
+  expect(onPlayNow).toHaveBeenCalledTimes(1);
+});
+
+test('a lobby with a space to list offers the spaces and no Play now', async () => {
+  await preloadSpacesList();
+  const space = present(LOBBY_SPACES[0], 'a space to list');
+  mount(1, [space], undefined, () => undefined);
+  await screen.findByTestId(Handles.spaceLobbyCard(space.spaceId));
+  expect(screen.queryByTestId(Handles.playNow)).toBeNull();
 });
 
 test('lobby account prompt stays inside the active panel below empty and listed content', async () => {

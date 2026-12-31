@@ -660,10 +660,10 @@
     {
       "feature": "time-to-first-move",
       "game": null,
-      "choice": "fix",
-      "reason": "Six presses before a first move loses newcomers. The home screen gets a play section where one press opens a ready board against the computer.",
+      "choice": "fixed",
+      "reason": "Six presses before a first move loses newcomers. A link opens a ready board without a press, and an empty home screen has one Play now button. The home screen gets no list or row of games.",
       "revisit": null,
-      "pullRequests": [],
+      "pullRequests": [4436],
       "decidedAt": "2026-12-22"
     },
     {

@@ -25,6 +25,8 @@ export const Served: Story = {
     await expect(
       canvas.getByRole('button', { name: 'New space' })
     ).toBeVisible();
-    await expect(canvas.queryByRole('button', { name: /^Play / })).toBeNull();
+    await expect(
+      canvas.getAllByRole('button', { name: /^Play / }).map((b) => b.innerText)
+    ).toEqual(['Play now']);
   },
 };

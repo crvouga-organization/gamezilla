@@ -67,11 +67,29 @@ export type SpacesLobbyViewProps = {
   /** Sign-in or profile-completion prompt, shown at the foot of the `Active` tab. */
   readonly accountAction?: JSX.Element | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
+  /** Starts a game at once; offered only while there is no space to list. */
+  readonly onPlayNow?: (() => void) | undefined;
   /** Quick actions shown on each space card (Stop, Leave, Rename, Copy link). */
   readonly cardActions?: SpaceCardQuickActions | undefined;
 };
 
-function SpacesEmptyState(): JSX.Element {
+function SpacesEmptyState(props: {
+  readonly onPlayNow?: (() => void) | undefined;
+}): JSX.Element {
+  const { t } = useLingui();
+  const play = () => {
+    const onClick = props.onPlayNow;
+    return onClick === undefined
+      ? {}
+      : {
+          besideMainAction: true,
+          action: {
+            label: t`Play now`,
+            onClick,
+            dataSet: { testid: Handles.playNow },
+          },
+        };
+  };
   return (
     <Empty
       scope="page"
@@ -84,6 +102,7 @@ function SpacesEmptyState(): JSX.Element {
           link.
         </Trans>
       }
+      {...play()}
     />
   );
 }
@@ -165,6 +184,7 @@ function HostedSpaces(props: {
 
 function EmptyLobbyBody(props: {
   readonly hostedCount: number;
+  readonly onPlayNow?: (() => void) | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
 }): JSX.Element {
   return (
@@ -175,7 +195,7 @@ function EmptyLobbyBody(props: {
         onOpenSpace={props.onOpenSpace}
       />
       <Show when={props.hostedCount === 0}>
-        <SpacesEmptyState />
+        <SpacesEmptyState onPlayNow={props.onPlayNow} />
       </Show>
     </>
   );
@@ -186,6 +206,7 @@ function ActiveSpacesPanel(props: {
   readonly spaces: readonly SpaceCardData[];
   readonly hosted: readonly SpaceCardData[];
   readonly shared: readonly SpaceCardData[];
+  readonly onPlayNow?: (() => void) | undefined;
   readonly onOpenSpace: (spaceId: string) => void;
   readonly cardActions?: SpaceCardQuickActions | undefined;
   readonly accountAction?: JSX.Element | undefined;
@@ -206,6 +227,7 @@ function ActiveSpacesPanel(props: {
         <>
           <EmptyLobbyBody
             hostedCount={props.hostedCount}
+            onPlayNow={props.onPlayNow}
             onOpenSpace={props.onOpenSpace}
           />
           {account()}
@@ -275,6 +297,7 @@ function ActiveSpaces(props: {
       spaces={props.lobby.spaces}
       hosted={hosted()}
       shared={shared()}
+      onPlayNow={props.lobby.onPlayNow}
       onOpenSpace={props.lobby.onOpenSpace}
       cardActions={props.lobby.cardActions}
       accountAction={props.lobby.accountAction}

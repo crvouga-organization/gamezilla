@@ -68,6 +68,7 @@ const meta = {
     spaces: STORY_LOBBY_SPACES,
     onStartSpace: fn(() => Promise.resolve()),
     onOpenSpace: fn(),
+    onPlayNow: fn(),
     cardActions: {
       onStop: fn(),
       onLeave: fn(),
@@ -96,10 +97,19 @@ export const Loading: Story = {
 };
 
 /**
- * The lobby has answered with nothing: what a space is for, that shared
- * spaces arrive here too, and New space to start one.
+ * The lobby has answered with nothing: what a space is for, New space to
+ * start one, and Play now for somebody who came to play at once.
  */
-export const Empty: Story = { args: { hostedCount: 0, spaces: [] } };
+export const Empty: Story = {
+  args: { hostedCount: 0, spaces: [] },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Play now' })
+    );
+    await expect(args.onPlayNow).toHaveBeenCalledTimes(1);
+  },
+};
 
 /** Nobody has let strangers find their space: no game is pushed. */
 export const NothingToDiscover: Story = {
@@ -111,6 +121,7 @@ export const NothingToDiscover: Story = {
       spaces={args.spaces}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
+      onPlayNow={args.onPlayNow}
       cardActions={args.cardActions}
       recommended={<RecommendedSpacesView spaces={[]} onJoinSpace={fn()} />}
     />
@@ -161,6 +172,7 @@ export const WithRefusedChange: Story = {
       recommended={args.recommended}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
+      onPlayNow={args.onPlayNow}
       cardActions={args.cardActions}
       notice={
         <Alert severity="error">
@@ -202,6 +214,7 @@ export const WithRecommendedSpaces: Story = {
       notice={args.notice}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
+      onPlayNow={args.onPlayNow}
       cardActions={args.cardActions}
       recommended={
         <RecommendedSpacesView spaces={RECOMMENDED_SPACES} onJoinSpace={fn()} />
@@ -221,6 +234,7 @@ export const EmptyWithRecommendedSpaces: Story = {
       notice={args.notice}
       onStartSpace={args.onStartSpace}
       onOpenSpace={args.onOpenSpace}
+      onPlayNow={args.onPlayNow}
       cardActions={args.cardActions}
       recommended={
         <RecommendedSpacesView

@@ -50,5 +50,10 @@ export const Opening: Story = {
     ).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'New space' }));
     await expect(args.onIntent).toHaveBeenCalledWith({ kind: 'start-space' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Play now' }));
+    await expect(args.onIntent).toHaveBeenLastCalledWith({
+      kind: 'play',
+      href: '/play',
+    });
   },
 };

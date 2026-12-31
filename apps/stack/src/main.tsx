@@ -164,8 +164,8 @@ function inLaterTurn(run: () => void): void {
   wallTimers.setTimeout(run, 0);
 }
 
-function openAtColdTab(intent: ColdSpacesIntent): boolean {
-  if (intent.kind !== 'tab') return false;
+function openAtColdAddress(intent: ColdSpacesIntent): boolean {
+  if (intent.kind !== 'tab' && intent.kind !== 'play') return false;
   window.history.pushState(null, '', intent.href);
   return true;
 }
@@ -221,7 +221,7 @@ function useFullRuntime(
     prepare: (mod) =>
       mod.prepareFullBrowserRuntime(http, args.frame, contact.allowed),
     finishLoading: (mod) => mod.loadAppAhead(),
-    openAt: openAtColdTab,
+    openAt: openAtColdAddress,
     beginIntent: beginColdIntent,
     beginFocus: beginColdFocus,
     pressReleased: pagePress.released,

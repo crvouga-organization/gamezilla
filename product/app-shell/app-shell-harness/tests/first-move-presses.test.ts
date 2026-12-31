@@ -103,7 +103,7 @@ async function ownSpaceCard(w: ProductHarness): Promise<string> {
 }
 
 test.each(['guest', 'member'])(
-  'a new %s needs two presses from home, none from a link, and one more to move',
+  'a new %s needs one press from home, none from a link, and one more to move',
   async (who) => {
     await using s = await openHarness();
     if (who === 'member') await s.apply(signInWithGoogle, 'alice');
@@ -121,13 +121,9 @@ test.each(['guest', 'member'])(
     await using fresh = await openHarness();
     if (who === 'member') await fresh.apply(signInWithGoogle, 'alice');
     await fresh.apply(openSpacesTab, 'alice');
-    expect(
-      await openBoard(
-        fresh,
-        CHESS,
-        press(fresh, Handles.spaceStart, 'space-quick-action-chess-vs-bot')
-      )
-    ).toBe(2);
+    expect(await openBoard(fresh, CHESS, press(fresh, Handles.playNow))).toBe(
+      1
+    );
   },
   240_000
 );
