@@ -37,18 +37,73 @@ export type ExplorationBatchReport = {
   readonly interrupted: boolean;
 };
 
-export type ExplorationBatchRequest = {
-  readonly target: ScenarioTarget;
+export type GeneratedBatch = {
   readonly plan: ExplorationPlan;
   readonly seed: number;
   readonly runs: number;
   readonly maxShrinks: number;
-  readonly now: () => number;
-  readonly expired: () => boolean;
   readonly limits: ExecutionLimits | null;
-  readonly suppressed: ReadonlySet<string>;
   readonly seen: ReadonlyMap<string, number>;
 };
+
+export type PlayAhead = (
+  batch: GeneratedBatch
+) => Promise<readonly ScenarioOutcome[]>;
+
+export type ExplorationBatchRequest = GeneratedBatch & {
+  readonly target: ScenarioTarget;
+  readonly now: () => number;
+  readonly expired: () => boolean;
+  readonly suppressed: ReadonlySet<string>;
+  readonly playAhead?: PlayAhead | undefined;
+};
+
+function scenariosIn(
+  target: ScenarioTarget,
+  { plan, limits, seen, maxShrinks }: GeneratedBatch
+) {
+  return fc.limitShrink(
+    exploratoryScenarios(target, plan, limits, seen),
+    maxShrinks
+  );
+}
+
+export async function generatedScenarios(
+  target: ScenarioTarget,
+  batch: GeneratedBatch
+): Promise<readonly ExploratoryScenario[]> {
+  const generated: ExploratoryScenario[] = [];
+  await checkSeededProperty(
+    fc.asyncProperty(scenariosIn(target, batch), async (scenario) => {
+      generated.push(scenario);
+    }),
+    { seed: batch.seed, numRuns: batch.runs }
+  );
+  assert.equals(generated.length, batch.runs, 'a batch generates every run');
+  return generated;
+}
+
+async function playedAhead({
+  playAhead,
+  plan,
+  seed,
+  runs,
+  maxShrinks,
+  limits,
+  seen,
+}: ExplorationBatchRequest): Promise<Iterator<ScenarioOutcome>> {
+  if (playAhead === undefined) return [].values();
+  const outcomes = await playAhead({
+    plan,
+    seed,
+    runs,
+    maxShrinks,
+    limits,
+    seen,
+  });
+  assert.equals(outcomes.length, runs, 'every run of a batch is played ahead');
+  return outcomes.values();
+}
 
 class CounterexampleFound extends Error {
   constructor(failure: ScenarioFailure) {
@@ -169,14 +224,16 @@ export async function exploreBatch(
   const { target, plan, now, suppressed } = request;
   const ledger = createLedger();
   const startedAt = now();
+  const ahead = await playedAhead(request);
   const property = fc.asyncProperty(
-    fc.limitShrink(
-      exploratoryScenarios(target, plan, request.limits, request.seen),
-      request.maxShrinks
-    ),
+    scenariosIn(target, request),
     async (generated: ExploratoryScenario) => {
       if (request.expired()) throw new fc.PreconditionFailure(true);
-      const outcome = await generated.execute();
+      const known = ledger.held === null ? ahead.next() : null;
+      const outcome =
+        known === null || known.done || known.value.failure !== null
+          ? await generated.execute()
+          : known.value;
       record(ledger, outcome, request.seen);
       accept(ledger, outcome, suppressed);
     }

@@ -5408,6 +5408,7 @@
         "zod": "catalog:",
       },
       "devDependencies": {
+        "@platform/dev-owner-server": "workspace:*",
         "@platform/exploratory-testing-shared": "workspace:*",
         "@platform/regression-testing-harness": "workspace:*",
         "@types/bun": "catalog:",

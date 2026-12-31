@@ -9,11 +9,12 @@
   "scripts": {
     "lint": "bun run ../../../platform/build/workspace-cli-harness/scripts/lint-package.ts",
     "tc": "tsc --noEmit --incremental --tsBuildInfoFile .cache/tc.tsbuildinfo -p ./tsconfig.tc.json",
-    "test": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/exploratory.test.ts tests/regression.test.ts tests/proven-rules.test.ts tests/kept-by-the-server.test.ts tests/every-route.test.ts",
+    "test": "bun test --shard=1/2 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/exploratory.test.ts tests/regression.test.ts tests/proven-rules.test.ts tests/kept-by-the-server.test.ts tests/every-route.test.ts",
     "test:contract:0": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/question-defects.test.ts",
     "test:contract:1": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/door-defects.test.ts",
     "test:exploratory": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/exploratory.test.ts",
-    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts"
+    "test:regression": "bun test --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 120000 tests/regression.test.ts",
+    "test:unit:1": "bun test --shard=2/2 --tsconfig-override ../../../tsconfig.json --conditions=browser --conditions=development --timeout 240000 tests/exploratory.test.ts tests/regression.test.ts tests/proven-rules.test.ts tests/kept-by-the-server.test.ts tests/every-route.test.ts"
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
@@ -34,6 +35,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@platform/dev-owner-server": "workspace:*",
     "@platform/exploratory-testing-shared": "workspace:*",
     "@platform/regression-testing-harness": "workspace:*",
     "@types/bun": "catalog:",

@@ -2,6 +2,7 @@ import { assert } from '@platform/assert-shared/singleton';
 import { performedFeature } from '@platform/deterministic-scenario-shared/features';
 import type { ScenarioTarget } from '@platform/deterministic-scenario-shared/target';
 import { catalogProblems } from '@platform/deterministic-scenario-shared/target';
+import type { PlayAhead } from './exploration-batch';
 import { runExploratoryCampaign } from './exploratory-campaign';
 import type { TargetTally } from './exploratory-campaign-state';
 import { tallyOf } from './exploratory-campaign-state';
@@ -19,6 +20,7 @@ export type ExplorationBounds = {
   readonly schedulesPerBase?: number;
   readonly faultProbeSteps?: number;
   readonly minimizingReplays?: number;
+  readonly playAhead?: PlayAhead;
 };
 
 export type BoundedExploration = {
@@ -162,6 +164,7 @@ export async function exploreWithinBounds(
       maxReplays,
       confirmations: 3,
     },
+    playAhead: budget.playAhead,
     observe: () => undefined,
   });
   const tally = tallyOf(state, target);

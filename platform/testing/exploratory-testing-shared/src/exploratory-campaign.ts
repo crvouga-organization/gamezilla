@@ -12,6 +12,7 @@ import { createRng } from '@platform/test-runtime-shared/rng';
 import type {
   ExplorationBatchReport,
   ObservedFailure,
+  PlayAhead,
 } from './exploration-batch';
 import { exploreBatch } from './exploration-batch';
 import type { ExplorationCorpusEntry } from './exploration-corpus';
@@ -74,6 +75,7 @@ export type ExploratoryCampaignRequest = {
   readonly coverage: StoredCoverage;
   readonly known: ReadonlySet<string>;
   readonly budget: InvestigationBudget;
+  readonly playAhead?: PlayAhead | undefined;
   readonly observe: (
     event: ExploratoryCampaignEvent,
     state: ExploratoryCampaignState
@@ -448,6 +450,7 @@ async function runBatch(
     limits: request.budget.limits,
     suppressed: state.known,
     seen: tally.everSeen,
+    playAhead: request.playAhead,
   });
   const novel = absorb(tally, report);
   for (const [fingerprint, count] of Object.entries(report.suppressed))

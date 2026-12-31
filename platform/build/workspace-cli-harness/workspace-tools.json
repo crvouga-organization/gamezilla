@@ -19,7 +19,7 @@
     "platform/sync-engine/sync-engine-server"
   ],
   "taskCostFloors": {
-    "@product/question-scenarios-harness#test": 150,
+    "@product/question-scenarios-harness#test:unit:1": 75,
     "@product/command-scenarios-harness#test": 67,
     "@product/command-scenarios-harness#test:unit:1": 100,
     "@product/command-scenarios-harness#test:unit:2": 70,
