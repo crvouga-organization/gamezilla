@@ -7,6 +7,7 @@ import type { QueryRow } from './v2';
 
 export type QueryChannelsCtx = {
   readonly actorId: string;
+  readonly pushTopic?: Topic;
 };
 
 export const DEFAULT_QUERY_LIMIT = 2000;
