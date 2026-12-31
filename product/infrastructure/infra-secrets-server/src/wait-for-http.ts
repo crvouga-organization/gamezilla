@@ -1,12 +1,12 @@
 import { assert } from '@platform/assert-shared/singleton';
-import { wallClock } from '@platform/clock-shared/wall';
+import { wallClock as cliClock } from '@platform/clock-shared/wall';
 import { wallTimers } from '@platform/clock-shared/wall-timers';
 import { createLogger } from '@platform/logger-shared/logger';
-import { fmtMs } from './fmt';
+import { fmtMs as fmtElapsed } from './fmt';
 import type { HealthResult } from './http-probe';
 import { httpProbe } from './http-probe';
 
-const log = createLogger({ name: 'secrets:wait-for-http', now: wallClock.now });
+const log = createLogger({ name: 'secrets:wait-for-http', now: cliClock.now });
 
 const DEFAULT_MAX_WAIT_MS = 5 * 60 * 1000;
 const DEFAULT_RETRY_MS = 5_000;
@@ -66,8 +66,8 @@ async function probeAttempt(
   started: number,
   attempt: number
 ): Promise<HealthResult | undefined> {
-  const elapsed = wallClock.now() - started;
-  const elapsedStr = fmtMs(elapsed);
+  const elapsed = cliClock.now() - started;
+  const elapsedStr = fmtElapsed(elapsed);
   const result = await httpProbe(rawUrl, plan.probeTimeoutMs);
 
   if (plan.accept(result)) {
@@ -87,7 +87,7 @@ async function probeAttempt(
   const maxAttempts =
     plan.retryMs > 0 ? Math.ceil(plan.maxWaitMs / plan.retryMs) : 1;
   log.info(
-    `Waiting for ${plan.label} ${rawUrl} — attempt ${attempt}/${maxAttempts}, ${detail}, ${elapsedStr} elapsed (max ${fmtMs(plan.maxWaitMs)})`
+    `Waiting for ${plan.label} ${rawUrl} — attempt ${attempt}/${maxAttempts}, ${detail}, ${elapsedStr} elapsed (max ${fmtElapsed(plan.maxWaitMs)})`
   );
   await sleep(plan.retryMs);
   return undefined;
@@ -98,13 +98,13 @@ export async function waitForHttp(
   opts: WaitOptions = {}
 ): Promise<HealthResult> {
   const plan = planWait(rawUrl, opts);
-  const started = wallClock.now();
+  const started = cliClock.now();
   const budget = attemptBudget(plan);
   for (let index = 0; index < budget; index++) {
     const healthy = await probeAttempt(rawUrl, plan, started, index + 1);
     if (healthy !== undefined) return healthy;
   }
   assert.fail(
-    `${plan.label} not healthy at ${rawUrl} after ${fmtMs(wallClock.now() - started)}: attempt budget exhausted`
+    `${plan.label} not healthy at ${rawUrl} after ${fmtElapsed(cliClock.now() - started)}: attempt budget exhausted`
   );
 }

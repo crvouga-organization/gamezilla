@@ -137,9 +137,6 @@
   "product/games/connect-four/connect-four-shared": {
     "SRP-MOD-EXPORTS": 0
   },
-  "product/infrastructure/infra-database-server": {
-    "SRP-PKG-COHESION": 1
-  },
   "product/infrastructure/infra-storage-shared": {
     "SRP-MOD-IO-CAPS": 1,
     "SRP-PKG-COHESION": 1
@@ -402,12 +399,10 @@
     "SRP-PKG-DEPS": 1
   },
   "product/infrastructure/infra-secrets-server": {
-    "SRP-MOD-EXPORTS": 2,
     "SRP-PKG-COHESION": 1,
     "SRP-PKG-FILES": 1
   },
   "product/infrastructure/infra-secrets-shared": {
-    "SRP-MOD-IO-CAPS": 10,
     "SRP-PKG-COHESION": 1
   },
   "product/games/sokoban/sokoban-harness": {

@@ -30,8 +30,12 @@ export function normalizeDatabaseUrlForCompare(url: string): string {
   return `postgresql://${host}:${parsed.port || '5432'}/${encodeURIComponent(database.slice(1))}`;
 }
 
+function normalizeHostname(hostname: string): string {
+  return decodeURIComponent(hostname).toLowerCase().replace(/\.$/, '');
+}
+
 function databaseHostname(parsed: URL): string {
-  return decodeURIComponent(parsed.hostname).toLowerCase().replace(/\.$/, '');
+  return normalizeHostname(parsed.hostname);
 }
 
 function isPostgresWireUrl(url: string): boolean {
@@ -62,12 +66,12 @@ function parsePostgresHostname(
   let hostname = '';
   assert.notThrows(
     () => {
-      hostname = databaseHostname(new URL(url));
+      hostname = new URL(url).hostname;
     },
     'DATABASE_URL must parse as a URL',
     context
   );
-  return hostname;
+  return normalizeHostname(hostname);
 }
 
 function assertHostnameNotProductionOnly(
