@@ -318,3 +318,76 @@ test('isFlushableRoomStorage detects flushable storages cleanly', () => {
   };
   expect(isFlushableRoomStorage(plain)).toBe(false);
 });
+
+test('a cached room cannot overwrite another deployment’s committed move or its retry receipt', async () => {
+  const { kv, storage } = await openStorage();
+  const replacement = new DurableObjectRoomStorage(kv);
+  await storage.loadEventsAfter('match:1', 0);
+  await replacement.commitCommand('match:1', 'winner', [ongoingMove(1)]);
+  await expect(
+    storage.commitCommand('match:1', 'stale', [terminalMove(1)])
+  ).rejects.toThrow('room log changed');
+  const rolledBack = new DurableObjectRoomStorage(kv);
+  await rolledBack.commitCommand('match:1', 'winner', [ongoingMove(1)]);
+  await rolledBack.commitCommand('match:1', 'next', [ongoingMove(2)]);
+  const redeployed = new DurableObjectRoomStorage(kv);
+  expect(await redeployed.getDedupOutcome('match:1', 'stale')).toBeNull();
+  expect(await redeployed.getDedupOutcome('match:1', 'winner')).toEqual({
+    kind: 'committed',
+    entries: [ongoingMove(1)],
+  });
+  expect(await redeployed.loadEventsAfter('match:1', 0)).toEqual([
+    ongoingMove(1),
+    ongoingMove(2),
+  ]);
+});
+
+test('a delayed grouped flush cannot replace a newer batch at the same tip', async () => {
+  const { kv, storage, options } = await openStorage();
+  await play(storage, { first: 1, delayed: 2 });
+  const replacement = new DurableObjectRoomStorage(kv, undefined, options);
+  await replacement.flush();
+  await replacement.commitCommand('match:1', 'third', [ongoingMove(3)]);
+  await expect(storage.flush()).rejects.toThrow('room log changed');
+  expect(
+    await new DurableObjectRoomStorage(kv).loadEventsAfter('match:1', 0)
+  ).toEqual([ongoingMove(1), ongoingMove(2), ongoingMove(3)]);
+});
+
+test('a legacy single log, grouped deployment, single-row rollback and redeployment share one retry journal', async () => {
+  const kv = new MemoryKv();
+  const ns = roomDoKeyNs();
+  const topic = 'match:1';
+  const first = { ...ongoingMove(1), _cid: 'one' };
+  await kv.put(ns.singleLog, first);
+  const deployment = new DurableObjectRoomStorage(kv);
+  await deployment.commitCommands(topic, [
+    { commandId: 'two', entries: [ongoingMove(2)] },
+    { commandId: 'three', entries: [ongoingMove(3)] },
+  ]);
+  expect(await kv.get(eventKey(ns, 3))).toEqual({
+    _batch: [
+      { ...ongoingMove(2), _cid: 'two' },
+      { ...ongoingMove(3), _cid: 'three' },
+    ],
+  });
+  await kv.put(eventKey(ns, 4), { ...ongoingMove(4), _cid: 'four' });
+  const redeployed = new DurableObjectRoomStorage(kv);
+  for (const [i, id] of ['one', 'two', 'three', 'four'].entries()) {
+    await redeployed.commitCommand(topic, id, [ongoingMove(i + 1)]);
+    expect(await redeployed.getDedupOutcome(topic, id)).toEqual({
+      kind: 'committed',
+      entries: [ongoingMove(i + 1)],
+    });
+  }
+  await redeployed.commitCommand(topic, 'five', [terminalMove(5)]);
+  expect(
+    await new DurableObjectRoomStorage(kv).loadEventsAfter(topic, 0)
+  ).toEqual([
+    ongoingMove(1),
+    ongoingMove(2),
+    ongoingMove(3),
+    ongoingMove(4),
+    terminalMove(5),
+  ]);
+});

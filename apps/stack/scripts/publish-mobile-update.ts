@@ -1,4 +1,5 @@
 // @io-wall-ok filesystem process environment
+import { createHash } from 'node:crypto';
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { version } from '@apps/client/package.json';
@@ -21,25 +22,15 @@ export async function publishMobileUpdate(
   store: Pick<ObjectStore, 'put' | 'get'>,
   update: PreparedMobileUpdate
 ): Promise<void> {
+  if (
+    !COMMIT_HASH_HEX_REGEX.test(update.commit) ||
+    createHash('sha256').update(update.bytes).digest('hex') !== update.checksum
+  )
+    throw new Error('Invalid mobile bundle identity');
   const descriptor = 'mobile-update/' + version + '.json';
   const previous = await store.get(descriptor);
-  if (previous) {
-    const current: unknown = await new Response(previous.body).json();
-    if (
-      !current ||
-      typeof current !== 'object' ||
-      !('version' in current) ||
-      typeof current.version !== 'string' ||
-      !current.version.startsWith(version + '+')
-    ) {
-      throw new Error('Unexpected mobile update descriptor');
-    }
-    const prior = current.version.slice(version.length + 1);
-    if (!COMMIT_HASH_HEX_REGEX.test(prior))
-      throw new Error('Invalid previous mobile commit');
-    if (prior !== update.commit)
-      runCapture('git', ['merge-base', '--is-ancestor', prior, update.commit]);
-  }
+  if (previous)
+    requireCompatibleUpdate(await new Response(previous.body).json(), update);
   const archive = 'assets/mobile-' + update.checksum + '.zip';
   const description = JSON.stringify({
     version: version + '+' + update.commit,
@@ -52,6 +43,31 @@ export async function publishMobileUpdate(
     new TextEncoder().encode(description),
     'application/json'
   );
+}
+
+function requireCompatibleUpdate(
+  current: unknown,
+  update: PreparedMobileUpdate
+): void {
+  if (
+    !current ||
+    typeof current !== 'object' ||
+    !('version' in current) ||
+    typeof current.version !== 'string' ||
+    !current.version.startsWith(version + '+')
+  )
+    throw new Error('Unexpected mobile update descriptor');
+  const prior = current.version.slice(version.length + 1);
+  if (!COMMIT_HASH_HEX_REGEX.test(prior))
+    throw new Error('Invalid previous mobile commit');
+  if (prior !== update.commit) {
+    runCapture('git', ['merge-base', '--is-ancestor', prior, update.commit]);
+    return;
+  }
+  if (!('checksum' in current) || current.checksum !== update.checksum)
+    throw new Error(
+      'Cannot replace a published mobile version with different bytes'
+    );
 }
 
 if (import.meta.main) {

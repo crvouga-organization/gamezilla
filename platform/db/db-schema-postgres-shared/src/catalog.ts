@@ -16,9 +16,12 @@ import { quotePgIdent } from '@platform/sql-client-shared/postgres-db-scope';
 import type { Sql, SqlFragment } from '@platform/sql-shared/sql';
 import sql, { join, raw } from '@platform/sql-shared/sql';
 
+import {expansionMetadata} from './schema-release';
+
 export type CatalogReader = Pick<PostgresSqlClient, 'query' | 'dbScope'>;
 
 type ColumnRow = {
+  expansion_tag?:string|null;
   table_name: string;
   column_name: string;
   data_type: string;
@@ -65,6 +68,7 @@ function parseJsonStringArray(
 function toIntrospectedColumn(row: ColumnRow): IntrospectedColumnOf {
   const token = pgTypeToToken(row.udt_name, row.data_type);
   return {
+    ...expansionMetadata(row),
     name: row.column_name,
     type: token ?? row.udt_name,
     physical: row.udt_name,
@@ -261,6 +265,7 @@ async function readDeclaredPostgresTables(
     SELECT
       c.relname AS table_name,
       a.attname AS column_name,
+      pg_catalog.col_description(c.oid, a.attnum) AS expansion_tag,
       pg_catalog.format_type(a.atttypid, a.atttypmod) AS data_type,
       ty.typname AS udt_name,
       NOT a.attnotnull AS is_nullable,

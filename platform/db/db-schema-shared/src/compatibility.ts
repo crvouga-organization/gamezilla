@@ -223,6 +223,12 @@ function classifyUnwrittenNotNull(
   });
 }
 
+function laterExpansion(declared: ReadonlyDeclaredSchema, col: IntrospectedColumn):boolean{
+  return declared.release !== undefined && col.addedInRelease !== undefined &&
+    col.addedInRelease > declared.release && col.nullable &&
+    !col.isPrimaryKey && col.columnDefault == null;
+}
+
 function classifyExtraColumn(args: {
   tableName: string;
   col: IntrospectedColumn;
@@ -237,7 +243,7 @@ function classifyExtraColumn(args: {
     classifyRetiredColumn({ tableName, col, retired, mode, out });
     return;
   }
-  if (caps.undeclaredColumns === 'preserve') {
+  if (caps.undeclaredColumns === 'preserve' || laterExpansion(declared, col)) {
     out.preservedExtras.push({ table: tableName, column: col.name });
     classifyUnwrittenNotNull(tableName, col, out);
     return;

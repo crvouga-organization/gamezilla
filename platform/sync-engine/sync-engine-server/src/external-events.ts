@@ -92,23 +92,24 @@ async function settleEvent(
   deps: ExternalEventsDeps,
   row: EventRow,
   outcome: ExternalEventOutcome | Error
-): Promise<void> {
+): Promise<boolean> {
+  const current = sql`id = ${row.id} AND status = ${'received'} AND attempts = ${row.attempts} AND deleted_at IS NULL`;
   const at = iso(deps.now());
   if (!(outcome instanceof Error) && outcome.kind === 'done') {
-    await deps.db.run(sql`
+    const result = await deps.db.run(sql`
       UPDATE sync_engine_external_events
       SET status = ${'processed'}, processed_at = ${at}, lease_until = ${null}, updated_at = ${at}
-      WHERE id = ${row.id}
+      WHERE ${current}
     `);
-    return;
+    return result.changes === 1;
   }
   if (row.attempts >= MAX_EXTERNAL_EVENT_ATTEMPTS) {
     await deps.db.run(sql`
       UPDATE sync_engine_external_events
       SET status = ${'abandoned'}, lease_until = ${null}, updated_at = ${at}
-      WHERE id = ${row.id}
+      WHERE ${current}
     `);
-    return;
+    return false;
   }
   const delay =
     outcome instanceof Error
@@ -121,8 +122,9 @@ async function settleEvent(
     SET lease_until = ${null}, next_attempt_at = ${iso(deps.now() + delay)},
         last_error = ${outcome instanceof Error ? outcome.message.slice(0, 500) : null},
         updated_at = ${at}
-    WHERE id = ${row.id}
+    WHERE ${current}
   `);
+  return false;
 }
 
 export async function processExternalEvents(
@@ -146,12 +148,12 @@ export async function processExternalEvents(
     } catch (error) {
       outcome = error instanceof Error ? error : new Error(String(error));
     }
-    await settleEvent(
+    const completed = await settleEvent(
       deps,
       { ...row, attempts: Number(row.attempts) },
       outcome
     );
-    if (!(outcome instanceof Error) && outcome.kind === 'done') processed += 1;
+    if (completed) processed += 1;
   }
   return { processed };
 }

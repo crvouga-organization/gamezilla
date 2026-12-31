@@ -100,6 +100,17 @@ function sortRetiredTables(
     .map((entry) => ({ name: entry.name, note: entry.note }));
 }
 
+function onlineCopies(declared: ReadonlyDeclaredSchema) {
+  const copies: Record<string,Record<string,string>>={};
+  for(const [table,cols] of Object.entries(declared.tables)){
+    for(const [name,col] of Object.entries(cols)){
+      if(col.onlineFrom!==undefined)(copies[table]??={})[name]=col.onlineFrom;
+    }
+    if(copies[table])copies[table]=sortKeys(copies[table]);
+  }
+  return Object.keys(copies).length?{onlineCopies:sortKeys(copies)}:{};
+}
+
 export function buildSnapshot(declared: ReadonlyDeclaredSchema): Snapshot {
   const indexes = [...declared.indexes].sort((a, b) =>
     compareCodeUnit(tupleJson(a), tupleJson(b))
@@ -112,6 +123,7 @@ export function buildSnapshot(declared: ReadonlyDeclaredSchema): Snapshot {
   );
   return {
     tables: sortTables(declared.tables),
+    ...onlineCopies(declared),
     physicalOverrides: sortPhysicalOverrides(declared.tables),
     retiredColumns: sortRetiredColumns(declared.retiredColumns),
     retiredTables: sortRetiredTables(declared.retiredTables),

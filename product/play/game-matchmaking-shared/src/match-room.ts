@@ -295,10 +295,13 @@ function turnTimesAfterMove(
 
 function canApplyMoveDelta(
   current: MatchRoomGame | null,
-  deltaId: string
+  delta: MatchMoveAppliedPayload
 ): current is MatchRoomGame {
   return (
-    current !== null && current.id === deltaId && current.outcome === 'ongoing'
+    current !== null &&
+    current.id === delta.id &&
+    current.outcome === 'ongoing' &&
+    delta.revision === current.revision + 1
   );
 }
 
@@ -307,7 +310,7 @@ function applyMatchMoveDelta(
   delta: MatchMoveAppliedPayload
 ): RoomState {
   const current = matchRoomGame(state);
-  if (!canApplyMoveDelta(current, delta.id)) return state;
+  if (!canApplyMoveDelta(current, delta)) return state;
   const next: MatchRoomGame = {
     ...current,
     revision: delta.revision,

@@ -26,11 +26,9 @@ import {
   encodeEventBatch,
   entriesOf,
   eventRows,
-  type KeyedEventRow,
   mergedStoredEntries,
   type StoredEventRow,
   type StoredLogEntry,
-  selectLastRow,
   stripStoredCid,
   unpackStoredRow,
 } from './event-rows';
@@ -39,10 +37,13 @@ import type { RoomDoKeyNs } from './storage-keys';
 import { dedupKey, eventKey, roomDoKeyNs } from './storage-keys';
 import type { RoomDoMeta } from './storage-migrate';
 import { migrateLegacyBlobToV3, putEntriesBatched } from './storage-migrate';
-import type {
-  DurableObjectKvStorage,
-  DurableObjectKvTransaction,
-} from './types';
+import {
+  lastKeyedRow,
+  readLastSeqFrom,
+  requireRoomTip,
+  validateSequentialEntries,
+} from './storage-tip';
+import type { DurableObjectKvStorage } from './types';
 import { type TailOptions, UnsavedTail } from './unsaved-tail';
 
 export interface FlushableRoomStorage {
@@ -59,21 +60,6 @@ export function isFlushableRoomStorage(
     'hasPending' in storage &&
     typeof storage.hasPending === 'function'
   );
-}
-
-function validateSequentialEntries(
-  prevLast: number,
-  entries: readonly LogEntry[]
-): void {
-  let expect = prevLast + 1;
-  for (const entry of entries) {
-    if (entry.seq !== expect) {
-      throw new Error(
-        `DurableObjectRoomStorage.commitCommand: expected seq ${String(expect)}, got ${String(entry.seq)}`
-      );
-    }
-    expect++;
-  }
 }
 
 export class DurableObjectRoomStorage
@@ -132,7 +118,10 @@ export class DurableObjectRoomStorage
     const last = this.tail.entries.at(-1);
     if (last === undefined) return this.nothingFollows();
     const row = encodeEventBatch(this.tail.entries, null);
-    await this.kv.transaction((tx) => tx.put(eventKey(this.ns, last.seq), row));
+    await this.kv.transaction(async (tx) => {
+      await requireRoomTip(this.ns, tx, last.seq - this.tail.entries.length);
+      await tx.put(eventKey(this.ns, last.seq), row);
+    });
     this.tail.saved(last.seq, null);
   }
 
@@ -155,23 +144,9 @@ export class DurableObjectRoomStorage
     );
     const meta = await this.kv.get<RoomDoMeta>(this.ns.meta);
     if (meta === undefined) await migrateLegacyBlobToV3(this.kv, this.ns);
-    const tail = await this.lastKeyedRow(this.kv);
+    const tail = await lastKeyedRow(this.ns, this.kv);
     this.tail.wakeAfter(tail?.row ?? null);
     this.migrated = true;
-  }
-
-  private async lastKeyedRow(
-    tx: DurableObjectKvTransaction
-  ): Promise<KeyedEventRow | null> {
-    const [singleRow, listed] = await Promise.all([
-      tx.get<StoredEventRow>(this.ns.singleLog),
-      tx.list<StoredEventRow>({
-        prefix: this.ns.eventPrefix,
-        reverse: true,
-        limit: 1,
-      }),
-    ]);
-    return selectLastRow(this.ns.singleLog, singleRow, listed);
   }
 
   private async hydrateInlineDedup(): Promise<void> {
@@ -274,10 +249,8 @@ export class DurableObjectRoomStorage
       payload === null ? null : roomLiveState(expectedSeq, payload, revision);
     return this.kv.transaction(async (tx) => {
       const [currentSeq, previous] = await Promise.all([
-        this.readLastSeqFrom(tx),
-        revision === undefined
-          ? undefined
-          : tx.get<RoomLiveState>(this.ns.liveState),
+        readLastSeqFrom(this.ns, tx),
+        tx.get<RoomLiveState>(this.ns.liveState),
       ]);
       if (currentSeq !== expectedSeq) {
         this.lastSeq = currentSeq;
@@ -306,6 +279,7 @@ export class DurableObjectRoomStorage
         (await tx.get(dedupKey(this.ns, invalidation.commandId))) !== undefined
       )
         return;
+      await requireRoomTip(this.ns, tx, invalidation.entry.seq - 1);
       for (const prefix of [this.ns.eventPrefix, this.ns.dedupPrefix]) {
         const entries = await tx.list({ prefix });
         const batch: Record<string, unknown> = {};
@@ -406,7 +380,12 @@ export class DurableObjectRoomStorage
     validateSequentialEntries(prevLast, newEntries);
     const last = newEntries.at(-1)?.seq ?? prevLast;
     if (!mayWait || !this.tail.keep(entriesOf(open)))
-      await this.saveRows(open, last, this.tail.keyFor(mayWait));
+      await this.saveRows(
+        open,
+        prevLast - this.tail.entries.length,
+        last,
+        this.tail.keyFor(mayWait)
+      );
     this.lastSeq = last;
     for (const { commandId, entries } of open)
       this.dedupCache.set(commandId, { kind: 'committed', entries });
@@ -414,12 +393,16 @@ export class DurableObjectRoomStorage
 
   private async saveRows(
     commits: readonly CommandCommit[],
+    expected: number,
     last: number,
     moreKey: string | null
   ): Promise<void> {
     const rows = eventRows(this.ns, this.tail.entries, commits, moreKey);
     try {
-      await this.kv.transaction((tx) => putEntriesBatched(tx, rows));
+      await this.kv.transaction(async (tx) => {
+        await requireRoomTip(this.ns, tx, expected);
+        await putEntriesBatched(tx, rows);
+      });
     } catch (error) {
       assert.nonNegativeInteger(last, 'a failed save leaves the log as it was');
       this.lastSeq = null;
@@ -430,10 +413,11 @@ export class DurableObjectRoomStorage
   }
 
   private async nothingFollows(): Promise<void> {
-    const tail = await this.lastKeyedRow(this.kv);
+    const tail = await lastKeyedRow(this.ns, this.kv);
     if (tail === null) return;
     const closed = encodeEventBatch(unpackStoredRow(tail.row), null);
     await this.kv.transaction(async (tx) => {
+      await requireRoomTip(this.ns, tx, tail.seq);
       await tx.put(tail.key, closed);
       if (this.tail.isMissing) await tx.delete(this.ns.missingSince);
     });
@@ -474,7 +458,10 @@ export class DurableObjectRoomStorage
     if (beyond.outcome !== 'restored') return beyond.outcome;
     const last = present(beyond.entries.at(-1), 'a returned entry');
     const row = encodeEventBatch(beyond.entries, beyond.key);
-    await this.kv.transaction((tx) => tx.put(eventKey(this.ns, last.seq), row));
+    await this.kv.transaction(async (tx) => {
+      await requireRoomTip(this.ns, tx, lastSeq);
+      await tx.put(eventKey(this.ns, last.seq), row);
+    });
     this.tail.returned(last.seq);
     this.lastSeq = last.seq;
     this.hydratedEventDedup = false;
@@ -510,22 +497,13 @@ export class DurableObjectRoomStorage
     this.dedupCache.set(commandId, outcome);
   }
 
-  private async readLastSeqFrom(
-    tx: DurableObjectKvTransaction
-  ): Promise<number> {
-    const tail = await this.lastKeyedRow(tx);
-    if (tail !== null) return tail.seq;
-    const meta = await tx.get<RoomDoMeta>(this.ns.meta);
-    return meta?.lastSeq ?? 0;
-  }
-
   private async readLastSeq(): Promise<number> {
     assert.nonEmptyString(
       this.ns.meta,
       'room DO metadata key must be non-empty'
     );
     if (this.lastSeq !== null) return this.lastSeq;
-    const saved = await this.readLastSeqFrom(this.kv);
+    const saved = await readLastSeqFrom(this.ns, this.kv);
     const lastSeq = Math.max(saved, this.tail.entries.at(-1)?.seq ?? 0);
     this.lastSeq = lastSeq;
     return lastSeq;

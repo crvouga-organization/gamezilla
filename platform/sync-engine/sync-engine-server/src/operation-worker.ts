@@ -338,6 +338,10 @@ async function runOne(
 export function createOperationWorker(
   deps: OperationWorkerDeps
 ): OperationWorker {
+  const names = Object.values(deps.mutations)
+    .filter(isServerMutation)
+    .filter((contract) => deps.executors[contract.name]?.contract === contract)
+    .map((contract) => contract.name);
   return {
     async runDue(options) {
       const maintenance = options?.maintenance ?? true;
@@ -348,6 +352,7 @@ export function createOperationWorker(
         token,
         leaseMs: deps.leaseMs ?? DEFAULT_OPERATION_LEASE_MS,
         limit: deps.limit ?? 8,
+        names,
       });
       await Promise.all(claimed.map((row) => runOne(deps, row, token)));
       if (maintenance && deps.blobs !== undefined)

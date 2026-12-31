@@ -101,3 +101,52 @@ test('installed clients read S3 updates without a web release and retain earlier
     await s3.stop();
   }
 });
+
+test('a mixed native lane or archive pointer is retryable and never installed', async () => {
+  const s3 = await startS3Server();
+  try {
+    const env: AppWorkerEnv = {
+      ASSETS: {
+        fetch: async () => {
+          throw new Error('unexpected fallback');
+        },
+      },
+      S3_ACCESS_KEY_ID,
+      S3_SECRET_ACCESS_KEY,
+      S3_BUCKET,
+      S3_REGION,
+      S3_ENDPOINT: s3.endpoint,
+    };
+    const manifest = await seed(env);
+    const mobile = await retainedAssetStore(
+      env,
+      createGlobalHttpClient(),
+      1,
+      'mobile-updates'
+    );
+    if (!mobile) throw new Error('Expected mobile store');
+    for (const bad of [
+      { ...manifest, version: '1.0.0+abc' },
+      { ...manifest, checksum: 'b'.repeat(64) },
+      {
+        ...manifest,
+        url: manifest.url.replace(WEB_APP, 'https://other.example.test'),
+      },
+    ]) {
+      await mobile.put(
+        'mobile-update/0.9.0.json',
+        new TextEncoder().encode(JSON.stringify(bad)),
+        'application/json'
+      );
+      const result = await worker.fetch(
+        new Request(WEB_APP + '/api/mobile-update/0.9.0', { method: 'POST' }),
+        env,
+        context
+      );
+      expect(result.status).toBe(503);
+      expect(result.headers.get('cache-control')).toBe('no-store');
+    }
+  } finally {
+    await s3.stop();
+  }
+});

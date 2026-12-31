@@ -237,6 +237,18 @@ test('MatchMoveApplied reduce updates state and optional fields while resisting 
     draw_offer_by: 'alice',
     draw_votes: 'white',
   });
+  for (const revision of [1, 2, 4]) {
+    const outOfOrder = MatchMoveApplied({
+      id: accepted.id,
+      revision,
+      fen: 'other-position',
+      pgnDelta: 'e5',
+      turn: 'bob',
+      outcome: 'ongoing',
+      reason: null,
+    });
+    expect(matchRoomModule.reduce(afterTwo, outOfOrder)).toBe(afterTwo);
+  }
   const stale = await deliver(afterTwo, { ...accepted, revision: 1 });
   expect(matchRoomGame(stale.state)?.revision).toBe(2);
   expect(matchRoomGame(stale.state)?.pgn).toBe('1. e4 e5');

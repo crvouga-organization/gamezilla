@@ -296,3 +296,76 @@ test('compact concatenated history games cold-restore and auto-reconcile via rec
     await f.dispose();
   }
 });
+
+test('a match survives alternating snapshot and delta writers, retries and a late opening projection', async () => {
+  const gameId = 'chess-live-1';
+  const f = await createAuthoritativeFixture(MINI_CHESS, gameId);
+  try {
+    const first = {
+      ...f.seeded,
+      revision: 1,
+      fen: 'mc:1',
+      pgn: `${PGN_HEADER}1. f3 *`,
+      turn: 'bob',
+    };
+    const publish = async (id: string, game: typeof first) => {
+      const receipt = await f.server().injectServiceCommand({
+        id,
+        identity: ROOM_SERVICE_IDENTITY,
+        payload: MultiplayerGameChanged(game),
+      });
+      expect(receipt.ok).toBe(true);
+    };
+    await publish('snapshot-1', first);
+    await f.coldRestart();
+    const second = {
+      identity: 'bob',
+      grants: [PERMISSION.gameMultiplayerPlay],
+      id: 'delta-2',
+      ts: f.time.clock.now(),
+      payload: SubmitMatchMove({ gameId, revision: 1, uci: 'e7e5' }),
+    };
+    await sendRawWireCommand(f.server(), second);
+    const afterTwo = matchRoomGame((await f.coldRestart()).getCommittedState());
+    expect(afterTwo).toMatchObject({
+      revision: 2,
+      fen: 'mc:2',
+      pgn: `${PGN_HEADER}1. f3 e5 *`,
+      turn: 'alice',
+    });
+    await publish('snapshot-3', {
+      ...first,
+      revision: 3,
+      fen: 'mc:3',
+      pgn: `${PGN_HEADER}1. f3 e5 2. g4 *`,
+    });
+    await f.coldRestart();
+    const retry = await sendRawWireCommand(f.server(), second);
+    expect(retry.some((frame) => frame.kind === ROOM_WIRE_KIND.committed)).toBe(
+      true
+    );
+    await publish('late-snapshot-1', first);
+    await sendRawWireCommand(f.server(), {
+      ...second,
+      id: 'delta-4',
+      payload: SubmitMatchMove({ gameId, revision: 3, uci: 'd8h4' }),
+    });
+    const result = matchRoomGame((await f.coldRestart()).getCommittedState());
+    expect(result).toMatchObject({
+      revision: 4,
+      fen: 'mc:4',
+      pgn: `${PGN_HEADER}1. f3 e5 2. g4 Qh4# *`,
+      outcome: 'black',
+      reason: 'checkmate',
+    });
+    const entries = await f.storage.loadEventsAfter(f.topic, 0);
+    expect(
+      entries
+        .map((entry) => entry.event)
+        .filter(MatchMoveApplied.is)
+        .map((move) => move.payload.revision)
+    ).toEqual([2, 4]);
+  } finally {
+    await f.dispose();
+  }
+});

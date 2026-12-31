@@ -44,6 +44,8 @@ import {
   tableSteps,
 } from './locked-table-phase';
 
+import {expansionComment} from './schema-release';
+
 export type PostgresDriverOptions = {
   readonly skipAdvisoryLock?: boolean;
   readonly alreadyInTransaction?: boolean;
@@ -148,7 +150,8 @@ async function runIndexOp(
 
 async function executeTablePlan(
   tx: SqlClient,
-  plan: SealedPlan
+  plan: SealedPlan,
+  declared:ReadonlyDeclaredSchema
 ): Promise<void> {
   assertSealedPlan(plan, 'postgres');
   await assertLockBudget(tx, plan.operations);
@@ -170,6 +173,12 @@ async function executeTablePlan(
     }
     await runServerSql(tx, emitServerOperation(op, { concurrently: false }));
   });
+  const release=declared.release;
+  if(release !== undefined){
+    for(const op of plan.operations){
+      if(op.kind==='add_column') await runServerSql(tx,expansionComment(op,release,declared.tables[op.table]?.[op.column]?.onlineFrom));
+    }
+  }
 }
 
 async function executeIndexPlan(
@@ -297,7 +306,7 @@ export function postgres(
       reusableCatalog = catalog;
       return;
     }
-    await executeTablePlan(tx, plan);
+    await executeTablePlan(tx, plan, declared);
     const reached = await readPostgresCatalog(
       { query: (q) => tx.query(q), dbScope: client.dbScope },
       declared
