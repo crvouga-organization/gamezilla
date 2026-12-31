@@ -1,4 +1,4 @@
-import { offeredCapabilities } from '@platform/turn-game-shared/game-rules';
+import { offeredCapabilities } from '@platform/turn-game-shared/game-capabilities';
 import type { PuzzleSoundKind, TurnHarnessGame } from './harness-game';
 import { assertKnownPuzzles, assertMorePuzzles } from './known-puzzles';
 

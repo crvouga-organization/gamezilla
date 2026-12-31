@@ -11,11 +11,11 @@ import {
   scanCsvRecords,
   verifiedCatalogueHeader,
 } from '@product/puzzle-import-shared/catalogue-csv-scan';
+import { CATALOGUE_UPLOAD_MAX_BYTES } from '@product/puzzle-import-shared/catalogue-load';
 import {
-  CATALOGUE_UPLOAD_MAX_BYTES,
   CATALOGUE_UPLOAD_MAX_CHUNKS,
   catalogueSourcePartKey,
-} from '@product/puzzle-import-shared/catalogue-load';
+} from '@product/puzzle-import-shared/source-storage';
 import * as z from 'zod';
 
 export const SLICE_BYTES = 8 * 1024 * 1024;

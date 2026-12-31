@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
-import { puzzleCampaign } from './scripted-mutants';
+import { campaign } from './scripted-mutants';
 
 test('puzzle outcome, rating and rollback invariants detect every scripted mutation', () => {
-  expect(verifyMutations(puzzleCampaign)).toEqual(
+  expect(verifyMutations(campaign)).toEqual(
     new Set([
       'tie-losing-attempt',
       'reuse-key-across-puzzles',

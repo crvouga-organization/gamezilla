@@ -17,8 +17,8 @@ import {
   gameSessionSetupReadySides,
   gameSessionSharesBoard,
   gameSessionStartable,
-  gameSessionTimeLeft,
 } from '@product/game-session-shared/game-session-state';
+import { gameSessionTimeLeft } from '@product/game-session-shared/game-session-times';
 import type { NextActor } from '@product/game-ui-client/game-command';
 import { useModeration } from '@product/moderation-client/moderation-context';
 import { usernameText } from '@product/moderation-shared/display';

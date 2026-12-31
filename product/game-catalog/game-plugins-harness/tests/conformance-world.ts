@@ -1,12 +1,12 @@
 import { join, relative } from 'node:path';
 import { recordVariantRequirements } from '@platform/conformance-server/evidence-store';
 import { slashPath } from '@platform/os-shared/slash-path';
+import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
 import {
   requiredGames,
   SHARED_SPECIFICATION_KINDS,
   specificationGames,
-} from '@product/game-plugins-harness/game-conformance';
-import { HARNESS_GAMES } from '@product/game-plugins-harness/harness-games';
+} from '@product/game-plugins-harness/shared-specifications';
 import {
   gameSystem,
   openGameHarness,

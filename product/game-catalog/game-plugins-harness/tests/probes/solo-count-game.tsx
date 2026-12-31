@@ -1,7 +1,7 @@
+import { useOptionalSoundsPreference } from '@platform/sounds-client/contexts';
 import {
   createAudioPlayer,
   createPlayFromStartHandles,
-  useOptionalSoundsPreference,
 } from '@platform/sounds-client/solid';
 import { soundPrimaryUrlForEvent } from '@platform/sounds-shared/sound-evidence';
 import type {
