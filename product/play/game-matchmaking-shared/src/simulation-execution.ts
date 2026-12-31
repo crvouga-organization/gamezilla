@@ -73,7 +73,7 @@ const seatControlEntrySchema = z
   })
   .strict();
 
-export type SeatControlEntry = z.infer<typeof seatControlEntrySchema>;
+type SeatControlEntry = z.infer<typeof seatControlEntrySchema>;
 
 const matchSeatControlsSchema = z.record(
   z.string().min(1),
@@ -89,9 +89,7 @@ const seatControlChangedSchema = seatControlEntrySchema
   })
   .strict();
 
-export type SeatControlChangedPayload = z.infer<
-  typeof seatControlChangedSchema
->;
+type SeatControlChangedPayload = z.infer<typeof seatControlChangedSchema>;
 
 export const SeatControlChanged = createMessageNamespace('chess-match')(
   'seat-control-changed',

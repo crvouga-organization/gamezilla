@@ -105,6 +105,12 @@
         "owner_id": "text",
         "request_id": "text"
       },
+      "chess_multiplayer_device_control": {
+        "client_id": "text",
+        "epoch": "integer",
+        "owner_id": "text",
+        "token": "text"
+      },
       "chess_multiplayer_games": {
         "black_id": "text",
         "black_ms": "integer",
@@ -333,12 +339,6 @@
         "ended_at": "timestamp",
         "match_id": "text",
         "space_id": "text"
-      },
-      "multiplayer_device_control": {
-        "client_id": "text",
-        "epoch": "integer",
-        "owner_id": "text",
-        "token": "text"
       },
       "notifications": {
         "actions": "json",
@@ -784,6 +784,7 @@
       ["billing_subscriptions", "provider", "provider_subscription_id"],
       ["chess_game_session_seats", "owner_id", "space_id"],
       ["chess_multiplayer_commands", "owner_id", "request_id"],
+      ["chess_multiplayer_device_control", "owner_id"],
       ["chess_multiplayer_games", "match_id"],
       ["chess_multiplayer_hands", "game_id", "side"],
       ["chess_multiplayer_hidden", "game_id"],
@@ -806,7 +807,6 @@
       ["game_lesson_completions", "owner_id", "game_id", "lesson_id"],
       ["match_history_extra_seats", "match_id", "seat"],
       ["match_history_spaces", "match_id"],
-      ["multiplayer_device_control", "owner_id"],
       [
         "notifications",
         "user_id",

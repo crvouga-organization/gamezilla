@@ -295,12 +295,12 @@ async function readStandaloneControl(
   f: Awaited<ReturnType<typeof deviceControlFixture>>
 ) {
   const rows = await f.db.query(sql<StandaloneControlRow>`
-    SELECT multiplayer_device_control.owner_id,
-      multiplayer_device_control.client_id,
-      multiplayer_device_control.token,
-      multiplayer_device_control.epoch,
-      multiplayer_device_control.deleted_at
-    FROM multiplayer_device_control`);
+    SELECT chess_multiplayer_device_control.owner_id,
+      chess_multiplayer_device_control.client_id,
+      chess_multiplayer_device_control.token,
+      chess_multiplayer_device_control.epoch,
+      chess_multiplayer_device_control.deleted_at
+    FROM chess_multiplayer_device_control`);
   return rows[0];
 }
 
@@ -357,9 +357,9 @@ test('claimOrVerifyStandaloneDeviceControl claims once at epoch 1 and refuses mi
       ).rejects.toThrow(REFUSED);
     }
     await f.db.run(sql`
-      UPDATE multiplayer_device_control
+      UPDATE chess_multiplayer_device_control
       SET deleted_at = '2026-12-31T00:00:00.000Z'
-      WHERE multiplayer_device_control.owner_id = ${f.env.actorId}`);
+      WHERE chess_multiplayer_device_control.owner_id = ${f.env.actorId}`);
     await expect(
       f.db.transaction((tx) =>
         claimOrVerifyStandaloneDeviceControl({ tx, env: f.env }, OLD_CONTROL)
@@ -425,7 +425,7 @@ test('takeMultiplayerDeviceControl rotates control with monotonic CAS and reject
   }
 });
 
-test('withdraw and erase soft-delete and scrub multiplayer_device_control', async () => {
+test('withdraw and erase soft-delete and scrub chess_multiplayer_device_control', async () => {
   const f = await deviceControlFixture();
   try {
     await f.run(takeMultiplayerDeviceControlMutation, OLD_CONTROL);

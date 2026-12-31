@@ -278,8 +278,8 @@ test.each(['chess_multiplayer_reports', 'chess_multiplayer_thinking_times'])(
   }
 );
 
-test('multiplayer_device_control invalidates only owner user topic and never publishes raw row images', async () => {
-  const entry = MULTIPLAYER_TOPIC_MAP.multiplayer_device_control;
+test('chess_multiplayer_device_control invalidates only owner user topic and never publishes raw row images', async () => {
+  const entry = MULTIPLAYER_TOPIC_MAP.chess_multiplayer_device_control;
   expect(await entry.topics({ owner_id: 'bob', token: 'secret' }, CTX)).toEqual(
     ['user:bob']
   );

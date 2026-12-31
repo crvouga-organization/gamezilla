@@ -148,7 +148,7 @@ const multiplayerHidden = defineTable({
 
 const multiplayerDeviceControl = defineTable({
   domain: GAME_PLATFORM_NAMESPACE,
-  name: 'multiplayer_device_control',
+  name: 'chess_multiplayer_device_control',
   columns: {
     owner_id: 'text',
     client_id: 'text',

@@ -103,7 +103,7 @@ export async function withdrawMultiplayer(
     sql`UPDATE chess_multiplayer_players SET deleted_at = ${iso} WHERE owner_id = ${ctx.env.actorId}`
   );
   await ctx.tx.run(
-    sql`UPDATE multiplayer_device_control SET deleted_at = ${iso} WHERE multiplayer_device_control.owner_id = ${ctx.env.actorId}`
+    sql`UPDATE chess_multiplayer_device_control SET deleted_at = ${iso} WHERE chess_multiplayer_device_control.owner_id = ${ctx.env.actorId}`
   );
 }
 
@@ -164,7 +164,7 @@ async function scrubPlayerTables(ctx: MutationCtx): Promise<void> {
     sql`UPDATE chess_multiplayer_hands SET owner_id = ${null}, hand = ${''} WHERE owner_id = ${actorId}`
   );
   await ctx.tx.run(
-    sql`UPDATE multiplayer_device_control SET owner_id = ${null}, client_id = ${null}, token = ${null}, epoch = ${0} WHERE multiplayer_device_control.owner_id = ${actorId}`
+    sql`UPDATE chess_multiplayer_device_control SET owner_id = ${null}, client_id = ${null}, token = ${null}, epoch = ${0} WHERE chess_multiplayer_device_control.owner_id = ${actorId}`
   );
 }
 

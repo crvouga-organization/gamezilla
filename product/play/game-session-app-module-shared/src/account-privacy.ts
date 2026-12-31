@@ -125,15 +125,15 @@ async function snapshotDeviceControl(
   person: string
 ) {
   return tx.query(sql<Record<string, unknown>>`
-    SELECT multiplayer_device_control.id,
-      multiplayer_device_control.owner_id,
-      multiplayer_device_control.client_id,
-      multiplayer_device_control.epoch,
-      multiplayer_device_control.created_at,
-      multiplayer_device_control.updated_at,
-      multiplayer_device_control.deleted_at
-    FROM multiplayer_device_control
-    WHERE multiplayer_device_control.owner_id = ${person}`);
+    SELECT chess_multiplayer_device_control.id,
+      chess_multiplayer_device_control.owner_id,
+      chess_multiplayer_device_control.client_id,
+      chess_multiplayer_device_control.epoch,
+      chess_multiplayer_device_control.created_at,
+      chess_multiplayer_device_control.updated_at,
+      chess_multiplayer_device_control.deleted_at
+    FROM chess_multiplayer_device_control
+    WHERE chess_multiplayer_device_control.owner_id = ${person}`);
 }
 
 export function gameSessionPrivacy(
@@ -149,7 +149,7 @@ export function gameSessionPrivacy(
       'chess_multiplayer_hidden',
       'chess_multiplayer_thinking_times',
       'chess_multiplayer_reports',
-      'multiplayer_device_control',
+      'chess_multiplayer_device_control',
     ],
     withdrawalStatus: 'immediate',
     snapshot: async (ctx, rooms) => {
@@ -168,7 +168,7 @@ export function gameSessionPrivacy(
         match_history: matchHistory,
         reportsMade,
         gameSessions,
-        multiplayer_device_control: deviceControl,
+        chess_multiplayer_device_control: deviceControl,
       };
     },
     withdraw: (ctx) => withdrawMultiplayer(ctx, loadTurnGames),
