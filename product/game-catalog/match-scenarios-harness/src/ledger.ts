@@ -174,17 +174,35 @@ export class MatchLedger {
     const earlier = ask.reply;
     if (earlier === null) this.consider(ask);
     ask.reply ??= reply;
-    const isSame = JSON.stringify(earlier) === JSON.stringify(reply);
-    const again = isSame
-      ? null
-      : `${ask.command} is answered differently when it arrives again`;
-    const claim = earlier === null ? wronglyAnswered(ask, reply) : again;
+    const claim =
+      earlier === null
+        ? wronglyAnswered(ask, reply)
+        : this.answeredDifferently(ask, earlier, reply);
     if (claim !== null)
       this.doubts.raise({
         invariant: INVARIANT.answers,
         claim,
         evidence: { ...ask, reasons: [...ask.reasons], reply, earlier },
       });
+  }
+
+  private answeredDifferently(
+    ask: OpenAsk,
+    earlier: Reply,
+    reply: Reply
+  ): string | null {
+    const isSame = JSON.stringify(earlier) === JSON.stringify(reply);
+    return isSame || this.foundTheRoomEmptied(ask, reply)
+      ? null
+      : `${ask.command} is answered differently when it arrives again`;
+  }
+
+  private foundTheRoomEmptied({ wish }: OpenAsk, reply: Reply): boolean {
+    if (wish.kind !== 'play' || wish.deed.kind !== 'move') return false;
+    if (reply.kind !== 'refused' || reply.code !== MATCH_NOT_IN_ROOM)
+      return false;
+    const life = this.lives.life(wish.game);
+    return life !== null && life.inRoom === null && this.isOver(life);
   }
 
   decided(decision: RoomDecision): void {
