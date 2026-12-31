@@ -167,7 +167,8 @@
         justify-items: center;
         &:not(:has(.moves)) {
           grid-template-columns: auto minmax(0, 1fr) var(--ui-control-size-md);
-          & .tools > * {
+          & .tools {
+            display: flex;
             grid-area: 1 / 1 / 3 / 2;
             align-self: center;
           }
