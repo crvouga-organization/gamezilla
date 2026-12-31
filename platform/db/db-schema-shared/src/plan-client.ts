@@ -1,6 +1,8 @@
 import { present } from '@platform/assert-shared/present';
-import { resolveBackfill } from './backfill';
-import { backfillColumnReferences } from './backfill-expression';
+import {
+  backfillColumnReferences,
+  resolveBackfill,
+} from './backfill-expression';
 import { catalogHazardDrift, ownedIndexDrift } from './catalog-hazards';
 import {
   classifyDelta,

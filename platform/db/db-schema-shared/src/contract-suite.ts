@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import type { SqlClient } from '@platform/sql-client-shared/interface';
 import { raw } from '@platform/sql-shared/sql';
-import { registerCatalogHazardTests } from './contract-hazards';
 import { defineTable } from './define-table';
 import { indexFingerprintName } from './index-fingerprint';
 import { registerTables } from './register-tables';
@@ -27,7 +26,6 @@ export function runDbSchemaContractTests(
     registerRetiredColumnTests(factory);
     registerRenameBackfillTests(factory);
     registerTypeAndOwnershipTests(factory);
-    registerCatalogHazardTests(factory);
   });
 }
 

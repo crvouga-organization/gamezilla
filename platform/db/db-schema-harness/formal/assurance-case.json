@@ -577,7 +577,7 @@
         {
           "kind": "test",
           "role": "negative",
-          "file": "platform/db/db-schema-harness/tests/catalog-hazards.test.ts",
+          "file": "platform/db/db-schema-shared/tests/catalog-hazards.test.ts",
           "name": "planner refuses what reconcile never creates",
           "classification": "empirical"
         },

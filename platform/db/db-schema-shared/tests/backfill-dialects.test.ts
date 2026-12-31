@@ -2,11 +2,13 @@ import { expect, test } from 'bun:test';
 import {
   type BackfillExpression,
   backfillColumnReferences,
+  columnBackfill,
   MAX_BACKFILL_DEPTH,
   MAX_BACKFILL_SOURCE_LENGTH,
   MAX_BACKFILL_TEXT_LENGTH,
   parseBackfillExpression,
   printBackfillExpression,
+  resolveBackfill,
 } from '@platform/db-schema-shared/backfill-expression';
 import {
   assertPhysicalPostgres,
@@ -130,4 +132,29 @@ test('a physical type cannot smuggle a second clause into a planned column', () 
     );
     expect(() => normalizePhysicalSqlite(value)).toThrow('invalid sqlite');
   }
+});
+
+test('a column is filled from what it declares first, then from the column it replaces', () => {
+  const old = columnBackfill('old_label');
+  expect(resolveBackfill({ type: 'text' })).toBeNull();
+  expect(
+    resolveBackfill({ type: 'text', backfill: { from: 'old_label' } })
+  ).toEqual(old);
+  expect(resolveBackfill({ type: 'text', backfill: { sql: "'x'" } })).toEqual({
+    kind: 'text',
+    value: 'x',
+  });
+  expect(resolveBackfill({ type: 'text', renamedFrom: 'old_label' })).toEqual(
+    old
+  );
+  expect(
+    resolveBackfill({ type: 'integer', widenedFrom: 'old_label' })
+  ).toEqual(old);
+  expect(
+    resolveBackfill({
+      type: 'text',
+      renamedFrom: 'older',
+      backfill: { from: 'old_label' },
+    })
+  ).toEqual(old);
 });

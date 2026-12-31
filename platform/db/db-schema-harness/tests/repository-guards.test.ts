@@ -100,8 +100,6 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'the closed SQLite emitter',
   'platform/db/db-schema-shared/src/contract-suite.ts':
     'contract examples that seed legacy data',
-  'platform/db/db-schema-shared/src/contract-hazards.ts':
-    'contract examples that seed constraints reconcile must refuse',
   'platform/sync-engine/sync-engine-client/src/local-schema-migrate.ts':
     'the only local cache wipe; cache tables are re-hydrated from the server',
   'platform/db/db-indexes-postgres-shared/src/render-ddl.ts':
@@ -119,6 +117,8 @@ const APPROVED_SCHEMA_SQL: Readonly<Record<string, SchemaApproval>> = {
     'harness fixture',
   'product/spaces/space-scenarios-harness/src/space-database.ts':
     'harness fixture',
+  'product/spaces/solo-spaces-scenarios-harness/src/work.ts':
+    'not SQL: a scenario step label that reads "rename to <title>"',
   'platform/sql/sql-client-shared/src/postgres.ts':
     'test database reset helper',
   'platform/sync-engine/sync-engine-harness/src/client-factory-parts.ts':

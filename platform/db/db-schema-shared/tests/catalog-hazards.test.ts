@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { catalogHazardTables } from '@platform/db-schema-shared/catalog-hazards';
 import { defineTable } from '@platform/db-schema-shared/define-table';
 import { indexFingerprintName } from '@platform/db-schema-shared/index-fingerprint';
 import { planClient } from '@platform/db-schema-shared/plan-client';
@@ -217,5 +218,17 @@ describe('a required column this build never writes', () => {
         current('sqlite', { columns: [column('sqlite', 'newer')] })
       )
     ).toBe('accepted with 0 operations');
+  });
+});
+
+describe('the tables a client may rebuild because of a foreign shape', () => {
+  test('a declared table with a foreign shape is named, a clean one is not', () => {
+    expect(catalogHazardTables(DECLARED, current('sqlite'))).toEqual([]);
+    expect(
+      catalogHazardTables(
+        DECLARED,
+        current('sqlite', { hazards: [{ kind: 'trigger', name: 'audit' }] })
+      )
+    ).toEqual(['notes']);
   });
 });

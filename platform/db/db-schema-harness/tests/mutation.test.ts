@@ -16,7 +16,10 @@ const indexRaces = {
   pattern: '.',
 };
 
-const foreignShapes = { file: 'catalog-hazards.test.ts', pattern: '.' };
+const foreignShapes = {
+  file: '../../db-schema-shared/tests/catalog-hazards.test.ts',
+  pattern: '.',
+};
 const sqliteShapes = {
   file: '../../db-schema-sqlite-harness/tests/catalog-hazards.test.ts',
   pattern: '.',
