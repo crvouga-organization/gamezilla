@@ -48,6 +48,10 @@ describe('naming rules', () => {
       'apps/client/android/app/src/androidTest/java/app/product/mobile/NumberlinkDragTest.java',
       true,
     ],
+    [
+      'apps/client/android/app/src/test/java/app/product/mobile/StoreBillingPluginTest.java',
+      true,
+    ],
     ['apps/client/android/app/src/androidTest/Foo.ts', false],
     ['src/androidTest/Foo.java', false],
     ['src/fooBar.ts', false],
