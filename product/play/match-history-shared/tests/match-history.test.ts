@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+import { defineTable } from '@platform/db-schema-shared/define-table';
 import sql from '@platform/sql-shared/sql';
 import type { MutationEnv } from '@platform/sync-engine-shared/mutations-types';
 import { wrapMutationDb } from '@platform/sync-engine-shared/wrap-mutation-db';
@@ -23,10 +24,52 @@ import {
   normalizeMatchHistoryRow,
 } from '@product/match-history-shared/match-history-sql';
 import {
-  MATCH_HISTORY_TABLES,
+  MATCH_HISTORY_DOMAIN,
   MATCH_HISTORY_TOPIC_MAP,
 } from '@product/match-history-shared/match-history-tables';
 import { openConformanceDb } from '@product/permissions-shared/world';
+
+const MATCH_HISTORY_TEST_TABLES = [
+  defineTable({
+    domain: MATCH_HISTORY_DOMAIN,
+    name: 'match_history',
+    columns: {
+      white_id: 'text',
+      black_id: 'text',
+      rematch_of: 'text',
+      meta: 'integer',
+      ratings: 'integer',
+      payload: 'text',
+    },
+    indexes: [
+      ['white_id', 'created_at'],
+      ['black_id', 'created_at'],
+    ],
+  }),
+  defineTable({
+    domain: MATCH_HISTORY_DOMAIN,
+    name: 'match_history_extra_seats',
+    columns: {
+      match_id: 'text',
+      owner_id: 'text',
+      seat: 'integer',
+      ended_at: 'timestamp',
+    },
+    uniqueIndexes: [['match_id', 'seat']],
+    indexes: [['owner_id', 'ended_at']],
+  }),
+  defineTable({
+    domain: MATCH_HISTORY_DOMAIN,
+    name: 'match_history_spaces',
+    columns: {
+      match_id: 'text',
+      space_id: 'text',
+      ended_at: 'timestamp',
+    },
+    uniqueIndexes: ['match_id'],
+    indexes: [['space_id', 'ended_at']],
+  }),
+] as const;
 
 const NOW_ISO = '2026-12-30T12:00:00.000Z';
 
@@ -157,7 +200,7 @@ test('topic map detects erased meta bits', () => {
 });
 
 test('single-player erasure clears erased seat only', async () => {
-  const db = await openConformanceDb([...MATCH_HISTORY_TABLES]);
+  const db = await openConformanceDb([...MATCH_HISTORY_TEST_TABLES]);
   try {
     const meta = MATCH_HISTORY_META.pack({
       codecVersion: 1,

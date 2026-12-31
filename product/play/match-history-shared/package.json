@@ -14,12 +14,12 @@
   },
   "dependencies": {
     "@platform/assert-shared": "workspace:*",
-    "@platform/db-schema-shared": "workspace:*",
     "@platform/sql-shared": "workspace:*",
     "@platform/sync-engine-shared": "workspace:*",
     "@platform/turn-game-shared": "workspace:*"
   },
   "devDependencies": {
+    "@platform/db-schema-shared": "workspace:*",
     "@product/permissions-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",

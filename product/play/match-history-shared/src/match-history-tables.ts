@@ -1,4 +1,3 @@
-import { defineTable } from '@platform/db-schema-shared/define-table';
 import sql from '@platform/sql-shared/sql';
 import type { MutationDb } from '@platform/sync-engine-shared/mutations-types';
 import type { TopicMap } from '@platform/sync-engine-shared/topic-map';
@@ -20,54 +19,6 @@ export function hasErasedMatchHistorySeat(raw: unknown): boolean {
   const packed = toNonNegativeBigInt(raw);
   return packed !== null && (packed & META_ERASED_MASK) !== 0n;
 }
-
-export const matchHistory = defineTable({
-  domain: MATCH_HISTORY_DOMAIN,
-  name: 'match_history',
-  columns: {
-    white_id: 'text',
-    black_id: 'text',
-    rematch_of: 'text',
-    meta: 'integer',
-    ratings: 'integer',
-    payload: 'text',
-  },
-  indexes: [
-    ['white_id', 'created_at'],
-    ['black_id', 'created_at'],
-  ],
-});
-
-export const matchHistoryExtraSeats = defineTable({
-  domain: MATCH_HISTORY_DOMAIN,
-  name: 'match_history_extra_seats',
-  columns: {
-    match_id: 'text',
-    owner_id: 'text',
-    seat: 'integer',
-    ended_at: 'timestamp',
-  },
-  uniqueIndexes: [['match_id', 'seat']],
-  indexes: [['owner_id', 'ended_at']],
-});
-
-export const matchHistorySpaces = defineTable({
-  domain: MATCH_HISTORY_DOMAIN,
-  name: 'match_history_spaces',
-  columns: {
-    match_id: 'text',
-    space_id: 'text',
-    ended_at: 'timestamp',
-  },
-  uniqueIndexes: ['match_id'],
-  indexes: [['space_id', 'ended_at']],
-});
-
-export const MATCH_HISTORY_TABLES = [
-  matchHistory,
-  matchHistoryExtraSeats,
-  matchHistorySpaces,
-] as const;
 
 function matchHistorySeatIdsForMeta(
   row: Readonly<Record<string, unknown>>
@@ -105,20 +56,20 @@ async function spaceMatchTopics(
 }
 
 export const MATCH_HISTORY_TOPIC_MAP = {
-  [matchHistory.name]: {
+  match_history: {
     topics: (row) =>
       matchHistorySeatIdsForMeta(row).map(
         (person) => `user:${person}` as const
       ),
     reachesBehindBookmarks: (row) => hasErasedMatchHistorySeat(row['meta']),
   },
-  [matchHistoryExtraSeats.name]: {
+  match_history_extra_seats: {
     topics: (row) =>
       typeof row['owner_id'] === 'string' && row['owner_id'].length > 0
         ? [`user:${row['owner_id']}` as const]
         : [],
   },
-  [matchHistorySpaces.name]: {
+  match_history_spaces: {
     topics: (row, _ctx, db) => spaceMatchTopics(row, db),
   },
 } satisfies TopicMap;
