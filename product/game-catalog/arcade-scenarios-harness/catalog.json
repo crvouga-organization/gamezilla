@@ -1002,6 +1002,12 @@
       "replays": "117601a882213725",
       "minimumSteps": 2
     },
+    "pong-spectator-drops-after-a-broken-link": {
+      "target": "games/pong/room",
+      "invariant": "pong-room.interruptions",
+      "replays": "d58ecd066e45c7c4",
+      "minimumSteps": 2
+    },
     "quad-converge-after-all-away-cancel": {
       "target": "light-cycles-quad-network",
       "invariant": "devices-converge",
