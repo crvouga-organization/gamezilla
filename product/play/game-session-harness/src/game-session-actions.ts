@@ -44,6 +44,7 @@ import { PUZZLE_RECORD_ACTIONS } from './puzzle-records';
 import { PUZZLE_RESULT_RECOVERY_ACTIONS } from './puzzle-result-recovery';
 import { PUZZLE_ROOM_PROBE_ACTIONS } from './puzzle-room-probe';
 import { PUZZLE_SCREEN_ACTIONS } from './puzzle-screen';
+import { SHARED_RESULT_ACTIONS } from './shared-result';
 import { SPACE_GAME_CHOICE_ACTIONS } from './space-game-choice';
 
 export const GAME_SESSION_HARNESS_ACTIONS = [
@@ -82,6 +83,7 @@ export const GAME_SESSION_HARNESS_ACTIONS = [
   ...PUZZLE_POOL_ACTIONS,
   ...PUZZLE_ALLOWANCE_ACTIONS,
   ...PUZZLE_LINK_ACTIONS,
+  ...SHARED_RESULT_ACTIONS,
   ...PUZZLE_FINISH_ACTIONS,
   ...PUZZLE_RESULT_RECOVERY_ACTIONS,
   ...PUZZLE_LISTENING_ACTIONS,

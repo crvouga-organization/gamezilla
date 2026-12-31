@@ -101,3 +101,5 @@ export function useGameAmbience(
     return port.ambience(active);
   });
 }
+
+export { reviewBoardMoves } from './move-confirmation';

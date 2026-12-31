@@ -116,6 +116,7 @@ function RecordCommand(props: {
   placement: Placement;
   done: () => void;
   record: RecordActions;
+  result?: boolean;
 }): JSX.Element {
   return (
     <Switch>
@@ -123,6 +124,7 @@ function RecordCommand(props: {
         {(onShare) => (
           <ShareCommand
             placement={props.placement}
+            result={props.result === true}
             onShare={onShare}
             done={props.done}
           />
@@ -306,6 +308,7 @@ function ReviewCommand(props: {
           id={props.id}
           placement={props.placement}
           done={props.done}
+          result
           record={props.review}
         />
       }

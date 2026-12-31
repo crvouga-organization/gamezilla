@@ -64,7 +64,7 @@ Owner checks, fixes, `mise run check`, root lint and batch types queue across ch
 
 `bun verify` stops on failure. With `VERIFY_KEEP_GOING=1` it finishes independent tasks and still exits nonzero. On Linux ARM64 set BUN_CHROME_PATH to an absolute path to local Chromium for browser and Storybook checks. Other hosts use the pinned mise renderer.
 
-Use `bun run deps:cycles` and `bun run deps:unused` for graph changes. Knip compares `.cache/architecture/unused.json` with `platform/build/workspace-cli-harness/knip-baseline.json` (file, category, name, multiplicity; line shifts are harmless). After fixing debt, run the gate then `bun platform/build/workspace-cli-harness/scripts/verify-knip.ts --prune` and review deletions. Package lint checks unused deps. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.
+Run `bun run debt:check` to check every workspace for responsibility violations, unused code and runtime import cycles. Package lint reports each responsibility violation with a suggested repair. Pull requests and releases run the graph checks. Review `.cache/architecture/unused.json` for Knip findings. Run `bun test platform/build/workspace-cli-harness/scripts/agent.test.ts` for the toolkit.
 
 `run -- executable args...` passes argv directly. Use trusted commands without credentials. Masking covers common labeled secrets only. Never paste raw private output.
 

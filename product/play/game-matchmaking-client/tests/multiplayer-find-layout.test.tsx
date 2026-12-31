@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from 'bun:test';
+import { CONNECTION_LOSS_SETTLE_MS } from '@product/game-session-client/settled-connection-loss';
 import { games } from '@product/game-ui-client/fixtures/game-ids';
 import { cleanup, fireEvent, screen } from '@solidjs/testing-library';
 import { mountScreen } from './matchmaking-screen-fixture';
@@ -187,6 +188,7 @@ test('a bigger game says how many players it finds, and names its command so', (
     'Only friends of the host can watch rated games.'
   );
   view.set({ online: false });
+  view.advance(CONNECTION_LOSS_SETTLE_MS);
   expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
     'Connect to find players.'
   );
@@ -430,6 +432,31 @@ test('holding search while the space room syncs disables Find without flashing t
   expect(screen.getByTestId('multiplayer-find')).toBeEnabled();
   expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
   expect(dock?.textContent).toBe(said ?? '');
+});
+
+// regression: find-dock-jumps-on-a-connection-blip
+test('a connection that drops for a moment holds Find without adding a line to the dock', () => {
+  const view = mountScreen({ stage: 'idle', width: 390 });
+  const find = screen.getByTestId('multiplayer-find');
+  view.set({ online: false });
+  expect(find).toBeDisabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  view.advance(CONNECTION_LOSS_SETTLE_MS - 1);
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  view.set({ online: true });
+  view.advance(CONNECTION_LOSS_SETTLE_MS * 2);
+  expect(find).toBeEnabled();
+  expect(screen.queryByTestId('multiplayer-offline')).toBeNull();
+  view.set({ online: false });
+  view.advance(CONNECTION_LOSS_SETTLE_MS);
+  expect(screen.getByTestId('multiplayer-offline')).toBeVisible();
+});
+
+test('Find opened without a connection says at once why it is held', () => {
+  mountScreen({ stage: 'idle', width: 390, props: { online: false } });
+  expect(screen.getByTestId('multiplayer-offline')).toHaveTextContent(
+    'Connect to find an opponent.'
+  );
 });
 
 // regression: matchmaking-dock-too-tall

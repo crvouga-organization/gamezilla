@@ -1,0 +1,4 @@
+{
+  "summary": "When one move followed another quickly, the short notice of the latest move over the board kept its box and changed its width, so the browser counted a jump of the page. Each notice now gets its own text element in a box of a fixed width.",
+  "regressionTest": "product/play/game-ui-client/tests/board-moves.test.tsx"
+}

@@ -1,4 +1,5 @@
 // @io-wall-ok process environment
+import { findExecutable } from './command';
 import { command } from './setup-command';
 import { SetupError } from './tool-form';
 
@@ -84,7 +85,7 @@ async function publish(program: string[], port: string) {
 export async function serveTailnet(port: string) {
   const child =
     (await publish(['tailscale'], port)) ??
-    (Bun.which('/usr/bin/tailscale') && Bun.which('/usr/bin/sudo')
+    (findExecutable('/usr/bin/tailscale') && findExecutable('/usr/bin/sudo')
       ? await publish(['/usr/bin/sudo', '-n', '/usr/bin/tailscale'], port)
       : undefined);
   if (!child)
@@ -111,5 +112,5 @@ function autoRemote() {
       !process.cwd().replaceAll('\\', '/').includes('/.t3/worktrees/'))
   )
     return false;
-  return Boolean(Bun.which('tailscale'));
+  return Boolean(findExecutable('tailscale'));
 }

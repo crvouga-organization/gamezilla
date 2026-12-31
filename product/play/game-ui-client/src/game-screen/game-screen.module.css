@@ -167,6 +167,10 @@
         justify-items: center;
         &:not(:has(.moves)) {
           grid-template-columns: auto minmax(0, 1fr) var(--ui-control-size-md);
+          & .tools > * {
+            grid-area: 1 / 1 / 3 / 2;
+            align-self: center;
+          }
         }
         & > .facts:has(.fact[data-wrap="true"]) {
           justify-self: stretch;
@@ -178,6 +182,9 @@
         & > .facts,
         & .notice {
           grid-column: 2;
+        }
+        & .notice {
+          text-align: center;
         }
       }
     }
@@ -196,6 +203,7 @@
     grid-area: 2 / 1;
     position: static;
     transform: none;
+    justify-self: stretch;
     min-width: 0;
     max-width: 100%;
     padding: 0;

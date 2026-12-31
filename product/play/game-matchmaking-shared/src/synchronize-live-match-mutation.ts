@@ -5,16 +5,15 @@ import { MultiplayerGameRepository } from './game-repository';
 import type { MultiplayerGame } from './game-state';
 import { runLiveMatchCommand } from './live-match-command';
 
-function hasRoomProgress(
+export function hasForwardRoomProgress(
   stored: MultiplayerGame,
   accepted: MultiplayerGame
 ): boolean {
-  return (
-    accepted.revision > stored.revision ||
-    accepted.outcome !== stored.outcome ||
-    accepted.fen !== stored.fen ||
-    accepted.pgn !== stored.pgn
-  );
+  if (accepted.id !== stored.id) return false;
+  if (accepted.outcome !== stored.outcome) return true;
+  if (accepted.revision > stored.revision) return true;
+  if (accepted.revision < stored.revision) return false;
+  return accepted.fen !== stored.fen || accepted.pgn !== stored.pgn;
 }
 
 export async function synchronizeLockedLiveMatch(
@@ -34,7 +33,8 @@ export async function synchronizeLockedLiveMatch(
     { actorId: env.actorId, kind: 'sync' },
     requestId
   );
-  if (accepted === null || !hasRoomProgress(stored, accepted)) return stored;
+  if (accepted === null || !hasForwardRoomProgress(stored, accepted))
+    return stored;
   return repository.save(stored, accepted, nowMs, {
     server: true,
     decidedInRoom: true,

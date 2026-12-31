@@ -1,5 +1,8 @@
 import { expect, test } from 'bun:test';
-import type { MemoryState } from '@platform/factory-adapter-memory-shared/memory-provider';
+import {
+  emptyState,
+  type MemoryState,
+} from '@platform/factory-adapter-memory-shared/memory-provider';
 import { runMergeQueue } from '@platform/factory-shared/merge-queue-run';
 import { runOnce } from '@platform/factory-shared/work-run';
 import { assemble, type HostCapabilities } from '../src/assembly';
@@ -43,7 +46,12 @@ function host(
       write: (text) => files.set(path, text),
     }),
   };
-  const saved = (): MemoryState => JSON.parse(files.get('state.json') ?? '{}');
+  const saved = (): MemoryState => {
+    const parsed: unknown = JSON.parse(files.get('state.json') ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed))
+      throw new Error('Expected saved factory state object');
+    return Object.assign(emptyState(), parsed);
+  };
   return { capabilities, calls, saved };
 }
 const wire = (capabilities: HostCapabilities) => assemble(capabilities, config);

@@ -1,6 +1,6 @@
 # BDD remediation ledger
 
-**Overall verdict — FAIL.** This is a follow-up to the [original audit](summary.md) at `e83e29f4f097f8adfc2a796757cfeb17adecd615`. That inventory, the baseline and the individual line references in [findings](findings.md) remain historical. Run `bun docs/audits/bdd/verify.ts` to check the archived revision or add `--working-tree` to detect drift from that revision. Drift is expected after these edits. Use `bun docs/audits/bdd/verify.ts --repairs` to also check the follow-up tables, their joins, source hashes and counts. This reads the saved results without running the product.
+**Overall verdict — FAIL.** This is a follow-up to the [original audit](summary.md) at `e83e29f4f097f8adfc2a796757cfeb17adecd615`. That inventory, the baseline and the individual line references in [findings](findings.md) remain historical. Run `bun docs/audits/bdd/verify.ts` to check the archived revision or add `--working-tree` to detect drift from that revision. Drift is expected after these edits. Use `bun docs/audits/bdd/verify.ts --repairs` to check the follow-up tables, their joins, source hashes and counts against the repair revision `54742586f92b6f05334621e19e151c50b801bf08`. It uses the [workspace registry](../../../platform/build/workspace-cli-harness/reorg/registry.json) to match the original manifests to their current package paths. Add `--working-tree` to compare the tables with the current specifications and workspace scripts. Both modes read the saved results without running the product.
 
 ## What the checks establish
 
