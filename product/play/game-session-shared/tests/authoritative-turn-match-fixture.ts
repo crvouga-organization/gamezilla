@@ -200,6 +200,7 @@ async function openMatchSql(rules: TurnGames, gameId: string, control: string) {
         : {}),
       rematchOf: null,
       timeControl: control,
+      stakes: 'rated',
       nowMs: 1_000,
       createId,
     },
