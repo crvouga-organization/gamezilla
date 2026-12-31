@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import { verifyMutations } from '@platform/property-shared/mutation-runner';
 import { simulationCampaign } from './scripted-mutants';
 
-test('input and picture invariants detect every scripted mutation', () => {
+test('authority input invariants detect every scripted mutation', () => {
   expect(verifyMutations(simulationCampaign)).toEqual(
     new Set([
       'invert-sequence-priority',
@@ -20,6 +20,9 @@ test('input and picture invariants detect every scripted mutation', () => {
       'leave-the-planned-picture-as-it-was',
       'lose-a-position-nobody-took',
       'wait-for-a-late-worker',
+      'believe-every-told-refresh-time',
+      'let-the-beat-jump',
+      'take-a-left-out-refresh-for-a-slower-display',
     ])
   );
 }, 30_000);

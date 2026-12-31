@@ -138,9 +138,38 @@ const evenPictures: readonly Mutant[] = [
   },
 ];
 
+const BEAT = {
+  file: 'platform/std/clock-shared/src/display-beat.ts',
+  test: '../../../platform/std/clock-shared/tests/display-beat.test.ts',
+};
+
+const steadyBeat: readonly Mutant[] = [
+  {
+    ...BEAT,
+    id: 'believe-every-told-refresh-time',
+    evidence: /\(fail\) refreshes told in whole milliseconds/,
+    find: 'expected + off * PULL',
+    replace: 'frameAt',
+  },
+  {
+    ...BEAT,
+    id: 'let-the-beat-jump',
+    evidence: /\(fail\) a better guess of when refreshes happen/,
+    find: 'return this.offsetMs + off * PULL;',
+    replace: 'return offsetMs;',
+  },
+  {
+    ...BEAT,
+    id: 'take-a-left-out-refresh-for-a-slower-display',
+    evidence: /\(fail\) a page that leaves out every third refresh/,
+    find: 'Math.max(1, Math.round(gapMs / this.everyMs))',
+    replace: '1',
+  },
+];
+
 export const simulationCampaign = {
   entry: import.meta,
-  mutants: [...mutants, ...evenPictures],
+  mutants: [...mutants, ...evenPictures, ...steadyBeat],
 };
 runMutations(simulationCampaign);
 

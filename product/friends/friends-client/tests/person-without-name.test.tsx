@@ -57,9 +57,8 @@ function renderProfile(presence: 'loading' | 'unreachable') {
         cancelRequest: done,
         unblock: done,
       }}
-      addFailureCode={null}
       confirming={null}
-      onRetry={noop}
+      onRetry={() => Promise.resolve()}
       onChanged={noop}
       onRequestRemove={noop}
       onRequestBlock={noop}

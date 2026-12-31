@@ -3096,7 +3096,6 @@
         "@platform/assert-shared": "workspace:*",
       },
       "devDependencies": {
-        "@platform/property-shared": "workspace:*",
         "@types/bun": "catalog:",
         "@typescript/native": "catalog:",
         "typescript": "catalog:",
