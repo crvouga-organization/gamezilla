@@ -13,6 +13,7 @@ export type BoardRulesPort = {
   ) => boolean;
   readonly legalTargetsFrom: (square: Square) => readonly Square[];
   readonly premoveTargetsFrom: (square: Square) => readonly Square[];
+  readonly castlesOnto: (from: Square, to: Square) => boolean;
   readonly moveRequiresPromotion: (from: Square, to: Square) => boolean;
   readonly tryMove: (move: MoveInput) => TryMoveResult;
 };
@@ -45,6 +46,7 @@ export function chessGameRules(
     },
     legalTargetsFrom: (square) => game.legalMovesFrom(square),
     premoveTargetsFrom: (square) => game.premoveTargetsFrom(square),
+    castlesOnto: (from, to) => game.castlesOnto(from, to),
     moveRequiresPromotion: (from, to) => game.moveRequiresPromotion(from, to),
     tryMove: (move) => (canMove() ? game.tryMove(move) : { ok: false }),
   };

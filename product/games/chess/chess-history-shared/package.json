@@ -18,6 +18,7 @@
     "@platform/assert-shared": "workspace:*",
     "@product/chess-companion-shared": "workspace:*",
     "@product/chess-match-shared": "workspace:*",
+    "@product/chess-rules-shared": "workspace:*",
     "@product/match-history-shared": "workspace:*",
     "chess.js": "catalog:"
   },

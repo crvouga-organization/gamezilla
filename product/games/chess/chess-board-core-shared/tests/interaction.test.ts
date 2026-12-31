@@ -204,6 +204,11 @@ describe('BoardInteraction premove settings', () => {
     expect(isWaitingForTurn(fen, 'white')).toBe(true);
     expect(isWaitingForTurn(fen, 'black')).toBe(false);
     expect(isWaitingForTurn('garbage b', 'white')).toBe(false);
+    const chess960 =
+      'bbqnnrkr/pppppppp/8/8/4P3/8/PPPP1PPP/BBQNNRKR b HFhf - 0 1 960:0';
+    expect(isWaitingForTurn(chess960, 'white')).toBe(true);
+    expect(isWaitingForTurn(chess960, 'black')).toBe(false);
+    expect(isWaitingForTurn(`garbage b - - 0 1 960:0`, 'white')).toBe(false);
     expect(isWaitingForTurn('', 'black')).toBe(false);
   });
 

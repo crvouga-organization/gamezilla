@@ -1,4 +1,6 @@
+import { standardFen } from '@product/chess-rules-shared/chess960-position';
 import { parseFen } from '@product/chess-rules-shared/fen';
+import { boardAt } from '@product/chess-rules-shared/position-reading';
 import { isSquare } from '@product/chess-rules-shared/squares';
 import {
   Chess,
@@ -55,8 +57,8 @@ export function squareAt(file: number, rank: number): Square | null {
 }
 
 export function passed(fen: string): Chess | null {
-  if (!parseFen(fen).ok || new Chess(fen).inCheck()) return null;
-  const [board = '', turn = 'w', castling = '-'] = fen.split(' ');
+  if (!parseFen(standardFen(fen)).ok || boardAt(fen).inCheck()) return null;
+  const [board = '', turn = 'w', castling = '-'] = standardFen(fen).split(' ');
   return new Chess(`${board} ${turn === 'w' ? 'b' : 'w'} ${castling} - 0 1`);
 }
 
@@ -65,7 +67,7 @@ export function playedOn(
   uci: string
 ): { readonly chess: Chess; readonly move: Move } | null {
   try {
-    const chess = new Chess(fen);
+    const chess = boardAt(fen);
     const move = chess.move(uci);
     return { chess, move };
   } catch {

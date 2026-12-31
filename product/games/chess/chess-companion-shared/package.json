@@ -21,8 +21,10 @@
     "chess.js": "catalog:"
   },
   "devDependencies": {
+    "@platform/property-shared": "workspace:*",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
+    "fast-check": "catalog:",
     "typescript": "catalog:"
   },
   "category": "shared",

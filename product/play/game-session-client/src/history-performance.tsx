@@ -62,7 +62,7 @@ const groupLabel: Record<
   balance: (row) => clockBand(row.clockShare),
   rating: (row) => ratingLabel(row.ratingSample?.pool),
   side: (row) => row.side || t`Unspecified side`,
-  format: (row) => row.variant || t`Unknown format`,
+  format: (row) => (row.variant ?? t`Standard`) || t`Unknown format`,
   clock: (row) => row.clock || t`No clock recorded`,
   opponent,
   ending: (row) => row.label || t`Other ending`,
