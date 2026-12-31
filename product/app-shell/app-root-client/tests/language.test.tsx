@@ -2,6 +2,7 @@ import { afterEach, expect, test } from 'bun:test';
 import { deferredComponent } from '@platform/async-client/deferred-component';
 import { eventConstructor } from '@platform/bun-test-solid-client/native-event';
 import { dateTimeFormat } from '@platform/intl-format-client/intl-format';
+import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Application } from '@platform/ui-semantic-client/semantic-page';
 import { TaskSession } from '@platform/ui-semantic-client/testing';
 import {
@@ -168,7 +169,7 @@ test('Settings is there at once and takes the saved language when it arrives', a
     <LanguagePreferenceSlot value={LateLanguage}>
       <LanguageHost>
         <Application scope="administration">
-          <Loading fallback={<p>Opening</p>}>
+          <Loading fallback={<Narrative purpose="body">Opening</Narrative>}>
             <LanguageScope>
               <SettingsScreenView
                 connectivity="online"
