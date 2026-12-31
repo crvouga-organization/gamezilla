@@ -1,0 +1,4 @@
+{
+  "summary": "Solving a rated puzzle showed the rating change beside the clock for one frame, until the result with the same change had loaded. The status row widened and shrank again. The change is now left to the result as soon as the puzzle is over.",
+  "regressionTest": "product/play/game-puzzle-client/tests/puzzle-failed-summary.test.tsx"
+}
