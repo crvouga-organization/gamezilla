@@ -1,14 +1,12 @@
 import { defineQuery } from '@platform/sync-engine-shared/define-query';
-import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import * as z from 'zod';
-import { type ClockSpeed, gameSpeed, MULTIPLAYER_SPEEDS } from './time-control';
+import { MULTIPLAYER_SPEEDS } from './time-control';
 
 const count = z.number().int().min(0);
 const ownParams = z.object({ userId: z.string().min(1) });
 
 export const PROFILE_ACTIVITY_LIMIT = 5;
-export const PROFILE_BOARD_LIMIT = 25;
-export const PROFILE_BOARD_GAMES_LIMIT = 16;
+export const PROFILE_BOARD_LIMITS = { players: 25, games: 16 } as const;
 
 const standing = z.object({
   person: z.string().min(1),
@@ -19,7 +17,7 @@ const standing = z.object({
 
 const board = z.object({
   outsideLeaders: standing.optional(),
-  entries: z.array(standing).max(PROFILE_BOARD_LIMIT),
+  entries: z.array(standing).max(PROFILE_BOARD_LIMITS.players),
   total: count,
 });
 
@@ -101,7 +99,7 @@ const gameBoard = board.extend({
 const leaderboardParams = ownParams.extend({ filter: speedFilter.optional() });
 const leaderboardResult = z.object({
   overall: board,
-  games: z.array(gameBoard).max(PROFILE_BOARD_GAMES_LIMIT),
+  games: z.array(gameBoard).max(PROFILE_BOARD_LIMITS.games),
   filter: speedFilter.optional(),
 });
 
@@ -123,40 +121,6 @@ export type MatchSpeedFilter = z.infer<typeof speedFilter>;
 export type MatchGameBoard = z.infer<typeof gameBoard>;
 export type MatchActivityEntry = z.infer<typeof activityEntry>;
 
-export const PUZZLE_POOL_PREFIX = 'puzzles:';
-
-export type RatingPoolChoice = {
-  readonly gameId: string;
-  readonly pool: string;
-  readonly kind: ClockSpeed | 'game' | 'puzzles';
-};
-
-export function ratingPoolChoices(rules: TurnGames): RatingPoolChoice[] {
-  const choices: RatingPoolChoice[] = [];
-  for (const game of rules.games) {
-    const gameId = game.rules.id;
-    const { matchmaking, puzzles } = game.capabilities;
-    if (matchmaking) {
-      const speeds = matchmaking.clockChoices
-        ? MULTIPLAYER_SPEEDS
-        : (['game'] as const);
-      for (const kind of speeds)
-        choices.push({
-          gameId,
-          kind,
-          pool: gameSpeed(matchmaking.namespace, kind),
-        });
-    }
-    if (puzzles)
-      choices.push({
-        gameId,
-        kind: 'puzzles',
-        pool: PUZZLE_POOL_PREFIX + puzzles.namespace,
-      });
-  }
-  return choices;
-}
-
 const ratingParams = z.strictObject({
   pool: z.string().min(1).max(128),
   audience: z.enum(['friends', 'everyone']),
@@ -174,7 +138,7 @@ const ratingResult = z.object({
         rating,
       })
     )
-    .max(PROFILE_BOARD_LIMIT),
+    .max(PROFILE_BOARD_LIMITS.players),
   self: z.object({
     rank: rank.nullable(),
     rating: rating.nullable(),

@@ -3,10 +3,8 @@ import { createQuery } from '@platform/sync-engine-client/create-query';
 import { useSyncEngine } from '@platform/sync-engine-client/sync-engine-context';
 import { queryRegion } from '@platform/sync-engine-snapshots-client/query-region';
 import { useRouter } from '@platform/ui-semantic-client/semantic-navigation';
-import {
-  ratingLeaderboard,
-  ratingPoolChoices,
-} from '@product/game-matchmaking-shared/profile-match-queries';
+import { ratingLeaderboard } from '@product/game-matchmaking-shared/profile-match-queries';
+import { ratingPoolChoices } from '@product/game-matchmaking-shared/profile-match-standings';
 import {
   DEFAULT_TIME_CONTROL,
   timeControlOf,

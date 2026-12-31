@@ -4,13 +4,15 @@ import { implementQuery } from '@platform/sync-engine-server/implement-query';
 import type { TurnGames } from '@platform/turn-game-shared/game-rules';
 import { isProvisional } from '@product/game-matchmaking-shared/multiplayer-rating';
 import {
-  PROFILE_BOARD_LIMIT,
-  PUZZLE_POOL_PREFIX,
+  PROFILE_BOARD_LIMITS,
   type RatingBoard,
   type RatingFilter,
   ratingLeaderboard,
-  ratingPoolChoices,
 } from '@product/game-matchmaking-shared/profile-match-queries';
+import {
+  PUZZLE_POOL_PREFIX,
+  ratingPoolChoices,
+} from '@product/game-matchmaking-shared/profile-match-standings';
 import { isProvisionalPuzzleRating } from '@product/game-puzzle-shared/rating';
 import { PERMISSION } from '@product/permissions-shared/permission-catalog';
 import { queryRequires } from '@product/permissions-shared/query-permission';
@@ -145,7 +147,7 @@ function standings(
   );
   const mine = ranked.find((row) => row.id === viewer);
   return {
-    entries: ranked.slice(0, PROFILE_BOARD_LIMIT).map((row) => ({
+    entries: ranked.slice(0, PROFILE_BOARD_LIMITS.players).map((row) => ({
       person: row.id,
       mine: row.id === viewer,
       name: row.name,
