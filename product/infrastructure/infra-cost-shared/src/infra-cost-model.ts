@@ -160,7 +160,7 @@ const METERS = {
   },
 } as const satisfies Readonly<Record<string, Meter>>;
 
-type MeterId = keyof typeof METERS;
+export type MeterId = keyof typeof METERS;
 export type MonthlyUsage = Readonly<Record<MeterId, number>>;
 
 function isMeterId(id: string): id is MeterId {
