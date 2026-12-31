@@ -93,6 +93,7 @@ test('rows the device already holds are not announced as changed', async () => {
   }
 });
 
+// regression: an-answer-without-times-replaced-the-held-ones
 test('an answer that leaves out the times keeps the ones the device holds', async () => {
   const { db, deps, boardChanges } = await arrange();
   const withoutTimes = (id: string, definition: string) => ({

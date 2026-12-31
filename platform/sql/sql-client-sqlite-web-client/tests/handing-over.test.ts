@@ -79,6 +79,7 @@ async function beginIn(page: WebSqlTransport): Promise<string> {
 }
 
 describe.each(KINDS)('a page that hands the database over, with %s', (kind) => {
+  // regression: switching-tabs-failed-saves-of-other-tabs
   test('loses no request of the others and repeats none', async () => {
     using browser = installFakeBrowser();
     const open = openPages(browser, kind);

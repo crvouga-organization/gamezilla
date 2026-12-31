@@ -1,0 +1,4 @@
+{
+  "summary": "An app numbers the changes it is told about. When one notice got lost and the next one showed the gap, the app read only what the next one was about and then took the lost change for known. A cancelled friend request stayed open on the other device for up to an hour.",
+  "regressionTest": "platform/sync-engine/sync-engine-client/tests/missed-notices.test.ts"
+}

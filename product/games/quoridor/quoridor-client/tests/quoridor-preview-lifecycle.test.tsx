@@ -108,6 +108,7 @@ test('a host reset clears the proposed wall even when the position is unchanged'
   }
 });
 
+// regression: any-news-cleared-the-planned-walls
 test('news that changes nothing on the board keeps the planned walls and the way back', () => {
   for (const mode of ['classic', 'hill'] as const) {
     const { view, anchor, hearNews } = mountBoard(mode);

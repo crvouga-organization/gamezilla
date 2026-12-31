@@ -81,6 +81,7 @@ const ORDERS = [
   ['billing_subscriptions', 'client_config', 'permissions_rules'],
 ];
 
+// regression: published-access-rules-turned-answers-into-refusals
 for (const identity of [MEMBER, GUEST])
   for (const order of ORDERS)
     for (const isActive of [true, false])

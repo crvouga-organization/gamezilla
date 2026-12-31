@@ -26,6 +26,7 @@ async function heardWhenPressed(control: () => JSX.Element): Promise<{
   return { heard, button };
 }
 
+// regression: a-failing-press-was-silent-in-production
 test('a press that throws is heard as an uncaught error', async () => {
   const fail = (): void => {
     throw REFUSED;
