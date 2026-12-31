@@ -11,7 +11,6 @@ import {
   identityRepo,
   readBearer,
   readStringField,
-  respondWithSession,
 } from './auth-route-handlers';
 import type { AuthAppCtx } from './create-auth-app-types';
 import { whileHoldingUser } from './held-user';
@@ -19,6 +18,7 @@ import { IdentityLinker } from './identity-linker';
 import type { IdentityRow } from './identity-repository';
 import { IdentityRepository } from './identity-repository';
 import { IdpRepository } from './idp-repository';
+import { respondWithSession } from './session-answer';
 import { syncUserProfile } from './user-profile-sync';
 
 export function identityJson(row: IdentityRow): AuthIdentity {
@@ -65,6 +65,7 @@ async function unlinkIn(
     if (removed === null) return { removed, left: mine };
     if (mine.length <= 1) return 'last';
     await identities.remove(userId, provider);
+    if (provider === 'passkey') await identities.removePasskey(userId);
     if (removed.refreshToken !== null && isOauthProviderId(provider))
       await ctx.deps.onProviderTokenReleased?.(
         { provider, refreshToken: removed.refreshToken },

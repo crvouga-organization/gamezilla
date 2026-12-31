@@ -1137,6 +1137,12 @@
     }
   ],
   "regressions": {
+    "long-hill-match-decodes-quickly": {
+      "target": "games/quoridor-hill/matched",
+      "invariant": null,
+      "replays": "88991da8e93d02e6",
+      "minimumSteps": 97
+    },
     "matched-hearts-tie-could-not-end": {
       "target": "games/hearts/matched",
       "invariant": "matched-play.accepts-every-legal-move",

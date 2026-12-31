@@ -58,6 +58,25 @@ Given(
   }
 );
 
+Given(
+  '{actor} has also queued {word} to {word} on his multiplayer board',
+  async (w, actor: Actor, from: string, to: string) => {
+    await w.s.apply(moveMultiplayerPieceWithKeyboard, actor, from + to);
+    expect((await w.s.read(multiplayerPosition, actor)).premoves).toHaveLength(
+      2
+    );
+  }
+);
+
+Then(
+  '{actor} has only {word} to {word} queued on his multiplayer board',
+  async (w, actor: Actor, from: string, to: string) => {
+    expect((await w.s.read(multiplayerPosition, actor)).premoves).toEqual([
+      { from: squareOf(from), to: squareOf(to) },
+    ]);
+  }
+);
+
 Then(
   '{actor} has no queued multiplayer reply and his knight remains on c3',
   async (w, actor: Actor) => {

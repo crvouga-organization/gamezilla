@@ -32,7 +32,7 @@ function now(s: AuthSurface): number {
   return s.session.ports.clock.now();
 }
 
-async function settleSignedIn(
+export async function settleSignedIn(
   s: AuthSurface,
   actor: ActorState,
   context: string,

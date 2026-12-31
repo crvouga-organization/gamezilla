@@ -263,6 +263,12 @@ terms:
     from: spaces
   - term: join
     from: spaces
+  - term: space link
+    from: spaces
+  - term: leave
+    from: spaces
+  - term: game
+    from: play
   - term: stop a space
     from: spaces
   - term: open space

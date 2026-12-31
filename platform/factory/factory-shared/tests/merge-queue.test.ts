@@ -72,6 +72,9 @@ test('each request state is classified by what it is waiting for', () => {
   expect(state({ integration: 'clean', autoMerge: false })).toBe(
     'auto-merge-off'
   );
+  expect(
+    state({ integration: 'clean', autoMerge: false, author: 'factory' })
+  ).toBe('ready');
   expect(state({ integration: 'blocked' })).toBe('blocked');
   expect(state({ integration: 'blocked', checks: [old] })).toBe('stalled');
   expect(state({ excluded: true, integration: 'clean' })).toBe('blocked');
@@ -183,7 +186,7 @@ test('one run merges the ready request and starts the next turn at once (regress
   expect(actions).toEqual(['merge 1 head-1', 'update 2 head-2']);
 });
 
-test('a pull request a person wrote that is behind gets auto-merge enabled, and one the factory wrote waits for a person', async () => {
+test('a pull request that is behind gets auto-merge enabled, whoever wrote it', async () => {
   const mine = world([[request(1, { autoMerge: false })]]);
   await runMergeQueue(mine.ports);
   expect(mine.actions).toEqual(['auto-merge 1 head-1', 'update 1 head-1']);
@@ -191,7 +194,37 @@ test('a pull request a person wrote that is behind gets auto-merge enabled, and 
     [request(1, { autoMerge: false, author: 'factory' })],
   ]);
   await runMergeQueue(written.ports);
-  expect(written.actions.join()).not.toContain('auto-merge');
+  expect(written.actions).toEqual(['auto-merge 1 head-1', 'update 1 head-1']);
+});
+
+test('a pull request the factory wrote merges once its checks pass, with no person enabling auto-merge (regression: factory-own-pr-waits-for-a-person)', async () => {
+  const own: Partial<PullRequest> = {
+    integration: 'clean',
+    autoMerge: false,
+    author: 'factory',
+  };
+  const { ports, actions } = world([
+    [request(1, { ...own })],
+    [request(1, { ...own })],
+    [],
+  ]);
+  const report = await runMergeQueue(ports);
+  expect(report.merged).toBe('1');
+  expect(actions).toEqual(['merge 1 head-1']);
+  const failing = world([
+    [
+      request(1, {
+        ...own,
+        checks: [{ name: 'verify', state: 'failed', startedAt: ago(5) }],
+      }),
+    ],
+  ]);
+  const refused = await runMergeQueue(failing.ports);
+  expect(refused.merged).toBeNull();
+  expect(failing.actions).toEqual([]);
+  const held = world([[request(1, { ...own, held: true })]]);
+  expect((await runMergeQueue(held.ports)).merged).toBeNull();
+  expect(held.actions).toEqual([]);
 });
 
 test('a refused action is reported instead of claimed', async () => {

@@ -113,6 +113,15 @@ const PR_SIZING_CASES = [
     },
     32,
   ],
+  [
+    2,
+    {
+      filename:
+        'platform/db/storage-scenarios-harness/regressions/reconcile-added-column-stays.json',
+    },
+    2,
+  ],
+  [2, { filename: 'platform/db/storage-scenarios-harness/catalog.json' }, 2],
   [8, { filename: 'apps/stack/src/main.tsx' }, 2],
   [
     1,
@@ -131,19 +140,19 @@ const PR_SIZING_CASES = [
     2,
   ],
   [41, { filename: 'product/profile/profile-client/tests/example.test.ts' }, 1],
-  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 8],
+  [1, { filename: 'product/profile/profile-client/src/profile.ts' }, 16],
   [
     1,
     {
       filename:
         'product/infrastructure/infra-shared/tofu/modules/object-store/main.tf',
     },
-    8,
+    16,
   ],
   [
     1,
     { filename: 'product/infrastructure/infra-shared/policy/git-hygiene.rego' },
-    8,
+    16,
   ],
   [
     1,
@@ -164,9 +173,9 @@ const PR_SIZING_CASES = [
   [
     1,
     { filename: 'product/spaces/space-ui-client/src/space-shell/index.tsx' },
-    8,
+    16,
   ],
-  [1, { filename: 'product/play/game-ui-client/src/game-tile/index.tsx' }, 10],
+  [1, { filename: 'product/play/game-ui-client/src/game-tile/index.tsx' }, 16],
   [101, { filename: 'README.md' }, 32],
   [399, { filename: 'apps/stack/src/main.tsx' }, 32],
   [400, { filename: 'apps/stack/src/main.tsx' }, 32],

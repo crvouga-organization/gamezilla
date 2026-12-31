@@ -9,6 +9,7 @@ import {
   type OAuthRuntime,
   type OAuthRuntimeOptions,
 } from 'emulates/oauth';
+import { sharedAppleKeys } from './apple-client-keys';
 import {
   failureStatus,
   observeProvider,
@@ -25,11 +26,7 @@ import {
   GOOGLE_CLIENT_SECRET,
   GOOGLE_ORIGIN,
 } from './provider-settings';
-import {
-  EXAMPLE_APP_API,
-  EXAMPLE_APP_NAME,
-  sharedAppleKeys,
-} from './relying-party';
+import { EXAMPLE_APP_API, EXAMPLE_APP_NAME } from './relying-party';
 
 export type DirectoryEntry = {
   readonly handle: string;

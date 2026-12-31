@@ -8,6 +8,7 @@ import {
 } from '@product/chess-history-client/lichess-import';
 import { studyPgnReader } from '@product/chess-study-client/study-pgn-jobs';
 import { Given, Then, When } from '@product/test-world-harness/define';
+import type { Actor } from '@product/test-world-harness/parameter-types';
 import type { HarnessWorld } from '@product/test-world-harness/spec-world';
 import { recall, remember } from '@product/test-world-harness/spec-world';
 import { Chess } from 'chess.js';
@@ -29,13 +30,14 @@ const row = {
   rated: true,
 };
 const statuses = new Map([
-  ['unknown username', 404],
+  ['unknown player', 404],
   ['private account', 403],
   ['closed account', 410],
   ['rate limit', 429],
 ]);
 
 class Device {
+  readonly importers = new Set<Actor>();
   readonly copies = new Map<string, LocalGame>();
   requests = 0;
   result?: ImportResult;
@@ -98,43 +100,64 @@ function device(w: HarnessWorld) {
   return value;
 }
 
-Given('a public Lichess export with {string}', (w, example: string) => {
+function importedBy(w: HarnessWorld, actor: Actor) {
+  const imported = device(w);
+  expect([...imported.importers]).toEqual([actor]);
+  return imported;
+}
+
+async function importAs(w: HarnessWorld, actor: Actor): Promise<void> {
+  const imported = device(w);
+  imported.importers.add(actor);
+  await imported.run();
+}
+
+Given('Lichess lists public games as {string}', (w, example: string) => {
   remember(w, 'lichess', new Device(example));
 });
-When('{actor} imports the public games', async (w) => device(w).run());
-When('{actor} imports the public games twice', async (w) => {
-  await device(w).run();
-  await device(w).run();
+When('{actor} brings in the public games', importAs);
+When('{actor} brings in the public games twice', async (w, actor: Actor) => {
+  await importAs(w, actor);
+  await importAs(w, actor);
 });
-Then('{actor} can review the imported game from e4 through Nf3', (w) => {
-  const game = present(device(w).copies.get(row.id), 'local copy');
-  const parsed = parseLichessGame(studyPgnReader, game.pgn);
-  if (typeof parsed === 'string') throw new Error(parsed);
-  const board = new Chess(parsed.line.position);
-  for (const action of parsed.line.actions) board.move(action);
-  expect(board.history()).toEqual(['e4', 'e5', 'Nf3']);
-});
+Then(
+  '{actor} can review the copied game from e4 through Nf3',
+  (w, actor: Actor) => {
+    const game = present(importedBy(w, actor).copies.get(row.id), 'local copy');
+    const parsed = parseLichessGame(studyPgnReader, game.pgn);
+    if (typeof parsed === 'string') throw new Error(parsed);
+    const board = new Chess(parsed.line.position);
+    for (const action of parsed.line.actions) board.move(action);
+    expect(board.history()).toEqual(['e4', 'e5', 'Nf3']);
+  }
+);
 Then('only a device copy of the Lichess game is saved', (w) => {
   expect([...device(w).copies.values()]).toEqual([
     { id: row.id, createdAt: row.createdAt, pgn },
   ]);
 });
 Then(
-  '{actor} sees the import outcome {string} with {int} copy/copies',
-  (w, _actor, outcome: ImportResult['outcome'], count: number) => {
-    expect(device(w).result?.outcome).toBe(outcome);
-    expect(device(w).copies.size).toBe(count);
+  '{actor} sees the outcome {string} with {int} copy/copies',
+  (w, actor: Actor, outcome: ImportResult['outcome'], count: number) => {
+    const imported = importedBy(w, actor);
+    expect(imported.result?.outcome).toBe(outcome);
+    expect(imported.copies.size).toBe(count);
   }
 );
 Then('the device made one request and waits at least a minute', (w) => {
   expect(device(w).requests).toBe(1);
   expect(device(w).deadline).toBeGreaterThanOrEqual(60100);
 });
-Then('{actor} sees one unsupported game skipped', (w) => {
-  expect(device(w).result?.unsupported).toBe(1);
-  expect(device(w).copies.size).toBe(1);
+Then('{actor} sees one unsupported game skipped', (w, actor: Actor) => {
+  const imported = importedBy(w, actor);
+  expect(imported.result?.unsupported).toBe(1);
+  expect(imported.copies.size).toBe(1);
 });
-Then('{actor} sees one previously imported game and one saved copy', (w) => {
-  expect(device(w).result?.duplicates).toBe(1);
-  expect(device(w).copies.size).toBe(1);
-});
+Then(
+  '{actor} sees one game already on this device and one saved copy',
+  (w, actor: Actor) => {
+    const imported = importedBy(w, actor);
+    expect(imported.result?.duplicates).toBe(1);
+    expect(imported.copies.size).toBe(1);
+  }
+);

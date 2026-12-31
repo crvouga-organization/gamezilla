@@ -1,4 +1,8 @@
 import { identityKey } from '@platform/sign-in-inhouse-harness/model';
+import {
+  lastPasskeyOf,
+  recoveryCodeTold,
+} from '@platform/sign-in-inhouse-harness/passkey-flows';
 import { seenIdentity } from '@platform/sign-in-inhouse-harness/provider-grants';
 import type { ActorState } from '@platform/sign-in-inhouse-harness/types';
 import { defineAction } from '@platform/test-runtime-shared/define-action';
@@ -50,6 +54,7 @@ export function onDevice<A>(
       args: A,
       actor: ActorState
     ) => boolean;
+    readonly registers?: true;
     readonly ticket?: TicketUse;
     readonly weight?: number | ((world: SignInWorld) => number);
   }
@@ -64,8 +69,12 @@ export function onDevice<A>(
       const device = world.devices.get(id);
       const actor = world.clients.get(id);
       if (device === undefined || actor === undefined) return;
+      const kept = lastPasskeyOf(actor);
       await undertake(world, {
         device: id,
+        ...(how.registers === true
+          ? { amend: () => registered(actor, kept) }
+          : {}),
         unpredictable: how.ticket !== undefined && device.unsure,
         describe: async () => ({
           ...NO_ACT,
@@ -83,6 +92,18 @@ export function onDevice<A>(
       });
     },
   });
+}
+
+export function passkeyKey(id: string | null): string | null {
+  return id === null ? null : identityKey('passkey', id);
+}
+
+function registered(actor: ActorState, before: string | null): Partial<Act> {
+  const now = lastPasskeyOf(actor);
+  return {
+    ...(now === before ? {} : { proves: passkeyKey(now) }),
+    told: reportedSuccess(actor) ? recoveryCodeTold(actor) : null,
+  };
 }
 
 function reportedSuccess({ last }: ActorState): boolean {

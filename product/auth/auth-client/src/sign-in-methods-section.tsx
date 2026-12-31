@@ -11,10 +11,13 @@ import {
 import { Narrative } from '@platform/ui-semantic-client/semantic-content';
 import { Credential } from '@platform/ui-semantic-client/semantic-field';
 import { Section } from '@platform/ui-semantic-client/semantic-section';
+import {
+  PasskeyMethodRow,
+  RecoveryCodeRow,
+} from '@product/auth-passkey-client/passkey-method-row';
 import { Handles } from '@product/test-ids-shared/handles';
 import type { JSX } from '@solidjs/web';
 import { For, Show } from 'solid-js';
-
 import { providerName } from './auth-flow-messages';
 import { SignInMethodRow } from './sign-in-method-row';
 import { UnlinkMethodModal } from './unlink-method-modal';
@@ -25,6 +28,7 @@ export type SignInMethodsView = {
   readonly syncFailed: boolean;
   readonly identities: readonly LinkedIdentity[];
   readonly providers: readonly OauthProviderId[];
+  readonly passkeysOffered: boolean;
 };
 
 export type SignInMethodsSectionProps = {
@@ -33,6 +37,10 @@ export type SignInMethodsSectionProps = {
   readonly removing: SignInMethodId | null;
   /** Connects a provider; rejects when it could not. */
   readonly onConnect: (provider: OauthProviderId) => Promise<void>;
+  /** Puts a passkey on the account; rejects when it could not. */
+  readonly onConnectPasskey: () => Promise<void>;
+  /** Replaces the recovery code; rejects when it could not. */
+  readonly onRenewRecoveryCode: () => Promise<void>;
   readonly onRemove: (method: SignInMethodId) => void;
   readonly onCancelRemove: () => void;
   /** Removes `removing`; rejects when it could not. */
@@ -46,12 +54,19 @@ export function SignInMethodsSection(
     <Section purpose="form" testId={Handles.accountSignInMethods}>
       <Show
         when={props.methods.status === 'ready'}
-        fallback={<MethodsArriving providers={props.methods.providers} />}
+        fallback={
+          <MethodsArriving
+            providers={props.methods.providers}
+            passkeysOffered={props.methods.passkeysOffered}
+          />
+        }
       >
         <MethodsReady
           methods={props.methods}
           onConnect={props.onConnect}
           onRemove={props.onRemove}
+          onConnectPasskey={props.onConnectPasskey}
+          onRenewRecoveryCode={props.onRenewRecoveryCode}
         />
       </Show>
       <UnlinkMethodModal
@@ -63,40 +78,83 @@ export function SignInMethodsSection(
   );
 }
 
+function NoMethodsYet(): JSX.Element {
+  return (
+    <Collection
+      scope="topic"
+      title={<Trans>Sign-in methods</Trans>}
+      summary={<Trans>How you sign in</Trans>}
+    >
+      <Entry
+        behavior="read"
+        title={<Trans>No sign-in methods to show yet</Trans>}
+        description={<Trans>They appear once this device has synced.</Trans>}
+      />
+    </Collection>
+  );
+}
+
+function PasskeyRows(props: {
+  readonly offered: boolean;
+  readonly linked: boolean;
+  readonly removable: boolean;
+  readonly onConnect: () => Promise<void>;
+  readonly onRemove: () => void;
+  readonly onRenewRecoveryCode: () => Promise<void>;
+}): JSX.Element {
+  const { i18n } = useLingui();
+  return (
+    <>
+      <Show when={props.offered || props.linked}>
+        <PasskeyMethodRow
+          name={providerName(i18n(), 'passkey')}
+          linked={props.linked}
+          removable={props.removable}
+          onConnect={props.onConnect}
+          onRemove={props.onRemove}
+        />
+      </Show>
+      <Show when={props.offered && props.linked}>
+        <RecoveryCodeRow onRenew={props.onRenewRecoveryCode} />
+      </Show>
+    </>
+  );
+}
+
 function MethodsReady(
-  props: Pick<SignInMethodsSectionProps, 'methods' | 'onConnect' | 'onRemove'>
+  props: Pick<
+    SignInMethodsSectionProps,
+    | 'methods'
+    | 'onConnect'
+    | 'onRemove'
+    | 'onConnectPasskey'
+    | 'onRenewRecoveryCode'
+  >
 ): JSX.Element {
   const identities = () => props.methods.identities;
   const removable = () => identities().length > 1;
   const linked = (method: SignInMethodId) =>
     identities().find((row) => row.provider === method) ?? null;
   const nothingKnown = () =>
-    identities().length === 0 && props.methods.providers.length === 0;
+    identities().length === 0 &&
+    props.methods.providers.length === 0 &&
+    !props.methods.passkeysOffered;
   return (
-    <Show
-      when={!nothingKnown()}
-      fallback={
-        <Collection
-          scope="topic"
-          title={<Trans>Sign-in methods</Trans>}
-          summary={<Trans>How you sign in</Trans>}
-        >
-          <Entry
-            behavior="read"
-            title={<Trans>No sign-in methods to show yet</Trans>}
-            description={
-              <Trans>They appear once this device has synced.</Trans>
-            }
-          />
-        </Collection>
-      }
-    >
+    <Show when={!nothingKnown()} fallback={<NoMethodsYet />}>
       <Collection
         scope="topic"
         title={<Trans>Sign-in methods</Trans>}
         summary={<Trans>How you sign in</Trans>}
         requirement={<RemoveMethodFooter removable={removable()} />}
       >
+        <PasskeyRows
+          offered={props.methods.passkeysOffered}
+          linked={linked('passkey') !== null}
+          removable={removable()}
+          onConnect={props.onConnectPasskey}
+          onRemove={() => props.onRemove('passkey')}
+          onRenewRecoveryCode={props.onRenewRecoveryCode}
+        />
         <Show when={linked('email')}>
           {(email) => (
             <EmailMethodRow
@@ -123,6 +181,7 @@ function MethodsReady(
 }
 
 function MethodsArriving(props: {
+  readonly passkeysOffered: boolean;
   readonly providers: readonly OauthProviderId[];
 }): JSX.Element {
   const { i18n } = useLingui();
@@ -133,6 +192,13 @@ function MethodsArriving(props: {
       summary={<Trans>How you sign in</Trans>}
       requirement={<RemoveMethodFooter removable={false} />}
     >
+      <Show when={props.passkeysOffered}>
+        <Entry
+          behavior="read"
+          title={providerName(i18n(), 'passkey')}
+          description={<Trans>Checking…</Trans>}
+        />
+      </Show>
       <For each={props.providers}>
         {(method) => (
           <Entry

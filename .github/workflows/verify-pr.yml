@@ -283,7 +283,7 @@ jobs:
                 direct.add(dir);
                 if (path === previous_filename || fileStatus === 'removed' ||
                     path.startsWith('product/infrastructure/infra-shared/policy/') ||
-                    (/^(src\/|scripts\/|tofu\/(?!modules\/repository\/)|(?:package|turbo)\.json$)/.test(path.slice(dir.length + 1)) &&
+                    (/^(src\/|scripts\/|regressions\/|tofu\/(?!modules\/repository\/)|(?:catalog|package|turbo)\.json$)/.test(path.slice(dir.length + 1)) &&
                      !path.endsWith('.test.ts') && !path.endsWith('.test.tsx'))) sources.add(dir);
               }
             }
@@ -301,10 +301,10 @@ jobs:
             if (lockChanged && !(await manifestOnly(files, head))) return 32;
             if (reach > 80 || harnesses > 48) return 24;
             if (harnesses >= 36) return 16;
+            if (reach > 12 && scenarioHarnesses >= 6) return 16;
             if (reach > 64) return 10;
             if (lockChanged) return 8;
             if (reach > 48 || harnesses >= 30) return 8;
-            if (reach > 12 && scenarioHarnesses >= 6) return 16;
             if (reach > 32 || harnesses >= 20) return 6;
             if (reach > 12) return 4;
             return reach > 5 || harnesses >= 4 || files.length > 6 ? 2 : 1;

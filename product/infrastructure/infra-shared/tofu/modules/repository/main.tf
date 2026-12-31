@@ -25,6 +25,14 @@ variable "settings" {
   })
 }
 
+variable "merge_queue" {
+  type = object({
+    enabled              = bool
+    max_entries_to_build = number
+  })
+  description = "Merge queue for main. Only organization-owned repositories support it."
+}
+
 variable "factory_attestor_app_id" {
   type    = number
   default = null
@@ -151,15 +159,15 @@ resource "github_repository_ruleset" "main" {
     }
 
     dynamic "merge_queue" {
-      for_each = var.owner_is_organization ? [1] : []
+      for_each = var.merge_queue.enabled ? [var.merge_queue] : []
       content {
-        check_response_timeout_minutes    = 45
+        check_response_timeout_minutes    = 30
         grouping_strategy                 = "ALLGREEN"
-        max_entries_to_build              = 4
-        max_entries_to_merge              = 4
+        max_entries_to_build              = merge_queue.value.max_entries_to_build
+        max_entries_to_merge              = 1
         merge_method                      = "SQUASH"
         min_entries_to_merge              = 1
-        min_entries_to_merge_wait_minutes = 1
+        min_entries_to_merge_wait_minutes = 0
       }
     }
   }

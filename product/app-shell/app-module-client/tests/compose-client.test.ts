@@ -51,6 +51,20 @@ describe('composeSubClients', () => {
     ]);
   });
 
+  test('one sub names the player, and a second one fails', () => {
+    const named = (name: string) =>
+      defineSubClient({ name, routes: [], ownName: () => () => name });
+    const nameIn = (clients: readonly SubClient[]) =>
+      composeSubClients(clients).useOwnName(() => 'ada')();
+    expect(nameIn([client('widget', '/widget')])).toBe('');
+    expect(nameIn([client('widget', '/widget'), named('Brave Otter')])).toBe(
+      'Brave Otter'
+    );
+    expect(() => composeSubClients([named('one'), named('two')])).toThrow(
+      'more than one sub names the player'
+    );
+  });
+
   test('a duplicate path still fails', () => {
     const child = client('child', '/child');
     const clash = client('clash', '/child');

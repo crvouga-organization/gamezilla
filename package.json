@@ -274,6 +274,7 @@
     "@opentelemetry/sdk-trace-node": "^2.12.0",
     "@opentelemetry/sdk-trace-web": "^2.12.0",
     "@opentelemetry/semantic-conventions": "^1.43.0",
+    "@simplewebauthn/server": "14.2.1",
     "@solidjs/babel-plugin": "2.0.2",
     "@solidjs/router": "^2.0.1",
     "@solidjs/testing-library": "1.0.0-rc.2",
@@ -382,6 +383,9 @@
       ],
       "apps/review-console/vite.config.mts": [
         "exports"
+      ],
+      "apps/factory-console/vite.config.mts": [
+        "exports"
       ]
     },
     "workspaces": {
@@ -417,6 +421,13 @@
           "scripts/dev-reuse.ts",
           "scripts/fresh-landing-css-preload.ts",
           "scripts/serve-max-web.ts"
+        ]
+      },
+      "apps/factory-console": {
+        "vite": false,
+        "entry": [
+          "src/main.tsx",
+          "vite.config.mts"
         ]
       },
       "apps/review-console": {
