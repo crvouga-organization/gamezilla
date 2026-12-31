@@ -12,6 +12,7 @@ import { actorUi } from '@product/test-world-harness/actor-ui';
 import { signInWithGoogle } from '@product/test-world-harness/auth-actions';
 import { openConformanceHarness } from './conformance-world';
 import { present } from './present-value';
+import { savedTournaments } from './tournament-ui';
 
 test.each(['chess', 'word-tiles', 'light-cycles'])(
   '%s opens tournaments directly from the game menu and returns there on Back',
@@ -41,6 +42,29 @@ test.each(['chess', 'word-tiles', 'light-cycles'])(
   },
   120_000
 );
+
+// regression: tournament-in-a-space-on-the-device
+test('creating the first tournament shares a space that was only on the device', async () => {
+  await using s = await openConformanceHarness();
+  await s.apply(signInWithGoogle, 'alice');
+  await s.apply(startSpace, 'alice');
+  await s.apply(pickGame, 'alice', 'chess');
+  const ui = await s.read(actorUi, 'alice');
+  await ui.get(Handles.gameChoice('tournaments')).tap();
+  const create = ui.get('tournament-create');
+  await create.wait('enabled');
+  await ui.get('tournament-feedback').expect.hidden();
+  expect(await s.read(({ harness }) => harness.roomNode.listTopics())).toEqual(
+    []
+  );
+
+  await create.tap();
+  await ui.get('tournament-registration').expect.visible();
+  const saved = await savedTournaments(s);
+  expect(saved).toHaveLength(1);
+  expect(saved[0]).toMatchObject({ game: 'chess', first: null, limit: null });
+  await ui.get('tournament-feedback').expect.hidden();
+}, 120_000);
 
 test.each(['numberlink', 'sokoban'])(
   '%s omits tournaments from the game menu',

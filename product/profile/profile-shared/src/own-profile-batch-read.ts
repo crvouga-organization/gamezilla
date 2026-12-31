@@ -41,7 +41,7 @@ function ownProfileBundleSql(actor: string) {
     ),
     d AS (
       SELECT id, owner_id, city, region, country, timezone, latitude_micros,
-        longitude_micros, play_style, show_badge, profile_theme, profile_pet, setup_presets,
+        longitude_micros, play_style, show_badge, profile_theme, profile_pet, setup_presets, languages,
         created_at, updated_at, deleted_at
       FROM profile_details
       WHERE owner_id = ${actor}
@@ -69,7 +69,8 @@ function ownProfileBundleSql(actor: string) {
       COALESCE(d.updated_at, ps.updated_at) AS updated_at,
       COALESCE(p.deleted_at, d.deleted_at, ps.deleted_at) AS deleted_at,
       COALESCE(d.owner_id, ps.owner_id) AS owner_id,
-      p.username, p.username_norm, p.avatar_config, p.username_changed_at, p.account_kind,
+      p.username, p.username_norm, p.username_changed_at, p.account_kind,
+      COALESCE(p.avatar_config, d.languages) AS settings_json,
       d.city, d.region, d.country, d.timezone, d.latitude_micros, d.longitude_micros, d.play_style,
       d.show_badge, d.profile_theme, d.profile_pet, d.setup_presets,
       ps.account_private, ps.profile_visibility, ps.location_visibility,
@@ -84,13 +85,18 @@ function ownProfileBundleSql(actor: string) {
   `;
 }
 
-function projectRows(kind: string, columns: readonly string[]) {
+type Column = string | { readonly name: string; readonly source: string };
+
+function projectRows(kind: string, columns: readonly Column[]) {
   return (rows: readonly Row[]): Row[] => {
     const out: Row[] = [];
     for (const row of rows) {
       if (row['row_kind'] !== kind) continue;
       const selected: Row = {};
-      for (const column of columns) selected[column] = row[column];
+      for (const column of columns) {
+        if (typeof column === 'string') selected[column] = row[column];
+        else selected[column.name] = row[column.source];
+      }
       out.push(selected);
     }
     return out;
@@ -102,7 +108,7 @@ const projectProfileRows = projectRows('profile', [
   'created_at',
   'username',
   'username_norm',
-  'avatar_config',
+  { name: 'avatar_config', source: 'settings_json' },
   'username_changed_at',
   'account_kind',
   'deleted_at',
@@ -122,6 +128,7 @@ const projectDetailsRows = projectRows('details', [
   'profile_theme',
   'profile_pet',
   'setup_presets',
+  { name: 'languages', source: 'settings_json' },
   'created_at',
   'updated_at',
   'deleted_at',

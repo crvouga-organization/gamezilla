@@ -45,17 +45,7 @@ const MH_ONLINE = sql`((mh.meta / 268435456) % 2) = 0`;
 const MH_ERASED = sql`((mh.meta / 1073741824) % 16) <> 0`;
 
 function mhViewSql(actor: string, bookmark: Bookmark | undefined) {
-  if (bookmark === undefined)
-    return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.white_id = ${actor} AND ${MH_ONLINE}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.black_id = ${actor} AND ${MH_ONLINE}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_EXTRA_JOINS} WHERE es.owner_id = ${actor} AND ${MH_ONLINE}`;
-  return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.white_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.black_id = ${actor} AND ${MH_ONLINE} AND mh.created_at >= ${bookmark.mark}
-  UNION
-  SELECT ${MH_VIEW_COLS} FROM match_history_extra_seats AS es INNER JOIN match_history AS mh ON mh.id = es.match_id ${MH_EXTRA_JOINS} WHERE es.owner_id = ${actor} AND ${MH_ONLINE} AND es.ended_at >= ${bookmark.mark}`;
+  return sql`SELECT ${MH_VIEW_COLS} FROM match_history AS mh ${MH_EXTRA_JOINS} WHERE mh.id IN (${mhIdsSql(actor, bookmark)})`;
 }
 
 function mhIdsSql(actor: string, bookmark: Bookmark | undefined) {
